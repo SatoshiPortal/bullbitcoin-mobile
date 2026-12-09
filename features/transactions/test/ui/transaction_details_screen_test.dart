@@ -148,6 +148,8 @@ void main() {
     Locale? locale,
     bool routeBelow = false,
     bool fromHistory = false,
+    AppThemeType theme = AppThemeType.dark,
+    EdgeInsets? safeInsets,
     TransactionStatusCubit? statusOverride,
   }) async {
     details = _FakeDetailsCubit(
@@ -229,10 +231,12 @@ void main() {
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
             disableAnimations: reducedMotion,
+            padding: safeInsets,
+            viewPadding: safeInsets,
           ),
           child: child ?? const SizedBox.shrink(),
         ),
-        theme: AppTheme.themeData(AppThemeType.dark),
+        theme: AppTheme.themeData(theme),
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
           bullUiLocalizationsDelegate,
@@ -500,7 +504,7 @@ void main() {
       );
 
       // Leaving now would close the send before anything went out.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pump();
       await tester.binding.handlePopRoute();
       await tester.pump();
@@ -511,7 +515,7 @@ void main() {
       // long the broadcast takes.
       pending.sending();
       await tester.pump();
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pump();
       expect(_MockActions.homes, 1);
     });
@@ -1130,11 +1134,11 @@ void main() {
   });
 
   group('close', () {
-    testWidgets('back on the status view keeps the returnHome semantics', (
+    testWidgets('close on the status view keeps the returnHome semantics', (
       tester,
     ) async {
       await pump(tester);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);
     });
@@ -1156,6 +1160,87 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
   });
+
+  for (final size in [const Size(336, 696), const Size(512, 800)]) {
+    for (final theme in [AppThemeType.light, AppThemeType.dark]) {
+      for (final inset in [false, true]) {
+        testWidgets(
+          'Status chrome matches Details at $size $theme safe=$inset',
+          (tester) async {
+            final safe = inset
+                ? const EdgeInsets.only(top: 28, bottom: 16)
+                : EdgeInsets.zero;
+            final incoming = theme == AppThemeType.light;
+            await pump(
+              tester,
+              size: size,
+              theme: theme,
+              safeInsets: safe,
+              transaction: Transaction(
+                walletTransaction: walletTx(
+                  'tx',
+                  confirmed: true,
+                  incoming: incoming,
+                ),
+              ),
+            );
+            final bar = find.byType(BullTopBar);
+            final close = find.byTooltip('Close');
+            final switcher = find.byType(BullPaymentViewSwitch);
+            expect(bar, findsOneWidget);
+            expect(close, findsOneWidget);
+            expect(find.byType(BackButton), findsNothing);
+            final statusTitle = find.descendant(
+              of: bar,
+              matching: find.text(incoming ? 'Receive' : 'Send'),
+            );
+            expect(statusTitle, findsOneWidget);
+            final statusHeader = tester.getRect(bar);
+            final statusTitleCenter = tester.getCenter(statusTitle);
+            final statusClose = tester.getRect(close);
+            expect(statusClose.width, greaterThanOrEqualTo(48));
+            expect(statusClose.height, greaterThanOrEqualTo(48));
+            final statusSwitcher = tester.getRect(switcher);
+            final badge = tester.getRect(find.text('BITCOIN'));
+            final scene = tester.getRect(find.byType(BullPaymentAnimation));
+            expect(statusTitleCenter.dx, closeTo(size.width / 2, 1));
+            expect(statusHeader.bottom, lessThanOrEqualTo(badge.top));
+            expect(badge.bottom, lessThanOrEqualTo(scene.top));
+            expect(statusTitleCenter.dy, greaterThan(safe.top));
+            expect(
+              statusSwitcher.bottom,
+              lessThanOrEqualTo(size.height - safe.bottom),
+            );
+            expect(selected(tester, 'Status'), isTrue);
+
+            await tester.tap(button('Details'));
+            await tester.pump();
+            final detailsTitle = find.descendant(
+              of: bar,
+              matching: find.byType(Text),
+            );
+            expect(tester.getRect(close), statusClose);
+            expect(
+              tester.getRect(bar).bottom,
+              closeTo(statusHeader.bottom, 0.01),
+            );
+            expect(
+              tester.getCenter(detailsTitle).dy,
+              closeTo(statusTitleCenter.dy, 0.01),
+            );
+            expect(tester.getRect(switcher), statusSwitcher);
+            expect(selected(tester, 'Details'), isTrue);
+
+            await tester.tap(button('Status'));
+            await tester.pump();
+            expect(tester.getRect(close), statusClose);
+            expect(tester.getRect(switcher), statusSwitcher);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+  }
 
   group('payjoin outcome', () {
     const explanation =

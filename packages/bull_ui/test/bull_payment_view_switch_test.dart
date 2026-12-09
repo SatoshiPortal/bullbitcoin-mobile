@@ -15,6 +15,35 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
+  testWidgets('a standalone payment keeps its back arrow and inline badge', (
+    tester,
+  ) async {
+    var backs = 0;
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullPaymentTransition(
+          network: BullPaymentNetwork.bitcoin,
+          phase: BullPaymentPhase.sending,
+          title: 'Standalone payment',
+          status: 'Sending',
+          onBack: () => backs++,
+          onDone: () {},
+        ),
+      ),
+    );
+    final back = find.byType(BackButton);
+    final title = find.text('Standalone payment');
+    final badge = find.text('BITCOIN');
+    expect(find.byType(BullTopBar), findsNothing);
+    expect(
+      tester.getCenter(badge).dy,
+      closeTo(tester.getCenter(title).dy, 0.01),
+    );
+    expect(tester.getCenter(back).dx, lessThan(tester.getCenter(title).dx));
+    await tester.tap(back);
+    expect(backs, 1);
+  });
+
   testWidgets(
     'small scaled payment keeps both controls and content reachable',
     (tester) async {
