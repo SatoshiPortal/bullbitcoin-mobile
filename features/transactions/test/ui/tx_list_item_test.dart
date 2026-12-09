@@ -2,10 +2,12 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
+import 'package:transactions/routes.dart' show TransactionsRoute;
 import 'package:transactions/src/ui/widgets/tx_list_item.dart';
 import 'package:transactions/testing.dart';
 
@@ -55,6 +57,106 @@ Future<void> _pump(WidgetTester tester, Transaction transaction) =>
     );
 
 void main() {
+  final swap = Swap.chain(
+    id: 'swap-fixture',
+    keyIndex: 0,
+    type: SwapType.bitcoinToLiquid,
+    status: SwapStatus.completed,
+    network: BitcoinNetwork.mainnet,
+    creationTime: DateTime.utc(2026),
+    sendWalletId: 'swap-wallet',
+    paymentAddress: 'lockup-fixture',
+    paymentAmount: 1000,
+  );
+  final payjoin = PayjoinReceiverSession(
+    id: '0123456789abcdef',
+    payjoinUri: 'bitcoin:fixture',
+    status: PayjoinStatus.completed,
+    walletId: 'w1',
+    network: BitcoinNetwork.mainnet,
+    createdAt: DateTime.utc(2026),
+    expiresAt: DateTime.utc(2026, 1, 2),
+    amount: Sats.fromInt(1000),
+    transactionId: 'payjoin-tx',
+  );
+  for (final (label, transaction, expectedRoute, path, query) in [
+    (
+      'swap only',
+      Transaction(swap: swap),
+      TransactionsRoute.swapTransactionDetails,
+      {'swapId': swap.id},
+      {'walletId': 'swap-wallet'},
+    ),
+    (
+      'payjoin with a wallet transaction',
+      Transaction(
+        payjoin: payjoin,
+        walletTransaction: _walletTx(txId: 'payjoin-tx', amountSat: 1000),
+      ),
+      TransactionsRoute.transactionDetails,
+      {'txId': 'payjoin-tx'},
+      {'walletId': 'w1'},
+    ),
+    (
+      'payjoin only',
+      Transaction(payjoin: payjoin),
+      TransactionsRoute.payjoinTransactionDetails,
+      {'payjoinId': payjoin.id},
+      <String, String>{},
+    ),
+  ]) {
+    testWidgets('$label opens its typed route without forcing Details', (
+      tester,
+    ) async {
+      GoRouterState? destination;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: TransactionListItem.transaction(
+                transaction,
+                onDetailsClosed: () {},
+                walletScoped: true,
+              ),
+            ),
+          ),
+          for (final route in [
+            TransactionsRoute.transactionDetails,
+            TransactionsRoute.swapTransactionDetails,
+            TransactionsRoute.payjoinTransactionDetails,
+          ])
+            GoRoute(
+              name: route.name,
+              path: route.path,
+              builder: (_, state) {
+                destination = state;
+                return const Scaffold();
+              },
+            ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: const [
+            ...TransactionsLocalizations.localizationsDelegates,
+            bullUiLocalizationsDelegate,
+          ],
+          supportedLocales: TransactionsLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TransactionListItem));
+      await tester.pumpAndSettle();
+      expect(destination?.name, expectedRoute.name);
+      expect(destination?.pathParameters, path);
+      expect(destination?.uri.queryParameters, query);
+    });
+  }
+
   testWidgets('a payjoin keeps its own amount in a wallet list', (
     tester,
   ) async {
