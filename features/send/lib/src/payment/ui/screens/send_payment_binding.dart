@@ -298,7 +298,8 @@ final class _SendPaymentSession {
               children: [
                 AddressField(onInput: input, onScanned: scan, showLabel: false),
                 if (fixedInvoice &&
-                    state.failure is SendAmountOutOfBoundsFailure)
+                    state.failure != null &&
+                    state.failure is! SendInvalidPaymentRequestFailure)
                   Semantics(
                     liveRegion: true,
                     child: const AddressErrorSection(),
