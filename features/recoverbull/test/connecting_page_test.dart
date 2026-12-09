@@ -574,14 +574,47 @@ void main() {
     tester,
   ) async {
     await pumpPage(tester, flow: RecoverBullFlow.recoverVault);
-    // The probe is still running: it must neither block nor hide the way out.
+    // The probe is still running: it must not block the page, and the vault
+    // key is offered only once the connection has failed.
     expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
     expect(presentation.cubit.state.busy, isFalse);
+    expect(find.text('Enter a vault key instead'), findsNothing);
 
+    sessions.pending.complete(
+      const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+    );
+    await tester.pump();
+    await tester.pump();
     await tester.ensureVisible(find.text('Enter a vault key instead'));
     await tester.tap(find.text('Enter a vault key instead'));
     await tester.pumpAndSettle();
     expect(find.text('Select Vault Provider'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('the vault-key button appears only after the connection failed', (
+    tester,
+  ) async {
+    await pumpPage(tester, flow: RecoverBullFlow.recoverVault);
+    final bypass = find.widgetWithText(BullButton, 'Enter a vault key instead');
+    expect(find.byType(BullRecoverBullConnection), findsOneWidget);
+    expect(bypass, findsNothing);
+
+    // Still connecting after the Tor route is up and the server is probed.
+    final server = _HangingServer();
+    sessions.pending.complete(Ok(server));
+    await tester.pump();
+    await tester.pump();
+    expect(scene(tester).pose, BullConnectionPose.probing);
+    expect(bypass, findsNothing);
+
+    server.answer.complete(
+      const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(scene(tester).pose, BullConnectionPose.failed);
+    expect(bypass, findsOneWidget);
     await leave(tester);
   });
 
@@ -794,22 +827,26 @@ void main() {
     await leave(tester);
   });
 
-  testWidgets('the vault-key exit cancels the successful finale handoff', (
-    tester,
-  ) async {
-    await pumpPage(tester, flow: .recoverVault);
-    await completeProbe(tester);
-    final bypass = find.text('Enter a vault key instead');
-    await tester.ensureVisible(bypass);
-    await tester.tap(bypass);
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 3));
-    final destination = tester.widget<VaultProviderSelectionPage>(
-      find.byType(VaultProviderSelectionPage),
-    );
-    expect(destination.vaultKeyOnly, isTrue);
-    await leave(tester);
-  });
+  testWidgets(
+    'the vault-key exit after a failed connection stays on its page',
+    (tester) async {
+      await pumpPage(tester, flow: .recoverVault);
+      sessions.pending.complete(const Err(KeyServerFailure(.unavailable)));
+      await tester.pump();
+      await tester.pump();
+      final bypass = find.text('Enter a vault key instead');
+      await tester.ensureVisible(bypass);
+      await tester.tap(bypass);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.byType(PasswordInputPage), findsNothing);
+      final destination = tester.widget<VaultProviderSelectionPage>(
+        find.byType(VaultProviderSelectionPage),
+      );
+      expect(destination.vaultKeyOnly, isTrue);
+      await leave(tester);
+    },
+  );
 
   testWidgets('the finale never navigates while the app is paused', (
     tester,

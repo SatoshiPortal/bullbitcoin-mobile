@@ -54,22 +54,17 @@ class GetTransactionsByTxIdUsecase {
           );
       }
       final environment = settings.environment;
-      if (environment.networkEnv == NetworkEnv.regtest) {
-        final walletResult = await _walletTransactionRepository
-            .getWalletTransactions(txId: txId, environment: environment);
-        if (walletResult case Err(:final failure)) return Err(failure);
-        return Ok(
-          (walletResult as Ok<List<WalletTransaction>, TransactionFailure>)
-              .value
-              .map((transaction) => Transaction(walletTransaction: transaction))
-              .toList(),
-        );
-      }
-      final exchangeOrders = _exchange.orders(
-        environment.requireHistoricalTestnet()
-            ? ExchangeEnvironment.testnet
-            : ExchangeEnvironment.mainnet,
-      );
+      final exchangeOrders =
+          NetworkCapabilities.supports(
+            environment.bitcoinNetwork,
+            NetworkCapability.exchange,
+          )
+          ? _exchange.orders(
+              environment.requireHistoricalTestnet()
+                  ? ExchangeEnvironment.testnet
+                  : ExchangeEnvironment.mainnet,
+            )
+          : null;
 
       // Fetch wallet transactions, swap and payjoins by txId
       final (
@@ -85,14 +80,20 @@ class GetTransactionsByTxIdUsecase {
         ),
         _swapStore.byTxId(txId),
         _payjoinSessions.byTransactionId(txId),
-        exchangeOrders.getOrderByTxId(txId),
-        _getTransactionOrderSwapsUsecase.execute(),
+        exchangeOrders?.getOrderByTxId(txId) ??
+            Future<Result<Order?, ExchangeFailure>?>.value(null),
+        exchangeOrders != null
+            ? _getTransactionOrderSwapsUsecase.execute()
+            : Future.value(
+                const Ok<List<OrderSwapRecord>, TransactionFailure>([]),
+              ),
       ).wait;
       if (walletResult case Err(:final failure)) return Err(failure);
       final walletTransactions =
           (walletResult as Ok<List<WalletTransaction>, TransactionFailure>)
               .value;
       final order = switch (orderResult) {
+        null => null,
         Ok(:final value) => value,
         Err(:final failure) => () {
           log.warning(

@@ -5,9 +5,11 @@ import '../../generated/l10n/bull_ui_localizations.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_progress.dart';
 import 'payment_node_layout.dart';
+import 'recoverbull_vault_timeline.dart';
 
 part 'exchange_scene.dart';
 part 'recoverbull_onion_scene.dart';
+part 'recoverbull_vault_scene.dart';
 
 /// The diagram played for a payment. [boltz] stages a swap through Boltz
 /// (lockup, counter-lockup, claim); [payjoin] merges both parties' inputs.

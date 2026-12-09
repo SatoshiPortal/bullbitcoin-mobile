@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -19,6 +20,7 @@ import '../../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../screens/view_vault_key_page.dart';
 import '../widgets/recoverbull_widgets.dart';
+import '../widgets/vault_animation.dart';
 import 'password_input_page.dart';
 import 'vault_completed_pages.dart';
 
@@ -94,10 +96,14 @@ final class _Nothing extends VaultKeyOutcome {
 
 /// Starts the fetch as soon as the secret is submitted, then tests, restores
 /// or reveals; the entered secret is not retained once the call is made.
+///
+/// [keyReady] turns true once the key server has answered with the vault key,
+/// so the animation can move past that step.
 Future<VaultKeyOutcome> startVaultKeyFetch(
   BuildContext context, {
   required String input,
   required InputType inputType,
+  ValueNotifier<bool>? keyReady,
 }) async {
   final cubit = context.read<VaultFlowCubit>();
   final flow = RecoverBullFlowScope.of(context).flow;
@@ -120,10 +126,14 @@ Future<VaultKeyOutcome> startVaultKeyFetch(
     await cubit.manual(key, network);
   } else if (flow == RecoverBullFlow.viewVaultKey) {
     final revealed = await cubit.reveal(input);
-    if (revealed != null) return _Revealed(revealed);
+    if (revealed != null) {
+      keyReady?.value = true;
+      return _Revealed(revealed);
+    }
   } else {
     final recovered = await cubit.verificationKey(input);
     if (recovered != null) {
+      keyReady?.value = true;
       key = recovered.key;
       settings = recovered.settings;
       await cubit.manual(key, network, capturedSettings: settings);
@@ -140,77 +150,230 @@ Future<VaultKeyOutcome> startVaultKeyFetch(
   return const _Nothing();
 }
 
-/// Shows progress while the vault key is fetched, then leads to the outcome.
+/// Plays the vault animation while the vault key is fetched and the vault
+/// opened, then leads to the outcome once the animation has reached it.
 class FetchVaultKeyPage extends StatefulWidget {
   final Future<VaultKeyOutcome> outcome;
 
-  const FetchVaultKeyPage({super.key, required this.outcome});
+  /// Turns true when the key server has answered; null when no key server is
+  /// involved or nobody reports it.
+  final ValueListenable<bool>? keyReady;
+
+  /// The user typed the vault key: only the vault half is animated.
+  final bool withVaultKey;
+
+  const FetchVaultKeyPage({
+    super.key,
+    required this.outcome,
+    this.keyReady,
+    this.withVaultKey = false,
+  });
 
   @override
   State<FetchVaultKeyPage> createState() => _FetchVaultKeyPageState();
 }
 
 class _FetchVaultKeyPageState extends State<FetchVaultKeyPage> {
+  BullVaultProgress _progress = BullVaultProgress.working;
+  BullVaultFailure? _failure;
+  VaultCaption? _outcome;
+  List<Widget> _actions = const [];
+
+  /// What to do once the animation has reached the outcome, if anything.
+  Future<void> Function()? _next;
+  bool _finished = false;
+
+  /// The wallet is imported: [_next] must run even if the user goes back.
+  bool _committed = false;
+
   @override
   void initState() {
     super.initState();
+    widget.keyReady?.addListener(_onKeyReady);
+    if (widget.keyReady?.value ?? false) _progress = BullVaultProgress.keyReady;
     unawaited(widget.outcome.then(_show));
   }
 
-  Future<void> _show(VaultKeyOutcome outcome) async {
+  @override
+  void dispose() {
+    widget.keyReady?.removeListener(_onKeyReady);
+    super.dispose();
+  }
+
+  void _onKeyReady() {
+    if (!mounted || widget.keyReady?.value != true) return;
+    if (_progress == BullVaultProgress.working) {
+      setState(() => _progress = BullVaultProgress.keyReady);
+    }
+  }
+
+  BullVaultFlow get _flow {
+    final flow = RecoverBullFlowScope.of(context).flow;
+    return switch ((flow, widget.withVaultKey)) {
+      (RecoverBullFlow.viewVaultKey, _) => BullVaultFlow.revealKey,
+      (RecoverBullFlow.recoverVault, true) => BullVaultFlow.unlockWithKey,
+      (RecoverBullFlow.recoverVault, false) => BullVaultFlow.recover,
+      (_, true) => BullVaultFlow.verifyWithKey,
+      (_, false) => BullVaultFlow.test,
+    };
+  }
+
+  void _show(VaultKeyOutcome outcome) {
     if (!mounted) return;
     final navigator = Navigator.of(context);
+    final scope = RecoverBullFlowScope.of(context);
+    final loc = context.loc;
     switch (outcome) {
       case _Failed(:final failure):
-        _showFailure(context, failure);
-        navigator.pop();
+        context.read<VaultFlowCubit>().clearFailure();
+        setState(() {
+          _failure = vaultAnimationFailure(failure);
+          _outcome = (
+            title: loc.recoverbullFailed,
+            description: failure.toTranslated(context),
+          );
+          _actions = [
+            BullButton.secondary(
+              label: loc.recoverbullRetry,
+              onPressed: () {
+                navigator.pop();
+                // Only the user can fix their own proxy, in Tor settings.
+                if (failure is ExternalTorProxyUnavailableFailure) {
+                  scope.onOpenTorSettings?.call();
+                }
+              },
+            ),
+          ];
+        });
       case _InvalidKey():
         BullSnackBar.show(
           context,
-          message: context.loc.recoverbullErrorInvalidCredentials,
+          message: loc.recoverbullErrorInvalidCredentials,
         );
         navigator.pop();
       case _Revealed(:final key):
-        final copiedMessage = RecoverBullFlowScope.of(context).copiedMessage;
-        await navigator.pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                ViewVaultKeyPage(vaultKey: key, copiedMessage: copiedMessage),
-          ),
-        );
-      case _NeedsPassphrase(:final key, :final settings, :final network):
-        await navigator.pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => PassphrasePage(
-              vaultKey: key,
-              settings: settings,
-              network: network,
+        _settle(BullVaultProgress.done, () async {
+          await navigator.pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => ViewVaultKeyPage(
+                vaultKey: key,
+                copiedMessage: scope.copiedMessage,
+              ),
             ),
-          ),
-        );
+          );
+        });
+      case _NeedsPassphrase(:final key, :final settings, :final network):
+        _settle(BullVaultProgress.vaultOpened, () async {
+          await navigator.pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => PassphrasePage(
+                vaultKey: key,
+                settings: settings,
+                network: network,
+              ),
+            ),
+          );
+        });
       case _Completed(:final completion):
-        await _showCompletion(context, completion);
+        _complete(completion);
       case _Nothing():
         navigator.pop();
     }
   }
 
+  void _complete(VaultCompletion completion) {
+    final navigator = Navigator.of(context);
+    final scope = RecoverBullFlowScope.of(context);
+    final loc = context.loc;
+    final recovered = completion.recovery != null;
+    if (completion.recovery is VaultRecovered &&
+        completion.warning == null &&
+        scope.onRecovered != null) {
+      _settle(
+        BullVaultProgress.done,
+        () async => scope.onRecovered?.call(),
+        committed: true,
+      );
+      return;
+    }
+    // The seed is imported but its wallets are missing: that screen lets the
+    // user retry.
+    if (completion.recovery is VaultRecoveryNeedsWallets) {
+      _settle(BullVaultProgress.done, () async {
+        await navigator.pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => VaultVerifiedPage(completion: completion),
+          ),
+        );
+      }, committed: true);
+      return;
+    }
+    setState(() {
+      _progress = BullVaultProgress.done;
+      _outcome = (
+        title: recovered
+            ? loc.recoverbullVaultImportedSuccess
+            : loc.recoverbullTestCompletedTitle,
+        description: recovered ? '' : loc.recoverbullTestSuccessDescription,
+      );
+      _actions = [
+        ...vaultCompletionNotices(context, completion),
+        const Gap(16),
+        BullButton.secondary(
+          label: loc.recoverbullGotIt,
+          onPressed: () => recovered
+              ? (scope.onRecovered ?? scope.onFinished)()
+              : scope.onFinished(),
+        ),
+      ];
+    });
+  }
+
+  /// Records the outcome; [next] runs once the animation has shown it.
+  void _settle(
+    BullVaultProgress progress,
+    Future<void> Function() next, {
+    bool committed = false,
+  }) {
+    setState(() {
+      _progress = progress;
+      _next = next;
+      _committed = committed;
+    });
+    if (_finished) unawaited(_runNext());
+  }
+
+  void _onFinished() {
+    _finished = true;
+    unawaited(_runNext());
+  }
+
+  Future<void> _runNext() async {
+    final next = _next;
+    if (next == null || !mounted) return;
+    setState(() => _next = null);
+    await next();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: RecoverBullAppBar(title: context.loc.recoverbullFetchVaultKey),
-      body: ScreenAwakeScope(
-        enabled: true,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
-              child: RecoverBullProgress(
-                title: context.loc.recoverbullFetchingVaultKey,
-                description: context.loc.recoverbullConnectingTor,
-              ),
-            ),
-          ),
+    final flow = _flow;
+    final text = vaultAnimationText(context, flow);
+    return VaultAnimationScaffold(
+      // The outcome is committed: going back skips to what follows instead
+      // of dropping it.
+      onBack: _committed && _next != null ? () => unawaited(_runNext()) : null,
+      child: ScreenAwakeScope(
+        enabled: _failure == null && _outcome == null,
+        child: BullRecoverBullVault(
+          flow: flow,
+          progress: _progress,
+          failure: _failure,
+          steps: text.steps,
+          captions: text.captions,
+          outcome: _outcome,
+          onFinished: _onFinished,
+          actions: _actions,
         ),
       ),
     );

@@ -1,6 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gif/gif.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/vault_provider.dart';
@@ -101,77 +100,6 @@ class RecoverBullStatusScreen extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The animated tick closing a successful test or recovery.
-class RecoverBullSuccessScreen extends StatelessWidget {
-  final String title;
-  final String message;
-  final String buttonLabel;
-  final VoidCallback onPressed;
-  final List<Widget> extras;
-
-  const RecoverBullSuccessScreen({
-    super.key,
-    required this.title,
-    required this.message,
-    required this.buttonLabel,
-    required this.onPressed,
-    this.extras = const [],
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            const Spacer(),
-            Column(
-              children: [
-                SizedBox(
-                  height: 200,
-                  width: 200,
-                  child: Gif(
-                    image: recoverBullAsset('success_tick.gif'),
-                    autostart: Autostart.once,
-                    height: 200,
-                    width: 200,
-                  ),
-                ),
-                const Gap(8),
-                BullText(
-                  title,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Gap(8),
-                BullText(
-                  message,
-                  style: context.bullType.body,
-                  textAlign: .center,
-                ),
-                ...extras,
-              ],
-            ),
-            const Spacer(flex: 2),
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).size.height * 0.05,
-              ),
-              child: BullButton.secondary(
-                label: buttonLabel,
-                onPressed: onPressed,
-              ),
-            ),
-          ],
         ),
       ),
     );

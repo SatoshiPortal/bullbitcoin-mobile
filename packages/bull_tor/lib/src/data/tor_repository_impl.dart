@@ -24,6 +24,16 @@ const defaultSnowflakeBudget = Duration(minutes: 10);
 /// long hands a direct attempt that has a fallback over to Snowflake.
 const defaultStallFallbackAfter = Duration(seconds: 20);
 
+/// Give Direct less time to make its first progress when a device network
+/// exists. Once Direct advances at all, the full stall window applies.
+const _directNoProgressFallbackAfter = Duration(seconds: 9);
+
+/// Arti's progress once a relay handshake completed and before any directory
+/// progress: its connection part weighs 0.15 and the directory part 0.85
+/// (`BootstrapStatus::as_frac`). Direct stalled here is downloading the
+/// consensus over a slow network, not blocked.
+const _consensusDownloadProgress = 0.15;
+
 /// Marks a direct attempt ended by a persistent censorship verdict.
 final _censoredOutcome = Object();
 
@@ -59,6 +69,11 @@ final class TorRepositoryImpl implements TorRepository {
 
   /// The user asked for Snowflake from a failure screen; cleared by a mode change.
   bool _snowflakeRequested = false;
+
+  /// Snowflake took over from a direct attempt that was slow rather than
+  /// blocked: it serves this process without being remembered. An explicit
+  /// transport choice clears it.
+  bool _snowflakeUnremembered = false;
 
   /// Bumped by every start. A connection whose generation is stale must stay
   /// silent: a newer one owns the published state.
@@ -142,6 +157,7 @@ final class TorRepositoryImpl implements TorRepository {
     final inFlight = _inFlight;
     if (snowflake && !_snowflakeRequested) {
       _snowflakeRequested = true;
+      _snowflakeUnremembered = false;
       // A retry already running on the direct path must not absorb this one.
       return _begin(retry: true);
     }
@@ -155,6 +171,7 @@ final class TorRepositoryImpl implements TorRepository {
     if (_mode == mode) return ensureReady();
     _mode = mode;
     _snowflakeRequested = false;
+    _snowflakeUnremembered = false;
     return retry();
   }
 
@@ -246,15 +263,59 @@ final class TorRepositoryImpl implements TorRepository {
     // Stall watch: Arti's progress is not monotonic, so only a new best counts.
     var best = -1.0;
     Timer? stallTimer;
-    void watchProgress(double progress) {
+    // Whether the stall watch, rather than a censorship verdict, a failure or
+    // the budget, ended the current attempt.
+    var stalled = false;
+    // The no-progress window of a direct attempt, and the presence changes
+    // that restart it.
+    Timer? noProgressTimer;
+    StreamSubscription<bool>? presence;
+    void stopStallWatch() {
+      stallTimer?.cancel();
+      stallTimer = null;
+      noProgressTimer?.cancel();
+      noProgressTimer = null;
+      unawaited(presence?.cancel());
+      presence = null;
+    }
+
+    void watchProgress(double progress, TorTransport transport) {
       final pending = censored;
       if (pending == null || pending.isCompleted) return;
       if (progress <= best && stallTimer != null) return;
       best = progress > best ? progress : best;
-      stallTimer?.cancel();
-      stallTimer = Timer(_stallFallbackAfter, () {
-        if (!pending.isCompleted) pending.complete();
+      stopStallWatch();
+      void expire() {
+        if (pending.isCompleted) return;
+        stalled = true;
+        pending.complete();
+      }
+
+      // The full window bounds every attempt, with or without a network.
+      stallTimer = Timer(_stallFallbackAfter, expire);
+      final network = _network;
+      if (network == null ||
+          transport != TorTransport.direct ||
+          best != 0 ||
+          _directNoProgressFallbackAfter >= _stallFallbackAfter) {
+        return;
+      }
+      // The short window counts from when the device has a network: one that
+      // appears late in the attempt must still give direct its full chance.
+      void armNoProgress() {
+        noProgressTimer?.cancel();
+        noProgressTimer = Timer(_directNoProgressFallbackAfter, expire);
+      }
+
+      presence = network.changes.listen((present) {
+        if (present) {
+          armNoProgress();
+        } else {
+          noProgressTimer?.cancel();
+          noProgressTimer = null;
+        }
       });
+      if (network.hasNetwork) armNoProgress();
     }
 
     void watchCensorship(TorDiagnostic? diagnostic) {
@@ -280,7 +341,7 @@ final class TorRepositoryImpl implements TorRepository {
         ):
           final classified = _classify(diagnostic);
           watchCensorship(classified);
-          watchProgress(progress);
+          watchProgress(progress, transport);
           _emit(
             TorConnecting(
               source: TorSource.embedded,
@@ -301,18 +362,25 @@ final class TorRepositoryImpl implements TorRepository {
     });
 
     final attempts = _attempts();
+    // Whether the abandoned direct attempt stalled while downloading the
+    // consensus: relays answered, so the network is slow rather than blocked.
+    var directWasSlow = false;
     for (var index = 0; index < attempts.length; index++) {
       final transport = attempts[index];
       final hasFallback = index + 1 < attempts.length;
+      if (index > 0 && attempts[index - 1] == TorTransport.direct) {
+        directWasSlow =
+            stalled && (best - _consensusDownloadProgress).abs() < 0.001;
+      }
+      stalled = false;
       censorshipTimer?.cancel();
       censorshipTimer = null;
       final pendingCensorship = hasFallback ? Completer<void>() : null;
       censored = pendingCensorship;
       // Armed before the first event: a bootstrap that never reports is a stall too.
-      stallTimer?.cancel();
-      stallTimer = null;
+      stopStallWatch();
       best = -1;
-      watchProgress(0);
+      watchProgress(0, transport);
       final budget = transport == TorTransport.snowflake
           ? _snowflakeBudget
           : _directBudget;
@@ -358,7 +426,17 @@ final class TorRepositoryImpl implements TorRepository {
         final endpoint = outcome! as TorProxyEndpoint;
 
         _lastSuccessfulTransport = transport;
-        unawaited(_onSuccessfulTransport?.call(transport));
+        // Remembering Snowflake after a slow but open direct attempt would
+        // skip direct on every later launch, including after a reconnect in
+        // this process.
+        if (transport == TorTransport.snowflake) {
+          if (directWasSlow) _snowflakeUnremembered = true;
+        } else {
+          _snowflakeUnremembered = false;
+        }
+        if (transport != TorTransport.snowflake || !_snowflakeUnremembered) {
+          unawaited(_onSuccessfulTransport?.call(transport));
+        }
         final ready = _readyOn(endpoint, transport);
         _emit(ready);
         return ready;
@@ -374,8 +452,7 @@ final class TorRepositoryImpl implements TorRepository {
         budgetTimer.cancel();
         censorshipTimer?.cancel();
         censorshipTimer = null;
-        stallTimer?.cancel();
-        stallTimer = null;
+        stopStallWatch();
       }
     }
     return _fail(

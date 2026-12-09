@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "การตัด คีย์",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "สํารองข้อมูลของคุณ",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "การสร้างการเข้ารหัส วิดีโอ",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "ขณะนี้ Tor เชื่อมต่อไม่สำเร็จ โปรดลองอีกครั้ง",
   "recoverbullDecryptVault": "ถอดรหัส",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault ประสบความสําเร็จ",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "ยืนยัน",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "เชื่อมต่อกับเซิร์ฟเวอร์ที่สําคัญ โปรดลองอีกครั้ง!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "ข้อควรระวัง คีย์",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "ใช้เวลาของคุณ",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,36 @@
   "recoverbullDiscardPendingBackup": "ยกเลิกและเริ่มใหม่",
   "recoverbullRecoveryIncompleteTitle": "ยังไม่ได้สร้างกระเป๋าเงิน",
   "recoverbullRecoveryIncompleteDescription": "นำเข้าข้อมูลสำรองแล้ว แต่สร้างกระเป๋าเงินไม่สำเร็จ ลองอีกครั้งเพื่อกู้คืนให้เสร็จ",
-  "recoverbullServerStep": "เซิร์ฟเวอร์"
+  "recoverbullServerStep": "เซิร์ฟเวอร์",
+  "recoverbullStepVaultKey": "คีย์ Vault",
+  "recoverbullStepEncryptedVault": "Vault ที่เข้ารหัส",
+  "recoverbullStepVaultSaved": "บันทึก Vault แล้ว",
+  "recoverbullStepEncryptionKey": "คีย์เข้ารหัส",
+  "recoverbullStepVaultKeyEncrypted": "เข้ารหัสคีย์ Vault แล้ว",
+  "recoverbullStepVaultKeySaved": "บันทึกคีย์ Vault แล้ว",
+  "recoverbullStepVaultKeyFetched": "ดึงคีย์ Vault แล้ว",
+  "recoverbullStepVaultKeyDecrypted": "ถอดรหัสคีย์ Vault แล้ว",
+  "recoverbullStepVaultFetched": "ดึง Vault แล้ว",
+  "recoverbullStepVaultDecrypted": "ถอดรหัส Vault แล้ว",
+  "recoverbullStepWalletRecovered": "กู้คืนกระเป๋าแล้ว",
+  "recoverbullStepBackupVerified": "ตรวจสอบข้อมูลสำรองแล้ว",
+  "recoverbullStepSavingVault": "กำลังบันทึก Vault",
+  "recoverbullStepSavingVaultKey": "กำลังบันทึกคีย์ Vault",
+  "recoverbullStepFetchingVaultKey": "กำลังดึงคีย์ Vault",
+  "recoverbullStepFetchingVault": "กำลังดึง Vault",
+  "recoverbullStepRecoveringWallet": "กำลังกู้คืนกระเป๋า",
+  "recoverbullStepVerifying": "กำลังตรวจสอบ",
+  "recoverbullStepVaultKeyDescription": "คีย์ Vault ถูกสร้างจากวลีกู้คืนของคุณ",
+  "recoverbullStepEncryptedVaultDescription": "คีย์ Vault เข้ารหัสวลีกู้คืนของคุณ นี่คือ Vault ที่เข้ารหัสของคุณ",
+  "recoverbullStepVaultSavedDescription": "Vault ที่เข้ารหัสของคุณถูกบันทึกไว้ที่ตำแหน่งจัดเก็บของคุณ",
+  "recoverbullStepEncryptionKeyDescription": "คีย์เข้ารหัสถูกสร้างจากรหัสผ่านของคุณ",
+  "recoverbullStepVaultKeyEncryptedDescription": "คีย์เข้ารหัสจะเข้ารหัสคีย์ Vault ของคุณ และจะไม่ถูกจัดเก็บไว้",
+  "recoverbullStepVaultKeySavedDescription": "คีย์ Vault ที่เข้ารหัสของคุณถูกบันทึกไว้บนเซิร์ฟเวอร์คีย์ของ RecoverBull",
+  "recoverbullStepVaultKeyFetchedDescription": "คีย์ Vault ที่เข้ารหัสของคุณถูกส่งกลับจากเซิร์ฟเวอร์คีย์ของ RecoverBull",
+  "recoverbullStepVaultKeyDecryptedDescription": "คีย์เข้ารหัสถอดรหัสคีย์ Vault ของคุณ",
+  "recoverbullStepVaultFetchedDescription": "Vault ที่เข้ารหัสของคุณถูกส่งกลับจากตำแหน่งจัดเก็บของคุณ",
+  "recoverbullStepVaultDecryptedDescription": "คีย์ Vault ถอดรหัส Vault ของคุณ ซึ่งก็คือวลีกู้คืนของคุณ",
+  "recoverbullStepWalletRecoveredDescription": "กระเป๋าของคุณถูกกู้คืนจากวลีกู้คืนของคุณ",
+  "recoverbullStepBackupVerifiedDescription": "กำลังตรวจสอบว่าวลีกู้คืนนี้เป็นของกระเป๋าของคุณ ไม่มีการนำเข้าสิ่งใด",
+  "recoverbullTitle": "RecoverBull"
 }

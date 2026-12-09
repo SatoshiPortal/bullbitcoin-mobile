@@ -25,10 +25,6 @@
   "@recoverbullPasswordTooShort": {
     "description": "Validation error for passwords under minimum length"
   },
-  "recoverbullFetchingVaultKey": "Čeština Čeština",
-  "@recoverbullFetchingVaultKey": {
-    "description": "Screen title while fetching vault key from server"
-  },
   "recoverbullSecureBackup": "Bezpečné zálohování",
   "@recoverbullSecureBackup": {
     "description": "Screen title for backup security setup"
@@ -207,10 +203,6 @@
   "@recoverbullErrorVaultNotSet": {
     "description": "Error when attempting operation without selected vault"
   },
-  "recoverbullCreatingVault": "Vytvoření šifrování Čeština",
-  "@recoverbullCreatingVault": {
-    "description": "Screen title while vault is being created"
-  },
   "recoverbullTorCantStart": "Tor se nyní nedokázal připojit. Zkuste to prosím znovu.",
   "recoverbullDecryptVault": "Decrypt klenba",
   "@recoverbullDecryptVault": {
@@ -306,10 +298,6 @@
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
   },
-  "recoverbullVaultCreatedSuccess": "Vault vytvořil úspěšně",
-  "@recoverbullVaultCreatedSuccess": {
-    "description": "Success message after vault creation"
-  },
   "recoverbullConfirm": "Potvrdit",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -356,10 +344,6 @@
   "recoverbullErrorConnectionFailed": "Spojení k cílovému serveru. Prosím, zkuste to znovu!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullFetchVaultKey": "Čeština Čeština",
-  "@recoverbullFetchVaultKey": {
-    "description": "Screen title for vault key fetch screen"
   },
   "recoverbullSelectTakeYourTime": "Udělejte si čas",
   "@recoverbullSelectTakeYourTime": {
@@ -610,5 +594,36 @@
   "recoverbullDiscardPendingBackup": "Zahodit a začít znovu",
   "recoverbullRecoveryIncompleteTitle": "Peněženky zatím nebyly vytvořeny",
   "recoverbullRecoveryIncompleteDescription": "Záloha byla importována, ale její peněženky se nepodařilo vytvořit. Zkuste to znovu a dokončete obnovu.",
-  "recoverbullServerStep": "Server"
+  "recoverbullServerStep": "Server",
+  "recoverbullStepVaultKey": "Klíč trezoru",
+  "recoverbullStepEncryptedVault": "Šifrovaný trezor",
+  "recoverbullStepVaultSaved": "Trezor uložen",
+  "recoverbullStepEncryptionKey": "Šifrovací klíč",
+  "recoverbullStepVaultKeyEncrypted": "Klíč trezoru zašifrován",
+  "recoverbullStepVaultKeySaved": "Klíč trezoru uložen",
+  "recoverbullStepVaultKeyFetched": "Klíč trezoru načten",
+  "recoverbullStepVaultKeyDecrypted": "Klíč trezoru dešifrován",
+  "recoverbullStepVaultFetched": "Trezor načten",
+  "recoverbullStepVaultDecrypted": "Trezor dešifrován",
+  "recoverbullStepWalletRecovered": "Peněženka obnovena",
+  "recoverbullStepBackupVerified": "Záloha ověřena",
+  "recoverbullStepSavingVault": "Ukládání trezoru",
+  "recoverbullStepSavingVaultKey": "Ukládání klíče trezoru",
+  "recoverbullStepFetchingVaultKey": "Načítání klíče trezoru",
+  "recoverbullStepFetchingVault": "Načítání trezoru",
+  "recoverbullStepRecoveringWallet": "Obnova peněženky",
+  "recoverbullStepVerifying": "Ověřování",
+  "recoverbullStepVaultKeyDescription": "Klíč trezoru se odvozuje z vaší obnovovací fráze.",
+  "recoverbullStepEncryptedVaultDescription": "Klíč trezoru šifruje vaši obnovovací frázi. To je váš šifrovaný trezor.",
+  "recoverbullStepVaultSavedDescription": "Váš šifrovaný trezor se uloží do vašeho úložiště.",
+  "recoverbullStepEncryptionKeyDescription": "Šifrovací klíč se odvozuje z vašeho hesla.",
+  "recoverbullStepVaultKeyEncryptedDescription": "Šifrovací klíč šifruje váš klíč trezoru. Nikdy se neukládá.",
+  "recoverbullStepVaultKeySavedDescription": "Váš šifrovaný klíč trezoru se uloží na klíčový server RecoverBull.",
+  "recoverbullStepVaultKeyFetchedDescription": "Váš šifrovaný klíč trezoru se vrací z klíčového serveru RecoverBull.",
+  "recoverbullStepVaultKeyDecryptedDescription": "Šifrovací klíč dešifruje váš klíč trezoru.",
+  "recoverbullStepVaultFetchedDescription": "Váš šifrovaný trezor se vrací z vašeho úložiště.",
+  "recoverbullStepVaultDecryptedDescription": "Klíč trezoru dešifruje váš trezor: vaši obnovovací frázi.",
+  "recoverbullStepWalletRecoveredDescription": "Vaše peněženka se obnoví z vaší obnovovací fráze.",
+  "recoverbullStepBackupVerifiedDescription": "Ověřuje se, že tato obnovovací fráze patří vaší peněžence. Nic se neimportuje.",
+  "recoverbullTitle": "RecoverBull"
 }

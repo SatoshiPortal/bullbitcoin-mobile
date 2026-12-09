@@ -1,4 +1,5 @@
-import 'package:primitives/primitives.dart' show BitcoinUnit, NetworkEnv;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, NetworkEnv;
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -7,21 +8,29 @@ import 'package:bull_tor/tor.dart';
 part 'settings_entity.freezed.dart';
 
 enum Environment {
-  mainnet,
-  testnet,
-  regtest;
+  mainnet(
+    networkEnv: NetworkEnv.mainnet,
+    bitcoinNetwork: BitcoinNetwork.mainnet,
+  ),
+  testnet(
+    networkEnv: NetworkEnv.testnet,
+    bitcoinNetwork: BitcoinNetwork.testnet,
+  ),
+  regtest(
+    networkEnv: NetworkEnv.regtest,
+    bitcoinNetwork: BitcoinNetwork.regtest,
+  );
+
+  const Environment({required this.networkEnv, required this.bitcoinNetwork});
+
+  final NetworkEnv networkEnv;
+  final BitcoinNetwork bitcoinNetwork;
 
   factory Environment.fromName(String name) {
     return Environment.values.firstWhere(
       (environment) => environment.name == name,
     );
   }
-
-  NetworkEnv get networkEnv => switch (this) {
-    Environment.mainnet => NetworkEnv.mainnet,
-    Environment.testnet => NetworkEnv.testnet,
-    Environment.regtest => NetworkEnv.regtest,
-  };
 
   bool get isMainnet => this == Environment.mainnet;
 
