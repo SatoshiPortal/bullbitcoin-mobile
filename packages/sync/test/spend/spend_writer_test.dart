@@ -1509,7 +1509,7 @@ void main() {
         ),
       );
       expect(receipt.durable, isFalse);
-      expect(revisions.record(bitcoin.key)?.intent, isNull);
+      expect(revisions.record(bitcoin.key)?.intent, WriteIntent.broadcast);
       expect(revisions.record(bitcoin.key)?.needsSync, isFalse);
       natives.persistFailure = null;
       db.execute('DROP TRIGGER fail_needs_sync');
@@ -1763,7 +1763,20 @@ final class _NoopWriteSessions implements NativeWriteSessions {
   Future<NativeWriteSession> open(
     PublicWalletDescriptor descriptor, {
     required bool create,
-  }) => throw UnimplementedError();
+  }) async => _NoopWriteSession();
+}
+
+final class _NoopWriteSession implements NativeWriteSession {
+  @override
+  Future<int> firstUnusedIndex() async => 0;
+  @override
+  Future<String> address(int index) async => '';
+  @override
+  Future<bool> isUsed(int index, String address) async => false;
+  @override
+  Future<void> revealAndPersist(int index) async {}
+  @override
+  void close() {}
 }
 
 final class _NoopSyncOperation

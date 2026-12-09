@@ -692,6 +692,13 @@ final class WriterSession {
     if (state != null) reader.publish(state);
   }
 
+  /// Atomically removes an unpersisted local broadcast for [txid], clears the
+  /// broadcast intent back to [previous], and publishes the restored state.
+  void cancelBroadcast(WalletKey key, RevisionRecord? previous, String txid) {
+    final state = revisions.cancelBroadcast(key, previous, txid);
+    if (state != null) reader.publish(state);
+  }
+
   int? highestIndex(int? left, int? right) => left == null
       ? right
       : right == null

@@ -1080,6 +1080,7 @@ final class SpendWriter implements WalletSpender {
         return _broadcastBitcoin(
           spend,
           network,
+          decoded.txid,
           decoded.inputs,
           SignedBitcoinTransaction(decoded.bytes),
         );
@@ -1093,7 +1094,13 @@ final class SpendWriter implements WalletSpender {
         } on FormatException {
           return const Err(SyncInvalidTransactionFailure());
         }
-        return _broadcastBitcoin(spend, network, decoded.inputs, transaction);
+        return _broadcastBitcoin(
+          spend,
+          network,
+          decoded.txid,
+          decoded.inputs,
+          transaction,
+        );
       case (final LiquidNetwork network, final SignedPset transaction):
         return _broadcastLiquid(spend, network, transaction);
       case _:
@@ -1104,6 +1111,7 @@ final class SpendWriter implements WalletSpender {
   Future<Result<SpendReceipt, SyncFailure>> _broadcastBitcoin(
     SignedSpend spend,
     BitcoinNetwork network,
+    String localTxid,
     List<Outpoint> inputs,
     SignedBitcoinTransaction transaction,
   ) => _trackRequest(
@@ -1148,31 +1156,41 @@ final class SpendWriter implements WalletSpender {
           if (policy.check(inputs, exempt: policy.owned) case final hit?) {
             return Err<SpendReceipt, SyncFailure>(hit);
           }
-          _revisions.begin(key, WriteIntent.broadcast);
-          final Result<String, SyncFailure> sent;
-          try {
-            sent = await _send(transaction, network);
-          } on Exception catch (error) {
+          final broadcastStartedAt =
+              clock.now().millisecondsSinceEpoch ~/
+              Duration.millisecondsPerSecond;
+          _revisions.beginBroadcast(key, localTxid, broadcastStartedAt);
+
+          void finishBroadcastUncertain() {
             try {
               _session.finish(key, needsSync: true);
             } on Exception {
               try {
-                _session.cancelUnchanged(key, record);
-              } on Exception {
-                // Leave intent for reconciliation if revisions.sqlite is unavailable.
-              }
-              try {
                 _revisions.markNeedsSync(key);
+                if (_revisions.record(key)?.state case final state?) {
+                  _session.reader.publish(state);
+                }
               } on Exception {
                 _unpersistedBroadcasts.add(key);
               }
             }
+          }
+
+          final Result<String, SyncFailure> sent;
+          try {
+            sent = await _send(transaction, network);
+          } on Exception catch (error) {
+            finishBroadcastUncertain();
             return Err<SpendReceipt, SyncFailure>(
               WriterSession.mapFailure(error),
             );
           }
           if (sent case Err(:final failure)) {
-            _session.cancelUnchanged(key, record);
+            if (failure is SyncOutcomeUnknownFailure) {
+              finishBroadcastUncertain();
+            } else {
+              _session.cancelBroadcast(key, record, localTxid);
+            }
             return Err<SpendReceipt, SyncFailure>(failure);
           }
           final txid = (sent as Ok<String, SyncFailure>).value;
@@ -1212,6 +1230,9 @@ final class SpendWriter implements WalletSpender {
               nowEpochSeconds,
               persisted: true,
             );
+            if (txid.toLowerCase() != localTxid.toLowerCase()) {
+              _revisions.removeLocalBroadcast(key, localTxid);
+            }
             if (spend.replacing case final replacingTxid?) {
               _revisions.removeLocalBroadcast(key, replacingTxid);
             }
@@ -1219,30 +1240,22 @@ final class SpendWriter implements WalletSpender {
             durable = true;
             log.fine('Bitcoin accepted spend recorded');
           } on Exception {
-            try {
-              _revisions.recordLocalBroadcast(
-                key,
-                txid,
-                nowEpochSeconds,
-                persisted: false,
-              );
-            } on Exception {
-              // Continue marking needsSync even if local_broadcasts insert fails.
-            }
-            try {
-              _session.finish(key, needsSync: true);
-            } on Exception {
+            if (RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(txid)) {
               try {
-                _session.cancelUnchanged(key, record);
+                _revisions.recordLocalBroadcast(
+                  key,
+                  txid,
+                  nowEpochSeconds,
+                  persisted: false,
+                );
+                if (txid.toLowerCase() != localTxid.toLowerCase()) {
+                  _revisions.removeLocalBroadcast(key, localTxid);
+                }
               } on Exception {
-                // Leave intent for reconciliation if revisions.sqlite is unavailable.
-              }
-              try {
-                _revisions.markNeedsSync(key);
-              } on Exception {
-                _unpersistedBroadcasts.add(key);
+                // Keep pre-recorded unpersisted local broadcast if update fails.
               }
             }
+            finishBroadcastUncertain();
             log.warning(
               'Bitcoin accepted spend recording pending category=storage',
             );

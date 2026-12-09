@@ -623,7 +623,8 @@ void main() {
     expect(receiptB.durable, isFalse);
     db.execute('DROP TRIGGER fail_needs_sync');
     expect(revisions.record(key)?.needsSync, isFalse);
-    expect(revisions.record(key)?.intent, isNull);
+    // WriteIntent.broadcast remains intact on disk when both finish and markNeedsSync fail.
+    expect(revisions.record(key)?.intent, WriteIntent.broadcast);
 
     expect(
       err(await stores.spend.check(key, await currentGeneration())),
@@ -821,9 +822,28 @@ void main() {
     );
     addTearDown(revisions.close);
 
-    // Simulate a crash mid-broadcast after begin(WriteIntent.broadcast).
-    revisions.begin(key, WriteIntent.broadcast);
+    final spend = ok(
+      await stores.spend.build(
+        key,
+        await currentGeneration(),
+        BitcoinSpendRequest(
+          recipients: [SpendRecipient(_recipient, amountSat: 15000)],
+          fee: SpendFeeRate(500),
+        ),
+      ),
+    );
+    final signed = signWithVector(spend.encoded);
+    final decoded = decodeBitcoinPsbt(signed);
+    final nowEpochSeconds =
+        DateTime.now().toUtc().millisecondsSinceEpoch ~/
+        Duration.millisecondsPerSecond;
+
+    // Simulate a crash mid-broadcast after beginBroadcast().
+    revisions.beginBroadcast(key, decoded.txid, nowEpochSeconds);
     expect(revisions.record(key)?.intent, WriteIntent.broadcast);
+    expect(revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0), {
+      decoded.txid,
+    });
 
     // Health check blocks while the interrupted broadcast intent is pending.
     expect(
@@ -862,9 +882,41 @@ void main() {
       ),
     );
 
-    // Whole-wallet sync reconciles and unblocks spends.
+    // Whole-wallet sync omitting txid within grace window keeps needsSync == true.
+    await fixture.exposeBroadcasts(false);
+    ok(await foregroundSync(dir.path, connections).execute(descriptor));
+    expect(revisions.record(key)?.needsSync, isTrue);
+    expect(
+      err(await stores.spend.check(key, await currentGeneration())),
+      isA<SyncSpendBlockedFailure>().having(
+        (f) => f.needsSync,
+        'needsSync',
+        isTrue,
+      ),
+    );
+
+    // Once Electrum lists txid, whole-wallet sync clears needsSync and unblocks spends.
+    await fixture.exposeBroadcasts(true);
+    final relayClient = bdk.ElectrumClient(
+      url: fixture.url,
+      socks5: null,
+      timeout: 5,
+      retry: 0,
+      validateDomain: false,
+    );
+    final relayTx = bdk.Transaction(transactionBytes: decoded.bytes);
+    try {
+      relayClient.transactionBroadcast(tx: relayTx).dispose();
+    } finally {
+      relayTx.dispose();
+      relayClient.dispose();
+    }
     ok(await foregroundSync(dir.path, connections).execute(descriptor));
     expect(revisions.record(key)?.needsSync, isFalse);
+    expect(
+      revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0),
+      isEmpty,
+    );
     ok(await stores.spend.check(key, await currentGeneration()));
   });
 
@@ -1047,6 +1099,151 @@ void main() {
     expect(receipt.durable, isTrue);
     expect(hasTx(receipt.txid), isTrue);
   });
+
+  test('10. SyncOutcomeUnknownFailure keeps needsSync and unpersisted local_broadcast while definite refusal cancels cleanly', () async {
+    await seedWallet();
+    final key = descriptor.key;
+    final revisions = RevisionStoreDatasource.openExisting(
+      revisionStorePath(dir.path),
+    );
+    addTearDown(revisions.close);
+
+    // Definite non-broadcast failure calls cancelBroadcast and removes local_broadcasts.
+    final spendDefinite = ok(
+      await stores.spend.build(
+        key,
+        await currentGeneration(),
+        BitcoinSpendRequest(
+          recipients: [SpendRecipient(_recipient, amountSat: 15000)],
+          fee: SpendFeeRate(500),
+        ),
+      ),
+    );
+    final signedDefinite = signWithVector(spendDefinite.encoded);
+    transport.reply = const Err(SyncConnectionFailure());
+    expect(
+      err(
+        await stores.spend.broadcast(
+          spendDefinite.signed(SignedPsbt(signedDefinite)),
+        ),
+      ),
+      isA<SyncConnectionFailure>(),
+    );
+    transport.reply = null;
+    expect(revisions.record(key)?.needsSync, isFalse);
+    expect(revisions.record(key)?.intent, isNull);
+    expect(
+      revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0),
+      isEmpty,
+    );
+    ok(await stores.spend.check(key, await currentGeneration()));
+
+    // Ambiguous SyncOutcomeUnknownFailure keeps (txid, persisted: false) and sets needsSync = true.
+    final signedUnknown = signWithVector(spendDefinite.encoded);
+    final decodedUnknown = decodeBitcoinPsbt(signedUnknown);
+    transport.reply = const Err(SyncOutcomeUnknownFailure());
+    expect(
+      err(
+        await stores.spend.broadcast(
+          spendDefinite.signed(SignedPsbt(signedUnknown)),
+        ),
+      ),
+      isA<SyncOutcomeUnknownFailure>(),
+    );
+    transport.reply = null;
+    final afterUnknown = revisions.record(key);
+    expect(afterUnknown?.intent, isNull);
+    expect(afterUnknown?.needsSync, isTrue);
+    expect(revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0), {
+      decodedUnknown.txid,
+    });
+    expect(
+      err(await stores.spend.check(key, await currentGeneration())),
+      isA<SyncSpendBlockedFailure>().having(
+        (f) => f.needsSync,
+        'needsSync',
+        isTrue,
+      ),
+    );
+
+    // Whole-wallet sync omitting txid keeps needsSync == true; observing it settles.
+    await fixture.exposeBroadcasts(false);
+    ok(await foregroundSync(dir.path, connections).execute(descriptor));
+    expect(revisions.record(key)?.needsSync, isTrue);
+
+    await fixture.exposeBroadcasts(true);
+    final relayClient = bdk.ElectrumClient(
+      url: fixture.url,
+      socks5: null,
+      timeout: 5,
+      retry: 0,
+      validateDomain: false,
+    );
+    final relayTx = bdk.Transaction(transactionBytes: decodedUnknown.bytes);
+    try {
+      relayClient.transactionBroadcast(tx: relayTx).dispose();
+    } finally {
+      relayTx.dispose();
+      relayClient.dispose();
+    }
+    ok(await foregroundSync(dir.path, connections).execute(descriptor));
+    expect(revisions.record(key)?.needsSync, isFalse);
+    expect(
+      revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0),
+      isEmpty,
+    );
+    ok(await stores.spend.check(key, await currentGeneration()));
+  });
+
+  test('11. markNeedsSync atomically clears WriteIntent.broadcast, sets needsSync, and advances revision', () async {
+    await seedWallet();
+    final key = descriptor.key;
+    final revisions = RevisionStoreDatasource.openExisting(
+      revisionStorePath(dir.path),
+    );
+    addTearDown(revisions.close);
+
+    final spend = ok(
+      await stores.spend.build(
+        key,
+        await currentGeneration(),
+        BitcoinSpendRequest(
+          recipients: [SpendRecipient(_recipient, amountSat: 15000)],
+          fee: SpendFeeRate(500),
+        ),
+      ),
+    );
+    final signed = signWithVector(spend.encoded);
+    final decoded = decodeBitcoinPsbt(signed);
+    final beforeRev = revisions.record(key)!.state.stamp.revision;
+
+    // Make finish(needsSync: true) fail on initialized_schema while allowing markNeedsSync's UPDATE.
+    final db = sqlite3.open(revisionStorePath(dir.path));
+    addTearDown(db.close);
+    db.execute(
+      'CREATE TRIGGER fail_finish_broadcast BEFORE UPDATE OF initialized_schema ON revisions '
+      "WHEN OLD.intent = 'broadcast' AND NEW.needs_sync = 1 BEGIN SELECT RAISE(ABORT, 'finish failed'); END",
+    );
+    transport.during = () {
+      transport.during = null;
+      sessions.failNextPersist = true;
+    };
+    final receipt = ok(
+      await stores.spend.broadcast(spend.signed(SignedPsbt(signed))),
+    );
+    db.execute('DROP TRIGGER fail_finish_broadcast');
+    expect(receipt.durable, isFalse);
+    expect(receipt.txid, decoded.txid);
+
+    final after = revisions.record(key);
+    expect(after?.intent, isNull);
+    expect(after?.state.lifecycle, WalletLifecycle.active);
+    expect(after?.needsSync, isTrue);
+    expect(after?.state.stamp.revision, beforeRev + 1);
+    expect(revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0), {
+      decoded.txid,
+    });
+  });
 }
 
 final class _TestSpendSessions implements NativeSpendSessions {
@@ -1193,6 +1390,7 @@ final class _ProbeDetachedOp implements WriterDetachedSyncOperation {
 final class _Transport {
   final sent = <SignedTransaction>[];
   void Function()? during;
+  Result<String, SyncFailure>? reply;
 
   Future<Result<String, SyncFailure>> send(
     SignedTransaction transaction,
@@ -1200,6 +1398,7 @@ final class _Transport {
   ) async {
     sent.add(transaction);
     during?.call();
+    if (reply case final fixed?) return fixed;
     return switch (transaction) {
       SignedBitcoinTransaction(:final bytes) => Ok(
         decodeBitcoinTransaction(bytes).txid,

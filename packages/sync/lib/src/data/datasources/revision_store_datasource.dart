@@ -189,6 +189,27 @@ final class RevisionStoreDatasource {
     onPendingWrite?.call(key);
   }
 
+  /// Atomically reserves [WriteIntent.broadcast] and records [txid] as an
+  /// unpersisted (`persisted = 0`) local broadcast before network relay.
+  @internal
+  void beginBroadcast(WalletKey key, String txid, int broadcastAtEpochSeconds) {
+    _db.execute('BEGIN IMMEDIATE');
+    try {
+      _reserveIntent(key, WriteIntent.broadcast);
+      recordLocalBroadcast(
+        key,
+        txid,
+        broadcastAtEpochSeconds,
+        persisted: false,
+      );
+      _db.execute('COMMIT');
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+    onPendingWrite?.call(key);
+  }
+
   /// Reserves a sync intent while the caller still owns the wallet lease.
   /// Distinct wallets can contend on the shared revision database. Retry only
   /// a failed autocommit INSERT, before publishing or entering native apply.
@@ -355,6 +376,30 @@ final class RevisionStoreDatasource {
     return null;
   }
 
+  /// Atomically removes an unpersisted (`persisted = 0`) local broadcast entry
+  /// for [txid] and cancels [WriteIntent.broadcast] back to [previous].
+  @internal
+  WalletRevisionState? cancelBroadcast(
+    WalletKey key,
+    RevisionRecord? previous,
+    String txid,
+  ) {
+    _db.execute('BEGIN IMMEDIATE');
+    try {
+      _db.execute(
+        'DELETE FROM local_broadcasts '
+        'WHERE wallet = ? AND network = ? AND txid = ? AND persisted = 0',
+        [key.id, _network(key), txid.toLowerCase()],
+      );
+      final state = cancelUnchanged(key, previous);
+      _db.execute('COMMIT');
+      return state;
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
+
   @internal
   WalletRevisionState finish(
     WalletKey key, {
@@ -426,14 +471,16 @@ final class RevisionStoreDatasource {
     return state;
   }
 
-  /// Marks [key] as needing sync reconciliation before the next Bitcoin spend
-  /// and advances its revision so concurrent detached syncs refetch.
+  /// Atomically clears any pending intent, marks [key] as active and
+  /// `needs_sync = 1`, and advances its revision so concurrent detached syncs
+  /// refetch.
   @internal
   void markNeedsSync(WalletKey key) {
     _db.execute(
-      'UPDATE revisions SET revision = revision + 1, needs_sync = 1 '
+      'UPDATE revisions SET lifecycle = ?, intent = NULL, candidate = NULL, '
+      'needs_sync = 1, revision = revision + 1 '
       'WHERE wallet = ? AND network = ?',
-      [key.id, _network(key)],
+      [WalletLifecycle.active.name, key.id, _network(key)],
     );
   }
 
