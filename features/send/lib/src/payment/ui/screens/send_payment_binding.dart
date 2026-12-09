@@ -938,11 +938,16 @@ final class _SendPaymentSession {
     ].where((part) => part.isNotEmpty).join(' · ');
   }
 
-  Widget review(BuildContext context, SendState state) {
+  Widget review(
+    BuildContext context,
+    SendState state, {
+    bool awaitingSwapFallback = false,
+  }) {
     final sats = state.reviewedAmountSat;
     final fee = state.absoluteFees;
     final entered = state.confirmedConversion;
     final quoteTime = entered?.quotedAt.toLocal();
+    final sending = state.isSending || awaitingSwapFallback;
     return SendPaymentReview(
       title: context.loc.sendTitle,
       stepLabels: steps(context),
@@ -1037,26 +1042,28 @@ final class _SendPaymentSession {
               ],
             )
           : null,
-      confirmLabel: state.isSending
-          ? context.loc.sendSending
-          : context.loc.sendConfirm,
-      confirming: state.isSending,
+      confirmLabel: sending ? context.loc.sendSending : context.loc.sendConfirm,
+      confirming: sending,
       onBack: () => _backWithinSend(context),
-      onNote: () async {
-        // The note belongs to the payment this send is broadcasting.
-        if (cubit.state.step == SendStep.sending) return;
-        final note = await LabelEditor.label(
-          context,
-          title: context.loc.transactionNoteAddTitle,
-          initialValue: state.label.isEmpty ? null : state.label,
-          hint: context.loc.transactionNoteHint,
-          suggestionsFuture: cubit.fetchDistinctLabels(),
-          // The note is optional: saving it empty removes it.
-          allowEmpty: true,
-        );
-        if (!_disposed && note != null) cubit.noteChanged(note);
-      },
-      onConfirm: fee == null || state.disableConfirmSend ? null : confirm,
+      onNote: state.step == SendStep.sending || awaitingSwapFallback
+          ? null
+          : () async {
+              // The note belongs to the payment this send is broadcasting.
+              if (cubit.state.step == SendStep.sending) return;
+              final note = await LabelEditor.label(
+                context,
+                title: context.loc.transactionNoteAddTitle,
+                initialValue: state.label.isEmpty ? null : state.label,
+                hint: context.loc.transactionNoteHint,
+                suggestionsFuture: cubit.fetchDistinctLabels(),
+                // The note is optional: saving it empty removes it.
+                allowEmpty: true,
+              );
+              if (!_disposed && note != null) cubit.noteChanged(note);
+            },
+      onConfirm: fee == null || sending || state.disableConfirmSend
+          ? null
+          : confirm,
     );
   }
 }
