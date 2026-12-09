@@ -75,6 +75,48 @@ void main() {
       expect(_swapRows([tx]), [tx]);
     });
 
+    test('includes a completed Exchange swap from Lightning', () {
+      final tx = Transaction(
+        orderSwap: _orderSwap(
+          status: OrderSwapLocalStatus.completed,
+          inNetwork: OrderSwapNetwork.lightning,
+        ),
+      );
+      expect(_swapRows([tx]), [tx]);
+    });
+
+    test('includes a Lightning swap joined to its wallet transaction', () {
+      final tx = Transaction(
+        walletTransaction: const WalletTransaction(
+          walletId: 'wallet-1',
+          network: BitcoinNetwork.mainnet,
+          direction: WalletTransactionDirection.outgoing,
+          status: WalletTransactionStatus.confirmed,
+          txId: 'lockup',
+          amountSat: 1000,
+          feeSat: 100,
+          vsize: 150,
+          inputs: [],
+          outputs: [],
+          isRbf: false,
+        ),
+        swap: Swap.lnSend(
+          id: 'joined',
+          keyIndex: 0,
+          type: SwapType.bitcoinToLightning,
+          status: SwapStatus.completed,
+          network: BitcoinNetwork.mainnet,
+          creationTime: timestamp,
+          sendWalletId: 'wallet-1',
+          invoice: 'test-invoice',
+          paymentAddress: 'test-address',
+          paymentAmount: 1000,
+          sendTxid: 'lockup',
+        ),
+      );
+      expect(_swapRows([tx]), [tx]);
+    });
+
     test('keeps internal chain swaps, not transfers, orders or Payjoins', () {
       final chain = Swap.chain(
         id: 'internal',
@@ -151,7 +193,7 @@ void main() {
       OrderSwapLocalStatus.failed,
       OrderSwapLocalStatus.expired,
     ]) {
-      test('excludes an unfunded $status Exchange Lightning swap', () {
+      test('excludes an unfunded ${status.name} Exchange Lightning swap', () {
         final tx = Transaction(
           orderSwap: _orderSwap(
             status: status,
@@ -166,7 +208,7 @@ void main() {
 
   for (final status in [SwapStatus.failed, SwapStatus.expired]) {
     for (final evidence in ['none', 'send', 'receive', 'refund']) {
-      test('legacy $status history with $evidence evidence', () {
+      test('legacy ${status.name} history with $evidence evidence', () {
         final swap = Swap.chain(
           id: 'legacy',
           keyIndex: 0,
@@ -355,15 +397,20 @@ OrderSwapRecord _orderSwap({
   final createdAt = DateTime.utc(2026, 8, 6);
   return OrderSwapRecord(
     localId: 'local-1',
-    purpose: outNetwork == OrderSwapNetwork.lightning
-        ? OrderSwapPurpose.sendLightning
-        : OrderSwapPurpose.sendCrossChain,
+    purpose: switch ((inNetwork, outNetwork)) {
+      (OrderSwapNetwork.lightning, _) => OrderSwapPurpose.receiveLightning,
+      (_, OrderSwapNetwork.lightning) => OrderSwapPurpose.sendLightning,
+      _ => OrderSwapPurpose.sendCrossChain,
+    },
     network: _routeNetwork(inNetwork, outNetwork),
     inNetwork: inNetwork,
     outNetwork: outNetwork,
     isInAmountFixed: false,
     requestedAmountSat: BigInt.from(120000),
-    sourceWalletId: 'wallet-1',
+    sourceWalletId: inNetwork == OrderSwapNetwork.lightning ? null : 'wallet-1',
+    destinationWalletId: inNetwork == OrderSwapNetwork.lightning
+        ? 'wallet-1'
+        : null,
     destination: 'destination',
     fallback: 'fallback',
     order: OrderSwap(
@@ -375,7 +422,11 @@ OrderSwapRecord _orderSwap({
       payoutAmountSat: BigInt.from(120000),
       payinCurrency: 'BTC',
       payoutCurrency: outNetwork == OrderSwapNetwork.liquid ? 'LBTC' : 'BTC',
-      payinMethod: 'Bitcoin On-Chain',
+      payinMethod: switch (inNetwork) {
+        OrderSwapNetwork.bitcoin => 'Bitcoin On-Chain',
+        OrderSwapNetwork.liquid => 'Liquid Network',
+        OrderSwapNetwork.lightning => 'Lightning Network',
+      },
       payoutMethod: switch (outNetwork) {
         OrderSwapNetwork.bitcoin => 'Bitcoin On-Chain',
         OrderSwapNetwork.liquid => 'Liquid Network',
