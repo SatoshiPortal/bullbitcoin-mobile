@@ -170,7 +170,7 @@ abstract class TransactionsState with _$TransactionsState {
           TransactionsFilter.all => exchangeOnly ? tx.isOrder : true,
           TransactionsFilter.send => tx.isOutgoing && !isInternalChainSwap,
           TransactionsFilter.receive => tx.isIncoming && !isInternalChainSwap,
-          TransactionsFilter.swap => tx.isChainSwap && !tx.isPayjoin,
+          TransactionsFilter.swap => tx.isSwap && !tx.isPayjoin,
           TransactionsFilter.payjoin => tx.isPayjoin && !tx.isSwap,
           TransactionsFilter.sell => tx.isSellOrder,
           TransactionsFilter.buy => tx.isBuyOrder,
