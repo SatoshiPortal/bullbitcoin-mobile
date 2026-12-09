@@ -15,6 +15,52 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
+  PreferredSizeWidget sceneHeader(BuildContext context, String title) =>
+      PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: BullTopBar(title: title, onAction: () {}),
+      );
+
+  testWidgets('a page header uses the dark scene foreground in a light app', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        home: BullPaymentTransition(
+          network: BullPaymentNetwork.bitcoin,
+          phase: BullPaymentPhase.sending,
+          status: 'Sending',
+          headerBuilder: sceneHeader,
+          onDone: () {},
+        ),
+      ),
+    );
+    final darkText = AppTheme.themeData(AppThemeType.dark)
+        .extension<BullTheme>()
+        ?.text;
+    final bar = find.byType(BullTopBar);
+    final title = find.descendant(of: bar, matching: find.text('Send'));
+    final close = find.descendant(of: bar, matching: find.byType(IconButton));
+    expect(darkText, isNotNull);
+    expect(tester.widget<Text>(title).style?.color, darkText);
+    expect(tester.widget<IconButton>(close).color, darkText);
+  });
+
+  test('a page header cannot also provide the default back button', () {
+    expect(
+      () => BullPaymentTransition(
+        network: BullPaymentNetwork.bitcoin,
+        phase: BullPaymentPhase.sending,
+        status: 'Sending',
+        headerBuilder: sceneHeader,
+        onBack: () {},
+        onDone: () {},
+      ),
+      throwsAssertionError,
+    );
+  });
+
   testWidgets('a standalone payment keeps its back arrow and inline badge', (
     tester,
   ) async {

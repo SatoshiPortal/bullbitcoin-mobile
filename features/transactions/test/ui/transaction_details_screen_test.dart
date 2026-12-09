@@ -1247,7 +1247,7 @@ void main() {
             final safe = inset
                 ? const EdgeInsets.only(top: 28, bottom: 16)
                 : EdgeInsets.zero;
-            final incoming = theme == AppThemeType.light;
+            final incoming = (size.width == 336) != inset;
             await pump(
               tester,
               size: size,
@@ -1272,6 +1272,22 @@ void main() {
               matching: find.text(incoming ? 'Receive' : 'Send'),
             );
             expect(statusTitle, findsOneWidget);
+            final darkForeground = AppTheme.themeData(AppThemeType.dark)
+                .extension<BullTheme>()
+                ?.text;
+            expect(darkForeground, isNotNull);
+            expect(
+              tester.widget<Text>(statusTitle).style?.color,
+              darkForeground,
+            );
+            expect(
+              tester
+                  .widget<IconButton>(
+                    find.descendant(of: bar, matching: find.byType(IconButton)),
+                  )
+                  .color,
+              darkForeground,
+            );
             final statusHeader = tester.getRect(bar);
             final statusTitleCenter = tester.getCenter(statusTitle);
             final statusClose = tester.getRect(close);
