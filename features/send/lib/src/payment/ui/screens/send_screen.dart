@@ -273,7 +273,9 @@ class _SendScreenState extends State<SendScreen> {
       if (mounted) {
         final state = cubit.state;
         final opened = _openDetailsWithoutTransition(state);
-        if (heldReview && !opened) setState(() {});
+        if (heldReview && !opened) {
+          setState(() => _awaitingDetails = false);
+        }
         // Finished without sending anything (a stale or abandoned build):
         // nothing is coming for the open details. A request that went out
         // reaches the network; its details keep waiting for the wallet.

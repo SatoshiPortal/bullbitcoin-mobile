@@ -1813,12 +1813,22 @@ void main() {
         when(cubit.onConfirmTransactionClicked)
             .thenAnswer((_) => confirmation.future);
         await tester.tap(find.byType(BullButton));
-        updates.add(
-          base.copyWith(step: SendStep.success, txId: 'receipt-without-link'),
-        );
+        const receipt = 'receipt-without-link';
+        final success = base.copyWith(step: SendStep.success, txId: receipt);
+        updates.add(success);
         await tester.pump();
         expect(find.byType(SendSucessScreen), findsNothing);
         confirmation.complete();
+        await tester.pump();
+        expect(opened, isEmpty);
+        expect(find.byType(SendSucessScreen), findsOneWidget);
+
+        updates.add(
+          success.copyWith(
+            lightningSwap: boltzSwap().copyWith(sendTxid: receipt),
+          ),
+        );
+        await tester.pump();
         await tester.pump();
         expect(opened, isEmpty);
         expect(find.byType(SendSucessScreen), findsOneWidget);
