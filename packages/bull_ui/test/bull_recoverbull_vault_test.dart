@@ -37,7 +37,6 @@ void main() {
       expect(timeline.terminal, VaultTerminal.none);
       play(timeline, 30, progress: .done);
       expect(timeline.terminal, VaultTerminal.success);
-      expect(timeline.playhead, closeTo(10.4, 1e-6));
     });
 
     test('create holds in the last step until done', () {
@@ -138,6 +137,19 @@ void main() {
     freezes(.create, .keyServer, 9.75, 5);
     freezes(.create, .storage, 10.7, 2, explicit: true);
 
+    test('create keyServer does not show the vault as saved', () {
+      final timeline = VaultTimeline(.create);
+      play(timeline, 30, failure: .keyServer);
+      expect(timeline.nodes, [
+        VaultNodeState.done,
+        VaultNodeState.done,
+        VaultNodeState.later,
+        VaultNodeState.done,
+        VaultNodeState.done,
+        VaultNodeState.failed,
+      ]);
+    });
+
     test('a failure keeps playing until its step, never rewinds', () {
       final timeline = VaultTimeline(.recover);
       play(timeline, 1, failure: .decrypt);
@@ -175,6 +187,7 @@ void main() {
       expect(timeline.playhead, closeTo(8.7, 1e-6));
       timeline.settle(.done, null);
       expect(timeline.terminal, VaultTerminal.success);
+      expect(timeline.playhead, closeTo(10.4, 1e-6));
       timeline.settle(.working, .wrongPassword);
       expect(timeline.terminal, VaultTerminal.failure);
     });

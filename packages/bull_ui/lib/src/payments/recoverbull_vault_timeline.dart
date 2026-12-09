@@ -77,7 +77,8 @@ enum VaultTerminal {
   failure,
 }
 
-typedef _Plan = ({int step, double at, int? mark, bool badge});
+/// [skip] is a step the failure proves never happened, drawn as not done.
+typedef _Plan = ({int step, double at, int? mark, int? skip, bool badge});
 
 /// A snapshot of what the painter draws.
 class VaultScene {
@@ -182,6 +183,7 @@ class VaultTimeline {
   bool _badge = false;
   int _mark = 0;
   bool _explicitMark = false;
+  int? _skip;
 
   VaultTimeline(this.flow) : playhead = _timing(flow).starts[_first(flow)];
 
@@ -242,12 +244,16 @@ class VaultTimeline {
           step: 5,
           at: s[5] + .65,
           mark: null,
+          // The vault is written only after the key server stored the
+          // vault key: nothing reached the storage.
+          skip: 2,
           badge: true,
         ),
         BullVaultFailure.storage => (
           step: 5,
           at: s[5] + 1.6,
           mark: 2,
+          skip: null,
           badge: false,
         ),
         _ => null,
@@ -256,17 +262,19 @@ class VaultTimeline {
     return switch (failure) {
       BullVaultFailure.wrongPassword || BullVaultFailure.keyServer
           when first == 0 =>
-        (step: 1, at: s[1] + .7, mark: null, badge: true),
+        (step: 1, at: s[1] + .7, mark: null, skip: null, badge: true),
       BullVaultFailure.rateLimited when first == 0 => (
         step: 1,
         at: s[1] + .7,
         mark: null,
+        skip: null,
         badge: false,
       ),
       BullVaultFailure.decrypt when flow != .revealKey => (
         step: 4,
         at: s[4] + .65,
         mark: null,
+        skip: null,
         badge: true,
       ),
       _ => null,
@@ -301,12 +309,14 @@ class VaultTimeline {
     terminal = goal.reach;
     since = 0;
     held = false;
+    _skip = null;
     if (goal.reach != .failure) return;
     final plan = goal.plan;
     _failure = plan == null || late ? .other : goal.failure;
     _badge = plan?.badge ?? true;
     _mark = plan == null ? stepAt(playhead) : plan.mark ?? plan.step;
     _explicitMark = plan?.mark != null;
+    _skip = plan?.skip;
   }
 
   /// Moves the scene forward by [dt] seconds.
@@ -385,6 +395,8 @@ class VaultTimeline {
       VaultTerminal.failure =>
         global == _mark
             ? .failed
+            : global == _skip
+            ? .later
             : _explicitMark || global < _mark
             ? .done
             : .later,
