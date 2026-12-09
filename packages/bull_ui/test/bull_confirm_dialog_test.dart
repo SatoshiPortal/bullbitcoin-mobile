@@ -152,7 +152,12 @@ void main() {
                     )
                     .decoration
                 as BoxDecoration;
-        expect(cancelFill.color, testBullTheme.secondary);
+        // A secondary action is drawn as an outline in the primary colour.
+        expect(cancelFill.color, testBullTheme.transparent);
+        expect(
+          (cancelFill.border as Border?)?.top.color,
+          testBullTheme.primary,
+        );
       },
     );
 

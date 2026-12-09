@@ -589,7 +589,7 @@
   "torSettingsDescNoInternetOrBlocked": "هذه الشبكة لا تملك اتصالًا بالإنترنت، أو أنها تحظر Tor.",
   "recoverbullUseSnowflake": "استخدام Snowflake",
   "recoverbullSnowflakeSlow": "قد يستغرق Snowflake عدة دقائق على شبكة مُرشَّحة. أبقِ التطبيق مفتوحًا.",
-  "torSettingsExternalProxyUnavailableDescription": "تعذّر على Bull الاتصال بوكيل SOCKS5 المُعدّ.",
+  "torSettingsExternalProxyUnavailableDescription": "تعذّر على Bitcoin Jungle الاتصال بوكيل SOCKS5 المُعدّ.",
   "recoverbullTorReady": "جاهز",
   "recoverbullDiscardPendingBackup": "تجاهل والبدء من جديد",
   "recoverbullRecoveryIncompleteTitle": "لم يتم إنشاء المحافظ بعد",

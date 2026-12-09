@@ -4,7 +4,6 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_ui/bull_ui.dart' show BullLoader;
-import 'package:gif/gif.dart';
 
 void main() {
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {
@@ -36,7 +35,10 @@ void main() {
           tester.getSize(find.byType(BullLoader)),
           const Size.square(BullLoader.smallSize),
         );
-        expect(find.byType(Gif), reducedMotion ? findsNothing : findsOneWidget);
+        expect(
+          find.byType(LinearProgressIndicator),
+          reducedMotion ? findsNothing : findsOneWidget,
+        );
         expect(
           find.byIcon(Icons.schedule),
           reducedMotion ? findsOneWidget : findsNothing,

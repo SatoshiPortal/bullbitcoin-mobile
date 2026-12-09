@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Прехвърлянето се проверява",
   "app__swapUnderReviewDescription_apple": "Това прехвърляне изисква ръчна проверка. Свържете се с поддръжката за съдействие. Ако нямате акаунт за поддръжка, трябва само да създадете такъв; KYC не се изисква.",
   "app__swapUnderReviewSupportMessage_apple": "Прехвърлянето се проверява\nID на поръчката: {orderId}\nID на заявката: {requestId}\nНомер на поръчката: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "За да използвате услугата за плащания по Lightning и прехвърляния, моля, актуализирайте мобилното приложение BULL до новата версия.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "За да използвате услугата за плащания по Lightning и прехвърляния, моля, актуализирайте мобилното приложение Bitcoin Jungle до новата версия.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Това прехвърляне не е налично.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Мнемоника за прехвърляне",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Да се изтрие ли мнемониката за прехвърляне?",

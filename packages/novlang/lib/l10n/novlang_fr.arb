@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Transfert en cours d’examen",
   "app__swapUnderReviewDescription_apple": "Ce transfert nécessite un examen manuel. Contactez le support pour obtenir de l’aide. Si vous n’avez pas de compte de support, il vous suffit d’en créer un; aucune vérification KYC n’est requise.",
   "app__swapUnderReviewSupportMessage_apple": "Transfert en cours d’examen\nID de commande : {orderId}\nID de requête : {requestId}\nNuméro de commande : {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Pour utiliser le service de paiement Lightning et de transfert, veuillez mettre à jour l’application mobile BULL vers la nouvelle version.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Pour utiliser le service de paiement Lightning et de transfert, veuillez mettre à jour l’application mobile Bitcoin Jungle vers la nouvelle version.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Ce transfert n'est pas disponible.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Mnémonique de transfert",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Supprimer le mnémonique de transfert ?",

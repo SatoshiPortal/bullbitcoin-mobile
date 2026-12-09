@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Siirto tarkistettavana",
   "app__swapUnderReviewDescription_apple": "Tämä siirto vaatii manuaalisen tarkistuksen. Ota yhteyttä tukeen saadaksesi apua. Jos sinulla ei ole tukitiliä, sinun tarvitsee vain luoda sellainen; KYC ei ole pakollinen.",
   "app__swapUnderReviewSupportMessage_apple": "Siirto tarkistettavana\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Päivitä BULL-mobiilisovellus uuteen versioon käyttääksesi Lightning-maksu- ja siirtopalvelua.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Päivitä Bitcoin Jungle-mobiilisovellus uuteen versioon käyttääksesi Lightning-maksu- ja siirtopalvelua.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Tämä siirto ei ole saatavilla.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Siirron mnemoninen lause",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Poistetaanko siirron mnemoninen lause?",

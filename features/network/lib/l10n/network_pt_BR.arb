@@ -471,7 +471,7 @@
   "statusCheckResultsMayBeOutdated": "Os resultados podem estar desatualizados",
   "torSettingsStatusNoInternetOrBlocked": "Sem internet ou rede censurada",
   "torSettingsDescNoInternetOrBlocked": "Esta rede não tem acesso à internet ou bloqueia o Tor.",
-  "torSettingsExternalProxyUnavailableDescription": "O Bull não conseguiu se conectar ao proxy SOCKS5 configurado.",
+  "torSettingsExternalProxyUnavailableDescription": "O Bitcoin Jungle não conseguiu se conectar ao proxy SOCKS5 configurado.",
   "serverEncrypted": "Criptografado",
   "serverUnencrypted": "Não criptografado"
 }

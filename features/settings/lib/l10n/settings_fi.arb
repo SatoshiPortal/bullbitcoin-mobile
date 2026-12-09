@@ -57,7 +57,7 @@
   "exchangeTestnetBasicAuthClearButton": "Tyhjennä",
   "exchangeTestnetBasicAuthSaveButton": "Tallenna",
   "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "autoswapSettingsTitle": "Automaattisen swapin asetukset",
   "doneButton": "Valmis",
@@ -77,7 +77,7 @@
   "@errorReportingProgramTitle": {
     "description": "Title for the error reporting program explanation bottom sheet"
   },
-  "errorReportingProgramDescriptionP1": "Auta parantamaan Bull Bitcoinia osallistumalla virheraportoinnin ohjelmaamme. Se auttaa meitä suoraan tekemään Bull Bitcoinista parempaa kaikille.",
+  "errorReportingProgramDescriptionP1": "Auta parantamaan Bitcoin Jungle Bitcoinia osallistumalla virheraportoinnin ohjelmaamme. Se auttaa meitä suoraan tekemään Bitcoin Jungle Bitcoinista parempaa kaikille.",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

@@ -12,7 +12,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullAdvancedOptionsLink,
         BullFadingLinearProgress,
         BullText,
-        BullTypography,
         Gap,
         BullTypographyX;
 
@@ -63,32 +62,22 @@ class OnboardingSplash extends StatelessWidget {
                         BullText(
                           context.loc.onboardingBullBitcoin,
                           style: TextStyle(
-                            fontFamily: BullTypography.brandFamily,
-                            fontSize: 54, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
+                            fontFamily: context.bullType.display.fontFamily,
+                            fontSize: 40, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
                             fontWeight: .w500,
                             color: context.appColors.onPrimaryFixed,
                             height: 1,
                           ),
                         ),
+                        const Gap(8),
                         BullText(
                           context.loc.onboardingOwnYourMoney,
                           style: TextStyle(
-                            fontFamily: BullTypography.brandFamily,
-                            fontSize: 40, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
+                            fontFamily: context.bullType.display.fontFamily,
+                            fontSize: 34, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
                             fontWeight: .w500,
-                            color: context.appColors.secondaryFixed,
+                            color: context.appColors.onTertiary,
                             height: 1,
-                          ),
-                        ),
-                        const Gap(10),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 48),
-                          child: BullText(
-                            context.loc.onboardingSplashDescription,
-                            style: context.bullType.caption,
-                            color: context.appColors.onPrimaryFixed,
-                            textAlign: .center,
-                            maxLines: 2,
                           ),
                         ),
                         const Spacer(flex: 2),
@@ -184,17 +173,12 @@ class _BG extends StatelessWidget {
           height: double.infinity,
           width: double.infinity,
         ),
-        Opacity(
-          opacity: 0.2,
-          child: Transform.rotate(
-            angle: 3.141,
-            child: Image(
-              image: background,
-              fit: .cover,
-              height: double.infinity,
-              width: double.infinity,
-            ),
-          ),
+        Image(
+          image: background,
+          fit: .cover,
+          alignment: .bottomCenter,
+          height: double.infinity,
+          width: double.infinity,
         ),
       ],
     );

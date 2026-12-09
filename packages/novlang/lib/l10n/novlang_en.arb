@@ -861,7 +861,7 @@
       }
     }
   },
-  "announcements__announcementAppUpdateRequiredDescription_apple": "To use the Lightning payment and transfer service, please update the BULL mobile app with the new version.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "To use the Lightning payment and transfer service, please update the Bitcoin Jungle mobile app with the new version.",
   "@announcements__announcementAppUpdateRequiredDescription_apple": {
     "description": "Apple (App Store) wording for the announcements catalogue key announcementAppUpdateRequiredDescription."
   },

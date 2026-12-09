@@ -7,11 +7,11 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
-  "onboardingOwnYourMoney": "مالك",
+  "onboardingOwnYourMoney": "Pura Vida",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },
@@ -23,13 +23,13 @@
   "wizardPageIndicator": "صفحة {current} / {total}",
   "wizardNextButton": "التالي",
   "wizardCustomizeTitle": "خصص تجربتك",
-  "wizardCustomizeBody": "استخدم BULL بطريقتك مع هذه الإعدادات.",
+  "wizardCustomizeBody": "استخدم Bitcoin Jungle بطريقتك مع هذه الإعدادات.",
   "wizardCustomizeDefaultCurrency": "العملة الافتراضية",
-  "wizardMissionTitle": "ادعم مهمة Bull",
+  "wizardMissionTitle": "ادعم مهمة Bitcoin Jungle",
   "wizardMissionBody1": "لمساعدتنا في تحسين برامجنا وضمان أعلى مستوى من الأمان والخصوصية وسهولة الاستخدام، يمكن لتطبيقك أن يرسل إلينا تقارير الأخطاء التي تتيح لنا اكتشاف المشكلات وإصلاحها بسرعة في التحديثات القادمة. قد تُرسَل أيضًا سجلات تشخيصية.",
   "wizardMissionBody2": "هذه السجلات مجهولة الهوية، وغير مرتبطة بعنوان IP الخاص بك، ولا تشارك أبدًا أي معلومات عن معاملاتك أو هويتك. إنها تقنية بحتة ولا تعرضك لأي مخاطر. هذا مفيد جدًا لنا ولا يكلفك شيئًا.",
   "wizardJourneyTitle": "تقدم في رحلتك",
-  "wizardJourneyBody": "إذا كنت جديدًا على محفظة BULL، فإليك بعض الميزات التي يمكنك الاستفادة منها لتحسين خصوصيتك وأمانك وتجربة الاستخدام.",
+  "wizardJourneyBody": "إذا كنت جديدًا على محفظة Bitcoin Jungle، فإليك بعض الميزات التي يمكنك الاستفادة منها لتحسين خصوصيتك وأمانك وتجربة الاستخدام.",
   "wizardJourneyTip1": "أضف رمز PIN للأمان لفتح محفظتك",
   "wizardJourneyTip2": "جرب النسخة الاحتياطية المشفرة للخزنة",
   "wizardJourneyTip3": "اتصل بعقدة Bitcoin الخاصة بك",

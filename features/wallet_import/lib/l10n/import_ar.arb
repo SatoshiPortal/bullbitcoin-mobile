@@ -257,7 +257,7 @@
   "@importQrDeviceKeystoneStep3": {
     "description": "Keystone instruction step 3"
   },
-  "importQrDeviceKeystoneStep10": "(كيستون) الآن متصل ومستعد لاستخدامه مع (بول واليت).",
+  "importQrDeviceKeystoneStep10": "(كيستون) الآن متصل ومستعد لاستخدامه مع (Bitcoin Jungle واليت).",
   "@importQrDeviceKeystoneStep10": {
     "description": "Keystone instruction step 10"
   },

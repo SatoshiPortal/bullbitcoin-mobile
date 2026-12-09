@@ -241,7 +241,7 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "jadeStep13": "کیف پول بیتکوین بول از شما می خواهد کد QR را روی جلیقه اسکن کنید. آن را اسکن کنید.",
+  "jadeStep13": "کیف پول Bitcoin Jungle از شما می خواهد کد QR را روی جلیقه اسکن کنید. آن را اسکن کنید.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -281,7 +281,7 @@
   "@jadeStep8": {
     "description": "Jade troubleshooting tip 3"
   },
-  "seedsignerStep12": "کیف پول بیت کوین بول از شما می خواهد کد QR را در SeedSigner اسکن کنید. آن را اسکن کنید.",
+  "seedsignerStep12": "کیف پول بیت کوین Bitcoin Jungle از شما می خواهد کد QR را در SeedSigner اسکن کنید. آن را اسکن کنید.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -325,11 +325,11 @@
   "@jadeStep6": {
     "description": "Jade troubleshooting tip 1"
   },
-  "kruxStep14": "کیف پول Bitcoin بول از شما می خواهد کد QR را در Krux اسکن کنید. آن را اسکن کنید.",
+  "kruxStep14": "کیف پول Bitcoin Jungle از شما می خواهد کد QR را در Krux اسکن کنید. آن را اسکن کنید.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "passportStep12": "کیف پول Bitcoin بول از شما می خواهد کد QR را در پاسپورت اسکن کنید. آن را اسکن کنید.",
+  "passportStep12": "کیف پول Bitcoin Jungle از شما می خواهد کد QR را در پاسپورت اسکن کنید. آن را اسکن کنید.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
@@ -337,11 +337,11 @@
   "@bitboxScreenEnterPasswordSubtext": {
     "description": "Subtext when waiting for password"
   },
-  "passportStep11": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
+  "passportStep11": "روی گزینه “I’m Done” در کیف پول Bitcoin Jungle کلیک کنید.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "passportStep13": "این معامله در کیف پول Bitcoin بول وارد خواهد شد.",
+  "passportStep13": "این معامله در کیف پول Bitcoin Jungle وارد خواهد شد.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -373,7 +373,7 @@
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
   },
-  "kruxStep15": "این معامله در کیف پول Bitcoin بول وارد خواهد شد.",
+  "kruxStep15": "این معامله در کیف پول Bitcoin Jungle وارد خواهد شد.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -429,11 +429,11 @@
   "@kruxStep2": {
     "description": "Krux instruction step 2"
   },
-  "kruxStep5": "کد QR نشان داده شده در کیف پول بول",
+  "kruxStep5": "کد QR نشان داده شده در کیف پول Bitcoin Jungle",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
-  "seedsignerStep11": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
+  "seedsignerStep11": "روی گزینه “I’m Done” در کیف پول Bitcoin Jungle کلیک کنید.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
@@ -453,7 +453,7 @@
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
   },
-  "seedsignerStep3": "کد QR نشان داده شده در کیف پول بول",
+  "seedsignerStep3": "کد QR نشان داده شده در کیف پول Bitcoin Jungle",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -517,7 +517,7 @@
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
   },
-  "keystoneStep13": "این معامله در کیف پول Bitcoin بول وارد خواهد شد.",
+  "keystoneStep13": "این معامله در کیف پول Bitcoin Jungle وارد خواهد شد.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -537,11 +537,11 @@
   "@bitboxActionImportWalletSuccess": {
     "description": "Success text for import wallet"
   },
-  "jadeStep14": "این معامله در کیف پول Bitcoin بول وارد خواهد شد.",
+  "jadeStep14": "این معامله در کیف پول Bitcoin Jungle وارد خواهد شد.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
-  "kruxStep13": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
+  "kruxStep13": "روی گزینه “I’m Done” در کیف پول Bitcoin Jungle کلیک کنید.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -634,7 +634,7 @@
   "@keystoneStep7": {
     "description": "Keystone troubleshooting tip 3"
   },
-  "passportStep3": "کد QR نشان داده شده در کیف پول بول",
+  "passportStep3": "کد QR نشان داده شده در کیف پول Bitcoin Jungle",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -646,7 +646,7 @@
   "@bitboxScreenTroubleshootingStep3": {
     "description": "Troubleshooting step 3"
   },
-  "keystoneStep12": "کیف پول بیتکوین بول از شما می خواهد کد QR را روی سنگ کلید اسکن کنید. آن را اسکن کنید.",
+  "keystoneStep12": "کیف پول Bitcoin Jungle از شما می خواهد کد QR را روی سنگ کلید اسکن کنید. آن را اسکن کنید.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -694,7 +694,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "کد QR نشان داده شده در کیف پول بول",
+  "keystoneStep3": "کد QR نشان داده شده در کیف پول Bitcoin Jungle",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -718,7 +718,7 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "jadeStep4": "کد QR نشان داده شده در کیف پول بول",
+  "jadeStep4": "کد QR نشان داده شده در کیف پول Bitcoin Jungle",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -795,7 +795,7 @@
   "@bitboxErrorInvalidResponse": {
     "description": "Error when BitBox returns an invalid response"
   },
-  "jadeStep12": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
+  "jadeStep12": "روی گزینه “I’m Done” در کیف پول Bitcoin Jungle کلیک کنید.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -807,7 +807,7 @@
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
   },
-  "keystoneStep11": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
+  "keystoneStep11": "روی گزینه “I’m Done” در کیف پول Bitcoin Jungle کلیک کنید.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -863,7 +863,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "این معامله در کیف پول Bitcoin بول وارد خواهد شد.",
+  "seedsignerStep13": "این معامله در کیف پول Bitcoin Jungle وارد خواهد شد.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -891,7 +891,7 @@
   "@bitboxScreenConnectDevice": {
     "description": "Main text when in initial state"
   },
-  "psbtFlowScanDeviceQr": "کیف پول بیتکوین بول از شما می خواهد کد QR روی دستگاه {device} را اسکن کنید. آن را اسکن کنید.",
+  "psbtFlowScanDeviceQr": "کیف پول Bitcoin Jungle از شما می خواهد کد QR روی دستگاه {device} را اسکن کنید. آن را اسکن کنید.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -930,15 +930,15 @@
       }
     }
   },
-  "psbtFlowTransactionImported": "این معامله در کیف پول Bitcoin بول وارد خواهد شد.",
+  "psbtFlowTransactionImported": "این معامله در کیف پول Bitcoin Jungle وارد خواهد شد.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
-  "psbtFlowScanQrShown": "کد QR نشان داده شده در کیف پول بول",
+  "psbtFlowScanQrShown": "کد QR نشان داده شده در کیف پول Bitcoin Jungle",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
-  "psbtFlowClickDone": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
+  "psbtFlowClickDone": "روی گزینه “I’m Done” در کیف پول Bitcoin Jungle کلیک کنید.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -973,7 +973,7 @@
   "psbtFlowColdcardQStep3": "روش امضای دلخواه خود را انتخاب کنید:",
   "psbtFlowColdcardQStep4": "برای کد QR:",
   "psbtFlowColdcardQStep5": "   - گزینه‌ی «Scan any QR code» را روی Coldcard Q خود انتخاب کنید",
-  "psbtFlowColdcardQStep6": "   - کد QR نمایش داده‌شده در کیف پول Bull را اسکن کنید",
+  "psbtFlowColdcardQStep6": "   - کد QR نمایش داده‌شده در کیف پول Bitcoin Jungle را اسکن کنید",
   "psbtFlowColdcardQStep7": "   - اگر در اسکن کردن مشکل داشتید:",
   "psbtFlowColdcardQStep8": "     - روشنایی صفحه‌ی دستگاه خود را افزایش دهید",
   "psbtFlowColdcardQStep9": "     - لیزر قرمز را روی کد QR بالا و پایین حرکت دهید",
@@ -985,11 +985,11 @@
   "psbtFlowColdcardQStep15": "پس از وارد شدن تراکنش در Coldcard Q، آدرس مقصد و مبلغ را بررسی کنید.",
   "psbtFlowColdcardQStep16": "برای امضای تراکنش روی Coldcard Q خود، دکمه‌ها را فشار دهید.",
   "psbtFlowColdcardQStep17": "سپس Coldcard Q یک کد QR از تراکنش امضاشده نشان می‌دهد یا انتقال از طریق NFC را آماده می‌کند.",
-  "psbtFlowColdcardQStep18": "اگر با کد QR امضا کردید، در کیف پول Bull Bitcoin روی «تمام شد» کلیک کنید.",
-  "psbtFlowColdcardQStep19": "کیف پول Bull Bitcoin از شما می‌خواهد کد QR تراکنش امضاشده را اسکن کنید یا از NFC برای دریافت آن استفاده کنید.",
+  "psbtFlowColdcardQStep18": "اگر با کد QR امضا کردید، در کیف پول Bitcoin Jungle روی «تمام شد» کلیک کنید.",
+  "psbtFlowColdcardQStep19": "کیف پول Bitcoin Jungle از شما می‌خواهد کد QR تراکنش امضاشده را اسکن کنید یا از NFC برای دریافت آن استفاده کنید.",
   "psbtFlowColdcardQStep20": "   - برای کد QR: کد QR روی Coldcard Q را اسکن کنید",
   "psbtFlowColdcardQStep21": "   - برای NFC: تلفن خود را به Coldcard Q نزدیک کنید",
-  "psbtFlowColdcardQStep22": "تراکنش امضاشده در کیف پول Bull Bitcoin وارد خواهد شد.",
+  "psbtFlowColdcardQStep22": "تراکنش امضاشده در کیف پول Bitcoin Jungle وارد خواهد شد.",
   "psbtFlowColdcardQStep23": "اکنون آماده‌ی پخش است. به‌محض کلیک روی پخش، تراکنش در شبکه‌ی Bitcoin منتشر خواهد شد.",
   "psbtFlowColdcardMk4Step1": "به دستگاه Coldcard Mk4 خود وارد شوید",
   "psbtFlowColdcardMk4Step2": "در صورت داشتن passphrase، آن را اضافه کنید (اختیاری)",
@@ -999,10 +999,10 @@
   "psbtFlowColdcardMk4Step6": "پس از وارد شدن تراکنش در Coldcard Mk4، آدرس مقصد و مبلغ را بررسی کنید.",
   "psbtFlowColdcardMk4Step7": "برای امضای تراکنش روی Coldcard Mk4 خود، دکمه‌ها را فشار دهید.",
   "psbtFlowColdcardMk4Step8": "سپس Coldcard Mk4 تراکنش امضاشده را برای انتقال از طریق NFC آماده می‌کند.",
-  "psbtFlowColdcardMk4Step9": "در کیف پول Bull Bitcoin، در صفحه‌ی پخش روی NFC بزنید.",
+  "psbtFlowColdcardMk4Step9": "در کیف پول Bitcoin Jungle، در صفحه‌ی پخش روی NFC بزنید.",
   "psbtFlowColdcardMk4Step10": "برای دریافت تراکنش امضاشده، تلفن خود را به Coldcard Mk4 نزدیک کنید.",
-  "psbtFlowColdcardMk4Step11": "تراکنش امضاشده در کیف پول Bull Bitcoin وارد خواهد شد.",
-  "psbtFlowColdcardMk4Step12": "جزئیات تراکنش را در کیف پول Bull Bitcoin بررسی کنید.",
+  "psbtFlowColdcardMk4Step11": "تراکنش امضاشده در کیف پول Bitcoin Jungle وارد خواهد شد.",
+  "psbtFlowColdcardMk4Step12": "جزئیات تراکنش را در کیف پول Bitcoin Jungle بررسی کنید.",
   "psbtFlowColdcardMk4Step13": "اکنون آماده‌ی پخش است. به‌محض کلیک روی پخش، تراکنش در شبکه‌ی Bitcoin منتشر خواهد شد.",
   "bitboxErrorBluetoothPermissionDenied": "برای اتصال به BitBox02 Nova خود به مجوز بلوتوث نیاز است.",
   "bitboxErrorBluetoothUnavailable": "بلوتوث در دسترس نیست. بلوتوث را روشن کنید و دوباره امتحان کنید.",

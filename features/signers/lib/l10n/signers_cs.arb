@@ -7,7 +7,7 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "jadeStep13": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na Jade. Skenovat.",
+  "jadeStep13": "Bitcoin Jungle peněženku vás požádá o skenování QR kódu na Jade. Skenovat.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -64,7 +64,7 @@
       }
     }
   },
-  "seedsignerStep12": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na SeedSigner. Skenovat.",
+  "seedsignerStep12": "Bitcoin Jungle peněženku vás požádá o skenování QR kódu na SeedSigner. Skenovat.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -128,11 +128,11 @@
   "@ledgerVerifyButton": {
     "description": "Button label to start address verification on Ledger"
   },
-  "kruxStep14": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na Krux. Skenovat.",
+  "kruxStep14": "Bitcoin Jungle peněženku vás požádá o skenování QR kódu na Krux. Skenovat.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "passportStep12": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na pasu. Skenovat.",
+  "passportStep12": "Bitcoin Jungle peněženku vás požádá o skenování QR kódu na pasu. Skenovat.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
@@ -140,11 +140,11 @@
   "@bitboxScreenEnterPasswordSubtext": {
     "description": "Subtext when waiting for password"
   },
-  "passportStep11": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
+  "passportStep11": "Klikněte na \"I'm udělal\" v peněžence Bitcoin Jungle.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "psbtFlowScanDeviceQr": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na {device}. Skenovat.",
+  "psbtFlowScanDeviceQr": "Bitcoin Jungle peněženku vás požádá o skenování QR kódu na {device}. Skenovat.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -153,7 +153,7 @@
       }
     }
   },
-  "passportStep13": "Transakce bude dovážena v peněžence Bull Bitcoin.",
+  "passportStep13": "Transakce bude dovážena v peněžence Bitcoin Jungle.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -230,7 +230,7 @@
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
   },
-  "kruxStep15": "Transakce bude dovážena v peněžence Bull Bitcoin.",
+  "kruxStep15": "Transakce bude dovážena v peněžence Bitcoin Jungle.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -298,11 +298,11 @@
   "@kruxStep2": {
     "description": "Krux instruction step 2"
   },
-  "kruxStep5": "Skenovat QR kód zobrazený v peněžence Bull",
+  "kruxStep5": "Skenovat QR kód zobrazený v peněžence Bitcoin Jungle",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
-  "seedsignerStep11": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
+  "seedsignerStep11": "Klikněte na \"I'm udělal\" v peněžence Bitcoin Jungle.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
@@ -326,7 +326,7 @@
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
   },
-  "seedsignerStep3": "Skenovat QR kód zobrazený v peněžence Bull",
+  "seedsignerStep3": "Skenovat QR kód zobrazený v peněžence Bitcoin Jungle",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -435,7 +435,7 @@
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
   },
-  "keystoneStep13": "Transakce bude dovážena v peněžence Bull Bitcoin.",
+  "keystoneStep13": "Transakce bude dovážena v peněžence Bitcoin Jungle.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -459,11 +459,11 @@
   "@ledgerSignButton": {
     "description": "Button label to start signing transaction with Ledger"
   },
-  "jadeStep14": "Transakce bude dovážena v peněžence Bull Bitcoin.",
+  "jadeStep14": "Transakce bude dovážena v peněžence Bitcoin Jungle.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
-  "kruxStep13": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
+  "kruxStep13": "Klikněte na \"I'm udělal\" v peněžence Bitcoin Jungle.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -496,7 +496,7 @@
   "@bitboxScreenUnknownError": {
     "description": "Fallback error message"
   },
-  "psbtFlowTransactionImported": "Transakce bude dovážena v peněžence Bull Bitcoin.",
+  "psbtFlowTransactionImported": "Transakce bude dovážena v peněžence Bitcoin Jungle.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -532,7 +532,7 @@
   "@ledgerHelpStep5": {
     "description": "Fifth troubleshooting step for Ledger connection issues"
   },
-  "psbtFlowScanQrShown": "Skenovat QR kód zobrazený v peněžence Bull",
+  "psbtFlowScanQrShown": "Skenovat QR kód zobrazený v peněžence Bitcoin Jungle",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -568,7 +568,7 @@
   "@bitboxScreenTryAgainButton": {
     "description": "Button to retry failed action"
   },
-  "psbtFlowClickDone": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
+  "psbtFlowClickDone": "Klikněte na \"I'm udělal\" v peněžence Bitcoin Jungle.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -606,7 +606,7 @@
   "@keystoneStep7": {
     "description": "Keystone troubleshooting tip 3"
   },
-  "passportStep3": "Skenovat QR kód zobrazený v peněžence Bull",
+  "passportStep3": "Skenovat QR kód zobrazený v peněžence Bitcoin Jungle",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -618,7 +618,7 @@
   "@bitboxScreenTroubleshootingStep3": {
     "description": "Troubleshooting step 3"
   },
-  "keystoneStep12": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na Keystone. Skenovat.",
+  "keystoneStep12": "Bitcoin Jungle peněženku vás požádá o skenování QR kódu na Keystone. Skenovat.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -686,7 +686,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "Skenovat QR kód zobrazený v peněžence Bull",
+  "keystoneStep3": "Skenovat QR kód zobrazený v peněžence Bitcoin Jungle",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -722,7 +722,7 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "jadeStep4": "Skenovat QR kód zobrazený v peněžence Bull",
+  "jadeStep4": "Skenovat QR kód zobrazený v peněžence Bitcoin Jungle",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -831,7 +831,7 @@
   "@bitboxErrorInvalidResponse": {
     "description": "Error when BitBox returns an invalid response"
   },
-  "jadeStep12": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
+  "jadeStep12": "Klikněte na \"I'm udělal\" v peněžence Bitcoin Jungle.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -843,7 +843,7 @@
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
   },
-  "keystoneStep11": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
+  "keystoneStep11": "Klikněte na \"I'm udělal\" v peněžence Bitcoin Jungle.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -907,7 +907,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "Transakce bude dovážena v peněžence Bull Bitcoin.",
+  "seedsignerStep13": "Transakce bude dovážena v peněžence Bitcoin Jungle.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -973,7 +973,7 @@
   "psbtFlowColdcardQStep3": "Zvolte preferovaný způsob podepisování:",
   "psbtFlowColdcardQStep4": "Pro QR kód:",
   "psbtFlowColdcardQStep5": "   - Na Coldcard Q vyberte možnost \"Scan any QR code\"",
-  "psbtFlowColdcardQStep6": "   - Naskenujte QR kód zobrazený v peněžence Bull",
+  "psbtFlowColdcardQStep6": "   - Naskenujte QR kód zobrazený v peněžence Bitcoin Jungle",
   "psbtFlowColdcardQStep7": "   - Pokud máte problém se skenováním:",
   "psbtFlowColdcardQStep8": "     - Zvyšte jas obrazovky na svém zařízení",
   "psbtFlowColdcardQStep9": "     - Pohybujte červeným laserem nahoru a dolů přes QR kód",
@@ -985,11 +985,11 @@
   "psbtFlowColdcardQStep15": "Jakmile je transakce importována ve vašem Coldcard Q, zkontrolujte cílovou adresu a částku.",
   "psbtFlowColdcardQStep16": "Klepnutím na tlačítka podepište transakci na svém Coldcard Q.",
   "psbtFlowColdcardQStep17": "Coldcard Q poté zobrazí QR kód podepsané transakce nebo připraví přenos přes NFC.",
-  "psbtFlowColdcardQStep18": "Pokud jste podepsali pomocí QR, klepněte v peněžence Bull Bitcoin na \"I'm done\".",
-  "psbtFlowColdcardQStep19": "Peněženka Bull Bitcoin vás požádá o naskenování QR kódu podepsané transakce nebo o její přijetí přes NFC.",
+  "psbtFlowColdcardQStep18": "Pokud jste podepsali pomocí QR, klepněte v peněžence Bitcoin Jungle na \"I'm done\".",
+  "psbtFlowColdcardQStep19": "Peněženka Bitcoin Jungle vás požádá o naskenování QR kódu podepsané transakce nebo o její přijetí přes NFC.",
   "psbtFlowColdcardQStep20": "   - Pro QR: naskenujte QR kód na Coldcard Q",
   "psbtFlowColdcardQStep21": "   - Pro NFC: přiložte telefon ke Coldcard Q",
-  "psbtFlowColdcardQStep22": "Podepsaná transakce bude importována do peněženky Bull Bitcoin.",
+  "psbtFlowColdcardQStep22": "Podepsaná transakce bude importována do peněženky Bitcoin Jungle.",
   "psbtFlowColdcardQStep23": "Nyní je připravena k vysílání. Jakmile klepnete na vysílání, transakce bude zveřejněna na síti Bitcoin.",
   "psbtFlowColdcardMk4Step1": "Přihlášení do zařízení Coldcard Mk4",
   "psbtFlowColdcardMk4Step2": "Pokud máte passphrase, zadejte ji (volitelné)",
@@ -999,10 +999,10 @@
   "psbtFlowColdcardMk4Step6": "Jakmile je transakce importována ve vašem Coldcard Mk4, zkontrolujte cílovou adresu a částku.",
   "psbtFlowColdcardMk4Step7": "Klepnutím na tlačítka podepište transakci na svém Coldcard Mk4.",
   "psbtFlowColdcardMk4Step8": "Coldcard Mk4 poté připraví podepsanou transakci k přenosu přes NFC.",
-  "psbtFlowColdcardMk4Step9": "V peněžence Bull Bitcoin klepněte na NFC na obrazovce vysílání.",
+  "psbtFlowColdcardMk4Step9": "V peněžence Bitcoin Jungle klepněte na NFC na obrazovce vysílání.",
   "psbtFlowColdcardMk4Step10": "Přiložte telefon ke Coldcard Mk4, abyste přijali podepsanou transakci.",
-  "psbtFlowColdcardMk4Step11": "Podepsaná transakce bude importována do peněženky Bull Bitcoin.",
-  "psbtFlowColdcardMk4Step12": "Zkontrolujte podrobnosti transakce v peněžence Bull Bitcoin.",
+  "psbtFlowColdcardMk4Step11": "Podepsaná transakce bude importována do peněženky Bitcoin Jungle.",
+  "psbtFlowColdcardMk4Step12": "Zkontrolujte podrobnosti transakce v peněžence Bitcoin Jungle.",
   "psbtFlowColdcardMk4Step13": "Nyní je připravena k vysílání. Jakmile klepnete na vysílání, transakce bude zveřejněna na síti Bitcoin.",
   "bitboxErrorBluetoothPermissionDenied": "Pro připojení k zařízení BitBox02 Nova je zapotřebí oprávnění Bluetooth.",
   "bitboxErrorBluetoothUnavailable": "Bluetooth není k dispozici. Zapněte Bluetooth a zkuste to znovu.",

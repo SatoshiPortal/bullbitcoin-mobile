@@ -423,7 +423,7 @@ void main() {
 
     expect(
       find.text(
-        'Tor could not start on this device, which is not a network problem. Restart Bull and try again.',
+        'Tor could not start on this device, which is not a network problem. Restart Bitcoin Jungle and try again.',
       ),
       findsOneWidget,
     );
@@ -525,7 +525,9 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('Bull could not connect to the configured SOCKS5 proxy.'),
+      find.text(
+        'Bitcoin Jungle could not connect to the configured SOCKS5 proxy.',
+      ),
       findsOneWidget,
     );
     expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
@@ -587,7 +589,10 @@ void main() {
     await tester.pump();
     await tester.ensureVisible(find.text('Enter a vault key instead'));
     await tester.tap(find.text('Enter a vault key instead'));
-    await tester.pumpAndSettle();
+    // The connecting loader animates until the probe ends, so the page never
+    // settles: pump through the route transition instead.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Select Vault Provider'), findsOneWidget);
     await leave(tester);
   });

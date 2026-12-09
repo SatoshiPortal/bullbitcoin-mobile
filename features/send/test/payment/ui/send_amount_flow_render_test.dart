@@ -46,6 +46,15 @@ void main() {
     await (FontLoader(
       'MaterialIcons',
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    final dmSans = FontLoader('DM Sans');
+    for (final weight in ['Regular', 'Medium', 'Bold']) {
+      dmSans.addFont(
+        File('$_workspace/assets/fonts/DMSans-$weight.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
+      );
+    }
+    await dmSans.load();
     await (FontLoader('Golos Text')..addFont(
           Future.value(
             ByteData.sublistView(

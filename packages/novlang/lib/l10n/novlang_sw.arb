@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Uhamisho uko chini ya mapitio",
   "app__swapUnderReviewDescription_apple": "Uhamisho huu unahitaji mapitio ya mikono. Wasiliana na usaidizi kwa msaada. Ikiwa huna akaunti ya usaidizi, unahitaji tu kuunda moja; KYC haihitajiki.",
   "app__swapUnderReviewSupportMessage_apple": "Uhamisho uko chini ya mapitio\nID ya agizo: {orderId}\nID ya ombi: {requestId}\nNambari ya agizo: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Ili kutumia huduma ya malipo ya Lightning na uhamisho, tafadhali sasisha programu ya BULL mobile kwa toleo jipya.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Ili kutumia huduma ya malipo ya Lightning na uhamisho, tafadhali sasisha programu ya Bitcoin Jungle mobile kwa toleo jipya.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Uhamisho huu haupatikani.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Mnemoniki ya uhamisho",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Futa mnemoniki ya uhamisho?",

@@ -1822,7 +1822,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "backupInstruction2": "Bez zálohování, pokud ztratíte nebo rozbijete telefon, nebo pokud odinstalovat aplikaci Bull Bitcoin, vaše bitcoiny budou navždy ztraceny.",
+  "backupInstruction2": "Bez zálohování, pokud ztratíte nebo rozbijete telefon, nebo pokud odinstalovat aplikaci Bitcoin Jungle, vaše bitcoiny budou navždy ztraceny.",
   "@backupInstruction2": {
     "description": "Second backup instruction warning about losing phone or app"
   },
@@ -2402,7 +2402,7 @@
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
   },
-  "onboardingBullBitcoin": "Čeština",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -3460,7 +3460,7 @@
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "Bez zálohování, pokud ztratíte nebo rozbijete telefon, nebo pokud odinstalovat aplikaci Bull Bitcoin, vaše bitcoiny budou navždy ztraceny.",
+  "backupWalletInstructionLosePhone": "Bez zálohování, pokud ztratíte nebo rozbijete telefon, nebo pokud odinstalovat aplikaci Bitcoin Jungle, vaše bitcoiny budou navždy ztraceny.",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -4314,7 +4314,7 @@
   "broadcastSignedTxErrorOutcomeUnknown": "Nepodařilo se ověřit, že byla vaše transakce odvysílána. Než to zkusíte znovu, zkontrolujte ji v blokovém průzkumníku.",
   "broadcastSignedTxErrorNetworkNotEnabled": "Vysílání v této síti není v aktuálním nastavení povoleno.",
   "settingsDarkModeTitle": "Tmavý režim",
-  "torSettingsExternalProxyUnavailableDescription": "Bull se nepodařilo připojit k nastavenému proxy SOCKS5.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle se nepodařilo připojit k nastavenému proxy SOCKS5.",
   "backgroundTasksTitle": "Úlohy na pozadí",
   "blockedInSystemSettings": "Zablokováno v nastavení systému",
   "notificationsTitle": "Oznámení",

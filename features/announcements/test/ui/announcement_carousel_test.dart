@@ -117,11 +117,11 @@ void main() {
       announcements: [_announcement(AnnouncementId.appUpdateRequired)],
     );
 
-    expect(find.text('Update BULL'), findsOneWidget);
+    expect(find.text('Update Bitcoin Jungle'), findsOneWidget);
     expect(
       find.text(
         'To use the Lightning payment and swap service, please update the '
-        'BULL mobile app with the new version.',
+        'Bitcoin Jungle mobile app with the new version.',
       ),
       findsOneWidget,
     );

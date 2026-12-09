@@ -60,7 +60,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:requestLegacyExternalStorage="true"
-        android:label="BULL"
+        android:label="Bitcoin Jungle"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:enableOnBackInvokedCallback="true"

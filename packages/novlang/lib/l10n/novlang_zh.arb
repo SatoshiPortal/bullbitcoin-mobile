@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "转账审核中",
   "app__swapUnderReviewDescription_apple": "此转账需要人工审核。请联系客服获取帮助。如果您没有客服账户，只需创建一个即可，无需 KYC。",
   "app__swapUnderReviewSupportMessage_apple": "转账审核中\n订单 ID：{orderId}\n请求 ID：{requestId}\n订单号：{orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "要使用 Lightning 支付和转账服务，请将 BULL 移动应用更新到新版本。",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "要使用 Lightning 支付和转账服务，请将 Bitcoin Jungle 移动应用更新到新版本。",
   "app__swapErrorRouteUnavailableGeneric_apple": "此转账不可用。",
   "app__allSeedViewSwapMnemonicTitle_apple": "转账助记词",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "删除转账助记词？",

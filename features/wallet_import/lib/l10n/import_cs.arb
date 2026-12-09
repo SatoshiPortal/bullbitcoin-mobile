@@ -71,7 +71,7 @@
   "@importQrDeviceSpecterStep1": {
     "description": "Specter instruction step 1"
   },
-  "importQrDeviceKeystoneStep10": "Váš Keystone je nyní připojen a připraven k použití s BULL Peněženka.",
+  "importQrDeviceKeystoneStep10": "Váš Keystone je nyní připojen a připraven k použití s Bitcoin Jungle Peněženka.",
   "@importQrDeviceKeystoneStep10": {
     "description": "Keystone instruction step 10"
   },
@@ -136,7 +136,7 @@
   "@importQrDevicePassportStep7": {
     "description": "Passport instruction step 7"
   },
-  "importQrDeviceKeystoneStep8": "V peněžence BULL vyberte preferovaný typ derivace. Pokud si nejste jisti, vyberte \"Segwit (BIP84)\"",
+  "importQrDeviceKeystoneStep8": "V peněžence Bitcoin Jungle vyberte preferovaný typ derivace. Pokud si nejste jisti, vyberte \"Segwit (BIP84)\"",
   "@importQrDeviceKeystoneStep8": {
     "description": "Keystone instruction step 8"
   },

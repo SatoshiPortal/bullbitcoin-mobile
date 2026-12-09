@@ -60,7 +60,7 @@
   "exchangeTestnetBasicAuthClearButton": "Effacer",
   "exchangeTestnetBasicAuthSaveButton": "Enregistrer",
   "currencySettingsDefaultFiatCurrencyLabel": "Devise fiduciaire par défaut",
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
   "autoswapSettingsTitle": "Paramètres d'Échange Automatique",
   "doneButton": "Terminé",
@@ -80,7 +80,7 @@
   "@errorReportingProgramTitle": {
     "description": "Title for the error reporting program explanation bottom sheet"
   },
-  "errorReportingProgramDescriptionP1": "Aidez-nous à améliorer Bull Bitcoin en participant à notre programme de signalement d'erreurs. Cela nous aide directement à faire de Bull Bitcoin un meilleur service pour tous.",
+  "errorReportingProgramDescriptionP1": "Aidez-nous à améliorer Bitcoin Jungle en participant à notre programme de signalement d'erreurs. Cela nous aide directement à faire de Bitcoin Jungle un meilleur service pour tous.",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

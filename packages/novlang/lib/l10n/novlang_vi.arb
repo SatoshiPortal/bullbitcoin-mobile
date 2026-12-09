@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Chuyển khoản đang được xem xét",
   "app__swapUnderReviewDescription_apple": "Khoản chuyển này cần được xem xét thủ công. Hãy liên hệ hỗ trợ để được trợ giúp. Nếu bạn chưa có tài khoản hỗ trợ, bạn chỉ cần tạo một tài khoản; không cần KYC.",
   "app__swapUnderReviewSupportMessage_apple": "Chuyển khoản đang được xem xét\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Để sử dụng dịch vụ thanh toán Lightning và chuyển khoản, vui lòng cập nhật ứng dụng BULL mobile lên phiên bản mới.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Để sử dụng dịch vụ thanh toán Lightning và chuyển khoản, vui lòng cập nhật ứng dụng Bitcoin Jungle mobile lên phiên bản mới.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Khoản chuyển này không khả dụng.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Mnemonic chuyển khoản",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Xóa mnemonic chuyển khoản?",

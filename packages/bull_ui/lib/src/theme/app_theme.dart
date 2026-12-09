@@ -62,9 +62,24 @@ BullTheme _bullThemeFrom(AppColors colors) {
 }
 
 class AppTheme {
-  static const shapes = BullShapes.standard;
-  static const typography = BullTypography.standard;
-  static const headerStyle = BullHeaderStyle.standard;
+  // Pill buttons, 8px cards, DM Sans, palm header art shown whole.
+  static const shapes = BullShapes(
+    button: 999, // pill buttons
+    key: 999, // round keys (mnemonic keyboard, hide-amounts eye)
+    card: 8, // cards, tiles, panels, boxes
+    input: 4, // text fields and dropdowns
+    checkbox: 4,
+    badge: 8, // system tags and markers
+    chip: 8, // user labels
+    sheet: 24, // bottom-sheet and panel tops; dialogs use it for all corners
+    dot: 999, // circles and pills
+  );
+  static final typography = BullTypography.standard.withFamily('DM Sans');
+  static const headerStyle = BullHeaderStyle(
+    imageWidthFactor: 1,
+    dim: 0,
+    fadeFromTop: false,
+  );
 
   static ThemeData themeData(AppThemeType themeType) {
     final colors = themeType == AppThemeType.dark

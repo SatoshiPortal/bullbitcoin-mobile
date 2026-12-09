@@ -310,21 +310,28 @@ flutter:
           weight: 500
         - asset: assets/fonts/GolosText.ttf
           weight: 700
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700
 
 flutter_native_splash:
   background_image: "assets/logos/bb-logo-white-splash.png"
   android_12:
-    color: "#C50909"
+    color: "#315B5A"
     image: assets/logos/bb-logo-white-splash.png
-    # icon_background_color: "#C50909"
-    icon_background_color: "#C50909"
+    # icon_background_color: "#315B5A"
+    icon_background_color: "#315B5A"
 
-  color_android: "#C50909"
+  color_android: "#315B5A"
 
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/logos/icon-black-red.png"
+  image_path: "assets/launcher/app_icon.png"
   min_sdk_android: 21 # android min sdk min:16, default 21
-  adaptive_icon_background: "assets/logos/icon-black-red.png"
-  adaptive_icon_foreground: "assets/logos/icon-black-red.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/launcher/app_icon_foreground.png"

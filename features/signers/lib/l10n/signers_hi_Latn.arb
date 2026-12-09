@@ -342,7 +342,7 @@
   "@psbtFlowClickScan": {
     "description": "Instruction to click scan button on device"
   },
-  "psbtFlowScanQrShown": "Bull wallet mein dikha QR code scan karo",
+  "psbtFlowScanQrShown": "Bitcoin Jungle wallet mein dikha QR code scan karo",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -398,11 +398,11 @@
       }
     }
   },
-  "psbtFlowClickDone": "Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
+  "psbtFlowClickDone": "Bitcoin Jungle wallet mein \"Ho gaya\" click karo.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
-  "psbtFlowScanDeviceQr": "Bull Bitcoin wallet aapko {device} ka QR code scan karne ko bolega. Scan karo.",
+  "psbtFlowScanDeviceQr": "Bitcoin Jungle wallet aapko {device} ka QR code scan karne ko bolega. Scan karo.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -411,7 +411,7 @@
       }
     }
   },
-  "psbtFlowTransactionImported": "Transaction Bull Bitcoin wallet mein import ho jayegi.",
+  "psbtFlowTransactionImported": "Transaction Bitcoin Jungle wallet mein import ho jayegi.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -439,7 +439,7 @@
   "@kruxStep4": {
     "description": "Krux instruction step 4"
   },
-  "kruxStep5": "Bull wallet mein dikha QR code scan karo",
+  "kruxStep5": "Bitcoin Jungle wallet mein dikha QR code scan karo",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
@@ -471,15 +471,15 @@
   "@kruxStep12": {
     "description": "Krux instruction about signed PSBT QR"
   },
-  "kruxStep13": "Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
+  "kruxStep13": "Bitcoin Jungle wallet mein \"Ho gaya\" click karo.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
-  "kruxStep14": "Bull Bitcoin wallet aapko Krux ka QR code scan karne ko bolega. Scan karo.",
+  "kruxStep14": "Bitcoin Jungle wallet aapko Krux ka QR code scan karne ko bolega. Scan karo.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "kruxStep15": "Transaction Bull Bitcoin wallet mein import ho jayegi.",
+  "kruxStep15": "Transaction Bitcoin Jungle wallet mein import ho jayegi.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -499,7 +499,7 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "keystoneStep3": "Bull wallet mein dikha QR code scan karo",
+  "keystoneStep3": "Bitcoin Jungle wallet mein dikha QR code scan karo",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -531,15 +531,15 @@
   "@keystoneStep10": {
     "description": "Keystone instruction about signed PSBT QR"
   },
-  "keystoneStep11": "Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
+  "keystoneStep11": "Bitcoin Jungle wallet mein \"Ho gaya\" click karo.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
-  "keystoneStep12": "Bull Bitcoin wallet aapko Keystone ka QR code scan karne ko bolega. Scan karo.",
+  "keystoneStep12": "Bitcoin Jungle wallet aapko Keystone ka QR code scan karne ko bolega. Scan karo.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
-  "keystoneStep13": "Transaction Bull Bitcoin wallet mein import ho jayegi.",
+  "keystoneStep13": "Transaction Bitcoin Jungle wallet mein import ho jayegi.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -559,7 +559,7 @@
   "@passportStep2": {
     "description": "Passport instruction step 2"
   },
-  "passportStep3": "Bull wallet mein dikha QR code scan karo",
+  "passportStep3": "Bitcoin Jungle wallet mein dikha QR code scan karo",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -591,15 +591,15 @@
   "@passportStep10": {
     "description": "Passport instruction about signed PSBT QR"
   },
-  "passportStep11": "Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
+  "passportStep11": "Bitcoin Jungle wallet mein \"Ho gaya\" click karo.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "passportStep12": "Bull Bitcoin wallet aapko Passport ka QR code scan karne ko bolega. Scan karo.",
+  "passportStep12": "Bitcoin Jungle wallet aapko Passport ka QR code scan karne ko bolega. Scan karo.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
-  "passportStep13": "Transaction Bull Bitcoin wallet mein import ho jayegi.",
+  "passportStep13": "Transaction Bitcoin Jungle wallet mein import ho jayegi.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -619,7 +619,7 @@
   "@seedsignerStep2": {
     "description": "SeedSigner instruction step 2"
   },
-  "seedsignerStep3": "Bull wallet mein dikha QR code scan karo",
+  "seedsignerStep3": "Bitcoin Jungle wallet mein dikha QR code scan karo",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -651,15 +651,15 @@
   "@seedsignerStep10": {
     "description": "SeedSigner instruction about signed PSBT QR"
   },
-  "seedsignerStep11": "Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
+  "seedsignerStep11": "Bitcoin Jungle wallet mein \"Ho gaya\" click karo.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
-  "seedsignerStep12": "Bull Bitcoin wallet aapko SeedSigner ka QR code scan karne ko bolega. Scan karo.",
+  "seedsignerStep12": "Bitcoin Jungle wallet aapko SeedSigner ka QR code scan karne ko bolega. Scan karo.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
-  "seedsignerStep13": "Transaction Bull Bitcoin wallet mein import ho jayegi.",
+  "seedsignerStep13": "Transaction Bitcoin Jungle wallet mein import ho jayegi.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -683,7 +683,7 @@
   "@jadeStep3": {
     "description": "Jade instruction step 3"
   },
-  "jadeStep4": "Bull wallet mein dikha QR code scan karo",
+  "jadeStep4": "Bitcoin Jungle wallet mein dikha QR code scan karo",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -715,15 +715,15 @@
   "@jadeStep11": {
     "description": "Jade instruction about signed PSBT QR"
   },
-  "jadeStep12": "Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
+  "jadeStep12": "Bitcoin Jungle wallet mein \"Ho gaya\" click karo.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
-  "jadeStep13": "Bull Bitcoin wallet aapko Jade ka QR code scan karne ko bolega. Scan karo.",
+  "jadeStep13": "Bitcoin Jungle wallet aapko Jade ka QR code scan karne ko bolega. Scan karo.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
-  "jadeStep14": "Transaction Bull Bitcoin wallet mein import ho jayegi.",
+  "jadeStep14": "Transaction Bitcoin Jungle wallet mein import ho jayegi.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
@@ -974,7 +974,7 @@
   "psbtFlowColdcardQStep3": "Apna pasandida signing method chuno:",
   "psbtFlowColdcardQStep4": "QR code ke liye:",
   "psbtFlowColdcardQStep5": "   - Apne Coldcard Q par \"Scan any QR code\" select karo",
-  "psbtFlowColdcardQStep6": "   - Bull wallet mein dikha QR code scan karo",
+  "psbtFlowColdcardQStep6": "   - Bitcoin Jungle wallet mein dikha QR code scan karo",
   "psbtFlowColdcardQStep7": "   - Agar scan karne mein dikkat aa rahi hai:",
   "psbtFlowColdcardQStep8": "     - Apne device ki screen brightness badhaao",
   "psbtFlowColdcardQStep9": "     - Red laser ko QR code ke upar neeche ghumao",
@@ -986,11 +986,11 @@
   "psbtFlowColdcardQStep15": "Jab transaction Coldcard Q mein import ho jaye, destination address aur amount review karo.",
   "psbtFlowColdcardQStep16": "Coldcard Q pe transaction sign karne ke liye buttons click karo.",
   "psbtFlowColdcardQStep17": "Coldcard Q phir signed transaction ka QR code dikhayega ya NFC transfer prepare karega.",
-  "psbtFlowColdcardQStep18": "Agar QR se sign kiya hai, toh Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
-  "psbtFlowColdcardQStep19": "Bull Bitcoin wallet aapko signed transaction ka QR code scan karne ya NFC use karke receive karne ko bolega.",
+  "psbtFlowColdcardQStep18": "Agar QR se sign kiya hai, toh Bitcoin Jungle wallet mein \"Ho gaya\" click karo.",
+  "psbtFlowColdcardQStep19": "Bitcoin Jungle wallet aapko signed transaction ka QR code scan karne ya NFC use karke receive karne ko bolega.",
   "psbtFlowColdcardQStep20": "   - QR ke liye: Coldcard Q par dikha QR code scan karo",
   "psbtFlowColdcardQStep21": "   - NFC ke liye: apna phone Coldcard Q ke paas tap karo",
-  "psbtFlowColdcardQStep22": "Signed transaction Bull Bitcoin wallet mein import ho jayegi.",
+  "psbtFlowColdcardQStep22": "Signed transaction Bitcoin Jungle wallet mein import ho jayegi.",
   "psbtFlowColdcardQStep23": "Ab broadcast ke liye ready hai. Jaise hi broadcast click karoge, transaction Bitcoin network pe publish ho jayegi.",
   "psbtFlowColdcardMk4Step1": "Apne Coldcard Mk4 device mein login karo",
   "psbtFlowColdcardMk4Step2": "Agar passphrase hai toh add karo (optional)",
@@ -1000,10 +1000,10 @@
   "psbtFlowColdcardMk4Step6": "Jab transaction Coldcard Mk4 mein import ho jaye, destination address aur amount review karo.",
   "psbtFlowColdcardMk4Step7": "Coldcard Mk4 pe transaction sign karne ke liye buttons click karo.",
   "psbtFlowColdcardMk4Step8": "Coldcard Mk4 phir signed transaction ko NFC transfer ke liye prepare karega.",
-  "psbtFlowColdcardMk4Step9": "Bull Bitcoin wallet mein, broadcast screen par NFC tap karo.",
+  "psbtFlowColdcardMk4Step9": "Bitcoin Jungle wallet mein, broadcast screen par NFC tap karo.",
   "psbtFlowColdcardMk4Step10": "Signed transaction receive karne ke liye apna phone Coldcard Mk4 ke paas tap karo.",
-  "psbtFlowColdcardMk4Step11": "Signed transaction Bull Bitcoin wallet mein import ho jayegi.",
-  "psbtFlowColdcardMk4Step12": "Bull Bitcoin wallet mein transaction details review karo.",
+  "psbtFlowColdcardMk4Step11": "Signed transaction Bitcoin Jungle wallet mein import ho jayegi.",
+  "psbtFlowColdcardMk4Step12": "Bitcoin Jungle wallet mein transaction details review karo.",
   "psbtFlowColdcardMk4Step13": "Ab broadcast ke liye ready hai. Jaise hi broadcast click karoge, transaction Bitcoin network pe publish ho jayegi.",
   "bitboxErrorBluetoothPermissionDenied": "Apne BitBox02 Nova se connect karne ke liye Bluetooth permission zaroori hai.",
   "bitboxErrorBluetoothUnavailable": "Bluetooth uplabdh nahi hai. Bluetooth on karo aur phir try karo.",

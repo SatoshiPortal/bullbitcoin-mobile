@@ -257,7 +257,7 @@
   "@importQrDeviceKeystoneStep7": {
     "description": "Keystone instruction step 7"
   },
-  "importQrDeviceKeystoneStep8": "در کیف پول BULL، نوع جذب ترجیحی خود را انتخاب کنید. اگر مطمئن نیستید، “Segwit” (BIP84) را انتخاب کنید",
+  "importQrDeviceKeystoneStep8": "در کیف پول Bitcoin Jungle، نوع جذب ترجیحی خود را انتخاب کنید. اگر مطمئن نیستید، “Segwit” (BIP84) را انتخاب کنید",
   "@importQrDeviceKeystoneStep8": {
     "description": "Keystone instruction step 8"
   },

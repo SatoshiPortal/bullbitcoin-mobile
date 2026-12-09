@@ -1810,7 +1810,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "backupInstruction2": "백업하지 않고 휴대 전화를 잃거나 깰 경우, 또는 Bull Bitcoin 앱을 제거하면 Bitcoins가 영원히 잃을 것입니다.",
+  "backupInstruction2": "백업하지 않고 휴대 전화를 잃거나 깰 경우, 또는 Bitcoin Jungle 앱을 제거하면 Bitcoins가 영원히 잃을 것입니다.",
   "@backupInstruction2": {
     "description": "Second backup instruction warning about losing phone or app"
   },
@@ -2431,7 +2431,7 @@
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
   },
-  "onboardingBullBitcoin": "비트코인",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -3545,7 +3545,7 @@
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "백업하지 않고 휴대 전화를 잃거나 깰 경우, 또는 Bull Bitcoin 앱을 제거하면 Bitcoins가 영원히 잃을 것입니다.",
+  "backupWalletInstructionLosePhone": "백업하지 않고 휴대 전화를 잃거나 깰 경우, 또는 Bitcoin Jungle 앱을 제거하면 Bitcoins가 영원히 잃을 것입니다.",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -4314,7 +4314,7 @@
   "broadcastSignedTxErrorOutcomeUnknown": "거래가 브로드캐스트되었는지 확인할 수 없습니다. 다시 시도하기 전에 블록 탐색기에서 확인하세요.",
   "broadcastSignedTxErrorNetworkNotEnabled": "현재 설정에서는 이 네트워크에서 브로드캐스트가 활성화되어 있지 않습니다.",
   "settingsDarkModeTitle": "다크 모드",
-  "torSettingsExternalProxyUnavailableDescription": "Bull이 설정된 SOCKS5 프록시에 연결하지 못했습니다.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle이 설정된 SOCKS5 프록시에 연결하지 못했습니다.",
   "backgroundTasksTitle": "백그라운드 작업",
   "blockedInSystemSettings": "시스템 설정에서 차단됨",
   "notificationsTitle": "알림",

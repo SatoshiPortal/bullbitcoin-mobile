@@ -342,7 +342,15 @@ class _WizardScreenState extends State<WizardScreen> {
                                 SizedBox(
                                   width: double.infinity,
                                   child: isWelcome
-                                      ? BullButton.secondary(
+                                      // On the teal welcome page: a white outline.
+                                      ? BullButton.big(
+                                          outlined: true,
+                                          bgColor:
+                                              context.appColors.transparent,
+                                          textColor:
+                                              context.appColors.onPrimaryFixed,
+                                          borderColor:
+                                              context.appColors.onPrimaryFixed,
                                           label: context.loc.wizardNextButton,
                                           onPressed: _advance,
                                         )

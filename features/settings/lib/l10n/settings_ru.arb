@@ -50,7 +50,7 @@
   "exchangeTestnetBasicAuthClearButton": "Очистить",
   "exchangeTestnetBasicAuthSaveButton": "Сохранить",
   "electrumMainnet": "Mainnet",
-  "onboardingBullBitcoin": "Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "transactionHistoryTitle": "История транзакций",
   "allSeedViewTitle": "Вид",
   "settingsSuperuserModeDisabledMessage": "Режим Superuser отключен.",
@@ -76,7 +76,7 @@
   "@errorReportingProgramTitle": {
     "description": "Title for the error reporting program explanation bottom sheet"
   },
-  "errorReportingProgramDescriptionP1": "Помогите нам улучшить Bull Bitcoin, участвуя в программе отчета об ошибках. Это напрямую помогает нам сделать Bull Bitcoin лучше для всех.",
+  "errorReportingProgramDescriptionP1": "Помогите нам улучшить Bitcoin Jungle, участвуя в программе отчета об ошибках. Это напрямую помогает нам сделать Bitcoin Jungle лучше для всех.",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

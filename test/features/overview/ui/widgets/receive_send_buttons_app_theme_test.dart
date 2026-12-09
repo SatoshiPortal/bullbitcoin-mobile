@@ -9,7 +9,7 @@ void main() {
     (AppThemeType.light, AppColors.light),
     (AppThemeType.dark, AppColors.dark),
   ]) {
-    testWidgets('both buttons are filled secondary actions ($type)', (
+    testWidgets('both buttons are filled action buttons ($type)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -44,8 +44,8 @@ void main() {
         final text = tester.widget<BullText>(
           find.descendant(of: scope, matching: find.byType(BullText)),
         );
-        expect(fill.color, colors.secondary);
-        expect(text.color, colors.onSecondary);
+        expect(fill.color, colors.actionButton);
+        expect(text.color, colors.onActionButton);
         expect(fill.border, isNull);
       }
     });

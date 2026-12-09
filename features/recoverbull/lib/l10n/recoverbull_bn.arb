@@ -628,7 +628,7 @@
   "torSettingsDescNoInternetOrBlocked": "এই নেটওয়ার্কে ইন্টারনেট নেই, অথবা এটি Tor ব্লক করে।",
   "recoverbullUseSnowflake": "Snowflake ব্যবহার করুন",
   "recoverbullSnowflakeSlow": "ফিল্টার করা নেটওয়ার্কে Snowflake কয়েক মিনিট সময় নিতে পারে। অ্যাপটি খোলা রাখুন।",
-  "torSettingsExternalProxyUnavailableDescription": "Bull কনফিগার করা SOCKS5 প্রক্সিতে সংযোগ করতে পারেনি।",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle কনফিগার করা SOCKS5 প্রক্সিতে সংযোগ করতে পারেনি।",
   "recoverbullTorReady": "প্রস্তুত",
   "recoverbullDiscardPendingBackup": "বাতিল করে আবার শুরু করুন",
   "recoverbullRecoveryIncompleteTitle": "ওয়ালেট এখনো তৈরি হয়নি",

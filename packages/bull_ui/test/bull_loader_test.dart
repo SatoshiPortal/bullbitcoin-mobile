@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gif/gif.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _app(Widget child, {bool reducedMotion = false}) {
@@ -20,13 +19,13 @@ Widget _app(Widget child, {bool reducedMotion = false}) {
 }
 
 void main() {
-  testWidgets('shows the cubes, never a spinner', (tester) async {
+  testWidgets('shows a thin bar, never cubes or a spinner', (tester) async {
     await tester.pumpWidget(_app(const BullLoader.large()));
     expect(
       tester.getSize(find.byType(BullLoader)),
       const Size.square(BullLoader.largeSize),
     );
-    expect(find.byType(Gif), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -36,7 +35,7 @@ void main() {
       _app(const BullLoader.small(), reducedMotion: true),
     );
     expect(find.byIcon(BullIcons.schedule), findsOneWidget);
-    expect(find.byType(Gif), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
   testWidgets('is hidden from semantics', (tester) async {

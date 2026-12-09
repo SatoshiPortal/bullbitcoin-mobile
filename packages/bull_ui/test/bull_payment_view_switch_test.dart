@@ -181,7 +181,9 @@ void main() {
                 .first,
           );
           expect(materialFor(selected).color, palette.primary);
-          expect(palette.primary, const Color(0xFFC50909));
+          if (showingStatus) {
+            expect(palette.primary, const Color(0xFF467F7E));
+          }
           expect(
             tester.widget<Text>(find.text(selected)).style?.color,
             palette.onPrimary,

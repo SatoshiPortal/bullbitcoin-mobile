@@ -12,7 +12,7 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "jadeStep13": "Bull Bitcoin ওয়ালেটটি Jade-র QR কোডটি স্ক্যান করতে বলবে। স্ক্যান করুন।",
+  "jadeStep13": "Bitcoin Jungle ওয়ালেটটি Jade-র QR কোডটি স্ক্যান করতে বলবে। স্ক্যান করুন।",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -69,7 +69,7 @@
       }
     }
   },
-  "seedsignerStep12": "Bull Bitcoin ওয়ালেট আপনাকে SeedSigner-এ থাকা QR কোডটি স্ক্যান করতে অনুরোধ করবে। সেটি স্ক্যান করুন।",
+  "seedsignerStep12": "Bitcoin Jungle ওয়ালেট আপনাকে SeedSigner-এ থাকা QR কোডটি স্ক্যান করতে অনুরোধ করবে। সেটি স্ক্যান করুন।",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -133,11 +133,11 @@
   "@ledgerVerifyButton": {
     "description": "Button label to start address verification on Ledger"
   },
-  "kruxStep14": "Bull Bitcoin ওয়ালেট আপনাকে Krux-এ QR কোড স্ক্যান করতে বলবে। সেটি স্ক্যান করুন।",
+  "kruxStep14": "Bitcoin Jungle ওয়ালেট আপনাকে Krux-এ QR কোড স্ক্যান করতে বলবে। সেটি স্ক্যান করুন।",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "passportStep12": "Bull Bitcoin ওয়ালেটটি আপনাকে পাসপোর্টে থাকা QR কোড স্ক্যান করতে বলবে। সেটি স্ক্যান করুন।",
+  "passportStep12": "Bitcoin Jungle ওয়ালেটটি আপনাকে পাসপোর্টে থাকা QR কোড স্ক্যান করতে বলবে। সেটি স্ক্যান করুন।",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
@@ -145,11 +145,11 @@
   "@bitboxScreenEnterPasswordSubtext": {
     "description": "Subtext when waiting for password"
   },
-  "passportStep11": "Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
+  "passportStep11": "Bitcoin Jungle ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "psbtFlowScanDeviceQr": "Bull Bitcoin ওয়ালেট {device}-এ থাকা QR কোডটি স্ক্যান করতে বলবে। এটি স্ক্যান করুন।",
+  "psbtFlowScanDeviceQr": "Bitcoin Jungle ওয়ালেট {device}-এ থাকা QR কোডটি স্ক্যান করতে বলবে। এটি স্ক্যান করুন।",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -158,7 +158,7 @@
       }
     }
   },
-  "passportStep13": "লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
+  "passportStep13": "লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -235,7 +235,7 @@
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
   },
-  "kruxStep15": "লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
+  "kruxStep15": "লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -303,11 +303,11 @@
   "@kruxStep2": {
     "description": "Krux instruction step 2"
   },
-  "kruxStep5": "Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
+  "kruxStep5": "Bitcoin Jungle ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
-  "seedsignerStep11": "Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
+  "seedsignerStep11": "Bitcoin Jungle ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
@@ -331,7 +331,7 @@
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
   },
-  "seedsignerStep3": "Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
+  "seedsignerStep3": "Bitcoin Jungle ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -436,7 +436,7 @@
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
   },
-  "keystoneStep13": "লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
+  "keystoneStep13": "লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -460,11 +460,11 @@
   "@ledgerSignButton": {
     "description": "Button label to start signing transaction with Ledger"
   },
-  "jadeStep14": "লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
+  "jadeStep14": "লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
-  "kruxStep13": "Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
+  "kruxStep13": "Bitcoin Jungle ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -497,7 +497,7 @@
   "@bitboxScreenUnknownError": {
     "description": "Fallback error message"
   },
-  "psbtFlowTransactionImported": "লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
+  "psbtFlowTransactionImported": "লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -533,7 +533,7 @@
   "@ledgerHelpStep5": {
     "description": "Fifth troubleshooting step for Ledger connection issues"
   },
-  "psbtFlowScanQrShown": "Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
+  "psbtFlowScanQrShown": "Bitcoin Jungle ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -569,7 +569,7 @@
   "@bitboxScreenTryAgainButton": {
     "description": "Button to retry failed action"
   },
-  "psbtFlowClickDone": "Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
+  "psbtFlowClickDone": "Bitcoin Jungle ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -607,7 +607,7 @@
   "@keystoneStep7": {
     "description": "Keystone troubleshooting tip 3"
   },
-  "passportStep3": "Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
+  "passportStep3": "Bitcoin Jungle ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -619,7 +619,7 @@
   "@bitboxScreenTroubleshootingStep3": {
     "description": "Troubleshooting step 3"
   },
-  "keystoneStep12": "Bull Bitcoin ওয়ালেট আপনাকে Keystone-এ QR কোড স্ক্যান করতে বলবে। সেটি স্ক্যান করুন।\n==WEBLATE_PART==",
+  "keystoneStep12": "Bitcoin Jungle ওয়ালেট আপনাকে Keystone-এ QR কোড স্ক্যান করতে বলবে। সেটি স্ক্যান করুন।\n==WEBLATE_PART==",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -687,7 +687,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
+  "keystoneStep3": "Bitcoin Jungle ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -723,7 +723,7 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "jadeStep4": "Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
+  "jadeStep4": "Bitcoin Jungle ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -832,7 +832,7 @@
   "@bitboxErrorInvalidResponse": {
     "description": "Error when BitBox returns an invalid response"
   },
-  "jadeStep12": "Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
+  "jadeStep12": "Bitcoin Jungle ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -844,7 +844,7 @@
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
   },
-  "keystoneStep11": "Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
+  "keystoneStep11": "Bitcoin Jungle ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -908,7 +908,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
+  "seedsignerStep13": "লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -974,7 +974,7 @@
   "psbtFlowColdcardQStep3": "আপনার পছন্দের সাইনিং পদ্ধতি বেছে নিন:",
   "psbtFlowColdcardQStep4": "QR কোডের জন্য:",
   "psbtFlowColdcardQStep5": "   - আপনার Coldcard Q-তে 'Scan any QR code' নির্বাচন করুন",
-  "psbtFlowColdcardQStep6": "   - Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
+  "psbtFlowColdcardQStep6": "   - Bitcoin Jungle ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
   "psbtFlowColdcardQStep7": "   - স্ক্যান করতে সমস্যা হলে:",
   "psbtFlowColdcardQStep8": "     - আপনার ডিভাইসের স্ক্রিনের উজ্জ্বলতা বাড়ান",
   "psbtFlowColdcardQStep9": "     - লাল লেজার QR কোডের ওপর থেকে নিচে নড়ান",
@@ -986,11 +986,11 @@
   "psbtFlowColdcardQStep15": "আপনার Coldcard Q-তে লেনদেনটি ইমপোর্ট হওয়ার পর, গন্তব্য ঠিকানা এবং পরিমাণটি দেখুন।",
   "psbtFlowColdcardQStep16": "আপনার Coldcard Q-এ লেনদেনটি সাইন করতে বোতামগুলো ক্লিক করুন।",
   "psbtFlowColdcardQStep17": "Coldcard Q তারপর একটি স্বাক্ষরিত লেনদেনের QR কোড দেখাবে অথবা NFC স্থানান্তরের জন্য প্রস্তুত করবে।",
-  "psbtFlowColdcardQStep18": "যদি আপনি QR দিয়ে সাইন করে থাকেন, Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন।",
-  "psbtFlowColdcardQStep19": "Bull Bitcoin ওয়ালেট আপনাকে স্বাক্ষরিত লেনদেনের QR কোড স্ক্যান করতে অথবা NFC ব্যবহার করে সেটি গ্রহণ করতে বলবে।",
+  "psbtFlowColdcardQStep18": "যদি আপনি QR দিয়ে সাইন করে থাকেন, Bitcoin Jungle ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন।",
+  "psbtFlowColdcardQStep19": "Bitcoin Jungle ওয়ালেট আপনাকে স্বাক্ষরিত লেনদেনের QR কোড স্ক্যান করতে অথবা NFC ব্যবহার করে সেটি গ্রহণ করতে বলবে।",
   "psbtFlowColdcardQStep20": "   - QR-এর জন্য: Coldcard Q-তে থাকা QR কোড স্ক্যান করুন",
   "psbtFlowColdcardQStep21": "   - NFC-এর জন্য: আপনার ফোনটি Coldcard Q-তে ট্যাপ করুন",
-  "psbtFlowColdcardQStep22": "স্বাক্ষরিত লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
+  "psbtFlowColdcardQStep22": "স্বাক্ষরিত লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
   "psbtFlowColdcardQStep23": "এটি এখন ব্রডকাস্ট করার জন্য প্রস্তুত। ব্রডকাস্ট ক্লিক করার সাথে সাথে, লেনদেনটি Bitcoin নেটওয়ার্কে প্রকাশিত হবে।",
   "psbtFlowColdcardMk4Step1": "আপনার Coldcard Mk4 ডিভাইসে লগইন করুন",
   "psbtFlowColdcardMk4Step2": "যদি আপনার একটি পাসফ্রেজ থাকে তবে যোগ করুন (ঐচ্ছিক)",
@@ -1000,10 +1000,10 @@
   "psbtFlowColdcardMk4Step6": "আপনার Coldcard Mk4-এ লেনদেনটি ইমপোর্ট হওয়ার পর, গন্তব্য ঠিকানা এবং পরিমাণটি দেখুন।",
   "psbtFlowColdcardMk4Step7": "আপনার Coldcard Mk4-এ লেনদেনটি সাইন করতে বোতামগুলো ক্লিক করুন।",
   "psbtFlowColdcardMk4Step8": "Coldcard Mk4 তারপর NFC স্থানান্তরের জন্য স্বাক্ষরিত লেনদেনটি প্রস্তুত করবে।",
-  "psbtFlowColdcardMk4Step9": "Bull Bitcoin ওয়ালেটে, ব্রডকাস্ট স্ক্রিনে NFC ট্যাপ করুন।",
+  "psbtFlowColdcardMk4Step9": "Bitcoin Jungle ওয়ালেটে, ব্রডকাস্ট স্ক্রিনে NFC ট্যাপ করুন।",
   "psbtFlowColdcardMk4Step10": "স্বাক্ষরিত লেনদেনটি গ্রহণ করতে আপনার ফোনটি Coldcard Mk4-তে ট্যাপ করুন।",
-  "psbtFlowColdcardMk4Step11": "স্বাক্ষরিত লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
-  "psbtFlowColdcardMk4Step12": "Bull Bitcoin ওয়ালেটে লেনদেনের বিবরণ পর্যালোচনা করুন।",
+  "psbtFlowColdcardMk4Step11": "স্বাক্ষরিত লেনদেনটি Bitcoin Jungle ওয়ালেটে ইমপোর্ট হবে।",
+  "psbtFlowColdcardMk4Step12": "Bitcoin Jungle ওয়ালেটে লেনদেনের বিবরণ পর্যালোচনা করুন।",
   "psbtFlowColdcardMk4Step13": "এটি এখন ব্রডকাস্ট করার জন্য প্রস্তুত। ব্রডকাস্ট ক্লিক করার সাথে সাথে, লেনদেনটি Bitcoin নেটওয়ার্কে প্রকাশিত হবে।",
   "bitboxErrorBluetoothPermissionDenied": "আপনার BitBox02 Nova-এর সাথে সংযোগ করতে ব্লুটুথ অনুমতি প্রয়োজন।",
   "bitboxErrorBluetoothUnavailable": "ব্লুটুথ অনুপলব্ধ। ব্লুটুথ চালু করুন এবং আবার চেষ্টা করুন।",

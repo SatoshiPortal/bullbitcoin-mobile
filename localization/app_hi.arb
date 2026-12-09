@@ -1811,7 +1811,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "backupInstruction2": "बैकअप के बिना, यदि आप अपने फोन को खो देते हैं या तोड़ते हैं, या यदि आप बुल बिटकॉइन ऐप को अनइंस्टॉल करते हैं, तो आपके बिटकॉइन हमेशा के लिए खो जाएंगे।।",
+  "backupInstruction2": "बैकअप के बिना, यदि आप अपने फोन को खो देते हैं या तोड़ते हैं, या यदि आप Bitcoin Jungle ऐप को अनइंस्टॉल करते हैं, तो आपके बिटकॉइन हमेशा के लिए खो जाएंगे।।",
   "@backupInstruction2": {
     "description": "Second backup instruction warning about losing phone or app"
   },
@@ -2432,7 +2432,7 @@
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -3546,7 +3546,7 @@
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "बैकअप के बिना, यदि आप अपने फोन को खो देते हैं या तोड़ते हैं, या यदि आप बुल बिटकॉइन ऐप को अनइंस्टॉल करते हैं, तो आपके बिटकॉइन हमेशा के लिए खो जाएंगे।।",
+  "backupWalletInstructionLosePhone": "बैकअप के बिना, यदि आप अपने फोन को खो देते हैं या तोड़ते हैं, या यदि आप Bitcoin Jungle ऐप को अनइंस्टॉल करते हैं, तो आपके बिटकॉइन हमेशा के लिए खो जाएंगे।।",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -4403,7 +4403,7 @@
   "broadcastSignedTxErrorOutcomeUnknown": "हम पुष्टि नहीं कर सके कि आपका लेनदेन प्रसारित हुआ। दोबारा कोशिश करने से पहले किसी ब्लॉक एक्सप्लोरर में जाँच करें।",
   "broadcastSignedTxErrorNetworkNotEnabled": "मौजूदा सेटिंग्स में इस नेटवर्क पर प्रसारण सक्षम नहीं है।",
   "settingsDarkModeTitle": "डार्क मोड",
-  "torSettingsExternalProxyUnavailableDescription": "Bull कॉन्फ़िगर किए गए SOCKS5 प्रॉक्सी से कनेक्ट नहीं कर सका।",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle कॉन्फ़िगर किए गए SOCKS5 प्रॉक्सी से कनेक्ट नहीं कर सका।",
   "backgroundTasksTitle": "बैकग्राउंड कार्य",
   "blockedInSystemSettings": "सिस्टम सेटिंग्स में अवरुद्ध",
   "notificationsTitle": "सूचनाएँ",
@@ -4479,7 +4479,7 @@
   },
   "destinationExpectedType": "एक मान्य {type} दर्ज करें या स्कैन करें।",
   "exchangeAccessSignIn": "साइन इन करें या खाता बनाएँ",
-  "importQrDevicePassportStep10": "BULL वॉलेट ऐप में, डेरिवेशन विकल्प के रूप में \"Segwit (BIP84)\" चुनें",
+  "importQrDevicePassportStep10": "Bitcoin Jungle वॉलेट ऐप में, डेरिवेशन विकल्प के रूप में \"Segwit (BIP84)\" चुनें",
   "importQrDevicePassportStep11": "अपने पासपोर्ट वॉलेट के लिए एक लेबल दर्ज करें और \"आयात\" टैप करें।",
   "importQrDevicePassportStep12": "सेटअप पूरा हुआ।",
   "mempoolErrorTorNotRunning": ".onion पते तक नहीं पहुँचा जा सका। सुनिश्चित करें कि Tor/Orbot चल रहा है और पुनः प्रयास करें।",

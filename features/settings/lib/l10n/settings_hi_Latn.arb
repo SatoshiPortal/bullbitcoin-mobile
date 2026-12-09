@@ -207,7 +207,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -276,7 +276,7 @@
   "@settingsAccountSettingsTitle": {
     "description": "Title for the account settings screen (shown to non-superusers)"
   },
-  "errorReportingProgramDescriptionP1": "Hamare error reporting program mein contribute karke Bull ko behtar banane mein hamari madad karein.",
+  "errorReportingProgramDescriptionP1": "Hamare error reporting program mein contribute karke Bitcoin Jungle ko behtar banane mein hamari madad karein.",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

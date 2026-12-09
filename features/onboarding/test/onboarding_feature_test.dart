@@ -92,7 +92,7 @@ void main() {
     expect(find.text('Wallet ready'), findsOneWidget);
   });
 
-  testWidgets('loading splash keeps Apple wording without starting a wallet', (
+  testWidgets('loading splash shows the wordmark without starting a wallet', (
     tester,
   ) async {
     var commands = 0;
@@ -130,7 +130,9 @@ void main() {
     // The store delegate loads asynchronously, and the loading line never
     // settles. Pump a second frame instead of waiting for all animations.
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.textContaining('Bitcoin-only services'), findsOneWidget);
+    expect(find.text('Bitcoin Jungle'), findsOneWidget);
+    expect(find.text('Pura Vida'), findsOneWidget);
+    expect(find.textContaining('Bitcoin-only'), findsNothing);
     expect(find.text('Create New Wallet'), findsNothing);
     expect(commands, 0);
   });

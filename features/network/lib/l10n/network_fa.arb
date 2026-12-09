@@ -471,7 +471,7 @@
   "statusCheckResultsMayBeOutdated": "نتایج ممکن است قدیمی باشند",
   "torSettingsStatusNoInternetOrBlocked": "اینترنت وجود ندارد یا شبکه سانسور شده است",
   "torSettingsDescNoInternetOrBlocked": "این شبکه به اینترنت دسترسی ندارد یا Tor را مسدود می‌کند.",
-  "torSettingsExternalProxyUnavailableDescription": "Bull نتوانست به پراکسی SOCKS5 پیکربندی‌شده وصل شود.",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle نتوانست به پراکسی SOCKS5 پیکربندی‌شده وصل شود.",
   "serverEncrypted": "رمزگذاری‌شده",
   "serverUnencrypted": "رمزگذاری‌نشده"
 }

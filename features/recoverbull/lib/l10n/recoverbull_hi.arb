@@ -631,7 +631,7 @@
   "torSettingsDescNoInternetOrBlocked": "इस नेटवर्क में इंटरनेट नहीं है, या यह Tor को ब्लॉक करता है।",
   "recoverbullUseSnowflake": "Snowflake का उपयोग करें",
   "recoverbullSnowflakeSlow": "फ़िल्टर किए गए नेटवर्क पर Snowflake में कई मिनट लग सकते हैं। ऐप खुला रखें।",
-  "torSettingsExternalProxyUnavailableDescription": "Bull कॉन्फ़िगर किए गए SOCKS5 प्रॉक्सी से कनेक्ट नहीं कर सका।",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle कॉन्फ़िगर किए गए SOCKS5 प्रॉक्सी से कनेक्ट नहीं कर सका।",
   "recoverbullTorReady": "तैयार",
   "recoverbullDiscardPendingBackup": "छोड़ें और फिर से शुरू करें",
   "recoverbullRecoveryIncompleteTitle": "वॉलेट अभी तक नहीं बने",

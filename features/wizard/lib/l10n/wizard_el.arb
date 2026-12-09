@@ -7,11 +7,11 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
-  "onboardingOwnYourMoney": "Το δικό σας χρήμα",
+  "onboardingOwnYourMoney": "Pura Vida",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },
@@ -23,13 +23,13 @@
   "wizardPageIndicator": "ΣΕΛΙΔΑ {current} / {total}",
   "wizardNextButton": "Επόμενο",
   "wizardCustomizeTitle": "Προσαρμόστε την εμπειρία σας",
-  "wizardCustomizeBody": "Χρησιμοποιήστε το BULL με τους δικούς σας όρους με αυτές τις ρυθμίσεις.",
+  "wizardCustomizeBody": "Χρησιμοποιήστε το Bitcoin Jungle με τους δικούς σας όρους με αυτές τις ρυθμίσεις.",
   "wizardCustomizeDefaultCurrency": "Προεπιλεγμένο νόμισμα",
-  "wizardMissionTitle": "Στηρίξτε την αποστολή του Bull",
+  "wizardMissionTitle": "Στηρίξτε την αποστολή του Bitcoin Jungle",
   "wizardMissionBody1": "Για να μας βοηθήσετε να βελτιώσουμε το λογισμικό μας και να διασφαλίσουμε το υψηλότερο επίπεδο ασφάλειας, ιδιωτικότητας και χρηστικότητας, η εφαρμογή σας μπορεί να μας στέλνει αναφορές σφαλμάτων που μας επιτρέπουν να εντοπίζουμε και να διορθώνουμε γρήγορα προβλήματα στις επόμενες ενημερώσεις. Ενδέχεται επίσης να αποστέλλονται αρχεία καταγραφής διαγνωστικών.",
   "wizardMissionBody2": "Αυτά τα αρχεία καταγραφής είναι ανώνυμα, δεν συνδέονται με τη διεύθυνση IP σας και ποτέ δεν μοιράζονται πληροφορίες σχετικά με τις συναλλαγές ή την ταυτότητά σας. Είναι αμιγώς τεχνικά και δεν σας εκθέτουν σε κανέναν κίνδυνο. Μας βοηθά πολύ και δεν σας κοστίζει τίποτα.",
   "wizardJourneyTitle": "Προχωρήστε στο ταξίδι σας",
-  "wizardJourneyBody": "Αν είστε νέος στο πορτοφόλι BULL, εδώ είναι μερικές λειτουργίες που μπορείτε να αξιοποιήσετε για να βελτιώσετε την ιδιωτικότητα, την ασφάλεια και την εμπειρία χρήσης σας.",
+  "wizardJourneyBody": "Αν είστε νέος στο πορτοφόλι Bitcoin Jungle, εδώ είναι μερικές λειτουργίες που μπορείτε να αξιοποιήσετε για να βελτιώσετε την ιδιωτικότητα, την ασφάλεια και την εμπειρία χρήσης σας.",
   "wizardJourneyTip1": "Προσθέστε PIN ασφαλείας για ξεκλείδωμα του πορτοφολιού",
   "wizardJourneyTip2": "Δοκιμάστε το κρυπτογραφημένο αντίγραφο ασφαλείας θησαυροφυλακίου",
   "wizardJourneyTip3": "Συνδεθείτε στον δικό σας κόμβο Bitcoin",

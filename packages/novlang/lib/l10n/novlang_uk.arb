@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "Переказ на перевірці",
   "app__swapUnderReviewDescription_apple": "Цей переказ потребує ручної перевірки. Зверніться до підтримки по допомогу. Якщо у вас немає облікового запису підтримки, достатньо його створити; KYC не потрібен.",
   "app__swapUnderReviewSupportMessage_apple": "Переказ на перевірці\nOrder ID: {orderId}\nRequest ID: {requestId}\nOrder number: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Щоб користуватися сервісом платежів Lightning і переказів, оновіть мобільний застосунок BULL до нової версії.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Щоб користуватися сервісом платежів Lightning і переказів, оновіть мобільний застосунок Bitcoin Jungle до нової версії.",
   "app__swapErrorRouteUnavailableGeneric_apple": "Цей переказ недоступний.",
   "app__allSeedViewSwapMnemonicTitle_apple": "Мнемоніка переказів",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Видалити мнемоніку переказів?",

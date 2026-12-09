@@ -8,11 +8,11 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
-  "onboardingOwnYourMoney": "আপনার অর্থের মালিক হন",
+  "onboardingOwnYourMoney": "Pura Vida",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },
@@ -24,13 +24,13 @@
   "wizardPageIndicator": "পৃষ্ঠা {current} / {total}",
   "wizardNextButton": "পরবর্তী",
   "wizardCustomizeTitle": "আপনার অভিজ্ঞতা কাস্টমাইজ করুন",
-  "wizardCustomizeBody": "এই সেটিংসের মাধ্যমে আপনার শর্তে BULL ব্যবহার করুন।",
+  "wizardCustomizeBody": "এই সেটিংসের মাধ্যমে আপনার শর্তে Bitcoin Jungle ব্যবহার করুন।",
   "wizardCustomizeDefaultCurrency": "ডিফল্ট মুদ্রা",
-  "wizardMissionTitle": "Bull মিশনকে সমর্থন করুন",
+  "wizardMissionTitle": "Bitcoin Jungle মিশনকে সমর্থন করুন",
   "wizardMissionBody1": "আমাদের সফটওয়্যার উন্নত করতে এবং সর্বোচ্চ স্তরের নিরাপত্তা, গোপনীয়তা ও ব্যবহারযোগ্যতা নিশ্চিত করতে সাহায্য করার জন্য, আপনার অ্যাপ আমাদের ত্রুটি প্রতিবেদন পাঠাতে পারে যা আমাদের পরবর্তী আপডেটগুলিতে দ্রুত সমস্যা সনাক্ত ও সমাধান করতে সাহায্য করে। ডায়াগনস্টিক লগও পাঠানো হতে পারে।",
   "wizardMissionBody2": "এই লগগুলি বেনামী, আপনার IP ঠিকানার সাথে সংযুক্ত নয়, এবং আপনার লেনদেন বা পরিচয় সম্পর্কে কোনো তথ্য শেয়ার করে না। এগুলি সম্পূর্ণরূপে প্রযুক্তিগত এবং আপনাকে কোনো ঝুঁকিতে ফেলে না। এটি আমাদের জন্য খুব সহায়ক এবং আপনার কোনো খরচ হয় না।",
   "wizardJourneyTitle": "আপনার যাত্রায় অগ্রসর হন",
-  "wizardJourneyBody": "যদি আপনি BULL ওয়ালেটে নতুন হন, এখানে কিছু বৈশিষ্ট্য রয়েছে যা আপনি আপনার গোপনীয়তা, নিরাপত্তা ও ব্যবহারকারীর অভিজ্ঞতা উন্নত করতে কাজে লাগাতে পারেন।",
+  "wizardJourneyBody": "যদি আপনি Bitcoin Jungle ওয়ালেটে নতুন হন, এখানে কিছু বৈশিষ্ট্য রয়েছে যা আপনি আপনার গোপনীয়তা, নিরাপত্তা ও ব্যবহারকারীর অভিজ্ঞতা উন্নত করতে কাজে লাগাতে পারেন।",
   "wizardJourneyTip1": "আপনার ওয়ালেট আনলক করতে একটি নিরাপত্তা PIN যোগ করুন",
   "wizardJourneyTip2": "এনক্রিপ্টেড ভল্ট ব্যাকআপ চেষ্টা করুন",
   "wizardJourneyTip3": "আপনার নিজস্ব Bitcoin নোডের সাথে সংযোগ করুন",

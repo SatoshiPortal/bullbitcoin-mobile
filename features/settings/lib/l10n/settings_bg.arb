@@ -175,7 +175,7 @@
   "@appSettingsDevModeTitle": {
     "description": "Title for the developer mode toggle in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -243,7 +243,7 @@
   "torSettingsTitle": "Настройки на Tor",
   "settingsErrorReportingTitle": "Отчитане на грешки",
   "errorReportingProgramTitle": "Програма за отчитане на грешки",
-  "errorReportingProgramDescriptionP1": "Помогнете ни да подобрим Bull, като се включите в нашата програма за отчитане на грешки.",
+  "errorReportingProgramDescriptionP1": "Помогнете ни да подобрим Bitcoin Jungle, като се включите в нашата програма за отчитане на грешки.",
   "errorReportingProgramDescriptionP2": "Bull Bitcoin изпраща анонимизирани доклади за грешки, когато нещо се повреди. Може да се изпращат и диагностични журнали.",
   "errorReportingProgramDescriptionP3": "Това ни позволява да виждаме колко потребители засяга всеки бъг и да приоритизираме поправките съответно — без него нямаме начин да измерим въздействието.",
   "errorReportingProgramDescriptionP4": "Докладите отиват само на сървъра на Bull, никога до трети страни.",

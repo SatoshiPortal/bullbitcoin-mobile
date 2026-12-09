@@ -1,8 +1,8 @@
 {
   "onboardingSplashDescription": "Souveräne, selbstverwahrte reine Bitcoin-Wallet und Bitcoin-Börse.",
   "settingsLanguageTitle": "Sprache",
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "onboardingOwnYourMoney": "Dein Geld",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
+  "onboardingOwnYourMoney": "Pura Vida",
   "getStartedButton": "Loslegen",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
@@ -11,13 +11,13 @@
   "wizardPageIndicator": "SEITE {current} / {total}",
   "wizardNextButton": "Weiter",
   "wizardCustomizeTitle": "Passe dein Erlebnis an",
-  "wizardCustomizeBody": "Nutze BULL mit diesen Einstellungen nach deinen Vorstellungen.",
+  "wizardCustomizeBody": "Nutze Bitcoin Jungle mit diesen Einstellungen nach deinen Vorstellungen.",
   "wizardCustomizeDefaultCurrency": "Standardwährung",
-  "wizardMissionTitle": "Unterstütze die Bull-Mission",
+  "wizardMissionTitle": "Unterstütze die Bitcoin Jungle-Mission",
   "wizardMissionBody1": "Um uns zu helfen, unsere Software zu verbessern und das höchste Maß an Sicherheit, Datenschutz und Benutzerfreundlichkeit zu gewährleisten, kann deine App uns Fehlerberichte senden, mit denen wir Probleme erkennen und in unseren nächsten Updates schnell beheben können. Auch Diagnoseprotokolle können gesendet werden.",
   "wizardMissionBody2": "Diese Protokolle sind anonymisiert, nicht mit deiner IP-Adresse verknüpft und enthalten niemals Informationen über deine Transaktionen oder deine Identität. Sie sind rein technischer Natur und stellen kein Risiko für dich dar. Es hilft uns sehr und kostet dich nichts.",
   "wizardJourneyTitle": "Fortschritt auf deinem Weg",
-  "wizardJourneyBody": "Wenn du BULL Wallet zum ersten Mal nutzt, findest du hier einige Funktionen, mit denen du deine Privatsphäre, Sicherheit und Benutzererfahrung verbessern kannst.",
+  "wizardJourneyBody": "Wenn du Bitcoin Jungle Wallet zum ersten Mal nutzt, findest du hier einige Funktionen, mit denen du deine Privatsphäre, Sicherheit und Benutzererfahrung verbessern kannst.",
   "wizardJourneyTip1": "Füge eine Sicherheits-PIN hinzu, um deine Wallet zu entsperren.",
   "wizardJourneyTip2": "Probiere die verschlüsselte Tresor-Sicherung aus.",
   "wizardJourneyTip3": "Verbinde dich mit deinem eigenen Bitcoin-Node.",

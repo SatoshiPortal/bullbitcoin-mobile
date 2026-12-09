@@ -1,8 +1,8 @@
 {
   "onboardingSplashDescription": "Portafoglio Bitcoin in autocustodia ed Exchange Bitcoin-only.",
   "settingsLanguageTitle": "Lingua",
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "onboardingOwnYourMoney": "I tuoi soldi",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
+  "onboardingOwnYourMoney": "Pura Vida",
   "getStartedButton": "Inizia",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
@@ -11,13 +11,13 @@
   "wizardPageIndicator": "PAGINA {current} / {total}",
   "wizardNextButton": "Avanti",
   "wizardCustomizeTitle": "Personalizza la tua esperienza",
-  "wizardCustomizeBody": "Usa BULL secondo le tue preferenze con queste impostazioni.",
+  "wizardCustomizeBody": "Usa Bitcoin Jungle secondo le tue preferenze con queste impostazioni.",
   "wizardCustomizeDefaultCurrency": "Valuta predefinita",
-  "wizardMissionTitle": "Sostieni la missione di Bull",
+  "wizardMissionTitle": "Sostieni la missione di Bitcoin Jungle",
   "wizardMissionBody1": "Per aiutarci a migliorare il nostro software e garantire il massimo livello di sicurezza, privacy e usabilità, la tua app può inviarci segnalazioni di errore che ci permettono di rilevare e risolvere rapidamente i problemi nei nostri prossimi aggiornamenti. Potrebbero essere inviati anche log di diagnostica.",
   "wizardMissionBody2": "Questi registri sono anonimizzati, non sono collegati al tuo indirizzo IP e non condividono mai informazioni sulle tue transazioni o sulla tua identità. Sono puramente tecnici e non ti espongono ad alcun rischio. È molto utile per noi e non ti costa nulla.",
   "wizardJourneyTitle": "Procedi nel tuo percorso",
-  "wizardJourneyBody": "Se usi il portafoglio BULL per la prima volta, ecco alcune funzioni che puoi sfruttare per migliorare la tua privacy, la sicurezza e l'esperienza d'uso.",
+  "wizardJourneyBody": "Se usi il portafoglio Bitcoin Jungle per la prima volta, ecco alcune funzioni che puoi sfruttare per migliorare la tua privacy, la sicurezza e l'esperienza d'uso.",
   "wizardJourneyTip1": "Aggiungi un PIN di sicurezza per sbloccare il tuo portafoglio",
   "wizardJourneyTip2": "Verifica il backup della cassaforte crittografata",
   "wizardJourneyTip3": "Collegati al tuo nodo Bitcoin",

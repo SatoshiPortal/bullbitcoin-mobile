@@ -481,7 +481,7 @@
   "statusCheckResultsMayBeOutdated": "परिणाम पुराने हो सकते हैं",
   "torSettingsStatusNoInternetOrBlocked": "इंटरनेट नहीं है या नेटवर्क सेंसर है",
   "torSettingsDescNoInternetOrBlocked": "इस नेटवर्क में इंटरनेट नहीं है, या यह Tor को ब्लॉक करता है।",
-  "torSettingsExternalProxyUnavailableDescription": "Bull कॉन्फ़िगर किए गए SOCKS5 प्रॉक्सी से कनेक्ट नहीं कर सका।",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle कॉन्फ़िगर किए गए SOCKS5 प्रॉक्सी से कनेक्ट नहीं कर सका।",
   "serverEncrypted": "एन्क्रिप्टेड",
   "serverUnencrypted": "एन्क्रिप्टेड नहीं"
 }

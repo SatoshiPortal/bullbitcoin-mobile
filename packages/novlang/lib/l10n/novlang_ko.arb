@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "검토 중인 이체",
   "app__swapUnderReviewDescription_apple": "이 이체는 수동 검토가 필요합니다. 지원팀에 문의하세요. 지원 계정이 없다면 계정만 만들면 되며 KYC는 필요하지 않습니다.",
   "app__swapUnderReviewSupportMessage_apple": "검토 중인 이체\n주문 ID: {orderId}\n요청 ID: {requestId}\n주문 번호: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning 결제 및 이체 서비스를 사용하려면 BULL 모바일 앱을 새 버전으로 업데이트하세요.",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "Lightning 결제 및 이체 서비스를 사용하려면 Bitcoin Jungle 모바일 앱을 새 버전으로 업데이트하세요.",
   "app__swapErrorRouteUnavailableGeneric_apple": "이 이체는 사용할 수 없습니다.",
   "app__allSeedViewSwapMnemonicTitle_apple": "이체 니모닉",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "이체 니모닉을 삭제할까요?",

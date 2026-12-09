@@ -183,7 +183,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
@@ -284,7 +284,7 @@
   "@errorReportingProgramDescriptionP5": {
     "description": "Bold paragraph: open source verification fact"
   },
-  "errorReportingProgramDescriptionP1": "আমাদের ত্রুটি রিপোর্টিং প্রোগ্রামে অবদান রেখে Bull-কে উন্নত করতে সাহায্য করুন।",
+  "errorReportingProgramDescriptionP1": "আমাদের ত্রুটি রিপোর্টিং প্রোগ্রামে অবদান রেখে Bitcoin Jungle-কে উন্নত করতে সাহায্য করুন।",
   "@errorReportingProgramDescriptionP1": {
     "description": "Intro paragraph of error reporting program description"
   },

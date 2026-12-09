@@ -71,7 +71,7 @@
   "@importQrDeviceSpecterStep1": {
     "description": "Specter instruction step 1"
   },
-  "importQrDeviceKeystoneStep10": "Keystone artık BULL Wallet ile kullanıma hazır.",
+  "importQrDeviceKeystoneStep10": "Keystone artık Bitcoin Jungle Wallet ile kullanıma hazır.",
   "@importQrDeviceKeystoneStep10": {
     "description": "Keystone instruction step 10"
   },
@@ -136,7 +136,7 @@
   "@importQrDevicePassportStep7": {
     "description": "Passport instruction step 7"
   },
-  "importQrDeviceKeystoneStep8": "BULL cüzdanında, tercih edilen türleme türünü seçin. Emin değilseniz, \"Segwit (BIP84)\" seçin",
+  "importQrDeviceKeystoneStep8": "Bitcoin Jungle cüzdanında, tercih edilen türleme türünü seçin. Emin değilseniz, \"Segwit (BIP84)\" seçin",
   "@importQrDeviceKeystoneStep8": {
     "description": "Keystone instruction step 8"
   },

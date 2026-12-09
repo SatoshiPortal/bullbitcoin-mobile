@@ -205,7 +205,7 @@
   "app__swapUnderReviewTitle_apple": "การโอนอยู่ระหว่างการตรวจสอบ",
   "app__swapUnderReviewDescription_apple": "การโอนนี้ต้องได้รับการตรวจสอบด้วยตนเอง โปรดติดต่อฝ่ายสนับสนุนเพื่อขอความช่วยเหลือ หากคุณยังไม่มีบัญชีฝ่ายสนับสนุน เพียงสร้างบัญชีขึ้นมา โดยไม่จำเป็นต้องทำ KYC",
   "app__swapUnderReviewSupportMessage_apple": "การโอนอยู่ระหว่างการตรวจสอบ\nOrder ID: {orderId}\nRequest ID: {requestId}\nหมายเลขคำสั่งซื้อ: {orderNumber}",
-  "announcements__announcementAppUpdateRequiredDescription_apple": "หากต้องการใช้บริการชำระเงินผ่าน Lightning และการโอน โปรดอัปเดตแอป BULL mobile เป็นเวอร์ชันใหม่",
+  "announcements__announcementAppUpdateRequiredDescription_apple": "หากต้องการใช้บริการชำระเงินผ่าน Lightning และการโอน โปรดอัปเดตแอป Bitcoin Jungle mobile เป็นเวอร์ชันใหม่",
   "app__swapErrorRouteUnavailableGeneric_apple": "การโอนนี้ไม่พร้อมใช้งาน",
   "app__allSeedViewSwapMnemonicTitle_apple": "มนีโมนิกสำหรับการโอน",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "ลบมนีโมนิกสำหรับการโอนหรือไม่?",

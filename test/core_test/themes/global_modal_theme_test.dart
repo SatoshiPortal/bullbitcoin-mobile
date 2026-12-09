@@ -53,7 +53,7 @@ void main() {
         );
         expect(
           (material.shape as RoundedRectangleBorder?)?.borderRadius,
-          const BorderRadius.vertical(top: Radius.circular(8)),
+          BorderRadius.vertical(top: Radius.circular(AppTheme.shapes.sheet)),
         );
         final bounds = tester.getRect(find.byType(BottomSheet));
         expect(bounds.left, 0);

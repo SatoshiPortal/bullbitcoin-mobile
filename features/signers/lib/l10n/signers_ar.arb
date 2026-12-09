@@ -11,7 +11,7 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "jadeStep13": "محفظة (بول بيتكين) ستطلب منك فحص شفرة (كيو آر) على (جايد) افحصه.",
+  "jadeStep13": "محفظة (Bitcoin Jungle) ستطلب منك فحص شفرة (كيو آر) على (جايد) افحصه.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -68,7 +68,7 @@
       }
     }
   },
-  "seedsignerStep12": "محفظة (بول بيتكين) ستطلب منك فحص شفرة (كيو آر) على (بريد سيغنر) افحصه.",
+  "seedsignerStep12": "محفظة (Bitcoin Jungle) ستطلب منك فحص شفرة (كيو آر) على (بريد سيغنر) افحصه.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -128,11 +128,11 @@
   "@ledgerVerifyButton": {
     "description": "Button label to start address verification on Ledger"
   },
-  "kruxStep14": "محفظة (بول بيتكوين) ستطلب منك فحص شفرة (كيو آر) على (كرو) افحصه.",
+  "kruxStep14": "محفظة (Bitcoin Jungle) ستطلب منك فحص شفرة (كيو آر) على (كرو) افحصه.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
-  "passportStep12": "محفظة (بول بيتكين) ستطلب منك أن تفحص رمز (كيو آر) على جواز السفر افحصه.",
+  "passportStep12": "محفظة (Bitcoin Jungle) ستطلب منك أن تفحص رمز (كيو آر) على جواز السفر افحصه.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
@@ -140,11 +140,11 @@
   "@bitboxScreenEnterPasswordSubtext": {
     "description": "Subtext when waiting for password"
   },
-  "passportStep11": "قم بلعق \"أنا انتهيت\" في محفظة \"بول بيتكين\".",
+  "passportStep11": "قم بلعق \"أنا انتهيت\" في محفظة \"Bitcoin Jungle\".",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
-  "psbtFlowScanDeviceQr": "محفظة (بول بيتكين) ستطلب منك فحص شفرة (كيو آر) على {device}. افحصه.",
+  "psbtFlowScanDeviceQr": "محفظة (Bitcoin Jungle) ستطلب منك فحص شفرة (كيو آر) على {device}. افحصه.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -153,7 +153,7 @@
       }
     }
   },
-  "passportStep13": "سيتم استيراد الصفقة في محفظة (بول بيتكوين).",
+  "passportStep13": "سيتم استيراد الصفقة في محفظة (Bitcoin Jungle).",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
@@ -222,7 +222,7 @@
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
   },
-  "kruxStep15": "سيتم استيراد الصفقة في محفظة (بول بيتكوين).",
+  "kruxStep15": "سيتم استيراد الصفقة في محفظة (Bitcoin Jungle).",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -290,11 +290,11 @@
   "@kruxStep2": {
     "description": "Krux instruction step 2"
   },
-  "kruxStep5": "افحصوا شفرة (كيو آر) الموضحة في محفظة (بول)",
+  "kruxStep5": "افحصوا شفرة (كيو آر) الموضحة في محفظة (Bitcoin Jungle)",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
-  "seedsignerStep11": "قم بلعق \"أنا انتهيت\" في محفظة \"بول بيتكين\".",
+  "seedsignerStep11": "قم بلعق \"أنا انتهيت\" في محفظة \"Bitcoin Jungle\".",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
@@ -318,7 +318,7 @@
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
   },
-  "seedsignerStep3": "افحصوا شفرة (كيو آر) الموضحة في محفظة (بول)",
+  "seedsignerStep3": "افحصوا شفرة (كيو آر) الموضحة في محفظة (Bitcoin Jungle)",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -411,7 +411,7 @@
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
   },
-  "keystoneStep13": "سيتم استيراد الصفقة في محفظة (بول بيتكوين).",
+  "keystoneStep13": "سيتم استيراد الصفقة في محفظة (Bitcoin Jungle).",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -435,11 +435,11 @@
   "@ledgerSignButton": {
     "description": "Button label to start signing transaction with Ledger"
   },
-  "jadeStep14": "سيتم استيراد الصفقة في محفظة (بول بيتكوين).",
+  "jadeStep14": "سيتم استيراد الصفقة في محفظة (Bitcoin Jungle).",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
-  "kruxStep13": "قم بلعق \"أنا انتهيت\" في محفظة \"بول بيتكين\".",
+  "kruxStep13": "قم بلعق \"أنا انتهيت\" في محفظة \"Bitcoin Jungle\".",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -472,7 +472,7 @@
   "@bitboxScreenUnknownError": {
     "description": "Fallback error message"
   },
-  "psbtFlowTransactionImported": "سيتم استيراد الصفقة في محفظة (بول بيتكوين).",
+  "psbtFlowTransactionImported": "سيتم استيراد الصفقة في محفظة (Bitcoin Jungle).",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -504,7 +504,7 @@
   "@seedsignerStep6": {
     "description": "SeedSigner troubleshooting tip 2"
   },
-  "psbtFlowScanQrShown": "افحصوا شفرة (كيو آر) الموضحة في محفظة (بول)",
+  "psbtFlowScanQrShown": "افحصوا شفرة (كيو آر) الموضحة في محفظة (Bitcoin Jungle)",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -540,7 +540,7 @@
   "@bitboxScreenTryAgainButton": {
     "description": "Button to retry failed action"
   },
-  "psbtFlowClickDone": "قم بلعق \"أنا انتهيت\" في محفظة \"بول بيتكين\".",
+  "psbtFlowClickDone": "قم بلعق \"أنا انتهيت\" في محفظة \"Bitcoin Jungle\".",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -578,7 +578,7 @@
   "@keystoneStep7": {
     "description": "Keystone troubleshooting tip 3"
   },
-  "passportStep3": "افحصوا شفرة (كيو آر) الموضحة في محفظة (بول)",
+  "passportStep3": "افحصوا شفرة (كيو آر) الموضحة في محفظة (Bitcoin Jungle)",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -590,7 +590,7 @@
   "@bitboxScreenTroubleshootingStep3": {
     "description": "Troubleshooting step 3"
   },
-  "keystoneStep12": "محفظة (بول بيتكين) ستطلب منك فحص شفرة (كيو آر) على (كيستون) افحصه.",
+  "keystoneStep12": "محفظة (Bitcoin Jungle) ستطلب منك فحص شفرة (كيو آر) على (كيستون) افحصه.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -658,7 +658,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "افحصوا شفرة (كيو آر) الموضحة في محفظة (بول)",
+  "keystoneStep3": "افحصوا شفرة (كيو آر) الموضحة في محفظة (Bitcoin Jungle)",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -686,7 +686,7 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "jadeStep4": "افحصوا شفرة (كيو آر) الموضحة في محفظة (بول)",
+  "jadeStep4": "افحصوا شفرة (كيو آر) الموضحة في محفظة (Bitcoin Jungle)",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -795,7 +795,7 @@
   "@bitboxErrorInvalidResponse": {
     "description": "Error when BitBox returns an invalid response"
   },
-  "jadeStep12": "قم بلعق \"أنا انتهيت\" في محفظة \"بول بيتكين\".",
+  "jadeStep12": "قم بلعق \"أنا انتهيت\" في محفظة \"Bitcoin Jungle\".",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -807,7 +807,7 @@
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
   },
-  "keystoneStep11": "قم بلعق \"أنا انتهيت\" في محفظة \"بول بيتكين\".",
+  "keystoneStep11": "قم بلعق \"أنا انتهيت\" في محفظة \"Bitcoin Jungle\".",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -871,7 +871,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "سيتم استيراد الصفقة في محفظة (بول بيتكوين).",
+  "seedsignerStep13": "سيتم استيراد الصفقة في محفظة (Bitcoin Jungle).",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -973,7 +973,7 @@
   "psbtFlowColdcardQStep3": "اختر طريقة التوقيع المفضّلة لديك:",
   "psbtFlowColdcardQStep4": "بالنسبة لرمز QR:",
   "psbtFlowColdcardQStep5": "   - اختر \"مسح أي رمز QR\" على جهاز Coldcard Q",
-  "psbtFlowColdcardQStep6": "   - امسح رمز QR الظاهر في محفظة Bull",
+  "psbtFlowColdcardQStep6": "   - امسح رمز QR الظاهر في محفظة Bitcoin Jungle",
   "psbtFlowColdcardQStep7": "   - إذا واجهت صعوبة في المسح:",
   "psbtFlowColdcardQStep8": "     - زِد سطوع شاشة جهازك",
   "psbtFlowColdcardQStep9": "     - حرّك الليزر الأحمر لأعلى ولأسفل فوق رمز QR",
@@ -985,11 +985,11 @@
   "psbtFlowColdcardQStep15": "بمجرد استيراد المعاملة في جهاز Coldcard Q، راجع عنوان الوجهة والمبلغ.",
   "psbtFlowColdcardQStep16": "اضغط الأزرار لتوقيع المعاملة على جهاز Coldcard Q.",
   "psbtFlowColdcardQStep17": "سيعرض جهاز Coldcard Q بعد ذلك رمز QR للمعاملة الموقّعة أو يُجهّز نقلها عبر NFC.",
-  "psbtFlowColdcardQStep18": "إذا وقّعت باستخدام رمز QR، اضغط \"انتهيت\" في محفظة بول بيتكوين.",
-  "psbtFlowColdcardQStep19": "ستطلب منك محفظة بول بيتكوين مسح رمز QR للمعاملة الموقّعة أو استخدام NFC لاستلامها.",
+  "psbtFlowColdcardQStep18": "إذا وقّعت باستخدام رمز QR، اضغط \"انتهيت\" في محفظة Bitcoin Jungle.",
+  "psbtFlowColdcardQStep19": "ستطلب منك محفظة Bitcoin Jungle مسح رمز QR للمعاملة الموقّعة أو استخدام NFC لاستلامها.",
   "psbtFlowColdcardQStep20": "   - بالنسبة لرمز QR: امسح الرمز الظاهر على جهاز Coldcard Q",
   "psbtFlowColdcardQStep21": "   - بالنسبة لـ NFC: قرّب هاتفك من جهاز Coldcard Q",
-  "psbtFlowColdcardQStep22": "سيتم استيراد المعاملة الموقّعة في محفظة بول بيتكوين.",
+  "psbtFlowColdcardQStep22": "سيتم استيراد المعاملة الموقّعة في محفظة Bitcoin Jungle.",
   "psbtFlowColdcardQStep23": "أصبحت الآن جاهزة للبث. بمجرد الضغط على بث، ستُنشر المعاملة على شبكة بيتكوين.",
   "psbtFlowColdcardMk4Step1": "سجّل الدخول إلى جهاز Coldcard Mk4 الخاص بك",
   "psbtFlowColdcardMk4Step2": "أضِف عبارة مرور إذا كانت لديك واحدة (اختياري)",
@@ -999,10 +999,10 @@
   "psbtFlowColdcardMk4Step6": "بمجرد استيراد المعاملة في جهاز Coldcard Mk4، راجع عنوان الوجهة والمبلغ.",
   "psbtFlowColdcardMk4Step7": "اضغط الأزرار لتوقيع المعاملة على جهاز Coldcard Mk4.",
   "psbtFlowColdcardMk4Step8": "سيُجهّز جهاز Coldcard Mk4 بعد ذلك المعاملة الموقّعة لنقلها عبر NFC.",
-  "psbtFlowColdcardMk4Step9": "في محفظة بول بيتكوين، اضغط NFC في شاشة البث.",
+  "psbtFlowColdcardMk4Step9": "في محفظة Bitcoin Jungle، اضغط NFC في شاشة البث.",
   "psbtFlowColdcardMk4Step10": "قرّب هاتفك من جهاز Coldcard Mk4 لاستلام المعاملة الموقّعة.",
-  "psbtFlowColdcardMk4Step11": "سيتم استيراد المعاملة الموقّعة في محفظة بول بيتكوين.",
-  "psbtFlowColdcardMk4Step12": "راجع تفاصيل المعاملة في محفظة بول بيتكوين.",
+  "psbtFlowColdcardMk4Step11": "سيتم استيراد المعاملة الموقّعة في محفظة Bitcoin Jungle.",
+  "psbtFlowColdcardMk4Step12": "راجع تفاصيل المعاملة في محفظة Bitcoin Jungle.",
   "psbtFlowColdcardMk4Step13": "أصبحت الآن جاهزة للبث. بمجرد الضغط على بث، ستُنشر المعاملة على شبكة بيتكوين.",
   "bitboxErrorBluetoothPermissionDenied": "يلزم إذن البلوتوث للاتصال بجهاز BitBox02 Nova الخاص بك.",
   "bitboxErrorBluetoothUnavailable": "البلوتوث غير متاح. فعّل البلوتوث وحاول مرة أخرى.",

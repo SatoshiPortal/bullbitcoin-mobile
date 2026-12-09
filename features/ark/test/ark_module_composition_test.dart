@@ -255,6 +255,12 @@ Future<void> frame(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Advances past a transition while a loader is on screen: its animation never ends, so the tree never settles.
+Future<void> loadingFrame(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
 BullButton button(WidgetTester tester, String label) =>
     tester.widget<BullButton>(find.widgetWithText(BullButton, label));
 void openAccount(WidgetTester tester) => tester
@@ -406,7 +412,7 @@ void main() {
         '/ark/pay',
         extra: ArkPaymentEntry(account(), destination: 'second'),
       );
-      await frame(tester);
+      await loadingFrame(tester);
       expect(old.isClosed, true);
       expect(find.byType(ArkPaymentScreen), findsNothing);
       reply.complete(Ok(config()));
@@ -512,7 +518,7 @@ void main() {
       final native = Client();
       final next = r.make(config(), native);
       r.routing.value = RoutingConfig(routes: r.routes(next));
-      await frame(tester);
+      await loadingFrame(tester);
       expect(old.isClosed, true);
       next.invalidate();
       reply.complete(Ok(config()));
@@ -879,7 +885,7 @@ void main() {
       final nextClient = account_test.Client()..readReply = delayed;
       final b = account_test.controller(nextClient);
       await tester.pumpWidget(display(b));
-      await frame(tester);
+      await loadingFrame(tester);
       retry();
       expect(nextClient.calls, ['read']);
       expect(a.isClosed, false);

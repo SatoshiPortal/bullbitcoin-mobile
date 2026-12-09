@@ -83,7 +83,7 @@
       }
     }
   },
-  "failureNotReady": "Open BULL and try again after it finishes starting.",
+  "failureNotReady": "Open Bitcoin Jungle and try again after it finishes starting.",
   "failureStalePlan": "Your labels changed. Review the backup again before restoring.",
   "failureTooLarge": "This backup is too large.",
   "failureScopeChanged": "This view changed while the backup was running. Nothing was saved or restored.",
@@ -112,13 +112,13 @@
   "googleDrive": "Google Drive",
   "iCloud": "iCloud",
   "customLocation": "Custom location",
-  "iCloudDescription": "Your iCloud Drive, in BULL’s folder",
+  "iCloudDescription": "Your iCloud Drive, in Bitcoin Jungle’s folder",
   "done": "Done",
   "cancel": "Cancel",
   "continueAction": "Continue",
   "restore": "Restore",
   "restorePrompt": "Restore your labels?",
-  "restorePromptMessage": "If automatic data backup was on, your labels and frozen coins can come back. BULL looks for the backup of this wallet only.",
+  "restorePromptMessage": "If automatic data backup was on, your labels and frozen coins can come back. Bitcoin Jungle looks for the backup of this wallet only.",
   "lookInDrive": "Look in Google Drive",
   "lookInICloud": "Look in iCloud",
   "chooseFile": "Choose a backup file",
@@ -198,12 +198,12 @@
   "factWallets": "Wallets",
   "factLastVerified": "Last verified copy",
   "factNone": "None yet",
-  "confirmRemember": "BULL remembers this location for this wallet view. Only choices you confirm change where backups go.",
-  "savesWhileOpen": "BULL saves changes while it is open and unlocked.",
+  "confirmRemember": "Bitcoin Jungle remembers this location for this wallet view. Only choices you confirm change where backups go.",
+  "savesWhileOpen": "Bitcoin Jungle saves changes while it is open and unlocked.",
   "turnOn": "Turn on",
   "saveChanges": "Save changes",
   "firstBackupProgressTitle": "First backup in progress",
-  "firstBackupProgressText": "Saving and checking the first copy in {place}. Keep BULL open.",
+  "firstBackupProgressText": "Saving and checking the first copy in {place}. Keep Bitcoin Jungle open.",
   "@firstBackupProgressText": {
     "placeholders": {
       "place": {
@@ -245,7 +245,7 @@
   "statusBackingUp": "Backing up…",
   "statusUnavailable": "Temporarily unavailable",
   "actionNeeded": "Action needed",
-  "barWaiting": "Changes waiting for {count, plural, one{1 wallet} other{{count} wallets}}. BULL saves them while it is open and unlocked. Last verified copy {when}.",
+  "barWaiting": "Changes waiting for {count, plural, one{1 wallet} other{{count} wallets}}. Bitcoin Jungle saves them while it is open and unlocked. Last verified copy {when}.",
   "@barWaiting": {
     "placeholders": {
       "count": {
@@ -256,8 +256,8 @@
       }
     }
   },
-  "barBackingUp": "Saving and checking a new copy. Keep BULL open.",
-  "barUnavailable": "{place} is temporarily unavailable. Your access is unchanged. BULL tries again while it is open and unlocked. Last verified copy {when}.",
+  "barBackingUp": "Saving and checking a new copy. Keep Bitcoin Jungle open.",
+  "barUnavailable": "{place} is temporarily unavailable. Your access is unchanged. Bitcoin Jungle tries again while it is open and unlocked. Last verified copy {when}.",
   "@barUnavailable": {
     "placeholders": {
       "place": {
@@ -268,7 +268,7 @@
       }
     }
   },
-  "barAccessRemoved": "BULL can no longer reach {place}. Choose it again to continue.",
+  "barAccessRemoved": "Bitcoin Jungle can no longer reach {place}. Choose it again to continue.",
   "@barAccessRemoved": {
     "placeholders": {
       "place": {
@@ -298,7 +298,7 @@
   "sharedKeyTitle": "Ambiguous account",
   "sharedKeyBody": "Multiple wallets have the same account descriptors. Review the wallets selected for backup.",
   "turnOffTitle": "Turn off metadata backup?",
-  "turnOffKept": "BULL stops saving changes. Your backup files stay in {place}.",
+  "turnOffKept": "Bitcoin Jungle stops saving changes. Your backup files stay in {place}.",
   "@turnOffKept": {
     "placeholders": {
       "place": {
@@ -306,7 +306,7 @@
       }
     }
   },
-  "turnOffDeleted": "BULL stops saving changes and deletes the backup files it created in {place}. This can’t be undone.",
+  "turnOffDeleted": "Bitcoin Jungle stops saving changes and deletes the backup files it created in {place}. This can’t be undone.",
   "@turnOffDeleted": {
     "placeholders": {
       "place": {
@@ -314,10 +314,10 @@
       }
     }
   },
-  "alsoDeleteFiles": "Also delete the backup files BULL created",
+  "alsoDeleteFiles": "Also delete the backup files Bitcoin Jungle created",
   "restoreChecking": "Checking backups…",
   "restoreNoneTitle": "No backup found",
-  "restoreNone": "No backup for the wallets on this phone was found in {place}. BULL only lists backups it can open with a wallet on this phone. If the backup is for another wallet, import the wallet first, then search again.",
+  "restoreNone": "No backup for the wallets on this phone was found in {place}. Bitcoin Jungle only lists backups it can open with a wallet on this phone. If the backup is for another wallet, import the wallet first, then search again.",
   "@restoreNone": {
     "placeholders": {
       "place": {
@@ -440,7 +440,7 @@
     }
   },
   "noLocationYet": "No location is chosen yet.",
-  "failureAccessLost": "BULL can no longer reach this location. Choose it again.",
+  "failureAccessLost": "Bitcoin Jungle can no longer reach this location. Choose it again.",
   "chooseLocationAgain": "Choose location again",
   "accountTitle": "Use this Google account?",
   "accountSavedHere": "Backups are saved in this account.",
@@ -454,8 +454,8 @@
   "unsupportedWallet": "Unsupported wallet",
   "restoreNothingToChange": "No label changes: this phone already has every label of this backup. Restore still brings back the wallet names and derived accounts it holds.",
   "restoreEmptyBackup": "This backup has no labels to restore. Restore still brings back the wallet names and derived accounts it holds.",
-  "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment.",
-  "failureBusy": "Another BULL window is backing up data. Try again in a moment.",
+  "failurePickBusy": "Another Bitcoin Jungle window is choosing a location. Try again in a moment.",
+  "failureBusy": "Another Bitcoin Jungle window is backing up data. Try again in a moment.",
   "metadataBackupAlertTitle": "Metadata backup needs attention",
-  "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup."
+  "metadataBackupAlertBody": "Bitcoin Jungle could not save your latest wallet data. Open Bitcoin Jungle to review your backup."
 }

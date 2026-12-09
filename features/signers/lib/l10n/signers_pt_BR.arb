@@ -19,7 +19,7 @@
   "@bitboxErrorMultipleDevicesFound": {
     "description": "Error when multiple BitBox devices are connected"
   },
-  "jadeStep13": "A carteira Bull Bitcoin irá pedir-lhe para digitalizar o código QR no Jade. Analisa-o.",
+  "jadeStep13": "A carteira Bitcoin Jungle irá pedir-lhe para digitalizar o código QR no Jade. Analisa-o.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
   },
@@ -72,7 +72,7 @@
   "@ledgerWalletTypeSegwit": {
     "description": "Display name for Segwit wallet type (BIP84)"
   },
-  "seedsignerStep12": "A carteira Bull Bitcoin irá pedir-lhe para digitalizar o código QR no SeedSigner. Analisa-o.",
+  "seedsignerStep12": "A carteira Bitcoin Jungle irá pedir-lhe para digitalizar o código QR no SeedSigner. Analisa-o.",
   "@seedsignerStep12": {
     "description": "SeedSigner instruction for scanning signed PSBT"
   },
@@ -128,11 +128,11 @@
   "@jadeStep6": {
     "description": "Jade troubleshooting tip 1"
   },
-  "passportStep12": "A carteira Bull Bitcoin irá pedir-lhe para digitalizar o código QR no Passaporte. Analisa-o.",
+  "passportStep12": "A carteira Bitcoin Jungle irá pedir-lhe para digitalizar o código QR no Passaporte. Analisa-o.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
   },
-  "psbtFlowScanDeviceQr": "A carteira Bull Bitcoin irá pedir-lhe para digitalizar o código QR no {device}. Analisa-o.",
+  "psbtFlowScanDeviceQr": "A carteira Bitcoin Jungle irá pedir-lhe para digitalizar o código QR no {device}. Analisa-o.",
   "@psbtFlowScanDeviceQr": {
     "description": "Instruction to scan QR code from hardware device",
     "placeholders": {
@@ -141,11 +141,11 @@
       }
     }
   },
-  "passportStep13": "A transação será importada na carteira Bull Bitcoin.",
+  "passportStep13": "A transação será importada na carteira Bitcoin Jungle.",
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
-  "kruxStep14": "A carteira Bull Bitcoin irá pedir-lhe para digitalizar o código QR no Krux. Analisa-o.",
+  "kruxStep14": "A carteira Bitcoin Jungle irá pedir-lhe para digitalizar o código QR no Krux. Analisa-o.",
   "@kruxStep14": {
     "description": "Krux instruction for scanning signed PSBT"
   },
@@ -153,7 +153,7 @@
   "@seedsignerStep5": {
     "description": "SeedSigner troubleshooting tip 1"
   },
-  "passportStep11": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
+  "passportStep11": "Clique em \"Estou feito\" na carteira Bitcoin Jungle.",
   "@passportStep11": {
     "description": "Passport instruction to return to app"
   },
@@ -242,7 +242,7 @@
   "@jadeStep15": {
     "description": "Jade final instruction about broadcasting"
   },
-  "kruxStep15": "A transação será importada na carteira Bull Bitcoin.",
+  "kruxStep15": "A transação será importada na carteira Bitcoin Jungle.",
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
@@ -278,11 +278,11 @@
   "@ledgerVerifyAddressLabel": {
     "description": "Label for the address being verified on Ledger"
   },
-  "seedsignerStep11": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
+  "seedsignerStep11": "Clique em \"Estou feito\" na carteira Bitcoin Jungle.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
   },
-  "kruxStep5": "Digitalizar o código QR mostrado na carteira Bull",
+  "kruxStep5": "Digitalizar o código QR mostrado na carteira Bitcoin Jungle",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
   },
@@ -318,7 +318,7 @@
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
   },
-  "seedsignerStep3": "Digitalizar o código QR mostrado na carteira Bull",
+  "seedsignerStep3": "Digitalizar o código QR mostrado na carteira Bitcoin Jungle",
   "@seedsignerStep3": {
     "description": "SeedSigner instruction step 3"
   },
@@ -459,7 +459,7 @@
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
   },
-  "keystoneStep13": "A transação será importada na carteira Bull Bitcoin.",
+  "keystoneStep13": "A transação será importada na carteira Bitcoin Jungle.",
   "@keystoneStep13": {
     "description": "Keystone instruction about import completion"
   },
@@ -488,7 +488,7 @@
   "@ledgerConnectTitle": {
     "description": "Title for initial Ledger connection screen"
   },
-  "kruxStep13": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
+  "kruxStep13": "Clique em \"Estou feito\" na carteira Bitcoin Jungle.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
@@ -496,7 +496,7 @@
   "@bitboxScreenConnecting": {
     "description": "Main text when connecting to device"
   },
-  "jadeStep14": "A transação será importada na carteira Bull Bitcoin.",
+  "jadeStep14": "A transação será importada na carteira Bitcoin Jungle.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
   },
@@ -504,7 +504,7 @@
   "@bitboxScreenUnknownError": {
     "description": "Fallback error message"
   },
-  "psbtFlowScanQrShown": "Digitalizar o código QR mostrado na carteira Bull",
+  "psbtFlowScanQrShown": "Digitalizar o código QR mostrado na carteira Bitcoin Jungle",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
@@ -524,7 +524,7 @@
   "@kruxStep4": {
     "description": "Krux instruction step 4"
   },
-  "psbtFlowTransactionImported": "A transação será importada na carteira Bull Bitcoin.",
+  "psbtFlowTransactionImported": "A transação será importada na carteira Bitcoin Jungle.",
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
@@ -540,7 +540,7 @@
   "@bitboxActionUnlockDeviceButton": {
     "description": "Button text for unlock device"
   },
-  "psbtFlowClickDone": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
+  "psbtFlowClickDone": "Clique em \"Estou feito\" na carteira Bitcoin Jungle.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
   },
@@ -593,7 +593,7 @@
   "@bitboxActionUnlockDeviceSuccess": {
     "description": "Success text for unlock device"
   },
-  "keystoneStep12": "A carteira Bull Bitcoin irá pedir-lhe para digitalizar o código QR no Keystone. Analisa-o.",
+  "keystoneStep12": "A carteira Bitcoin Jungle irá pedir-lhe para digitalizar o código QR no Keystone. Analisa-o.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
@@ -634,7 +634,7 @@
   "@bitboxActionPairDeviceSuccess": {
     "description": "Success text for pair device"
   },
-  "passportStep3": "Digitalizar o código QR mostrado na carteira Bull",
+  "passportStep3": "Digitalizar o código QR mostrado na carteira Bitcoin Jungle",
   "@passportStep3": {
     "description": "Passport instruction step 3"
   },
@@ -706,7 +706,7 @@
   "@kruxStep6": {
     "description": "Krux troubleshooting header"
   },
-  "jadeStep12": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
+  "jadeStep12": "Clique em \"Estou feito\" na carteira Bitcoin Jungle.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
@@ -726,7 +726,7 @@
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
   },
-  "keystoneStep3": "Digitalizar o código QR mostrado na carteira Bull",
+  "keystoneStep3": "Digitalizar o código QR mostrado na carteira Bitcoin Jungle",
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
@@ -734,7 +734,7 @@
   "@bitboxActionSignTransactionTitle": {
     "description": "Title for sign transaction action"
   },
-  "keystoneStep11": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
+  "keystoneStep11": "Clique em \"Estou feito\" na carteira Bitcoin Jungle.",
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
@@ -786,7 +786,7 @@
   "@kruxStep1": {
     "description": "Krux instruction step 1"
   },
-  "jadeStep4": "Digitalizar o código QR mostrado na carteira Bull",
+  "jadeStep4": "Digitalizar o código QR mostrado na carteira Bitcoin Jungle",
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
@@ -806,7 +806,7 @@
   "@bitboxScreenManagePermissionsButton": {
     "description": "Button to open app permissions settings"
   },
-  "seedsignerStep13": "A transação será importada na carteira Bull Bitcoin.",
+  "seedsignerStep13": "A transação será importada na carteira Bitcoin Jungle.",
   "@seedsignerStep13": {
     "description": "SeedSigner instruction about import completion"
   },
@@ -973,7 +973,7 @@
   "psbtFlowColdcardQStep3": "Escolha o método de assinatura de sua preferência:",
   "psbtFlowColdcardQStep4": "Para código QR:",
   "psbtFlowColdcardQStep5": "   - Selecione \"Escanear qualquer código QR\" no seu Coldcard Q",
-  "psbtFlowColdcardQStep6": "   - Escaneie o código QR exibido na carteira Bull",
+  "psbtFlowColdcardQStep6": "   - Escaneie o código QR exibido na carteira Bitcoin Jungle",
   "psbtFlowColdcardQStep7": "   - Se tiver dificuldade para escanear:",
   "psbtFlowColdcardQStep8": "     - Aumente o brilho da tela do seu dispositivo",
   "psbtFlowColdcardQStep9": "     - Mova o laser vermelho para cima e para baixo sobre o código QR",
@@ -985,11 +985,11 @@
   "psbtFlowColdcardQStep15": "Depois que a transação for importada no seu Coldcard Q, revise o endereço de destino e o valor.",
   "psbtFlowColdcardQStep16": "Clique nos botões para assinar a transação no seu Coldcard Q.",
   "psbtFlowColdcardQStep17": "O Coldcard Q vai então exibir um código QR da transação assinada ou preparar a transferência por NFC.",
-  "psbtFlowColdcardQStep18": "Se você assinou com QR, clique em \"Estou feito\" na carteira Bull Bitcoin.",
-  "psbtFlowColdcardQStep19": "A carteira Bull Bitcoin vai pedir para você escanear o código QR da transação assinada ou usar NFC para recebê-la.",
+  "psbtFlowColdcardQStep18": "Se você assinou com QR, clique em \"Estou feito\" na carteira Bitcoin Jungle.",
+  "psbtFlowColdcardQStep19": "A carteira Bitcoin Jungle vai pedir para você escanear o código QR da transação assinada ou usar NFC para recebê-la.",
   "psbtFlowColdcardQStep20": "   - Para QR: escaneie o código QR no Coldcard Q",
   "psbtFlowColdcardQStep21": "   - Para NFC: aproxime seu celular do Coldcard Q",
-  "psbtFlowColdcardQStep22": "A transação assinada será importada na carteira Bull Bitcoin.",
+  "psbtFlowColdcardQStep22": "A transação assinada será importada na carteira Bitcoin Jungle.",
   "psbtFlowColdcardQStep23": "Agora está pronta para ser transmitida. Assim que você clicar em transmitir, a transação será publicada na rede Bitcoin.",
   "psbtFlowColdcardMk4Step1": "Faça login no seu dispositivo Coldcard Mk4",
   "psbtFlowColdcardMk4Step2": "Adicionar uma senha se você tiver um (opcional)",
@@ -999,10 +999,10 @@
   "psbtFlowColdcardMk4Step6": "Depois que a transação for importada no seu Coldcard Mk4, revise o endereço de destino e o valor.",
   "psbtFlowColdcardMk4Step7": "Clique nos botões para assinar a transação no seu Coldcard Mk4.",
   "psbtFlowColdcardMk4Step8": "O Coldcard Mk4 vai então preparar a transação assinada para transferência por NFC.",
-  "psbtFlowColdcardMk4Step9": "Na carteira Bull Bitcoin, toque em NFC na tela de transmissão.",
+  "psbtFlowColdcardMk4Step9": "Na carteira Bitcoin Jungle, toque em NFC na tela de transmissão.",
   "psbtFlowColdcardMk4Step10": "Aproxime seu celular do Coldcard Mk4 para receber a transação assinada.",
-  "psbtFlowColdcardMk4Step11": "A transação assinada será importada na carteira Bull Bitcoin.",
-  "psbtFlowColdcardMk4Step12": "Revise os detalhes da transação na carteira Bull Bitcoin.",
+  "psbtFlowColdcardMk4Step11": "A transação assinada será importada na carteira Bitcoin Jungle.",
+  "psbtFlowColdcardMk4Step12": "Revise os detalhes da transação na carteira Bitcoin Jungle.",
   "psbtFlowColdcardMk4Step13": "Agora está pronta para ser transmitida. Assim que você clicar em transmitir, a transação será publicada na rede Bitcoin.",
   "bitboxErrorBluetoothPermissionDenied": "É necessária permissão de Bluetooth para conectar ao seu BitBox02 Nova.",
   "bitboxErrorBluetoothUnavailable": "O Bluetooth está indisponível. Ative o Bluetooth e tente novamente.",

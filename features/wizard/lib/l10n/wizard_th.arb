@@ -7,11 +7,11 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "เงิน",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "@onboardingBullBitcoin": {
     "description": "Brand name displayed in onboarding"
   },
-  "onboardingOwnYourMoney": "เงินของคุณ",
+  "onboardingOwnYourMoney": "Pura Vida",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },
@@ -23,13 +23,13 @@
   "wizardPageIndicator": "หน้า {current} / {total}",
   "wizardNextButton": "ถัดไป",
   "wizardCustomizeTitle": "ปรับแต่งประสบการณ์ของคุณ",
-  "wizardCustomizeBody": "ใช้ BULL ตามวิธีของคุณด้วยการตั้งค่าเหล่านี้",
+  "wizardCustomizeBody": "ใช้ Bitcoin Jungle ตามวิธีของคุณด้วยการตั้งค่าเหล่านี้",
   "wizardCustomizeDefaultCurrency": "สกุลเงินเริ่มต้น",
-  "wizardMissionTitle": "สนับสนุนภารกิจของ Bull",
+  "wizardMissionTitle": "สนับสนุนภารกิจของ Bitcoin Jungle",
   "wizardMissionBody1": "เพื่อช่วยเราปรับปรุงซอฟต์แวร์และให้แน่ใจว่ามีความปลอดภัย ความเป็นส่วนตัว และความสามารถในการใช้งานสูงสุด แอปของคุณสามารถส่งรายงานข้อผิดพลาดให้เรา ซึ่งจะช่วยให้เราตรวจพบและแก้ไขปัญหาได้อย่างรวดเร็วในการอัปเดตครั้งถัดไป ระบบอาจส่งบันทึกการวินิจฉัยด้วย",
   "wizardMissionBody2": "บันทึกเหล่านี้ไม่ระบุชื่อ ไม่เชื่อมโยงกับที่อยู่ IP ของคุณ และไม่เคยแบ่งปันข้อมูลเกี่ยวกับธุรกรรมหรือตัวตนของคุณ เป็นข้อมูลทางเทคนิคล้วนๆ และไม่ทำให้คุณเสี่ยงใดๆ มีประโยชน์มากสำหรับเราและไม่มีค่าใช้จ่ายสำหรับคุณ",
   "wizardJourneyTitle": "ก้าวหน้าในเส้นทางของคุณ",
-  "wizardJourneyBody": "หากคุณเพิ่งเริ่มใช้กระเป๋าเงิน BULL นี่คือฟีเจอร์บางอย่างที่คุณสามารถใช้ประโยชน์เพื่อปรับปรุงความเป็นส่วนตัว ความปลอดภัย และประสบการณ์การใช้งานของคุณ",
+  "wizardJourneyBody": "หากคุณเพิ่งเริ่มใช้กระเป๋าเงิน Bitcoin Jungle นี่คือฟีเจอร์บางอย่างที่คุณสามารถใช้ประโยชน์เพื่อปรับปรุงความเป็นส่วนตัว ความปลอดภัย และประสบการณ์การใช้งานของคุณ",
   "wizardJourneyTip1": "เพิ่ม PIN รักษาความปลอดภัยเพื่อปลดล็อกกระเป๋าเงินของคุณ",
   "wizardJourneyTip2": "ลองสำรองข้อมูลห้องนิรภัยที่เข้ารหัส",
   "wizardJourneyTip3": "เชื่อมต่อกับโหนด Bitcoin ของคุณเอง",

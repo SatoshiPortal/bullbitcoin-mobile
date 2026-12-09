@@ -172,7 +172,7 @@
   "addressCardBalanceLabel": "ব্যালেন্স: ",
   "onboardingEncryptedVault": "এনক্ৰিপ্টেড vault",
   "onboardingRecover": "পুনৰুদ্ধাৰ কৰক",
-  "onboardingBullBitcoin": "Bull Bitcoin",
+  "onboardingBullBitcoin": "Bitcoin Jungle",
   "sendTitle": "প্ৰেৰণ কৰক",
   "sendRecipientAddressOrInvoice": "প্ৰাপকৰ ঠিকনা বা invoice",
   "sendPasteAddressOrInvoice": "পৰিশোধ ঠিকনা বা invoice পেষ্ট কৰক",
@@ -333,7 +333,7 @@
     }
   },
   "backupInstruction1": "যদি আপুনি আপোনাৰ 12 শব্দৰ বেকআপ হেৰুৱায়, আপুনি Bitcoin Wallet-লৈ প্ৰৱেশ পুনৰুদ্ধাৰ কৰিব নোৱাৰিব।",
-  "backupInstruction2": "বেকআপ নোহোৱাকৈ, যদি আপুনি আপোনাৰ ফোন হেৰুৱায় বা ভাঙে, বা যদি আপুনি Bull Bitcoin এপ্প আনইনষ্টল কৰে, আপোনাৰ bitcoin চিৰকালৰ বাবে হেৰাব।",
+  "backupInstruction2": "বেকআপ নোহোৱাকৈ, যদি আপুনি আপোনাৰ ফোন হেৰুৱায় বা ভাঙে, বা যদি আপুনি Bitcoin Jungle এপ্প আনইনষ্টল কৰে, আপোনাৰ bitcoin চিৰকালৰ বাবে হেৰাব।",
   "backupInstruction3": "আপোনাৰ 12 শব্দৰ বেকআপত প্ৰৱেশ থকা যিকোনো ব্যক্তিয়ে আপোনাৰ bitcoin চুৰি কৰিব পাৰে। ভালদৰে লুকুৱাই ৰাখক।",
   "backupInstruction4": "আপোনাৰ বেকআপৰ ডিজিটেল কপি নকৰিব। কাগজত লিখক, বা ধাতুত খোদিত কৰক।",
   "backupButton": "বেকআপ কৰক",
@@ -1995,7 +1995,7 @@
   "@backupWalletInstructionLoseBackup": {
     "description": "Warning instruction about losing backup"
   },
-  "backupWalletInstructionLosePhone": "বেকআপ নোহোৱাকৈ, যদি আপুনি ফোন হেৰুৱায় বা ভাঙে, বা Bull Bitcoin এপ আনইনষ্টল কৰে, আপোনাৰ bitcoin চিৰকালৰ বাবে হেৰাই যাব।",
+  "backupWalletInstructionLosePhone": "বেকআপ নোহোৱাকৈ, যদি আপুনি ফোন হেৰুৱায় বা ভাঙে, বা Bitcoin Jungle এপ আনইনষ্টল কৰে, আপোনাৰ bitcoin চিৰকালৰ বাবে হেৰাই যাব।",
   "@backupWalletInstructionLosePhone": {
     "description": "Warning instruction about consequences without backup"
   },
@@ -3339,7 +3339,7 @@
   "broadcastSignedTxErrorOutcomeUnknown": "আপোনাৰ লেনদেন সম্প্ৰচাৰ হৈছে নে নাই নিশ্চিত কৰিব পৰা নগ'ল। পুনৰ চেষ্টা কৰাৰ আগতে এটা ব্লক এক্সপ্ল'ৰাৰত পৰীক্ষা কৰক।",
   "broadcastSignedTxErrorNetworkNotEnabled": "বৰ্তমানৰ ছেটিংছত এই নেটৱৰ্কত সম্প্ৰচাৰ সক্ৰিয় কৰা হোৱা নাই।",
   "settingsDarkModeTitle": "আন্ধাৰ ম'ড",
-  "torSettingsExternalProxyUnavailableDescription": "Bull-এ কনফিগাৰ কৰা SOCKS5 প্ৰক্সিত সংযোগ কৰিব নোৱাৰিলে।",
+  "torSettingsExternalProxyUnavailableDescription": "Bitcoin Jungle-এ কনফিগাৰ কৰা SOCKS5 প্ৰক্সিত সংযোগ কৰিব নোৱাৰিলে।",
   "backgroundTasksTitle": "নেপথ্যৰ কাম",
   "blockedInSystemSettings": "ছিষ্টেম ছেটিংছত অৱৰুদ্ধ",
   "notificationsTitle": "জাননী",

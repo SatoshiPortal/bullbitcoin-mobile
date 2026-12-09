@@ -185,10 +185,11 @@ void main() {
                   as BoxDecoration)
               .color;
       expect(fill('Confirm'), colors.primary);
-      expect(fill('Cancel'), colors.secondary);
+      // A secondary action is drawn as an outline in the primary colour.
+      expect(fill('Cancel'), colors.transparent);
       for (final (label, foreground) in [
         ('Confirm', colors.onPrimary),
-        ('Cancel', colors.onSecondary),
+        ('Cancel', colors.primary),
       ]) {
         final scope = find.widgetWithText(BullButton, label);
         expect(
