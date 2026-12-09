@@ -293,7 +293,18 @@ final class _SendPaymentSession {
                 ],
               ),
             )
-          : AddressField(onInput: input, onScanned: scan, showLabel: false),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AddressField(onInput: input, onScanned: scan, showLabel: false),
+                if (fixedInvoice &&
+                    state.failure is SendAmountOutOfBoundsFailure)
+                  Semantics(
+                    liveRegion: true,
+                    child: const AddressErrorSection(),
+                  ),
+              ],
+            ),
       amountLabel: context.loc.sendAmount,
       // The invoice sets the amount: the same field as a typed one, locked.
       amount: fixedInvoice
