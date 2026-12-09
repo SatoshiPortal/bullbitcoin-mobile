@@ -164,6 +164,10 @@ class _PasswordInputPageState extends State<PasswordInputPage>
         ),
       ),
     );
+    // The fetch may still signal after the page is gone: release the notifier
+    // once it has answered. Its errors are reported by the page.
+    await outcome.then<void>((_) {}, onError: (Object _) {});
+    keyReady.dispose();
   }
 
   @override
