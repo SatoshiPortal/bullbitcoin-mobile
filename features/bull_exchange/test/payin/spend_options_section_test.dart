@@ -5,6 +5,7 @@ import 'dart:ui' show Tristate;
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/payin/spend_options.dart';
+import 'package:bull_exchange/src/payin/spend_options_runner.dart';
 import 'package:bull_exchange/src/payin/spend_options_section.dart';
 import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
 import 'package:bull_ui/testing.dart';
@@ -46,6 +47,7 @@ Future<ExchangeLocalizations> _pump(
   List<SpendOptionsEvent> events, {
   bool payjoin = false,
   Stream<SpendOptionsState>? changes,
+  void Function(SpendOptionsEvent)? onEvent,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -63,7 +65,7 @@ Future<ExchangeLocalizations> _pump(
             amountSat: 20000,
             exchangeRate: 50000,
             fiatCurrency: 'CAD',
-            onEvent: events.add,
+            onEvent: onEvent ?? events.add,
           ),
         ),
       ),
@@ -91,6 +93,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FeeOptionsModal), findsOneWidget);
     expect(events, contains(isA<SpendPresetPreviewsRequested>()));
+  });
+
+  testWidgets('opening the fee sheet after a coin refusal never builds', (
+    tester,
+  ) async {
+    var state = transitionSpendOptions(
+      _ready,
+      const SpendCoinsRequested(),
+    ).state;
+    state = transitionSpendOptions(state, const SpendCoinsRead(null)).state;
+    final builds = <SpendPreviewShape>[];
+    late final SpendOptionsRunner runner;
+    void dispatch(SpendOptionsEvent event) {
+      final next = transitionSpendOptions(state, event);
+      state = next.state;
+      runner.run(next.effects);
+    }
+
+    runner = SpendOptionsRunner((
+      fees: () async => _fees,
+      coins: (_) async => null,
+      presets: (shape, _) async {
+        builds.add(shape);
+        return {};
+      },
+      custom: (shape, _) async {
+        builds.add(shape);
+        return const BitcoinFeePreviewSlot();
+      },
+    ), dispatch);
+    addTearDown(runner.close);
+
+    await _pump(tester, state, [], onEvent: dispatch);
+    await tester.tap(find.text('Fastest'));
+    await tester.pumpAndSettle();
+    expect(builds, isEmpty);
+    expect(spendOptionsChosen(state), isA<SpendNotChosen>());
   });
 
   testWidgets('a failed fee estimate says so and offers Retry, no fee', (

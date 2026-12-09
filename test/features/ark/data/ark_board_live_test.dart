@@ -181,7 +181,7 @@ Future<Balances> _sourceBalances(String walletId) async {
     'open source wallet',
   );
   _ok(await wallet.load(), 'load source balances');
-  return _ok(wallet.balances.now.latest, 'read source balances');
+  return wallet.snapshot?.balances ?? fail('Source balances not published');
 }
 
 void main() {

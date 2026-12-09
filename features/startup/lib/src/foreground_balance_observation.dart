@@ -34,13 +34,6 @@ final class ForegroundBalanceObservation {
   /// closed: null never means zero.
   BigInt? balance(ForegroundBalanceContext context, WalletKey key) {
     if (!isCurrent(context)) return null;
-    final handle = _owner._handles[key];
-    if (handle == null) return null;
-    final value = handle.balances.now;
-    if (value.status != ValueStatus.ready &&
-        value.status != ValueStatus.stale) {
-      return null;
-    }
-    return value.data?.totalSat;
+    return _owner._handles[key]?.snapshot()?.balances.totalSat;
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -15,6 +16,33 @@ import 'package:sync/testing.dart';
 class _Labels extends Mock implements Labels {}
 
 class _Inventory extends Mock implements WalletInventory {}
+
+class _FreezeStore implements sync.FreezeStorePort {
+  final _store = MemoryFreezeStore();
+  final bool failReadback;
+  bool _committed = false;
+
+  _FreezeStore({required this.failReadback});
+
+  @override
+  Future<Result<List<sync.FrozenOutpoint>, sync.SyncFailure>> readAll() =>
+      _committed && failReadback
+      ? Future.value(const Err(sync.SyncStorageFailure()))
+      : _store.readAll();
+
+  @override
+  Future<Result<void, sync.SyncFailure>> freeze(
+    List<sync.FrozenOutpoint> rows,
+  ) async {
+    final result = await _store.freeze(rows);
+    _committed = result is Ok;
+    return result;
+  }
+
+  @override
+  Future<Result<void, sync.SyncFailure>> unfreeze(List<Outpoint> outpoints) =>
+      _store.unfreeze(outpoints);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -66,7 +94,7 @@ void main() {
         expect(resolved, key);
         return Ok(wallet);
       },
-      readFrozenOutpoints: () async => (await owner.coins.listFrozen()).map(
+      labelFrozenOutpoints: () async => (await owner.coins.attributions()).map(
         (rows) => {for (final row in rows) row.outpoint},
       ),
       freezeWalletOutpoints: (resolved, _) async {
@@ -99,6 +127,84 @@ void main() {
       {kept: false, frozen: true},
     );
   });
+
+  test('unknown Labels cannot present a raw UTXO as unfrozen', () async {
+    final wallet = await testWallet(
+      key: key,
+      coins: [coin(kept)],
+      freezeFailure: const sync.SyncStorageFailure(),
+    );
+    expect(wallet.snapshot?.utxos.single.outpoint, kept);
+    expect(wallet.snapshot?.coins, isNull);
+    expect(
+      await repository(wallet).getWalletUtxos(walletId: walletId),
+      isA<Err<List<WalletUtxo>, CoinsFailure>>(),
+    );
+    verifyNever(() => labels.fetch(reference: any(named: 'reference')));
+  });
+
+  for (final mode in ['unchanged', 'withdrawn', 'replaced']) {
+    test('Labels enrichment with a $mode coin partition', () async {
+      final wallet = await testWallet(
+        key: key,
+        coins: [coin(kept)],
+        freezeStore: _FreezeStore(failReadback: mode == 'withdrawn'),
+      );
+      final before = wallet.snapshot;
+      expect(before?.coins?.all.single.frozen, isFalse);
+      final started = Completer<void>();
+      final resume = Completer<void>();
+      when(() => labels.fetch(reference: '${kept.txId}:${kept.vout}'))
+          .thenAnswer((_) async {
+            started.complete();
+            await resume.future;
+            return Ok([]);
+          });
+      final pending = repository(wallet).getWalletUtxos(walletId: walletId);
+      await started.future;
+      try {
+        if (mode != 'unchanged') {
+          expect(await wallet.coins.freeze(kept), isA<Ok>());
+          if (mode == 'replaced') {
+            await wallet.snapshots.firstWhere(
+              (snapshot) => snapshot?.coins?.all.single.frozen ?? false,
+            );
+          }
+          expect(wallet.snapshot?.utxos, same(before?.utxos));
+          expect(wallet.snapshot?.coins, isNot(same(before?.coins)));
+          if (mode == 'withdrawn') {
+            expect(wallet.snapshot?.coins, isNull);
+          } else {
+            expect(wallet.snapshot?.coins?.all.single.frozen, isTrue);
+          }
+        } else {
+          expect(wallet.snapshot?.coins, same(before?.coins));
+        }
+      } finally {
+        resume.complete();
+      }
+      final result = await pending;
+      if (mode == 'unchanged') {
+        expect(
+          result,
+          isA<Ok<List<WalletUtxo>, CoinsFailure>>().having(
+            (ok) => ok.value.single.outpoint,
+            'outpoint',
+            kept,
+          ),
+        );
+      } else {
+        expect(
+          result,
+          isA<Err<List<WalletUtxo>, CoinsFailure>>().having(
+            (err) => err.failure,
+            'failure',
+            isA<CoinsLoadFailure>(),
+          ),
+        );
+      }
+    });
+  }
 
   test('unfreeze lifts a freeze attributed to another origin', () async {
     expect(await owner.coins.freeze(frozen, origin: ''), isA<Ok>());
@@ -134,7 +240,7 @@ void main() {
         inventory: inventory,
         labelsFacade: labels,
         loadWallet: (_) async => fail('Freeze must not load the native wallet'),
-        readFrozenOutpoints: () => fail('Unexpected read'),
+        labelFrozenOutpoints: () => fail('Unexpected read'),
         freezeWalletOutpoints: (key, outpoints) async {
           calls.add((key: key, outpoints: outpoints));
           return const Ok(null);
@@ -164,7 +270,7 @@ void main() {
       inventory: _Inventory(),
       labelsFacade: labels,
       loadWallet: (_) async => fail('unexpected wallet load'),
-      readFrozenOutpoints: () async => (await broken.coins.listFrozen()).map(
+      labelFrozenOutpoints: () async => (await broken.coins.attributions()).map(
         (rows) => {for (final row in rows) row.outpoint},
       ),
       freezeWalletOutpoints: (_, _) => fail('Unexpected freeze'),

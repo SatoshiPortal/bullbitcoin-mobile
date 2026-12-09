@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ark/funding.dart';
+import 'package:fees/fees.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
@@ -20,7 +21,7 @@ void main() {
     BitcoinNetwork.regtest,
     LiquidNetwork.testnet,
   ]) {
-    test('a fresh freeze from another origin blocks $network signing', () async {
+    test('fresh freeze policy gates $network signing and preparation', () async {
       final directory = Directory.systemTemp.createTempSync('signing-freezes-');
       addTearDown(() => directory.deleteSync(recursive: true));
       FakeSecureStoragePlatform().install();
@@ -68,7 +69,7 @@ void main() {
       final key = descriptor.key;
       _value(await runtime.initialize());
       final stamp = _value(await runtime.readRevision(key)).stamp;
-      expect(_value(await runtime.readFrozenOutpoints()), isEmpty);
+      expect(_value(await runtime.labelFrozenOutpoints()), isEmpty);
       final input = (txId: 'a' * 64, vout: 0);
       final built = UnsignedSpend(
         revision: stamp,
@@ -107,6 +108,34 @@ void main() {
       expect(await sign(), _failure<SpendSelectedInputsUnavailableFailure>());
       expect(reservations.reads, 0);
       expect(catalog.resolves, 0);
+      expect(keystore.reads, 0);
+
+      final address = _value(await runtime.receive(key)).address;
+      Future<Result<Object, SpendFailure>> prepare() => switch (network) {
+        BitcoinNetwork() => spend.prepareBitcoin(
+          walletId: key.id,
+          recipients: [BitcoinTransactionRecipient.remainder(address: address)],
+          networkFee: const RelativeFee(500),
+          selectedInputs: {input},
+        ),
+        LiquidNetwork() => spend.prepareLiquid(
+          walletId: key.id,
+          address: address,
+          feeRate: const RelativeFee(500),
+          drain: true,
+          selectedInputs: {input},
+        ),
+      };
+      freezes.failure = const SyncStorageFailure();
+      expect(await prepare(), _failure<SpendUnavailableFailure>());
+      expect(reservations.reads, 0);
+
+      freezes.failure = null;
+      expect(
+        await prepare(),
+        _failure<SpendSelectedInputsUnavailableFailure>(),
+      );
+      expect(reservations.reads, 0);
       expect(keystore.reads, 0);
     });
   }

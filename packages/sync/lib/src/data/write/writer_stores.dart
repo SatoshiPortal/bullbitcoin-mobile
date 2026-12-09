@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:meta/meta.dart';
+import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../domain/ports/freeze_store_port.dart';
@@ -13,6 +15,7 @@ import '../../domain/ports/wallet_catalog_port.dart';
 import '../../domain/ports/wallet_connection_port.dart';
 import '../../domain/ports/wallet_revision_reader_port.dart';
 import '../../domain/repositories/wallet_writer_repository.dart';
+import '../../domain/sync_failure.dart';
 import '../../domain/wallet_key.dart';
 import '../../domain/wallet_revision.dart';
 import '../read/persisted_wallet_readiness.dart';
@@ -46,6 +49,7 @@ final class ForegroundStores {
   /// inputs against [FreezeAuthority.forbiddenInputs], under
   /// [FreezeAuthority.guard] at broadcast.
   final FreezeAuthority freezes;
+  final NativeFreezeLeases _freezeLeases;
 
   /// Payjoin's reservations, read to check the inputs of every spend.
   final InputReservationPort inputReservations;
@@ -63,6 +67,7 @@ final class ForegroundStores {
     this.reader,
     this.spendGate,
     this.freezes,
+    this._freezeLeases,
     this.inputReservations,
     this.spend,
     this._store,
@@ -73,13 +78,36 @@ final class ForegroundStores {
   WalletWriterRepository get writer => _writer;
 
   @internal
-  void observePendingWrites(bool Function(WalletKey) discardBlockedFrame) {
+  Future<Result<T, SyncFailure>> guardRawBitcoinRelay<T>(
+    BitcoinNetwork network,
+    Future<Result<T, SyncFailure>> Function(Set<Outpoint>) relay,
+  ) => _freezeLeases.guardRelay(
+    network: network,
+    authority: freezes,
+    relay: relay,
+  );
+
+  @internal
+  void observeWrites(
+    void Function(WalletRevisionState) reserved,
+    Future<void> Function(WalletKey) refresh,
+  ) {
     _store.onPendingWrite = (key) {
-      if (discardBlockedFrame(key)) _revisions.invalidatePublication(key);
+      // A tombstone is durable before unlink; notify without waiting on the
+      // writer's release or sending a public revision event mid-write.
+      try {
+        final state = _store.record(key)?.state;
+        if (state != null) reserved(state);
+      } on SqliteException {
+        // The post-release refresh rechecks persisted lifecycle.
+      }
+    };
+    _store.onWriteReleased = (key) {
+      unawaited(refresh(key));
     };
   }
 
-  /// Whether ordinary projections may reuse one complete frame while its exact
+  /// Whether ordinary projections may reuse one complete snapshot while its exact
   /// committed stamp is held by a sync. Every other intent remains a read
   /// barrier, and recovery or an unready schema never gets this admission.
   @internal
@@ -117,7 +145,7 @@ final class ForegroundStores {
   /// Distinct non-pending revision stamps this isolate commits or reads.
   Stream<WalletRevisionState> get changes => _revisions.revisionChanges;
 
-  /// Wakes frame projections even when the revision itself has not changed.
+  /// Wakes snapshot projections even when the revision itself has not changed.
   @internal
   Stream<WalletRevisionState> get admissionChanges => _revisions.changes;
 
@@ -229,14 +257,13 @@ ForegroundStores openForeground({
       catalog: catalog,
     );
     late final ForegroundStores stores;
-    authority.attach(
-      NativeFreezeLeases(
-        session: spendSession,
-        catalog: catalog,
-        natives: natives,
-        closed: () => stores._closed,
-      ),
+    final freezeLeases = NativeFreezeLeases(
+      session: spendSession,
+      catalog: catalog,
+      natives: natives,
+      closed: () => stores._closed,
     );
+    authority.attach(freezeLeases);
     stores = ForegroundStores._(
       documentsDirectory,
       writer,
@@ -250,6 +277,7 @@ ForegroundStores openForeground({
       ),
       gate,
       authority,
+      freezeLeases,
       reservations,
       SpendWriter(
         session: spendSession,

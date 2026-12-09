@@ -104,7 +104,7 @@ class LoadSendSourcesUsecase {
     }
     final balance = switch (await _loadWallet(key)) {
       Ok(:final value) when value.key == key =>
-        value.balances.now.data?.totalSat,
+        value.snapshot?.balances.totalSat,
       _ => null,
     };
     if (synchronize && balance == null) {

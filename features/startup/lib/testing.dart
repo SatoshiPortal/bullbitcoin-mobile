@@ -3,6 +3,7 @@ library;
 
 export 'generated/l10n/startup_localizations.dart'
     show lookupStartupLocalizations;
+export 'src/balance_startup_probe.dart' show BalanceStartupProbe;
 export 'src/domain/app_startup_failure.dart';
 export 'src/domain/usecases/check_for_existing_default_wallets_usecase.dart';
 export 'src/domain/usecases/get_startup_pin_status_usecase.dart';

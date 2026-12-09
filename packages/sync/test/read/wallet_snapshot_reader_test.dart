@@ -1,7 +1,7 @@
 import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
 import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
 import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/read/native_frame_source.dart';
+import 'package:sync/src/data/read/native_snapshot_source.dart';
 import 'package:sync/src/data/wallet_projections.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
@@ -9,6 +9,7 @@ import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sync/diagnostics.dart';
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
@@ -17,8 +18,12 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
+import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart' show MemoryFreezeStore;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -444,34 +449,113 @@ void main() {
     'red-green: a revision is mapped once, whatever its staleness',
     () async {
       create();
-      final source = NativeFrameSource(reader, _Catalog(descriptor));
-      WalletFrame frame(Result<LoadedFrame, SyncFailure> result) =>
-          (result as Ok<LoadedFrame, SyncFailure>).value.frame;
-      final fresh = frame(await source.load(descriptor.key, null));
+      final source = NativeSnapshotSource(reader, _Catalog(descriptor));
+      MappedWalletSnapshot snapshot(
+        Result<LoadedSnapshot, SyncFailure> result,
+      ) => (result as Ok<LoadedSnapshot, SyncFailure>).value.snapshot;
+      final fresh = snapshot(await source.load(descriptor.key, null));
       expect(fresh.stale, isFalse);
-      // A writer holds the wallet: the reader serves its cache, stale.
+      // The native reader has a warm cache; the publication source must not
+      // map or return it while its revision lacks admission.
       revisions.state = WalletRevisionState(
         stamp: revisions.state.stamp,
         lifecycle: WalletLifecycle.pendingWrite,
         initializedSchema: 1,
       );
-      final busy = frame(await source.load(descriptor.key, fresh));
+      expect(
+        await source.load(descriptor.key, fresh),
+        isA<Err<LoadedSnapshot, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncBusyFailure>(),
+        ),
+      );
+      revisions.state = WalletRevisionState(
+        stamp: revisions.state.stamp,
+        lifecycle: WalletLifecycle.active,
+        initializedSchema: 1,
+        syncFailed: true,
+      );
+      final failed = snapshot(await source.load(descriptor.key, fresh));
       revisions.state = WalletRevisionState(
         stamp: revisions.state.stamp,
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );
-      final back = frame(await source.load(descriptor.key, busy));
-      expect([busy.stale, back.stale], [isTrue, isFalse]);
-      for (final next in [busy, back]) {
+      final back = snapshot(await source.load(descriptor.key, failed));
+      expect([failed.stale, back.stale], [isTrue, isFalse]);
+      for (final next in [failed, back]) {
         expect(next.revision, fresh.revision);
         // Only the status changed: the mapped values are the same objects.
         expect(next.balances, same(fresh.balances));
-        expect(next.coins, same(fresh.coins));
+        expect(next.data.utxos, same(fresh.data.utxos));
         expect(next.transactions, same(fresh.transactions));
         expect(next.addresses, same(fresh.addresses));
         expect(next.ownership, same(fresh.ownership));
       }
+    },
+  );
+
+  test(
+    'final lease cleanup does not undo or silence a validated publication',
+    () async {
+      create();
+      final freezes = FreezeAuthority(MemoryFreezeStore());
+      await freezes.read();
+      addTearDown(freezes.close);
+      final projections = WalletProjections(
+        freezes: freezes,
+        revisions: revisions,
+        changes: const Stream.empty(),
+        source: NativeSnapshotSource(reader, _Catalog(descriptor)),
+      );
+      addTearDown(projections.close);
+      final wallet = walletOver(projections, descriptor.key, 0);
+      final published = Completer<WalletSnapshot>();
+      final observation = wallet.snapshots.listen((value) {
+        if (value != null && !published.isCompleted) {
+          published.complete(value);
+        }
+      });
+      addTearDown(observation.cancel);
+
+      var releases = 0;
+      admission.afterRelease = () {
+        if (++releases >= 2) {
+          throw SqliteException(extendedResultCode: 10, message: 'fixture');
+        }
+      };
+      final stamp = revisions.state.stamp;
+      expect(
+        await wallet.load(),
+        isA<Ok<WalletRevision, SyncFailure>>().having(
+          (result) => result.value,
+          'revision',
+          stamp,
+        ),
+      );
+      expect(
+        await published.future.timeout(const Duration(seconds: 3)),
+        same(wallet.snapshot),
+      );
+      expect(projections.snapshotOf(descriptor.key)?.revision, stamp);
+      expect(admission.active, isFalse);
+      expect(releases, 2);
+
+      readiness.initializedDescriptor = null;
+      expect(
+        await reader.publishUnderLease<void>(
+          descriptor,
+          stamp,
+          (_) => fail('Refused snapshot reached publication'),
+        ),
+        isA<Err<void, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncInvalidCatalogFailure>(),
+        ),
+      );
+      expect(admission.active, isFalse);
     },
   );
 
@@ -568,12 +652,18 @@ final class FakeAdmission implements ReadAdmissionPort {
   final FakeRevisions revisions;
   bool busy = false;
   bool active = false;
+  void Function()? afterRelease;
   FakeAdmission(this.revisions);
   @override
   Future<Result<ReadLease, SyncFailure>> acquire(WalletKey key) async {
     if (busy) return const Err(SyncBusyFailure());
     active = true;
-    return Ok(_FakeLease(revisions.state.stamp, () => active = false));
+    return Ok(
+      _FakeLease(revisions.state.stamp, () {
+        active = false;
+        afterRelease?.call();
+      }),
+    );
   }
 }
 

@@ -27,27 +27,48 @@ import 'package:sync/write.dart';
 
 import '../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../packages/sync/test/support/connections.dart';
+import '../../../packages/sync/test/support/liquid_electrum_fixture.dart';
 import '../../../packages/sync/test/support/regtest_wallet.dart'
     show regtestDescriptor;
+import '../../../packages/sync/test/support/startup_wallet_stores.dart';
 import '../../support/preferences_database.dart';
 
 final class _StartupBloc extends Mock implements AppStartupBloc {}
 
-/// The shared balances of one wallet generation, as the projections publish
-/// them: `now` is the last value, `watch()` emits it then every publication.
-final class _Balances implements Observed<WalletBalances> {
-  final _listeners = <StreamController<WalletBalances>>[];
-  WalletBalances _value = const WalletValue<Balances>.notLoaded();
+/// Counts entry to the port even when it refuses before calling the worker.
+final class _StartupConnections implements WalletConnectionPort {
+  final runs = <Network>[];
+  WalletConnectionPort? later;
+
+  @override
+  Future<Result<T, SyncFailure>> run<T>({
+    required Network network,
+    required Future<Result<T, SyncFailure>> Function(WalletConnection)
+    operation,
+    required bool Function(SyncFailure) mayRetry,
+  }) {
+    runs.add(network);
+    return later?.run(
+          network: network,
+          operation: operation,
+          mayRetry: mayRetry,
+        ) ??
+        Future.value(const Err(SyncConnectionFailure()));
+  }
+}
+
+/// A passive publication source for one wallet generation.
+final class _Balances {
+  final _listeners = <StreamController<WalletSnapshot?>>[];
+  WalletSnapshot? _value;
   var listens = 0;
   var cancels = 0;
 
-  @override
-  WalletBalances get now => _value;
+  WalletSnapshot? get now => _value;
 
-  @override
-  Stream<WalletBalances> watch() {
-    late final StreamController<WalletBalances> controller;
-    controller = StreamController<WalletBalances>(
+  Stream<WalletSnapshot?> get stream {
+    late final StreamController<WalletSnapshot?> controller;
+    controller = StreamController<WalletSnapshot?>(
       onListen: () {
         listens++;
         _listeners.add(controller);
@@ -61,7 +82,7 @@ final class _Balances implements Observed<WalletBalances> {
     return controller.stream;
   }
 
-  void publish(WalletBalances value) {
+  void publish(WalletSnapshot? value) {
     _value = value;
     for (final controller in _listeners.toList()) {
       controller.add(value);
@@ -71,6 +92,8 @@ final class _Balances implements Observed<WalletBalances> {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BullSdk.init);
+  tearDownAll(BullSdk.dispose);
   late Directory directory;
   late SecretsInventory inventory;
   late WalletNativeRuntime native;
@@ -95,6 +118,7 @@ void main() {
   late int opens;
   late bool allowNativeOpen;
   late int nativeOpens;
+  late int probeMicros;
   final btc = WalletKey(id: 'btc', network: BitcoinNetwork.regtest);
   final liquid = WalletKey(id: 'liquid', network: LiquidNetwork.regtest);
   final testnet = WalletKey(id: 'btc', network: BitcoinNetwork.testnet);
@@ -103,7 +127,7 @@ void main() {
   WalletRevision stamp(WalletKey key, [int revision = 1]) =>
       WalletRevision(key: key, generation: 1, revision: revision);
 
-  WalletBalances published(WalletKey key, int total, {bool stale = false}) {
+  WalletSnapshot published(WalletKey key, int total) {
     final data = Balances(
       confirmedSat: BigInt.from(total),
       immatureSat: BigInt.zero,
@@ -112,13 +136,8 @@ void main() {
       spendableSat: BigInt.from(total),
       totalSat: BigInt.from(total),
     );
-    return stale
-        ? WalletValue<Balances>.stale(data, stamp(key))
-        : WalletValue<Balances>.ready(data, stamp(key));
+    return testBalanceSnapshot(data);
   }
-
-  WalletBalances unavailable([SyncFailure? failure]) =>
-      WalletValue<Balances>.unavailable(failure ?? const SyncNotFoundFailure());
 
   Future<void> until(bool Function() ready) async {
     for (var i = 0; i < 300 && !ready(); i++) {
@@ -148,7 +167,8 @@ void main() {
     final generation = generations[key] ?? 1;
     final balances = values.putIfAbsent(key, _Balances.new);
     return Ok((
-      balances: balances,
+      snapshot: () => balances.now,
+      snapshots: balances.stream,
       generation: generation,
       load: (catalogue) async {
         loads.add((key: key, catalogue: catalogue, generation: generation));
@@ -182,6 +202,8 @@ void main() {
     opens = 0;
     allowNativeOpen = false;
     nativeOpens = 0;
+    probeMicros = 0;
+    BalanceStartupProbe.reset();
     initializing = Completer<Result<void, SyncFailure>>();
     final connections = FixtureConnections([]);
     native = WalletNativeRuntime.open(
@@ -217,6 +239,10 @@ void main() {
       },
       open: openWallet,
       revisions: () => revisions.stream,
+      probe: BalanceStartupProbe(
+        monotonicMicros: () => probeMicros,
+        residentBytes: () => 1000,
+      ),
     );
     startup = ForegroundWalletStartup(
       initialize: () {
@@ -237,10 +263,269 @@ void main() {
     });
   });
 
+  final startupTimeout = const Duration(seconds: 8);
+
+  Future<BitcoinWalletDescriptor> registerStartupBitcoin() async {
+    final vector = regtestDescriptor();
+    final key = WalletKey(
+      id: '${vector.origin}:regtest',
+      network: BitcoinNetwork.regtest,
+    );
+    valueOf(
+      await inventory.registerWallet(
+        watchOnlyWallet(
+          key.id,
+          network: 'bitcoinRegtest',
+          external: vector.externalDescriptor,
+          internal: vector.internalDescriptor,
+        ),
+      ),
+    );
+    return BitcoinWalletDescriptor(
+      key: key,
+      scriptType: vector.scriptType,
+      origin: vector.origin,
+      externalDescriptor: vector.externalDescriptor,
+      internalDescriptor: vector.internalDescriptor,
+    );
+  }
+
+  Future<ForegroundBalanceStartup> mountProduction({
+    Future<Result<ForegroundBalanceHandle, SyncFailure>> Function(WalletKey)?
+    open,
+  }) async {
+    final database = await createPreferencesDatabase();
+    final preferences = PreferencesTesting.fromDao(PreferencesDao(database));
+    addTearDown(database.close);
+    addTearDown(preferences.close);
+    valueOf(await preferences.setIsSuperuser(true));
+    valueOf(await preferences.setIsDevMode(true));
+    valueOf(await preferences.setEnvironment(Environment.regtest));
+    return ForegroundBalanceStartup.mount(
+      runtime: () => native,
+      inventory: inventory,
+      preferences: preferences,
+      open: open,
+    );
+  }
+
+  ElectrumSync reopenNative(
+    _StartupConnections connections, {
+    void Function(ForegroundStores)? onOpen,
+  }) {
+    late ForegroundStores stores;
+    final engine = ElectrumSync(
+      connections: connections,
+      documentsDirectory: () async => '${directory.path}/native',
+      readRevision: (key) => stores.revisions.read(key),
+    );
+    native = WalletNativeRuntime.open(
+      catalog: SecretsWalletCatalog.foreground(inventory),
+      reserved: const NoReservedAddresses(),
+      inputReservations: NoInputReservations(),
+      deleteCatalogEntry: (_) => fail('Unexpected delete'),
+      sync: engine,
+      documentsDirectory: () async => '${directory.path}/native',
+      freezes: MemoryFreezeStore(),
+      connections: connections,
+      onStoresOpened: (opened) {
+        stores = opened;
+        onOpen?.call(opened);
+      },
+    );
+    return engine;
+  }
+
+  Future<void> waitForBalance(
+    ForegroundBalanceStartup balances,
+    WalletKey key,
+    BigInt expected,
+  ) async {
+    final observation = balances.observation;
+    bool ready() {
+      final context = observation.current;
+      return context != null && observation.balance(context, key) == expected;
+    }
+
+    if (!ready()) {
+      await observation.changes
+          .firstWhere((_) => ready())
+          .timeout(startupTimeout);
+    }
+  }
+
+  test(
+    'unlock restores funded Bitcoin offline while Liquid waits for catch-up',
+    () async {
+      allowNativeOpen = true;
+      final bitcoin = await registerStartupBitcoin();
+      final liquid = WalletKey(
+        id: 'elwpkh([73c5da0a/84h/1h/0h]):regtest',
+        network: LiquidNetwork.regtest,
+      );
+      final vector = jsonDecode(
+        await File('packages/sync/test/fixtures/retained_liquid_deposit.json')
+            .readAsString(),
+      ) as Map<String, dynamic>;
+      valueOf(
+        await inventory.registerWallet(
+          watchOnlyWallet(
+            liquid.id,
+            network: 'liquidRegtest',
+            external: vector['descriptor'] as String,
+          ),
+        ),
+      );
+      valueOf(await native.initialize());
+      valueOf(await native.receive(bitcoin.key));
+      final issued = valueOf(await native.receive(liquid, advance: true)).index;
+      valueOf(await native.close());
+      final root = '${directory.path}/native';
+      final stamp = fundStoredBitcoin(root, bitcoin);
+      // Replay the first encrypted update twice. Its previous wallet status
+      // only matches the empty cache, so the second replay requires LWK repair.
+      final first = File(
+        '${nativeWalletStoragePath(root, liquid)}/${vector['path']}',
+      );
+      await first.writeAsBytes(base64Decode(vector['update'] as String));
+      await first.copy(
+        first.path.replaceFirst(RegExp(r'000000000000$'), '000000000001'),
+      );
+
+      final connections = _StartupConnections();
+      final engine = reopenNative(connections);
+      final mountedBalances = await mountProduction();
+      final mounted = ForegroundWalletStartup(
+        initialize: native.initialize,
+        startWatchers: () {},
+        balances: mountedBalances,
+      );
+      addTearDown(mounted.dispose);
+      await mounted.start();
+      expect(connections.runs, isEmpty, reason: 'initialization is local only');
+      final observation = mountedBalances.observation;
+      await waitForBalance(mountedBalances, bitcoin.key, BigInt.from(54321));
+      final context = observation.current ?? fail('Missing startup context');
+      expect(observation.balance(context, liquid), isNull);
+      final btcWallet = valueOf(await native.wallet(bitcoin.key));
+      expect(btcWallet.snapshot, isNotNull);
+      expect(btcWallet.history.now.revision, stamp);
+      expect(btcWallet.history.now.data, hasLength(1));
+      final liquidWallet = valueOf(await native.wallet(liquid));
+      expect(
+        await liquidWallet.load(),
+        isA<Err<WalletRevision, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncNeedsRepairFailure>(),
+        ),
+      );
+      expect(liquidWallet.snapshot, isNull);
+      expect(liquidWallet.history.now.data, isNull);
+      expect(storedStartupReadiness(root, liquid), (
+        needsSync: true,
+        issued: issued,
+      ));
+      expect(
+        connections.runs,
+        isEmpty,
+        reason: 'local loads never enter the worker',
+      );
+
+      // This route doesn't exist during startup. The explicit foreground pass
+      // uses only a synthetic loopback Electrum server, not a live endpoint.
+      final fixture = await LiquidElectrumFixture.start();
+      addTearDown(fixture.close);
+      connections.later = fixture;
+      final catalogue = SecretsWalletCatalog.foreground(inventory);
+      valueOf(
+        await ForegroundWalletSynchronization(
+          engine,
+          native: native,
+        ).executeKey(liquid, catalogue),
+      );
+      await waitForBalance(mountedBalances, liquid, BigInt.zero);
+      expect(storedStartupReadiness(root, liquid), (
+        needsSync: false,
+        issued: issued,
+      ));
+      expect(connections.runs, [LiquidNetwork.regtest]);
+      expect(fixture.histories, hasLength(1));
+    },
+  );
+
+  test(
+    'startup observes a same-stamp writer release after provisioning Busy',
+    () async {
+      allowNativeOpen = true;
+      final bitcoin = await registerStartupBitcoin();
+      valueOf(await native.initialize());
+      valueOf(await native.receive(bitcoin.key));
+      valueOf(await native.close());
+      final stamp = fundStoredBitcoin('${directory.path}/native', bitcoin);
+      final connections = _StartupConnections();
+      final writer = HeldStartupWriter();
+      late Future<Result<WriterOutcome, SyncFailure>> writing;
+      reopenNative(
+        connections,
+        onOpen: (stores) {
+          writing = writer.hold(
+            stores,
+            SecretsWalletCatalog.foreground(inventory),
+            stamp,
+          );
+        },
+      );
+      final attempted = Completer<void>();
+      final mountedBalances = await mountProduction(
+        open: (key) async {
+          switch (await native.wallet(key)) {
+            case Err(:final failure):
+              if (!attempted.isCompleted) attempted.complete();
+              return Err(failure);
+            case Ok(:final value):
+              return Ok((
+                snapshot: () => value.snapshot,
+                snapshots: value.snapshots,
+                generation: value.generation,
+                load: (catalogue) async {
+                  final result = await native.loadWalletFromCatalogue(
+                    value,
+                    catalogue,
+                  );
+                  if (!attempted.isCompleted) attempted.complete();
+                  return result;
+                },
+              ));
+          }
+        },
+      );
+      final mounted = ForegroundWalletStartup(
+        initialize: native.initialize,
+        startWatchers: () {},
+        balances: mountedBalances,
+      );
+      addTearDown(mounted.dispose);
+      final starting = mounted.start();
+      try {
+        await writer.entered.future.timeout(startupTimeout);
+        await starting.timeout(startupTimeout);
+        await attempted.future.timeout(startupTimeout);
+        final observation = mountedBalances.observation;
+        final context = observation.current ?? fail('Missing startup context');
+        expect(observation.balance(context, bitcoin.key), isNull);
+      } finally {
+        writer.release.complete();
+        expect(valueOf(await writing).revision, stamp);
+      }
+      await waitForBalance(mountedBalances, bitcoin.key, BigInt.from(54321));
+      expect(connections.runs, isEmpty);
+    },
+  );
+
   test(
     'production mount retains both cold native balances off shell',
     () async {
-      await BullSdk.init();
       allowNativeOpen = true;
       final vector = regtestDescriptor();
       final key = WalletKey(
@@ -441,17 +726,23 @@ void main() {
       final context = observation.current;
       if (context == null) throw StateError('Expected an admitted catalogue');
       expect(observation.balance(context, btc), isNull);
+      expect(BalanceStartupProbe.response()['attempted'], 2);
+      expect(BalanceStartupProbe.response()['bitcoinReadyMs'], isNull);
+      expect(opens, 2);
 
       var changes = 0;
       final subscription = observation.changes.listen((_) => changes++);
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 
+      probeMicros = 25 * 1000;
       balancesOf(btc).publish(published(btc, 54321));
       await pumpEventQueue();
       expect(changes, 1);
       expect(observation.balance(context, btc), BigInt.from(54321));
       expect(loads, hasLength(2));
+      expect(BalanceStartupProbe.response()['bitcoinReadyMs'], 25);
+      expect(BalanceStartupProbe.response()['retained'], 1);
     },
   );
 
@@ -503,36 +794,43 @@ void main() {
     expect(observation.balance(context, btc), BigInt.from(54321));
 
     // A sync pending at the same stamp keeps the last coherent amount.
-    balancesOf(btc).publish(published(btc, 54321, stale: true));
+    revisions.add(
+      WalletRevisionState(
+        stamp: stamp(btc),
+        lifecycle: WalletLifecycle.pendingWrite,
+      ),
+    );
     await pumpEventQueue();
     expect(observation.balance(context, btc), BigInt.from(54321));
+    expect(opens, 2);
 
     balancesOf(btc).publish(published(btc, 54322));
     await pumpEventQueue();
     expect(observation.balance(context, btc), BigInt.from(54322));
   });
 
-  test('an unavailable value reads null, never zero, and reloads nothing', () async {
-    initializing.complete(const Ok(null));
-    await startup.start();
-    await until(() => loads.length == 2);
-    final observation = balances.observation;
-    final context = observation.current;
-    if (context == null) throw StateError('Expected an admitted catalogue');
+  test(
+    'an unavailable value reads null, never zero, and reloads nothing',
+    () async {
+      initializing.complete(const Ok(null));
+      await startup.start();
+      await until(() => loads.length == 2);
+      final observation = balances.observation;
+      final context = observation.current;
+      if (context == null) throw StateError('Expected an admitted catalogue');
 
-    balancesOf(btc).publish(published(btc, 54321));
-    await pumpEventQueue();
-    expect(observation.balance(context, btc), BigInt.from(54321));
+      balancesOf(btc).publish(published(btc, 54321));
+      await pumpEventQueue();
+      expect(observation.balance(context, btc), BigInt.from(54321));
 
-    balancesOf(btc).publish(unavailable());
-    await pumpEventQueue();
-    expect(observation.balance(context, btc), isNull);
-    // The handle was reopened once to resolve a delete or re-import, found the
-    // same generation, and did not load again.
-    expect(opens, 3);
-    expect(loads.where((value) => value.key == btc), hasLength(1));
-    expect(observation.balance(context, btc), isNull);
-  });
+      balancesOf(btc).publish(null);
+      await pumpEventQueue();
+      expect(observation.balance(context, btc), isNull);
+      expect(opens, 2);
+      expect(loads.where((value) => value.key == btc), hasLength(1));
+      expect(observation.balance(context, btc), isNull);
+    },
+  );
 
   test('retire hides every amount and cancels its subscription', () async {
     initializing.complete(const Ok(null));
@@ -595,7 +893,7 @@ void main() {
     expect(observation.balance(context, btc), BigInt.from(7));
 
     // An unavailable value of the current generation never loops a reload.
-    balancesOf(btc).publish(unavailable());
+    balancesOf(btc).publish(null);
     await pumpEventQueue();
     expect(loads, hasLength(3));
     expect(observation.balance(context, btc), isNull);

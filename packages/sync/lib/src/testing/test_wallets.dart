@@ -7,7 +7,7 @@ import 'package:primitives/primitives.dart';
 
 import '../data/freeze_authority.dart';
 import '../data/write/spend/spend_writer.dart' show WalletSpender;
-import '../data/read/wallet_frame_mapper.dart';
+import '../data/read/wallet_snapshot_mapper.dart';
 import '../data/wallet_projections.dart';
 import '../domain/coin_freezes.dart';
 import '../domain/ports/freeze_store_port.dart';
@@ -15,11 +15,29 @@ import '../domain/ports/wallet_revision_reader_port.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
+import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
 import '../public/sync.dart';
 
+/// Native balance facts without an admitted freeze policy.
+WalletSnapshot testBalanceSnapshot(Balances balances) => WalletSnapshot(
+  balances: balances,
+  history: ChainTransactionList(const []),
+  addresses: AddressBook(
+    receiveIndex: -1,
+    changeIndex: null,
+    receive: const [],
+    change: const [],
+  ),
+  utxos: const [],
+  coins: null,
+  ownership: null,
+);
+
 /// A wallet that publishes the given values at revision 0. Set [load] to false
 /// to exercise the first load. [frozen] seeds its [MemoryFreezeStore].
+/// Supply [freezeStore] to replace that store, including its [freezeFailure].
+/// [frameFailure] can refuse a source read even after the wallet was loaded.
 Future<Wallet> testWallet({
   required WalletKey key,
   Balances? balances,
@@ -33,42 +51,54 @@ Future<Wallet> testWallet({
   bool load = true,
   WalletSpender? spender,
   Future<void> Function()? beforeFirstFrame,
+  SyncFailure? Function()? frameFailure,
+  SyncFailure? freezeFailure,
+  FreezeStorePort? freezeStore,
 }) {
   final revision = WalletRevision(key: key, generation: 0, revision: 0);
-  return _wallet(key, frozen: frozen, load: load, spender: spender, (_) async {
-    if (beforeFirstFrame != null) await beforeFirstFrame();
-    return WalletFrame(
-      WalletFrameData(
-        revision: revision,
-        balances:
-            balances ??
-            Balances(
-              confirmedSat: BigInt.zero,
-              immatureSat: BigInt.zero,
-              trustedPendingSat: BigInt.zero,
-              untrustedPendingSat: BigInt.zero,
-              spendableSat: BigInt.zero,
-              totalSat: BigInt.zero,
-            ),
-        coins: CoinList(coins),
-        transactions: ChainTransactionList(transactions),
-        addresses:
-            addresses ??
-            AddressBook(
-              receiveIndex: -1,
-              changeIndex: -1,
-              receive: const [],
-              change: const [],
-            ),
-        ownership: OwnershipIndex(
+  return _wallet(
+    key,
+    frozen: frozen,
+    load: load,
+    spender: spender,
+    frameFailure: frameFailure,
+    freezeFailure: freezeFailure,
+    freezeStore: freezeStore,
+    (_) async {
+      if (beforeFirstFrame != null) await beforeFirstFrame();
+      return MappedWalletSnapshot(
+        WalletSnapshotData(
           revision: revision,
-          scripts: ownedScripts,
-          outpoints: ownedOutpoints,
+          balances:
+              balances ??
+              Balances(
+                confirmedSat: BigInt.zero,
+                immatureSat: BigInt.zero,
+                trustedPendingSat: BigInt.zero,
+                untrustedPendingSat: BigInt.zero,
+                spendableSat: BigInt.zero,
+                totalSat: BigInt.zero,
+              ),
+          coins: CoinList(coins),
+          transactions: ChainTransactionList(transactions),
+          addresses:
+              addresses ??
+              AddressBook(
+                receiveIndex: -1,
+                changeIndex: -1,
+                receive: const [],
+                change: const [],
+              ),
+          ownership: OwnershipIndex(
+            revision: revision,
+            scripts: ownedScripts,
+            outpoints: ownedOutpoints,
+          ),
         ),
-      ),
-      stale: stale,
-    );
-  });
+        stale: stale,
+      );
+    },
+  );
 }
 
 /// A loaded wallet mapped from a `bdk.Wallet` or `lwk.Wallet` the test built,
@@ -77,28 +107,34 @@ Future<Wallet> testWalletFromNative(Object native, {required WalletKey key}) {
   final revision = WalletRevision(key: key, generation: 0, revision: 0);
   return _wallet(key, (_) async {
     final data = switch (native) {
-      final bdk.Wallet wallet => bitcoinFrameData(wallet, revision),
-      final lwk.Wallet wallet => await liquidFrameData(wallet, revision),
+      final bdk.Wallet wallet => bitcoinSnapshotData(wallet, revision),
+      final lwk.Wallet wallet => await liquidSnapshotData(wallet, revision),
       _ => throw ArgumentError('Not a native wallet: ${native.runtimeType}'),
     };
-    return WalletFrame(data, stale: false);
+    return MappedWalletSnapshot(data, stale: false);
   }, derive: native);
 }
 
 Future<Wallet> _wallet(
   WalletKey key,
-  Future<WalletFrame> Function(WalletKey) frame, {
+  Future<MappedWalletSnapshot> Function(WalletKey) snapshot, {
   Object? derive,
   Set<Outpoint> frozen = const {},
   bool load = true,
   WalletSpender? spender,
+  SyncFailure? Function()? frameFailure,
+  SyncFailure? freezeFailure,
+  FreezeStorePort? freezeStore,
 }) async {
   final projections = WalletProjections(
     revisions: _Revisions(key),
     changes: const Stream.empty(),
-    source: _Source(frame, derive),
+    source: _Source(snapshot, derive, frameFailure),
     freezes: FreezeAuthority(
-      MemoryFreezeStore(frozen.map((o) => FrozenOutpoint(o, origin: key.id))),
+      freezeStore ??
+          (MemoryFreezeStore(
+            frozen.map((o) => FrozenOutpoint(o, origin: key.id)),
+          )..failure = freezeFailure),
     ),
   );
   // Test-support library (`package:sync/testing.dart`), imported from test/ only.
@@ -131,17 +167,21 @@ final class _Revisions implements WalletRevisionReaderPort {
   Stream<WalletRevisionState> watch(WalletKey key) => const Stream.empty();
 }
 
-final class _Source implements FrameSource {
-  final Future<WalletFrame> Function(WalletKey) _frame;
+final class _Source implements SnapshotSource {
+  final Future<MappedWalletSnapshot> Function(WalletKey) _snapshot;
   final Object? _native;
+  final SyncFailure? Function()? _failure;
 
-  _Source(this._frame, this._native);
+  _Source(this._snapshot, this._native, this._failure);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
-  ) async => Ok((frame: current ?? await _frame(key), admitted: true));
+    MappedWalletSnapshot? current,
+  ) async {
+    if (_failure?.call() case final failure?) return Err(failure);
+    return Ok((snapshot: current ?? await _snapshot(key), admitted: true));
+  }
 
   @override
   Future<Result<DerivedAddress, SyncFailure>> derive(

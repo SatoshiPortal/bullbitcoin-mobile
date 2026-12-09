@@ -1,6 +1,6 @@
 /// The single owner of native wallet state. [Sync.foreground] returns
-/// [Sync], whose [Wallet] handles publish balances, coins, history and
-/// addresses as [Observed] values and build, check and broadcast spends;
+/// [Sync], whose [Wallet] handles publish [WalletSnapshot] values and build,
+/// check and broadcast spends;
 /// [Sync.background] returns the narrow [BackgroundSync] for background
 /// refreshes. Nothing here holds or lends a native handle: outside this
 /// package, only `secrets` uses BDK and LWK. The codec and chain functions
@@ -18,10 +18,11 @@ export 'src/public/sync.dart'
         Wallet,
         WalletAddressGroup,
         WalletCoinsGroup,
-        WalletOwnsGroup,
         WalletTxGroup;
+export 'src/domain/address_usage.dart';
 export 'src/domain/observed.dart';
 export 'src/domain/wallet_values.dart';
+export 'src/domain/wallet_snapshot.dart';
 
 export 'src/domain/wallet_key.dart';
 export 'src/domain/sync_reason.dart';

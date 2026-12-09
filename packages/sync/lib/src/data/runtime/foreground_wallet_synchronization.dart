@@ -35,8 +35,8 @@ final class ForegroundWalletSynchronization {
   ///
   /// The pass never initializes or scans a wallet, so a wallet without an
   /// initial scan fails with `SyncInitialScanRequiredFailure` instead of
-  /// scanning. The native refresh that follows republishes the wallet values
-  /// the pass committed, exactly like an ordinary sync.
+  /// scanning. The local state refresh that follows requests publication of the
+  /// wallet values the pass committed, exactly like an ordinary sync.
   Future<Result<SyncCompletion, SyncFailure>> executeTargeted(
     PublicWalletDescriptor descriptor, {
     required List<SyncTransactionTarget> targets,
@@ -82,7 +82,9 @@ final class ForegroundWalletSynchronization {
       );
     }
     if (native != null) {
-      if (await native.refresh(descriptor.key) case Err(:final failure)) {
+      if (await native.refreshLocalState(descriptor.key) case Err(
+        :final failure,
+      )) {
         return Err(failure);
       }
     }

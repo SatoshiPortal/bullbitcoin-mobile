@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
@@ -9,7 +8,7 @@ import 'package:secrets/storage.dart' show WalletCatalogueStamp;
 import '../data/datasources/revision_store_datasource.dart';
 import '../data/freeze_authority.dart';
 import '../data/native_store_paths.dart';
-import '../data/read/native_frame_source.dart';
+import '../data/read/native_snapshot_source.dart';
 import '../data/secrets_wallet_catalog.dart';
 import '../data/wallet_projections.dart';
 import '../data/datasources/spend_gate_store_datasource.dart'
@@ -34,12 +33,13 @@ import '../domain/sync_failure.dart';
 import '../domain/sync_reason.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
+import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
 
 /// The foreground owner of native wallet state in this isolate.
 ///
 /// [Sync.wallet] hands out [Wallet] handles: a key and a captured generation,
-/// never a native object. Values are read through `now`/`watch()`; nothing
+/// never a native object. Values are read through `now`/`stream`; nothing
 /// is loaded until [Wallet.load] or a revision change asks for it.
 final class Sync {
   final ForegroundStores _stores;
@@ -83,7 +83,7 @@ final class Sync {
     );
     stores.freezes.demand();
     final ownerCatalogue = catalog is SecretsWalletCatalog ? catalog : null;
-    final source = NativeFrameSource(stores.reader, catalog);
+    final source = NativeSnapshotSource(stores.reader, catalog);
     final projections = WalletProjections(
       revisions: stores.revisions,
       changes: stores.admissionChanges,
@@ -94,7 +94,10 @@ final class Sync {
       admitSyncFrame: stores.admitSyncFrame,
       blocksPublishedFrame: stores.blocksPublishedFrame,
     );
-    stores.observePendingWrites(projections.discardBlockedFrame);
+    stores.observeWrites(
+      projections.markPendingWrite,
+      projections.requestFrameRefresh,
+    );
     return Sync._(stores, projections);
   }
 
@@ -133,8 +136,10 @@ final class Sync {
         Err(:final failure) => Err(failure),
       };
 
-  /// Distinct revision stamps this isolate commits or reads, for every wallet.
-  SyncChanges get changes => SyncChanges._(this);
+  /// Distinct non-pending revision states, without replay. Re-read on resume:
+  /// commits made by another isolate surface only when read here.
+  /// Writer admission changes at the same stamp are not emitted.
+  SyncChanges get changes => SyncChanges._(_stores.changes);
 
   /// Adoption after quarantined revision metadata.
   SyncRecovery get recovery => SyncRecovery._(this);
@@ -182,18 +187,17 @@ extension SyncForegroundStores on Sync {
       ? wallet._load(catalogue)
       : Future.value(const Err(SyncClosedFailure()));
 
-  /// Repairs [key]'s published frame after a worker outcome, once the final
+  /// Repairs [key]'s published snapshot after a worker outcome, once the final
   /// metadata has been read. Never throws.
   Future<void> requestFrameRefresh(WalletKey key) =>
       _projections.requestFrameRefresh(key);
 }
 
-/// `sync.changes.watch()`.
-extension type const SyncChanges._(Sync _sync) {
-  /// The first and subsequent distinct non-pending stamps for each wallet.
-  /// Re-read on resume: commits made by another isolate surface only when
-  /// read here. Writer admission changes at the same stamp are not emitted.
-  Stream<WalletRevisionState> watch() => _sync._stores.changes;
+/// A live publication of wallet revision states. Unlike [Observed], it does not replay a current value.
+extension type const SyncChanges._(Stream<WalletRevisionState> stream) {
+  @internal
+  const SyncChanges.fromStream(Stream<WalletRevisionState> stream)
+    : this._(stream);
 }
 
 /// `sync.recovery.pending` and `sync.recovery.complete()`.
@@ -212,7 +216,7 @@ extension type const SyncRecovery._(Sync _sync) {
 extension type const SyncCoins._(FreezePolicy _freezes) {
   /// Every freeze with its attribution, for BIP329 export.
   @useResult
-  Future<Result<List<FrozenOutpoint>, SyncFailure>> listFrozen() =>
+  Future<Result<List<FrozenOutpoint>, SyncFailure>> attributions() =>
       _freezes.read();
 
   /// Freezes [outpoint] for every wallet, attributed to [origin] as given:
@@ -232,13 +236,13 @@ extension type const SyncCoins._(FreezePolicy _freezes) {
 
 /// A wallet of one key and generation. Holds no native object.
 ///
-/// Reads are [Observed] values: `now` is the last published value of this
-/// isolate, `watch()` emits it then each change. They never trigger IO.
+/// Read [snapshot] or listen to [snapshots] for passive wallet information.
+/// Call [load] explicitly to populate a cold snapshot from local stores.
 /// Commands are awaited and return a [Result].
 ///
 /// ⚠️ A protocol decision (Payjoin input ownership, coin selection, a cold
-/// resume) uses [ownership] or [unspent], never a `now`: those load the
-/// exact committed revision and refuse an older one.
+/// resume) uses [ownership] or [unspent], never the passive snapshot: those load
+/// the exact committed revision and refuse an older one.
 final class Wallet {
   final WalletProjections _projections;
   final WalletSpender _spender;
@@ -251,23 +255,27 @@ final class Wallet {
   /// signed.
   WalletTxGroup get tx => WalletTxGroup._(this);
 
-  Observed<WalletBalances> get balances =>
-      _projections.observe(key, generation, (frame) => frame.balances);
+  /// The current local publication, or null when none is available. No I/O.
+  WalletSnapshot? get snapshot => _projections.published(key, generation);
 
-  /// Coins with their frozen state; freeze and unfreeze them.
+  /// Replays [snapshot], then emits replacements and withdrawals. Listening
+  /// does not load the wallet, read freezes, or synchronize.
+  Stream<WalletSnapshot?> get snapshots =>
+      _projections.snapshots(key, generation);
+
+  /// Freeze and unfreeze coins.
   WalletCoinsGroup get coins => WalletCoinsGroup._(this);
 
-  /// The wallet's transaction history.
+  /// Revision-tagged history for protocol reconciliation.
   Observed<WalletTransactions> get history =>
-      _projections.observe(key, generation, (frame) => frame.transactions);
+      _projections.history(key, generation);
 
   WalletAddressGroup get addresses => WalletAddressGroup._(this);
 
   /// Loads every value at the latest committed revision, from local stores
   /// only (no network; see sync for that), and returns the revision
-  /// published. A busy writer can leave it stale: the values then say so.
-  /// The freezes are read too when none are known yet, so coins are ready,
-  /// or unavailable with the reason, once this returns.
+  /// published. If a writer is busy, an older publication can be retained.
+  /// The coin partition is absent if freeze policy is not known.
   @useResult
   Future<Result<WalletRevision, SyncFailure>> load() => _load();
 
@@ -280,7 +288,10 @@ final class Wallet {
       catalogue: catalogue,
     );
     final freezes = _projections.freezes;
-    if (freezes.snapshot == null) await freezes.read();
+    if (freezes.snapshot == null) {
+      await freezes.read();
+      await _projections.settlePublication(key);
+    }
     return loaded;
   }
 
@@ -291,9 +302,10 @@ final class Wallet {
   @useResult
   Future<Result<OwnershipIndex, SyncFailure>> ownership() async =>
       switch (await _projections.exact(key, generation)) {
-        Ok(value: WalletFrame(ownership: final OwnershipIndex index)) => Ok(
-          index,
-        ),
+        Ok(
+          value: MappedWalletSnapshot(ownership: final OwnershipIndex index),
+        ) =>
+          Ok(index),
         Ok() => const Err(SyncUnsupportedNetworkFailure()),
         Err(:final failure) => Err(failure),
       };
@@ -308,9 +320,8 @@ final class Wallet {
     final frozen = await _projections.freezes.forbiddenInputs();
     if (frozen case Err(:final failure)) return Err(failure);
     return Ok(
-      (exact as Ok<WalletFrame, SyncFailure>).value.data.coinsWithFreezes(
-        (frozen as Ok<Set<Outpoint>, SyncFailure>).value,
-      ),
+      (exact as Ok<MappedWalletSnapshot, SyncFailure>).value.data
+          .coinsWithFreezes((frozen as Ok<Set<Outpoint>, SyncFailure>).value),
     );
   }
 
@@ -341,44 +352,8 @@ final class Wallet {
       };
 }
 
-/// `wallet.coins`: the coins [Observed] with their frozen state, and the
-/// freeze commands of this wallet.
+/// `wallet.coins`: freeze commands. Read the partition from [Wallet.snapshot].
 extension type const WalletCoinsGroup._(Wallet _wallet) {
-  Observed<WalletCoins> get _coins =>
-      _wallet._projections.coins(_wallet.key, _wallet.generation);
-
-  /// The last published coins. Unavailable while the freezes are unknown:
-  /// a coin never reads as unfrozen by default.
-  WalletCoins get now => _coins.now;
-
-  Stream<WalletCoins> watch() => _coins.watch();
-
-  /// Coins that may be offered to a spending protocol at the latest
-  /// committed revision. User-frozen coins are never returned. Transient
-  /// reservations are enforced separately when the spend is admitted.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> spendable() =>
-      _matching((coin) => !coin.frozen);
-
-  /// The user-frozen coins at the latest committed revision, whether the
-  /// freeze is recorded in Labels, the native store, or both. Transient
-  /// reservations do not count as freezes.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> frozen() =>
-      _matching((coin) => coin.frozen);
-
-  Future<Result<CoinList, SyncFailure>> _matching(
-    bool Function(Coin) include,
-  ) async => switch (await Wallet._retryBusyRead(_wallet.unspent)) {
-    Ok(:final value) => Ok(
-      CoinList([
-        for (final coin in value)
-          if (include(coin)) coin,
-      ]),
-    ),
-    Err(:final failure) => Err(failure),
-  };
-
   /// Freezes [outpoint] for every wallet, attributed to this one. Returns
   /// once committed; the coins are then republished.
   @useResult
@@ -518,95 +493,17 @@ extension type const WalletTxGroup._(Wallet _wallet) {
 
 /// `wallet.addresses`.
 extension type const WalletAddressGroup._(Wallet _wallet) {
-  /// The address book: the receive and change indexes reached, with their
-  /// addresses.
-  Observed<WalletAddresses> get book => _wallet._projections.observe(
-    _wallet.key,
-    _wallet.generation,
-    (frame) => frame.addresses,
-  );
-
-  /// The address at [index], derived without revealing anything. Beyond the
-  /// indexes reached it is derived on request, then published.
-  Observed<WalletAddressAt> at(
+  /// Explicitly derives an address locally without issuing it or syncing.
+  @useResult
+  Future<Result<DerivedAddress, SyncFailure>> derive(
     int index, {
     Keychain keychain = Keychain.external,
-  }) => _wallet._projections.addressAt(
+  }) => _wallet._projections.deriveAddress(
     _wallet.key,
     _wallet.generation,
-    index,
     keychain,
+    index,
   );
-
-  /// Address usage from the published frame and its coin freeze policy.
-  ///
-  /// A transaction paying the same address more than once counts once.
-  /// Liquid outputs and coins use their confidential addresses.
-  @useResult
-  Result<Map<String, AddressUsage>, SyncFailure> usage() {
-    final history = _wallet.history.now.latest;
-    final addresses = book.now.latest;
-    final coins = _wallet.coins.now.latest;
-    if (history case Err(:final failure)) return Err(failure);
-    if (addresses case Err(:final failure)) return Err(failure);
-    final transactions =
-        (history as Ok<ChainTransactionList, SyncFailure>).value;
-
-    final counts = <String, int>{};
-    final balances = <String, BigInt>{};
-    for (final transaction in transactions) {
-      if (transaction.feeSat == null) {
-        return const Err(SyncNeedsRepairFailure());
-      }
-      final destinations = switch (transaction) {
-        BitcoinTransaction(:final outputs) => {
-          for (final output in outputs) ?output.address,
-        },
-        LiquidTransaction(:final outputs) => {
-          for (final output in outputs) output.confidentialAddress,
-        },
-      };
-      for (final address in destinations) {
-        counts.update(address, (count) => count + 1, ifAbsent: () => 1);
-      }
-    }
-    if (coins case Err(:final failure)) return Err(failure);
-    final unspent = (coins as Ok<CoinList, SyncFailure>).value;
-    for (final coin in unspent) {
-      final address = switch (coin) {
-        BitcoinCoin(:final address) => address,
-        LiquidCoin(:final confidentialAddress) => confidentialAddress,
-      };
-      if (address != null) {
-        balances.update(
-          address,
-          (amount) => amount + coin.amountSat,
-          ifAbsent: () => coin.amountSat,
-        );
-      }
-    }
-    return Ok(
-      Map.unmodifiable({
-        for (final address in {...counts.keys, ...balances.keys})
-          address: (
-            balanceSat: balances[address] ?? BigInt.zero,
-            transactionCount: counts[address] ?? 0,
-          ),
-      }),
-    );
-  }
-
-  /// Ownership for display. Protocol decisions use [Wallet.ownership].
-  WalletOwnsGroup get owns => WalletOwnsGroup._(_wallet);
-}
-
-/// `wallet.addresses.owns`.
-extension type const WalletOwnsGroup._(Wallet _wallet) {
-  Observed<WalletOwnership> script(Uint8List script) => _wallet._projections
-      .owns(_wallet.key, _wallet.generation, script: script);
-
-  Observed<WalletOwnership> outpoint(Outpoint outpoint) => _wallet._projections
-      .owns(_wallet.key, _wallet.generation, outpoint: outpoint);
 }
 
 /// What background code may do: refresh an existing wallet, read the
@@ -713,7 +610,7 @@ final class _Cell<T> implements Observed<T> {
   T get now => _value;
 
   @override
-  Stream<T> watch() {
+  Stream<T> get stream {
     late final StreamController<T> controller;
     StreamSubscription<T>? subscription;
     controller = StreamController<T>(
@@ -734,7 +631,7 @@ final class _Cell<T> implements Observed<T> {
   }
 }
 
-/// Package tests build handles over a fake frame source; not exported.
+/// Package tests build handles over a fake snapshot source; not exported.
 @visibleForTesting
 Wallet walletOver(
   WalletProjections projections,

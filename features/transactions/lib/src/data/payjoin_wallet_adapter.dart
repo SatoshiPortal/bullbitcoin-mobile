@@ -103,15 +103,32 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     await _requireSpend(key);
     await _loadMetadata(walletId, network);
     final handle = await _openWallet(key);
-    final utxos = _syncValue(await handle.coins.spendable());
-    return utxos.whereType<sync.BitcoinCoin>().map((utxo) {
-      return PayjoinUtxo(
-        outpoint: utxo.outpoint,
-        value: Sats(utxo.amountSat),
-        scriptPubkey: utxo.scriptPubkey,
-        confirmed: utxo.confirmations > 0,
-      );
-    }).toList();
+    final utxos = _syncValue(await _retryBusyRead(handle.unspent));
+    return utxos
+        .whereType<sync.BitcoinCoin>()
+        .where((utxo) => !utxo.frozen)
+        .map((utxo) {
+          return PayjoinUtxo(
+            outpoint: utxo.outpoint,
+            value: Sats(utxo.amountSat),
+            scriptPubkey: utxo.scriptPubkey,
+            confirmed: utxo.confirmations > 0,
+          );
+        })
+        .toList();
+  }
+
+  static Future<Result<T, sync.SyncFailure>> _retryBusyRead<T>(
+    Future<Result<T, sync.SyncFailure>> Function() query,
+  ) async {
+    for (var attempt = 1; ; attempt++) {
+      final result = await query();
+      if (result case Err(failure: sync.SyncBusyFailure()) when attempt < 5) {
+        await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
+        continue;
+      }
+      return result;
+    }
   }
 
   Future<sync.Wallet> _openWallet(WalletKey key) async =>
@@ -120,6 +137,10 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
   static T _syncValue<T>(Result<T, sync.SyncFailure> result) =>
       switch (result) {
         Ok(:final value) => value,
+        Err(failure: sync.SyncBusyFailure()) =>
+          throw const PayjoinSpendBlockedException(busy: true),
+        Err(failure: sync.SyncNotFoundFailure() || sync.SyncClosedFailure()) =>
+          throw const PayjoinSpendBlockedException(busy: false),
         Err(:final failure) => throw sync.WalletSnapshotException(failure),
       };
 

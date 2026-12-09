@@ -45,11 +45,7 @@ final class BdkElectrumDatasource {
     bdk.SyncRequest? request;
     try {
       request = builder.build();
-      return _client.sync_(
-        request: request,
-        batchSize: batchSize,
-        fetchPrevTxouts: true,
-      );
+      return syncRequest(request, batchSize: batchSize, fetchPrevTxouts: true);
     } finally {
       request?.dispose();
       builder.dispose();
@@ -74,11 +70,7 @@ final class BdkElectrumDatasource {
     bdk.SyncRequest? request;
     try {
       request = builder.build();
-      return _client.sync_(
-        request: request,
-        batchSize: batchSize,
-        fetchPrevTxouts: false,
-      );
+      return syncRequest(request, batchSize: batchSize, fetchPrevTxouts: false);
     } finally {
       request?.dispose();
       builder.dispose();
@@ -94,17 +86,34 @@ final class BdkElectrumDatasource {
     bdk.FullScanRequest? request;
     try {
       request = builder.build();
-      return _client.fullScan(
-        request: request,
-        stopGap: stopGap,
-        batchSize: batchSize,
-        fetchPrevTxouts: true,
-      );
+      return fullScanRequest(request, stopGap: stopGap, batchSize: batchSize);
     } finally {
       request?.dispose();
       builder.dispose();
     }
   }
+
+  /// Fetches a request detached from the wallet, without holding its store.
+  bdk.Update syncRequest(
+    bdk.SyncRequest request, {
+    required bool fetchPrevTxouts,
+    required int batchSize,
+  }) => _client.sync_(
+    request: request,
+    batchSize: batchSize,
+    fetchPrevTxouts: fetchPrevTxouts,
+  );
+
+  bdk.Update fullScanRequest(
+    bdk.FullScanRequest request, {
+    required int stopGap,
+    required int batchSize,
+  }) => _client.fullScan(
+    request: request,
+    stopGap: stopGap,
+    batchSize: batchSize,
+    fetchPrevTxouts: true,
+  );
 
   void populateTxCache(List<bdk.Transaction> transactions) =>
       _client.populateTxCache(txs: transactions);

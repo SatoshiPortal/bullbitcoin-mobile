@@ -22,7 +22,8 @@ Future<Result<ForegroundBalanceHandle, SyncFailure>> openWalletWithLoad(
       return Err(failure);
     case Ok(:final value):
       return Ok((
-        balances: value.balances,
+        snapshot: () => value.snapshot,
+        snapshots: value.snapshots,
         generation: value.generation,
         load: (catalogue) {
           Future<Result<WalletRevision, SyncFailure>> load() =>

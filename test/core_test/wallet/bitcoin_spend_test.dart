@@ -1,4 +1,3 @@
-import 'package:sync/storage.dart' show SyncWalletValuesDatasource;
 import 'package:sync/testing.dart';
 
 import '../../../features/send/test/payment/testing/legacy_spend_fixture.dart';
@@ -255,7 +254,7 @@ void main() {
     final before = native.nextDerivationIndex(
       keychain: bdk.KeychainKind.external_,
     );
-    expect(wallet.addresses.book.now.data?.receiveIndex, before - 1);
+    expect(wallet.snapshot?.addresses.receiveIndex, before - 1);
     expect(
       native.nextDerivationIndex(keychain: bdk.KeychainKind.external_),
       before,
@@ -276,30 +275,24 @@ void main() {
   });
 
   test('checks multiple addresses against one wallet', () async {
-    final datasource = SyncWalletValuesDatasource(
-      load: (key) async => testWalletFromNative(
-        await BdkTestStore.createWallet(walletModel),
-        key: key,
-      ),
-    );
-
     final key = sync.WalletKey(
       id: walletModel.id,
       network: walletModel.network,
     );
-
-    expect(
-      await datasource.areAddressesMine([
-        firstRecipientAddress,
-        secondRecipientAddress,
-      ], key: key),
-      isTrue,
+    final wallet = await testWalletFromNative(
+      await BdkTestStore.createWallet(walletModel),
+      key: key,
     );
+    final ownership = (await wallet.ownership()).fold(
+      (value) => value,
+      (failure) => fail(failure.logCode),
+    );
+    bool owns(String address) => sync
+        .bitcoinAddressScript(address, BitcoinNetwork.testnet)
+        .fold(ownership.ownsScript, (failure) => fail(failure.logCode));
+    expect([firstRecipientAddress, secondRecipientAddress].every(owns), isTrue);
     expect(
-      await datasource.areAddressesMine([
-        firstRecipientAddress,
-        _externalTestnetAddress,
-      ], key: key),
+      [firstRecipientAddress, _externalTestnetAddress].every(owns),
       isFalse,
     );
   });

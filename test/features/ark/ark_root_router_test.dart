@@ -376,7 +376,7 @@ void main() {
           inventory: inventoryFixture.inventory,
           loadWallet: (_) async =>
               throw StateError('Unexpected coins wallet read'),
-          readFrozenOutpoints: () => fail('Unexpected freeze read'),
+          labelFrozenOutpoints: () => fail('Unexpected freeze read'),
           freezeWalletOutpoints: (_, _) => fail('Unexpected freeze'),
           unfreezeOutpoints: (_) => fail('Unexpected unfreeze'),
           labels: _UnusedLabels(),

@@ -14,9 +14,35 @@ import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/write.dart' show WalletNativeRuntime;
 
+typedef ArkDisplayWalletOpen = ({Wallet wallet, SyncFailure? hydrationFailure});
+
+/// Explicit local hydration for the host composition. A warm display uses
+/// the existing publication without trying to acquire a native read lease.
+Future<Result<ArkDisplayWalletOpen, SyncFailure>> openArkDisplayWallet(
+  WalletNativeRuntime runtime,
+  WalletKey key,
+) async {
+  switch (await runtime.wallet(key)) {
+    case Err(:final failure):
+      return Err(failure);
+    case Ok(value: final wallet):
+      // Preserve the handle even if a cold attempt fails. A publication
+      // installed later can wake the display without a new revision event.
+      final failure = wallet.snapshot != null
+          ? null
+          : switch (await wallet.load()) {
+              Ok() => null,
+              Err(:final failure) => failure,
+            };
+      return Ok((wallet: wallet, hydrationFailure: failure));
+  }
+}
+
 /// Observations only: no coin selection, address allocation or funding writes.
 final class WalletArkDisplayData implements ArkDisplayDataPort {
   final WalletNativeRuntime _runtime;
+  final Future<Result<ArkDisplayWalletOpen, SyncFailure>> Function(WalletKey)
+  _openWallet;
   final ArkAccountId _account;
   final Future<Result<String, ArkFailure>> Function(ArkAccountId)
   _selectedSource;
@@ -28,11 +54,15 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
   final _changes = StreamController<void>.broadcast();
   late final StreamSubscription<String> _currencySubscription;
   late final StreamSubscription<WalletRevisionState> _sourceSubscription;
+  StreamSubscription<WalletSnapshot?>? _publicationSubscription;
+  int? _publicationGeneration;
+  int _readSequence = 0;
   String? _walletId;
   bool _closed = false;
 
   WalletArkDisplayData({
     required this._runtime,
+    required this._openWallet,
     required this._account,
     required Stream<String> currencyChanges,
     required this._selectedSource,
@@ -44,7 +74,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
     _currencySubscription = currencyChanges.listen((_) {
       if (_live) _changes.add(null);
     });
-    _sourceSubscription = _runtime.changes.listen((revision) {
+    _sourceSubscription = _runtime.changes.stream.listen((revision) {
       if (_live &&
           revision.stamp.key.id == _walletId &&
           revision.stamp.key.network == _account.network) {
@@ -63,48 +93,111 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
       return Future.value(const Err(ArkAccountRecoveryFailure()));
     }
     if (!_live) return Future.value(const Err(ArkServiceUnavailableFailure()));
-    final pending = _read(account);
+    final pending = _read(account, ++_readSequence);
     _pending.add(pending);
     return pending.whenComplete(() => _pending.remove(pending));
   }
 
   bool get _live => !_closed && _isActive();
 
+  Future<void> _cancelPublication() async {
+    final subscription = _publicationSubscription;
+    _publicationSubscription = null;
+    _publicationGeneration = null;
+    await subscription?.cancel();
+  }
+
+  void _selectSource(String? id, int sequence) {
+    if (sequence != _readSequence || id == _walletId) return;
+    _walletId = id;
+    unawaited(_cancelPublication());
+  }
+
+  void _observePublication(
+    Wallet wallet,
+    WalletSnapshot? captured,
+    int sequence,
+  ) {
+    if (sequence != _readSequence ||
+        _walletId != wallet.key.id ||
+        _publicationGeneration == wallet.generation) {
+      return;
+    }
+    unawaited(_cancelPublication());
+    _publicationGeneration = wallet.generation;
+    // Drop only the replay of the publication this explicit read captured.
+    // A replacement before the first delivery must invalidate the read too.
+    var first = true;
+    var replay = captured;
+    late final StreamSubscription<WalletSnapshot?> subscription;
+    subscription = wallet.snapshots.listen(
+      (snapshot) {
+        if (!identical(_publicationSubscription, subscription)) return;
+        if (!_live) {
+          unawaited(_cancelPublication());
+          return;
+        }
+        final alreadyRead = first && identical(replay, snapshot);
+        first = false;
+        replay = null;
+        if (!alreadyRead) _changes.add(null);
+      },
+      onDone: () {
+        if (identical(_publicationSubscription, subscription)) {
+          _publicationSubscription = null;
+          _publicationGeneration = null;
+        }
+      },
+    );
+    _publicationSubscription = subscription;
+  }
+
   Future<void> close() async {
     _closed = true;
     await Future.wait([
       _currencySubscription.cancel(),
       _sourceSubscription.cancel(),
+      _cancelPublication(),
     ]);
     await Future.wait(_pending);
     await _changes.close();
   }
 
-  Future<Result<ArkDisplayData, ArkFailure>> _read(ArkAccountId account) async {
+  Future<Result<ArkDisplayData, ArkFailure>> _read(
+    ArkAccountId account,
+    int sequence,
+  ) async {
     try {
       final selected = await _selectedSource(account);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
-      if (selected case Err(:final failure)) return Err(failure);
+      if (selected case Err(:final failure)) {
+        _selectSource(null, sequence);
+        return Err(failure);
+      }
       final id = (selected as Ok<String, ArkFailure>).value;
-      _walletId = id;
-      final result = await _runtime.wallet(
-        WalletKey(id: id, network: account.network),
-      );
-      if (result case Err()) return const Err(ArkFeatureStorageFailure());
-      final handle = (result as Ok<Wallet, SyncFailure>).value;
+      _selectSource(id, sequence);
+      final key = WalletKey(id: id, network: account.network);
+      final result = await _openWallet(key);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
-      if (handle.key.network != account.network) {
+      if (result case Err()) return const Err(ArkFeatureStorageFailure());
+      final (wallet: handle, :hydrationFailure) =
+          (result as Ok<ArkDisplayWalletOpen, SyncFailure>).value;
+      if (handle.key != key) {
         return const Err(ArkFeatureStorageFailure());
       }
-      final loaded = await handle.load();
+      if (hydrationFailure != null) {
+        _observePublication(handle, null, sequence);
+        return const Err(ArkFeatureStorageFailure());
+      }
+      // Metadata can invalidate this display read while a refresh is still
+      // pending. It does not attest the publication or authorize spending.
+      final before = await _runtime.readRevision(key);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
-      if (loaded case Err()) return const Err(ArkFeatureStorageFailure());
-      final stamp = (loaded as Ok<WalletRevision, SyncFailure>).value;
-      final coins = await handle.unspent();
-      if (!_live) return const Err(ArkServiceUnavailableFailure());
+      final snapshot = handle.snapshot;
+      _observePublication(handle, snapshot, sequence);
       final reservations = await _runtime.readReservedOutpointsForDisplay();
-      if (reservations case Err()) return const Err(ArkFeatureStorageFailure());
       if (!_live) return const Err(ArkServiceUnavailableFailure());
+      if (reservations case Err()) return const Err(ArkFeatureStorageFailure());
       final code = await _currency();
       if (!_live) return const Err(ArkServiceUnavailableFailure());
       final currency = SupportedCurrency.tryFromCode(code);
@@ -119,31 +212,43 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
         }
       }
       if (!_live) return const Err(ArkServiceUnavailableFailure());
-      final current = await _runtime.readRevision(handle.key);
-      if (!_live) return const Err(ArkServiceUnavailableFailure());
-      final stillSelected = await _selectedSource(account);
-      if (!_live) return const Err(ArkServiceUnavailableFailure());
-      if (stillSelected case Err(:final failure)) return Err(failure);
-      if ((stillSelected as Ok<String, ArkFailure>).value != id) {
-        return const Err(ArkFeatureStorageFailure());
-      }
-      if (price != null && await _currency() != code) price = null;
       // A missing name only falls back to a generic label in the review.
       final name = await _walletName(id);
       if (!_live) return const Err(ArkServiceUnavailableFailure());
+      if (price != null && await _currency() != code) price = null;
+      if (!_live) return const Err(ArkServiceUnavailableFailure());
+      final stillSelected = await _selectedSource(account);
+      if (!_live) return const Err(ArkServiceUnavailableFailure());
+      if (stillSelected case Err(:final failure)) {
+        _selectSource(null, sequence);
+        return Err(failure);
+      }
+      final currentSource = (stillSelected as Ok<String, ArkFailure>).value;
+      if (currentSource != id) {
+        _selectSource(currentSource, sequence);
+        return const Err(ArkFeatureStorageFailure());
+      }
+      // A metadata commit need not have reached the wallet's publication
+      // yet. Fence after the last asynchronous source lookup.
+      final current = await _runtime.readRevision(key);
+      if (!_live) return const Err(ArkServiceUnavailableFailure());
       Sats? available;
-      if (coins case Ok(:final value)) {
-        if (reservations case Ok(value: final held?)) {
-          if (current case Ok(value: final revision)) {
-            available = availableArkSourceBalance(
-              stamp: stamp,
-              balance: handle.balances.now,
-              revision: revision,
-              coins: value,
-              reservations: held,
-            );
-          }
-        }
+      if ((before, current, reservations)
+          case (
+            Ok(value: final start),
+            Ok(value: final end),
+            Ok(value: final held?),
+          )
+          when start.stamp.generation == handle.generation &&
+              start.lifecycle == WalletLifecycle.active &&
+              !start.syncFailed &&
+              identical(snapshot, handle.snapshot)) {
+        available = availableArkSourceBalance(
+          snapshot: snapshot,
+          stamp: start.stamp,
+          revision: end,
+          reservations: held,
+        );
       }
       return Ok(
         ArkDisplayData(
@@ -169,16 +274,15 @@ Future<Result<BitcoinPrice, PricerFailure>> _readIndexPrice({
 /// coins are left out of the amount rather than hiding it.
 @visibleForTesting
 Sats? availableArkSourceBalance({
+  required WalletSnapshot? snapshot,
   required WalletRevision stamp,
-  required WalletBalances balance,
   required WalletRevisionState revision,
-  required CoinList coins,
   required Set<Outpoint> reservations,
 }) {
-  final value = balance.data;
-  if (balance.status != ValueStatus.ready ||
+  final coins = snapshot?.coins;
+  final value = snapshot?.balances;
+  if (coins == null ||
       value == null ||
-      balance.revision != stamp ||
       revision.stamp != stamp ||
       revision.lifecycle != WalletLifecycle.active ||
       revision.syncFailed ||
@@ -190,7 +294,7 @@ Sats? availableArkSourceBalance({
   // so they come off it. A held coin outside the trusted balance only makes
   // the amount shown smaller, never larger.
   var protected = BigInt.zero;
-  for (final coin in coins) {
+  for (final coin in coins.all) {
     if (coin.frozen || reservations.contains(coin.outpoint)) {
       protected += coin.amountSat;
     }
