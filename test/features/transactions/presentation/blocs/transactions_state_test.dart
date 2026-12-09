@@ -1,9 +1,11 @@
-import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, LiquidNetwork, Network;
-import 'package:swaps/order_swaps.dart';
-import 'package:transactions/testing.dart';
+import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, LiquidNetwork, Network, Sats;
+import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
+import 'package:transactions/testing.dart';
 
 Network _routeNetwork(OrderSwapNetwork inNetwork, OrderSwapNetwork outNetwork) {
   final onChain = inNetwork == OrderSwapNetwork.lightning
@@ -15,6 +17,153 @@ Network _routeNetwork(OrderSwapNetwork inNetwork, OrderSwapNetwork outNetwork) {
 }
 
 void main() {
+  group('Swap filter', () {
+    final timestamp = DateTime.utc(2026);
+
+    for (final (network, send, receive) in <(Network, SwapType, SwapType)>[
+      (
+        BitcoinNetwork.mainnet,
+        SwapType.bitcoinToLightning,
+        SwapType.lightningToBitcoin,
+      ),
+      (
+        LiquidNetwork.mainnet,
+        SwapType.liquidToLightning,
+        SwapType.lightningToLiquid,
+      ),
+    ]) {
+      for (final swap in [
+        Swap.lnSend(
+          id: 'send',
+          keyIndex: 0,
+          type: send,
+          status: SwapStatus.completed,
+          network: network,
+          creationTime: timestamp,
+          sendWalletId: 'wallet-1',
+          invoice: 'test-invoice',
+          paymentAddress: 'test-address',
+          paymentAmount: 1000,
+          sendTxid: 'lockup',
+        ),
+        Swap.lnReceive(
+          id: 'receive',
+          keyIndex: 1,
+          type: receive,
+          status: SwapStatus.completed,
+          network: network,
+          creationTime: timestamp,
+          receiveWalletId: 'wallet-1',
+          invoice: 'test-invoice',
+          receiveTxid: 'claim',
+        ),
+      ]) {
+        test('includes completed ${swap.type.name}', () {
+          final tx = Transaction(swap: swap);
+          expect(_swapRows([tx]), [tx]);
+        });
+      }
+    }
+
+    test('includes a completed Exchange swap to Lightning', () {
+      final tx = Transaction(
+        orderSwap: _orderSwap(
+          status: OrderSwapLocalStatus.completed,
+          outNetwork: OrderSwapNetwork.lightning,
+        ),
+      );
+      expect(_swapRows([tx]), [tx]);
+    });
+
+    test('keeps internal chain swaps, not transfers, orders or Payjoins', () {
+      final chain = Swap.chain(
+        id: 'internal',
+        keyIndex: 0,
+        type: SwapType.bitcoinToLiquid,
+        status: SwapStatus.completed,
+        network: BitcoinNetwork.mainnet,
+        creationTime: timestamp,
+        sendWalletId: 'wallet-1',
+        receiveWalletId: 'wallet-2',
+        paymentAddress: 'test-address',
+        paymentAmount: 1000,
+        sendTxid: 'lockup',
+        receiveTxid: 'claim',
+      );
+      final internal = Transaction(swap: chain);
+      final payjoin = PayjoinSenderSession(
+        status: PayjoinStatus.completed,
+        uri: 'bitcoin:test-address?pj=https://example.com',
+        network: BitcoinNetwork.mainnet,
+        walletId: 'wallet-1',
+        originalTransactionId: 'original',
+        amount: Sats.fromInt(1000),
+        createdAt: timestamp,
+        expiresAt: timestamp.add(const Duration(minutes: 5)),
+        transactionId: 'proposal',
+      );
+      expect(
+        _swapRows([
+          internal,
+          const Transaction(
+            walletTransaction: WalletTransaction(
+              walletId: 'wallet-1',
+              network: BitcoinNetwork.mainnet,
+              direction: WalletTransactionDirection.outgoing,
+              status: WalletTransactionStatus.confirmed,
+              txId: 'transfer',
+              amountSat: 1000,
+              feeSat: 100,
+              vsize: 150,
+              inputs: [],
+              outputs: [],
+              isRbf: false,
+              isToSelf: true,
+            ),
+          ),
+          Transaction(
+            order: Order.buy(
+              orderId: 'buy',
+              orderType: OrderType.buy,
+              message: OrderMessage(code: '', message: ''),
+              orderNumber: 1,
+              payinAmount: 100,
+              payinCurrency: 'CAD',
+              payoutAmount: 0.001,
+              payoutCurrency: 'BTC',
+              payinMethod: OrderPaymentMethod.cadBalance,
+              payoutMethod: OrderPaymentMethod.bitcoin,
+              orderStatus: OrderStatus.completed,
+              payinStatus: OrderPayinStatus.completed,
+              payoutStatus: OrderPayoutStatus.completed,
+              createdAt: timestamp,
+              isTestnet: false,
+            ),
+          ),
+          Transaction(payjoin: payjoin),
+          Transaction(swap: chain, payjoin: payjoin),
+        ]),
+        [internal],
+      );
+    });
+
+    for (final status in [
+      OrderSwapLocalStatus.failed,
+      OrderSwapLocalStatus.expired,
+    ]) {
+      test('excludes an unfunded $status Exchange Lightning swap', () {
+        final tx = Transaction(
+          orderSwap: _orderSwap(
+            status: status,
+            outNetwork: OrderSwapNetwork.lightning,
+            funded: false,
+          ),
+        );
+        expect(_swapRows([tx]), isEmpty);
+      });
+    }
+  });
+
   for (final status in [SwapStatus.failed, SwapStatus.expired]) {
     for (final evidence in ['none', 'send', 'receive', 'refund']) {
       test('legacy $status history with $evidence evidence', () {
@@ -41,6 +190,10 @@ void main() {
                 .toList() ??
             [];
         expect(history, evidence == 'none' ? isEmpty : [transaction]);
+        expect(
+          _swapRows([transaction]),
+          evidence == 'none' ? isEmpty : [transaction],
+        );
       });
     }
   }
@@ -123,10 +276,14 @@ void main() {
 
   test('shows an ongoing Exchange payin in the ongoing section', () {
     final transaction = Transaction(orderSwap: _orderSwap());
-    final state = TransactionsState(transactions: [transaction]);
-
-    expect(state.ongoingSwaps, [transaction]);
-    expect(state.filteredTransactionsByDay, isEmpty);
+    for (final filter in [TransactionsFilter.all, TransactionsFilter.swap]) {
+      final state = TransactionsState(
+        transactions: [transaction],
+        filter: filter,
+      );
+      expect(state.ongoingSwaps, [transaction]);
+      expect(state.filteredTransactionsByDay, isEmpty);
+    }
   });
 
   test('shows a completed Exchange swap in the dated list', () {
@@ -182,15 +339,25 @@ void main() {
   });
 }
 
+Iterable<Transaction> _swapRows(List<Transaction> transactions) =>
+    TransactionsState(
+      transactions: transactions,
+      filter: TransactionsFilter.swap,
+    ).filteredTransactionsByDay?.values.expand((items) => items) ??
+    const [];
+
 OrderSwapRecord _orderSwap({
   OrderSwapLocalStatus status = OrderSwapLocalStatus.payinBroadcast,
   OrderSwapNetwork inNetwork = OrderSwapNetwork.bitcoin,
   OrderSwapNetwork outNetwork = OrderSwapNetwork.liquid,
+  bool funded = true,
 }) {
   final createdAt = DateTime.utc(2026, 8, 6);
   return OrderSwapRecord(
     localId: 'local-1',
-    purpose: OrderSwapPurpose.sendCrossChain,
+    purpose: outNetwork == OrderSwapNetwork.lightning
+        ? OrderSwapPurpose.sendLightning
+        : OrderSwapPurpose.sendCrossChain,
     network: _routeNetwork(inNetwork, outNetwork),
     inNetwork: inNetwork,
     outNetwork: outNetwork,
@@ -207,9 +374,13 @@ OrderSwapRecord _orderSwap({
       payinAmountSat: BigInt.from(120000),
       payoutAmountSat: BigInt.from(120000),
       payinCurrency: 'BTC',
-      payoutCurrency: 'LBTC',
+      payoutCurrency: outNetwork == OrderSwapNetwork.liquid ? 'LBTC' : 'BTC',
       payinMethod: 'Bitcoin On-Chain',
-      payoutMethod: 'Liquid Network',
+      payoutMethod: switch (outNetwork) {
+        OrderSwapNetwork.bitcoin => 'Bitcoin On-Chain',
+        OrderSwapNetwork.liquid => 'Liquid Network',
+        OrderSwapNetwork.lightning => 'Lightning Network',
+      },
       orderType: 'Funding',
       orderStatus: 'In progress',
       payinStatus: 'In progress',
@@ -218,7 +389,7 @@ OrderSwapRecord _orderSwap({
       createdAt: createdAt,
       confirmationDeadline: createdAt.add(const Duration(minutes: 5)),
     ),
-    localPayinTransactionId: 'payin-txid',
+    localPayinTransactionId: funded ? 'payin-txid' : null,
     createdAt: createdAt,
     localStatus: status,
   );
