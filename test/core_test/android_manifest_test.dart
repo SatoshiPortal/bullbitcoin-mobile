@@ -7,7 +7,7 @@ void main() {
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
     final activity = RegExp(
-      r'<activity\s[^>]*android:name="com\.bullbitcoin\.mobile\.MainActivity"[^>]*>',
+      r'<activity\s[^>]*android:name="app\.bitcoinjungle\.mobile\.MainActivity"[^>]*>',
     ).firstMatch(manifest);
     expect(activity, isNotNull);
 
