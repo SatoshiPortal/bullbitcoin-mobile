@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
@@ -1381,6 +1381,65 @@ void main() {
       }
     }
   }
+
+  testWidgets('the initial Status loader keeps the resolved Close geometry', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      animationsEnabled: null,
+      size: const Size(336, 696),
+      safeInsets: const EdgeInsets.only(top: 28, bottom: 16),
+    );
+    final bar = find.byType(BullTopBar);
+    final appBar = find.byType(AppBar);
+    final close = find.byTooltip('Close');
+    final detailsPage = find.byType(BullTransactionDetailsPage);
+    final scene = find.byType(BullPaymentTransition);
+
+    Rect closeRect() {
+      expect(close, findsOneWidget);
+      final data = tester.getSemantics(close).getSemanticsData();
+      expect([data.label, data.tooltip], contains('Close'));
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+      return tester.getRect(close);
+    }
+
+    expect(find.byType(BullLoader), findsOneWidget);
+    expect(detailsPage, findsNothing);
+    expect(scene, findsNothing);
+    final loadingClose = closeRect();
+    final loadingBar = tester.getRect(appBar);
+    final loadingSlot = tester
+        .widget<AppBar>(appBar)
+        .bottom
+        ?.preferredSize
+        .height;
+
+    status.emit(const TransactionStatusState(animationsEnabled: true));
+    await tester.pump();
+    expect(detailsPage, findsNothing);
+    await tester.pump();
+    expect(detailsPage, findsNothing);
+    expect(scene, findsOneWidget);
+    expect(selected(tester, 'Status'), isTrue);
+    final statusClose = closeRect();
+    final statusHeaderBottom = tester.getRect(bar).bottom;
+
+    await tester.tap(button('Details'));
+    await tester.pump();
+    expect(detailsPage, findsOneWidget);
+    final detailsClose = closeRect();
+    expect(statusClose, detailsClose);
+    expect(statusHeaderBottom, tester.getRect(appBar).bottom);
+    expect(
+      (close: loadingClose, appBar: loadingBar, slot: loadingSlot),
+      (close: detailsClose, appBar: tester.getRect(appBar), slot: 3.0),
+    );
+    expect(loadingClose.width, greaterThanOrEqualTo(48));
+    expect(loadingClose.height, greaterThanOrEqualTo(48));
+  });
 
   testWidgets('Status header and close track the top safe inset exactly', (
     tester,
