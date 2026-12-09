@@ -75,6 +75,26 @@ SellFlowState _reviewWith(QuoteStatus status) {
 }
 
 void main() {
+  testWidgets('the payout choices are named buttons that pick', (tester) async {
+    final handle = tester.ensureSemantics();
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(tester, sellPayoutState, events: events);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(labels.sellPayoutBalance)),
+      matchesSemantics(
+        label: labels.sellPayoutBalance,
+        value: labels.sellBalanceWillBeCredited,
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(find.text(labels.sellPayoutRecipient));
+    expect(events, [isA<SellPayoutPicked>()]);
+    handle.dispose();
+  });
+
   testWidgets('creating the order keeps the payout page, held busy', (
     tester,
   ) async {
