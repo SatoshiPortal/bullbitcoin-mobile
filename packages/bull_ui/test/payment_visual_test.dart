@@ -45,8 +45,7 @@ void main() {
     const p = PaymentAnimationPalette.standard;
     expect(p.background, AppColors.dark.background);
     expect(p.background, const Color(0xFF000000));
-    expect(p.failure, AppColors.dark.primary);
-    expect(p.failure, const Color(0xFFC50909));
+    expect(p.failure, AppColors.dark.error);
     expect(p.success, AppColors.dark.success);
     expect(p.grid, p.foreground.withValues(alpha: .15));
   });

@@ -190,7 +190,7 @@ class AppColors {
   );
 
   static const dark = AppColors(
-    primary: Color(0xFF5A9A99),
+    primary: Color(0xFF467F7E),
     onPrimary: Color(0xFFFFFFFF),
     primaryFixed: Color(0xFF315B5A),
     onPrimaryFixed: Color(0xFFFFFFFF),
