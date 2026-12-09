@@ -443,6 +443,13 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             flexibleSpace: BullTopBar(
                               title: context.loc.transactionDetailTitle,
                               onAction: closeScreen,
+                              fullSizeAction: true,
+                            ),
+                            bottom: const PreferredSize(
+                              preferredSize: Size.fromHeight(
+                                _progressBarHeight,
+                              ),
+                              child: SizedBox.shrink(),
                             ),
                           ),
                           body: const Center(child: BullLoader.large()),
