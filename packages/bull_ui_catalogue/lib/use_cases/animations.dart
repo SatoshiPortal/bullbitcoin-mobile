@@ -3,11 +3,10 @@
 // The `[Animations]` folders mirror `packages/bull_ui/lib/src/animations/`.
 // Each family has three use cases that share the same state knobs:
 //
-// - Live: the real public widget, playing from its start. With `auto replay`
-//   (on by default) it starts again every loop; change `replay` to restart it
-//   by hand.
-// - Frame: one frozen instant, painted by the production painters through
-//   `package:bull_ui/preview.dart`. Move the time slider to scrub.
+// - Live: with `auto replay` (on by default), the real public widget plays a
+//   whole run from its start to the chosen outcome, then starts over. With it
+//   off, one frozen instant of any state, painted by the production painters
+//   through `package:bull_ui/preview.dart`; move the time slider to scrub.
 // - Storyboard: a grid of frozen key frames with their time and step.
 //
 // Callbacks are no-ops and every label is a made-up English fixture.
@@ -69,85 +68,97 @@ int _count(m.BuildContext context, String label, int max, int initial) =>
       max: max,
     );
 
-/// Knobs every live use case shares.
-typedef AnimationLiveKnobs = ({
-  bool reduced,
-  bool auto,
-  double period,
-  int replay,
-});
+/// How a live run ends.
+enum AnimationOutcome { success, fail }
 
-/// Reads the live knobs. With a known animation [length] in seconds, a loop
-/// lasts that length plus a pause knob; otherwise the loop length is a knob.
-AnimationLiveKnobs _liveKnobs(m.BuildContext context, {double? length}) => (
+/// The state to show from [at] seconds into a run.
+typedef AnimationBeat<T> = ({double at, T state});
+
+/// A run from the start: its beats in time order, and when it starts over.
+typedef AnimationScript<T> = ({List<AnimationBeat<T>> beats, double length});
+
+/// The state of [script] at [time] seconds.
+T animationStateAt<T>(AnimationScript<T> script, double time) =>
+    script.beats.lastWhere((b) => b.at <= time).state;
+
+/// Knobs every live use case reads first: auto replay and reduced motion.
+({bool auto, bool reduced}) _liveKnobs(m.BuildContext context) => (
   auto: context.knobs.boolean(label: 'auto replay', initialValue: true),
-  period: length == null
-      ? context.knobs.double.slider(
-          label: 'loop every (s)',
-          initialValue: 6,
-          min: 2,
-          max: 30,
-          divisions: 28,
-        )
-      : length +
-            context.knobs.double.slider(
-              label: 'pause between loops (s)',
-              initialValue: 2,
-              min: 0,
-              max: 10,
-              divisions: 20,
-            ),
   reduced: context.knobs.boolean(label: 'reduced motion'),
-  replay: context.knobs.int.slider(
-    label: 'replay (change to restart)',
-    initialValue: 0,
-    min: 0,
-    max: 20,
-  ),
 );
 
-/// Builds a live animation and, while [knobs] ask for auto replay, rebuilds it
-/// from its start every loop period.
-class AnimationLoop extends m.StatefulWidget {
-  final AnimationLiveKnobs knobs;
-  final m.Widget Function(m.Key key) builder;
+AnimationOutcome _outcomeKnob(m.BuildContext context) =>
+    _pick(context, 'outcome', AnimationOutcome.values);
 
-  const AnimationLoop({super.key, required this.knobs, required this.builder});
+double _pauseKnob(m.BuildContext context) => context.knobs.double.slider(
+  label: 'pause between loops (s)',
+  initialValue: 2,
+  min: 0,
+  max: 10,
+  divisions: 20,
+);
+
+/// Reads a time knob in seconds, shown while auto replay is off.
+double _time(
+  m.BuildContext context,
+  String label, {
+  required double initial,
+  required double max,
+}) => context.knobs.double.slider(
+  label: label,
+  initialValue: initial,
+  min: 0,
+  max: max,
+  divisions: (max * 20).round(),
+);
+
+/// Plays [script] from its start and starts over at its end, handing the
+/// state of each beat to [builder]. The builder key changes every loop so the
+/// animation restarts. Give the loop a key that changes with the script.
+class AnimationLoop<T> extends m.StatefulWidget {
+  final AnimationScript<T> script;
+  final m.Widget Function(m.Key key, T state) builder;
+
+  const AnimationLoop({super.key, required this.script, required this.builder});
 
   @override
-  m.State<AnimationLoop> createState() => _AnimationLoopState();
+  m.State<AnimationLoop<T>> createState() => _AnimationLoopState<T>();
 }
 
-class _AnimationLoopState extends m.State<AnimationLoop>
+class _AnimationLoopState<T> extends m.State<AnimationLoop<T>>
     with m.SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(_tick);
-  Duration _start = Duration.zero;
+  /// The longest step one frame may take, as the bull_ui animations do, so a
+  /// slow or throttled page keeps the loop in step with the scene.
+  static const _maxFrame = .25;
+
+  late final Ticker _ticker;
+  Duration? _last;
+  double _time = 0;
   int _cycle = 0;
+  int _beat = 0;
 
   @override
   void initState() {
     super.initState();
-    _sync();
+    _ticker = createTicker(_tick)..start();
   }
 
-  @override
-  void didUpdateWidget(AnimationLoop old) {
-    super.didUpdateWidget(old);
-    if (old.knobs != widget.knobs) _sync();
-  }
-
-  /// Restarts the loop clock, or stops it when auto replay is off.
-  void _sync() {
-    _ticker.stop();
-    _start = Duration.zero;
-    if (widget.knobs.auto && !widget.knobs.reduced) _ticker.start();
-  }
-
-  void _tick(Duration elapsed) {
-    final period = Duration(milliseconds: (widget.knobs.period * 1000).round());
-    if (elapsed - _start < period) return;
-    _start = elapsed;
-    setState(() => _cycle++);
+  void _tick(Duration now) {
+    final script = widget.script;
+    final delta = (now - (_last ?? now)).inMicroseconds / 1e6;
+    _last = now;
+    _time += delta < _maxFrame ? delta : _maxFrame;
+    final time = _time;
+    if (time >= script.length) {
+      _time = 0;
+      setState(() {
+        _cycle++;
+        _beat = 0;
+      });
+      return;
+    }
+    final beat = script.beats.lastIndexWhere((b) => b.at <= time);
+    if (beat != _beat) setState(() => _beat = beat);
   }
 
   @override
@@ -157,8 +168,10 @@ class _AnimationLoopState extends m.State<AnimationLoop>
   }
 
   @override
-  m.Widget build(m.BuildContext context) =>
-      widget.builder(m.ValueKey((widget.knobs.replay, _cycle)));
+  m.Widget build(m.BuildContext context) => widget.builder(
+    m.ValueKey(_cycle),
+    widget.script.beats[_beat.clamp(0, widget.script.beats.length - 1)].state,
+  );
 }
 
 /// A caption under a frame, in the active theme.
@@ -517,12 +530,68 @@ AnimationPaymentState _paymentKnobs(
   );
 }
 
+/// A whole run of [network]: preparing, each step confirmed in turn, then
+/// [outcome] (a failure stops at the middle step), held for its finale and
+/// [pause] seconds.
+AnimationScript<AnimationPaymentState> animationPaymentScript(
+  BullPaymentNetwork network, {
+  BullPaymentDirection direction = BullPaymentDirection.outgoing,
+  AnimationOutcome outcome = AnimationOutcome.success,
+  double pause = 2,
+}) {
+  const start = .8;
+  const step = 1.2;
+  const finale = 3.0;
+  final total = animationStepLabels(network).length;
+  final last = outcome == AnimationOutcome.success ? total : total ~/ 2;
+  AnimationPaymentState state(BullPaymentPhase phase, int completed) => (
+    network: network,
+    phase: phase,
+    direction: direction,
+    progress: animationProgress(
+      network,
+      phase,
+      completed: completed,
+      failedAt: phase == BullPaymentPhase.failed ? completed : null,
+    ),
+  );
+  final end = start + step * last;
+  return (
+    beats: [
+      (at: 0, state: state(BullPaymentPhase.initiated, 0)),
+      for (var done = 0; done < last; done++)
+        (at: start + step * done, state: state(BullPaymentPhase.sending, done)),
+      (
+        at: end,
+        state: outcome == AnimationOutcome.success
+            ? state(BullPaymentPhase.success, total)
+            : state(BullPaymentPhase.failed, last),
+      ),
+    ],
+    length: end + finale + pause,
+  );
+}
+
 m.Widget _paymentLive(
   m.BuildContext context,
   List<BullPaymentNetwork> networks,
 ) {
   final live = _liveKnobs(context);
-  final state = _paymentKnobs(context, networks);
+  if (!live.auto) {
+    final elapsed = _time(context, 'time (s)', initial: 1, max: 6);
+    final state = _paymentKnobs(context, networks);
+    return _liveFrame(
+      context,
+      m.SizedBox(
+        width: 420,
+        child: animationPaymentFrame(state, elapsed, reduced: live.reduced),
+      ),
+    );
+  }
+  final network = _pick(context, 'network', networks);
+  final direction = _pick(context, 'direction', BullPaymentDirection.values);
+  final outcome = _outcomeKnob(context);
+  final pause = _pauseKnob(context);
   return _liveFrame(
     context,
     m.SizedBox(
@@ -531,9 +600,15 @@ m.Widget _paymentLive(
       child: _motion(
         context,
         live.reduced,
-        AnimationLoop(
-          knobs: live,
-          builder: (key) => BullPaymentTransition(
+        AnimationLoop<AnimationPaymentState>(
+          key: m.ValueKey((network, direction, outcome, pause)),
+          script: animationPaymentScript(
+            network,
+            direction: direction,
+            outcome: outcome,
+            pause: pause,
+          ),
+          builder: (key, state) => BullPaymentTransition(
             key: key,
             network: state.network,
             phase: state.phase,
@@ -571,28 +646,6 @@ m.Widget animationPaymentFrame(
       ? elapsed
       : null,
 );
-
-m.Widget _paymentFrameCase(
-  m.BuildContext context,
-  List<BullPaymentNetwork> networks,
-) {
-  final reduced = context.knobs.boolean(label: 'reduced motion');
-  final elapsed = context.knobs.double.slider(
-    label: 'time (s)',
-    initialValue: 1,
-    min: 0,
-    max: 6,
-    divisions: 120,
-  );
-  final state = _paymentKnobs(context, networks);
-  return _liveFrame(
-    context,
-    m.SizedBox(
-      width: 420,
-      child: animationPaymentFrame(state, elapsed, reduced: reduced),
-    ),
-  );
-}
 
 /// Every phase of [network] at a few instants, the steps of [state] applied
 /// the way each phase implies them.
@@ -660,14 +713,6 @@ m.Widget animationsPaymentLive(m.BuildContext context) =>
     _paymentLive(context, _paymentNetworks);
 
 @widgetbook.UseCase(
-  name: 'Frame',
-  type: BullPaymentTransition,
-  path: '[Animations]/Payment',
-)
-m.Widget animationsPaymentFrame(m.BuildContext context) =>
-    _paymentFrameCase(context, _paymentNetworks);
-
-@widgetbook.UseCase(
   name: 'Storyboard',
   type: BullPaymentTransition,
   path: '[Animations]/Payment',
@@ -684,14 +729,6 @@ m.Widget animationsPaymentStoryboard(m.BuildContext context) =>
 )
 m.Widget animationsArkLive(m.BuildContext context) =>
     _paymentLive(context, _arkNetworks);
-
-@widgetbook.UseCase(
-  name: 'Frame',
-  type: BullPaymentTransition,
-  path: '[Animations]/Ark',
-)
-m.Widget animationsArkFrame(m.BuildContext context) =>
-    _paymentFrameCase(context, _arkNetworks);
 
 @widgetbook.UseCase(
   name: 'Storyboard',
@@ -712,14 +749,6 @@ m.Widget animationsOnboardingLive(m.BuildContext context) =>
     _paymentLive(context, _onboardingNetworks);
 
 @widgetbook.UseCase(
-  name: 'Frame',
-  type: BullPaymentTransition,
-  path: '[Animations]/Onboarding',
-)
-m.Widget animationsOnboardingFrame(m.BuildContext context) =>
-    _paymentFrameCase(context, _onboardingNetworks);
-
-@widgetbook.UseCase(
   name: 'Storyboard',
   type: BullPaymentTransition,
   path: '[Animations]/Onboarding',
@@ -736,14 +765,6 @@ m.Widget animationsOnboardingStoryboard(m.BuildContext context) =>
 )
 m.Widget animationsExchangeLive(m.BuildContext context) =>
     _paymentLive(context, _exchangeNetworks);
-
-@widgetbook.UseCase(
-  name: 'Frame',
-  type: BullPaymentTransition,
-  path: '[Animations]/Exchange',
-)
-m.Widget animationsExchangeFrame(m.BuildContext context) =>
-    _paymentFrameCase(context, _exchangeNetworks);
 
 @widgetbook.UseCase(
   name: 'Storyboard',
@@ -880,6 +901,41 @@ m.Widget animationConnectionStoryboard(AnimationConnectionState state) {
   );
 }
 
+/// A whole connection: idle, a route search over each step, the probe, then
+/// [outcome], held for its finale and [pause] seconds.
+AnimationScript<AnimationConnectionState> animationConnectionScript({
+  BullConnectionRoute route = BullConnectionRoute.direct,
+  bool filterPlate = false,
+  AnimationOutcome outcome = AnimationOutcome.success,
+  double pause = 2,
+}) {
+  AnimationConnectionState state(BullConnectionPose pose, int reached) => (
+    pose: pose,
+    route: route,
+    filterPlate: filterPlate,
+    steps: animationConnectionSteps(pose, reached),
+  );
+  const end = 4.8;
+  return (
+    beats: [
+      (at: 0, state: state(BullConnectionPose.idle, 0)),
+      (at: .6, state: state(BullConnectionPose.searching, 0)),
+      (at: 2, state: state(BullConnectionPose.searching, 1)),
+      (at: 3.4, state: state(BullConnectionPose.probing, 2)),
+      (
+        at: end,
+        state: state(
+          outcome == AnimationOutcome.success
+              ? BullConnectionPose.connected
+              : BullConnectionPose.failed,
+          2,
+        ),
+      ),
+    ],
+    length: end + 2.35 + pause,
+  );
+}
+
 @widgetbook.UseCase(
   name: 'Live',
   type: BullRecoverBullConnection,
@@ -887,7 +943,32 @@ m.Widget animationConnectionStoryboard(AnimationConnectionState state) {
 )
 m.Widget animationsConnectionLive(m.BuildContext context) {
   final live = _liveKnobs(context);
-  final state = _connectionKnobs(context);
+  if (!live.auto) {
+    final search = _time(context, 'search time (s)', initial: 1, max: 6);
+    final terminal = _time(context, 'finale time (s)', initial: 0, max: 2.35);
+    final state = _connectionKnobs(context);
+    return _liveFrame(
+      context,
+      m.SizedBox(
+        width: 420,
+        child: animationConnectionFrame(
+          state,
+          search: search,
+          terminal: terminal,
+          still: live.reduced,
+        ),
+      ),
+    );
+  }
+  final route = _pick(
+    context,
+    'route',
+    BullConnectionRoute.values,
+    initial: BullConnectionRoute.direct,
+  );
+  final filterPlate = context.knobs.boolean(label: 'filter plate');
+  final outcome = _outcomeKnob(context);
+  final pause = _pauseKnob(context);
   return _liveFrame(
     context,
     m.SizedBox(
@@ -896,9 +977,15 @@ m.Widget animationsConnectionLive(m.BuildContext context) {
         context,
         live.reduced,
         m.SingleChildScrollView(
-          child: AnimationLoop(
-            knobs: live,
-            builder: (key) => BullRecoverBullConnection(
+          child: AnimationLoop<AnimationConnectionState>(
+            key: m.ValueKey((route, filterPlate, outcome, pause)),
+            script: animationConnectionScript(
+              route: route,
+              filterPlate: filterPlate,
+              outcome: outcome,
+              pause: pause,
+            ),
+            builder: (key, state) => BullRecoverBullConnection(
               key: key,
               pose: state.pose,
               route: state.route,
@@ -912,42 +999,6 @@ m.Widget animationsConnectionLive(m.BuildContext context) {
             ),
           ),
         ),
-      ),
-    ),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Frame',
-  type: BullRecoverBullConnection,
-  path: '[Animations]/RecoverBull',
-)
-m.Widget animationsConnectionFrame(m.BuildContext context) {
-  final still = context.knobs.boolean(label: 'reduced motion');
-  final search = context.knobs.double.slider(
-    label: 'search time (s)',
-    initialValue: 1,
-    min: 0,
-    max: 6,
-    divisions: 120,
-  );
-  final terminal = context.knobs.double.slider(
-    label: 'finale time (s)',
-    initialValue: 0,
-    min: 0,
-    max: 2.35,
-    divisions: 47,
-  );
-  final state = _connectionKnobs(context);
-  return _liveFrame(
-    context,
-    m.SizedBox(
-      width: 420,
-      child: animationConnectionFrame(
-        state,
-        search: search,
-        terminal: terminal,
-        still: still,
       ),
     ),
   );
@@ -1013,25 +1064,120 @@ AnimationVaultState _vaultKnobs(m.BuildContext context) {
   return (flow: flow, progress: progress, failure: failure, resume: resume);
 }
 
+/// A whole vault run of [flow]: working, the key server answer when the flow
+/// asks it, then the outcome ([failure] when given, else done), held until the
+/// timeline settles and [pause] seconds.
+AnimationScript<AnimationVaultState> animationVaultScript(
+  BullVaultFlow flow, {
+  BullVaultFailure? failure,
+  double pause = 2,
+}) {
+  final asksKey = switch (flow) {
+    BullVaultFlow.recover ||
+    BullVaultFlow.test ||
+    BullVaultFlow.revealKey => true,
+    _ => false,
+  };
+  final keyFails = switch (failure) {
+    BullVaultFailure.keyServer ||
+    BullVaultFailure.wrongPassword ||
+    BullVaultFailure.rateLimited => true,
+    _ => false,
+  };
+  final answered = asksKey && !keyFails;
+  AnimationVaultState state(
+    BullVaultProgress progress, [
+    BullVaultFailure? f,
+  ]) => (flow: flow, progress: progress, failure: f, resume: false);
+  final last = failure == null
+      ? state(BullVaultProgress.done)
+      : state(
+          answered ? BullVaultProgress.keyReady : BullVaultProgress.working,
+          failure,
+        );
+  const end = 2.0;
+  final instants = BullRecoverBullVaultPreview.keyInstants(
+    flow,
+    progress: last.progress,
+    failure: last.failure,
+  );
+  final settled = instants.isEmpty ? 0.0 : instants.last.at;
+  return (
+    beats: [
+      (at: 0, state: state(BullVaultProgress.working)),
+      if (answered) (at: 1, state: state(BullVaultProgress.keyReady)),
+      (at: end, state: last),
+    ],
+    length: (settled > end + 1 ? settled : end + 1) + pause,
+  );
+}
+
+m.Widget _vaultWidget(m.Key key, AnimationVaultState state) {
+  final steps = animationVaultSteps(state.flow);
+  return BullRecoverBullVault(
+    key: key,
+    flow: state.flow,
+    progress: state.progress,
+    failure: state.failure,
+    resume: state.resume,
+    steps: steps,
+    captions: [
+      for (final step in steps)
+        (title: step, description: 'What happens during "$step".'),
+    ],
+    outcome: state.failure != null
+        ? (
+            title: 'It stopped',
+            description: 'The scene froze on the failing step.',
+          )
+        : state.progress == BullVaultProgress.done
+        ? (title: 'All done', description: 'Every step was confirmed.')
+        : null,
+  );
+}
+
 @widgetbook.UseCase(
   name: 'Live',
   type: BullRecoverBullVault,
   path: '[Animations]/RecoverBull',
 )
 m.Widget animationsVaultLive(m.BuildContext context) {
-  final state = _vaultKnobs(context);
-  // A loop lasts the whole vault timeline of the chosen state.
-  final instants = BullRecoverBullVaultPreview.keyInstants(
-    state.flow,
-    progress: state.progress,
-    failure: state.failure,
-    resume: state.resume,
-  );
-  final live = _liveKnobs(
+  final live = _liveKnobs(context);
+  if (!live.auto) {
+    final at = _time(context, 'time (s)', initial: 3, max: 12);
+    final state = _vaultKnobs(context);
+    return _liveFrame(
+      context,
+      m.SizedBox(
+        width: 420,
+        child: BullRecoverBullVaultPreview(
+          flow: state.flow,
+          progress: state.progress,
+          failure: state.failure,
+          resume: state.resume,
+          steps: animationVaultSteps(state.flow),
+          at: at,
+          reduced: live.reduced,
+        ),
+      ),
+    );
+  }
+  final flow = _pick(
     context,
-    length: instants.isEmpty ? 6 : instants.last.at,
+    'flow',
+    BullVaultFlow.values,
+    initial: BullVaultFlow.recover,
   );
-  final steps = animationVaultSteps(state.flow);
+  final outcome = _outcomeKnob(context);
+  final failure = outcome == AnimationOutcome.fail
+      ? _pick(
+          context,
+          'failure',
+          BullVaultFailure.values,
+          initial: BullVaultFailure.keyServer,
+        )
+      : null;
+  final pause = _pauseKnob(context);
   return _liveFrame(
     context,
     m.SizedBox(
@@ -1040,65 +1186,12 @@ m.Widget animationsVaultLive(m.BuildContext context) {
         context,
         live.reduced,
         m.SingleChildScrollView(
-          child: AnimationLoop(
-            knobs: live,
-            builder: (key) => BullRecoverBullVault(
-              key: key,
-              flow: state.flow,
-              progress: state.progress,
-              failure: state.failure,
-              resume: state.resume,
-              steps: steps,
-              captions: [
-                for (final step in steps)
-                  (title: step, description: 'What happens during "$step".'),
-              ],
-              outcome: state.failure != null
-                  ? (
-                      title: 'It stopped',
-                      description: 'The scene froze on the failing step.',
-                    )
-                  : state.progress == BullVaultProgress.done
-                  ? (
-                      title: 'All done',
-                      description: 'Every step was confirmed.',
-                    )
-                  : null,
-            ),
+          child: AnimationLoop<AnimationVaultState>(
+            key: m.ValueKey((flow, failure, pause)),
+            script: animationVaultScript(flow, failure: failure, pause: pause),
+            builder: _vaultWidget,
           ),
         ),
-      ),
-    ),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Frame',
-  type: BullRecoverBullVault,
-  path: '[Animations]/RecoverBull',
-)
-m.Widget animationsVaultFrame(m.BuildContext context) {
-  final reduced = context.knobs.boolean(label: 'reduced motion');
-  final at = context.knobs.double.slider(
-    label: 'time (s)',
-    initialValue: 3,
-    min: 0,
-    max: 12,
-    divisions: 240,
-  );
-  final state = _vaultKnobs(context);
-  return _liveFrame(
-    context,
-    m.SizedBox(
-      width: 420,
-      child: BullRecoverBullVaultPreview(
-        flow: state.flow,
-        progress: state.progress,
-        failure: state.failure,
-        resume: state.resume,
-        steps: animationVaultSteps(state.flow),
-        at: at,
-        reduced: reduced,
       ),
     ),
   );

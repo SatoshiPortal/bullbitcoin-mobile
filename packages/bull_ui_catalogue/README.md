@@ -24,14 +24,14 @@ acceptable here in dev-only code, keeping `bull_ui` itself literal-free.
 
 `lib/use_cases/animations.dart` holds the `[Animations]` folders, which mirror
 `packages/bull_ui/lib/src/animations/` (Payment, Ark, Onboarding, Exchange,
-RecoverBull). Each family has three use cases that share the same state knobs
-(network, phase, steps, failure, direction, flow, pose...):
+RecoverBull). Each family has two use cases:
 
-- **Live**: the real widget playing from its start. `auto replay`, on by
-  default, starts it again every loop (`loop every`, or for the vault its
-  timeline plus `pause between loops`). Change `replay` to restart it by hand;
-  `reduced motion` shows the still pose.
-- **Frame**: one frozen instant. Move the time slider to scrub.
+- **Live**: with `auto replay` (on by default), the real widget plays a whole
+  run from its start, every step confirmed in turn, to the chosen `outcome`
+  (success or fail), then starts over after `pause between loops`. Turn
+  `auto replay` off to freeze any state set by the knobs (phase, steps,
+  failure, pose...) and scrub it with the time slider. `reduced motion` shows
+  the still pose.
 - **Storyboard**: a scrollable grid of frozen key frames with their time and
   step. The vault storyboard lists the instants of the chosen flow and failure,
   taken from the vault timeline.

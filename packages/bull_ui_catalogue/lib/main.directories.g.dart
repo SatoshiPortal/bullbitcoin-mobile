@@ -77,11 +77,6 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'BullPaymentTransition',
             useCases: [
               _widgetbook.WidgetbookUseCase(
-                name: 'Frame',
-                builder:
-                    _bull_ui_catalogue_use_cases_animations.animationsArkFrame,
-              ),
-              _widgetbook.WidgetbookUseCase(
                 name: 'Live',
                 builder:
                     _bull_ui_catalogue_use_cases_animations.animationsArkLive,
@@ -101,11 +96,6 @@ final directories = <_widgetbook.WidgetbookNode>[
           _widgetbook.WidgetbookComponent(
             name: 'BullPaymentTransition',
             useCases: [
-              _widgetbook.WidgetbookUseCase(
-                name: 'Frame',
-                builder: _bull_ui_catalogue_use_cases_animations
-                    .animationsExchangeFrame,
-              ),
               _widgetbook.WidgetbookUseCase(
                 name: 'Live',
                 builder: _bull_ui_catalogue_use_cases_animations
@@ -127,11 +117,6 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'BullPaymentTransition',
             useCases: [
               _widgetbook.WidgetbookUseCase(
-                name: 'Frame',
-                builder: _bull_ui_catalogue_use_cases_animations
-                    .animationsOnboardingFrame,
-              ),
-              _widgetbook.WidgetbookUseCase(
                 name: 'Live',
                 builder: _bull_ui_catalogue_use_cases_animations
                     .animationsOnboardingLive,
@@ -151,11 +136,6 @@ final directories = <_widgetbook.WidgetbookNode>[
           _widgetbook.WidgetbookComponent(
             name: 'BullPaymentTransition',
             useCases: [
-              _widgetbook.WidgetbookUseCase(
-                name: 'Frame',
-                builder: _bull_ui_catalogue_use_cases_animations
-                    .animationsPaymentFrame,
-              ),
               _widgetbook.WidgetbookUseCase(
                 name: 'Live',
                 builder: _bull_ui_catalogue_use_cases_animations
@@ -177,11 +157,6 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'BullRecoverBullConnection',
             useCases: [
               _widgetbook.WidgetbookUseCase(
-                name: 'Frame',
-                builder: _bull_ui_catalogue_use_cases_animations
-                    .animationsConnectionFrame,
-              ),
-              _widgetbook.WidgetbookUseCase(
                 name: 'Live',
                 builder: _bull_ui_catalogue_use_cases_animations
                     .animationsConnectionLive,
@@ -196,11 +171,6 @@ final directories = <_widgetbook.WidgetbookNode>[
           _widgetbook.WidgetbookComponent(
             name: 'BullRecoverBullVault',
             useCases: [
-              _widgetbook.WidgetbookUseCase(
-                name: 'Frame',
-                builder: _bull_ui_catalogue_use_cases_animations
-                    .animationsVaultFrame,
-              ),
               _widgetbook.WidgetbookUseCase(
                 name: 'Live',
                 builder:
