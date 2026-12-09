@@ -381,5 +381,6 @@
   "recoverbullStepVaultFetchedDescription": "Tu bóveda cifrada vuelve desde tu ubicación de almacenamiento.",
   "recoverbullStepVaultDecryptedDescription": "La clave de bóveda descifra tu bóveda: tu frase de recuperación.",
   "recoverbullStepWalletRecoveredDescription": "Tu billetera se restaura a partir de tu frase de recuperación.",
-  "recoverbullStepBackupVerifiedDescription": "Se comprueba que esta frase de recuperación corresponde a tu billetera. No se importa nada."
+  "recoverbullStepBackupVerifiedDescription": "Se comprueba que esta frase de recuperación corresponde a tu billetera. No se importa nada.",
+  "recoverbullTitle": "RecoverBull"
 }

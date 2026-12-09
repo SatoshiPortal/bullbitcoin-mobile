@@ -624,5 +624,6 @@
   "recoverbullStepVaultFetchedDescription": "خزانه رمزگذاری‌شده شما از محل ذخیره‌سازی شما برمی‌گردد.",
   "recoverbullStepVaultDecryptedDescription": "کلید خزانه، رمز خزانه شما را می‌گشاید: عبارت بازیابی شما.",
   "recoverbullStepWalletRecoveredDescription": "کیف پول شما از عبارت بازیابی شما بازیابی می‌شود.",
-  "recoverbullStepBackupVerifiedDescription": "بررسی می‌شود که این عبارت بازیابی متعلق به کیف پول شماست. چیزی وارد نمی‌شود."
+  "recoverbullStepBackupVerifiedDescription": "بررسی می‌شود که این عبارت بازیابی متعلق به کیف پول شماست. چیزی وارد نمی‌شود.",
+  "recoverbullTitle": "RecoverBull"
 }

@@ -201,5 +201,6 @@
   "recoverbullStepVaultFetchedDescription": "თქვენი დაშიფრული საცავი თქვენი შენახვის ადგილიდან ბრუნდება.",
   "recoverbullStepVaultDecryptedDescription": "საცავის გასაღები შლის თქვენი საცავის დაშიფვრას: ეს არის თქვენი აღდგენის ფრაზა.",
   "recoverbullStepWalletRecoveredDescription": "თქვენი საფულე აღდგება თქვენი აღდგენის ფრაზიდან.",
-  "recoverbullStepBackupVerifiedDescription": "მოწმდება, რომ ეს აღდგენის ფრაზა თქვენს საფულეს ეკუთვნის. არაფერი შემოდის."
+  "recoverbullStepBackupVerifiedDescription": "მოწმდება, რომ ეს აღდგენის ფრაზა თქვენს საფულეს ეკუთვნის. არაფერი შემოდის.",
+  "recoverbullTitle": "RecoverBull"
 }

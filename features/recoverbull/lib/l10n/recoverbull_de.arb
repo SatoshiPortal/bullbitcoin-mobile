@@ -308,5 +308,6 @@
   "recoverbullStepVaultFetchedDescription": "Dein verschlüsselter Tresor kommt von deinem Speicherort zurück.",
   "recoverbullStepVaultDecryptedDescription": "Der Tresor-Schlüssel entschlüsselt deinen Tresor: deine Wiederherstellungsphrase.",
   "recoverbullStepWalletRecoveredDescription": "Deine Wallet wird aus deiner Wiederherstellungsphrase wiederhergestellt.",
-  "recoverbullStepBackupVerifiedDescription": "Es wird geprüft, ob diese Wiederherstellungsphrase zu deiner Wallet gehört. Es wird nichts importiert."
+  "recoverbullStepBackupVerifiedDescription": "Es wird geprüft, ob diese Wiederherstellungsphrase zu deiner Wallet gehört. Es wird nichts importiert.",
+  "recoverbullTitle": "RecoverBull"
 }

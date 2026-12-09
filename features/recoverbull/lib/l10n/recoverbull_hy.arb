@@ -201,5 +201,6 @@
   "recoverbullStepVaultFetchedDescription": "Ձեր գաղտնագրված պահոցը վերադառնում է ձեր պահպանման վայրից։",
   "recoverbullStepVaultDecryptedDescription": "Պահոցի բանալին վերծանում է ձեր պահոցը՝ ձեր վերականգնման արտահայտությունը։",
   "recoverbullStepWalletRecoveredDescription": "Ձեր դրամապանակը վերականգնվում է ձեր վերականգնման արտահայտությունից։",
-  "recoverbullStepBackupVerifiedDescription": "Ստուգվում է, որ այս վերականգնման արտահայտությունը պատկանում է ձեր դրամապանակին։ Ոչինչ չի ներմուծվում։"
+  "recoverbullStepBackupVerifiedDescription": "Ստուգվում է, որ այս վերականգնման արտահայտությունը պատկանում է ձեր դրամապանակին։ Ոչինչ չի ներմուծվում։",
+  "recoverbullTitle": "RecoverBull"
 }

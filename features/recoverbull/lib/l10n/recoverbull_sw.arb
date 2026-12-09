@@ -201,5 +201,6 @@
   "recoverbullStepVaultFetchedDescription": "Hifadhi yako iliyosimbwa hurudi kutoka mahali pako pa kuhifadhi.",
   "recoverbullStepVaultDecryptedDescription": "Funguo ya hifadhi hufungua hifadhi yako: kifungu chako cha urejeshaji.",
   "recoverbullStepWalletRecoveredDescription": "Pochi yako hurejeshwa kutoka kwa kifungu chako cha urejeshaji.",
-  "recoverbullStepBackupVerifiedDescription": "Inakagua kama kifungu hiki cha urejeshaji ni cha pochi yako. Hakuna kinachoingizwa."
+  "recoverbullStepBackupVerifiedDescription": "Inakagua kama kifungu hiki cha urejeshaji ni cha pochi yako. Hakuna kinachoingizwa.",
+  "recoverbullTitle": "RecoverBull"
 }

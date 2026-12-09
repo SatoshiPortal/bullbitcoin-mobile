@@ -189,7 +189,7 @@ class _ConnectingPageState extends State<ConnectingPage> {
       child: Scaffold(
         appBar: AppBar(
           forceMaterialTransparency: true,
-          title: const Text('RecoverBull'),
+          title: Text(context.loc.recoverbullTitle),
           leading: RecoverBullBackButton(onLeave: _leave),
         ),
         body: SafeArea(

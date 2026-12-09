@@ -307,5 +307,6 @@
   "recoverbullStepVaultFetchedDescription": "La tua cassaforte crittografata torna dalla tua posizione di archiviazione.",
   "recoverbullStepVaultDecryptedDescription": "La chiave della cassaforte decritta la tua cassaforte: la tua frase di recupero.",
   "recoverbullStepWalletRecoveredDescription": "Il tuo wallet viene ripristinato dalla tua frase di recupero.",
-  "recoverbullStepBackupVerifiedDescription": "Si verifica che questa frase di recupero corrisponda al tuo wallet. Non viene importato nulla."
+  "recoverbullStepBackupVerifiedDescription": "Si verifica che questa frase di recupero corrisponda al tuo wallet. Non viene importato nulla.",
+  "recoverbullTitle": "RecoverBull"
 }

@@ -306,5 +306,6 @@
   "recoverbullStepVaultFetchedDescription": "Ваше зашифроване сховище повертається з місця збереження.",
   "recoverbullStepVaultDecryptedDescription": "Ключ сховища розшифровує ваше сховище: вашу фразу відновлення.",
   "recoverbullStepWalletRecoveredDescription": "Ваш гаманець відновлюється з вашої фрази відновлення.",
-  "recoverbullStepBackupVerifiedDescription": "Перевіряємо, що ця фраза відновлення належить вашому гаманцю. Нічого не імпортується."
+  "recoverbullStepBackupVerifiedDescription": "Перевіряємо, що ця фраза відновлення належить вашому гаманцю. Нічого не імпортується.",
+  "recoverbullTitle": "RecoverBull"
 }

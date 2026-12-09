@@ -624,5 +624,6 @@
   "recoverbullStepVaultFetchedDescription": "Şifrelenmiş kasanız depolama konumunuzdan geri gelir.",
   "recoverbullStepVaultDecryptedDescription": "Kasa anahtarı kasanızın şifresini çözer: kurtarma ifadenizi.",
   "recoverbullStepWalletRecoveredDescription": "Cüzdanınız kurtarma ifadenizden geri yüklenir.",
-  "recoverbullStepBackupVerifiedDescription": "Bu kurtarma ifadesinin cüzdanınıza ait olduğu kontrol ediliyor. Hiçbir şey içe aktarılmaz."
+  "recoverbullStepBackupVerifiedDescription": "Bu kurtarma ifadesinin cüzdanınıza ait olduğu kontrol ediliyor. Hiçbir şey içe aktarılmaz.",
+  "recoverbullTitle": "RecoverBull"
 }

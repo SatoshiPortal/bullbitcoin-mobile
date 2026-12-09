@@ -624,5 +624,6 @@
   "recoverbullStepVaultFetchedDescription": "Το κρυπτογραφημένο θησαυροφυλάκιό σας επιστρέφει από τη θέση αποθήκευσής σας.",
   "recoverbullStepVaultDecryptedDescription": "Το κλειδί θησαυροφυλακίου αποκρυπτογραφεί το θησαυροφυλάκιό σας: τη φράση ανάκτησής σας.",
   "recoverbullStepWalletRecoveredDescription": "Το πορτοφόλι σας επαναφέρεται από τη φράση ανάκτησής σας.",
-  "recoverbullStepBackupVerifiedDescription": "Ελέγχεται ότι αυτή η φράση ανάκτησης ανήκει στο πορτοφόλι σας. Τίποτα δεν εισάγεται."
+  "recoverbullStepBackupVerifiedDescription": "Ελέγχεται ότι αυτή η φράση ανάκτησης ανήκει στο πορτοφόλι σας. Τίποτα δεν εισάγεται.",
+  "recoverbullTitle": "RecoverBull"
 }

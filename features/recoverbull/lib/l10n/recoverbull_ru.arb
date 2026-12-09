@@ -306,5 +306,6 @@
   "recoverbullStepVaultFetchedDescription": "Ваше зашифрованное хранилище возвращается из места хранения.",
   "recoverbullStepVaultDecryptedDescription": "Ключ хранилища расшифровывает ваше хранилище: вашу фразу восстановления.",
   "recoverbullStepWalletRecoveredDescription": "Ваш кошелёк восстанавливается из вашей фразы восстановления.",
-  "recoverbullStepBackupVerifiedDescription": "Проверяем, что эта фраза восстановления относится к вашему кошельку. Ничего не импортируется."
+  "recoverbullStepBackupVerifiedDescription": "Проверяем, что эта фраза восстановления относится к вашему кошельку. Ничего не импортируется.",
+  "recoverbullTitle": "RecoverBull"
 }

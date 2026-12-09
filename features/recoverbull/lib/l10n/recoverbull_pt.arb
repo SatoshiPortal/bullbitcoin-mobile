@@ -306,5 +306,6 @@
   "recoverbullStepVaultFetchedDescription": "O seu cofre criptografado volta do seu local de armazenamento.",
   "recoverbullStepVaultDecryptedDescription": "A chave do cofre descriptografa o seu cofre: a sua frase de recuperação.",
   "recoverbullStepWalletRecoveredDescription": "A sua carteira é restaurada a partir da sua frase de recuperação.",
-  "recoverbullStepBackupVerifiedDescription": "Verifica-se que esta frase de recuperação corresponde à sua carteira. Nada é importado."
+  "recoverbullStepBackupVerifiedDescription": "Verifica-se que esta frase de recuperação corresponde à sua carteira. Nada é importado.",
+  "recoverbullTitle": "RecoverBull"
 }

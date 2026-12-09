@@ -164,7 +164,7 @@ class VaultAnimationScaffold extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           forceMaterialTransparency: true,
-          title: const Text('RecoverBull'),
+          title: Text(context.loc.recoverbullTitle),
           leading: onBack == null
               ? const RecoverBullBackButton()
               : BackButton(onPressed: onBack),

@@ -384,5 +384,6 @@
   "recoverbullStepVaultFetchedDescription": "Votre coffre-fort chiffré revient de votre emplacement de stockage.",
   "recoverbullStepVaultDecryptedDescription": "La clé de coffre-fort déchiffre votre coffre-fort : votre phrase de récupération.",
   "recoverbullStepWalletRecoveredDescription": "Votre portefeuille est restauré à partir de votre phrase de récupération.",
-  "recoverbullStepBackupVerifiedDescription": "Vérification que cette phrase de récupération correspond à votre portefeuille. Rien n'est importé."
+  "recoverbullStepBackupVerifiedDescription": "Vérification que cette phrase de récupération correspond à votre portefeuille. Rien n'est importé.",
+  "recoverbullTitle": "RecoverBull"
 }

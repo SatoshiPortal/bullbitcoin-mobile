@@ -624,5 +624,6 @@
   "recoverbullStepVaultFetchedDescription": "Vault ที่เข้ารหัสของคุณถูกส่งกลับจากตำแหน่งจัดเก็บของคุณ",
   "recoverbullStepVaultDecryptedDescription": "คีย์ Vault ถอดรหัส Vault ของคุณ ซึ่งก็คือวลีกู้คืนของคุณ",
   "recoverbullStepWalletRecoveredDescription": "กระเป๋าของคุณถูกกู้คืนจากวลีกู้คืนของคุณ",
-  "recoverbullStepBackupVerifiedDescription": "กำลังตรวจสอบว่าวลีกู้คืนนี้เป็นของกระเป๋าของคุณ ไม่มีการนำเข้าสิ่งใด"
+  "recoverbullStepBackupVerifiedDescription": "กำลังตรวจสอบว่าวลีกู้คืนนี้เป็นของกระเป๋าของคุณ ไม่มีการนำเข้าสิ่งใด",
+  "recoverbullTitle": "RecoverBull"
 }

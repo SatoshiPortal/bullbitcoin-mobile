@@ -201,5 +201,6 @@
   "recoverbullStepVaultFetchedDescription": "Kho lưu trữ đã mã hóa của bạn được trả về từ nơi lưu trữ của bạn.",
   "recoverbullStepVaultDecryptedDescription": "Khóa kho giải mã kho lưu trữ của bạn: cụm từ khôi phục của bạn.",
   "recoverbullStepWalletRecoveredDescription": "Ví của bạn được khôi phục từ cụm từ khôi phục của bạn.",
-  "recoverbullStepBackupVerifiedDescription": "Đang kiểm tra cụm từ khôi phục này có phải của ví bạn không. Không có gì được nhập vào."
+  "recoverbullStepBackupVerifiedDescription": "Đang kiểm tra cụm từ khôi phục này có phải của ví bạn không. Không có gì được nhập vào.",
+  "recoverbullTitle": "RecoverBull"
 }

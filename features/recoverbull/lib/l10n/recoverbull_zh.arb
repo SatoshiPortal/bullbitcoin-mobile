@@ -306,5 +306,6 @@
   "recoverbullStepVaultFetchedDescription": "你的加密 Vault 会从你的存储位置返回。",
   "recoverbullStepVaultDecryptedDescription": "Vault 密钥会解密你的 Vault，得到你的恢复短语。",
   "recoverbullStepWalletRecoveredDescription": "你的钱包会通过恢复短语恢复。",
-  "recoverbullStepBackupVerifiedDescription": "正在检查此恢复短语是否属于你的钱包，不会导入任何内容。"
+  "recoverbullStepBackupVerifiedDescription": "正在检查此恢复短语是否属于你的钱包，不会导入任何内容。",
+  "recoverbullTitle": "RecoverBull"
 }

@@ -306,5 +306,6 @@
   "recoverbullStepVaultFetchedDescription": "Salattu holvisi palaa tallennuspaikastasi.",
   "recoverbullStepVaultDecryptedDescription": "Holviavain purkaa holvisi salauksen: palautuslauseesi.",
   "recoverbullStepWalletRecoveredDescription": "Lompakkosi palautetaan palautuslauseestasi.",
-  "recoverbullStepBackupVerifiedDescription": "Tarkistetaan, että tämä palautuslause kuuluu lompakkoosi. Mitään ei tuoda."
+  "recoverbullStepBackupVerifiedDescription": "Tarkistetaan, että tämä palautuslause kuuluu lompakkoosi. Mitään ei tuoda.",
+  "recoverbullTitle": "RecoverBull"
 }

@@ -618,5 +618,6 @@
   "recoverbullStepVaultFetchedDescription": "আপোনাৰ এনক্ৰিপ্টেড Vault আপোনাৰ ষ্ট'ৰেজ ঠাইৰ পৰা ঘূৰি আহে।",
   "recoverbullStepVaultDecryptedDescription": "Vault Key এ আপোনাৰ Vault ডিক্ৰিপ্ট কৰে: আপোনাৰ ৰিকভাৰী ফ্ৰেজ।",
   "recoverbullStepWalletRecoveredDescription": "আপোনাৰ ৰিকভাৰী ফ্ৰেজৰ পৰা আপোনাৰ ৱালেট পুনৰুদ্ধাৰ কৰা হয়।",
-  "recoverbullStepBackupVerifiedDescription": "এই ৰিকভাৰী ফ্ৰেজ আপোনাৰ ৱালেটৰ নেকি পৰীক্ষা কৰা হৈছে। একো ইম্প'ৰ্ট নহয়।"
+  "recoverbullStepBackupVerifiedDescription": "এই ৰিকভাৰী ফ্ৰেজ আপোনাৰ ৱালেটৰ নেকি পৰীক্ষা কৰা হৈছে। একো ইম্প'ৰ্ট নহয়।",
+  "recoverbullTitle": "RecoverBull"
 }

@@ -663,5 +663,6 @@
   "recoverbullStepVaultFetchedDescription": "আপনার এনক্রিপ্টেড ভল্ট আপনার স্টোরেজ লোকেশন থেকে ফিরে আসে।",
   "recoverbullStepVaultDecryptedDescription": "ভল্ট কী আপনার ভল্ট ডিক্রিপ্ট করে: আপনার রিকভারি ফ্রেজ।",
   "recoverbullStepWalletRecoveredDescription": "আপনার রিকভারি ফ্রেজ থেকে আপনার ওয়ালেট পুনরুদ্ধার হয়।",
-  "recoverbullStepBackupVerifiedDescription": "এই রিকভারি ফ্রেজ আপনার ওয়ালেটের কি না তা যাচাই করা হচ্ছে। কিছুই ইমপোর্ট হয় না।"
+  "recoverbullStepBackupVerifiedDescription": "এই রিকভারি ফ্রেজ আপনার ওয়ালেটের কি না তা যাচাই করা হচ্ছে। কিছুই ইমপোর্ট হয় না।",
+  "recoverbullTitle": "RecoverBull"
 }

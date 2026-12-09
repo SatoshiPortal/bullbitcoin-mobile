@@ -666,5 +666,6 @@
   "recoverbullStepVaultFetchedDescription": "आपका एन्क्रिप्टेड वॉल्ट आपके स्टोरेज स्थान से वापस आता है।",
   "recoverbullStepVaultDecryptedDescription": "वॉल्ट कुंजी आपके वॉल्ट को डिक्रिप्ट करती है: आपका रिकवरी फ़्रेज़।",
   "recoverbullStepWalletRecoveredDescription": "आपका वॉलेट आपके रिकवरी फ़्रेज़ से रिस्टोर होता है।",
-  "recoverbullStepBackupVerifiedDescription": "जाँचा जा रहा है कि यह रिकवरी फ़्रेज़ आपके वॉलेट का है। कुछ भी इम्पोर्ट नहीं होता।"
+  "recoverbullStepBackupVerifiedDescription": "जाँचा जा रहा है कि यह रिकवरी फ़्रेज़ आपके वॉलेट का है। कुछ भी इम्पोर्ट नहीं होता।",
+  "recoverbullTitle": "RecoverBull"
 }

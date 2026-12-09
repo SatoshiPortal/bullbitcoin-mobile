@@ -624,5 +624,6 @@
   "recoverbullStepVaultFetchedDescription": "يعود قبوك المشفّر من موقع التخزين الخاص بك.",
   "recoverbullStepVaultDecryptedDescription": "يفك مفتاح القبو تشفير قبوك: عبارة الاسترداد الخاصة بك.",
   "recoverbullStepWalletRecoveredDescription": "تتم استعادة محفظتك من عبارة الاسترداد الخاصة بك.",
-  "recoverbullStepBackupVerifiedDescription": "يجري التحقق من أن عبارة الاسترداد هذه تخص محفظتك. لا يتم استيراد أي شيء."
+  "recoverbullStepBackupVerifiedDescription": "يجري التحقق من أن عبارة الاسترداد هذه تخص محفظتك. لا يتم استيراد أي شيء.",
+  "recoverbullTitle": "RecoverBull"
 }

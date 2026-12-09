@@ -624,5 +624,6 @@
   "recoverbullStepVaultFetchedDescription": "암호화된 Vault가 저장 위치에서 돌아옵니다.",
   "recoverbullStepVaultDecryptedDescription": "Vault 키가 Vault를 복호화합니다: 바로 복구 문구입니다.",
   "recoverbullStepWalletRecoveredDescription": "복구 문구로 지갑이 복원됩니다.",
-  "recoverbullStepBackupVerifiedDescription": "이 복구 문구가 내 지갑의 것인지 확인합니다. 아무것도 가져오지 않습니다."
+  "recoverbullStepBackupVerifiedDescription": "이 복구 문구가 내 지갑의 것인지 확인합니다. 아무것도 가져오지 않습니다.",
+  "recoverbullTitle": "RecoverBull"
 }

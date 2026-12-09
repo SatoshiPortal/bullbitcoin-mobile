@@ -1059,5 +1059,9 @@
   "recoverbullStepBackupVerifiedDescription": "Checking that this recovery phrase is your wallet. Nothing is imported.",
   "@recoverbullStepBackupVerifiedDescription": {
     "description": "Explanation under the backup verified step of the RecoverBull vault animation"
+  },
+  "recoverbullTitle": "RecoverBull",
+  "@recoverbullTitle": {
+    "description": "Title of the RecoverBull connection and vault animation pages; brand name, not translated"
   }
 }

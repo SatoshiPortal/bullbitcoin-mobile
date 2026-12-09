@@ -612,5 +612,6 @@
   "recoverbullStepVaultFetchedDescription": "Вашият криптиран сейф се връща от мястото ви за съхранение.",
   "recoverbullStepVaultDecryptedDescription": "Ключът на сейфа декриптира вашия сейф: вашата фраза за възстановяване.",
   "recoverbullStepWalletRecoveredDescription": "Вашият портфейл се възстановява от вашата фраза за възстановяване.",
-  "recoverbullStepBackupVerifiedDescription": "Проверява се дали тази фраза за възстановяване принадлежи на вашия портфейл. Нищо не се импортира."
+  "recoverbullStepBackupVerifiedDescription": "Проверява се дали тази фраза за възстановяване принадлежи на вашия портфейл. Нищо не се импортира.",
+  "recoverbullTitle": "RecoverBull"
 }
