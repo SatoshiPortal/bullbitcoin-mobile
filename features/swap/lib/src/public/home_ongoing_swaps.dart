@@ -35,7 +35,6 @@ class HomeSwapNotice extends StatelessWidget {
       onTap: () => TransactionsNavigation.openDetails(
         context,
         TransactionDetailsTarget.swap(swap.id, walletId: swap.walletId),
-        view: TransactionDetailsView.details,
       ),
     );
   }

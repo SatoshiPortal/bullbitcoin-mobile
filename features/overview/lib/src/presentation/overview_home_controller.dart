@@ -72,8 +72,7 @@ final class OverviewHomeController
   var _isRefreshing = false;
   var _isSyncPassActive = false;
   bool? _backupNeeded;
-  bool? _physicalBackupNeeded;
-  int _physicalBackupVersion = 0;
+  Set<WalletKey> _backupKeys = {};
   Set<WalletKey> _defaultKeys = {};
   var _backupDismissed = false;
   var _silentVisible = false;
@@ -218,7 +217,6 @@ final class OverviewHomeController
     if (_closed) return Future.value();
     final generation = ++_refreshGeneration;
     _swapsReadVersion++;
-    _backupReadVersion++;
     _isRefreshing = true;
     _publish();
     unawaited(_checkSwapServer());
@@ -258,17 +256,14 @@ final class OverviewHomeController
   void _onCatalogueChanged() {
     if (_closed) return;
     final snapshot = _catalogue.snapshot;
-    if (snapshot.status == OverviewCatalogueStatus.revoked ||
+    final retired =
+        snapshot.status == OverviewCatalogueStatus.revoked ||
         snapshot.status == OverviewCatalogueStatus.replacing ||
-        snapshot.status == OverviewCatalogueStatus.closed) {
+        snapshot.status == OverviewCatalogueStatus.closed;
+    if (retired) {
       _refreshGeneration++;
       _swapsReadVersion++;
       _swapCheckVersion++;
-      _backupReadVersion++;
-      _physicalBackupVersion++;
-      _physicalBackupNeeded = null;
-      _backupNeeded = null;
-      _defaultKeys = {};
       _isRefreshing = false;
       _syncFailure = null;
       _swaps.clear();
@@ -277,18 +272,25 @@ final class OverviewHomeController
       _networkWarnings.reset();
       _syncRuns.clear();
     }
+    final wasUnreadable = _status == OverviewCatalogueStatus.unreadable;
     _status = snapshot.status;
     _wallets = snapshot.wallets;
+    final keys = {for (final wallet in _wallets) wallet.entry.key};
     final defaults = {
       for (final wallet in _wallets)
         if (wallet.entry.isDefault) wallet.entry.key,
     };
-    if (!setEquals(defaults, _defaultKeys)) {
-      _defaultKeys = defaults;
-      _physicalBackupNeeded = null;
+    if (retired ||
+        !setEquals(keys, _backupKeys) ||
+        !setEquals(defaults, _defaultKeys) ||
+        (keys.isEmpty &&
+            wasUnreadable != (_status == OverviewCatalogueStatus.unreadable))) {
+      _backupKeys = retired ? {} : keys;
+      _defaultKeys = retired ? {} : defaults;
+      _backupReadVersion++;
+      _backupNeeded = null;
       unawaited(_verifyBackup());
     }
-    final keys = {for (final wallet in _wallets) wallet.entry.key};
     _syncing.removeWhere((key) => !keys.contains(key));
     _updateSilent(snapshot);
     _publish();
@@ -317,25 +319,28 @@ final class OverviewHomeController
     _publish();
   }
 
-  /// Retires the previous answer immediately, like the legacy Home did: a
-  /// pending read must not leave a stale warning on screen.
+  /// Keep the last completed decision for this wallet set while rereading.
+  /// Only an unavailable RecoverBull answer falls back to the physical check.
   Future<void> _verifyBackup() async {
-    if (_closed || !_backupChecksStarted) return;
-    final version = ++_backupReadVersion;
-    _backupNeeded = null;
-    _publish();
-    if (_defaultKeys.isNotEmpty) {
-      unawaited(_readPhysicalBackups(_defaultKeys));
+    // Unreadable membership does not mean there are no wallets to back up.
+    if (_closed ||
+        !_backupChecksStarted ||
+        (_backupKeys.isEmpty &&
+            _status != OverviewCatalogueStatus.unreadable)) {
+      return;
     }
+    final version = ++_backupReadVersion;
+    final physical = _readPhysicalBackups(_defaultKeys);
     final needed = await _readBackupWarning();
     if (_closed || version != _backupReadVersion) return;
     if (needed == null) log.warning('recoverbull.backup.status.unavailable');
-    _backupNeeded = needed;
+    final decision = needed ?? await physical;
+    if (_closed || version != _backupReadVersion) return;
+    _backupNeeded = decision;
     _publish();
   }
 
-  Future<void> _readPhysicalBackups(Set<WalletKey> defaults) async {
-    final version = ++_physicalBackupVersion;
+  Future<bool> _readPhysicalBackups(Set<WalletKey> defaults) async {
     final values = await Future.wait(
       defaults.map((key) async {
         try {
@@ -345,9 +350,7 @@ final class OverviewHomeController
         }
       }),
     );
-    if (_closed || version != _physicalBackupVersion) return;
-    _physicalBackupNeeded = values.any((verified) => verified != true);
-    _publish();
+    return values.any((verified) => verified != true);
   }
 
   void _refreshSilent() {
@@ -479,7 +482,7 @@ final class OverviewHomeController
       swapServerUnreachable: _swapServerUnreachable,
       loadFailure: _loadFailure(),
       ongoingSwaps: List.unmodifiable(_swaps),
-      backupCard: (_backupNeeded ?? _physicalBackupNeeded) == true,
+      backupCard: _backupNeeded == true,
       backupWarning: _showBackupWarning(),
       silent: (
         visible: _silentVisible,
@@ -544,9 +547,7 @@ final class OverviewHomeController
   /// An unknown balance, such as the moment a sync hands over to the new
   /// balances, never raises it; the home card still asks for the backup.
   bool _showBackupWarning() =>
-      (_backupNeeded ?? _physicalBackupNeeded) == true &&
-      !_backupDismissed &&
-      _knownBalanceSat() > 0;
+      _backupNeeded == true && !_backupDismissed && _knownBalanceSat() > 0;
 
   int _knownBalanceSat() {
     var total = (_silentVisible && _silentConfigured) ? _silentBalanceSat : 0;

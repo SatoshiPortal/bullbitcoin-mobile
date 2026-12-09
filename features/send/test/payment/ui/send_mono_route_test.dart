@@ -13,6 +13,7 @@ import 'package:send/src/payment/domain/send_source.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dart:async';
+import 'dart:ui' show SemanticsAction, Tristate;
 
 // The legacy screen already has a public shell import target.
 import 'package:send/src/payment/ui/screens/send_payment_page.dart';
@@ -47,6 +48,7 @@ import 'package:transactions/routes.dart';
 import 'package:transactions/transactions.dart'
     show WalletTransaction, WalletTransactionDirection, WalletTransactionStatus;
 import 'package:swaps/order_swaps.dart';
+import 'package:swaps/swaps.dart' show LnSendSwap, Swap, SwapStatus, SwapType;
 import 'package:bull_payjoin/bull_payjoin.dart';
 
 class _Cubit extends Mock implements SendCubit {}
@@ -1498,6 +1500,19 @@ void main() {
       return record;
     }
 
+    LnSendSwap boltzSwap() => Swap.lnSend(
+      id: 'boltz-1',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLightning,
+      status: SwapStatus.pending,
+      network: BitcoinNetwork.mainnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'mono',
+      invoice: 'fixture-invoice',
+      paymentAddress: 'bc1qfixture',
+      paymentAmount: 10000,
+    ) as LnSendSwap;
+
     GoRouter routerFor(
       List<String> opened, [
       List<PendingBroadcast>? pendings,
@@ -1514,6 +1529,14 @@ void main() {
           },
         ),
         GoRoute(
+          name: TransactionsRoute.swapTransactionDetails.name,
+          path: TransactionsRoute.swapTransactionDetails.path,
+          builder: (_, routeState) {
+            opened.add(routeState.uri.toString());
+            return const Scaffold(body: Text('Swap status'));
+          },
+        ),
+        GoRoute(
           path: '/other',
           builder: (_, _) => const Scaffold(body: Text('Other')),
         ),
@@ -1522,7 +1545,7 @@ void main() {
           path: TransactionsRoute.transactionDetails.path,
           builder: (_, routeState) {
             opened.add(routeState.uri.toString());
-            return const Scaffold(body: Text('Details'));
+            return const Scaffold(body: Text('Native status'));
           },
         ),
         GoRoute(
@@ -1534,6 +1557,282 @@ void main() {
           },
         ),
       ],
+    );
+
+    for (final provider in ['order', 'Boltz']) {
+      for (final linkSucceeded in [true, false]) {
+        testWidgets(
+          '$provider first scene waits for link (success=$linkSucceeded)',
+          (tester) async {
+            final updates = StreamController<SendState>.broadcast();
+            addTearDown(updates.close);
+            final opened = <String>[];
+            final pendings = <PendingBroadcast>[];
+            final router = routerFor(opened, pendings);
+            addTearDown(router.dispose);
+            final swap = boltzSwap();
+            final isOrder = provider == 'order';
+            final base = state(step: SendStep.confirm).copyWith(
+              sendType: SendType.lightning,
+              lightningOrder: isOrder ? order() : null,
+              lightningSwap: isOrder ? null : swap,
+              txId: 'old-receipt',
+            );
+            final cubit = await pump(
+              tester,
+              base,
+              updates: updates.stream,
+              router: router,
+            );
+            final confirmation = Completer<void>();
+            when(cubit.onConfirmTransactionClicked)
+                .thenAnswer((_) => confirmation.future);
+            tester.widget<BullButton>(find.byType(BullButton)).onPressed();
+            await tester.pump();
+
+            final sending = base.copyWith(
+              step: SendStep.sending,
+              broadcastingTransaction: true,
+            );
+            updates.add(sending);
+            await tester.pump();
+            expect(opened, isEmpty); // The previous attempt is not evidence.
+            final receipt = sending.copyWith(txId: 'current-receipt');
+            updates.add(receipt);
+            await tester.pump();
+            await tester.pump();
+            expect(cubit.state.txId, 'current-receipt');
+            expect(pendings, isEmpty);
+            expect(opened, isEmpty);
+            expect(find.text('Native status'), findsNothing);
+            expect(find.byType(BullPaymentTransition), findsNothing);
+
+            if (linkSucceeded) {
+              updates.add(
+                isOrder
+                    ? receipt.copyWith(
+                        lightningOrder: order(payin: 'current-receipt'),
+                      )
+                    : receipt.copyWith(
+                        lightningSwap: swap.copyWith(
+                          sendTxid: 'current-receipt',
+                        ),
+                      ),
+              );
+              await tester.pump();
+              await tester.pump();
+              expect(confirmation.isCompleted, isFalse);
+              expect(opened, hasLength(1));
+              expect(find.text('Native status'), findsNothing);
+            } else {
+              // Exchange surfaces the write failure; Boltz reports success
+              // without a linked swap. Both retain the broadcast receipt.
+              updates.add(
+                receipt.copyWith(
+                  step: SendStep.success,
+                  broadcastingTransaction: false,
+                  failure: isOrder
+                      ? const SendTransactionConfirmationFailure()
+                      : null,
+                ),
+              );
+              await tester.pump();
+              expect(opened, isEmpty);
+              expect(find.byType(SendSucessScreen), findsNothing);
+              expect(find.byType(SendPaymentReview), findsOneWidget);
+              final semantics = tester.ensureSemantics();
+              try {
+                await tester.pump();
+                final loc = SendLocalizations.of(
+                  tester.element(find.byType(SendPaymentReview)),
+                );
+                final sendingButton = find.widgetWithText(
+                  BullButton,
+                  loc.sendSending,
+                );
+                expect(sendingButton, findsOneWidget);
+                expect(
+                  tester.widget<BullButton>(sendingButton).disabled,
+                  isTrue,
+                );
+                final sendingNode = find.semantics
+                    .byPredicate(
+                      (node) =>
+                          node.label == loc.sendSending &&
+                          node.flagsCollection.isButton,
+                    )
+                    .evaluate()
+                    .single;
+                expect(sendingNode.flagsCollection.isEnabled, Tristate.isFalse);
+                expect(
+                  sendingNode.getSemanticsData().hasAction(SemanticsAction.tap),
+                  isFalse,
+                );
+                await tester.tap(sendingButton, warnIfMissed: false);
+                await tester.tap(
+                  find.text(loc.transactionNoteHint),
+                  warnIfMissed: false,
+                );
+                await tester.pump();
+                verify(cubit.onConfirmTransactionClicked).called(1);
+                verifyNever(cubit.fetchDistinctLabels);
+              } finally {
+                semantics.dispose();
+              }
+            }
+            confirmation.complete();
+            await tester.pumpAndSettle();
+            expect(opened, hasLength(1));
+            final uri = Uri.parse(opened.single);
+            expect(
+              uri.path,
+              linkSucceeded
+                  ? (isOrder
+                        ? '/transaction/order-swap/order-1'
+                        : '/transaction/swap/boltz-1')
+                  : '/transaction/current-receipt',
+            );
+            expect(uri.queryParameters['view'], isNull);
+            expect(
+              find.text('Native status'),
+              linkSucceeded ? findsNothing : findsOneWidget,
+            );
+          },
+        );
+      }
+    }
+
+    for (final classic in [false, true]) {
+      final review = classic ? 'classic' : 'mono';
+      testWidgets(
+        '$review held swap review ignores Back and cannot hand off after exit',
+        (tester) async {
+          final updates = StreamController<SendState>.broadcast();
+          addTearDown(updates.close);
+          final opened = <String>[];
+          final router = routerFor(opened);
+          addTearDown(router.dispose);
+          final swap = boltzSwap();
+          final initial = state(step: SendStep.confirm);
+          final base = initial.copyWith(
+            paymentRequest: classic
+                ? PaymentRequest.bolt11(
+                    invoice: swap.invoice,
+                    amountSat: 10000,
+                    paymentHash: 'fixture-hash',
+                    expiresAt: 0,
+                    isTestnet: false,
+                  )
+                : initial.paymentRequest,
+            sendType: SendType.lightning,
+            lightningSwap: swap,
+            signedBitcoinPsbt: 'signed-psbt',
+          );
+          final cubit = await pump(
+            tester,
+            base,
+            updates: updates.stream,
+            router: router,
+          );
+          final confirmation = Completer<void>();
+          when(cubit.onConfirmTransactionClicked)
+              .thenAnswer((_) => confirmation.future);
+          final reviewFinder = find.byType(
+            classic ? SendConfirmScreen : SendPaymentReview,
+          );
+          expect(reviewFinder, findsOneWidget);
+          tester
+              .widget<BullButton>(
+                find.descendant(
+                  of: reviewFinder,
+                  matching: find.widgetWithText(BullButton, 'Confirm'),
+                ),
+              )
+              .onPressed();
+          await tester.pump();
+          verify(cubit.onConfirmTransactionClicked).called(1);
+
+          final sending = base.copyWith(
+            step: SendStep.sending,
+            broadcastingTransaction: true,
+          );
+          updates.add(sending);
+          await tester.pump();
+          // Broadcast succeeded, but Boltz never linked the swap to its txid.
+          updates.add(
+            sending.copyWith(
+              step: SendStep.success,
+              broadcastingTransaction: false,
+              txId: 'current-receipt',
+            ),
+          );
+          await tester.pump();
+          expect(reviewFinder, findsOneWidget);
+          expect(find.widgetWithText(BullButton, 'Sending'), findsOneWidget);
+          expect(confirmation.isCompleted, isFalse);
+          expect(opened, isEmpty);
+
+          await tester.tap(
+            find.descendant(of: reviewFinder, matching: find.byTooltip('Back')),
+          );
+          await tester.pump();
+          // The real Cubit's edit path invalidates the signature, cancels
+          // Boltz monitoring and drops the swap. Back must not enter it.
+          verifyNever(cubit.backClicked);
+          expect(reviewFinder, findsOneWidget);
+          expect(opened, isEmpty);
+
+          router.go('/other');
+          await tester.pumpAndSettle();
+          expect(find.byType(SendScreen), findsNothing);
+          confirmation.complete();
+          await tester.pumpAndSettle();
+          expect(find.text('Other'), findsOneWidget);
+          expect(opened, isEmpty);
+        },
+      );
+    }
+
+    testWidgets(
+      'held swap review leaves when confirmation returns without a target',
+      (tester) async {
+        final updates = StreamController<SendState>.broadcast();
+        addTearDown(updates.close);
+        final opened = <String>[];
+        final router = routerFor(opened);
+        addTearDown(router.dispose);
+        final base = state(step: SendStep.confirm)
+            .copyWith(sendType: SendType.lightning);
+        final cubit = await pump(
+          tester,
+          base,
+          updates: updates.stream,
+          router: router,
+        );
+        final confirmation = Completer<void>();
+        when(cubit.onConfirmTransactionClicked)
+            .thenAnswer((_) => confirmation.future);
+        await tester.tap(find.byType(BullButton));
+        const receipt = 'receipt-without-link';
+        final success = base.copyWith(step: SendStep.success, txId: receipt);
+        updates.add(success);
+        await tester.pump();
+        expect(find.byType(SendSucessScreen), findsNothing);
+        confirmation.complete();
+        await tester.pump();
+        expect(opened, isEmpty);
+        expect(find.byType(SendSucessScreen), findsOneWidget);
+
+        updates.add(
+          success.copyWith(
+            lightningSwap: boltzSwap().copyWith(sendTxid: receipt),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(opened, isEmpty);
+        expect(find.byType(SendSucessScreen), findsOneWidget);
+      },
     );
 
     testWidgets('a pre-existing order and a signing failure stay in the flow', (
@@ -1639,12 +1938,13 @@ void main() {
             failure: const SendTransactionConfirmationFailure(),
           ),
         );
+        await tester.pump();
+        expect(opened, isEmpty);
+        pending.complete();
         await tester.pumpAndSettle();
         expect(opened, hasLength(1));
         expect(opened.single, contains('/transaction/payin-tx'));
         expect(opened.single, contains('walletId=mono'));
-        pending.complete();
-        await tester.pumpAndSettle();
       },
     );
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
 import '../../generated/l10n/bull_ui_localizations_en.dart';
+import '../theme/app_theme.dart' show AppTheme, AppThemeType;
 import '../theme/bull_shapes.dart';
 import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
@@ -36,6 +37,12 @@ class BullPaymentTransition extends StatefulWidget {
   final String? title;
   final String status;
 
+  /// An optional full-width page header using the resolved [title]. It moves
+  /// the network badge into its own row above the scene. The returned header
+  /// is rendered under the dark scene theme and owns its dismissal action.
+  final PreferredSizeWidget Function(BuildContext context, String title)?
+  headerBuilder;
+
   /// Owner-formatted, privacy-aware payment value and fiat equivalent.
   final Widget? amount;
   final String? fiat;
@@ -59,6 +66,7 @@ class BullPaymentTransition extends StatefulWidget {
     this.fallbackChipLabel,
     this.descriptor,
     this.title,
+    this.headerBuilder,
     required this.status,
     this.amount,
     this.fiat,
@@ -67,7 +75,10 @@ class BullPaymentTransition extends StatefulWidget {
     this.onBackdropTap,
     this.onBack,
     required this.onDone,
-  });
+  }) : assert(
+         headerBuilder == null || onBack == null,
+         'A page header replaces the default onBack control',
+       );
 
   @override
   State<BullPaymentTransition> createState() => _BullPaymentTransitionState();
@@ -184,6 +195,48 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup => p.gray,
   };
 
+  Widget _networkBadge(
+    BuildContext context,
+    BullUiLocalizations l10n,
+    PaymentAnimationPalette palette, {
+    required double width,
+  }) {
+    final fallbackLabel = widget.network.isSetup
+        ? ''
+        : widget.fallbackChipLabel?.trim() ?? '';
+    final hasFallback = fallbackLabel.isNotEmpty;
+    final accent = hasFallback ? palette.broadcast : null;
+    return Container(
+      // At 360 dp, the fallback needs 132.42 dp of text plus 30 dp of chrome.
+      constraints: BoxConstraints(maxWidth: width * (hasFallback ? .46 : .42)),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        border: Border.all(color: palette.gray),
+        borderRadius: BorderRadius.circular(context.bullShapes.chip),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox.square(
+            dimension: 6,
+            child: ColoredBox(color: accent ?? _networkColor(palette)),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              hasFallback ? fallbackLabel.toUpperCase() : _chip(l10n),
+              style: context.bullType.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.3,
+                color: accent ?? palette.foreground,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n =
@@ -222,9 +275,6 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
         !showIntro && (sent || successful || widget.progress?.sentStep == null)
         ? widget.amount
         : null;
-    final fallbackLabel = setup ? '' : widget.fallbackChipLabel?.trim() ?? '';
-    final hasFallbackChip = fallbackLabel.isNotEmpty;
-    final chipAccent = hasFallbackChip ? palette.broadcast : null;
     final fiat = amount != null ? widget.fiat : null;
     final back = widget.onBack ?? widget.onBackdropTap;
     final type = context.bullType;
@@ -260,88 +310,65 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                   );
                   final top = math.min(40.0, height * .06);
                   final inset = math.min(22.0, width * .07);
-                  return Center(
+                  final headerBuilder = widget.headerBuilder;
+                  final badge = _networkBadge(
+                    context,
+                    l10n,
+                    palette,
+                    width: width,
+                  );
+                  final scene = Center(
                     child: SizedBox(
                       width: width,
                       height: height,
                       child: Column(
                         children: [
-                          SizedBox(height: top),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: inset),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 48),
-                              child: Row(
-                                children: [
-                                  if (back != null)
-                                    SizedBox.square(
-                                      dimension: 48,
-                                      child: BackButton(
-                                        color: palette.foreground,
-                                        onPressed: back,
-                                      ),
-                                    ),
-                                  Expanded(
-                                    child: Semantics(
-                                      header: true,
-                                      child: Text(
-                                        _title(l10n),
-                                        style: type.subtitle.copyWith(
+                          if (headerBuilder != null)
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: inset,
+                                ),
+                                child: badge,
+                              ),
+                            )
+                          else ...[
+                            SizedBox(height: top),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: inset),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Row(
+                                  children: [
+                                    if (back != null)
+                                      SizedBox.square(
+                                        dimension: 48,
+                                        child: BackButton(
                                           color: palette.foreground,
+                                          onPressed: back,
+                                        ),
+                                      ),
+                                    Expanded(
+                                      child: Semantics(
+                                        header: true,
+                                        child: Text(
+                                          _title(l10n),
+                                          style: type.subtitle.copyWith(
+                                            color: palette.foreground,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    constraints: BoxConstraints(
-                                      // At 360 dp, the fallback needs 132.42 dp of text plus 30 dp of chrome.
-                                      maxWidth:
-                                          width * (hasFallbackChip ? .46 : .42),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: palette.gray),
-                                      borderRadius: BorderRadius.circular(
-                                        context.bullShapes.chip,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        SizedBox.square(
-                                          dimension: 6,
-                                          child: ColoredBox(
-                                            color:
-                                                chipAccent ??
-                                                _networkColor(palette),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Flexible(
-                                          child: Text(
-                                            hasFallbackChip
-                                                ? fallbackLabel.toUpperCase()
-                                                : _chip(l10n),
-                                            style: type.caption.copyWith(
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.3,
-                                              color:
-                                                  chipAccent ??
-                                                  palette.foreground,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 8),
+                                    badge,
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                           SizedBox(
                             height: sceneHeight,
                             width: width,
@@ -439,6 +466,21 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                         ],
                       ),
                     ),
+                  );
+                  if (headerBuilder == null) return scene;
+                  final header = headerBuilder(context, _title(l10n));
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: header.preferredSize.height,
+                        child: Theme(
+                          data: AppTheme.themeData(AppThemeType.dark),
+                          child: header,
+                        ),
+                      ),
+                      Expanded(child: scene),
+                    ],
                   );
                 },
               ),

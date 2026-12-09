@@ -163,11 +163,7 @@ class TransactionListItem extends StatelessWidget {
     };
     if (target == null) return;
 
-    await TransactionsNavigation.openDetails(
-      context,
-      target,
-      view: TransactionDetailsView.details,
-    );
+    await TransactionsNavigation.openDetails(context, target);
     _onDetailsClosed();
   }
 }
