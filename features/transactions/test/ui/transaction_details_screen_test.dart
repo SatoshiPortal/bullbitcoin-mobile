@@ -20,7 +20,12 @@ import 'package:swaps/order_swaps.dart'
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart'
-    show PendingBroadcast, PendingBroadcastStage;
+    show
+        PendingBroadcast,
+        PendingBroadcastStage,
+        TransactionDetailsTarget,
+        TransactionsNavigation,
+        TransactionsRoute;
 import 'package:transactions/setup.dart' show TransactionUiActions;
 import 'package:transactions/src/ui/widgets/tx_list_item.dart';
 import 'package:transactions/testing.dart';
@@ -166,6 +171,23 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    Widget buildDetails(BuildContext context, GoRouterState route) =>
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<TransactionDetailsCubit>.value(value: details),
+            BlocProvider<TransactionStatusCubit>.value(
+              value: statusOverride ?? status,
+            ),
+          ],
+          child: TransactionDetailsScreen(
+            actions: _MockActions.actions,
+            pollSettlement:
+                pollOverride ??
+                (walletId, {required isActive}) async {
+                  polls.add(walletId);
+                },
+          ),
+        );
     final router = GoRouter(
       initialLocation: routeBelow || fromHistory
           ? '/below'
@@ -198,26 +220,12 @@ void main() {
                   ),
           ),
         ),
-        GoRoute(
-          name: 'transactionDetails',
-          path: '/transaction/:txId',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<TransactionDetailsCubit>.value(value: details),
-              BlocProvider<TransactionStatusCubit>.value(
-                value: statusOverride ?? status,
-              ),
-            ],
-            child: TransactionDetailsScreen(
-              actions: _MockActions.actions,
-              pollSettlement:
-                  pollOverride ??
-                  (walletId, {required isActive}) async {
-                    polls.add(walletId);
-                  },
-            ),
-          ),
-        ),
+        for (final route in [
+          TransactionsRoute.transactionDetails,
+          TransactionsRoute.swapTransactionDetails,
+          TransactionsRoute.orderSwapTransactionDetails,
+        ])
+          GoRoute(name: route.name, path: route.path, builder: buildDetails),
       ],
     );
     addTearDown(router.dispose);
@@ -254,6 +262,75 @@ void main() {
   bool selected(WidgetTester tester, String label) =>
       tester.getSemantics(button(label)).flagsCollection.isSelected ==
       Tristate.isTrue;
+
+  for (final isOrder in [false, true]) {
+    testWidgets(
+      'typed swap destination first scene after loading (order=$isOrder)',
+      (tester) async {
+        final txid = 'linked-lockup';
+        final boltz = Swap.lnSend(
+          id: 'boltz',
+          keyIndex: 0,
+          type: SwapType.bitcoinToLightning,
+          status: SwapStatus.pending,
+          network: BitcoinNetwork.testnet,
+          creationTime: DateTime.utc(2026),
+          sendWalletId: 'wallet',
+          invoice: 'invoice-fixture',
+          paymentAddress: 'test-address',
+          paymentAmount: 1000,
+          sendTxid: txid,
+        );
+        final order = orderSwap(payinTxId: txid);
+        await pump(
+          tester,
+          routeBelow: true,
+          detailsState: const TransactionDetailsState(),
+        );
+        unawaited(
+          TransactionsNavigation.openDetails(
+            tester.element(find.text('below')),
+            isOrder
+                ? TransactionDetailsTarget.orderSwap(order.localId)
+                : TransactionDetailsTarget.swap(boltz.id, walletId: 'wallet'),
+            returnHome: true,
+            provenBroadcastIsLiquid: false,
+          ),
+        );
+        final transition = find.byType(BullPaymentTransition);
+        final scene = find.byType(BullPaymentAnimation);
+        for (var frame = 0; frame < 3; frame++) {
+          await tester.pump();
+          expect(transition, findsNothing);
+          expect(scene, findsNothing);
+        }
+        expect(find.byType(TransactionDetailsScreen), findsOneWidget);
+
+        // Resolve the typed row with its on-chain transaction already present.
+        // The underlying wallet row must never win scene selection.
+        details.emit(
+          TransactionDetailsState(
+            transaction: Transaction(
+              walletTransaction: walletTx(txid),
+              swap: isOrder ? null : boltz,
+              orderSwap: isOrder ? order : null,
+            ),
+          ),
+        );
+        final expected = isOrder
+            ? BullPaymentNetwork.exchange
+            : BullPaymentNetwork.boltz;
+        for (var frame = 0; frame < 3; frame++) {
+          await tester.pump();
+          expect(
+            tester.widget<BullPaymentTransition>(transition).network,
+            expected,
+          );
+          expect(tester.widget<BullPaymentAnimation>(scene).network, expected);
+        }
+      },
+    );
+  }
 
   for (final (language, label) in [
     ('en', 'Status'),

@@ -1635,6 +1635,8 @@ void main() {
               );
               await tester.pump();
               expect(opened, isEmpty);
+              expect(find.byType(SendSucessScreen), findsNothing);
+              expect(find.byType(SendPaymentReview), findsOneWidget);
             }
             confirmation.complete();
             await tester.pumpAndSettle();

@@ -92,6 +92,13 @@ void main() {
       await tester.tap(next);
       await tester.pumpAndSettle();
       expect(error, findsOneWidget);
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pump();
+        expect(tester.getSemantics(error).flagsCollection.isLiveRegion, isTrue);
+      } finally {
+        semantics.dispose();
+      }
       expect(
         tester.getTopLeft(error).dy,
         greaterThan(tester.getBottomLeft(recipient).dy),
