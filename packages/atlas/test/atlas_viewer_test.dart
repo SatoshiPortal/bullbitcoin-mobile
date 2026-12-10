@@ -174,9 +174,15 @@ void main() {
     tester,
   ) async {
     await pumpViewer(tester);
-    await tester.enterText(find.byType(TextField), 'activity-order-swap');
+    // Whatever is still excluded: the manifest decides, so this test cannot
+    // rot when a route stops being excluded.
+    final excluded = atlasEntries.firstWhere(
+      (entry) => entry.status == 'excluded',
+      orElse: () => throw StateError('no excluded entry left to inspect'),
+    );
+    await tester.enterText(find.byType(TextField), excluded.id);
     await tester.pump();
-    await tester.tap(find.text('Order swap transaction details'));
+    await tester.tap(find.text(excluded.title));
     await tester.pump();
 
     expect(find.text('Excluded from the atlas'), findsOneWidget);
