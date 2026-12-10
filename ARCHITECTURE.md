@@ -49,7 +49,7 @@ New to the code? Start at these files — together they are the app's **composit
 
 For the Settings subtree, the shell combines the Settings hub and its child routes with typed destinations from the route owners, including Fees, Swap, Address View, All Seed View and BIP85. Bull Exchange contributes its account and access routes, Backups its backup flows, and Network its diagnostics routes and service status. The shell binds Settings wallet discovery to `OverviewSynchronization`, rather than to the legacy Wallet projection, and supplies Electrum's foreground barrier to Settings before network changes.
 
-Open a package through its published capability and mount a feature through its composition library. To understand a feature, trace it top-down: **route → screen (`ui/`) → bloc (`presentation/`) → use case (`domain/usecases/`) → repository → datasource.** The vertical slice below walks one real example end to end.
+Open a package through its published capability and mount a feature through its composition library. To understand a feature, trace it top-down: **route → view (`views/` or `lib/src/`) → bloc (`presentation/`) → use case (`domain/usecases/`) → repository → datasource.** The vertical slice below walks one real example end to end.
 
 Shared infrastructure and shared domain live in the member that owns them under `packages/`; per-flow UI lives in `features/<feature>/`. See "Monorepo Migration" for the ownership map.
 
@@ -187,7 +187,7 @@ Map the heavier vocabulary back onto the consolidated one — opportunistically,
 | `application/` ports | `domain/repositories/` (or `domain/` for non-repo ports) |
 | `adapters/` (repo impls) | `data/<noun>_repository_impl.dart` |
 | `frameworks/` (datasources, drivers) | `data/datasources/` |
-| `interface_adapters/` | `presentation/` + `ui/` |
+| `interface_adapters/` | `presentation/` + `views/` / `widgets/` |
 
 What is deprecated is the hexagonal **folders** above, not the word "port". Both a repository and a non-repository port are `abstract` domain interfaces living in `domain/` with their implementation in `data/`, and in Ports-&-Adapters terms a repository *is* a port. The convention splits them by **what they abstract**:
 
@@ -206,7 +206,7 @@ The repository's own interface is the canonical port (the Ports-&-Adapters analo
 - `data/<noun>_repository_impl.dart` — the concrete repository implementation.
 - `data/models/` — the wire/persistence model, one per entity, always separate from the domain entity (serialization only). `data/mappers/` — model ↔ entity; a file only once it earns one (rule #14), inline/extension when trivial.
 - `presentation/` — bloc/cubit + state + event. The ViewModel: holds UI state, exposes intents, calls use-cases. Thin — no business decisions.
-- `ui/` — screens + widgets; depend on the bloc only.
+- `views/` & `widgets/` — routed `*View` widgets and feature-local widgets (living directly in `lib/src/` when single, grouped in `views/` or `widgets/` once two or more exist per AGENTS.md rule #14; no `ui/` wrapper folder); depend on the bloc only. Routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`.
 - `lib/<member>.dart` — the member's consumer entry library. Capability implementations live under `lib/src/` and can use an internal `public/` directory.
 - `watchers/` — optional event listeners that drive use-cases (never repositories directly).
 
@@ -230,9 +230,9 @@ features/<feature>/lib/
       mappers/        # model ↔ entity (a file only once it earns one)
       <noun>_repository_impl.dart
     presentation/     # bloc/cubit, state, events and failure translation
-    ui/
-      screens/
-      widgets/
+    views/            # routed *View widgets (or <noun>_view.dart in src/ if single)
+    widgets/          # feature-local widgets (or <noun>_widget.dart in src/ if single)
+    <feature>_router.dart
     <feature>_feature.dart
 ```
 
@@ -277,7 +277,7 @@ For a new user-facing flow in `features/<feature>/`, working **outside-in is fin
 | Exhaustive failure/state handling | `sealed class <Feature>Failure` / sealed states — a missing `switch` case is a compile error |
 | A returned `Result` must be handled | `@useResult` (`package:meta`) on repo methods — the analyzer warns if the result is discarded |
 | Published entry libraries | workspace package boundaries + the `implementation_imports` lint (a member's `src/` is unreachable from outside) |
-| Bloc never imports `data/` | an analyzer-plugin or `custom_lint` rule banning `data/` imports from `presentation/` + `ui/` |
+| Bloc never imports `data/` | an analyzer-plugin or `custom_lint` rule banning `data/` imports from `presentation/`, `views/` and `widgets/` |
 | Lock a contract's capabilities | `@Deprecated.implement()` / `.instantiate()` / `.extend()` on a base class (Dart 3.10+) — analyzer warns on the forbidden capability |
 | Whole-project gate | `analysis_options.yaml` + `flutter analyze --fatal-infos` in CI and the pre-commit hook |
 

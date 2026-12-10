@@ -337,25 +337,25 @@ class _NamedCalls extends RecursiveAstVisitor<void> {
 }
 
 /// View, widget and flow-shell files under `features/bull_exchange/lib/src/`.
-/// Route, mount and non-UI layer files build or drive the blocs, so they hand
-/// the gate over and are not views.
+/// Excludes non-UI layers (`domain`, `data`, `presentation`, `session`) and
+/// route/mount/feature wiring files, which hand the gate over rather than
+/// rendering views. Every remaining file — including single-file views,
+/// widgets, handoffs and `public/*_view.dart` — is guarded.
 bool _isScreenFile(String path) {
   final normalized = p.normalize(path);
   final name = p.basename(normalized);
   final segments = p.split(normalized);
   final wiring =
-      RegExp(r'_(router|route|routes|mount)\.dart$').hasMatch(name) ||
-      name.startsWith('mount_');
-  const nonUiFolders = {'domain', 'data', 'presentation', 'public', 'session'};
+      RegExp(
+        r'_(router|route|routes|mount|feature|services|scope|host|machine|runner)\.dart$',
+      ).hasMatch(name) ||
+      name.startsWith('mount_') ||
+      name == 'limit_orders_management.dart';
+  const nonUiFolders = {'domain', 'data', 'presentation', 'session'};
   final inNonUiFolder = segments.any(nonUiFolders.contains);
-  final isUiFolder = segments.contains('views') || segments.contains('widgets');
-  final isUiFile = RegExp(
-    r'_(view|view_v2|flow_shell|shell|card|tile|editor|dialog|sheet|section|banner|field|button|bar)\.dart$',
-  ).hasMatch(name);
   return p.isWithin(p.join(_exchangeFeatureLib, 'src'), normalized) &&
       !inNonUiFolder &&
-      !wiring &&
-      (isUiFolder || isUiFile);
+      !wiring;
 }
 
 List<String> screenWrites(Iterable<File> sources, Set<String> writes) {
