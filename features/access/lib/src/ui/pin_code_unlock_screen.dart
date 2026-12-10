@@ -84,10 +84,16 @@ class PinCodeUnlockInputScreen extends StatelessWidget {
       builder: (context, props) => PinUnlockView(
         title: context.loc.appUnlockScreenTitle,
         prompt: context.loc.appUnlockEnterPinMessage,
-        pin: props.pin,
-        obscure: props.obscure,
-        showPinLabel: context.loc.pinCodeShowPin,
-        hidePinLabel: context.loc.pinCodeHidePin,
+        pinField: BullPinDots(
+          showLabel: context.loc.pinCodeShowPin,
+          hideLabel: context.loc.pinCodeHidePin,
+          value: props.pin,
+          obscure: props.obscure,
+          semanticLabel: context.loc.appUnlockEnterPinMessage,
+          onToggleObscure: () => context.read<AppUnlockBloc>().add(
+            AppUnlockPinCodeObscureToggled(),
+          ),
+        ),
         submitLabel: context.loc.appUnlockButton,
         scrambleHint: context.loc.pinCodeScrambleKeypadHint,
         errorMessage: _errorMessage(context, props),
@@ -104,8 +110,6 @@ class PinCodeUnlockInputScreen extends StatelessWidget {
         onBackspace: () => context.read<AppUnlockBloc>().add(
           const AppUnlockPinCodeNumberRemoved(),
         ),
-        onToggleObscure: () =>
-            context.read<AppUnlockBloc>().add(AppUnlockPinCodeObscureToggled()),
         onSubmit: () =>
             context.read<AppUnlockBloc>().add(const AppUnlockSubmitted()),
       ),

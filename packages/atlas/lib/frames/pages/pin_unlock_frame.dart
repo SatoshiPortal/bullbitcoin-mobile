@@ -1,15 +1,16 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// The app-unlock screen (`start-app-unlock`, route `/app-unlock`), as a real
 /// frame.
 ///
 /// Copy is the app's English text. The typed PIN lives in the frame, never in
-/// `bull_ui` page: it only takes the digits it draws and reports the keys
-/// pressed. A submitted PIN unlocks into the wallet home.
+/// the `bull_ui` page: the frame owns the PIN field and passes it through the
+/// slot, while the page reports the keys pressed. A submitted PIN unlocks into
+/// the wallet home.
 class PinUnlockFrame extends StatelessWidget {
   const PinUnlockFrame({required this.entry, super.key});
 
@@ -36,6 +37,8 @@ class _UnlockFixtureState extends State<_UnlockFixture> {
   /// The app's longest accepted PIN.
   static const _maxLength = 8;
 
+  static const _prompt = 'Enter your pin code to unlock';
+
   var _pin = '';
   var _obscure = true;
 
@@ -52,17 +55,20 @@ class _UnlockFixtureState extends State<_UnlockFixture> {
   @override
   Widget build(BuildContext context) => PinUnlockView(
     title: 'Authentication',
-    prompt: 'Enter your pin code to unlock',
-    pin: _pin,
-    obscure: _obscure,
-    showPinLabel: 'Show PIN',
-    hidePinLabel: 'Hide PIN',
+    prompt: _prompt,
+    pinField: BullPinDots(
+      value: _pin,
+      obscure: _obscure,
+      showLabel: 'Show PIN',
+      hideLabel: 'Hide PIN',
+      semanticLabel: _prompt,
+      onToggleObscure: () => setState(() => _obscure = !_obscure),
+    ),
     submitLabel: 'Unlock',
     scrambleHint: 'Scramble the digits on every tap',
     canSubmit: _pin.length >= _minLength,
     onDigit: _add,
     onBackspace: _remove,
-    onToggleObscure: () => setState(() => _obscure = !_obscure),
     onSubmit: () => AtlasLink.open(context, 'home-wallet'),
   );
 }

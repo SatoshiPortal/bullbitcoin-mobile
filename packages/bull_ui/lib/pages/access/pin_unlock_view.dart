@@ -3,29 +3,23 @@ import 'package:material_ui/material_ui.dart';
 
 /// The app-unlock PIN screen as a pure page.
 ///
-/// The owning feature keeps the unlock bloc: it resolves the digits typed so
-/// far, the cooldown or incorrect-PIN sentence (already translated) and the
-/// two enabled flags, and passes the callbacks in. Nothing here reads the
+/// The owning feature keeps the unlock bloc: it builds the PIN field slot,
+/// resolves the cooldown or incorrect-PIN sentence (already translated) and
+/// the two enabled flags, and passes the callbacks in. Nothing here reads the
 /// unlock state, so the same widget renders in the app and in the dev atlas.
 ///
-/// **Secrets.** The typed [pin] only ever draws dots: `BullPinDots` excludes
-/// them from the semantics tree, so a screen reader hears [prompt] and learns
-/// the digits only from the keypad that was pressed. Do not add a semantic
-/// label carrying [pin], and keep it out of logs and test output.
+/// **Secrets.** The caller owns [pinField], including what it draws when
+/// revealed. No PIN value is passed to this page.
 class PinUnlockView extends StatelessWidget {
   const PinUnlockView({
     super.key,
     required this.title,
     required this.prompt,
-    required this.pin,
-    required this.obscure,
-    required this.showPinLabel,
-    required this.hidePinLabel,
+    required this.pinField,
     required this.submitLabel,
     required this.scrambleHint,
     required this.onDigit,
     required this.onBackspace,
-    required this.onToggleObscure,
     required this.onSubmit,
     this.errorMessage,
     this.canPop = false,
@@ -40,18 +34,12 @@ class PinUnlockView extends StatelessWidget {
   /// Top-bar title.
   final String title;
 
-  /// The instruction above the dots; also the dots' accessible name.
+  /// The instruction above the PIN field.
   final String prompt;
 
-  /// The digits typed so far, drawn as dots.
-  final String pin;
-
-  /// Whether the digits are hidden behind dots.
-  final bool obscure;
-
-  /// Accessible names of the show/hide eye.
-  final String showPinLabel;
-  final String hidePinLabel;
+  /// The caller owns the PIN field, including what it draws when revealed.
+  /// No PIN value is passed to this page.
+  final Widget pinField;
 
   /// Label of the submit button.
   final String submitLabel;
@@ -59,7 +47,7 @@ class PinUnlockView extends StatelessWidget {
   /// Tooltip of the keypad's scramble key.
   final String scrambleHint;
 
-  /// One line under the dots: an incorrect PIN or a cooldown countdown.
+  /// One line under the PIN field: an incorrect PIN or a cooldown countdown.
   ///
   /// Null when neither applies, which draws nothing and keeps the layout
   /// steady.
@@ -78,7 +66,6 @@ class PinUnlockView extends StatelessWidget {
 
   final ValueChanged<int> onDigit;
   final VoidCallback onBackspace;
-  final VoidCallback onToggleObscure;
   final VoidCallback onSubmit;
 
   @override
@@ -119,14 +106,7 @@ class PinUnlockView extends StatelessWidget {
                           maxLines: 3,
                         ),
                         const Gap(30),
-                        BullPinDots(
-                          showLabel: showPinLabel,
-                          hideLabel: hidePinLabel,
-                          value: pin,
-                          obscure: obscure,
-                          semanticLabel: prompt,
-                          onToggleObscure: onToggleObscure,
-                        ),
+                        pinField,
                         const Gap(2),
                         if (error == null)
                           const SizedBox.shrink()
