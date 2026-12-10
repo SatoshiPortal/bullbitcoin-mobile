@@ -3,6 +3,7 @@ import 'package:atlas/frames/pages/accounts_addresses_frame.dart';
 import 'package:atlas/frames/pages/accounts_wallet_details_frame.dart';
 import 'package:atlas/frames/pages/activity_exchange_frame.dart';
 import 'package:atlas/frames/pages/activity_export_frame.dart';
+import 'package:atlas/frames/pages/ark_frame.dart';
 import 'package:atlas/frames/pages/autoswap_settings_frame.dart';
 import 'package:atlas/frames/pages/backup_options_frame.dart';
 import 'package:atlas/frames/pages/backup_physical_test_frame.dart';
@@ -89,6 +90,18 @@ import 'package:atlas/frames/pages/wallet_home_frame.dart';
 /// path — the three things the app provides and a bare widget does not. Only a
 /// route entry (one with a `path`) can be framed here.
 final Map<String, AtlasFrameBuilder> atlasPageFrames = {
+  'ark-root': (entry) => ArkFrame(entry: entry),
+  'ark-account': (entry) => ArkFrame(entry: entry),
+  'ark-board': (entry) => ArkFrame(entry: entry),
+  'ark-claim-recovery': (entry) => ArkFrame(entry: entry),
+  'ark-exit-request': (entry) => ArkFrame(entry: entry),
+  'ark-exits': (entry) => ArkFrame(entry: entry),
+  'ark-info': (entry) => ArkFrame(entry: entry),
+  'ark-pay': (entry) => ArkFrame(entry: entry),
+  'ark-receive': (entry) => ArkFrame(entry: entry),
+  'ark-review': (entry) => ArkFrame(entry: entry),
+  'ark-unavailable': (entry) => ArkFrame(entry: entry),
+  'ark-vtxos': (entry) => ArkFrame(entry: entry),
   'home-wallet': (entry) => WalletHomeFrame(entry: entry),
   'accounts-wallet': (entry) => WalletDetailFrame(entry: entry),
   'start-app-unlock': (entry) => PinUnlockFrame(entry: entry),

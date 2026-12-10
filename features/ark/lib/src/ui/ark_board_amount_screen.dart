@@ -1,5 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
 
 import '../domain/ark_display_data_port.dart';
@@ -173,178 +174,34 @@ class _ArkBoardAmountScreenState extends State<ArkBoardAmountScreen> {
         amount != null &&
         !insufficient &&
         !belowMinimum;
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.lg,
-            BullSpacing.sm,
-            BullSpacing.lg,
-            BullSpacing.lg,
-          ),
-          child: BullButton.primary(
-            label: l10n.continueAction,
-            height: 56,
-            onPressed: enabled ? () => _review(rendered, epoch, raw) : null,
-          ),
-        ),
+    return ArkBoardAmountView(
+      data: ArkBoardAmountData(
+        available: formatArkObservedSats(context, available),
+        amount: raw,
+        amountError: amountError,
+        minimumText: minimumText,
+        minimumMissed: minimumMissed,
+        failure: otherFailure?.toTranslated(context),
+        busy: rendered.busy,
+        inputDisabled: _consumed || rendered.busy,
+        unavailable: rendered.onReviewRequest == null,
       ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                top: BullSpacing.lg,
-                bottom: BullSpacing.sm,
-              ),
-              child: BullTopBar(
-                title: l10n.boardToArk,
-                titleWidget: BullText(
-                  l10n.boardToArk,
-                  role: BullTextRole.subtitle,
-                ),
-                onBack: () => Navigator.pop(context),
-              ),
-            ),
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: rendered.busy,
-              backgroundColor: context.bull.background,
-              foregroundColor: context.bull.primary,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.md,
-                  BullSpacing.xxs,
-                  BullSpacing.md,
-                  BullSpacing.lg,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    BullText(
-                      l10n.boardIntro,
-                      role: BullTextRole.body,
-                      color: context.bull.textMuted,
-                    ),
-                    const Gap(BullSpacing.md),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BullSpacing.md,
-                        vertical: BullSpacing.sm,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.bull.surface,
-                        borderRadius: BorderRadius.circular(
-                          context.bullShapes.card,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: BullText(
-                              l10n.availableOnchain,
-                              role: BullTextRole.label,
-                              color: context.bull.textMuted,
-                            ),
-                          ),
-                          const Gap(BullSpacing.sm),
-                          BullText(
-                            formatArkObservedSats(context, available),
-                            role: BullTextRole.subtitle,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Gap(BullSpacing.md),
-                    BullText(
-                      l10n.amountToMove,
-                      role: BullTextRole.label,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    const Gap(BullSpacing.xs),
-                    BullInputText(
-                      value: raw,
-                      hint: Sats.zero.value.toString(),
-                      suffixText: l10n.satsUnit,
-                      style: context.bullType.headline,
-                      digitsOnly: true,
-                      onlyNumbers: true,
-                      disabled: _consumed || rendered.busy,
-                      rightIcon: Padding(
-                        padding: const EdgeInsets.all(BullSpacing.xxs),
-                        child: BullButton.small(
-                          label: l10n.maxAmount,
-                          compact: true,
-                          height: 40,
-                          width: 64,
-                          disabled: true,
-                          onPressed: () {},
-                          bgColor: context.bull.surfaceContainerHighest,
-                          textColor: context.bull.textMuted,
-                        ),
-                      ),
-                      onChanged: (value) => _edit(rendered, token, value),
-                    ),
-                    const Gap(BullSpacing.xs),
-                    if (amount != null)
-                      ArkFiatAmount(amount: amount, price: source?.price),
-                    for (final (text, isError) in [
-                      if (amountError != null) (amountError, true),
-                      if (minimumText != null) (minimumText, minimumMissed),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: BullSpacing.xxs,
-                        ),
-                        child: Semantics(
-                          liveRegion: isError,
-                          child: BullText(
-                            text,
-                            role: BullTextRole.caption,
-                            color: isError
-                                ? context.bull.error
-                                : context.bull.textMuted,
-                          ),
-                        ),
-                      ),
-                    // Like the app's forms: why it was refused, in red, no
-                    // frame. The user may simply try again.
-                    if (otherFailure != null) ...[
-                      const Gap(BullSpacing.md),
-                      Semantics(
-                        liveRegion: true,
-                        child: BullText(
-                          otherFailure.toTranslated(context),
-                          role: BullTextRole.body,
-                          fontWeight: FontWeight.w500,
-                          color: context.bull.error,
-                          textAlign: TextAlign.center,
-                          maxLines: 5,
-                        ),
-                      ),
-                    ],
-                    if (rendered.onReviewRequest == null) ...[
-                      const Gap(BullSpacing.md),
-                      BullText(
-                        l10n.nativeUnavailable,
-                        role: BullTextRole.body,
-                        fontWeight: FontWeight.w500,
-                        color: context.bull.error,
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+      copy: ArkBoardAmountCopy(
+        continueAction: l10n.continueAction,
+        boardToArk: l10n.boardToArk,
+        boardIntro: l10n.boardIntro,
+        availableOnchain: l10n.availableOnchain,
+        amountToMove: l10n.amountToMove,
+        satsUnit: l10n.satsUnit,
+        maxAmount: l10n.maxAmount,
+        nativeUnavailable: l10n.nativeUnavailable,
       ),
+      fiat: amount == null
+          ? null
+          : ArkFiatAmount(amount: amount, price: source?.price),
+      onBack: () => Navigator.pop(context),
+      onEdit: (value) => _edit(rendered, token, value),
+      onContinue: enabled ? () => _review(rendered, epoch, raw) : null,
     );
   }
 }

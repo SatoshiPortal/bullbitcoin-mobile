@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart'
     show IndexedStack, StackFit, TickerMode;
 import 'package:primitives/primitives.dart';
@@ -12,7 +13,6 @@ import '../../generated/l10n/ark_localizations.dart';
 import '../presentation/ark_l10n.dart';
 import 'ark_amount.dart';
 import 'ark_short_id.dart';
-import 'ark_exit_steps.dart';
 import 'ark_exit_animation_policy.dart';
 
 /// Observation and navigation only. Foreground reviews recheck spending rules.
@@ -345,227 +345,81 @@ class _ArkExitsScreenState extends State<ArkExitsScreen> {
     final l10n = arkLocalizationsOf(context);
     final account = widget.snapshot.account;
     final detail = _detail;
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.xs,
-            BullSpacing.md,
-            BullSpacing.lg,
-          ),
-          child: detail == null
-              ? BullButton.big(
-                  label: l10n.startEmergencyExit,
-                  onPressed: () => _review(account),
-                  disabled: !_current,
-                  bgColor: context.bull.primary,
-                  textColor: context.bull.onPrimary,
-                )
-              : _detailAction(context, account, detail),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
-              child: BullTopBar(
-                title: l10n.exits,
-                titleWidget: BullText(l10n.exits, role: BullTextRole.title),
-                onBack: detail == null
-                    ? () => Navigator.pop(context)
-                    : _closeDetails,
-              ),
-            ),
-            Expanded(
-              // Pull to refresh, as on the app's wallets.
-              child: BullRefreshIndicator(
-                onRefresh: () async => _refresh(account),
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    BullSpacing.md,
-                    BullSpacing.zero,
-                    BullSpacing.md,
-                    BullSpacing.md,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (detail == null)
-                        ..._home(context, account)
-                      else
-                        ..._detailBody(context, account, detail),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _home(BuildContext context, ArkAccountId account) {
-    final l10n = arkLocalizationsOf(context);
     final snapshot = widget.snapshot;
-    return [
-      const _EmergencyOnlyCard(),
-      const Gap(BullSpacing.sm),
-      _ServerStatusBanner(
-        // A fresh observation with server facts means the server answered.
+    return ArkExitsView(
+      data: ArkExitsData(
         online: !snapshot.stale && snapshot.serverInfo != null,
-        onSendOnChain: widget.onSendOnChain == null
-            ? null
-            : () => _sendOnChain(account),
-      ),
-      if (snapshot.stale) _Note(l10n.stale),
-      if (snapshot.recovery != ArkRecoveryStatus.complete) _Note(l10n.recovery),
-      ..._waiting(context),
-      const Gap(BullSpacing.lg),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
-        child: Semantics(
-          header: true,
-          child: BullText(
-            l10n.exitListTitle,
-            role: BullTextRole.label,
-            fontWeight: FontWeight.w600,
-            color: context.bull.textMuted,
-          ),
-        ),
-      ),
-      const Gap(BullSpacing.xs),
-      // Offline or out of date, the list is what was last observed: it is
-      // shown as it was, with the note above, never replaced by an error.
-      // "No exits" only when that is what was observed: a summary that saw an
-      // exit without its rows shows neither an empty state nor an error.
-      if (_exits.isEmpty && snapshot.exits == ArkExitStatus.none)
-        _StateCard(
-          icon: BullIcons.arrowUpward,
-          iconColor: context.bull.textMuted,
-          title: l10n.noEmergencyExits,
-          body: l10n.noEmergencyExitsBody,
-        ),
-      if (_exits.isNotEmpty) ...[
-        Container(
-          decoration: BoxDecoration(
-            color: context.bull.surface,
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, exit) in _exits.indexed) ...[
-                if (index > 0)
-                  Container(height: 1, color: context.bull.outlineVariant),
-                _ExitRow(
-                  exit: exit,
-                  count: _counts[exit.id] ?? 1,
-                  onTap: () => _details(account, exit.id),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    ];
-  }
-
-  /// Started exits cannot pay their next fees until Secure Bitcoin has
-  /// [ArkExitsScreen.waitingForFunds]: say how much to add.
-  List<Widget> _waiting(BuildContext context) =>
-      switch (widget.waitingForFunds) {
-        final amount? => [
-          const Gap(BullSpacing.sm),
-          // Action needed: the app's warning card.
-          BullInfoCard(
-            description: arkLocalizationsOf(context)
-                .exitWaitingForFunds(formatArkSats(context, amount)),
-            tagColor: context.bull.tertiary,
-            bgColor: context.bull.warningContainer,
-          ),
+        empty: _exits.isEmpty && snapshot.exits == ArkExitStatus.none,
+        available: _current,
+        notes: [
+          if (snapshot.stale) l10n.stale,
+          if (snapshot.recovery != ArkRecoveryStatus.complete) l10n.recovery,
         ],
-        null => const [],
-      };
-
-  List<Widget> _detailBody(
-    BuildContext context,
-    ArkAccountId account,
-    ArkExit exit,
-  ) {
-    final l10n = arkLocalizationsOf(context);
-    final colors = context.bull;
-    final steps = _steps(context, exit);
-    return [
-      if (exit.status == ArkExitStatus.pending) ...[
-        ..._waiting(context),
-        if (widget.waitingForFunds != null) const Gap(BullSpacing.md),
-      ],
-      Container(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _StatusBadge(status: exit.status),
-            const Gap(BullSpacing.sm),
-            BullText(
-              formatArkObservedSats(context, exit.amount),
-              role: BullTextRole.headline,
-              fontWeight: FontWeight.w700,
-            ),
-            if (steps != null) ...[
-              const Gap(BullSpacing.sm),
-              _StepProgress(steps: steps),
-            ],
-          ],
+        waiting: switch (widget.waitingForFunds) {
+          final amount? => l10n.exitWaitingForFunds(
+            formatArkSats(context, amount),
+          ),
+          null => null,
+        },
+        rows: [
+          for (final exit in _exits)
+            _row(context, l10n, exit, count: _counts[exit.id] ?? 1),
+        ],
+      ),
+      copy: ArkExitsCopy(
+        startEmergencyExit: l10n.startEmergencyExit,
+        exits: l10n.exits,
+        exitListTitle: l10n.exitListTitle,
+        noEmergencyExits: l10n.noEmergencyExits,
+        noEmergencyExitsBody: l10n.noEmergencyExitsBody,
+        emergencyOnlyTitle: l10n.emergencyOnlyTitle,
+        emergencyOnlyBody: l10n.emergencyOnlyBody,
+        emergencySendInstead: l10n.emergencySendInstead,
+        exitServerOnline: l10n.exitServerOnline,
+        exitServerOffline: l10n.exitServerOffline,
+        exitSendOnChain: l10n.exitSendOnChain,
+        refresh: l10n.refresh,
+        exitDone: l10n.exitDone,
+        claimTxid: l10n.claimTxid,
+        copied: l10n.copied,
+        steps: ArkExitStepsCopy(
+          exitStepDoneSemantics: l10n.exitStepDoneSemantics,
+          exitStepCurrentSemantics: l10n.exitStepCurrentSemantics,
+          exitStepUpcomingSemantics: l10n.exitStepUpcomingSemantics,
         ),
       ),
-      const Gap(BullSpacing.md),
-      if (steps == null)
-        // The app's error card, as on its exchange screens.
-        BullInfoCard(
-          description: exit.status == ArkExitStatus.failed
-              ? l10n.exitDetailFailed
-              : l10n.exitDetailUnknown,
-          tagColor: context.bull.error,
-          bgColor: context.bull.errorContainer,
-        )
-      else
-        ArkExitSteps(steps: steps),
-      if (widget.snapshot.stale) _Note(l10n.stale),
-      // The claim transaction is the one fact the steps can't show.
-      if (exit.claimTxid case final String txid when txid.isNotEmpty) ...[
-        const Gap(BullSpacing.md),
-        BullDetailsTable(
-          items: [
-            BullDetailsTableItem(
-              label: l10n.claimTxid,
-              displayValue: txid,
-              copyValue: txid,
-              copiedMessage: l10n.copied,
-              displayWidget: BullText(
-                arkShortId(txid),
-                role: BullTextRole.body,
-                fontWeight: FontWeight.w500,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-              ),
+      detail: detail == null
+          ? null
+          : ArkExitDetailData(
+              amount: formatArkObservedSats(context, detail.amount),
+              status: arkExitStatusLabel(l10n, detail.status),
+              tone: _tone(detail.status),
+              steps: _steps(context, detail),
+              unavailable: detail.status == ArkExitStatus.failed
+                  ? l10n.exitDetailFailed
+                  : l10n.exitDetailUnknown,
+              stale: snapshot.stale ? l10n.stale : null,
+              waiting: switch ((detail.status, widget.waitingForFunds)) {
+                (ArkExitStatus.pending, final amount?) =>
+                  l10n.exitWaitingForFunds(formatArkSats(context, amount)),
+                _ => null,
+              },
+              claimTxid: switch (detail.claimTxid) {
+                final String txid when txid.isNotEmpty => (
+                  short: arkShortId(txid),
+                  full: txid,
+                ),
+                _ => null,
+              },
             ),
-          ],
-        ),
-      ],
-    ];
+      onBack: detail == null ? () => Navigator.pop(context) : _closeDetails,
+      onNewExit: () => _review(account),
+      onRefresh: () async => _refresh(account),
+      onDetails: (id) => _details(account, id),
+      onSendOnChain: widget.onSendOnChain == null
+          ? null
+          : () => _sendOnChain(account),
+    );
   }
 
   /// Stages derived only from the observed status and heights. Unknown and
@@ -631,21 +485,6 @@ class _ArkExitsScreenState extends State<ArkExitsScreen> {
       ),
     ];
   }
-
-  Widget _detailAction(
-    BuildContext context,
-    ArkAccountId account,
-    ArkExit exit,
-  ) {
-    final l10n = arkLocalizationsOf(context);
-    // Claims are automatic: there is nothing to press, only to close.
-    return BullButton.big(
-      label: l10n.exitDone,
-      onPressed: _closeDetails,
-      bgColor: context.bull.inverseSurface,
-      textColor: context.bull.surface,
-    );
-  }
 }
 
 String arkExitStatusLabel(ArkLocalizations l10n, ArkExitStatus status) =>
@@ -659,324 +498,28 @@ String arkExitStatusLabel(ArkLocalizations l10n, ArkExitStatus status) =>
       ArkExitStatus.failed => l10n.exitStatusFailed,
     };
 
-class _EmergencyOnlyCard extends StatelessWidget {
-  const _EmergencyOnlyCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final colors = context.bull;
-    return Container(
-      padding: const EdgeInsets.all(BullSpacing.md),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: colors.errorContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: BullIcon(
-                BullIcons.warningAmber,
-                size: 18,
-                color: colors.primary,
-              ),
-            ),
-          ),
-          const Gap(BullSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: BullText(
-                    l10n.emergencyOnlyTitle,
-                    role: BullTextRole.body,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const Gap(BullSpacing.xxs),
-                BullText(
-                  l10n.emergencyOnlyBody,
-                  role: BullTextRole.label,
-                  color: colors.textMuted,
-                ),
-                const Gap(BullSpacing.xxs),
-                BullText(
-                  l10n.emergencySendInstead,
-                  role: BullTextRole.label,
-                  color: colors.textMuted,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Whether the Ark server answers, and the normal way out while it does:
-/// sending the Ark balance to an on-chain address.
-class _ServerStatusBanner extends StatelessWidget {
-  final bool online;
-  final VoidCallback? onSendOnChain;
-
-  const _ServerStatusBanner({
-    required this.online,
-    required this.onSendOnChain,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final colors = context.bull;
-    final send = onSendOnChain;
-    final tone = online ? colors.success : colors.error;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BullSpacing.md,
-        vertical: BullSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-          ),
-          const Gap(BullSpacing.xs),
-          Expanded(
-            child: BullText(
-              online ? l10n.exitServerOnline : l10n.exitServerOffline,
-              role: BullTextRole.body,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (send != null) ...[
-            const Gap(BullSpacing.sm),
-            BullButton.small(
-              label: l10n.exitSendOnChain,
-              onPressed: send,
-              bgColor: colors.inverseSurface,
-              textColor: colors.surface,
-              textStyle: context.bullType.label.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              compact: true,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// A quiet grey line, such as the note that the data shown was last observed.
-class _Note extends StatelessWidget {
-  final String text;
-
-  const _Note(this.text);
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      BullSpacing.md,
-      BullSpacing.sm,
-      BullSpacing.md,
-      0,
-    ),
-    child: BullText(
-      text,
-      role: BullTextRole.label,
-      color: context.bull.textMuted,
-    ),
+ArkExitRowData _row(
+  BuildContext context,
+  ArkLocalizations l10n,
+  ArkExit exit, {
+  int count = 1,
+}) {
+  final amount = formatArkObservedSats(context, exit.amount);
+  final status = arkExitStatusLabel(l10n, exit.status);
+  return ArkExitRowData(
+    id: exit.id,
+    amount: amount,
+    status: status,
+    semantics: l10n.exitRowSemantics(amount, status),
+    countLabel: l10n.exitVtxoCount(count),
+    tone: _tone(exit.status),
   );
 }
 
-class _StateCard extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String body;
-
-  const _StateCard({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.body,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(BullSpacing.lg),
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Column(
-        children: [
-          BullIcon(icon, color: iconColor),
-          const Gap(BullSpacing.sm),
-          BullText(
-            title,
-            role: BullTextRole.body,
-            fontWeight: FontWeight.w600,
-            textAlign: TextAlign.center,
-          ),
-          const Gap(BullSpacing.xxs),
-          BullText(
-            body,
-            role: BullTextRole.label,
-            color: context.bull.textMuted,
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExitRow extends StatelessWidget {
-  final ArkExit exit;
-
-  /// VTXOs exited together in this one exit.
-  final int count;
-  final VoidCallback onTap;
-
-  const _ExitRow({required this.exit, required this.onTap, this.count = 1});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final amount = formatArkObservedSats(context, exit.amount);
-    final status = arkExitStatusLabel(l10n, exit.status);
-    return Semantics(
-      button: true,
-      label: l10n.exitRowSemantics(amount, status),
-      excludeSemantics: true,
-      onTap: onTap,
-      // A row of the one exits card, as the VTXO list draws its rows: no
-      // box of its own.
-      child: GestureDetector(
-        key: ValueKey('exit-row-${exit.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.sm,
-              BullSpacing.sm,
-              BullSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BullText(amount, role: BullTextRole.subtitle),
-                      // How many VTXOs this exit took, one or several.
-                      BullText(
-                        l10n.exitVtxoCount(count),
-                        role: BullTextRole.caption,
-                        color: context.bull.textMuted,
-                      ),
-                    ],
-                  ),
-                ),
-                _StatusBadge(status: exit.status),
-                BullIcon(BullIcons.chevronRight, color: context.bull.textMuted),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final ArkExitStatus status;
-
-  const _StatusBadge({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final color = switch (status) {
-      ArkExitStatus.failed => context.bull.error,
-      ArkExitStatus.pending ||
-      ArkExitStatus.claimable ||
-      ArkExitStatus.submitted => context.bull.warning,
-      _ => context.bull.textMuted,
-    };
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: BullSpacing.xs,
-          height: BullSpacing.xs,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        BullBadge(
-          label: arkExitStatusLabel(l10n, status),
-          background: context.bull.transparent,
-          foreground: color,
-        ),
-      ],
-    );
-  }
-}
-
-/// How far along the observed steps are: done steps fill the bar, the
-/// current one counts half. Green once every step is done.
-class _StepProgress extends StatelessWidget {
-  final List<ArkExitStep> steps;
-
-  const _StepProgress({required this.steps});
-
-  @override
-  Widget build(BuildContext context) {
-    final done = steps.where((s) => s.state == ArkExitStepState.done).length;
-    final current = steps.any((s) => s.state == ArkExitStepState.current);
-    final value = (done + (current ? 0.5 : 0)) / steps.length;
-    final complete = done == steps.length;
-    final radius = BorderRadius.circular(context.bullShapes.dot);
-    return ExcludeSemantics(
-      child: Container(
-        height: 6,
-        decoration: BoxDecoration(
-          color: context.bull.surfaceContainer,
-          borderRadius: radius,
-        ),
-        alignment: Alignment.centerLeft,
-        child: FractionallySizedBox(
-          widthFactor: value.clamp(0, 1).toDouble(),
-          heightFactor: 1,
-          child: Container(
-            decoration: BoxDecoration(
-              color: complete ? context.bull.success : context.bull.primary,
-              borderRadius: radius,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+ArkExitTone _tone(ArkExitStatus status) => switch (status) {
+  ArkExitStatus.failed => ArkExitTone.failed,
+  ArkExitStatus.pending ||
+  ArkExitStatus.claimable ||
+  ArkExitStatus.submitted => ArkExitTone.warning,
+  _ => ArkExitTone.neutral,
+};

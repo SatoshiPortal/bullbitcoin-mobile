@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
 
 import '../domain/ark_failure.dart';
@@ -260,430 +261,106 @@ class _ArkExitRequestScreenState extends State<ArkExitRequestScreen> {
     final claim = widget.claimIds != null;
     final ready =
         !_consumed && (claim ? _request() != null : _estimated != null);
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.xs,
-            BullSpacing.md,
-            BullSpacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullButton.big(
-                label: claim ? l10n.exitReviewClaim : l10n.exitReviewExit,
-                disabled: !ready,
-                onPressed: () => claim
-                    ? _review(rendered, revision)
-                    : unawaited(_openStart(rendered, revision)),
-                bgColor: context.bull.inverseSurface,
-                textColor: context.bull.surface,
-              ),
-              if (!claim && ids.isEmpty) ...[
-                const Gap(BullSpacing.xs),
-                BullText(
-                  l10n.exitChooseAtLeastOne,
-                  role: BullTextRole.caption,
-                  color: context.bull.textMuted,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.zero,
-            BullSpacing.md,
-            BullSpacing.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullTopBar(
-                title: claim ? l10n.exitClaimTitle : l10n.newEmergencyExit,
-                titleWidget: BullText(
-                  claim ? l10n.exitClaimTitle : l10n.newEmergencyExit,
-                  role: BullTextRole.title,
-                ),
-                onBack: () => Navigator.pop(context),
-              ),
-              BullText(
-                claim ? l10n.exitClaimBody : l10n.exitChooseBody,
-                role: BullTextRole.body,
-                color: context.bull.textMuted,
-              ),
-              const Gap(BullSpacing.md),
-              if (!claim) ...[
-                BullSegmented(
-                  items: {l10n.exitAllEligible, l10n.exitSelected},
-                  initialValue: _selectedOnly
-                      ? l10n.exitSelected
-                      : l10n.exitAllEligible,
-                  onSelected: (value) => _edit(
-                    rendered,
-                    revision,
-                    () => _selectedOnly = value == l10n.exitSelected,
-                  ),
-                ),
-                const Gap(BullSpacing.md),
-                if (_selectedOnly) ...[
-                  _chooser(context, rendered, revision),
-                  const Gap(BullSpacing.md),
-                ],
-              ],
-              BullDetailsTable(
-                items: [
-                  BullDetailsTableItem(
-                    label: claim
-                        ? l10n.exitClaimCount
-                        : _selectedOnly
-                        ? l10n.exitSelected
-                        : l10n.exitAvailableVtxos,
-                    displayValue: ids.length.toString(),
-                  ),
-                  BullDetailsTableItem(
-                    label: _selectedOnly
-                        ? l10n.exitSelectedValue
-                        : l10n.exitAvailableValue,
-                    displayValue: formatArkObservedSats(context, _value()),
-                  ),
-                ],
-              ),
-              if (claim) ...[
-                const Gap(BullSpacing.xs),
-                for (final id in ids)
-                  BullText(
-                    id,
-                    role: BullTextRole.caption,
-                    color: context.bull.textMuted,
-                  ),
-              ],
-              if (claim) ...[
-                const Gap(BullSpacing.md),
-                _section(context, l10n.exitSendFundsTo, [
-                  BullText(
-                    l10n.exitBitcoinAddress,
-                    role: BullTextRole.label,
-                    color: context.bull.textMuted,
-                  ),
-                  const Gap(BullSpacing.xxs),
-                  BullInputText(
-                    value: _destination,
-                    hint: l10n.claimDestination,
-                    disabled: _consumed,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    onChanged: (value) =>
-                        _edit(rendered, revision, () => _destination = value),
-                  ),
-                ]),
-                const Gap(BullSpacing.md),
-                _section(context, l10n.exitFeesTitle, [
-                  BullText(
-                    l10n.exitFeesAfterReview,
-                    role: BullTextRole.caption,
-                    color: context.bull.textMuted,
-                  ),
-                  const Gap(BullSpacing.sm),
-                  BullText(
-                    l10n.exitMaximumClaimFee,
-                    role: BullTextRole.label,
-                    color: context.bull.textMuted,
-                  ),
-                  const Gap(BullSpacing.xxs),
-                  BullInputText(
-                    value: _maximum,
-                    hint: l10n.exitMaximumClaimFee,
-                    digitsOnly: true,
-                    onlyNumbers: true,
-                    disabled: _consumed,
-                    onChanged: (value) =>
-                        _edit(rendered, revision, () => _maximum = value),
-                  ),
-                ]),
-              ] else ...[
-                const Gap(BullSpacing.md),
-                _ExitFees(state: _estimate?.state, quote: _estimated),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _chooser(
-    BuildContext context,
-    ArkExitRequestScreen rendered,
-    int revision,
-  ) {
-    final l10n = arkLocalizationsOf(context);
     final eligible = _eligible.toList();
-    final allSelected =
-        eligible.isNotEmpty && eligible.every((v) => _selected.contains(v.id));
-    final tip = widget.snapshot.stale ? null : widget.snapshot.tipHeight;
-    return Container(
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.xs,
-              BullSpacing.xs,
-              BullSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: BullText(
-                      l10n.exitChooseVtxos,
-                      role: BullTextRole.label,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                BullButton.small(
-                  label: allSelected ? l10n.exitClearAll : l10n.exitSelectAll,
-                  disabled: _consumed || eligible.isEmpty,
-                  onPressed: () => _edit(rendered, revision, () {
-                    if (allSelected) {
-                      _selected.clear();
-                    } else {
-                      _selected.addAll(eligible.map((v) => v.id));
-                    }
-                  }),
-                  bgColor: context.bull.surface,
-                  textColor: context.bull.primary,
-                  compact: true,
-                ),
-              ],
-            ),
-          ),
-          for (final vtxo in eligible) ...[
-            Container(height: 1, color: context.bull.outlineVariant),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.xs),
-              child: Row(
-                children: [
-                  BullCheckbox(
-                    checked: _selected.contains(vtxo.id),
-                    disabled: _consumed,
-                    onChanged: (checked) => _edit(rendered, revision, () {
-                      if (checked) {
-                        _selected.add(vtxo.id);
-                      } else {
-                        _selected.remove(vtxo.id);
-                      }
-                    }),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        BullText(
-                          formatArkObservedSats(context, vtxo.amount),
-                          role: BullTextRole.body,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        if (tip != null)
-                          BullText(
-                            vtxo.expiryHeight > tip
-                                ? l10n.exitVtxoExpiresIn(
-                                    vtxo.expiryHeight - tip,
-                                  )
-                                : l10n.exitVtxoExpired,
-                            role: BullTextRole.caption,
-                            color: context.bull.textMuted,
-                          ),
-                      ],
-                    ),
-                  ),
-                  const Gap(BullSpacing.xs),
-                  Flexible(
-                    child: BullText(
-                      vtxo.id,
-                      role: BullTextRole.caption,
-                      color: context.bull.textMuted,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const Gap(BullSpacing.xs),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _section(BuildContext context, String title, List<Widget> children) =>
-      Container(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        decoration: BoxDecoration(
-          color: context.bull.surface,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: BullText(
-                title,
-                role: BullTextRole.body,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Gap(BullSpacing.sm),
-            ...children,
-          ],
-        ),
-      );
-}
-
-/// The live exit estimate: total fees, how each part is paid, and what is
-/// left to receive.
-class _ExitFees extends StatelessWidget {
-  final ArkOperationState? state;
-  final ArkQuote? quote;
-
-  const _ExitFees({required this.state, required this.quote});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final colors = context.bull;
-    final quote = this.quote;
+    final tip = rendered.snapshot.stale ? null : rendered.snapshot.tipHeight;
+    final quote = _estimated;
     final claimFee = quote?.claimFee;
-    final total = quote == null || claimFee == null
-        ? null
-        : Sats(quote.fee.value + claimFee.value);
-    return Container(
-      padding: const EdgeInsets.all(BullSpacing.md),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BullText(
-            l10n.exitEstimatedTotalFees,
-            role: BullTextRole.label,
-            color: colors.textMuted,
-          ),
-          const Gap(BullSpacing.xxs),
-          if (total != null)
-            BullText(
-              formatArkSats(context, total),
-              role: BullTextRole.title,
-              fontWeight: FontWeight.w700,
-            ),
-          BullFadingLinearProgress(
-            height: 2,
-            trigger: state is ArkOperationLoading,
-            backgroundColor: colors.surface,
-          ),
-          if (state case ArkOperationFailed(:final failure)) ...[
-            const Gap(BullSpacing.xs),
-            // Refused: why, in red, as the app shows it.
-            BullText(
-              failure.toTranslated(context),
-              role: BullTextRole.body,
-              fontWeight: FontWeight.w500,
-              color: colors.error,
-              textAlign: TextAlign.center,
-              maxLines: 5,
-            ),
-          ],
-          if (quote != null) ...[
-            const Gap(BullSpacing.sm),
-            _FeeLine(
-              label: l10n.exitBroadcastFees,
-              note: l10n.exitBroadcastFeesNote,
-              value: formatArkSats(context, quote.fee),
-            ),
-            const Gap(BullSpacing.sm),
-            _FeeLine(
-              label: l10n.exitClaimFee,
-              note: l10n.exitClaimFeeNote,
-              value: formatArkObservedSats(context, claimFee),
-            ),
-            const Gap(BullSpacing.sm),
-            Container(height: 1, color: colors.outlineVariant),
-            const Gap(BullSpacing.sm),
-            _FeeLine(
-              label: l10n.exitEstimatedToReceive,
-              value: formatArkSats(context, quote.net),
-            ),
-          ],
-          const Gap(BullSpacing.xs),
-          BullText(
-            l10n.exitFeesEstimateNote,
-            role: BullTextRole.caption,
-            color: colors.textMuted,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FeeLine extends StatelessWidget {
-  final String label;
-  final String? note;
-  final String value;
-
-  const _FeeLine({required this.label, required this.value, this.note});
-
-  @override
-  Widget build(BuildContext context) {
-    final note = this.note;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: BullText(
-                label,
-                role: BullTextRole.body,
-                color: context.bull.textMuted,
+    final estimateState = _estimate?.state;
+    return ArkExitRequestView(
+      data: ArkExitRequestData(
+        claim: claim,
+        ready: ready,
+        selectedOnly: _selectedOnly,
+        consumed: _consumed,
+        ids: ids,
+        value: formatArkObservedSats(context, _value()),
+        destination: _destination,
+        maximum: _maximum,
+        eligible: [
+          if (_selectedOnly && !claim)
+            for (final vtxo in eligible)
+              ArkExitChoiceData(
+                id: vtxo.id,
+                selected: _selected.contains(vtxo.id),
+                amount: formatArkObservedSats(context, vtxo.amount),
+                expiry: tip == null
+                    ? null
+                    : vtxo.expiryHeight > tip
+                    ? l10n.exitVtxoExpiresIn(vtxo.expiryHeight - tip)
+                    : l10n.exitVtxoExpired,
               ),
-            ),
-            const Gap(BullSpacing.sm),
-            BullText(
-              value,
-              role: BullTextRole.body,
-              fontWeight: FontWeight.w600,
-            ),
-          ],
+        ],
+        fees: ArkExitEstimateData(
+          loading: estimateState is ArkOperationLoading,
+          total: quote == null || claimFee == null
+              ? null
+              : formatArkSats(context, Sats(quote.fee.value + claimFee.value)),
+          failure: switch (estimateState) {
+            ArkOperationFailed(:final failure) => failure.toTranslated(context),
+            _ => null,
+          },
+          breakdown: quote == null
+              ? null
+              : (
+                  broadcast: formatArkSats(context, quote.fee),
+                  claim: formatArkObservedSats(context, claimFee),
+                  net: formatArkSats(context, quote.net),
+                ),
         ),
-        if (note != null)
-          BullText(
-            note,
-            role: BullTextRole.caption,
-            color: context.bull.textMuted,
-          ),
-      ],
+      ),
+      copy: ArkExitRequestCopy(
+        exitChooseAtLeastOne: l10n.exitChooseAtLeastOne,
+        exitAllEligible: l10n.exitAllEligible,
+        exitSelected: l10n.exitSelected,
+        exitSendFundsTo: l10n.exitSendFundsTo,
+        exitBitcoinAddress: l10n.exitBitcoinAddress,
+        claimDestination: l10n.claimDestination,
+        exitFeesTitle: l10n.exitFeesTitle,
+        exitFeesAfterReview: l10n.exitFeesAfterReview,
+        exitMaximumClaimFee: l10n.exitMaximumClaimFee,
+        exitChooseVtxos: l10n.exitChooseVtxos,
+        exitClearAll: l10n.exitClearAll,
+        exitSelectAll: l10n.exitSelectAll,
+        exitEstimatedTotalFees: l10n.exitEstimatedTotalFees,
+        exitBroadcastFees: l10n.exitBroadcastFees,
+        exitBroadcastFeesNote: l10n.exitBroadcastFeesNote,
+        exitClaimFee: l10n.exitClaimFee,
+        exitClaimFeeNote: l10n.exitClaimFeeNote,
+        exitEstimatedToReceive: l10n.exitEstimatedToReceive,
+        exitFeesEstimateNote: l10n.exitFeesEstimateNote,
+        title: claim ? l10n.exitClaimTitle : l10n.newEmergencyExit,
+        intro: claim ? l10n.exitClaimBody : l10n.exitChooseBody,
+        confirm: claim ? l10n.exitReviewClaim : l10n.exitReviewExit,
+        count: claim
+            ? l10n.exitClaimCount
+            : _selectedOnly
+            ? l10n.exitSelected
+            : l10n.exitAvailableVtxos,
+        value: _selectedOnly ? l10n.exitSelectedValue : l10n.exitAvailableValue,
+      ),
+      onBack: () => Navigator.pop(context),
+      onContinue: () => claim
+          ? _review(rendered, revision)
+          : unawaited(_openStart(rendered, revision)),
+      onSelectMode: (selected) =>
+          _edit(rendered, revision, () => _selectedOnly = selected),
+      onSelectAll: (selected) => _edit(rendered, revision, () {
+        if (selected) {
+          _selected.addAll(eligible.map((v) => v.id));
+        } else {
+          _selected.clear();
+        }
+      }),
+      onSelectVtxo: (id, selected) => _edit(rendered, revision, () {
+        if (selected) {
+          _selected.add(id);
+        } else {
+          _selected.remove(id);
+        }
+      }),
+      onDestination: (value) =>
+          _edit(rendered, revision, () => _destination = value),
+      onMaximum: (value) => _edit(rendered, revision, () => _maximum = value),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
@@ -43,126 +44,100 @@ class ArkInformationScreen extends StatelessWidget {
       );
     }
 
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullTopBar(
-              title: l10n.arkInfo,
-              onBack: () => Navigator.pop(context),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.md,
-                  BullSpacing.zero,
-                  BullSpacing.md,
-                  BullSpacing.lg,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Section(
-                      title: l10n.infoServerSection,
-                      items: [
-                        BullDetailsTableItem(
-                          label: l10n.arkServer,
-                          displayValue: config.arkUrl.host,
-                          copyValue: config.arkUrl.toString(),
-                          copiedMessage: l10n.copied,
-                        ),
-                      ],
-                    ),
-                    // Not in the design: the chain providers carry the same
-                    // privacy exposure as the Ark server, so they stay visible.
-                    _Section(
-                      title: l10n.infoChainSection,
-                      footer: l10n.privacy,
-                      items: [
-                        BullDetailsTableItem(
-                          label: l10n.primaryChainSource,
-                          displayValue: config.primaryEsploraUrl.host,
-                          copyValue: config.primaryEsploraUrl.toString(),
-                          copiedMessage: l10n.copied,
-                        ),
-                        if (config.fallbackEsploraUrl case final fallback?)
-                          BullDetailsTableItem(
-                            label: l10n.fallbackChainSource,
-                            displayValue: fallback.host,
-                            copyValue: fallback.toString(),
-                            copiedMessage: l10n.copied,
-                          ),
-                      ],
-                    ),
-                    _Section(
-                      title: l10n.infoKeysSection,
-                      items: [
-                        BullDetailsTableItem(
-                          label: l10n.infoServerPublicKey,
-                          displayValue: info == null
-                              ? l10n.unknown
-                              : _shortKey(info.publicKey),
-                          copyValue: info?.publicKey,
-                          copiedMessage: l10n.copied,
-                        ),
-                      ],
-                    ),
-                    _Section(
-                      title: l10n.infoLimitsSection,
-                      items: [
-                        BullDetailsTableItem(
-                          label: l10n.infoMinimumBoard,
-                          displayValue: sats(info?.minimumBoard),
-                        ),
-                        BullDetailsTableItem(
-                          label: l10n.infoMaximumVtxo,
-                          displayValue: switch (info) {
-                            null => l10n.unknown,
-                            ArkServerInfo(maximumVtxo: final maximum?) =>
-                              formatArkSats(context, maximum),
-                            ArkServerInfo() => l10n.infoNoLimit,
-                          },
-                        ),
-                        BullDetailsTableItem(
-                          label: l10n.infoRequiredConfirmations,
-                          displayValue:
-                              info?.boardConfirmations?.toString() ??
-                              l10n.unknown,
-                        ),
-                      ],
-                    ),
-                    _Section(
-                      title: l10n.infoTimingSection,
-                      items: [
-                        BullDetailsTableItem(
-                          label: l10n.infoVtxoLifetime,
-                          displayValue: blocks(info?.vtxoLifetimeBlocks),
-                        ),
-                        BullDetailsTableItem(
-                          label: l10n.infoRoundInterval,
-                          displayValue: seconds(info?.roundIntervalSeconds),
-                        ),
-                        BullDetailsTableItem(
-                          label: l10n.infoAutoRenew,
-                          displayValue: blocks(config.renewalThresholdBlocks),
-                        ),
-                      ],
-                    ),
-                    const Gap(BullSpacing.md),
-                    BullText(
-                      l10n.backgroundNotice,
-                      role: BullTextRole.caption,
-                      color: context.bull.textMuted,
-                    ),
-                  ],
-                ),
+    return ArkInformationView(
+      data: ArkInformationData(
+        sections: [
+          ArkInformationSectionData(
+            title: l10n.infoServerSection,
+            rows: [
+              ArkInformationRowData(
+                label: l10n.arkServer,
+                displayValue: config.arkUrl.host,
+                copyValue: config.arkUrl.toString(),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          // Not in the design: the chain providers carry the same
+          // privacy exposure as the Ark server, so they stay visible.
+          ArkInformationSectionData(
+            title: l10n.infoChainSection,
+            footer: l10n.privacy,
+            rows: [
+              ArkInformationRowData(
+                label: l10n.primaryChainSource,
+                displayValue: config.primaryEsploraUrl.host,
+                copyValue: config.primaryEsploraUrl.toString(),
+              ),
+              if (config.fallbackEsploraUrl case final fallback?)
+                ArkInformationRowData(
+                  label: l10n.fallbackChainSource,
+                  displayValue: fallback.host,
+                  copyValue: fallback.toString(),
+                ),
+            ],
+          ),
+          ArkInformationSectionData(
+            title: l10n.infoKeysSection,
+            rows: [
+              ArkInformationRowData(
+                label: l10n.infoServerPublicKey,
+                displayValue: info == null
+                    ? l10n.unknown
+                    : _shortKey(info.publicKey),
+                copyValue: info?.publicKey,
+              ),
+            ],
+          ),
+          ArkInformationSectionData(
+            title: l10n.infoLimitsSection,
+            rows: [
+              ArkInformationRowData(
+                label: l10n.infoMinimumBoard,
+                displayValue: sats(info?.minimumBoard),
+              ),
+              ArkInformationRowData(
+                label: l10n.infoMaximumVtxo,
+                displayValue: switch (info) {
+                  null => l10n.unknown,
+                  ArkServerInfo(maximumVtxo: final maximum?) => formatArkSats(
+                    context,
+                    maximum,
+                  ),
+                  ArkServerInfo() => l10n.infoNoLimit,
+                },
+              ),
+              ArkInformationRowData(
+                label: l10n.infoRequiredConfirmations,
+                displayValue:
+                    info?.boardConfirmations?.toString() ?? l10n.unknown,
+              ),
+            ],
+          ),
+          ArkInformationSectionData(
+            title: l10n.infoTimingSection,
+            rows: [
+              ArkInformationRowData(
+                label: l10n.infoVtxoLifetime,
+                displayValue: blocks(info?.vtxoLifetimeBlocks),
+              ),
+              ArkInformationRowData(
+                label: l10n.infoRoundInterval,
+                displayValue: seconds(info?.roundIntervalSeconds),
+              ),
+              ArkInformationRowData(
+                label: l10n.infoAutoRenew,
+                displayValue: blocks(config.renewalThresholdBlocks),
+              ),
+            ],
+          ),
+        ],
       ),
+      copy: ArkInformationCopy(
+        arkInfo: l10n.arkInfo,
+        backgroundNotice: l10n.backgroundNotice,
+        copied: l10n.copied,
+      ),
+      onBack: () => Navigator.pop(context),
     );
   }
 }
@@ -174,58 +149,3 @@ String _shortKey(String key) => key.length <= 16
 String _grouped(BuildContext context, int value) =>
     NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
         .format(value);
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-
-  const _SectionTitle(this.title);
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      BullSpacing.md,
-      BullSpacing.md,
-      BullSpacing.md,
-      BullSpacing.xs,
-    ),
-    child: Semantics(
-      header: true,
-      child: BullText(
-        title.toUpperCase(),
-        role: BullTextRole.label,
-        color: context.bull.textMuted,
-      ),
-    ),
-  );
-}
-
-class _Section extends StatelessWidget {
-  final String title;
-  final List<Widget> items;
-  final String? footer;
-
-  const _Section({required this.title, required this.items, this.footer});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _SectionTitle(title),
-      BullDetailsTable(items: items),
-      if (footer case final text?)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.xs,
-            BullSpacing.md,
-            BullSpacing.zero,
-          ),
-          child: BullText(
-            text,
-            role: BullTextRole.caption,
-            color: context.bull.textMuted,
-          ),
-        ),
-    ],
-  );
-}

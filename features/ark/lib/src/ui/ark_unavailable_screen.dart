@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 
 import '../presentation/ark_l10n.dart';
 
@@ -9,32 +10,12 @@ class ArkUnavailableScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
-    return BullScaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.md),
-          child: Column(
-            children: [
-              BullTopBar(
-                title: l10n.title,
-                onBack: Navigator.canPop(context)
-                    ? () => Navigator.pop(context)
-                    : null,
-              ),
-              Expanded(
-                child: Center(
-                  child: BullText(
-                    l10n.nativeUnavailable,
-                    role: BullTextRole.body,
-                    color: context.bull.error,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return ArkUnavailableView(
+      data: ArkUnavailableData(
+        title: l10n.title,
+        message: l10n.nativeUnavailable,
       ),
+      onBack: Navigator.canPop(context) ? () => Navigator.pop(context) : null,
     );
   }
 }

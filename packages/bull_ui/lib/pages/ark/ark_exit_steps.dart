@@ -1,7 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
 
-import '../presentation/ark_l10n.dart';
-
 enum ArkExitStepState { done, current, upcoming }
 
 class ArkExitStep {
@@ -21,11 +19,12 @@ class ArkExitStep {
 class ArkExitSteps extends StatelessWidget {
   final List<ArkExitStep> steps;
 
-  const ArkExitSteps({super.key, required this.steps});
+  final ArkExitStepsCopy copy;
+
+  const ArkExitSteps({super.key, required this.steps, required this.copy});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
     final colors = context.bull;
     return Container(
       padding: const EdgeInsets.all(BullSpacing.md),
@@ -41,9 +40,9 @@ class ArkExitSteps extends StatelessWidget {
               container: true,
               label:
                   '${step.title}, ${switch (step.state) {
-                    ArkExitStepState.done => l10n.exitStepDoneSemantics,
-                    ArkExitStepState.current => l10n.exitStepCurrentSemantics,
-                    ArkExitStepState.upcoming => l10n.exitStepUpcomingSemantics,
+                    ArkExitStepState.done => copy.exitStepDoneSemantics,
+                    ArkExitStepState.current => copy.exitStepCurrentSemantics,
+                    ArkExitStepState.upcoming => copy.exitStepUpcomingSemantics,
                   }}. ${step.detail}',
               excludeSemantics: true,
               child: IntrinsicHeight(
@@ -157,4 +156,16 @@ class _Marker extends StatelessWidget {
       ),
     };
   }
+}
+
+final class ArkExitStepsCopy {
+  final String exitStepDoneSemantics;
+  final String exitStepCurrentSemantics;
+  final String exitStepUpcomingSemantics;
+
+  const ArkExitStepsCopy({
+    required this.exitStepDoneSemantics,
+    required this.exitStepCurrentSemantics,
+    required this.exitStepUpcomingSemantics,
+  });
 }

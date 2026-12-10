@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 
 import '../domain/ark_display_data_port.dart';
 import 'ark_amount.dart';
@@ -10,7 +11,6 @@ import '../presentation/ark_l10n.dart';
 import '../presentation/ark_cubit.dart';
 import '../domain/ark_failure.dart' show ArkOperationBusyFailure;
 import 'ark_activity_list.dart';
-import 'ark_attention.dart';
 
 enum _AccountAction { send, receive, vtxos, settings }
 
@@ -113,171 +113,6 @@ class _ArkAccountScreenState extends State<ArkAccountScreen> {
       _ => null,
     };
     final snapshot = observed?.account == account ? observed : null;
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      // Same paired buttons and insets as the app's wallet screens.
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: _paymentButton(
-                  l10n.receive,
-                  BullIcons.arrowDownward,
-                  () => _open(owner, account, _AccountAction.receive),
-                ),
-              ),
-              const Gap(BullSpacing.xxs),
-              Expanded(
-                child: _paymentButton(
-                  l10n.send,
-                  BullIcons.arrowUpward,
-                  () => _open(owner, account, _AccountAction.send),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullTopBar(
-              title: l10n.title,
-              onBack: () => Navigator.pop(context),
-              actionIcon: BullIcons.settings,
-              actionTooltip: l10n.walletArkSettings,
-              onAction: () => _open(owner, account, _AccountAction.settings),
-            ),
-            Expanded(
-              // Pull-to-refresh, as on the app's wallets; the named semantics
-              // action keeps refresh reachable without the gesture.
-              child: Semantics(
-                customSemanticsActions: {
-                  CustomSemanticsAction(label: l10n.refresh): () =>
-                      unawaited(_refresh(owner, account)),
-                },
-                child: BullRefreshIndicator(
-                  onRefresh: () => _refresh(owner, account),
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: BullSpacing.sm),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (snapshot != null) _hero(context, snapshot, account),
-                        const Gap(BullSpacing.xs),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BullSpacing.md,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ?_qualifier(context, state, snapshot),
-                              // A failed refresh keeps the data shown; the
-                              // note above says when it is only the last one.
-                              // No data at all: the app's error state.
-                              if (snapshot == null && state is! ArkLoading)
-                                BullErrorState(
-                                  message: l10n.unavailable,
-                                  retryLabel: l10n.tryAgain,
-                                  onRetry: () => unawaited(owner.refresh()),
-                                ),
-                              if (snapshot != null) ...[
-                                ArkAttention(
-                                  snapshot: snapshot,
-                                  enabled: widget.enabled,
-                                  onOpen: () => _open(
-                                    owner,
-                                    account,
-                                    _AccountAction.vtxos,
-                                  ),
-                                ),
-                                const Gap(BullSpacing.md),
-                                // Like the app's wallets: unsettled funds show
-                                // as Pending in the list, not in a frame.
-                                ArkActivityList(movements: snapshot.movements),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _hero(
-    BuildContext context,
-    ArkSnapshot snapshot,
-    ArkAccountId account,
-  ) {
-    final spendable = snapshot.spendable;
-    final price = widget.displayData?.account == account
-        ? widget.displayData?.price
-        : null;
-    final background = widget.walletBackground;
-    // Same card as the app's Secure Bitcoin wallet: full width, its artwork
-    // behind the balance, and its orange bottom edge.
-    return Container(
-      key: const ValueKey('ark-wallet-balance'),
-      height: 185,
-      decoration: BoxDecoration(
-        color: context.bull.secondaryFixed,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-        border: Border(
-          bottom: BorderSide(color: context.bull.onTertiary, width: 9),
-        ),
-      ),
-      child: Stack(
-        children: [
-          if (background != null)
-            Positioned.fill(child: ExcludeSemantics(child: background)),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BullText(
-                  formatArkObservedSats(context, spendable),
-                  role: BullTextRole.headline,
-                  color: context.bull.onPrimary,
-                  textAlign: TextAlign.center,
-                ),
-                if (spendable != null) ...[
-                  const Gap(BullSpacing.sm),
-                  ArkFiatAmount(
-                    amount: spendable,
-                    price: price,
-                    color: context.bull.onPrimary,
-                    chip: true,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Says when the figures are loading or may be out of date; refresh itself
-  // is pull-to-refresh plus a named semantics action, as on the app's wallets.
-  Widget? _qualifier(
-    BuildContext context,
-    ArkViewState state,
-    ArkSnapshot? snapshot,
-  ) {
-    final l10n = context.loc;
     final qualifier = state is ArkLoading
         ? l10n.loading
         : snapshot != null &&
@@ -287,23 +122,57 @@ class _ArkAccountScreenState extends State<ArkAccountScreen> {
                       state.failure is! ArkOperationBusyFailure))
         ? l10n.stale
         : null;
-    if (qualifier == null) return null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-      child: BullText(
-        qualifier,
-        role: BullTextRole.caption,
-        color: context.bull.textMuted,
-        textAlign: TextAlign.center,
+    final spendable = snapshot?.spendable;
+    final price = widget.displayData?.account == account
+        ? widget.displayData?.price
+        : null;
+    final attention = snapshot == null
+        ? null
+        : switch (snapshot.renewal) {
+            ArkRenewalStatus.due ||
+            ArkRenewalStatus.failed => l10n.renewalWarning,
+            _ =>
+              !widget.enabled && snapshot.hasFundsOrObligations
+                  ? l10n.offFunded
+                  : null,
+          };
+    return ArkAccountView(
+      data: ArkAccountData(
+        enabled: widget.enabled,
+        hasSnapshot: snapshot != null,
+        loading: state is ArkLoading,
+        balance: formatArkObservedSats(context, spendable),
+        qualifier: qualifier,
+        attention: attention,
       ),
+      copy: ArkAccountCopy(
+        receive: l10n.receive,
+        send: l10n.send,
+        title: l10n.title,
+        walletArkSettings: l10n.walletArkSettings,
+        refresh: l10n.refresh,
+        unavailable: l10n.unavailable,
+        tryAgain: l10n.tryAgain,
+      ),
+      walletBackground: widget.walletBackground,
+      fiat: spendable == null
+          ? null
+          : ArkFiatAmount(
+              amount: spendable,
+              price: price,
+              color: context.bull.onPrimary,
+              chip: true,
+            ),
+      activity: snapshot == null
+          ? null
+          : ArkActivityList(movements: snapshot.movements),
+      onBack: () => Navigator.pop(context),
+      onSend: () => _open(owner, account, _AccountAction.send),
+      onReceive: () => _open(owner, account, _AccountAction.receive),
+      onSettings: () => _open(owner, account, _AccountAction.settings),
+      onVtxos: () => _open(owner, account, _AccountAction.vtxos),
+      onRefresh: () => _refresh(owner, account),
+      onRetry: () => unawaited(owner.refresh()),
     );
   }
-
-  Widget _paymentButton(String label, IconData icon, VoidCallback onPressed) =>
-      BullButton.secondary(
-        label: label,
-        iconData: icon,
-        iconFirst: true,
-        onPressed: widget.enabled ? onPressed : null,
-      );
 }

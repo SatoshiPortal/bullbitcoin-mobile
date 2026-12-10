@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:primitives/primitives.dart' show Sats;
+import 'package:bull_ui/pages.dart';
 
 import '../domain/ark_board_preparation.dart';
 import '../domain/ark_display_data_port.dart';
@@ -12,7 +12,6 @@ import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_operation_status_l10n.dart';
 import 'ark_amount.dart';
-import 'ark_review.dart';
 import 'ark_board_amount_screen.dart';
 import 'ark_payment_progress_policy.dart';
 import 'ark_payment_views.dart';
@@ -198,63 +197,49 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
     ArkBoardCubit owner,
     ArkBoardReviewed reviewed, {
     bool busy = false,
-  }) => _ArkBoardFrame(
-    onBack: () => Navigator.pop(context),
-    busy: busy,
-    body: _ArkBoardReview(
-      confirmIcon: widget.confirmIcon,
-      preparation: reviewed.preparation,
-      displayData: widget.displayData?.account == owner.config.id
-          ? widget.displayData
-          : null,
-    ),
-    action: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Like the app's confirm screens: why it was refused, in red, right
-        // above the button. Nothing was signed, so the user may try again.
-        if (reviewed.failure case final failure? when !busy)
-          Padding(
-            padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-            child: Semantics(
-              liveRegion: true,
-              child: BullText(
-                failure.toTranslated(context),
-                role: BullTextRole.body,
-                fontWeight: FontWeight.w500,
-                color: context.bull.error,
-                textAlign: TextAlign.center,
-                maxLines: 5,
-              ),
-            ),
-          ),
-        BullButton.primary(
-          // An expired review is priced again by the same button.
-          label: reviewed.failure is ArkReviewExpiredFailure && !busy
-              ? arkLocalizationsOf(context).retry
-              : arkLocalizationsOf(context).confirm,
-          height: 56,
-          onPressed: busy || _animations == null
-              ? null
-              : () {
-                  if (_current(owner, reviewed)) {
-                    final submission = owner.confirm();
-                    if (owner.state is ArkBoardBusy &&
-                        reviewed.failure is! ArkReviewExpiredFailure) {
-                      setState(() {
-                        _transitionId = reviewed.preparation.operationId;
-                        _showTransition = _animations == true;
-                        _showDetails = false;
-                      });
-                    }
-                    unawaited(submission);
-                  }
-                },
+  }) {
+    final l10n = arkLocalizationsOf(context);
+    final p = reviewed.preparation;
+    return ArkBoardView(
+      data: ArkBoardData(
+        title: l10n.boardToArk,
+        busy: busy,
+        review: ArkBoardReviewData(
+          title: l10n.boardConfirmTitle,
+          amount: formatArkSats(context, p.fundingAmount),
+          confirm: reviewed.failure is ArkReviewExpiredFailure && !busy
+              ? l10n.retry
+              : l10n.confirm,
+          failure: reviewed.failure?.toTranslated(context),
         ),
-      ],
-    ),
-  );
+      ),
+      facts: boardFacts(
+        context,
+        p,
+        widget.displayData?.account == owner.config.id
+            ? widget.displayData
+            : null,
+      ),
+      icon: widget.confirmIcon,
+      onBack: () => Navigator.pop(context),
+      onConfirm: busy || _animations == null
+          ? null
+          : () {
+              if (_current(owner, reviewed)) {
+                final submission = owner.confirm();
+                if (owner.state is ArkBoardBusy &&
+                    reviewed.failure is! ArkReviewExpiredFailure) {
+                  setState(() {
+                    _transitionId = reviewed.preparation.operationId;
+                    _showTransition = _animations == true;
+                    _showDetails = false;
+                  });
+                }
+                unawaited(submission);
+              }
+            },
+    );
+  }
 
   /// Like the app's other completed flows: a success check and what
   /// reaches Ark. The Board stays listed in Ark's activity.
@@ -432,14 +417,16 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
       case (ArkBoardPending(), final ArkBoardEditing editing):
         return _amount(owner, editing, busy: true);
       case (ArkBoardBusy() || ArkBoardPending(), _):
-        return _ArkBoardFrame(
-          onBack: () => Navigator.pop(context),
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [const BullLoader.large()],
-            ),
+        return ArkBoardView(
+          data: ArkBoardData(
+            title: arkLocalizationsOf(context).boardToArk,
+            busy: false,
+            review: null,
           ),
+          facts: const [],
+          icon: null,
+          onBack: () => Navigator.pop(context),
+          onConfirm: null,
         );
       case (final ArkBoardReviewed reviewed, _):
         return _review(owner, reviewed);
@@ -461,71 +448,6 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
 }
 
 /// Top bar, scrollable body and pinned bottom action shared by Board steps.
-class _ArkBoardFrame extends StatelessWidget {
-  final VoidCallback onBack;
-  final Widget body;
-  final Widget? action;
-  final bool busy;
-
-  const _ArkBoardFrame({
-    required this.onBack,
-    required this.body,
-    this.action,
-    this.busy = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final bottom = action;
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      bottomNavigationBar: bottom == null
-          ? null
-          : SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.lg,
-                  BullSpacing.sm,
-                  BullSpacing.lg,
-                  BullSpacing.lg,
-                ),
-                child: bottom,
-              ),
-            ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                top: BullSpacing.lg,
-                bottom: BullSpacing.sm,
-              ),
-              child: BullTopBar(
-                title: l10n.boardToArk,
-                titleWidget: BullText(
-                  l10n.boardToArk,
-                  role: BullTextRole.subtitle,
-                ),
-                onBack: onBack,
-              ),
-            ),
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: busy,
-              backgroundColor: context.bull.background,
-              foregroundColor: context.bull.primary,
-            ),
-            Expanded(child: body),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// The facts of a Board, as its review and its details both show them.
 List<Widget> boardFacts(
   BuildContext context,
@@ -570,45 +492,4 @@ List<Widget> boardFacts(
       value: formatArkSats(context, p.net),
     ),
   ];
-}
-
-/// The durable funding review, as the app's send confirmation: its header,
-/// then the facts between thin lines, each fee on its own row.
-class _ArkBoardReview extends StatelessWidget {
-  final ArkBoardPreparation preparation;
-  final ArkDisplayData? displayData;
-  final Widget? confirmIcon;
-
-  const _ArkBoardReview({
-    required this.preparation,
-    this.displayData,
-    this.confirmIcon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final p = preparation;
-    String sats(Sats amount) => formatArkSats(context, amount);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.md,
-        BullSpacing.lg,
-        BullSpacing.md,
-        BullSpacing.lg,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ArkReviewHeader(
-            title: l10n.boardConfirmTitle,
-            amount: sats(p.fundingAmount),
-            icon: confirmIcon,
-          ),
-          const Gap(BullSpacing.xl),
-          ArkReviewFacts(children: boardFacts(context, p, displayData)),
-        ],
-      ),
-    );
-  }
 }

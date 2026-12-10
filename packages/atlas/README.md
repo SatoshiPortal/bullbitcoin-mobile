@@ -112,10 +112,11 @@ viewer could not frame them:
   `ExchangeKycHost`) and cannot render off-device.
 - **Signers** — `/ledger-*` and `/bitbox-*` drive a paired hardware device; no
   design exists and there is nothing to frame without hardware.
-- **Flow shells and conditional routes** — the exchange flow routes, the Ark
-  host routes (mounted only for an admitted regtest profile), `views`,
+- **Flow shells and conditional routes** — the exchange flow routes, `views`,
   `data-backup`, `recoverbull-flows`, `show-psbt` and the
   host-supplied support chat are listed as `placeholder` with the reason.
+
+The Ark host frames use fixture observations for an admitted Regtest profile. The app still enforces profile and route admission. In particular, `/ark/claim-recovery` frames the unavailable screen the mounted route actually serves, not the separate signed-claim recovery builder.
 
 `packages/atlas` itself is untouched by the scan for the same reason: it
 describes the app's table, and its own routes are not the app's.

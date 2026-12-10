@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 
 import '../domain/ark_display_data_port.dart';
 import '../presentation/ark_failure_l10n.dart';
@@ -161,161 +162,86 @@ class _ArkOperationReviewScreenState extends State<ArkOperationReviewScreen> {
     final owner = widget.cubit;
     final account = owner.account;
     final state = owner.state;
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                top: BullSpacing.lg,
-                bottom: BullSpacing.sm,
-              ),
-              child: BullTopBar(
-                title: _payment(owner) ? l10n.send : l10n.review,
-                titleWidget: BullText(
-                  _payment(owner) ? l10n.send : l10n.review,
-                  role: BullTextRole.subtitle,
-                ),
-                onBack: () => Navigator.pop(context),
-              ),
+    final reviewed =
+        state is ArkOperationReview && state.quote.account == account
+        ? state
+        : null;
+    final failed = state is ArkOperationFailed ? state : null;
+    final payment =
+        reviewed != null &&
+        _payment(owner) &&
+        reviewed.quote.kind == ArkOperationKind.payment;
+    return ArkOperationReviewView(
+      data: ArkOperationReviewData(
+        loading:
+            state is ArkOperationLoading || state is ArkOperationSubmitting,
+        unavailable: state is ArkOperationReview && reviewed == null,
+        failure: failed?.failure.toTranslated(context),
+        canConfirm: reviewed != null && _hasReviewFacts(owner, reviewed.quote),
+        rows: [
+          if (reviewed != null && !payment) ...[
+            ArkInformationRowData(
+              label: l10n.amount,
+              displayValue: reviewed.quote.amount.value.toString(),
             ),
-            Expanded(
-              // Loading or submitting: Bull's cubes in the middle.
-              child:
-                  state is ArkOperationLoading ||
-                      state is ArkOperationSubmitting
-                  ? const Center(child: BullLoader.large())
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BullSpacing.md,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (state case final ArkOperationFailed failed) ...[
-                            // Refused: why, in red, as the app shows it.
-                            BullText(
-                              failed.failure.toTranslated(context),
-                              role: BullTextRole.body,
-                              fontWeight: FontWeight.w500,
-                              color: context.bull.error,
-                              textAlign: TextAlign.center,
-                              maxLines: 5,
-                            ),
-                            _button(
-                              context,
-                              l10n.review,
-                              () => _retry(owner, account, failed),
-                            ),
-                          ],
-                          if (state case final ArkOperationReview reviewed) ...[
-                            if (reviewed.quote.account != account)
-                              BullText(
-                                l10n.unavailable,
-                                role: BullTextRole.body,
-                                fontWeight: FontWeight.w500,
-                                color: context.bull.error,
-                                textAlign: TextAlign.center,
-                              ),
-                            if (reviewed.quote.account == account &&
-                                _payment(owner) &&
-                                reviewed.quote.kind == ArkOperationKind.payment)
-                              ..._paymentReview(context, owner, reviewed.quote),
-                            if (reviewed.quote.account == account &&
-                                !(_payment(owner) &&
-                                    reviewed.quote.kind ==
-                                        ArkOperationKind.payment)) ...[
-                              if (_hasReviewFacts(owner, reviewed.quote))
-                                _quoteHero(context, owner, reviewed.quote),
-                              BullDetailsTable(
-                                items: [
-                                  BullDetailsTableItem(
-                                    label: l10n.amount,
-                                    displayValue: reviewed.quote.amount.value
-                                        .toString(),
-                                  ),
-                                  BullDetailsTableItem(
-                                    label: _exitProgress(owner, reviewed.quote)
-                                        ? l10n.exitProgressEstimatedFee
-                                        : l10n.feeInSats,
-                                    displayValue: reviewed.quote.fee.value
-                                        .toString(),
-                                  ),
-                                  if (_exitProgress(owner, reviewed.quote) ||
-                                      owner.request
-                                          is ArkEmergencyExitQuoteRequest) ...[
-                                    BullDetailsTableItem(
-                                      label: l10n.exitProgressFeeRate,
-                                      displayValue:
-                                          reviewed.quote.feeRate?.satsPerVbyte
-                                              .toString() ??
-                                          l10n.unknown,
-                                    ),
-                                    BullDetailsTableItem(
-                                      label: l10n.exitProgressReserveExposure,
-                                      displayValue:
-                                          reviewed
-                                              .quote
-                                              .confirmedReserveExposure
-                                              ?.value
-                                              .toString() ??
-                                          l10n.unknown,
-                                    ),
-                                  ],
-                                  if (reviewed.quote.maxClaimFee
-                                      case final maximum?)
-                                    BullDetailsTableItem(
-                                      label: l10n.exitMaximumClaimFee,
-                                      displayValue: maximum.value.toString(),
-                                    ),
-                                  BullDetailsTableItem(
-                                    label: l10n.netInSats,
-                                    displayValue: reviewed.quote.net.value
-                                        .toString(),
-                                  ),
-                                  if (reviewed.quote.destination
-                                      case final destination?)
-                                    BullDetailsTableItem(
-                                      label: l10n.destination,
-                                      displayValue: destination,
-                                    ),
-                                  for (final id in reviewed.quote.selectedIds)
-                                    BullDetailsTableItem(
-                                      label: l10n.id,
-                                      displayValue: id,
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ],
-                          // Sent or unclear: the screen is closing.
-                          const Gap(BullSpacing.md),
-                        ],
-                      ),
-                    ),
+            ArkInformationRowData(
+              label: _exitProgress(owner, reviewed.quote)
+                  ? l10n.exitProgressEstimatedFee
+                  : l10n.feeInSats,
+              displayValue: reviewed.quote.fee.value.toString(),
             ),
-            if (state case final ArkOperationReview reviewed)
-              if (reviewed.quote.account == account)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    BullSpacing.md,
-                    BullSpacing.sm,
-                    BullSpacing.md,
-                    BullSpacing.lg,
-                  ),
-                  child: _button(
-                    context,
-                    l10n.confirm,
-                    () => _confirm(owner, account, reviewed),
-                    primary: true,
-                    disabled: !_hasReviewFacts(owner, reviewed.quote),
-                  ),
-                ),
+            if (_exitProgress(owner, reviewed.quote) ||
+                owner.request is ArkEmergencyExitQuoteRequest) ...[
+              ArkInformationRowData(
+                label: l10n.exitProgressFeeRate,
+                displayValue:
+                    reviewed.quote.feeRate?.satsPerVbyte.toString() ??
+                    l10n.unknown,
+              ),
+              ArkInformationRowData(
+                label: l10n.exitProgressReserveExposure,
+                displayValue:
+                    reviewed.quote.confirmedReserveExposure?.value.toString() ??
+                    l10n.unknown,
+              ),
+            ],
+            if (reviewed.quote.maxClaimFee case final maximum?)
+              ArkInformationRowData(
+                label: l10n.exitMaximumClaimFee,
+                displayValue: maximum.value.toString(),
+              ),
+            ArkInformationRowData(
+              label: l10n.netInSats,
+              displayValue: reviewed.quote.net.value.toString(),
+            ),
+            if (reviewed.quote.destination case final destination?)
+              ArkInformationRowData(
+                label: l10n.destination,
+                displayValue: destination,
+              ),
+            for (final id in reviewed.quote.selectedIds)
+              ArkInformationRowData(label: l10n.id, displayValue: id),
           ],
-        ),
+        ],
       ),
+      copy: ArkOperationReviewCopy(
+        confirm: l10n.confirm,
+        title: _payment(owner) ? l10n.send : l10n.review,
+        review: l10n.review,
+        unavailable: l10n.unavailable,
+      ),
+      header: [
+        if (reviewed != null)
+          if (payment)
+            ..._paymentReview(context, owner, reviewed.quote)
+          else if (_hasReviewFacts(owner, reviewed.quote))
+            _quoteHero(context, owner, reviewed.quote),
+      ],
+      onBack: () => Navigator.pop(context),
+      onRetry: failed == null ? null : () => _retry(owner, account, failed),
+      onConfirm: reviewed == null
+          ? null
+          : () => _confirm(owner, account, reviewed),
     );
   }
 
@@ -449,21 +375,4 @@ class _ArkOperationReviewScreenState extends State<ArkOperationReviewScreen> {
       ),
     ];
   }
-
-  Widget _button(
-    BuildContext context,
-    String label,
-    VoidCallback action, {
-    bool primary = false,
-    bool disabled = false,
-  }) => Padding(
-    padding: const EdgeInsets.only(top: BullSpacing.md),
-    child: BullButton.big(
-      label: label,
-      onPressed: action,
-      disabled: disabled,
-      bgColor: primary ? context.bull.inverseSurface : context.bull.surface,
-      textColor: primary ? context.bull.surface : context.bull.text,
-    ),
-  );
 }

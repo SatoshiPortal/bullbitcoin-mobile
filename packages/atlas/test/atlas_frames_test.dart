@@ -104,6 +104,18 @@ void main() {
   // What each page frame must put in the phone, so a frame that renders an
   // empty box still fails.
   final framedPage = <String, Type>{
+    'ark-root': ArkSettingsView,
+    'ark-account': ArkAccountView,
+    'ark-board': ArkBoardAmountView,
+    'ark-claim-recovery': ArkUnavailableView,
+    'ark-exit-request': ArkExitRequestView,
+    'ark-exits': ArkExitsView,
+    'ark-info': ArkInformationView,
+    'ark-pay': ArkPaymentView,
+    'ark-receive': ArkReceiveView,
+    'ark-review': ArkOperationReviewView,
+    'ark-unavailable': ArkUnavailableView,
+    'ark-vtxos': ArkVtxosView,
     'accounts-coins': CoinsView,
     'accounts-wallet': WalletDetailView,
     'activity-list': TransactionHistoryView,
@@ -211,6 +223,9 @@ void main() {
       expect(page, isNotNull, reason: '$id has no page to assert');
       if (page == null) return;
       expect(find.byType(page), findsOneWidget);
+      if (id.startsWith('ark-')) {
+        expect(_location(tester), entryOf(id).path);
+      }
       if (id.startsWith('import-')) {
         expect(_location(tester), entryOf(id).path);
       }
@@ -231,6 +246,39 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('Ark settings links to the wallet and its receive page', (
+    tester,
+  ) async {
+    final root = entryOf('ark-root');
+    await pumpFrame(tester, frameOf(root.id)(root));
+    await tester.tap(find.text('Ark wallet'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/ark/account');
+    expect(find.byType(ArkAccountView), findsOneWidget);
+
+    await tester.tap(find.text('Receive'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/ark/receive');
+    expect(find.byType(ArkReceiveView), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/ark/account');
+  });
+
+  testWidgets('claim recovery shows the mounted unavailable screen', (
+    tester,
+  ) async {
+    final entry = entryOf('ark-claim-recovery');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    expect(
+      find.text('This Ark action is unavailable in this build.'),
+      findsOne,
+    );
+    expect(find.byType(ArkClaimRecoveryView), findsNothing);
+    expect(_location(tester), entry.path);
+  });
 
   const backupToolFixtures = {
     'backup-settings': 'Money backup',
@@ -1161,7 +1209,7 @@ void main() {
     });
   }
 
-  testWidgets('Ark reports an unframed destination from wallet settings', (
+  testWidgets('wallet settings opens Ark and Back restores wallet settings', (
     tester,
   ) async {
     const source = 'settings-wallet';
@@ -1170,9 +1218,9 @@ void main() {
     await tester.ensureVisible(link);
     await tester.tap(link);
     await tester.pumpAndSettle();
-    expect(find.text('Not framed by the atlas'), findsOneWidget);
-    expect(find.text(entryOf('ark-root').path ?? ''), findsOneWidget);
-    await tester.tap(find.text('Back'));
+    expect(find.byType(ArkSettingsView), findsOneWidget);
+    expect(_location(tester), entryOf('ark-root').path);
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf(source).path);
   });
