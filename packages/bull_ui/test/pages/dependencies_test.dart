@@ -47,8 +47,11 @@ void main() {
       isTrue,
       reason: 'Run this test from packages/bull_ui.',
     );
+    // A member exists when it declares itself: an empty directory left behind
+    // by a checkout or a stale `.dart_tool` is not the member coming back.
     expect(
-      Directory(p.join(packageRoot, '..', 'bull_pages')).existsSync(),
+      File(p.join(packageRoot, '..', 'bull_pages', 'pubspec.yaml'))
+          .existsSync(),
       isFalse,
       reason:
           'A page is bull_ui presentation: one home, one barrel '
