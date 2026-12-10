@@ -36,7 +36,7 @@ import 'package:address_view/payment_destination.dart'
     show FullScreenScannerPage;
 import 'package:swaps/swaps.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:send/src/send_localizations.dart';
 import 'package:send/src/payment/presentation/onchain_send_labels_l10n.dart';
 import 'package:satoshifier/payment_request.dart'

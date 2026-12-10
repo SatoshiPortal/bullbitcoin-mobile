@@ -18,7 +18,7 @@ import 'atlas_frames_web.dart'
 ///   real frames from `atlas_frames_io.dart`; a frame may import a feature
 ///   package and, through it, native plugins (drift, sqlite, ...);
 /// * the web build attaches the frames from `atlas_frames_web.dart`, which may
-///   only reach `bull_pages` and what it depends on, so the whole atlas
+///   only reach `bull_ui` and what it depends on, so the whole atlas
 ///   compiles and publishes as static HTML. `test/atlas_tiers_test.dart` keeps
 ///   that boundary.
 final Map<String, AtlasFrameBuilder> atlasFrames = impl.atlasFrames;

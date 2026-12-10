@@ -4,7 +4,7 @@ import 'package:atlas/frames/atlas_frame.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

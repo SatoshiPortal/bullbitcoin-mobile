@@ -5,9 +5,9 @@ import 'package:atlas/frames/pages/pin_unlock_frame.dart';
 import 'package:atlas/frames/pages/send_payment_frame.dart';
 import 'package:atlas/frames/pages/settings_hub_frame.dart';
 
-/// The frames that come from `bull_pages`, keyed by manifest id.
+/// The frames that come from `bull_ui` pages, keyed by manifest id.
 ///
-/// A page in `bull_pages` is presentational and web-compilable, so both tiers
+/// A `bull_ui` page is presentational and web-compilable, so both tiers
 /// attach the same builder: it renders on the desktop and in the browser, and
 /// attaching it once is what keeps the two builds showing the same screen.
 ///

@@ -1,4 +1,4 @@
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

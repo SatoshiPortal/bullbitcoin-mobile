@@ -11,12 +11,11 @@ import '../tool/atlas_paths.dart';
 ///
 /// The web build publishes the whole atlas as static HTML, so everything it
 /// reaches has to compile for the browser: the SDK, the design system, and
-/// `bull_pages` — the presentational pages the app and the atlas share.
+/// `bull_ui/pages.dart` — the presentational pages the app and the atlas share.
 /// An app feature package reaches drift, sqlite3, OS secure storage or the Rust
 /// bridge, none of which the browser has; those frames are attached in
 /// `atlas_frames_io.dart` instead.
 const Set<String> _webTierPackages = {
-  'bull_pages',
   'bull_ui',
   'flutter',
   'go_router',
@@ -124,7 +123,7 @@ void main() {
     expect(
       closure,
       contains('lib/frames/pages/atlas_pages.dart'),
-      reason: 'The web tier renders the shared bull_pages frames',
+      reason: 'The web tier renders the shared bull_ui pages',
     );
     expect(
       closure,

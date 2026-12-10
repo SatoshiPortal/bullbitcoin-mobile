@@ -14,7 +14,6 @@ dependencies:
   bull_ark:
   bitcoin_base: ^7.0.0
   bull_logger:
-  bull_pages:
   bull_payjoin:
   bull_pricer:
   bull_ui:

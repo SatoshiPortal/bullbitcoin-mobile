@@ -176,7 +176,7 @@ behind an "Enable accessibility" placeholder. A published atlas that only
 answers screenshots is useless to an agent driving it by name, so
 `lib/main.dart` enables the tree at startup
 (`SemanticsBinding.instance.ensureSemantics()`, a handle never disposed). The
-tree then names what the framed page names — `bull_ui` and `bull_pages` carry
+tree then names what the framed page names — `bull_ui` carries
 the labels — so an accessibility snapshot of the built web page exposes the
 page's controls instead of an empty document.
 
@@ -189,8 +189,8 @@ one of two implementations with
 `import 'atlas_frames_web.dart' if (dart.library.io) 'atlas_frames_io.dart'`:
 
 - **Web tier** (`atlas_frames_web.dart`, the default branch): the frames of
-  `lib/frames/pages/atlas_pages.dart`, which are pages from `bull_pages` and
-  therefore compile for the browser, and `atlasHasDesktopFrames = false`. It
+  `lib/frames/pages/atlas_pages.dart`, which are `bull_ui` pages from
+  `package:bull_ui/pages.dart` and therefore compile for the browser, and `atlasHasDesktopFrames = false`. It
   imports no app feature package, so the entrypoint, the manifest registry, the
   flow rail, the entry list, the phone frame, the page frames and the
   placeholders compile to static HTML and can be published in the
@@ -205,7 +205,7 @@ one of two implementations with
 `make atlas-web` builds the web tier into `packages/atlas/build/web`; it is
 deliberately not wired into CI yet. `test/atlas_tiers_test.dart` walks the web
 closure from `lib/main.dart` with `package:analyzer` and fails on any package
-outside the web allowlist (`flutter`, `atlas`, `bull_ui`, `bull_pages`,
+outside the web allowlist (`flutter`, `atlas`, `bull_ui`,
 `go_router`, `material_ui`), so a frame that needs an app feature can only be
 attached in the desktop file.
 
@@ -224,13 +224,13 @@ A frame is one builder in a map plus the widget it builds:
 
 1. Write the widget under `packages/atlas/lib/frames/<flow>/`. A frame that
    needs an app feature goes there and is attached on the desktop tier only; a
-   page from `bull_pages` goes under `lib/frames/pages/` and both tiers attach
+   `bull_ui` page goes under `lib/frames/pages/` and both tiers attach
    it. Either way it must build from fixtures alone: no `GetIt` locator, no
    bootstrap, no network. `wallet_home` is the reference — it constructs
    `OverviewHomeController` with fake ports and a nested router so the screen's
    `GoRouter` lookups resolve.
 2. Register it by manifest id in
-   `packages/atlas/lib/frames/pages/atlas_pages.dart` (a `bull_pages` page) or
+   `packages/atlas/lib/frames/pages/atlas_pages.dart` (a `bull_ui` page) or
    in `packages/atlas/lib/frames/atlas_frames_io.dart` (anything that imports
    an app feature) — never in `atlas_frames_web.dart`, which must stay free of
    feature imports.

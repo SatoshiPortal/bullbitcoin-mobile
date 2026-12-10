@@ -2,15 +2,14 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:yaml/yaml.dart';
 
 /// The packages a page may depend on.
 ///
-/// Every one of them compiles for the browser, which is the whole point of this
-/// package: `packages/atlas` renders these pages on the web build, and the
-/// atlas itself may only import this package, `bull_ui`, `primitives`,
-/// `material_ui` and `go_router`. Adding a dependency here is adding one to the
-/// web build, so it is a deliberate decision, not a convenience.
+/// `lib/pages/` is the tier the app and the dev atlas render from the same
+/// source, and the atlas compiles it for the browser. Every package here
+/// compiles for the web, so adding one is a decision about the web build rather
+/// than a convenience. This guard sees direct directives only; the real
+/// guarantee is the atlas web build (`make atlas-web`), which CI runs.
 const Set<String> _allowedPackages = {
   'flutter',
   'flutter_localizations',
@@ -40,50 +39,33 @@ final _directive = RegExp(
 void main() {
   // `flutter test` runs with the package root as the working directory.
   final packageRoot = Directory.current.path;
-  final pubspecFile = File(p.join(packageRoot, 'pubspec.yaml'));
+  final pagesRoot = p.join(packageRoot, 'lib', 'pages');
 
-  test('the workspace member and its runtime dependencies are in the allowlist', () {
+  test('the pages live inside the design system, not in their own member', () {
     expect(
-      pubspecFile.existsSync(),
+      Directory(pagesRoot).existsSync(),
       isTrue,
-      reason: 'Run this test from packages/bull_pages.',
+      reason: 'Run this test from packages/bull_ui.',
     );
-    final pubspec = loadYaml(pubspecFile.readAsStringSync()) as YamlMap;
-
-    expect(pubspec['name'], 'bull_pages');
     expect(
-      pubspec['resolution'],
-      'workspace',
+      Directory(p.join(packageRoot, '..', 'bull_pages')).existsSync(),
+      isFalse,
       reason:
-          'bull_pages resolves through the root pubspec.lock like every other '
-          'member; a standalone resolution would fork the dependency graph.',
+          'A page is bull_ui presentation: one home, one barrel '
+          '(package:bull_ui/pages.dart), one dependency set.',
     );
-
-    final dependencies = _keys(pubspec['dependencies']);
     expect(
-      dependencies.difference(_allowedPackages),
-      isEmpty,
-      reason:
-          'A page may only depend on ${_allowedPackages.join(', ')}. A native '
-          'dependency (drift, sqlite3, secure storage, the Rust bridge) breaks '
-          'the atlas web build and usually means business logic leaked into '
-          'the page: keep it in the owning feature.',
-    );
-
-    final devDependencies = _keys(pubspec['dev_dependencies']);
-    expect(
-      devDependencies,
-      contains('flutter_test'),
-      reason: 'Every page ships a widget test.',
+      File(p.join(packageRoot, 'lib', 'pages.dart')).existsSync(),
+      isTrue,
+      reason: 'Consumers import package:bull_ui/pages.dart, never lib/pages/.',
     );
   });
 
   test('no page imports a platform-only library or an unlisted package', () {
-    final lib = Directory(p.join(packageRoot, 'lib'));
-    expect(lib.existsSync(), isTrue, reason: 'packages/bull_pages/lib');
+    final pages = Directory(pagesRoot);
 
     final offenders = <String>[];
-    for (final file in lib.listSync(recursive: true).whereType<File>()) {
+    for (final file in pages.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final relative = p.relative(file.path, from: packageRoot);
       for (final match in _directive.allMatches(file.readAsStringSync())) {
@@ -96,7 +78,7 @@ void main() {
         }
         if (!uri.startsWith('package:')) continue;
         final name = uri.substring('package:'.length).split('/').first;
-        if (name == 'bull_pages') continue;
+        if (name == 'bull_ui') continue;
         if (!_allowedPackages.contains(name)) {
           offenders.add('$relative imports package:$name/...');
         }
@@ -114,7 +96,3 @@ void main() {
     );
   });
 }
-
-Set<String> _keys(Object? section) => section is YamlMap
-    ? section.keys.map((key) => key.toString()).toSet()
-    : <String>{};

@@ -10,7 +10,6 @@ environment:
 dependencies:
   bip39_mnemonic: ^4.1.0
   bull_logger:
-  bull_pages:
   bull_recoverbull:
   bull_ui:
   flutter:

@@ -6,7 +6,7 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Mounts a `bull_pages` page the way the app mounts its real route.
+/// Mounts a `bull_ui` page the way the app mounts its real route.
 ///
 /// A page is presentational, but the app still runs it under a `MaterialApp`
 /// that supplies the design system's theme and localizations, inside a

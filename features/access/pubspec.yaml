@@ -7,7 +7,6 @@ environment:
   flutter: "3.50.2"
 dependencies:
   bull_logger:
-  bull_pages:
   bull_ui:
   flutter:
     sdk: flutter

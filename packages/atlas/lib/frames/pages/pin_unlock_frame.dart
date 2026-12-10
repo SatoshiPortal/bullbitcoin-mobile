@@ -1,14 +1,14 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The app-unlock screen (`start-app-unlock`, route `/app-unlock`), as a real
 /// frame.
 ///
 /// Copy is the app's English text. The typed PIN lives in the frame, never in
-/// `bull_pages`: the page only takes the digits it draws and reports the keys
+/// `bull_ui` page: it only takes the digits it draws and reports the keys
 /// pressed. A submitted PIN unlocks into the wallet home.
 class PinUnlockFrame extends StatelessWidget {
   const PinUnlockFrame({required this.entry, super.key});

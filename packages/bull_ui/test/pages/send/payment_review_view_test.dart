@@ -1,4 +1,4 @@
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';

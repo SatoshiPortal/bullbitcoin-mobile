@@ -26,7 +26,6 @@ dependencies:
   bull_ark:
   bull_exchange:
   bull_logger:
-  bull_pages:
   bull_payjoin:
   bull_pricer:
   bull_reporting:

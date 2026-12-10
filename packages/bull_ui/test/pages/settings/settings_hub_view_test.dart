@@ -1,4 +1,4 @@
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

@@ -2,7 +2,7 @@ import 'package:onboarding/src/onboarding_l10n.dart';
 import 'package:onboarding/src/onboarding_navigation.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
 import 'package:onboarding/src/ui/widgets/onboarding_setup_scene.dart';
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

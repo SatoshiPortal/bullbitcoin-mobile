@@ -1,7 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_pages/bull_pages.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 /// The send flow's review step (`send-payment`, route `/send`), as a real
@@ -9,7 +9,7 @@ import 'package:bull_ui/bull_ui.dart';
 ///
 /// The route hosts the whole mono send flow; this frame renders the confirm
 /// step the flow lands on once an amount and a recipient are known, which is
-/// the screen `bull_pages` owns. Amounts, fee and total are fixture values.
+/// the screen the `bull_ui` page owns. Amounts, fee and total are fixture values.
 class SendPaymentFrame extends StatelessWidget {
   const SendPaymentFrame({required this.entry, super.key});
 
