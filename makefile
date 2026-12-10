@@ -1,4 +1,4 @@
-.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas-check atlas-registry atlas-run atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
+.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas-check atlas-registry atlas-run atlas-web atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
 
 fvm-check:
 	@echo "🔍 Checking FVM"
@@ -149,6 +149,17 @@ atlas-registry:
 atlas-run:
 	@echo "🗺️  Launching the app atlas (dev-only, no app bootstrap)"
 	@cd packages/atlas && fvm flutter run -d linux
+
+# The web build publishes the atlas structure — flows, entries, placeholders —
+# as static HTML, so the routing map can ship in the project documentation. The
+# real frames are desktop-only (see atlas-run): this build compiles the empty
+# frame map of lib/frames/atlas_frames_web.dart and reaches no app feature
+# package. Deliberately not wired into CI: a web build on every PR is not worth
+# it yet.
+atlas-web:
+	@echo "🗺️  Building the app atlas for web (structure only, no real frames)"
+	@cd packages/atlas && fvm flutter build web --release
+	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
 
 # The atlas tests guard cross-package state that the app's own unit tests do
 # not: the manifest against the app routing table, the committed registry

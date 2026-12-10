@@ -152,6 +152,7 @@ frame:
 
 ```sh
 make atlas-run          # cd packages/atlas && fvm flutter run -d linux
+make atlas-web          # cd packages/atlas && fvm flutter build web --release
 make atlas-registry     # fvm dart packages/atlas/tool/generate_registry.dart
 ```
 
@@ -168,6 +169,30 @@ right. The frame scales down with the window. A status dot colours each entry
 by its manifest `status`. The three panes assume a desktop-width window; the
 phone body keeps its 390x844 proportions whatever the window height.
 
+### Two tiers
+
+`lib/frames/atlas_frames.dart` is the public map. It picks one of two
+implementations with
+`import 'atlas_frames_web.dart' if (dart.library.io) 'atlas_frames_io.dart'`:
+
+- **Web tier** (`atlas_frames_web.dart`, the default branch): an empty map and
+  `atlasHasRealFrames = false`. It imports no app feature package, so the
+  entrypoint, the manifest registry, the flow rail, the entry list, the phone
+  frame and the placeholders compile to static HTML and can be published in
+  the documentation. A placeholder then adds one line —
+  `Real frames need the desktop build — make atlas-run.` — because the frame is
+  missing from this build, not from the atlas.
+- **Desktop tier** (`atlas_frames_io.dart`, `dart.library.io`): the real frames,
+  which may import a feature package and its native plugins (drift, sqlite,
+  platform channels). This is `make atlas-run`.
+
+`make atlas-web` builds the web tier into `packages/atlas/build/web`; it is
+deliberately not wired into CI yet. `test/atlas_tiers_test.dart` walks the web
+closure from `lib/main.dart` with `package:analyzer` and fails if it reaches a
+feature package (`overview`, `sync`, `swaps`, `swap_feature`, `silent`,
+`secrets`, `preferences`, `bitcoin_price`, `bb_mobile`), so a real frame can
+only be attached in the desktop file.
+
 ### The registry
 
 The viewer cannot parse YAML at runtime, so `make atlas-registry` writes
@@ -183,16 +208,19 @@ in-process and fails on a stale registry; there is nothing to skip.
    from fixtures alone: no `GetIt` locator, no bootstrap, no network.
    `wallet_home` is the reference — it constructs `OverviewHomeController` with
    fake ports and a nested router so the screen's `GoRouter` lookups resolve.
-2. Register it by manifest id in `packages/atlas/lib/frames/atlas_frames.dart`.
+2. Register it by manifest id in
+   `packages/atlas/lib/frames/atlas_frames_io.dart` — never in
+   `atlas_frames_web.dart`, which must stay free of feature imports.
 3. Keep the existing copy strings in the fixture file, not in the viewer.
 
 Entries missing from that map render the placeholder card, which repeats the
 manifest record and the sentence stored in
 `AtlasPlaceholderCard.pendingCopy`
-(`packages/atlas/lib/viewer/atlas_entry_cards.dart`).
-An entry whose `status` is `excluded` never uses the placeholder: it renders
-`AtlasExcludedCard` with its `note` and the error colour, because an exclusion
-is a decision with a reason.
+(`packages/atlas/lib/viewer/atlas_entry_cards.dart`). On the web build the card
+adds `AtlasPlaceholderCard.desktopHintCopy`, the line pointing at
+`make atlas-run`. An entry whose `status` is `excluded` never uses the
+placeholder: it renders `AtlasExcludedCard` with its `note` and the error
+colour, because an exclusion is a decision with a reason.
 
 Today one entry has a real frame (`home-wallet`, `OverviewHomeScreen`); every
 other entry is a placeholder or excluded entry with its manifest note.
