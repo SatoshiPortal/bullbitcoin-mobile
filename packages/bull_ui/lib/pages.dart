@@ -228,6 +228,14 @@ export 'pages/send/consolidation_view.dart'
         ConsolidationViewStatus;
 export 'pages/send/payment_review_view.dart' show PaymentReviewView;
 export 'pages/signers/show_psbt_view.dart' show ShowPsbtData, ShowPsbtView;
+export 'pages/signers/bitbox_action_view.dart' show BitBoxActionView;
+export 'pages/signers/ledger_action_view.dart' show LedgerActionView;
+export 'pages/signers/signer_action_layout.dart'
+    show
+        SignerActionControl,
+        SignerActionCopy,
+        SignerWalletType,
+        SignerWalletTypeSheet;
 export 'pages/send/replace_by_fee_view.dart'
     show ReplaceByFeeOptionsData, ReplaceByFeeView;
 export 'pages/settings/log_settings_view.dart'

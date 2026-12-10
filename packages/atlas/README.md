@@ -110,11 +110,11 @@ viewer could not frame them:
 - **Exchange webviews** — `/settings/exchange-security` and `/exchange/kyc`
   render host-supplied web content (`_SecurityWebViewScreen`,
   `ExchangeKycHost`) and cannot render off-device.
-- **Signers** — `/ledger-*` and `/bitbox-*` drive a paired hardware device; no
-  design exists and there is nothing to frame without hardware.
 - **Flow shells and conditional routes** — the exchange flow routes, `views`,
   `data-backup`, `recoverbull-flows`, `show-psbt` and the
   host-supplied support chat are listed as `placeholder` with the reason.
+
+The signer frames for `/ledger-*` and `/bitbox-*` use selectable fixture observations of the app pages. The connect action is unavailable in the atlas: no device is paired and no signing, NFC, Bluetooth or USB operation is performed.
 
 The Ark host frames use fixture observations for an admitted Regtest profile. The app still enforces profile and route admission. In particular, `/ark/claim-recovery` frames the unavailable screen the mounted route actually serves, not the separate signed-claim recovery builder.
 

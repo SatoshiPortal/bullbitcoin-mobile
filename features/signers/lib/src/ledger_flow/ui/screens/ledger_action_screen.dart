@@ -1,46 +1,32 @@
-import 'dart:io';
+import 'dart:io' show Platform;
 
-import 'package:signers/src/signer_device.dart';
+import 'package:bull_logger/bull_logger.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
+import 'package:permission_handler/permission_handler.dart';
+import 'package:primitives/primitives.dart'
+    show NetworkEnv, Err, Result, ScriptType;
+import 'package:screen_awake/screen_awake.dart';
 import 'package:signers/src/ledger/domain/entities/ledger_device_entity.dart';
 import 'package:signers/src/ledger/domain/ledger_failure.dart';
 import 'package:signers/src/ledger/domain/usecases/connect_ledger_device_usecase.dart';
 import 'package:signers/src/ledger/domain/usecases/disconnect_ledger_device_usecase.dart';
 import 'package:signers/src/ledger/domain/usecases/dispose_ledger_connections_usecase.dart';
-import 'package:signers/src/ledger_flow/domain/read_ledger_account_usecase.dart';
 import 'package:signers/src/ledger/domain/usecases/scan_ledger_devices_usecase.dart';
 import 'package:signers/src/ledger/domain/usecases/sign_psbt_ledger_usecase.dart';
 import 'package:signers/src/ledger/domain/usecases/verify_address_ledger_usecase.dart';
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
-import 'package:signers/src/signers_l10n.dart';
-import 'package:bull_logger/bull_logger.dart';
-import 'package:primitives/primitives.dart'
-    show NetworkEnv, Err, Result, ScriptType;
+import 'package:signers/src/ledger_flow/domain/read_ledger_account_usecase.dart';
 import 'package:signers/src/ledger_flow/domain/signer_account.dart';
 import 'package:signers/src/ledger_flow/ledger_action.dart';
 import 'package:signers/src/ledger_flow/presentation/cubit/ledger_operation_cubit.dart';
 import 'package:signers/src/ledger_flow/presentation/cubit/ledger_operation_state.dart';
 import 'package:signers/src/ledger_flow/presentation/ledger_failure_l10n.dart';
-import 'package:get_it/get_it.dart';
-import 'package:screen_awake/screen_awake.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButtonSize,
-        BullBottomSheet,
-        BullButton,
-        BullFadingLinearProgress,
-        BullInstructionsSheet,
-        BullSelectableList,
-        BullSelectableListItem,
-        BullShapesX,
-        BullSnackBar,
-        BullText,
-        BullTopBar,
-        BullTypographyX,
-        Gap;
-import 'package:go_router/go_router.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:signers/src/signer_device.dart';
+import 'package:signers/src/signers_l10n.dart';
 
 class LedgerRouteParams {
   final NetworkEnv network;
@@ -85,7 +71,7 @@ class LedgerActionScreen extends StatelessWidget {
             services<DisposeLedgerConnectionsUsecase>(),
         requestedDeviceType: parameters.requestedDeviceType,
       ),
-      child: _LedgerActionView(
+      child: _LedgerActionBody(
         services: services,
         action: action,
         parameters: parameters,
@@ -94,56 +80,27 @@ class LedgerActionScreen extends StatelessWidget {
   }
 }
 
-class _LedgerActionView extends StatefulWidget {
+class _LedgerActionBody extends StatefulWidget {
   final GetIt services;
   final LedgerAction action;
   final LedgerRouteParams parameters;
 
-  const _LedgerActionView({
+  const _LedgerActionBody({
     required this.services,
     required this.action,
     required this.parameters,
   });
 
   @override
-  State<_LedgerActionView> createState() => _LedgerActionViewState();
+  State<_LedgerActionBody> createState() => _LedgerActionBodyState();
 }
 
-class _LedgerActionViewState extends State<_LedgerActionView> {
+class _LedgerActionBodyState extends State<_LedgerActionBody> {
   ScriptType _selectedScriptType = ScriptType.bip84;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.bull.background,
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: widget.action.getTitle(context),
-          color: context.bull.background,
-          onBack: () => Navigator.of(context).pop(),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: BlocSelector<LedgerOperationCubit, LedgerOperationState, bool>(
-            selector: (state) =>
-                state.status == LedgerOperationStatus.scanning ||
-                state.status == LedgerOperationStatus.connecting,
-            builder: (context, busy) => BullFadingLinearProgress(
-              trigger: busy,
-              backgroundColor: context.bull.background,
-              foregroundColor: context.bull.primary,
-            ),
-          ),
-        ),
-      ),
-      body: BlocConsumer<LedgerOperationCubit, LedgerOperationState>(
+  Widget build(BuildContext context) =>
+      BlocConsumer<LedgerOperationCubit, LedgerOperationState>(
         listener: (context, state) {
           if (state.isSuccess) {
             if (!context.mounted) return;
@@ -157,301 +114,131 @@ class _LedgerActionViewState extends State<_LedgerActionView> {
           }
         },
         builder: (context, state) {
+          final loc = context.loc;
+          final cubit = context.read<LedgerOperationCubit>();
+          final address = widget.parameters.address;
+          final bluetooth =
+              widget.parameters.requestedDeviceType?.supportsBluetooth ?? true;
           return ScreenAwakeScope(
             enabled: !state.isInitial && !state.isSuccess && !state.isError,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                child: Center(
-                  child: Column(
-                    children: [
-                      const Gap(32),
-                      _buildMainContent(context, state),
-                      const Gap(32),
-                      _buildActionButtons(context, state),
-                    ],
-                  ),
+            child: LedgerActionView(
+              copy: SignerActionCopy(
+                title: widget.action.getTitle(context),
+                headline: _getMainTextForState(context, state),
+                detail: _getSubTextForState(
+                  context,
+                  state,
+                  isCupertino: Platform.isIOS,
+                  bluetooth: bluetooth,
                 ),
               ),
+              icon: _icon(state, bluetooth: bluetooth),
+              initial: state.isInitial,
+              discovering: state.isScanning || state.isConnecting,
+              address:
+                  widget.action is VerifyAddressLedgerAction &&
+                      state.isProcessing &&
+                      address != null
+                  ? (label: loc.ledgerVerifyAddressLabel, value: address)
+                  : null,
+              walletType:
+                  widget.action is ImportWalletLedgerAction && state.isInitial
+                  ? (
+                      label: loc.ledgerWalletTypeLabel,
+                      value: _walletTypeLabel(context),
+                      onPressed: () => _showScriptTypeSelection(context),
+                    )
+                  : null,
+              onBack: () => Navigator.of(context).pop(),
+              primary: switch (state.status) {
+                LedgerOperationStatus.initial => (
+                  label: widget.action.getButtonText(context),
+                  onPressed: () => _startOperation(context),
+                ),
+                LedgerOperationStatus.error => (
+                  label: loc.ledgerButtonTryAgain,
+                  onPressed: cubit.reset,
+                ),
+                _ => null,
+              },
+              permissions:
+                  state.isError &&
+                      state.failure is LedgerPermissionDeniedFailure
+                  ? (
+                      label: loc.ledgerButtonManagePermissions,
+                      onPressed: _openAppSettings,
+                    )
+                  : null,
+              help: state.isInitial || state.isError
+                  ? (
+                      label: loc.ledgerButtonNeedHelp,
+                      onPressed: () => _showInstructions(context),
+                    )
+                  : null,
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildMainContent(BuildContext context, LedgerOperationState state) {
-    return Column(
-      children: [
-        _buildnIconsForState(context, state),
-        const Gap(24),
-        BullText(
-          _getMainTextForState(context, state),
-          textAlign: .center,
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-        ),
-        const Gap(16),
-        BullText(
-          _getSubTextForState(context, state),
-          textAlign: .center,
-          color: context.bull.textMuted,
-          style: context.bullType.body,
-        ),
-        if (widget.action is VerifyAddressLedgerAction && state.isProcessing)
-          Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: _buildAddressDisplay(context),
-          ),
-        if (widget.action is ImportWalletLedgerAction && state.isInitial)
-          Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: _buildScriptTypeButton(context),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildnIconsForState(
-    BuildContext context,
-    LedgerOperationState state,
-  ) {
-    if (state.status == LedgerOperationStatus.initial) {
-      return Row(
-        mainAxisSize: .min,
-        children: [
-          if (widget.parameters.requestedDeviceType?.supportsBluetooth ?? true)
-            Icon(Icons.bluetooth, size: 60, color: context.bull.primary),
-        ],
       );
-    }
 
-    if (state.status == LedgerOperationStatus.scanning ||
-        state.status == LedgerOperationStatus.connecting) {
-      final usb = switch ((state.status, state.connectedDevice)) {
-        (LedgerOperationStatus.connecting, final device?) =>
-          device.connectionType == LedgerConnectionType.usb,
-        _ =>
-          !(widget.parameters.requestedDeviceType?.supportsBluetooth ?? true),
+  IconData? _icon(LedgerOperationState state, {required bool bluetooth}) =>
+      switch (state.status) {
+        LedgerOperationStatus.initial => bluetooth ? Icons.bluetooth : null,
+        LedgerOperationStatus.scanning =>
+          bluetooth ? Icons.bluetooth_searching : Icons.usb,
+        LedgerOperationStatus.connecting =>
+          (state.connectedDevice?.connectionType == LedgerConnectionType.usb ||
+                  (state.connectedDevice == null && !bluetooth))
+              ? Icons.usb
+              : Icons.bluetooth_searching,
+        LedgerOperationStatus.processing => switch (widget.action) {
+          ImportWalletLedgerAction() => Icons.download,
+          SignTransactionLedgerAction() => Icons.edit,
+          VerifyAddressLedgerAction() => Icons.verified_user,
+        },
+        LedgerOperationStatus.success => Icons.check_circle,
+        LedgerOperationStatus.error => Icons.error,
       };
-      return Icon(
-        usb ? Icons.usb : Icons.bluetooth_searching,
-        size: 80,
-        color: context.bull.primary,
-      );
-    }
 
-    IconData icon;
-    switch (state.status) {
-      case LedgerOperationStatus.processing:
-        icon = _getProcessingIcon();
-      case LedgerOperationStatus.success:
-        icon = Icons.check_circle;
-      case LedgerOperationStatus.error:
-        icon = Icons.error;
-      default:
-        return Container();
-    }
-
-    return Icon(icon, size: 80, color: context.bull.primary);
-  }
-
-  Widget _buildActionButtons(BuildContext context, LedgerOperationState state) {
-    return Column(
-      children: [
-        if (state.isInitial)
-          BullButton.primary(
-            onPressed: () => _startOperation(context),
-            label: widget.action.getButtonText(context),
-          ),
-        if (state.isError) ...[
-          BullButton.primary(
-            onPressed: () => context.read<LedgerOperationCubit>().reset(),
-            label: context.loc.ledgerButtonTryAgain,
-          ),
-          if (state.failure is LedgerPermissionDeniedFailure) ...[
-            const Gap(16),
-            BullButton.secondary(
-              onPressed: () => _openAppSettings(),
-              label: context.loc.ledgerButtonManagePermissions,
-            ),
-          ],
-        ],
-        const Gap(16),
-        if (state.isInitial || state.isError)
-          BullButton.secondary(
-            size: BullButtonSize.small,
-            label: context.loc.ledgerButtonNeedHelp,
-            onPressed: () => _showInstructions(context),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildAddressDisplay(BuildContext context) {
-    final address = widget.parameters.address;
-
-    if (address == null) return const SizedBox.shrink();
-
-    return Column(
-      children: [
-        BullText(
-          context.loc.ledgerVerifyAddressLabel,
-          style: context.bullType.body,
-          color: context.bull.textMuted,
-        ),
-        const Gap(8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.bull.surface,
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-            border: Border.all(color: context.bull.border, width: 1),
-          ),
-          child: SelectableText(
-            address
-                .replaceAllMapped(
-                  RegExp('.{1,4}'),
-                  (match) => '${match.group(0)} ',
-                )
-                .trim(),
-            style: context.bullType.subtitle,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildScriptTypeButton(BuildContext context) {
-    return Column(
-      children: [
-        BullText(
-          context.loc.ledgerWalletTypeLabel,
-          style: context.bullType.body,
-          color: context.bull.textMuted,
-        ),
-        const Gap(12),
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: context.bull.surface,
-            borderRadius: BorderRadius.circular(context.bullShapes.input),
-            border: Border.all(color: context.bull.border, width: 1),
-          ),
-          child: Material(
-            color: context.bull.transparent,
-            child: Semantics(
-              label: context.loc.ledgerWalletTypeLabel,
-              value: _getScriptTypeDisplayName(context, _selectedScriptType),
-              button: true,
-              enabled: true,
-              excludeSemantics: true,
-              onTap: () => _showScriptTypeSelection(context),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(context.bullShapes.input),
-                onTap: () => _showScriptTypeSelection(context),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: .spaceBetween,
-                    children: [
-                      Expanded(
-                        child: BullText(
-                          _getScriptTypeDisplayName(
-                            context,
-                            _selectedScriptType,
-                          ),
-                          style: context.bullType.body
-                              .copyWith(fontWeight: FontWeight.w500)
-                              .copyWith(fontWeight: .w500),
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_drop_down,
-                        color: context.bull.textMuted,
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  String _getScriptTypeDisplayName(
-    BuildContext context,
-    ScriptType scriptType,
-  ) {
-    switch (scriptType) {
-      case ScriptType.bip84:
-        return context.loc.ledgerWalletTypeSegwit;
-      case ScriptType.bip49:
-        return context.loc.ledgerWalletTypeNestedSegwit;
-      case ScriptType.bip44:
-        return context.loc.ledgerWalletTypeLegacy;
-    }
-  }
+  String _walletTypeLabel(BuildContext context) =>
+      switch (_selectedScriptType) {
+        ScriptType.bip84 => context.loc.ledgerWalletTypeSegwit,
+        ScriptType.bip49 => context.loc.ledgerWalletTypeNestedSegwit,
+        ScriptType.bip44 => context.loc.ledgerWalletTypeLegacy,
+      };
 
   Future<void> _showScriptTypeSelection(BuildContext context) async {
-    final scriptTypeItems = [
-      BullSelectableListItem(
-        value: 'bip84',
-        title: context.loc.ledgerWalletTypeSegwit,
-        subtitle1: context.loc.ledgerWalletTypeSegwitDescription,
-        subtitle2: '',
-      ),
-      BullSelectableListItem(
-        value: 'bip49',
-        title: context.loc.ledgerWalletTypeNestedSegwit,
-        subtitle1: context.loc.ledgerWalletTypeNestedSegwitDescription,
-        subtitle2: '',
-      ),
-      BullSelectableListItem(
-        value: 'bip44',
-        title: context.loc.ledgerWalletTypeLegacy,
-        subtitle1: context.loc.ledgerWalletTypeLegacyDescription,
-        subtitle2: '',
-      ),
-    ];
-
+    final loc = context.loc;
+    final navigator = Navigator.of(context);
     final selected = await BullBottomSheet.show<String>(
       context: context,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                const Gap(16),
-                BullText(
-                  context.loc.ledgerWalletTypeSelectTitle,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Gap(16),
-                BullSelectableList(
-                  selectedValue: _selectedScriptType.name,
-                  items: scriptTypeItems,
-                ),
-                const Gap(24),
-              ],
-            ),
+      child: SignerWalletTypeSheet(
+        title: loc.ledgerWalletTypeSelectTitle,
+        selectedValue: _selectedScriptType.name,
+        onSelected: navigator.pop<String>,
+        items: [
+          BullSelectableListItem(
+            value: 'bip84',
+            title: loc.ledgerWalletTypeSegwit,
+            subtitle1: loc.ledgerWalletTypeSegwitDescription,
+            subtitle2: '',
           ),
-        ),
+          BullSelectableListItem(
+            value: 'bip49',
+            title: loc.ledgerWalletTypeNestedSegwit,
+            subtitle1: loc.ledgerWalletTypeNestedSegwitDescription,
+            subtitle2: '',
+          ),
+          BullSelectableListItem(
+            value: 'bip44',
+            title: loc.ledgerWalletTypeLegacy,
+            subtitle1: loc.ledgerWalletTypeLegacyDescription,
+            subtitle2: '',
+          ),
+        ],
       ),
     );
 
-    if (selected != null) {
+    if (mounted && selected != null) {
       final newScriptType = ScriptType.fromName(selected);
       if (newScriptType != _selectedScriptType) {
         setState(() => _selectedScriptType = newScriptType);
@@ -459,73 +246,53 @@ class _LedgerActionViewState extends State<_LedgerActionView> {
     }
   }
 
-  IconData _getProcessingIcon() {
-    switch (widget.action) {
-      case ImportWalletLedgerAction():
-        return Icons.download;
-      case SignTransactionLedgerAction():
-        return Icons.edit;
-      case VerifyAddressLedgerAction():
-        return Icons.verified_user;
-    }
-  }
-
   String _getMainTextForState(
     BuildContext context,
     LedgerOperationState state,
-  ) {
-    switch (state.status) {
-      case LedgerOperationStatus.initial:
-        return context.loc.ledgerConnectTitle;
-      case LedgerOperationStatus.scanning:
-        return context.loc.ledgerScanningTitle;
-      case LedgerOperationStatus.connecting:
-        return switch (state.connectedDevice) {
-          final device? => context.loc.ledgerConnectingMessage(device.name),
-          null => context.loc.ledgerConnectingSubtext,
-        };
-      case LedgerOperationStatus.processing:
-        return widget.action.getProcessingText(context);
-      case LedgerOperationStatus.success:
-        return widget.action.getSuccessText(context);
-      case LedgerOperationStatus.error:
-        return context.loc.ledgerActionFailedMessage(
-          widget.action.getTitle(context),
-        );
-    }
-  }
+  ) => switch (state.status) {
+    LedgerOperationStatus.initial => context.loc.ledgerConnectTitle,
+    LedgerOperationStatus.scanning => context.loc.ledgerScanningTitle,
+    LedgerOperationStatus.connecting => switch (state.connectedDevice) {
+      final device? => context.loc.ledgerConnectingMessage(device.name),
+      null => context.loc.ledgerConnectingSubtext,
+    },
+    LedgerOperationStatus.processing => widget.action.getProcessingText(
+      context,
+    ),
+    LedgerOperationStatus.success => widget.action.getSuccessText(context),
+    LedgerOperationStatus.error => context.loc.ledgerActionFailedMessage(
+      widget.action.getTitle(context),
+    ),
+  };
 
-  String _getSubTextForState(BuildContext context, LedgerOperationState state) {
-    switch (state.status) {
-      case LedgerOperationStatus.initial:
-        return Platform.isIOS
-            ? context.loc.ledgerInstructionsIos
-            : (widget.parameters.requestedDeviceType?.supportsBluetooth ==
-                  false)
-            ? context.loc.ledgerInstructionsAndroidUsb
-            : context.loc.ledgerInstructionsAndroidDual;
-      case LedgerOperationStatus.scanning:
-        return context.loc.ledgerScanningMessage;
-      case LedgerOperationStatus.connecting:
-        return context.loc.ledgerConnectingSubtext;
-      case LedgerOperationStatus.processing:
-        return widget.action.getProcessingSubtext(context);
-      case LedgerOperationStatus.success:
-        return widget.action.getSuccessSubtext(context);
-      case LedgerOperationStatus.error:
-        return _getErrorMessage(context, state.failure);
-    }
-  }
+  String _getSubTextForState(
+    BuildContext context,
+    LedgerOperationState state, {
+    required bool isCupertino,
+    required bool bluetooth,
+  }) => switch (state.status) {
+    LedgerOperationStatus.initial =>
+      isCupertino
+          ? context.loc.ledgerInstructionsIos
+          : bluetooth
+          ? context.loc.ledgerInstructionsAndroidDual
+          : context.loc.ledgerInstructionsAndroidUsb,
+    LedgerOperationStatus.scanning => context.loc.ledgerScanningMessage,
+    LedgerOperationStatus.connecting => context.loc.ledgerConnectingSubtext,
+    LedgerOperationStatus.processing => widget.action.getProcessingSubtext(
+      context,
+    ),
+    LedgerOperationStatus.success => widget.action.getSuccessSubtext(context),
+    LedgerOperationStatus.error => _getErrorMessage(context, state.failure),
+  };
 
   Future<void> _startOperation(BuildContext context) async {
     final cubit = context.read<LedgerOperationCubit>();
     await cubit.executeOperation(() {
       final connectedDevice = cubit.connectedDevice;
-
       if (connectedDevice == null) {
         return Future.value(const Err(LedgerNoConnectionFailure()));
       }
-
       return _executeAction(connectedDevice);
     });
   }
@@ -559,18 +326,11 @@ class _LedgerActionViewState extends State<_LedgerActionView> {
     final psbt = widget.parameters.psbt;
     final derivationPath = widget.parameters.derivationPath;
     final scriptType = widget.parameters.scriptType;
-
-    if (psbt == null) {
-      return const Err(LedgerMissingPsbtFailure());
-    }
-
+    if (psbt == null) return const Err(LedgerMissingPsbtFailure());
     if (derivationPath == null) {
       return const Err(LedgerMissingDerivationPathFailure());
     }
-
-    if (scriptType == null) {
-      return const Err(LedgerMissingScriptTypeFailure());
-    }
+    if (scriptType == null) return const Err(LedgerMissingScriptTypeFailure());
 
     return widget.services<SignPsbtLedgerUsecase>().execute(
       device,
@@ -587,18 +347,11 @@ class _LedgerActionViewState extends State<_LedgerActionView> {
     final address = widget.parameters.address;
     final derivationPath = widget.parameters.derivationPath;
     final scriptType = widget.parameters.scriptType;
-
-    if (address == null) {
-      return const Err(LedgerMissingAddressFailure());
-    }
-
+    if (address == null) return const Err(LedgerMissingAddressFailure());
     if (derivationPath == null) {
       return const Err(LedgerMissingDerivationPathFailure());
     }
-
-    if (scriptType == null) {
-      return const Err(LedgerMissingScriptTypeFailure());
-    }
+    if (scriptType == null) return const Err(LedgerMissingScriptTypeFailure());
 
     return widget.services<VerifyAddressLedgerUsecase>().execute(
       network: widget.parameters.network,
@@ -612,7 +365,6 @@ class _LedgerActionViewState extends State<_LedgerActionView> {
   void _handleSuccess(BuildContext context, Object? result) {
     switch (widget.action) {
       case ImportWalletLedgerAction():
-        context.pop(result);
       case SignTransactionLedgerAction():
         context.pop(result);
       case VerifyAddressLedgerAction():
@@ -629,6 +381,7 @@ class _LedgerActionViewState extends State<_LedgerActionView> {
       context,
       title: context.loc.ledgerHelpTitle,
       subtitle: context.loc.ledgerHelpSubtitle,
+      closeTooltip: MaterialLocalizations.of(context).closeButtonTooltip,
       instructions: [
         context.loc.ledgerHelpStep1,
         context.loc.ledgerHelpStep2,

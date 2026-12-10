@@ -61,6 +61,8 @@ import 'package:atlas/frames/pages/settings_search_frame.dart';
 import 'package:atlas/frames/pages/settings_service_status_frame.dart';
 import 'package:atlas/frames/pages/settings_tor_frame.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
+import 'package:atlas/frames/pages/signers_bitbox_frame.dart';
+import 'package:atlas/frames/pages/signers_ledger_frame.dart';
 import 'package:atlas/frames/pages/signers_show_psbt_frame.dart';
 import 'package:atlas/frames/pages/sp_coins_frame.dart';
 import 'package:atlas/frames/pages/sp_header_validation_frame.dart';
@@ -205,5 +207,11 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'activity-exchange': (entry) => ActivityExchangeFrame(entry: entry),
   'activity-export': (entry) => ActivityExportFrame(entry: entry),
   'activity-pending': (entry) => ActivityPendingFrame(entry: entry),
+  'signers-bitbox-import': (entry) => SignersBitBoxFrame(entry: entry),
+  'signers-bitbox-sign': (entry) => SignersBitBoxFrame(entry: entry),
+  'signers-bitbox-verify': (entry) => SignersBitBoxFrame(entry: entry),
+  'signers-ledger-import': (entry) => SignersLedgerFrame(entry: entry),
+  'signers-ledger-sign': (entry) => SignersLedgerFrame(entry: entry),
+  'signers-ledger-verify': (entry) => SignersLedgerFrame(entry: entry),
   'signers-show-psbt': (entry) => SignersShowPsbtFrame(entry: entry),
 };
