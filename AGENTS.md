@@ -91,6 +91,7 @@ Hard rules:
     - One use case → `<feature>/domain/<verb>_<noun>_usecase.dart`. Don't create `domain/usecases/` for a single file.
     - One entity → `<feature>/domain/<noun>.dart`. Don't create `domain/entities/` for a single file.
     - One datasource → `<feature>/data/<noun>_datasource.dart`. Don't create `data/datasources/` for a single file.
+    - One view or widget → `<feature>/lib/src/<noun>_view.dart` (or `<noun>_widget.dart`). Don't create a `ui/` wrapper folder, and don't create `views/` or `widgets/` for a single file.
 
     Create the folder the moment a **second** file of that kind appears (or you know it's imminent in the same PR). Don't pre-create empty folders or use `.gitkeep`. Suffix carries the role; path carries the layer.
 
@@ -122,11 +123,13 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 | `data/mappers/` | plural | model ↔ entity; a file only once it earns one (rule #14) |
 | `data/` (repo impl) | — | `<noun>_repository_impl.dart` lives directly here |
 | `presentation/` | — | bloc/cubit + state + event |
-| `ui/views/`, `ui/widgets/` | plural | routed `*View` widgets and feature-local widgets (`ui/screens/` and `ui/pages/` are retired) |
+| `views/` | plural, ≥ 2 files | routed `*View` widgets; a single view lives directly in `lib/src/` (rule #14) |
+| `widgets/` | plural, ≥ 2 files | feature-local widgets; a single widget lives directly in `lib/src/` (rule #14) |
+| `lib/src/` (root) | — | routers (`*_router.dart` / `*_routes.dart`), flow shells, locator, and single-file views/widgets |
 | `public/` | — | optional internal home for the capability implementation |
 | `watchers/` | plural, optional | drives use-cases, never repositories |
 
-> Deprecated — converge away (see ARCHITECTURE.md "Convergence"): `application/`, `adapters/`, `interface_adapters/`, `frameworks/`.
+> Deprecated — converge away (see ARCHITECTURE.md "Convergence"): `application/`, `adapters/`, `interface_adapters/`, `frameworks/`, `ui/`, `ui/screens/`, `ui/pages/`.
 
 **Files** — `snake_case`, singular suffix:
 
@@ -145,7 +148,8 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 | Event | `<feature>_event.dart` | `send_event.dart` |
 | Capability API | `lib/<member>.dart` (consumer entry library) | `labels.dart` |
 | Locator | `<feature>_locator.dart` | `wallet_locator.dart` |
-| View (routed feature UI) | `<noun>_view.dart` in `ui/views/` | `coins_route_view.dart` |
+| Router / routes | `<feature>_router.dart` **or** `<noun>_routes.dart` in `lib/src/` | `coins_router.dart`, `bitbox_routes.dart` |
+| View (routed feature UI) | `<noun>_view.dart` in `views/` (or `lib/src/` when single, rule #14) | `coins_route_view.dart` |
 | Page (pure `bull_ui` screen) | `<noun>_page.dart` in `packages/bull_ui/lib/pages/` | `coins_page.dart` |
 | Failure (family) | `<feature>_failure.dart` (domain) + `<feature>_failure_l10n.dart` (presentation) | per rule #11 |
 
@@ -163,8 +167,8 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 - **Capability API**: `<Member>` (`Labels`). Use `<Member>Feature` for feature mounting (`SignersFeature`).
 - **Watcher** (when introduced): `<Subject>Watcher`.
 - **Failure**: one sealed `<Feature>Failure` family per feature in `domain/<feature>_failure.dart` (base `Failure`); never `<Feature>Error` — `Error` is reserved for `dart:core` bugs. Translation extension `<Feature>FailureL10n` in `presentation/`. See rule #11.
-- **View (feature UI)**: `<Noun>View` in `features/<feature>/lib/src/ui/views/` — the routed widget observing the bloc/cubit (the MVVM ViewModel); it resolves localization, navigation, `PopScope` and failure translation and feeds data, callbacks and sealed slots to a `*Page`.
-- **Page (`bull_ui/pages.dart`)**: `<Noun>Page` in `packages/bull_ui/lib/pages/` — a full-screen presentational widget taking only resolved data, translated copy, callbacks and `Widget` slots, shared by the app and the dev atlas; embedded sub-components under `pages.dart` keep their role suffix (`*Card`, `*Sheet`, `*Dialog`, `*Section`, `*Rows`, `*Editor`, `*Content`). Flutter's SDK also defines `Page<T>` (GoRouter `NoTransitionPage`) and `View` (`widgets.dart`), so the rule applies to compound suffixes and keeps `View` aligned with Flutter's MVVM meaning. Note that a view's file name does not have to match its class name one to one (for example, `CoinsView` lives in `coins_route_view.dart`).
+- **View (feature UI)**: `<Noun>View` in `features/<feature>/lib/src/` (grouped in `views/` once a folder holds two or more views, per rule #14) — the routed widget observing the bloc/cubit (the MVVM ViewModel); it resolves localization, navigation, `PopScope` and failure translation and feeds data, callbacks and sealed slots to a `*Page`.
+- **Page (`bull_ui/pages.dart`)**: `<Noun>Page` in `packages/bull_ui/lib/pages/` — a full-screen presentational widget taking resolved data, translated copy, callbacks and `Widget` slots, shared by the app and the dev atlas; it holds no business state (ephemeral local widget state such as focus, scroll or reveal toggles remains allowed per rule #5). Embedded sub-components under `pages.dart` keep their role suffix (`*Card`, `*Sheet`, `*Dialog`, `*Section`, `*Rows`, `*Editor`, `*Content`). Flutter's SDK also defines `Page<T>` (GoRouter `NoTransitionPage`) and `View` (`widgets.dart`), so the rule applies to compound suffixes and keeps `View` aligned with Flutter's MVVM meaning. Note that a view's file name does not have to match its class name one to one (for example, `CoinsView` lives in `coins_route_view.dart`).
 
 When the same role exists with two names in the codebase, use the dominant one and flag the outlier as legacy. Don't rename outliers in unrelated PRs — that breaks atomic commits.
 
@@ -194,11 +198,11 @@ This is fields-first on purpose: our domain, value, and error types are defined 
 
 ## UI Kit — reuse first, build the kit as you go
 
-The shared design-system package is [`bull_ui`](packages/bull_ui/README.md), and it publishes two libraries. `package:bull_ui/bull_ui.dart` holds the reusable components, whose names carry the `Bull*` prefix; use that barrel for widget imports in features built on the kit. `package:bull_ui/pages.dart` holds the presentational `*Page` widgets the app and the dev atlas render from the same source: a page takes resolved data, already-translated copy and callbacks, keeps no bloc, state, use case, storage or navigation of its own, and receives sealed content as a `Widget` slot the caller's feature `*View` builds. The app selects its theme from `package:bull_ui/app_theme.dart`.
+The shared design-system package is [`bull_ui`](packages/bull_ui/README.md), and it publishes two libraries. `package:bull_ui/bull_ui.dart` holds the reusable components, whose names carry the `Bull*` prefix; use that barrel for widget imports in features built on the kit. `package:bull_ui/pages.dart` holds the presentational `*Page` widgets the app and the dev atlas render from the same source: a page takes resolved data, already-translated copy and callbacks, keeps no bloc, business state, use case, storage or navigation of its own (ephemeral local widget state per rule #5 is allowed), and receives sealed content as a `Widget` slot the caller's feature `*View` builds. The app selects its theme from `package:bull_ui/app_theme.dart`.
 
 1. **Search `packages/bull_ui` first.** Reuse an existing component. Add a variant when the same component needs another supported presentation.
 2. **Put genuinely shared UI in `bull_ui`.** Give the component localized copy, app assets and actions through parameters. Keep feature services, state and navigation with the caller.
-3. **Put feature-specific widgets in the owning feature's `ui/`.** Publish a component through `public/` only when another feature needs it.
+3. **Put feature-specific widgets in the owning feature's `lib/src/`** (grouped in `widgets/` once two or more exist, per rule #14). Publish a component through `public/` only when another feature needs it.
 4. **Localize user-facing copy.** Use `context.loc.<key>` in the app and pass translated labels into shared components. Manage app keys with [`tools/arb.dart`](tools/README.md) and run `make translations`. German (`*_de.arb`) addresses the user with the informal "du" (lowercase `du`/`dein`/`dir`/`dich`, imperatives such as "Gib … ein"), never the formal "Sie": write new and updated German strings that way and keep existing ones informal.
 5. **Use theme tokens for color, spacing and typography.** See rule #10 and the design-system documentation.
 6. **Keep `lib/pages/` web-compilable.** A file under `packages/bull_ui/lib/pages/` may import only `dart:`, `package:flutter`, `package:material_ui`, `package:cupertino_ui`, `package:bull_ui` and `package:primitives`; [`test/pages/dependencies_test.dart`](packages/bull_ui/test/pages/dependencies_test.dart) enforces that set. The atlas compiles these pages for the browser and CI runs `make atlas-web`, so a plugin or feature dependency there breaks that build. Move a screen's presentation there only when the atlas renders it, and leave the owning feature's bloc, use cases, navigation and localized copy where they are.
