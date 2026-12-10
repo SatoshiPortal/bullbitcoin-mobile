@@ -1,7 +1,8 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_option.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullScrollableColumn, BullTypographyX, Gap;
+    show BullScrollableColumn, BullSpacing, BullTypographyX, Gap;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,12 +62,14 @@ class PayinSourcePage extends StatelessWidget {
             ),
             const Gap(8),
             for (final rail in BitcoinRails.all)
-              if (rail.canBeExternalPayin)
-                ListTile(
-                  title: Text(_railName(context, rail.network)),
-                  trailing: const Icon(Icons.chevron_right),
+              if (rail.canBeExternalPayin) ...[
+                flowOption(
+                  context,
+                  title: _railName(context, rail.network),
                   onTap: () => onPicked(PayinFromExternal(rail.network)),
                 ),
+                const Gap(BullSpacing.xs),
+              ],
           ],
         ),
       ),

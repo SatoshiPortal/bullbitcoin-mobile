@@ -999,6 +999,17 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     _payjoinOriginalTxSubscription = null;
   }
 
+  /// Shows [order] from what the caller already knows, so the details and
+  /// status render before any load. Never replaces a transaction a load
+  /// resolved beyond the order alone (its wallet payout, for instance).
+  void showOrder(Order order) {
+    final current = state.transaction;
+    if (current != null && current != Transaction(order: current.order)) {
+      return;
+    }
+    emit(state.copyWith(transaction: Transaction(order: order)));
+  }
+
   Future<void> initByOrderId(String orderId) async {
     await _loadDetailsByOrderId(orderId);
 

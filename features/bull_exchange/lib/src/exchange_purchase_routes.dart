@@ -24,5 +24,5 @@ typedef ExchangePurchaseHost = ({
   ExchangePayoutField payoutField,
   String bitcoinAsset,
   void Function(BuildContext) onClose,
-  void Function(BuildContext, String) openOrder,
+  void Function(BuildContext, Order) openOrder,
 });

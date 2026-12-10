@@ -55,6 +55,10 @@ void _liquid(
     );
   }
   final cx = (gauge.left + gauge.right) / 2;
+  // Half-width that reaches every gauge corner whatever the tilt.
+  final reach = math
+      .sqrt(gauge.width * gauge.width + gauge.height * gauge.height)
+      .ceilToDouble();
   c.save();
   c.clipRect(
     Rect.fromLTRB(
@@ -71,7 +75,7 @@ void _liquid(
       amp * .5 * math.sin(x * .11 - time * 2.6);
   for (var y = 0.0; y < 520; y += 6) {
     final points = <Offset>[];
-    for (var x = -100.0; x <= 100; x += 8) {
+    for (var x = -reach; x <= reach; x += 8) {
       points.add(Offset(x, y + (y < 18 ? surface(x) * (1 - y / 18) : 0)));
     }
     final color = y == 0
@@ -86,7 +90,7 @@ void _liquid(
   if (phase == BullPaymentPhase.initiated ||
       phase == BullPaymentPhase.sending) {
     final points = <Offset>[];
-    for (var x = -100.0; x <= 100; x += 8) {
+    for (var x = -reach; x <= reach; x += 8) {
       points.add(Offset(x, surface(x) - 3));
     }
     _line(c, points, _alpha(p.liquid, .9), 2);

@@ -1,3 +1,4 @@
+import 'package:exchange/exchange.dart' show Order;
 import 'package:transactions/src/presentation/blocs/export/export_transactions_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transaction_status/transaction_status_cubit.dart';
@@ -162,9 +163,23 @@ class TransactionsRouter {
       builder: (context, state) {
         final orderId = state.pathParameters['orderId'];
         if (orderId == null) return const SizedBox.shrink();
-        return _details(
-          () => locator<TransactionDetailsCubit>()..initByOrderId(orderId),
-        );
+        final extra = state.extra;
+        // An order the caller knows renders at once. One still confirming
+        // loads once confirmed: an earlier read would show it unconfirmed.
+        return switch (extra) {
+          PendingOrder(:final order) when order.value.orderId == orderId =>
+            _details(
+              () => locator<TransactionDetailsCubit>()..showOrder(order.value),
+            ),
+          Order(orderId: final id) when id == orderId => _details(
+            () => locator<TransactionDetailsCubit>()
+              ..showOrder(extra)
+              ..initByOrderId(orderId),
+          ),
+          _ => _details(
+            () => locator<TransactionDetailsCubit>()..initByOrderId(orderId),
+          ),
+        };
       },
     ),
   ];

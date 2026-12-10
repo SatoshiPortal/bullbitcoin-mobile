@@ -75,7 +75,7 @@ Future<ExchangeLocalizations> _pump(
           pages: payPagesFor(
             state,
             ui: _ui,
-            openOrder: (_, id) => opened?.add(id),
+            openOrder: (_, order) => opened?.add(order.orderId),
             onEvent: (event) => events?.add(event),
             now: () => payNow,
           ),

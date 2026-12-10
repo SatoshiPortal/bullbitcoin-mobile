@@ -39,7 +39,7 @@ void main() {
         unit: BitcoinUnit.sats,
         now: () => buyBeforeDeadline,
         onClose: () {},
-        openOrder: opened.add,
+        openOrder: (order) => opened.add(order.orderId),
         onAccelerate: (_) {},
       ),
     ),

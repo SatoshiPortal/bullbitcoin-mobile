@@ -1,6 +1,8 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
-import 'package:bull_ui/bull_ui.dart' show BullScrollableColumn, Gap;
+import 'package:bull_exchange/src/ui/widgets/flow_option.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullScrollableColumn, BullSpacing, Gap;
 import 'package:material_ui/material_ui.dart';
 
 /// Where the sale's fiat goes: the account balance or a recipient.
@@ -21,17 +23,17 @@ class SellPayoutPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListTile(
-              title: Text(context.loc.sellPayoutBalance),
-              subtitle: Text(context.loc.sellBalanceWillBeCredited),
-              trailing: const Icon(Icons.chevron_right),
+            flowOption(
+              context,
+              title: context.loc.sellPayoutBalance,
+              description: context.loc.sellBalanceWillBeCredited,
               onTap: () =>
                   onEvent(const SellPayoutPicked(SellPayoutChoice.balance)),
             ),
-            const Gap(8),
-            ListTile(
-              title: Text(context.loc.sellPayoutRecipient),
-              trailing: const Icon(Icons.chevron_right),
+            const Gap(BullSpacing.xs),
+            flowOption(
+              context,
+              title: context.loc.sellPayoutRecipient,
               onTap: () =>
                   onEvent(const SellPayoutPicked(SellPayoutChoice.recipient)),
             ),

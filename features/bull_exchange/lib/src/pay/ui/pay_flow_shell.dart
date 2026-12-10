@@ -11,6 +11,7 @@ import 'package:bull_exchange/src/pay/ui/screens/pay_amount_page.dart';
 import 'package:bull_exchange/src/pay/ui/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
+import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
 import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
@@ -22,6 +23,7 @@ import 'package:bull_exchange/src/sell/ui/sell_flow_shell.dart'
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullScrollableColumn, BullSuccessScreen, Gap;
 import 'package:clock/clock.dart';
@@ -39,7 +41,7 @@ class PayFlowShell extends StatefulWidget {
   final ExchangePayinUi ui;
 
   /// Opens an order's transaction details, where the payment continues.
-  final void Function(BuildContext context, String orderId) openOrder;
+  final void Function(BuildContext context, Order order) openOrder;
 
   @override
   State<PayFlowShell> createState() => _PayFlowShellState();
@@ -51,9 +53,27 @@ class _PayFlowShellState extends State<PayFlowShell> {
     onHide: () => _visible(false),
   );
 
+  late final OrderDetailsHandoff _handoff = OrderDetailsHandoff.of(
+    () => context,
+  );
+
   void _visible(bool visible) {
     final bloc = context.read<PayFlowBloc>();
     if (!bloc.isClosed) bloc.add(PayVisibilityChanged(visible: visible));
+  }
+
+  /// An app-wallet payin plays in the transaction details from its first
+  /// state: the payment status replaces the flow's waiting pages.
+  void _follow(PayFlowState state) {
+    switch (state) {
+      case PayPaying(:final payin, :final request)
+          when request.source is PayinFromAppWallet:
+        _handoff.paying(payin);
+      case PayDone(:final latest, :final txid):
+        _handoff.confirmed(latest, payinTxId: txid);
+      case _:
+        _handoff.fail();
+    }
   }
 
   @override
@@ -70,6 +90,13 @@ class _PayFlowShellState extends State<PayFlowShell> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<PayFlowBloc, PayFlowState>(
+      listener: (context, state) => _follow(state),
+      child: _flow(context),
+    );
+  }
+
+  Widget _flow(BuildContext context) {
     return BlocConsumer<PayFlowBloc, PayFlowState>(
       listenWhen: (previous, current) =>
           (current is PayClosed && previous is! PayClosed) ||
@@ -100,7 +127,10 @@ class _PayFlowShellState extends State<PayFlowShell> {
         final pages = payPagesFor(
           state,
           ui: widget.ui,
-          openOrder: widget.openOrder,
+          // Details opened on Confirm already follow the payment.
+          openOrder: (context, order) {
+            if (!_handoff.isOpen) widget.openOrder(context, order);
+          },
           onEvent: bloc.add,
           now: clock.now,
           states: bloc.stream,
@@ -137,7 +167,7 @@ const _endKey = ValueKey('pay-end');
 List<Page<void>> payPagesFor(
   PayFlowState state, {
   required ExchangePayinUi ui,
-  required void Function(BuildContext context, String orderId) openOrder,
+  required void Function(BuildContext context, Order order) openOrder,
   required void Function(PayFlowEvent event) onEvent,
   required DateTime Function() now,
   Stream<PayFlowState> states = const Stream.empty(),
@@ -155,8 +185,7 @@ List<Page<void>> payPagesFor(
     PaySessionEnded() ||
     PayClosed() => const SpendOptionsNone(),
   };
-  Page<void> page(LocalKey key, Widget child) =>
-      MaterialPage(key: key, child: child);
+  Page<void> page(LocalKey key, Widget child) => flowPage(key, child);
   Page<void> status(
     LocalKey key, {
     String Function(BuildContext)? headline,
@@ -283,9 +312,9 @@ List<Page<void>> payPagesFor(
     ],
     PayAmount(:final amount) => amountPages(amount),
     PaySource(:final open, :final amount) => sourcePages(open, amount),
-    PayOrdering(:final open, :final request, :final order, :final spend) => [
-      ...sourcePages(open, request.amount),
-      switch (order) {
+    // Creating the order keeps the page that asked for it, then the review.
+    PayOrdering(:final open, :final request, :final order, :final spend) =>
+      stepPages(sourcePages(open, request.amount), switch (order) {
         OrderQuoted(:final quoted, :final status) => page(
           _orderKey,
           Builder(
@@ -385,9 +414,8 @@ List<Page<void>> payPagesFor(
         OrderCommitted() ||
         OrderSessionEnded() ||
         OrderAmountRefused() ||
-        OrderLeft() => status(_orderKey, busy: true),
-      },
-    ],
+        OrderLeft() => null,
+      }),
     PayPaying(:final payin) => [
       switch (payin) {
         PayinRefusedByExchange(:final order, :final txid) => status(
@@ -455,7 +483,7 @@ List<Page<void>> payPagesFor(
         _endKey,
         Builder(
           builder: (context) => ExchangeDoneHandoff(
-            orderId: order.orderId,
+            order: order,
             openOrder: openOrder,
             child: BullSuccessScreen(
               title: context.loc.payTitle,
@@ -485,7 +513,7 @@ List<Page<void>> payPagesFor(
         _endKey,
         Builder(
           builder: (context) => ExchangeDoneHandoff(
-            orderId: done.order.orderId,
+            order: done.order,
             openOrder: openOrder,
             child: _ReceiptPage(done: done, onEvent: onEvent),
           ),
