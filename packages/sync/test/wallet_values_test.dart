@@ -7,7 +7,8 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart' show WalletCatalogueSignal;
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/src/data/snapshot_loader.dart';
+import 'package:sync/src/data/snapshot_store.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -19,12 +20,12 @@ void main() {
   final key = WalletKey(id: 'values', network: BitcoinNetwork.testnet);
   late _Revisions revisions;
   late _Source source;
-  late WalletProjections projections;
+  late SnapshotStore projections;
 
   setUp(() {
     revisions = _Revisions(key);
     source = _Source()..revisions = revisions;
-    projections = WalletProjections(
+    projections = SnapshotStore(
       freezes: FreezeAuthority(MemoryFreezeStore()),
       revisions: revisions,
       changes: revisions.changes.stream,
@@ -33,8 +34,10 @@ void main() {
   });
   tearDown(() => projections.close());
 
-  Wallet wallet([int generation = 0]) =>
-      walletOver(projections, key, generation);
+  Wallet wallet([int generation = 0]) => walletOver(
+    projections,
+    WalletRevision.internal(key: key, generation: generation, revision: 0),
+  );
 
   test(
     'nothing is published before a load; unavailable is never zero',
@@ -70,7 +73,7 @@ void main() {
         isA<SyncStorageFailure>(),
       ),
     );
-    expect(handle.history.now.status, ValueStatus.ready);
+    expect(projections.isStale(key), isFalse);
     expect(handle.snapshot, same(publication));
 
     // Nothing changed at the revision: no failure starts a retry of its own.
@@ -101,7 +104,7 @@ void main() {
         [(0, 0), (5, 1)],
       );
       expect(seen.last, same(handle.snapshot));
-      expect(seen.last?.history, same(handle.history.now.data));
+      expect(seen.last?.history, same(handle.snapshot?.history));
       expect(projections.snapshotOf(key)?.revision.revision, 1);
     },
   );
@@ -358,32 +361,6 @@ void main() {
     },
   );
 
-  test(
-    'protocol queries refuse a revision older than the committed one',
-    () async {
-      final handle = wallet();
-      expect(await handle.ownership(), isA<Ok<OwnershipIndex, SyncFailure>>());
-      revisions.commit(balance: 1);
-      source.lagging = true;
-      expect(
-        await handle.ownership(),
-        isA<Err<OwnershipIndex, SyncFailure>>().having(
-          (err) => err.failure,
-          'failure',
-          isA<SyncBusyFailure>(),
-        ),
-      );
-      expect(await handle.unspent(), isA<Err<CoinList, SyncFailure>>());
-      source.lagging = false;
-      final index = await handle.ownership();
-      expect(index, isA<Ok<OwnershipIndex, SyncFailure>>());
-      final ownership = (index as Ok<OwnershipIndex, SyncFailure>).value;
-      expect(ownership.ownsScript(Uint8List.fromList([1, 2])), isTrue);
-      expect(ownership.ownsOutpoint((txId: 'spent', vout: 0)), isTrue);
-      expect(ownership.ownsScript(Uint8List.fromList([9])), isFalse);
-    },
-  );
-
   test('an address beyond the book is derived on request', () async {
     final handle = wallet();
     await loaded(handle);
@@ -458,11 +435,10 @@ void main() {
       final handle = fixture.wallet;
       final revision = fixture.stamp;
       await fixture.fund();
-      final history = handle.history.now;
       final publication = handle.snapshot;
       expect(publication?.balances.totalSat, BigInt.from(54321));
-      expect(history.data, hasLength(1));
-      expect(history.data?.single.txid, 'funding-tx');
+      expect(publication?.history, hasLength(1));
+      expect(publication?.history.single.txid, 'funding-tx');
       expect(publication?.addresses.receive.single.address, 'addr-external-0');
       final maps = fixture.source.maps;
 
@@ -475,13 +451,13 @@ void main() {
       expect(loaded, isA<Ok<WalletRevision, SyncFailure>>());
       expect((loaded as Ok<WalletRevision, SyncFailure>).value, revision);
 
-      final afterHistory = handle.history.now;
+      final afterSnapshot = handle.snapshot;
       // A held writer makes the published snapshot stale, never newer and never
       // zero: the data and its own revision survive, the freshness does not.
-      expect(handle.snapshot, same(publication));
-      expect(afterHistory.status, ValueStatus.stale);
-      expect(afterHistory.revision, revision);
-      expect(afterHistory.data, history.data);
+      expect(afterSnapshot, same(publication));
+      expect(fixture.projections.isStale(fixture.key), isTrue);
+      expect(fixture.projections.snapshotOf(fixture.key)?.revision, revision);
+      expect(afterSnapshot?.history, publication?.history);
       expect(
         handle.snapshot?.addresses.at(0, Keychain.external)?.address,
         'addr-external-0',
@@ -490,25 +466,27 @@ void main() {
       expect(fixture.source.maps, maps);
     });
 
-    test('an exact query stays busy and keeps the snapshot', () async {
+    test('a busy load keeps the snapshot stale', () async {
       final handle = fixture.wallet;
       final revision = fixture.stamp;
       await fixture.fund();
-      fixture.beginSync();
-      expect(fixture.admitSyncFrame(revision), isTrue);
+      final before = handle.snapshot;
+      expect(fixture.admitSyncFrame(revision), isFalse);
       fixture.source.busy = true;
+      fixture.store.begin(fixture.key, WriteIntent.receive, candidate: 4);
 
       expect(
-        await handle.ownership(),
-        isA<Err<OwnershipIndex, SyncFailure>>().having(
+        await handle.load(),
+        isA<Err<WalletRevision, SyncFailure>>().having(
           (err) => err.failure,
           'failure',
           isA<SyncBusyFailure>(),
         ),
       );
-      expect(handle.history.now.revision, revision);
+      expect(fixture.projections.snapshotOf(fixture.key)?.revision, revision);
+      expect(handle.snapshot, same(before));
       expect(handle.snapshot?.balances.totalSat, BigInt.from(54321));
-      expect(handle.history.now.status, ValueStatus.stale);
+      expect(fixture.projections.isStale(fixture.key), isTrue);
     });
 
     test(
@@ -532,7 +510,7 @@ void main() {
           ),
         );
         expect(handle.snapshot, same(before));
-        expect(handle.history.now.status, ValueStatus.stale);
+        expect(fixture.projections.isStale(fixture.key), isTrue);
       },
     );
 
@@ -565,7 +543,7 @@ void main() {
         expect(fixture.store.record(fixture.key)?.state.stamp, revision);
         expect(fixture.admitSyncFrame(revision), isFalse);
         expect(handle.snapshot, same(before));
-        expect(handle.history.now.status, ValueStatus.stale);
+        expect(fixture.projections.isStale(fixture.key), isTrue);
       },
     );
   });
@@ -593,7 +571,11 @@ final class _Revisions implements WalletRevisionReaderPort {
     WalletLifecycle lifecycle = WalletLifecycle.active,
     bool stale = false,
   }) => WalletRevisionState(
-    stamp: WalletRevision(key: key, generation: generation, revision: revision),
+    stamp: WalletRevision.internal(
+      key: key,
+      generation: generation,
+      revision: revision,
+    ),
     lifecycle: lifecycle,
     initializedSchema: 1,
     syncFailed: stale,
@@ -733,7 +715,7 @@ final class _PendingWriteFixture {
   final RevisionStoreDatasource store;
   final _PendingWriteRevisions revisions;
   final _PendingWriteSource source;
-  final WalletProjections projections;
+  final SnapshotStore projections;
   final Wallet wallet;
   final WalletRevision stamp;
 
@@ -778,7 +760,7 @@ final class _PendingWriteFixture {
       );
       final source = _PendingWriteSource(stamp);
       late final _PendingWriteFixture fixture;
-      final projections = WalletProjections(
+      final projections = SnapshotStore(
         freezes: FreezeAuthority(MemoryFreezeStore()),
         revisions: revisions,
         changes: revisions.changes,
@@ -794,7 +776,7 @@ final class _PendingWriteFixture {
         revisions,
         source,
         projections,
-        walletOver(projections, key, stamp.generation),
+        walletOver(projections, stamp),
         stamp,
       );
       return fixture;

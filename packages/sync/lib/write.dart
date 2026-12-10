@@ -10,6 +10,8 @@ export 'src/data/datasources/revision_store_datasource.dart'
 export 'src/data/native_store_paths.dart' show nativeWalletStoragePath;
 export 'src/data/write/sync/electrum_sync.dart' show ElectrumSync;
 
+export 'src/data/revision_storage_v1.dart' show WalletRevisionStorageV1;
+export 'src/data/write/spend/spend_writer.dart' show RevisionAdmission;
 export 'src/public/sync.dart' show SyncChanges;
 export 'src/data/runtime/wallet_native_runtime.dart'
     show WalletNativeRuntime, WalletNativeLifecycle;

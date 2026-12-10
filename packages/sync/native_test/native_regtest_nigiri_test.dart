@@ -55,8 +55,8 @@ void main() {
       );
       final http = HttpClient();
       try {
-        expect(await writer.create(key, expectedGeneration: 0), isA<Ok>());
-        final issued = await writer.receive(key, expectedGeneration: 1);
+        expect(await writer.create(key), isA<Ok>());
+        final issued = await writer.receive(key);
         expect(issued, isA<Ok>());
         final address =
             (issued as Ok<ReceiveAddressIssued, SyncFailure>).value.address;

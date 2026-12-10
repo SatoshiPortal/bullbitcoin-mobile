@@ -97,11 +97,11 @@ void main() {
     }
   });
 
-  Future<int> currentGeneration() async =>
-      ok(await stores.revisions.read(descriptor.key)).stamp.generation;
+  Future<WalletRevision> currentRevision() async =>
+      ok(await stores.revisions.read(descriptor.key)).stamp;
 
   Future<void> seedWallet({String scenario = 'confirmed-coins'}) async {
-    ok(await stores.writer.create(descriptor.key, expectedGeneration: 0));
+    ok(await stores.writer.create(descriptor.key));
     final scripts = onStore(
       (store) => {
         for (var index = 0; index < 6; index++)
@@ -187,7 +187,7 @@ void main() {
     final spendA = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 20000)],
           fee: SpendFeeRate(500),
@@ -209,11 +209,11 @@ void main() {
     expect(afterCoins.any((c) => c.txId == receiptA.txid), isTrue);
 
     // Next build is admitted immediately and never selects spent inputs.
-    ok(await stores.spend.check(key, await currentGeneration()));
+    ok(await stores.spend.check(key, await currentRevision()));
     final spendB = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 20000)],
           fee: SpendFeeRate(500),
@@ -231,7 +231,7 @@ void main() {
     final spendA = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 20000)],
           fee: SpendFeeRate(500),
@@ -289,7 +289,7 @@ void main() {
             validateDomain: false,
           ),
           false,
-          await currentGeneration(),
+          (await currentRevision()).lifecycle,
           port.sendPort,
           false,
           true,
@@ -300,13 +300,7 @@ void main() {
         try {
           ok(await pass.fetch());
           final op = _DirectPassOp(pass);
-          ok(
-            await session.sync(
-              key,
-              expectedGeneration: await currentGeneration(),
-              operation: op,
-            ),
-          );
+          ok(await session.sync(key, operation: op));
         } finally {
           pass.close();
         }
@@ -329,7 +323,7 @@ void main() {
     final spendA = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -342,7 +336,7 @@ void main() {
     final spendC = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 16000)],
           fee: SpendFeeRate(600),
@@ -403,7 +397,7 @@ void main() {
       final spendA = ok(
         await stores.spend.build(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BitcoinSpendRequest(
             recipients: [SpendRecipient(_recipient, amountSat: 15000)],
             fee: SpendFeeRate(500),
@@ -422,7 +416,7 @@ void main() {
       final unsignedB = ok(
         await stores.spend.bump(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BumpFeeRequest(txid: receiptA.txid, fee: SpendFeeRate(2000)),
         ),
       );
@@ -451,7 +445,7 @@ void main() {
         err(
           await stores.spend.bump(
             key,
-            await currentGeneration(),
+            await currentRevision(),
             BumpFeeRequest(txid: receiptA.txid, fee: SpendFeeRate(4000)),
           ),
         ),
@@ -460,7 +454,7 @@ void main() {
       final unsignedC = ok(
         await stores.spend.bump(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BumpFeeRequest(txid: receiptB.txid, fee: SpendFeeRate(4000)),
         ),
       );
@@ -476,7 +470,7 @@ void main() {
     final spendA = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -512,11 +506,11 @@ void main() {
 
     // Next check/build/bump/funding/broadcast are all blocked with needsSync: true.
     for (final failure in [
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       err(
         await stores.spend.build(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BitcoinSpendRequest(
             recipients: [SpendRecipient(_recipient, amountSat: 10000)],
             fee: SpendFeeRate(500),
@@ -526,7 +520,7 @@ void main() {
       err(
         await stores.spend.prepareFunding(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BitcoinSpendRequest(
             recipients: [SpendRecipient(_recipient, amountSat: 10000)],
             fee: SpendFeeRate(500),
@@ -556,7 +550,7 @@ void main() {
     );
     expect(revisions.record(key)?.needsSync, isTrue);
     expect(
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       isA<SyncSpendBlockedFailure>(),
     );
 
@@ -565,7 +559,7 @@ void main() {
     ok(await foregroundSync(dir.path, connections).execute(descriptor));
     expect(revisions.record(key)?.needsSync, isTrue);
     expect(
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       isA<SyncSpendBlockedFailure>(),
     );
 
@@ -593,7 +587,7 @@ void main() {
       revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0),
       isEmpty,
     );
-    ok(await stores.spend.check(key, await currentGeneration()));
+    ok(await stores.spend.check(key, await currentRevision()));
 
     // Part B: markNeedsSync ALSO fails -> _unpersistedBroadcasts blocks until whole-wallet sync settles.
     final db = sqlite3.open(revisionStorePath(dir.path));
@@ -605,7 +599,7 @@ void main() {
     final spendB = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -627,7 +621,7 @@ void main() {
     expect(revisions.record(key)?.intent, WriteIntent.broadcast);
 
     expect(
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       isA<SyncSpendBlockedFailure>().having(
         (f) => f.needsSync,
         'needsSync',
@@ -676,7 +670,7 @@ void main() {
           validateDomain: false,
         ),
         false,
-        await currentGeneration(),
+        (await currentRevision()).lifecycle,
         port.sendPort,
         false,
         true,
@@ -687,17 +681,11 @@ void main() {
     );
     try {
       ok(await pass.fetch());
-      ok(
-        await session.sync(
-          key,
-          expectedGeneration: await currentGeneration(),
-          operation: _DirectPassOp(pass),
-        ),
-      );
+      ok(await session.sync(key, operation: _DirectPassOp(pass)));
     } finally {
       pass.close();
     }
-    ok(await stores.spend.check(key, await currentGeneration()));
+    ok(await stores.spend.check(key, await currentRevision()));
   });
 
   test('5. Detached sync detects concurrent broadcast via WalletRevision without BitcoinSyncBasis', () async {
@@ -732,7 +720,7 @@ void main() {
           validateDomain: false,
         ),
         false,
-        before.generation,
+        before.lifecycle,
         port.sendPort,
         false,
         true,
@@ -747,7 +735,7 @@ void main() {
       final spend = ok(
         await stores.spend.build(
           key,
-          before.generation,
+          before,
           BitcoinSpendRequest(
             recipients: [SpendRecipient(_recipient, amountSat: 15000)],
             fee: SpendFeeRate(500),
@@ -765,7 +753,6 @@ void main() {
       var executed = false;
       final verdict = await session.commitDetached(
         key,
-        expectedGeneration: before.generation,
         expectedRevision: before,
         reconcile: true,
         operation: _ProbeDetachedOp(() => executed = true),
@@ -784,7 +771,7 @@ void main() {
     final spend = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -825,7 +812,7 @@ void main() {
     final spend = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -847,7 +834,7 @@ void main() {
 
     // Health check blocks while the interrupted broadcast intent is pending.
     expect(
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       isA<SyncSpendBlockedFailure>(),
     );
 
@@ -855,7 +842,7 @@ void main() {
     final failure = err(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -874,7 +861,7 @@ void main() {
     expect(reconciled?.intent, isNull);
     expect(reconciled?.needsSync, isTrue);
     expect(
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       isA<SyncSpendBlockedFailure>().having(
         (f) => f.needsSync,
         'needsSync',
@@ -887,7 +874,7 @@ void main() {
     ok(await foregroundSync(dir.path, connections).execute(descriptor));
     expect(revisions.record(key)?.needsSync, isTrue);
     expect(
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       isA<SyncSpendBlockedFailure>().having(
         (f) => f.needsSync,
         'needsSync',
@@ -917,7 +904,7 @@ void main() {
       revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0),
       isEmpty,
     );
-    ok(await stores.spend.check(key, await currentGeneration()));
+    ok(await stores.spend.check(key, await currentRevision()));
   });
 
   test('8. Fixed-clock same-second conflict eviction for RBF (now + 1) and restored protected tx (startTime + 1)', () async {
@@ -953,7 +940,7 @@ void main() {
           validateDomain: false,
         ),
         false,
-        await currentGeneration(),
+        (await currentRevision()).lifecycle,
         port.sendPort,
         false,
         true,
@@ -963,13 +950,7 @@ void main() {
       final pass = prepareBitcoinSync(syncParams, descriptor);
       try {
         ok(await pass.fetch());
-        ok(
-          await session.sync(
-            key,
-            expectedGeneration: await currentGeneration(),
-            operation: _DirectPassOp(pass),
-          ),
-        );
+        ok(await session.sync(key, operation: _DirectPassOp(pass)));
       } finally {
         pass.close();
       }
@@ -981,7 +962,7 @@ void main() {
       final spendA = ok(
         await stores.spend.build(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BitcoinSpendRequest(
             recipients: [SpendRecipient(_recipient, amountSat: 15000)],
             fee: SpendFeeRate(500),
@@ -994,7 +975,7 @@ void main() {
       final spendC = ok(
         await stores.spend.build(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BitcoinSpendRequest(
             recipients: [SpendRecipient(_recipient, amountSat: 16000)],
             fee: SpendFeeRate(600),
@@ -1044,7 +1025,7 @@ void main() {
       final unsignedB = ok(
         await stores.spend.bump(
           key,
-          await currentGeneration(),
+          await currentRevision(),
           BumpFeeRequest(txid: txidC, fee: SpendFeeRate(2500)),
         ),
       );
@@ -1084,7 +1065,7 @@ void main() {
     final spend = ok(
       await throwingStores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -1112,7 +1093,7 @@ void main() {
     final spendDefinite = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -1136,7 +1117,7 @@ void main() {
       revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0),
       isEmpty,
     );
-    ok(await stores.spend.check(key, await currentGeneration()));
+    ok(await stores.spend.check(key, await currentRevision()));
 
     // Ambiguous SyncOutcomeUnknownFailure keeps (txid, persisted: false) and sets needsSync = true.
     final signedUnknown = signWithVector(spendDefinite.encoded);
@@ -1158,7 +1139,7 @@ void main() {
       decodedUnknown.txid,
     });
     expect(
-      err(await stores.spend.check(key, await currentGeneration())),
+      err(await stores.spend.check(key, await currentRevision())),
       isA<SyncSpendBlockedFailure>().having(
         (f) => f.needsSync,
         'needsSync',
@@ -1192,7 +1173,7 @@ void main() {
       revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0),
       isEmpty,
     );
-    ok(await stores.spend.check(key, await currentGeneration()));
+    ok(await stores.spend.check(key, await currentRevision()));
   });
 
   test('11. markNeedsSync atomically clears WriteIntent.broadcast, sets needsSync, and advances revision', () async {
@@ -1206,7 +1187,7 @@ void main() {
     final spend = ok(
       await stores.spend.build(
         key,
-        await currentGeneration(),
+        await currentRevision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 15000)],
           fee: SpendFeeRate(500),
@@ -1330,6 +1311,17 @@ final class _TestBitcoinSpend implements NativeBitcoinSpend {
     }
     return _inner.persist();
   }
+
+  @override
+  bool hasUnconfirmedTx(String txid) => _inner.hasUnconfirmedTx(txid);
+  @override
+  bool ownsScripts(List<Uint8List> scripts) => _inner.ownsScripts(scripts);
+  @override
+  List<BitcoinTransaction> confirmedTransactions() =>
+      _inner.confirmedTransactions();
+  @override
+  OwnershipIndex ownershipIndex(WalletRevision revision) =>
+      _inner.ownershipIndex(revision);
 
   @override
   void close() => _inner.close();

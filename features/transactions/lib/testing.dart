@@ -8,7 +8,8 @@ export 'src/data/payjoin_blockchain_adapter.dart'
 export 'src/data/payjoin_broadcast_wallet.dart' show payjoinBroadcastWallet;
 export 'src/data/payjoin_transaction_adapter.dart'
     show AppPayjoinTransactionAdapter;
-export 'src/data/payjoin_wallet_adapter.dart' show PayjoinWalletAdapter;
+export 'src/data/payjoin_wallet_adapter.dart'
+    show PayjoinWalletAdapter, payjoinInputAdmission;
 export 'src/data/csv_transaction_export_formatter.dart';
 export 'src/data/models/wallet_transaction_model.dart';
 export 'src/data/wallet_history_datasource.dart';

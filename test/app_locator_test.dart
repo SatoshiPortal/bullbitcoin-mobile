@@ -17,6 +17,7 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:spend/spend.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 
@@ -67,7 +68,7 @@ WalletKey get fundingKey => WalletKey(
   network: BitcoinNetwork.regtest,
 );
 WalletRevision get fundingStamp =>
-    WalletRevision(key: fundingKey, generation: 1, revision: 1);
+    testRevision(key: fundingKey, generation: 1, revision: 1);
 T sourceOk<T>(Result<T, SyncFailure> result) => switch (result) {
   Ok(:final value) => value,
   Err(:final failure) => throw StateError('Unexpected ${failure.runtimeType}'),
@@ -423,7 +424,7 @@ void main() {
                   accountIdentity: 'account',
                   sourceParent: parent,
                   key: fundingKey,
-                  generation: 1,
+                  lifecycle: fundingStamp.lifecycle,
                   context: 'context',
                 ),
               );
@@ -440,32 +441,25 @@ void main() {
                 ),
               );
               final tx = decodeBitcoinPsbt(publicFundingPsbt);
-              final revision = WalletRevision(
+              final revision = testRevision(
                 key: fundingKey,
                 generation: 1,
                 revision: 2,
               );
               sourceOk(
-                await funding.observe(
-                  fundingKey,
-                  WalletTransactions.ready(
-                    ChainTransactionList([
-                      BitcoinTransaction(
-                        txid: tx.txid,
-                        feeSat: 200,
-                        vsize: tx.vsize,
-                        confirmationTime: 1700000000,
-                        inputs: [],
-                        outputs: [],
-                        sentSat: 100200,
-                        receivedSat: 0,
-                        isExplicitlyRbf: false,
-                      ),
-                    ]),
-                    revision,
+                await funding.observe(fundingKey, [
+                  BitcoinTransaction(
+                    txid: tx.txid,
+                    feeSat: 200,
+                    vsize: tx.vsize,
+                    confirmationTime: 1700000000,
+                    inputs: [],
+                    outputs: [],
+                    sentSat: 100200,
+                    receivedSat: 0,
+                    isExplicitlyRbf: false,
                   ),
-                  admittedRevision: revision,
-                ),
+                ], admittedRevision: revision),
               );
             }
             final custody = await funding.getCustodyFingerprints();

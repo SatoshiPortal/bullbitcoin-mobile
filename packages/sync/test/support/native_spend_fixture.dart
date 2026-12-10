@@ -81,6 +81,16 @@ final class _Verified implements NativeBitcoinSpend {
   bool persist() => _native.persist();
   @override
   void close() => _native.close();
+  @override
+  bool hasUnconfirmedTx(String txid) => _native.hasUnconfirmedTx(txid);
+  @override
+  bool ownsScripts(List<Uint8List> scripts) => _native.ownsScripts(scripts);
+  @override
+  List<BitcoinTransaction> confirmedTransactions() =>
+      _native.confirmedTransactions();
+  @override
+  OwnershipIndex ownershipIndex(WalletRevision revision) =>
+      _native.ownershipIndex(revision);
 }
 
 final class NoInputReservations implements InputReservationPort {

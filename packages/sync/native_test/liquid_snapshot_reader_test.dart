@@ -46,7 +46,7 @@ void main() {
       reservedAddresses: _Reserved(),
     );
     try {
-      expect(await writer.create(key, expectedGeneration: 0), isA<Ok>());
+      expect(await writer.create(key), isA<Ok>());
       final reader = WalletSnapshotReader(
         documentsDirectory: root.path,
         readiness: PersistedWalletReadiness(revisions),
@@ -70,7 +70,7 @@ void main() {
         Directory(nativeWalletStoragePath(root.path, key)),
       );
       expect(
-        (await writer.create(key, expectedGeneration: 1) as Err).failure,
+        (await writer.create(key) as Err).failure,
         isA<SyncInvalidCatalogFailure>(),
       );
       expect(
@@ -173,7 +173,7 @@ void main() {
       // A corrupt update must never trigger the legacy delete/recreate path.
       await File('${store.path}/000000000000').writeAsString('corrupt update');
       revisions.state = WalletRevisionState(
-        stamp: WalletRevision(key: key, generation: 0, revision: 1),
+        stamp: WalletRevision.internal(key: key, generation: 0, revision: 1),
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );

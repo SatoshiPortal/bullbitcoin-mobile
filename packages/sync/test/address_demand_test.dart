@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/inventory.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/src/data/snapshot_loader.dart';
+import 'package:sync/src/data/snapshot_store.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -18,12 +19,12 @@ void main() {
   final key = WalletKey(id: 'demand', network: BitcoinNetwork.testnet);
   late ScriptedRevisions revisions;
   late ScriptedSource source;
-  late WalletProjections projections;
+  late SnapshotStore projections;
 
   setUp(() {
     revisions = ScriptedRevisions(key);
     source = ScriptedSource(revisions);
-    projections = WalletProjections(
+    projections = SnapshotStore(
       freezes: FreezeAuthority(MemoryFreezeStore()),
       revisions: revisions,
       changes: revisions.changes.stream,
@@ -43,7 +44,7 @@ void main() {
     });
     final catalogue = SecretsWalletCatalog.foreground(inventory);
     final deferred = _DeferredAddresses(source);
-    final scoped = WalletProjections(
+    final scoped = SnapshotStore(
       freezes: FreezeAuthority(MemoryFreezeStore()),
       revisions: revisions,
       changes: revisions.changes.stream,
@@ -53,7 +54,7 @@ void main() {
     );
     addTearDown(scoped.close);
     addTearDown(deferred.release);
-    final wallet = walletOver(scoped, key, 0);
+    final wallet = walletOver(scoped, revisions.state.stamp);
     expect(await wallet.load(), isA<Ok>());
     expect(await wallet.snapshots.first, same(wallet.snapshot));
     expect(deferred.calls, 0);
@@ -77,7 +78,7 @@ void main() {
   });
 
   test('snapshot subscribers share the publication without deriving', () async {
-    final wallet = walletOver(projections, key, 0);
+    final wallet = walletOver(projections, revisions.state.stamp);
     final firstReady = wallet.snapshots.firstWhere(
       (value) => value?.coins != null,
     );
@@ -122,7 +123,7 @@ void main() {
     });
     final catalogue = SecretsWalletCatalog.foreground(inventory);
     final deferred = _DeferredAddresses(source);
-    final scoped = WalletProjections(
+    final scoped = SnapshotStore(
       freezes: FreezeAuthority(MemoryFreezeStore()),
       revisions: revisions,
       changes: revisions.changes.stream,
@@ -131,7 +132,7 @@ void main() {
       bindCatalogue: catalogue.bindWalletCatalogue,
     );
     addTearDown(scoped.close);
-    final wallet = walletOver(scoped, key, 0);
+    final wallet = walletOver(scoped, revisions.state.stamp);
     addTearDown(deferred.release);
 
     expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());

@@ -76,25 +76,11 @@ void main() {
           await session.revealAndPersist(10);
           session.close();
           if (interrupted) revisions.begin(_key, WriteIntent.load);
-          expect(
-            await writer.create(
-              _key,
-              expectedGeneration: 0,
-              existingOnly: true,
-            ),
-            isA<Ok>(),
-          );
+          expect(await writer.create(_key, existingOnly: true), isA<Ok>());
           // No receive between adoption and loss: that would mask the defect.
           final adoptedIndex = revisions.record(_key)?.issued;
           await sessions.delete(_key);
-          expect(
-            await writer.create(
-              _key,
-              expectedGeneration: 0,
-              existingOnly: true,
-            ),
-            isA<Ok>(),
-          );
+          expect(await writer.create(_key, existingOnly: true), isA<Ok>());
           expect(
             await WriterSession.worker(
               documentsDirectory: dir.path,
@@ -104,10 +90,10 @@ void main() {
               descriptor: _descriptor,
               diagnostics: persistWriterDiagnostic,
               leaseScope: LeaseScope.compute,
-            ).sync(_key, expectedGeneration: 0, operation: _Sync()),
+            ).sync(_key, operation: _Sync()),
             isA<Ok>(),
           );
-          final result = await writer.receive(_key, expectedGeneration: 0);
+          final result = await writer.receive(_key);
           expect(result, isA<Ok>());
           expect(((result as Ok).value as ReceiveAddressIssued).index, 10);
           expect(adoptedIndex, 10);
@@ -138,31 +124,30 @@ void main() {
       revisions.begin(_key, WriteIntent.create);
       bdk.Persister.newSqlite(path: staging).dispose();
 
-      expect(await writer().create(_key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer().create(_key), isA<Ok>());
       expect(File(staging).existsSync(), isFalse);
-      final initial = await writer().receive(_key, expectedGeneration: 1);
+      final initial = await writer().receive(_key);
       expect(initial, isA<Ok>());
       final first = (initial as Ok).value as ReceiveAddressIssued;
       expect(first.index, 0);
       reserved.reserved = first.address;
-      final next = await writer().receive(_key, expectedGeneration: 1) as Ok;
+      final next = await writer().receive(_key) as Ok;
       expect((next.value as ReceiveAddressIssued).index, 1);
       revisions.close();
       revisions = RevisionStoreDatasource.openForeground(metadataPath);
-      final reopened =
-          await writer().receive(_key, expectedGeneration: 1) as Ok;
+      final reopened = await writer().receive(_key) as Ok;
       expect(
         (reopened.value as ReceiveAddressIssued).address,
         (next.value as ReceiveAddressIssued).address,
       );
-      expect(await writer().delete(_key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer().delete(_key), isA<Ok>());
       expect(
         File(nativeWalletStoragePath(directory.path, _key)).existsSync(),
         isFalse,
       );
       final damaged = File(nativeWalletStoragePath(directory.path, _key));
       damaged.writeAsStringSync('not a wallet database');
-      expect(await writer().create(_key, expectedGeneration: 2), isA<Err>());
+      expect(await writer().create(_key), isA<Err>());
       expect(damaged.readAsStringSync(), 'not a wallet database');
     } finally {
       revisions.close();

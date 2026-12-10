@@ -56,10 +56,7 @@ void main() {
           reservedAddresses: NoReservedAddresses(),
         );
         final sync = foregroundSync(root.path, fixture);
-        expect(
-          await writer.create(descriptor.key, expectedGeneration: 0),
-          isA<Ok>(),
-        );
+        expect(await writer.create(descriptor.key), isA<Ok>());
         expect(await sync.execute(descriptor), isA<Ok>());
         final before =
             revisions.record(descriptor.key) ?? fail('missing revision');

@@ -265,7 +265,7 @@ final class RunWalletSyncJobsUsecase {
       case Err(failure: BackgroundSyncNeedsRepairFailure(:final revision)):
         _log(
           BackgroundLogLevel.fine,
-          'Background job deferred: category=needs_repair revision=${revision.revision} generation=${revision.generation}',
+          'Background job deferred: category=needs_repair revision=${revision.diagnosticLabel}',
         );
         if (revision.key != claim.key) {
           throw StateError('Writer returned a foreign revision');
@@ -317,7 +317,7 @@ final class RunWalletSyncJobsUsecase {
         }
         _log(
           BackgroundLogLevel.fine,
-          'Background job committed: revision=${value.revision.revision} generation=${value.revision.generation} incoming=${value.incomingTxids?.length ?? 'unknown'}',
+          'Background job committed: revision=${value.revision.diagnosticLabel} incoming=${value.incomingTxids?.length ?? 'unknown'}',
         );
         final job = _Job.from('success', await _queue.completeSuccess(claim));
         // Best effort after the native commit: a later complete history

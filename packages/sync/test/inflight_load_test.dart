@@ -6,7 +6,7 @@ import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/src/data/snapshot_store.dart';
 import 'package:sync/src/public/sync.dart'
     show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';
@@ -66,19 +66,19 @@ void main() {
   final key = WalletKey(id: 'inflight', network: BitcoinNetwork.testnet);
   late ScriptedRevisions revisions;
   late ScriptedSource source;
-  late WalletProjections projections;
+  late SnapshotStore projections;
   late Wallet wallet;
 
   setUp(() async {
     revisions = ScriptedRevisions(key);
     source = ScriptedSource(revisions);
-    projections = WalletProjections(
+    projections = SnapshotStore(
       freezes: FreezeAuthority(MemoryFreezeStore()),
       revisions: revisions,
       changes: revisions.changes.stream,
       source: source,
     );
-    wallet = walletOver(projections, key, 0);
+    wallet = walletOver(projections, revisions.state.stamp);
     expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
   });
   tearDown(() => projections.close());
@@ -123,21 +123,24 @@ void main() {
     final result = await loading;
     expect(wallet.snapshot, isNull);
     expect(result, notFound<WalletRevision>());
-    expect(await wallet.ownership(), notFound<OwnershipIndex>());
+    expect(
+      await wallet.coins.freeze((txId: 'a' * 64, vout: 0)),
+      notFound<PolicyRevision>(),
+    );
   });
 
   test(
     'a superseded first mapping is never emitted before the latest stamp',
     () async {
       final coldSource = ScriptedSource(revisions);
-      final cold = WalletProjections(
+      final cold = SnapshotStore(
         freezes: FreezeAuthority(MemoryFreezeStore()),
         revisions: revisions,
         changes: revisions.changes.stream,
         source: coldSource,
       );
       addTearDown(cold.close);
-      final reader = walletOver(cold, key, 0);
+      final reader = walletOver(cold, revisions.state.stamp);
       final obsolete = BigInt.from(revisions.state.stamp.revision);
       final emitted = <BigInt?>[];
       final latest = Completer<void>();
@@ -172,7 +175,7 @@ void main() {
   );
 
   test('a busy fallback cannot seed a cold publication', () async {
-    final cold = WalletProjections(
+    final cold = SnapshotStore(
       freezes: FreezeAuthority(MemoryFreezeStore()),
       revisions: revisions,
       changes: revisions.changes.stream,
@@ -181,7 +184,7 @@ void main() {
     addTearDown(cold.close);
     // The shared native reader already cached data during the other owner's load.
     source.busy = true;
-    final reader = walletOver(cold, key, 0);
+    final reader = walletOver(cold, revisions.state.stamp);
     final result = await reader.load();
     expect(reader.snapshot, isNull);
     expect(result, isA<Err<WalletRevision, SyncFailure>>());
@@ -212,7 +215,6 @@ void main() {
       final before = wallet.snapshot;
       expect(before, isNotNull);
       expect(await wallet.snapshots.first, same(before));
-      expect(wallet.history.now.data, same(before?.history));
       expect(metadataReads, 0);
       expect(sourceLoads, 0);
     },

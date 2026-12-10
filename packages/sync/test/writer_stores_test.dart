@@ -141,7 +141,10 @@ void main() {
         );
         final key = WalletKey(id: 'w', network: BitcoinNetwork.testnet);
         expect(
-          (await stores.spend.check(key, 0) as Err).failure,
+          (await stores.spend.check(
+            key,
+            WalletRevision.internal(key: key, generation: 0, revision: 0),
+          ) as Err).failure,
           isA<SyncSpendBlockedFailure>(),
         );
         stores.completeRecovery();
@@ -179,7 +182,10 @@ void main() {
       expect(userVersion(path), revisionStoreVersion);
       final key = WalletKey(id: 'w', network: BitcoinNetwork.testnet);
       expect(
-        (await stores.spend.check(key, 0) as Err).failure,
+        (await stores.spend.check(
+          key,
+          WalletRevision.internal(key: key, generation: 0, revision: 0),
+        ) as Err).failure,
         isA<SyncSpendBlockedFailure>(),
       );
     } finally {

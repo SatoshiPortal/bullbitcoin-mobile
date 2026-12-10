@@ -127,7 +127,7 @@ void main() {
       },
     );
     for (final wallet in all) {
-      ok(await stores.writer.create(wallet.key, expectedGeneration: 0));
+      ok(await stores.writer.create(wallet.key));
       onStore(wallet, (store) {
         final scripts = [
           for (var index = 0; index < 2; index++)
@@ -170,8 +170,8 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  Future<int> generation(BitcoinWalletDescriptor wallet) async =>
-      ok(await stores.revisions.read(wallet.key)).stamp.generation;
+  Future<WalletRevision> revision(BitcoinWalletDescriptor wallet) async =>
+      ok(await stores.revisions.read(wallet.key)).stamp;
 
   BitcoinSpendRequest pay({
     List<Outpoint>? selected,
@@ -186,7 +186,7 @@ void main() {
   Future<Result<UnsignedSpend, SyncFailure>> build(
     BitcoinWalletDescriptor wallet,
     BitcoinSpendRequest request,
-  ) async => stores.spend.build(wallet.key, await generation(wallet), request);
+  ) async => stores.spend.build(wallet.key, await revision(wallet), request);
 
   FrozenOutpoint frozen(Outpoint outpoint, BitcoinWalletDescriptor wallet) =>
       FrozenOutpoint(outpoint, origin: wallet.key.id);
@@ -228,28 +228,20 @@ void main() {
         final wallet = ok(await sync.wallet(first.key));
         ok(await wallet.coins.freeze(big));
         expect(locked(first), {big});
-        expect(
-          ok(await wallet.unspent())
-              .where((coin) => coin.frozen)
-              .map((coin) => coin.outpoint),
-          [big],
-        );
+        ok(await wallet.load());
+        expect(wallet.snapshot!.coins!.frozen.map((coin) => coin.outpoint), [
+          big,
+        ]);
 
         ok(await labels.inner.unfreeze([big]));
         expect(labels.inner.rows, isEmpty);
 
-        expect(
-          ok(await wallet.unspent())
-              .where((coin) => !coin.frozen)
-              .map((coin) => coin.outpoint),
-          [small],
-        );
-        expect(
-          ok(await wallet.unspent())
-              .where((coin) => coin.frozen)
-              .map((coin) => coin.outpoint),
-          [big],
-        );
+        expect(wallet.snapshot!.coins!.spendable.map((coin) => coin.outpoint), [
+          small,
+        ]);
+        expect(wallet.snapshot!.coins!.frozen.map((coin) => coin.outpoint), [
+          big,
+        ]);
       } finally {
         await sync.close();
       }
@@ -415,13 +407,7 @@ void main() {
     onStore(first, (store) => store.unlock(big));
     expect(locked(first), isEmpty);
 
-    ok(
-      await stores.writer.create(
-        first.key,
-        expectedGeneration: await generation(first),
-        existingOnly: true,
-      ),
-    );
+    ok(await stores.writer.create(first.key, existingOnly: true));
 
     expect(locked(first), {big});
   });
@@ -429,13 +415,7 @@ void main() {
   test('adopting an initialized store invalidates a frame when it persists a freeze', () async {
     await open();
     // Attest the fixture's commonly revealed indices before warming a frame.
-    ok(
-      await stores.writer.create(
-        first.key,
-        expectedGeneration: await generation(first),
-        existingOnly: true,
-      ),
-    );
+    ok(await stores.writer.create(first.key, existingOnly: true));
     final sync = Sync.foreground(
       documentsDirectory: dir.path,
       catalog: _Catalog([first]),
@@ -447,29 +427,22 @@ void main() {
     addTearDown(sync.close);
     final wallet = ok(await sync.wallet(first.key));
     final before = ok(await stores.revisions.read(first.key)).stamp;
+    ok(await wallet.load());
     expect(
-      ok(await wallet.unspent())
-          .where((coin) => !coin.frozen)
-          .map((coin) => coin.outpoint),
+      wallet.snapshot!.coins!.spendable.map((coin) => coin.outpoint),
       unorderedEquals([big, small]),
     );
     ok(await labels.inner.freeze([frozen(big, first)]));
     expect(locked(first), isEmpty);
 
-    ok(
-      await stores.writer.create(
-        first.key,
-        expectedGeneration: before.generation,
-        existingOnly: true,
-      ),
-    );
+    ok(await stores.writer.create(first.key, existingOnly: true));
 
     expect(locked(first), {big});
     ok(await labels.inner.unfreeze([big]));
     expect(labels.inner.rows, isEmpty);
     final after = ok(await stores.revisions.read(first.key)).stamp;
-    final candidates = ok(await wallet.unspent())
-        .where((coin) => !coin.frozen)
+    ok(await wallet.load());
+    final candidates = wallet.snapshot!.coins!.spendable
         .map((coin) => coin.outpoint)
         .toSet();
     expect(

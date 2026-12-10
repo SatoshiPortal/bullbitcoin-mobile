@@ -105,7 +105,13 @@ void main() {
   late List<WalletCatalogueStamp> selections;
   late Map<WalletKey, _Balances> values;
   late Map<WalletKey, int> generations;
-  late List<({WalletKey key, WalletCatalogueStamp catalogue, int generation})>
+  late List<
+    ({
+      WalletKey key,
+      WalletCatalogueStamp catalogue,
+      WalletLifecycleToken lifecycle,
+    })
+  >
   loads;
   late Future<void> Function(WalletKey key)? beforeLoad;
   late Future<void> Function()? beforeSelection;
@@ -125,7 +131,7 @@ void main() {
   final outside = WalletKey(id: 'outside', network: BitcoinNetwork.regtest);
 
   WalletRevision stamp(WalletKey key, [int revision = 1]) =>
-      WalletRevision(key: key, generation: 1, revision: revision);
+      testRevision(key: key, generation: 1, revision: revision);
 
   WalletSnapshot published(WalletKey key, int total) {
     final data = Balances(
@@ -165,18 +171,17 @@ void main() {
       return Err(failure);
     }
     final generation = generations[key] ?? 1;
+    final lifecycle = testLifecycle(key: key, generation: generation);
     final balances = values.putIfAbsent(key, _Balances.new);
     return Ok((
       snapshot: () => balances.now,
       snapshots: balances.stream,
-      generation: generation,
+      lifecycle: lifecycle,
       load: (catalogue) async {
-        loads.add((key: key, catalogue: catalogue, generation: generation));
+        loads.add((key: key, catalogue: catalogue, lifecycle: lifecycle));
         await beforeLoad?.call(key);
         if (loadFailures.remove(key) case final failure?) return Err(failure);
-        return Ok(
-          WalletRevision(key: key, generation: generation, revision: 1),
-        );
+        return Ok(testRevision(key: key, generation: generation, revision: 1));
       },
     ));
   }
@@ -409,8 +414,8 @@ void main() {
       expect(observation.balance(context, liquid), isNull);
       final btcWallet = valueOf(await native.wallet(bitcoin.key));
       expect(btcWallet.snapshot, isNotNull);
-      expect(btcWallet.history.now.revision, stamp);
-      expect(btcWallet.history.now.data, hasLength(1));
+      expect(btcWallet.snapshot?.history, hasLength(1));
+      expect(valueOf(await native.readRevision(bitcoin.key)).stamp, stamp);
       final liquidWallet = valueOf(await native.wallet(liquid));
       expect(
         await liquidWallet.load(),
@@ -421,7 +426,6 @@ void main() {
         ),
       );
       expect(liquidWallet.snapshot, isNull);
-      expect(liquidWallet.history.now.data, isNull);
       expect(storedStartupReadiness(root, liquid), (
         needsSync: true,
         issued: issued,
@@ -487,7 +491,7 @@ void main() {
               return Ok((
                 snapshot: () => value.snapshot,
                 snapshots: value.snapshots,
-                generation: value.generation,
+                lifecycle: value.lifecycle,
                 load: (catalogue) async {
                   final result = await native.loadWalletFromCatalogue(
                     value,
@@ -876,13 +880,13 @@ void main() {
     values[btc] = _Balances();
     revisions.add(
       WalletRevisionState(
-        stamp: WalletRevision(key: btc, generation: 2, revision: 1),
+        stamp: testRevision(key: btc, generation: 2, revision: 1),
         lifecycle: WalletLifecycle.active,
       ),
     );
     await until(() => loads.where((value) => value.key == btc).length == 2);
     expect(loads.last.key, btc);
-    expect(loads.last.generation, 2);
+    expect(loads.last.lifecycle, testLifecycle(key: btc, generation: 2));
     expect(previous.cancels, 1);
     expect(balancesOf(btc).listens, 1);
     // The new generation has published nothing yet: null, never the old total.
@@ -910,7 +914,7 @@ void main() {
       int generation = 1,
     }) => revisions.add(
       WalletRevisionState(
-        stamp: WalletRevision(key: key, generation: generation, revision: 1),
+        stamp: testRevision(key: key, generation: generation, revision: 1),
         lifecycle: lifecycle,
       ),
     );

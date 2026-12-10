@@ -157,15 +157,11 @@ void main() {
     final owned = await load(key, ownedScripts: [script]);
     final foreign = await load(key);
     for (final (wallet, expected) in [(owned, true), (foreign, false)]) {
-      final index = (await wallet.ownership()).fold(
-        (value) => value,
-        (failure) => fail(failure.logCode),
-      );
-      expect(index.ownsScript(script), expected);
+      expect(wallet.snapshot?.ownsScript(script), expected);
     }
   });
 
-  test('exact ownership fails fast on Busy', () async {
+  test('snapshot load fails fast on Busy', () async {
     var reads = 0;
     final handle = await testWallet(
       key: key,
@@ -176,13 +172,14 @@ void main() {
       },
     );
     expect(
-      await handle.ownership(),
-      isA<Err<sync.OwnershipIndex, sync.SyncFailure>>().having(
+      await handle.load(),
+      isA<Err<sync.WalletRevision, sync.SyncFailure>>().having(
         (err) => err.failure,
         'failure',
         isA<sync.SyncBusyFailure>(),
       ),
     );
+    expect(handle.snapshot, isNull);
     expect(reads, 1);
   });
 }

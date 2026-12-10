@@ -6,6 +6,7 @@ import 'package:primitives/primitives.dart';
 import 'dart:io';
 
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 void main() {
   for (final changeGeneration in [false, true]) {
@@ -90,7 +91,7 @@ final class _Revisions implements WalletRevisionReaderPort {
       available
       ? Ok(
           WalletRevisionState(
-            stamp: WalletRevision(
+            stamp: testRevision(
               key: key,
               generation: generation,
               revision: revision,

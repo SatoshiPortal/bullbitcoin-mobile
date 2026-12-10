@@ -15,7 +15,8 @@ import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/read/native_snapshot_source.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/src/data/snapshot_loader.dart';
+import 'package:sync/src/data/snapshot_store.dart';
 import 'package:sync/src/data/write/datasources/native_store_errors.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/native_write_session.dart';
@@ -366,7 +367,7 @@ void main() {
   Future<
     ({
       Wallet wallet,
-      WalletProjections projections,
+      SnapshotStore projections,
       ScriptedRevisions revisions,
       _CountedAdmission admission,
       _CountedCatalog catalog,
@@ -400,7 +401,7 @@ void main() {
     addTearDown(freezes.close);
     valueOf(await freezes.read());
     final source = NativeSnapshotSource(reader, counted);
-    final projections = WalletProjections(
+    final projections = SnapshotStore(
       revisions: revisions,
       changes: revisions.changes.stream,
       source: notifyOnly ? _NotifyOnlySource(source) : source,
@@ -415,7 +416,7 @@ void main() {
     );
     addTearDown(revisions.changes.close);
     addTearDown(projections.close);
-    final wallet = walletOver(projections, key, stamp.generation);
+    final wallet = walletOver(projections, stamp);
     if (!cold) {
       expect(valueOf(await wallet.load()), stamp);
       expect(wallet.snapshot?.coins?.spendable.single.frozen, isFalse);
@@ -490,9 +491,9 @@ void main() {
       if (hold == 'spend') {
         final entered = Completer<void>();
         final leave = Completer<void>();
-        final spend = runtime.withRevisionAdmission(key, (stamp) async {
+        final spend = runtime.withRevisionAdmission(key, (admission) async {
           entered.complete();
-          expect(stamp, revisions.state.stamp);
+          expect(admission.revision, revisions.state.stamp);
           await leave.future;
         });
         // Refusal must fail the test rather than hang on the entry barrier.
@@ -801,8 +802,8 @@ void main() {
         if (mode == 'spend with Labels') {
           final entered = Completer<WalletRevision>();
           final leave = Completer<void>();
-          final spend = runtime.withRevisionAdmission(key, (stamp) async {
-            entered.complete(stamp);
+          final spend = runtime.withRevisionAdmission(key, (admission) async {
+            entered.complete(admission.revision);
             await leave.future;
           });
           release = () async {
@@ -848,7 +849,7 @@ void main() {
         expect(fixture.admission.refusals, 1);
         expect(fixture.catalog.hydrationRequests, 2);
         expect(seen, [before]);
-        expect(wallet.history.now.revision, prior);
+        expect(fixture.projections.snapshotOf(key)?.revision, prior);
 
         if (atFinalFence) {
           await release();
@@ -869,7 +870,7 @@ void main() {
         // A native open can finish on a later turn than the first barrier.
         // Flush that publication's stream delivery after the drain settles.
         await _flushPublication();
-        expect(wallet.history.now.revision, committed);
+        expect(fixture.projections.snapshotOf(key)?.revision, committed);
         expect(wallet.snapshot?.addresses.receiveIndex, issued.index);
         expect(wallet.snapshot?.addresses.receive.last.address, issued.address);
         expect(seen, [before, wallet.snapshot]);
@@ -939,7 +940,7 @@ void main() {
       final wallet = fixture.wallet;
       final key = wallet.key;
       final before = wallet.snapshot;
-      final stamp = wallet.history.now.revision;
+      final stamp = fixture.projections.snapshotOf(key)?.revision;
       final store = writerStore;
       if (store == null) fail('Expected a native revision store');
       final writer = valueOf(WriterLock.acquire(directory, key));
@@ -960,12 +961,12 @@ void main() {
       await _flushPublication();
       await fixture.projections.settlePublication(key);
       expect(fixture.admission.refusals, 1);
-      expect(wallet.history.now.status, ValueStatus.ready);
+      expect(fixture.projections.isStale(key), isFalse);
       await lease.release();
       await _flushPublication();
       await fixture.projections.settlePublication(key);
-      expect(wallet.history.now.status, ValueStatus.stale);
-      expect(wallet.history.now.revision, stamp);
+      expect(fixture.projections.isStale(key), isTrue);
+      expect(fixture.projections.snapshotOf(key)?.revision, stamp);
       expect(wallet.snapshot, same(before));
       expect(fixture.catalog.hydrationRequests, 3);
     },
@@ -1016,8 +1017,8 @@ void main() {
       } else {
         final entered = Completer<WalletRevision>();
         final leave = Completer<void>();
-        final spend = runtime.withRevisionAdmission(key, (stamp) async {
-          entered.complete(stamp);
+        final spend = runtime.withRevisionAdmission(key, (admission) async {
+          entered.complete(admission.revision);
           await leave.future;
         });
         release = () async {
@@ -1073,7 +1074,7 @@ void main() {
       expect(seen, [
         if (observed) ...[null, snapshot],
       ]);
-      expect(wallet.history.now.revision, stamp);
+      expect(fixture.projections.snapshotOf(key)?.revision, stamp);
       expect(valueOf(await stores.revisions.read(key)).stamp, stamp);
       expect(fixture.admission.admittedStamps, [
         if (atFence) stamp,
@@ -1199,7 +1200,7 @@ void main() {
       final signal = catalog.walletCatalogue;
       final grant = signal?.capture();
       if (signal == null || grant == null) fail('Expected an open catalogue');
-      final projections = WalletProjections(
+      final projections = SnapshotStore(
         revisions: revisionReader,
         // Isolate the real post-release callback from revision stream delivery.
         changes: const Stream.empty(),
@@ -1218,9 +1219,9 @@ void main() {
         releases++;
         return releaseRefresh = projections.requestFrameRefresh(key);
       });
-      final wallet = walletOver(projections, key, initial.generation);
+      final wallet = walletOver(projections, initial);
       Future<Result<WalletRevision, SyncFailure>> restore() =>
-          projections.load(key, wallet.generation, catalogue: grant);
+          projections.load(key, wallet.lifecycle, catalogue: grant);
       expect(wallet.snapshot, isNull);
       expect(revisionReader.reads, 0);
       expect(counted.hydrationRequests, 0);
@@ -1336,7 +1337,7 @@ void main() {
         committed.revision,
         earlyRelease ? initial.revision : greaterThan(initial.revision),
       );
-      expect(wallet.history.now.revision, committed);
+      expect(projections.snapshotOf(key)?.revision, committed);
       expect(wallet.snapshot?.balances.totalSat, BigInt.from(54321));
       expect(wallet.snapshot?.addresses.receiveIndex, issued.index);
       expect(wallet.snapshot?.addresses.receive.last.address, issued.address);
@@ -1355,8 +1356,8 @@ void main() {
       await fixture.projections.settlePublication(key);
       fixture.revisions.reimport();
       expect(
-        valueOf(await fixture.projections.generation(key)),
-        greaterThan(fixture.wallet.generation),
+        valueOf(await fixture.projections.revision(key)).generation,
+        greaterThan(fixture.wallet.revision.generation),
       );
       await lease.release();
       await fixture.projections.requestFrameRefresh(key);
@@ -1398,7 +1399,10 @@ void main() {
     expect(snapshot?.addresses.receive.last.address, issued.address);
     expect(snapshot?.balances.totalSat, BigInt.from(54321));
     expect(
-      wallet.history.now.revision?.revision,
+      (await runtime.syncForTesting).snapshotStore
+          .snapshotOf(key)
+          ?.revision
+          .revision,
       greaterThan(initial.revision),
     );
   });
@@ -1406,7 +1410,6 @@ void main() {
   for (final signal in [
     'revision during exact',
     'writer release during exact',
-    'writer release after exact',
     'old revision before grant replacement',
     'old writer release before grant replacement',
     'new revision after grant replacement',
@@ -1462,26 +1465,21 @@ void main() {
 
         final committed = Completer<({WalletRevision stamp, String address})>();
         final releaseWriter = Completer<void>();
-        final writing = session.run(
-          key,
-          initial.generation,
-          WriteIntent.receive,
-          () async {
-            store.begin(key, WriteIntent.receive);
-            final native = await sessions.open(bitcoin, create: false);
-            try {
-              final address = await native.address(index);
-              store.reserveReceive(key, index);
-              await native.revealAndPersist(index);
-              final stamp = session.finish(key, issued: index);
-              committed.complete((stamp: stamp, address: address));
-              await releaseWriter.future;
-              return WriterCommitted(stamp);
-            } finally {
-              native.close();
-            }
-          },
-        );
+        final writing = session.run(key, WriteIntent.receive, () async {
+          store.begin(key, WriteIntent.receive);
+          final native = await sessions.open(bitcoin, create: false);
+          try {
+            final address = await native.address(index);
+            store.reserveReceive(key, index);
+            await native.revealAndPersist(index);
+            final stamp = session.finish(key, issued: index);
+            committed.complete((stamp: stamp, address: address));
+            await releaseWriter.future;
+            return WriterCommitted(stamp);
+          } finally {
+            native.close();
+          }
+        });
         addTearDown(() async {
           if (!releaseWriter.isCompleted) releaseWriter.complete();
           await writing;
@@ -1511,11 +1509,17 @@ void main() {
           await returnBusy.future;
         };
         final exact = projections
-            .exact(key, wallet.generation)
+            .load(
+              key,
+              wallet.lifecycle,
+              catalogue: rotatesGrant
+                  ? catalog.walletCatalogue?.capture()
+                  : null,
+            )
             .then(
               (result) => expect(
                 result,
-                isA<Err<MappedWalletSnapshot, SyncFailure>>().having(
+                isA<Err<WalletRevision, SyncFailure>>().having(
                   (failure) => failure.failure,
                   'failure',
                   rotatesGrant
@@ -1574,7 +1578,7 @@ void main() {
           if (newRestore) {
             replacementLoad = projections.load(
               key,
-              wallet.generation,
+              wallet.lifecycle,
               catalogue: latest,
             );
           }
@@ -1614,7 +1618,7 @@ void main() {
             if (!rotatesGrant) next.stamp,
             next.stamp,
           ]);
-          expect(wallet.history.now.revision, next.stamp);
+          expect(fixture.projections.snapshotOf(key)?.revision, next.stamp);
           expect(wallet.snapshot?.addresses.receiveIndex, index);
           expect(wallet.snapshot?.addresses.receive.last.address, next.address);
           expect(fixture.admission.admittedStamps, [next.stamp, next.stamp]);
@@ -1630,16 +1634,16 @@ void main() {
   }) async {
     final stamp = await fund(key, fundNative);
     final wallet = valueOf(await runtime.wallet(key));
-    expect(wallet.generation, stamp.generation);
+    expect(wallet.revision.generation, stamp.generation);
 
+    final snapshotStore = (await runtime.syncForTesting).snapshotStore;
     // A complete frame is published from the funded native store first.
     expect(valueOf(await wallet.load()), stamp);
     final published = wallet.snapshot;
     expect(published?.balances.totalSat, expectedTotal);
-    final publishedHistory = wallet.history.now;
-    expect(publishedHistory.status, ValueStatus.ready);
-    expect(publishedHistory.data?.length, greaterThan(0));
-    expect(publishedHistory.revision, stamp);
+    expect(snapshotStore.isStale(key), isFalse);
+    expect(published?.history.length, greaterThan(0));
+    expect(snapshotStore.snapshotOf(key)?.revision, stamp);
     expect(published?.addresses.receive, isNotEmpty);
     expect(published?.addresses.at(0, Keychain.external)?.index, 0);
 
@@ -1658,7 +1662,7 @@ void main() {
     );
     final pending = session.sync(
       key,
-      expectedGeneration: stamp.generation,
+      expectedLifecycle: stamp.lifecycle,
       operation: suspended,
     );
     pendingSync = pending;
@@ -1684,17 +1688,16 @@ void main() {
     // stale, while the writer is still suspended with the lease held.
     expect(valueOf(await wallet.load()), stamp);
     expect(wallet.snapshot, same(published));
-    final history = wallet.history.now;
-    expect(history.status, ValueStatus.stale);
-    expect(history.revision, stamp);
-    expect(history.data?.length, greaterThan(0));
-    expect(history.data, same(publishedHistory.data));
+    expect(snapshotStore.isStale(key), isTrue);
+    expect(snapshotStore.snapshotOf(key)?.revision, stamp);
+    expect(wallet.snapshot?.history.length, greaterThan(0));
+    expect(wallet.snapshot?.history, same(published?.history));
     expect(suspended.release.isCompleted, isFalse);
 
-    // Exact ownership is not served from the retained frame.
+    // Admission refuses while the writer holds the lease.
     expect(
-      await wallet.ownership(),
-      isA<Err<OwnershipIndex, SyncFailure>>().having(
+      await runtime.withRevisionAdmission(key, (_) async {}),
+      isA<Err<void, SyncFailure>>().having(
         (error) => error.failure,
         'failure',
         isA<SyncBusyFailure>(),
@@ -1704,9 +1707,6 @@ void main() {
     // Observe before release: neither the worker's unchanged stamp nor a final
     // metadata reread is a new public value. Local state refresh must request the
     // source reread that makes the held funded snapshot ready again.
-    final refreshed = wallet.history.stream.firstWhere(
-      (value) => value.status == ValueStatus.ready && value.revision == stamp,
-    );
     suspended.release.complete();
     final outcome = valueOf(await pending);
     expect(outcome, isA<WriterUnchanged>());
@@ -1721,13 +1721,12 @@ void main() {
     ).release();
 
     expect(await runtime.refreshLocalState(key), isA<Ok<void, SyncFailure>>());
-    await refreshed.timeout(const Duration(seconds: 5));
+    await snapshotStore.settlePublication(key);
     final settled = wallet.snapshot;
     expect(settled?.balances.totalSat, expectedTotal);
-    final settledHistory = wallet.history.now;
-    expect(settledHistory.status, ValueStatus.ready);
-    expect(settledHistory.data?.length, greaterThan(0));
-    expect(settledHistory.revision, stamp);
+    expect(snapshotStore.isStale(key), isFalse);
+    expect(settled?.history.length, greaterThan(0));
+    expect(snapshotStore.snapshotOf(key)?.revision, stamp);
     expect(settled?.addresses.receive, isNotEmpty);
     expect(settled?.addresses.at(0, Keychain.external)?.index, 0);
   }
@@ -1804,7 +1803,8 @@ void main() {
           valueOf(await wallet.load());
           expect(wallet.snapshot?.coins?.all.single.frozen, isTrue);
         }
-        final prior = wallet.history.now.revision;
+        final storeView = (await runtime.syncForTesting).snapshotStore;
+        final prior = storeView.snapshotOf(key)?.revision;
         final published = nativeChange
             ? wallet.snapshots.firstWhere(
                 (value) => value?.coins?.all.single.frozen == false,
@@ -1813,10 +1813,6 @@ void main() {
         final unfreezing = wallet.coins.unfreeze(coin.outpoint);
         await labels.entered.future;
         final committed = valueOf(await stores.revisions.read(key)).stamp;
-        final ready = wallet.history.stream.firstWhere(
-          (value) =>
-              value.status == ValueStatus.ready && value.revision == committed,
-        );
         try {
           expect(committed == prior, !nativeChange);
           final attempt = WriterLock.acquire(
@@ -1837,23 +1833,23 @@ void main() {
           // Labels still holds up the writer, even though metadata is active.
           valueOf(await runtime.refreshLocalState(key));
           expect(
-            await wallet.ownership(),
-            isA<Err<OwnershipIndex, SyncFailure>>().having(
+            await stores.spend.check(key, committed),
+            isA<Err<void, SyncFailure>>().having(
               (error) => error.failure,
               'failure',
               isA<SyncBusyFailure>(),
             ),
           );
-          expect(wallet.history.now.status, ValueStatus.stale);
-          expect(wallet.history.now.revision, prior);
+          expect(storeView.isStale(key), isTrue);
+          expect(storeView.snapshotOf(key)?.revision, prior);
         } finally {
           labels.release.complete();
           expect(await unfreezing, isA<Ok<PolicyRevision, SyncFailure>>());
         }
-        expect(
-          (await ready.timeout(const Duration(seconds: 3))).revision,
-          committed,
-        );
+        await _flushPublication();
+        await storeView.settlePublication(key);
+        expect(storeView.isStale(key), isFalse);
+        expect(storeView.snapshotOf(key)?.revision, committed);
         final restored = published == null
             ? wallet.snapshot
             : await published.timeout(const Duration(seconds: 3));
@@ -1873,13 +1869,13 @@ void main() {
       if (coin == null) fail('Expected funded coin');
       valueOf(await wallet.coins.freeze(coin.outpoint));
       final stamp = valueOf(await wallet.load());
-      final readyAgain = wallet.history.stream
-          .skipWhile((value) => value.status != ValueStatus.stale)
-          .firstWhere((value) => value.status == ValueStatus.ready);
       valueOf(await wallet.coins.freeze(coin.outpoint));
       expect(valueOf(await stores.revisions.read(key)).stamp, stamp);
-      final ready = await readyAgain.timeout(const Duration(seconds: 3));
-      expect(ready.revision, stamp);
+      final storeView = (await runtime.syncForTesting).snapshotStore;
+      await _flushPublication();
+      await storeView.settlePublication(key);
+      expect(storeView.isStale(key), isFalse);
+      expect(storeView.snapshotOf(key)?.revision, stamp);
       expect(wallet.snapshot?.coins?.all.single.frozen, isTrue);
     },
   );
@@ -1907,39 +1903,35 @@ void main() {
       );
       final committed = Completer<WalletRevision>();
       final release = Completer<void>();
-      final writing = session.run(
-        key,
-        stamp.generation,
-        WriteIntent.receive,
-        () async {
-          store.begin(key, WriteIntent.receive);
-          final next = session.finish(key);
-          committed.complete(next);
-          await release.future;
-          return WriterCommitted(next);
-        },
-      );
+      final writing = session.run(key, WriteIntent.receive, () async {
+        store.begin(key, WriteIntent.receive);
+        final next = session.finish(key);
+        committed.complete(next);
+        await release.future;
+        return WriterCommitted(next);
+      });
+      final storeView = (await runtime.syncForTesting).snapshotStore;
       final next = await committed.future;
-      final ready = wallet.history.stream.firstWhere(
-        (value) => value.status == ValueStatus.ready && value.revision == next,
-      );
       try {
         // The old metadata notification has already reached the drain. No
         // snapshot at the new stamp may escape while the writer holds the lock.
         expect(
-          await wallet.ownership(),
-          isA<Err<OwnershipIndex, SyncFailure>>().having(
+          await stores.spend.check(key, next),
+          isA<Err<void, SyncFailure>>().having(
             (error) => error.failure,
             'failure',
             isA<SyncBusyFailure>(),
           ),
         );
-        expect(wallet.history.now.revision, isNot(next));
+        expect(storeView.snapshotOf(key)?.revision, isNot(next));
       } finally {
         release.complete();
         expect(await writing, isA<Ok<WriterCommitted, SyncFailure>>());
       }
-      expect((await ready.timeout(const Duration(seconds: 5))).revision, next);
+      await _flushPublication();
+      await storeView.settlePublication(key);
+      expect(storeView.isStale(key), isFalse);
+      expect(storeView.snapshotOf(key)?.revision, next);
     },
   );
 
@@ -1951,48 +1943,30 @@ void main() {
         key,
         () async => fundBitcoinNativeStore(directory, bitcoin),
       );
+      final storeView = (await runtime.syncForTesting).snapshotStore;
       final wallet = valueOf(await runtime.wallet(key));
       expect(valueOf(await wallet.load()), stamp);
-      expect(wallet.history.now.status, ValueStatus.ready);
+      expect(storeView.isStale(key), isFalse);
 
       final publicRevisions = <WalletRevision>[];
       final revisionSubscription = runtime.changes.stream
           .where((state) => state.stamp.key == key)
           .listen((state) => publicRevisions.add(state.stamp));
       addTearDown(revisionSubscription.cancel);
-      var sawBlocked = false;
-      final recovered = Completer<WalletTransactions>();
-      final historySubscription = wallet.history.stream.listen((value) {
-        if (value.status == ValueStatus.stale) sawBlocked = true;
-        if (sawBlocked &&
-            value.status == ValueStatus.ready &&
-            !recovered.isCompleted) {
-          recovered.complete(value);
-        }
-      });
-      addTearDown(historySubscription.cancel);
 
       // Adoption opens the native store under a load intent, just like a
       // spend build. The local admission callback retains it as stale.
-      final outcome = valueOf(
-        await stores.writer.create(key, expectedGeneration: stamp.generation),
-      );
+      final outcome = valueOf(await stores.writer.create(key));
       expect(outcome, isA<WriterUnchanged>());
       expect(outcome.revision, stamp);
-      final restored = await recovered.future.timeout(
-        const Duration(seconds: 5),
-      );
-      expect(restored.revision, stamp);
+      await _flushPublication();
+      await storeView.settlePublication(key);
+      expect(storeView.isStale(key), isFalse);
+      expect(storeView.snapshotOf(key)?.revision, stamp);
       expect(wallet.snapshot?.balances.totalSat, BigInt.from(54321));
       expect(publicRevisions, isEmpty);
 
-      final next = valueOf(
-        await stores.writer.receive(
-          key,
-          expectedGeneration: stamp.generation,
-          advance: true,
-        ),
-      );
+      final next = valueOf(await stores.writer.receive(key, advance: true));
       await Future<void>.delayed(Duration.zero);
       expect(next.revision.revision, greaterThan(stamp.revision));
       expect(publicRevisions, [next.revision]);
@@ -2024,13 +1998,7 @@ void main() {
       expect(canonical.existsSync(), isFalse);
       expect(metadata.record(liquid)?.state.stamp, before.state.stamp);
 
-      valueOf(
-        await stores.writer.create(
-          liquid,
-          expectedGeneration: before.state.stamp.generation,
-          existingOnly: true,
-        ),
-      );
+      valueOf(await stores.writer.create(liquid, existingOnly: true));
       expect(canonical.existsSync(), isTrue);
       final rebuilt =
           metadata.record(liquid) ?? fail('Missing rebuilt revision');
@@ -2047,7 +2015,10 @@ void main() {
         ),
       );
       expect(wallet.snapshot, isNull);
-      expect(wallet.history.now.data, isNull);
+      expect(
+        (await runtime.syncForTesting).snapshotStore.snapshotOf(liquid),
+        isNull,
+      );
     },
   );
 
@@ -2076,7 +2047,7 @@ void main() {
       try {
         valueOf(await runtime.resumeProvisioning());
         final observing = valueOf(await runtime.wallet(bitcoin.key));
-        expect(observing.generation, wallet.generation);
+        expect(observing.revision.generation, wallet.revision.generation);
         expect(
           await runtime.loadWalletFromCatalogue(wallet, catalogue),
           isA<Err<WalletRevision, SyncFailure>>().having(

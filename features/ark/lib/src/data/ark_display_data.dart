@@ -55,7 +55,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
   late final StreamSubscription<String> _currencySubscription;
   late final StreamSubscription<WalletRevisionState> _sourceSubscription;
   StreamSubscription<WalletSnapshot?>? _publicationSubscription;
-  int? _publicationGeneration;
+  WalletLifecycleToken? _publicationLifecycle;
   int _readSequence = 0;
   String? _walletId;
   bool _closed = false;
@@ -103,7 +103,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
   Future<void> _cancelPublication() async {
     final subscription = _publicationSubscription;
     _publicationSubscription = null;
-    _publicationGeneration = null;
+    _publicationLifecycle = null;
     await subscription?.cancel();
   }
 
@@ -120,11 +120,11 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
   ) {
     if (sequence != _readSequence ||
         _walletId != wallet.key.id ||
-        _publicationGeneration == wallet.generation) {
+        _publicationLifecycle == wallet.lifecycle) {
       return;
     }
     unawaited(_cancelPublication());
-    _publicationGeneration = wallet.generation;
+    _publicationLifecycle = wallet.lifecycle;
     // Drop only the replay of the publication this explicit read captured.
     // A replacement before the first delivery must invalidate the read too.
     var first = true;
@@ -145,7 +145,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
       onDone: () {
         if (identical(_publicationSubscription, subscription)) {
           _publicationSubscription = null;
-          _publicationGeneration = null;
+          _publicationLifecycle = null;
         }
       },
     );
@@ -239,7 +239,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
             Ok(value: final end),
             Ok(value: final held?),
           )
-          when start.stamp.generation == handle.generation &&
+          when start.stamp.lifecycle == handle.lifecycle &&
               start.lifecycle == WalletLifecycle.active &&
               !start.syncFailed &&
               identical(snapshot, handle.snapshot)) {

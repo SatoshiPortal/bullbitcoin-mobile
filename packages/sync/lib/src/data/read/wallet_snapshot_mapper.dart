@@ -8,7 +8,7 @@ import 'package:primitives/primitives.dart';
 import '../../domain/sync_failure.dart';
 import '../../domain/wallet_revision.dart';
 import '../../domain/wallet_values.dart';
-import '../wallet_projections.dart';
+import '../snapshot_loader.dart';
 import 'wallet_snapshot_reader.dart' show WalletSnapshotException;
 
 /// Confirmation count for an output confirmed at [height], given the wallet's
@@ -80,44 +80,8 @@ WalletSnapshotData bitcoinSnapshotData(
 
   final transactions = <ChainTransaction>[];
   for (final canonical in wallet.transactions()) {
-    final tx = canonical.transaction;
-    final txid = _txid(tx.computeTxid());
-    final outputs = tx.output();
-    final sentAndReceived = wallet.sentAndReceived(tx: tx);
-    final position = canonical.chainPosition;
     transactions.add(
-      BitcoinTransaction(
-        txid: txid,
-        feeSat: _fee(wallet, tx),
-        vsize: tx.vsize(),
-        confirmationTime: position is bdk.ConfirmedChainPosition
-            ? position.confirmationBlockTime.confirmationTime
-            : null,
-        inputs: [
-          for (final input in tx.input())
-            BitcoinInput(
-              previousOutput: (
-                txId: _txid(input.previousOutput.txid),
-                vout: input.previousOutput.vout,
-              ),
-              scriptSig: input.scriptSig.toBytes(),
-            ),
-        ],
-        outputs: [
-          for (var vout = 0; vout < outputs.length; vout++)
-            BitcoinOutput(
-              vout: vout,
-              valueSat: BigInt.from(outputs[vout].value.toSat()),
-              scriptPubkey: outputs[vout].scriptPubkey.toBytes(),
-              address: _address(outputs[vout].scriptPubkey.toBytes(), network),
-              isOwn: wallet.isMine(script: outputs[vout].scriptPubkey),
-              isChange: changeOutpoints.contains((txId: txid, vout: vout)),
-            ),
-        ],
-        sentSat: sentAndReceived.sent.toSat(),
-        receivedSat: sentAndReceived.received.toSat(),
-        isExplicitlyRbf: tx.isExplicitlyRbf(),
-      ),
+      _mapBitcoinTransaction(wallet, canonical, network, changeOutpoints),
     );
   }
 
@@ -167,6 +131,141 @@ WalletSnapshotData bitcoinSnapshotData(
       outpoints: ownedOutpoints,
     ),
   );
+}
+
+/// Maps all canonical confirmed Bitcoin transactions from an admitted [wallet].
+List<BitcoinTransaction> mapConfirmedBitcoinTransactions(bdk.Wallet wallet) {
+  final network = wallet.network();
+  final changeOutpoints = <Outpoint>{};
+  for (final output in wallet.listOutput()) {
+    final outpoint = (
+      txId: _txid(output.outpoint.txid),
+      vout: output.outpoint.vout,
+    );
+    if (output.keychain == bdk.KeychainKind.internal) {
+      changeOutpoints.add(outpoint);
+    }
+    output.txout.scriptPubkey.dispose();
+    output.txout.value.dispose();
+    if (output.chainPosition case bdk.ConfirmedChainPosition(
+      :final confirmationBlockTime,
+      :final transitively,
+    )) {
+      confirmationBlockTime.blockId.hash.dispose();
+      transitively?.dispose();
+    }
+  }
+  final canonical = wallet.transactions();
+  try {
+    return [
+      for (final entry in canonical)
+        if (entry.chainPosition is bdk.ConfirmedChainPosition)
+          _mapBitcoinTransaction(wallet, entry, network, changeOutpoints),
+    ];
+  } finally {
+    for (final entry in canonical) {
+      entry.transaction.dispose();
+      if (entry.chainPosition case bdk.ConfirmedChainPosition(
+        :final confirmationBlockTime,
+        :final transitively,
+      )) {
+        confirmationBlockTime.blockId.hash.dispose();
+        transitively?.dispose();
+      }
+    }
+  }
+}
+
+/// Builds an exact [OwnershipIndex] directly from an admitted [wallet].
+OwnershipIndex bitcoinOwnershipIndex(
+  bdk.Wallet wallet,
+  WalletRevision revision,
+) {
+  final ownedOutpoints = <Outpoint>{};
+  for (final output in wallet.listOutput()) {
+    ownedOutpoints.add((
+      txId: _txid(output.outpoint.txid),
+      vout: output.outpoint.vout,
+    ));
+    output.txout.scriptPubkey.dispose();
+    output.txout.value.dispose();
+    if (output.chainPosition case bdk.ConfirmedChainPosition(
+      :final confirmationBlockTime,
+      :final transitively,
+    )) {
+      confirmationBlockTime.blockId.hash.dispose();
+      transitively?.dispose();
+    }
+  }
+  final scripts = <Uint8List>[];
+  for (final kind in [bdk.KeychainKind.external_, bdk.KeychainKind.internal]) {
+    final next = wallet.nextDerivationIndex(keychain: kind);
+    for (var index = 0; index < next + bitcoinLookahead; index++) {
+      final info = wallet.peekAddress(keychain: kind, index: index);
+      final script = info.address.scriptPubkey();
+      try {
+        scripts.add(script.toBytes());
+      } finally {
+        script.dispose();
+        info.address.dispose();
+      }
+    }
+  }
+  return OwnershipIndex(
+    revision: revision,
+    scripts: scripts,
+    outpoints: ownedOutpoints,
+  );
+}
+
+BitcoinTransaction _mapBitcoinTransaction(
+  bdk.Wallet wallet,
+  bdk.CanonicalTx canonical,
+  bdk.Network network,
+  Set<Outpoint> changeOutpoints,
+) {
+  final tx = canonical.transaction;
+  final txid = _txid(tx.computeTxid());
+  final outputs = tx.output();
+  final sentAndReceived = wallet.sentAndReceived(tx: tx);
+  final position = canonical.chainPosition;
+  try {
+    return BitcoinTransaction(
+      txid: txid,
+      feeSat: _fee(wallet, tx),
+      vsize: tx.vsize(),
+      confirmationTime: position is bdk.ConfirmedChainPosition
+          ? position.confirmationBlockTime.confirmationTime
+          : null,
+      inputs: [
+        for (final input in tx.input())
+          BitcoinInput(
+            previousOutput: (
+              txId: _txid(input.previousOutput.txid),
+              vout: input.previousOutput.vout,
+            ),
+            scriptSig: input.scriptSig.toBytes(),
+          ),
+      ],
+      outputs: [
+        for (var vout = 0; vout < outputs.length; vout++)
+          BitcoinOutput(
+            vout: vout,
+            valueSat: BigInt.from(outputs[vout].value.toSat()),
+            scriptPubkey: outputs[vout].scriptPubkey.toBytes(),
+            address: _address(outputs[vout].scriptPubkey.toBytes(), network),
+            isOwn: wallet.isMine(script: outputs[vout].scriptPubkey),
+            isChange: changeOutpoints.contains((txId: txid, vout: vout)),
+          ),
+      ],
+      sentSat: sentAndReceived.sent.toSat(),
+      receivedSat: sentAndReceived.received.toSat(),
+      isExplicitlyRbf: tx.isExplicitlyRbf(),
+    );
+  } finally {
+    sentAndReceived.sent.dispose();
+    sentAndReceived.received.dispose();
+  }
 }
 
 DerivedAddress bitcoinAddress(bdk.Wallet wallet, Keychain keychain, int index) {

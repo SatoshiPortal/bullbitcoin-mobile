@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
 import 'wallet_key.dart';
@@ -186,20 +187,23 @@ final class UnsignedSpend {
   /// The transaction this one replaces, for a fee bump.
   final String? replacing;
 
+  /// Whether every recipient output pays this wallet (computed at build time).
+  final bool isToSelf;
+
   UnsignedSpend({
     required this.revision,
     required this.encoded,
     required List<Outpoint> inputs,
     this.owner,
     this.replacing,
+    this.isToSelf = false,
   }) : inputs = List.unmodifiable(inputs);
 
   WalletKey get key => revision.key;
 
   /// This spend once signed, ready for `wallet.tx.broadcast`.
   SignedSpend signed(SignedTransaction transaction) => SignedSpend._(
-    key: key,
-    generation: revision.generation,
+    revision: revision,
     builtAt: revision,
     transaction: transaction,
     owner: owner,
@@ -231,12 +235,11 @@ final class SignedPset extends SignedTransaction {
   const SignedPset(this.pset);
 }
 
-/// A signed transaction to broadcast for a wallet generation. Built from an
+/// A signed transaction to broadcast for a wallet lifecycle. Built from an
 /// [UnsignedSpend], or by `wallet.tx.signed` for a transaction signed in
 /// an earlier run, such as a Payjoin proposal or a saved payment.
 final class SignedSpend {
-  final WalletKey key;
-  final int generation;
+  final WalletRevision revision;
 
   /// The revision it was built at, when this run built it.
   final WalletRevision? builtAt;
@@ -244,9 +247,10 @@ final class SignedSpend {
   final SpendOwner? owner;
   final String? replacing;
 
+  WalletKey get key => revision.key;
+
   SignedSpend._({
-    required this.key,
-    required this.generation,
+    required this.revision,
     required this.builtAt,
     required this.transaction,
     required this.owner,
@@ -255,16 +259,15 @@ final class SignedSpend {
 }
 
 /// Internal: lets the public wallet handle mint a [SignedSpend] for its own
-/// generation. Not exported.
-SignedSpend signedForGeneration({
-  required WalletKey key,
-  required int generation,
+/// revision. Not exported.
+@internal
+SignedSpend signedForRevision({
+  required WalletRevision revision,
   required SignedTransaction transaction,
   SpendOwner? owner,
   String? replacing,
 }) => SignedSpend._(
-  key: key,
-  generation: generation,
+  revision: revision,
   builtAt: null,
   transaction: transaction,
   owner: owner,

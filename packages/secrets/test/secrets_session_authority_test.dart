@@ -6,6 +6,7 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/migration.dart';
 import 'package:secrets/secrets.dart';
+import 'package:secrets/src/domain/domain.dart' show SessionScope;
 import 'package:secrets/storage.dart';
 import 'package:secrets/testing.dart';
 
@@ -125,6 +126,56 @@ void main() {
     await inventory.lock();
     expect(await reading, isA<Err<Secret, SecretFailure>>());
   });
+
+  test('SessionScope.restrict only narrows and chains authorization', () {
+    final token = authority.current!;
+    var outerAllowed = true;
+    var innerAllowed = true;
+    final base = SessionScope(authority, token);
+    final narrowedOnce = base.restrict(() => outerAllowed);
+    final narrowedTwice = narrowedOnce.restrict(() => innerAllowed);
+
+    expect(narrowedOnce.isCurrent, isTrue);
+    expect(narrowedTwice.isCurrent, isTrue);
+
+    innerAllowed = false;
+    expect(narrowedOnce.isCurrent, isTrue);
+    expect(narrowedTwice.isCurrent, isFalse);
+
+    innerAllowed = true;
+    outerAllowed = false;
+    expect(narrowedOnce.isCurrent, isFalse);
+    expect(narrowedTwice.isCurrent, isFalse);
+
+    outerAllowed = true;
+    expect(narrowedTwice.isCurrent, isTrue);
+
+    authority.revoke();
+    expect(
+      narrowedTwice.isCurrent,
+      isFalse,
+      reason: 'caller guard returning true cannot widen a revoked session',
+    );
+  });
+
+  test(
+    'sign.psbt with remainsAuthorized cannot widen a revoked session',
+    () async {
+      final generated = _value(await secrets.generate());
+      await inventory.lock();
+
+      final result = await generated.sign.psbt(
+        'not a psbt',
+        network: BitcoinNetwork.mainnet,
+        scriptType: ScriptType.bip84,
+        remainsAuthorized: () => true,
+      );
+      expect(
+        (result as Err<String, SecretFailure>).failure,
+        isA<UseSecretFailure>(),
+      );
+    },
+  );
 }
 
 T _value<T, F extends Failure>(Result<T, F> result) {

@@ -76,7 +76,7 @@ void main() {
       final writer = runtime.withRevisionAdmission(fixture.key, (
         current,
       ) async {
-        expect(current, stamp);
+        expect(current.revision, stamp);
         entered.complete();
         await release.future;
       });
@@ -85,9 +85,10 @@ void main() {
           entered.future,
           writer.then((_) => fail('Expected an active writer admission')),
         ]);
+        expect(wallet.snapshot?.ownsOutpoint(coin.outpoint), isTrue);
         expect(
-          await wallet.ownership(),
-          isA<Err<OwnershipIndex, SyncFailure>>().having(
+          await wallet.tx.check(),
+          isA<Err<void, SyncFailure>>().having(
             (err) => err.failure,
             'failure',
             isA<SyncBusyFailure>(),

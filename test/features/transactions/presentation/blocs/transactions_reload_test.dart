@@ -9,6 +9,7 @@ import 'package:overview/overview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sync/sync.dart' hide Wallet;
+import 'package:sync/testing.dart';
 
 class _Read extends Mock implements GetTransactionsUsecase {}
 
@@ -161,7 +162,7 @@ WalletRevisionState _revision(
   WalletLifecycle lifecycle = WalletLifecycle.active,
   int generation = 0,
 }) => WalletRevisionState(
-  stamp: WalletRevision(
+  stamp: testRevision(
     key: WalletKey(id: id, network: BitcoinNetwork.mainnet),
     generation: generation,
     revision: 1,

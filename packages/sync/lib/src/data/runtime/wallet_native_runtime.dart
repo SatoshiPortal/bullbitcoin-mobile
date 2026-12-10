@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:bull_logger/bull_logger.dart';
@@ -191,6 +192,9 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     }
   }
 
+  @internal
+  Future<Sync> get syncForTesting async => (await _services).sync;
+
   Future<Result<bool, SyncFailure>> protectObservedSpend(
     WalletKey key,
     String txid,
@@ -278,15 +282,96 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   SyncChanges get changes => SyncChanges.fromStream(_changes.stream);
 
   /// Runs the durable callback under the normal spend/writer health admission.
-  /// Only the admitted revision is lent; the lease closes before this returns.
-  /// The callback must not reenter Sync or close this runtime, sign, do
-  /// network work, or detach work. Its exceptions propagate unchanged.
+  /// Only the bounded [RevisionAdmission] handle is lent; the lease closes
+  /// before this returns. The callback must not reenter Sync or close this
+  /// runtime, sign, do network work, or detach work. Its exceptions propagate
+  /// unchanged.
   @useResult
   Future<Result<void, SyncFailure>> withRevisionAdmission(
     WalletKey key,
-    Future<void> Function(WalletRevision) use,
+    Future<void> Function(RevisionAdmission) use,
   ) => _withScopedServices(
     (services) => services.stores.spend.withRevisionAdmission(key, use),
+  );
+
+  /// Checks native unspentness, freezes, and reservations for [selected] under
+  /// short [WriterLock].
+  @useResult
+  Future<Result<void, SyncFailure>> checkBitcoinSelection(
+    WalletKey key,
+    Set<Outpoint> selected,
+  ) => _withScopedServices(
+    (services) => services.stores.spend.checkBitcoinSelection(key, selected),
+  );
+
+  /// Verifies under short [WriterLock] that [outputs] pay [amountSat] to
+  /// [recipientScript] and every non-recipient output script belongs to [key].
+  @useResult
+  Future<Result<bool, SyncFailure>> verifyBitcoinPayinOutputs(
+    WalletKey key, {
+    required Uint8List recipientScript,
+    required int amountSat,
+    required List<({Uint8List scriptPubkey, int valueSat})> outputs,
+  }) => _withScopedServices(
+    (services) => services.stores.spend.verifyBitcoinPayinOutputs(
+      key,
+      recipientScript: recipientScript,
+      amountSat: amountSat,
+      outputs: outputs,
+    ),
+  );
+
+  /// Under short [WriterLock], verifies [expectedLifecycle] if given, checks
+  /// that all [psbt] inputs belong to [key], and reports script ownership for
+  /// every [psbt] output (keyed by lowercase hex scriptPubkey).
+  @useResult
+  Future<
+    Result<
+      ({
+        WalletRevision revision,
+        bool ownsInputs,
+        Map<String, bool> scriptOwnership,
+      }),
+      SyncFailure
+    >
+  >
+  checkPsbtFunding(
+    WalletKey key,
+    String psbt, {
+    WalletRevision? expectedLifecycle,
+  }) => _withScopedServices(
+    (services) => services.stores.spend.checkPsbtFunding(
+      key,
+      psbt,
+      expectedLifecycle: expectedLifecycle,
+    ),
+  );
+
+  /// Loads the exact [OwnershipIndex] directly from BDK under short
+  /// [WriterLock] and health admission.
+  @useResult
+  Future<
+    Result<({WalletRevision revision, OwnershipIndex ownership}), SyncFailure>
+  >
+  capturePayjoinOwnership(WalletKey key) => _withScopedServices(
+    (services) => services.stores.spend.capturePayjoinOwnership(key),
+  );
+
+  /// Verifies [expectedLifecycle] and [catalogueIsCurrent] under [WriterLock],
+  /// then annotates [psbt] with this wallet's derivations.
+  @useResult
+  Future<Result<String, SyncFailure>> annotatePayjoin(
+    WalletKey key,
+    String psbt, {
+    required WalletRevision expectedLifecycle,
+    bool Function()? catalogueIsCurrent,
+  }) => _withScopedServices(
+    (services) => services.stores.spend.annotatePayjoin(
+      key,
+      psbt,
+      expectedLifecycle: expectedLifecycle,
+      catalogueIsCurrent: catalogueIsCurrent,
+    ),
   );
 
   /// Combined ordinary and funding reservations, without owner metadata.
@@ -466,24 +551,27 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     required Set<Outpoint> inputs,
     required String sessionId,
     required Future<void> Function() persist,
-    int? expectedGeneration,
-  }) async {
-    final current = await wallet(key);
-    return switch (current) {
-      Err(:final failure) => Err(failure),
-      Ok(:final value)
-          when expectedGeneration == null ||
-              value.generation == expectedGeneration =>
-        (await _services).stores.spend.reservePayjoinInputs(
-          key,
-          value.generation,
-          inputs,
-          sessionId,
-          persist,
-        ),
-      Ok() => const Err(SyncNotFoundFailure()),
-    };
-  }
+    WalletRevision? expectedLifecycle,
+    bool Function()? catalogueIsCurrent,
+  }) => _withScopedServices((services) async {
+    if (catalogueIsCurrent?.call() == false) {
+      return const Err(SyncClosedFailure());
+    }
+    if (expectedLifecycle != null && expectedLifecycle.key != key) {
+      return const Err(SyncNotFoundFailure());
+    }
+    if (_unavailable[key] case final failure?) {
+      return Err(failure);
+    }
+    return services.stores.spend.reservePayjoinInputs(
+      key,
+      inputs,
+      sessionId,
+      persist,
+      expectedLifecycle: expectedLifecycle,
+      catalogueIsCurrent: catalogueIsCurrent,
+    );
+  });
 
   /// Privileged wallet composition must bind the exact same durable authority.
   bool usesFundingReservations(FundingReservationPort authority) =>
@@ -601,10 +689,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
         final state = await _state(services, descriptor.key);
         if (state?.lifecycle == WalletLifecycle.deleted) {
           // A crash after the tombstone but before catalog removal must not resurrect.
-          final result = await services.writer.delete(
-            descriptor.key,
-            expectedGeneration: state?.stamp.generation ?? 0,
-          );
+          final result = await services.writer.delete(descriptor.key);
           if (result is Ok) {
             _value(await _deleteCatalogEntry(descriptor.key));
           } else if (result case Err(:final failure)) {
@@ -622,7 +707,6 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
             FileSystemEntity.typeSync(path) != FileSystemEntityType.notFound;
         var result = await services.writer.create(
           descriptor.key,
-          expectedGeneration: state?.stamp.generation ?? 0,
           existingOnly: services.stores.recoveredMetadata || existing,
         );
         if (result case Err(failure: SyncBusyFailure())
@@ -636,10 +720,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
           continue;
         }
         if (result case Err(failure: SyncNeedsRepairFailure())) {
-          result = await services.writer.repair(
-            descriptor.key,
-            expectedGeneration: state?.stamp.generation ?? 0,
-          );
+          result = await services.writer.repair(descriptor.key);
           // The writer publishes its local outcome. Even after a successful
           // rebuild, persisted readiness refuses reads until a foreground
           // sync clears needsSync.
@@ -682,36 +763,19 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     final services = await _services;
     final state = await _state(services, key);
     if (state != null && state.lifecycle == WalletLifecycle.deleted) {
-      _value(
-        await services.writer.prepareReimport(
-          key,
-          expectedGeneration: state.stamp.generation,
-        ),
-      );
+      _value(await services.writer.prepareReimport(key));
     }
   }
 
   Future<void> _create(WalletKey key) async {
     final services = await _services;
-    final state = await _state(services, key);
-    _value(
-      await services.writer.create(
-        key,
-        expectedGeneration: state?.stamp.generation ?? 0,
-      ),
-    );
+    _value(await services.writer.create(key));
     _unavailable.remove(key);
   }
 
   Future<void> _delete(WalletKey key) async {
     final services = await _services;
-    final state = await _state(services, key);
-    _value(
-      await services.writer.delete(
-        key,
-        expectedGeneration: state?.stamp.generation ?? 0,
-      ),
-    );
+    _value(await services.writer.delete(key));
     _unavailable.remove(key);
   }
 
@@ -722,14 +786,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     await _initializeBestEffort();
 
     final services = await _services;
-    final state = await _state(services, key);
-    final issued = _value(
-      await services.writer.receive(
-        key,
-        expectedGeneration: state?.stamp.generation ?? 0,
-        advance: advance,
-      ),
-    );
+    final issued = _value(await services.writer.receive(key, advance: advance));
     return (address: issued.address, index: issued.index);
   }
 
@@ -859,13 +916,7 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
 
   Future<void> _repair(WalletKey key) async {
     final services = await _services;
-    final state = await _state(services, key);
-    _value(
-      await services.writer.repair(
-        key,
-        expectedGeneration: state?.stamp.generation ?? 0,
-      ),
-    );
+    _value(await services.writer.repair(key));
   }
 
   Future<void> _close() async {

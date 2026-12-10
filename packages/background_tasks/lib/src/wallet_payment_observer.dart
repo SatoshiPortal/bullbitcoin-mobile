@@ -49,7 +49,7 @@ final class WalletPaymentObserver implements PaymentAnnouncementPort {
         return const Err(SyncStorageFailure());
       }
       log.fine(
-        'Payment observation recorded foreground=true incoming=${incoming.length} revision=${revision.revision}',
+        'Payment observation recorded foreground=true incoming=${incoming.length} revision=${revision.diagnosticLabel}',
       );
       return const Ok(null);
     } on Exception {

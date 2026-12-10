@@ -7,6 +7,7 @@ import '../../../domain/public_wallet_descriptor.dart';
 import '../../../domain/sync_completion.dart';
 import '../../../domain/sync_failure.dart';
 import '../../../domain/sync_transaction_target.dart';
+import '../../../domain/wallet_revision.dart';
 import '../../writer_diagnostics.dart';
 
 /// What the foreground hands the compute worker for one pass.
@@ -15,7 +16,7 @@ final class SyncParams {
   final String root;
   final WalletConnection connection;
   final bool discover;
-  final int generation;
+  final WalletLifecycleToken? lifecycle;
   final SendPort diagnostics;
   final bool headless;
   final bool allowInitialScan;
@@ -31,7 +32,7 @@ final class SyncParams {
     this.root,
     this.connection,
     this.discover,
-    this.generation,
+    this.lifecycle,
     this.diagnostics,
     this.headless,
     this.allowInitialScan,

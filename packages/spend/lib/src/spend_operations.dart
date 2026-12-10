@@ -27,25 +27,53 @@ final class _Spend extends _SpendPreviews {
     }
   }
 
-  Future<Result<void, SpendFailure>> _validateSelection(
+  Future<Result<void, SpendFailure>> _validateBitcoinSelection(
+    WalletKey key,
+    Set<Outpoint> selected,
+  ) async {
+    switch (await _sync.labelFrozenOutpoints()) {
+      case Err(:final failure):
+        return Err(_syncFailure(failure));
+      case Ok(:final value):
+        if (value.any(selected.contains)) {
+          return const Err(SpendSelectedInputsUnavailableFailure());
+        }
+    }
+    return switch (await _sync.checkBitcoinSelection(key, selected)) {
+      Ok() => const Ok(null),
+      Err(failure: SyncNoSpendableInputsFailure()) => const Err(
+        SpendSelectedInputsUnavailableFailure(),
+      ),
+      Err(:final failure) => Err(_syncFailure(failure)),
+    };
+  }
+
+  Future<Result<void, SpendFailure>> _validateLiquidSelection(
     Wallet wallet,
     Set<Outpoint>? selected,
   ) async {
     if (selected == null || selected.isEmpty) return const Ok(null);
-    switch (await wallet.unspent()) {
+    switch (await _sync.labelFrozenOutpoints()) {
       case Err(:final failure):
         return Err(_syncFailure(failure));
       case Ok(:final value):
-        final eligible = {
-          for (final coin in value)
-            if (!coin.frozen) coin.outpoint,
-        };
-        if (!eligible.containsAll(selected)) {
+        if (value.any(selected.contains)) {
           return const Err(SpendSelectedInputsUnavailableFailure());
         }
-        return (await _sync.checkUnreservedInputs(selected))
-            .mapErr(_syncFailure);
     }
+    var coins = wallet.snapshot?.coins;
+    if (coins == null) {
+      if (await wallet.load() case Err(:final failure)) {
+        return Err(_syncFailure(failure));
+      }
+      coins = wallet.snapshot?.coins;
+    }
+    if (coins == null) return const Err(SpendUnavailableFailure());
+    final eligible = {for (final coin in coins.spendable) coin.outpoint};
+    if (!eligible.containsAll(selected)) {
+      return const Err(SpendSelectedInputsUnavailableFailure());
+    }
+    return (await _sync.checkUnreservedInputs(selected)).mapErr(_syncFailure);
   }
 
   @override
@@ -58,7 +86,7 @@ final class _Spend extends _SpendPreviews {
       Ok(:final value) when value.key.network is BitcoinNetwork =>
         selected == null || selected.isEmpty
             ? _unselectedPreconditions()
-            : _validateSelection(value, selected),
+            : _validateBitcoinSelection(value.key, selected),
       Ok() => const Err(SpendNetworkMismatchFailure()),
       Err(:final failure) => Err(failure),
     };
@@ -124,28 +152,18 @@ final class _Spend extends _SpendPreviews {
         if (network is! BitcoinNetwork) {
           return const Err(SpendNetworkMismatchFailure());
         }
-        if (await _validateSelection(wallet, selected) case Err(
-          :final failure,
-        )) {
-          return Err(failure);
+        if (selected != null) {
+          if (await _validateBitcoinSelection(wallet.key, selected) case Err(
+            :final failure,
+          )) {
+            return Err(failure);
+          }
         }
-        final scripts = <Uint8List>[];
         for (final target in targets) {
           if (await validateAddress(target.address, network) case Err()) {
             return const Err(SpendNetworkMismatchFailure());
           }
-          switch (bitcoinAddressScript(target.address, network)) {
-            case Err():
-              return const Err(SpendNetworkMismatchFailure());
-            case Ok(:final value):
-              scripts.add(value);
-          }
         }
-        final ownership = await wallet.ownership();
-        if (ownership case Err(:final failure)) {
-          return Err(_syncFailure(failure));
-        }
-        final owned = (ownership as Ok<OwnershipIndex, SyncFailure>).value;
         switch (await wallet.tx.build(request)) {
           case Err(:final failure):
             return Err(_syncFailure(failure));
@@ -175,7 +193,7 @@ final class _Spend extends _SpendPreviews {
                   unsignedPsbt: built.encoded,
                   fee: Sats.fromInt(feeSat),
                   txSize: decodeBitcoinPsbt(built.encoded).vsize,
-                  isToSelf: scripts.every(owned.ownsScript),
+                  isToSelf: built.isToSelf,
                   recipientAmountsSat: values.map(Sats.fromInt).toList(),
                 ),
               );
@@ -226,7 +244,7 @@ final class _Spend extends _SpendPreviews {
         if (request.selected case final selected? when selected.isEmpty) {
           return const Err(SpendNoSpendableInputsFailure());
         }
-        if (await _validateSelection(wallet, request.selected) case Err(
+        if (await _validateLiquidSelection(wallet, request.selected) case Err(
           :final failure,
         )) {
           return Err(failure);
@@ -268,7 +286,7 @@ final class _Spend extends _SpendPreviews {
     switch (handle) {
       case Err(:final failure):
         return Err(_syncFailure(failure));
-      case Ok(:final value) when value.generation != built.revision.generation:
+      case Ok(:final value) when !value.revision.sameLifecycle(built.revision):
         return const Err(SpendUnavailableFailure());
       case Ok():
         break;
@@ -515,30 +533,27 @@ final class _Spend extends _SpendPreviews {
           case Err(:final failure):
             return Err(_syncFailure(failure));
           case Ok(value: final script):
-            final paid = tx.outputs
-                .where((output) => _sameBytes(output.scriptPubkey, script))
-                .fold(
-                  BigInt.zero,
-                  (sum, output) => sum + BigInt.from(output.valueSat),
-                );
-            if (paid != amount.value) {
-              return const Err(SpendSignedTransactionMismatchFailure());
-            }
-            switch (await value.ownership()) {
+            switch (await _sync.verifyBitcoinPayinOutputs(
+              value.key,
+              recipientScript: script,
+              amountSat: amount.value.toInt(),
+              outputs: [
+                for (final output in tx.outputs)
+                  (
+                    scriptPubkey: output.scriptPubkey,
+                    valueSat: output.valueSat,
+                  ),
+              ],
+            )) {
               case Err(:final failure):
                 return Err(_syncFailure(failure));
-              case Ok(value: final owned):
-                if (tx.outputs.any(
-                  (output) =>
-                      !_sameBytes(output.scriptPubkey, script) &&
-                      !owned.ownsScript(output.scriptPubkey),
-                )) {
-                  return const Err(SpendSignedTransactionMismatchFailure());
-                }
+              case Ok(value: false):
+                return const Err(SpendSignedTransactionMismatchFailure());
+              case Ok(value: true):
+                return _broadcast(
+                  value.tx.signed(SignedBitcoinTransaction(tx.bytes)),
+                );
             }
-            return _broadcast(
-              value.tx.signed(SignedBitcoinTransaction(tx.bytes)),
-            );
         }
     }
   }
@@ -608,7 +623,7 @@ final class _Spend extends _SpendPreviews {
           built.key,
           inputs: inputs,
           sessionId: sessionId,
-          expectedGeneration: built.revision.generation,
+          expectedLifecycle: built.revision,
           persist: persist,
         ))
         .map<PayjoinSpendHandoff>(
@@ -895,11 +910,6 @@ Uint8List _hex(String value) {
       int.parse(value.substring(index, index + 2), radix: 16),
   ]);
 }
-
-bool _sameBytes(List<int> left, List<int> right) =>
-    left.length == right.length &&
-    Iterable<int>.generate(left.length)
-        .every((index) => left[index] == right[index]);
 
 SpendFailure _syncFailure(SyncFailure failure) => switch (failure) {
   SyncInsufficientFundsFailure() => const SpendInsufficientFundsFailure(),

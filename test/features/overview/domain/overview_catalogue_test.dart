@@ -943,11 +943,11 @@ void main() {
       addTearDown(raw.close);
       final committed = second.stamp(bitcoin.key);
       if (committed == null) throw StateError('Missing revision');
-      final generation = committed.generation;
+      final lifecycle = committed.lifecycle;
       second.begin(bitcoin.key, WriteIntent.sync);
       // The stamp is unchanged, so the committed zero stays displayable and is
       // never replaced by a fabricated default.
-      expect(second.stamp(bitcoin.key)?.generation, generation);
+      expect(second.stamp(bitcoin.key)?.lifecycle, lifecycle);
       expect(old.balanceSat, BigInt.zero);
       expect(overview.snapshot.rows, hasLength(2));
       valueOf(await native.refreshLocalState(bitcoin.key));
@@ -959,7 +959,7 @@ void main() {
         "UPDATE revisions SET lifecycle='active', intent=NULL, candidate=NULL WHERE wallet=?",
         [bitcoin.key.id],
       );
-      expect(second.stamp(bitcoin.key)?.generation, generation);
+      expect(second.stamp(bitcoin.key)?.lifecycle, lifecycle);
       valueOf(await native.refreshLocalState(bitcoin.key));
       await until(() => row(bitcoin.key).balanceSat != null);
       expect(row(bitcoin.key).balanceSat, BigInt.zero);
@@ -971,7 +971,7 @@ void main() {
       expect(beforeDelete.balanceSat, isNull);
       second.begin(bitcoin.key, WriteIntent.create);
       final recreated = second.finish(bitcoin.key, descriptor: bitcoin);
-      expect(recreated.generation, isNot(generation));
+      expect(recreated.lifecycle, isNot(lifecycle));
       valueOf(await native.refreshLocalState(bitcoin.key));
       await until(() => row(bitcoin.key).balanceSat != null);
       await until(() => detail.value?.balanceSat != null);

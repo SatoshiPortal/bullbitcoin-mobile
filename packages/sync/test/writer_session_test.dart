@@ -135,22 +135,17 @@ void main() {
   });
 
   test('the worker entry adopts an existing native store', () async {
-    final adopted = await worker().create(
-      key,
-      expectedGeneration: 0,
-      existingOnly: true,
-    );
+    final adopted = await worker().create(key, existingOnly: true);
     expect(adopted, isA<Ok<WriterOutcome, SyncFailure>>());
     expect(store.record(key)?.state.lifecycle, WalletLifecycle.active);
     expect(store.record(key)?.intent, isNull);
   });
 
   test('preparation owns the lock without recording an intent', () async {
-    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await app().create(key), isA<Ok>());
     final before = store.record(key)?.state.stamp;
     final prepared = await worker().prepareSync(
       key,
-      expectedGeneration: 1,
       reconcile: true,
       prepare: (_, record) async {
         expect(record.state.stamp, before);
@@ -168,11 +163,10 @@ void main() {
   });
 
   test('a Liquid replay conflict during preparation persists repair', () async {
-    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await app().create(key), isA<Ok>());
     final before = store.record(key)?.state.stamp;
     final prepared = await worker().prepareSync<void>(
       key,
-      expectedGeneration: 1,
       reconcile: true,
       prepare: (_, _) async =>
           throw const lwk.LwkError(msg: 'UpdateOnDifferentStatus'),
@@ -202,7 +196,7 @@ void main() {
 
   for (final wasStale in [false, true]) {
     test('explicit non-mutating retry preserves stale=$wasStale', () async {
-      expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+      expect(await app().create(key), isA<Ok>());
       final writer = worker();
       final before = store.record(key)?.state.stamp;
       if (wasStale) {
@@ -210,7 +204,6 @@ void main() {
         expect(
           await writer.commitDetached(
             key,
-            expectedGeneration: 1,
             operation: _NonMutatingSync(const Err(SyncBusyFailure())),
             reconcile: true,
           ),
@@ -225,7 +218,6 @@ void main() {
       expect(
         await writer.commitDetached(
           key,
-          expectedGeneration: 1,
           operation: _NonMutatingSync(
             const Err(SyncBusyFailure()),
             rejectedFetchedUpdate: true,
@@ -247,7 +239,6 @@ void main() {
       if (!wasStale) {
         final retry = await writer.sync(
           key,
-          expectedGeneration: 1,
           operation: _NonMutatingSync(const Ok(null)),
         );
         expect(
@@ -267,12 +258,11 @@ void main() {
     test(
       'staged detached apply after lease release (uncertain persist=$uncertainPersist)',
       () async {
-        expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+        expect(await app().create(key), isA<Ok>());
         final before = store.record(key)?.state.stamp.revision;
         expect(before, isNotNull);
         final verdict = await worker().commitDetached(
           key,
-          expectedGeneration: 1,
           operation: _StagedSync(uncertainPersist: uncertainPersist),
           reconcile: true,
         );
@@ -313,11 +303,14 @@ void main() {
       diagnostics: (_, message) => events.add(message),
       leaseScope: LeaseScope.compute,
     );
-    // A stale generation is refused before adoption.
+    // A stale lifecycle is refused before adoption.
     expect(
       await traced().sync(
         key,
-        expectedGeneration: 1,
+        expectedLifecycle: WalletLifecycleToken.internal(
+          key: key,
+          generation: 1,
+        ),
         operation: Sync((_) {}),
         adopt: true,
       ),
@@ -332,7 +325,6 @@ void main() {
     var synced = false;
     final result = await traced().sync(
       key,
-      expectedGeneration: 0,
       operation: Sync((_) => synced = true),
       adopt: true,
     );
@@ -347,7 +339,7 @@ void main() {
   });
 
   test('a foreground worker sync resumes every interrupted intent', () async {
-    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await app().create(key), isA<Ok>());
     for (final (intent, candidate) in [
       (WriteIntent.receive, 4),
       (WriteIntent.load, null),
@@ -355,11 +347,7 @@ void main() {
     ]) {
       store.begin(key, intent, candidate: candidate);
       expect(
-        await worker().sync(
-          key,
-          expectedGeneration: 1,
-          operation: Sync((_) {}),
-        ),
+        await worker().sync(key, operation: Sync((_) {})),
         isA<Ok>(),
         reason: intent.name,
       );
@@ -370,11 +358,10 @@ void main() {
   });
 
   test('a headless worker sync never resumes an interrupted intent', () async {
-    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await app().create(key), isA<Ok>());
     store.begin(key, WriteIntent.receive, candidate: 4);
     final result = await worker().sync(
       key,
-      expectedGeneration: 1,
       operation: Sync((_) {}),
       reconcile: false,
     );
@@ -387,7 +374,7 @@ void main() {
   });
 
   test('a descriptor whose hash differs from the store is refused', () async {
-    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await app().create(key), isA<Ok>());
     final other = LiquidWalletDescriptor(
       key: key,
       scriptType: ScriptType.bip84,
@@ -396,7 +383,7 @@ void main() {
     );
     var ran = false;
     final result = await worker(given: other)
-        .sync(key, expectedGeneration: 1, operation: Sync((_) => ran = true));
+        .sync(key, operation: Sync((_) => ran = true));
     expect(
       (result as Err<WriterOutcome, SyncFailure>).failure,
       isA<SyncInvalidCatalogFailure>(),
@@ -405,16 +392,12 @@ void main() {
   });
 
   test('an object neither Exception nor Error escapes the session', () async {
-    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await app().create(key), isA<Ok>());
     const sentinel = #sentinel;
     Object? thrown;
     StackTrace? trace;
     try {
-      await worker().sync(
-        key,
-        expectedGeneration: 1,
-        operation: Sync((_) => throw sentinel),
-      );
+      await worker().sync(key, operation: Sync((_) => throw sentinel));
     } catch (error, stack) {
       thrown = error;
       trace = stack;
@@ -426,14 +409,14 @@ void main() {
   });
 
   test('another isolate is excluded until the native step completes', () async {
-    expect(await app().create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await app().create(key), isA<Ok>());
     final held = _HeldSync();
-    final pass = worker().sync(key, expectedGeneration: 1, operation: held);
+    final pass = worker().sync(key, operation: held);
     await held.started.future;
     expect(await _admittedElsewhere(dir.path, key), isFalse);
     // The app entry waits its bounded time, then reports busy.
     expect(
-      await app().create(key, expectedGeneration: 1),
+      await app().create(key),
       isA<Err<WriterOutcome, SyncFailure>>().having(
         (result) => result.failure,
         'failure',

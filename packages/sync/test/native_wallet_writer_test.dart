@@ -201,7 +201,7 @@ void main() {
       sessions: sessions,
       catalog: Catalog(),
     );
-    expect(await writer.create(key, expectedGeneration: 0), isA<Ok>());
+    expect(await writer.create(key), isA<Ok>());
   });
   tearDown(() async {
     await reader.close();
@@ -263,8 +263,8 @@ void main() {
           final watch = Stopwatch()..start();
           try {
             final result = intent == 'receive'
-                ? await writer.receive(key, expectedGeneration: 1)
-                : await writer.create(key, expectedGeneration: 1);
+                ? await writer.receive(key)
+                : await writer.create(key);
             final elapsedMs = watch.elapsedMilliseconds;
             if (holdMs < 1000) {
               expect(result, isA<Ok>());
@@ -313,7 +313,7 @@ void main() {
             await log.flush();
           }
           // A timed-out contender must not leave a control transaction behind.
-          expect(await writer.receive(key, expectedGeneration: 1), isA<Ok>());
+          expect(await writer.receive(key), isA<Ok>());
         },
       );
     }
@@ -326,7 +326,7 @@ void main() {
       await initializeLogging(directory: dir, reporter: reporter);
       sessions.beforeOpen = () => throw UnrecognizedNativeDescriptorException();
       for (var i = 0; i < 2; i++) {
-        final result = await writer.receive(key, expectedGeneration: 1);
+        final result = await writer.receive(key);
         expect(
           result,
           isA<Err>().having(
@@ -347,9 +347,9 @@ void main() {
       expect(lines.join(), isNot(contains('category=[REDACTED]')));
       expect(reporter.errors, ['storage']);
       sessions.beforeOpen = null;
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.receive(key), isA<Ok>());
       sessions.beforeOpen = () => throw UnrecognizedNativeDescriptorException();
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Err>());
+      expect(await writer.receive(key), isA<Err>());
       expect(
         (await log.readLogs()).where((line) => line.split('\t')[1] == 'SEVERE'),
         hasLength(2),
@@ -361,14 +361,7 @@ void main() {
 
   test('connection failure category survives persisted redaction', () async {
     await initializeLogging(directory: dir);
-    expect(
-      await session.sync(
-        key,
-        expectedGeneration: 1,
-        operation: FailedSync(true),
-      ),
-      isA<Err>(),
-    );
+    expect(await session.sync(key, operation: FailedSync(true)), isA<Err>());
     final lines = await log.readLogs();
     expect(lines.join(), contains('category=connection'));
     expect(lines.join(), isNot(contains('category=[REDACTED]')));
@@ -386,14 +379,7 @@ void main() {
       diagnostics: persistWriterDiagnostic,
       leaseScope: LeaseScope.compute,
     );
-    expect(
-      await worker.sync(
-        key,
-        expectedGeneration: 1,
-        operation: FailedSync(true),
-      ),
-      isA<Err>(),
-    );
+    expect(await worker.sync(key, operation: FailedSync(true)), isA<Err>());
     final lines = await log.readLogs();
     expect(
       lines.where(
@@ -411,24 +397,13 @@ void main() {
   test(
     'failed sync releases the writer; hydration can briefly contend',
     () async {
-      expect(
-        await session.sync(
-          key,
-          expectedGeneration: 1,
-          operation: FailedSync(false),
-        ),
-        isA<Err>(),
-      );
+      expect(await session.sync(key, operation: FailedSync(false)), isA<Err>());
       final admission = await writer.acquire(key);
       expect(admission, isA<Ok>());
       final lease = (admission as Ok<ReadLease, SyncFailure>).value;
       try {
         expect(
-          await session.sync(
-            key,
-            expectedGeneration: 1,
-            operation: Sync((_) {}),
-          ),
+          await session.sync(key, operation: Sync((_) {})),
           isA<Err<WriterOutcome, SyncFailure>>().having(
             (result) => result.failure,
             'failure',
@@ -438,22 +413,12 @@ void main() {
       } finally {
         await lease.release();
       }
-      expect(
-        await session.sync(key, expectedGeneration: 1, operation: Sync((_) {})),
-        isA<Ok>(),
-      );
+      expect(await session.sync(key, operation: Sync((_) {})), isA<Ok>());
     },
   );
 
   test('headless retries syncFailed without reconciliation', () async {
-    expect(
-      await session.sync(
-        key,
-        expectedGeneration: 1,
-        operation: FailedSync(true),
-      ),
-      isA<Err>(),
-    );
+    expect(await session.sync(key, operation: FailedSync(true)), isA<Err>());
     expect(store.record(key)?.state.syncFailed, isTrue);
     final before = store.record(key)?.state.stamp.revision;
     final opens = sessions.opens;
@@ -461,7 +426,6 @@ void main() {
     expect(
       await session.sync(
         key,
-        expectedGeneration: 1,
         reconcile: false,
         operation: Sync((_) => ran = true),
       ),
@@ -479,11 +443,7 @@ void main() {
       await initializeLogging(directory: dir);
       final before = store.record(key)?.state.stamp;
       for (var i = 0; i < 5; i++) {
-        final result = await writer.create(
-          key,
-          expectedGeneration: 1,
-          existingOnly: true,
-        );
+        final result = await writer.create(key, existingOnly: true);
         expect(result, isA<Ok<WriterOutcome, SyncFailure>>());
         expect((result as Ok).value, isA<WriterUnchanged>());
         expect(store.record(key)?.state.stamp, before);
@@ -502,11 +462,7 @@ void main() {
     'repair failure carries the stamp observed while holding the lease',
     () async {
       final before = store.record(key)?.state.stamp;
-      final result = await session.sync(
-        key,
-        expectedGeneration: 1,
-        operation: RepairSync(),
-      );
+      final result = await session.sync(key, operation: RepairSync());
       expect(
         result,
         isA<Err<WriterOutcome, SyncFailure>>().having(
@@ -524,7 +480,6 @@ void main() {
     final opens = sessions.opens;
     final result = await session.sync(
       key,
-      expectedGeneration: 1,
       reconcile: false,
       operation: Sync((_) => fail('must not sync')),
     );
@@ -538,7 +493,6 @@ void main() {
     final before = store.record(key)?.state.stamp;
     final result = await session.sync(
       key,
-      expectedGeneration: 1,
       reconcile: false,
       preflight: () async => const Err(SyncInitialScanRequiredFailure()),
       operation: Sync((_) => fail('must not sync')),
@@ -551,13 +505,12 @@ void main() {
   test(
     'explicit advance skips reserved indices and persists the new address',
     () async {
-      final first = await writer.receive(key, expectedGeneration: 1) as Ok;
+      final first = await writer.receive(key) as Ok;
       expect((first.value as ReceiveAddressIssued).index, 0);
       reserved.indices.add(1);
-      final next =
-          await writer.receive(key, expectedGeneration: 1, advance: true) as Ok;
+      final next = await writer.receive(key, advance: true) as Ok;
       expect((next.value as ReceiveAddressIssued).index, 2);
-      final same = await writer.receive(key, expectedGeneration: 1) as Ok;
+      final same = await writer.receive(key) as Ok;
       expect((same.value as ReceiveAddressIssued).index, 2);
     },
   );
@@ -573,10 +526,10 @@ void main() {
       expect(pending?.candidate, 2);
       expect(pending?.issued, isNull);
     };
-    final first = await writer.receive(key, expectedGeneration: 1) as Ok;
+    final first = await writer.receive(key) as Ok;
     expect((first.value as ReceiveAddressIssued).index, 2);
     sessions.beforePersist = null;
-    final second = await writer.receive(key, expectedGeneration: 1) as Ok;
+    final second = await writer.receive(key) as Ok;
     expect((second.value as ReceiveAddressIssued).address, '2');
     expect(sessions.opens, 3);
     expect(store.record(key)?.intent, isNull);
@@ -586,13 +539,10 @@ void main() {
     'missing active store rebuilds and restores issued receive index',
     () async {
       reserved.indices.addAll([0, 1]);
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.receive(key), isA<Ok>());
       sessions.exists = false;
       sessions.revealed.clear();
-      expect(
-        await writer.create(key, expectedGeneration: 1, existingOnly: true),
-        isA<Ok>(),
-      );
+      expect(await writer.create(key, existingOnly: true), isA<Ok>());
       expect(sessions.revealed, [2]);
       expect(store.record(key)?.issued, 2);
       expect(store.record(key)?.needsSync, isTrue);
@@ -613,10 +563,7 @@ void main() {
       sessions: Sessions(),
     );
     try {
-      expect(
-        await adopter.create(key, expectedGeneration: 0, existingOnly: true),
-        isA<Err>(),
-      );
+      expect(await adopter.create(key, existingOnly: true), isA<Err>());
       expect(empty.record(key), isNull);
     } finally {
       empty.close();
@@ -627,11 +574,7 @@ void main() {
     'unchanged successful sync preserves revision but publishes recovery',
     () async {
       final before = store.record(key)?.state.stamp;
-      final unchanged = await session.sync(
-        key,
-        expectedGeneration: 1,
-        operation: UnchangedSync(),
-      );
+      final unchanged = await session.sync(key, operation: UnchangedSync());
       expect(unchanged, isA<Ok<WriterOutcome, SyncFailure>>());
       expect(
         (unchanged as Ok<WriterOutcome, SyncFailure>).value,
@@ -640,20 +583,9 @@ void main() {
       expect(store.record(key)?.state.stamp, before);
       expect(store.record(key)?.state.syncFailed, isFalse);
       expect(store.record(key)?.intent, isNull);
-      expect(
-        await session.sync(
-          key,
-          expectedGeneration: 1,
-          operation: FailedSync(false),
-        ),
-        isA<Err>(),
-      );
+      expect(await session.sync(key, operation: FailedSync(false)), isA<Err>());
       expect(store.record(key)?.state.syncFailed, isTrue);
-      final recovered = await session.sync(
-        key,
-        expectedGeneration: 1,
-        operation: UnchangedSync(),
-      );
+      final recovered = await session.sync(key, operation: UnchangedSync());
       expect(
         (recovered as Ok<WriterOutcome, SyncFailure>).value,
         isA<WriterCommitted>(),
@@ -670,11 +602,7 @@ void main() {
     test('failed sync clears intent with mutation=$mutated', () async {
       final before = store.record(key)?.state.stamp.revision;
       expect(
-        await session.sync(
-          key,
-          expectedGeneration: 1,
-          operation: FailedSync(mutated),
-        ),
+        await session.sync(key, operation: FailedSync(mutated)),
         isA<Err>(),
       );
       final after = store.record(key);
@@ -692,21 +620,15 @@ void main() {
     'interrupted missing-store rebuild restores indices before admission',
     () async {
       reserved.indices.addAll([0, 1]);
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.receive(key), isA<Ok>());
       sessions.exists = false;
       sessions.revealed.clear();
       sessions.beforePersist = () =>
           throw const FileSystemException('interrupted');
-      expect(
-        await writer.create(key, expectedGeneration: 1, existingOnly: true),
-        isA<Err>(),
-      );
+      expect(await writer.create(key, existingOnly: true), isA<Err>());
       expect(sessions.exists, isTrue);
       sessions.beforePersist = null;
-      expect(
-        await writer.create(key, expectedGeneration: 1, existingOnly: true),
-        isA<Ok>(),
-      );
+      expect(await writer.create(key, existingOnly: true), isA<Ok>());
       expect(sessions.revealed, [2]);
       expect(store.record(key)?.needsSync, isTrue);
       expect(await writer.acquire(key), isA<Err>());
@@ -721,14 +643,14 @@ void main() {
     );
     final before = store.record(key)?.state.stamp;
     try {
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Err>());
+      expect(await writer.receive(key), isA<Err>());
       expect(store.record(key)?.intent, WriteIntent.receive);
       expect(store.record(key)?.state.stamp, before);
       expect(store.record(key)?.issued, isNull);
       database.execute('DROP TRIGGER fail_commit');
       expect(await writer.acquire(key), isA<Err>());
       expect(store.record(key)?.intent, WriteIntent.receive);
-      expect(await writer.create(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.create(key), isA<Ok>());
       final lease = await writer.acquire(key) as Ok;
       await (lease.value as ReadLease).release();
       expect(store.record(key)?.intent, isNull);
@@ -740,7 +662,7 @@ void main() {
 
   test('reservation lookup failure never becomes unreserved', () async {
     reserved.fail = true;
-    expect(await writer.receive(key, expectedGeneration: 1), isA<Err>());
+    expect(await writer.receive(key), isA<Err>());
     expect(sessions.revealed, isEmpty);
     expect(store.record(key)?.issued, isNull);
   });
@@ -765,14 +687,14 @@ void main() {
       );
       expect(await writer.acquire(key), isA<Err>());
       expect(sessions.revealed, isEmpty);
-      expect(await writer.create(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.create(key), isA<Ok>());
       final admission = await writer.acquire(key) as Ok;
       expect(store.record(key)?.issued, 7);
       expect(store.record(key)?.intent, isNull);
       expect(sessions.revealed, [7]);
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Err>());
+      expect(await writer.receive(key), isA<Err>());
       await (admission.value as ReadLease).release();
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.receive(key), isA<Ok>());
     },
   );
 
@@ -785,11 +707,21 @@ void main() {
         expect(store.record(key)?.intent, WriteIntent.delete);
       };
       sessions.failDelete = true;
-      expect(await writer.delete(key, expectedGeneration: 1), isA<Err>());
+      expect(await writer.delete(key), isA<Err>());
       sessions.failDelete = false;
-      expect(await writer.create(key, expectedGeneration: 2), isA<Ok>());
+      expect(await writer.create(key), isA<Ok>());
       expect(store.record(key)?.state.stamp.generation, 3);
-      expect(await writer.delete(key, expectedGeneration: 1), isA<Err>());
+      expect(
+        await session.sync(
+          key,
+          expectedLifecycle: WalletLifecycleToken.internal(
+            key: key,
+            generation: 1,
+          ),
+          operation: Sync((_) {}),
+        ),
+        isA<Err>(),
+      );
       expect(sessions.exists, isTrue);
     },
   );
@@ -797,7 +729,7 @@ void main() {
   test('delete supersedes an unrecoverable repair intent', () async {
     store.begin(key, WriteIntent.repair);
     sessions.conflict = true;
-    expect(await writer.delete(key, expectedGeneration: 1), isA<Ok>());
+    expect(await writer.delete(key), isA<Ok>());
     expect(store.record(key)?.state.lifecycle, WalletLifecycle.deleted);
     expect(store.record(key)?.state.stamp.generation, 2);
     expect(sessions.exists, isFalse);
@@ -807,15 +739,14 @@ void main() {
     'repair preserves issued index and blocks receive until successful sync',
     () async {
       reserved.indices.addAll({0, 1, 2});
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.receive(key), isA<Ok>());
       sessions.conflict = true;
-      expect(await writer.repair(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.repair(key), isA<Ok>());
       expect(store.record(key)?.issued, 3);
       expect(store.record(key)?.needsSync, isTrue);
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Err>());
+      expect(await writer.receive(key), isA<Err>());
       final result = await session.sync(
         key,
-        expectedGeneration: 1,
         operation: Sync((issued) {
           expect(issued, 3);
           expect(store.record(key)?.intent, WriteIntent.sync);
@@ -823,7 +754,7 @@ void main() {
         }),
       );
       expect(result, isA<Ok>());
-      final received = await writer.receive(key, expectedGeneration: 1) as Ok;
+      final received = await writer.receive(key) as Ok;
       expect((received.value as ReceiveAddressIssued).index, 4);
     },
   );
@@ -837,7 +768,7 @@ void main() {
       final before = store.record(key)?.state.stamp.revision ?? 0;
       expect(await writer.acquire(key), isA<Err>());
       expect(store.record(key)?.intent, WriteIntent.sync);
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Err>());
+      expect(await writer.receive(key), isA<Err>());
       expect(store.record(key)?.intent, isNull);
       expect(store.record(key)?.needsSync, isTrue);
       expect(store.record(key)?.state.stamp.revision, before + 1);
@@ -869,7 +800,7 @@ void main() {
     'subscribe before write observes committed revision with cleared intent',
     () async {
       final changed = reader.watch(key).first;
-      expect(await writer.receive(key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer.receive(key), isA<Ok>());
       final event = await changed;
       expect(event.stamp, store.record(key)?.state.stamp);
       expect(event.lifecycle, WalletLifecycle.active);

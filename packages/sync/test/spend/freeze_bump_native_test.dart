@@ -61,8 +61,8 @@ void main() {
 
   Set<Outpoint> locked() => onStore((store) => store.lockedOutpoints());
 
-  Future<int> generation() async =>
-      ok(await stores.revisions.read(wallet.key)).stamp.generation;
+  Future<WalletRevision> revision() async =>
+      ok(await stores.revisions.read(wallet.key)).stamp;
 
   /// A wallet of three confirmed coins, and an unconfirmed, observed spend of
   /// the smallest one that its owner cannot afford to bump alone.
@@ -83,7 +83,7 @@ void main() {
         _ => const Err(SyncInvalidTransactionFailure()),
       },
     );
-    ok(await stores.writer.create(wallet.key, expectedGeneration: 0));
+    ok(await stores.writer.create(wallet.key));
     // A fee bump only adds confirmed coins, so the fixture chain confirms the
     // wallet's three coins T1 (100,000), T2 (50,000) and T3 (30,000).
     final scripts = onStore(
@@ -127,7 +127,7 @@ void main() {
     final spend = ok(
       await stores.spend.build(
         wallet.key,
-        await generation(),
+        await revision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 25000)],
           fee: SpendFeeRate(500),
@@ -146,7 +146,7 @@ void main() {
 
   Future<Result<UnsignedSpend, SyncFailure>> bump() async => stores.spend.bump(
     wallet.key,
-    await generation(),
+    await revision(),
     // Far above what the original's 1,000 sat margin can pay.
     BumpFeeRequest(txid: originalTxid, fee: SpendFeeRate(20000)),
   );

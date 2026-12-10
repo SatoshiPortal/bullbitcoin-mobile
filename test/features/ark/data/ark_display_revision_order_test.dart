@@ -150,8 +150,8 @@ void main() {
               ),
             );
             expect(
-              await wallet.ownership(),
-              isA<Err<OwnershipIndex, SyncFailure>>().having(
+              await wallet.tx.check(),
+              isA<Err<void, SyncFailure>>().having(
                 (err) => err.failure,
                 'failure',
                 isA<SyncBusyFailure>(),
@@ -211,8 +211,9 @@ void main() {
         } else {
           _value(await fixture.runtime.receive(fixture.key, advance: true));
           final after = _value(await fixture.runtime.readRevision(fixture.key));
-          expect(after.stamp.generation, before.stamp.generation);
-          expect(after.stamp.revision, greaterThan(before.stamp.revision));
+          expect(after.stamp.sameLifecycle(before.stamp), isTrue);
+          expect(after.stamp.isAtOrAfter(before.stamp), isTrue);
+          expect(after.stamp, isNot(before.stamp));
         }
         finishPrice.complete();
         final result = await reading;

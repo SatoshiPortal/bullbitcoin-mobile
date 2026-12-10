@@ -43,7 +43,7 @@ void main() {
   test(
     'observation failure preserves committed completion and stamp',
     () async {
-      final stamp = WalletRevision(
+      final stamp = WalletRevision.internal(
         key: WalletKey(id: 'test', network: BitcoinNetwork.testnet),
         generation: 1,
         revision: 3,

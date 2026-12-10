@@ -79,8 +79,8 @@ void main() {
       final historical = File(testnetPath)
         ..writeAsStringSync('untouched historical store');
       try {
-        expect(await writer().create(key, expectedGeneration: 0), isA<Ok>());
-        final result = await writer().receive(key, expectedGeneration: 1);
+        expect(await writer().create(key), isA<Ok>());
+        final result = await writer().receive(key);
         expect(result, isA<Ok>());
         final received =
             (result as Ok<ReceiveAddressIssued, SyncFailure>).value;
@@ -103,14 +103,14 @@ void main() {
         );
         revisions.close();
         revisions = RevisionStoreDatasource.openForeground(metadataPath);
-        final reopened = await writer().receive(key, expectedGeneration: 1);
+        final reopened = await writer().receive(key);
         expect(reopened, isA<Ok>());
         expect(
           (reopened as Ok<ReceiveAddressIssued, SyncFailure>).value.address,
           received.address,
         );
         expect(historical.readAsStringSync(), 'untouched historical store');
-        expect(await writer().delete(key, expectedGeneration: 1), isA<Ok>());
+        expect(await writer().delete(key), isA<Ok>());
         expect(
           File(nativeWalletStoragePath(directory.path, key)).existsSync(),
           isFalse,
@@ -153,10 +153,7 @@ void main() {
           reservedAddresses: NoReservedAddresses(),
         );
         try {
-          final result = await writer.create(
-            descriptor.key,
-            expectedGeneration: 0,
-          );
+          final result = await writer.create(descriptor.key);
           expect(result, isA<Err<WriterOutcome, SyncFailure>>());
           expect((result as Err).failure, isA<SyncInvalidCatalogFailure>());
           expect(revisions.record(descriptor.key), isNull);

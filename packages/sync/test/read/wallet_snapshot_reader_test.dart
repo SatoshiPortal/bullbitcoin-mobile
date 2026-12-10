@@ -1,7 +1,8 @@
 import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/read/native_snapshot_source.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/src/data/snapshot_loader.dart';
+import 'package:sync/src/data/snapshot_store.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -150,11 +151,7 @@ void main() {
     final previous = debugPrint;
     try {
       expect(
-        await writer.create(
-          descriptor.key,
-          expectedGeneration: 0,
-          existingOnly: true,
-        ),
+        await writer.create(descriptor.key, existingOnly: true),
         isA<Ok>(),
       );
       reader = WalletSnapshotReader(
@@ -219,16 +216,11 @@ void main() {
     );
     try {
       expect(
-        await writer.create(
-          descriptor.key,
-          expectedGeneration: 0,
-          existingOnly: true,
-        ),
+        await writer.create(descriptor.key, existingOnly: true),
         isA<Ok>(),
       );
       final first = await writer.receive(
         descriptor.key,
-        expectedGeneration: 0,
       ) as Ok<ReceiveAddressIssued, SyncFailure>;
       expect(first.value.index, 12);
       final reopened = NativeWalletWriterRepository(
@@ -240,19 +232,16 @@ void main() {
       );
       final again = await reopened.receive(
         descriptor.key,
-        expectedGeneration: 0,
       ) as Ok<ReceiveAddressIssued, SyncFailure>;
       expect(again.value.address, first.value.address);
       expect(again.value.index, 12);
       final next = await reopened.receive(
         descriptor.key,
-        expectedGeneration: 0,
         advance: true,
       ) as Ok<ReceiveAddressIssued, SyncFailure>;
       expect(next.value.index, 13);
       final same = await reopened.receive(
         descriptor.key,
-        expectedGeneration: 0,
       ) as Ok<ReceiveAddressIssued, SyncFailure>;
       expect(same.value.address, next.value.address);
     } finally {
@@ -299,7 +288,11 @@ void main() {
         [isTrue, isTrue, isFalse],
       );
       revisions.state = WalletRevisionState(
-        stamp: WalletRevision(key: descriptor.key, generation: 1, revision: 0),
+        stamp: WalletRevision.internal(
+          key: descriptor.key,
+          generation: 1,
+          revision: 0,
+        ),
         lifecycle: WalletLifecycle.pendingWrite,
       );
       expect(
@@ -391,7 +384,11 @@ void main() {
         descriptor,
       ) as Ok<WalletReadSnapshot<bdk.Wallet>, SyncFailure>;
       revisions.state = WalletRevisionState(
-        stamp: WalletRevision(key: descriptor.key, generation: 0, revision: 1),
+        stamp: WalletRevision.internal(
+          key: descriptor.key,
+          generation: 0,
+          revision: 1,
+        ),
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );
@@ -399,7 +396,7 @@ void main() {
       revisions.beforeRead = () {
         if (++reads == 2) {
           revisions.state = WalletRevisionState(
-            stamp: WalletRevision(
+            stamp: WalletRevision.internal(
               key: descriptor.key,
               generation: 0,
               revision: 2,
@@ -500,14 +497,14 @@ void main() {
       final freezes = FreezeAuthority(MemoryFreezeStore());
       await freezes.read();
       addTearDown(freezes.close);
-      final projections = WalletProjections(
+      final projections = SnapshotStore(
         freezes: freezes,
         revisions: revisions,
         changes: const Stream.empty(),
         source: NativeSnapshotSource(reader, _Catalog(descriptor)),
       );
       addTearDown(projections.close);
-      final wallet = walletOver(projections, descriptor.key, 0);
+      final wallet = walletOver(projections, revisions.state.stamp);
       final published = Completer<WalletSnapshot>();
       final observation = wallet.snapshots.listen((value) {
         if (value != null && !published.isCompleted) {
@@ -573,7 +570,7 @@ void main() {
     revisions.beforeRead = () {
       if (++reads == 2) {
         revisions.state = WalletRevisionState(
-          stamp: WalletRevision(
+          stamp: WalletRevision.internal(
             key: descriptor.key,
             generation: 1,
             revision: 0,
@@ -593,7 +590,7 @@ void main() {
     revisions.beforeRead = () {
       if (++reads == 2) {
         revisions.state = WalletRevisionState(
-          stamp: WalletRevision(
+          stamp: WalletRevision.internal(
             key: descriptor.key,
             generation: 1,
             revision: 0,
@@ -631,7 +628,7 @@ final class FakeRevisions implements WalletRevisionReaderPort {
   void Function()? beforeRead;
   FakeRevisions(WalletKey key)
     : state = WalletRevisionState(
-        stamp: WalletRevision(key: key, generation: 0, revision: 0),
+        stamp: WalletRevision.internal(key: key, generation: 0, revision: 0),
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );

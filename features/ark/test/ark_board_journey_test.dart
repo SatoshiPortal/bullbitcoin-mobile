@@ -25,7 +25,6 @@ ArkBoardPreparation prepared({
   account: owner ?? account(),
   sourceWalletId: 'source-wallet',
   sourceParent: account().parent,
-  sourceGeneration: 7,
   fundingAmount: Sats.fromInt(amount),
   minerFee: Sats.fromInt(100),
   arkFee: Sats.fromInt(10),

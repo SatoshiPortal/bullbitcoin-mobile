@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 import 'ark_funding_test_fixture.dart';
 
@@ -123,7 +124,7 @@ void main() {
           accountIdentity: 'account',
           sourceParent: Fingerprint('00112233'),
           key: fundingKey,
-          generation: 1,
+          lifecycle: testLifecycle(key: fundingKey, generation: 1),
           context: 'public-context',
         ),
       );
@@ -204,7 +205,7 @@ void main() {
             accountIdentity: 'public-account',
             sourceParent: Fingerprint('00112233'),
             key: fundingKey,
-            generation: 1,
+            lifecycle: testLifecycle(key: fundingKey, generation: 1),
             context: 'public-context',
           ),
         );

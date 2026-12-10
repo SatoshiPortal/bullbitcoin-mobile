@@ -79,22 +79,36 @@ final class WriterSession {
   /// Creates a store, or adopts an existing one with [existingOnly].
   Future<Result<WriterOutcome, SyncFailure>> create(
     WalletKey key, {
-    required int expectedGeneration,
     bool existingOnly = false,
   }) => run(
     key,
-    expectedGeneration,
     WriteIntent.create,
-    () => _create(key, expectedGeneration, existingOnly: existingOnly),
+    () => _create(key, existingOnly: existingOnly),
+  );
+
+  /// Acquires [WriterLock], reconciles interrupted writes, persists a
+  /// `WriteIntent.delete` tombstone (`generation + 1`) before unlinking native
+  /// storage, then commits the tombstone.
+  Future<Result<WriterOutcome, SyncFailure>> delete(WalletKey key) => run(
+    key,
+    WriteIntent.delete,
+    () async {
+      final record = revisions.record(key);
+      if (record != null && record.state.lifecycle == WalletLifecycle.deleted) {
+        return WriterUnchanged(record.state.stamp);
+      }
+      revisions.begin(key, WriteIntent.delete);
+      await sessions.delete(key);
+      return WriterCommitted(finish(key));
+    },
+    deleting: true,
   );
 
   Future<WriterOutcome> _create(
-    WalletKey key,
-    int expectedGeneration, {
+    WalletKey key, {
     required bool existingOnly,
   }) async {
     final old = revisions.record(key);
-    expectGeneration(old, expectedGeneration);
     final descriptor = await this.descriptor(key);
     if (existingOnly ||
         (old != null && old.state.lifecycle == WalletLifecycle.active)) {
@@ -172,7 +186,7 @@ final class WriterSession {
   /// native store, but only commit may persist wallet graph changes.
   Future<Result<T, SyncFailure>> prepareSync<T>(
     WalletKey key, {
-    required int expectedGeneration,
+    WalletLifecycleToken? expectedLifecycle,
     required bool reconcile,
     required Future<T> Function(
       PublicWalletDescriptor descriptor,
@@ -181,10 +195,9 @@ final class WriterSession {
     prepare,
   }) => run(
     key,
-    expectedGeneration,
     WriteIntent.sync,
     () async {
-      final record = active(key, expectedGeneration);
+      final record = active(key, expectedLifecycle: expectedLifecycle);
       final descriptor = await this.descriptor(key);
       try {
         return await prepare(descriptor, record);
@@ -200,6 +213,7 @@ final class WriterSession {
         rethrow;
       }
     },
+    expectedLifecycle: expectedLifecycle,
     reconcile: reconcile,
     syncPreparation: true,
   );
@@ -208,7 +222,7 @@ final class WriterSession {
   /// `create(existingOnly: true)` would, under the same lock acquisition.
   Future<Result<WriterOutcome, SyncFailure>> sync(
     WalletKey key, {
-    required int expectedGeneration,
+    WalletLifecycleToken? expectedLifecycle,
     required WriterSyncOperation operation,
     bool reconcile = true,
     bool adopt = false,
@@ -216,7 +230,7 @@ final class WriterSession {
     void Function(WalletKey key)? onSyncSettled,
   }) async => switch (await _sync(
     key,
-    expectedGeneration: expectedGeneration,
+    expectedLifecycle: expectedLifecycle,
     operation: operation,
     reconcile: reconcile,
     adopt: adopt,
@@ -231,7 +245,7 @@ final class WriterSession {
   /// The worker may refetch only after this verdict returns, outside the lease.
   Future<DetachedSyncVerdict> commitDetached(
     WalletKey key, {
-    required int expectedGeneration,
+    WalletLifecycleToken? expectedLifecycle,
     required WriterDetachedSyncOperation operation,
     required bool reconcile,
     WalletRevision? expectedRevision,
@@ -239,7 +253,7 @@ final class WriterSession {
     void Function(WalletKey key)? onSyncSettled,
   }) => _sync(
     key,
-    expectedGeneration: expectedGeneration,
+    expectedLifecycle: expectedLifecycle,
     operation: operation,
     reconcile: reconcile,
     preflight: preflight,
@@ -250,7 +264,7 @@ final class WriterSession {
 
   Future<DetachedSyncVerdict> _sync(
     WalletKey key, {
-    required int expectedGeneration,
+    WalletLifecycleToken? expectedLifecycle,
     required WriterSyncOperation operation,
     required bool reconcile,
     bool adopt = false,
@@ -263,107 +277,115 @@ final class WriterSession {
     // attest that its busy refusal came from a stale basis or a closed intent.
     var refetchAllowed = false;
     final settledCallback = onSyncSettled ?? this.onSyncSettled;
-    final result = await run(key, expectedGeneration, WriteIntent.sync, () async {
-      if (adopt) {
-        await _create(key, expectedGeneration, existingOnly: true);
-      }
-      final record = active(key, expectedGeneration);
-      final descriptor = await this.descriptor(key);
-      if (preflight != null) value(await preflight());
-      if (expectedRevision != null && record.state.stamp != expectedRevision) {
-        refetchAllowed = true;
-        throw const WriterRefusal(SyncBusyFailure());
-      }
-      final nowEpochSeconds =
-          clock.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
-      final cutoffEpochSeconds = nowEpochSeconds - 300;
-      if (key.network is BitcoinNetwork) {
-        if (operation case final WriterSyncLocalBroadcasts observer) {
-          observer.setProtectedLocalBroadcasts(
-            revisions.protectedLocalBroadcasts(
-              key,
-              cutoffEpochSeconds: cutoffEpochSeconds,
-            ),
-          );
+    final result = await run(
+      key,
+      WriteIntent.sync,
+      () async {
+        if (adopt) {
+          await _create(key, existingOnly: true);
         }
-      }
-      await revisions.beginSync(key);
-      late Result<void, SyncFailure> result;
-      try {
-        result = await operation.execute(
-          descriptor,
-          issuedReceiveIndex: record.issued,
-        );
-      } on Object catch (error) {
-        if (isLiquidStatusConflict(error)) revisions.requireRepair(key);
-        rethrow;
-      }
-      if (result case Err(failure: SyncNeedsRepairFailure())) {
-        revisions.requireRepair(key);
-      } else if (result case Err(:final failure)) {
-        final stale =
-            detached &&
-            failure is SyncBusyFailure &&
-            operation is WriterDetachedSyncOperation &&
-            operation.rejectedFetchedUpdate;
-        if (operation case WriterSyncMutation(mayHaveMutated: false)) {
-          // The cancellation flag suppresses a *new* failure bit. It does not
-          // clear or upgrade the previous state, nor publish a sync receipt.
-          cancelUnchanged(key, record, syncSucceeded: stale);
-        } else {
-          // Native work completed with an uncertain mutation: invalidate readers,
-          // but never claim a successful sync or clear a prior repair barrier.
-          final stamp = finish(key, syncFailed: true);
-          diagnostics(
-            WriterLogLevel.fine,
-            'Writer revision invalidated generation=${stamp.generation} revision=${stamp.revision} reason=${failure.logCode}',
-          );
+        final record = active(key, expectedLifecycle: expectedLifecycle);
+        final descriptor = await this.descriptor(key);
+        if (preflight != null) value(await preflight());
+        if (expectedRevision != null &&
+            record.state.stamp != expectedRevision) {
+          refetchAllowed = true;
+          throw const WriterRefusal(SyncBusyFailure());
         }
-        refetchAllowed = stale;
-      }
-      value(result);
-      final coversFullWallet = switch (operation) {
-        final WriterSyncLocalBroadcasts observer => observer.coversFullWallet,
-        _ => true,
-      };
-      var keepNeedsSync = false;
-      if (key.network is BitcoinNetwork && coversFullWallet) {
-        if (operation case final WriterSyncLocalBroadcasts observer) {
-          if (observer.observedListedTxids case final listedTxids?) {
-            final conflictTxids = observer.observedConflictTxids;
-            revisions.pruneLocalBroadcasts(
-              key,
-              observedTxids: listedTxids,
-              conflictTxids: conflictTxids,
-              cutoffEpochSeconds: cutoffEpochSeconds,
-            );
-            keepNeedsSync = revisions.hasUnsettledUnpersistedBroadcasts(
-              key,
-              observedTxids: listedTxids,
-              conflictTxids: conflictTxids,
-              cutoffEpochSeconds: cutoffEpochSeconds,
+        final nowEpochSeconds =
+            clock.now().millisecondsSinceEpoch ~/
+            Duration.millisecondsPerSecond;
+        final cutoffEpochSeconds = nowEpochSeconds - 300;
+        if (key.network is BitcoinNetwork) {
+          if (operation case final WriterSyncLocalBroadcasts observer) {
+            observer.setProtectedLocalBroadcasts(
+              revisions.protectedLocalBroadcasts(
+                key,
+                cutoffEpochSeconds: cutoffEpochSeconds,
+              ),
             );
           }
         }
-      }
-      if (operation case WriterSyncChanges(:final hasChanges)
-          when !keepNeedsSync &&
-              !hasChanges &&
-              !record.needsSync &&
-              !record.state.syncFailed) {
-        cancelUnchanged(key, record, syncSucceeded: true);
-        if (coversFullWallet) settledCallback?.call(key);
-        return WriterUnchanged(record.state.stamp);
-      }
-      final committed = finish(
-        key,
-        needsSync: coversFullWallet ? keepNeedsSync : null,
-      );
-      if (coversFullWallet && !keepNeedsSync) {
-        settledCallback?.call(key);
-      }
-      return WriterCommitted(committed);
-    }, reconcile: reconcile);
+        await revisions.beginSync(key);
+        late Result<void, SyncFailure> result;
+        try {
+          result = await operation.execute(
+            descriptor,
+            issuedReceiveIndex: record.issued,
+          );
+        } on Object catch (error) {
+          if (isLiquidStatusConflict(error)) revisions.requireRepair(key);
+          rethrow;
+        }
+        if (result case Err(failure: SyncNeedsRepairFailure())) {
+          revisions.requireRepair(key);
+        } else if (result case Err(:final failure)) {
+          final stale =
+              detached &&
+              failure is SyncBusyFailure &&
+              operation is WriterDetachedSyncOperation &&
+              operation.rejectedFetchedUpdate;
+          if (operation case WriterSyncMutation(mayHaveMutated: false)) {
+            // The cancellation flag suppresses a *new* failure bit. It does not
+            // clear or upgrade the previous state, nor publish a sync receipt.
+            cancelUnchanged(key, record, syncSucceeded: stale);
+          } else {
+            // Native work completed with an uncertain mutation: invalidate readers,
+            // but never claim a successful sync or clear a prior repair barrier.
+            final stamp = finish(key, syncFailed: true);
+            diagnostics(
+              WriterLogLevel.fine,
+              'Writer revision invalidated generation=${stamp.generation} revision=${stamp.revision} reason=${failure.logCode}',
+            );
+          }
+          refetchAllowed = stale;
+        }
+        value(result);
+        final coversFullWallet = switch (operation) {
+          final WriterSyncLocalBroadcasts observer => observer.coversFullWallet,
+          _ => true,
+        };
+        var keepNeedsSync = false;
+        if (key.network is BitcoinNetwork && coversFullWallet) {
+          if (operation case final WriterSyncLocalBroadcasts observer) {
+            if (observer.observedListedTxids case final listedTxids?) {
+              final conflictTxids = observer.observedConflictTxids;
+              revisions.pruneLocalBroadcasts(
+                key,
+                observedTxids: listedTxids,
+                conflictTxids: conflictTxids,
+                cutoffEpochSeconds: cutoffEpochSeconds,
+              );
+              keepNeedsSync = revisions.hasUnsettledUnpersistedBroadcasts(
+                key,
+                observedTxids: listedTxids,
+                conflictTxids: conflictTxids,
+                cutoffEpochSeconds: cutoffEpochSeconds,
+              );
+            }
+          }
+        }
+        if (operation case WriterSyncChanges(:final hasChanges)
+            when !keepNeedsSync &&
+                !hasChanges &&
+                !record.needsSync &&
+                !record.state.syncFailed) {
+          cancelUnchanged(key, record, syncSucceeded: true);
+          if (coversFullWallet) settledCallback?.call(key);
+          return WriterUnchanged(record.state.stamp);
+        }
+        final committed = finish(
+          key,
+          needsSync: coversFullWallet ? keepNeedsSync : null,
+        );
+        if (coversFullWallet && !keepNeedsSync) {
+          settledCallback?.call(key);
+        }
+        return WriterCommitted(committed);
+      },
+      expectedLifecycle: expectedLifecycle,
+      reconcile: reconcile,
+    );
     return switch (result) {
       Ok(:final value) => DetachedSyncCommitted(value),
       Err(failure: final SyncBusyFailure failure) when refetchAllowed =>
@@ -376,9 +398,9 @@ final class WriterSession {
   /// interrupted intent. Throw [WriterRefusal] to return a typed failure.
   Future<Result<T, SyncFailure>> run<T>(
     WalletKey key,
-    int expectedGeneration,
     WriteIntent intent,
     Future<T> Function() operation, {
+    WalletLifecycleToken? expectedLifecycle,
     bool allowRepairIntent = false,
     bool deleting = false,
     bool preparing = false,
@@ -386,6 +408,11 @@ final class WriterSession {
     bool spend = false,
     bool syncPreparation = false,
   }) async {
+    if (expectedLifecycle != null && expectedLifecycle.key != key) {
+      const failure = SyncNotFoundFailure();
+      _reportFailure(key, failure);
+      return const Err(failure);
+    }
     final failure = nativeKeyFailure(key);
     if (failure != null) {
       _reportFailure(key, failure);
@@ -422,7 +449,9 @@ final class WriterSession {
     final watch = Stopwatch()..start();
     try {
       final admitted = revisions.record(key);
-      expectGeneration(admitted, expectedGeneration);
+      if (expectedLifecycle != null) {
+        expectLifecycle(admitted, expectedLifecycle);
+      }
       if (!reconcile &&
           (admitted == null ||
               admitted.intent != null ||
@@ -724,17 +753,24 @@ final class WriterSession {
     return descriptor;
   }
 
-  RevisionRecord active(WalletKey key, int generation) {
+  RevisionRecord active(
+    WalletKey key, {
+    WalletLifecycleToken? expectedLifecycle,
+  }) {
     final record = revisions.record(key);
-    expectGeneration(record, generation);
+    if (expectedLifecycle != null) {
+      expectLifecycle(record, expectedLifecycle);
+    }
     if (record == null || record.state.lifecycle != WalletLifecycle.active) {
       throw const WriterRefusal(SyncNotFoundFailure());
     }
     return record;
   }
 
-  void expectGeneration(RevisionRecord? record, int generation) {
-    if ((record?.state.stamp.generation ?? 0) != generation) {
+  void expectLifecycle(RevisionRecord? record, WalletLifecycleToken expected) {
+    if (record == null ||
+        record.state.lifecycle == WalletLifecycle.deleted ||
+        record.state.stamp.lifecycle != expected) {
       throw const WriterRefusal(SyncNotFoundFailure());
     }
   }

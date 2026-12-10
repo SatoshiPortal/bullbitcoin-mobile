@@ -268,12 +268,8 @@ Future<void> main({bool isInitialized = false}) async {
           return;
         }
 
-        final history = switch (wallet.history.now) {
-          sync.WalletTransactions(data: final transactions?) => transactions,
-          final value => fail(
-            'Fixture history: ${value.status} ${value.failure}',
-          ),
-        };
+        final history =
+            wallet.snapshot?.history ?? fail('Fixture history not published');
         for (final coin in utxos) {
           expect(coin, isA<sync.BitcoinCoin>());
           final bitcoin = coin as sync.BitcoinCoin;

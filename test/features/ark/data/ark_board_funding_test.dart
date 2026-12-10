@@ -14,6 +14,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 import 'package:sync/write.dart';
 
 import 'ark_funding_test_fixture.dart';
@@ -223,7 +224,7 @@ void main() {
           accountIdentity: account.canonical,
           sourceParent: account.parent,
           key: fundingKey,
-          generation: stamp.generation,
+          lifecycle: stamp.lifecycle,
           context: 'public-context',
         ),
       );
@@ -283,7 +284,7 @@ void main() {
         accountIdentity: account.canonical,
         sourceParent: account.parent,
         key: fundingKey,
-        generation: stamp.generation,
+        lifecycle: stamp.lifecycle,
         context: context,
       ),
     );
@@ -306,11 +307,11 @@ void main() {
       // The previous gate must already be released, and the CAS already durable.
       sourceOk(
         await runtime.withRevisionAdmission(fundingKey, (admitted) async {
-          expect(admitted, stamp);
+          expect(admitted.revision, stamp);
           expect(
             await fixture.store.admitExitReserveSigning(
               expected: binding,
-              admittedRevision: admitted,
+              admittedRevision: admitted.revision,
             ),
             isA<Err>().having(
               (err) => err.failure,
@@ -893,7 +894,7 @@ void main() {
         accountIdentity: account.canonical,
         sourceParent: account.parent,
         key: fundingKey,
-        generation: 1,
+        lifecycle: testLifecycle(key: fundingKey, generation: 1),
         context: context,
       ),
     );

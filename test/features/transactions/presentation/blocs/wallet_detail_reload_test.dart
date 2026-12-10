@@ -9,7 +9,8 @@ import 'package:preferences/preferences.dart';
 import 'package:swaps/swaps.dart' show Swap, SwapStore, SwapsFailure;
 import 'package:transactions/testing.dart';
 import 'package:sync/sync.dart'
-    show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
+    show WalletKey, WalletLifecycle, WalletRevisionState;
+import 'package:sync/testing.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -102,7 +103,7 @@ class _Harness {
 
   void revision(int number) => revisions.add(
     WalletRevisionState(
-      stamp: WalletRevision(
+      stamp: testRevision(
         key: WalletKey(id: 'wallet-a', network: BitcoinNetwork.regtest),
         generation: 0,
         revision: number,

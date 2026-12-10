@@ -4,7 +4,8 @@ import 'dart:async';
 
 import 'package:transactions/testing.dart';
 import 'package:sync/sync.dart'
-    show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
+    show WalletKey, WalletLifecycle, WalletRevisionState;
+import 'package:sync/testing.dart';
 import 'package:primitives/primitives.dart' as primitives;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -54,7 +55,7 @@ void main() {
         walletFacade: facade,
       ).execute(walletId: 'fixture', txId: 'fixture-tx').first;
       WalletRevisionState revision(String id) => WalletRevisionState(
-        stamp: WalletRevision(
+        stamp: testRevision(
           key: WalletKey(id: id, network: primitives.BitcoinNetwork.testnet),
           generation: 1,
           revision: 1,

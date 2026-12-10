@@ -253,7 +253,7 @@ final class WalletSnapshotReader {
     }
     final cached = _cache[key];
     if (cached != null &&
-        cached.snapshot.revision.generation != state.stamp.generation) {
+        !cached.snapshot.revision.sameLifecycle(state.stamp)) {
       _cache.remove(key);
     }
     WalletReadSnapshot<T>? current;
@@ -278,7 +278,7 @@ final class WalletSnapshotReader {
       if (latest case Ok(value: final value)
           when value.stamp.key == key &&
               value.lifecycle != WalletLifecycle.deleted &&
-              value.stamp.generation == snapshot.revision.generation) {
+              value.stamp.sameLifecycle(snapshot.revision)) {
         return Ok(
           WalletReadSnapshot(snapshot.wallet, snapshot.revision, stale: true),
         );

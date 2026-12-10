@@ -9,6 +9,8 @@ export 'src/testing/test_wallets.dart'
     show
         MemoryFreezeStore,
         testBalanceSnapshot,
+        testLifecycle,
+        testRevision,
         testWallet,
         testWalletFromNative;
 

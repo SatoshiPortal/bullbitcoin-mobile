@@ -24,7 +24,7 @@ Future<Result<ForegroundBalanceHandle, SyncFailure>> openWalletWithLoad(
       return Ok((
         snapshot: () => value.snapshot,
         snapshots: value.snapshots,
-        generation: value.generation,
+        lifecycle: value.lifecycle,
         load: (catalogue) {
           Future<Result<WalletRevision, SyncFailure>> load() =>
               native.loadWalletFromCatalogue(value, catalogue);

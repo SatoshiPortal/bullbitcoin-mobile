@@ -7,7 +7,7 @@ import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 
 void main() {
-  final stamp = WalletRevision(
+  final stamp = testRevision(
     key: WalletKey(id: 'selected-source', network: BitcoinNetwork.regtest),
     generation: 3,
     revision: 7,
@@ -79,12 +79,8 @@ void main() {
   test(
     'another revision, ended generation or failed sync remains unknown',
     () async {
-      final advanced = WalletRevision(
-        key: stamp.key,
-        generation: 3,
-        revision: 8,
-      );
-      final other = WalletRevision(key: stamp.key, generation: 4, revision: 7);
+      final advanced = testRevision(key: stamp.key, generation: 3, revision: 8);
+      final other = testRevision(key: stamp.key, generation: 4, revision: 7);
       expect(
         await read(
           revision: WalletRevisionState(

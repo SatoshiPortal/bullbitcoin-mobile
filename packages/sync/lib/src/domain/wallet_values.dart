@@ -49,16 +49,14 @@ final class WalletValue<D extends Object> {
     SyncFailure? failure,
   ]) : this._(ValueStatus.stale, revision, failure, data);
 
-  /// Same projection: status, generation, failure category and data. A newer
+  /// Same projection: status, lifecycle, failure category and data. A newer
   /// revision with identical data is not a change.
   bool samePublication(WalletValue<D> other) =>
       status == other.status &&
-      revision?.generation == other.revision?.generation &&
+      revision?.lifecycle == other.revision?.lifecycle &&
       failure?.runtimeType == other.failure?.runtimeType &&
       data == other.data;
 }
-
-typedef WalletTransactions = WalletValue<ChainTransactionList>;
 
 /// Satoshi amounts. Liquid reports its L-BTC balance as confirmed, spendable
 /// and total; its pending categories are zero.

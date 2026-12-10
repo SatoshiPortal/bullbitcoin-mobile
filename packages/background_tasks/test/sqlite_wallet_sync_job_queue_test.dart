@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 void main() {
   late Directory directory;
@@ -341,7 +342,7 @@ void main() {
       final current = queue(sink: sink);
       const walletId = 'never-persist-or-log-this-wallet';
       final claims = await current.claim([
-        WalletRevision(
+        testRevision(
           key: WalletKey(id: walletId, network: BitcoinNetwork.testnet),
           generation: 1,
           revision: 1,
@@ -547,7 +548,7 @@ WalletRevision _registration(
   int index, {
   int revision = 1,
   int generation = 1,
-}) => WalletRevision(
+}) => testRevision(
   key: WalletKey(id: 'wallet-$index', network: BitcoinNetwork.testnet),
   generation: generation,
   revision: revision,

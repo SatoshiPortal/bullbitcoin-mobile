@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:clock/clock.dart';
+import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
 import '../../../domain/ports/input_reservation_port.dart';
@@ -16,8 +18,11 @@ import '../../../domain/spend.dart';
 import '../../../domain/sync_failure.dart';
 import '../../../domain/wallet_key.dart';
 import '../../../domain/wallet_revision.dart';
+import '../../../domain/wallet_values.dart';
 import '../../bitcoin_transaction_decoder.dart';
 import '../../chain/electrum_chain.dart';
+import '../../codec/bitcoin_codec.dart';
+import '../../codec/bitcoin_psbt_facts.dart';
 import '../../datasources/revision_store_datasource.dart';
 import '../../freeze_authority.dart';
 import '../../lease_diagnostics.dart';
@@ -26,6 +31,73 @@ import '../../store_identity.dart';
 import '../writer_lock.dart';
 import '../writer_session.dart';
 import 'native_spend.dart';
+
+/// Bounded read-only native operations available under an already-held
+/// [WriterLock] inside `withRevisionAdmission`.
+abstract interface class RevisionAdmission {
+  WalletRevision get revision;
+
+  @useResult
+  Future<Result<bool, SyncFailure>> ownsScripts(List<Uint8List> scripts);
+
+  @useResult
+  Future<Result<List<BitcoinTransaction>, SyncFailure>>
+  readConfirmedTransactions();
+
+  @useResult
+  Future<Result<bool, SyncFailure>> hasUnconfirmedTransaction(String txid);
+}
+
+final class _RevisionAdmission implements RevisionAdmission {
+  @override
+  final WalletRevision revision;
+  final PublicWalletDescriptor _descriptor;
+  final NativeSpendSessions _natives;
+  final bool Function() _isActive;
+
+  _RevisionAdmission({
+    required this.revision,
+    required this._descriptor,
+    required this._natives,
+    required this._isActive,
+  });
+
+  Future<Result<T, SyncFailure>> _withBitcoin<T>(
+    T Function(NativeBitcoinSpend native) action,
+  ) async {
+    if (!_isActive()) return const Err(SyncClosedFailure());
+    final descriptor = _descriptor;
+    if (descriptor is! BitcoinWalletDescriptor) {
+      return const Err(SyncUnsupportedNetworkFailure());
+    }
+    try {
+      final native = await _natives.bitcoin(descriptor);
+      try {
+        if (!_isActive()) return const Err(SyncClosedFailure());
+        return Ok(action(native));
+      } finally {
+        native.close();
+      }
+    } on Exception catch (error) {
+      return Err(WriterSession.mapFailure(error));
+    }
+  }
+
+  @override
+  Future<Result<bool, SyncFailure>> ownsScripts(List<Uint8List> scripts) {
+    final copy = [for (final s in scripts) Uint8List.fromList(s)];
+    return _withBitcoin((native) => copy.isEmpty || native.ownsScripts(copy));
+  }
+
+  @override
+  Future<Result<List<BitcoinTransaction>, SyncFailure>>
+  readConfirmedTransactions() =>
+      _withBitcoin((native) => native.confirmedTransactions());
+
+  @override
+  Future<Result<bool, SyncFailure>> hasUnconfirmedTransaction(String txid) =>
+      _withBitcoin((native) => native.hasUnconfirmedTx(txid));
+}
 
 /// Sends a signed transaction and returns its txid. Production uses the
 /// owner's connection port; tests substitute it.
@@ -39,47 +111,50 @@ typedef SpendTransport = Future<Result<String, SyncFailure>> Function(
 abstract interface class WalletSpender {
   Future<Result<UnsignedSpend, SyncFailure>> build(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     SpendRequest request,
   );
   Future<Result<UnsignedSpend, SyncFailure>> prepareFunding(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     BitcoinSpendRequest request, {
     required String context,
   });
   Future<Result<UnsignedSpend, SyncFailure>> bump(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     BumpFeeRequest request,
   );
   Future<Result<List<UnsignedSpend>, SyncFailure>> consolidate(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     ConsolidationRequest request,
   );
   Future<Result<SpendReceipt, SyncFailure>> broadcast(SignedSpend spend);
-  Future<Result<void, SyncFailure>> check(WalletKey key, int generation);
+  Future<Result<void, SyncFailure>> check(
+    WalletKey key,
+    WalletRevision revision,
+  );
   Future<Result<SignatureCheck, SyncFailure>> originalSignatures(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String txid,
   );
   Future<Result<String, SyncFailure>> annotate(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String psbt,
   );
   Future<Result<BigInt, SyncFailure>> liquidAmountToAddress(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String pset,
     String address,
   );
 
   Future<Result<LiquidPsetEffect, SyncFailure>> liquidEffect(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String pset,
   );
 }
@@ -256,9 +331,12 @@ final class SpendWriter implements WalletSpender {
   >
   _admitHealth(
     WalletKey key, {
-    int? expectedGeneration,
+    WalletLifecycleToken? expectedLifecycle,
     bool requireBitcoin = true,
   }) async {
+    if (expectedLifecycle != null && expectedLifecycle.key != key) {
+      return const Err(SyncNotFoundFailure());
+    }
     if (requireBitcoin && key.network is! BitcoinNetwork) {
       return const Err(SyncUnsupportedNetworkFailure());
     }
@@ -269,9 +347,10 @@ final class SpendWriter implements WalletSpender {
       return const Err(SyncSpendBlockedFailure(needsSync: true));
     }
     final record = _revisions.record(key);
-    if (expectedGeneration != null &&
-        ((record?.state.stamp.generation ?? 0) != expectedGeneration ||
-            record?.state.lifecycle == WalletLifecycle.deleted)) {
+    if (expectedLifecycle != null &&
+        (record == null ||
+            record.state.lifecycle == WalletLifecycle.deleted ||
+            record.state.stamp.lifecycle != expectedLifecycle)) {
       return const Err(SyncNotFoundFailure());
     }
     if (record == null || record.state.lifecycle == WalletLifecycle.deleted) {
@@ -366,23 +445,33 @@ final class SpendWriter implements WalletSpender {
 
   Future<Result<T, SyncFailure>> _run<T>(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     Future<T> Function(RevisionRecord record, PublicWalletDescriptor descriptor)
     operation, {
     bool checkSpendHealth = false,
   }) async {
     if (_closed()) return const Err(SyncClosedFailure());
-    return _session.run(key, generation, WriteIntent.load, () async {
-      final record = _session.active(key, generation);
-      if (record.needsSync) {
-        throw WriterRefusal(
-          checkSpendHealth
-              ? const SyncSpendBlockedFailure(needsSync: true)
-              : const SyncNeedsRepairFailure(),
+    if (key != revision.key) return const Err(SyncNotFoundFailure());
+    return _session.run(
+      key,
+      WriteIntent.load,
+      () async {
+        final record = _session.active(
+          key,
+          expectedLifecycle: revision.lifecycle,
         );
-      }
-      return operation(record, await _session.descriptor(key));
-    }, spend: true);
+        if (record.needsSync) {
+          throw WriterRefusal(
+            checkSpendHealth
+                ? const SyncSpendBlockedFailure(needsSync: true)
+                : const SyncNeedsRepairFailure(),
+          );
+        }
+        return operation(record, await _session.descriptor(key));
+      },
+      expectedLifecycle: revision.lifecycle,
+      spend: true,
+    );
   }
 
   /// Makes the native user-freeze locks of [native], held under its wallet's
@@ -407,10 +496,10 @@ final class SpendWriter implements WalletSpender {
   /// record of the store after it.
   Future<RevisionRecord> _syncLocksBeforeGuard(
     WalletKey key,
-    int generation,
+    WalletLifecycleToken lifecycle,
     BitcoinWalletDescriptor descriptor,
   ) async {
-    final record = _session.active(key, generation);
+    final record = _session.active(key, expectedLifecycle: lifecycle);
     final policy = _Policy(const {}, const {}, const {});
     await _command<void, NativeBitcoinSpend>(
       key,
@@ -420,7 +509,7 @@ final class SpendWriter implements WalletSpender {
       persist: (native) => native.persist(),
       close: (native) => native.close(),
     );
-    return _session.active(key, generation);
+    return _session.active(key, expectedLifecycle: lifecycle);
   }
 
   WalletRevision _committed(WalletKey key) =>
@@ -430,9 +519,9 @@ final class SpendWriter implements WalletSpender {
   @override
   Future<Result<UnsignedSpend, SyncFailure>> build(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     SpendRequest request,
-  ) => _run(key, generation, (record, descriptor) async {
+  ) => _run(key, revision, (record, descriptor) async {
     switch ((descriptor, request)) {
       case (
         final BitcoinWalletDescriptor bitcoin,
@@ -558,17 +647,18 @@ final class SpendWriter implements WalletSpender {
       encoded: built.encoded,
       inputs: built.inputs,
       owner: request.owner,
+      isToSelf: built.isToSelf,
     );
   }
 
   @override
   Future<Result<UnsignedSpend, SyncFailure>> prepareFunding(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     BitcoinSpendRequest request, {
     required String context,
   }) => _trackRequest(() async {
-    final result = await _prepareFunding(key, generation, request, context);
+    final result = await _prepareFunding(key, revision, request, context);
     if (result case Err(:final failure)) {
       _session.reportSpendFailure(key, failure);
     } else {
@@ -579,11 +669,12 @@ final class SpendWriter implements WalletSpender {
 
   Future<Result<UnsignedSpend, SyncFailure>> _prepareFunding(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     BitcoinSpendRequest request,
     String context,
   ) async {
     if (_closed()) return const Err(SyncClosedFailure());
+    if (key != revision.key) return const Err(SyncNotFoundFailure());
     final funding = _fundingReservations;
     if (funding == null) return const Err(SyncSpendRefusedFailure());
     if (nativeKeyFailure(key) case final failure?) return Err(failure);
@@ -603,7 +694,7 @@ final class SpendWriter implements WalletSpender {
         if (_closed()) return const Err(SyncClosedFailure());
         final admitted = await _admitHealth(
           key,
-          expectedGeneration: generation,
+          expectedLifecycle: revision.lifecycle,
         );
         if (admitted case Err(:final failure)) return Err(failure);
         final descriptor =
@@ -624,7 +715,11 @@ final class SpendWriter implements WalletSpender {
           return const Err(SyncSpendRefusedFailure());
         }
         // Under the lease, before the queue: the build below runs inside it.
-        final record = await _syncLocksBeforeGuard(key, generation, descriptor);
+        final record = await _syncLocksBeforeGuard(
+          key,
+          revision.lifecycle,
+          descriptor,
+        );
         // Same lock order as broadcast. Never call _policy(), build(),
         // WriterSession.run() or another freeze read inside this callback.
         return await _freezes.guard((frozen) async {
@@ -663,40 +758,52 @@ final class SpendWriter implements WalletSpender {
   /// admitted. The callback must only write to Payjoin's local store.
   Future<Result<void, SyncFailure>> reservePayjoinInputs(
     WalletKey key,
-    int generation,
     Set<Outpoint> inputs,
     String sessionId,
-    Future<void> Function() persist,
-  ) => _trackRequest(
+    Future<void> Function() persist, {
+    WalletRevision? expectedLifecycle,
+    bool Function()? catalogueIsCurrent,
+  }) => _trackRequest(
     () => _reservePayjoinInputs(
       key,
-      generation,
       Set.unmodifiable(inputs),
       sessionId,
       persist,
+      expectedLifecycle: expectedLifecycle,
+      catalogueIsCurrent: catalogueIsCurrent,
     ),
   );
 
   Future<Result<void, SyncFailure>> _reservePayjoinInputs(
     WalletKey key,
-    int generation,
     Set<Outpoint> inputs,
     String sessionId,
-    Future<void> Function() persist,
-  ) async {
+    Future<void> Function() persist, {
+    WalletRevision? expectedLifecycle,
+    bool Function()? catalogueIsCurrent,
+  }) async {
     if (_closed()) return const Err(SyncClosedFailure());
+    if (catalogueIsCurrent?.call() == false) {
+      return const Err(SyncClosedFailure());
+    }
+    if (expectedLifecycle != null && expectedLifecycle.key != key) {
+      return const Err(SyncNotFoundFailure());
+    }
     if (key.network is! BitcoinNetwork || inputs.isEmpty || sessionId.isEmpty) {
       return const Err(SyncSpendRefusedFailure());
     }
     return _withSpendLock(key, () async {
       try {
         if (_closed()) return const Err(SyncClosedFailure());
+        if (catalogueIsCurrent?.call() == false) {
+          return const Err(SyncClosedFailure());
+        }
         final admitted = await _admitHealth(
           key,
-          expectedGeneration: generation,
+          expectedLifecycle: expectedLifecycle?.lifecycle,
         );
         if (admitted case Err(:final failure)) return Err(failure);
-        final descriptor =
+        final admittedValue =
             (admitted
                     as Ok<
                       ({
@@ -705,14 +812,27 @@ final class SpendWriter implements WalletSpender {
                       }),
                       SyncFailure
                     >)
-                .value
-                .descriptor;
+                .value;
+        if (expectedLifecycle != null &&
+            !admittedValue.record.state.stamp.sameLifecycle(
+              expectedLifecycle,
+            )) {
+          return const Err(SyncNotFoundFailure());
+        }
+        final descriptor = admittedValue.descriptor;
         if (descriptor is! BitcoinWalletDescriptor) {
           return const Err(SyncSpendRefusedFailure());
         }
         // Under the lease, before the queue the reservation is written in.
-        await _syncLocksBeforeGuard(key, generation, descriptor);
+        await _syncLocksBeforeGuard(
+          key,
+          admittedValue.record.state.stamp.lifecycle,
+          descriptor,
+        );
         return await _freezes.guard<void>((frozen) async {
+          if (catalogueIsCurrent?.call() == false) {
+            throw const WriterRefusal(SyncClosedFailure());
+          }
           final policy = await _policyWith(key, null, frozen);
           if (policy.check(inputs) case final failure?) {
             throw WriterRefusal(failure);
@@ -724,6 +844,9 @@ final class SpendWriter implements WalletSpender {
             }
           } finally {
             native.close();
+          }
+          if (catalogueIsCurrent?.call() == false) {
+            throw const WriterRefusal(SyncClosedFailure());
           }
           await persist();
           final published = await _policyWith(
@@ -758,9 +881,9 @@ final class SpendWriter implements WalletSpender {
   @override
   Future<Result<UnsignedSpend, SyncFailure>> bump(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     BumpFeeRequest request,
-  ) => _run(key, generation, (record, descriptor) async {
+  ) => _run(key, revision, (record, descriptor) async {
     if (descriptor is! BitcoinWalletDescriptor) {
       throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
@@ -824,9 +947,9 @@ final class SpendWriter implements WalletSpender {
   @override
   Future<Result<List<UnsignedSpend>, SyncFailure>> consolidate(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     ConsolidationRequest request,
-  ) => _run(key, generation, (record, descriptor) async {
+  ) => _run(key, revision, (record, descriptor) async {
     if (descriptor is! LiquidWalletDescriptor) {
       throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
@@ -873,9 +996,9 @@ final class SpendWriter implements WalletSpender {
   @override
   Future<Result<SignatureCheck, SyncFailure>> originalSignatures(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String txid,
-  ) => _run(key, generation, (record, descriptor) async {
+  ) => _run(key, revision, (record, descriptor) async {
     if (descriptor is! BitcoinWalletDescriptor) {
       throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
@@ -892,9 +1015,9 @@ final class SpendWriter implements WalletSpender {
   @override
   Future<Result<String, SyncFailure>> annotate(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String psbt,
-  ) => _run(key, generation, (record, descriptor) async {
+  ) => _run(key, revision, (record, descriptor) async {
     if (descriptor is! BitcoinWalletDescriptor) {
       throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
@@ -917,10 +1040,10 @@ final class SpendWriter implements WalletSpender {
   @override
   Future<Result<BigInt, SyncFailure>> liquidAmountToAddress(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String pset,
     String address,
-  ) => _run(key, generation, (record, descriptor) async {
+  ) => _run(key, revision, (record, descriptor) async {
     if (descriptor is! LiquidWalletDescriptor) {
       throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
@@ -937,9 +1060,9 @@ final class SpendWriter implements WalletSpender {
   @override
   Future<Result<LiquidPsetEffect, SyncFailure>> liquidEffect(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String pset,
-  ) => _run(key, generation, (record, descriptor) async {
+  ) => _run(key, revision, (record, descriptor) async {
     if (descriptor is! LiquidWalletDescriptor) {
       throw const WriterRefusal(SyncUnsupportedNetworkFailure());
     }
@@ -954,28 +1077,33 @@ final class SpendWriter implements WalletSpender {
   });
 
   @override
-  Future<Result<void, SyncFailure>> check(WalletKey key, int generation) =>
-      _trackRequest(() {
-        if (_closed()) return Future.value(const Err(SyncClosedFailure()));
-        if (key.network is! BitcoinNetwork) {
-          return Future.value(const Err(SyncUnsupportedNetworkFailure()));
-        }
-        return _withSpendLock(key, () async {
-          if (_closed()) return const Err(SyncClosedFailure());
-          try {
-            return (await _admitHealth(
-              key,
-              expectedGeneration: generation,
-            )).map((_) {});
-          } on Exception catch (error) {
-            return Err(WriterSession.mapFailure(error));
-          }
-        });
-      });
+  Future<Result<void, SyncFailure>> check(
+    WalletKey key,
+    WalletRevision revision,
+  ) => _trackRequest(() {
+    if (_closed()) return Future.value(const Err(SyncClosedFailure()));
+    if (key != revision.key) {
+      return Future.value(const Err(SyncNotFoundFailure()));
+    }
+    if (key.network is! BitcoinNetwork) {
+      return Future.value(const Err(SyncUnsupportedNetworkFailure()));
+    }
+    return _withSpendLock(key, () async {
+      if (_closed()) return const Err(SyncClosedFailure());
+      try {
+        return (await _admitHealth(
+          key,
+          expectedLifecycle: revision.lifecycle,
+        )).map((_) {});
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
+      }
+    });
+  });
 
   Future<Result<void, SyncFailure>> withRevisionAdmission(
     WalletKey key,
-    Future<void> Function(WalletRevision) use,
+    Future<void> Function(RevisionAdmission) use,
   ) => _trackRequest(
     () => _withSpendLock(key, () async {
       if (_closed()) return const Err(SyncClosedFailure());
@@ -990,7 +1118,7 @@ final class SpendWriter implements WalletSpender {
         return Err(WriterSession.mapFailure(error));
       }
       if (admitted case Err(:final failure)) return Err(failure);
-      final revision =
+      final value =
           (admitted
                   as Ok<
                     ({
@@ -999,14 +1127,347 @@ final class SpendWriter implements WalletSpender {
                     }),
                     SyncFailure
                   >)
-              .value
-              .record
-              .state
-              .stamp;
-      await use(revision);
+              .value;
+      var active = true;
+      final admission = _RevisionAdmission(
+        revision: value.record.state.stamp,
+        descriptor: value.descriptor,
+        natives: _natives,
+        isActive: () => active && !_closed(),
+      );
+      try {
+        await use(admission);
+      } finally {
+        active = false;
+      }
       return const Ok(null);
     }),
   );
+
+  /// Checks native unspentness, freezes, and reservations for [selected] under
+  /// short [WriterLock].
+  Future<Result<void, SyncFailure>> checkBitcoinSelection(
+    WalletKey key,
+    Set<Outpoint> selected,
+  ) {
+    final selection = Set<Outpoint>.unmodifiable(selected);
+    return _trackRequest(
+      () => _withSpendLock(key, () async {
+        if (_closed()) return const Err(SyncClosedFailure());
+        try {
+          final admitted = await _admitHealth(key);
+          if (admitted case Err(:final failure)) return Err(failure);
+          final descriptor =
+              (admitted
+                      as Ok<
+                        ({
+                          RevisionRecord record,
+                          PublicWalletDescriptor descriptor,
+                        }),
+                        SyncFailure
+                      >)
+                  .value
+                  .descriptor;
+          if (descriptor is! BitcoinWalletDescriptor) {
+            return const Err(SyncUnsupportedNetworkFailure());
+          }
+          final frozen = WriterSession.value(await _freezes.forbiddenInputs());
+          if (selection.isEmpty) {
+            await _policyWith(key, null, frozen);
+            return const Ok(null);
+          }
+          final labelBlocked = selection.where(frozen.contains).toSet();
+          if (labelBlocked.isNotEmpty) {
+            return Err(SyncProtectedInputsFailure(frozen: labelBlocked));
+          }
+          final policy = await _policyWith(key, null, frozen);
+          final native = await _natives.bitcoin(descriptor);
+          try {
+            policy.frozen.addAll(native.lockedOutpoints());
+            if (policy.check(selection) case final hit?) {
+              return Err(hit);
+            }
+            if (!native.unspent().containsAll(selection)) {
+              return const Err(SyncNoSpendableInputsFailure());
+            }
+            return const Ok(null);
+          } finally {
+            native.close();
+          }
+        } on Exception catch (error) {
+          return Err(WriterSession.mapFailure(error));
+        }
+      }),
+    );
+  }
+
+  /// Verifies under short [WriterLock] that [outputs] pay [amountSat] to
+  /// [recipientScript] and every non-recipient output script belongs to [key].
+  Future<Result<bool, SyncFailure>> verifyBitcoinPayinOutputs(
+    WalletKey key, {
+    required Uint8List recipientScript,
+    required int amountSat,
+    required List<({Uint8List scriptPubkey, int valueSat})> outputs,
+  }) {
+    final target = Uint8List.fromList(recipientScript);
+    final entries = [
+      for (final output in outputs)
+        (
+          scriptPubkey: Uint8List.fromList(output.scriptPubkey),
+          valueSat: output.valueSat,
+        ),
+    ];
+    return _trackRequest(
+      () => _withSpendLock(key, () async {
+        if (_closed()) return const Err(SyncClosedFailure());
+        try {
+          final admitted = await _admitHealth(key);
+          if (admitted case Err(:final failure)) return Err(failure);
+          final descriptor =
+              (admitted
+                      as Ok<
+                        ({
+                          RevisionRecord record,
+                          PublicWalletDescriptor descriptor,
+                        }),
+                        SyncFailure
+                      >)
+                  .value
+                  .descriptor;
+          if (descriptor is! BitcoinWalletDescriptor) {
+            return const Err(SyncUnsupportedNetworkFailure());
+          }
+          var paid = 0;
+          final changeScripts = <Uint8List>[];
+          for (final output in entries) {
+            if (_bytesEqual(output.scriptPubkey, target)) {
+              paid += output.valueSat;
+            } else {
+              changeScripts.add(output.scriptPubkey);
+            }
+          }
+          if (paid != amountSat) return const Ok(false);
+          if (changeScripts.isEmpty) return const Ok(true);
+          final native = await _natives.bitcoin(descriptor);
+          try {
+            return Ok(native.ownsScripts(changeScripts));
+          } finally {
+            native.close();
+          }
+        } on Exception catch (error) {
+          return Err(WriterSession.mapFailure(error));
+        }
+      }),
+    );
+  }
+
+  /// Under short [WriterLock], verifies [expectedLifecycle] if given, checks
+  /// that all [psbt] inputs belong to [key], and reports script ownership for
+  /// every [psbt] output (keyed by lowercase hex scriptPubkey).
+  Future<
+    Result<
+      ({
+        WalletRevision revision,
+        bool ownsInputs,
+        Map<String, bool> scriptOwnership,
+      }),
+      SyncFailure
+    >
+  >
+  checkPsbtFunding(
+    WalletKey key,
+    String psbt, {
+    WalletRevision? expectedLifecycle,
+  }) => _trackRequest(
+    () => _withSpendLock(key, () async {
+      if (_closed()) return const Err(SyncClosedFailure());
+      if (expectedLifecycle != null && expectedLifecycle.key != key) {
+        return const Err(SyncNotFoundFailure());
+      }
+      final BitcoinPsbtFacts facts;
+      switch (inspectBitcoinPsbt(psbt)) {
+        case Ok(:final value):
+          facts = value;
+        case Err():
+          return const Err(SyncInvalidTransactionFailure());
+      }
+      try {
+        final admitted = await _admitHealth(
+          key,
+          expectedLifecycle: expectedLifecycle?.lifecycle,
+        );
+        if (admitted case Err(:final failure)) return Err(failure);
+        final admittedValue =
+            (admitted
+                    as Ok<
+                      ({
+                        RevisionRecord record,
+                        PublicWalletDescriptor descriptor,
+                      }),
+                      SyncFailure
+                    >)
+                .value;
+        if (expectedLifecycle != null &&
+            !admittedValue.record.state.stamp.sameLifecycle(
+              expectedLifecycle,
+            )) {
+          return const Err(SyncNotFoundFailure());
+        }
+        final descriptor = admittedValue.descriptor;
+        if (descriptor is! BitcoinWalletDescriptor) {
+          return const Err(SyncUnsupportedNetworkFailure());
+        }
+        final native = await _natives.bitcoin(descriptor);
+        try {
+          final ownedOutputs = native.ownedOutputs();
+          final ownsInputs =
+              facts.inputs.isNotEmpty &&
+              facts.inputs.every(
+                (input) => ownedOutputs.contains(input.outpoint),
+              );
+          final scriptOwnership = <String, bool>{};
+          for (final output in facts.outputs) {
+            final script = Uint8List.fromList(output.scriptPubkey);
+            final hex = _hex(script);
+            scriptOwnership.putIfAbsent(
+              hex,
+              () => native.ownsScripts([script]),
+            );
+          }
+          return Ok((
+            revision: admittedValue.record.state.stamp,
+            ownsInputs: ownsInputs,
+            scriptOwnership: Map.unmodifiable(scriptOwnership),
+          ));
+        } finally {
+          native.close();
+        }
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
+      }
+    }),
+  );
+
+  /// Loads the exact [OwnershipIndex] directly from BDK under short
+  /// [WriterLock] and health admission, without snapshot projections.
+  Future<
+    Result<({WalletRevision revision, OwnershipIndex ownership}), SyncFailure>
+  >
+  capturePayjoinOwnership(WalletKey key) => _trackRequest(
+    () => _withSpendLock(key, () async {
+      if (_closed()) return const Err(SyncClosedFailure());
+      try {
+        final admitted = await _admitHealth(key);
+        if (admitted case Err(:final failure)) return Err(failure);
+        final admittedValue =
+            (admitted
+                    as Ok<
+                      ({
+                        RevisionRecord record,
+                        PublicWalletDescriptor descriptor,
+                      }),
+                      SyncFailure
+                    >)
+                .value;
+        final descriptor = admittedValue.descriptor;
+        if (descriptor is! BitcoinWalletDescriptor) {
+          return const Err(SyncUnsupportedNetworkFailure());
+        }
+        final revision = admittedValue.record.state.stamp;
+        final native = await _natives.bitcoin(descriptor);
+        try {
+          return Ok((
+            revision: revision,
+            ownership: native.ownershipIndex(revision),
+          ));
+        } finally {
+          native.close();
+        }
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
+      }
+    }),
+  );
+
+  /// Verifies [expectedLifecycle] and [catalogueIsCurrent] under [WriterLock],
+  /// then annotates [psbt] with this wallet's derivations.
+  Future<Result<String, SyncFailure>> annotatePayjoin(
+    WalletKey key,
+    String psbt, {
+    required WalletRevision expectedLifecycle,
+    bool Function()? catalogueIsCurrent,
+  }) => _trackRequest(
+    () => _withSpendLock(key, () async {
+      if (_closed()) return const Err(SyncClosedFailure());
+      if (catalogueIsCurrent?.call() == false) {
+        return const Err(SyncClosedFailure());
+      }
+      if (expectedLifecycle.key != key) {
+        return const Err(SyncNotFoundFailure());
+      }
+      try {
+        final admitted = await _admitHealth(
+          key,
+          expectedLifecycle: expectedLifecycle.lifecycle,
+        );
+        if (admitted case Err(:final failure)) return Err(failure);
+        final admittedValue =
+            (admitted
+                    as Ok<
+                      ({
+                        RevisionRecord record,
+                        PublicWalletDescriptor descriptor,
+                      }),
+                      SyncFailure
+                    >)
+                .value;
+        if (!admittedValue.record.state.stamp.sameLifecycle(
+          expectedLifecycle,
+        )) {
+          return const Err(SyncNotFoundFailure());
+        }
+        if (catalogueIsCurrent?.call() == false) {
+          return const Err(SyncClosedFailure());
+        }
+        final descriptor = admittedValue.descriptor;
+        if (descriptor is! BitcoinWalletDescriptor) {
+          return const Err(SyncUnsupportedNetworkFailure());
+        }
+        return Ok(
+          await _command(
+            key,
+            admittedValue.record,
+            () => _natives.bitcoin(descriptor),
+            (native) async {
+              if (catalogueIsCurrent?.call() == false) {
+                throw const SpendRefusal(SyncClosedFailure());
+              }
+              try {
+                return native.annotate(psbt);
+              } on Exception {
+                throw const SpendRefusal(SyncInvalidTransactionFailure());
+              }
+            },
+            persist: (native) => native.persist(),
+            close: (native) => native.close(),
+          ),
+        );
+      } on Exception catch (error) {
+        return Err(WriterSession.mapFailure(error));
+      }
+    }),
+  );
+
+  static bool _bytesEqual(Uint8List a, Uint8List b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  static String _hex(Uint8List bytes) =>
+      bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
   Future<bool> hasTransaction(WalletKey key, String txid) =>
       _trackRequest(() async {
@@ -1052,62 +1513,6 @@ final class SpendWriter implements WalletSpender {
         }
       });
 
-  Future<SyncFailure?> _generationFailure(WalletKey key, int generation) async {
-    switch (await _session.reader.read(key)) {
-      case Ok(:final value)
-          when value.stamp.generation == generation &&
-              value.lifecycle != WalletLifecycle.deleted:
-        return null;
-      case Ok():
-        return const SyncNotFoundFailure();
-      case Err(:final failure):
-        return failure;
-    }
-  }
-
-  @override
-  Future<Result<SpendReceipt, SyncFailure>> broadcast(SignedSpend spend) async {
-    if (_closed()) return const Err(SyncClosedFailure());
-    final key = spend.key;
-    switch ((key.network, spend.transaction)) {
-      case (final BitcoinNetwork network, SignedPsbt(:final psbt)):
-        final DecodedBitcoinTransaction decoded;
-        try {
-          decoded = decodeBitcoinPsbt(psbt);
-        } on FormatException {
-          return const Err(SyncInvalidTransactionFailure());
-        }
-        return _broadcastBitcoin(
-          spend,
-          network,
-          decoded.txid,
-          decoded.inputs,
-          SignedBitcoinTransaction(decoded.bytes),
-        );
-      case (
-        final BitcoinNetwork network,
-        final SignedBitcoinTransaction transaction,
-      ):
-        final DecodedBitcoinTransaction decoded;
-        try {
-          decoded = decodeBitcoinTransaction(transaction.bytes);
-        } on FormatException {
-          return const Err(SyncInvalidTransactionFailure());
-        }
-        return _broadcastBitcoin(
-          spend,
-          network,
-          decoded.txid,
-          decoded.inputs,
-          transaction,
-        );
-      case (final LiquidNetwork network, final SignedPset transaction):
-        return _broadcastLiquid(spend, network, transaction);
-      case _:
-        return const Err(SyncInvalidTransactionFailure());
-    }
-  }
-
   Future<Result<SpendReceipt, SyncFailure>> _broadcastBitcoin(
     SignedSpend spend,
     BitcoinNetwork network,
@@ -1119,12 +1524,15 @@ final class SpendWriter implements WalletSpender {
       final key = spend.key;
       try {
         if (_closed()) return const Err(SyncClosedFailure());
+        if (spend.key != spend.revision.key) {
+          return const Err(SyncNotFoundFailure());
+        }
         final admitted = await _admitHealth(
           key,
-          expectedGeneration: spend.generation,
+          expectedLifecycle: spend.revision.lifecycle,
         );
         if (admitted case Err(:final failure)) return Err(failure);
-        final descriptor =
+        final admittedValue =
             (admitted
                     as Ok<
                       ({
@@ -1133,8 +1541,11 @@ final class SpendWriter implements WalletSpender {
                       }),
                       SyncFailure
                     >)
-                .value
-                .descriptor;
+                .value;
+        if (!admittedValue.record.state.stamp.sameLifecycle(spend.revision)) {
+          return const Err(SyncNotFoundFailure());
+        }
+        final descriptor = admittedValue.descriptor;
         if (descriptor is! BitcoinWalletDescriptor) {
           return const Err(SyncInvalidCatalogFailure());
         }
@@ -1143,7 +1554,7 @@ final class SpendWriter implements WalletSpender {
         // admission checks protections, not ownership.
         final record = await _syncLocksBeforeGuard(
           key,
-          spend.generation,
+          spend.revision.lifecycle,
           descriptor,
         );
         final guarded = await _freezes.guard((frozen) async {
@@ -1280,6 +1691,49 @@ final class SpendWriter implements WalletSpender {
     }),
   );
 
+  @override
+  Future<Result<SpendReceipt, SyncFailure>> broadcast(SignedSpend spend) async {
+    if (_closed()) return const Err(SyncClosedFailure());
+    final key = spend.key;
+    switch ((key.network, spend.transaction)) {
+      case (final BitcoinNetwork network, SignedPsbt(:final psbt)):
+        final DecodedBitcoinTransaction decoded;
+        try {
+          decoded = decodeBitcoinPsbt(psbt);
+        } on FormatException {
+          return const Err(SyncInvalidTransactionFailure());
+        }
+        return _broadcastBitcoin(
+          spend,
+          network,
+          decoded.txid,
+          decoded.inputs,
+          SignedBitcoinTransaction(decoded.bytes),
+        );
+      case (
+        final BitcoinNetwork network,
+        final SignedBitcoinTransaction transaction,
+      ):
+        final DecodedBitcoinTransaction decoded;
+        try {
+          decoded = decodeBitcoinTransaction(transaction.bytes);
+        } on FormatException {
+          return const Err(SyncInvalidTransactionFailure());
+        }
+        return _broadcastBitcoin(
+          spend,
+          network,
+          decoded.txid,
+          decoded.inputs,
+          transaction,
+        );
+      case (final LiquidNetwork network, final SignedPset transaction):
+        return _broadcastLiquid(spend, network, transaction);
+      case _:
+        return const Err(SyncInvalidTransactionFailure());
+    }
+  }
+
   /// Liquid has no local persistence: the freezes are checked in their queue,
   /// and nothing is recorded.
   Future<Result<SpendReceipt, SyncFailure>> _broadcastLiquid(
@@ -1288,32 +1742,47 @@ final class SpendWriter implements WalletSpender {
     SignedPset transaction,
   ) async {
     final key = spend.key;
+    if (spend.key != spend.revision.key) {
+      return const Err(SyncNotFoundFailure());
+    }
     final List<Outpoint> inputs;
     try {
       inputs = _natives.psetInputs(transaction.pset);
     } on SpendRefusal catch (refusal) {
       return Err(refusal.failure);
     }
-    if (await _generationFailure(key, spend.generation) case final failure?) {
-      return Err(failure);
-    }
-    final guarded = await _freezes.guard((frozen) async {
-      final hit = _Policy(frozen, const {}, const {}).check(inputs);
-      if (hit != null) return Err<SpendReceipt, SyncFailure>(hit);
-      return switch (await _send(transaction, network)) {
-        Ok(:final value) => () {
-          onBroadcastAccepted?.call(key);
-          return Ok<SpendReceipt, SyncFailure>(
-            SpendReceipt(value, durable: false),
-          );
-        }(),
-        Err(:final failure) => Err<SpendReceipt, SyncFailure>(failure),
-      };
-    });
-    return switch (guarded) {
-      Ok(:final value) => value,
-      Err(:final failure) => Err(failure),
-    };
+    return _trackRequest(
+      () => _withSpendLock(key, () async {
+        try {
+          if (_closed()) return const Err(SyncClosedFailure());
+          final record = _revisions.record(key);
+          if (record == null ||
+              record.state.lifecycle == WalletLifecycle.deleted ||
+              !record.state.stamp.sameLifecycle(spend.revision)) {
+            return const Err(SyncNotFoundFailure());
+          }
+          final guarded = await _freezes.guard((frozen) async {
+            final hit = _Policy(frozen, const {}, const {}).check(inputs);
+            if (hit != null) return Err<SpendReceipt, SyncFailure>(hit);
+            return switch (await _send(transaction, network)) {
+              Ok(:final value) => () {
+                onBroadcastAccepted?.call(key);
+                return Ok<SpendReceipt, SyncFailure>(
+                  SpendReceipt(value, durable: false),
+                );
+              }(),
+              Err(:final failure) => Err<SpendReceipt, SyncFailure>(failure),
+            };
+          });
+          return switch (guarded) {
+            Ok(:final value) => value,
+            Err(:final failure) => Err(failure),
+          };
+        } on Exception catch (error) {
+          return Err(WriterSession.mapFailure(error));
+        }
+      }),
+    );
   }
 
   /// Waits for spend/admission requests in flight before stores close.

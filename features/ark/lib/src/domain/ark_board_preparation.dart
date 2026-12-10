@@ -9,7 +9,6 @@ final class ArkBoardPreparation {
   final ArkAccountId account;
   final String sourceWalletId;
   final Fingerprint sourceParent;
-  final int sourceGeneration;
   final Sats fundingAmount;
   final Sats minerFee;
   final Sats arkFee;
@@ -27,7 +26,6 @@ final class ArkBoardPreparation {
     required this.account,
     required this.sourceWalletId,
     required this.sourceParent,
-    required this.sourceGeneration,
     required this.fundingAmount,
     required this.minerFee,
     required this.arkFee,

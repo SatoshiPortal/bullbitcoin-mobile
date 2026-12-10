@@ -13,7 +13,8 @@ import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
 import 'package:labels/labels.dart';
 import 'package:sync/sync.dart'
-    show WalletRevisionState, WalletKey, WalletRevision, WalletLifecycle;
+    show WalletRevisionState, WalletKey, WalletLifecycle;
+import 'package:sync/testing.dart' show testRevision;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -89,7 +90,7 @@ void main() {
       final cubit = buildCubit();
       WalletRevisionState revision(String id, int number) =>
           WalletRevisionState(
-            stamp: WalletRevision(
+            stamp: testRevision(
               key: WalletKey(id: id, network: BitcoinNetwork.testnet),
               generation: 1,
               revision: number,

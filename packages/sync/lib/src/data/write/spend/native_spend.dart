@@ -9,11 +9,15 @@ import 'package:primitives/primitives.dart';
 import '../../../domain/public_wallet_descriptor.dart';
 import '../../../domain/spend.dart';
 import '../../../domain/sync_failure.dart';
+import '../../../domain/wallet_revision.dart';
+import '../../../domain/wallet_values.dart';
 import '../../codec/liquid_codec.dart';
 import '../../codec/liquid_codec.dart' as codec show liquidAddressNetwork;
 import '../../codec/native_bitcoin_transaction.dart';
 import '../../native_store_paths.dart';
 import '../../freeze_authority.dart' show NativeFreezeLockStore;
+import '../../read/wallet_snapshot_mapper.dart'
+    show bitcoinOwnershipIndex, mapConfirmedBitcoinTransactions;
 import '../datasources/bdk_wallet_store_datasource.dart';
 import '../datasources/native_store_errors.dart';
 import '../native_write_session.dart';
@@ -22,8 +26,9 @@ import '../native_write_session.dart';
 final class BuiltTransaction {
   final String encoded;
   final List<Outpoint> inputs;
+  final bool isToSelf;
 
-  BuiltTransaction(this.encoded, List<Outpoint> inputs)
+  BuiltTransaction(this.encoded, List<Outpoint> inputs, {this.isToSelf = false})
     : inputs = List.unmodifiable(inputs);
 }
 
@@ -142,6 +147,18 @@ abstract interface class NativeBitcoinSpend implements NativeFreezeLockStore {
 
   /// Whether [txid] is currently canonical in the native wallet.
   bool hasTx(String txid);
+
+  /// Whether [txid] is currently unconfirmed and canonical in the native wallet.
+  bool hasUnconfirmedTx(String txid);
+
+  /// Whether every script in [scripts] belongs to the wallet (revealed + lookahead).
+  bool ownsScripts(List<Uint8List> scripts);
+
+  /// All canonical confirmed Bitcoin transactions in the native wallet.
+  List<BitcoinTransaction> confirmedTransactions();
+
+  /// Exact ownership index loaded directly from the native wallet.
+  OwnershipIndex ownershipIndex(WalletRevision revision);
 
   /// Persists staged native changes. True when something was written.
   @override
@@ -281,88 +298,101 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
     final scripts = [
       for (final recipient in request.recipients) _script(recipient.address),
     ];
-    var builder = bdk.TxBuilder();
-    for (var index = 0; index < request.recipients.length; index++) {
-      final amount = request.recipients[index].amountSat;
-      builder = amount == null
-          ? builder.drainWallet().drainTo(script: scripts[index])
-          : builder.addRecipient(
-              script: scripts[index],
-              amount: bdk.Amount.fromSat(satoshi: amount),
-            );
-    }
-    final selected = request.selected;
-    if (request.selectedOnly && (selected == null || selected.isEmpty)) {
-      throw const SpendRefusal(SyncNoSpendableInputsFailure());
-    }
-    if (selected != null && selected.isNotEmpty) {
-      // The builder is immutable: keep the builder each call returns.
-      builder = builder
-          .addUtxos(outpoints: [for (final input in selected) _native(input)])
-          .manuallySelectedOnly();
-    }
-    // BDK signals replaceability by default (nSequence 0xFFFFFFFD).
-    if (!request.replaceable) {
-      builder = builder.setExactSequence(nsequence: 0xFFFFFFFE);
-    }
-    builder = switch (request.fee) {
-      SpendAbsoluteFee(:final sats) => builder.feeAbsolute(
-        feeAmount: bdk.Amount.fromSat(satoshi: sats),
-      ),
-      // sat/kwu is BDK's own unit: no rounding of fractional sat/vB rates.
-      SpendFeeRate(:final satPerKwu) => builder.feeRate(
-        feeRate: bdk.FeeRate.fromSatPerKwu(satKwu: satPerKwu),
-      ),
-    };
-    // Freezes are native locks the builder already honours; they only count
-    // here, to say that every coin is protected.
-    final protected = {...excluded, ...lockedOutpoints()};
-    if (protected.isNotEmpty && unspent().difference(protected).isEmpty) {
-      throw const SpendRefusal(SyncNoSpendableInputsFailure());
-    }
-    if (excluded.isNotEmpty) {
-      builder = builder.unspendable(
-        unspendable: [for (final input in excluded) _native(input)],
-      );
-    }
-    final bdk.Psbt psbt;
     try {
-      psbt = builder.finish(wallet: _wallet);
-    } on bdk.InsufficientFundsCreateTxException {
-      throw const SpendRefusal(SyncInsufficientFundsFailure());
-    } on bdk.CoinSelectionCreateTxException {
-      // Hand-picked coins that cannot cover the outputs and the fee.
-      throw const SpendRefusal(SyncInsufficientFundsFailure());
-    } on bdk.OutputBelowDustLimitCreateTxException {
-      throw const SpendRefusal(SyncInsufficientFundsFailure());
-    } on bdk.CreateTxException {
-      throw const SpendRefusal(SyncSpendRefusedFailure());
-    }
-    try {
-      final decoded = decodeNativePsbt(psbt);
-      // A remainder the fee consumed, or below the destination's dust limit
-      // once the fixed payees are paid, is a shortfall.
-      final remainder = request.recipients.indexWhere(
-        (recipient) => recipient.amountSat == null,
-      );
-      if (remainder >= 0) {
-        final target = _hex(scripts[remainder].toBytes());
-        var paid = 0;
-        for (final output in decoded.outputs) {
-          if (_hex(output.scriptPubkey) == target) paid += output.valueSat;
-        }
-        for (var index = 0; index < request.recipients.length; index++) {
-          if (_hex(scripts[index].toBytes()) == target) {
-            paid -= request.recipients[index].amountSat ?? 0;
+      var builder = bdk.TxBuilder();
+      for (var index = 0; index < request.recipients.length; index++) {
+        final amount = request.recipients[index].amountSat;
+        builder = amount == null
+            ? builder.drainWallet().drainTo(script: scripts[index])
+            : builder.addRecipient(
+                script: scripts[index],
+                amount: bdk.Amount.fromSat(satoshi: amount),
+              );
+      }
+      final selected = request.selected;
+      if (request.selectedOnly && (selected == null || selected.isEmpty)) {
+        throw const SpendRefusal(SyncNoSpendableInputsFailure());
+      }
+      if (selected != null && selected.isNotEmpty) {
+        // The builder is immutable: keep the builder each call returns.
+        builder = builder
+            .addUtxos(outpoints: [for (final input in selected) _native(input)])
+            .manuallySelectedOnly();
+      }
+      // BDK signals replaceability by default (nSequence 0xFFFFFFFD).
+      if (!request.replaceable) {
+        builder = builder.setExactSequence(nsequence: 0xFFFFFFFE);
+      }
+      builder = switch (request.fee) {
+        SpendAbsoluteFee(:final sats) => builder.feeAbsolute(
+          feeAmount: bdk.Amount.fromSat(satoshi: sats),
+        ),
+        // sat/kwu is BDK's own unit: no rounding of fractional sat/vB rates.
+        SpendFeeRate(:final satPerKwu) => builder.feeRate(
+          feeRate: bdk.FeeRate.fromSatPerKwu(satKwu: satPerKwu),
+        ),
+      };
+      // Freezes are native locks the builder already honours; they only count
+      // here, to say that every coin is protected.
+      final protected = {...excluded, ...lockedOutpoints()};
+      if (protected.isNotEmpty && unspent().difference(protected).isEmpty) {
+        throw const SpendRefusal(SyncNoSpendableInputsFailure());
+      }
+      if (excluded.isNotEmpty) {
+        builder = builder.unspendable(
+          unspendable: [for (final input in excluded) _native(input)],
+        );
+      }
+      final bdk.Psbt psbt;
+      try {
+        psbt = builder.finish(wallet: _wallet);
+      } on bdk.InsufficientFundsCreateTxException {
+        throw const SpendRefusal(SyncInsufficientFundsFailure());
+      } on bdk.CoinSelectionCreateTxException {
+        // Hand-picked coins that cannot cover the outputs and the fee.
+        throw const SpendRefusal(SyncInsufficientFundsFailure());
+      } on bdk.OutputBelowDustLimitCreateTxException {
+        throw const SpendRefusal(SyncInsufficientFundsFailure());
+      } on bdk.CreateTxException {
+        throw const SpendRefusal(SyncSpendRefusedFailure());
+      }
+      try {
+        final decoded = decodeNativePsbt(psbt);
+        // A remainder the fee consumed, or below the destination's dust limit
+        // once the fixed payees are paid, is a shortfall.
+        final remainder = request.recipients.indexWhere(
+          (recipient) => recipient.amountSat == null,
+        );
+        if (remainder >= 0) {
+          final target = _hex(scripts[remainder].toBytes());
+          var paid = 0;
+          for (final output in decoded.outputs) {
+            if (_hex(output.scriptPubkey) == target) paid += output.valueSat;
+          }
+          for (var index = 0; index < request.recipients.length; index++) {
+            if (_hex(scripts[index].toBytes()) == target) {
+              paid -= request.recipients[index].amountSat ?? 0;
+            }
+          }
+          if (paid <= 0) {
+            throw const SpendRefusal(SyncInsufficientFundsFailure());
           }
         }
-        if (paid <= 0) {
-          throw const SpendRefusal(SyncInsufficientFundsFailure());
-        }
+        final isToSelf = scripts.every(
+          (script) => _wallet.isMine(script: script),
+        );
+        return BuiltTransaction(
+          psbt.serialize(),
+          decoded.inputs,
+          isToSelf: isToSelf,
+        );
+      } finally {
+        psbt.dispose();
       }
-      return BuiltTransaction(psbt.serialize(), decoded.inputs);
     } finally {
-      psbt.dispose();
+      for (final script in scripts) {
+        script.dispose();
+      }
     }
   }
 
@@ -604,6 +634,39 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
       native.dispose();
     }
   }
+
+  @override
+  bool hasUnconfirmedTx(String txid) {
+    if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(txid)) return false;
+    final native = bdk.Txid.fromString(hex: txid);
+    try {
+      final canonical = _wallet.getTx(txid: native);
+      if (canonical == null) return false;
+      try {
+        return canonical.chainPosition is bdk.UnconfirmedChainPosition;
+      } finally {
+        _disposeCanonical(canonical);
+      }
+    } finally {
+      native.dispose();
+    }
+  }
+
+  @override
+  bool ownsScripts(List<Uint8List> scripts) {
+    for (final script in scripts) {
+      if (!_isMine(script)) return false;
+    }
+    return true;
+  }
+
+  @override
+  List<BitcoinTransaction> confirmedTransactions() =>
+      mapConfirmedBitcoinTransactions(_wallet);
+
+  @override
+  OwnershipIndex ownershipIndex(WalletRevision revision) =>
+      bitcoinOwnershipIndex(_wallet, revision);
 
   static void _disposeCanonical(bdk.CanonicalTx canonical) {
     canonical.transaction.dispose();

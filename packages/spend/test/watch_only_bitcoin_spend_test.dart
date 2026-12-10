@@ -158,7 +158,13 @@ void main() {
         ),
       };
       expect(wallet.snapshot?.ownsScript(script), isTrue);
-      expect(await wallet.ownership(), isA<Ok>());
+      expect(
+        wallet.tx
+            .signed(const SignedPsbt(''))
+            .revision
+            .sameLifecycle(wallet.revision),
+        isTrue,
+      );
       expect(await wallet.tx.check(), isA<Ok<void, SyncFailure>>());
 
       final entered = Completer<void>();
@@ -182,8 +188,8 @@ void main() {
           ),
         );
         expect(
-          await wallet.ownership(),
-          isA<Err<OwnershipIndex, SyncFailure>>().having(
+          await runtime.checkBitcoinSelection(_key, const {}),
+          isA<Err<void, SyncFailure>>().having(
             (result) => result.failure,
             'failure',
             isA<SyncBusyFailure>(),

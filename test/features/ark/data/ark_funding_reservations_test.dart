@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
+import 'package:sync/write.dart' show WalletRevisionStorageV1;
 
 // Synthetic public PSBT: one input100200sat, one output100000sat. No keys.
 const psbt =
@@ -166,7 +168,7 @@ void main() {
   final key = WalletKey(id: 'source-wallet', network: BitcoinNetwork.regtest);
   final parent = Fingerprint('00112233');
   WalletRevision stamp({int generation = 1, int revision = 2}) =>
-      WalletRevision(key: key, generation: generation, revision: revision);
+      testRevision(key: key, generation: generation, revision: revision);
   UnsignedSpend spend(
     String operation, {
     String encoded = psbt,
@@ -186,7 +188,7 @@ void main() {
     accountIdentity: 'ark-account',
     sourceParent: parent,
     key: key,
-    generation: generation,
+    lifecycle: testLifecycle(key: key, generation: generation),
     context: context,
   );
   setUp(() {
@@ -451,11 +453,7 @@ void main() {
       context: 'public-context',
     );
     expect(
-      await store.observe(
-        key,
-        WalletTransactions.ready(ChainTransactionList([]), stamp(revision: 3)),
-        admittedRevision: stamp(revision: 3),
-      ),
+      await store.observe(key, const [], admittedRevision: stamp(revision: 3)),
       isA<Ok>(),
     );
     expect(ok(await store.reservations()).length, 1);
@@ -472,38 +470,29 @@ void main() {
       isExplicitlyRbf: false,
     );
     expect(
-      await store.observe(
-        key,
-        WalletTransactions.ready(
-          ChainTransactionList([tx(null)]),
-          stamp(revision: 3),
-        ),
-        admittedRevision: stamp(revision: 3),
-      ),
+      await store.observe(key, [
+        tx(null),
+      ], admittedRevision: stamp(revision: 3)),
       isA<Ok>(),
     );
     expect(ok(await store.reservations()).length, 1);
     expect(
       await store.observe(
         key,
-        WalletTransactions.stale(
-          ChainTransactionList([tx(1700000000)]),
-          stamp(revision: 3),
+        [tx(1700000000)],
+        admittedRevision: testRevision(
+          key: WalletKey(id: 'other', network: key.network),
+          generation: 1,
+          revision: 3,
         ),
-        admittedRevision: stamp(revision: 3),
       ),
       isA<Err>(),
     );
     expect(ok(await store.reservations()).length, 1);
     expect(
-      await store.observe(
-        key,
-        WalletTransactions.ready(
-          ChainTransactionList([tx(1700000000)]),
-          stamp(revision: 3),
-        ),
-        admittedRevision: stamp(revision: 3),
-      ),
+      await store.observe(key, [
+        tx(1700000000),
+      ], admittedRevision: stamp(revision: 3)),
       isA<Ok>(),
     );
     expect(ok(await store.reservations()), isEmpty);
@@ -631,38 +620,29 @@ void main() {
       isExplicitlyRbf: false,
     );
     expect(
-      await store.observe(
-        key,
-        WalletTransactions.ready(
-          ChainTransactionList([conflict(null)]),
-          stamp(revision: 3),
-        ),
-        admittedRevision: stamp(revision: 3),
-      ),
+      await store.observe(key, [
+        conflict(null),
+      ], admittedRevision: stamp(revision: 3)),
       isA<Ok>(),
     );
     expect(ok(await store.reservations()).length, 2);
     expect(
       await store.observe(
         key,
-        WalletTransactions.stale(
-          ChainTransactionList([conflict(1700000000)]),
-          stamp(revision: 3),
+        [conflict(1700000000)],
+        admittedRevision: testRevision(
+          key: WalletKey(id: 'other', network: key.network),
+          generation: 1,
+          revision: 3,
         ),
-        admittedRevision: stamp(revision: 3),
       ),
       isA<Err>(),
     );
     expect(ok(await store.reservations()).length, 2);
     expect(
-      await store.observe(
-        key,
-        WalletTransactions.ready(
-          ChainTransactionList([conflict(1700000000)]),
-          stamp(revision: 3),
-        ),
-        admittedRevision: stamp(revision: 3),
-      ),
+      await store.observe(key, [
+        conflict(1700000000),
+      ], admittedRevision: stamp(revision: 3)),
       isA<Ok>(),
     );
     expect(ok(await store.reservations()), isEmpty);
@@ -720,6 +700,7 @@ void main() {
 
   ArkFundingBinding changed(ArkFundingBinding b, String field) {
     final otherKey = WalletKey(id: 'alias', network: BitcoinNetwork.regtest);
+    final encoded = WalletRevisionStorageV1.encode(b.revision);
     return ArkFundingBinding(
       operationId: field == 'operation' ? 'another' : b.operationId,
       accountIdentity: field == 'account' ? 'another' : b.accountIdentity,
@@ -727,10 +708,10 @@ void main() {
           ? Fingerprint('aabbccdd')
           : b.sourceParent,
       key: field == 'key' ? otherKey : b.key,
-      revision: WalletRevision(
+      revision: testRevision(
         key: field == 'revisionKey' ? otherKey : b.key,
-        generation: field == 'generation' ? 2 : b.revision.generation,
-        revision: field == 'revision' ? 99 : b.revision.revision,
+        generation: field == 'generation' ? 2 : encoded.generation,
+        revision: field == 'revision' ? 99 : encoded.revision,
       ),
       context: field == 'context' ? 'changed' : b.context,
       unsignedPsbt: field == 'psbt'
@@ -850,7 +831,7 @@ void main() {
       for (final revision in [
         stamp(generation: 2),
         stamp(revision: 1),
-        WalletRevision(
+        testRevision(
           key: WalletKey(id: 'alias', network: BitcoinNetwork.regtest),
           generation: 1,
           revision: 2,
@@ -969,16 +950,14 @@ void main() {
       receivedSat: 0,
       isExplicitlyRbf: false,
     );
-    final history = WalletTransactions.ready(
-      ChainTransactionList([tx()]),
-      stamp(revision: 3),
-    );
-    expect(
-      await store.observe(key, history, admittedRevision: stamp(revision: 4)),
-      isA<Err>(),
+    final confirmed = [tx()];
+    ok(
+      await store.observe(key, confirmed, admittedRevision: stamp(revision: 1)),
     );
     expect(await pins(), {parent});
-    ok(await store.observe(key, history, admittedRevision: stamp(revision: 3)));
+    ok(
+      await store.observe(key, confirmed, admittedRevision: stamp(revision: 3)),
+    );
     expect(await pins(), isEmpty);
     expect(ok(await store.reservations()), isEmpty);
     expect(ok(await store.readBinding('legacy')).unsignedPsbt, psbt);
@@ -1211,7 +1190,7 @@ void main() {
           accountIdentity: 'public-fixture',
           sourceParent: Fingerprint('00112233'),
           key: key,
-          generation: 1,
+          lifecycle: testLifecycle(key: key, generation: 1),
           context: 'public-f1-context',
         ),
       );
@@ -1399,5 +1378,138 @@ void main() {
         }
       },
     );
+  });
+
+  test('v1 storage codec round-trips historical rows and JSON receipts byte-for-byte', () async {
+    final decodedPsbt = decodeBitcoinPsbt(psbt);
+    ok(await begin('v1-never-prepared'));
+    final request = ok(await store.readUnpreparedRequest('v1-never-prepared'));
+    expect(request, isNotNull);
+    ok(
+      await store.closeNeverPrepared(
+        expected: request!,
+        admittedRevision: stamp(generation: 1, revision: 4),
+      ),
+    );
+
+    ok(await begin('v1-confirmed', generation: 3));
+    ok(
+      await store.reserve(
+        key: key,
+        spend: spend('v1-confirmed', generation: 3),
+        context: 'public-context',
+      ),
+    );
+    final confirmedTx = BitcoinTransaction(
+      txid: decodedPsbt.txid,
+      feeSat: 200,
+      vsize: decodedPsbt.vsize,
+      confirmationTime: 1700000000,
+      inputs: [],
+      outputs: [],
+      sentSat: 100200,
+      receivedSat: 0,
+      isExplicitlyRbf: false,
+    );
+    ok(
+      await store.observe(key, [
+        confirmedTx,
+      ], admittedRevision: stamp(generation: 3, revision: 5)),
+    );
+
+    final db = sqlite3.open('${dir.path}/store');
+    try {
+      final npRow = db
+          .select(
+            "SELECT * FROM ark_funding_operations WHERE operation='v1-never-prepared'",
+          )
+          .single;
+      expect(npRow['generation'], 1);
+      expect(npRow['revision'], isNull);
+      final npSettlement =
+          db
+                  .select(
+                    "SELECT settlement FROM ark_funding_authority WHERE operation='v1-never-prepared'",
+                  )
+                  .single['settlement']
+              as String;
+      expect(
+        npSettlement,
+        jsonEncode({
+          'version': 1,
+          'kind': 'neverPrepared',
+          'closed': true,
+          'request': {
+            'operation': 'v1-never-prepared',
+            'account': 'ark-account',
+            'parent': parent.hex,
+            'wallet': key.id,
+            'network': BitcoinNetwork.regtest.name,
+            'generation': 1,
+            'context': 'public-context',
+          },
+          'signingBefore': 'never_started',
+          'admitted': {
+            'wallet': key.id,
+            'network': BitcoinNetwork.regtest.name,
+            'generation': 1,
+            'revision': 4,
+          },
+        }),
+      );
+
+      final cfRow = db
+          .select(
+            "SELECT * FROM ark_funding_operations WHERE operation='v1-confirmed'",
+          )
+          .single;
+      expect(cfRow['generation'], 3);
+      expect(cfRow['revision'], 2);
+      final cfSettlement =
+          db
+                  .select(
+                    "SELECT settlement FROM ark_funding_authority WHERE operation='v1-confirmed'",
+                  )
+                  .single['settlement']
+              as String;
+      expect(
+        cfSettlement,
+        jsonEncode({
+          'version': 1,
+          'kind': 'confirmedFunding',
+          'closed': true,
+          'binding': {
+            'operationId': 'v1-confirmed',
+            'accountIdentity': 'ark-account',
+            'sourceParent': parent.hex,
+            'key': {'id': key.id, 'network': BitcoinNetwork.regtest.name},
+            'revision': {'generation': 3, 'revision': 2},
+            'context': 'public-context',
+            'unsignedPsbt': psbt,
+            'unsignedTxid': decodedPsbt.txid,
+            'inputs': [
+              for (final i in decodedPsbt.inputs) [i.txId, i.vout],
+            ],
+          },
+          'admitted': {
+            'wallet': key.id,
+            'network': BitcoinNetwork.regtest.name,
+            'generation': 3,
+            'revision': 5,
+          },
+          'observedTxid': decodedPsbt.txid,
+          'confirmationTime': 1700000000,
+          'matchedInput': null,
+        }),
+      );
+    } finally {
+      db.close();
+    }
+    store.close();
+    store = ok(
+      SqliteArkFundingReservations.open('${dir.path}/store', foreground: false),
+    );
+    expect(await pins(), isEmpty);
+    expect(ok(await store.reservations()), isEmpty);
   });
 }

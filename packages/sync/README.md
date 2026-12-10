@@ -4,7 +4,7 @@ The single writer of the native BDK and LWK wallet stores: revisions, a cross-is
 
 ## Public surface
 
-`sync.dart` is the entry point. `Sync.foreground` returns `Sync`, which owns the stores and the published values of this isolate; `Sync.background` returns `BackgroundSync`, which only refreshes an existing wallet, reads the revision it last saw and closes. `sync.wallet(key)` returns a `Wallet`: a key and the generation it was obtained for, never a native object. A handle obtained before a delete or a re-import never follows it; its snapshot becomes `null`.
+`sync.dart` is the entry point. `Sync.foreground` returns `Sync`, which owns the stores and the published values of this isolate; `Sync.background` returns `BackgroundSync`, which only refreshes an existing wallet, reads the revision it last saw and closes. `sync.wallet(key)` returns a `Wallet`: a key and the opaque `WalletRevision` / `WalletLifecycleToken` it was obtained for, never a native object. A handle obtained before a delete or a re-import never follows it; its snapshot becomes `null`.
 
 ```dart
 final wallet = switch (await sync.wallet(key)) {
@@ -27,15 +27,15 @@ wallet.snapshots.listen(render);
 
 Use the snapshot's address book first. An index outside it needs the explicit local `wallet.addresses.derive(index)` query; this does not issue an address, publish data or synchronize, and refuses results from a retired handle.
 
-Each wallet has one local publication drain, shared by explicit loads, Labels changes and invalidations. It hydrates under brief native read admission, maps without the lease, then takes a nonblocking read lease to recheck readiness, the revision and the captured freeze policy before installing one immutable snapshot. If an explicit first load returns busy, the publication request stays bound to its wallet generation and catalogue grant, even without observers. A lease release or writer refresh resumes publication, not the original call; no polling is involved. A policy-only update reuses the native facts without reopening or remapping the wallet; a newer revision needs its own native admission. Writer release, worker outcomes and revision notifications carry no mapped data: they ask the drain to reconstruct from current local stores. A request received during reconstruction remains pending for the next pass.
+Each wallet has one local publication drain, shared by explicit loads, Labels changes and invalidations. It hydrates under brief native read admission, maps without the lease, then takes a nonblocking read lease to recheck readiness, the revision and the captured freeze policy before installing one immutable snapshot. If an explicit first load returns busy, the publication request stays bound to its wallet lifecycle and catalogue grant, even without observers. A lease release or writer refresh resumes publication, not the original call; no polling is involved. A policy-only update reuses the native facts without reopening or remapping the wallet; a newer revision needs its own native admission. Writer release, worker outcomes and revision notifications carry no mapped data: they ask the drain to reconstruct from current local stores. A request received during reconstruction remains pending for the next pass.
 
 `sync.changes.stream` and `WalletNativeRuntime.changes.stream` publish live revision events without replay. These are distinct from snapshot publications: a revision notification can precede its snapshot, and a policy change can publish a snapshot without a new revision.
 
-Read `snapshot.history` for display. The revision-tagged `wallet.history` remains for Ark's settlement and reconciliation under native revision admission; its `ready` status alone is not an admission.
+Read `snapshot.history` for display.
 
 Address lists read the published address book, history and raw UTXOs. The pure `addressUsage(transactions: ..., utxos: ...)` counts each transaction once per paying address and uses confidential addresses on Liquid. The app adds labels.
 
-⚠️ A passive snapshot is not proof for a protocol decision. `wallet.ownership()`, `wallet.readExactOwnership()`, and `wallet.unspent()` attest the latest active, admitted local revision for that handle instead of reading the passive snapshot. Local attestation does not prove network freshness: a failed sync can leave an exact local revision. Ownership includes derived scripts (revealed plus lookahead) and all owned outpoints, including spent ones; it is unsupported for Liquid. `unspent()` combines native locks from that snapshot with Labels freezes.
+⚠️ A passive snapshot is not proof for a protocol decision. Protocol checks run bounded native predicates directly under short `WriterLock` / `withRevisionAdmission(key, (RevisionAdmission) ...)` admission (such as `checkBitcoinSelection`, `verifyBitcoinPayinOutputs`, `checkPsbtFunding`, `capturePayjoinOwnership`, `annotatePayjoin`, and `RevisionAdmission.ownsScripts` / `readConfirmedTransactions` / `hasUnconfirmedTransaction`) rather than reading a passive snapshot or projection. Local attestation does not prove network freshness: a failed sync can leave an exact local revision.
 
 ## Native runtime
 
@@ -49,21 +49,21 @@ Every `WalletCatalogPort` read must complete, with either a value or a failure. 
 
 `package:sync/inventory.dart` adapts the Secrets inventory to this port. A foreground catalog captures its live grant before each read and discards the result if that grant expires; `captureForeground` binds a read-only port to one explicit grant for callers that must retain that identity across several reads. A background catalog reads only the persisted background grants and does not follow foreground view changes or locking.
 
-For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.snapshots` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active generation; the load maps the snapshot from local stores without synchronization. A snapshot is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
+For catalogue-bound local values, open a `Wallet` with `WalletNativeRuntime.wallet(key)`, subscribe to `wallet.snapshots` before the first load, then call `loadWalletFromCatalogue(wallet, stamp)` with the catalogue stamp already captured by the caller. Opening the handle reads only its active lifecycle; the load maps the snapshot from local stores without synchronization. A snapshot is display data, never an exact-read or spend proof. The caller owns environment and catalogue invalidation and must stop serving an expired handle. Ordinary consumers can instead call `wallet.load()` when they do not need a bound catalogue grant.
 
-A pending writer, Busy read or local rebuild failure can retain the previous snapshot; only an admitted candidate can replace it. An ordinary load may retain an existing snapshot during a sync at its own stamp; it is never a successful committed read. A tombstone, replacement wallet generation, revoked grant or owner close invalidates the publication. `snapshot` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume.
+A pending writer, Busy read or local rebuild failure can retain the previous snapshot; only an admitted candidate can replace it. An ordinary load may retain an existing snapshot during a sync at its own stamp; it is never a successful committed read. A tombstone, replacement wallet lifecycle, revoked grant or owner close invalidates the publication. `snapshot` does not read SQLite, so an external write is not visible until the foreground rereads metadata, for example on worker return or resume.
 
 ## Transactions
 
 `transactions.dart` publishes wallet-independent Bitcoin and Liquid transaction values used by signed-transaction review. These provide review projections, while the history types in `sync.dart` describe a wallet’s view of its activity. Import the library for the view you need; neither exposes native handles.
 
-`wallet.tx` holds the native spends, as commands of the single writer: `build(SpendRequest)` (a `BitcoinSpendRequest` or a `LiquidSpendRequest`), `bump(BumpFeeRequest)` and `consolidate(ConsolidationRequest)` return an `UnsignedSpend` (or a list of them) carrying the wallet's revision and generation, the encoded PSBT or PSET and its effective inputs. Each command runs one order: health and generation admission, writer lock, durable intent, a native wallet opened fresh from its store, freezes and reservations read, one build, a check of the effective inputs, outputs, network and owner, persistence of the native changes, a refused build included, native close, release, hand-out. No native wallet outlives its command, so abandoned previews and bumps reveal no new change index; a persistence failure never hands a transaction out. Failures are `SyncSpendFailure`s (`SyncSpendBlockedFailure`, `SyncProtectedInputsFailure`, `SyncInsufficientFundsFailure`, …), `SyncBusyFailure` or `SyncStorageFailure`.
+`wallet.tx` holds the native spends, as commands of the single writer: `build(SpendRequest)` (a `BitcoinSpendRequest` or a `LiquidSpendRequest`), `bump(BumpFeeRequest)` and `consolidate(ConsolidationRequest)` return an `UnsignedSpend` (or a list of them) carrying the wallet's opaque `WalletRevision`, `isToSelf`, the encoded PSBT or PSET and its effective inputs. Each command runs one order: health and lifecycle admission, writer lock, durable intent, a native wallet opened fresh from its store, freezes and reservations read, one build, a check of the effective inputs, outputs, network and owner, persistence of the native changes, a refused build included, native close, release, hand-out. No native wallet outlives its command, so abandoned previews and bumps reveal no new change index; a persistence failure never hands a transaction out. Failures are `SyncSpendFailure`s (`SyncSpendBlockedFailure`, `SyncProtectedInputsFailure`, `SyncInsufficientFundsFailure`, …), `SyncBusyFailure` or `SyncStorageFailure`.
 
 `wallet.tx.prepareFunding(BitcoinSpendRequest, context:)` is the protocol-neutral funding path. It requires a `SpendOwner` and the optional `fundingReservations:` port configured on `Sync.foreground`; absence is a typed refusal. The source must use BIP84 native-segwit receive and change, and the actual PSBT must remain unsigned and unfinalised with P2WPKH witness prevouts. Selected-only requests are checked against the effective inputs. Spend health admission owns the WriterLock: preparation holds that lease and the freeze guard through native build/persist, revision completion and durable reservation, then checks the combined reservations again before handing out the PSBT. No timeout releases a pending reservation call; close waits for it. An interrupted native intent or unavailable store refuses preparation until host sync/recovery has restored readiness.
 
-`FundingReservationPort` belongs to the host protocol. It atomically stores the operation, owner, generation, exact PSBT/txid/context and effective input ownership; idempotence applies to an identical owner, transaction and context, and conflicts are refused. This does not promise that repeated `prepareFunding` requests rebuild identical bytes. After an uncertain outcome, recovery reads the exact PSBT from the host journal instead of building a replacement. Its read authority is combined inside sync with the ordinary reservation provider for every build and broadcast. Neither callback may reenter Sync, a wallet facade or the freeze queue. The host journals requested funding before calling; any failure may follow an uncertain reservation commit and requires reconciliation before releasing an obligation. Native and reservation persistence are separate commits: a reservation refusal may leave harmless durable change-index advancement, but never returns prepared funding. A late cross-protocol hold refuses hand-out while preserving both obligations. Signing and later broadcast retain the same owner and generation, after all source-wallet locks have been released. Context is public recovery metadata bounded to 4096 UTF-8 bytes; key material must never be passed.
+`FundingReservationPort` belongs to the host protocol. It atomically stores the operation, owner, revision/lifecycle, exact PSBT/txid/context and effective input ownership; idempotence applies to an identical owner, transaction and context, and conflicts are refused. This does not promise that repeated `prepareFunding` requests rebuild identical bytes. After an uncertain outcome, recovery reads the exact PSBT from the host journal instead of building a replacement. Its read authority is combined inside sync with the ordinary reservation provider for every build and broadcast. Neither callback may reenter Sync, a wallet facade or the freeze queue. The host journals requested funding before calling; any failure may follow an uncertain reservation commit and requires reconciliation before releasing an obligation. Native and reservation persistence are separate commits: a reservation refusal may leave harmless durable change-index advancement, but never returns prepared funding. A late cross-protocol hold refuses hand-out while preserving both obligations. Signing and later broadcast retain the same owner and lifecycle, after all source-wallet locks have been released. Context is public recovery metadata bounded to 4096 UTF-8 bytes; key material must never be passed.
 
-Signing stays with the caller, through `secrets` or a hardware signer, with no lock held. `wallet.tx.broadcast(SignedSpend)` checks the generation and wallet health again, reads the freezes and reservations again in the freeze queue, refuses a protected input, then sends through the owner's `WalletConnectionPort`. On Bitcoin, an accepted broadcast is inserted into the native BDK store as an unconfirmed transaction (with `lastSeen` ordered past any replaced transaction for same-second RBF), recorded in `local_broadcasts` for short-lived absence protection, and committed with a new revision (`SpendReceipt.durable == true`). If post-broadcast persistence fails, `needs_sync = 1` (or an in-memory block if metadata is unwritable) blocks further Bitcoin spends until a sync reconciles (`SpendReceipt.durable == false`). Build a `SignedSpend` with `unsigned.signed(...)`, or with `wallet.tx.signed(...)` for a transaction signed in an earlier run (a Payjoin proposal, a saved payment), which takes the handle's generation. `check()` checks spend health admission under the writer lock. `originalSignatures(txid)`, `annotate(psbt)` and `liquidEffect(pset)` are the read-only commands builders and Payjoin need.
+Signing stays with the caller, through `secrets` or a hardware signer, with no lock held. `wallet.tx.broadcast(SignedSpend)` checks the lifecycle (`sameLifecycle`) and wallet health again, reads the freezes and reservations again in the freeze queue, refuses a protected input, then sends through the owner's `WalletConnectionPort`. On Bitcoin, an accepted broadcast is inserted into the native BDK store as an unconfirmed transaction (with `lastSeen` ordered past any replaced transaction for same-second RBF), recorded in `local_broadcasts` for short-lived absence protection, and committed with a new revision (`SpendReceipt.durable == true`). If post-broadcast persistence fails, `needs_sync = 1` (or an in-memory block if metadata is unwritable) blocks further Bitcoin spends until a sync reconciles (`SpendReceipt.durable == false`). Build a `SignedSpend` with `unsigned.signed(...)`, or with `wallet.tx.signed(...)` for a transaction signed in an earlier run (a Payjoin proposal, a saved payment), which takes the handle's `WalletRevision`. `check()` checks spend health admission under the writer lock. `originalSignatures(txid)`, `annotate(psbt)` and `liquidEffect(pset)` are the read-only commands builders and Payjoin need.
 
 ⚠️ Exclusions only narrow what sync may spend. A Bitcoin builder's `unspendable` carries only the transient protections, other sessions' reservations and the request's own exclusions, and never persists them; user freezes are native locks the builder honours for its optional inputs, so a manually selected input or an input a fee bump must keep is not covered by them. Liquid has no lock and excludes its freezes in the build. The effective inputs of every build, bump and consolidation batch are checked against them; a `SpendOwner` may spend the inputs its own session reserved for this wallet, and a bump only its original's. A freeze is never exempted. Liquid has no local broadcast persistence: its receipts say `durable: false`, and only freezes are checked at its broadcast.
 
@@ -131,14 +131,36 @@ Sync
 ```text
 Wallet
 |-- key -> WalletKey
-|-- generation -> int
+|-- revision
+|   |-- key -> WalletKey
+|   |-- lifecycle -> WalletLifecycleToken
+|   |-- sameLifecycle(other) -> bool
+|   |-- isAtOrAfter(other) -> bool
+|   `-- diagnosticLabel -> String
+|-- lifecycle -> WalletLifecycleToken
 |-- tx
 |   |-- build(request) -> UnsignedSpend
 |   |-- prepareFunding(request, context:) -> UnsignedSpend
 |   |-- bump(request) -> UnsignedSpend
 |   |-- consolidate(request) -> List<UnsignedSpend>
 |   |-- broadcast(spend) -> SpendReceipt
-|   |-- signed(transaction, [owner:], [replacing:]) -> SignedSpend
+|   |-- signed(transaction, [owner:], [replacing:])
+|   |   |-- revision
+|   |   |   |-- key -> WalletKey
+|   |   |   |-- lifecycle -> WalletLifecycleToken
+|   |   |   |-- sameLifecycle(other) -> bool
+|   |   |   |-- isAtOrAfter(other) -> bool
+|   |   |   `-- diagnosticLabel -> String
+|   |   |-- builtAt
+|   |   |   |-- key -> WalletKey
+|   |   |   |-- lifecycle -> WalletLifecycleToken
+|   |   |   |-- sameLifecycle(other) -> bool
+|   |   |   |-- isAtOrAfter(other) -> bool
+|   |   |   `-- diagnosticLabel -> String
+|   |   |-- transaction -> SignedTransaction
+|   |   |-- owner -> SpendOwner?
+|   |   |-- replacing -> String?
+|   |   `-- key -> WalletKey
 |   |-- check() -> void
 |   |-- originalSignatures(txid) -> SignatureCheck
 |   |-- annotate(psbt) -> String
@@ -156,13 +178,9 @@ Wallet
 |-- coins
 |   |-- freeze(outpoint) -> PolicyRevision
 |   `-- unfreeze(outpoint) -> PolicyRevision
-|-- history -> Observed<WalletValue<ChainTransactionList>>
 |-- addresses
 |   `-- derive(index, [keychain: Keychain.external]) -> DerivedAddress
-|-- load() -> WalletRevision
-|-- ownership() -> OwnershipIndex
-|-- unspent() -> CoinList
-`-- readExactOwnership() -> OwnershipIndex
+`-- load() -> WalletRevision
 ```
 
 ```text
@@ -191,7 +209,8 @@ lib/src/data/write/spend/  native spends: one fresh wallet per command, input ch
 lib/src/data/write/datasources/  BDK wallet store, LWK wallet store, BDK Electrum client, parents cache
 lib/src/data/write/sync/   Electrum engine and its Bitcoin and Liquid passes
 lib/src/data/read/         reader: hydration under admission, snapshot mapping, never a mutation
-lib/src/data/wallet_projections.dart  published snapshots, Observed values, exact queries
+lib/src/data/snapshot_loader.dart       local hydration and publication fences
+lib/src/data/snapshot_store.dart        published snapshots, invalidation and subscribers
 lib/src/public/            Sync, Wallet, BackgroundSync and their groups
 ```
 
@@ -205,7 +224,7 @@ Accepted Bitcoin broadcasts are applied directly to the native BDK wallet as unc
 
 ## Writer
 
-`WriterSession` (`data/write/writer_session.dart`) holds the one safety sequence: lock, generation and descriptor hash, resume of an interrupted intent, durable intent, native mutation, local broadcast pruning, revision, release. The lock is held through actual native completion, never released by a timer, and no mutation is retried. The app enters through `NativeWalletWriterRepository`, which resolves descriptors from the catalog and checks address reservations; the sync worker enters with the descriptor it received, adopts an existing store in the foreground under the same lock acquisition as the sync that follows, and resumes interrupted intents there only. The lock is a SQLite `BEGIN IMMEDIATE` with `busy_timeout = 0`; writers retry for up to one second, readers never wait and serve a stale snapshot instead.
+`WriterSession` (`data/write/writer_session.dart`) holds the one safety sequence: lock, lifecycle and descriptor hash, resume of an interrupted intent, durable intent, native mutation, local broadcast pruning, revision, release. The lock is held through actual native completion, never released by a timer, and no mutation is retried. The app enters through `NativeWalletWriterRepository`, which resolves descriptors from the catalog and checks address reservations; the sync worker enters with the descriptor it received, adopts an existing store in the foreground under the same lock acquisition as the sync that follows, and resumes interrupted intents there only. The lock is a SQLite `BEGIN IMMEDIATE` with `busy_timeout = 0`; writers retry for up to one second, readers never wait and serve a stale snapshot instead.
 
 ## Electrum sync
 

@@ -61,13 +61,8 @@ void main() {
       ) ??
       fail('Expected an existing native wallet');
 
-  Future<ReceiveAddressIssued> receive(WalletRevision stamp) async => _ok(
-    await writer.receive(
-      descriptor.key,
-      expectedGeneration: stamp.generation,
-      advance: true,
-    ),
-  );
+  Future<ReceiveAddressIssued> receive(WalletRevision stamp) async =>
+      _ok(await writer.receive(descriptor.key, advance: true));
 
   void expectActive(
     WalletRevision stamp, {
@@ -116,8 +111,7 @@ void main() {
       reservedAddresses: reserved,
     );
     sync = foregroundSync(root.path, electrum);
-    created = _ok(await writer.create(descriptor.key, expectedGeneration: 0))
-        .revision;
+    created = _ok(await writer.create(descriptor.key)).revision;
     expectActive(created, issued: 0);
     expect(updateFiles(), isEmpty);
   });
@@ -156,11 +150,7 @@ void main() {
         expect(Directory(nativeRoot()).existsSync(), isTrue);
         expect(cache.existsSync(), isFalse);
 
-        final rebuilt = await writer.create(
-          descriptor.key,
-          expectedGeneration: created.generation,
-          existingOnly: true,
-        );
+        final rebuilt = await writer.create(descriptor.key, existingOnly: true);
         final outcome = rebuilt.fold(
           (_) => 'committed',
           (failure) => failure.logCode,
@@ -169,7 +159,7 @@ void main() {
         expect(cache.existsSync(), isTrue);
         expect(record().intent, isNull);
         expect(record().issued, highWater);
-        expect(record().state.stamp.generation, issued.revision.generation);
+        expect(record().state.stamp.sameLifecycle(issued.revision), isTrue);
 
         final native = openRuntime();
         _ok(await native.initialize());
@@ -183,7 +173,6 @@ void main() {
           ),
         );
         expect(wallet.snapshot, isNull);
-        expect(wallet.history.now.data, isNull);
         expect(electrum.histories, isEmpty);
 
         final restored = Completer<WalletSnapshot>();
@@ -200,9 +189,9 @@ void main() {
           ).executeKey(descriptor.key, catalog),
         );
         final ready = await restored.future.timeout(_barrierTimeout);
-        expect(wallet.history.now.revision, record().state.stamp);
+        expect(wallet.revision.sameLifecycle(record().state.stamp), isTrue);
         expect(ready.balances.totalSat, BigInt.zero);
-        expect(wallet.history.now.data, isEmpty);
+        expect(ready.history, isEmpty);
         expect(record().issued, highWater);
         expect(record().needsSync, isFalse);
         expect(electrum.histories, hasLength(1));
@@ -218,11 +207,7 @@ void main() {
         revisions.begin(descriptor.key, intent);
         final nativeDirectory = Directory(nativeRoot())
           ..deleteSync(recursive: true);
-        final outcome = await writer.create(
-          descriptor.key,
-          expectedGeneration: created.generation,
-          existingOnly: true,
-        );
+        final outcome = await writer.create(descriptor.key, existingOnly: true);
         expect(
           outcome.fold((_) => null, (failure) => failure),
           isA<SyncNotFoundFailure>(),
@@ -276,11 +261,8 @@ void main() {
       WHEN OLD.intent = 'rebuild' AND NEW.intent IS NULL
       BEGIN SELECT RAISE(ABORT, 'injected rebuild interruption'); END
     ''');
-      Future<Result<WriterOutcome, SyncFailure>> adopt() => writer.create(
-        descriptor.key,
-        expectedGeneration: created.generation,
-        existingOnly: true,
-      );
+      Future<Result<WriterOutcome, SyncFailure>> adopt() =>
+          writer.create(descriptor.key, existingOnly: true);
       final interrupted = await adopt();
       expect(
         interrupted.fold((_) => null, (failure) => failure),
@@ -380,33 +362,20 @@ void main() {
     try {
       await pause.reached.timeout(_barrierTimeout);
       expectActive(created, issued: 0);
-      final deleted = _ok(
-        await writer.delete(
-          descriptor.key,
-          expectedGeneration: created.generation,
-        ),
-      ).revision;
+      final deleted = _ok(await writer.delete(descriptor.key)).revision;
       expect(deleted.generation, created.generation + 1);
       expect(record().state.lifecycle, WalletLifecycle.deleted);
       expect(Directory(nativeRoot()).existsSync(), isFalse);
 
       catalog.descriptor = null;
       final reservedGeneration = _ok(
-        await writer.prepareReimport(
-          descriptor.key,
-          expectedGeneration: deleted.generation,
-        ),
+        await writer.prepareReimport(descriptor.key),
       ).revision;
       expect(reservedGeneration.generation, deleted.generation + 1);
       // Use exactly the same descriptor and path. No descriptor or native
       // status difference can substitute for checking the app generation.
       catalog.descriptor = descriptor;
-      replacement = _ok(
-        await writer.create(
-          descriptor.key,
-          expectedGeneration: reservedGeneration.generation,
-        ),
-      ).revision;
+      replacement = _ok(await writer.create(descriptor.key)).revision;
       expectActive(replacement, issued: 0);
       expect(updateFiles(), isEmpty);
     } finally {

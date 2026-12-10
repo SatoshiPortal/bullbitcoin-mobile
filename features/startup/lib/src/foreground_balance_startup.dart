@@ -21,7 +21,7 @@ typedef _Candidate = ({WalletCatalogueStamp catalogue, int environmentEpoch});
 typedef ForegroundBalanceHandle = ({
   WalletSnapshot? Function() snapshot,
   Stream<WalletSnapshot?> snapshots,
-  int generation,
+  WalletLifecycleToken lifecycle,
   Future<Result<WalletRevision, SyncFailure>> Function(WalletCatalogueStamp)
   load,
 });
@@ -115,7 +115,7 @@ final class ForegroundBalanceStartup {
               (wallet) => (
                 snapshot: () => wallet.snapshot,
                 snapshots: wallet.snapshots,
-                generation: wallet.generation,
+                lifecycle: wallet.lifecycle,
                 load: (catalogue) =>
                     native.loadWalletFromCatalogue(wallet, catalogue),
               ),
@@ -299,7 +299,7 @@ final class ForegroundBalanceStartup {
     final handle = _handles[key];
     if (handle == null) {
       _due.add(key);
-    } else if (handle.generation != state.stamp.generation) {
+    } else if (handle.lifecycle != state.stamp.lifecycle) {
       _stale.add(key);
     } else {
       return;
@@ -421,7 +421,7 @@ final class ForegroundBalanceStartup {
         return false;
       case Ok(:final value):
         final previous = _handles[key];
-        if (previous != null && previous.generation == value.generation) {
+        if (previous != null && previous.lifecycle == value.lifecycle) {
           return false;
         }
         _watch(key, value);

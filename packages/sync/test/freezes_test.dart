@@ -4,7 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/freeze_authority.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/src/data/snapshot_loader.dart';
+import 'package:sync/src/data/snapshot_store.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -174,7 +175,7 @@ void main() {
   group('wallet coins', () {
     final key = WalletKey(id: 'coins', network: LiquidNetwork.testnet);
     late ScriptedRevisions revisions;
-    late WalletProjections projections;
+    late SnapshotStore projections;
 
     LiquidCoin coin(String c, int vout) => LiquidCoin(
       outpoint: outpoint(c, vout),
@@ -185,12 +186,9 @@ void main() {
       blockHeight: 1,
     );
 
-    WalletProjections projectionsOver(
-      FreezePolicy freezes, {
-      _CoinSource? source,
-    }) {
+    SnapshotStore projectionsOver(FreezePolicy freezes, {_CoinSource? source}) {
       revisions = source?.revisions ?? ScriptedRevisions(key);
-      return projections = WalletProjections(
+      return projections = SnapshotStore(
         revisions: revisions,
         changes: revisions.changes.stream,
         source: source ?? _CoinSource(revisions, [coin('a', 0), coin('b', 1)]),
@@ -214,8 +212,7 @@ void main() {
         final source = _CoinSource(ScriptedRevisions(key), [coin('b', 1)]);
         final wallet = walletOver(
           projectionsOver(authority, source: source),
-          key,
-          0,
+          revisions.state.stamp,
         );
         final stream = wallet.snapshots;
         var revisionReads = 0;
@@ -228,7 +225,7 @@ void main() {
 
         // Publish via the same local drain, without Wallet.load's explicit
         // Labels demand. Listening later replays the publication, not null.
-        ok(await projections.load(key, 0));
+        ok(await projections.load(key, wallet.lifecycle));
         final native = wallet.snapshot;
         if (native == null) fail('Expected native facts with unknown Labels');
         expect(await stream.first, same(native));
@@ -263,8 +260,7 @@ void main() {
         final source = _CoinSource(ScriptedRevisions(key), [coin('b', 1)]);
         final wallet = walletOver(
           projectionsOver(authority, source: source),
-          key,
-          0,
+          revisions.state.stamp,
         );
         ok(await wallet.load());
         final first = wallet.snapshot;
@@ -300,7 +296,6 @@ void main() {
         expect(publication?.balances.totalSat, BigInt.one);
         expect(publication?.coins?.spendable, isEmpty);
         expect(publication?.coins?.frozen.single.outpoint, point);
-        expect(wallet.history.now.data, same(publication?.history));
         expect(source.loads, 2);
       },
     );
@@ -308,7 +303,10 @@ void main() {
     test('replaying a cold publication never reads freezes', () async {
       final point = outpoint('a', 0);
       final authority = open(MemoryFreezeStore([row('a', 0, 'coins')]));
-      final wallet = walletOver(projectionsOver(authority), key, 0);
+      final wallet = walletOver(
+        projectionsOver(authority),
+        revisions.state.stamp,
+      );
       expect(wallet.snapshot, isNull);
       final stream = wallet.snapshots;
       await pumpEventQueue();
@@ -333,7 +331,10 @@ void main() {
       final store = MemoryFreezeStore([row('a', 0, 'coins')])
         ..failure = const SyncStorageFailure();
       final authority = open(store);
-      final wallet = walletOver(projectionsOver(authority), key, 0);
+      final wallet = walletOver(
+        projectionsOver(authority),
+        revisions.state.stamp,
+      );
       ok(await wallet.load());
       final seen = <WalletSnapshot?>[];
       final subscription = wallet.snapshots.listen(seen.add);
@@ -361,7 +362,10 @@ void main() {
     test('a committed freeze with failed readback invalidates coins', () async {
       final store = _FailedReadbackStore();
       final authority = open(store);
-      final wallet = walletOver(projectionsOver(authority), key, 0);
+      final wallet = walletOver(
+        projectionsOver(authority),
+        revisions.state.stamp,
+      );
       ok(await wallet.load());
       final known = wallet.snapshot;
       final events = <WalletSnapshot?>[];
@@ -393,8 +397,7 @@ void main() {
       ok(await authority.read());
       final wallet = walletOver(
         projectionsOver(authority, source: source),
-        key,
-        0,
+        revisions.state.stamp,
       );
       ok(await wallet.load());
       final seen = <List<bool>>[];
@@ -434,8 +437,7 @@ void main() {
         );
         final wallet = walletOver(
           projectionsOver(authority, source: source),
-          key,
-          0,
+          revisions.state.stamp,
         );
         final events = <WalletSnapshot?>[];
         addTearDown(wallet.snapshots.listen(events.add).cancel);
@@ -504,117 +506,41 @@ void main() {
 
     test('coins carry their freezes as soon as a load returns', () async {
       final authority = open(MemoryFreezeStore([row('a', 0, 'coins')]));
-      final wallet = walletOver(projectionsOver(authority), key, 0);
+      final wallet = walletOver(
+        projectionsOver(authority),
+        revisions.state.stamp,
+      );
 
       ok(await wallet.load());
 
       expect([for (final c in lists(wallet).first) c.frozen], [false, true]);
     });
 
-    Future<Result<CoinList, SyncFailure>> spendableCoins(Wallet w) async =>
-        (await w.unspent()).map(
-          (coins) => CoinList([
-            for (final c in coins)
-              if (!c.frozen) c,
-          ]),
-        );
-
     test('a wallet freeze is attributed to the wallet', () async {
       final authority = open(MemoryFreezeStore());
-      final wallet = walletOver(projectionsOver(authority), key, 0);
+      final wallet = walletOver(
+        projectionsOver(authority),
+        revisions.state.stamp,
+      );
       ok(await wallet.load());
 
       ok(await wallet.coins.freeze(outpoint('a', 0)));
+      await projections.settlePublication(key);
 
       expect(ok(await authority.read()), [row('a', 0, 'coins')]);
-      final unspent = ok(await wallet.unspent());
-      expect([for (final c in unspent) c.frozen], [true, false]);
-    });
-
-    test('exact coin reads reflect freeze and unfreeze', () async {
-      final authority = open(MemoryFreezeStore());
-      final wallet = walletOver(projectionsOver(authority), key, 0);
-      ok(await wallet.load());
-
-      expect(ok(await spendableCoins(wallet)).length, 2);
-
-      ok(await wallet.coins.freeze(outpoint('a', 0)));
-
-      final spendable = ok(await spendableCoins(wallet));
-      expect([for (final coin in spendable) coin.outpoint], [outpoint('b', 1)]);
-      expect(
-        ok(await wallet.unspent()).map((coin) => (coin.outpoint, coin.frozen)),
-        [(outpoint('a', 0), true), (outpoint('b', 1), false)],
-      );
-
-      ok(await wallet.coins.unfreeze(outpoint('a', 0)));
-
-      expect(ok(await spendableCoins(wallet)).length, 2);
-    });
-
-    test('an unreadable freeze policy never yields spendable coins', () async {
-      final authority = open(
-        MemoryFreezeStore()..failure = const SyncStorageFailure(),
-      );
-      final wallet = walletOver(projectionsOver(authority), key, 0);
-      ok(await wallet.load());
-
-      expect(err(await spendableCoins(wallet)), isA<SyncStorageFailure>());
-      expect(err(await wallet.unspent()), isA<SyncStorageFailure>());
-    });
-
-    test('exact coins reread Labels separately from the wallet snapshot', () async {
-      final a = outpoint('a', 0);
-      final b = outpoint('b', 1);
-      final c = outpoint('c', 2);
-      final store = MemoryFreezeStore();
-      final source = _CoinSource(
-        ScriptedRevisions(key),
-        [coin('a', 0), coin('b', 1), coin('c', 2)],
-        nativeLocks: {b},
-      );
-      final wallet = walletOver(
-        projectionsOver(open(store), source: source),
-        key,
-        0,
-      );
-      final revision = ok(await wallet.load());
-      expect(
-        err(await wallet.ownership()),
-        isA<SyncUnsupportedNetworkFailure>(),
-      );
-      expect(lists(wallet)[2].single.outpoint, b);
-
-      // Update the underlying labels without publishing through the authority.
-      ok(await store.freeze([FrozenOutpoint(a, origin: key.id)]));
-      expect(lists(wallet)[2].single.outpoint, b);
-      expect(
-        ok(await wallet.unspent()).map((coin) => (coin.outpoint, coin.frozen)),
-        [(a, true), (b, true), (c, false)],
-      );
-      expect(projections.snapshotOf(key)?.revision, revision);
-
-      ok(await store.unfreeze([a]));
-      expect(ok(await spendableCoins(wallet)).map((coin) => coin.outpoint), [
-        a,
-        c,
+      expect(ok(await authority.forbiddenInputs()), {outpoint('a', 0)});
+      expect(wallet.snapshot?.coins?.all.map((c) => (c.outpoint, c.frozen)), [
+        (outpoint('b', 1), false),
+        (outpoint('a', 0), true),
       ]);
-      await projections.settlePublication(key);
-      final known = lists(wallet);
-      final publication = wallet.snapshot;
-      store.failure = const SyncStorageFailure();
-      expect(err(await wallet.unspent()), isA<SyncStorageFailure>());
-      expect(err(await spendableCoins(wallet)), isA<SyncStorageFailure>());
-      expect(wallet.snapshot, same(publication));
-      // A plain failed reread does not invalidate a valid observed policy.
-      for (final (i, coins) in lists(wallet).indexed) {
-        expect(coins, same(known[i]));
-      }
     });
 
     test('a handle ended by a re-import cannot freeze', () async {
       final authority = open(MemoryFreezeStore());
-      final wallet = walletOver(projectionsOver(authority), key, 0);
+      final wallet = walletOver(
+        projectionsOver(authority),
+        revisions.state.stamp,
+      );
       revisions.reimport();
 
       expect(

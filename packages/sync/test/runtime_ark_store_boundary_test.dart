@@ -299,7 +299,7 @@ void main() {
           actual,
         ) async {
           journal.add('callback');
-          entered.complete(actual);
+          entered.complete(actual.revision);
           await release.future;
           journal.add('callback settled');
           if (error != null) throw error;

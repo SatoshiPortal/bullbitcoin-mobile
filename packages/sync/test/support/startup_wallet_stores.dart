@@ -61,9 +61,9 @@ final class HeldStartupWriter {
         reader: stores.revisions as SqliteWalletRevisionReader,
         sessions: SdkWriteSessions(stores.documentsDirectory),
         catalog: catalogue,
-      ).run(stamp.key, stamp.generation, WriteIntent.receive, () async {
+      ).run(stamp.key, WriteIntent.receive, () async {
         entered.complete();
         await release.future;
         return WriterUnchanged(stamp);
-      });
+      }, expectedLifecycle: stamp.lifecycle);
 }

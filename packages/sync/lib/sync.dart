@@ -28,7 +28,7 @@ export 'src/domain/wallet_key.dart';
 export 'src/domain/sync_reason.dart';
 export 'src/domain/sync_completion.dart';
 export 'src/domain/sync_transaction_target.dart';
-export 'src/domain/spend.dart' hide signedForGeneration;
+export 'src/domain/spend.dart' hide signedForRevision;
 export 'src/data/bitcoin_transaction_id.dart';
 export 'src/data/bitcoin_tx.dart';
 export 'src/data/bitcoin_transaction_decoder.dart';

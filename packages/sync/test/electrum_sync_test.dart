@@ -275,7 +275,7 @@ void main() {
             validateDomain: false,
           ),
           false,
-          active.stamp.generation,
+          active.stamp.lifecycle,
           diagnostics.sendPort,
           false,
           true,

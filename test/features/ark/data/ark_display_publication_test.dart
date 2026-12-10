@@ -321,8 +321,9 @@ void main() {
         final after = _value(
           await revisions.runtime.readRevision(revisions.key),
         );
-        expect(after.stamp.generation, before.stamp.generation);
-        expect(after.stamp.revision, greaterThan(before.stamp.revision));
+        expect(after.stamp.sameLifecycle(before.stamp), isTrue);
+        expect(after.stamp.isAtOrAfter(before.stamp), isTrue);
+        expect(after.stamp, isNot(before.stamp));
         expect(wallet.snapshot, same(snapshot));
       } finally {
         releaseSelection.complete();

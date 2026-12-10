@@ -94,7 +94,7 @@ void main() {
         };
       },
     );
-    ok(await stores.writer.create(descriptor.key, expectedGeneration: 0));
+    ok(await stores.writer.create(descriptor.key));
     onStore((wallet) {
       final scripts = [
         for (var index = 0; index < 2; index++)
@@ -121,8 +121,8 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  Future<int> generation() async =>
-      ok(await stores.revisions.read(descriptor.key)).stamp.generation;
+  Future<WalletRevision> revision() async =>
+      ok(await stores.revisions.read(descriptor.key)).stamp;
 
   test(
     'real BDK funding stays unfinalised and reserved through owner broadcast',
@@ -174,7 +174,7 @@ void main() {
       );
       final attempted = await stores.spend.build(
         key,
-        await generation(),
+        await revision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 10000)],
           fee: SpendFeeRate(500),
@@ -203,7 +203,7 @@ void main() {
     );
     final previews = [
       for (var i = 0; i < 100; i++)
-        ok(await stores.spend.build(key, await generation(), request)),
+        ok(await stores.spend.build(key, await revision(), request)),
     ];
     final first = changeScript(previews.first);
     for (final preview in previews) {
@@ -212,9 +212,7 @@ void main() {
     expect(changeIndex(), 0);
 
     // The 101st is signed and broadcast; broadcast persists it to BDK directly.
-    final spend = ok(
-      await stores.spend.build(key, await generation(), request),
-    );
+    final spend = ok(await stores.spend.build(key, await revision(), request));
     expect(changeScript(spend), first);
     final signed = signWithVector(spend.encoded);
     final receipt = ok(
@@ -229,7 +227,7 @@ void main() {
         ok(
           await stores.spend.bump(
             key,
-            await generation(),
+            await revision(),
             BumpFeeRequest(txid: receipt.txid, fee: SpendFeeRate(2000 + i)),
           ),
         ),

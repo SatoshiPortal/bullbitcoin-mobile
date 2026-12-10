@@ -162,7 +162,7 @@ final class RevisionStoreDatasource {
     final intent = row['intent'] as String?;
     return RevisionRecord(
       WalletRevisionState(
-        stamp: WalletRevision(
+        stamp: WalletRevision.internal(
           key: key,
           generation: row['generation'] as int,
           revision: row['revision'] as int,
@@ -471,15 +471,16 @@ final class RevisionStoreDatasource {
     return state;
   }
 
-  /// Atomically clears any pending intent, marks [key] as active and
+  /// Atomically clears a pending broadcast intent, marks [key] as active and
   /// `needs_sync = 1`, and advances its revision so concurrent detached syncs
-  /// refetch.
+  /// refetch. Scoped to `intent = 'broadcast'` so it can never reactivate a
+  /// deleted wallet.
   @internal
   void markNeedsSync(WalletKey key) {
     _db.execute(
       'UPDATE revisions SET lifecycle = ?, intent = NULL, candidate = NULL, '
       'needs_sync = 1, revision = revision + 1 '
-      'WHERE wallet = ? AND network = ?',
+      "WHERE wallet = ? AND network = ? AND intent = 'broadcast'",
       [WalletLifecycle.active.name, key.id, _network(key)],
     );
   }

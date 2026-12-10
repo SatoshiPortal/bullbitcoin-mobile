@@ -52,7 +52,11 @@ void main() {
       info.address.dispose();
     }
     final key = WalletKey(id: 'mapper', network: BitcoinNetwork.testnet);
-    final revision = WalletRevision(key: key, generation: 0, revision: 3);
+    final revision = WalletRevision.internal(
+      key: key,
+      generation: 0,
+      revision: 3,
+    );
 
     final snapshot = bitcoinSnapshotData(wallet, revision);
 

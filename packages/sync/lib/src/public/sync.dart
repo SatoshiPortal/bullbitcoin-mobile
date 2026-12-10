@@ -10,7 +10,7 @@ import '../data/freeze_authority.dart';
 import '../data/native_store_paths.dart';
 import '../data/read/native_snapshot_source.dart';
 import '../data/secrets_wallet_catalog.dart';
-import '../data/wallet_projections.dart';
+import '../data/snapshot_store.dart';
 import '../data/write/sync/electrum_sync.dart';
 import '../data/write/spend/spend_writer.dart';
 import '../data/write/writer_stores.dart' as stores_;
@@ -35,16 +35,19 @@ import '../domain/wallet_values.dart';
 
 /// The foreground owner of native wallet state in this isolate.
 ///
-/// [Sync.wallet] hands out [Wallet] handles: a key and a captured generation,
-/// never a native object. Values are read through `now`/`stream`; nothing
-/// is loaded until [Wallet.load] or a revision change asks for it.
+/// [Sync.wallet] hands out [Wallet] handles: a key and a captured revision,
+/// never a native object. Values are read through `snapshot`/`snapshots`;
+/// nothing is loaded until [Wallet.load] or a revision change asks for it.
 final class Sync {
   final ForegroundStores _stores;
-  final WalletProjections _projections;
+  final SnapshotStore _snapshots;
+
+  @internal
+  SnapshotStore get snapshotStore => _snapshots;
   final _Cell<bool> _recoveryPending;
   Future<void>? _closing;
 
-  Sync._(this._stores, this._projections)
+  Sync._(this._stores, this._snapshots)
     : _recoveryPending = _Cell(_stores.recoveredMetadata);
 
   /// Opens or creates the package stores, quarantining unreadable revision
@@ -81,7 +84,7 @@ final class Sync {
     stores.freezes.demand();
     final ownerCatalogue = catalog is SecretsWalletCatalog ? catalog : null;
     final source = NativeSnapshotSource(stores.reader, catalog);
-    final projections = WalletProjections(
+    final snapshots = SnapshotStore(
       revisions: stores.revisions,
       changes: stores.admissionChanges,
       source: source,
@@ -92,10 +95,10 @@ final class Sync {
       blocksPublishedFrame: stores.blocksPublishedFrame,
     );
     stores.observeWrites(
-      projections.markPendingWrite,
-      projections.requestFrameRefresh,
+      snapshots.markPendingWrite,
+      snapshots.requestFrameRefresh,
     );
-    return Sync._(stores, projections);
+    return Sync._(stores, snapshots);
   }
 
   /// Background access: refresh existing wallets, nothing else. Throws
@@ -122,13 +125,13 @@ final class Sync {
     );
   }
 
-  /// A handle on [key]'s active generation, from revision metadata only.
+  /// A handle on [key]'s active lifecycle, from revision metadata only.
   /// A handle obtained before a delete or re-import never follows it.
   @useResult
   Future<Result<Wallet, SyncFailure>> wallet(WalletKey key) async =>
-      switch (await _projections.generation(key)) {
-        Ok(value: final generation) => Ok(
-          Wallet._(_projections, _stores.spend, key, generation),
+      switch (await _snapshots.revision(key)) {
+        Ok(value: final revision) => Ok(
+          Wallet._(_snapshots, _stores.spend, key, revision),
         ),
         Err(:final failure) => Err(failure),
       };
@@ -143,14 +146,14 @@ final class Sync {
 
   /// Freezes by outpoint, for every wallet, including those of no known
   /// wallet (BIP329). [Wallet.coins] changes the same store.
-  SyncCoins get coins => SyncCoins._(_projections.freezes);
+  SyncCoins get coins => SyncCoins._(_snapshots.freezes);
 
   /// Publishes `closed` to every observer, then ends their streams.
   Future<void> close() => _closing ??= _close();
 
   Future<void> _close() async {
     try {
-      await _projections.close();
+      await _snapshots.close();
       _recoveryPending.close();
     } finally {
       await _stores.close();
@@ -159,7 +162,7 @@ final class Sync {
 
   @useResult
   Result<void, SyncFailure> _completeRecovery() {
-    if (_projections.isClosed) return const Err(SyncClosedFailure());
+    if (_snapshots.isClosed) return const Err(SyncClosedFailure());
     try {
       _stores.completeRecovery();
     } on FileSystemException {
@@ -178,14 +181,14 @@ extension SyncForegroundStores on Sync {
   Future<Result<WalletRevision, SyncFailure>> loadFromCatalogue(
     Wallet wallet,
     WalletCatalogueStamp catalogue,
-  ) => identical(wallet._projections, _projections)
+  ) => identical(wallet._snapshots, _snapshots)
       ? wallet._load(catalogue)
       : Future.value(const Err(SyncClosedFailure()));
 
   /// Repairs [key]'s published snapshot after a worker outcome, once the final
   /// metadata has been read. Never throws.
   Future<void> requestFrameRefresh(WalletKey key) =>
-      _projections.requestFrameRefresh(key);
+      _snapshots.requestFrameRefresh(key);
 }
 
 /// A live publication of wallet revision states. Unlike [Observed], it does not replay a current value.
@@ -229,41 +232,38 @@ extension type const SyncCoins._(FreezePolicy _freezes) {
       _freezes.unfreeze([outpoint]);
 }
 
-/// A wallet of one key and generation. Holds no native object.
+/// A wallet of one key and lifecycle. Holds no native object.
 ///
 /// Read [snapshot] or listen to [snapshots] for passive wallet information.
 /// Call [load] explicitly to populate a cold snapshot from local stores.
 /// Commands are awaited and return a [Result].
-///
-/// ⚠️ A protocol decision (Payjoin input ownership, coin selection, a cold
-/// resume) uses [ownership] or [unspent], never the passive snapshot: those load
-/// the exact committed revision and refuse an older one.
 final class Wallet {
-  final WalletProjections _projections;
+  final SnapshotStore _snapshots;
+
+  @internal
+  SnapshotStore get snapshotStore => _snapshots;
   final WalletSpender _spender;
   final WalletKey key;
-  final int generation;
+  final WalletRevision revision;
 
-  Wallet._(this._projections, this._spender, this.key, this.generation);
+  Wallet._(this._snapshots, this._spender, this.key, this.revision);
+
+  /// The opaque lifecycle token of this wallet handle.
+  WalletLifecycleToken get lifecycle => revision.lifecycle;
 
   /// Native transactions: build, bump, consolidate, then broadcast once
   /// signed.
   WalletTxGroup get tx => WalletTxGroup._(this);
 
   /// The current local publication, or null when none is available. No I/O.
-  WalletSnapshot? get snapshot => _projections.published(key, generation);
+  WalletSnapshot? get snapshot => _snapshots.published(key, lifecycle);
 
   /// Replays [snapshot], then emits replacements and withdrawals. Listening
   /// does not load the wallet, read freezes, or synchronize.
-  Stream<WalletSnapshot?> get snapshots =>
-      _projections.snapshots(key, generation);
+  Stream<WalletSnapshot?> get snapshots => _snapshots.snapshots(key, lifecycle);
 
   /// Freeze and unfreeze coins.
   WalletCoinsGroup get coins => WalletCoinsGroup._(this);
-
-  /// Revision-tagged history for protocol reconciliation.
-  Observed<WalletTransactions> get history =>
-      _projections.history(key, generation);
 
   WalletAddressGroup get addresses => WalletAddressGroup._(this);
 
@@ -277,71 +277,19 @@ final class Wallet {
   Future<Result<WalletRevision, SyncFailure>> _load([
     WalletCatalogueStamp? catalogue,
   ]) async {
-    final loaded = await _projections.load(
-      key,
-      generation,
-      catalogue: catalogue,
-    );
-    final freezes = _projections.freezes;
+    final loaded = await _snapshots.load(key, lifecycle, catalogue: catalogue);
+    final freezes = _snapshots.freezes;
     if (freezes.snapshot == null) {
       await freezes.read();
-      await _projections.settlePublication(key);
+      await _snapshots.settlePublication(key);
     }
     return loaded;
   }
 
-  /// The exact ownership index at the latest committed revision: scripts and
-  /// outpoints, spent ones included. Busy when only an older revision or a
-  /// cache is available, as while a writer holds the wallet; unsupported for
-  /// Liquid.
-  @useResult
-  Future<Result<OwnershipIndex, SyncFailure>> ownership() async =>
-      switch (await _projections.exact(key, generation)) {
-        Ok(
-          value: MappedWalletSnapshot(ownership: final OwnershipIndex index),
-        ) =>
-          Ok(index),
-        Ok() => const Err(SyncUnsupportedNetworkFailure()),
-        Err(:final failure) => Err(failure),
-      };
-
-  /// The unspent coins at the latest committed revision, with the union of
-  /// the durable freeze labels and native freeze locks. Busy when only an
-  /// older revision or a cache is available.
-  @useResult
-  Future<Result<CoinList, SyncFailure>> unspent() async {
-    final exact = await _projections.exact(key, generation);
-    if (exact case Err(:final failure)) return Err(failure);
-    final frozen = await _projections.freezes.forbiddenInputs();
-    if (frozen case Err(:final failure)) return Err(failure);
-    return Ok(
-      (exact as Ok<MappedWalletSnapshot, SyncFailure>).value.data
-          .coinsWithFreezes((frozen as Ok<Set<Outpoint>, SyncFailure>).value),
-    );
-  }
-
-  /// Reads exact ownership, retrying briefly while the writer is busy.
-  @useResult
-  Future<Result<OwnershipIndex, SyncFailure>> readExactOwnership() =>
-      _retryBusyRead(ownership);
-
-  static Future<Result<T, SyncFailure>> _retryBusyRead<T>(
-    Future<Result<T, SyncFailure>> Function() query,
-  ) async {
-    for (var attempt = 1; ; attempt++) {
-      final result = await query();
-      if (result case Err(failure: SyncBusyFailure()) when attempt < 5) {
-        await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
-        continue;
-      }
-      return result;
-    }
-  }
-
   /// Refuses a handle a delete or a re-import has ended.
   Future<Result<void, SyncFailure>> _current() async =>
-      switch (await _projections.generation(key)) {
-        Ok(:final value) when value == generation => const Ok(null),
+      switch (await _snapshots.revision(key)) {
+        Ok(:final value) when value.sameLifecycle(revision) => const Ok(null),
         Ok() => const Err(SyncNotFoundFailure()),
         Err(:final failure) => Err(failure),
       };
@@ -354,7 +302,7 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
   @useResult
   Future<Result<PolicyRevision, SyncFailure>> freeze(Outpoint outpoint) async {
     if (await _wallet._current() case Err(:final failure)) return Err(failure);
-    return _wallet._projections.freezes.freeze([
+    return _wallet._snapshots.freezes.freeze([
       FrozenOutpoint(outpoint, origin: _wallet.key.id),
     ]);
   }
@@ -366,7 +314,7 @@ extension type const WalletCoinsGroup._(Wallet _wallet) {
     Outpoint outpoint,
   ) async {
     if (await _wallet._current() case Err(:final failure)) return Err(failure);
-    return _wallet._projections.freezes.unfreeze([outpoint]);
+    return _wallet._snapshots.freezes.unfreeze([outpoint]);
   }
 }
 
@@ -384,7 +332,7 @@ extension type const WalletTxGroup._(Wallet _wallet) {
   /// reserved by another session ([SyncProtectedInputsFailure]).
   @useResult
   Future<Result<UnsignedSpend, SyncFailure>> build(SpendRequest request) =>
-      _wallet._spender.build(_wallet.key, _wallet.generation, request);
+      _wallet._spender.build(_wallet.key, _wallet.revision, request);
 
   /// Builds unfinalised native-segwit funding and durably reserves its
   /// effective inputs before releasing the spend admission. Requires a
@@ -396,7 +344,7 @@ extension type const WalletTxGroup._(Wallet _wallet) {
     required String context,
   }) => _wallet._spender.prepareFunding(
     _wallet.key,
-    _wallet.generation,
+    _wallet.revision,
     request,
     context: context,
   );
@@ -405,16 +353,16 @@ extension type const WalletTxGroup._(Wallet _wallet) {
   /// signatures verify. An input the builder adds faces every protection.
   @useResult
   Future<Result<UnsignedSpend, SyncFailure>> bump(BumpFeeRequest request) =>
-      _wallet._spender.bump(_wallet.key, _wallet.generation, request);
+      _wallet._spender.bump(_wallet.key, _wallet.revision, request);
 
   /// Liquid consolidation batches, each checked; empty when the wallet holds
   /// no more coins than the threshold.
   @useResult
   Future<Result<List<UnsignedSpend>, SyncFailure>> consolidate(
     ConsolidationRequest request,
-  ) => _wallet._spender.consolidate(_wallet.key, _wallet.generation, request);
+  ) => _wallet._spender.consolidate(_wallet.key, _wallet.revision, request);
 
-  /// Broadcasts [spend] after checking its generation and its inputs again,
+  /// Broadcasts [spend] after checking its lifecycle and its inputs again,
   /// reservations included, under the writer lock. For Bitcoin, a receipt with
   /// `durable: false` marks the wallet `needsSync` (or blocks in-memory) until
   /// a sync reconciles. A chain failure may leave the transaction relayed.
@@ -423,14 +371,13 @@ extension type const WalletTxGroup._(Wallet _wallet) {
       _wallet._spender.broadcast(spend);
 
   /// A [SignedSpend] for a transaction signed in an earlier run, such as a
-  /// Payjoin proposal or a saved payment, for this handle's generation.
+  /// Payjoin proposal or a saved payment, for this handle's lifecycle.
   SignedSpend signed(
     SignedTransaction transaction, {
     SpendOwner? owner,
     String? replacing,
-  }) => signedForGeneration(
-    key: _wallet.key,
-    generation: _wallet.generation,
+  }) => signedForRevision(
+    revision: _wallet.revision,
     transaction: transaction,
     owner: owner,
     replacing: replacing,
@@ -440,23 +387,19 @@ extension type const WalletTxGroup._(Wallet _wallet) {
   /// writer lock.
   @useResult
   Future<Result<void, SyncFailure>> check() =>
-      _wallet._spender.check(_wallet.key, _wallet.generation);
+      _wallet._spender.check(_wallet.key, _wallet.revision);
 
   /// Whether the wallet's own inputs of its stored [txid] carry valid
   /// signatures: a replacement is only built on a valid one.
   @useResult
   Future<Result<SignatureCheck, SyncFailure>> originalSignatures(String txid) =>
-      _wallet._spender.originalSignatures(
-        _wallet.key,
-        _wallet.generation,
-        txid,
-      );
+      _wallet._spender.originalSignatures(_wallet.key, _wallet.revision, txid);
 
   /// [psbt] with this wallet's derivations on what it owns, for a signer
   /// that learns its paths from the PSBT. Signs nothing.
   @useResult
   Future<Result<String, SyncFailure>> annotate(String psbt) =>
-      _wallet._spender.annotate(_wallet.key, _wallet.generation, psbt);
+      _wallet._spender.annotate(_wallet.key, _wallet.revision, psbt);
 
   /// Policy-asset amount paid to this exact Liquid destination.
   @useResult
@@ -465,7 +408,7 @@ extension type const WalletTxGroup._(Wallet _wallet) {
     String address,
   ) => _wallet._spender.liquidAmountToAddress(
     _wallet.key,
-    _wallet.generation,
+    _wallet.revision,
     pset,
     address,
   );
@@ -473,7 +416,7 @@ extension type const WalletTxGroup._(Wallet _wallet) {
   /// What a Liquid [pset] does to this wallet's L-BTC, unblinded.
   @useResult
   Future<Result<LiquidPsetEffect, SyncFailure>> liquidEffect(String pset) =>
-      _wallet._spender.liquidEffect(_wallet.key, _wallet.generation, pset);
+      _wallet._spender.liquidEffect(_wallet.key, _wallet.revision, pset);
 }
 
 /// `wallet.addresses`.
@@ -483,9 +426,9 @@ extension type const WalletAddressGroup._(Wallet _wallet) {
   Future<Result<DerivedAddress, SyncFailure>> derive(
     int index, {
     Keychain keychain = Keychain.external,
-  }) => _wallet._projections.deriveAddress(
+  }) => _wallet._snapshots.deriveAddress(
     _wallet.key,
-    _wallet.generation,
+    _wallet.lifecycle,
     keychain,
     index,
   );
@@ -619,11 +562,11 @@ final class _Cell<T> implements Observed<T> {
 /// Package tests build handles over a fake snapshot source; not exported.
 @visibleForTesting
 Wallet walletOver(
-  WalletProjections projections,
-  WalletKey key,
-  int generation, {
+  SnapshotStore snapshots,
+  WalletRevision revision, {
   WalletSpender? spender,
-}) => Wallet._(projections, spender ?? const _NoSpender(), key, generation);
+}) =>
+    Wallet._(snapshots, spender ?? const _NoSpender(), revision.key, revision);
 
 /// Test wallets hold no native store: every spend command is refused.
 final class _NoSpender implements WalletSpender {
@@ -635,14 +578,14 @@ final class _NoSpender implements WalletSpender {
   @override
   Future<Result<UnsignedSpend, SyncFailure>> build(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     SpendRequest request,
   ) => _refused();
 
   @override
   Future<Result<UnsignedSpend, SyncFailure>> prepareFunding(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     BitcoinSpendRequest request, {
     required String context,
   }) => _refused();
@@ -650,14 +593,14 @@ final class _NoSpender implements WalletSpender {
   @override
   Future<Result<UnsignedSpend, SyncFailure>> bump(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     BumpFeeRequest request,
   ) => _refused();
 
   @override
   Future<Result<List<UnsignedSpend>, SyncFailure>> consolidate(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     ConsolidationRequest request,
   ) => _refused();
 
@@ -666,27 +609,29 @@ final class _NoSpender implements WalletSpender {
       _refused();
 
   @override
-  Future<Result<void, SyncFailure>> check(WalletKey key, int generation) =>
-      _refused();
+  Future<Result<void, SyncFailure>> check(
+    WalletKey key,
+    WalletRevision revision,
+  ) => _refused();
 
   @override
   Future<Result<SignatureCheck, SyncFailure>> originalSignatures(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String txid,
   ) => _refused();
 
   @override
   Future<Result<String, SyncFailure>> annotate(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String psbt,
   ) => _refused();
 
   @override
   Future<Result<BigInt, SyncFailure>> liquidAmountToAddress(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String pset,
     String address,
   ) => _refused();
@@ -694,7 +639,7 @@ final class _NoSpender implements WalletSpender {
   @override
   Future<Result<LiquidPsetEffect, SyncFailure>> liquidEffect(
     WalletKey key,
-    int generation,
+    WalletRevision revision,
     String pset,
   ) => _refused();
 }

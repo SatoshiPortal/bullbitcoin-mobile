@@ -283,13 +283,13 @@ void main() {
       await BdkTestStore.createWallet(walletModel),
       key: key,
     );
-    final ownership = (await wallet.ownership()).fold(
-      (value) => value,
-      (failure) => fail(failure.logCode),
-    );
+    final snapshot = wallet.snapshot ?? fail('Expected snapshot');
     bool owns(String address) => sync
         .bitcoinAddressScript(address, BitcoinNetwork.testnet)
-        .fold(ownership.ownsScript, (failure) => fail(failure.logCode));
+        .fold(
+          (script) => snapshot.ownsScript(script) ?? false,
+          (failure) => fail(failure.logCode),
+        );
     expect([firstRecipientAddress, secondRecipientAddress].every(owns), isTrue);
     expect(
       [firstRecipientAddress, _externalTestnetAddress].every(owns),

@@ -89,18 +89,25 @@ void main() {
 
   test('revision equality includes lifecycle generation and key', () {
     final key = WalletKey(id: 'wallet', network: BitcoinNetwork.mainnet);
-    final revision = WalletRevision(key: key, generation: 2, revision: 3);
-    expect(revision, WalletRevision(key: key, generation: 2, revision: 3));
-    expect(
-      revision,
-      isNot(WalletRevision(key: key, generation: 3, revision: 3)),
+    final revision = WalletRevision.internal(
+      key: key,
+      generation: 2,
+      revision: 3,
     );
     expect(
-      () => WalletRevision(key: key, generation: -1, revision: 0),
+      revision,
+      WalletRevision.internal(key: key, generation: 2, revision: 3),
+    );
+    expect(
+      revision,
+      isNot(WalletRevision.internal(key: key, generation: 3, revision: 3)),
+    );
+    expect(
+      () => WalletRevision.internal(key: key, generation: -1, revision: 0),
       throwsArgumentError,
     );
     expect(
-      () => WalletRevision(key: key, generation: 0, revision: -1),
+      () => WalletRevision.internal(key: key, generation: 0, revision: -1),
       throwsArgumentError,
     );
     expect(

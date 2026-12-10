@@ -252,12 +252,12 @@ final class ElectrumSync {
     }
     // The caller's reader: this class never opens, let alone creates, a store.
     final state = await _readRevision(descriptor.key);
-    final int generation;
+    final WalletLifecycleToken? lifecycle;
     switch (state) {
       case Ok(:final value):
-        generation = value.stamp.generation;
+        lifecycle = value.stamp.lifecycle;
       case Err(failure: SyncNotFoundFailure()):
-        generation = 0;
+        lifecycle = null;
       case Err(:final failure):
         if (failure is SyncBusyFailure) {
           LeaseDiagnostics(
@@ -290,7 +290,7 @@ final class ElectrumSync {
               root,
               connection,
               discover,
-              generation,
+              lifecycle,
               events.sendPort,
               headless,
               // A targeted pass judges its targets from the wallet's own
@@ -476,7 +476,7 @@ Future<SyncPassOutcome> _dispatchSyncPass(
   // The foreground adopts, then syncs, under one writer lock acquisition.
   final result = await writer.sync(
     params.descriptor.key,
-    expectedGeneration: params.generation,
+    expectedLifecycle: params.lifecycle,
     operation: operation,
     reconcile: !params.headless,
     adopt: adopt,
@@ -512,7 +512,7 @@ Future<SyncPassOutcome> _performDetachedSync(
     try {
       final admission = await writer.prepareSync<PreparedSyncPass>(
         key,
-        expectedGeneration: params.generation,
+        expectedLifecycle: params.lifecycle,
         reconcile: !params.headless,
         prepare: (descriptor, record) async {
           preparedStamp = record.state.stamp;
@@ -560,9 +560,10 @@ Future<SyncPassOutcome> _performDetachedSync(
             operation.failureBeforeApply = failure;
           }
       }
+      final expectedLifecycle = preparedStamp?.lifecycle ?? params.lifecycle;
       final verdict = await writer.commitDetached(
         key,
-        expectedGeneration: params.generation,
+        expectedLifecycle: expectedLifecycle,
         operation: operation,
         reconcile: !params.headless,
         expectedRevision: isBitcoin ? preparedStamp : null,
@@ -571,7 +572,10 @@ Future<SyncPassOutcome> _performDetachedSync(
         preflight: isBitcoin || operation.failureBeforeApply == null
             ? null
             : () async =>
-                  writer.active(key, params.generation).state.stamp ==
+                  writer
+                          .active(key, expectedLifecycle: expectedLifecycle)
+                          .state
+                          .stamp ==
                       preparedStamp
                   ? const Ok(null)
                   : const Err(SyncBusyFailure()),

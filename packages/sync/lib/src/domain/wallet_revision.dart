@@ -1,30 +1,101 @@
+import 'package:meta/meta.dart';
+
 import 'wallet_key.dart';
 
-/// Revisions are comparable only within one key and lifecycle generation.
+/// Opaque value representing a wallet's lifecycle/incarnation before any
+/// revision exists (for example, pre-prepared funding requests).
+final class WalletLifecycleToken {
+  final WalletKey key;
+  final int _generation;
+
+  const WalletLifecycleToken._(this.key, this._generation);
+
+  @internal
+  factory WalletLifecycleToken.internal({
+    required WalletKey key,
+    required int generation,
+  }) {
+    if (generation < 0) {
+      throw ArgumentError.value(
+        generation,
+        'generation',
+        'Lifecycle generation must be non-negative',
+      );
+    }
+    return WalletLifecycleToken._(key, generation);
+  }
+
+  @internal
+  int get generation => _generation;
+
+  String get diagnosticLabel => 'g$_generation';
+
+  @override
+  String toString() => 'WalletLifecycleToken($key, $diagnosticLabel)';
+
+  @override
+  bool operator ==(Object other) =>
+      other is WalletLifecycleToken &&
+      other.key == key &&
+      other._generation == _generation;
+
+  @override
+  int get hashCode => Object.hash(key, _generation);
+}
+
+/// Opaque committed revision token for one wallet key and lifecycle.
 final class WalletRevision {
   final WalletKey key;
-  final int generation;
-  final int revision;
+  final int _generation;
+  final int _revision;
 
-  WalletRevision({
-    required this.key,
-    required this.generation,
-    required this.revision,
+  const WalletRevision._(this.key, this._generation, this._revision);
+
+  @internal
+  factory WalletRevision.internal({
+    required WalletKey key,
+    required int generation,
+    required int revision,
   }) {
     if (generation < 0 || revision < 0) {
       throw ArgumentError('Generation and revision must be non-negative');
     }
+    return WalletRevision._(key, generation, revision);
   }
+
+  @internal
+  int get generation => _generation;
+
+  @internal
+  int get revision => _revision;
+
+  /// The lifecycle/incarnation token of this revision.
+  WalletLifecycleToken get lifecycle =>
+      WalletLifecycleToken._(key, _generation);
+
+  /// True iff [other] belongs to the same wallet key and lifecycle incarnation.
+  bool sameLifecycle(WalletRevision other) =>
+      key == other.key && _generation == other._generation;
+
+  /// True iff [other] shares the same lifecycle and this revision is at or
+  /// after [other].
+  bool isAtOrAfter(WalletRevision other) =>
+      sameLifecycle(other) && _revision >= other._revision;
+
+  String get diagnosticLabel => '$_generation:$_revision';
+
+  @override
+  String toString() => 'WalletRevision($key, $diagnosticLabel)';
 
   @override
   bool operator ==(Object other) =>
       other is WalletRevision &&
       other.key == key &&
-      other.generation == generation &&
-      other.revision == revision;
+      other._generation == _generation &&
+      other._revision == _revision;
 
   @override
-  int get hashCode => Object.hash(key, generation, revision);
+  int get hashCode => Object.hash(key, _generation, _revision);
 }
 
 enum WalletLifecycle { active, pendingWrite, deleted }

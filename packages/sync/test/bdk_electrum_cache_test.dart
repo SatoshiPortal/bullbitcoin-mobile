@@ -5,7 +5,7 @@ import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/domain/spend.dart' show signedForGeneration;
+import 'package:sync/src/domain/spend.dart' show signedForRevision;
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 
 import 'support/connections.dart';
@@ -1613,9 +1613,7 @@ void main() {
           dir.path,
           _PausedFixtureConnection(server.url),
         );
-        final before =
-            completed(await scanning.execute(descriptor)).revision ??
-            fail('Missing revision');
+        completed(await scanning.execute(descriptor));
         final revisions = RevisionStoreDatasource.openExisting(
           revisionStorePath(dir.path),
         );
@@ -1629,10 +1627,7 @@ void main() {
           catalog: SingleWalletCatalog(descriptor),
           reservedAddresses: NoReservedAddresses(),
         );
-        final initial = await writer.receive(
-          descriptor.key,
-          expectedGeneration: before.generation,
-        );
+        final initial = await writer.receive(descriptor.key);
         final issued = switch (initial) {
           Ok(:final value) => value,
           Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
@@ -1650,10 +1645,7 @@ void main() {
         final syncing = scanning.execute(descriptor);
         try {
           await pause.reached.timeout(const Duration(seconds: 5));
-          final received = await writer.receive(
-            descriptor.key,
-            expectedGeneration: before.generation,
-          );
+          final received = await writer.receive(descriptor.key);
           expect(
             received,
             isA<Ok<ReceiveAddressIssued, SyncFailure>>().having(
@@ -1704,11 +1696,7 @@ void main() {
         int index, {
         bool advance = false,
       }) async {
-        final result = await writer.receive(
-          descriptor.key,
-          expectedGeneration: previous.generation,
-          advance: advance,
-        );
+        final result = await writer.receive(descriptor.key, advance: advance);
         final issued = switch (result) {
           Ok(:final value) => value,
           Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
@@ -1744,15 +1732,12 @@ void main() {
 
       revisions.begin(descriptor.key, WriteIntent.receive);
       revisions.reserveReceive(descriptor.key, 8);
-      final afterRecovery = await receive(afterNativeChange, 8);
+      await receive(afterNativeChange, 8);
       expect(revisions.record(descriptor.key)?.intent, isNull);
       revisions.begin(descriptor.key, WriteIntent.sync);
       revisions.finish(descriptor.key, needsSync: true);
       expect(
-        await writer.receive(
-          descriptor.key,
-          expectedGeneration: afterRecovery.generation,
-        ),
+        await writer.receive(descriptor.key),
         isA<Err<ReceiveAddressIssued, SyncFailure>>().having(
           (result) => result.failure,
           'needs sync',
@@ -1766,9 +1751,7 @@ void main() {
       () async {
         sync = foregroundSync(dir.path, _PausedFixtureConnection(fixture.url));
         await fixture.load('S7-incoming-unrevealed-in-gap', 0);
-        final initial = completed(await sync.execute(descriptor));
-        final generation =
-            initial.revision?.generation ?? fail('no generation');
+        completed(await sync.execute(descriptor));
         final revisions = RevisionStoreDatasource.openForeground(
           revisionStorePath(dir.path),
         );
@@ -1783,11 +1766,7 @@ void main() {
           reservedAddresses: NoReservedAddresses(),
         );
         Future<Result<ReceiveAddressIssued, SyncFailure>> receive() =>
-            writer.receive(
-              descriptor.key,
-              expectedGeneration: generation,
-              advance: true,
-            );
+            writer.receive(descriptor.key, advance: true);
         for (final index in [3, 4]) {
           expect(
             await receive(),
@@ -1894,11 +1873,7 @@ void main() {
         for (var attempt = 0; attempt < 2; attempt++) {
           await pause.reached.timeout(const Duration(seconds: 5));
           expect(
-            await writer.receive(
-              descriptor.key,
-              expectedGeneration: before.generation,
-              advance: true,
-            ),
+            await writer.receive(descriptor.key, advance: true),
             isA<Ok<ReceiveAddressIssued, SyncFailure>>(),
           );
           if (attempt == 0) {
@@ -1956,11 +1931,7 @@ void main() {
       try {
         await pause.reached.timeout(const Duration(seconds: 5));
         expect(
-          await writer.receive(
-            descriptor.key,
-            expectedGeneration: before.generation,
-            advance: true,
-          ),
+          await writer.receive(descriptor.key, advance: true),
           isA<Ok<ReceiveAddressIssued, SyncFailure>>(),
         );
         receivedStore = File(path).readAsBytesSync();
@@ -2103,11 +2074,7 @@ void main() {
       try {
         await pause.reached.timeout(const Duration(seconds: 5));
         final receipt = await stores.spend.broadcast(
-          signedForGeneration(
-            key: descriptor.key,
-            generation: before.generation,
-            transaction: signed,
-          ),
+          signedForRevision(revision: before, transaction: signed),
         );
         txid = switch (receipt) {
           Ok(:final value) => value.txid,
@@ -2226,9 +2193,8 @@ void main() {
           );
           try {
             final accepted = await stores.spend.broadcast(
-              signedForGeneration(
-                key: lane.wallet.key,
-                generation: stamp.generation,
+              signedForRevision(
+                revision: stamp,
                 transaction: SignedBitcoinTransaction(signed),
               ),
             );
@@ -2252,12 +2218,8 @@ void main() {
           await Future.wait([for (final pause in pauses) pause.reached])
               .timeout(const Duration(seconds: 5));
           final received = await Future.wait([
-            for (final (index, lane) in lanes.indexed)
-              lane.writer.receive(
-                lane.wallet.key,
-                expectedGeneration: prepares[index].stamp.generation,
-                advance: true,
-              ),
+            for (final lane in lanes)
+              lane.writer.receive(lane.wallet.key, advance: true),
           ]);
           for (final result in received) {
             expect(
@@ -2532,8 +2494,7 @@ void main() {
             _PausedFixtureConnection(fixture.url),
           );
           await fixture.load('S1-reorg-reconfirmed', 0);
-          final initial = completed(await sync.execute(descriptor));
-          final before = initial.revision ?? fail('missing revision');
+          completed(await sync.execute(descriptor));
           final revisions = RevisionStoreDatasource.openExisting(
             revisionStorePath(dir.path),
           );
@@ -2554,10 +2515,7 @@ void main() {
             await pause.reached.timeout(const Duration(seconds: 5));
             if (fails) await fixture.failHistoriesAfter(0);
             expect(
-              await writer.delete(
-                descriptor.key,
-                expectedGeneration: before.generation,
-              ),
+              await writer.delete(descriptor.key),
               isA<Ok<WriterOutcome, SyncFailure>>(),
             );
           } finally {
@@ -2800,10 +2758,7 @@ void main() {
           catalog: SingleWalletCatalog(descriptor),
           reservedAddresses: NoReservedAddresses(),
         );
-        expect(
-          await writer.create(descriptor.key, expectedGeneration: 0),
-          isA<Ok>(),
-        );
+        expect(await writer.create(descriptor.key), isA<Ok>());
       } finally {
         revisions.close();
       }
@@ -2898,11 +2853,7 @@ void main() {
             reservedAddresses: NoReservedAddresses(),
           );
           expect(
-            await writer.create(
-              descriptor.key,
-              expectedGeneration: 0,
-              existingOnly: true,
-            ),
+            await writer.create(descriptor.key, existingOnly: true),
             isA<Ok<WriterOutcome, SyncFailure>>(),
           );
           await server.load('S7-incoming-unrevealed-in-gap', 0);
@@ -2981,7 +2932,10 @@ void main() {
                   validateDomain: false,
                 ),
                 false,
-                0,
+                WalletLifecycleToken.internal(
+                  key: descriptor.key,
+                  generation: 0,
+                ),
                 diagnostics.sendPort,
                 false,
                 true,
@@ -3039,10 +2993,7 @@ void main() {
           reservedAddresses: NoReservedAddresses(),
         );
         try {
-          expect(
-            await writer.create(descriptor.key, expectedGeneration: 0),
-            isA<Ok>(),
-          );
+          expect(await writer.create(descriptor.key), isA<Ok>());
           await isolated.load('S7-incoming-unrevealed-in-gap', 0);
           expect(
             completed(await sync.execute(descriptor)).mode,
@@ -3051,7 +3002,6 @@ void main() {
           for (var index = 0; index <= 30; index++) {
             final issued = await writer.receive(
               descriptor.key,
-              expectedGeneration: 1,
               advance: index > 0,
             );
             expect(issued, isA<Ok<ReceiveAddressIssued, SyncFailure>>());
@@ -3295,7 +3245,7 @@ void main() {
                   validateDomain: false,
                 ),
                 false,
-                before.generation,
+                before.lifecycle,
                 diagnostics.sendPort,
                 false,
                 true,
@@ -3672,10 +3622,8 @@ void main() {
           );
           addTearDown(() => stores.close());
           final receipt = await stores.spend.broadcast(
-            signedForGeneration(
-              key: descriptor.key,
-              generation:
-                  initial.revision?.generation ?? fail('missing revision'),
+            signedForRevision(
+              revision: initial.revision ?? fail('missing revision'),
               transaction: SignedBitcoinTransaction(
                 _replacementSpend(path, outpoint, 5000),
               ),
@@ -3693,7 +3641,7 @@ void main() {
                   completed(await sync.execute(descriptor)).revision ??
                   fail('missing revision');
               expect(
-                await stores.spend.check(descriptor.key, before.generation),
+                await stores.spend.check(descriptor.key, before),
                 isA<Ok<void, SyncFailure>>(),
               );
               final metadata = revisionStorePath(dir.path);
@@ -3740,7 +3688,6 @@ void main() {
               if (scenario != 'finish') blocker.execute('BEGIN IMMEDIATE');
               final passing = writer.sync(
                 descriptor.key,
-                expectedGeneration: before.generation,
                 operation: _ApplyFixtureUpdate(() {
                   expect(
                     revisions.record(descriptor.key)?.intent,
@@ -3796,12 +3743,11 @@ void main() {
               expect(after?.intent, WriteIntent.sync);
               expect(persists, 1);
               expect(
-                await stores.spend.check(descriptor.key, before.generation),
+                await stores.spend.check(descriptor.key, before),
                 isA<Err<void, SyncFailure>>(),
               );
               final recovered = await writer.prepareSync(
                 descriptor.key,
-                expectedGeneration: before.generation,
                 reconcile: true,
                 prepare: (_, record) async => record,
               );
@@ -3819,10 +3765,7 @@ void main() {
         test('a failed native open marks syncFailed', () async {
           final before = completed(await sync.execute(descriptor));
           expect(
-            await stores.spend.check(
-              descriptor.key,
-              before.revision!.generation,
-            ),
+            await stores.spend.check(descriptor.key, before.revision!),
             isA<Ok<void, SyncFailure>>(),
           );
           final revisions = RevisionStoreDatasource.openExisting(
@@ -3847,10 +3790,7 @@ void main() {
           expect(failed?.state.stamp, before.revision);
           expect(failed?.state.syncFailed, isTrue);
           expect(
-            await stores.spend.check(
-              descriptor.key,
-              before.revision!.generation,
-            ),
+            await stores.spend.check(descriptor.key, before.revision!),
             isA<Err<void, SyncFailure>>(),
           );
           expect(File(path).readAsStringSync(), corrupt);
@@ -4103,7 +4043,6 @@ void main() {
           );
           final adopted = await writer.create(
             descriptor.key,
-            expectedGeneration: 0,
             existingOnly: true,
           );
           expect(adopted, isA<Ok<WriterOutcome, SyncFailure>>());

@@ -13,7 +13,8 @@ import 'package:transactions/testing.dart'
         WatchWalletTransactionByAddressUsecase,
         walletHistoryEvents;
 import 'package:sync/sync.dart'
-    show WalletRevisionState, WalletRevision, WalletKey, WalletLifecycle;
+    show WalletRevisionState, WalletKey, WalletLifecycle;
+import 'package:sync/testing.dart';
 
 import 'dart:typed_data';
 
@@ -3625,7 +3626,7 @@ void main() {
           await revisions.close();
         });
         WalletRevisionState revision(int number) => WalletRevisionState(
-          stamp: WalletRevision(
+          stamp: testRevision(
             key: WalletKey(id: wallet.id, network: BitcoinNetwork.mainnet),
             generation: 1,
             revision: number,
@@ -3705,7 +3706,7 @@ void main() {
         for (var number = 1; number <= 3; number++) {
           revisions.add(
             WalletRevisionState(
-              stamp: WalletRevision(
+              stamp: testRevision(
                 key: WalletKey(id: 'w1', network: BitcoinNetwork.mainnet),
                 generation: 1,
                 revision: number,

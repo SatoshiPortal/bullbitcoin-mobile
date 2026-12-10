@@ -7,7 +7,7 @@ import '../../domain/public_wallet_descriptor.dart';
 import '../../domain/sync_failure.dart';
 import '../../domain/wallet_key.dart';
 import '../../domain/wallet_values.dart';
-import '../wallet_projections.dart';
+import '../snapshot_loader.dart';
 import '../write/datasources/native_store_errors.dart';
 import '../write/writer_lock.dart';
 import 'wallet_snapshot_mapper.dart';

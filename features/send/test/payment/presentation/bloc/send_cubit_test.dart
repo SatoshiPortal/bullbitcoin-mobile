@@ -21,7 +21,8 @@ import 'package:spend/legacy_exceptions.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:send/src/payment/domain/usecases/watch_wallet_revisions_usecase.dart';
 import 'package:sync/sync.dart'
-    show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
+    show WalletKey, WalletLifecycle, WalletRevisionState;
+import 'package:sync/testing.dart' show testRevision;
 import 'package:secrets/secrets.dart' show WalletSigner;
 
 import 'dart:async';
@@ -7695,7 +7696,7 @@ void main() {
       final refreshed = cubit.stream.firstWhere((s) => s.utxos.contains(other));
       revisions.add(
         WalletRevisionState(
-          stamp: WalletRevision(
+          stamp: testRevision(
             key: WalletKey(id: wallet.id, network: BitcoinNetwork.mainnet),
             generation: 1,
             revision: 2,

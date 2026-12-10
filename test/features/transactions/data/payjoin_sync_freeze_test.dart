@@ -214,7 +214,10 @@ void main() {
     );
     expect(_value(await engine.execute(descriptor)).mode, SyncMode.initialScan);
     final wallet = _value(await runtime.wallet(_key));
-    final coins = _value(await wallet.unspent()).whereType<BitcoinCoin>();
+    _value(await wallet.load());
+    final coins =
+        wallet.snapshot?.coins?.all.whereType<BitcoinCoin>() ??
+        fail('Expected snapshot coins');
     frozen = coins.singleWhere((coin) => coin.outpoint.txId == frozenTxid);
     free = coins.singleWhere((coin) => coin.outpoint.txId == phase.ids['T2']);
     expect(frozen.frozen, isTrue);
@@ -288,8 +291,8 @@ void main() {
       walletId: _key.id,
       network: _network,
     );
-    expect(candidates.map((coin) => coin.outpoint), [free.outpoint]);
-    final selected = candidates.single.outpoint;
+    expect(candidates.coins.map((coin) => coin.outpoint), [free.outpoint]);
+    final selected = candidates.coins.single.outpoint;
     expect(
       await runtime.reservePayjoinInputs(
         _key,
@@ -337,10 +340,10 @@ void main() {
           } else {
             _value(await runtime.unfreezeOutpoints([changed]));
           }
-          expect(
-            _value(await runtime.readRevision(_key)).stamp.revision,
-            before.revision + 1,
-          );
+          final after = _value(await runtime.readRevision(_key)).stamp;
+          expect(after.sameLifecycle(before), isTrue);
+          expect(after.isAtOrAfter(before), isTrue);
+          expect(after, isNot(before));
           expect(persistedLocks(), locked);
         } finally {
           await paused.resume();
@@ -355,10 +358,9 @@ void main() {
         );
         expect(persistedLocks(), locked);
         final wallet = _value(await runtime.wallet(_key));
+        _value(await wallet.load());
         expect(
-          _value(await wallet.unspent())
-              .where((coin) => coin.frozen)
-              .map((coin) => coin.outpoint),
+          wallet.snapshot?.coins?.frozen.map((coin) => coin.outpoint),
           unorderedEquals(locked),
         );
       },

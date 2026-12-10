@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 // Synthetic public PSBT; no key or cryptographically valid signature fixture.
 const publicFundingPsbt =
@@ -14,7 +15,7 @@ const fundingWalletId = '[00112233/84h/1h/0h]:regtest';
 WalletKey get fundingKey =>
     WalletKey(id: fundingWalletId, network: BitcoinNetwork.regtest);
 WalletRevision get fundingStamp =>
-    WalletRevision(key: fundingKey, generation: 1, revision: 1);
+    testRevision(key: fundingKey, generation: 1, revision: 1);
 T sourceOk<T>(Result<T, SyncFailure> r) => switch (r) {
   Ok(:final value) => value,
   Err(:final failure) => throw StateError('Unexpected ${failure.runtimeType}'),
@@ -53,7 +54,7 @@ final class FundingFixture {
         accountIdentity: account,
         sourceParent: Fingerprint('00112233'),
         key: fundingKey,
-        generation: 1,
+        lifecycle: fundingStamp.lifecycle,
         context: context,
       ),
     );

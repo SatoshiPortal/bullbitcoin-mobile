@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/src/data/snapshot_loader.dart';
 import 'package:sync/sync.dart';
 
 /// A revision store whose state the test moves, with a hook run before each
@@ -23,7 +23,11 @@ final class ScriptedRevisions implements WalletRevisionReaderPort {
     WalletLifecycle lifecycle = WalletLifecycle.active,
     bool syncFailed = false,
   }) => WalletRevisionState(
-    stamp: WalletRevision(key: key, generation: generation, revision: revision),
+    stamp: WalletRevision.internal(
+      key: key,
+      generation: generation,
+      revision: revision,
+    ),
     lifecycle: lifecycle,
     initializedSchema: 1,
     syncFailed: syncFailed,

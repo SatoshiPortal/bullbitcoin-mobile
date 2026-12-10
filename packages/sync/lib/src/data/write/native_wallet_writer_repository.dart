@@ -80,51 +80,42 @@ final class NativeWalletWriterRepository
   /// row, so startup cannot mistake it for the row of an interrupted deletion.
   @override
   @useResult
-  Future<Result<WriterOutcome, SyncFailure>> prepareReimport(
-    WalletKey key, {
-    required int expectedGeneration,
-  }) => _session.run(key, expectedGeneration, WriteIntent.create, () async {
-    final old = revisions.record(key);
-    _session.expectGeneration(old, expectedGeneration);
-    if (old == null || old.state.lifecycle != WalletLifecycle.deleted) {
-      LeaseDiagnostics.current?.busy(LeaseBusySource.lifecycleGate);
-      throw const WriterRefusal(SyncBusyFailure());
-    }
-    switch (await _catalog.find(key)) {
-      case Err(failure: SyncNotFoundFailure()):
-        break;
-      case Err(:final failure):
-        throw WriterRefusal(failure);
-      case Ok():
-        LeaseDiagnostics.current?.busy(LeaseBusySource.lifecycleGate);
-        throw const WriterRefusal(SyncBusyFailure());
-    }
-    revisions.begin(key, WriteIntent.create);
-    final prepared = revisions.record(key);
-    if (prepared == null) throw StateError('Missing prepared generation');
-    return WriterUnchanged(prepared.state.stamp);
-  }, preparing: true);
+  Future<Result<WriterOutcome, SyncFailure>> prepareReimport(WalletKey key) =>
+      _session.run(key, WriteIntent.create, () async {
+        final old = revisions.record(key);
+        if (old == null || old.state.lifecycle != WalletLifecycle.deleted) {
+          LeaseDiagnostics.current?.busy(LeaseBusySource.lifecycleGate);
+          throw const WriterRefusal(SyncBusyFailure());
+        }
+        switch (await _catalog.find(key)) {
+          case Err(failure: SyncNotFoundFailure()):
+            break;
+          case Err(:final failure):
+            throw WriterRefusal(failure);
+          case Ok():
+            LeaseDiagnostics.current?.busy(LeaseBusySource.lifecycleGate);
+            throw const WriterRefusal(SyncBusyFailure());
+        }
+        revisions.begin(key, WriteIntent.create);
+        final prepared = revisions.record(key);
+        if (prepared == null) throw StateError('Missing prepared generation');
+        return WriterUnchanged(prepared.state.stamp);
+      }, preparing: true);
 
   @override
   @useResult
   Future<Result<WriterOutcome, SyncFailure>> create(
     WalletKey key, {
-    required int expectedGeneration,
     bool existingOnly = false,
-  }) => _session.create(
-    key,
-    expectedGeneration: expectedGeneration,
-    existingOnly: existingOnly,
-  );
+  }) => _session.create(key, existingOnly: existingOnly);
 
   @override
   @useResult
   Future<Result<ReceiveAddressIssued, SyncFailure>> receive(
     WalletKey key, {
-    required int expectedGeneration,
     bool advance = false,
-  }) => _session.run(key, expectedGeneration, WriteIntent.receive, () async {
-    final record = _session.active(key, expectedGeneration);
+  }) => _session.run(key, WriteIntent.receive, () async {
+    final record = _session.active(key);
     if (record.needsSync) {
       throw const WriterRefusal(SyncNeedsRepairFailure());
     }
@@ -181,61 +172,51 @@ final class NativeWalletWriterRepository
 
   @override
   @useResult
-  Future<Result<WriterOutcome, SyncFailure>> delete(
-    WalletKey key, {
-    required int expectedGeneration,
-  }) => _session.run(key, expectedGeneration, WriteIntent.delete, () async {
-    final record = revisions.record(key);
-    _session.expectGeneration(record, expectedGeneration);
-    if (record != null && record.state.lifecycle == WalletLifecycle.deleted) {
-      return WriterUnchanged(record.state.stamp);
-    }
-    revisions.begin(key, WriteIntent.delete);
-    await _session.sessions.delete(key);
-    return WriterCommitted(_session.finish(key));
-  }, deleting: true);
+  Future<Result<WriterOutcome, SyncFailure>> delete(WalletKey key) =>
+      _session.delete(key);
 
   /// Repair is explicit and only erases a store after the precise LWK conflict.
   /// It keeps issued metadata and requires a successful sync before receive.
   @override
   @useResult
-  Future<Result<WriterOutcome, SyncFailure>> repair(
-    WalletKey key, {
-    required int expectedGeneration,
-  }) => _session.run(key, expectedGeneration, WriteIntent.repair, () async {
-    final record = _session.active(key, expectedGeneration);
-    if (key.network is! LiquidNetwork) {
-      throw const WriterRefusal(SyncUnsupportedNetworkFailure());
-    }
-    final descriptor = await _session.descriptor(key);
-    revisions.begin(key, WriteIntent.load);
-    try {
-      final session = await _session.sessions.open(descriptor, create: false);
-      try {
+  Future<Result<WriterOutcome, SyncFailure>> repair(WalletKey key) =>
+      _session.run(key, WriteIntent.repair, () async {
+        final record = _session.active(key);
+        if (key.network is! LiquidNetwork) {
+          throw const WriterRefusal(SyncUnsupportedNetworkFailure());
+        }
+        final descriptor = await _session.descriptor(key);
+        revisions.begin(key, WriteIntent.load);
+        try {
+          final session = await _session.sessions.open(
+            descriptor,
+            create: false,
+          );
+          try {
+            return WriterCommitted(
+              _session.finish(
+                key,
+                initializedDescriptor: descriptor,
+                liquidCachePath: session.liquidCachePath,
+              ),
+            );
+          } finally {
+            session.close();
+          }
+        } on Object catch (error) {
+          if (!isLiquidStatusConflict(error)) rethrow;
+        }
+        revisions.requireRepair(key);
+        final cachePath = await _session.rebuild(descriptor, record.issued);
         return WriterCommitted(
           _session.finish(
             key,
+            needsSync: true,
             initializedDescriptor: descriptor,
-            liquidCachePath: session.liquidCachePath,
+            liquidCachePath: cachePath,
           ),
         );
-      } finally {
-        session.close();
-      }
-    } on Object catch (error) {
-      if (!isLiquidStatusConflict(error)) rethrow;
-    }
-    revisions.requireRepair(key);
-    final cachePath = await _session.rebuild(descriptor, record.issued);
-    return WriterCommitted(
-      _session.finish(
-        key,
-        needsSync: true,
-        initializedDescriptor: descriptor,
-        liquidCachePath: cachePath,
-      ),
-    );
-  }, allowRepairIntent: true);
+      }, allowRepairIntent: true);
 
   @override
   @useResult

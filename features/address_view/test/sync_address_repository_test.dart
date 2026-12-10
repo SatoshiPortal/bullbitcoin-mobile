@@ -143,9 +143,8 @@ void main() {
         Err(:final failure) => fail(failure.logCode),
       };
       expect(await wallet.load(), isA<Ok<WalletRevision, SyncFailure>>());
-      expect(wallet.history.now.status, ValueStatus.ready);
-      expect(wallet.history.now.data?.single.feeSat, isNull);
-      expect(wallet.history.now.data, hasLength(1));
+      expect(wallet.snapshot?.history, hasLength(1));
+      expect(wallet.snapshot?.history.single.feeSat, isNull);
       expect(wallet.snapshot?.addresses.receive, isNotEmpty);
       expect(wallet.snapshot?.coins, isNull);
       expect(

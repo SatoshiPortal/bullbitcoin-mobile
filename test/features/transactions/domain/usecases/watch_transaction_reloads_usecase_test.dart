@@ -5,7 +5,8 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 
 import 'package:sync/sync.dart'
-    show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
+    show WalletKey, WalletLifecycle, WalletRevisionState;
+import 'package:sync/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 
@@ -25,7 +26,7 @@ void main() {
   }) {
     revisions.add(
       WalletRevisionState(
-        stamp: WalletRevision(
+        stamp: testRevision(
           key: WalletKey(id: id, network: BitcoinNetwork.mainnet),
           generation: generation,
           revision: 1,

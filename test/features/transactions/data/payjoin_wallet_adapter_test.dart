@@ -85,11 +85,11 @@ void main() {
     expect(resolutions, 1);
 
     // The adapter exposes the refusal; the caller, not the adapter, retries.
-    final coins = await wallet.spendableUtxos(
+    final candidates = await wallet.spendableUtxos(
       walletId: key.id,
       network: network,
     );
-    expect(coins.single.outpoint, coin.outpoint);
+    expect(candidates.coins.single.outpoint, coin.outpoint);
     expect(resolutions, 2);
   });
 
@@ -153,7 +153,7 @@ void main() {
                 )
                 .then<void>(
                   (value) {
-                    coins = value;
+                    coins = value.coins;
                   },
                   onError: (Object error) {
                     refusal = error;

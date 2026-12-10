@@ -114,10 +114,14 @@ class _History extends Fake implements bdk.Wallet {
 
   @override
   bdk.SentAndReceivedValues sentAndReceived({required bdk.Transaction tx}) =>
-      bdk.SentAndReceivedValues(sent: sent, received: received);
+      bdk.SentAndReceivedValues(
+        sent: bdk.Amount.fromSat(satoshi: 1000),
+        received: bdk.Amount.fromSat(satoshi: 400),
+      );
 
   @override
-  bdk.Amount calculateFee({required bdk.Transaction tx}) => fee;
+  bdk.Amount calculateFee({required bdk.Transaction tx}) =>
+      bdk.Amount.fromSat(satoshi: 100);
 
   @override
   bdk.Network network() => bdk.Network.testnet;
@@ -168,7 +172,11 @@ void main() {
     id: 'synthetic-history',
     network: BitcoinNetwork.testnet,
   );
-  final revision = WalletRevision(key: key, generation: 0, revision: 1);
+  final revision = WalletRevision.internal(
+    key: key,
+    generation: 0,
+    revision: 1,
+  );
 
   for (final failConversion in [false, true]) {
     test(
