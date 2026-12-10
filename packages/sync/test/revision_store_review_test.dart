@@ -6,6 +6,8 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 
 void main() {
   test('revision watch stays silent until a new stamp is committed', () async {
@@ -59,7 +61,10 @@ void main() {
     stamps.clear();
 
     final committed = store.finish(key);
-    expect(committed.stamp.revision, greaterThan(initial.revision));
+    expect(
+      internalWalletRevisionNumbers(committed.stamp).revision,
+      greaterThan(internalWalletRevisionNumbers(initial).revision),
+    );
     expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
     await Future<void>.delayed(Duration.zero);
     expect(stamps, [committed.stamp]);
@@ -124,12 +129,10 @@ void main() {
           observer.select('SELECT revision FROM revisions').single['revision'],
           2,
         );
-        expect(
-          (await reader.read(
-            key,
-          ) as Ok<WalletRevisionState, SyncFailure>).value.stamp.revision,
-          2,
-        );
+        final readState = (await reader.read(
+          key,
+        ) as Ok<WalletRevisionState, SyncFailure>).value;
+        expect(internalWalletRevisionNumbers(readState.stamp).revision, 2);
       } finally {
         observer.close();
         await reader.close();

@@ -9,6 +9,8 @@ import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/snapshot_loader.dart';
 import 'package:sync/src/data/snapshot_store.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision, internalWalletRevisionNumbers;
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -36,7 +38,7 @@ void main() {
 
   Wallet wallet([int generation = 0]) => walletOver(
     projections,
-    WalletRevision.internal(key: key, generation: generation, revision: 0),
+    internalWalletRevision(key: key, generation: generation, revision: 0),
   );
 
   test(
@@ -105,7 +107,9 @@ void main() {
       );
       expect(seen.last, same(handle.snapshot));
       expect(seen.last?.history, same(handle.snapshot?.history));
-      expect(projections.snapshotOf(key)?.revision.revision, 1);
+      final snapshotRev = projections.snapshotOf(key)?.revision;
+      if (snapshotRev == null) fail('Expected snapshot revision');
+      expect(internalWalletRevisionNumbers(snapshotRev).revision, 1);
     },
   );
 
@@ -571,7 +575,7 @@ final class _Revisions implements WalletRevisionReaderPort {
     WalletLifecycle lifecycle = WalletLifecycle.active,
     bool stale = false,
   }) => WalletRevisionState(
-    stamp: WalletRevision.internal(
+    stamp: internalWalletRevision(
       key: key,
       generation: generation,
       revision: revision,
@@ -584,20 +588,23 @@ final class _Revisions implements WalletRevisionReaderPort {
   void commit({int balance = 0, int coins = 0, bool stale = false}) {
     this.balance = balance;
     this.coins = coins;
+    final numbers = internalWalletRevisionNumbers(state.stamp);
+    state = _state(numbers.generation, numbers.revision + 1, stale: stale);
+  }
+
+  void delete() {
+    final numbers = internalWalletRevisionNumbers(state.stamp);
     state = _state(
-      state.stamp.generation,
-      state.stamp.revision + 1,
-      stale: stale,
+      numbers.generation,
+      numbers.revision + 1,
+      lifecycle: WalletLifecycle.deleted,
     );
   }
 
-  void delete() => state = _state(
-    state.stamp.generation,
-    state.stamp.revision + 1,
-    lifecycle: WalletLifecycle.deleted,
+  void reimport() => state = _state(
+    internalWalletRevisionNumbers(state.stamp).generation + 1,
+    0,
   );
-
-  void reimport() => state = _state(state.stamp.generation + 1, 0);
 
   @override
   Future<Result<WalletRevisionState, SyncFailure>> read(WalletKey key) async =>

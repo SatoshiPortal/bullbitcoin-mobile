@@ -4,6 +4,8 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/read/wallet_snapshot_mapper.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
 import 'package:sync/sync.dart';
 
 class _Txid extends Fake implements bdk.Txid {
@@ -172,11 +174,7 @@ void main() {
     id: 'synthetic-history',
     network: BitcoinNetwork.testnet,
   );
-  final revision = WalletRevision.internal(
-    key: key,
-    generation: 0,
-    revision: 1,
-  );
+  final revision = internalWalletRevision(key: key, generation: 0, revision: 1);
 
   for (final failConversion in [false, true]) {
     test(

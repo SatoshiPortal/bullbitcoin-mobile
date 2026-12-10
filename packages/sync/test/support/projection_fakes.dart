@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/snapshot_loader.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision, internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 
 /// A revision store whose state the test moves, with a hook run before each
@@ -23,7 +25,7 @@ final class ScriptedRevisions implements WalletRevisionReaderPort {
     WalletLifecycle lifecycle = WalletLifecycle.active,
     bool syncFailed = false,
   }) => WalletRevisionState(
-    stamp: WalletRevision.internal(
+    stamp: internalWalletRevision(
       key: key,
       generation: generation,
       revision: revision,
@@ -34,26 +36,36 @@ final class ScriptedRevisions implements WalletRevisionReaderPort {
   );
 
   /// The worker committed the next revision.
-  void commit({bool syncFailed = false}) => state = at(
-    state.stamp.generation,
-    state.stamp.revision + 1,
-    syncFailed: syncFailed,
-  );
+  void commit({bool syncFailed = false}) {
+    final numbers = internalWalletRevisionNumbers(state.stamp);
+    state = at(
+      numbers.generation,
+      numbers.revision + 1,
+      syncFailed: syncFailed,
+    );
+  }
 
   /// A writer holds the wallet: the revision is unchanged until it commits.
-  void beginWrite() => state = at(
-    state.stamp.generation,
-    state.stamp.revision,
-    lifecycle: WalletLifecycle.pendingWrite,
-  );
+  void beginWrite() {
+    final numbers = internalWalletRevisionNumbers(state.stamp);
+    state = at(
+      numbers.generation,
+      numbers.revision,
+      lifecycle: WalletLifecycle.pendingWrite,
+    );
+  }
 
-  void delete() => state = at(
-    state.stamp.generation,
-    state.stamp.revision + 1,
-    lifecycle: WalletLifecycle.deleted,
-  );
+  void delete() {
+    final numbers = internalWalletRevisionNumbers(state.stamp);
+    state = at(
+      numbers.generation,
+      numbers.revision + 1,
+      lifecycle: WalletLifecycle.deleted,
+    );
+  }
 
-  void reimport() => state = at(state.stamp.generation + 1, 0);
+  void reimport() =>
+      state = at(internalWalletRevisionNumbers(state.stamp).generation + 1, 0);
 
   /// What the foreground revision reader emits after reading a new state.
   void emit() => changes.add(state);
@@ -135,33 +147,36 @@ final class ScriptedSource implements SnapshotSource {
   static MappedWalletSnapshot snapshot(
     WalletRevision revision, {
     required bool stale,
-  }) => MappedWalletSnapshot(
-    WalletSnapshotData(
-      revision: revision,
-      balances: Balances(
-        confirmedSat: BigInt.from(revision.revision),
-        immatureSat: BigInt.zero,
-        trustedPendingSat: BigInt.zero,
-        untrustedPendingSat: BigInt.zero,
-        spendableSat: BigInt.from(revision.revision),
-        totalSat: BigInt.from(revision.revision),
-      ),
-      coins: CoinList(const []),
-      transactions: ChainTransactionList(const []),
-      addresses: AddressBook(
-        receiveIndex: 0,
-        changeIndex: -1,
-        receive: [address(Keychain.external, 0)],
-        change: const [],
-      ),
-      ownership: OwnershipIndex(
+  }) {
+    final revisionNumber = internalWalletRevisionNumbers(revision).revision;
+    return MappedWalletSnapshot(
+      WalletSnapshotData(
         revision: revision,
-        scripts: [
-          Uint8List.fromList([revision.revision]),
-        ],
-        outpoints: const [],
+        balances: Balances(
+          confirmedSat: BigInt.from(revisionNumber),
+          immatureSat: BigInt.zero,
+          trustedPendingSat: BigInt.zero,
+          untrustedPendingSat: BigInt.zero,
+          spendableSat: BigInt.from(revisionNumber),
+          totalSat: BigInt.from(revisionNumber),
+        ),
+        coins: CoinList(const []),
+        transactions: ChainTransactionList(const []),
+        addresses: AddressBook(
+          receiveIndex: 0,
+          changeIndex: -1,
+          receive: [address(Keychain.external, 0)],
+          change: const [],
+        ),
+        ownership: OwnershipIndex(
+          revision: revision,
+          scripts: [
+            Uint8List.fromList([revisionNumber]),
+          ],
+          outpoints: const [],
+        ),
       ),
-    ),
-    stale: stale,
-  );
+      stale: stale,
+    );
+  }
 }

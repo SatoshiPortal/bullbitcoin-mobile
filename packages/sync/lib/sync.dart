@@ -33,7 +33,12 @@ export 'src/data/bitcoin_transaction_id.dart';
 export 'src/data/bitcoin_tx.dart';
 export 'src/data/bitcoin_transaction_decoder.dart';
 export 'src/domain/sync_failure.dart';
-export 'src/domain/wallet_revision.dart';
+export 'src/domain/wallet_revision.dart'
+    hide
+        internalWalletLifecycleToken,
+        internalWalletLifecycleGeneration,
+        internalWalletRevision,
+        internalWalletRevisionNumbers;
 export 'src/domain/public_wallet_descriptor.dart';
 export 'src/domain/repositories/wallet_writer_repository.dart';
 export 'src/domain/coin_freezes.dart';

@@ -128,7 +128,8 @@ void main() {
   });
 
   test('SessionScope.restrict only narrows and chains authorization', () {
-    final token = authority.current!;
+    final token = authority.current;
+    if (token == null) fail('Expected an active session token');
     var outerAllowed = true;
     var innerAllowed = true;
     final base = SessionScope(authority, token);

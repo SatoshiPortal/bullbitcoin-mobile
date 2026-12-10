@@ -17,6 +17,8 @@ import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision, internalWalletRevisionNumbers;
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
 
@@ -415,7 +417,7 @@ void main() {
 
   WalletRevision revision(WalletKey key) =>
       revisions.record(key)?.state.stamp ??
-      WalletRevision.internal(key: key, generation: 0, revision: 0);
+      internalWalletRevision(key: key, generation: 0, revision: 0);
 
   T ok<T>(Result<T, SyncFailure> result) => switch (result) {
     Ok(:final value) => value,
@@ -549,9 +551,9 @@ void main() {
           {_a},
           owner.session,
           unexpected,
-          expectedLifecycle: WalletRevision.internal(
+          expectedLifecycle: internalWalletRevision(
             key: bitcoin.key,
-            generation: current.generation + 1,
+            generation: internalWalletRevisionNumbers(current).generation + 1,
             revision: 0,
           ),
         ),
@@ -605,7 +607,11 @@ void main() {
         expect(transport.sent, isEmpty);
         final current = revisions.record(key)?.state.stamp;
         if (advancesRevision) {
-          expect(current?.revision, captured.revision + 1);
+          if (current == null) fail('Expected committed revision');
+          expect(
+            internalWalletRevisionNumbers(current).revision,
+            internalWalletRevisionNumbers(captured).revision + 1,
+          );
         } else {
           expect(current, captured);
         }
@@ -661,7 +667,9 @@ void main() {
           // The lock reconcile, before the queue, is a command of its own.
           expect((natives.persisted, natives.closed), (2, 2));
           expect(revisions.record(bitcoin.key)?.intent, isNull);
-          expect(revisions.record(bitcoin.key)?.state.stamp.revision, 3);
+          final stamp = revisions.record(bitcoin.key)?.state.stamp;
+          if (stamp == null) fail('Expected revision stamp');
+          expect(internalWalletRevisionNumbers(stamp).revision, 3);
           expect(
             WriterLock.acquire(dir.path, bitcoin.key),
             isA<Err<WriterLock, SyncFailure>>(),
@@ -1120,9 +1128,12 @@ void main() {
         expect(
           err(
             await prepare(
-              rev: WalletRevision.internal(
+              rev: internalWalletRevision(
                 key: bitcoin.key,
-                generation: revision(bitcoin.key).generation + 1,
+                generation:
+                    internalWalletRevisionNumbers(revision(bitcoin.key))
+                        .generation +
+                    1,
                 revision: 0,
               ),
             ),
@@ -1160,10 +1171,16 @@ void main() {
 
     test('a persisted change commits a new revision before hand-out', () async {
       final key = bitcoin.key;
-      final before = revisions.record(key)?.state.stamp.revision ?? -1;
+      final beforeStamp = revisions.record(key)?.state.stamp;
+      final before = beforeStamp == null
+          ? -1
+          : internalWalletRevisionNumbers(beforeStamp).revision;
       natives.persistWrites = true;
       final unsigned = ok(await stores.spend.build(key, revision(key), pay()));
-      expect(unsigned.revision.revision, before + 1);
+      expect(
+        internalWalletRevisionNumbers(unsigned.revision).revision,
+        before + 1,
+      );
       expect(revisions.record(key)?.state.stamp, unsigned.revision);
     });
 
@@ -1299,9 +1316,10 @@ void main() {
         err(
           await stores.spend.build(
             key,
-            WalletRevision.internal(
+            internalWalletRevision(
               key: key,
-              generation: revision(key).generation + 1,
+              generation:
+                  internalWalletRevisionNumbers(revision(key)).generation + 1,
               revision: 0,
             ),
             pay(),
@@ -1479,11 +1497,11 @@ void main() {
         final raw = _transaction([_b, _c]);
         final txid = decodeBitcoinTransaction(raw).txid;
         transport.reply = Ok(txid);
-        final beforeRevision = revisions
-            .record(bitcoin.key)!
-            .state
-            .stamp
-            .revision;
+        final beforeRecord = revisions.record(bitcoin.key);
+        if (beforeRecord == null) fail('Expected revision record');
+        final beforeRevision = internalWalletRevisionNumbers(
+          beforeRecord.state.stamp,
+        ).revision;
         final transaction = asPsbt
             ? SignedPsbt(_fundingPsbt([_b, _c], finalised: true))
             : SignedBitcoinTransaction(raw);
@@ -1497,10 +1515,14 @@ void main() {
         );
         expect((receipt.txid, receipt.durable), (txid, true));
         expect(natives.appliedUnconfirmed.containsKey(txid), isTrue);
-        final after = revisions.record(bitcoin.key)!;
+        final after = revisions.record(bitcoin.key);
+        if (after == null) fail('Expected revision record after broadcast');
         expect(after.intent, isNull);
         expect(after.needsSync, isFalse);
-        expect(after.state.stamp.revision, beforeRevision + 1);
+        expect(
+          internalWalletRevisionNumbers(after.state.stamp).revision,
+          beforeRevision + 1,
+        );
         expect(
           revisions.protectedLocalBroadcasts(
             bitcoin.key,
@@ -1615,8 +1637,10 @@ void main() {
       revisions.begin(key, WriteIntent.create);
       revisions.finish(key, initializedDescriptor: bitcoin);
       expect(
-        revision(key).generation,
-        greaterThan(unsigned.revision.generation),
+        internalWalletRevisionNumbers(revision(key)).generation,
+        greaterThan(
+          internalWalletRevisionNumbers(unsigned.revision).generation,
+        ),
       );
       expect(
         err(await stores.spend.broadcast(signed(unsigned))),
@@ -1709,7 +1733,7 @@ void main() {
         final held = WriterLock.acquire(other.path, bitcoin.key);
         final checking = closing.spend.check(
           bitcoin.key,
-          WalletRevision.internal(key: bitcoin.key, generation: 1, revision: 0),
+          internalWalletRevision(key: bitcoin.key, generation: 1, revision: 0),
         );
         await Future<void>.delayed(const Duration(milliseconds: 50));
         final closeFuture = closing.close();

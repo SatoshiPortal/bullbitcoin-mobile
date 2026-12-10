@@ -18,6 +18,8 @@ import 'package:sync/src/data/write/sync/prepared_sync_pass.dart';
 import 'package:sync/src/data/write/sync/sync_pass.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
@@ -748,7 +750,10 @@ void main() {
         ),
       );
       final afterBroadcast = ok(await stores.revisions.read(key)).stamp;
-      expect(afterBroadcast.revision, greaterThan(before.revision));
+      expect(
+        internalWalletRevisionNumbers(afterBroadcast).revision,
+        greaterThan(internalWalletRevisionNumbers(before).revision),
+      );
 
       var executed = false;
       final verdict = await session.commitDetached(
@@ -1200,7 +1205,8 @@ void main() {
     if (before == null) {
       fail('Expected revision record before markNeedsSync test');
     }
-    final beforeRev = before.state.stamp.revision;
+    final beforeRev = internalWalletRevisionNumbers(before.state.stamp)
+        .revision;
 
     // Make finish(needsSync: true) fail on initialized_schema while allowing markNeedsSync's UPDATE.
     final db = sqlite3.open(revisionStorePath(dir.path));
@@ -1221,10 +1227,14 @@ void main() {
     expect(receipt.txid, decoded.txid);
 
     final after = revisions.record(key);
-    expect(after?.intent, isNull);
-    expect(after?.state.lifecycle, WalletLifecycle.active);
-    expect(after?.needsSync, isTrue);
-    expect(after?.state.stamp.revision, beforeRev + 1);
+    if (after == null) fail('Expected revision record after broadcast');
+    expect(after.intent, isNull);
+    expect(after.state.lifecycle, WalletLifecycle.active);
+    expect(after.needsSync, isTrue);
+    expect(
+      internalWalletRevisionNumbers(after.state.stamp).revision,
+      beforeRev + 1,
+    );
     expect(revisions.protectedLocalBroadcasts(key, cutoffEpochSeconds: 0), {
       decoded.txid,
     });

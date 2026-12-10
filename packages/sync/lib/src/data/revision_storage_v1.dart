@@ -8,7 +8,7 @@ import '../domain/wallet_revision.dart';
 /// under writer admission; decoding never grants authorization.
 abstract final class WalletRevisionStorageV1 {
   static ({int generation, int revision}) encode(WalletRevision revision) =>
-      (generation: revision.generation, revision: revision.revision);
+      internalWalletRevisionNumbers(revision);
 
   static WalletRevision decode({
     required WalletKey key,
@@ -29,14 +29,15 @@ abstract final class WalletRevisionStorageV1 {
         'Revision must be non-negative',
       );
     }
-    return WalletRevision.internal(
+    return internalWalletRevision(
       key: key,
       generation: generation,
       revision: revision,
     );
   }
 
-  static int encodeLifecycle(WalletLifecycleToken token) => token.generation;
+  static int encodeLifecycle(WalletLifecycleToken token) =>
+      internalWalletLifecycleGeneration(token);
 
   static WalletLifecycleToken decodeLifecycle({
     required WalletKey key,
@@ -49,10 +50,12 @@ abstract final class WalletRevisionStorageV1 {
         'Generation must be non-negative',
       );
     }
-    return WalletLifecycleToken.internal(key: key, generation: generation);
+    return internalWalletLifecycleToken(key: key, generation: generation);
   }
 
   /// Canonical `'generation:revision'` string token for background queue storage.
-  static String token(WalletRevision revision) =>
-      '${revision.generation}:${revision.revision}';
+  static String token(WalletRevision revision) {
+    final numbers = internalWalletRevisionNumbers(revision);
+    return '${numbers.generation}:${numbers.revision}';
+  }
 }

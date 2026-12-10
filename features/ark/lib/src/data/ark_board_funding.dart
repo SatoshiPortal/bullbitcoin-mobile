@@ -234,8 +234,10 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
                 ),
               );
               confirmedTxid = tx.txid;
-              return;
+            } else {
+              unconfirmed = true;
             }
+            return;
           }
           if (_sync(
             await admission.hasUnconfirmedTransaction(binding.unsignedTxid),

@@ -230,6 +230,8 @@ void main() {
       runtime.wallet,
       _Inventory(),
       const ArkFundingSigningGuard(authority: null),
+      captureOwnership: runtime.capturePayjoinOwnership,
+      annotatePayjoin: runtime.annotatePayjoin,
     );
   });
 

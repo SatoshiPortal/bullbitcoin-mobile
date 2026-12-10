@@ -106,6 +106,20 @@ void main() {
           (_) async => Ok(wallet),
           opened.inventory,
           const ArkFundingSigningGuard(authority: null),
+          captureOwnership: (_) async => Ok((
+            revision: wallet.revision,
+            ownership: OwnershipIndex(
+              revision: wallet.revision,
+              scripts: const [],
+              outpoints: const [],
+            ),
+          )),
+          annotatePayjoin: (
+            requestedKey,
+            psbt, {
+            required expectedLifecycle,
+            catalogueIsCurrent,
+          }) => spender.annotate(requestedKey, expectedLifecycle, psbt),
         );
         final ownership = await adapter.captureOwnership(
           walletId: key.id,

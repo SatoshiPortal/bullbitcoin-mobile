@@ -25,7 +25,7 @@ WalletRevision testRevision({
   required WalletKey key,
   int generation = 0,
   int revision = 0,
-}) => WalletRevision.internal(
+}) => internalWalletRevision(
   key: key,
   generation: generation,
   revision: revision,
@@ -35,11 +35,7 @@ WalletRevision testRevision({
 WalletLifecycleToken testLifecycle({
   required WalletKey key,
   int generation = 0,
-}) => WalletRevision.internal(
-  key: key,
-  generation: generation,
-  revision: 0,
-).lifecycle;
+}) => internalWalletLifecycleToken(key: key, generation: generation);
 
 /// Native balance facts without an admitted freeze policy.
 WalletSnapshot testBalanceSnapshot(Balances balances) => WalletSnapshot(

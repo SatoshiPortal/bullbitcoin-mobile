@@ -175,8 +175,12 @@ final class ElectrumSync {
         switch (result) {
           case Ok(:final value):
             final recovered = _failures.remove(key) != null;
+            final revisionLabel = switch (value.revision) {
+              final rev? => '${internalWalletRevisionNumbers(rev).revision}',
+              null => 'unknown',
+            };
             log.fine(
-              'Electrum sync finished $context mode=${value.mode.name} recovered=$recovered revision=${value.revision?.revision ?? 'unknown'} incoming=${value.incomingTxids?.length ?? 'unknown'} elapsed_ms=${watch.elapsedMilliseconds} $connectionSummary $cacheSummary',
+              'Electrum sync finished $context mode=${value.mode.name} recovered=$recovered revision=$revisionLabel incoming=${value.incomingTxids?.length ?? 'unknown'} elapsed_ms=${watch.elapsedMilliseconds} $connectionSummary $cacheSummary',
             );
           case Err(:final failure):
             final previousFailure = _failures[key];

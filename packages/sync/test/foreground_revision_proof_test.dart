@@ -9,6 +9,8 @@ import 'package:secrets/storage.dart';
 import 'package:sync/inventory.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 import 'package:sync/write.dart';
@@ -260,7 +262,7 @@ void main() {
       );
       final state = ok(await proof.runtime.readRevision(visible));
       expect(state.stamp.key, visible);
-      expect(state.stamp.generation, 1);
+      expect(internalWalletRevisionNumbers(state.stamp).generation, 1);
       final stopping = proof.runtime.close();
       _expectFailure<SyncStorageFailure>(await stopping);
       expect(proof.runtime.close(), same(stopping));

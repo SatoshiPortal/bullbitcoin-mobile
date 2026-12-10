@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -10,6 +11,8 @@ import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/spend/native_spend.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision, internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
@@ -336,9 +339,9 @@ void main() {
       isNotEmpty,
     );
 
-    final staleRevision = WalletRevision.internal(
+    final staleRevision = internalWalletRevision(
       key: key,
-      generation: env.revision.generation + 1,
+      generation: internalWalletRevisionNumbers(env.revision).generation + 1,
       revision: 0,
     );
     expect(
@@ -498,13 +501,20 @@ void main() {
     final revisions = (stores.writer as NativeWalletWriterRepository).revisions;
     revisions.begin(liquid.key, WriteIntent.create);
     final gen1 = revisions.finish(liquid.key, initializedDescriptor: liquid);
-    final gen2 = revisions.record(liquid.key)!;
+    final gen2 = revisions.record(liquid.key);
+    if (gen2 == null) fail('Expected revision record for ${liquid.key}');
     revisions.begin(liquid.key, WriteIntent.delete);
     revisions.finish(liquid.key);
     revisions.begin(liquid.key, WriteIntent.create);
     final current = revisions.finish(liquid.key, initializedDescriptor: liquid);
-    expect(current.stamp.generation, greaterThan(gen1.stamp.generation));
-    expect(gen2.state.stamp.generation, gen1.stamp.generation);
+    expect(
+      internalWalletRevisionNumbers(current.stamp).generation,
+      greaterThan(internalWalletRevisionNumbers(gen1.stamp).generation),
+    );
+    expect(
+      internalWalletRevisionNumbers(gen2.state.stamp).generation,
+      internalWalletRevisionNumbers(gen1.stamp).generation,
+    );
 
     // Stale lifecycle is rejected before sending.
     final staleResult = await stores.spend.broadcast(
@@ -528,6 +538,70 @@ void main() {
     expect(receipt.txid, 'b' * 64);
     expect(receipt.durable, isFalse);
     expect(sent, hasLength(1));
+  });
+
+  test('WalletNativeRuntime snapshots mutable inputs synchronously before opening services', () async {
+    final env = await openFundedRuntime();
+    final key = descriptor.key;
+    final readyDir = Completer<String>();
+    final connections = FixtureConnections(const []);
+    final delayedRuntime = WalletNativeRuntime.open(
+      catalog: SingleWalletCatalog(descriptor),
+      reserved: NoReservedAddresses(),
+      inputReservations: env.reservations,
+      deleteCatalogEntry: (_) async => const Ok(null),
+      sync: ElectrumSync(
+        connections: connections,
+        documentsDirectory: () => readyDir.future,
+        readRevision: (_) async => throw StateError('unused'),
+      ),
+      documentsDirectory: () => readyDir.future,
+      freezes: env.freezes,
+      connections: connections,
+    );
+    addTearDown(delayedRuntime.close);
+
+    final foreignOutpoint = (txId: 'f' * 64, vout: 0);
+    final selectedValid = {env.coinA};
+    final validSelectionFuture = delayedRuntime.checkBitcoinSelection(
+      key,
+      selectedValid,
+    );
+    selectedValid.add(foreignOutpoint);
+
+    final selectedInvalid = {foreignOutpoint};
+    final invalidSelectionFuture = delayedRuntime.checkBitcoinSelection(
+      key,
+      selectedInvalid,
+    );
+    selectedInvalid.clear();
+
+    final recipientScript = Uint8List.fromList(env.foreignScript);
+    final recipientOutputScript = Uint8List.fromList(env.foreignScript);
+    final ownOutputScript = Uint8List.fromList(env.ownScript);
+    final outputs = [
+      (scriptPubkey: recipientOutputScript, valueSat: 25000),
+      (scriptPubkey: ownOutputScript, valueSat: 5000),
+    ];
+    final verifyFuture = delayedRuntime.verifyBitcoinPayinOutputs(
+      key,
+      recipientScript: recipientScript,
+      amountSat: 25000,
+      outputs: outputs,
+    );
+    recipientScript.fillRange(0, recipientScript.length, 0);
+    recipientOutputScript.fillRange(0, recipientOutputScript.length, 0);
+    ownOutputScript.fillRange(0, ownOutputScript.length, 0);
+    outputs.clear();
+
+    readyDir.complete(dir.path);
+
+    ok(await validSelectionFuture);
+    expect(
+      err(await invalidSelectionFuture),
+      isA<SyncNoSpendableInputsFailure>(),
+    );
+    expect(ok(await verifyFuture), isTrue);
   });
 }
 

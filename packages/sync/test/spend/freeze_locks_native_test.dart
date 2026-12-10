@@ -9,6 +9,8 @@ import 'package:sync/src/data/native_store_paths.dart' show writerLockPath;
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
@@ -447,12 +449,12 @@ void main() {
         .toSet();
     expect(
       (
-        after.revision,
+        internalWalletRevisionNumbers(after).revision,
         candidates.contains(big),
         candidates.contains(small),
         candidates.length,
       ),
-      (before.revision + 1, false, true, 1),
+      (internalWalletRevisionNumbers(before).revision + 1, false, true, 1),
     );
   });
 

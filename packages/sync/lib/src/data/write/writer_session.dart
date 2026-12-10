@@ -109,6 +109,9 @@ final class WriterSession {
     required bool existingOnly,
   }) async {
     final old = revisions.record(key);
+    if (existingOnly && old?.state.lifecycle == WalletLifecycle.deleted) {
+      throw const WriterRefusal(SyncNotFoundFailure());
+    }
     final descriptor = await this.descriptor(key);
     if (existingOnly ||
         (old != null && old.state.lifecycle == WalletLifecycle.active)) {
@@ -333,9 +336,10 @@ final class WriterSession {
             // Native work completed with an uncertain mutation: invalidate readers,
             // but never claim a successful sync or clear a prior repair barrier.
             final stamp = finish(key, syncFailed: true);
+            final numbers = internalWalletRevisionNumbers(stamp);
             diagnostics(
               WriterLogLevel.fine,
-              'Writer revision invalidated generation=${stamp.generation} revision=${stamp.revision} reason=${failure.logCode}',
+              'Writer revision invalidated generation=${numbers.generation} revision=${numbers.revision} reason=${failure.logCode}',
             );
           }
           refetchAllowed = stale;
@@ -475,6 +479,9 @@ final class WriterSession {
       }
       final value = await trace.run(operation);
       final stamp = revisions.record(key)?.state.stamp;
+      final stampNumbers = stamp == null
+          ? null
+          : internalWalletRevisionNumbers(stamp);
       final unchanged =
           value is WriterUnchanged ||
           (value is ReceiveAddressIssued &&
@@ -486,7 +493,7 @@ final class WriterSession {
             ? 'prepared'
             : unchanged
             ? 'unchanged'
-            : 'committed'} network=${key.network} generation=${stamp?.generation} revision=${stamp?.revision} duration_ms=${watch.elapsedMilliseconds}',
+            : 'committed'} network=${key.network} generation=${stampNumbers?.generation} revision=${stampNumbers?.revision} duration_ms=${watch.elapsedMilliseconds}',
       );
       return Ok(value);
     } on Exception catch (error) {
@@ -511,9 +518,10 @@ final class WriterSession {
   }) async {
     final record = revisions.record(key);
     if (record == null || record.intent == null) return;
+    final recordNumbers = internalWalletRevisionNumbers(record.state.stamp);
     diagnostics(
       WriterLogLevel.warning,
-      'Wallet writer reconciling interrupted intent=${record.intent?.name} network=${key.network} generation=${record.state.stamp.generation} revision=${record.state.stamp.revision}',
+      'Wallet writer reconciling interrupted intent=${record.intent?.name} network=${key.network} generation=${recordNumbers.generation} revision=${recordNumbers.revision}',
     );
     if (record.intent == WriteIntent.delete) {
       await sessions.delete(key);

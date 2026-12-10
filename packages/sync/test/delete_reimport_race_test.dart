@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -17,6 +18,8 @@ import 'package:sync/src/data/write/sync/prepared_sync_pass.dart';
 import 'package:sync/src/data/write/sync/sync_pass.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
@@ -80,8 +83,11 @@ void main() {
       SdkWriteSessions(dir.path),
       onDelete: (key) {
         final rec = revisions.record(key);
+        final gen = rec == null
+            ? null
+            : internalWalletRevisionNumbers(rec.state.stamp).generation;
         events.add(
-          'delete_called:${rec?.state.lifecycle.name}:${rec?.intent?.name}:${rec?.state.stamp.generation}',
+          'delete_called:${rec?.state.lifecycle.name}:${rec?.intent?.name}:$gen',
         );
       },
     );
@@ -94,7 +100,7 @@ void main() {
     );
 
     final created = ok(await session.create(descriptor.key));
-    final gen1 = created.revision.generation;
+    final gen1 = internalWalletRevisionNumbers(created.revision).generation;
     expect(
       revisions.record(descriptor.key)?.state.lifecycle,
       WalletLifecycle.active,
@@ -102,7 +108,10 @@ void main() {
 
     final deleted = ok(await session.delete(descriptor.key));
     expect(events, ['delete_called:deleted:delete:${gen1 + 1}']);
-    expect(deleted.revision.generation, gen1 + 1);
+    expect(
+      internalWalletRevisionNumbers(deleted.revision).generation,
+      gen1 + 1,
+    );
     expect(
       revisions.record(descriptor.key)?.state.lifecycle,
       WalletLifecycle.deleted,
@@ -118,10 +127,182 @@ void main() {
 
     // Re-importing increments generation monotonically past the tombstone.
     final reimported = ok(await session.create(descriptor.key));
-    expect(reimported.revision.generation, gen1 + 2);
+    expect(
+      internalWalletRevisionNumbers(reimported.revision).generation,
+      gen1 + 2,
+    );
     expect(
       revisions.record(descriptor.key)?.state.lifecycle,
       WalletLifecycle.active,
+    );
+  });
+
+  test('create(existingOnly: true) refuses deleted tombstone without altering it across reconcile and reimport', () async {
+    final revisions = RevisionStoreDatasource.openForeground(
+      revisionStorePath(dir.path),
+    );
+    addTearDown(revisions.close);
+    final reader = SqliteWalletRevisionReader(revisions);
+    addTearDown(reader.close);
+
+    final session = WriterSession.app(
+      documentsDirectory: dir.path,
+      revisions: revisions,
+      reader: reader,
+      sessions: SdkWriteSessions(dir.path),
+      catalog: SingleWalletCatalog(descriptor),
+    );
+
+    final created = ok(await session.create(descriptor.key));
+    final gen1 = internalWalletRevisionNumbers(created.revision).generation;
+
+    final deleted = ok(await session.delete(descriptor.key));
+    final deletedGen = internalWalletRevisionNumbers(deleted.revision)
+        .generation;
+    expect(deletedGen, gen1 + 1);
+    expect(
+      revisions.record(descriptor.key)?.state.lifecycle,
+      WalletLifecycle.deleted,
+    );
+
+    expect(
+      err(await session.create(descriptor.key, existingOnly: true)),
+      isA<SyncNotFoundFailure>(),
+    );
+    final afterFirstAdopt = revisions.record(descriptor.key);
+    if (afterFirstAdopt == null) fail('Expected deleted tombstone record');
+    expect(afterFirstAdopt.state.lifecycle, WalletLifecycle.deleted);
+    expect(afterFirstAdopt.intent, isNull);
+    expect(afterFirstAdopt.state.stamp, deleted.revision);
+    expect(
+      internalWalletRevisionNumbers(afterFirstAdopt.state.stamp).generation,
+      deletedGen,
+    );
+
+    // Simulate restart/reconcile with a fresh session and existingOnly: true.
+    await reader.close();
+    revisions.close();
+    final reopenedRevisions = RevisionStoreDatasource.openForeground(
+      revisionStorePath(dir.path),
+    );
+    addTearDown(reopenedRevisions.close);
+    final reopenedReader = SqliteWalletRevisionReader(reopenedRevisions);
+    addTearDown(reopenedReader.close);
+    final reopenedSession = WriterSession.app(
+      documentsDirectory: dir.path,
+      revisions: reopenedRevisions,
+      reader: reopenedReader,
+      sessions: SdkWriteSessions(dir.path),
+      catalog: SingleWalletCatalog(descriptor),
+    );
+
+    expect(
+      err(await reopenedSession.create(descriptor.key, existingOnly: true)),
+      isA<SyncNotFoundFailure>(),
+    );
+    final afterRestartAdopt = reopenedRevisions.record(descriptor.key);
+    if (afterRestartAdopt == null) {
+      fail('Expected deleted tombstone after restart');
+    }
+    expect(afterRestartAdopt.state.lifecycle, WalletLifecycle.deleted);
+    expect(afterRestartAdopt.intent, isNull);
+    expect(afterRestartAdopt.state.stamp, deleted.revision);
+
+    // Re-import (existingOnly: false) succeeds with a strictly higher
+    // generation and a distinct lifecycle token.
+    final reimported = ok(await reopenedSession.create(descriptor.key));
+    final reimportedGen = internalWalletRevisionNumbers(reimported.revision)
+        .generation;
+    expect(reimportedGen, greaterThan(deletedGen));
+    expect(reimported.revision.sameLifecycle(created.revision), isFalse);
+    expect(reimported.revision.sameLifecycle(deleted.revision), isFalse);
+    expect(
+      reopenedRevisions.record(descriptor.key)?.state.lifecycle,
+      WalletLifecycle.active,
+    );
+  });
+
+  test('delete waits for held WriterLock then writes tombstone before unlinking native files', () async {
+    final revisions = RevisionStoreDatasource.openForeground(
+      revisionStorePath(dir.path),
+    );
+    addTearDown(revisions.close);
+    final reader = SqliteWalletRevisionReader(revisions);
+    addTearDown(reader.close);
+
+    final events = <String>[];
+    final nativePath = nativeWalletStoragePath(dir.path, descriptor.key);
+    final spySessions = _SpyDeleteSessions(
+      SdkWriteSessions(dir.path),
+      onDelete: (key) {
+        final rec = revisions.record(key);
+        final gen = rec == null
+            ? null
+            : internalWalletRevisionNumbers(rec.state.stamp).generation;
+        final nativeStillExists =
+            FileSystemEntity.typeSync(nativePath) !=
+            FileSystemEntityType.notFound;
+        events.add(
+          'delete_called:${rec?.state.lifecycle.name}:${rec?.intent?.name}:$gen:exists=$nativeStillExists',
+        );
+      },
+    );
+    final session = WriterSession.app(
+      documentsDirectory: dir.path,
+      revisions: revisions,
+      reader: reader,
+      sessions: spySessions,
+      catalog: SingleWalletCatalog(descriptor),
+    );
+
+    final created = ok(await session.create(descriptor.key));
+    final gen1 = internalWalletRevisionNumbers(created.revision).generation;
+    expect(
+      FileSystemEntity.typeSync(nativePath),
+      isNot(FileSystemEntityType.notFound),
+    );
+
+    final pausedSync = _PausedSyncOperation();
+    final syncing = session.sync(descriptor.key, operation: pausedSync);
+    await pausedSync.entered.future;
+
+    var deleteSettled = false;
+    final deleting = session.delete(descriptor.key).then((result) {
+      deleteSettled = true;
+      return result;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    // Delete must block on the held WriterLock without touching the tombstone or files.
+    expect(deleteSettled, isFalse);
+    expect(events, isEmpty);
+    expect(
+      revisions.record(descriptor.key)?.state.lifecycle,
+      WalletLifecycle.pendingWrite,
+    );
+    expect(
+      FileSystemEntity.typeSync(nativePath),
+      isNot(FileSystemEntityType.notFound),
+    );
+
+    pausedSync.release.complete();
+    ok(await syncing);
+    final deleted = ok(await deleting);
+
+    expect(deleteSettled, isTrue);
+    expect(events, ['delete_called:deleted:delete:${gen1 + 1}:exists=true']);
+    expect(
+      internalWalletRevisionNumbers(deleted.revision).generation,
+      gen1 + 1,
+    );
+    expect(
+      revisions.record(descriptor.key)?.state.lifecycle,
+      WalletLifecycle.deleted,
+    );
+    expect(revisions.record(descriptor.key)?.intent, isNull);
+    expect(
+      FileSystemEntity.typeSync(nativePath),
+      FileSystemEntityType.notFound,
     );
   });
 
@@ -262,8 +443,8 @@ void main() {
     final reimported = ok(await stores.writer.create(key));
     expect(reimported.revision.sameLifecycle(staleRevision), isFalse);
     expect(
-      reimported.revision.generation,
-      greaterThan(staleRevision.generation),
+      internalWalletRevisionNumbers(reimported.revision).generation,
+      greaterThan(internalWalletRevisionNumbers(staleRevision).generation),
     );
 
     // 1. Stale PreparedSyncPass refuses commit under the new incarnation.
@@ -361,4 +542,19 @@ final class _DetachedCommitOp implements WriterDetachedSyncOperation {
     markMutation: () {},
     reportChanges: (_) {},
   )).result;
+}
+
+final class _PausedSyncOperation implements WriterSyncOperation {
+  final entered = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<Result<void, SyncFailure>> execute(
+    PublicWalletDescriptor descriptor, {
+    required int? issuedReceiveIndex,
+  }) async {
+    entered.complete();
+    await release.future;
+    return const Ok(null);
+  }
 }

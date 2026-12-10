@@ -162,7 +162,7 @@ final class RevisionStoreDatasource {
     final intent = row['intent'] as String?;
     return RevisionRecord(
       WalletRevisionState(
-        stamp: WalletRevision.internal(
+        stamp: internalWalletRevision(
           key: key,
           generation: row['generation'] as int,
           revision: row['revision'] as int,
@@ -254,7 +254,10 @@ final class RevisionStoreDatasource {
     if (old?.intent != null && intent != WriteIntent.delete) {
       throw StateError('Unreconciled write');
     }
-    final oldGeneration = old?.state.stamp.generation ?? 0;
+    final oldNumbers = old == null
+        ? null
+        : internalWalletRevisionNumbers(old.state.stamp);
+    final oldGeneration = oldNumbers?.generation ?? 0;
     final generation =
         oldGeneration +
         (intent == WriteIntent.delete ||
@@ -270,7 +273,7 @@ final class RevisionStoreDatasource {
       key.id,
       _network(key),
       generation,
-      old?.state.stamp.revision ?? 0,
+      oldNumbers?.revision ?? 0,
       lifecycle.name,
       intent.name,
       candidate,

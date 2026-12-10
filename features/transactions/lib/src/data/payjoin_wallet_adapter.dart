@@ -78,14 +78,14 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
       sync.SyncFailure
     >
   >
-  Function(WalletKey)?
+  Function(WalletKey)
   _captureOwnership;
   final Future<Result<String, sync.SyncFailure>> Function(
     WalletKey,
     String, {
     required sync.WalletRevision expectedLifecycle,
     bool Function()? catalogueIsCurrent,
-  })?
+  })
   _annotatePayjoin;
   final WalletCatalogueStamp? Function()? _readCatalogue;
 
@@ -94,8 +94,8 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     this._wallet,
     this._inventory,
     this._arkFundingGuard, {
-    this._captureOwnership,
-    this._annotatePayjoin,
+    required this._captureOwnership,
+    required this._annotatePayjoin,
     this._readCatalogue,
   });
 
@@ -198,24 +198,16 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     if (capture == null) {
       final handle = await _openWallet(key);
       annotation = await handle.tx.annotate(psbt);
-    } else if (_annotatePayjoin case final annotate?) {
+    } else {
       annotation = await _underCatalogue(
         capture.catalogue,
-        () => annotate(
+        () => _annotatePayjoin(
           key,
           psbt,
           expectedLifecycle: capture.revision,
           catalogueIsCurrent: () => _isCatalogueCurrent(capture.catalogue),
         ),
       );
-    } else {
-      annotation = await _underCatalogue(capture.catalogue, () async {
-        final handle = await _openWallet(key);
-        if (!handle.revision.sameLifecycle(capture.revision)) {
-          return const Err(sync.SyncNotFoundFailure());
-        }
-        return handle.tx.annotate(psbt);
-      });
     }
     final annotated = switch (annotation) {
       Ok(:final value) => value,
@@ -259,35 +251,17 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
   }) async {
     final key = WalletKey(id: walletId, network: network);
     final catalogue = _captureCatalogue();
-    if (_captureOwnership case final captureOwnership?) {
-      await _underCatalogue(catalogue, () => _loadMetadata(walletId, network));
-      final (:revision, :ownership) = _syncValue(
-        await _underCatalogue(
-          catalogue,
-          () => _retryBusyRead(() => captureOwnership(key)),
-        ),
-      );
-      return PayjoinWalletOwnership(
-        witness: _PayjoinWitness(revision, catalogue),
-        ownsScript: ownership.ownsScript,
-        ownsOutpoint: ownership.ownsOutpoint,
-      );
-    }
-    final handle = await _underCatalogue(catalogue, () async {
-      await _loadMetadata(walletId, network);
-      return _openWallet(key);
-    });
-    final revision = _syncValue(
-      await _underCatalogue(catalogue, () => _retryBusyRead(handle.load)),
+    await _underCatalogue(catalogue, () => _loadMetadata(walletId, network));
+    final (:revision, :ownership) = _syncValue(
+      await _underCatalogue(
+        catalogue,
+        () => _retryBusyRead(() => _captureOwnership(key)),
+      ),
     );
-    final snapshot = handle.snapshot;
-    if (snapshot == null) {
-      throw const PayjoinSpendBlockedException(busy: false);
-    }
     return PayjoinWalletOwnership(
       witness: _PayjoinWitness(revision, catalogue),
-      ownsScript: (script) => snapshot.ownsScript(script) ?? false,
-      ownsOutpoint: (outpoint) => snapshot.ownsOutpoint(outpoint) ?? false,
+      ownsScript: ownership.ownsScript,
+      ownsOutpoint: ownership.ownsOutpoint,
     );
   }
 

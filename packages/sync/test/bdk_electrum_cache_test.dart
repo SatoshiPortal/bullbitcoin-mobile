@@ -6,6 +6,8 @@ import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletLifecycleToken, internalWalletRevisionNumbers;
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 
 import 'support/connections.dart';
@@ -769,16 +771,22 @@ void main() {
               delta ? 1 : 0,
             );
             intervening = completed(await b.execute(descriptor));
-            expect(
-              intervening.revision?.revision,
-              basis.revision + (delta ? 1 : 0),
-            );
+            final interveningRev = switch (intervening.revision) {
+              final rev? => internalWalletRevisionNumbers(rev).revision,
+              null => null,
+            };
+            final basisRev = internalWalletRevisionNumbers(basis).revision;
+            expect(interveningRev, basisRev + (delta ? 1 : 0));
           } finally {
             await pause.resume();
             await staleResponse;
           }
           final result = completed(await staleResponse);
-          expect(result.revision?.revision, basis.revision + 1);
+          final resultRev = switch (result.revision) {
+            final rev? => internalWalletRevisionNumbers(rev).revision,
+            null => null,
+          };
+          expect(resultRev, internalWalletRevisionNumbers(basis).revision + 1);
           expect(
             (await fixture.requests()).counts['blockchain.headers.subscribe'],
             delta ? 3 : 2,
@@ -1702,7 +1710,10 @@ void main() {
           Err(:final failure) => fail('Unexpected ${failure.runtimeType}'),
         };
         expect(issued.index, index);
-        expect(issued.revision.revision, greaterThan(previous.revision));
+        expect(
+          internalWalletRevisionNumbers(issued.revision).revision,
+          greaterThan(internalWalletRevisionNumbers(previous).revision),
+        );
         expect(revisions.record(descriptor.key)?.issued, index);
         expect(revisions.record(descriptor.key)?.candidate, isNull);
         return issued.revision;
@@ -1897,9 +1908,13 @@ void main() {
         2,
       );
       final record = revisions.record(descriptor.key);
-      expect(record?.state.stamp.revision, before.revision + 2);
-      expect(record?.intent, isNull);
-      expect(record?.state.syncFailed, isFalse);
+      if (record == null) fail('Expected revision record');
+      expect(
+        internalWalletRevisionNumbers(record.state.stamp).revision,
+        internalWalletRevisionNumbers(before).revision + 2,
+      );
+      expect(record.intent, isNull);
+      expect(record.state.syncFailed, isFalse);
     });
 
     test('a failed detached fetch keeps its connection failure when receive moves the basis', () async {
@@ -1942,9 +1957,13 @@ void main() {
       try {
         final result = await syncing;
         final record = revisions.record(descriptor.key);
-        expect(record?.state.stamp.revision, before.revision + 1);
-        expect(record?.state.syncFailed, isFalse);
-        expect(record?.intent, isNull);
+        if (record == null) fail('Expected revision record');
+        expect(
+          internalWalletRevisionNumbers(record.state.stamp).revision,
+          internalWalletRevisionNumbers(before).revision + 1,
+        );
+        expect(record.state.syncFailed, isFalse);
+        expect(record.intent, isNull);
         expect(File(path).readAsBytesSync(), receivedStore);
         expect(
           (await fixture.requests()).counts['blockchain.headers.subscribe'],
@@ -2095,10 +2114,19 @@ void main() {
         await pause.resume();
       }
       final completion = completed(await syncing);
-      expect(afterBroadcast?.revision, before.revision + 1);
+      final afterBroadcastRev = afterBroadcast;
+      if (afterBroadcastRev == null) fail('Expected afterBroadcast revision');
       expect(
-        completion.revision?.revision,
-        greaterThanOrEqualTo(afterBroadcast!.revision),
+        internalWalletRevisionNumbers(afterBroadcastRev).revision,
+        internalWalletRevisionNumbers(before).revision + 1,
+      );
+      final completionRev = completion.revision;
+      if (completionRev == null) fail('Expected completion revision');
+      expect(
+        internalWalletRevisionNumbers(completionRev).revision,
+        greaterThanOrEqualTo(
+          internalWalletRevisionNumbers(afterBroadcastRev).revision,
+        ),
       );
       final reqs = await fixture.requests();
       expect(reqs.counts['blockchain.headers.subscribe'], 2);
@@ -2243,10 +2271,14 @@ void main() {
           final completion = completed(results[index]);
           final expected = prepares[index];
           final record = durable.record(lane.wallet.key);
-          expect(record?.state.stamp, completion.revision);
-          expect(record?.state.stamp.revision, expected.stamp.revision + 3);
-          expect(record?.issued, 3);
-          expect(record?.intent, isNull);
+          if (record == null) fail('Expected durable revision record');
+          expect(record.state.stamp, completion.revision);
+          expect(
+            internalWalletRevisionNumbers(record.state.stamp).revision,
+            internalWalletRevisionNumbers(expected.stamp).revision + 3,
+          );
+          expect(record.issued, 3);
+          expect(record.intent, isNull);
           expect(
             durable.protectedLocalBroadcasts(
               lane.wallet.key,
@@ -2556,7 +2588,12 @@ void main() {
         final phase = await fixture.load('S1-reorg-reconfirmed', 1);
         await fixture.requests();
         final after = completed(await sync.execute(descriptor, discover: true));
-        expect(after.revision?.revision, before.revision + 1);
+        final afterRev = after.revision;
+        if (afterRev == null) fail('Expected sync completion revision');
+        expect(
+          internalWalletRevisionNumbers(afterRev).revision,
+          internalWalletRevisionNumbers(before).revision + 1,
+        );
         expect(
           (await fixture.requests()).counts['blockchain.headers.subscribe'],
           2,
@@ -2596,9 +2633,11 @@ void main() {
           await pause.resume();
         }
         final completion = completed(await syncing);
+        final completionRev = completion.revision;
+        if (completionRev == null) fail('Expected completion revision');
         expect(
-          completion.revision?.revision,
-          before.revision + 1,
+          internalWalletRevisionNumbers(completionRev).revision,
+          internalWalletRevisionNumbers(before).revision + 1,
           reason: 'one persist with no rejected update or refetch',
         );
         final after = revisions.record(descriptor.key);
@@ -2663,13 +2702,19 @@ void main() {
               revisions.record(descriptor.key) ?? fail('Missing revision');
           if (refetchFails) {
             expect(await syncing, isA<Err<SyncCompletion, SyncFailure>>());
-            expect(after.state.stamp.revision, before.revision + 1);
+            expect(
+              internalWalletRevisionNumbers(after.state.stamp).revision,
+              internalWalletRevisionNumbers(before).revision + 1,
+            );
             expect(after.state.syncFailed, isTrue);
             expect(File(path).readAsBytesSync(), externallyCommitted);
           } else {
             final completion = completed(await syncing);
             expect(after.state.stamp, completion.revision);
-            expect(after.state.stamp.revision, before.revision + 2);
+            expect(
+              internalWalletRevisionNumbers(after.state.stamp).revision,
+              internalWalletRevisionNumbers(before).revision + 2,
+            );
             expect(after.state.syncFailed, isFalse);
           }
           expect(after.intent, isNull);
@@ -2932,7 +2977,7 @@ void main() {
                   validateDomain: false,
                 ),
                 false,
-                WalletLifecycleToken.internal(
+                internalWalletLifecycleToken(
                   key: descriptor.key,
                   generation: 0,
                 ),
@@ -3191,9 +3236,13 @@ void main() {
         }
         expect(connections.attempts, 1);
         final failed = revisions.record(descriptor.key);
-        expect(failed?.intent, isNull);
-        expect(failed?.state.syncFailed, isTrue);
-        expect(failed?.state.stamp.revision, before.revision + 1);
+        if (failed == null) fail('Expected failed revision record');
+        expect(failed.intent, isNull);
+        expect(failed.state.syncFailed, isTrue);
+        expect(
+          internalWalletRevisionNumbers(failed.state.stamp).revision,
+          internalWalletRevisionNumbers(before).revision + 1,
+        );
         expect(
           (await fixture.requests())
               .counts['blockchain.scripthash.get_history'],
@@ -3348,9 +3397,14 @@ void main() {
       await fixture.load('S5-incoming-older-revealed', 1);
       final changed = completed(await sync.execute(descriptor));
       expect(changed.mode, SyncMode.revealedScripts);
+      final changedRev = changed.revision;
+      final initialRev = initial.revision;
+      if (changedRev == null || initialRev == null) {
+        fail('Expected sync completion revisions');
+      }
       expect(
-        changed.revision?.revision,
-        greaterThan(initial.revision?.revision ?? 0),
+        internalWalletRevisionNumbers(changedRev).revision,
+        greaterThan(internalWalletRevisionNumbers(initialRev).revision),
       );
       final revisions = RevisionStoreDatasource.openForeground(
         revisionStorePath(dir.path),
@@ -3389,7 +3443,7 @@ void main() {
         ).read(descriptor.key) as Ok<WalletRevisionState, SyncFailure>).value;
         expect(state.lifecycle, WalletLifecycle.active);
         expect(state.initializedSchema, writerSchemaVersion);
-        expect(state.stamp.revision, 2);
+        expect(internalWalletRevisionNumbers(state.stamp).revision, 2);
       } finally {
         revisions.close();
       }
@@ -3719,8 +3773,12 @@ void main() {
               final after = revisions.record(descriptor.key);
               if (scenario == 'released') {
                 expect(result, isA<Ok<WriterOutcome, SyncFailure>>());
-                expect(after?.state.stamp.revision, before.revision + 1);
-                expect(after?.intent, isNull);
+                if (after == null) fail('Expected released revision record');
+                expect(
+                  internalWalletRevisionNumbers(after.state.stamp).revision,
+                  internalWalletRevisionNumbers(before).revision + 1,
+                );
+                expect(after.intent, isNull);
                 expect(intents, 1);
                 expect(persists, 1);
                 return;
@@ -3752,10 +3810,15 @@ void main() {
                 prepare: (_, record) async => record,
               );
               expect(recovered, isA<Ok<RevisionRecord, SyncFailure>>());
-              expect(revisions.record(descriptor.key)?.intent, isNull);
+              final recoveredRecord = revisions.record(descriptor.key);
+              if (recoveredRecord == null) {
+                fail('Expected recovered revision record');
+              }
+              expect(recoveredRecord.intent, isNull);
               expect(
-                revisions.record(descriptor.key)?.state.stamp.revision,
-                before.revision + 1,
+                internalWalletRevisionNumbers(recoveredRecord.state.stamp)
+                    .revision,
+                internalWalletRevisionNumbers(before).revision + 1,
               );
               expect(persists, 1);
             },
@@ -3764,8 +3827,10 @@ void main() {
 
         test('a failed native open marks syncFailed', () async {
           final before = completed(await sync.execute(descriptor));
+          final beforeRevision = before.revision;
+          if (beforeRevision == null) fail('Expected baseline revision');
           expect(
-            await stores.spend.check(descriptor.key, before.revision!),
+            await stores.spend.check(descriptor.key, beforeRevision),
             isA<Ok<void, SyncFailure>>(),
           );
           final revisions = RevisionStoreDatasource.openExisting(
@@ -3787,10 +3852,10 @@ void main() {
           final failed = revisions.record(descriptor.key);
           expect(failed?.intent, isNull);
           expect(failed?.state.lifecycle, WalletLifecycle.active);
-          expect(failed?.state.stamp, before.revision);
+          expect(failed?.state.stamp, beforeRevision);
           expect(failed?.state.syncFailed, isTrue);
           expect(
-            await stores.spend.check(descriptor.key, before.revision!),
+            await stores.spend.check(descriptor.key, beforeRevision),
             isA<Err<void, SyncFailure>>(),
           );
           expect(File(path).readAsStringSync(), corrupt);

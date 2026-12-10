@@ -420,7 +420,8 @@ final class SnapshotStore {
         }
         final pending = slot.coldPublication;
         if (pending == null ||
-            pending.lifecycle.generation < request.lifecycle.generation) {
+            internalWalletLifecycleGeneration(pending.lifecycle) <
+                internalWalletLifecycleGeneration(request.lifecycle)) {
           slot.coldPublication = _ColdPublication(
             request.catalogue,
             request.lifecycle,
@@ -832,14 +833,18 @@ final class SnapshotStore {
   void _invalidateLifecycle(_Slot slot, WalletRevisionState state) {
     final previous = slot.snapshot?.revision;
     final stamp = state.stamp;
+    final stampNumbers = internalWalletRevisionNumbers(stamp);
     final cold = slot.coldPublication;
     if (cold != null &&
         (state.lifecycle == WalletLifecycle.deleted ||
-            stamp.generation > cold.lifecycle.generation)) {
+            stampNumbers.generation >
+                internalWalletLifecycleGeneration(cold.lifecycle))) {
       slot.coldPublication = null;
     }
     final tracked = previous?.lifecycle ?? slot.publicationWake?.lifecycle;
-    if ((tracked != null && stamp.generation > tracked.generation) ||
+    if ((tracked != null &&
+            stampNumbers.generation >
+                internalWalletLifecycleGeneration(tracked)) ||
         (previous != null &&
             state.lifecycle == WalletLifecycle.deleted &&
             stamp.isAtOrAfter(previous))) {

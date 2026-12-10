@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sync/write.dart';
@@ -143,7 +145,7 @@ void main() {
         expect(
           (await stores.spend.check(
             key,
-            WalletRevision.internal(key: key, generation: 0, revision: 0),
+            internalWalletRevision(key: key, generation: 0, revision: 0),
           ) as Err).failure,
           isA<SyncSpendBlockedFailure>(),
         );
@@ -184,7 +186,7 @@ void main() {
       expect(
         (await stores.spend.check(
           key,
-          WalletRevision.internal(key: key, generation: 0, revision: 0),
+          internalWalletRevision(key: key, generation: 0, revision: 0),
         ) as Err).failure,
         isA<SyncSpendBlockedFailure>(),
       );

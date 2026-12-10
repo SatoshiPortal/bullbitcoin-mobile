@@ -11,6 +11,8 @@ import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 import 'package:sync/write.dart';
@@ -312,8 +314,10 @@ void main() {
         issued = await receive(created);
         expect(issued.index, newIndex);
         expect(issued.address, expected.confidential);
-        expect(issued.revision.generation, created.generation);
-        expect(issued.revision.revision, created.revision + 1);
+        final issuedNumbers = internalWalletRevisionNumbers(issued.revision);
+        final createdNumbers = internalWalletRevisionNumbers(created);
+        expect(issuedNumbers.generation, createdNumbers.generation);
+        expect(issuedNumbers.revision, createdNumbers.revision + 1);
         expectActive(issued.revision, issued: newIndex);
         expect(finished, isFalse);
 
@@ -330,8 +334,10 @@ void main() {
       final completion = _ok(await syncing);
       final committed = completion.revision ?? fail('Missing sync revision');
       expect(completion.mode, SyncMode.liquid);
-      expect(committed.generation, issued.revision.generation);
-      expect(committed.revision, issued.revision.revision + 1);
+      final committedNumbers = internalWalletRevisionNumbers(committed);
+      final issuedNumbers = internalWalletRevisionNumbers(issued.revision);
+      expect(committedNumbers.generation, issuedNumbers.generation);
+      expect(committedNumbers.revision, issuedNumbers.revision + 1);
       expectActive(committed, issued: newIndex);
       final scriptHash = _electrumScriptHash(expected.standard);
       expect(electrum.histories.map((scan) => scan.length), [40, 160]);
@@ -363,7 +369,11 @@ void main() {
       await pause.reached.timeout(_barrierTimeout);
       expectActive(created, issued: 0);
       final deleted = _ok(await writer.delete(descriptor.key)).revision;
-      expect(deleted.generation, created.generation + 1);
+      final deletedNumbers = internalWalletRevisionNumbers(deleted);
+      expect(
+        deletedNumbers.generation,
+        internalWalletRevisionNumbers(created).generation + 1,
+      );
       expect(record().state.lifecycle, WalletLifecycle.deleted);
       expect(Directory(nativeRoot()).existsSync(), isFalse);
 
@@ -371,7 +381,10 @@ void main() {
       final reservedGeneration = _ok(
         await writer.prepareReimport(descriptor.key),
       ).revision;
-      expect(reservedGeneration.generation, deleted.generation + 1);
+      expect(
+        internalWalletRevisionNumbers(reservedGeneration).generation,
+        deletedNumbers.generation + 1,
+      );
       // Use exactly the same descriptor and path. No descriptor or native
       // status difference can substitute for checking the app generation.
       catalog.descriptor = descriptor;
@@ -398,8 +411,10 @@ void main() {
     final completion = _ok(await sync.execute(descriptor));
     final synced =
         completion.revision ?? fail('Missing replacement sync revision');
-    expect(synced.generation, replacement.generation);
-    expect(synced.revision, replacement.revision + 1);
+    final syncedNumbers = internalWalletRevisionNumbers(synced);
+    final replacementNumbers = internalWalletRevisionNumbers(replacement);
+    expect(syncedNumbers.generation, replacementNumbers.generation);
+    expect(syncedNumbers.revision, replacementNumbers.revision + 1);
     expectActive(synced, issued: 0);
     expect(updateFiles(), isNotEmpty);
     final issued = await receive(synced);
@@ -446,8 +461,10 @@ void main() {
     }
     final recovered =
         _ok(await syncing).revision ?? fail('Missing recovery revision');
-    expect(recovered.generation, issued.revision.generation);
-    expect(recovered.revision, issued.revision.revision + 1);
+    final recoveredNumbers = internalWalletRevisionNumbers(recovered);
+    final issuedNumbers = internalWalletRevisionNumbers(issued.revision);
+    expect(recoveredNumbers.generation, issuedNumbers.generation);
+    expect(recoveredNumbers.revision, issuedNumbers.revision + 1);
     expectActive(recovered, issued: 1);
     expect(File(updateFiles().single).readAsBytesSync(), originalUpdate);
     expect(electrum.histories.map((scan) => scan.length), [40, 40, 40]);

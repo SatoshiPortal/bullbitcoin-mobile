@@ -300,9 +300,12 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
   Future<Result<void, SyncFailure>> checkBitcoinSelection(
     WalletKey key,
     Set<Outpoint> selected,
-  ) => _withScopedServices(
-    (services) => services.stores.spend.checkBitcoinSelection(key, selected),
-  );
+  ) {
+    final selection = Set<Outpoint>.unmodifiable(selected);
+    return _withScopedServices(
+      (services) => services.stores.spend.checkBitcoinSelection(key, selection),
+    );
+  }
 
   /// Verifies under short [WriterLock] that [outputs] pay [amountSat] to
   /// [recipientScript] and every non-recipient output script belongs to [key].
@@ -312,14 +315,26 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     required Uint8List recipientScript,
     required int amountSat,
     required List<({Uint8List scriptPubkey, int valueSat})> outputs,
-  }) => _withScopedServices(
-    (services) => services.stores.spend.verifyBitcoinPayinOutputs(
-      key,
-      recipientScript: recipientScript,
-      amountSat: amountSat,
-      outputs: outputs,
-    ),
-  );
+  }) {
+    final target = Uint8List.fromList(recipientScript);
+    final entries = List<({Uint8List scriptPubkey, int valueSat})>.unmodifiable(
+      [
+        for (final output in outputs)
+          (
+            scriptPubkey: Uint8List.fromList(output.scriptPubkey),
+            valueSat: output.valueSat,
+          ),
+      ],
+    );
+    return _withScopedServices(
+      (services) => services.stores.spend.verifyBitcoinPayinOutputs(
+        key,
+        recipientScript: target,
+        amountSat: amountSat,
+        outputs: entries,
+      ),
+    );
+  }
 
   /// Under short [WriterLock], verifies [expectedLifecycle] if given, checks
   /// that all [psbt] inputs belong to [key], and reports script ownership for
@@ -553,25 +568,28 @@ final class WalletNativeRuntime implements WalletNativeLifecycle {
     required Future<void> Function() persist,
     WalletRevision? expectedLifecycle,
     bool Function()? catalogueIsCurrent,
-  }) => _withScopedServices((services) async {
-    if (catalogueIsCurrent?.call() == false) {
-      return const Err(SyncClosedFailure());
-    }
-    if (expectedLifecycle != null && expectedLifecycle.key != key) {
-      return const Err(SyncNotFoundFailure());
-    }
-    if (_unavailable[key] case final failure?) {
-      return Err(failure);
-    }
-    return services.stores.spend.reservePayjoinInputs(
-      key,
-      inputs,
-      sessionId,
-      persist,
-      expectedLifecycle: expectedLifecycle,
-      catalogueIsCurrent: catalogueIsCurrent,
-    );
-  });
+  }) {
+    final reserved = Set<Outpoint>.unmodifiable(inputs);
+    return _withScopedServices((services) async {
+      if (catalogueIsCurrent?.call() == false) {
+        return const Err(SyncClosedFailure());
+      }
+      if (expectedLifecycle != null && expectedLifecycle.key != key) {
+        return const Err(SyncNotFoundFailure());
+      }
+      if (_unavailable[key] case final failure?) {
+        return Err(failure);
+      }
+      return services.stores.spend.reservePayjoinInputs(
+        key,
+        reserved,
+        sessionId,
+        persist,
+        expectedLifecycle: expectedLifecycle,
+        catalogueIsCurrent: catalogueIsCurrent,
+      );
+    });
+  }
 
   /// Privileged wallet composition must bind the exact same durable authority.
   bool usesFundingReservations(FundingReservationPort authority) =>

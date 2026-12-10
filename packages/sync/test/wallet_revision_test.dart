@@ -1,5 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show
+        internalWalletLifecycleGeneration,
+        internalWalletLifecycleToken,
+        internalWalletRevision,
+        internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/write.dart';
 
@@ -15,32 +21,32 @@ void main() {
     test(
       'equality and hashCode depend on key, network, generation, revision',
       () {
-        final r1 = WalletRevision.internal(
+        final r1 = internalWalletRevision(
           key: keyA,
           generation: 1,
           revision: 2,
         );
-        final r1Copy = WalletRevision.internal(
+        final r1Copy = internalWalletRevision(
           key: keyA,
           generation: 1,
           revision: 2,
         );
-        final r2 = WalletRevision.internal(
+        final r2 = internalWalletRevision(
           key: keyA,
           generation: 1,
           revision: 3,
         );
-        final g2 = WalletRevision.internal(
+        final g2 = internalWalletRevision(
           key: keyA,
           generation: 2,
           revision: 2,
         );
-        final otherNet = WalletRevision.internal(
+        final otherNet = internalWalletRevision(
           key: keyASameIdLiquid,
           generation: 1,
           revision: 2,
         );
-        final otherKey = WalletRevision.internal(
+        final otherKey = internalWalletRevision(
           key: keyB,
           generation: 1,
           revision: 2,
@@ -54,31 +60,39 @@ void main() {
         expect(r1, isNot(equals(otherKey)));
         expect(r1.diagnosticLabel, '1:2');
         expect(r1.toString(), contains('1:2'));
+        expect(internalWalletRevisionNumbers(r1), (generation: 1, revision: 2));
+        expect(internalWalletLifecycleGeneration(r1.lifecycle), 1);
+        final token = internalWalletLifecycleToken(key: keyA, generation: 1);
+        expect(token, equals(r1.lifecycle));
+        expect(
+          () => internalWalletLifecycleToken(key: keyA, generation: -1),
+          throwsArgumentError,
+        );
       },
     );
 
     test('sameLifecycle checks key and internal incarnation only', () {
-      final gen1Rev0 = WalletRevision.internal(
+      final gen1Rev0 = internalWalletRevision(
         key: keyA,
         generation: 1,
         revision: 0,
       );
-      final gen1Rev5 = WalletRevision.internal(
+      final gen1Rev5 = internalWalletRevision(
         key: keyA,
         generation: 1,
         revision: 5,
       );
-      final gen2Rev0 = WalletRevision.internal(
+      final gen2Rev0 = internalWalletRevision(
         key: keyA,
         generation: 2,
         revision: 0,
       );
-      final otherNet = WalletRevision.internal(
+      final otherNet = internalWalletRevision(
         key: keyASameIdLiquid,
         generation: 1,
         revision: 0,
       );
-      final otherKey = WalletRevision.internal(
+      final otherKey = internalWalletRevision(
         key: keyB,
         generation: 1,
         revision: 0,
@@ -96,22 +110,22 @@ void main() {
     });
 
     test('isAtOrAfter enforces sameLifecycle and sequence ordering', () {
-      final gen1Rev1 = WalletRevision.internal(
+      final gen1Rev1 = internalWalletRevision(
         key: keyA,
         generation: 1,
         revision: 1,
       );
-      final gen1Rev3 = WalletRevision.internal(
+      final gen1Rev3 = internalWalletRevision(
         key: keyA,
         generation: 1,
         revision: 3,
       );
-      final gen2Rev9 = WalletRevision.internal(
+      final gen2Rev9 = internalWalletRevision(
         key: keyA,
         generation: 2,
         revision: 9,
       );
-      final otherKeyRev0 = WalletRevision.internal(
+      final otherKeyRev0 = internalWalletRevision(
         key: keyB,
         generation: 1,
         revision: 0,
@@ -128,7 +142,7 @@ void main() {
 
   group('WalletRevisionStorageV1', () {
     test('round-trips WalletRevision, WalletLifecycleToken, and token', () {
-      final rev = WalletRevision.internal(
+      final rev = internalWalletRevision(
         key: keyA,
         generation: 4,
         revision: 17,

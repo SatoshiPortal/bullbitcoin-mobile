@@ -20,6 +20,8 @@ import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
 import 'package:sync/src/data/writer_diagnostics.dart';
 import 'package:sync/src/data/write/writer_session.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletLifecycleToken, internalWalletRevisionNumbers;
 
 final key = WalletKey(id: 'test', network: LiquidNetwork.testnet);
 final descriptor = LiquidWalletDescriptor(
@@ -420,7 +422,10 @@ void main() {
   test('headless retries syncFailed without reconciliation', () async {
     expect(await session.sync(key, operation: FailedSync(true)), isA<Err>());
     expect(store.record(key)?.state.syncFailed, isTrue);
-    final before = store.record(key)?.state.stamp.revision;
+    final beforeStamp = store.record(key)?.state.stamp;
+    final before = beforeStamp == null
+        ? null
+        : internalWalletRevisionNumbers(beforeStamp).revision;
     final opens = sessions.opens;
     var ran = false;
     expect(
@@ -434,7 +439,13 @@ void main() {
     expect(ran, isTrue);
     expect(sessions.opens, opens);
     expect(store.record(key)?.state.syncFailed, isFalse);
-    expect(store.record(key)?.state.stamp.revision, (before ?? -1) + 1);
+    final afterStamp = store.record(key)?.state.stamp;
+    expect(
+      afterStamp == null
+          ? null
+          : internalWalletRevisionNumbers(afterStamp).revision,
+      (before ?? -1) + 1,
+    );
   });
 
   test(
@@ -591,16 +602,23 @@ void main() {
         isA<WriterCommitted>(),
       );
       expect(store.record(key)?.state.syncFailed, isFalse);
+      final afterStamp = store.record(key)?.state.stamp;
       expect(
-        store.record(key)?.state.stamp.revision,
-        (before?.revision ?? 0) + 1,
+        afterStamp == null
+            ? null
+            : internalWalletRevisionNumbers(afterStamp).revision,
+        (before == null ? 0 : internalWalletRevisionNumbers(before).revision) +
+            1,
       );
     },
   );
 
   for (final mutated in [false, true]) {
     test('failed sync clears intent with mutation=$mutated', () async {
-      final before = store.record(key)?.state.stamp.revision;
+      final beforeStamp = store.record(key)?.state.stamp;
+      final before = beforeStamp == null
+          ? null
+          : internalWalletRevisionNumbers(beforeStamp).revision;
       expect(
         await session.sync(key, operation: FailedSync(mutated)),
         isA<Err>(),
@@ -609,7 +627,12 @@ void main() {
       expect(after?.intent, isNull);
       expect(after?.state.syncFailed, isTrue);
       expect(after?.state.lifecycle, WalletLifecycle.active);
-      expect(after?.state.stamp.revision, mutated ? (before ?? 0) + 1 : before);
+      expect(
+        after == null
+            ? null
+            : internalWalletRevisionNumbers(after.state.stamp).revision,
+        mutated ? (before ?? 0) + 1 : before,
+      );
       final lease = await writer.acquire(key);
       expect(lease, isA<Ok>());
       if (lease case Ok(:final value)) await value.release();
@@ -703,18 +726,30 @@ void main() {
     () async {
       sessions.beforeDelete = () {
         expect(store.record(key)?.state.lifecycle, WalletLifecycle.deleted);
-        expect(store.record(key)?.state.stamp.generation, 2);
+        final rec = store.record(key);
+        expect(
+          rec == null
+              ? null
+              : internalWalletRevisionNumbers(rec.state.stamp).generation,
+          2,
+        );
         expect(store.record(key)?.intent, WriteIntent.delete);
       };
       sessions.failDelete = true;
       expect(await writer.delete(key), isA<Err>());
       sessions.failDelete = false;
       expect(await writer.create(key), isA<Ok>());
-      expect(store.record(key)?.state.stamp.generation, 3);
+      final reimported = store.record(key);
+      expect(
+        reimported == null
+            ? null
+            : internalWalletRevisionNumbers(reimported.state.stamp).generation,
+        3,
+      );
       expect(
         await session.sync(
           key,
-          expectedLifecycle: WalletLifecycleToken.internal(
+          expectedLifecycle: internalWalletLifecycleToken(
             key: key,
             generation: 1,
           ),
@@ -730,8 +765,14 @@ void main() {
     store.begin(key, WriteIntent.repair);
     sessions.conflict = true;
     expect(await writer.delete(key), isA<Ok>());
-    expect(store.record(key)?.state.lifecycle, WalletLifecycle.deleted);
-    expect(store.record(key)?.state.stamp.generation, 2);
+    final rec = store.record(key);
+    expect(rec?.state.lifecycle, WalletLifecycle.deleted);
+    expect(
+      rec == null
+          ? null
+          : internalWalletRevisionNumbers(rec.state.stamp).generation,
+      2,
+    );
     expect(sessions.exists, isFalse);
   });
 
@@ -765,13 +806,22 @@ void main() {
       store.begin(key, WriteIntent.repair);
       store.finish(key, needsSync: true);
       store.begin(key, WriteIntent.sync);
-      final before = store.record(key)?.state.stamp.revision ?? 0;
+      final beforeStamp = store.record(key)?.state.stamp;
+      final before = beforeStamp == null
+          ? 0
+          : internalWalletRevisionNumbers(beforeStamp).revision;
       expect(await writer.acquire(key), isA<Err>());
       expect(store.record(key)?.intent, WriteIntent.sync);
       expect(await writer.receive(key), isA<Err>());
       expect(store.record(key)?.intent, isNull);
       expect(store.record(key)?.needsSync, isTrue);
-      expect(store.record(key)?.state.stamp.revision, before + 1);
+      final afterStamp = store.record(key)?.state.stamp;
+      expect(
+        afterStamp == null
+            ? null
+            : internalWalletRevisionNumbers(afterStamp).revision,
+        before + 1,
+      );
     },
   );
 

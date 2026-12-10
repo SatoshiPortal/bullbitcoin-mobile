@@ -11,7 +11,7 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart'
     show unlockedSessionAuthority, walletRegistrationForTesting;
 import 'package:sync/sync.dart' as sync;
-import 'package:sync/testing.dart' show testWallet;
+import 'package:sync/testing.dart' show testRevision, testWallet;
 import 'package:transactions/testing.dart';
 
 class _Metadata extends Mock implements WalletInventory {}
@@ -22,6 +22,21 @@ void main() {
   PayjoinWalletAdapter adapter({
     Future<Result<sync.Wallet, sync.SyncFailure>> Function(sync.WalletKey)?
     loadWallet,
+    Future<
+      Result<
+        ({sync.WalletRevision revision, sync.OwnershipIndex ownership}),
+        sync.SyncFailure
+      >
+    >
+    Function(sync.WalletKey)?
+    captureOwnership,
+    Future<Result<String, sync.SyncFailure>> Function(
+      sync.WalletKey,
+      String, {
+      required sync.WalletRevision expectedLifecycle,
+      bool Function()? catalogueIsCurrent,
+    })?
+    annotatePayjoin,
   }) => PayjoinWalletAdapter(
     Secrets(
       authority: unlockedSessionAuthority(),
@@ -30,6 +45,13 @@ void main() {
     loadWallet ?? (_) async => throw StateError('no wallet handle expected'),
     metadata,
     const ArkFundingSigningGuard(authority: null),
+    captureOwnership:
+        captureOwnership ??
+        (_) async => throw StateError('no ownership capture expected'),
+    annotatePayjoin:
+        annotatePayjoin ??
+        (_, _, {required expectedLifecycle, catalogueIsCurrent}) async =>
+            throw StateError('no payjoin annotation expected'),
   );
 
   Future<void> utxos(PayjoinWalletAdapter adapter) => adapter.spendableUtxos(
@@ -201,27 +223,21 @@ void main() {
         final script = Uint8List.fromList([0, 20, ...List.filled(20, 1)]);
         late FakeAsync time;
         final readTimes = <int>[];
-        var contend = false;
-        final handle = await testWallet(
-          key: key,
-          ownedScripts: [script],
-          ownedOutpoints: [outpoint],
-          frameFailure: () {
-            if (!contend) return null;
+        final revision = testRevision(key: key);
+        final expectedOwnership = sync.OwnershipIndex(
+          revision: revision,
+          scripts: [script],
+          outpoints: [outpoint],
+        );
+        var captures = 0;
+        final wallet = adapter(
+          captureOwnership: (requested) async {
+            expect(requested, key);
+            captures++;
             readTimes.add(time.elapsed.inMilliseconds);
             return recovers && readTimes.length == 5
-                ? null
-                : const sync.SyncBusyFailure();
-          },
-        );
-        expect(handle.snapshot?.ownsScript(script), isTrue);
-        contend = true;
-        var resolutions = 0;
-        final wallet = adapter(
-          loadWallet: (requested) async {
-            expect(requested, key);
-            resolutions++;
-            return Ok(handle);
+                ? Ok((revision: revision, ownership: expectedOwnership))
+                : const Err(sync.SyncBusyFailure());
           },
         );
         PayjoinWalletOwnership? ownership;
@@ -245,7 +261,7 @@ void main() {
           );
           async.elapse(const Duration(seconds: 10));
           expect(readTimes, [0, 250, 750, 1500, 2500]);
-          expect(resolutions, 1);
+          expect(captures, 5);
           expect(async.pendingTimers, isEmpty);
         });
         if (recovers) {
@@ -254,7 +270,6 @@ void main() {
           expect(ownership?.ownsOutpoint(outpoint), isTrue);
         } else {
           expect(ownership, isNull);
-          expect(handle.snapshot?.ownsScript(script), isTrue);
           expect(
             refusal,
             isA<PayjoinSpendBlockedException>().having(

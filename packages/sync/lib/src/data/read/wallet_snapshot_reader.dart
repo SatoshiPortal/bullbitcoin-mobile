@@ -361,9 +361,10 @@ final class WalletSnapshotReader {
       if (after case Ok(value: final next)
           when next.lifecycle == WalletLifecycle.active &&
               next.stamp == stamp) {
+        final stampNumbers = internalWalletRevisionNumbers(stamp);
         log.fine(
           'Wallet reader hydrated: network=${key.network} '
-          'generation=${stamp.generation} revision=${stamp.revision} '
+          'generation=${stampNumbers.generation} revision=${stampNumbers.revision} '
           'state=${next.syncFailed ? 'stale' : 'fresh'} reason=${next.syncFailed ? 'sync_failed' : 'none'} duration_ms=${timer.elapsedMilliseconds}',
         );
         if (trace != null && next.syncFailed) trace.read = LeaseRead.stale;

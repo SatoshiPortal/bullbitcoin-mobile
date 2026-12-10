@@ -10,24 +10,6 @@ final class WalletLifecycleToken {
 
   const WalletLifecycleToken._(this.key, this._generation);
 
-  @internal
-  factory WalletLifecycleToken.internal({
-    required WalletKey key,
-    required int generation,
-  }) {
-    if (generation < 0) {
-      throw ArgumentError.value(
-        generation,
-        'generation',
-        'Lifecycle generation must be non-negative',
-      );
-    }
-    return WalletLifecycleToken._(key, generation);
-  }
-
-  @internal
-  int get generation => _generation;
-
   String get diagnosticLabel => 'g$_generation';
 
   @override
@@ -50,24 +32,6 @@ final class WalletRevision {
   final int _revision;
 
   const WalletRevision._(this.key, this._generation, this._revision);
-
-  @internal
-  factory WalletRevision.internal({
-    required WalletKey key,
-    required int generation,
-    required int revision,
-  }) {
-    if (generation < 0 || revision < 0) {
-      throw ArgumentError('Generation and revision must be non-negative');
-    }
-    return WalletRevision._(key, generation, revision);
-  }
-
-  @internal
-  int get generation => _generation;
-
-  @internal
-  int get revision => _revision;
 
   /// The lifecycle/incarnation token of this revision.
   WalletLifecycleToken get lifecycle =>
@@ -97,6 +61,42 @@ final class WalletRevision {
   @override
   int get hashCode => Object.hash(key, _generation, _revision);
 }
+
+@internal
+WalletLifecycleToken internalWalletLifecycleToken({
+  required WalletKey key,
+  required int generation,
+}) {
+  if (generation < 0) {
+    throw ArgumentError.value(
+      generation,
+      'generation',
+      'Lifecycle generation must be non-negative',
+    );
+  }
+  return WalletLifecycleToken._(key, generation);
+}
+
+@internal
+int internalWalletLifecycleGeneration(WalletLifecycleToken token) =>
+    token._generation;
+
+@internal
+WalletRevision internalWalletRevision({
+  required WalletKey key,
+  required int generation,
+  required int revision,
+}) {
+  if (generation < 0 || revision < 0) {
+    throw ArgumentError('Generation and revision must be non-negative');
+  }
+  return WalletRevision._(key, generation, revision);
+}
+
+@internal
+({int generation, int revision}) internalWalletRevisionNumbers(
+  WalletRevision revision,
+) => (generation: revision._generation, revision: revision._revision);
 
 enum WalletLifecycle { active, pendingWrite, deleted }
 

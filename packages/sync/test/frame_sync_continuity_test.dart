@@ -23,6 +23,8 @@ import 'package:sync/src/data/write/native_write_session.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
@@ -766,8 +768,10 @@ void main() {
         final issued = valueOf(await runtime.receive(key, advance: true));
         fixture.revisions.state = valueOf(await stores.revisions.read(key));
         final committed = fixture.revisions.state.stamp;
-        expect(committed.generation, prior.generation);
-        expect(committed.revision, greaterThan(prior.revision));
+        final committedNumbers = internalWalletRevisionNumbers(committed);
+        final priorNumbers = internalWalletRevisionNumbers(prior);
+        expect(committedNumbers.generation, priorNumbers.generation);
+        expect(committedNumbers.revision, greaterThan(priorNumbers.revision));
         expect(issued.index, greaterThan(before.addresses.receiveIndex));
 
         final seen = <WalletSnapshot?>[];
@@ -1333,10 +1337,9 @@ void main() {
       expect(counted.hydrationRequests, attemptsBeforeRelease + 1);
       expect(revisionReader.reads, readsBeforeRelease + 1);
       final committed = valueOf(await stores.revisions.read(key)).stamp;
-      expect(
-        committed.revision,
-        earlyRelease ? initial.revision : greaterThan(initial.revision),
-      );
+      final committedRev = internalWalletRevisionNumbers(committed).revision;
+      final initialRev = internalWalletRevisionNumbers(initial).revision;
+      expect(committedRev, earlyRelease ? initialRev : greaterThan(initialRev));
       expect(projections.snapshotOf(key)?.revision, committed);
       expect(wallet.snapshot?.balances.totalSat, BigInt.from(54321));
       expect(wallet.snapshot?.addresses.receiveIndex, issued.index);
@@ -1356,8 +1359,12 @@ void main() {
       await fixture.projections.settlePublication(key);
       fixture.revisions.reimport();
       expect(
-        valueOf(await fixture.projections.revision(key)).generation,
-        greaterThan(fixture.wallet.revision.generation),
+        internalWalletRevisionNumbers(
+          valueOf(await fixture.projections.revision(key)),
+        ).generation,
+        greaterThan(
+          internalWalletRevisionNumbers(fixture.wallet.revision).generation,
+        ),
       );
       await lease.release();
       await fixture.projections.requestFrameRefresh(key);
@@ -1398,12 +1405,13 @@ void main() {
     );
     expect(snapshot?.addresses.receive.last.address, issued.address);
     expect(snapshot?.balances.totalSat, BigInt.from(54321));
+    final publishedRev = (await runtime.syncForTesting).snapshotStore
+        .snapshotOf(key)
+        ?.revision;
+    if (publishedRev == null) fail('Expected published snapshot revision');
     expect(
-      (await runtime.syncForTesting).snapshotStore
-          .snapshotOf(key)
-          ?.revision
-          .revision,
-      greaterThan(initial.revision),
+      internalWalletRevisionNumbers(publishedRev).revision,
+      greaterThan(internalWalletRevisionNumbers(initial).revision),
     );
   });
 
@@ -1492,7 +1500,10 @@ void main() {
         ]);
         fixture.revisions.state = valueOf(await stores.revisions.read(key));
         expect(fixture.revisions.state.stamp, next.stamp);
-        expect(next.stamp.revision, greaterThan(initial.revision));
+        expect(
+          internalWalletRevisionNumbers(next.stamp).revision,
+          greaterThan(internalWalletRevisionNumbers(initial).revision),
+        );
         expect(fixture.revisions.state.lifecycle, WalletLifecycle.active);
         expect(wallet.snapshot, isNull);
 
@@ -1634,7 +1645,10 @@ void main() {
   }) async {
     final stamp = await fund(key, fundNative);
     final wallet = valueOf(await runtime.wallet(key));
-    expect(wallet.revision.generation, stamp.generation);
+    expect(
+      internalWalletRevisionNumbers(wallet.revision).generation,
+      internalWalletRevisionNumbers(stamp).generation,
+    );
 
     final snapshotStore = (await runtime.syncForTesting).snapshotStore;
     // A complete frame is published from the funded native store first.
@@ -1968,7 +1982,10 @@ void main() {
 
       final next = valueOf(await stores.writer.receive(key, advance: true));
       await Future<void>.delayed(Duration.zero);
-      expect(next.revision.revision, greaterThan(stamp.revision));
+      expect(
+        internalWalletRevisionNumbers(next.revision).revision,
+        greaterThan(internalWalletRevisionNumbers(stamp).revision),
+      );
       expect(publicRevisions, [next.revision]);
     },
   );
@@ -2047,7 +2064,10 @@ void main() {
       try {
         valueOf(await runtime.resumeProvisioning());
         final observing = valueOf(await runtime.wallet(bitcoin.key));
-        expect(observing.revision.generation, wallet.revision.generation);
+        expect(
+          internalWalletRevisionNumbers(observing.revision).generation,
+          internalWalletRevisionNumbers(wallet.revision).generation,
+        );
         expect(
           await runtime.loadWalletFromCatalogue(wallet, catalogue),
           isA<Err<WalletRevision, SyncFailure>>().having(

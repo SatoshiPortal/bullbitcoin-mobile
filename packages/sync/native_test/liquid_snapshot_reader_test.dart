@@ -11,6 +11,8 @@ import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
 import 'package:sync/sync.dart';
 
 import '../test/read/wallet_snapshot_reader_test.dart'
@@ -173,7 +175,7 @@ void main() {
       // A corrupt update must never trigger the legacy delete/recreate path.
       await File('${store.path}/000000000000').writeAsString('corrupt update');
       revisions.state = WalletRevisionState(
-        stamp: WalletRevision.internal(key: key, generation: 0, revision: 1),
+        stamp: internalWalletRevision(key: key, generation: 0, revision: 1),
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );

@@ -1384,10 +1384,10 @@ void main() {
     final decodedPsbt = decodeBitcoinPsbt(psbt);
     ok(await begin('v1-never-prepared'));
     final request = ok(await store.readUnpreparedRequest('v1-never-prepared'));
-    expect(request, isNotNull);
+    if (request == null) fail('Expected unprepared request');
     ok(
       await store.closeNeverPrepared(
-        expected: request!,
+        expected: request,
         admittedRevision: stamp(generation: 1, revision: 4),
       ),
     );

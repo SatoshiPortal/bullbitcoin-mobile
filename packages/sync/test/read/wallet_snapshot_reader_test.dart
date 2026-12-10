@@ -21,6 +21,8 @@ import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -288,7 +290,7 @@ void main() {
         [isTrue, isTrue, isFalse],
       );
       revisions.state = WalletRevisionState(
-        stamp: WalletRevision.internal(
+        stamp: internalWalletRevision(
           key: descriptor.key,
           generation: 1,
           revision: 0,
@@ -384,7 +386,7 @@ void main() {
         descriptor,
       ) as Ok<WalletReadSnapshot<bdk.Wallet>, SyncFailure>;
       revisions.state = WalletRevisionState(
-        stamp: WalletRevision.internal(
+        stamp: internalWalletRevision(
           key: descriptor.key,
           generation: 0,
           revision: 1,
@@ -396,7 +398,7 @@ void main() {
       revisions.beforeRead = () {
         if (++reads == 2) {
           revisions.state = WalletRevisionState(
-            stamp: WalletRevision.internal(
+            stamp: internalWalletRevision(
               key: descriptor.key,
               generation: 0,
               revision: 2,
@@ -570,7 +572,7 @@ void main() {
     revisions.beforeRead = () {
       if (++reads == 2) {
         revisions.state = WalletRevisionState(
-          stamp: WalletRevision.internal(
+          stamp: internalWalletRevision(
             key: descriptor.key,
             generation: 1,
             revision: 0,
@@ -590,7 +592,7 @@ void main() {
     revisions.beforeRead = () {
       if (++reads == 2) {
         revisions.state = WalletRevisionState(
-          stamp: WalletRevision.internal(
+          stamp: internalWalletRevision(
             key: descriptor.key,
             generation: 1,
             revision: 0,
@@ -628,7 +630,7 @@ final class FakeRevisions implements WalletRevisionReaderPort {
   void Function()? beforeRead;
   FakeRevisions(WalletKey key)
     : state = WalletRevisionState(
-        stamp: WalletRevision.internal(key: key, generation: 0, revision: 0),
+        stamp: internalWalletRevision(key: key, generation: 0, revision: 0),
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );

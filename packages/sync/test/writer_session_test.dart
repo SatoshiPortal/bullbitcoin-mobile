@@ -11,6 +11,8 @@ import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletLifecycleToken, internalWalletRevisionNumbers;
 import 'package:sync/sync.dart' hide Sync;
 
 import 'native_wallet_writer_test.dart'
@@ -259,7 +261,10 @@ void main() {
       'staged detached apply after lease release (uncertain persist=$uncertainPersist)',
       () async {
         expect(await app().create(key), isA<Ok>());
-        final before = store.record(key)?.state.stamp.revision;
+        final beforeStamp = store.record(key)?.state.stamp;
+        final before = beforeStamp == null
+            ? null
+            : internalWalletRevisionNumbers(beforeStamp).revision;
         expect(before, isNotNull);
         final verdict = await worker().commitDetached(
           key,
@@ -268,6 +273,10 @@ void main() {
         );
         expect(await _admittedElsewhere(dir.path, key), isTrue);
         final record = store.record(key);
+        final recordRev = switch (record?.state.stamp) {
+          final stamp? => internalWalletRevisionNumbers(stamp).revision,
+          null => null,
+        };
         if (uncertainPersist) {
           expect(
             verdict,
@@ -278,14 +287,11 @@ void main() {
             ),
           );
           expect(record?.intent, WriteIntent.sync);
-          expect(record?.state.stamp.revision, before);
+          expect(recordRev, before);
         } else {
           expect(verdict, isA<DetachedSyncRefetchAllowed>());
           expect(record?.intent, isNull);
-          expect(
-            record?.state.stamp.revision,
-            (before ?? fail('Missing revision')) + 1,
-          );
+          expect(recordRev, (before ?? fail('Missing revision')) + 1);
           expect(record?.state.syncFailed, isTrue);
         }
       },
@@ -307,7 +313,7 @@ void main() {
     expect(
       await traced().sync(
         key,
-        expectedLifecycle: WalletLifecycleToken.internal(
+        expectedLifecycle: internalWalletLifecycleToken(
           key: key,
           generation: 1,
         ),

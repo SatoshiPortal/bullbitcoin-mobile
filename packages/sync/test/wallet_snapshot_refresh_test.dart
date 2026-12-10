@@ -10,6 +10,8 @@ import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/snapshot_loader.dart';
 import 'package:sync/src/data/snapshot_store.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -328,7 +330,10 @@ void main() {
       final first = fixture.stampOf(key);
       final second = fixture.commitSync();
       fixture.store.begin(key, WriteIntent.sync);
-      expect(second.revision, greaterThan(first.revision));
+      expect(
+        internalWalletRevisionNumbers(second).revision,
+        greaterThan(internalWalletRevisionNumbers(first).revision),
+      );
 
       expect(
         await wallet.load(),
@@ -403,15 +408,14 @@ void main() {
     await fixture.fund();
     final beforeSnapshot = wallet.snapshot;
     final beforeStamp = fixture.stampOf(key);
+    final beforeRev = internalWalletRevisionNumbers(beforeStamp).revision;
     expect(fixture.projections.isStale(key), isFalse);
-    expect(
-      beforeSnapshot?.balances.totalSat,
-      BigInt.from(beforeStamp.revision),
-    );
+    expect(beforeSnapshot?.balances.totalSat, BigInt.from(beforeRev));
 
     final committed = fixture.commitSync();
+    final committedRev = internalWalletRevisionNumbers(committed).revision;
     expect(committed, isNot(beforeStamp));
-    expect(committed.revision, beforeStamp.revision + 1);
+    expect(committedRev, beforeRev + 1);
     expect(wallet.snapshot, same(beforeSnapshot));
 
     await _requestFrameRefresh(fixture.projections, key);
@@ -419,7 +423,7 @@ void main() {
     final after = wallet.snapshot;
     expect(fixture.projections.isStale(key), isFalse);
     expect(fixture.projections.snapshotOf(key)?.revision, committed);
-    expect(after?.balances.totalSat, BigInt.from(committed.revision));
+    expect(after?.balances.totalSat, BigInt.from(committedRev));
     expect(after, isNot(same(beforeSnapshot)));
     expect(fixture.projections.snapshotOf(key)?.revision, committed);
     expect(fixture.source.maps(key), 2);
@@ -702,7 +706,8 @@ final class _RecordSource implements CatalogueSnapshotSource {
   ) async => Ok(_address(keychain, index));
 
   static WalletSnapshotData _map(WalletRevision stamp) {
-    final total = BigInt.from(stamp.revision);
+    final revisionNumber = internalWalletRevisionNumbers(stamp).revision;
+    final total = BigInt.from(revisionNumber);
     return WalletSnapshotData(
       revision: stamp,
       balances: Balances(
@@ -714,7 +719,7 @@ final class _RecordSource implements CatalogueSnapshotSource {
         totalSat: total,
       ),
       coins: CoinList(const []),
-      transactions: ChainTransactionList([_transaction(stamp.revision)]),
+      transactions: ChainTransactionList([_transaction(revisionNumber)]),
       addresses: AddressBook(
         receiveIndex: 0,
         changeIndex: -1,
@@ -724,7 +729,7 @@ final class _RecordSource implements CatalogueSnapshotSource {
       ownership: OwnershipIndex(
         revision: stamp,
         scripts: [
-          Uint8List.fromList([stamp.revision]),
+          Uint8List.fromList([revisionNumber]),
         ],
         outpoints: const [],
       ),

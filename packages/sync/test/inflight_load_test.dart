@@ -7,6 +7,8 @@ import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/snapshot_store.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/src/public/sync.dart'
     show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';
@@ -141,13 +143,18 @@ void main() {
       );
       addTearDown(cold.close);
       final reader = walletOver(cold, revisions.state.stamp);
-      final obsolete = BigInt.from(revisions.state.stamp.revision);
+      final obsolete = BigInt.from(
+        internalWalletRevisionNumbers(revisions.state.stamp).revision,
+      );
       final emitted = <BigInt?>[];
       final latest = Completer<void>();
       final subscription = reader.snapshots.listen((value) {
         final total = value?.balances.totalSat;
         emitted.add(total);
-        if (total == BigInt.from(revisions.state.stamp.revision) &&
+        if (total ==
+                BigInt.from(
+                  internalWalletRevisionNumbers(revisions.state.stamp).revision,
+                ) &&
             total != obsolete &&
             !latest.isCompleted) {
           latest.complete();
