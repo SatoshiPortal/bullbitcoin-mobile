@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_app.dart';
 import 'package:atlas/atlas_entries.g.dart';
+import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/viewer/atlas_entry_cards.dart';
 import 'package:atlas/viewer/atlas_entry_list.dart';
 import 'package:atlas/viewer/atlas_flow_rail.dart';
@@ -173,19 +174,30 @@ void main() {
   testWidgets('an excluded entry shows its note instead of the placeholder', (
     tester,
   ) async {
-    await pumpViewer(tester);
-    // Whatever is still excluded: the manifest decides, so this test cannot
-    // rot when a route stops being excluded.
-    final excluded = atlasEntries.firstWhere(
-      (entry) => entry.status == 'excluded',
-      orElse: () => throw StateError('no excluded entry left to inspect'),
+    // No manifest entry is excluded any more, and a future one may be: the
+    // decision lives in the card, so the card is what this test mounts.
+    const entry = AtlasEntry(
+      id: 'synthetic-excluded',
+      flow: 'settings',
+      title: 'Synthetic excluded route',
+      kind: 'route',
+      source: 'synthetic',
+      status: 'excluded',
+      note: 'Resolves a stored model the atlas cannot hand a frame.',
     );
-    await tester.enterText(find.byType(TextField), excluded.id);
-    await tester.pump();
-    await tester.tap(find.text(excluded.title));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        home: Scaffold(body: AtlasExcludedCard(entry: entry)),
+      ),
+    );
     await tester.pump();
 
     expect(find.text('Excluded from the atlas'), findsOneWidget);
+    expect(
+      find.text('Resolves a stored model the atlas cannot hand a frame.'),
+      findsWidgets,
+    );
     expect(
       find.text('Preview pending — this entry has no frame yet.'),
       findsNothing,
