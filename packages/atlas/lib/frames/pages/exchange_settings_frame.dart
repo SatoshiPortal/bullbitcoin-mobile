@@ -22,7 +22,11 @@ class ExchangeSettingsFrame extends StatelessWidget {
           label: 'Account Information',
           onTap: () => AtlasLink.open(context, 'exchange-account-info'),
         ),
-        (icon: Icons.security, label: 'Security Settings', onTap: () {}),
+        (
+          icon: Icons.security,
+          label: 'Security Settings',
+          onTap: () => AtlasLink.open(context, 'exchange-security'),
+        ),
         (icon: Icons.people, label: 'Recipients', onTap: () {}),
         (icon: Icons.history, label: 'Transactions', onTap: () {}),
         (

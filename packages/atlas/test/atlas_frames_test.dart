@@ -10,7 +10,8 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullReceiveSendButtons;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullFadingLinearProgress, BullReceiveSendButtons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -195,8 +196,10 @@ void main() {
     'exchange-auth': ExchangeAuthView,
     'exchange-dashboard': ExchangeDashboardView,
     'exchange-default-wallets': ExchangeDefaultWalletsView,
+    'exchange-kyc': ExchangeKycView,
     'exchange-landing': ExchangeLandingView,
     'exchange-referrals': ExchangeReferralsView,
+    'exchange-security': ExchangeSecurityView,
     'exchange-settings': ExchangeSettingsView,
     'exchange-statistics': ExchangeStatisticsView,
     'backup-settings': BackupSettingsView,
@@ -207,6 +210,7 @@ void main() {
     'tools-labels': LabelsView,
     'tools-map': MerchantMapView,
     'tools-price-history': PriceHistoryView,
+    'tools-views': ViewsView,
     'start-onboarding': OnboardingSplashView,
     'start-physical-recovery': OnboardingPhysicalRecoveryView,
     'start-recover-options': OnboardingRecoverOptionsView,
@@ -228,6 +232,7 @@ void main() {
     'backup-data-backup': '/settings/backup-settings/data-backup',
     'backup-recoverbull': '/recoverbull-flows',
     'signers-show-psbt': '/show-psbt',
+    'tools-views': '/views',
   };
 
   for (final MapEntry(key: id, value: build) in atlasPageFrames.entries) {
@@ -1453,6 +1458,7 @@ void main() {
     'App Settings': 'exchange-app-settings',
     'Default Bitcoin Wallets': 'exchange-default-wallets',
     'Referrals': 'exchange-referrals',
+    'Security Settings': 'exchange-security',
     'Statistics': 'exchange-statistics',
   };
   for (final MapEntry(key: label, value: id) in exchangeSettingsLinks.entries) {
@@ -1468,6 +1474,33 @@ void main() {
       expect(_location(tester), entry.path);
     });
   }
+
+  testWidgets('KYC previews loading, failure and the host-only slot', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-kyc');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final failure = find.text('Could not load verification. Tap to retry.');
+    expect(failure, findsOneWidget);
+    await tester.tap(failure);
+    await tester.pump();
+    expect(failure, findsNothing);
+    final progress = find.byType(BullFadingLinearProgress);
+    expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
+
+    await tester.tap(find.text('Loading'));
+    // Indeterminate progress keeps scheduling frames while the menu opens.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Host webview slot').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isFalse);
+    expect(
+      find.text('Host webview slot: external page not rendered'),
+      findsOneWidget,
+    );
+    expect(_location(tester), entry.path);
+  });
 
   testWidgets('exchange dashboard reaches auth through settings and access', (
     tester,

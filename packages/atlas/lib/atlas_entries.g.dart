@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '02644af8f90388a7c66cc3ba33de6781fde9705e72013f42cabe486f0a8974d6';
+    '0ed840ac9b78568513cfa4aff293ddd42312d3d6d3025d70e1dc6ac5b65ec832';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -539,8 +539,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'views',
     path: '/views',
     source: 'features/views/lib/src/views_feature.dart:51',
-    status: 'placeholder',
-    note: 'With multiViewSupported false (the default, including release builds), ViewsFeature registers no /views route and its switcher renders SizedBox.shrink(). ViewsScreen is only mounted in builds with BULL_MULTI_VIEW=true.',
+    status: 'covered',
+    note: 'The route is only registered in multi-view builds (BULL_MULTI_VIEW=true).',
   ),
   AtlasEntry(
     id: 'settings-electrum',
@@ -1067,9 +1067,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'exchangeKyc',
     path: '/exchange/kyc',
     source: 'features/bull_exchange/lib/src/bull_exchange_feature.dart:272',
-    status: 'excluded',
-    note:
-        'Host-supplied webview (ExchangeKycHost): it cannot render off-device.',
+    status: 'covered',
+    note: 'Shows the native loading and failure states and labels the host webview slot. The external page itself is not rendered: it requires a platform webview.',
   ),
   AtlasEntry(
     id: 'exchange-landing',
@@ -1207,8 +1206,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'security',
     path: '/settings/exchange-security',
     source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:127',
-    status: 'excluded',
-    note: 'Webview of the account security page: it cannot render off-device.',
+    status: 'covered',
+    note: 'The native security screen is shown; the webview it opens cannot be rendered off-device.',
   ),
   AtlasEntry(
     id: 'exchange-settings',

@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, BullInfoCard, BullThemeX;
+import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
@@ -202,31 +201,16 @@ class _ExchangeKycScreenState extends State<ExchangeKycScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BullFadingLinearProgress(trigger: _isLoadingConfiguration),
-          Expanded(
-            child: switch ((_isLoadingConfiguration, _configurationFailure)) {
-              (true, _) => const SizedBox.shrink(),
-              (false, final failure?) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CloseButton(onPressed: context.pop),
-                  BullInfoCard(
-                    description: widget.host.failureMessage(context, failure),
-                    tagColor: context.bull.error,
-                    bgColor: context.bull.errorContainer,
-                    onTap: _retry,
-                  ),
-                ],
-              ),
-              (false, null) => WebViewWidget(controller: _controller),
-            },
-          ),
-        ],
+    return switch ((_isLoadingConfiguration, _configurationFailure)) {
+      (true, _) => const ExchangeKycView.loading(),
+      (false, final failure?) => ExchangeKycView.failure(
+        message: widget.host.failureMessage(context, failure),
+        onClose: context.pop,
+        onRetry: _retry,
       ),
-    );
+      (false, null) => ExchangeKycView.ready(
+        body: WebViewWidget(controller: _controller),
+      ),
+    };
   }
 }

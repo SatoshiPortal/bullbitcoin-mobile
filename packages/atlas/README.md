@@ -50,8 +50,8 @@ is how the manifest surfaced the unused legacy `walletDetailRoute` in
 | `name` | The resolved `name:` argument, `null` when the constructor declares none (Ark host routes) or for shells. |
 | `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`. |
 | `source` | `file:line` of the constructor. Informational: matching uses `name`/`path` (routes) or file and order (shells), so a shifted line does not fail the check. |
-| `status` | `covered` (a self-contained screen), `placeholder` (redirect-first, conditionally mounted, or a flow shell), `excluded` (cannot be presented; a `note` is then required). |
-| `note` | Why an entry is a placeholder or excluded, or what a shell hosts. |
+| `status` | `covered` (a screen with a frame or linked preview), `placeholder` (an entry not yet presented, such as a flow shell), `excluded` (cannot be presented; a `note` is then required). |
+| `note` | The limits of a preview, why an entry is a placeholder or excluded, or what a shell hosts. |
 
 Entries are ordered by `flow` (in the order above), then by `path`. The check
 enforces it.
@@ -107,14 +107,11 @@ them, and the guard neither knows nor checks them:
 Routes that *are* listed but marked `excluded` or `placeholder` because a
 viewer could not frame them:
 
-- **Exchange webviews** — `/settings/exchange-security` and `/exchange/kyc`
-  render host-supplied web content (`_SecurityWebViewScreen`,
-  `ExchangeKycHost`) and cannot render off-device.
 - **Signers** — `/ledger-*` and `/bitbox-*` drive a paired hardware device; no
   design exists and there is nothing to frame without hardware.
-- **Flow shells and conditional routes** — the exchange flow routes, `views`,
-  `data-backup`, `recoverbull-flows`, `show-psbt` and the
-  host-supplied support chat are listed as `placeholder` with the reason.
+- **Flow shells and host-dependent routes** — some exchange flow routes and the host-supplied support chat are listed as `placeholder` with the reason.
+
+The atlas covers the native `/settings/exchange-security` screen and the loading and failure states of `/exchange/kyc`. It does not load either external web page. It also covers `/views` even though the app registers the route only in builds with `BULL_MULTI_VIEW=true`.
 
 The Ark host frames use fixture observations for an admitted Regtest profile. The app still enforces profile and route admission. In particular, `/ark/claim-recovery` frames the unavailable screen the mounted route actually serves, not the separate signed-claim recovery builder.
 

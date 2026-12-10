@@ -20,8 +20,10 @@ import 'package:atlas/frames/pages/exchange_app_settings_frame.dart';
 import 'package:atlas/frames/pages/exchange_auth_frame.dart';
 import 'package:atlas/frames/pages/exchange_dashboard_frame.dart';
 import 'package:atlas/frames/pages/exchange_default_wallets_frame.dart';
+import 'package:atlas/frames/pages/exchange_kyc_frame.dart';
 import 'package:atlas/frames/pages/exchange_landing_frame.dart';
 import 'package:atlas/frames/pages/exchange_referrals_frame.dart';
+import 'package:atlas/frames/pages/exchange_security_frame.dart';
 import 'package:atlas/frames/pages/exchange_settings_frame.dart';
 import 'package:atlas/frames/pages/exchange_statistics_frame.dart';
 import 'package:atlas/frames/pages/import_hardware_frame.dart';
@@ -80,6 +82,7 @@ import 'package:atlas/frames/pages/tools_fee_source_frame.dart';
 import 'package:atlas/frames/pages/tools_labels_frame.dart';
 import 'package:atlas/frames/pages/tools_map_frame.dart';
 import 'package:atlas/frames/pages/tools_price_history_frame.dart';
+import 'package:atlas/frames/pages/tools_views_frame.dart';
 import 'package:atlas/frames/pages/transaction_history_frame.dart';
 import 'package:atlas/frames/pages/wallet_detail_frame.dart';
 import 'package:atlas/frames/pages/wallet_home_frame.dart';
@@ -180,8 +183,10 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'exchange-dashboard': (entry) => ExchangeDashboardFrame(entry: entry),
   'exchange-default-wallets': (entry) =>
       ExchangeDefaultWalletsFrame(entry: entry),
+  'exchange-kyc': (entry) => ExchangeKycFrame(entry: entry),
   'exchange-landing': (entry) => ExchangeLandingFrame(entry: entry),
   'exchange-referrals': (entry) => ExchangeReferralsFrame(entry: entry),
+  'exchange-security': (entry) => ExchangeSecurityFrame(entry: entry),
   'exchange-settings': (entry) => ExchangeSettingsFrame(entry: entry),
   'exchange-statistics': (entry) => ExchangeStatisticsFrame(entry: entry),
   'backup-settings': (entry) => BackupSettingsFrame(entry: entry),
@@ -194,6 +199,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'tools-labels': (entry) => ToolsLabelsFrame(entry: entry),
   'tools-map': (entry) => ToolsMapFrame(entry: entry),
   'tools-price-history': (entry) => ToolsPriceHistoryFrame(entry: entry),
+  'tools-views': (entry) => ToolsViewsFrame(entry: entry),
   'start-onboarding': (entry) => OnboardingStartFrame(entry: entry),
   'start-physical-recovery': (entry) =>
       OnboardingPhysicalRecoveryFrame(entry: entry),

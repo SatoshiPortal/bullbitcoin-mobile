@@ -152,9 +152,11 @@ export 'pages/exchange/exchange_dashboard_view.dart'
     show ExchangeDashboardTopView, ExchangeDashboardView;
 export 'pages/exchange/exchange_default_wallets_view.dart'
     show ExchangeDefaultWalletsEditorView, ExchangeDefaultWalletsView;
+export 'pages/exchange/exchange_kyc_view.dart' show ExchangeKycView;
 export 'pages/exchange/exchange_landing_view.dart'
     show ExchangeLandingData, ExchangeLandingView;
 export 'pages/exchange/exchange_referrals_view.dart' show ExchangeReferralsView;
+export 'pages/exchange/exchange_security_view.dart' show ExchangeSecurityView;
 export 'pages/exchange/exchange_settings_view.dart'
     show ExchangeSettingsEntry, ExchangeSettingsView;
 export 'pages/exchange/exchange_statistics_view.dart'
@@ -289,3 +291,5 @@ export 'pages/transactions/transaction_history_view.dart'
         TransactionHistoryRowData,
         TransactionHistoryStatusData,
         TransactionHistoryView;
+export 'pages/views/views_view.dart'
+    show ViewsBackgroundData, ViewsCopy, ViewsRowData, ViewsView;

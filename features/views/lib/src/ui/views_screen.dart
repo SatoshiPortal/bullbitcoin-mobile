@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:secrets/storage.dart' show ViewSummary;
@@ -17,62 +18,53 @@ final class ViewsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = ViewsLocalizations.of(context);
-    return BullScaffold(
-      appBar: AppBar(
-        backgroundColor: context.bull.background,
-        foregroundColor: context.bull.onSurface,
-        surfaceTintColor: context.bull.background,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: const Icon(Icons.arrow_back),
-          onPressed: onBack,
-        ),
-        title: Semantics(
-          header: true,
-          child: Text(
-            l10n.viewsTitle,
-            style: TextStyle(color: context.bull.onSurface),
+    return BlocBuilder<ViewsCubit, ViewsState>(
+      builder: (context, state) {
+        final cubit = context.read<ViewsCubit>();
+        return ViewsView(
+          copy: (
+            title: l10n.viewsTitle,
+            backLabel: MaterialLocalizations.of(context).backButtonTooltip,
+            addLabel: l10n.viewsAdd,
+            renameLabel: l10n.viewRename,
+            deleteLabel: l10n.viewDelete,
+            activeLabel: l10n.viewActive,
+            backgroundTitle: l10n.viewBackgroundTitle,
+            backgroundDescription: l10n.viewBackgroundBody,
           ),
-        ),
-      ),
-      body: SafeArea(
-        child: BlocBuilder<ViewsCubit, ViewsState>(
-          builder: (context, state) => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (state.failure case final failure?)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: BullAlertCard(title: failure.toTranslated(context)),
-                ),
-              for (final view in state.views)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: _ViewTile(
-                    view: view,
-                    active: view.id == state.active,
-                    busy: state.busy,
-                  ),
-                ),
-              const SizedBox(height: 8),
-              BullButton.primary(
-                label: l10n.viewsAdd,
-                onPressed: state.busy ? null : () => _askName(context),
+          views: [
+            for (final view in state.views)
+              (
+                id: view.id.value,
+                name: view.name,
+                protectionLabel: view.isProtected
+                    ? l10n.viewProtected
+                    : l10n.viewUnprotected,
+                active: view.id == state.active,
+                onActivate: state.busy || view.id == state.active
+                    ? null
+                    : () => cubit.activate(view.id),
+                onRename: state.busy
+                    ? null
+                    : () => _askName(context, rename: view),
+                onDelete: state.busy || view.id == state.active
+                    ? null
+                    : () => _confirmDelete(context, view),
               ),
-              if (state.active != null) ...[
-                const SizedBox(height: 24),
-                _BackgroundBlock(
-                  enabled: state.views
-                      .where((view) => view.id == state.active)
-                      .any((view) => view.backgroundEnabled),
-                  busy: state.busy,
+          ],
+          failureMessage: state.failure?.toTranslated(context),
+          background: state.active == null
+              ? null
+              : (
+                  enabled: state.views.any(
+                    (view) => view.id == state.active && view.backgroundEnabled,
+                  ),
+                  onChanged: state.busy ? null : cubit.setBackground,
                 ),
-              ],
-            ],
-          ),
-        ),
-      ),
+          onBack: onBack,
+          onAdd: state.busy ? null : () => _askName(context),
+        );
+      },
     );
   }
 }
@@ -92,124 +84,13 @@ Future<void> _askName(BuildContext context, {ViewSummary? rename}) async {
   }
 }
 
-final class _ViewTile extends StatelessWidget {
-  final ViewSummary view;
-  final bool active;
-  final bool busy;
-
-  const _ViewTile({
-    required this.view,
-    required this.active,
-    required this.busy,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = ViewsLocalizations.of(context);
-    final colors = context.bull;
-    final cubit = context.read<ViewsCubit>();
-    return Semantics(
-      container: true,
-      selected: active,
-      child: BullBorderedTile(
-        onTap: busy || active ? null : () => cubit.activate(view.id),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(view.name, style: context.bullType.body),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      BullBadge(
-                        label: view.isProtected
-                            ? l10n.viewProtected
-                            : l10n.viewUnprotected,
-                        background: colors.surfaceContainer,
-                        foreground: colors.onSurface,
-                      ),
-                      if (active)
-                        BullBadge(
-                          label: l10n.viewActive,
-                          background: colors.primary,
-                          foreground: colors.onPrimary,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              key: ValueKey('view-rename-${view.id.value}'),
-              tooltip: l10n.viewRename,
-              icon: const Icon(Icons.edit_outlined),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: busy ? null : () => _askName(context, rename: view),
-            ),
-            IconButton(
-              key: ValueKey('view-delete-${view.id.value}'),
-              tooltip: l10n.viewDelete,
-              icon: const Icon(Icons.delete_outline),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: busy || active ? null : () => _confirmDelete(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _confirmDelete(BuildContext context) async {
-    final cubit = context.read<ViewsCubit>();
-    final confirmed = await BullBottomSheet.show<bool>(
-      context: context,
-      child: _DeleteSheet(name: view.name),
-    );
-    if (confirmed == true) await cubit.delete(view.id);
-  }
-}
-
-final class _BackgroundBlock extends StatelessWidget {
-  final bool enabled;
-  final bool busy;
-
-  const _BackgroundBlock({required this.enabled, required this.busy});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = ViewsLocalizations.of(context);
-    return MergeSemantics(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.viewBackgroundTitle, style: context.bullType.body),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.viewBackgroundBody,
-                  style: context.bullType.caption.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          BullSwitch(
-            value: enabled,
-            onChanged: busy
-                ? null
-                : (value) => context.read<ViewsCubit>().setBackground(value),
-          ),
-        ],
-      ),
-    );
-  }
+Future<void> _confirmDelete(BuildContext context, ViewSummary view) async {
+  final cubit = context.read<ViewsCubit>();
+  final confirmed = await BullBottomSheet.show<bool>(
+    context: context,
+    child: _DeleteSheet(name: view.name),
+  );
+  if (confirmed == true) await cubit.delete(view.id);
 }
 
 final class _NameSheet extends StatefulWidget {

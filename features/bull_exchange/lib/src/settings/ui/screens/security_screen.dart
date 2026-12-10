@@ -1,6 +1,6 @@
 import 'security_navigation.dart';
 
-import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 
 import 'dart:io';
 
@@ -18,78 +18,23 @@ class ExchangeSecurityScreen extends StatelessWidget {
   /// Null when the exchange has no backend for the current environment.
   final Uri? securityUrl;
 
-  void _openSecurityWebView(BuildContext context) {
-    final url = securityUrl;
-    if (url == null) return;
-
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => _SecurityWebViewScreen(url: url.toString()),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.appColors.background,
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: context.loc.exchangeSettingsSecuritySettingsTitle,
-          onBack: () => context.pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: context.appColors.surface,
-                  borderRadius: BorderRadius.circular(context.bullShapes.card),
-                  boxShadow: [
-                    BoxShadow(
-                      color: context.appColors.overlay.withValues(alpha: 0.05),
-                      spreadRadius: 1,
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: .start,
-                  mainAxisSize: .min,
-                  children: [
-                    BullText(
-                      context.loc.exchangeSecurityManage2FAPasswordLabel,
-                      style: context.bullType.body
-                          .copyWith(fontWeight: FontWeight.w500)
-                          .copyWith(color: context.appColors.textMuted),
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: BullButton.secondary(
-                        label: context.loc.exchangeSecurityAccessSettingsButton,
-                        onPressed: () {
-                          _openSecurityWebView(context);
-                        },
-                        iconData: Icons.arrow_forward,
-                      ),
-                    ),
-                  ],
-                ),
+    final url = securityUrl;
+    final loc = context.loc;
+    return ExchangeSecurityView(
+      title: loc.exchangeSettingsSecuritySettingsTitle,
+      description: loc.exchangeSecurityManage2FAPasswordLabel,
+      accessSettingsLabel: loc.exchangeSecurityAccessSettingsButton,
+      onBack: context.pop,
+      onAccessSettings: url == null
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) =>
+                    _SecurityWebViewScreen(url: url.toString()),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }
@@ -149,6 +94,7 @@ class _SecurityWebViewScreenState extends State<_SecurityWebViewScreen> {
       appBar: AppBar(
         title: Text(context.loc.exchangeSettingsSecuritySettingsTitle),
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
         ),

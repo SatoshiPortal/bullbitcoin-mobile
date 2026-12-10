@@ -145,10 +145,9 @@ void main() {
     tester,
   ) async {
     await pumpViewer(tester);
-    // Views are not mounted in the default build.
-    await tester.enterText(find.byType(TextField), 'tools-view');
+    await tester.enterText(find.byType(TextField), 'exchange-secure-upload');
     await tester.pump();
-    await tester.tap(find.text('Multi-view'));
+    await tester.tap(find.text('Secure file upload'));
     await tester.pump();
 
     expect(
@@ -156,9 +155,17 @@ void main() {
       findsOneWidget,
     );
     // The selected entry carries its whole manifest record.
-    expect(find.text('tools-views'), findsOneWidget);
     expect(
-      find.text('features/views/lib/src/views_feature.dart:51'),
+      find.descendant(
+        of: find.byType(AtlasFramePane),
+        matching: find.text('exchange-secure-upload'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:181',
+      ),
       findsOneWidget,
     );
   });
@@ -167,9 +174,9 @@ void main() {
     tester,
   ) async {
     await pumpViewer(tester);
-    await tester.enterText(find.byType(TextField), 'exchange-security');
+    await tester.enterText(find.byType(TextField), 'activity-order-swap');
     await tester.pump();
-    await tester.tap(find.text('Exchange security'));
+    await tester.tap(find.text('Order swap transaction details'));
     await tester.pump();
 
     expect(find.text('Excluded from the atlas'), findsOneWidget);
