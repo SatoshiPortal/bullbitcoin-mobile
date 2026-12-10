@@ -171,6 +171,7 @@ void main() {
     'exchange-auth': ExchangeAuthView,
     'exchange-dashboard': ExchangeDashboardView,
     'exchange-default-wallets': ExchangeDefaultWalletsView,
+    'exchange-landing': ExchangeLandingView,
     'exchange-referrals': ExchangeReferralsView,
     'exchange-settings': ExchangeSettingsView,
     'exchange-statistics': ExchangeStatisticsView,
@@ -1432,6 +1433,22 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/exchange');
+  });
+
+  testWidgets('exchange landing links to auth and returns on Back', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-landing');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+
+    expect(_location(tester), entry.path);
+    await tester.tap(find.text('Login Or Sign up'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('exchange-auth').path);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('exchange statistics shows the demo amounts and section names', (

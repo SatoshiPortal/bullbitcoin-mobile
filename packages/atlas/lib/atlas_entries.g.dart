@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '466881c880cdb17b96c92e457c58b94a276f2bb0cef149515a77b2dd5645a755';
+    '0b2582575914cf0a1e61b294fee6349404b7d76d9cb9843cf9c0b3bf88d5e09d';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1005,7 +1005,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/auto-buy',
     source: 'features/bull_exchange/lib/src/autobuy/autobuy_mount.dart:30',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: the signed-in account summary determines Auto-buy eligibility and current settings; activation writes and re-reads account preferences.',
   ),
   AtlasEntry(
     id: 'exchange-buy',
@@ -1016,7 +1016,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/buy',
     source: 'features/bull_exchange/lib/src/buy/mount_buy.dart:27',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: entry needs the signed-in account summary and available payout wallets; review requires an Exchange quote and order.',
   ),
   AtlasEntry(
     id: 'exchange-buy-accelerate',
@@ -1037,7 +1037,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/dca',
     source: 'features/bull_exchange/lib/src/dca/mount_dca.dart:9',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: setup requires the signed-in account summary and default payout wallets; confirmation creates a recurring order on Exchange.',
   ),
   AtlasEntry(
     id: 'exchange-dashboard',
@@ -1079,8 +1079,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'exchangeLanding',
     path: '/exchange/landing',
     source: 'features/bull_exchange/lib/src/bull_exchange_feature.dart:279',
-    status: 'placeholder',
-    note: 'Website-only builds show a webview variant; the atlas can frame the native variant only.',
+    status: 'covered',
+    note: 'Native sign-in landing with resolved copy and an in-atlas link to auth. The website-only variant and its external browser launch are not framed.',
   ),
   AtlasEntry(
     id: 'exchange-support-chat',
@@ -1091,7 +1091,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/exchange/support-chat',
     source: 'features/bull_exchange/lib/src/support_chat/ui/exchange_support_chat_router.dart:21',
     status: 'placeholder',
-    note: 'Host-supplied chat widget (ExchangeSupportChatHost).',
+    note: 'The authenticated thread is loaded from Exchange and attaching images needs the platform picker. The signed-out route shows a login gate, not the chat.',
   ),
   AtlasEntry(
     id: 'exchange-fund',
@@ -1103,7 +1103,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     source:
         'features/bull_exchange/lib/src/funding/fund_exchange_router.dart:20',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: the authenticated funding account determines which regional methods are available, and Exchange returns the deposit instructions.',
   ),
   AtlasEntry(
     id: 'exchange-limit-details',
@@ -1114,7 +1114,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/limit-orders/:orderId',
     source: 'features/bull_exchange/lib/src/limit_orders/limit_orders_management.dart:12',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Direct detail route: the displayed order and available actions depend on the authenticated Exchange lookup by order ID.',
   ),
   AtlasEntry(
     id: 'exchange-limit-create',
@@ -1125,7 +1125,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/limit-orders/create',
     source: 'features/bull_exchange/lib/src/limit_orders/limit_order_creation_route.dart:12',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: the account balance and eligible payout wallets determine entry; review and submission need an Exchange rate and order creation.',
   ),
   AtlasEntry(
     id: 'exchange-pay',
@@ -1136,7 +1136,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/pay',
     source: 'features/bull_exchange/lib/src/pay/mount_pay.dart:11',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: the signed-in account determines available payment markets and recipients; review requires an Exchange quote and order.',
   ),
   AtlasEntry(
     id: 'exchange-sell',
@@ -1147,7 +1147,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/sell',
     source: 'features/bull_exchange/lib/src/sell/mount_sell.dart:11',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: the signed-in account determines available fiat markets; review requires an Exchange quote and order.',
   ),
   AtlasEntry(
     id: 'exchange-access',
@@ -1239,7 +1239,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/settings/secure-file-upload',
     source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:181',
     status: 'placeholder',
-    note: 'Requires an authenticated exchange host and a document to upload.',
+    note: 'Exchange supplies the authenticated document status. Upload needs the platform file picker and an authenticated document submission.',
   ),
   AtlasEntry(
     id: 'exchange-withdraw',
@@ -1251,7 +1251,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     source:
         'features/bull_exchange/lib/src/withdraw/ui/withdraw_router.dart:26',
     status: 'placeholder',
-    note: 'Shell route: hosts the flow’s imperative page stack, so the atlas can frame the entry point only.',
+    note: 'Imperative page stack: the signed-in account supplies fiat balances and payout options; confirmation requires an Exchange withdrawal order.',
   ),
   AtlasEntry(
     id: 'signers-bitbox-import',
