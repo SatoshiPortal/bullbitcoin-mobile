@@ -280,6 +280,18 @@ export 'pages/tools/silent/sp_setup_view.dart'
 export 'pages/tools/silent/sp_transaction_view.dart' show SpTransactionView;
 export 'pages/tools/silent/sp_wallet_detail_view.dart'
     show SpActivityRow, SpWalletDetailCopy, SpWalletDetailView;
+export 'pages/transactions/transaction_details_table.dart'
+    show
+        TransactionDetailsExplanation,
+        TransactionDetailsFeeBreakdown,
+        TransactionDetailsId,
+        TransactionDetailsRow,
+        TransactionDetailsTableView;
+export 'pages/transactions/transaction_details_view.dart'
+    show
+        TransactionDetailsContent,
+        TransactionDetailsPageView,
+        TransactionDetailsWaitingView;
 export 'pages/transactions/transaction_history_view.dart'
     show
         TransactionHistoryDirection,

@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '02644af8f90388a7c66cc3ba33de6781fde9705e72013f42cabe486f0a8974d6';
+    '66e4a4b4b9da504e3c87b797dd5787ea4932801b83391dcbc3d32987f45758ed';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -273,6 +273,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/transaction/:txId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:80',
     status: 'covered',
+    note: 'Frames a completed wallet transaction with Details and payment Status tabs.',
   ),
   AtlasEntry(
     id: 'activity-order-swap',
@@ -282,8 +283,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'orderSwapTransactionDetails',
     path: '/transaction/order-swap/:localId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:146',
-    status: 'excluded',
-    note: 'Resolves a stored swap order; the atlas has no order model to hand it, so no frame presents it.',
+    status: 'covered',
+    note: 'Frames the shared transaction details page with a completed order swap fixture.',
   ),
   AtlasEntry(
     id: 'activity-order',
@@ -293,8 +294,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'orderTransactionDetails',
     path: '/transaction/order/:orderId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:159',
-    status: 'excluded',
-    note: 'Resolves a stored exchange order; the atlas has no order model to hand it, so no frame presents it.',
+    status: 'covered',
+    note: 'Frames the shared transaction details page with a completed exchange funding order fixture.',
   ),
   AtlasEntry(
     id: 'activity-payjoin',
@@ -304,8 +305,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'payjoinTransactionDetails',
     path: '/transaction/payjoin/:payjoinId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:135',
-    status: 'excluded',
-    note: 'Resolves a stored Payjoin session; the atlas has no session to hand it, so no frame presents it.',
+    status: 'covered',
+    note: 'Frames a Payjoin session whose original transaction was broadcast, including the fallback chip on Status.',
   ),
   AtlasEntry(
     id: 'activity-payjoin-tx',
@@ -315,8 +316,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'payjoinTransactionDetailsByTxId',
     path: '/transaction/payjoin/tx/:txId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:107',
-    status: 'excluded',
-    note: 'Resolves a stored Payjoin session by its transaction; the atlas has no session to hand it, so no frame presents it.',
+    status: 'covered',
+    note: 'Frames a completed Payjoin identified by its transaction, with Details and payment Status tabs.',
   ),
   AtlasEntry(
     id: 'activity-swap',

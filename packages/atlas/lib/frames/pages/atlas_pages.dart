@@ -4,6 +4,7 @@ import 'package:atlas/frames/pages/accounts_wallet_details_frame.dart';
 import 'package:atlas/frames/pages/activity_exchange_frame.dart';
 import 'package:atlas/frames/pages/activity_export_frame.dart';
 import 'package:atlas/frames/pages/activity_pending_frame.dart';
+import 'package:atlas/frames/pages/activity_transaction_details_frame.dart';
 import 'package:atlas/frames/pages/ark_frame.dart';
 import 'package:atlas/frames/pages/autoswap_settings_frame.dart';
 import 'package:atlas/frames/pages/backup_data_frame.dart';
@@ -127,6 +128,14 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'send-payment': (entry) => SendPaymentFrame(entry: entry),
   'send-replace-by-fee': (entry) => SendReplaceByFeeFrame(entry: entry),
   'activity-list': (entry) => TransactionHistoryFrame(entry: entry),
+  'activity-transaction': (entry) =>
+      ActivityTransactionDetailsFrame(entry: entry),
+  'activity-order': (entry) => ActivityTransactionDetailsFrame(entry: entry),
+  'activity-order-swap': (entry) =>
+      ActivityTransactionDetailsFrame(entry: entry),
+  'activity-payjoin': (entry) => ActivityTransactionDetailsFrame(entry: entry),
+  'activity-payjoin-tx': (entry) =>
+      ActivityTransactionDetailsFrame(entry: entry),
   'accounts-coins': (entry) => CoinsFrame(entry: entry),
   'import-coldcard-mk4': (entry) => ImportHardwareFrame(entry: entry),
   'import-coldcard-q': (entry) => ImportHardwareFrame(entry: entry),

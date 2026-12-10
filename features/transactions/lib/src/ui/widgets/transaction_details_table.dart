@@ -5,7 +5,9 @@ import 'package:primitives/primitives.dart' as primitives show Network;
 import 'package:exchange/exchange.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/src/presentation/swap_l10n_x.dart';
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
+import 'package:bull_ui/bull_ui.dart'
+    show BullThemeX, BullTypographyX, bullDateLocale;
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show ConvertAmount;
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:primitives/primitives.dart' show StringFormatting;
@@ -27,18 +29,6 @@ import 'package:clock/clock.dart';
 
 import '../../domain/payjoin_receiver_outcome.dart';
 
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullAmount,
-        BullCountdown,
-        BullDetailsTable,
-        BullDetailsTableItem,
-        BullTransactionViewer,
-        BullText,
-        Gap,
-        BullSnackBar,
-        bullDateLocale,
-        BullTypographyX;
 import 'package:intl/intl.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 
@@ -72,10 +62,8 @@ class TransactionDetailsTable extends StatelessWidget {
     required String? unblindedUrl,
     required String? payjoinFragment,
   }) {
-    return BullTransactionViewer(
-      txId,
-      style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-      color: context.bull.onSurface,
+    return TransactionDetailsId(
+      id: txId,
       title: context.loc.transactionViewerTitle,
       copiedMessage: context.loc.copiedToClipboard,
       copyLabel: context.loc.viewerTapToCopy,
@@ -117,9 +105,6 @@ class TransactionDetailsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Keep the copy confirmation at the top, like the rest of this screen.
-    void showCopied() =>
-        BullSnackBar.show(context, message: context.loc.copiedToClipboard);
     final dateTime = DateFormat.yMMMd(bullDateLocale(context)).add_jm();
     final transaction = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.transaction,
@@ -200,14 +185,14 @@ class TransactionDetailsTable extends StatelessWidget {
     final recoveredNetworkFee = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.recoveredNetworkFeeSat,
     );
-    return BullDetailsTable(
-      items: [
+    return TransactionDetailsTableView(
+      rows: [
         if (txId != null)
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: context.loc.transactionDetailLabelTransactionId,
             copyValue: txId,
-            onCopied: showCopied,
-            displayWidget: _transactionViewer(
+            copiedMessage: context.loc.copiedToClipboard,
+            valueWidget: _transactionViewer(
               context,
               txId,
               network: explorerNetwork,
@@ -222,14 +207,14 @@ class TransactionDetailsTable extends StatelessWidget {
             labels: labels,
           ),
         if (walletLabel.isNotEmpty)
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: transaction?.isReceivingWallet(wallet?.id) == true
                 ? context.loc.transactionDetailLabelToWallet
                 : context.loc.transactionDetailLabelFromWallet,
-            displayValue: walletLabel,
+            value: walletLabel,
           ),
         if (counterpartWalletLabel.isNotEmpty && !recovered)
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label:
                 transaction?.isReceivingWallet(
                       counterpartWallet?.id,
@@ -238,19 +223,16 @@ class TransactionDetailsTable extends StatelessWidget {
                     true
                 ? context.loc.transactionDetailLabelToWallet
                 : context.loc.transactionDetailLabelFromWallet,
-            displayValue: counterpartWalletLabel,
+            value: counterpartWalletLabel,
           ),
         if (toAddress != null)
-          BullDetailsTableItem(
-            label:
-                swap != null &&
-                    swap.receiveAddress != null &&
-                    swap.receiveAddress!.isNotEmpty
+          TransactionDetailsRow(
+            label: swap?.receiveAddress?.isNotEmpty == true
                 ? context.loc.transactionDetailLabelRecipientAddress
                 : context.loc.transactionDetailLabelAddress,
             copyValue: toAddress,
-            onCopied: showCopied,
-            displayWidget: actions.addressViewer(
+            copiedMessage: context.loc.copiedToClipboard,
+            valueWidget: actions.addressViewer(
               toAddress,
               style: context.bullType.body.copyWith(
                 fontWeight: FontWeight.w500,
@@ -265,1050 +247,248 @@ class TransactionDetailsTable extends StatelessWidget {
           ),
         if (!isOrder &&
             (transaction?.isIncoming == true || displayAmountSent != null))
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: transaction?.isIncoming == true
                 ? context.loc.transactionDetailLabelAmountReceived
                 : context.loc.transactionDetailLabelAmountSent,
-            displayWidget: BullAmount.signedSats(
-              transaction?.isIncoming == true
-                  ? amountReceived
-                  : (displayAmountSent ?? amountSent),
-              interactive: true,
-              overrideHideAmounts: true,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-              color: context.bull.onSurface,
-              textAlign: TextAlign.end,
-            ),
+            sats: transaction?.isIncoming == true
+                ? amountReceived
+                : (displayAmountSent ?? amountSent),
           ),
         // A pending send has its reviewed fee and waits for its transaction.
         if (walletTransaction != null || pendingSend != null) ...[
           if (walletTransaction?.isToSelf == true)
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelAmountReceived,
-              displayWidget: BullAmount.signedSats(
-                amountReceived,
-                interactive: true,
-                overrideHideAmounts: true,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                color: context.bull.onSurface,
-                textAlign: TextAlign.end,
-              ),
+              sats: amountReceived,
             ),
           if (pendingSend != null
               ? txFee != null
               : transaction?.isOutgoing == true && transaction?.isSwap != true)
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelTransactionFee,
-              displayWidget: BullAmount.signedSats(
-                txFee ?? 0,
-                interactive: true,
-                overrideHideAmounts: true,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                color: context.bull.onSurface,
-                textAlign: TextAlign.end,
-              ),
+              sats: txFee ?? 0,
             ),
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: context.loc.transactionDetailLabelStatus,
-            displayValue:
+            value:
                 walletTransaction?.status.displayName(context) ??
                 (pendingSend?.txId.value == null
                     ? context.loc.transactionBroadcastWaiting
                     : context.loc.paymentStatusPendingMempool),
           ),
           if (walletTransaction?.confirmationTime case final confirmedAt?)
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelConfirmationTime,
-              displayValue: dateTime.format(confirmedAt),
+              value: dateTime.format(confirmedAt),
             ),
         ],
         if (orderSwap != null) ...[
-          if (orderSwap.order != null)
-            BullDetailsTableItem(
+          if (orderSwap.order case final swapOrder?)
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelOrderNumber,
-              displayValue: orderSwap.order!.orderNumber.toString(),
-              copyValue: orderSwap.order!.orderNumber.toString(),
-              onCopied: showCopied,
+              value: swapOrder.orderNumber.toString(),
+              copyValue: swapOrder.orderNumber.toString(),
+              copiedMessage: context.loc.copiedToClipboard,
             ),
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: context.loc.transactionDetailLabelPayinAmount,
-            displayWidget: BullAmount.signedSats(
-              orderSwap.order?.payinAmountSat.toInt() ??
-                  orderSwap.requestedAmountSat.toInt(),
-              interactive: true,
-              overrideHideAmounts: true,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-              color: context.bull.onSurface,
-              textAlign: TextAlign.end,
-            ),
+            sats:
+                orderSwap.order?.payinAmountSat.toInt() ??
+                orderSwap.requestedAmountSat.toInt(),
           ),
           if (orderSwap.order case final swapOrder?)
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelPayoutAmount,
-              displayWidget: BullAmount.signedSats(
-                swapOrder.payoutAmountSat.toInt(),
-                interactive: true,
-                overrideHideAmounts: true,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                color: context.bull.onSurface,
-                textAlign: TextAlign.end,
-              ),
+              sats: swapOrder.payoutAmountSat.toInt(),
             ),
           if (txFee != null)
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelTransactionFee,
-              displayWidget: BullAmount.signedSats(
-                txFee,
-                interactive: true,
-                overrideHideAmounts: true,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                color: context.bull.onSurface,
-                textAlign: TextAlign.end,
-              ),
+              sats: txFee,
             ),
-          if (orderSwap.order != null) ...[
-            BullDetailsTableItem(
+          if (orderSwap.order case final swapOrder?) ...[
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelPayinStatus,
-              displayValue: orderSwap.order!.payinStatus
-                  .toTranslatedOrderStatus(context),
+              value: swapOrder.payinStatus.toTranslatedOrderStatus(context),
             ),
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelOrderStatus,
-              displayValue: orderSwap.order!.orderStatus
-                  .toTranslatedOrderStatus(context),
+              value: swapOrder.orderStatus.toTranslatedOrderStatus(context),
             ),
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelPayoutStatus,
-              displayValue: orderSwap.order!.payoutStatus
-                  .toTranslatedOrderStatus(context),
+              value: swapOrder.payoutStatus.toTranslatedOrderStatus(context),
             ),
           ],
         ],
-        // Order info
-        if (transaction?.isOrder == true) ...[
-          ...(() {
-            if (order is BuyOrder) {
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinAmount,
-                  displayValue:
-                      order.payinCurrency == 'LBTC' ||
-                          order.payinCurrency == 'BTC'
-                      ? null
-                      : '${order.payinAmount.toStringAsFixed(2)} ${order.payinCurrency}',
-                  displayWidget:
-                      order.payinCurrency == 'LBTC' ||
-                          order.payinCurrency == 'BTC'
-                      ? BullAmount.signedSats(
-                          ConvertAmount.btcToSats(order.payinAmount),
-                          interactive: true,
-                          overrideHideAmounts: true,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          color: context.bull.onSurface,
-                          textAlign: TextAlign.end,
-                        )
-                      : null,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue:
-                      order.payoutCurrency == 'LBTC' ||
-                          order.payoutCurrency == 'BTC'
-                      ? null
-                      : '${order.payoutAmount} ${order.payoutCurrency}',
-                  displayWidget:
-                      order.payoutCurrency == 'LBTC' ||
-                          order.payoutCurrency == 'BTC'
-                      ? BullAmount.signedSats(
-                          ConvertAmount.btcToSats(order.payoutAmount),
-                          interactive: true,
-                          overrideHideAmounts: true,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          color: context.bull.onSurface,
-                          textAlign: TextAlign.end,
-                        )
-                      : null,
-                ),
-                if (order.exchangeRateAmount != null &&
-                    order.exchangeRateCurrency != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelExchangeRate,
-                    displayValue:
-                        '${order.exchangeRateAmount} ${order.exchangeRateCurrency}',
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else if (order is SellOrder) {
-              final payinAmountSat = ConvertAmount.btcToSats(order.payinAmount);
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinAmount,
-                  displayWidget: BullAmount.signedSats(
-                    payinAmountSat,
-                    interactive: true,
-                    overrideHideAmounts: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.onSurface,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue: '${order.payoutAmount} ${order.payoutCurrency}',
-                ),
-                if (order.exchangeRateAmount != null &&
-                    order.exchangeRateCurrency != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelExchangeRate,
-                    displayValue:
-                        '${order.exchangeRateAmount} ${order.exchangeRateCurrency}',
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else if (order is FiatPaymentOrder) {
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                if (order.paymentDescription != null &&
-                    order.paymentDescription!.isNotEmpty)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelPaymentDescription,
-                    displayValue: order.paymentDescription,
-                  ),
-                if (order.recipientToDisplay != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelRecipient,
-                    displayValue: order.recipientToDisplay,
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue: order.payoutAmountToDisplay,
-                ),
-                if (order.exchangeRateAmount != null &&
-                    order.exchangeRateCurrency != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelExchangeRate,
-                    displayValue:
-                        '${order.exchangeRateAmount} ${order.exchangeRateCurrency}',
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-                if (order.referenceNumber != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionOrderLabelReferenceNumber,
-                    displayValue: order.referenceNumber,
-                    copyValue: order.referenceNumber,
-                    onCopied: showCopied,
-                  ),
-                if (order.originName != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionOrderLabelOriginName,
-                    displayValue: order.originName,
-                  ),
-                if (order.originCedula != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionOrderLabelOriginCedula,
-                    displayValue: order.originCedula,
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else if (order is FundingOrder) {
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinAmount,
-                  displayValue:
-                      '${order.payinAmount.toStringAsFixed(2)} ${order.payinCurrency}',
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue: '${order.payoutAmount} ${order.payoutCurrency}',
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else if (order is WithdrawOrder) {
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinAmount,
-                  displayValue:
-                      '${order.payinAmount.toStringAsFixed(2)} ${order.payinCurrency}',
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue: '${order.payoutAmount} ${order.payoutCurrency}',
-                ),
-                if (order.exchangeRateAmount != null &&
-                    order.exchangeRateCurrency != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelExchangeRate,
-                    displayValue:
-                        '${order.exchangeRateAmount} ${order.exchangeRateCurrency}',
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else if (order is RewardOrder) {
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinAmount,
-                  displayValue:
-                      order.payinCurrency == 'LBTC' ||
-                          order.payinCurrency == 'BTC'
-                      ? null
-                      : '${order.payinAmount.toStringAsFixed(2)} ${order.payinCurrency}',
-                  displayWidget:
-                      order.payinCurrency == 'LBTC' ||
-                          order.payinCurrency == 'BTC'
-                      ? BullAmount.signedSats(
-                          ConvertAmount.btcToSats(order.payinAmount),
-                          interactive: true,
-                          overrideHideAmounts: true,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          color: context.bull.onSurface,
-                          textAlign: TextAlign.end,
-                        )
-                      : null,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue:
-                      order.payoutCurrency == 'LBTC' ||
-                          order.payoutCurrency == 'BTC'
-                      ? null
-                      : '${order.payoutAmount} ${order.payoutCurrency}',
-                  displayWidget:
-                      order.payoutCurrency == 'LBTC' ||
-                          order.payoutCurrency == 'BTC'
-                      ? BullAmount.signedSats(
-                          ConvertAmount.btcToSats(order.payoutAmount),
-                          interactive: true,
-                          overrideHideAmounts: true,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          color: context.bull.onSurface,
-                          textAlign: TextAlign.end,
-                        )
-                      : null,
-                ),
-                if (order.exchangeRateAmount != null &&
-                    order.exchangeRateCurrency != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelExchangeRate,
-                    displayValue:
-                        '${order.exchangeRateAmount} ${order.exchangeRateCurrency}',
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else if (order is RefundOrder) {
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinAmount,
-                  displayValue:
-                      order.payinCurrency == 'LBTC' ||
-                          order.payinCurrency == 'BTC'
-                      ? null
-                      : '${order.payinAmount.toStringAsFixed(2)} ${order.payinCurrency}',
-                  displayWidget:
-                      order.payinCurrency == 'LBTC' ||
-                          order.payinCurrency == 'BTC'
-                      ? BullAmount.signedSats(
-                          ConvertAmount.btcToSats(order.payinAmount),
-                          interactive: true,
-                          overrideHideAmounts: true,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          color: context.bull.onSurface,
-                          textAlign: TextAlign.end,
-                        )
-                      : null,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue:
-                      order.payoutCurrency == 'LBTC' ||
-                          order.payoutCurrency == 'BTC'
-                      ? null
-                      : '${order.payoutAmount} ${order.payoutCurrency}',
-                  displayWidget:
-                      order.payoutCurrency == 'LBTC' ||
-                          order.payoutCurrency == 'BTC'
-                      ? BullAmount.signedSats(
-                          ConvertAmount.btcToSats(order.payoutAmount),
-                          interactive: true,
-                          overrideHideAmounts: true,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          color: context.bull.onSurface,
-                          textAlign: TextAlign.end,
-                        )
-                      : null,
-                ),
-                if (order.exchangeRateAmount != null &&
-                    order.exchangeRateCurrency != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelExchangeRate,
-                    displayValue:
-                        '${order.exchangeRateAmount} ${order.exchangeRateCurrency}',
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else if (order is BalanceAdjustmentOrder) {
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order.typeLabel(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderNumber,
-                  displayValue: order.orderNumber.toString(),
-                  copyValue: order.orderNumber.toString(),
-                  onCopied: showCopied,
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinAmount,
-                  displayValue:
-                      '${order.payinAmount.toStringAsFixed(2)} ${order.payinCurrency}',
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutAmount,
-                  displayValue: '${order.payoutAmount} ${order.payoutCurrency}',
-                ),
-                if (order.exchangeRateAmount != null &&
-                    order.exchangeRateCurrency != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelExchangeRate,
-                    displayValue:
-                        '${order.exchangeRateAmount} ${order.exchangeRateCurrency}',
-                  ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinMethod,
-                  displayValue: order.payinMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutMethod,
-                  displayValue: order.payoutMethod.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayinStatus,
-                  displayValue: order.payinStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderStatus,
-                  displayValue: order.orderStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelPayoutStatus,
-                  displayValue: order.payoutStatus.toTranslated(context),
-                ),
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelCreatedAt,
-                  displayValue: dateTime.format(order.createdAt.toLocal()),
-                ),
-                if (order.completedAt != null)
-                  BullDetailsTableItem(
-                    label: context.loc.transactionDetailLabelCompletedAt,
-                    displayValue: dateTime.format(order.completedAt!.toLocal()),
-                  ),
-              ];
-            } else {
-              // Order types with no dedicated section land here, so this must
-              // report the server-sent name rather than 'Unknown'.
-              return [
-                BullDetailsTableItem(
-                  label: context.loc.transactionDetailLabelOrderType,
-                  displayValue: order?.typeLabel(context),
-                ),
-              ];
-            }
-          })(),
-        ],
+        if (isOrder) ..._orderRows(context, order, dateTime),
         // Transfer info
         if (swap != null) ...[
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: swap.isChainSwap
                 ? context.loc.transactionDetailLabelTransferId
                 : context.loc.transactionDetailLabelSwapId,
-            displayValue: StringFormatting.truncateMiddle(swap.id),
+            value: StringFormatting.truncateMiddle(swap.id),
             copyValue: swap.id,
-            onCopied: showCopied,
+            copiedMessage: context.loc.copiedToClipboard,
           ),
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: swap.isChainSwap
                 ? context.loc.transactionDetailLabelTransferStatus
                 : context.loc.transactionDetailLabelSwapStatus,
-            displayValue:
+            value:
                 (swap.isChainSwap && (swap as ChainSwap).refundTxid != null ||
                     swap.isLnSendSwap &&
                         (swap as LnSendSwap).refundTxid != null)
                 ? context.loc.transactionDetailLabelRefunded
                 : swap.status.displayName(context),
-            expandableChild: BullText(
-              swap.getDisplayMessage(context),
-              style: context.bullType.label
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(color: context.bull.secondary),
+            expansion: TransactionDetailsExplanation(
+              message: swap.getDisplayMessage(context),
               maxLines: 5,
             ),
           ),
-          if (swap is LnSendSwap &&
-              swap.preimage != null &&
-              swap.preimage!.isNotEmpty)
-            BullDetailsTableItem(
+          if (swap case LnSendSwap(:final preimage?) when preimage.isNotEmpty)
+            TransactionDetailsRow(
               label: context.loc.transactionLabelPreimage,
-              displayValue: StringFormatting.truncateMiddle(
-                swap.preimage!,
+              value: StringFormatting.truncateMiddle(
+                preimage,
                 head: 6,
                 tail: 6,
               ),
-              copyValue: swap.preimage,
-              onCopied: showCopied,
+              copyValue: preimage,
+              copiedMessage: context.loc.copiedToClipboard,
             ),
           if (swapCounterpartTxId != null)
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: counterpartWallet?.network is LiquidNetwork
                   ? context.loc.transactionDetailLabelLiquidTxId
                   : context.loc.transactionDetailLabelBitcoinTxId,
-              displayValue: StringFormatting.truncateMiddle(
-                swapCounterpartTxId,
-              ),
+              value: StringFormatting.truncateMiddle(swapCounterpartTxId),
               copyValue: swapCounterpartTxId,
-              onCopied: showCopied,
+              copiedMessage: context.loc.copiedToClipboard,
             ),
           if (recovered) ...[
             if (amountSent > 0)
-              BullDetailsTableItem(
+              TransactionDetailsRow(
                 label: context.loc.transactionLabelSendAmount,
-                displayWidget: BullAmount.signedSats(
-                  amountSent,
-                  interactive: true,
-                  overrideHideAmounts: true,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.onSurface,
-                  textAlign: TextAlign.end,
-                ),
+                sats: amountSent,
               ),
             if (amountReceived > 0)
-              BullDetailsTableItem(
+              TransactionDetailsRow(
                 label: context.loc.transactionLabelReceiveAmount,
-                displayWidget: BullAmount.signedSats(
-                  amountReceived,
-                  interactive: true,
-                  overrideHideAmounts: true,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.onSurface,
-                  textAlign: TextAlign.end,
-                ),
+                sats: amountReceived,
               ),
             if (recoveredBoltzFee > 0)
-              BullDetailsTableItem(
+              TransactionDetailsRow(
                 label: context.loc.transactionDetailLabelTransferFee,
-                displayWidget: BullAmount.signedSats(
-                  recoveredBoltzFee,
-                  interactive: true,
-                  overrideHideAmounts: true,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.onSurface,
-                  textAlign: TextAlign.end,
-                ),
+                sats: recoveredBoltzFee,
               ),
             if (amountReceived > 0 && recoveredNetworkFee > 0)
-              BullDetailsTableItem(
+              TransactionDetailsRow(
                 label: context.loc.transactionLabelNetworkFees,
-                displayWidget: BullAmount.signedSats(
-                  recoveredNetworkFee,
-                  interactive: true,
-                  overrideHideAmounts: true,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.onSurface,
-                  textAlign: TextAlign.end,
-                ),
+                sats: recoveredNetworkFee,
               ),
           ],
           if (!recovered && swap.fees != null) ...[
             if (swap.isChainSwap) ...[
-              BullDetailsTableItem(
+              TransactionDetailsRow(
                 label: context.loc.transactionLabelSendAmount,
-                displayWidget: BullAmount.signedSats(
-                  (swap as ChainSwap).paymentAmount,
-                  interactive: true,
-                  overrideHideAmounts: true,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.onSurface,
-                  textAlign: TextAlign.end,
-                ),
+                sats: (swap as ChainSwap).paymentAmount,
               ),
               if (swap.receieveAmount case final receiveAmount?)
-                BullDetailsTableItem(
+                TransactionDetailsRow(
                   label: context.loc.transactionLabelReceiveAmount,
-                  displayWidget: BullAmount.signedSats(
-                    receiveAmount,
-                    interactive: true,
-                    overrideHideAmounts: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.onSurface,
-                    textAlign: TextAlign.end,
-                  ),
+                  sats: receiveAmount,
                 ),
               if (swapSendNetworkFee != null)
-                BullDetailsTableItem(
+                TransactionDetailsRow(
                   label: context.loc.transactionLabelSendNetworkFees,
-                  displayWidget: BullAmount.signedSats(
-                    swapSendNetworkFee,
-                    interactive: true,
-                    overrideHideAmounts: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.onSurface,
-                    textAlign: TextAlign.end,
-                  ),
+                  sats: swapSendNetworkFee,
                 ),
             ] else if (swap.isLnSendSwap) ...[
-              BullDetailsTableItem(
+              TransactionDetailsRow(
                 label: context.loc.transactionLabelSendAmount,
-                displayWidget: BullAmount.signedSats(
-                  (swap as LnSendSwap).paymentAmount,
-                  interactive: true,
-                  overrideHideAmounts: true,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.onSurface,
-                  textAlign: TextAlign.end,
-                ),
+                sats: (swap as LnSendSwap).paymentAmount,
               ),
               if (swap.receieveAmount case final receiveAmount?)
-                BullDetailsTableItem(
+                TransactionDetailsRow(
                   label: context.loc.transactionLabelReceiveAmount,
-                  displayWidget: BullAmount.signedSats(
-                    receiveAmount,
-                    interactive: true,
-                    overrideHideAmounts: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.onSurface,
-                    textAlign: TextAlign.end,
-                  ),
+                  sats: receiveAmount,
                 ),
               if (swapSendNetworkFee != null)
-                BullDetailsTableItem(
+                TransactionDetailsRow(
                   label: context.loc.transactionLabelSendNetworkFees,
-                  displayWidget: BullAmount.signedSats(
-                    swapSendNetworkFee,
-                    interactive: true,
-                    overrideHideAmounts: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.onSurface,
-                    textAlign: TextAlign.end,
-                  ),
+                  sats: swapSendNetworkFee,
                 ),
             ] else if (swap.isLnReceiveSwap) ...[
               if (swap.sendAmount case final sendAmount?)
-                BullDetailsTableItem(
+                TransactionDetailsRow(
                   label: context.loc.transactionLabelSendAmount,
-                  displayWidget: BullAmount.signedSats(
-                    sendAmount,
-                    interactive: true,
-                    overrideHideAmounts: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.onSurface,
-                    textAlign: TextAlign.end,
-                  ),
+                  sats: sendAmount,
                 ),
               if (swap.receieveAmount case final receiveAmount?)
-                BullDetailsTableItem(
+                TransactionDetailsRow(
                   label: context.loc.transactionLabelReceiveAmount,
-                  displayWidget: BullAmount.signedSats(
-                    receiveAmount,
-                    interactive: true,
-                    overrideHideAmounts: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.onSurface,
-                    textAlign: TextAlign.end,
-                  ),
+                  sats: receiveAmount,
                 ),
             ],
           ],
           if (swap.fees case final fees? when !recovered)
-            BullDetailsTableItem(
+            TransactionDetailsRow(
               label: swap.type.isChain
                   ? context.loc.transactionDetailLabelTransferFees
                   : context.loc.transactionDetailLabelSwapFees,
-              displayWidget: BullAmount.signedSats(
-                swap.isLnReceiveSwap
-                    ? fees.totalFees(swap.amountSat)
-                    : fees.totalFeesMinusLockup(swap.amountSat),
-                interactive: true,
-                overrideHideAmounts: true,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                color: context.bull.onSurface,
-                textAlign: TextAlign.end,
-              ),
-              expandableChild: Column(
-                children: [
-                  const Gap(4),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: BullText(
-                      swap.isLnReceiveSwap
-                          ? context.loc.transactionFeesDeductedFrom
-                          : context.loc.transactionFeesTotalDeducted,
-                      style: context.bullType.caption,
-                      color: context.bull.secondary,
-                    ),
-                  ),
+              sats: swap.isLnReceiveSwap
+                  ? fees.totalFees(swap.amountSat)
+                  : fees.totalFeesMinusLockup(swap.amountSat),
+              expansion: TransactionDetailsFeeBreakdown(
+                explanation: swap.isLnReceiveSwap
+                    ? context.loc.transactionFeesDeductedFrom
+                    : context.loc.transactionFeesTotalDeducted,
+                fees: [
                   if (fees.lockupFee case final lockupFee?
                       when swap.isLnReceiveSwap)
-                    _feeRow(
-                      context,
-                      context.loc.transactionDetailLabelSendNetworkFee,
-                      lockupFee,
+                    (
+                      label: context.loc.transactionDetailLabelSendNetworkFee,
+                      sats: lockupFee,
                     ),
                   if (fees.claimFee case final claimFee?)
-                    _feeRow(
-                      context,
-                      context.loc.transactionLabelReceiveNetworkFee,
-                      claimFee,
+                    (
+                      label: context.loc.transactionLabelReceiveNetworkFee,
+                      sats: claimFee,
                     ),
                   if (fees.serverNetworkFees case final serverNetworkFees?)
-                    _feeRow(
-                      context,
-                      context.loc.transactionLabelServerNetworkFees,
-                      serverNetworkFees,
+                    (
+                      label: context.loc.transactionLabelServerNetworkFees,
+                      sats: serverNetworkFees,
                     ),
-                  _feeRow(
-                    context,
-                    context.loc.transactionDetailLabelTransferFee,
-                    fees.boltzFee ?? 0,
+                  (
+                    label: context.loc.transactionDetailLabelTransferFee,
+                    sats: fees.boltzFee ?? 0,
                   ),
-                  const Gap(4),
                 ],
               ),
             ),
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: context.loc.transactionDetailLabelCreatedAt,
-            displayValue: dateTime.format(swap.creationTime),
+            value: dateTime.format(swap.creationTime),
           ),
-          if (swap.completionTime != null)
-            BullDetailsTableItem(
+          if (swap.completionTime case final completedAt?)
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelCompletedAt,
-              displayValue: dateTime.format(swap.completionTime!),
+              value: dateTime.format(completedAt),
             ),
         ],
-        if (payjoin != null) ...[
-          BullDetailsTableItem(
+        if (payjoin != null && payjoinDisplayStatus != null) ...[
+          TransactionDetailsRow(
             label: context.loc.transactionDetailLabelPayjoinStatus,
             // Display status, derived from the broadcast transaction when it
             // is visible (see Transaction.displayPayjoinStatus): a stale
             // session row can't surface a raw "requested"/"proposed" for a
             // payment already on-chain. The exhaustive switch makes a new
             // PayjoinStatus a compile error rather than a leaked enum name.
-            displayValue: switch (transaction!.displayPayjoinStatus!) {
+            value: switch (payjoinDisplayStatus) {
               PayjoinStatus.completed =>
                 context.loc.transactionDetailLabelPayjoinCompleted,
               PayjoinStatus.aborted =>
@@ -1323,38 +503,28 @@ class TransactionDetailsTable extends StatelessWidget {
             // A sender's aborted Payjoin landed as a plain transaction; a
             // receiver's terminal outcome and its fallback deadline belong
             // here too, since the flow no longer shows its own explanation.
-            expandableChild: _payjoinOutcome(
+            expansion: _payjoinOutcome(
               context,
               payjoin: payjoin,
-              displayStatus: payjoinDisplayStatus!,
+              displayStatus: payjoinDisplayStatus,
               receiverOutcome: payjoin is PayjoinReceiverSession
                   ? receiverOutcome
                   : null,
             ),
             initiallyExpanded: true,
           ),
-          BullDetailsTableItem(
+          TransactionDetailsRow(
             label: context.loc.transactionDetailLabelPayjoinCreationTime,
-            displayValue: dateTime.format(payjoin.createdAt),
+            value: dateTime.format(payjoin.createdAt),
           ),
-          if (transaction.payjoinFeeContributionSat case final feeContribution?)
-            BullDetailsTableItem(
+          if (transaction?.payjoinFeeContributionSat
+              case final feeContribution?)
+            TransactionDetailsRow(
               label: context.loc.transactionDetailLabelPayjoinFeeContribution,
-              displayWidget: BullAmount.signedSats(
-                feeContribution,
-                interactive: true,
-                overrideHideAmounts: true,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                color: context.bull.onSurface,
-                textAlign: TextAlign.end,
-              ),
-              expandableChild: BullText(
-                context.loc.transactionPayjoinFeeContributionExplanation,
-                style: context.bullType.label
-                    .copyWith(fontWeight: FontWeight.w400)
-                    .copyWith(color: context.bull.secondary),
+              sats: feeContribution,
+              expansion: TransactionDetailsExplanation(
+                message:
+                    context.loc.transactionPayjoinFeeContributionExplanation,
                 maxLines: 5,
               ),
             ),
@@ -1363,6 +533,137 @@ class TransactionDetailsTable extends StatelessWidget {
     );
   }
 }
+
+List<TransactionDetailsRow> _orderRows(
+  BuildContext context,
+  Order? order,
+  DateFormat dateTime,
+) {
+  final loc = context.loc;
+  final type = TransactionDetailsRow(
+    label: loc.transactionDetailLabelOrderType,
+    value: order?.typeLabel(context),
+  );
+  if (order == null || order is GenericOrder) return [type];
+
+  final orderNumber = order.orderNumber.toString();
+  final showBitcoinAmounts =
+      order is BuyOrder || order is RewardOrder || order is RefundOrder;
+  final showPayinSats =
+      order is SellOrder ||
+      (showBitcoinAmounts && _isBitcoinCurrency(order.payinCurrency));
+  final showPayoutSats =
+      showBitcoinAmounts && _isBitcoinCurrency(order.payoutCurrency);
+  final fiatPayment = order is FiatPaymentOrder ? order : null;
+  final exchangeRate = switch (order) {
+    BuyOrder(:final exchangeRateAmount?, :final exchangeRateCurrency?) ||
+    SellOrder(:final exchangeRateAmount?, :final exchangeRateCurrency?) ||
+    FiatPaymentOrder(
+      :final exchangeRateAmount?,
+      :final exchangeRateCurrency?,
+    ) ||
+    WithdrawOrder(:final exchangeRateAmount?, :final exchangeRateCurrency?) ||
+    RewardOrder(:final exchangeRateAmount?, :final exchangeRateCurrency?) ||
+    RefundOrder(:final exchangeRateAmount?, :final exchangeRateCurrency?) ||
+    BalanceAdjustmentOrder(
+      :final exchangeRateAmount?,
+      :final exchangeRateCurrency?,
+    ) => '$exchangeRateAmount $exchangeRateCurrency',
+    _ => null,
+  };
+  return [
+    type,
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelOrderNumber,
+      value: orderNumber,
+      copyValue: orderNumber,
+      copiedMessage: loc.copiedToClipboard,
+    ),
+    if (fiatPayment == null)
+      TransactionDetailsRow(
+        label: loc.transactionDetailLabelPayinAmount,
+        value: showPayinSats
+            ? null
+            : '${order.payinAmount.toStringAsFixed(2)} ${order.payinCurrency}',
+        sats: showPayinSats ? ConvertAmount.btcToSats(order.payinAmount) : null,
+      )
+    else ...[
+      if (fiatPayment.paymentDescription case final description?
+          when description.isNotEmpty)
+        TransactionDetailsRow(
+          label: loc.transactionDetailLabelPaymentDescription,
+          value: description,
+        ),
+      if (fiatPayment.recipientToDisplay case final recipient?)
+        TransactionDetailsRow(
+          label: loc.transactionDetailLabelRecipient,
+          value: recipient,
+        ),
+    ],
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelPayoutAmount,
+      value: showPayoutSats
+          ? null
+          : fiatPayment?.payoutAmountToDisplay ??
+                '${order.payoutAmount} ${order.payoutCurrency}',
+      sats: showPayoutSats ? ConvertAmount.btcToSats(order.payoutAmount) : null,
+    ),
+    if (exchangeRate != null)
+      TransactionDetailsRow(
+        label: loc.transactionDetailLabelExchangeRate,
+        value: exchangeRate,
+      ),
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelPayinMethod,
+      value: order.payinMethod.toTranslated(context),
+    ),
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelPayoutMethod,
+      value: order.payoutMethod.toTranslated(context),
+    ),
+    if (fiatPayment?.referenceNumber case final reference?)
+      TransactionDetailsRow(
+        label: loc.transactionOrderLabelReferenceNumber,
+        value: reference,
+        copyValue: reference,
+        copiedMessage: loc.copiedToClipboard,
+      ),
+    if (fiatPayment?.originName case final name?)
+      TransactionDetailsRow(
+        label: loc.transactionOrderLabelOriginName,
+        value: name,
+      ),
+    if (fiatPayment?.originCedula case final cedula?)
+      TransactionDetailsRow(
+        label: loc.transactionOrderLabelOriginCedula,
+        value: cedula,
+      ),
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelPayinStatus,
+      value: order.payinStatus.toTranslated(context),
+    ),
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelOrderStatus,
+      value: order.orderStatus.toTranslated(context),
+    ),
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelPayoutStatus,
+      value: order.payoutStatus.toTranslated(context),
+    ),
+    TransactionDetailsRow(
+      label: loc.transactionDetailLabelCreatedAt,
+      value: dateTime.format(order.createdAt.toLocal()),
+    ),
+    if (order.completedAt case final completedAt?)
+      TransactionDetailsRow(
+        label: loc.transactionDetailLabelCompletedAt,
+        value: dateTime.format(completedAt.toLocal()),
+      ),
+  ];
+}
+
+bool _isBitcoinCurrency(String currency) =>
+    currency == 'BTC' || currency == 'LBTC';
 
 /// What the Payjoin status row says beyond the status name: a sender's
 /// fallback, a receiver's terminal outcome, or the imminent fallback countdown.
@@ -1377,16 +678,10 @@ Widget? _payjoinOutcome(
   required PayjoinStatus displayStatus,
   required PayjoinReceiverOutcome? receiverOutcome,
 }) {
-  final bodyStyle = context.bullType.label
-      .copyWith(fontWeight: FontWeight.w400)
-      .copyWith(color: context.bull.secondary);
   if (payjoin is PayjoinSenderSession) {
     if (displayStatus != PayjoinStatus.aborted) return null;
-    // A sender's aborted Payjoin landed as a plain transaction: the status
-    // alone does not say so.
-    return BullText(
-      context.loc.transactionPayjoinSentWithout,
-      style: bodyStyle,
+    return TransactionDetailsExplanation(
+      message: context.loc.transactionPayjoinSentWithout,
     );
   }
   final receiver = payjoin as PayjoinReceiverSession;
@@ -1408,53 +703,11 @@ Widget? _payjoinOutcome(
   };
   final countdown = payjoinReceiverCountdownVisible(receiver, now: now);
   if (copy == null && !countdown) return null;
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (copy != null) ...[
-        BullText(
-          copy.title,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const Gap(4),
-        BullText(copy.subtext, style: bodyStyle, maxLines: 5),
-      ],
-      if (countdown) ...[
-        if (copy != null) const Gap(8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BullText(
-              context.loc.transactionPayjoinFallbackCountdown,
-              style: bodyStyle,
-            ),
-            const Gap(4),
-            BullCountdown(until: receiver.expiresAt),
-          ],
-        ),
-      ],
-    ],
-  );
-}
-
-Widget _feeRow(BuildContext context, String label, int amt) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      children: [
-        BullText(
-          label,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.secondary,
-        ),
-        const Spacer(),
-        BullAmount.signedSats(
-          amt,
-          interactive: true,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.secondary,
-        ),
-      ],
-    ),
+  return TransactionDetailsExplanation(
+    title: copy?.title,
+    message: copy?.subtext,
+    maxLines: 5,
+    countdownLabel: context.loc.transactionPayjoinFallbackCountdown,
+    countdownUntil: countdown ? receiver.expiresAt : null,
   );
 }

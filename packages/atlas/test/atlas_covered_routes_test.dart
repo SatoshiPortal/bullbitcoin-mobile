@@ -10,13 +10,9 @@ import 'package:path/path.dart' as p;
 import '../tool/atlas_manifest.dart';
 import '../tool/atlas_paths.dart';
 
-// Two covered routes have no standalone page fixture: their screens need a
-// resolved transaction or swap record that only the app can supply, and their
-// parent frame links to a path with a fixture id instead of an atlas entry.
-// The four detail routes that resolve a stored order, swap order or Payjoin
-// session are `excluded` in the manifest instead, because the atlas cannot hand
-// them a model at all. Remove an exception once that detail has its own frame.
-const _linkedOnly = {'activity-transaction', 'activity-swap'};
+// The swap-id route still has no standalone fixture. Its parent frame links
+// to the route with a fixture id. Remove this exception when it has a frame.
+const _linkedOnly = {'activity-swap'};
 
 void main() {
   final coveredRoutes = loadAtlasManifest(atlasManifestPath).entries
