@@ -594,6 +594,37 @@ void main() {
     ownOutputScript.fillRange(0, ownOutputScript.length, 0);
     outputs.clear();
 
+    final payjoinInputs = {env.coinA};
+    var payjoinPersisted = 0;
+    final reserveValidFuture = delayedRuntime.reservePayjoinInputs(
+      key,
+      inputs: payjoinInputs,
+      sessionId: 'pj-sync-copy',
+      persist: () async {
+        payjoinPersisted++;
+        env.reservations.held = [
+          InputReservation(
+            outpoint: env.coinA,
+            protocol: 'payjoin',
+            session: 'pj-sync-copy',
+            walletId: key.id,
+            network: BitcoinNetwork.testnet,
+            state: 'proposed',
+          ),
+        ];
+      },
+    );
+    payjoinInputs.clear();
+
+    final payjoinInvalidInputs = {foreignOutpoint};
+    final reserveInvalidFuture = delayedRuntime.reservePayjoinInputs(
+      key,
+      inputs: payjoinInvalidInputs,
+      sessionId: 'pj-sync-copy-invalid',
+      persist: () async => fail('Must not persist invalid Payjoin input'),
+    );
+    payjoinInvalidInputs.clear();
+
     readyDir.complete(dir.path);
 
     ok(await validSelectionFuture);
@@ -602,6 +633,12 @@ void main() {
       isA<SyncNoSpendableInputsFailure>(),
     );
     expect(ok(await verifyFuture), isTrue);
+    ok(await reserveValidFuture);
+    expect(payjoinPersisted, 1);
+    expect(
+      err(await reserveInvalidFuture),
+      isA<SyncNoSpendableInputsFailure>(),
+    );
   });
 }
 

@@ -214,6 +214,12 @@ void main() {
     expect(labels.inner.rows, isEmpty);
   });
 
+  CoinPartition requireCoins(Wallet wallet) {
+    final coins = wallet.snapshot?.coins;
+    if (coins == null) fail('Expected snapshot coins');
+    return coins;
+  }
+
   test(
     'a native lock still excludes a spendable coin after label loss',
     () async {
@@ -231,19 +237,15 @@ void main() {
         ok(await wallet.coins.freeze(big));
         expect(locked(first), {big});
         ok(await wallet.load());
-        expect(wallet.snapshot!.coins!.frozen.map((coin) => coin.outpoint), [
-          big,
-        ]);
+        expect(requireCoins(wallet).frozen.map((coin) => coin.outpoint), [big]);
 
         ok(await labels.inner.unfreeze([big]));
         expect(labels.inner.rows, isEmpty);
+        ok(await wallet.load());
 
-        expect(wallet.snapshot!.coins!.spendable.map((coin) => coin.outpoint), [
-          small,
-        ]);
-        expect(wallet.snapshot!.coins!.frozen.map((coin) => coin.outpoint), [
-          big,
-        ]);
+        final coins = requireCoins(wallet);
+        expect(coins.spendable.map((coin) => coin.outpoint), [small]);
+        expect(coins.frozen.map((coin) => coin.outpoint), [big]);
       } finally {
         await sync.close();
       }
@@ -431,7 +433,7 @@ void main() {
     final before = ok(await stores.revisions.read(first.key)).stamp;
     ok(await wallet.load());
     expect(
-      wallet.snapshot!.coins!.spendable.map((coin) => coin.outpoint),
+      requireCoins(wallet).spendable.map((coin) => coin.outpoint),
       unorderedEquals([big, small]),
     );
     ok(await labels.inner.freeze([frozen(big, first)]));
@@ -444,7 +446,7 @@ void main() {
     expect(labels.inner.rows, isEmpty);
     final after = ok(await stores.revisions.read(first.key)).stamp;
     ok(await wallet.load());
-    final candidates = wallet.snapshot!.coins!.spendable
+    final candidates = requireCoins(wallet).spendable
         .map((coin) => coin.outpoint)
         .toSet();
     expect(
