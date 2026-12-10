@@ -120,6 +120,43 @@ class Descriptor {
       _fingerprintPattern.hasMatch(fingerprint);
 
   static final RegExp _fingerprintPattern = RegExp(r'^[0-9a-fA-F]{8}$');
+  static final RegExp _hardenedComponentPattern = RegExp(r"^[0-9]+[h']$");
+
+  static bool _isHardenedComponent(String component) =>
+      _hardenedComponentPattern.hasMatch(component);
+
+  /// Normalizes SLIP-132 extended public keys (`ypub`/`zpub`/`upub`/`vpub`) to
+  /// BIP-32 (`xpub`/`tpub`) for BIP-380 descriptors, rejecting keys whose
+  /// SLIP-132 script type disagrees with the origin purpose.
+  static String _normalizeExtendedPubkey(
+    String xpub,
+    Network network,
+    Derivation derivation,
+  ) {
+    final keyType = XpubType.tryFromPrefix(xpub);
+    if (keyType == null) return xpub;
+    return switch (keyType) {
+      XpubType.xpub || XpubType.tpub => xpub,
+      XpubType.ypub || XpubType.upub =>
+        derivation == Derivation.bip49
+            ? changeVersionBytes(
+                xpub,
+                network.isMainnet ? Slip132Format.xpub : Slip132Format.tpub,
+              )
+            : throw FormatException(
+                'Key-origin purpose and SLIP-132 key type disagree',
+              ),
+      XpubType.zpub || XpubType.vpub =>
+        derivation == Derivation.bip84
+            ? changeVersionBytes(
+                xpub,
+                network.isMainnet ? Slip132Format.xpub : Slip132Format.tpub,
+              )
+            : throw FormatException(
+                'Key-origin purpose and SLIP-132 key type disagree',
+              ),
+    };
+  }
 
   /// Checks the base58check trailer and refuses a private extended key: a
   /// watch-only descriptor must never carry one.
@@ -176,13 +213,20 @@ class Descriptor {
     final convertedPath = path.startsWith('m/') ? path.substring(2) : path;
 
     final pathParts = convertedPath.split('/');
-    if (pathParts.length < 3) {
-      throw 'Invalid descriptor format: insufficient path components';
+    if (pathParts.length != 3) {
+      throw 'Invalid descriptor format: expected three derivation path components';
     }
 
     final purpose = pathParts[0];
     final coinTypeString = pathParts[1];
     final accountString = pathParts[2];
+
+    if (!_isHardenedComponent(coinTypeString) ||
+        !_isHardenedComponent(accountString)) {
+      throw FormatException(
+        'Key-origin derivation components must be hardened',
+      );
+    }
 
     final coinTypeInt = int.parse(Utils.trimLastQuoteOrH(coinTypeString));
     final account = int.parse(Utils.trimLastQuoteOrH(accountString));
@@ -191,6 +235,11 @@ class Descriptor {
     final coinType = CoinType.fromInt(coinTypeInt);
     final network = coinType.toNetwork();
     _checkKeyNetworkMatchesPath(xpub, network);
+    final normalizedPubkey = _normalizeExtendedPubkey(
+      xpub,
+      network,
+      derivation,
+    );
     final operand = switch (derivation) {
       Derivation.bip44 => ScriptOperand.pkh,
       Derivation.bip49 => ScriptOperand.shwpkh,
@@ -200,7 +249,7 @@ class Descriptor {
     return Descriptor(
       operand: operand,
       fingerprint: fingerprint,
-      pubkey: xpub,
+      pubkey: normalizedPubkey,
       network: network,
       derivation: derivation,
       account: account,
