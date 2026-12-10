@@ -1,4 +1,4 @@
-.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas-check atlas-registry atlas-run atlas-web atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
+.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas atlas-check atlas-registry atlas-run atlas-web atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
 
 fvm-check:
 	@echo "🔍 Checking FVM"
@@ -141,6 +141,14 @@ atlas-check:
 atlas-registry:
 	@echo "🗺️  Regenerating the atlas registry from packages/atlas/manifest.yaml"
 	@fvm dart packages/atlas/tool/generate_registry.dart
+
+# The atlas entry point to reach for: prepare what the web build reads, then
+# build it. `deps` resolves the workspace and `translations` writes the generated
+# localizations the pages import, both gitignored and therefore absent in a fresh
+# checkout; `atlas-web` follows. The desktop runner and the registry generator
+# stay out of this path: the runner needs a desktop session, and the registry only
+# changes after an edit to packages/atlas/manifest.yaml.
+atlas: deps translations atlas-web
 
 # The dev-only app atlas: every routing-table entry in a 390x844 frame. No app
 # bootstrap, no locator, no native wallet. The package is its own Flutter root,

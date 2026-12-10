@@ -135,10 +135,15 @@ The atlas has a dev-only viewer that shows every routing entry in a phone
 frame:
 
 ```sh
+make atlas              # deps + translations + atlas-web, from a fresh checkout
 make atlas-run          # cd packages/atlas && fvm flutter run -d linux
 make atlas-web          # cd packages/atlas && fvm flutter build web --release
 make atlas-registry     # fvm dart packages/atlas/tool/generate_registry.dart
 ```
+
+`make atlas` prepares what the web build reads and builds it: `deps` resolves the workspace, and `translations` writes the generated localizations the `bull_ui` pages import — both gitignored, so missing in a fresh checkout.
+It stops at the bundle in `packages/atlas/build/web`; serving it is `python3 -m http.server` in that directory.
+`atlas-run` stays out of this path on purpose, since it needs a desktop session, and so does `atlas-registry`, which only changes after an edit to the manifest.
 
 It starts without the app bootstrap: no locator, no native wallet, no network.
 The atlas is a dev-only workspace member like `packages/bull_ui_catalogue`: the
