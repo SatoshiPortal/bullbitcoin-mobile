@@ -10,9 +10,12 @@ typedef ReadOwnedOutpointsInSession =
 
 /// Thrown when sync cannot answer a freeze or ownership request.
 final class WalletFreezeSyncException implements Exception {
-  final SyncFailure failure;
+  final String code;
 
-  const WalletFreezeSyncException(this.failure);
+  const WalletFreezeSyncException(this.code);
+
+  @override
+  String toString() => 'WalletFreezeSyncException($code)';
 }
 
 /// Implements [WalletFreezePort] over the freezes sync owns. Every call
@@ -44,7 +47,7 @@ class WalletFreezeAdapter implements WalletFreezePort {
           vout: row.outpoint.vout,
         ),
     ],
-    Err(:final failure) => throw WalletFreezeSyncException(failure),
+    Err(:final failure) => throw WalletFreezeSyncException(failure.logCode),
   };
 
   @override
@@ -59,7 +62,7 @@ class WalletFreezeAdapter implements WalletFreezePort {
         FrozenOutpoint((txId: o.txId, vout: o.vout), origin: o.walletId ?? ''),
     ]);
     if (result case Err(:final failure)) {
-      throw WalletFreezeSyncException(failure);
+      throw WalletFreezeSyncException(failure.logCode);
     }
   }
 
@@ -67,21 +70,25 @@ class WalletFreezeAdapter implements WalletFreezePort {
   Future<List<Outpoint>> getOwnedOutpoints({required String walletId}) async =>
       switch (await _readInSession(() => _readOwnedOutpoints(walletId))) {
         Ok(:final value) => value,
-        Err() => throw const WalletFreezeSyncException(SyncStorageFailure()),
+        Err() => throw WalletFreezeSyncException(
+          const SyncStorageFailure().logCode,
+        ),
       };
 
   // This guards publication of the read, not the caller's later freeze write.
   Future<List<Outpoint>> _readOwnedOutpoints(String walletId) async {
     final wallet = switch (await _openWallet(walletId)) {
       Ok(:final value) => value,
-      Err(:final failure) => throw WalletFreezeSyncException(failure),
+      Err(:final failure) => throw WalletFreezeSyncException(failure.logCode),
     };
     if (wallet.key.id != walletId) {
-      throw const WalletFreezeSyncException(SyncInvalidCatalogFailure());
+      throw WalletFreezeSyncException(
+        const SyncInvalidCatalogFailure().logCode,
+      );
     }
     final snapshot = wallet.snapshot;
     if (snapshot == null) {
-      throw const WalletFreezeSyncException(SyncBusyFailure());
+      throw WalletFreezeSyncException(const SyncBusyFailure().logCode);
     }
     return snapshot.outpoints;
   }

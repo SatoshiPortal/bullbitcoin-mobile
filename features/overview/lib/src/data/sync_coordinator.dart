@@ -16,6 +16,7 @@ import '../domain/sync_kind.dart';
 import '../domain/sync_outcome.dart';
 import '../domain/sync_trigger.dart';
 import '../domain/wallet_discovery_failure.dart';
+import 'overview_sync_exception.dart';
 
 /// Wallets a pass should sync, and the failure that must fail that pass even
 /// though these wallets were synced.
@@ -197,9 +198,16 @@ class SyncCoordinator<W extends Object, F extends Failure> {
     SyncTrigger trigger = SyncTrigger.automatic,
   }) async {
     final readNetwork = _readNetwork;
-    final environment = readNetwork == null
-        ? network.NetworkEnv.mainnet
-        : await readNetwork();
+    final network.NetworkEnv environment;
+    if (readNetwork == null) {
+      environment = network.NetworkEnv.mainnet;
+    } else {
+      try {
+        environment = await readNetwork();
+      } on Exception catch (error) {
+        throw SyncCoordinatorException({SyncKind.bitcoin: error});
+      }
+    }
     final requestedKinds = only ?? _defaultKinds(trigger);
     final requested = SyncKind.values
         .where(requestedKinds.contains)
@@ -362,9 +370,16 @@ class SyncCoordinator<W extends Object, F extends Failure> {
     final result = await _readWallet?.call(walletId);
     if (result case Ok(:final value)) {
       final readNetwork = _readNetwork;
-      final environment = readNetwork == null
-          ? network.NetworkEnv.mainnet
-          : await readNetwork();
+      final network.NetworkEnv environment;
+      if (readNetwork == null) {
+        environment = network.NetworkEnv.mainnet;
+      } else {
+        try {
+          environment = await readNetwork();
+        } on Exception {
+          return null;
+        }
+      }
       if (_walletKey(value).network.env == environment) return value;
     }
     return null;
@@ -533,7 +548,9 @@ class SyncCoordinator<W extends Object, F extends Failure> {
   }
 
   void _settle(_SyncPass pass, Object? error) {
-    final busy = error is SyncBusyFailure;
+    final busy =
+        (error is OverviewSyncException && error.failure is SyncBusyFailure) ||
+        error is SyncBusyFailure;
     final walletId = pass.walletId;
     if (walletId != null && pass.isActive == null) {
       _manualPasses.remove(walletId);
@@ -561,6 +578,8 @@ class SyncCoordinator<W extends Object, F extends Failure> {
         : 'failed';
     final category = busy
         ? 'busy'
+        : error is OverviewSyncException
+        ? error.failure.logCode
         : error is SyncFailure
         ? error.logCode
         : readFailure != null

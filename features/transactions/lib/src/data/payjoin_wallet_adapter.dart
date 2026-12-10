@@ -216,7 +216,7 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
       Err(failure: sync.SyncNotFoundFailure() || sync.SyncClosedFailure())
           when capture != null =>
         throw const PayjoinSpendBlockedException(busy: false),
-      Err(:final failure) => throw StateError('sync: ${failure.logCode}'),
+      Err(:final failure) => throw _PayjoinSyncException(failure.logCode),
     };
     Future<Result<String, SecretFailure>> sign({
       bool Function()? remainsAuthorized,
@@ -323,7 +323,7 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
           throw const PayjoinSpendBlockedException(busy: true),
         Err(failure: sync.SyncNotFoundFailure() || sync.SyncClosedFailure()) =>
           throw const PayjoinSpendBlockedException(busy: false),
-        Err(:final failure) => throw StateError('sync: ${failure.logCode}'),
+        Err(:final failure) => throw _PayjoinSyncException(failure.logCode),
       };
 
   Future<WalletRegistration> _loadMetadata(
@@ -342,4 +342,13 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     Ok(:final value) => value,
     Err(:final failure) => throw StateError('secrets: ${failure.runtimeType}'),
   };
+}
+
+final class _PayjoinSyncException implements Exception {
+  final String code;
+
+  const _PayjoinSyncException(this.code);
+
+  @override
+  String toString() => 'PayjoinSyncException($code)';
 }

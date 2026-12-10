@@ -66,6 +66,7 @@ export 'src/data/chain/electrum_chain.dart'
         estimateBitcoinFees,
         liquidTransactionKnown,
         probeBitcoinServer;
+export 'src/domain/ports/wallet_connection_port.dart' show WalletConnection;
 export 'src/data/chain/bitcoin_prescan.dart' show prescanBitcoinWallet;
 export 'src/data/write/datasources/native_store_errors.dart'
     show isLiquidStatusConflict;

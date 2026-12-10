@@ -220,10 +220,10 @@ void main() {
         psbt: publicFundingPsbt,
       ),
       throwsA(
-        isA<StateError>().having(
-          (error) => error.message,
-          'message',
-          'sync: ${const SyncStorageFailure().logCode}',
+        isA<Exception>().having(
+          (e) => e.toString(),
+          'toString',
+          contains('storage'),
         ),
       ),
     );

@@ -23,12 +23,19 @@ void main() {
     final syncClass = declarations.whereType<ClassDeclaration>().singleWhere(
       (node) => node.namePart.typeName.lexeme == 'Sync',
     );
-    final memberNames = syncClass.body.members
+    final syncMethods = syncClass.body.members
         .whereType<MethodDeclaration>()
-        .map((node) => node.name.lexeme)
         .toList();
+    final memberNames = syncMethods.map((node) => node.name.lexeme).toList();
     expect(memberNames, isNot(contains('foreground')));
     expect(memberNames, isNot(contains('stores')));
+    expect(
+      syncMethods
+          .where((node) => node.isStatic)
+          .map((node) => node.name.lexeme),
+      isEmpty,
+    );
+    expect(memberNames.where((name) => name.startsWith('internal')), isEmpty);
     final sources = [
       ...Directory('features/coins/lib').listSync(recursive: true),
       ...Directory('packages/labels/lib').listSync(recursive: true),
@@ -85,16 +92,21 @@ Future<void> inspect() async {
         final unit = parseString(content: File(barrel).readAsStringSync()).unit;
         for (final export in unit.directives.whereType<ExportDirective>()) {
           final shown = export.combinators.whereType<ShowCombinator>();
-          final exportsSyncForegroundStores =
-              shown.any(
-                (show) => show.shownNames.any(
-                  (name) => name.name == 'SyncForegroundStores',
-                ),
-              ) ||
-              (export.uri.stringValue == 'src/public/sync.dart' &&
-                  shown.isEmpty);
-          if (exportsSyncForegroundStores) {
-            violations.add('$barrel: SyncForegroundStores');
+          for (final forbidden in [
+            'SyncForegroundStores',
+            'SyncInternalAccess',
+            'WalletInternalAccess',
+          ]) {
+            final exportsForbidden =
+                shown.any(
+                  (show) =>
+                      show.shownNames.any((name) => name.name == forbidden),
+                ) ||
+                (export.uri.stringValue == 'src/public/sync.dart' &&
+                    shown.isEmpty);
+            if (exportsForbidden) {
+              violations.add('$barrel: $forbidden');
+            }
           }
         }
       }

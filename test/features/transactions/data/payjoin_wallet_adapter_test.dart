@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ark/funding.dart';
@@ -9,7 +10,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart'
-    show unlockedSessionAuthority, walletRegistrationForTesting;
+    show
+        FakeSecureStoragePlatform,
+        unlockedSessionAuthority,
+        walletRegistrationForTesting;
 import 'package:sync/sync.dart' as sync;
 import 'package:sync/testing.dart' show testRevision, testWallet;
 import 'package:transactions/testing.dart';
@@ -283,4 +287,103 @@ void main() {
       },
     );
   }
+
+  test(
+    'captureOwnership throws an Exception (not Error) on SyncStorageFailure',
+    () async {
+      const network = BitcoinNetwork.mainnet;
+      final key = sync.WalletKey(id: 'wallet', network: network);
+      when(() => metadata.readWallet(key.id)).thenAnswer(
+        (_) async =>
+            Ok(walletRegistrationForTesting(id: key.id, network: network)),
+      );
+      final wallet = adapter(
+        captureOwnership: (_) async => const Err(sync.SyncStorageFailure()),
+      );
+
+      await expectLater(
+        wallet.captureOwnership(walletId: key.id, network: network),
+        throwsA(
+          isA<Exception>()
+              .having((e) => e, 'not Error', isNot(isA<Error>()))
+              .having((e) => e.toString(), 'toString', contains('storage')),
+        ),
+      );
+    },
+  );
+
+  test(
+    'signPsbt throws an Exception (not Error) on SyncStorageFailure',
+    () async {
+      FakeSecureStoragePlatform(
+        entries: {
+          'seed_73c5da0a': jsonEncode({
+            'mnemonicWords': [...List.filled(11, 'abandon'), 'about'],
+            'passphrase': null,
+            'runtimeType': 'mnemonic',
+          }),
+        },
+      ).install();
+      const network = BitcoinNetwork.mainnet;
+      final key = sync.WalletKey(id: 'wallet', network: network);
+      when(() => metadata.readWallet(key.id)).thenAnswer(
+        (_) async => Ok(
+          walletRegistrationForTesting(
+            id: key.id,
+            network: network,
+            signer: WalletSigner.local,
+            secretFingerprint: Fingerprint('73c5da0a'),
+          ),
+        ),
+      );
+      final revision = testRevision(key: key);
+      final ownership = sync.OwnershipIndex(
+        revision: revision,
+        scripts: const [],
+        outpoints: const [],
+      );
+      final wallet = adapter(
+        loadWallet: (_) async => const Err(sync.SyncStorageFailure()),
+        captureOwnership: (_) async =>
+            Ok((revision: revision, ownership: ownership)),
+        annotatePayjoin: (
+          _,
+          _, {
+          required expectedLifecycle,
+          catalogueIsCurrent,
+        }) async => const Err(sync.SyncStorageFailure()),
+      );
+
+      await expectLater(
+        wallet.signPsbt(
+          walletId: key.id,
+          network: network,
+          psbt: 'unsigned-psbt',
+        ),
+        throwsA(
+          isA<Exception>()
+              .having((e) => e, 'not Error', isNot(isA<Error>()))
+              .having((e) => e.toString(), 'toString', contains('storage')),
+        ),
+      );
+
+      final captured = await wallet.captureOwnership(
+        walletId: key.id,
+        network: network,
+      );
+      await expectLater(
+        wallet.signPsbt(
+          walletId: key.id,
+          network: network,
+          psbt: 'unsigned-psbt',
+          witness: captured.witness,
+        ),
+        throwsA(
+          isA<Exception>()
+              .having((e) => e, 'not Error', isNot(isA<Error>()))
+              .having((e) => e.toString(), 'toString', contains('storage')),
+        ),
+      );
+    },
+  );
 }

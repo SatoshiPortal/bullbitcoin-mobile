@@ -13,11 +13,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' as primitives;
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, Ok, ScriptType;
+    show BitcoinNetwork, BitcoinUnit, Err, Ok, ScriptType;
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
+import 'package:sync/sync.dart' as sync;
 import 'package:electrum/electrum.dart';
 import 'package:electrum/setup.dart';
+import 'package:electrum/testing.dart' show runElectrumFallback;
 
 class _MockSettingsRepository extends Mock implements Preferences {}
 
@@ -67,6 +69,30 @@ class _FakeServersPort implements ElectrumServersPort {
     networks.add(network);
     return operation(connection);
   }
+}
+
+class _TwoServerFallbackPort implements ElectrumServersPort {
+  _TwoServerFallbackPort(this.connections);
+
+  final List<ElectrumConnection> connections;
+
+  @override
+  Future<bool> hasCustomServers({
+    required ElectrumServerNetwork network,
+  }) async => false;
+
+  @override
+  Future<T> runWithFallback<T>({
+    required ElectrumServerNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+    bool Function(Object error)? isTransient,
+  }) => runElectrumFallback<ElectrumConnection, T>(
+    servers: connections,
+    urlOf: (c) => c.url,
+    isCustomOf: (c) => c.isCustom,
+    operation: operation,
+    isTransient: isTransient,
+  );
 }
 
 void main() {
@@ -376,5 +402,57 @@ void main() {
         r'^Import scan failed network=mainnet script=bip84 reason=timeout duration_ms=[0-9]+$',
       ),
     ]);
+  });
+
+  test('prescan falls back to second Electrum server when first returns SyncConnectionFailure', () async {
+    environment(Environment.mainnet);
+    const first = ElectrumConnection(
+      url: 'ssl://first.example:50002',
+      retry: 1,
+      timeout: 5,
+      stopGap: 20,
+      validateDomain: true,
+      isCustom: false,
+    );
+    const second = ElectrumConnection(
+      url: 'ssl://second.example:50002',
+      retry: 1,
+      timeout: 5,
+      stopGap: 20,
+      validateDomain: true,
+      isCustom: false,
+    );
+    final attemptedUrls = <String>[];
+    final fallbackUsecase = CheckWalletStatusUsecase(
+      settings,
+      _TwoServerFallbackPort([first, second]),
+      secrets,
+      prescanWallet:
+          ({
+            required externalDescriptor,
+            required internalDescriptor,
+            required network,
+            required connection,
+          }) async {
+            attemptedUrls.add(connection.url);
+            if (connection.url == first.url) {
+              return const Err(sync.SyncConnectionFailure());
+            }
+            return Ok((confirmedSat: BigInt.from(4200), transactions: 3));
+          },
+    );
+
+    final scans = await fallbackUsecase.execute(
+      words: words,
+      language: bip39.Language.english,
+      passphrase: '',
+      scriptTypes: {ScriptType.bip84},
+    );
+
+    expect(await scans[ScriptType.bip84], (
+      satoshis: BigInt.from(4200),
+      transactions: 3,
+    ));
+    expect(attemptedUrls, [first.url, second.url]);
   });
 }

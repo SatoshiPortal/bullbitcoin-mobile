@@ -25,7 +25,13 @@ import '../domain/sync_reason.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
 import '../domain/wallet_values.dart';
-import 'sync.dart';
+import 'sync.dart'
+    show
+        Sync,
+        SyncInternalAccess,
+        Wallet,
+        internalForegroundRevisionProof,
+        internalOpenSync;
 
 /// Opens the foreground native wallet runtime. Stores are created or
 /// quarantined lazily before any sync pass or command runs.

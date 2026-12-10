@@ -500,6 +500,60 @@ void main() {
       directory.deleteSync(recursive: true);
     }
   });
+
+  test('recovery.complete() before store mount fails and preserves disk recovery marker', () async {
+    final directory = Directory.systemTemp.createTempSync(
+      'runtime-recovery-unmounted-',
+    );
+    final metadataFile = File(
+      '${directory.path}/transaction_sync/revisions.sqlite',
+    );
+    metadataFile.parent.createSync(recursive: true);
+    metadataFile.writeAsStringSync('corrupt revision metadata');
+    final recoveryMarker = File('${metadataFile.path}.recovery')
+      ..writeAsStringSync('');
+    final catalog = _Catalog()..failList = true;
+    final runtime = openSync(
+      catalog: catalog,
+      reserved: _Reserved(),
+      inputReservations: _NoInputReservations(),
+      deleteCatalogEntry: (_) async => const Ok(null),
+      electrum: ElectrumSync(
+        connections: _Offline(),
+        documentsDirectory: () async => directory.path,
+        readRevision: (_) async => const Err(SyncNotFoundFailure()),
+      ),
+      documentsDirectory: () async => directory.path,
+      freezes: MemoryFreezeStore(),
+      connections: _Offline(),
+    );
+    try {
+      expect(runtime.recovery.pending.now, isFalse);
+      expect(
+        runtime.recovery.complete(),
+        isA<Err<void, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncStorageFailure>(),
+        ),
+      );
+      expect(recoveryMarker.existsSync(), isTrue);
+
+      // Once stores mount later (e.g. a failing catalog pass leaves recovery
+      // pending), the marker on disk is still intact and recovery is pending.
+      expect(await runtime.initialize(), isA<Err<void, SyncFailure>>());
+      expect(recoveryMarker.existsSync(), isTrue);
+      expect(runtime.recovery.pending.now, isTrue);
+
+      // Completing recovery once stores are mounted removes the marker.
+      expect(runtime.recovery.complete(), isA<Ok<void, SyncFailure>>());
+      expect(recoveryMarker.existsSync(), isFalse);
+      expect(runtime.recovery.pending.now, isFalse);
+    } finally {
+      await runtime.close();
+      directory.deleteSync(recursive: true);
+    }
+  });
 }
 
 /// A one-input, one-output transaction in its consensus serialization.

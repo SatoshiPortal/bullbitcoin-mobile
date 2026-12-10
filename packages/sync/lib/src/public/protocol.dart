@@ -9,7 +9,7 @@ import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
 import '../domain/wallet_values.dart';
-import 'sync.dart';
+import 'sync.dart' show Sync, SyncInternalAccess;
 
 /// Protocol-only operations on [Sync] for Spend, Payjoin, and Ark.
 extension SyncProtocol on Sync {

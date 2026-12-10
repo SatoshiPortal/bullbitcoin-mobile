@@ -397,202 +397,6 @@ final class Sync implements WalletLifecycleCapability {
   }
 
   // ---------------------------------------------------------------------------
-  // Internal helpers for SyncSetup (`package:sync/setup.dart`)
-  // ---------------------------------------------------------------------------
-
-  @internal
-  ElectrumSync get internalElectrum => _sync;
-
-  @internal
-  Future<Result<void, SyncFailure>> internalInitialize() =>
-      _result(_initialize);
-
-  @internal
-  Future<Result<void, SyncFailure>> internalResumeProvisioning() =>
-      _result(_resumeProvisioning);
-
-  @internal
-  Future<Result<void, SyncFailure>> internalRefreshLocalState(
-    WalletKey key, {
-    bool catalogChanged = false,
-  }) => _result(() => _refreshLocalState(key, catalogChanged: catalogChanged));
-
-  @internal
-  Future<Result<void, SyncFailure>> internalRefreshAllLocalStates() =>
-      _result(_refreshAllLocalStates);
-
-  @internal
-  Future<Result<void, SyncFailure>> internalRepair(WalletKey key) =>
-      _result(() => _repair(key));
-
-  @internal
-  Future<Result<WalletRevisionState, SyncFailure>> internalReadRevision(
-    WalletKey key,
-  ) => _readRevision(key);
-
-  @internal
-  Stream<WalletRevisionState> get internalRevisionStates => _changes.stream;
-
-  @internal
-  Future<Result<WalletRevision, SyncFailure>> internalLoadWalletFromCatalogue(
-    Wallet wallet,
-    WalletCatalogueStamp catalogue,
-  ) async {
-    if (_closing != null || _revisionLifetime != null) {
-      return const Err(SyncClosedFailure());
-    }
-    final _MountedSync mounted;
-    try {
-      await _admitLoad(wallet.key);
-      mounted = await _services;
-    } on WalletSnapshotException catch (error) {
-      return Err(error.failure);
-    } on Exception {
-      return const Err(SyncStorageFailure());
-    }
-    return identical(wallet._snapshots, mounted.snapshots)
-        ? wallet._load(catalogue)
-        : Future.value(const Err(SyncClosedFailure()));
-  }
-
-  // ---------------------------------------------------------------------------
-  // Internal helpers for SyncProtocol (`package:sync/protocol.dart`)
-  // ---------------------------------------------------------------------------
-
-  @internal
-  Future<Result<void, SyncFailure>> internalWithRevisionAdmission(
-    WalletKey key,
-    Future<void> Function(RevisionAdmission) use,
-  ) => _withScopedServices(
-    (mounted) => mounted.stores.spend.withRevisionAdmission(key, use),
-  );
-
-  @internal
-  Future<Result<void, SyncFailure>> internalCheckBitcoinSelection(
-    WalletKey key,
-    Set<Outpoint> selected,
-  ) {
-    final selection = Set<Outpoint>.unmodifiable(selected);
-    return _withScopedServices(
-      (mounted) => mounted.stores.spend.checkBitcoinSelection(key, selection),
-    );
-  }
-
-  @internal
-  Future<Result<bool, SyncFailure>> internalVerifyBitcoinPayinOutputs(
-    WalletKey key, {
-    required Uint8List recipientScript,
-    required int amountSat,
-    required List<({Uint8List scriptPubkey, int valueSat})> outputs,
-  }) {
-    final target = Uint8List.fromList(recipientScript);
-    final entries = List<({Uint8List scriptPubkey, int valueSat})>.unmodifiable(
-      [
-        for (final output in outputs)
-          (
-            scriptPubkey: Uint8List.fromList(output.scriptPubkey),
-            valueSat: output.valueSat,
-          ),
-      ],
-    );
-    return _withScopedServices(
-      (mounted) => mounted.stores.spend.verifyBitcoinPayinOutputs(
-        key,
-        recipientScript: target,
-        amountSat: amountSat,
-        outputs: entries,
-      ),
-    );
-  }
-
-  @internal
-  Future<
-    Result<
-      ({
-        WalletRevision revision,
-        bool ownsInputs,
-        Map<String, bool> scriptOwnership,
-      }),
-      SyncFailure
-    >
-  >
-  internalCheckPsbtFunding(
-    WalletKey key,
-    String psbt, {
-    WalletRevision? expectedLifecycle,
-  }) => _withScopedServices(
-    (mounted) => mounted.stores.spend.checkPsbtFunding(
-      key,
-      psbt,
-      expectedLifecycle: expectedLifecycle,
-    ),
-  );
-
-  @internal
-  Future<
-    Result<({WalletRevision revision, OwnershipIndex ownership}), SyncFailure>
-  >
-  internalCapturePayjoinOwnership(WalletKey key) => _withScopedServices(
-    (mounted) => mounted.stores.spend.capturePayjoinOwnership(key),
-  );
-
-  @internal
-  Future<Result<String, SyncFailure>> internalAnnotatePayjoin(
-    WalletKey key,
-    String psbt, {
-    required WalletRevision expectedLifecycle,
-    bool Function()? catalogueIsCurrent,
-  }) => _withScopedServices(
-    (mounted) => mounted.stores.spend.annotatePayjoin(
-      key,
-      psbt,
-      expectedLifecycle: expectedLifecycle,
-      catalogueIsCurrent: catalogueIsCurrent,
-    ),
-  );
-
-  @internal
-  Future<Result<bool, SyncFailure>> internalProtectObservedSpend(
-    WalletKey key,
-    String txid,
-  ) => _result(() => _protectObservedSpend(key, txid));
-
-  @internal
-  Future<Result<void, SyncFailure>> internalReservePayjoinInputs(
-    WalletKey key, {
-    required Set<Outpoint> inputs,
-    required String sessionId,
-    required Future<void> Function() persist,
-    WalletRevision? expectedLifecycle,
-    bool Function()? catalogueIsCurrent,
-  }) {
-    final reserved = Set<Outpoint>.unmodifiable(inputs);
-    return _withScopedServices((mounted) async {
-      if (catalogueIsCurrent?.call() == false) {
-        return const Err(SyncClosedFailure());
-      }
-      if (expectedLifecycle != null && expectedLifecycle.key != key) {
-        return const Err(SyncNotFoundFailure());
-      }
-      if (_unavailable[key] case final failure?) {
-        return Err(failure);
-      }
-      return mounted.stores.spend.reservePayjoinInputs(
-        key,
-        reserved,
-        sessionId,
-        persist,
-        expectedLifecycle: expectedLifecycle,
-        catalogueIsCurrent: catalogueIsCurrent,
-      );
-    });
-  }
-
-  @internal
-  bool internalUsesFundingReservations(FundingReservationPort authority) =>
-      identical(_fundingReservations, authority);
-
-  // ---------------------------------------------------------------------------
   // Private implementation
   // ---------------------------------------------------------------------------
 
@@ -689,48 +493,6 @@ final class Sync implements WalletLifecycleCapability {
       _opening = null;
       Error.throwWithStackTrace(error, trace);
     });
-  }
-
-  static _MountedSync _mountStores({
-    required String directory,
-    required WalletCatalogPort catalog,
-    required ReservedAddressPort reservedAddresses,
-    required FreezeStorePort freezes,
-    required InputReservationPort inputReservations,
-    FundingReservationPort? fundingReservations,
-    required WalletConnectionPort connections,
-    required void Function(WalletKey key)? onBroadcastAccepted,
-    required void Function(WalletRevisionState) onChange,
-  }) {
-    final stores = stores_.openForeground(
-      documentsDirectory: directory,
-      catalog: catalog,
-      reservedAddresses: reservedAddresses,
-      freezes: freezes,
-      inputReservations: inputReservations,
-      fundingReservations: fundingReservations,
-      connections: connections,
-      onBroadcastAccepted: onBroadcastAccepted,
-    );
-    stores.freezes.demand();
-    final ownerCatalogue = catalog is SecretsWalletCatalog ? catalog : null;
-    final source = NativeSnapshotSource(stores.reader, catalog);
-    final snapshots = SnapshotStore(
-      revisions: stores.revisions,
-      changes: stores.admissionChanges,
-      source: source,
-      freezes: stores.freezes,
-      catalogueSignal: ownerCatalogue?.walletCatalogue,
-      bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
-      admitSyncFrame: stores.admitSyncFrame,
-      blocksPublishedFrame: stores.blocksPublishedFrame,
-    );
-    stores.observeWrites(
-      snapshots.markPendingWrite,
-      snapshots.requestFrameRefresh,
-    );
-    final subscription = stores.changes.listen(onChange);
-    return _MountedSync(stores, snapshots, subscription);
   }
 
   Future<_MountedSync> _open() async {
@@ -1019,13 +781,12 @@ final class Sync implements WalletLifecycleCapability {
       return const Err(SyncClosedFailure());
     }
     final mounted = _mounted;
-    if (mounted != null) {
-      if (mounted.snapshots.isClosed) return const Err(SyncClosedFailure());
-      try {
-        mounted.stores.completeRecovery();
-      } on FileSystemException {
-        return const Err(SyncStorageFailure());
-      }
+    if (mounted == null) return const Err(SyncStorageFailure());
+    if (mounted.snapshots.isClosed) return const Err(SyncClosedFailure());
+    try {
+      mounted.stores.completeRecovery();
+    } on FileSystemException {
+      return const Err(SyncStorageFailure());
     }
     _recoveryPending.set(false);
     return const Ok(null);
@@ -1065,11 +826,228 @@ final class Sync implements WalletLifecycleCapability {
       }
     }
   }
+}
 
-  static T _value<T>(Result<T, SyncFailure> result) => switch (result) {
-    Ok(:final value) => value,
-    Err(:final failure) => throw WalletSnapshotException(failure),
-  };
+_MountedSync _mountStores({
+  required String directory,
+  required WalletCatalogPort catalog,
+  required ReservedAddressPort reservedAddresses,
+  required FreezeStorePort freezes,
+  required InputReservationPort inputReservations,
+  FundingReservationPort? fundingReservations,
+  required WalletConnectionPort connections,
+  required void Function(WalletKey key)? onBroadcastAccepted,
+  required void Function(WalletRevisionState) onChange,
+}) {
+  final stores = stores_.openForeground(
+    documentsDirectory: directory,
+    catalog: catalog,
+    reservedAddresses: reservedAddresses,
+    freezes: freezes,
+    inputReservations: inputReservations,
+    fundingReservations: fundingReservations,
+    connections: connections,
+    onBroadcastAccepted: onBroadcastAccepted,
+  );
+  stores.freezes.demand();
+  final ownerCatalogue = catalog is SecretsWalletCatalog ? catalog : null;
+  final source = NativeSnapshotSource(stores.reader, catalog);
+  final snapshots = SnapshotStore(
+    revisions: stores.revisions,
+    changes: stores.admissionChanges,
+    source: source,
+    freezes: stores.freezes,
+    catalogueSignal: ownerCatalogue?.walletCatalogue,
+    bindCatalogue: ownerCatalogue?.bindWalletCatalogue,
+    admitSyncFrame: stores.admitSyncFrame,
+    blocksPublishedFrame: stores.blocksPublishedFrame,
+  );
+  stores.observeWrites(
+    snapshots.markPendingWrite,
+    snapshots.requestFrameRefresh,
+  );
+  final subscription = stores.changes.listen(onChange);
+  return _MountedSync(stores, snapshots, subscription);
+}
+
+T _value<T>(Result<T, SyncFailure> result) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => throw WalletSnapshotException(failure),
+};
+
+/// Internal helpers on [Sync] for `package:sync/setup.dart`,
+/// `package:sync/protocol.dart`, and internal runtime coordination.
+@internal
+extension SyncInternalAccess on Sync {
+  ElectrumSync get internalElectrum => _sync;
+
+  Future<Result<void, SyncFailure>> internalInitialize() =>
+      _result(_initialize);
+
+  Future<Result<void, SyncFailure>> internalResumeProvisioning() =>
+      _result(_resumeProvisioning);
+
+  Future<Result<void, SyncFailure>> internalRefreshLocalState(
+    WalletKey key, {
+    bool catalogChanged = false,
+  }) => _result(() => _refreshLocalState(key, catalogChanged: catalogChanged));
+
+  Future<Result<void, SyncFailure>> internalRefreshAllLocalStates() =>
+      _result(_refreshAllLocalStates);
+
+  Future<Result<void, SyncFailure>> internalRepair(WalletKey key) =>
+      _result(() => _repair(key));
+
+  Future<Result<WalletRevisionState, SyncFailure>> internalReadRevision(
+    WalletKey key,
+  ) => _readRevision(key);
+
+  Stream<WalletRevisionState> get internalRevisionStates => _changes.stream;
+
+  Future<Result<WalletRevision, SyncFailure>> internalLoadWalletFromCatalogue(
+    Wallet wallet,
+    WalletCatalogueStamp catalogue,
+  ) async {
+    if (_closing != null || _revisionLifetime != null) {
+      return const Err(SyncClosedFailure());
+    }
+    final _MountedSync mounted;
+    try {
+      await _admitLoad(wallet.key);
+      mounted = await _services;
+    } on WalletSnapshotException catch (error) {
+      return Err(error.failure);
+    } on Exception {
+      return const Err(SyncStorageFailure());
+    }
+    return identical(wallet._snapshots, mounted.snapshots)
+        ? wallet._load(catalogue)
+        : Future.value(const Err(SyncClosedFailure()));
+  }
+
+  Future<Result<void, SyncFailure>> internalWithRevisionAdmission(
+    WalletKey key,
+    Future<void> Function(RevisionAdmission) use,
+  ) => _withScopedServices(
+    (mounted) => mounted.stores.spend.withRevisionAdmission(key, use),
+  );
+
+  Future<Result<void, SyncFailure>> internalCheckBitcoinSelection(
+    WalletKey key,
+    Set<Outpoint> selected,
+  ) {
+    final selection = Set<Outpoint>.unmodifiable(selected);
+    return _withScopedServices(
+      (mounted) => mounted.stores.spend.checkBitcoinSelection(key, selection),
+    );
+  }
+
+  Future<Result<bool, SyncFailure>> internalVerifyBitcoinPayinOutputs(
+    WalletKey key, {
+    required Uint8List recipientScript,
+    required int amountSat,
+    required List<({Uint8List scriptPubkey, int valueSat})> outputs,
+  }) {
+    final target = Uint8List.fromList(recipientScript);
+    final entries = List<({Uint8List scriptPubkey, int valueSat})>.unmodifiable(
+      [
+        for (final output in outputs)
+          (
+            scriptPubkey: Uint8List.fromList(output.scriptPubkey),
+            valueSat: output.valueSat,
+          ),
+      ],
+    );
+    return _withScopedServices(
+      (mounted) => mounted.stores.spend.verifyBitcoinPayinOutputs(
+        key,
+        recipientScript: target,
+        amountSat: amountSat,
+        outputs: entries,
+      ),
+    );
+  }
+
+  Future<
+    Result<
+      ({
+        WalletRevision revision,
+        bool ownsInputs,
+        Map<String, bool> scriptOwnership,
+      }),
+      SyncFailure
+    >
+  >
+  internalCheckPsbtFunding(
+    WalletKey key,
+    String psbt, {
+    WalletRevision? expectedLifecycle,
+  }) => _withScopedServices(
+    (mounted) => mounted.stores.spend.checkPsbtFunding(
+      key,
+      psbt,
+      expectedLifecycle: expectedLifecycle,
+    ),
+  );
+
+  Future<
+    Result<({WalletRevision revision, OwnershipIndex ownership}), SyncFailure>
+  >
+  internalCapturePayjoinOwnership(WalletKey key) => _withScopedServices(
+    (mounted) => mounted.stores.spend.capturePayjoinOwnership(key),
+  );
+
+  Future<Result<String, SyncFailure>> internalAnnotatePayjoin(
+    WalletKey key,
+    String psbt, {
+    required WalletRevision expectedLifecycle,
+    bool Function()? catalogueIsCurrent,
+  }) => _withScopedServices(
+    (mounted) => mounted.stores.spend.annotatePayjoin(
+      key,
+      psbt,
+      expectedLifecycle: expectedLifecycle,
+      catalogueIsCurrent: catalogueIsCurrent,
+    ),
+  );
+
+  Future<Result<bool, SyncFailure>> internalProtectObservedSpend(
+    WalletKey key,
+    String txid,
+  ) => _result(() => _protectObservedSpend(key, txid));
+
+  Future<Result<void, SyncFailure>> internalReservePayjoinInputs(
+    WalletKey key, {
+    required Set<Outpoint> inputs,
+    required String sessionId,
+    required Future<void> Function() persist,
+    WalletRevision? expectedLifecycle,
+    bool Function()? catalogueIsCurrent,
+  }) {
+    final reserved = Set<Outpoint>.unmodifiable(inputs);
+    return _withScopedServices((mounted) async {
+      if (catalogueIsCurrent?.call() == false) {
+        return const Err(SyncClosedFailure());
+      }
+      if (expectedLifecycle != null && expectedLifecycle.key != key) {
+        return const Err(SyncNotFoundFailure());
+      }
+      if (_unavailable[key] case final failure?) {
+        return Err(failure);
+      }
+      return mounted.stores.spend.reservePayjoinInputs(
+        key,
+        reserved,
+        sessionId,
+        persist,
+        expectedLifecycle: expectedLifecycle,
+        catalogueIsCurrent: catalogueIsCurrent,
+      );
+    });
+  }
+
+  bool internalUsesFundingReservations(FundingReservationPort authority) =>
+      identical(_fundingReservations, authority);
 }
 
 final class _MountedSync {
@@ -1151,7 +1129,7 @@ Sync internalOpenForegroundSyncForTesting({
   void Function(WalletKey key)? onBroadcastAccepted,
 }) {
   late final Sync sync;
-  final mounted = Sync._mountStores(
+  final mounted = _mountStores(
     directory: documentsDirectory,
     catalog: catalog,
     reservedAddresses: reservedAddresses,
@@ -1230,7 +1208,7 @@ Sync internalOpenForegroundSyncForTesting({
       if (bound == null) return const Err(SyncClosedFailure());
       final directory = await sync._documentsDirectory();
       if (!lifetime.isCurrent(grant)) return const Err(SyncClosedFailure());
-      final mounted = Sync._mountStores(
+      final mounted = _mountStores(
         directory: directory,
         catalog: bound,
         reservedAddresses: sync._reserved,
@@ -1326,9 +1304,6 @@ extension type const SyncCoins._(Sync _sync) {
 /// Commands are awaited and return a [Result].
 final class Wallet {
   final SnapshotStore _snapshots;
-
-  @internal
-  SnapshotStore get snapshotStore => _snapshots;
   final WalletSpender _spender;
   final WalletKey key;
   final WalletRevision revision;
@@ -1383,6 +1358,12 @@ final class Wallet {
         Ok() => const Err(SyncNotFoundFailure()),
         Err(:final failure) => Err(failure),
       };
+}
+
+/// Internal store access on [Wallet], never exported by a consumer library.
+@internal
+extension WalletInternalAccess on Wallet {
+  SnapshotStore get snapshotStore => _snapshots;
 }
 
 /// `wallet.coins`: freeze commands. Read the partition from [Wallet.snapshot].

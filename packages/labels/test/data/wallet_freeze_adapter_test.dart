@@ -78,9 +78,9 @@ void main() {
         adapter.getOwnedOutpoints(walletId: walletId),
         throwsA(
           isA<WalletFreezeSyncException>().having(
-            (error) => error.failure,
-            'failure',
-            same(failure),
+            (error) => error.code,
+            'code',
+            failure.logCode,
           ),
         ),
       );
@@ -119,9 +119,9 @@ void main() {
           adapter.getOwnedOutpoints(walletId: walletId),
           throwsA(
             isA<WalletFreezeSyncException>().having(
-              (error) => error.failure,
-              'failure',
-              isA<sync.SyncBusyFailure>(),
+              (error) => error.code,
+              'code',
+              const sync.SyncBusyFailure().logCode,
             ),
           ),
         );

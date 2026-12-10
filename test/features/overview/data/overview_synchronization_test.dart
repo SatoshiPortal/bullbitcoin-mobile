@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -26,6 +27,26 @@ class _Settings extends Mock implements ActiveEnvironmentReader {}
 class _Swaps extends Mock implements SwapActivity {}
 
 class _Sp extends Mock implements Silent {}
+
+final class _Reporter implements LoggerReporter {
+  final errors = <Object>[];
+
+  @override
+  void reportError({
+    String? message,
+    required Object exception,
+    required StackTrace stackTrace,
+    required ReportCategory category,
+  }) => errors.add(exception);
+
+  @override
+  Future<void> reportShout({
+    required String message,
+    Object? exception,
+    StackTrace? stackTrace,
+    ReportCategory? category,
+  }) async {}
+}
 
 final class _Catalog implements WalletCatalogPort {
   _Catalog(this.descriptors);
@@ -59,6 +80,8 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
 
   late _Inventory inventory;
+  late _Settings settings;
+  late _Sp sp;
   SecretsInventory? sessionInventory;
   late OverviewSynchronization foreground;
   late List<PublicWalletDescriptor> synced;
@@ -68,10 +91,11 @@ void main() {
 
   setUp(() {
     binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    final settings = _Settings();
+    settings = _Settings();
     when(settings.readActiveEnvironment)
         .thenAnswer((_) async => const Ok(Environment.mainnet));
     inventory = _Inventory();
+    sp = _Sp();
     sessionInventory = null;
     synced = [];
     descriptors = {
@@ -98,7 +122,7 @@ void main() {
           },
       refreshRevisions: () async => const Ok(null),
       swaps: () => _Swaps(),
-      silent: () => _Sp(),
+      silent: () => sp,
     );
   });
 
@@ -294,4 +318,148 @@ void main() {
     expect(replacement, isNot(same(original)));
     expect(synced.single, same(replacement));
   });
+
+  test('readActiveEnvironment failure maps CoordinatedHomeSync to failed without throwing raw SyncFailure', () async {
+    when(settings.readActiveEnvironment)
+        .thenAnswer((_) async => const Err(PreferencesStorageFailure()));
+
+    expect(
+      await CoordinatedHomeSync(foreground.coordinator)
+          .sync(trigger: SyncTrigger.user),
+      HomeSyncOutcome.failed,
+    );
+    await expectLater(
+      () => foreground.coordinator.sync(only: {SyncKind.bitcoin}),
+      throwsA(
+        isA<SyncCoordinatorException>().having(
+          (e) => e.failures[SyncKind.bitcoin],
+          'bitcoin failure',
+          isA<Exception>(),
+        ),
+      ),
+    );
+  });
+
+  test('refreshRevisions busy failure on resume lifecycle is logged without uncaught async error', () async {
+    final directory = await Directory.systemTemp.createTemp('overview-resume-');
+    final previous = log;
+    final reporter = _Reporter();
+    log = Logger.replace(directory: directory, reporter: reporter);
+    addTearDown(() async {
+      await log.flush();
+      log = previous;
+      await directory.delete(recursive: true);
+    });
+
+    stubBitcoin(Ok(walletSelectionForTesting([])));
+    when(() => inventory.walletsForNetwork(LiquidNetwork.mainnet))
+        .thenAnswer((_) async => Ok(walletSelectionForTesting([])));
+    when(() => sp.syncWallet()).thenAnswer((_) async => const Ok(null));
+
+    var refreshCalls = 0;
+    final sync = OverviewSynchronization.open(
+      inventory: inventory,
+      readInSession: <T>(Future<T> Function() read) async => Ok(await read()),
+      environment: settings,
+      catalog: () => _Catalog(descriptors),
+      synchronize: (
+        descriptor, {
+        discover = false,
+        allowInitialScan = true,
+        reason = SyncReason.auto,
+      }) async => const Ok(null),
+      refreshRevisions: () async {
+        refreshCalls++;
+        return const Err(SyncBusyFailure());
+      },
+      swaps: () => _Swaps(),
+      silent: () => sp,
+    );
+    addTearDown(() {
+      sync.close();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+
+    final uncaughtErrors = <Object>[];
+    await runZonedGuarded(
+      () async {
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await pumpEventQueue();
+      },
+      (error, _) {
+        uncaughtErrors.add(error);
+      },
+    );
+
+    expect(refreshCalls, 1);
+    expect(uncaughtErrors, isEmpty);
+    expect(reporter.errors, isEmpty);
+    expect(
+      (await log.readLogs()).join(),
+      contains(
+        'Wallet resume revision read unavailable category=revision_read',
+      ),
+    );
+  });
+
+  test(
+    'synchronize returning SyncBusyFailure maps CoordinatedHomeSync to busy',
+    () async {
+      stubBitcoin(
+        Ok(
+          walletSelectionForTesting([
+            walletRegistrationForTesting(
+              id: 'btc-1',
+              network: BitcoinNetwork.mainnet,
+            ),
+          ]),
+        ),
+      );
+      when(() => inventory.walletsForNetwork(LiquidNetwork.mainnet)).thenAnswer(
+        (_) async => Ok(
+          walletSelectionForTesting([
+            walletRegistrationForTesting(
+              id: 'lqd-1',
+              network: LiquidNetwork.mainnet,
+            ),
+          ]),
+        ),
+      );
+      descriptors['lqd-1'] = LiquidWalletDescriptor(
+        key: WalletKey(id: 'lqd-1', network: LiquidNetwork.mainnet),
+        scriptType: ScriptType.bip84,
+        origin: 'test',
+        combinedCtDescriptor: 'ct(slip77(pub),wpkh(public))',
+      );
+      when(() => sp.syncWallet()).thenAnswer((_) async => const Ok(null));
+
+      final sync = OverviewSynchronization.open(
+        inventory: inventory,
+        readInSession: <T>(Future<T> Function() read) async => Ok(await read()),
+        environment: settings,
+        catalog: () => _Catalog(descriptors),
+        synchronize: (
+          descriptor, {
+          discover = false,
+          allowInitialScan = true,
+          reason = SyncReason.auto,
+        }) async => const Err(SyncBusyFailure()),
+        refreshRevisions: () async => const Ok(null),
+        swaps: () => _Swaps(),
+        silent: () => sp,
+      );
+      addTearDown(sync.close);
+
+      expect(
+        await CoordinatedHomeSync(sync.coordinator)
+            .sync(trigger: SyncTrigger.automatic),
+        HomeSyncOutcome.busy,
+      );
+    },
+  );
 }

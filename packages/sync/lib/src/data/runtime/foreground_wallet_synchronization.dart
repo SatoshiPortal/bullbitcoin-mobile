@@ -7,7 +7,7 @@ import '../../domain/sync_failure.dart';
 import '../../domain/sync_reason.dart';
 import '../../domain/sync_transaction_target.dart';
 import '../../domain/wallet_key.dart';
-import '../../public/sync.dart';
+import '../../public/sync.dart' show Sync, SyncInternalAccess;
 import '../write/sync/electrum_sync.dart';
 
 /// Foreground synchronization and repair under the native writer's lifecycle.
