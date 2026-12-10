@@ -5,8 +5,8 @@ import 'dart:isolate';
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
-import 'package:sync/src/data/lease_diagnostics.dart';
+import 'package:sync/src/writer/writer_lock.dart';
+import 'package:sync/src/writer/lease_diagnostics.dart';
 
 final _key = WalletKey(id: 'lock-test', network: LiquidNetwork.testnet);
 

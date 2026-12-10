@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/setup.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/freeze_authority.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/snapshot_store.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/freeze_authority.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/snapshot/snapshot_store.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
 import 'package:sync/src/public/sync.dart'

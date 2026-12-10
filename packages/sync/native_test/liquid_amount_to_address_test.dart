@@ -6,7 +6,7 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/codec/liquid_codec.dart';
+import 'package:sync/src/codec/liquid_codec.dart';
 import 'package:sync/sync.dart' show SyncFailure;
 
 // Synthetic public outputs only: no wallet keys, signatures or real funds.

@@ -1,8 +1,8 @@
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 

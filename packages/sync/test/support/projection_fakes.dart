@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:primitives/primitives.dart';
 import 'package:sync/setup.dart';
-import 'package:sync/src/data/snapshot_loader.dart';
+import 'package:sync/src/snapshot/snapshot_loader.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision, internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';

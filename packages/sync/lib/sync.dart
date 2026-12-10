@@ -28,18 +28,18 @@ export 'src/domain/sync_reason.dart';
 export 'src/domain/sync_completion.dart';
 export 'src/domain/sync_transaction_target.dart';
 export 'src/domain/spend.dart' hide signedForRevision;
-export 'src/data/bitcoin_transaction_id.dart';
-export 'src/data/bitcoin_tx.dart';
-export 'src/data/bitcoin_transaction_decoder.dart';
+export 'src/codec/bitcoin_transaction_id.dart';
+export 'src/codec/bitcoin_tx.dart';
+export 'src/codec/bitcoin_transaction_decoder.dart';
 export 'src/domain/sync_failure.dart';
 export 'src/domain/wallet_revision.dart' show WalletRevision;
 export 'src/domain/public_wallet_descriptor.dart';
 export 'src/domain/coin_freezes.dart';
-export 'src/data/read/address_script.dart' show bitcoinAddressScript;
-export 'src/data/read/validate_address.dart' show validateAddress;
+export 'src/chain/address_script.dart' show bitcoinAddressScript;
+export 'src/chain/validate_address.dart' show validateAddress;
 export 'src/domain/decoded_transactions.dart';
-export 'src/data/codec/bitcoin_psbt_facts.dart';
-export 'src/data/codec/bitcoin_codec.dart'
+export 'src/codec/bitcoin_psbt_facts.dart';
+export 'src/codec/bitcoin_codec.dart'
     show
         bitcoinPsbtFee,
         bitcoinPsbtSkeleton,
@@ -49,7 +49,7 @@ export 'src/data/codec/bitcoin_codec.dart'
         canonicalBitcoinPsbt,
         finalizeBitcoinPsbts,
         parseBitcoinAddress;
-export 'src/data/codec/liquid_codec.dart'
+export 'src/codec/liquid_codec.dart'
     show
         decodeLiquidPset,
         decodeLiquidTransaction,
@@ -57,7 +57,7 @@ export 'src/data/codec/liquid_codec.dart'
         liquidPsetFees,
         maxEncodedLiquidPsetLength,
         maxLiquidTransactionBytes;
-export 'src/data/chain/electrum_chain.dart'
+export 'src/chain/electrum_chain.dart'
     show
         bitcoinTransactionKnown,
         broadcastBitcoinTransaction,
@@ -67,8 +67,7 @@ export 'src/data/chain/electrum_chain.dart'
         liquidTransactionKnown,
         probeBitcoinServer;
 export 'src/domain/ports/wallet_connection_port.dart' show WalletConnection;
-export 'src/data/chain/bitcoin_prescan.dart' show prescanBitcoinWallet;
-export 'src/data/write/datasources/native_store_errors.dart'
+export 'src/chain/bitcoin_prescan.dart' show prescanBitcoinWallet;
+export 'src/writer/datasources/native_store_errors.dart'
     show isLiquidStatusConflict;
-export 'src/data/codec/bitcoin_recipient_amounts.dart'
-    show bitcoinRecipientAmounts;
+export 'src/codec/bitcoin_recipient_amounts.dart' show bitcoinRecipientAmounts;

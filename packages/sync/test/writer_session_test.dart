@@ -5,12 +5,12 @@ import 'dart:isolate';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:test/test.dart';
-import 'package:sync/src/data/lease_diagnostics.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
-import 'package:sync/src/data/write/writer_session.dart';
-import 'package:sync/src/data/write/writer_sync_operation.dart';
+import 'package:sync/src/writer/lease_diagnostics.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/writer_lock.dart';
+import 'package:sync/src/writer/writer_session.dart';
+import 'package:sync/src/writer/writer_sync_operation.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletLifecycleToken, internalWalletRevisionNumbers;
 import 'package:sync/setup.dart';

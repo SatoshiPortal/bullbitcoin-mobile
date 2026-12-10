@@ -5,11 +5,11 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:primitives/primitives.dart';
 
-import '../data/freeze_authority.dart';
-import '../data/snapshot_loader.dart';
-import '../data/snapshot_store.dart';
-import '../data/write/spend/spend_writer.dart' show WalletSpender;
-import '../data/read/wallet_snapshot_mapper.dart';
+import '../writer/freeze_authority.dart';
+import '../snapshot/snapshot_loader.dart';
+import '../snapshot/snapshot_store.dart';
+import '../writer/spend/spend_writer.dart' show WalletSpender;
+import '../snapshot/wallet_snapshot_mapper.dart';
 import '../domain/coin_freezes.dart';
 import '../domain/ports/freeze_store_port.dart';
 import '../domain/ports/wallet_revision_reader_port.dart';

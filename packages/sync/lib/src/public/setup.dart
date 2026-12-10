@@ -6,12 +6,12 @@ import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart' show WalletCatalogueStamp;
 
-import '../data/datasources/revision_store_datasource.dart';
-import '../data/native_store_paths.dart';
-import '../data/secrets_wallet_catalog.dart';
-import '../data/write/sync/electrum_sync.dart';
-import '../data/write/writer_stores.dart' as stores_;
-import '../data/write/writer_stores.dart' show ExistingStores, ForegroundStores;
+import '../revision/revision_store_datasource.dart';
+import '../writer/native_store_paths.dart';
+import 'secrets_wallet_catalog.dart';
+import '../writer/sync/electrum_sync.dart';
+import '../writer/writer_stores.dart' as stores_;
+import '../writer/writer_stores.dart' show ExistingStores, ForegroundStores;
 import '../domain/ports/freeze_store_port.dart';
 import '../domain/ports/funding_reservation_port.dart';
 import '../domain/ports/input_reservation_port.dart';

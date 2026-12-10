@@ -14,17 +14,16 @@ export 'src/public/setup.dart'
         foregroundRevisionProof,
         openBackgroundSync,
         openSync;
-export 'src/data/runtime/foreground_wallet_synchronization.dart'
+export 'src/writer/sync/foreground_wallet_synchronization.dart'
     show ForegroundWalletSynchronization;
-export 'src/data/write/sync/electrum_sync.dart' show ElectrumSync;
-export 'src/data/secrets_wallet_catalog.dart' show SecretsWalletCatalog;
-export 'src/data/runtime/authorized_wallet_access.dart'
-    show AuthorizedWalletAccess;
-export 'src/data/write/writer_stores.dart'
+export 'src/writer/sync/electrum_sync.dart' show ElectrumSync;
+export 'src/public/secrets_wallet_catalog.dart' show SecretsWalletCatalog;
+export 'src/public/authorized_wallet_access.dart' show AuthorizedWalletAccess;
+export 'src/writer/writer_stores.dart'
     show ForegroundStores, ExistingStores, openForeground, openExisting;
-export 'src/data/datasources/revision_store_datasource.dart'
+export 'src/revision/revision_store_datasource.dart'
     show RevisionStoreUnavailable;
-export 'src/data/native_store_paths.dart' show nativeWalletStoragePath;
+export 'src/writer/native_store_paths.dart' show nativeWalletStoragePath;
 export 'src/domain/wallet_revision.dart'
     show
         ReceiveAddressIssued,

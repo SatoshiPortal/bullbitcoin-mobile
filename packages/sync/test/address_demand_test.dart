@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/setup.dart';
-import 'package:sync/src/data/snapshot_loader.dart';
-import 'package:sync/src/data/snapshot_store.dart';
+import 'package:sync/src/snapshot/snapshot_loader.dart';
+import 'package:sync/src/snapshot/snapshot_store.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -13,7 +13,7 @@ import 'package:sync/testing.dart' show MemoryFreezeStore;
 import '../../secrets/test/support/open_inventory.dart';
 import 'support/projection_fakes.dart';
 
-import 'package:sync/src/data/freeze_authority.dart';
+import 'package:sync/src/writer/freeze_authority.dart';
 
 void main() {
   final key = WalletKey(id: 'demand', network: BitcoinNetwork.testnet);

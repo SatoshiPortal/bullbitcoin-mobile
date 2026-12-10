@@ -1,10 +1,10 @@
-import 'package:sync/src/data/write/datasources/bdk_electrum_datasource.dart';
-import 'package:sync/src/data/write/sync/bitcoin_sync_pass.dart';
-import 'package:sync/src/data/write/sync/sync_pass.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/datasources/bdk_electrum_datasource.dart';
+import 'package:sync/src/writer/sync/bitcoin_sync_pass.dart';
+import 'package:sync/src/writer/sync/sync_pass.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletLifecycleToken, internalWalletRevisionNumbers;
@@ -15,15 +15,15 @@ import 'support/regtest_wallet.dart';
 
 import 'package:sync/protocol.dart';
 import 'package:sync/setup.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
-import 'package:sync/src/data/write/writer_session.dart';
-import 'package:sync/src/data/write/writer_sync_operation.dart';
-import 'package:sync/src/data/write/native_write_session.dart';
-import 'package:sync/src/data/lease_diagnostics.dart';
+import 'package:sync/src/writer/writer_lock.dart';
+import 'package:sync/src/writer/writer_session.dart';
+import 'package:sync/src/writer/writer_sync_operation.dart';
+import 'package:sync/src/writer/native_write_session.dart';
+import 'package:sync/src/writer/lease_diagnostics.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/write/datasources/electrum_cache_datasource.dart';
+import 'package:sync/src/writer/datasources/electrum_cache_datasource.dart';
 
 import 'dart:io';
 import 'dart:isolate';

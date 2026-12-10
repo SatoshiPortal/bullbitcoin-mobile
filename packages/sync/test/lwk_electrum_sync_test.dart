@@ -8,10 +8,10 @@ import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:rust_bindings/rust_bindings.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/setup.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';

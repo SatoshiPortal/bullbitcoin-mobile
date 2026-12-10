@@ -1,8 +1,8 @@
-import 'package:sync/src/data/write/datasources/native_store_errors.dart';
+import 'package:sync/src/writer/datasources/native_store_errors.dart';
 
 import 'dart:async';
 
-import 'package:sync/src/data/lease_diagnostics.dart';
+import 'package:sync/src/writer/lease_diagnostics.dart';
 
 import 'dart:io';
 
@@ -14,13 +14,13 @@ import 'package:test/test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart' hide Sync;
-import 'package:sync/src/data/write/native_write_session.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/data/write/writer_sync_operation.dart';
-import 'package:sync/src/data/writer_diagnostics.dart';
-import 'package:sync/src/data/write/writer_session.dart';
+import 'package:sync/src/writer/native_write_session.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/writer_sync_operation.dart';
+import 'package:sync/src/writer/writer_diagnostics.dart';
+import 'package:sync/src/writer/writer_session.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletLifecycleToken, internalWalletRevisionNumbers;
 

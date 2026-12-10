@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
-import '../data/write/spend/spend_writer.dart';
+import '../writer/spend/spend_writer.dart';
 import '../domain/ports/funding_reservation_port.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';

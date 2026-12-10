@@ -1,8 +1,8 @@
-import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/revision/persisted_wallet_readiness.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 
 import 'dart:io';
 
@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
+import 'package:sync/src/snapshot/wallet_snapshot_reader.dart';
 
 import 'support/regtest_wallet.dart';
 

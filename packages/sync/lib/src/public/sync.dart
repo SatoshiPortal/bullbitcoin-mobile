@@ -9,19 +9,18 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart'
     show WalletCatalogueSignal, WalletCatalogueStamp;
 
-import '../data/datasources/revision_store_datasource.dart'
-    show writerSchemaVersion;
-import '../data/input_reservations.dart';
-import '../data/native_store_paths.dart';
-import '../data/read/native_snapshot_source.dart';
-import '../data/read/wallet_snapshot_reader.dart' show WalletSnapshotException;
-import '../data/runtime/foreground_lifetime.dart';
-import '../data/secrets_wallet_catalog.dart';
-import '../data/snapshot_store.dart';
-import '../data/write/spend/spend_writer.dart';
-import '../data/write/sync/electrum_sync.dart';
-import '../data/write/writer_stores.dart' as stores_;
-import '../data/write/writer_stores.dart' show ForegroundStores;
+import '../revision/revision_store_datasource.dart' show writerSchemaVersion;
+import '../writer/spend/input_reservations.dart';
+import '../writer/native_store_paths.dart';
+import '../snapshot/native_snapshot_source.dart';
+import '../snapshot/wallet_snapshot_reader.dart' show WalletSnapshotException;
+import '../revision/foreground_lifetime.dart';
+import 'secrets_wallet_catalog.dart';
+import '../snapshot/snapshot_store.dart';
+import '../writer/spend/spend_writer.dart';
+import '../writer/sync/electrum_sync.dart';
+import '../writer/writer_stores.dart' as stores_;
+import '../writer/writer_stores.dart' show ForegroundStores;
 import '../domain/coin_freezes.dart';
 import '../domain/observed.dart';
 import '../domain/ports/freeze_store_port.dart';
@@ -38,8 +37,8 @@ import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
 import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
-import '../data/chain/electrum_chain.dart' show broadcastBitcoinTransaction;
-import '../data/bitcoin_transaction_decoder.dart'
+import '../chain/electrum_chain.dart' show broadcastBitcoinTransaction;
+import '../codec/bitcoin_transaction_decoder.dart'
     show DecodedBitcoinTransaction, decodeBitcoinTransaction;
 
 typedef _RevisionMount = ({_MountedSync mounted, WalletCatalogPort catalog});

@@ -212,7 +212,7 @@ Object sync(lwk.Wallet wallet) => wallet.sync_;
       ('tear_off', 'wallet.applyScan'),
     ]) {
       test('applyScan $kind is restricted to the writer', () async {
-        const writer = 'packages/sync/lib/src/data/write/sync/liquid_sync.dart';
+        const writer = 'packages/sync/lib/src/writer/sync/liquid_sync.dart';
         final source =
             '''
 import 'package:rust_bindings/lwk.dart' as lwk;
@@ -251,7 +251,7 @@ final reopen = lwk.Wallet.openExisting;
   test('the writer is privileged, other package code is not', () async {
     const source =
         "import 'package:rust_bindings/lwk.dart' as lwk; final init = lwk.Wallet.init;";
-    for (final folder in ['data/write', 'data/write/sync']) {
+    for (final folder in ['writer', 'writer/sync']) {
       expect(
         await inspect(
           'privileged',
@@ -270,7 +270,7 @@ final reopen = lwk.Wallet.openExisting;
       await inspect(
         'other_read',
         source,
-        path: 'packages/sync/lib/src/data/read/other.dart',
+        path: 'packages/sync/lib/src/snapshot/other.dart',
       ),
       isEmpty,
     );
@@ -283,15 +283,15 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/lwk.dart' as lwk;
 Object persist(bdk.Wallet wallet) => wallet.persist;
 Object sync(lwk.Wallet wallet) => wallet.sync_;
-''', path: '$package/data/read/other.dart');
+''', path: '$package/snapshot/other.dart');
     expect(mutation, contains(contains('Wallet.persist')));
     expect(mutation, contains(contains('Wallet.sync_')));
     const hydration =
         "import 'package:rust_bindings/lwk.dart' as lwk; final init = lwk.Wallet.init;";
     for (final path in [
       '$package/domain/other.dart',
-      '$package/data/other.dart',
-      '$package/data/writer.dart',
+      '$package/codec/other.dart',
+      '$package/revision/writer.dart',
       '$package/other.dart',
     ]) {
       expect(
@@ -314,9 +314,9 @@ void freeze(bdk.Wallet wallet, bdk.OutPoint outpoint) {
 Object tearOff(bdk.WalletInterface wallet) => wallet.lockOutpoint;
 ''';
       for (final path in [
-        'packages/sync/lib/src/data/write/spend/native_spend.dart',
-        'packages/sync/lib/src/data/write/writer_session.dart',
-        'packages/sync/lib/src/data/read/other.dart',
+        'packages/sync/lib/src/writer/spend/native_spend.dart',
+        'packages/sync/lib/src/writer/writer_session.dart',
+        'packages/sync/lib/src/snapshot/other.dart',
         'packages/sync/lib/sync.dart',
       ]) {
         final violations = await inspect('locks', source, path: path);
@@ -355,7 +355,7 @@ void _performDryScan(bdk.Wallet wallet, bdk.Persister disk) {
   wallet.persist(persister: disk);
   decoy.dispose();
 }
-""", path: 'packages/sync/lib/src/data/chain/bitcoin_prescan.dart');
+""", path: 'packages/sync/lib/src/chain/bitcoin_prescan.dart');
       expect(violations, contains(contains('Wallet.persist')));
     },
   );
@@ -371,7 +371,7 @@ void _performDryScan(bdk.Descriptor descriptor, bdk.Persister diskStore) {
       persister: diskStore, lookahead: 25);
   decoy.dispose();
 }
-""", path: 'packages/sync/lib/src/data/chain/bitcoin_prescan.dart');
+""", path: 'packages/sync/lib/src/chain/bitcoin_prescan.dart');
       expect(violations, contains(contains('Wallet.load')));
     },
   );
@@ -389,7 +389,7 @@ void update(Document doc) { doc.persist(); doc.applyUpdate(); }
   test(
     'dry scan allows final in-memory persister only in its exact function',
     () async {
-      const path = 'packages/sync/lib/src/data/chain/bitcoin_prescan.dart';
+      const path = 'packages/sync/lib/src/chain/bitcoin_prescan.dart';
       const memory = '''
 import 'package:rust_bindings/bdk.dart' as bdk;
 void _performDryScan(bdk.Descriptor descriptor) {

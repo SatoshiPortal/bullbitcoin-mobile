@@ -148,7 +148,7 @@ List<String> checkUnit(CompilationUnit unit, String relativePath) {
 /// The one file that may call BDK's `lockOutpoint` and `unlockOutpoint`.
 /// Invariant: a native lock is a user freeze, never a transient reservation.
 const freezeLockDatasource =
-    'packages/sync/lib/src/data/write/datasources/bdk_wallet_store_datasource.dart';
+    'packages/sync/lib/src/writer/datasources/bdk_wallet_store_datasource.dart';
 
 class _FreezeLockVisitor extends RecursiveAstVisitor<void> {
   static const _names = {'lockOutpoint', 'unlockOutpoint'};
@@ -317,7 +317,7 @@ class _BackupBoundaryVisitor extends RecursiveAstVisitor<void> {
   }
 }
 
-const writerModules = 'packages/sync/lib/src/data/write/';
+const writerModules = 'packages/sync/lib/src/writer/';
 
 /// The package that owns native wallet state may use BDK and LWK anywhere.
 const nativeOwner = 'packages/sync/';
@@ -388,9 +388,9 @@ class _NativeSymbolVisitor extends RecursiveAstVisitor<void> {
 }
 
 /// Reader modules may hydrate existing stores, never mutate them.
-const readerModules = 'packages/sync/lib/src/data/read/';
+const readerModules = 'packages/sync/lib/src/snapshot/';
 const snapshotModule = '${readerModules}wallet_snapshot_reader.dart';
-const _dryScanFile = 'packages/sync/lib/src/data/chain/bitcoin_prescan.dart';
+const _dryScanFile = 'packages/sync/lib/src/chain/bitcoin_prescan.dart';
 
 class _NativeWriteVisitor extends RecursiveAstVisitor<void> {
   final String path;

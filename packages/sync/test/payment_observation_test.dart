@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/write/sync/payment_observation.dart';
+import 'package:sync/src/writer/sync/payment_observation.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision;
 

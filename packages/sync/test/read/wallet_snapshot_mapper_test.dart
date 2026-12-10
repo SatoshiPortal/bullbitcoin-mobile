@@ -1,7 +1,7 @@
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/read/wallet_snapshot_mapper.dart';
+import 'package:sync/src/snapshot/wallet_snapshot_mapper.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision;
 import 'package:sync/sync.dart';

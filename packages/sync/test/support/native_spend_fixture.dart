@@ -4,7 +4,7 @@ import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/write/spend/native_spend.dart';
+import 'package:sync/src/writer/spend/native_spend.dart';
 
 /// The SDK sessions, with the signature check of the original answered
 /// valid: its verifier lives in the Rust library unit tests do not build.

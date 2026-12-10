@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
-import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;

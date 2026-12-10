@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart' show WalletCatalogueSignal;
 import 'package:sync/setup.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/data/snapshot_loader.dart';
-import 'package:sync/src/data/snapshot_store.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/snapshot/snapshot_loader.dart';
+import 'package:sync/src/snapshot/snapshot_store.dart';
 import 'package:sync/src/domain/address_usage.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision, internalWalletRevisionNumbers;
@@ -17,7 +17,7 @@ import 'package:sync/src/domain/wallet_snapshot.dart' show NativeUtxo;
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/src/data/freeze_authority.dart';
+import 'package:sync/src/writer/freeze_authority.dart';
 
 import '../../secrets/test/support/open_inventory.dart';
 

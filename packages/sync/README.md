@@ -267,23 +267,19 @@ These trees are generated from the exports of `lib/sync.dart`, `lib/setup.dart`,
 
 ```
 lib/src/domain/            values, failures, repositories/, ports/ (no SDK)
-lib/src/data/              paths, store identity, txid parsing, Bitcoin decoder, diagnostics, revision reader
-lib/src/data/codec/        wallet-free PSBT, address and Liquid codecs
-lib/src/data/chain/        Electrum broadcasts, lookups, probes and fee estimates; broadcast reply classification
-lib/src/data/datasources/  SQLite revision and local-broadcast store, shared by read and write
-lib/src/data/freeze_authority.dart  freezes through the app's port: reads, commands, forbidden inputs, guard
-lib/src/data/write/        every native store mutation: writer session, lock
-lib/src/data/write/native_freeze_leases.dart  the leases and native locks of a freeze change
-lib/src/data/write/spend/  native spends: one fresh wallet per command, input checks, broadcast
-lib/src/data/write/datasources/  BDK wallet store, LWK wallet store, BDK Electrum client, parents cache
-lib/src/data/write/sync/   Electrum engine and its Bitcoin and Liquid passes
-lib/src/data/read/         reader: hydration under admission, snapshot mapping, never a mutation
-lib/src/data/snapshot_loader.dart       local hydration and publication fences
-lib/src/data/snapshot_store.dart        published snapshots, invalidation and subscribers
-lib/src/public/            Sync, Wallet, SyncSetup, SyncProtocol, BackgroundSync and their groups
+lib/src/codec/             wallet-free PSBT, address, Bitcoin and Liquid codecs; txid parsing and Bitcoin decoder
+lib/src/chain/             Electrum broadcasts, lookups, probes and fee estimates; broadcast reply classification; address scripts and validation
+lib/src/revision/          SQLite revision and local-broadcast store, revision reader, readiness and foreground lifetime
+lib/src/snapshot/          reader hydration under admission, snapshot mapping, loader and store (never a mutation)
+lib/src/writer/            every native store mutation: writer session, lock, paths, store identity, diagnostics, freeze authority and leases
+lib/src/writer/spend/      native spends: one fresh wallet per command, input checks, input reservations, broadcast
+lib/src/writer/datasources/  BDK wallet store, LWK wallet store, BDK Electrum client, parents cache
+lib/src/writer/sync/       Electrum engine, Bitcoin and Liquid passes, foreground wallet synchronization
+lib/src/public/            Sync, Wallet, SyncSetup, SyncProtocol, BackgroundSync, catalog and authorized access
+lib/src/testing/           test-only fixtures and freezes-only sync helpers
 ```
 
-Shared code never imports `data/write`, and `data/read` never does. `make native-write-check` enforces the boundary on symbols: native store mutations only under `lib/src/data/write/`, hydration only under `lib/src/data/read/`. It also enforces native import ownership: outside this package, only the files in `tool/native_import_allowlist.dart` may use BDK or LWK, and a listed file that stops must leave the list, so the list only shrinks.
+Shared code never imports `src/writer/`, and `src/snapshot/` never does. `make native-write-check` enforces the boundary on symbols: native store mutations only under `lib/src/writer/`, hydration only under `lib/src/snapshot/`. It also enforces native import ownership: outside this package, only the files in `tool/native_import_allowlist.dart` may use BDK or LWK, and a listed file that stops must leave the list, so the list only shrinks.
 
 ## Stores
 
@@ -293,7 +289,7 @@ Accepted Bitcoin broadcasts are applied directly to the native BDK wallet as unc
 
 ## Writer
 
-`WriterSession` (`data/write/writer_session.dart`) holds the one safety sequence: lock, lifecycle and descriptor hash, resume of an interrupted intent, durable intent, native mutation, local broadcast pruning, revision, release. The lock is held through actual native completion, never released by a timer, and no mutation is retried. The app enters through `NativeWalletWriterRepository`, which resolves descriptors from the catalog and checks address reservations; the sync worker enters with the descriptor it received, adopts an existing store in the foreground under the same lock acquisition as the sync that follows, and resumes interrupted intents there only. The lock is a SQLite `BEGIN IMMEDIATE` with `busy_timeout = 0`; writers retry for up to one second, readers never wait and serve a stale snapshot instead.
+`WriterSession` (`src/writer/writer_session.dart`) holds the one safety sequence: lock, lifecycle and descriptor hash, resume of an interrupted intent, durable intent, native mutation, local broadcast pruning, revision, release. The lock is held through actual native completion, never released by a timer, and no mutation is retried. The app enters through `NativeWalletWriterRepository`, which resolves descriptors from the catalog and checks address reservations; the sync worker enters with the descriptor it received, adopts an existing store in the foreground under the same lock acquisition as the sync that follows, and resumes interrupted intents there only. The lock is a SQLite `BEGIN IMMEDIATE` with `busy_timeout = 0`; writers retry for up to one second, readers never wait and serve a stale snapshot instead.
 
 ## Electrum sync
 

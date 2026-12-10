@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/writer/writer_lock.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision;
 import 'package:sync/setup.dart';

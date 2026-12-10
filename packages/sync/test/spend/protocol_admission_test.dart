@@ -8,10 +8,10 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:sync/protocol.dart';
 import 'package:sync/setup.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/write/spend/native_spend.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/writer/spend/native_spend.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision, internalWalletRevisionNumbers;

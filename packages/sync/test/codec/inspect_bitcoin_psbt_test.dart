@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/codec/psbt_unsigned_transaction.dart';
+import 'package:sync/src/codec/psbt_unsigned_transaction.dart';
 import 'package:sync/sync.dart';
 
 const _publicKey =
