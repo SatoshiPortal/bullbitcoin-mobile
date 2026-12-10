@@ -1,7 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 
 import '../../generated/l10n/backup_metadata_localizations.dart';
-import 'widgets/backup_metadata_widgets.dart';
 
 /// Offers to restore the labels of a wallet that has just been recovered.
 class BackupMetadataRestorePromptSheet extends StatelessWidget {

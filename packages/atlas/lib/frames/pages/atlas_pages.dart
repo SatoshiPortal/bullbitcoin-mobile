@@ -3,10 +3,13 @@ import 'package:atlas/frames/pages/accounts_addresses_frame.dart';
 import 'package:atlas/frames/pages/accounts_wallet_details_frame.dart';
 import 'package:atlas/frames/pages/activity_exchange_frame.dart';
 import 'package:atlas/frames/pages/activity_export_frame.dart';
+import 'package:atlas/frames/pages/activity_pending_frame.dart';
 import 'package:atlas/frames/pages/ark_frame.dart';
 import 'package:atlas/frames/pages/autoswap_settings_frame.dart';
+import 'package:atlas/frames/pages/backup_data_frame.dart';
 import 'package:atlas/frames/pages/backup_options_frame.dart';
 import 'package:atlas/frames/pages/backup_physical_test_frame.dart';
+import 'package:atlas/frames/pages/backup_recoverbull_frame.dart';
 import 'package:atlas/frames/pages/backup_seed_viewer_frame.dart';
 import 'package:atlas/frames/pages/backup_settings_frame.dart';
 import 'package:atlas/frames/pages/coins_frame.dart';
@@ -57,6 +60,7 @@ import 'package:atlas/frames/pages/settings_search_frame.dart';
 import 'package:atlas/frames/pages/settings_service_status_frame.dart';
 import 'package:atlas/frames/pages/settings_tor_frame.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
+import 'package:atlas/frames/pages/signers_show_psbt_frame.dart';
 import 'package:atlas/frames/pages/sp_coins_frame.dart';
 import 'package:atlas/frames/pages/sp_header_validation_frame.dart';
 import 'package:atlas/frames/pages/sp_receive_frame.dart';
@@ -179,6 +183,8 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'exchange-settings': (entry) => ExchangeSettingsFrame(entry: entry),
   'exchange-statistics': (entry) => ExchangeStatisticsFrame(entry: entry),
   'backup-settings': (entry) => BackupSettingsFrame(entry: entry),
+  'backup-data-backup': (entry) => BackupDataFrame(entry: entry),
+  'backup-recoverbull': (entry) => BackupRecoverBullFrame(entry: entry),
   'backup-seed-viewer': (entry) => BackupSeedViewerFrame(entry: entry),
   'backup-physical-test': (entry) => BackupPhysicalTestFrame(entry: entry),
   'tools-bip85': (entry) => ToolsBip85Frame(entry: entry),
@@ -196,4 +202,6 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'accounts-addresses': (entry) => AccountsAddressesFrame(entry: entry),
   'activity-exchange': (entry) => ActivityExchangeFrame(entry: entry),
   'activity-export': (entry) => ActivityExportFrame(entry: entry),
+  'activity-pending': (entry) => ActivityPendingFrame(entry: entry),
+  'signers-show-psbt': (entry) => SignersShowPsbtFrame(entry: entry),
 };

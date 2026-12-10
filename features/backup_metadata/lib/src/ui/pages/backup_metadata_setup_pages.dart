@@ -1,9 +1,9 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 
 import '../../../generated/l10n/backup_metadata_localizations.dart';
 import '../backup_metadata_format.dart';
-import '../widgets/backup_metadata_widgets.dart';
 
 IconData _destinationIcon(BackupDestination destination) =>
     destination == BackupDestination.folder
@@ -35,39 +35,25 @@ class BackupMetadataIntroPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
-    return BackupPage(
-      title: l10n.metadataBackupBar,
+    return BackupMetadataIntroView(
+      data: BackupMetadataIntroData(
+        title: l10n.metadataBackupBar,
+        whatIsSaved: l10n.whatIsSaved,
+        labels: l10n.labels,
+        labelsDescription: l10n.labelsDescription,
+        walletNames: l10n.walletNames,
+        derivedAccounts: l10n.derivedAccounts,
+        neverSaved: l10n.neverSaved,
+        recoveryPhrase: l10n.recoveryPhrase,
+        keepPhysicalBackup: l10n.keepPhysicalBackup,
+        whoCanRead: l10n.whoCanRead,
+        privacy: l10n.privacy,
+        createLabel: l10n.createBackup,
+        restoreLabel: l10n.restoreBackup,
+      ),
       onBack: onBack,
-      children: [
-        BackupSectionTitle(l10n.whatIsSaved),
-        BackupPickerRow(
-          icon: BullIcons.sell,
-          title: l10n.labels,
-          subtitle: l10n.labelsDescription,
-        ),
-        BackupPickerRow(
-          icon: BullIcons.accountBalanceWallet,
-          title: l10n.walletNames,
-        ),
-        BackupPickerRow(
-          icon: BullIcons.accountTree,
-          title: l10n.derivedAccounts,
-        ),
-        const Gap(BullSpacing.md),
-        BackupSectionTitle(l10n.neverSaved),
-        BackupPickerRow(
-          icon: BullIcons.lockOpen,
-          title: l10n.recoveryPhrase,
-          subtitle: l10n.keepPhysicalBackup,
-        ),
-        const Gap(BullSpacing.md),
-        BackupSectionTitle(l10n.whoCanRead),
-        Text(l10n.privacy, style: context.bullType.body),
-      ],
-      footer: BackupActions([
-        BullButton.primary(label: l10n.createBackup, onPressed: onCreate),
-        BullButton.secondary(label: l10n.restoreBackup, onPressed: onRestore),
-      ]),
+      onCreate: onCreate,
+      onRestore: onRestore,
     );
   }
 }

@@ -37,15 +37,19 @@ final _directive = RegExp(
 );
 
 void main() {
-  // `flutter test` runs with the package root as the working directory.
-  final packageRoot = Directory.current.path;
+  // The workspace can run this test from the app root or the member.
+  final cwd = Directory.current.path;
+  final workspaceMember = p.join(cwd, 'packages', 'bull_ui');
+  final packageRoot = File(p.join(workspaceMember, 'pubspec.yaml')).existsSync()
+      ? workspaceMember
+      : cwd;
   final pagesRoot = p.join(packageRoot, 'lib', 'pages');
 
   test('the pages live inside the design system, not in their own member', () {
     expect(
       Directory(pagesRoot).existsSync(),
       isTrue,
-      reason: 'Run this test from packages/bull_ui.',
+      reason: 'The bull_ui page sources must be next to the pages barrel.',
     );
     // A member exists when it declares itself: an empty directory left behind
     // by a checkout or a stale `.dart_tool` is not the member coming back.

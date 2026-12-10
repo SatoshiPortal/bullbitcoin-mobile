@@ -145,10 +145,10 @@ void main() {
     tester,
   ) async {
     await pumpViewer(tester);
-    // Pending transactions deliberately stay unframed.
-    await tester.enterText(find.byType(TextField), 'activity-pend');
+    // Views are not mounted in the default build.
+    await tester.enterText(find.byType(TextField), 'tools-view');
     await tester.pump();
-    await tester.tap(find.text('Pending transaction details'));
+    await tester.tap(find.text('Multi-view'));
     await tester.pump();
 
     expect(
@@ -156,9 +156,9 @@ void main() {
       findsOneWidget,
     );
     // The selected entry carries its whole manifest record.
-    expect(find.text('activity-pending'), findsOneWidget);
+    expect(find.text('tools-views'), findsOneWidget);
     expect(
-      find.text('features/transactions/lib/src/ui/transactions_router.dart:94'),
+      find.text('features/views/lib/src/views_feature.dart:51'),
       findsOneWidget,
     );
   });

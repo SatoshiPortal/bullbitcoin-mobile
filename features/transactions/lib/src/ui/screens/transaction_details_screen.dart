@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 
@@ -42,8 +43,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullPaymentDirection,
         BullPaymentNetwork,
         BullPaymentPhase,
-        BullPaymentTransition,
-        BullAmount,
         BullPaymentViews,
         BullPaymentViewSwitch,
         BullShimmerLine,
@@ -53,7 +52,7 @@ import 'package:bull_ui/bull_ui.dart'
         Gap;
 import 'package:go_router/go_router.dart';
 
-/// The transaction, as a payment status ([BullPaymentTransition]) or as its
+/// The transaction, as a payment status ([TransactionPaymentStatusView]) or as its
 /// details, switched by a fixed Status | Details bar at the bottom.
 ///
 /// A transaction with no payment animation shows its details alone. The
@@ -332,10 +331,11 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     final waitingMessage = expired
         ? context.loc.transactionBroadcastWaitExpired
         : context.loc.transactionBroadcastWaiting;
+    void retryBroadcastSync() => setState(() => _broadcastSyncAttempts = 0);
     final retry = expired
         ? BullButton.secondary(
             label: context.loc.retry,
-            onPressed: () => setState(() => _broadcastSyncAttempts = 0),
+            onPressed: retryBroadcastSync,
           )
         : null;
     final animation =
@@ -475,36 +475,20 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                   enabled: view == TransactionDetailsView.status,
                   child: animation == null || !_statusBuilt
                       ? const SizedBox.shrink()
-                      : BullPaymentTransition(
-                          network: animation.network,
-                          direction: animation.direction,
-                          title: animation.title,
-                          headerBuilder: (context, title) => PreferredSize(
-                            preferredSize: Size.fromHeight(
-                              (AppBarTheme.of(context).toolbarHeight ??
-                                      kToolbarHeight) +
-                                  _progressBarHeight,
-                            ),
-                            child: BullTopBar(title: title, onAction: onClose),
+                      : TransactionPaymentStatusView(
+                          data: TransactionPaymentStatusData(
+                            network: animation.network,
+                            direction: animation.direction,
+                            title: animation.title,
+                            phase: animation.phase,
+                            progress: animation.progress,
+                            status: animation.status,
+                            fallbackChipLabel: animation.fallbackChipLabel,
+                            explanation: animation.explanation,
+                            amountSat: animation.amountSat,
                           ),
-                          phase: animation.phase,
-                          progress: animation.progress,
-                          status: animation.status,
-                          statusTag: animation.status,
-                          fallbackChipLabel: animation.fallbackChipLabel,
-                          explanation: animation.explanation,
-                          amount: switch ((
-                            animation.amountSat,
-                            animation.progress.refund,
-                          )) {
-                            (final sats?, null) => BullAmount.signedSats(
-                              sats,
-                              interactive: false,
-                            ),
-                            _ => null,
-                          },
+                          onClose: onClose,
                           bottom: waiting ? retry : payjoinRecoveryBottom,
-                          onDone: () {},
                         ),
                 ),
                 TickerMode(
@@ -532,12 +516,26 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                               : const Center(child: BullLoader.large()),
                         )
                       : waiting && pending != null
-                      ? _details(
-                          context,
-                          closeScreen: onClose,
-                          canPopBack: canPopBack,
-                          pending: pending,
-                          pendingRetry: retry,
+                      ? PendingTransactionView(
+                          data: PendingTransactionData(
+                            title: context.loc.transactionDetailTitle,
+                            waitExpiredMessage: expired ? waitingMessage : null,
+                            working:
+                                detailsState.isBroadcastingPayjoinOriginalTx ||
+                                detailsState.retryingSwap,
+                          ),
+                          onClose: onClose,
+                          onRefresh: context
+                              .read<TransactionDetailsCubit>()
+                              .refresh,
+                          retryLabel: context.loc.retry,
+                          onRetry: expired ? retryBroadcastSync : null,
+                          status: const TransactionDetailsStatusLabel(),
+                          amount: TransactionDetailsAmount(pending: pending),
+                          details: TransactionDetailsTable(
+                            actions: actions,
+                            pending: pending,
+                          ),
                         )
                       : waiting
                       ? Scaffold(
@@ -592,8 +590,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     required VoidCallback? closeScreen,
     required bool canPopBack,
     Widget? payjoinRecovery,
-    PendingBroadcast? pending,
-    Widget? pendingRetry,
   }) {
     final actions = widget.actions;
     final isLoading = context.select(
@@ -632,19 +628,14 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                 ? context.loc.transactionDetailTransferProgress
                 : context.loc.transactionDetailSwapProgress)
           : context.loc.transactionDetailTitle,
-      // A pending send already has its reviewed facts to show.
-      isLoading: isLoading && pending == null,
+      isLoading: isLoading,
       isIncoming: isIncoming ?? false,
       isSwap: isChainSwap,
       canPopBack: canPopBack,
       handlesBack: false,
       onClose: closeScreen,
       onRefresh: () => context.read<TransactionDetailsCubit>().refresh(),
-      // A send just broadcast is not found until the wallet syncs it: that is
-      // the wait its status shows, not a load error.
-      errorContent: hasLoadError && pending == null
-          ? const _LoadErrorContent()
-          : null,
+      errorContent: hasLoadError ? const _LoadErrorContent() : null,
       appBarBottom: PreferredSize(
         preferredSize: const Size.fromHeight(_progressBarHeight),
         child: BullFadingLinearProgress(
@@ -672,21 +663,11 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           SwapProgressIndicator(swap: swap),
         ],
       ],
-      amount: TransactionDetailsAmount(pending: pending),
+      amount: const TransactionDetailsAmount(),
       beforeDetails: [
         // Placed before the details rows so the paused reason and its retry
         // are the first thing read, not a row buried under amounts.
         if (payjoinRecovery != null) ...[payjoinRecovery, const Gap(16)],
-        // The wallet did not see a pending send in time: say so and retry.
-        if (pendingRetry != null) ...[
-          Text(
-            context.loc.transactionBroadcastWaitExpired,
-            textAlign: TextAlign.center,
-          ),
-          const Gap(16),
-          pendingRetry,
-          const Gap(16),
-        ],
         if (isOngoingSwap == true && swap != null) ...[
           SwapStatusDescription(swap: swap),
           if (swap.requiresAction) ...[
@@ -709,7 +690,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           const Gap(16),
         ],
       ],
-      details: TransactionDetailsTable(actions: actions, pending: pending),
+      details: TransactionDetailsTable(actions: actions),
       afterDetails: [
         if (order is FiatPaymentOrder &&
             order.payoutMethod == OrderPaymentMethod.sinpe &&
@@ -725,10 +706,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       ],
       footer: [
         if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
-        // A note belongs to a transaction: none until the wallet has it.
-        if (pending != null)
-          const SizedBox.shrink()
-        else if (isLoading)
+        if (isLoading)
           const BullShimmerLine(height: 40)
         else
           BullButton.secondary(

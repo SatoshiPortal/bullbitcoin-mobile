@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_desktop_only_frames.dart';
@@ -13,6 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../tool/atlas_paths.dart';
 
 /// Keeps the framed entries attached to real routes of the manifest.
 ///
@@ -44,7 +48,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
-        home: Scaffold(body: frame),
+        home: Scaffold(
+          body: Directory.current.absolute.path == atlasRepositoryRoot
+              ? DefaultAssetBundle(bundle: _AtlasFrameAssets(), child: frame)
+              : frame,
+        ),
       ),
     );
     await tester.pump();
@@ -119,12 +127,16 @@ void main() {
     'accounts-coins': CoinsView,
     'accounts-wallet': WalletDetailView,
     'activity-list': TransactionHistoryView,
+    'activity-pending': PendingTransactionView,
     'home-wallet': WalletHomeView,
     'start-app-unlock': PinUnlockView,
     'start-pin-settings': PinSettingsView,
     'start-splash': OnboardingSplashView,
     'settings-hub': SettingsHubView,
     'backup-options': BackupOptionsView,
+    'backup-data-backup': BackupMetadataIntroView,
+    'backup-recoverbull': RecoverBullSettingsView,
+    'signers-show-psbt': ShowPsbtView,
     'receive-bitcoin': ReceiveQrView,
     'receive-lightning': ReceiveAmountView,
     'receive-lightning-amount': ReceiveAmountView,
@@ -211,6 +223,10 @@ void main() {
     'accounts-addresses': '/settings/wallet-details/atlas-savings/addresses',
     'activity-exchange': '/transactions/exchange',
     'activity-export': '/transactions/export',
+    'activity-pending': '/transaction-pending',
+    'backup-data-backup': '/settings/backup-settings/data-backup',
+    'backup-recoverbull': '/recoverbull-flows',
+    'signers-show-psbt': '/show-psbt',
   };
 
   for (final MapEntry(key: id, value: build) in atlasPageFrames.entries) {
@@ -290,6 +306,24 @@ void main() {
     'tools-map': 'Search places',
     'tools-price-history': '130500.00',
   };
+
+  testWidgets(
+    'a pending transaction switches to Status and back to its facts',
+    (tester) async {
+      final entry = entryOf('activity-pending');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      expect(find.text('Secure Bitcoin'), findsOneWidget);
+
+      await tester.tap(find.text('Status').last);
+      await tester.pump();
+      expect(find.byType(TransactionPaymentStatusView), findsOneWidget);
+
+      await tester.tap(find.text('Details'));
+      await tester.pump();
+      expect(find.text('Secure Bitcoin'), findsOneWidget);
+      expect(_location(tester), entry.path);
+    },
+  );
   for (final MapEntry(key: id, value: fixtureText)
       in backupToolFixtures.entries) {
     testWidgets('$id shows its offline fixture at the manifest path', (
@@ -1498,6 +1532,17 @@ void main() {
       semantics.dispose();
     }
   });
+}
+
+/// Supplies the atlas-only QR fixture even when Flutter bundles app assets.
+class _AtlasFrameAssets extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    const qrFixture = 'assets/import/QR-Placeholder.png';
+    if (key != qrFixture) return rootBundle.load(key);
+    final asset = File('$atlasRepositoryRoot/packages/atlas/$qrFixture');
+    return ByteData.sublistView(asset.readAsBytesSync());
+  }
 }
 
 /// The nested router's current location, read from the frame's page.

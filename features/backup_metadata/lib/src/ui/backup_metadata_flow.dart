@@ -1,5 +1,6 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
@@ -18,7 +19,6 @@ import 'backup_metadata_format.dart';
 import 'pages/backup_metadata_management_page.dart';
 import 'pages/backup_metadata_restore_pages.dart';
 import 'pages/backup_metadata_setup_pages.dart';
-import 'widgets/backup_metadata_widgets.dart';
 
 enum _Step {
   intro,
