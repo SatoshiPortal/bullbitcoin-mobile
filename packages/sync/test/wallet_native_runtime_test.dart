@@ -554,6 +554,88 @@ void main() {
       directory.deleteSync(recursive: true);
     }
   });
+
+  test(
+    'delete followed by catalogDeleted emits deletion revision once on changes',
+    () async {
+      final directory = Directory.systemTemp.createTempSync('runtime-del-');
+      final mnemonic = bdk.Mnemonic.fromString(
+        mnemonic: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+      );
+      final secret = bdk.DescriptorSecretKey(
+        networkKind: bdk.NetworkKind.test,
+        mnemonic: mnemonic,
+        password: null,
+      );
+      String derive(bdk.KeychainKind chain) {
+        final descriptor = bdk.Descriptor.newBip84(
+          secretKey: secret,
+          keychainKind: chain,
+          networkKind: bdk.NetworkKind.test,
+        );
+        try {
+          return descriptor.toString();
+        } finally {
+          descriptor.dispose();
+        }
+      }
+
+      final row = _descriptor(
+        id: 'wpkh([aabbccdd/84h/1h/0h])',
+        network: BitcoinNetwork.testnet,
+        external: derive(bdk.KeychainKind.external_),
+        internal: derive(bdk.KeychainKind.internal),
+      );
+      secret.dispose();
+      mnemonic.dispose();
+      final rows = <String, PublicWalletDescriptor>{row.key.id: row};
+      final catalog = _Catalog(rows);
+      final runtime = openSync(
+        catalog: catalog,
+        reserved: _Reserved(),
+        inputReservations: _NoInputReservations(),
+        deleteCatalogEntry: (_) async => const Ok(null),
+        electrum: ElectrumSync(
+          connections: _Offline(),
+          documentsDirectory: () async => directory.path,
+          readRevision: (_) async => const Err(SyncNotFoundFailure()),
+        ),
+        documentsDirectory: () async => directory.path,
+        freezes: MemoryFreezeStore(),
+        connections: _Offline(),
+      );
+      final stamps = <WalletRevision>[];
+      final states = <WalletRevisionState>[];
+      final stampSub = runtime.changes.stream.listen(stamps.add);
+      final stateSub = runtime.revisionStates.listen(states.add);
+      try {
+        _value(await runtime.create(row.key));
+        _value(await runtime.initialize());
+        await pumpEventQueue();
+        stamps.clear();
+        states.clear();
+
+        _value(await runtime.delete(row.key));
+        rows.remove(row.key.id);
+        _value(await runtime.catalogDeleted(row.key));
+        await pumpEventQueue();
+
+        expect(stamps, hasLength(1));
+        expect(stamps.single.key, row.key);
+        expect(states, hasLength(2));
+        expect(
+          states.map((s) => s.lifecycle),
+          everyElement(WalletLifecycle.deleted),
+        );
+        expect(states.map((s) => s.stamp), everyElement(stamps.single));
+      } finally {
+        await stampSub.cancel();
+        await stateSub.cancel();
+        await runtime.close();
+        directory.deleteSync(recursive: true);
+      }
+    },
+  );
 }
 
 /// A one-input, one-output transaction in its consensus serialization.

@@ -36,6 +36,14 @@ void main() {
       isEmpty,
     );
     expect(memberNames.where((name) => name.startsWith('internal')), isEmpty);
+    final fieldNames = syncClass.body.members
+        .whereType<FieldDeclaration>()
+        .expand((node) => node.fields.variables)
+        .map((node) => node.name.lexeme)
+        .toList();
+    expect(fieldNames, isNot(contains('foreground')));
+    expect(fieldNames, isNot(contains('stores')));
+    expect(fieldNames.where((name) => name.startsWith('internal')), isEmpty);
     final sources = [
       ...Directory('features/coins/lib').listSync(recursive: true),
       ...Directory('packages/labels/lib').listSync(recursive: true),

@@ -462,4 +462,20 @@ void main() {
       );
     },
   );
+
+  test('readNetwork failure attributes SyncCoordinatorException to requested kinds only', () async {
+    when(settings.readActiveEnvironment)
+        .thenAnswer((_) async => const Err(PreferencesStorageFailure()));
+
+    await expectLater(
+      () => foreground.coordinator.sync(only: {SyncKind.swaps}),
+      throwsA(
+        isA<SyncCoordinatorException>().having(
+          (e) => e.failures.keys,
+          'failure kinds',
+          equals({SyncKind.swaps}),
+        ),
+      ),
+    );
+  });
 }

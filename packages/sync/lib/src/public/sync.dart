@@ -78,7 +78,8 @@ final class Sync implements WalletLifecycleCapability {
   final void Function(ForegroundStores)? _onStoresOpened;
   final bool _autoInitialize;
 
-  final _changes = StreamController<WalletRevisionState>.broadcast();
+  final _changes = StreamController<WalletRevision>.broadcast();
+  final _revisionStates = StreamController<WalletRevisionState>.broadcast();
   final _unavailable = <WalletKey, SyncFailure>{};
   final _scopedRequests = <Future<void>>{};
   final _Cell<bool> _recoveryPending;
@@ -374,8 +375,7 @@ final class Sync implements WalletLifecycleCapability {
   /// Distinct non-pending revisions, without replay. Re-read on resume:
   /// commits made by another isolate surface only when read here.
   /// Writer admission changes at the same stamp are not emitted.
-  SyncChanges get changes =>
-      SyncChanges._(_changes.stream.map((state) => state.stamp));
+  SyncChanges get changes => SyncChanges._(_changes.stream);
 
   /// Adoption after quarantined revision metadata.
   SyncRecovery get recovery => SyncRecovery._(this);
@@ -495,6 +495,11 @@ final class Sync implements WalletLifecycleCapability {
     });
   }
 
+  void _publishStoreChange(WalletRevisionState state) {
+    if (!_revisionStates.isClosed) _revisionStates.add(state);
+    if (!_changes.isClosed) _changes.add(state.stamp);
+  }
+
   Future<_MountedSync> _open() async {
     final mounted = _mountStores(
       directory: await _documentsDirectory(),
@@ -505,7 +510,7 @@ final class Sync implements WalletLifecycleCapability {
       fundingReservations: _fundingReservations,
       connections: _connections,
       onBroadcastAccepted: _onBroadcastAccepted,
-      onChange: _changes.add,
+      onChange: _publishStoreChange,
     );
     try {
       // Inject a failure after acquiring resources to verify cleanup in tests.
@@ -751,7 +756,7 @@ final class Sync implements WalletLifecycleCapability {
       throw WalletSnapshotException(failure);
     }
     if (state case Ok(:final value) when catalogChanged) {
-      _changes.add(value);
+      if (!_revisionStates.isClosed) _revisionStates.add(value);
     }
     if (state case Ok(value: final value)
         when value.lifecycle == WalletLifecycle.active) {
@@ -803,7 +808,11 @@ final class Sync implements WalletLifecycleCapability {
         closed = await lifetime.stop();
       } finally {
         _recoveryPending.close();
-        await _changes.close();
+        try {
+          await _revisionStates.close();
+        } finally {
+          await _changes.close();
+        }
       }
     }
     return closed;
@@ -822,7 +831,11 @@ final class Sync implements WalletLifecycleCapability {
         }
       } finally {
         _recoveryPending.close();
-        await _changes.close();
+        try {
+          await _revisionStates.close();
+        } finally {
+          await _changes.close();
+        }
       }
     }
   }
@@ -902,7 +915,8 @@ extension SyncInternalAccess on Sync {
     WalletKey key,
   ) => _readRevision(key);
 
-  Stream<WalletRevisionState> get internalRevisionStates => _changes.stream;
+  Stream<WalletRevisionState> get internalRevisionStates =>
+      _revisionStates.stream;
 
   Future<Result<WalletRevision, SyncFailure>> internalLoadWalletFromCatalogue(
     Wallet wallet,
@@ -1138,7 +1152,7 @@ Sync internalOpenForegroundSyncForTesting({
     fundingReservations: fundingReservations,
     connections: connections,
     onBroadcastAccepted: onBroadcastAccepted,
-    onChange: (state) => sync._changes.add(state),
+    onChange: (state) => sync._publishStoreChange(state),
   );
   final engine =
       electrum ??
@@ -1217,7 +1231,7 @@ Sync internalOpenForegroundSyncForTesting({
         fundingReservations: sync._fundingReservations,
         connections: sync._connections,
         onBroadcastAccepted: sync._onBroadcastAccepted,
-        onChange: sync._changes.add,
+        onChange: sync._publishStoreChange,
       );
       try {
         onStoresOpened?.call(mounted.stores);
@@ -1514,6 +1528,7 @@ final class _Cell<T> implements Observed<T> {
   void set(T value) {
     if (value == _value) return;
     _value = value;
+    if (_changes.isClosed) return;
     _changes.add(value);
   }
 

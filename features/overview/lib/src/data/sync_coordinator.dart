@@ -197,6 +197,8 @@ class SyncCoordinator<W extends Object, F extends Failure> {
     Set<SyncKind>? only,
     SyncTrigger trigger = SyncTrigger.automatic,
   }) async {
+    final requestedKinds = only ?? _defaultKinds(trigger);
+    if (requestedKinds.isEmpty) return;
     final readNetwork = _readNetwork;
     final network.NetworkEnv environment;
     if (readNetwork == null) {
@@ -205,10 +207,11 @@ class SyncCoordinator<W extends Object, F extends Failure> {
       try {
         environment = await readNetwork();
       } on Exception catch (error) {
-        throw SyncCoordinatorException({SyncKind.bitcoin: error});
+        throw SyncCoordinatorException({
+          for (final kind in requestedKinds) kind: error,
+        });
       }
     }
-    final requestedKinds = only ?? _defaultKinds(trigger);
     final requested = SyncKind.values
         .where(requestedKinds.contains)
         .where((kind) => _supports(kind, environment))
