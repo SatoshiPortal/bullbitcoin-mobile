@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show Sats;
 
@@ -421,27 +422,6 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     return value == null || value.isNegative ? null : Sats(value);
   }
 
-  Widget _action(
-    BuildContext context,
-    String label,
-    VoidCallback callback, {
-    bool disabled = false,
-  }) => BullButton.primary(label: label, onPressed: disabled ? null : callback);
-
-  // Same insets as the app's send flow.
-  Widget _footer(BuildContext context, Widget child) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.md,
-        BullSpacing.xs,
-        BullSpacing.md,
-        BullSpacing.md,
-      ),
-      child: child,
-    ),
-  );
-
   /// The Status | Details frame of a sent payment, with the facts its review
   /// showed as the details. Its status view is given by the caller.
   Widget _views(Widget status, ArkOperation? operation) {
@@ -566,262 +546,121 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     }
     final localBack =
         (state is ArkPaymentEditing && _amountStep) || review != null;
-    return PopScope<Object?>(
-      canPop: !localBack,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back(owner, account, state, phase);
-      },
-      child: BullScaffold(
-        backgroundColor: context.bull.background,
-        bottomNavigationBar: review != null
-            ? _footer(
-                context,
-                _action(
-                  context,
-                  l10n.confirm,
-                  () => _confirm(owner, account, review),
-                  disabled: _animations == null,
-                ),
-              )
-            : editing && _amountStep
-            ? _footer(
-                context,
-                _action(context, l10n.continueAction, () {
-                  if (state is ArkPaymentEditing) {
-                    _review(owner, account, state, phase);
-                  }
-                }, disabled: state is ArkPaymentQuoting || _amount.isEmpty),
-              )
-            : null,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullTopBar(
-                title: l10n.send,
-                onBack: () => _back(owner, account, state, phase),
-              ),
-              Expanded(
-                child: editing
-                    ? _amountStep
-                          ? _amountForm(context, owner, account, state, phase)
-                          : _addressForm(context, owner, account, state, phase)
-                    // Sending, or closing to home when unsettled: Bull's
-                    // cubes in the middle of the screen.
-                    : state is ArkPaymentSubmitting ||
-                          state is ArkPaymentSubmitted ||
-                          state is ArkPaymentUncertain
-                    ? const Center(child: BullLoader.large())
-                    : SingleChildScrollView(
-                        padding: const EdgeInsets.all(BullSpacing.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (state is ArkPaymentReview && review == null)
-                              // The app's error state, retried by editing.
-                              BullErrorState(
-                                message: l10n.unavailable,
-                                retryLabel: l10n.retry,
-                                onRetry: owner.edit,
-                              ),
-                            if (review != null)
-                              ..._reviewDetails(context, account, review),
-                          ],
-                        ),
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _addressForm(
-    BuildContext context,
-    ArkPaymentCubit owner,
-    ArkAccountId account,
-    ArkPaymentState state,
-    int phase,
-  ) {
-    final l10n = context.loc;
     final scanner = widget.onScan;
-    final editing = state is ArkPaymentEditing ? state : null;
-    void set(String value) {
+    void setAddress(String value) {
       final current = owner.state;
       if (current is ArkPaymentEditing) {
         _edit(owner, account, phase, value, destination: true);
       }
     }
 
-    // The app's send address step: one destination field with paste, scan
-    // and clear, and Continue pinned below.
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.xl,
-              BullSpacing.md,
-              BullSpacing.md,
-            ),
-            child: BullPaymentDestinationInput(
-              key: const ValueKey('ark-payment-address'),
-              label: l10n.recipientAddress,
-              value: _destination,
-              hint: l10n.paymentAddressHint,
-              enabled: editing != null,
-              onChanged: set,
-              pasteLabel: l10n.paymentPaste,
-              scanLabel: l10n.paymentScan,
-              clearLabel: l10n.paymentClear,
-              onClear: () => set(''),
-              onPaste: () async {
-                final text = (await Clipboard.getData('text/plain'))?.text;
-                if (mounted && text != null) set(text);
-              },
-              onScan: () {
-                // A callback kept from an earlier frame never acts for a
-                // replaced owner or scanner, or after dispose.
-                if (!mounted ||
-                    !identical(owner, widget.cubit) ||
-                    !identical(scanner, widget.onScan)) {
-                  return;
-                }
-                final current = owner.state;
-                if (scanner == null) {
-                  setState(() => _scanFailed = true);
-                } else if (_scanInFlight == null &&
-                    current is ArkPaymentEditing) {
-                  unawaited(_scan(owner, account, current, phase, scanner));
-                }
-              },
-              error: editing?.failure?.toTranslated(context),
-              helper: _scanFailed ? l10n.cameraUnavailable : null,
-            ),
-          ),
-        ),
-        _footer(
-          context,
-          _action(context, l10n.continueAction, () {
-            final current = owner.state;
-            if (current is ArkPaymentEditing) {
-              _advance(owner, account, current, phase);
-            }
-          }, disabled: editing == null || _destination.trim().isEmpty),
-        ),
-      ],
-    );
-  }
-
-  Widget _amountForm(
-    BuildContext context,
-    ArkPaymentCubit owner,
-    ArkAccountId account,
-    ArkPaymentState state,
-    int phase,
-  ) {
-    final l10n = context.loc;
+    final step = editing
+        ? (_amountStep ? ArkPaymentViewStep.amount : ArkPaymentViewStep.address)
+        : state is ArkPaymentSubmitting ||
+              state is ArkPaymentSubmitted ||
+              state is ArkPaymentUncertain
+        ? ArkPaymentViewStep.submitting
+        : ArkPaymentViewStep.review;
     final preview = _preview;
-    final balance = widget.observedSpendable;
     final price = widget.displayData?.account == account
         ? widget.displayData?.price
         : null;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Ark pays only from its own balance: the source is stated, not picked.
-          Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
-            color: context.bull.surface,
-            alignment: Alignment.centerLeft,
-            child: BullText(l10n.title, role: BullTextRole.body),
-          ),
-          const Gap(BullSpacing.xl),
-          BullInputText(
-            key: const ValueKey('ark-payment-amount'),
-            value: _amount,
-            hint: Sats.zero.value.toString(),
-            suffixText: l10n.satsUnit,
-            digitsOnly: true,
-            onlyNumbers: true,
-            hideBorder: true,
-            style: context.bullType.display,
-            disabled: state is ArkPaymentQuoting,
-            onChanged: (value) =>
-                _edit(owner, account, phase, value, destination: false),
-          ),
-          if (preview != null) ...[
-            const Gap(BullSpacing.xs),
-            ArkFiatAmount(amount: preview, price: price, approximate: true),
-          ],
-          if (state case ArkPaymentEditing(:final failure?)) ...[
-            const Gap(BullSpacing.xs),
-            // Refused: why, in red, as the app shows it.
-            BullText(
-              failure.toTranslated(context),
-              role: BullTextRole.body,
-              fontWeight: FontWeight.w500,
-              color: context.bull.error,
-              maxLines: 5,
-            ),
-          ],
-          const Gap(BullSpacing.xl),
-          Container(height: 1, color: context.bull.outline),
-          const Gap(BullSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _labelled(context, l10n.walletLabel, l10n.title),
-                    const Gap(BullSpacing.xs),
-                    _labelled(
-                      context,
-                      l10n.balanceLabel,
-                      formatArkObservedSats(context, balance),
-                    ),
-                  ],
-                ),
-              ),
-              BullText(
-                l10n.maxAmount.toUpperCase(),
-                role: BullTextRole.label,
-                color: context.bull.textMuted,
-              ),
-              const Gap(BullSpacing.sm),
-              // Max stays off until a current fee quote can bound it.
-              Semantics(
-                label: l10n.maxAmount,
-                child: const BullSwitch(value: false, onChanged: null),
-              ),
-            ],
-          ),
-          const Gap(BullSpacing.xs),
-          BullText(
-            l10n.maxPaymentUnavailable,
-            role: BullTextRole.caption,
-            color: context.bull.textMuted,
-            textAlign: TextAlign.end,
-          ),
-        ],
+    return PopScope<Object?>(
+      canPop: !localBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back(owner, account, state, phase);
+      },
+      child: ArkPaymentView(
+        data: ArkPaymentData(
+          step: step,
+          editable: state is ArkPaymentEditing,
+          unavailable: state is ArkPaymentReview && review == null,
+          scanFailed: _scanFailed,
+          failure: switch (state) {
+            ArkPaymentEditing(:final failure?) => failure.toTranslated(context),
+            _ => null,
+          },
+          amount: _amount,
+          destination: _destination,
+          balance: formatArkObservedSats(context, widget.observedSpendable),
+        ),
+        copy: ArkPaymentCopy(
+          send: l10n.send,
+          continueAction: l10n.continueAction,
+          confirm: l10n.confirm,
+          unavailable: l10n.unavailable,
+          retry: l10n.retry,
+          recipientAddress: l10n.recipientAddress,
+          paymentAddressHint: l10n.paymentAddressHint,
+          paymentPaste: l10n.paymentPaste,
+          paymentScan: l10n.paymentScan,
+          paymentClear: l10n.paymentClear,
+          cameraUnavailable: l10n.cameraUnavailable,
+          title: l10n.title,
+          satsUnit: l10n.satsUnit,
+          amountLabel: l10n.amountLabel,
+          walletLabel: l10n.walletLabel,
+          balanceLabel: l10n.balanceLabel,
+          maxAmount: l10n.maxAmount,
+          maxPaymentUnavailable: l10n.maxPaymentUnavailable,
+        ),
+        fiat: preview == null
+            ? null
+            : ArkFiatAmount(amount: preview, price: price, approximate: true),
+        review: review == null
+            ? const []
+            : _reviewDetails(context, account, review),
+        onBack: () => _back(owner, account, state, phase),
+        onRetry: owner.edit,
+        onAddress: setAddress,
+        onAmount: (value) =>
+            _edit(owner, account, phase, value, destination: false),
+        onPaste: () async {
+          final text = (await Clipboard.getData('text/plain'))?.text;
+          if (mounted && text != null) setAddress(text);
+        },
+        onScan: () {
+          // A callback kept from an earlier frame never acts for a
+          // replaced owner or scanner, or after dispose.
+          if (!mounted ||
+              !identical(owner, widget.cubit) ||
+              !identical(scanner, widget.onScan)) {
+            return;
+          }
+          final current = owner.state;
+          if (scanner == null) {
+            setState(() => _scanFailed = true);
+          } else if (_scanInFlight == null && current is ArkPaymentEditing) {
+            unawaited(_scan(owner, account, current, phase, scanner));
+          }
+        },
+        onContinue: switch (step) {
+          ArkPaymentViewStep.review =>
+            review == null || _animations == null
+                ? null
+                : () => _confirm(owner, account, review),
+          ArkPaymentViewStep.amount =>
+            state is ArkPaymentQuoting || _amount.isEmpty
+                ? null
+                : () {
+                    if (state is ArkPaymentEditing) {
+                      _review(owner, account, state, phase);
+                    }
+                  },
+          ArkPaymentViewStep.address =>
+            state is! ArkPaymentEditing || _destination.trim().isEmpty
+                ? null
+                : () {
+                    final current = owner.state;
+                    if (current is ArkPaymentEditing) {
+                      _advance(owner, account, current, phase);
+                    }
+                  },
+          ArkPaymentViewStep.submitting => null,
+        },
       ),
     );
   }
-
-  Widget _labelled(BuildContext context, String label, String value) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      BullText(label, role: BullTextRole.label, color: context.bull.textMuted),
-      const Gap(BullSpacing.xxs),
-      Flexible(child: BullText(value, role: BullTextRole.label)),
-    ],
-  );
 
   List<Widget> _reviewDetails(
     BuildContext context,

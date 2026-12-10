@@ -1,5 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
@@ -33,24 +34,12 @@ class ArkMovementDetailsScreen extends StatelessWidget {
     ArkMovementKind.unknown => null,
   };
 
-  BullDetailsTableItem _copyable(
-    BuildContext context,
-    String label,
-    String value,
-  ) => BullDetailsTableItem(
-    label: label,
-    displayValue: value,
-    copyValue: value,
-    copiedMessage: context.loc.copied,
-    displayWidget: BullText(
-      arkShortId(value),
-      role: BullTextRole.body,
-      fontWeight: FontWeight.w500,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.end,
-    ),
-  );
+  ArkMovementDetailRowData _copyable(String label, String value) =>
+      ArkMovementDetailRowData(
+        label: label,
+        displayValue: arkShortId(value),
+        copyValue: value,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -86,101 +75,62 @@ class ArkMovementDetailsScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) close?.call();
       },
-      child: BullScaffold(
-        backgroundColor: context.bull.background,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullTopBar(
-                title: l10n.movementDetailsTitle,
-                onAction: close ?? () => Navigator.pop(context),
+      child: ArkMovementDetailsView(
+        data: ArkMovementDetailsData(
+          incoming: incoming,
+          failed: movement.status == ArkMovementStatus.failed,
+          kind: movement.kind.toTranslated(context),
+          amount: formatArkObservedSats(context, movement.amount),
+          rows: [
+            if (txid != null && txid.trim().isNotEmpty)
+              _copyable(l10n.transactionId, txid),
+            // As the app's transaction details: money coming in
+            // names the wallet it reached, anything else the
+            // wallet it left.
+            ArkMovementDetailRowData(
+              label: incoming == true
+                  ? l10n.movementToWallet
+                  : l10n.movementFromWallet,
+              displayValue: l10n.title,
+            ),
+            if (address != null) _copyable(l10n.movementAddress, address),
+            if (incoming != true)
+              ArkMovementDetailRowData(
+                label: l10n.movementAmountSent,
+                displayValue: formatArkObservedSats(context, movement.amount),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(BullSpacing.md),
-                  child: Column(
-                    children: [
-                      BullTransactionDirectionBadge(
-                        isIncoming: incoming ?? false,
-                        isSwap: incoming == null,
-                      ),
-                      const Gap(BullSpacing.lg),
-                      Semantics(
-                        header: true,
-                        child: BullText(
-                          movement.kind.toTranslated(context),
-                          role: BullTextRole.subtitle,
-                          fontWeight: FontWeight.w700,
-                          color: movement.status == ArkMovementStatus.failed
-                              ? context.bull.error
-                              : null,
-                        ),
-                      ),
-                      BullText(
-                        formatArkObservedSats(context, movement.amount),
-                        role: BullTextRole.headline,
-                        fontWeight: FontWeight.w500,
-                        color: context.bull.secondary,
-                      ),
-                      const Gap(BullSpacing.md),
-                      BullDetailsTable(
-                        items: [
-                          if (txid != null && txid.trim().isNotEmpty)
-                            _copyable(context, l10n.transactionId, txid),
-                          // As the app's transaction details: money coming in
-                          // names the wallet it reached, anything else the
-                          // wallet it left.
-                          BullDetailsTableItem(
-                            label: incoming == true
-                                ? l10n.movementToWallet
-                                : l10n.movementFromWallet,
-                            displayValue: l10n.title,
-                          ),
-                          if (address != null)
-                            _copyable(context, l10n.movementAddress, address),
-                          if (incoming != true)
-                            BullDetailsTableItem(
-                              label: l10n.movementAmountSent,
-                              displayValue: formatArkObservedSats(
-                                context,
-                                movement.amount,
-                              ),
-                            ),
-                          if (received != null)
-                            BullDetailsTableItem(
-                              label: l10n.movementAmountReceived,
-                              displayValue: formatArkSats(context, received),
-                            ),
-                          // Bark records only off-chain fees on a movement. An
-                          // exit pays on-chain, so its 0 would be misleading.
-                          if (incoming != true &&
-                              fee != null &&
-                              movement.kind != ArkMovementKind.exit)
-                            BullDetailsTableItem(
-                              label: l10n.movementFee,
-                              displayValue: formatArkSats(context, fee),
-                            ),
-                          BullDetailsTableItem(
-                            label: l10n.movementStatus,
-                            displayValue: movement.status.toTranslated(context),
-                          ),
-                          if (confirmed != null)
-                            BullDetailsTableItem(
-                              label: l10n.movementConfirmationTime,
-                              displayValue: DateFormat.yMMMMd(locale)
-                                  .add_jm()
-                                  .format(confirmed.toLocal()),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+            if (received != null)
+              ArkMovementDetailRowData(
+                label: l10n.movementAmountReceived,
+                displayValue: formatArkSats(context, received),
               ),
-            ],
-          ),
+            // Bark records only off-chain fees on a movement. An
+            // exit pays on-chain, so its 0 would be misleading.
+            if (incoming != true &&
+                fee != null &&
+                movement.kind != ArkMovementKind.exit)
+              ArkMovementDetailRowData(
+                label: l10n.movementFee,
+                displayValue: formatArkSats(context, fee),
+              ),
+            ArkMovementDetailRowData(
+              label: l10n.movementStatus,
+              displayValue: movement.status.toTranslated(context),
+            ),
+            if (confirmed != null)
+              ArkMovementDetailRowData(
+                label: l10n.movementConfirmationTime,
+                displayValue: DateFormat.yMMMMd(locale)
+                    .add_jm()
+                    .format(confirmed.toLocal()),
+              ),
+          ],
         ),
+        copy: ArkMovementDetailsCopy(
+          movementDetailsTitle: l10n.movementDetailsTitle,
+          copied: l10n.copied,
+        ),
+        onClose: close ?? () => Navigator.pop(context),
       ),
     );
   }

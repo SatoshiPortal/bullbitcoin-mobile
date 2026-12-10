@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
-import 'package:bull_ark/src/ui/ark_exit_steps.dart';
+import 'package:bull_ui/pages.dart' show ArkExitSteps, ArkExitStepState;
 import 'package:bull_ark/src/ui/ark_exits_screen.dart';
 import 'package:bull_ui/bull_ui.dart'
     show

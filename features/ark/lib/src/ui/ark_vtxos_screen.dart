@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart' show Sats;
 
@@ -203,12 +204,6 @@ class _ArkVtxosScreenState extends State<ArkVtxosScreen> {
     };
   }
 
-  Color _statusColor(BuildContext context, _VtxoKind kind) => switch (kind) {
-    _VtxoKind.expired => context.bull.error,
-    _VtxoKind.expiring => context.bull.warning,
-    _ => context.bull.textMuted,
-  };
-
   String _short(String value) => value.length <= 20
       ? value
       : '${value.substring(0, 8)}…${value.substring(value.length - 6)}';
@@ -232,55 +227,126 @@ class _ArkVtxosScreenState extends State<ArkVtxosScreen> {
 
   /// What limits the data shown, as a quiet grey line: never a bare
   /// "Unavailable", and nothing while a renewal is simply under way.
-  List<Widget> _warnings(ArkLocalizations l10n, ArkSnapshot snapshot) {
-    final String? message = snapshot.stale
+  String? _warnings(ArkLocalizations l10n, ArkSnapshot snapshot) {
+    return snapshot.stale
         ? l10n.stale
         : snapshot.recovery != ArkRecoveryStatus.complete
         ? l10n.recovery
         : !_observed(snapshot)
         ? l10n.vtxosIncomplete
         : null;
-    if (message == null) return const [];
-    return [
-      BullText(
-        message,
-        role: BullTextRole.label,
-        color: context.bull.textMuted,
-      ),
-      const Gap(BullSpacing.sm),
-    ];
   }
 
-  Widget _filters(ArkLocalizations l10n, ArkSnapshot snapshot) =>
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final filter in _VtxoFilter.values)
-              Padding(
-                padding: const EdgeInsets.only(right: BullSpacing.xs),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Center(
-                    heightFactor: 1,
-                    child: _FilterChip(
-                      label: l10n.vtxosFilterCount(
-                        _filterLabel(l10n, filter),
-                        _shown(snapshot)
-                            .where((v) => _matches(v, filter))
-                            .length,
-                      ),
-                      selected: _filter == filter,
-                      onTap: () => setState(() => _filter = filter),
-                    ),
-                  ),
-                ),
+  Widget _details(ArkLocalizations l10n, ArkVtxo vtxo) {
+    final snapshot = widget.snapshot;
+    final kind = _kind(vtxo);
+    final blocks = _blocksLeft(vtxo);
+    final eligible = _eligible(snapshot).contains(vtxo.id);
+    final canRenew =
+        (kind == _VtxoKind.active || kind == _VtxoKind.expiring) &&
+        !_renewing(vtxo);
+    final account = snapshot.account;
+    final renewing = _renewing(vtxo);
+    final headline = switch (kind) {
+      _VtxoKind.locked => l10n.vtxosLocked,
+      _VtxoKind.expiring => l10n.vtxosExpiring,
+      _ => _rowStatus(l10n, vtxo),
+    };
+    final note = switch (kind) {
+      // "Renewing" above says it all; the round needs nothing from the user.
+      _ when renewing => null,
+      // Action needed: the app's warning card.
+      _VtxoKind.expiring => l10n.vtxosRenewNoteDue(
+        widget.renewalThresholdBlocks.toString(),
+      ),
+      _VtxoKind.active => l10n.vtxosRenewNote(
+        (widget.renewalThresholdBlocks / _blocksPerDay).ceil().clamp(1, 365),
+      ),
+      _VtxoKind.expired => l10n.vtxosExpiredNote,
+      _VtxoKind.locked => l10n.vtxosLockedNote,
+      _VtxoKind.other => null,
+    };
+    return ArkVtxoDetailsView(
+      data: ArkVtxoDetailsData(
+        amount: formatArkObservedSats(context, vtxo.amount),
+        headline: headline,
+        warning: _warnings(l10n, snapshot),
+        note: note,
+        noteWarning: kind == _VtxoKind.expiring || kind == _VtxoKind.expired,
+        canRenew: canRenew,
+        tone: switch (kind) {
+          _VtxoKind.active => ArkVtxoDetailTone.active,
+          _VtxoKind.expiring => ArkVtxoDetailTone.expiring,
+          _VtxoKind.expired => ArkVtxoDetailTone.expired,
+          _VtxoKind.locked => ArkVtxoDetailTone.locked,
+          _VtxoKind.other => ArkVtxoDetailTone.other,
+        },
+        rows: [
+          ArkVtxoDetailRowData(
+            label: l10n.state,
+            // A VTXO being renewed cannot be spent until its round.
+            displayValue: kind == _VtxoKind.expired
+                ? l10n.vtxosExpired
+                : renewing
+                ? l10n.lockedState
+                : _state(l10n, vtxo),
+          ),
+          ArkVtxoDetailRowData(
+            label: l10n.vtxosExpires,
+            displayValue: l10n.vtxosBlockHeight(vtxo.expiryHeight.toString()),
+          ),
+          ArkVtxoDetailRowData(
+            label: l10n.vtxosBlocksLeft,
+            displayValue: switch (blocks) {
+              null => l10n.unknown,
+              <= 0 => '0',
+              final left => l10n.vtxosBlocksLeftValue(
+                left.toString(),
+                _about(l10n, left),
               ),
-          ],
-        ),
-      );
+            },
+          ),
+          if (_createdAt(snapshot, vtxo) case final created?)
+            ArkVtxoDetailRowData(
+              label: l10n.vtxoCreated,
+              displayValue: DateFormat.yMMMMd(
+                Localizations.localeOf(context).toString(),
+              ).add_jm().format(created.toLocal()),
+            ),
+          ArkVtxoDetailRowData(
+            label: l10n.vtxosId,
+            displayValue: _short(vtxo.id),
+            copyValue: vtxo.id,
+            copiedMessage: l10n.vtxosIdCopied,
+          ),
+          ArkVtxoDetailRowData(
+            label: l10n.vtxosAnchorPoint,
+            displayValue: switch (vtxo.anchor) {
+              final anchor? => _short(anchor),
+              null => l10n.unknown,
+            },
+            copyValue: vtxo.anchor,
+            copiedMessage: l10n.vtxosAnchorCopied,
+          ),
+        ],
+      ),
+      copy: ArkVtxoDetailsCopy(
+        vtxoDetails: l10n.vtxoDetails,
+        vtxosRenew: l10n.vtxosRenew,
+      ),
+      onBack: _closeDetails,
+      onRenew: eligible ? () => unawaited(_renew(account, vtxo.id)) : null,
+    );
+  }
 
-  Widget _summary(ArkLocalizations l10n, ArkSnapshot snapshot) {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = arkLocalizationsOf(context);
+    final snapshot = widget.snapshot;
+    final details = _uniqueVtxo(_detailsId);
+    final shown = _shown(snapshot);
+    final values = shown.where((v) => _matches(v, _filter)).toList()
+      ..sort((a, b) => a.expiryHeight.compareTo(b.expiryHeight));
     final live = _shown(snapshot).where(
       (v) => const {
         _VtxoKind.active,
@@ -298,526 +364,79 @@ class _ArkVtxosScreenState extends State<ArkVtxosScreen> {
         .map(_blocksLeft)
         .whereType<int>()
         .fold<int?>(null, (min, b) => min == null || b < min ? b : min);
-    return Container(
-      padding: const EdgeInsets.all(BullSpacing.lg),
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Semantics(
-        container: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BullText(
-              l10n.vtxosTotalInArk,
-              role: BullTextRole.label,
-              color: context.bull.textMuted,
-            ),
-            const Gap(BullSpacing.xxs),
-            BullText(
-              formatArkObservedSats(context, knowable ? Sats(total) : null),
-              role: BullTextRole.headline,
-              fontWeight: FontWeight.w700,
-            ),
-            if (knowable) ...[
-              const Gap(BullSpacing.xxs),
-              BullText(
-                next == null
-                    ? l10n.vtxosCount(live.length)
-                    : l10n.vtxosCountNextExpiry(
-                        live.length,
-                        _about(l10n, next),
-                      ),
-                role: BullTextRole.label,
-                color: context.bull.textMuted,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(ArkLocalizations l10n, ArkAccountId account, ArkVtxo vtxo) {
-    final kind = _kind(vtxo);
-    final status = _rowStatus(l10n, vtxo);
-    final color = _statusColor(context, kind);
-    final amount = formatArkObservedSats(context, vtxo.amount);
-    final dot = switch (kind) {
-      _VtxoKind.expired || _VtxoKind.expiring || _VtxoKind.locked => color,
-      _ => null,
-    };
-    return Semantics(
-      button: true,
-      label: l10n.vtxosRowSemantics(amount, status),
-      onTap: () => _openDetails(account, vtxo.id),
-      excludeSemantics: true,
-      child: GestureDetector(
-        key: ValueKey('vtxo-details-${vtxo.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _openDetails(account, vtxo.id),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.sm,
-              BullSpacing.sm,
-              BullSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BullText(
-                        amount,
-                        role: BullTextRole.body,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      const Gap(BullSpacing.xxs),
-                      Row(
-                        children: [
-                          if (dot != null) ...[
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                color: dot,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const Gap(BullSpacing.xs),
-                          ],
-                          Flexible(
-                            child: BullText(
-                              status,
-                              role: BullTextRole.caption,
-                              color: color,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                BullIcon(BullIcons.chevronRight, color: context.bull.textMuted),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _list(ArkLocalizations l10n, ArkSnapshot snapshot) {
-    final values = _shown(snapshot).where((v) => _matches(v, _filter)).toList()
-      ..sort((a, b) => a.expiryHeight.compareTo(b.expiryHeight));
-    if (values.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BullSpacing.md,
-          vertical: BullSpacing.xl,
-        ),
-        child: BullText(
-          _noneLabel(l10n),
-          role: BullTextRole.body,
-          textAlign: TextAlign.center,
-          color: context.bull.textMuted,
-        ),
+    ArkVtxoRowData row(ArkVtxo vtxo) {
+      final amount = formatArkObservedSats(context, vtxo.amount);
+      final status = _rowStatus(l10n, vtxo);
+      return ArkVtxoRowData(
+        id: vtxo.id,
+        amount: amount,
+        status: status,
+        semantics: l10n.vtxosRowSemantics(amount, status),
+        tone: switch (_kind(vtxo)) {
+          _VtxoKind.expiring => ArkVtxoTone.expiring,
+          _VtxoKind.expired => ArkVtxoTone.expired,
+          _VtxoKind.locked => ArkVtxoTone.locked,
+          _ => ArkVtxoTone.normal,
+        },
       );
     }
-    return Container(
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Column(
-        children: [
-          for (final (index, vtxo) in values.indexed) ...[
-            if (index > 0)
-              Container(height: 1, color: context.bull.outlineVariant),
-            _row(l10n, snapshot.account, vtxo),
-          ],
-        ],
-      ),
-    );
-  }
 
-  Widget _empty(ArkLocalizations l10n) => Padding(
-    padding: const EdgeInsets.symmetric(
-      horizontal: BullSpacing.xl,
-      vertical: BullSpacing.xxl,
-    ),
-    child: Column(
-      children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: context.bull.surfaceContainer,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: BullIcon(
-              BullIcons.accountBalanceWallet,
-              size: 28,
-              color: context.bull.textMuted,
-            ),
-          ),
-        ),
-        const Gap(BullSpacing.sm),
-        Semantics(
-          header: true,
-          child: BullText(
-            _filter == _VtxoFilter.all ? l10n.vtxosEmptyAll : _noneLabel(l10n),
-            role: BullTextRole.subtitle,
-            fontWeight: FontWeight.w600,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const Gap(BullSpacing.xs),
-        BullText(
-          l10n.vtxosEmptyBody,
-          role: BullTextRole.body,
-          textAlign: TextAlign.center,
-          color: context.bull.textMuted,
-        ),
-        if (widget.onBoard case final onBoard?) ...[
-          const Gap(BullSpacing.lg),
-          BullButton.secondary(
-            label: l10n.vtxosBoardToArk,
-            onPressed: onBoard,
-            size: BullButtonSize.small,
-            compact: true,
-          ),
-        ],
-      ],
-    ),
-  );
-
-  Widget _listView(ArkLocalizations l10n, ArkSnapshot snapshot) {
-    final current = _observed(snapshot);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullTopBar(
-          title: l10n.vtxos,
-          onBack: () => Navigator.maybePop(context),
-        ),
-        if (_shown(snapshot).isEmpty && current) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.xxs,
-              BullSpacing.md,
-              BullSpacing.zero,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ..._warnings(l10n, snapshot),
-                _filters(l10n, snapshot),
-              ],
-            ),
-          ),
-          // The empty state sits in the middle of the space left under the
-          // filters, and still scrolls when that space is too small.
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(child: _empty(l10n)),
-                ),
-              ),
-            ),
-          ),
-        ] else
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                BullSpacing.md,
-                BullSpacing.xxs,
-                BullSpacing.md,
-                BullSpacing.xl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ..._warnings(l10n, snapshot),
-                  if (_shown(snapshot).isNotEmpty) ...[
-                    _summary(l10n, snapshot),
-                    const Gap(BullSpacing.xs),
-                    _filters(l10n, snapshot),
-                    const Gap(BullSpacing.xs),
-                    _list(l10n, snapshot),
-                  ],
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _details(ArkLocalizations l10n, ArkVtxo vtxo) {
-    final snapshot = widget.snapshot;
-    final kind = _kind(vtxo);
-    final blocks = _blocksLeft(vtxo);
-    final eligible = _eligible(snapshot).contains(vtxo.id);
-    final canRenew =
-        (kind == _VtxoKind.active || kind == _VtxoKind.expiring) &&
-        !_renewing(vtxo);
-    final account = snapshot.account;
-    final (icon, iconColor, iconBackground) = switch (kind) {
-      _VtxoKind.expired => (
-        BullIcons.close,
-        context.bull.error,
-        context.bull.errorContainer,
-      ),
-      _VtxoKind.expiring => (
-        BullIcons.schedule,
-        context.bull.warning,
-        context.bull.warningContainer,
-      ),
-      _VtxoKind.locked => (
-        BullIcons.sync,
-        context.bull.textMuted,
-        context.bull.surfaceContainer,
-      ),
-      _ => (
-        BullIcons.schedule,
-        context.bull.textMuted,
-        context.bull.surfaceContainer,
-      ),
-    };
-    final renewing = _renewing(vtxo);
-    final headline = switch (kind) {
-      _VtxoKind.locked => l10n.vtxosLocked,
-      _VtxoKind.expiring => l10n.vtxosExpiring,
-      _ => _rowStatus(l10n, vtxo),
-    };
-    final note = switch (kind) {
-      // "Renewing" above says it all; the round needs nothing from the user.
-      _ when renewing => null,
-      // Action needed: the app's warning card.
-      _VtxoKind.expiring => BullInfoCard(
-        description: l10n.vtxosRenewNoteDue(
-          widget.renewalThresholdBlocks.toString(),
-        ),
-        tagColor: context.bull.tertiary,
-        bgColor: context.bull.warningContainer,
-      ),
-      _VtxoKind.active => BullText(
-        l10n.vtxosRenewNote(
-          (widget.renewalThresholdBlocks / _blocksPerDay).ceil().clamp(1, 365),
-        ),
-        role: BullTextRole.label,
-        color: context.bull.textMuted,
-      ),
-      _VtxoKind.expired => BullInfoCard(
-        description: l10n.vtxosExpiredNote,
-        tagColor: context.bull.tertiary,
-        bgColor: context.bull.warningContainer,
-      ),
-      _VtxoKind.locked => BullText(
-        l10n.vtxosLockedNote,
-        role: BullTextRole.label,
-        color: context.bull.textMuted,
-      ),
-      _VtxoKind.other => null,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullTopBar(title: l10n.vtxoDetails, onBack: _closeDetails),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.xxs,
-              BullSpacing.md,
-              BullSpacing.xl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ..._warnings(l10n, snapshot),
-                const Gap(BullSpacing.md),
-                Center(
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: iconBackground,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: BullIcon(icon, size: 28, color: iconColor),
-                    ),
-                  ),
-                ),
-                const Gap(BullSpacing.sm),
-                BullText(
-                  formatArkObservedSats(context, vtxo.amount),
-                  role: BullTextRole.headline,
-                  textAlign: TextAlign.center,
-                  fontWeight: FontWeight.w700,
-                ),
-                const Gap(BullSpacing.xxs),
-                BullText(
-                  headline,
-                  role: BullTextRole.body,
-                  textAlign: TextAlign.center,
-                  color: kind == _VtxoKind.active
-                      ? context.bull.text
-                      : _statusColor(context, kind),
-                ),
-                const Gap(BullSpacing.lg),
-                BullDetailsTable(
-                  items: [
-                    BullDetailsTableItem(
-                      label: l10n.state,
-                      // A VTXO being renewed cannot be spent until its round.
-                      displayValue: kind == _VtxoKind.expired
-                          ? l10n.vtxosExpired
-                          : renewing
-                          ? l10n.lockedState
-                          : _state(l10n, vtxo),
-                    ),
-                    BullDetailsTableItem(
-                      label: l10n.vtxosExpires,
-                      displayValue: l10n.vtxosBlockHeight(
-                        vtxo.expiryHeight.toString(),
-                      ),
-                    ),
-                    BullDetailsTableItem(
-                      label: l10n.vtxosBlocksLeft,
-                      displayValue: switch (blocks) {
-                        null => l10n.unknown,
-                        <= 0 => '0',
-                        final left => l10n.vtxosBlocksLeftValue(
-                          left.toString(),
-                          _about(l10n, left),
-                        ),
-                      },
-                    ),
-                    if (_createdAt(snapshot, vtxo) case final created?)
-                      BullDetailsTableItem(
-                        label: l10n.vtxoCreated,
-                        displayValue: DateFormat.yMMMMd(
-                          Localizations.localeOf(context).toString(),
-                        ).add_jm().format(created.toLocal()),
-                      ),
-                    BullDetailsTableItem(
-                      label: l10n.vtxosId,
-                      displayValue: _short(vtxo.id),
-                      copyValue: vtxo.id,
-                      copiedMessage: l10n.vtxosIdCopied,
-                    ),
-                    BullDetailsTableItem(
-                      label: l10n.vtxosAnchorPoint,
-                      displayValue: switch (vtxo.anchor) {
-                        final anchor? => _short(anchor),
-                        null => l10n.unknown,
-                      },
-                      copyValue: vtxo.anchor,
-                      copiedMessage: l10n.vtxosAnchorCopied,
-                    ),
-                  ],
-                ),
-                if (note != null) ...[const Gap(BullSpacing.md), note],
-              ],
-            ),
-          ),
-        ),
-        if (canRenew)
-          Padding(
-            padding: const EdgeInsets.all(BullSpacing.md),
-            child: BullButton.primary(
-              label: l10n.vtxosRenew,
-              onPressed: eligible
-                  ? () => unawaited(_renew(account, vtxo.id))
-                  : null,
-            ),
-          ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final details = _uniqueVtxo(_detailsId);
     return PopScope<Object?>(
       canPop: details == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _closeDetails();
       },
-      child: BullScaffold(
-        backgroundColor: context.bull.background,
-        body: SafeArea(
-          child: details != null
-              ? _details(l10n, details)
-              : _listView(l10n, widget.snapshot),
+      child: ArkVtxosView(
+        data: ArkVtxosData(
+          warning: _warnings(l10n, snapshot),
+          emptyLabel: shown.isEmpty && _observed(snapshot)
+              ? (_filter == _VtxoFilter.all
+                    ? l10n.vtxosEmptyAll
+                    : _noneLabel(l10n))
+              : null,
+          noneLabel: _noneLabel(l10n),
+          filters: [
+            for (final filter in _VtxoFilter.values)
+              ArkVtxoFilterData(
+                index: filter.index,
+                label: l10n.vtxosFilterCount(
+                  _filterLabel(l10n, filter),
+                  shown.where((v) => _matches(v, filter)).length,
+                ),
+                selected: _filter == filter,
+              ),
+          ],
+          summary: shown.isEmpty
+              ? null
+              : ArkVtxoSummaryData(
+                  total: formatArkObservedSats(
+                    context,
+                    knowable ? Sats(total) : null,
+                  ),
+                  detail: !knowable
+                      ? null
+                      : next == null
+                      ? l10n.vtxosCount(live.length)
+                      : l10n.vtxosCountNextExpiry(
+                          live.length,
+                          _about(l10n, next),
+                        ),
+                ),
+          rows: values.map(row).toList(),
         ),
+        copy: ArkVtxosCopy(
+          vtxosTotalInArk: l10n.vtxosTotalInArk,
+          vtxosEmptyBody: l10n.vtxosEmptyBody,
+          vtxosBoardToArk: l10n.vtxosBoardToArk,
+          vtxos: l10n.vtxos,
+        ),
+        details: details == null ? null : _details(l10n, details),
+        onBack: () => Navigator.maybePop(context),
+        onBoard: widget.onBoard,
+        onFilter: (index) =>
+            setState(() => _filter = _VtxoFilter.values[index]),
+        onOpen: (id) => _openDetails(snapshot.account, id),
       ),
     );
   }
-}
-
-/// A filter as the Coins sort and filter sheet draws its options: square
-/// corners, and a light red fill with a red border once selected.
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        // The whole row height is the tap target, not only the drawn chip.
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Center(heightFactor: 1, child: _chip(context, colors)),
-        ),
-      ),
-    );
-  }
-
-  Widget _chip(BuildContext context, BullTheme colors) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-    decoration: BoxDecoration(
-      color: selected ? colors.primary.withValues(alpha: 0.08) : colors.surface,
-      borderRadius: BorderRadius.circular(context.bullShapes.button),
-      border: Border.all(
-        color: selected ? colors.primary : colors.outlineVariant,
-        width: selected ? 1.5 : 1,
-      ),
-    ),
-    child: Text(
-      label,
-      style: context.bullType.caption.copyWith(
-        color: selected ? colors.primary : colors.text,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-      ),
-    ),
-  );
 }

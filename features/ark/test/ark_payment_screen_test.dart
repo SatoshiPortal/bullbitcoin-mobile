@@ -20,6 +20,7 @@ import 'package:bull_ui/bull_ui.dart'
         ValueChanged,
         ValueKey,
         VoidCallback;
+import 'package:bull_ui/pages.dart' show ArkReviewFact;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
