@@ -2,6 +2,7 @@ import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 import '../presentation/ark_l10n.dart';
+import 'ark_attention_message.dart';
 
 /// Ark attention entry: renewal that needs the user, or funds while Ark is
 /// off. A renewal already under way shows as Pending in the activity list.
@@ -17,11 +18,11 @@ class ArkAttention extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
-    final message = switch (snapshot.renewal) {
-      ArkRenewalStatus.due || ArkRenewalStatus.failed => l10n.renewalWarning,
-      _ => !enabled && snapshot.hasFundsOrObligations ? l10n.offFunded : null,
-    };
+    final message = arkAttentionMessage(
+      snapshot: snapshot,
+      enabled: enabled,
+      l10n: arkLocalizationsOf(context),
+    );
     if (message == null) return const SizedBox.shrink();
     // The app's warning card, as on its swap screens.
     return BullInfoCard(

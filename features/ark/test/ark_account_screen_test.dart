@@ -403,4 +403,48 @@ void main() {
       expect(current.isClosed, false);
     },
   );
+  for (final renewal in [ArkRenewalStatus.due, ArkRenewalStatus.failed]) {
+    testWidgets('attention card for renewal $renewal opens VTXOs on tap', (
+      tester,
+    ) async {
+      final cubit = controller(
+        Client()..snapshot = Ok(observation(renewal: renewal)),
+      );
+      final calls = <String>[];
+      await tester.pumpWidget(app(screen(cubit, calls)));
+      await tester.pump();
+      final card = find.byType(BullInfoCard);
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text(
+            'Your VTXOs need renewing. Open Ark to protect your funds.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(card);
+      expect(calls, ['vtxos']);
+    });
+  }
+  testWidgets('funded-off attention card opens VTXOs on tap', (tester) async {
+    final cubit = controller(Client()..snapshot = Ok(observation()));
+    final calls = <String>[];
+    await tester.pumpWidget(app(screen(cubit, calls, enabled: false)));
+    await tester.pump();
+    final card = find.byType(BullInfoCard);
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text(
+          'Ark is off for new payments. Existing funds still need renewal and recovery remains available.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(card);
+    expect(calls, ['vtxos']);
+  });
 }

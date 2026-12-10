@@ -11,6 +11,7 @@ import '../presentation/ark_l10n.dart';
 import '../presentation/ark_cubit.dart';
 import '../domain/ark_failure.dart' show ArkOperationBusyFailure;
 import 'ark_activity_list.dart';
+import 'ark_attention_message.dart';
 
 enum _AccountAction { send, receive, vtxos, settings }
 
@@ -128,14 +129,11 @@ class _ArkAccountScreenState extends State<ArkAccountScreen> {
         : null;
     final attention = snapshot == null
         ? null
-        : switch (snapshot.renewal) {
-            ArkRenewalStatus.due ||
-            ArkRenewalStatus.failed => l10n.renewalWarning,
-            _ =>
-              !widget.enabled && snapshot.hasFundsOrObligations
-                  ? l10n.offFunded
-                  : null,
-          };
+        : arkAttentionMessage(
+            snapshot: snapshot,
+            enabled: widget.enabled,
+            l10n: l10n,
+          );
     return ArkAccountView(
       data: ArkAccountData(
         enabled: widget.enabled,
