@@ -17,6 +17,8 @@ import 'package:bull_ui_catalogue/use_cases/foundation.dart'
     as _bull_ui_catalogue_use_cases_foundation;
 import 'package:bull_ui_catalogue/use_cases/use_cases.dart'
     as _bull_ui_catalogue_use_cases_use_cases;
+import 'package:bull_ui_catalogue/use_cases/wallet_home_use_case.dart'
+    as _bull_ui_catalogue_use_cases_wallet_home_use_case;
 import 'package:widgetbook/widgetbook.dart' as _widgetbook;
 
 final directories = <_widgetbook.WidgetbookNode>[
@@ -702,6 +704,21 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Inline',
             builder:
                 _bull_ui_catalogue_use_cases_use_cases.bullPickerSheetUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookFolder(
+    name: 'overview',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'WalletHomeView',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Wallet home',
+            builder: _bull_ui_catalogue_use_cases_wallet_home_use_case
+                .walletHomeUseCase,
           ),
         ],
       ),

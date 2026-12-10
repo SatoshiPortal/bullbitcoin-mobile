@@ -28,7 +28,8 @@ Widget? atlasFrameFor(AtlasEntry entry) => atlasFrames[entry.id]?.call(entry);
 
 /// Whether this build attaches the frames that need the app's own packages.
 ///
-/// False on the web tier: an entry with no web frame gets
-/// `AtlasPlaceholderCard.desktopHintCopy` added, because the frame is missing
-/// from that build rather than from the atlas.
+/// False on the web tier. It describes the build, not an entry: an unframed
+/// entry is a placeholder on both tiers, and only the ids in
+/// `atlas_desktop_only_frames.dart` add
+/// `AtlasPlaceholderCard.desktopHintCopy`.
 const bool atlasHasDesktopFrames = impl.atlasHasDesktopFrames;

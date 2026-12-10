@@ -285,5 +285,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coinsSelectCoins": "কয়েন নিৰ্বাচন কৰক"
 }

@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/catalogue.dart';
 import 'package:overview/overview.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:overview/routes.dart';
 import 'package:preferences/preferences.dart';
 import 'package:preferences/testing.dart';
@@ -299,7 +300,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       if (scenario == 'bitcoin-syncing') {
-        final context = tester.element(find.byType(OverviewWalletButtons));
+        final context = tester.element(find.byType(BullReceiveSendButtons));
         expect(find.text(context.loc.walletLoadFailed), findsNothing);
         expect(find.byType(BullShimmerBox), findsOneWidget);
         expect(find.byType(BullPullableBody), findsNothing);
@@ -307,7 +308,7 @@ void main() {
         return;
       }
       if (scenario == 'bitcoin-pending' || scenario == 'bitcoin-failed') {
-        final context = tester.element(find.byType(OverviewWalletButtons));
+        final context = tester.element(find.byType(BullReceiveSendButtons));
         expect(find.text(context.loc.walletLoadFailed), findsOneWidget);
         expect(find.textContaining('private-read-detail'), findsNothing);
         expect(find.byType(BullPullableBody), findsNothing);
@@ -322,16 +323,12 @@ void main() {
       expect(find.byType(WalletDetailBalanceCard), findsOneWidget);
       expect(find.byType(EyeToggle), findsOneWidget);
       expect(find.byType(TxsSyncingIndicator), findsOneWidget);
-      expect(find.byType(OverviewWalletButtons), findsOneWidget);
       final card = tester.widget<WalletDetailBalanceCard>(
         find.byType(WalletDetailBalanceCard),
       );
       expect(card.isLiquid, scenario == 'liquid-watch');
-      expect(card.signer, switch (scenario) {
-        'bitcoin-local' => SignerEntity.local,
-        'bitcoin-remote' => SignerEntity.remote,
-        _ => SignerEntity.none,
-      });
+      expect(card.signsLocally, scenario == 'bitcoin-local');
+      expect(card.watchOnly, scenario.endsWith('watch'));
       expect(
         tester
             .widget<WalletDetailBalanceAmount>(
@@ -348,7 +345,7 @@ void main() {
         find.byType(BullPullableBody),
       );
       expect(body.slivers.last, isA<WalletDetailTxsList>());
-      final context = tester.element(find.byType(OverviewWalletButtons));
+      final context = tester.element(find.byType(BullReceiveSendButtons));
       expect(find.text(context.loc.walletButtonReceive), findsOneWidget);
       expect(find.text(context.loc.walletButtonSend), findsOneWidget);
       if (scenario == 'liquid-watch') {
@@ -416,7 +413,7 @@ void main() {
       expect(find.byType(BullShimmerLine), findsOneWidget);
       expect(find.byType(BullShimmerBox), findsOneWidget);
       expect(find.byType(BullPullableBody), findsNothing);
-      expect(find.byType(OverviewWalletButtons), findsNothing);
+      expect(find.byType(BullReceiveSendButtons), findsNothing);
       expect(historyIds, hasLength(scopedBeforeMissing));
       router.go('/wallet/${Uri.encodeComponent(key.id)}');
       await tester.pump();
@@ -428,7 +425,7 @@ void main() {
       currentButtons.onReceive();
       currentButtons.onSend?.call();
       await tester.pump();
-      expect(find.byType(OverviewWalletButtons), findsNothing);
+      expect(find.byType(BullReceiveSendButtons), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });

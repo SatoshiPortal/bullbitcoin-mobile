@@ -1,10 +1,12 @@
-import 'package:bull_ui/bull_ui.dart';
-import 'package:swap_feature/src/swap_l10n.dart';
-import 'package:swap_feature/src/domain/entities/internal_transfer.dart';
-import 'package:swaps/order_swaps.dart';
-import 'package:swap_feature/src/presentation/swap_failure_l10n.dart';
 import 'package:bull_ark/bull_ark.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:swaps/order_swaps.dart';
+
+import '../../domain/entities/internal_transfer.dart';
+import '../../presentation/swap_failure_l10n.dart';
+import '../../swap_l10n.dart';
 
 /// Local picker/focus/input state belongs to this widget. Native operations remain with the Ark feature after an explicit Review action.
 class InternalTransferForm extends StatefulWidget {
@@ -16,6 +18,7 @@ class InternalTransferForm extends StatefulWidget {
   final VoidCallback onExternal;
   final VoidCallback? onEdit;
   final String initialAmount;
+
   const InternalTransferForm({
     super.key,
     required this.wallets,
@@ -119,179 +122,78 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
     final showFailure =
         failure != null &&
         (_amount.isNotEmpty || failure is SwapUnsupportedNetworkFailure);
-    return BullScaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            BullTopBar(
-              title: context.swapCopyForLocale.swapTransferTitle,
-              onBack: () => Navigator.pop(context),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: BullSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Gap(BullSpacing.xs),
-                    BullInfoCard(
-                      description: context
-                          .swapCopyForLocale
-                          .swapInternalTransferDescription,
-                      bgColor: context.bull.surface,
-                      tagColor: context.bull.text,
-                    ),
-                    const Gap(BullSpacing.md),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        ExcludeSemantics(
-                          child: BullText(
-                            context.swapCopyForLocale.swapInternalTransferTitle,
-                            role: BullTextRole.body,
-                          ),
-                        ),
-                        BullSwitch(
-                          value: false,
-                          semanticLabel: context
-                              .swapCopyForLocale
-                              .swapInternalTransferTitle,
-                          onChanged: widget.busy
-                              ? null
-                              : (_) => widget.onExternal(),
-                        ),
-                      ],
-                    ),
-                    const Gap(BullSpacing.md),
-                    BullText(
-                      context.swapCopyForLocale.swapFromLabel,
-                      role: BullTextRole.body,
-                    ),
-                    const Gap(BullSpacing.xxs),
-                    if (from != null) _picker(from, true),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Semantics(
-                        label: context.swapCopyForLocale.swapTransferDirection,
-                        button: true,
-                        enabled: !widget.busy && from != null && to.canSend,
-                        child: GestureDetector(
-                          onTap: widget.busy || from == null || !to.canSend
-                              ? null
-                              : () {
-                                  widget.onEdit?.call();
-                                  setState(() {
-                                    final old = _from;
-                                    _from = _to;
-                                    _to = old;
-                                  });
-                                },
-                          child: Padding(
-                            padding: const EdgeInsets.all(BullSpacing.sm),
-                            child: BullIcon(
-                              BullIcons.swapHoriz,
-                              color: context.bull.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    BullText(
-                      context.swapCopyForLocale.swapToLabel,
-                      role: BullTextRole.body,
-                    ),
-                    const Gap(BullSpacing.xxs),
-                    _picker(to, false),
-                    const Gap(BullSpacing.lg),
-                    BullText(
-                      context.swapCopyForLocale.swapAmountLabel,
-                      role: BullTextRole.body,
-                    ),
-                    const Gap(BullSpacing.xs),
-                    BullInputText(
-                      uiKey: const ValueKey('transfer-amount'),
-                      value: _amount,
-                      hint: context.swapCopyForLocale.swapAmountPlaceholder,
-                      suffixText:
-                          context.swapCopyForLocale.settingsPayjoinSatsUnit,
-                      style: context.bullType.headline.copyWith(
-                        color: context.bull.primary,
-                      ),
-                      disabled: widget.busy,
-                      digitsOnly: true,
-                      onlyNumbers: true,
-                      onChanged: (value) {
-                        widget.onEdit?.call();
-                        setState(() => _amount = value);
-                      },
-                    ),
-                    const Gap(BullSpacing.sm),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: BullText(
-                            '${context.swapCopyForLocale.swapAvailableBalance} ${switch (from?.balance) {
-                              final balance? => '${_format(balance)} ${context.swapCopyForLocale.settingsPayjoinSatsUnit}',
-                              null => widget.busy ? '…' : context.swapCopyForLocale.walletLoadFailed,
-                            }}',
-                            role: BullTextRole.label,
-                            color: context.bull.textMuted,
-                          ),
-                        ),
-                        BullButton.secondary(
-                          size: BullButtonSize.small,
-                          label: context.swapCopyForLocale.swapMaxButton,
-                          onPressed: null,
-                        ),
-                      ],
-                    ),
-                    const Gap(BullSpacing.xs),
-                    if (showFailure)
-                      BullText(
-                        switch (failure) {
-                          SwapUnsupportedNetworkFailure() =>
-                            context.swapCopyForLocale.swapArkRouteUnavailable,
-                          SwapAmountOutOfBoundsFailure(
-                            isMinimum: true,
-                            limitAmountSat: final limit?,
-                          ) =>
-                            context.swapCopyForLocale.swapArkBelowMinimum(
-                              _format(limit),
-                            ),
-                          SwapAmountOutOfBoundsFailure(isMinimum: false) =>
-                            context.swapCopyForLocale.swapInsufficientFunds,
-                          final failure => failure.toTranslated(context),
-                        },
-                        role: BullTextRole.label,
-                        color: context.bull.error,
-                      ),
-                    // The minimum shows only once an amount is typed below
-                    // it, in red above.
-                    if (transfer?.usesArk ?? false) ...[
-                      const Gap(BullSpacing.md),
-                      BullText(
-                        context.swapCopyForLocale.swapArkFeeReview,
-                        role: BullTextRole.label,
-                        color: context.bull.textMuted,
-                      ),
-                    ],
-                    const Gap(BullSpacing.lg),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(BullSpacing.lg),
-              child: BullButton.primary(
-                label: context.swapCopyForLocale.swapContinueButton,
-                onPressed: (widget.busy || transfer == null || failure != null)
-                    ? null
-                    : () => widget.onContinue(transfer),
-              ),
-            ),
-          ],
+    final copy = context.swapCopyForLocale;
+    return ArkSwapView(
+      title: copy.swapTransferTitle,
+      onBack: () => Navigator.pop(context),
+      description: copy.swapInternalTransferDescription,
+      transferModeLabel: copy.swapInternalTransferTitle,
+      onExternal: widget.busy ? null : (_) => widget.onExternal(),
+      fromLabel: copy.swapFromLabel,
+      from: from == null ? null : _picker(from, true),
+      direction: Semantics(
+        label: copy.swapTransferDirection,
+        button: true,
+        enabled: !widget.busy && from != null && to.canSend,
+        child: GestureDetector(
+          onTap: widget.busy || from == null || !to.canSend
+              ? null
+              : () {
+                  widget.onEdit?.call();
+                  setState(() {
+                    final old = _from;
+                    _from = _to;
+                    _to = old;
+                  });
+                },
+          child: Padding(
+            padding: const EdgeInsets.all(BullSpacing.sm),
+            child: BullIcon(BullIcons.swapHoriz, color: context.bull.primary),
+          ),
         ),
       ),
+      toLabel: copy.swapToLabel,
+      to: _picker(to, false),
+      amountLabel: copy.swapAmountLabel,
+      amount: BullInputText(
+        uiKey: const ValueKey('transfer-amount'),
+        value: _amount,
+        hint: copy.swapAmountPlaceholder,
+        suffixText: copy.settingsPayjoinSatsUnit,
+        style: context.bullType.headline.copyWith(color: context.bull.primary),
+        disabled: widget.busy,
+        digitsOnly: true,
+        onlyNumbers: true,
+        onChanged: (value) {
+          widget.onEdit?.call();
+          setState(() => _amount = value);
+        },
+      ),
+      balance:
+          '${copy.swapAvailableBalance} ${switch (from?.balance) {
+            final balance? => '${_format(balance)} ${copy.settingsPayjoinSatsUnit}',
+            null => widget.busy ? '…' : copy.walletLoadFailed,
+          }}',
+      maxLabel: copy.swapMaxButton,
+      error: showFailure
+          ? switch (failure) {
+              SwapUnsupportedNetworkFailure() => copy.swapArkRouteUnavailable,
+              SwapAmountOutOfBoundsFailure(
+                isMinimum: true,
+                limitAmountSat: final limit?,
+              ) =>
+                copy.swapArkBelowMinimum(_format(limit)),
+              SwapAmountOutOfBoundsFailure(isMinimum: false) =>
+                copy.swapInsufficientFunds,
+              final failure => failure.toTranslated(context),
+            }
+          : null,
+      // The minimum shows only once an amount is typed below it, in red above.
+      feeReview: (transfer?.usesArk ?? false) ? copy.swapArkFeeReview : null,
+      continueLabel: copy.swapContinueButton,
+      onContinue: (widget.busy || transfer == null || failure != null)
+          ? null
+          : () => widget.onContinue(transfer),
     );
   }
 }

@@ -1,6 +1,8 @@
 /// Receive internals for app integration tests.
 library;
 
+export 'package:bull_ui/pages.dart' show ReceiveEnlargedQrView, ReceiveFeesView;
+
 export 'src/domain/extensions/wallet_receive_extensions.dart';
 export 'src/domain/usecases/broadcast_original_transaction_usecase.dart';
 export 'src/domain/usecases/create_boltz_receive_swap_usecase.dart';
@@ -24,9 +26,9 @@ export 'src/presentation/receive_failure_l10n.dart';
 export 'src/presentation/receive_navigation.dart';
 export 'src/ui/receive_router.dart';
 export 'src/ui/screens/receive_amount_screen.dart';
-export 'src/ui/screens/receive_qr_screen.dart';
+export 'src/ui/screens/receive_qr_container.dart';
 export 'src/ui/screens/receive_scaffold.dart';
 export 'src/ui/widgets/receive_amount_input.dart';
-export 'src/ui/widgets/receive_enlarged_qr.dart';
+export 'src/ui/widgets/receive_address_verification.dart';
 export 'src/ui/widgets/receive_network_selection.dart';
 export 'src/ui/widgets/receive_polling.dart';

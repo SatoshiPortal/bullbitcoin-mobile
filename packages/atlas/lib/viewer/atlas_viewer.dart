@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_location.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import 'atlas_entry_list.dart';
 import 'atlas_flow_rail.dart';
 import 'atlas_frame_pane.dart';
 import 'atlas_format.dart';
+import 'atlas_location_match.dart';
 
 /// The viewer: flows on the left, their entries in the middle, the selected
 /// entry in a phone frame on the right.
@@ -42,6 +44,11 @@ class _AtlasViewerState extends State<AtlasViewer> {
   late String? _selectedId = atlasEntries.isEmpty
       ? null
       : atlasEntries.first.id;
+
+  /// The entry the phone is showing, which differs from [_selectedId] once the
+  /// reviewer navigates inside the phone: the phone keeps its own page mounted,
+  /// and the rail and the list follow what it displays.
+  String? _shownId;
   var _query = '';
 
   @override
@@ -50,8 +57,11 @@ class _AtlasViewerState extends State<AtlasViewer> {
     super.dispose();
   }
 
-  AtlasEntry? get _selected {
-    final id = _selectedId;
+  AtlasEntry? get _selected => _entryById(_selectedId);
+
+  AtlasEntry? get _shown => _entryById(_shownId ?? _selectedId);
+
+  static AtlasEntry? _entryById(String? id) {
     if (id == null) return null;
     for (final entry in atlasEntries) {
       if (entry.id == id) return entry;
@@ -80,10 +90,39 @@ class _AtlasViewerState extends State<AtlasViewer> {
       _selectedId = entries == null || entries.isEmpty
           ? null
           : entries.first.id;
+      _shownId = _selectedId;
     });
   }
 
-  void _selectEntry(AtlasEntry entry) => setState(() => _selectedId = entry.id);
+  void _selectEntry(AtlasEntry entry) => setState(() {
+    _selectedId = entry.id;
+    _shownId = entry.id;
+    // Highlight the flow the entry lives in, even while a search lists every
+    // flow: clearing the field then shows that flow rather than an unrelated
+    // one.
+    _flow = entry.flow;
+  });
+
+  /// Follows a navigation made inside the phone.
+  ///
+  /// The phone mounts the page it was opened at, so its nested router is what
+  /// moves; this keeps the rail, the entry list and the pane caption on the
+  /// page the reviewer is looking at. The page stays mounted, so a pushed
+  /// target still pops back to the page it came from.
+  void _followLocation(String location) {
+    final entry = atlasEntryAt(location);
+    if (entry == null || entry.id == _shown?.id) return;
+    setState(() {
+      _shownId = entry.id;
+      _flow = entry.flow;
+      if (_query.isNotEmpty) {
+        // The list follows the page: a filter left from another flow would hide
+        // the entry the reviewer just reached.
+        _search.clear();
+        _query = '';
+      }
+    });
+  }
 
   void _clearSearch() {
     _search.clear();
@@ -158,9 +197,13 @@ class _AtlasViewerState extends State<AtlasViewer> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                         child: Text(
                           searching
-                              ? '${_visibleEntries.length} matches'
+                              ? atlasCount(
+                                  _visibleEntries.length,
+                                  'match',
+                                  'matches',
+                                )
                               : '${atlasFlowLabel(_flow)} · '
-                                    '${_visibleEntries.length} entries',
+                                    '${atlasCount(_visibleEntries.length, 'entry', 'entries')}',
                           style: context.bullType.caption.copyWith(
                             color: colors.textMuted,
                           ),
@@ -169,7 +212,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
                       Expanded(
                         child: AtlasEntryList(
                           entries: _visibleEntries,
-                          selectedId: _selectedId,
+                          selectedId: _shown?.id,
                           onSelect: _selectEntry,
                           showFlow: searching,
                         ),
@@ -178,7 +221,12 @@ class _AtlasViewerState extends State<AtlasViewer> {
                   ),
                 ),
                 VerticalDivider(width: 1, color: colors.border),
-                Expanded(child: AtlasFramePane(entry: _selected)),
+                Expanded(
+                  child: AtlasPhoneLocation(
+                    onLocation: _followLocation,
+                    child: AtlasFramePane(entry: _selected, shown: _shown),
+                  ),
+                ),
               ],
             ),
           ),
@@ -221,7 +269,8 @@ class _Header extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$entryCount routing-table entries · $flowCount flows · '
+                  '${atlasCount(entryCount, 'routing-table entry', 'routing-table entries')} · '
+                  '${atlasCount(flowCount, 'flow')} · '
                   'generated from packages/atlas/manifest.yaml',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -1,4 +1,4 @@
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/ui/widgets/receive_polling.dart';
@@ -7,7 +7,6 @@ import 'package:receive/src/ui/receive_localizations.dart';
 import 'package:receive/src/domain/receive_wallet.dart';
 import 'package:receive/src/ui/widgets/receive_network_selection.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress, BullTopBar;
 import 'package:go_router/go_router.dart';
 import 'package:transactions/routes.dart';
 
@@ -113,42 +112,15 @@ class ReceiveScaffold extends StatelessWidget {
           view: _detailsView(state, reduced),
         );
       },
-      child: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-        },
-        behavior: .translucent,
-        child: Scaffold(
-          resizeToAvoidBottomInset: true,
-          appBar: AppBar(
-            forceMaterialTransparency: true,
-            automaticallyImplyLeading: false,
-            flexibleSpace: BullTopBar(
-              title: context.loc.receiveTitle,
-              onBack: onBack,
-            ),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(3.0),
-              child: BullFadingLinearProgress(
-                trigger: context.select(
-                  (ReceiveBloc bloc) => bloc.state.creatingSwap,
-                ),
-                backgroundColor: context.appColors.onPrimary,
-                foregroundColor: context.appColors.primary,
-              ),
-            ),
-          ),
-          body: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              ReceiveNetworkSelection(
-                wallet: selectionWallet,
-                network: selectedWallet?.network,
-              ),
-              Expanded(child: child),
-            ],
-          ),
+      child: ReceiveScaffoldView(
+        title: context.loc.receiveTitle,
+        onBack: onBack,
+        loading: context.select((ReceiveBloc bloc) => bloc.state.creatingSwap),
+        networkSelection: ReceiveNetworkSelection(
+          wallet: selectionWallet,
+          network: selectedWallet?.network,
         ),
+        child: child,
       ),
     );
   }

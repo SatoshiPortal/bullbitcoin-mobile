@@ -1,20 +1,12 @@
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
-import 'package:transactions/src/presentation/transactions_localizations_x.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:transactions/src/presentation/blocs/export/export_transactions_cubit.dart';
 import 'package:transactions/src/presentation/blocs/export/export_transactions_state.dart';
 import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullFadingLinearProgress,
-        BullSnackBar,
-        BullText,
-        BullTopBar,
-        Gap,
-        BullTypographyX;
-import 'package:go_router/go_router.dart';
+import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 
 class ExportTransactionsScreen extends StatefulWidget {
   const ExportTransactionsScreen({super.key});
@@ -47,159 +39,55 @@ class _ExportTransactionsScreenState extends State<ExportTransactionsScreen> {
     });
   }
 
-  String _formatDate(DateTime date) =>
-      MaterialLocalizations.of(context).formatShortDate(date);
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          onBack: () => context.pop(),
-          title: context.loc.transactionHistoryTitle,
+  Widget build(
+    BuildContext context,
+  ) => BlocConsumer<ExportTransactionsCubit, ExportTransactionsState>(
+    listener: (context, state) {
+      state.mapOrNull(
+        success: (_) => BullSnackBar.show(
+          context,
+          message: context.loc.exportTransactionsSuccess,
         ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child:
-              BlocSelector<
-                ExportTransactionsCubit,
-                ExportTransactionsState,
-                bool
-              >(
-                selector: (state) =>
-                    state.maybeMap(loading: (_) => true, orElse: () => false),
-                builder: (context, isLoading) => BullFadingLinearProgress(
-                  height: 3,
-                  trigger: isLoading,
-                  backgroundColor: context.bull.onPrimary,
-                  foregroundColor: context.bull.primary,
-                ),
-              ),
+        failure: (state) => BullSnackBar.show(
+          context,
+          message: state.failure.toTranslated(context),
         ),
-      ),
-      body: SafeArea(
-        child: BlocConsumer<ExportTransactionsCubit, ExportTransactionsState>(
-          listener: (context, state) {
-            state.mapOrNull(
-              success: (_) => BullSnackBar.show(
-                context,
-                message: context.loc.exportTransactionsSuccess,
-              ),
-              failure: (state) => BullSnackBar.show(
-                context,
-                message: state.failure.toTranslated(context),
-              ),
-            );
-          },
-          builder: (context, state) {
-            final cubit = context.read<ExportTransactionsCubit>();
-            final isLoading = state.maybeMap(
-              loading: (_) => true,
-              orElse: () => false,
-            );
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Gap(20),
-                        BullText(
-                          context.loc.exportTransactionsDescription,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const Gap(32),
-                        _DateField(
-                          label: context.loc.exportTransactionsStartDate,
-                          value: _startDate == null
-                              ? null
-                              : _formatDate(_startDate!),
-                          onTap: () => _pickDate(isStart: true),
-                          onClear: _startDate == null
-                              ? null
-                              : () => setState(() => _startDate = null),
-                        ),
-                        const Gap(12),
-                        _DateField(
-                          label: context.loc.exportTransactionsEndDate,
-                          value: _endDate == null
-                              ? null
-                              : _formatDate(_endDate!),
-                          onTap: () => _pickDate(isStart: false),
-                          onClear: _endDate == null
-                              ? null
-                              : () => setState(() => _endDate = null),
-                        ),
-                        const Gap(32),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 0, 32, 20),
-                  child: BullButton.secondary(
-                    label: context.loc.exportTransactionsButton,
-                    onPressed: (isLoading)
-                        ? null
-                        : () async {
-                            if (isLoading) return;
-                            await cubit.exportCsv(
-                              start: _startDate,
-                              end: _endDate,
-                            );
-                          },
-                    iconData: Icons.file_download,
-                    iconFirst: true,
-                  ),
-                ),
-              ],
-            );
-          },
+      );
+    },
+    builder: (context, state) {
+      final cubit = context.read<ExportTransactionsCubit>();
+      final loc = context.loc;
+      final start = _startDate;
+      final end = _endDate;
+      final format = MaterialLocalizations.of(context).formatShortDate;
+      final loading = state.maybeMap(loading: (_) => true, orElse: () => false);
+      return ExportTransactionsView(
+        title: loc.transactionHistoryTitle,
+        description: loc.exportTransactionsDescription,
+        anyDateLabel: loc.exportTransactionsAnyDate,
+        exportLabel: loc.exportTransactionsButton,
+        loading: loading,
+        start: (
+          label: loc.exportTransactionsStartDate,
+          value: start == null ? null : format(start),
+          onTap: () => _pickDate(isStart: true),
+          onClear: start == null
+              ? null
+              : () => setState(() => _startDate = null),
         ),
-      ),
-    );
-  }
-}
-
-class _DateField extends StatelessWidget {
-  const _DateField({
-    required this.label,
-    required this.value,
-    required this.onTap,
-    this.onClear,
-  });
-
-  final String label;
-  final String? value;
-  final VoidCallback onTap;
-  final VoidCallback? onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-          suffixIcon: onClear == null
-              ? const Icon(Icons.calendar_today)
-              : IconButton(icon: const Icon(Icons.clear), onPressed: onClear),
+        end: (
+          label: loc.exportTransactionsEndDate,
+          value: end == null ? null : format(end),
+          onTap: () => _pickDate(isStart: false),
+          onClear: end == null ? null : () => setState(() => _endDate = null),
         ),
-        child: BullText(
-          value ?? context.loc.exportTransactionsAnyDate,
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-        ),
-      ),
-    );
-  }
+        onBack: () => context.pop(),
+        onExport: () async {
+          if (loading) return;
+          await cubit.exportCsv(start: _startDate, end: _endDate);
+        },
+      );
+    },
+  );
 }

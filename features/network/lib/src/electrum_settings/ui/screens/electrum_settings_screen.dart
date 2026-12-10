@@ -5,14 +5,9 @@ import '../widgets/set_advanced_options_bottom_sheet.dart';
 import '../widgets/tor_proxy_error_banner.dart';
 import '../../presentation/electrum_settings_bloc.dart';
 
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullThemeX,
-        BullAdvancedOptionsLink,
-        BullFadingLinearProgress,
-        BullPullableBody,
-        BullSegmented,
-        Gap;
+    show BullAdvancedOptionsLink, BullPullableBody, BullSegmented, Gap;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,33 +25,12 @@ class ElectrumSettingsScreen extends StatelessWidget {
       bloc.add(ElectrumSettingsLoaded(isLiquid: bloc.state.isLiquid));
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.electrumTitle),
-        actions: [
-          IconButton(
-            tooltip: context.loc.networkRefreshServers,
-            icon: const Icon(Icons.refresh),
-            style: IconButton.styleFrom(
-              fixedSize: const Size.square(48),
-              visualDensity: VisualDensity.standard,
-            ),
-            onPressed: isLoading ? null : reload,
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: isLoading
-              ? BullFadingLinearProgress(
-                  height: 3,
-                  trigger: isLoading,
-                  backgroundColor: context.bull.surface,
-                  foregroundColor: context.bull.primary,
-                )
-              : const SizedBox(height: 3),
-        ),
-      ),
-      bottomNavigationBar: const SafeArea(
+    return NetworkSettingsView(
+      title: context.loc.electrumTitle,
+      refreshLabel: context.loc.networkRefreshServers,
+      onRefresh: isLoading ? null : reload,
+      busy: isLoading,
+      bottom: const SafeArea(
         child: Padding(
           padding: EdgeInsets.all(16),
           child: AddCustomServerButton(),

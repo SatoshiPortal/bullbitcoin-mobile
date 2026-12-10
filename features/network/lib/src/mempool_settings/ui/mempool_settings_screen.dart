@@ -4,17 +4,12 @@ import '../presentation/mempool_settings_failure_l10n.dart';
 import 'widgets/add_custom_server_button.dart';
 import 'widgets/mempool_server_list.dart';
 
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullThemeX,
-        BullFadingLinearProgress,
-        BullInfoCard,
-        BullPullableBody,
-        BullSegmented,
-        Gap;
+    show BullThemeX, BullInfoCard, BullPullableBody, BullSegmented, Gap;
 
 class MempoolSettingsScreen extends StatefulWidget {
   const MempoolSettingsScreen({super.key});
@@ -40,44 +35,22 @@ class _MempoolSettingsScreenState extends State<MempoolSettingsScreen> {
           cubit.state.isDeletingServer,
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.mempoolSettingsTitle),
-        actions: [
-          IconButton(
-            tooltip: context.loc.networkRefreshServers,
-            icon: const Icon(Icons.refresh),
-            style: IconButton.styleFrom(
-              fixedSize: const Size.square(48),
-              visualDensity: VisualDensity.standard,
-            ),
-            onPressed: isBusy ? null : cubit.refresh,
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: isBusy
-              ? BullFadingLinearProgress(
-                  height: 3,
-                  trigger: true,
-                  backgroundColor: context.bull.surface,
-                  foregroundColor: context.bull.primary,
-                )
-              : const SizedBox(height: 3),
-        ),
+    return NetworkSettingsView(
+      title: context.loc.mempoolSettingsTitle,
+      refreshLabel: context.loc.networkRefreshServers,
+      onRefresh: isBusy ? null : cubit.refresh,
+      busy: isBusy,
+      bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
+        selector: (state) => !state.hasCustomServer,
+        builder: (context, canAdd) => canAdd
+            ? const SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: AddCustomServerButton(),
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
-      bottomNavigationBar:
-          BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
-            selector: (state) => !state.hasCustomServer,
-            builder: (context, canAdd) => canAdd
-                ? const SafeArea(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: AddCustomServerButton(),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
       body: SafeArea(
         child: BullPullableBody(
           onRefresh: cubit.refresh,

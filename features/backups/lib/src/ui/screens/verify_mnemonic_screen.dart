@@ -4,6 +4,7 @@ import 'package:backups/src/presentation/bloc/test_wallet_backup_bloc.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:backups/src/ui/app_bar_widget.dart';
 import 'package:backups/src/ui/screens/backup_test_success.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFadingLinearProgress,
@@ -59,8 +60,8 @@ class VerifyMnemonicScreen extends StatelessWidget {
         final walletName = wallet == null
             ? ''
             : context.backupWalletName(wallet);
-        return Scaffold(
-          backgroundColor: context.bull.onSecondary,
+        return PhysicalBackupView(
+          verifying: true,
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(kToolbarHeight),
             child: AppBarWidget(

@@ -1,33 +1,16 @@
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullDetailsTable,
-        BullDetailsTableItem,
-        BullThemeX,
-        BullTransactionDetailsPage,
-        BullTransactionViewer,
-        BullTypographyX,
-        Gap;
-import 'package:silent/src/presentation/silent_l10n.dart';
-import 'package:mempool/mempool.dart';
+    show BullDetailsTableItem, BullTransactionViewer;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:silent/src/domain/entities/sp_payment.dart';
-import 'package:primitives/primitives.dart';
-import 'package:silent/src/ui/sp_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-
-String _directionLabel(BuildContext context, SpPaymentDirection direction) {
-  switch (direction) {
-    case SpPaymentDirection.receive:
-      return context.silentLoc.silentReceived;
-    case SpPaymentDirection.send:
-      return context.silentLoc.silentSent;
-    case SpPaymentDirection.selfSend:
-      return context.silentLoc.silentSelfSend;
-  }
-}
+import 'package:material_ui/material_ui.dart';
+import 'package:mempool/mempool.dart';
+import 'package:primitives/primitives.dart';
+import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/presentation/silent_l10n.dart';
+import 'package:silent/src/ui/sp_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SpTransactionDetailsScreen extends StatelessWidget {
   const SpTransactionDetailsScreen({super.key, required this.payment});
@@ -36,137 +19,84 @@ class SpTransactionDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isIncoming = payment.direction == SpPaymentDirection.receive;
-    final network = payment.network;
-
-    return BullTransactionDetailsPage(
-      title: context.silentLoc.silentTransactionTitle,
-      isLoading: false,
-      isIncoming: isIncoming,
+    final loc = context.silentLoc;
+    final status = payment.status;
+    final clickable =
+        status == SpPaymentStatus.confirmedUnverified ||
+        status == SpPaymentStatus.verifyFailed;
+    final amount = FormatAmount.sats(payment.amountSat.value.toInt());
+    return SpTransactionView(
+      title: loc.silentTransactionTitle,
+      isIncoming: payment.direction == SpPaymentDirection.receive,
       onClose: () => context.pop(),
-      status: _SpDetailsStatusLabel(payment: payment),
-      amount: Text(
-        FormatAmount.sats(payment.amountSat.value.toInt()),
-        style: context.bullType.headline.copyWith(
-          color: context.bull.secondary,
-          fontWeight: .w500,
+      onOpenValidation: clickable
+          ? () => context.pushNamed(SpRoute.spHeaderValidation.name)
+          : null,
+      isVerificationFailed: status == SpPaymentStatus.verifyFailed,
+      status: switch (status) {
+        SpPaymentStatus.unconfirmed => loc.silentUnconfirmed,
+        SpPaymentStatus.confirmedUnverified => loc.silentVerifying,
+        SpPaymentStatus.verified => loc.silentConfirmed,
+        SpPaymentStatus.verifyFailed => loc.silentVerificationFailed,
+      },
+      amount: amount,
+      rows: [
+        BullDetailsTableItem(
+          label: loc.silentDirectionLabel,
+          displayValue: switch (payment.direction) {
+            SpPaymentDirection.receive => loc.silentReceived,
+            SpPaymentDirection.send => loc.silentSent,
+            SpPaymentDirection.selfSend => loc.silentSelfSend,
+          },
         ),
-      ),
-      details: Column(
-        children: [
-          BullDetailsTable(
-            items: [
-              BullDetailsTableItem(
-                label: context.silentLoc.silentDirectionLabel,
-                displayValue: _directionLabel(context, payment.direction),
-              ),
-              BullDetailsTableItem(
-                label: context.silentLoc.amountLabel,
-                displayValue: FormatAmount.sats(
-                  payment.amountSat.value.toInt(),
-                ),
-              ),
-              if (payment.feeSat != null)
-                BullDetailsTableItem(
-                  label: context.silentLoc.silentFeeLabel,
-                  displayValue: FormatAmount.sats(
-                    payment.feeSat!.value.toInt(),
-                  ),
-                ),
-              if (payment.height != null)
-                BullDetailsTableItem(
-                  label: context.silentLoc.silentBlockRowLabel,
-                  displayValue: '${payment.height}',
-                ),
-              if (payment.timestamp != null)
-                BullDetailsTableItem(
-                  label: context.silentLoc.silentTransactionDateLabel,
-                  displayValue: DateFormat('MMM d, y, h:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(
-                      payment.timestamp!.toInt() * 1000,
-                    ),
-                  ),
-                ),
-            ],
+        BullDetailsTableItem(label: loc.amountLabel, displayValue: amount),
+        if (payment.feeSat case final fee?)
+          BullDetailsTableItem(
+            label: loc.silentFeeLabel,
+            displayValue: FormatAmount.sats(fee.value.toInt()),
           ),
-          const Gap(16),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              context.silentLoc.silentTransactionIdLabel,
-              style: context.bullType.body.copyWith(
-                color: context.bull.textMuted,
-              ),
+        if (payment.height case final height?)
+          BullDetailsTableItem(
+            label: loc.silentBlockRowLabel,
+            displayValue: '$height',
+          ),
+        if (payment.timestamp case final timestamp?)
+          BullDetailsTableItem(
+            label: loc.silentTransactionDateLabel,
+            displayValue: DateFormat('MMM d, y, h:mm a').format(
+              DateTime.fromMillisecondsSinceEpoch(timestamp.toInt() * 1000),
             ),
           ),
-          const Gap(4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: switch (network) {
-              final BitcoinNetwork explorerNetwork
-                  when explorerNetwork == BitcoinNetwork.mainnet ||
-                      explorerNetwork == BitcoinNetwork.testnet =>
-                BullTransactionViewer(
-                  payment.txid,
-                  title: context.silentLoc.transactionViewerTitle,
-                  copiedMessage: context.silentLoc.copiedToClipboard,
-                  copyLabel: context.silentLoc.viewerTapToCopy,
-                  explorerActions: [
-                    (
-                      copyLabel: context.silentLoc.viewerCopyLink,
-                      openLabel: context.silentLoc.viewerViewInExplorer,
-                      resolveUrl: () async {
-                        final link = await context
-                            .read<MempoolLinks>()
-                            .transaction(
-                              payment.txid,
-                              network: explorerNetwork,
-                            );
-                        return link.fold((uri) => uri.toString(), (_) => null);
-                      },
-                    ),
-                  ],
-                  openUrl: (url) async {
-                    await launchUrl(url, mode: LaunchMode.externalApplication);
-                  },
-                ),
-              _ => SelectableText(payment.txid),
+      ],
+      transactionIdLabel: loc.silentTransactionIdLabel,
+      transactionId: switch (payment.network) {
+        final BitcoinNetwork network
+            when network == BitcoinNetwork.mainnet ||
+                network == BitcoinNetwork.testnet =>
+          BullTransactionViewer(
+            payment.txid,
+            title: loc.transactionViewerTitle,
+            copiedMessage: loc.copiedToClipboard,
+            copyLabel: loc.viewerTapToCopy,
+            explorerActions: [
+              (
+                copyLabel: loc.viewerCopyLink,
+                openLabel: loc.viewerViewInExplorer,
+                resolveUrl: () async {
+                  final link = await context.read<MempoolLinks>().transaction(
+                    payment.txid,
+                    network: network,
+                  );
+                  return link.fold((uri) => uri.toString(), (_) => null);
+                },
+              ),
+            ],
+            openUrl: (url) async {
+              await launchUrl(url, mode: LaunchMode.externalApplication);
             },
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SpDetailsStatusLabel extends StatelessWidget {
-  const _SpDetailsStatusLabel({required this.payment});
-  final SpPayment payment;
-
-  @override
-  Widget build(BuildContext context) {
-    final clickable =
-        payment.status == SpPaymentStatus.confirmedUnverified ||
-        payment.status == SpPaymentStatus.verifyFailed;
-    final style = context.bullType.body
-        .copyWith(fontWeight: FontWeight.w500)
-        .copyWith(
-          color: payment.status == SpPaymentStatus.verifyFailed
-              ? context.bull.error
-              : null,
-          decoration: clickable ? TextDecoration.underline : null,
-        );
-    final label = switch (payment.status) {
-      SpPaymentStatus.unconfirmed => context.silentLoc.silentUnconfirmed,
-      SpPaymentStatus.confirmedUnverified => context.silentLoc.silentVerifying,
-      SpPaymentStatus.verified => context.silentLoc.silentConfirmed,
-      SpPaymentStatus.verifyFailed =>
-        context.silentLoc.silentVerificationFailed,
-    };
-    if (!clickable) return Text(label, style: style);
-    return InkWell(
-      onTap: () => context.pushNamed(SpRoute.spHeaderValidation.name),
-      child: Text(label, style: style),
+        _ => SelectableText(payment.txid),
+      },
     );
   }
 }

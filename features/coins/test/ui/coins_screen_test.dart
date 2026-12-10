@@ -2,7 +2,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
-import 'package:coins/src/ui/screens/coins_screen.dart';
+import 'package:coins/src/ui/screens/coins_route_screen.dart';
 import 'package:coins/setup.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

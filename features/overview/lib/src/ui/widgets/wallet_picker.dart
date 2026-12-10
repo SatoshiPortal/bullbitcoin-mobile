@@ -1,10 +1,11 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart' show WalletSigner;
 
 import '../../domain/overview_catalogue.dart' show OverviewWalletSelection;
-import 'wallet_card_list.dart';
+import 'wallet_card_fiat.dart';
 
 typedef WalletPickerRow = ({
   OverviewWalletSelection selection,
@@ -67,25 +68,28 @@ class WalletPicker extends StatelessWidget {
       (row) => !localSignersOnly || row.signer == WalletSigner.local,
     );
     final silentCard = silent;
+    final select = onSelected;
+    final ordered = [
+      ...eligible.where(
+        (row) =>
+            row.selection.isDefault &&
+            row.selection.key.network is BitcoinNetwork,
+      ),
+      ...eligible.where(
+        (row) =>
+            row.selection.isDefault &&
+            row.selection.key.network is! BitcoinNetwork,
+      ),
+      ...eligible.where((row) => !row.selection.isDefault),
+    ];
     return WalletCardList(
       padding: padding,
       unavailableLabel: copy.unavailableLabel,
-      rows: [
-        for (final row in eligible.where(
-          (row) =>
-              row.selection.isDefault &&
-              row.selection.key.network is BitcoinNetwork,
-        ))
-          _card(context, row),
-        for (final row in eligible.where(
-          (row) =>
-              row.selection.isDefault &&
-              row.selection.key.network is! BitcoinNetwork,
-        ))
-          _card(context, row),
-        for (final row in eligible.where((row) => !row.selection.isDefault))
-          _card(context, row),
-      ],
+      rows: [for (final row in ordered) _card(context, row)],
+      onSelectWallet: select == null
+          ? null
+          : (index) => select(ordered[index].selection),
+      onOpenSilent: silentCard?.onOpen,
       silent: silentCard == null
           ? null
           : (
@@ -94,12 +98,12 @@ class WalletPicker extends StatelessWidget {
               description: copy.silentDescription,
               balanceSat: silentCard.balanceSat,
               isSyncing: silentCard.isSyncing,
-              onTap: silentCard.onOpen,
+              fiat: walletCardFiat(silentCard.balanceSat),
             ),
     );
   }
 
-  WalletCardRow _card(BuildContext context, WalletPickerRow row) {
+  WalletCardData _card(BuildContext context, WalletPickerRow row) {
     final selection = row.selection;
     final bitcoin = selection.key.network is BitcoinNetwork;
     final colors = context.appColors;
@@ -119,7 +123,10 @@ class WalletPicker extends StatelessWidget {
       },
       balanceSat: row.balanceSat,
       isSyncing: row.isSyncing,
-      onTap: () => onSelected?.call(selection),
+      fiat: switch (row.balanceSat) {
+        final balance? => walletCardFiat(balance),
+        null => null,
+      },
     );
   }
 }

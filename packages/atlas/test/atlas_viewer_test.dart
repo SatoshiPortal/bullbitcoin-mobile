@@ -1,6 +1,12 @@
 import 'package:atlas/atlas_app.dart';
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/viewer/atlas_entry_cards.dart';
+import 'package:atlas/viewer/atlas_entry_list.dart';
+import 'package:atlas/viewer/atlas_flow_rail.dart';
+import 'package:atlas/viewer/atlas_frame_pane.dart';
+import 'package:atlas/viewer/atlas_location_match.dart';
+import 'package:atlas/viewer/atlas_phone_frame.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +21,34 @@ void main() {
     await tester.pumpWidget(const AtlasApp());
     await tester.pump();
   }
+
+  group('atlasEntryAt', () {
+    test('matches a path segment for segment', () {
+      expect(atlasEntryAt('/receive/bitcoin')?.id, 'receive-bitcoin');
+      expect(atlasEntryAt('/receive/bitcoin/')?.id, 'receive-bitcoin');
+    });
+
+    test('fills the parameters an entry declares', () {
+      expect(atlasEntryAt('/wallet/atlas-btc')?.id, 'accounts-wallet');
+      expect(
+        atlasEntryAt('/settings/wallet-details/atlas-btc/addresses')?.id,
+        'accounts-addresses',
+      );
+    });
+
+    test('prefers the literal route over the parameterised one', () {
+      expect(
+        atlasEntryAt('/transaction/payjoin/tx/abc')?.id,
+        'activity-payjoin-tx',
+      );
+      expect(atlasEntryAt('/transaction/abc')?.id, 'activity-transaction');
+    });
+
+    test('reports no entry for a location the manifest does not declare', () {
+      expect(atlasEntryAt('/coins/unknown'), isNull);
+      expect(atlasEntryAt('/'), isNull);
+    });
+  });
 
   testWidgets('lists every flow with its count', (tester) async {
     await pumpViewer(tester);
@@ -53,14 +87,68 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'viewer chrome and framed PIN controls share the semantics tree',
+    (tester) async {
+      await pumpViewer(tester);
+
+      for (final label in [
+        for (var digit = 0; digit < 10; digit++) '$digit',
+        'Delete',
+        'Unlock',
+        'Show PIN',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(AtlasPhoneFrame),
+            matching: find.bySemanticsLabel(label),
+          ),
+          findsOneWidget,
+          reason: 'The phone must still expose "$label".',
+        );
+      }
+
+      expect(find.semantics.byLabel('App atlas'), findsOne);
+      expect(
+        tester.getSemantics(find.byTooltip('Switch to the dark theme')),
+        isSemantics(tooltip: 'Switch to the dark theme', hasTapAction: true),
+      );
+      final flow = tester.getSemantics(find.text('Home'));
+      expect(flow.label, startsWith('Home'));
+      expect(flow, isSemantics(hasTapAction: true));
+      final search = find.semantics.byLabel('Filter by id, title or path');
+      expect(search, findsOne);
+      expect(search.evaluate().single, isSemantics(isTextField: true));
+
+      const title = 'App unlock (PIN)';
+      final entry = tester.getSemantics(
+        find.descendant(
+          of: find.byType(AtlasEntryList),
+          matching: find.text(title),
+        ),
+      );
+      expect(entry.label, startsWith(title));
+      expect(entry, isSemantics(hasTapAction: true));
+      expect(
+        tester.getSemantics(
+          find.descendant(
+            of: find.byType(AtlasFramePane),
+            matching: find.text(title),
+          ),
+        ),
+        isSemantics(label: title, hasTapAction: false),
+      );
+    },
+  );
+
   testWidgets('an entry without a frame shows the placeholder copy', (
     tester,
   ) async {
     await pumpViewer(tester);
-    // The first entry has a frame now, so pick one the atlas does not frame.
-    await tester.enterText(find.byType(TextField), 'start-onbo');
+    // Pending transactions deliberately stay unframed.
+    await tester.enterText(find.byType(TextField), 'activity-pend');
     await tester.pump();
-    await tester.tap(find.text('Onboarding'));
+    await tester.tap(find.text('Pending transaction details'));
     await tester.pump();
 
     expect(
@@ -68,9 +156,9 @@ void main() {
       findsOneWidget,
     );
     // The selected entry carries its whole manifest record.
-    expect(find.text('start-onboarding'), findsOneWidget);
+    expect(find.text('activity-pending'), findsOneWidget);
     expect(
-      find.text('features/onboarding/lib/src/onboarding_feature.dart:163'),
+      find.text('features/transactions/lib/src/ui/transactions_router.dart:94'),
       findsOneWidget,
     );
   });
@@ -91,7 +179,7 @@ void main() {
     );
   });
 
-  testWidgets('home-wallet renders the real OverviewHomeScreen frame', (
+  testWidgets('home-wallet renders the shared wallet home page', (
     tester,
   ) async {
     await pumpViewer(tester);
@@ -101,13 +189,92 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Total balance'), findsOneWidget);
+    expect(find.text('1,665,000 sats'), findsOneWidget);
     expect(find.text('Bitcoin wallet'), findsOneWidget);
     expect(find.text('Liquid wallet'), findsOneWidget);
     expect(
       find.text('Preview pending — this entry has no frame yet.'),
       findsNothing,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the rail and the list follow a link inside the phone', (
+    tester,
+  ) async {
+    await pumpViewer(tester);
+    await tester.enterText(find.byType(TextField), 'wallet home');
+    await tester.pump();
+    await tester.tap(find.text('Wallet home'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('1 match'), findsOneWidget);
+
+    // `Receive` is a wallet-home action; the receive page has its own entry, so
+    // the link walks the flow inside the phone.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.text('Receive'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReceiveQrView), findsOneWidget);
+    // The viewer around the phone followed: the rail moved to the entry's flow,
+    // the list now lists that flow, and the caption names the entry on screen.
+    expect(
+      tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+      'receive',
+    );
+    expect(find.text('Receive · 5 entries'), findsOneWidget);
+    expect(find.text('/receive/bitcoin'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    // The page keeps its own back stack, so the phone returns to where it came
+    // from and the viewer follows that too.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.byTooltip('Back'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+      'home',
+    );
+    expect(find.text('Home · 1 entry'), findsOneWidget);
+    expect(find.byType(ReceiveQrView), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the viewer follows into a parameterised route', (tester) async {
+    await pumpViewer(tester);
+    await tester.enterText(find.byType(TextField), 'wallet home');
+    await tester.pump();
+    await tester.tap(find.text('Wallet home'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // A wallet card opens `/wallet/:walletId` with its own id, so the location
+    // the phone lands on is not the pattern the entry declares.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.text('Bitcoin wallet'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WalletDetailView), findsOneWidget);
+    expect(
+      tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+      'accounts',
+    );
+    expect(find.text('Accounts · 4 entries'), findsOneWidget);
+    expect(find.text('/wallet/:walletId'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

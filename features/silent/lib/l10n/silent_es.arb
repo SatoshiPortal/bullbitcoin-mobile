@@ -69,6 +69,7 @@
   "silentReceiveGenerateAddress": "Generar dirección",
   "silentScanStopButton": "Detener",
   "silentScanScannedIn": "Escaneado en {duration}",
+  "silentScanDismissSummary": "Cerrar el resumen del escaneo",
   "silentScanStartButton": "Iniciar escaneo",
   "silentScanBlocksBehind": "{count, plural, =1{1 bloque de retraso} other{{count} bloques de retraso}}",
   "silentScanApproxDuration": "~{duration}",

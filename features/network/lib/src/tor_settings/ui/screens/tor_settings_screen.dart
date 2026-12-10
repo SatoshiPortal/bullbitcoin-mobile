@@ -1,6 +1,7 @@
 import '../../../network_l10n.dart';
 import '../../public/tor_settings_panel.dart';
 
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TorSettingsScreen extends StatelessWidget {
@@ -8,9 +9,9 @@ class TorSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.loc.torSettingsTitle)),
-      body: const SafeArea(child: TorSettingsPanel()),
+    return TorSettingsView(
+      title: context.loc.torSettingsTitle,
+      panel: const TorSettingsPanel(),
     );
   }
 }

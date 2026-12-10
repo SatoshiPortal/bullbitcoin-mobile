@@ -263,5 +263,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coinsSelectCoins": "Выберите монеты"
 }

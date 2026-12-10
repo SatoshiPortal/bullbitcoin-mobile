@@ -1,5 +1,6 @@
 import 'package:access/src/access_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
+import 'package:bull_ui/pages.dart' show PinSettingProgressView;
 import 'package:access/src/ui/pin_code_unlock_screen.dart';
 import 'package:access/src/presentation/bloc/pin_code_setting_bloc.dart';
 import 'package:access/src/presentation/access_failure_l10n.dart';
@@ -58,7 +59,7 @@ class PinCodeSettingFlow extends StatelessWidget {
               builder: (context, status) {
                 switch (status) {
                   case PinCodeSettingStatus.initializing:
-                    return _PinSettingProgress(
+                    return PinSettingProgressView(
                       title: context.loc.pinCodeLoading,
                       description: context.loc.pinCodeCheckingStatus,
                     );
@@ -88,58 +89,13 @@ class PinCodeSettingFlow extends StatelessWidget {
                   case PinCodeSettingStatus.success:
                   case PinCodeSettingStatus.deleted:
                   case PinCodeSettingStatus.failure:
-                    return _PinSettingProgress(
+                    return PinSettingProgressView(
                       title: context.loc.pinCodeProcessing,
                       description: context.loc.pinCodeSettingUp,
                     );
                 }
               },
             ),
-      ),
-    );
-  }
-}
-
-class _PinSettingProgress extends StatelessWidget {
-  const _PinSettingProgress({required this.title, required this.description});
-
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return BullScaffold(
-      backgroundColor: context.bull.surface,
-      body: BullStackedPage(
-        bottomChild: const SizedBox.shrink(),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(40, 0, 40, 30),
-            child: Column(
-              children: [
-                const BullLoader.large(),
-                const Gap(BullSpacing.md),
-                Semantics(
-                  header: true,
-                  child: BullText(
-                    title,
-                    role: BullTextRole.subtitle,
-                    fontWeight: FontWeight.bold,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const Gap(BullSpacing.md),
-                BullText(
-                  description,
-                  role: BullTextRole.label,
-                  fontWeight: FontWeight.w400,
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

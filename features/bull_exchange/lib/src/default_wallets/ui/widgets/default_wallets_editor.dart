@@ -1,3 +1,4 @@
+import 'package:bull_ui/pages.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -143,57 +144,40 @@ class _EditorContent extends StatelessWidget {
     };
   }
 
-  Widget _ready(BuildContext context, WalletsReady ready) => SafeArea(
-    child: SingleChildScrollView(
-      child: Padding(
-        padding: padding ?? _defaultPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (showDescription ?? true) ...[
-              BullText(
-                context.loc.exchangeBitcoinWalletsDescription,
-                style: context.bullType.body.copyWith(
-                  color: context.appColors.outline,
-                ),
-              ),
-              const SizedBox(height: 24),
-            ],
-            _WalletAddressField(
-              payoutFields: payoutFields,
-              ready: ready,
-              type: BtcNetwork.bitcoin,
-              label: context.loc.exchangeBitcoinWalletsBitcoinAddressLabel,
-            ),
-            const SizedBox(height: 24),
-            _WalletAddressField(
-              payoutFields: payoutFields,
-              ready: ready,
-              type: BtcNetwork.lightning,
-              label: context.loc.exchangeBitcoinWalletsLightningAddressLabel,
-            ),
-            const SizedBox(height: 24),
-            _WalletAddressField(
-              payoutFields: payoutFields,
-              ready: ready,
-              type: BtcNetwork.liquid,
-              label: context.loc.exchangeBitcoinWalletsLiquidAddressLabel,
-            ),
-            if (footerBuilder case final builder?) ...[
-              const SizedBox(height: 24),
-              builder(context, ready.saved, (
-                isLoading: false,
-                isSaving: ready.slots.mutating,
-                isEditing: BtcNetwork.values.any(
-                  (n) => ready.slots.of(n) is! SlotShowing,
-                ),
-              )),
-            ],
-          ],
-        ),
+  Widget _ready(BuildContext context, WalletsReady ready) {
+    final builder = footerBuilder;
+    return ExchangeDefaultWalletsEditorView(
+      padding: padding ?? _defaultPadding,
+      description: (showDescription ?? true)
+          ? context.loc.exchangeBitcoinWalletsDescription
+          : null,
+      bitcoin: _WalletAddressField(
+        payoutFields: payoutFields,
+        ready: ready,
+        type: BtcNetwork.bitcoin,
+        label: context.loc.exchangeBitcoinWalletsBitcoinAddressLabel,
       ),
-    ),
-  );
+      lightning: _WalletAddressField(
+        payoutFields: payoutFields,
+        ready: ready,
+        type: BtcNetwork.lightning,
+        label: context.loc.exchangeBitcoinWalletsLightningAddressLabel,
+      ),
+      liquid: _WalletAddressField(
+        payoutFields: payoutFields,
+        ready: ready,
+        type: BtcNetwork.liquid,
+        label: context.loc.exchangeBitcoinWalletsLiquidAddressLabel,
+      ),
+      footer: builder?.call(context, ready.saved, (
+        isLoading: false,
+        isSaving: ready.slots.mutating,
+        isEditing: BtcNetwork.values.any(
+          (n) => ready.slots.of(n) is! SlotShowing,
+        ),
+      )),
+    );
+  }
 }
 
 class _Message extends StatelessWidget {

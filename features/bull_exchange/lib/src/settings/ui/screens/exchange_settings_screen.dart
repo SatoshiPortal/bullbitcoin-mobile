@@ -1,6 +1,7 @@
+import 'package:bull_ui/pages.dart';
+
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,90 +83,67 @@ class _ExchangeSettingsScreenState extends State<ExchangeSettingsScreen> {
         void pushWhenLoggedIn(ExchangeSettingsRoute route) =>
             openWhenLoggedIn(() => context.pushNamed(route.name));
 
-        return Scaffold(
-          appBar: AppBar(
-            // A route nested under the settings route, whose page is always
-            // under it: the router's own pop is this screen's Back.
-            automaticallyImplyLeading: true,
-            title: Text(widget.title(context)),
-          ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: [
-                    if (!widget.websiteOnly) ...[
-                      BullSettingsEntryItem(
-                        icon: Icons.account_circle,
-                        title:
-                            context.loc.exchangeSettingsAccountInformationTitle,
-                        onTap: () =>
-                            pushWhenLoggedIn(ExchangeSettingsRoute.accountInfo),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.security,
-                        title:
-                            context.loc.exchangeSettingsSecuritySettingsTitle,
-                        onTap: () =>
-                            pushWhenLoggedIn(ExchangeSettingsRoute.security),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.people,
-                        title: context.loc.exchangeSettingsRecipientsTitle,
-                        onTap: () => openWhenLoggedIn(widget.onOpenRecipients),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.history,
-                        title: context.loc.exchangeSettingsTransactionsTitle,
-                        onTap: () =>
-                            openWhenLoggedIn(widget.onOpenTransactions),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.currency_bitcoin,
-                        title: context.loc.exchangeBitcoinWalletsTitle,
-                        onTap: () =>
-                            openWhenLoggedIn(widget.onOpenDefaultWallets),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.settings,
-                        title: context.loc.settingsAppSettingsTitle,
-                        onTap: () =>
-                            pushWhenLoggedIn(ExchangeSettingsRoute.preferences),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.upload_file,
-                        title: context.loc.exchangeFileUploadTitle,
-                        onTap: () => pushWhenLoggedIn(
-                          ExchangeSettingsRoute.secureFileUpload,
-                        ),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.bar_chart,
-                        title: context.loc.exchangeStatisticsTitle,
-                        onTap: () =>
-                            pushWhenLoggedIn(ExchangeSettingsRoute.statistics),
-                      ),
-                      BullSettingsEntryItem(
-                        icon: Icons.share,
-                        title: context.loc.exchangeSettingsReferralsTitle,
-                        onTap: () =>
-                            pushWhenLoggedIn(ExchangeSettingsRoute.referrals),
-                      ),
-                      if (!isLoggedIn)
-                        BullSettingsEntryItem(
-                          icon: Icons.login,
-                          title: context.loc.exchangeSettingsLogInTitle,
-                          onTap: () =>
-                              BullExchangeNavigation.goToLanding(context),
-                        ),
-                    ],
-                    widget.buildAccountActions(widget.websiteOnly),
-                  ],
-                ),
+        return ExchangeSettingsView(
+          title: widget.title(context),
+          accountActions: widget.buildAccountActions(widget.websiteOnly),
+          entries: [
+            if (!widget.websiteOnly) ...[
+              (
+                icon: Icons.account_circle,
+                label: context.loc.exchangeSettingsAccountInformationTitle,
+                onTap: () =>
+                    pushWhenLoggedIn(ExchangeSettingsRoute.accountInfo),
               ),
-            ),
-          ),
+              (
+                icon: Icons.security,
+                label: context.loc.exchangeSettingsSecuritySettingsTitle,
+                onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.security),
+              ),
+              (
+                icon: Icons.people,
+                label: context.loc.exchangeSettingsRecipientsTitle,
+                onTap: () => openWhenLoggedIn(widget.onOpenRecipients),
+              ),
+              (
+                icon: Icons.history,
+                label: context.loc.exchangeSettingsTransactionsTitle,
+                onTap: () => openWhenLoggedIn(widget.onOpenTransactions),
+              ),
+              (
+                icon: Icons.currency_bitcoin,
+                label: context.loc.exchangeBitcoinWalletsTitle,
+                onTap: () => openWhenLoggedIn(widget.onOpenDefaultWallets),
+              ),
+              (
+                icon: Icons.settings,
+                label: context.loc.settingsAppSettingsTitle,
+                onTap: () =>
+                    pushWhenLoggedIn(ExchangeSettingsRoute.preferences),
+              ),
+              (
+                icon: Icons.upload_file,
+                label: context.loc.exchangeFileUploadTitle,
+                onTap: () =>
+                    pushWhenLoggedIn(ExchangeSettingsRoute.secureFileUpload),
+              ),
+              (
+                icon: Icons.bar_chart,
+                label: context.loc.exchangeStatisticsTitle,
+                onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.statistics),
+              ),
+              (
+                icon: Icons.share,
+                label: context.loc.exchangeSettingsReferralsTitle,
+                onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.referrals),
+              ),
+              if (!isLoggedIn)
+                (
+                  icon: Icons.login,
+                  label: context.loc.exchangeSettingsLogInTitle,
+                  onTap: () => BullExchangeNavigation.goToLanding(context),
+                ),
+            ],
+          ],
         );
       },
     );

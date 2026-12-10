@@ -1,16 +1,12 @@
 import 'dart:async';
 
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullText, BullKeyboardActions, BullInputText, Gap, BullTypographyX;
-
-/// The thresholds fit in a few digits, so their fields stay narrow.
-const _fieldWidth = 140.0;
+import 'package:bull_ui/bull_ui.dart' show BullInputText;
 
 /// Payjoin advanced settings, on their own page (product decision
 /// 2026-07-26 — not an expand/collapse section): the minimum-receive-amount
@@ -152,132 +148,41 @@ class _PayjoinAdvancedSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.loc.settingsPayjoinAdvancedTitle)),
-      body: SafeArea(
-        child: BullKeyboardActions(
-          doneText: context.loc.doneButton,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _ThresholdField(
-                    title: context.loc.settingsPayjoinMinAmountTitle,
-                    description:
-                        context.loc.settingsPayjoinMinAmountDescription,
-                    error: _minAmountError,
-                    field: BullInputText(
-                      value: _minAmountController.text,
-                      controller: _minAmountController,
-                      focusNode: _minAmountNode,
-                      semanticLabel: context.loc.settingsPayjoinMinAmountTitle,
-                      digitsOnly: true,
-                      suffixText: context.loc.settingsPayjoinSatsUnit,
-                      onChanged: _onMinAmountChanged,
-                    ),
-                  ),
-                  const Gap(24),
-                  _ThresholdField(
-                    title: context.loc.settingsPayjoinExpireTitle,
-                    description:
-                        context.loc.settingsPayjoinExpireMinutesDescription,
-                    error: _expireError,
-                    field: BullInputText(
-                      value: _expireController.text,
-                      controller: _expireController,
-                      focusNode: _expireNode,
-                      semanticLabel: context.loc.settingsPayjoinExpireTitle,
-                      digitsOnly: true,
-                      suffixText: context.loc.settingsPayjoinMinutesUnit,
-                      onChanged: _onExpireChanged,
-                    ),
-                  ),
-                  const Gap(24),
-                  BullText(
-                    context.loc.settingsPayjoinServersTitle,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const Gap(8),
-                  // Every server is both a directory and a relay; a request
-                  // never uses the same domain for both.
-                  for (final server in PayjoinConstants.serverUrls)
-                    BullText(server.toString(), style: context.bullType.body),
-                ],
-              ),
-            ),
-          ),
+    final loc = context.loc;
+    return PayjoinAdvancedView(
+      title: loc.settingsPayjoinAdvancedTitle,
+      doneLabel: loc.doneButton,
+      minimum: (
+        title: loc.settingsPayjoinMinAmountTitle,
+        description: loc.settingsPayjoinMinAmountDescription,
+        error: _minAmountError,
+        field: BullInputText(
+          value: _minAmountController.text,
+          controller: _minAmountController,
+          focusNode: _minAmountNode,
+          semanticLabel: loc.settingsPayjoinMinAmountTitle,
+          digitsOnly: true,
+          suffixText: loc.settingsPayjoinSatsUnit,
+          onChanged: _onMinAmountChanged,
         ),
       ),
-    );
-  }
-}
-
-/// One threshold: its title and explanation beside a compact numeric field,
-/// with the validation error underneath. The values fit in a few digits, so
-/// the field does not take the screen's width.
-class _ThresholdField extends StatelessWidget {
-  const _ThresholdField({
-    required this.title,
-    required this.description,
-    required this.field,
-    this.error,
-  });
-
-  final String title;
-  final String description;
-  final Widget field;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final error = this.error;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The field carries the title as its accessible name; the visible copy below is decorative, so announcing it again would read the label twice.
-                  ExcludeSemantics(
-                    child: BullText(
-                      title,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const Gap(4),
-                  BullText(
-                    description,
-                    style: context.bullType.caption.copyWith(
-                      color: context.appColors.onSurfaceVariant,
-                    ),
-                    maxLines: 4,
-                  ),
-                ],
-              ),
-            ),
-            const Gap(16),
-            SizedBox(width: _fieldWidth, child: field),
-          ],
+      expiry: (
+        title: loc.settingsPayjoinExpireTitle,
+        description: loc.settingsPayjoinExpireMinutesDescription,
+        error: _expireError,
+        field: BullInputText(
+          value: _expireController.text,
+          controller: _expireController,
+          focusNode: _expireNode,
+          semanticLabel: loc.settingsPayjoinExpireTitle,
+          digitsOnly: true,
+          suffixText: loc.settingsPayjoinMinutesUnit,
+          onChanged: _onExpireChanged,
         ),
-        if (error != null) ...[
-          const Gap(4),
-          BullText(
-            error,
-            style: context.bullType.label
-                .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: context.appColors.error),
-          ),
-        ],
+      ),
+      serversTitle: loc.settingsPayjoinServersTitle,
+      servers: [
+        for (final server in PayjoinConstants.serverUrls) server.toString(),
       ],
     );
   }

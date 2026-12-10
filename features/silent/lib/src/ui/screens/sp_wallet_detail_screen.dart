@@ -1,15 +1,12 @@
 import 'dart:async';
 
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullButtonSize,
-        BullPullableBody,
-        BullReceiveSendButtons,
         BullShapesX,
         BullThemeX,
-        BullTransactionListItem,
-        BullTransactionsByDayList,
         BullTypographyX,
         Gap,
         bullTimeAgo;
@@ -18,7 +15,6 @@ import 'package:silent/src/ui/widgets/sp_blindbit_behind_card.dart';
 import 'package:silent/src/ui/widgets/sp_tx_list_item.dart';
 import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
-import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/ui/sp_router.dart';
@@ -49,101 +45,74 @@ class SpWalletDetailScreen extends StatelessWidget {
     final cubit = context.read<SpCubit>();
     final state = context.watch<SpCubit>().state;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: () => context.go(exitRedirectPath)),
-        title: Text(
-          context.silentLoc.silentWalletDetailTitle,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: settingsIconBuilder(context),
-            tooltip: context.silentLoc.silentSettingsTitle,
-            onPressed: () => context.pushNamed(SpRoute.spSettings.name),
-          ),
-        ],
+    final loc = context.silentLoc;
+    final lag = state.blindbitLag;
+    final scannedHeight = state.lastScannedHeight;
+    final tip = state.chainTip;
+    return SpWalletDetailView(
+      copy: (
+        title: loc.silentWalletDetailTitle,
+        settings: loc.silentSettingsTitle,
+        receive: loc.silentReceive,
+        send: loc.silentSend,
+        empty: loc.silentActivityEmpty,
+        loading: loc.transactionListLoadingTransactions,
+        pending: loc.transactionListPending,
+        today: loc.transactionListToday,
+        yesterday: loc.transactionListYesterday,
       ),
-      body: SafeArea(
-        child: BullPullableBody(
-          onRefresh: cubit.pullToRefresh,
-          slivers: [
-            SliverToBoxAdapter(
-              child: balanceBuilder(context, state.totalBalance.value.toInt()),
-            ),
-            if (state.isLoading)
-              SliverToBoxAdapter(
-                child: LinearProgressIndicator(
-                  backgroundColor: context.bull.surface,
-                  color: context.bull.primary,
-                ),
+      settingsIcon: settingsIconBuilder(context),
+      balance: balanceBuilder(context, state.totalBalance.value.toInt()),
+      isLoading: state.isLoading,
+      onRefresh: cubit.pullToRefresh,
+      onBack: () => context.go(exitRedirectPath),
+      onSettings: () => context.pushNamed(SpRoute.spSettings.name),
+      onScan: () => context.pushNamed(SpRoute.spScan.name),
+      onReceive: () => context.pushNamed(SpRoute.spReceive.name),
+      onSend: onSend ?? () {},
+      scanProgress: state.isScanning ? _SpScanStatusStrip(state: state) : null,
+      scanStatus: state.isLoading || state.minBirthdayHeight == null
+          ? null
+          : state.hasPendingScan
+          ? loc.silentScanResumeInterrupted
+          : !state.hasScannedBefore
+          ? loc.silentWalletScanRequired
+          : state.isCaughtUp
+          ? loc.silentWalletScanUpToDate
+          : state.isChainTipReliable
+          ? loc.silentWalletScanBehind
+          : loc.silentWalletScanUnknown,
+      scanNudge:
+          scannedHeight != null &&
+              state.needsScanNudge &&
+              !state.isScanning &&
+              tip != null
+          ? _SpScanNudgeCard(height: scannedHeight, chainTip: tip)
+          : null,
+      scanWarning: lag != null && lag.isBehind
+          ? SpBlindbitBehindCard(blocksBehind: lag.blocksBehind)
+          : null,
+      validation: switch (state.headerValidationStatus) {
+        SpHeaderValidationStatus.validating ||
+        SpHeaderValidationStatus.reconnecting ||
+        SpHeaderValidationStatus.failed ||
+        SpHeaderValidationStatus.invalidChain => _HeaderValidationCard(
+          state: state,
+        ),
+        _ => null,
+      },
+      historyByDay: {
+        for (final group in state.historyByDay.entries)
+          group.key: [
+            for (final payment in group.value)
+              (
+                id: payment.txid,
+                buildData: (context) => spPaymentListItemData(context, payment),
               ),
-            if (state.isScanning)
-              SliverToBoxAdapter(child: _SpScanStatusStrip(state: state))
-            else if (!state.isLoading && state.minBirthdayHeight != null)
-              SliverToBoxAdapter(
-                child: ListTile(
-                  title: Text(
-                    state.hasPendingScan
-                        ? context.silentLoc.silentScanResumeInterrupted
-                        : !state.hasScannedBefore
-                        ? context.silentLoc.silentWalletScanRequired
-                        : state.isCaughtUp
-                        ? context.silentLoc.silentWalletScanUpToDate
-                        : state.isChainTipReliable
-                        ? context.silentLoc.silentWalletScanBehind
-                        : context.silentLoc.silentWalletScanUnknown,
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.pushNamed(SpRoute.spScan.name),
-                ),
-              ),
-            if (state.lastScannedHeight case final height?
-                when state.needsScanNudge && !state.isScanning)
-              SliverToBoxAdapter(
-                child: switch (state.chainTip) {
-                  final tip? => _SpScanNudgeCard(height: height, chainTip: tip),
-                  null => const SizedBox.shrink(),
-                },
-              ),
-            if (state.blindbitLag case final lag? when lag.isBehind)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: SpBlindbitBehindCard(blocksBehind: lag.blocksBehind),
-                ),
-              ),
-            if (state.headerValidationStatus ==
-                    SpHeaderValidationStatus.validating ||
-                state.headerValidationStatus ==
-                    SpHeaderValidationStatus.reconnecting ||
-                state.headerValidationStatus ==
-                    SpHeaderValidationStatus.failed ||
-                state.headerValidationStatus ==
-                    SpHeaderValidationStatus.invalidChain) ...[
-              const SliverToBoxAdapter(child: Gap(16)),
-              SliverToBoxAdapter(child: _HeaderValidationCard(state: state)),
-              const SliverToBoxAdapter(child: Gap(16)),
-            ] else
-              const SliverToBoxAdapter(child: Gap(16)),
-            _SpActivitySection(state: state),
           ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 16),
-          child: BullReceiveSendButtons(
-            receiveLabel: context.silentLoc.silentReceive,
-            sendLabel: context.silentLoc.silentSend,
-            onReceive: () => context.pushNamed(SpRoute.spReceive.name),
-            onSend: onSend ?? () {},
-          ),
-        ),
-      ),
+      },
+      dayLabel: (key) =>
+          key == spVerifyingGroupKey ? loc.silentVerifying : null,
     );
   }
 }
@@ -391,56 +360,6 @@ class _SpScanNudgeCardState extends State<_SpScanNudgeCard> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SpActivitySection extends StatelessWidget {
-  const _SpActivitySection({required this.state});
-  final SpState state;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.history.isEmpty && !state.isLoading) {
-      // Not the shared placeholder: that one is text only and this empty state
-      // keeps its icon.
-      return SliverToBoxAdapter(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                Icon(Icons.search_off, size: 48, color: context.bull.textMuted),
-                const Gap(8),
-                Text(
-                  context.silentLoc.silentActivityEmpty,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return BullTransactionsByDayList<SpPayment>(
-      sliver: true,
-      itemsByDay: state.history.isEmpty ? null : state.historyByDay,
-      dayLabel: (context, dayKey) => dayKey == spVerifyingGroupKey
-          ? context.silentLoc.silentVerifying
-          : null,
-      itemBuilder: (context, payment) => BullTransactionListItem(
-        spPaymentListItemData(context, payment),
-        key: ValueKey(payment.txid),
-      ),
-      loadingMessage: context.silentLoc.transactionListLoadingTransactions,
-      pendingLabel: context.silentLoc.transactionListPending,
-      todayLabel: context.silentLoc.transactionListToday,
-      yesterdayLabel: context.silentLoc.transactionListYesterday,
-      emptyMessage: context.silentLoc.silentActivityEmpty,
     );
   }
 }

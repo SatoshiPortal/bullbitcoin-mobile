@@ -1,4 +1,5 @@
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 
 import 'dart:async';
 
@@ -249,6 +250,49 @@ void main() {
 
     expect(find.text('Auto scan enabled, synced'), findsOneWidget);
     expect(find.textContaining('Scanned in'), findsOneWidget);
+  });
+
+  testWidgets('scan summary can be dismissed using its semantics action', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      final controller = StreamController<SpNotification>.broadcast();
+      addTearDown(controller.close);
+      when(() => watchUsecase.execute()).thenAnswer((_) => controller.stream);
+      await loadWith(
+        tester,
+        spWalletData(lastScannedHeight: 900000, chainTip: 900000),
+      );
+
+      controller.add(const SpScanStarted(800000, 900000));
+      await tester.pump();
+      controller.add(const SpScanCompleted());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final dismiss = find.bySemanticsLabel('Dismiss scan summary');
+      expect(dismiss, findsOneWidget);
+      final node = tester.getSemantics(dismiss);
+      expect(
+        node,
+        isSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      tester.semantics.performAction(
+        find.semantics.byLabel('Dismiss scan summary'),
+        SemanticsAction.tap,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Scanned in'), findsNothing);
+      expect(find.text('Auto scan enabled, synced'), findsOneWidget);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('does not call stopScan on dispose', (tester) async {

@@ -9,7 +9,7 @@ import 'package:settings/testing.dart';
 import 'package:transactions/testing.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart'
     show QuickActionsLocalizations;
-import 'package:overview/overview.dart' show OverviewWalletDetail;
+import 'package:bull_ui/pages.dart' show WalletDetailView;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -78,27 +78,31 @@ void main() {
                 Device.init(context);
                 return switch (scene) {
                   'settings' => const AppSettingsScreen(),
-                  'wallet' => OverviewWalletDetail(
-                    walletId: 'public-preview',
-                    walletName: 'Savings',
+                  'wallet' => WalletDetailView(
+                    wallet: (
+                      name: 'Savings',
+                      balanceSat: 0,
+                      isLoading: false,
+                      isLiquid: false,
+                      watchOnly: false,
+                    ),
                     settings: const SizedBox.shrink(),
-                    isLoading: false,
                     unavailableMessage: context.loc.walletLoadFailed,
-                    hasBalance: true,
-                    isLiquid: false,
-                    scopeWalletHistory: (_, child) =>
+                    scopeHistory: (child) =>
                         BlocProvider<TransactionsCubit>.value(
                           value: transactions,
                           child: child,
                         ),
-                    refreshPrice: (_) async {},
-                    refreshWalletHistory: (_) async {},
+                    onRefresh: (_) async {},
                     balanceCard: (_) => const SizedBox.shrink(),
                     consolidation: (_) => const SizedBox.shrink(),
                     coinsEntry: (_) => const SizedBox.shrink(),
                     liquidDisclosure: (_) => const SizedBox.shrink(),
                     history: (_) => const SliverToBoxAdapter(),
-                    bottomActions: const SizedBox.shrink(),
+                    receiveLabel: context.loc.walletButtonReceive,
+                    sendLabel: context.loc.walletButtonSend,
+                    onReceive: null,
+                    onSend: null,
                   ),
                   _ => Scaffold(
                     appBar: AppBar(title: const Text('Shared bottom sheet')),

@@ -64,7 +64,6 @@ export 'src/ui/screens/transaction_details_screen.dart';
 export 'src/ui/widgets/broadcast_payjoin_original_tx_button.dart';
 export 'src/ui/widgets/payjoin_sender_recovery.dart';
 export 'src/ui/widgets/transaction_details_table.dart';
-export 'src/ui/widgets/txs_filter_item.dart';
 
 WalletHistoryEvents walletHistoryEvents(
   Stream<WalletRevisionState> revisions, {

@@ -1,8 +1,9 @@
-import 'package:labels/labels.dart';
-import 'package:label_editor/label_editor.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmount, BullThemeX, Gap, BullTypographyX;
+    show BullAmount, BullThemeX, BullTypographyX;
+import 'package:label_editor/label_editor.dart';
+import 'package:labels/labels.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../presentation/address_view_l10n.dart';
 import 'address_viewer.dart';
@@ -24,62 +25,22 @@ class AddressCard extends StatelessWidget {
   final List<Label> labels;
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: .start,
-          mainAxisSize: .min,
-          children: [
-            Text(
-              isUsed
-                  ? context.loc.addressCardUsedLabel
-                  : context.loc.addressCardUnusedLabel,
-              style: context.bullType.body.copyWith(
-                color: context.bull.onSurface,
-              ),
-            ),
-            const Gap(8),
-            AddressViewer(
-              address,
-              style: context.bullType.subtitle.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-              color: context.bull.primary,
-            ),
-            const Gap(8),
-            Text(
-              '${context.loc.addressCardIndexLabel}$index',
-              style: context.bullType.body.copyWith(
-                color: context.bull.textMuted,
-              ),
-            ),
-            const Gap(8),
-            Row(
-              children: [
-                Text(
-                  context.loc.addressCardBalanceLabel,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                ),
-                BullAmount.signedSats(
-                  balanceSat,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                  interactive: false,
-                ),
-              ],
-            ),
-            if (labels.isNotEmpty) ...[
-              const Gap(8),
-              LabelsWidget(labels: labels),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AddressCardView(
+    usageLabel: isUsed
+        ? context.loc.addressCardUsedLabel
+        : context.loc.addressCardUnusedLabel,
+    indexLabel: '${context.loc.addressCardIndexLabel}$index',
+    balanceLabel: context.loc.addressCardBalanceLabel,
+    address: AddressViewer(
+      address,
+      style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
+      color: context.bull.primary,
+    ),
+    balance: BullAmount.signedSats(
+      balanceSat,
+      style: context.bullType.body.copyWith(color: context.bull.textMuted),
+      interactive: false,
+    ),
+    labels: labels.isEmpty ? null : LabelsWidget(labels: labels),
+  );
 }

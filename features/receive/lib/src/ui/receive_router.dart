@@ -4,7 +4,7 @@ import 'package:receive/src/domain/receive_wallet.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';
 import 'package:receive/src/ui/screens/receive_amount_screen.dart';
-import 'package:receive/src/ui/screens/receive_qr_screen.dart';
+import 'package:receive/src/ui/screens/receive_qr_container.dart';
 import 'package:receive/src/ui/screens/receive_scaffold.dart';
 import 'package:transactions/routes.dart';
 import 'package:material_ui/material_ui.dart';
@@ -204,7 +204,7 @@ class ReceiveRouter {
             bloc.add(ReceiveBitcoinStarted(wallet));
           }
           return NoTransitionPage(
-            child: ReceiveQrPage(
+            child: ReceiveQrContainer(
               orderSwapUnderReview: orderSwapUnderReview,
               openPayjoinSettings: openPayjoinSettings,
             ),
@@ -239,7 +239,7 @@ class ReceiveRouter {
             name: ReceiveRoute.lightningQr.name,
             path: ReceiveRoute.lightningQr.path,
             pageBuilder: (context, state) => NoTransitionPage(
-              child: ReceiveQrPage(
+              child: ReceiveQrContainer(
                 orderSwapUnderReview: orderSwapUnderReview,
                 openPayjoinSettings: openPayjoinSettings,
               ),
@@ -273,7 +273,7 @@ class ReceiveRouter {
           }
 
           return NoTransitionPage(
-            child: ReceiveQrPage(
+            child: ReceiveQrContainer(
               orderSwapUnderReview: orderSwapUnderReview,
               openPayjoinSettings: openPayjoinSettings,
             ),

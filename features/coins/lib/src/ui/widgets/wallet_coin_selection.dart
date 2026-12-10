@@ -2,7 +2,7 @@ import 'package:coins/src/coins_l10n.dart';
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_ui/bull_ui.dart';
 
-import '../../coin_selection_sheet.dart';
+import 'coin_selection_sheet.dart';
 
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart' show Keychain;

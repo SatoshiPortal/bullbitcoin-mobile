@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Network;

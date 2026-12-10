@@ -7,7 +7,7 @@ import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
 import 'package:transactions/src/domain/entities/transaction_history.dart';
 import 'package:transactions/src/ui/widgets/exchange_orders_notice.dart';
 import 'package:transactions/src/ui/widgets/ongoing_swaps.dart';
-import 'package:transactions/src/ui/widgets/tx_list_item.dart';
+import 'package:transactions/src/ui/widgets/transaction_history_entry.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -42,7 +42,7 @@ class WalletDetailTxsList extends StatelessWidget {
 
         return BullTransactionsByDayList<Transaction>(
           itemsByDay: selected.txsByDay,
-          itemBuilder: (context, tx) => TransactionListItem.transaction(
+          itemBuilder: (context, tx) => TransactionHistoryEntry(
             tx,
             onDetailsClosed: refreshLabels,
             walletScoped: true,

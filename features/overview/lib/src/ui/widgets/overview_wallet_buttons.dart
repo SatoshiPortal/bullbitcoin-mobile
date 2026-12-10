@@ -9,19 +9,12 @@ typedef OverviewReceiveTarget = ({
   bool signsLocally,
 });
 
-/// Home starts the default flows. Detail starts only with its originally
-/// rendered, still-admitted wallet; it never falls back to a Home flow.
+/// Home starts the default flows without a selected wallet.
 class OverviewWalletButtons extends StatelessWidget {
   final String receiveLabel;
   final String sendLabel;
   final void Function(OverviewReceiveTarget?) onReceive;
   final void Function(WalletKey?) onSend;
-  final ({
-    OverviewReceiveTarget target,
-    bool watchOnly,
-    bool Function() isCurrent,
-  })?
-  _selection;
 
   const OverviewWalletButtons.home({
     super.key,
@@ -29,38 +22,17 @@ class OverviewWalletButtons extends StatelessWidget {
     required this.sendLabel,
     required this.onReceive,
     required this.onSend,
-  }) : _selection = null;
-
-  const OverviewWalletButtons.wallet({
-    super.key,
-    required this.receiveLabel,
-    required this.sendLabel,
-    required this.onReceive,
-    required this.onSend,
-    required OverviewReceiveTarget target,
-    required bool watchOnly,
-    required bool Function() isCurrent,
-  }) : _selection = (
-         target: target,
-         watchOnly: watchOnly,
-         isCurrent: isCurrent,
-       );
+  });
 
   @override
   Widget build(BuildContext context) => BullReceiveSendButtons(
     receiveLabel: receiveLabel,
     sendLabel: sendLabel,
     onReceive: () {
-      if (context.mounted && (_selection?.isCurrent() ?? true)) {
-        onReceive(_selection?.target);
-      }
+      if (context.mounted) onReceive(null);
     },
-    onSend: _selection?.watchOnly == true
-        ? null
-        : () {
-            if (context.mounted && (_selection?.isCurrent() ?? true)) {
-              onSend(_selection?.target.key);
-            }
-          },
+    onSend: () {
+      if (context.mounted) onSend(null);
+    },
   );
 }

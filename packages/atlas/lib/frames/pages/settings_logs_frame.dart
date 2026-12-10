@@ -1,0 +1,98 @@
+import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/services.dart';
+
+class SettingsLogsFrame extends StatelessWidget {
+  final AtlasEntry entry;
+
+  const SettingsLogsFrame({required this.entry, super.key});
+
+  @override
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: entry,
+    builder: (context) => const _LogsFixture(),
+  );
+}
+
+class _LogsFixture extends StatefulWidget {
+  const _LogsFixture();
+
+  @override
+  State<_LogsFixture> createState() => _LogsFixtureState();
+}
+
+class _LogsFixtureState extends State<_LogsFixture> {
+  bool wrap = false;
+  bool warningOnly = false;
+
+  void _previewOnly() => BullSnackBar.show(
+    context,
+    message: 'These sample logs are not stored on this device.',
+  );
+
+  Future<void> _copy(String row) async {
+    await Clipboard.setData(ClipboardData(text: row));
+    if (mounted) BullSnackBar.show(context, message: 'Copied to clipboard');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const rows = [
+      ('09:42:14', 'FINE', 'Wallet sync completed', 'logs/bull-2026-12-09.tsv'),
+      (
+        '09:43:02',
+        'WARNING',
+        'Tor connection unavailable',
+        'logs/bull-2026-12-09.tsv',
+      ),
+      ('09:44:18', 'CONFIG', 'Preferences loaded', 'logs/bull-2026-12-09.tsv'),
+    ];
+    final visible = warningOnly
+        ? rows.where((row) => row.$2 == 'WARNING')
+        : rows;
+    return LogSettingsView(
+      title: 'Logs',
+      progress: const SizedBox(height: 3),
+      deleteLabel: 'Delete',
+      shareLabel: 'Share',
+      filter: LogsFilterButton(
+        label: 'Filter logs',
+        active: warningOnly,
+        onPressed: () => setState(() => warningOnly = !warningOnly),
+      ),
+      onDelete: _previewOnly,
+      onShare: _previewOnly,
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+      viewer: LogsListView(
+        count: 'Showing ${visible.length} of ${rows.length} logs',
+        expandAll: wrap,
+        wrapLabel: 'Wrap all',
+        collapseLabel: 'Collapse all',
+        onToggleWrap: () => setState(() => wrap = !wrap),
+        list: ListView(
+          children: [
+            for (final (index, (time, level, message, path)) in visible.indexed)
+              LogLineView(
+                key: ValueKey(time),
+                text: '$time [$level] $message · $path',
+                index: index,
+                query: '',
+                expandAll: wrap,
+                severityColor: switch (level) {
+                  'WARNING' => context.bull.warning,
+                  'FINE' => context.bull.success,
+                  _ => context.bull.textMuted,
+                },
+                expandHint: 'Tap a log to expand it. Long press to copy.',
+                collapseHint: 'Tap to collapse. Long press to copy.',
+                onCopy: () => _copy('$time [$level] $message · $path'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

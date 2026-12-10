@@ -1,17 +1,16 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullBottomSheet,
         BullButton,
-        BullFadingLinearProgress,
-        BullSegmented,
         BullShapesX,
         BullText,
         BullTextRole,
         BullThemeX,
         BullTypographyX,
         Gap;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../presentation/address_view_bloc.dart';
 import '../presentation/address_view_failure_l10n.dart';
@@ -31,18 +30,16 @@ class _AddressesScreenState extends State<AddressesScreen> {
   late final ScrollController _scrollController;
   bool showChangeAddresses = false;
   late String selectedTab;
+  bool _initialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Initialize selectedTab after context is available
     if (!_initialized) {
       selectedTab = context.loc.addressViewReceiveType;
       _initialized = true;
     }
   }
-
-  bool _initialized = false;
 
   @override
   void initState() {
@@ -72,131 +69,58 @@ class _AddressesScreenState extends State<AddressesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Semantics(
-          header: true,
-          child: Text(context.loc.addressViewAddressesTitle),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: BlocSelector<AddressViewBloc, AddressViewState, bool>(
-            selector: (state) => state.isLoading,
-            builder: (context, loading) => BullFadingLinearProgress(
-              trigger: loading,
-              backgroundColor: context.bull.surface,
-              foregroundColor: context.bull.primary,
-            ),
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: BullSegmented(
-                items: {
-                  context.loc.addressViewReceiveType,
-                  context.loc.addressViewChangeType,
-                },
-                initialValue: selectedTab,
-                onSelected: (value) {
-                  if (value == context.loc.addressViewChangeType) {
-                    if (context.read<AddressViewBloc>().state.isLiquid) {
-                      BullBottomSheet.show<void>(
-                        context: context,
-                        child: _ChangeAddressesNotice(
-                          description:
-                              context.loc.addressViewChangeAddressesDescription,
-                        ),
-                      );
-                    }
-                    setState(() {
-                      selectedTab = context.loc.addressViewChangeType;
-                      showChangeAddresses = true;
-                    });
-                    return;
-                  }
-                  setState(() {
-                    selectedTab = context.loc.addressViewReceiveType;
-                    showChangeAddresses = false;
-                  });
-                },
-              ),
-            ),
-            Expanded(
-              child: BlocBuilder<AddressViewBloc, AddressViewState>(
-                builder: (context, state) {
-                  final addresses = showChangeAddresses
-                      ? state.changeAddresses
-                      : state.receiveAddresses;
-                  final failure = showChangeAddresses
-                      ? state.changeAddressesFailure
-                      : state.receiveAddressesFailure;
-                  final isLiquid = state.isLiquid;
-
-                  if (state.isLoading && addresses.isEmpty) {
-                    return const SizedBox.shrink();
-                  } else if (failure != null && addresses.isEmpty) {
-                    return Center(
-                      child: Text(
-                        failure.toTranslated(context),
-                        style: context.bullType.body.copyWith(
-                          color: context.bull.error,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                  } else if (addresses.isEmpty) {
-                    return Center(
-                      child: Text(
-                        showChangeAddresses && isLiquid
-                            ? context.loc.addressViewChangeAddressesComingSoon
-                            : context.loc.addressViewNoAddressesFound,
-                        style: context.bullType.body.copyWith(
-                          color: context.bull.onSurface,
-                        ),
-                      ),
-                    );
-                  } else {
-                    return ListView.separated(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      separatorBuilder: (context, index) => const Gap(16),
-                      itemCount: addresses.length + (failure != null ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (failure != null && index == addresses.length) {
-                          return Center(
-                            child: Text(
-                              failure.toTranslated(context),
-                              style: context.bullType.body.copyWith(
-                                color: context.bull.error,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          );
-                        }
-                        final address = addresses[index];
-                        return AddressCard(
-                          isUsed: address.isUsed,
-                          address: address.address,
-                          index: address.index,
-                          balanceSat: address.balanceSat,
-                          labels: address.labels,
-                        );
-                      },
-                    );
-                  }
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      BlocBuilder<AddressViewBloc, AddressViewState>(
+        builder: (context, state) {
+          final addresses = showChangeAddresses
+              ? state.changeAddresses
+              : state.receiveAddresses;
+          final failure = showChangeAddresses
+              ? state.changeAddressesFailure
+              : state.receiveAddressesFailure;
+          return AddressesView(
+            title: context.loc.addressViewAddressesTitle,
+            receiveLabel: context.loc.addressViewReceiveType,
+            changeLabel: context.loc.addressViewChangeType,
+            selectedTab: selectedTab,
+            onTabSelected: (value) {
+              final change = value == context.loc.addressViewChangeType;
+              if (change && context.read<AddressViewBloc>().state.isLiquid) {
+                BullBottomSheet.show<void>(
+                  context: context,
+                  child: _ChangeAddressesNotice(
+                    description:
+                        context.loc.addressViewChangeAddressesDescription,
+                  ),
+                );
+              }
+              setState(() {
+                selectedTab = change
+                    ? context.loc.addressViewChangeType
+                    : context.loc.addressViewReceiveType;
+                showChangeAddresses = change;
+              });
+            },
+            loading: state.isLoading,
+            emptyMessage: showChangeAddresses && state.isLiquid
+                ? context.loc.addressViewChangeAddressesComingSoon
+                : context.loc.addressViewNoAddressesFound,
+            errorMessage: failure?.toTranslated(context),
+            scrollController: _scrollController,
+            itemCount: addresses.length,
+            itemBuilder: (_, index) {
+              final address = addresses[index];
+              return AddressCard(
+                isUsed: address.isUsed,
+                address: address.address,
+                index: address.index,
+                balanceSat: address.balanceSat,
+                labels: address.labels,
+              );
+            },
+          );
+        },
+      );
 }
 
 class _ChangeAddressesNotice extends StatelessWidget {

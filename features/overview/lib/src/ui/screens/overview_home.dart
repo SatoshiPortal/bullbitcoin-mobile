@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:bitcoin_price/bitcoin_price.dart';
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../widgets/wallet_refresh_body.dart';
-
+/// Adapts the shared layout to Overview's route and refresh lifecycle.
 class OverviewHome extends StatefulWidget {
   final String homePath;
   final Widget? empty;
@@ -46,9 +45,6 @@ class OverviewHome extends StatefulWidget {
 }
 
 class _OverviewHomeState extends State<OverviewHome> {
-  /// Height the pinned Receive/Send bar occupies
-  static const double _bottomBarHeight = 52.0 + 16.0 * 2;
-
   GoRouter? _router;
   bool _homeVisible = false;
   int _arkRefresh = 0;
@@ -113,59 +109,24 @@ class _OverviewHomeState extends State<OverviewHome> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.empty case final empty?) return empty;
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {},
-      child: Stack(
-        children: [
-          // Match the header backdrop during iOS top overscroll.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: ColoredBox(
-              color: context.appColors.homeHeaderBackground,
-              child: SizedBox(height: widget.headerBackgroundHeight(context)),
-            ),
-          ),
-          WalletRefreshBody(
-            isRefreshing: widget.isRefreshing,
-            waitForRefresh: widget.waitForRefresh,
-            onRefresh: () {
-              setState(() => ++_arkRefresh);
-              unawaited(BitcoinPriceFeature.refresh(context));
-              return widget.refreshWallets();
-            },
-            bottomInset:
-                _bottomBarHeight + MediaQuery.paddingOf(context).bottom,
-            slivers: [
-              PinnedHeaderSliver(child: widget.header),
-              SliverToBoxAdapter(child: widget.announcements),
-              SliverToBoxAdapter(child: widget.warnings),
-              SliverToBoxAdapter(child: widget.consolidation),
-              SliverToBoxAdapter(child: widget.wallets),
-              SliverToBoxAdapter(child: widget.ark(_arkRefresh)),
-            ],
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13.0,
-                  vertical: 16.0,
-                ),
-                child: widget.bottomActions,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => WalletHomeView(
+    empty: widget.empty,
+    isRefreshing: widget.isRefreshing,
+    waitForRefresh: widget.waitForRefresh,
+    onRefresh: () {
+      setState(() => ++_arkRefresh);
+      unawaited(BitcoinPriceFeature.refresh(context));
+      return widget.refreshWallets();
+    },
+    headerBackgroundHeight: widget.headerBackgroundHeight,
+    header: widget.header,
+    announcements: widget.announcements,
+    warnings: widget.warnings,
+    consolidation: widget.consolidation,
+    wallets: widget.wallets,
+    ark: widget.empty == null
+        ? widget.ark(_arkRefresh)
+        : const SizedBox.shrink(),
+    bottomActions: widget.bottomActions,
+  );
 }

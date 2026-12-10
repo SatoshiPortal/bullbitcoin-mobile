@@ -1,4 +1,4 @@
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
+import 'package:bull_ui/pages.dart';
 
 import '../../../network_l10n.dart';
 import '../../presentation/tor_settings_cubit.dart';
@@ -6,16 +6,7 @@ import 'tor_connection_status_card.dart';
 import 'tor_port_input_bottom_sheet.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullDropdown,
-        BullInfoCard,
-        BullInlineTextButton,
-        BullText,
-        BullPickerItem,
-        BullSettingsEntryItem,
-        BullSnackBar,
-        Gap,
-        BullTypographyX;
+    show BullDropdown, BullPickerItem, BullSnackBar, Gap, BullTypographyX;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_tor/tor.dart';
@@ -52,112 +43,54 @@ class TorProxyWidget extends StatelessWidget {
       _ => null,
     };
 
-    return Column(
-      children: [
-        BullSettingsEntryItem(
-          icon: Icons.security,
-          title: context.loc.torSettingsLocalProxyTitle,
-          trailing: Semantics(
-            label: context.loc.torSettingsLocalProxyTitle,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              child: Switch(
-                value: useTorProxy,
-                onChanged: (value) {
-                  context
-                      .read<TorSettingsCubit>()
-                      .updateTorSettings(
-                        useTorProxy: value,
-                        torProxyPort: torProxyPort,
-                      )
-                      .ignore();
-                },
-              ),
+    final loc = context.loc;
+    return TorProxyView(
+      proxyTitle: loc.torSettingsLocalProxyTitle,
+      proxyDescription: loc.torSettingsLocalProxyDescription,
+      learnLabel: loc.torSettingsLearnAboutOrbot,
+      portTitle: loc.torSettingsProxyPort,
+      port: loc.torSettingsPortDisplay(torProxyPort),
+      useProxy: useTorProxy,
+      onProxyChanged: (value) => context
+          .read<TorSettingsCubit>()
+          .updateTorSettings(useTorProxy: value, torProxyPort: torProxyPort)
+          .ignore(),
+      onLearn: () => _learnAboutOrbot(context),
+      onPort: () async {
+        final newPort = await TorPortInputBottomSheet.show(
+          context,
+          torProxyPort,
+        );
+        if (newPort != null && context.mounted) {
+          context
+              .read<TorSettingsCubit>()
+              .updateTorSettings(
+                useTorProxy: useTorProxy,
+                torProxyPort: newPort,
+              )
+              .ignore();
+        }
+      },
+      externalStatus: externalConnection == null
+          ? null
+          : TorConnectionStatusCard(
+              connection: externalConnection,
+              external: true,
+              routeLabel: externalRouteLabel,
+              onRetry: () =>
+                  _retry(context, useTorProxy, torProxyPort, attemptedPort),
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            context.loc.torSettingsLocalProxyDescription,
-            style: context.bullType.label
-                .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: context.bull.onSurface.withValues(alpha: 0.7)),
-          ),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: BullInlineTextButton(
-              onPressed: () => _learnAboutOrbot(context),
-              child: BullText(
-                context.loc.torSettingsLearnAboutOrbot,
-                style: context.bullType.label,
-                color: context.bull.primary,
+      embeddedTitle: loc.torSettingsEmbeddedTitle,
+      embeddedDescription: loc.torSettingsEmbeddedDescription,
+      embeddedTransport: _EmbeddedTransportCard(state: torState),
+      embeddedStatus: TorConnectionStatusCard(
+        connection: torState.embeddedConnection,
+        routeLabel: activeTransport == null
+            ? null
+            : loc.torSettingsActiveTransport(
+                _transportLabel(context, activeTransport),
               ),
-            ),
-          ),
-        ),
-        const Gap(8),
-        Card(
-          child: BullSettingsEntryItem(
-            icon: Icons.settings_ethernet,
-            title: context.loc.torSettingsProxyPort,
-            trailing: Text(
-              context.loc.torSettingsPortDisplay(torProxyPort),
-              style: context.bullType.label.copyWith(
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            onTap: () async {
-              final newPort = await TorPortInputBottomSheet.show(
-                context,
-                torProxyPort,
-              );
-              if (newPort != null && context.mounted) {
-                context
-                    .read<TorSettingsCubit>()
-                    .updateTorSettings(
-                      useTorProxy: useTorProxy,
-                      torProxyPort: newPort,
-                    )
-                    .ignore();
-              }
-            },
-          ),
-        ),
-        if (externalConnection != null) ...[
-          const Gap(16),
-          TorConnectionStatusCard(
-            connection: externalConnection,
-            external: true,
-            routeLabel: externalRouteLabel,
-            onRetry: () =>
-                _retry(context, useTorProxy, torProxyPort, attemptedPort),
-          ),
-        ],
-        if (!useTorProxy) ...[
-          const Gap(24),
-          BullInfoCard(
-            title: context.loc.torSettingsEmbeddedTitle,
-            description: context.loc.torSettingsEmbeddedDescription,
-            bgColor: context.bull.tertiaryContainer,
-            tagColor: context.bull.tertiary,
-          ),
-          const Gap(16),
-          _EmbeddedTransportCard(state: torState),
-          const Gap(16),
-          TorConnectionStatusCard(
-            connection: torState.embeddedConnection,
-            routeLabel: activeTransport == null
-                ? null
-                : context.loc.torSettingsActiveTransport(
-                    _transportLabel(context, activeTransport),
-                  ),
-          ),
-        ],
-      ],
+      ),
     );
   }
 

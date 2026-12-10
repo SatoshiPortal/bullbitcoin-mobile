@@ -20,6 +20,7 @@ const Set<String> _webTierPackages = {
   'flutter',
   'go_router',
   'material_ui',
+  'primitives',
 };
 
 /// Holds the two frame tiers apart, statically and without a browser.
@@ -36,6 +37,35 @@ const Set<String> _webTierPackages = {
 /// feature package can therefore only be reached by a direct import in an
 /// atlas source, which is exactly the regression to catch.
 void main() {
+  test('the placeholder names the desktop build per entry, never per tier', () {
+    final pane = File(
+      p.join(
+        atlasRepositoryRoot,
+        'packages',
+        'atlas',
+        'lib',
+        'viewer',
+        'atlas_frame_pane.dart',
+      ),
+    ).readAsStringSync();
+
+    expect(
+      pane,
+      contains('atlasDesktopOnlyFrameIds'),
+      reason:
+          'An unframed entry may only point at `make atlas-run` when the '
+          'desktop tier really frames it; that list is the source of truth.',
+    );
+    expect(
+      pane,
+      isNot(contains('atlasHasDesktopFrames')),
+      reason:
+          'The tier flag is false for the whole web build, so branching the '
+          'hint on it told every web reader to run a desktop build that shows '
+          'the same placeholder.',
+    );
+  });
+
   test('the web tier imports only packages that compile for the browser', () {
     final packageRoot = p.join(atlasRepositoryRoot, 'packages', 'atlas');
     final libDir = p.join(packageRoot, 'lib');
@@ -133,9 +163,9 @@ void main() {
           'lib/frames/atlas_frames.dart, never the dart.library.io one.',
     );
     expect(
-      closure.where((file) => file.startsWith('lib/frames/wallet_home/')),
-      isEmpty,
-      reason: 'The frames that need an app feature belong to the desktop tier.',
+      closure,
+      contains('lib/frames/pages/wallet_home_frame.dart'),
+      reason: 'The shared wallet home frame renders on web.',
     );
   });
 }

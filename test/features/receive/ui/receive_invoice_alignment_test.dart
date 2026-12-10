@@ -83,12 +83,7 @@ Future<void> _mount(WidgetTester tester, {Network? destination}) async {
       ),
       home: BlocProvider<ReceiveBloc>.value(
         value: bloc,
-        child: const Scaffold(
-          body: Padding(
-            padding: EdgeInsets.all(16),
-            child: ReceiveLnInfoDetails(),
-          ),
-        ),
+        child: const Scaffold(body: ReceiveQrContainer()),
       ),
     ),
   );
@@ -112,7 +107,7 @@ void main() {
       tester,
     ) async {
       await _mount(tester, destination: destination);
-      final context = tester.element(find.byType(ReceiveLnInfoDetails));
+      final context = tester.element(find.byType(ReceiveQrContainer));
       final loc = context.loc;
       final link = find.byType(BullDisclosureLink);
       if (destination is BitcoinNetwork) {
@@ -167,7 +162,7 @@ void main() {
     );
     await tester.tap(action);
     await tester.pumpAndSettle();
-    expect(find.byType(ReceiveLnFeesDetails), findsOneWidget);
+    expect(find.byType(ReceiveFeesView), findsOneWidget);
     final copy = find.byWidgetPredicate(
       (widget) => widget is BullFieldAction && widget.label == 'Copy',
     );
@@ -192,7 +187,7 @@ void main() {
     expect(identifier.maxLines, 1);
     expect(identifier.overflow, TextOverflow.ellipsis);
     final sheetValues = find.descendant(
-      of: find.byType(ReceiveLnFeesDetails),
+      of: find.byType(ReceiveFeesView),
       matching: find.byType(BullAmount),
     );
     for (final element in sheetValues.evaluate()) {
@@ -202,6 +197,6 @@ void main() {
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.byType(ReceiveLnFeesDetails), findsNothing);
+    expect(find.byType(ReceiveFeesView), findsNothing);
   });
 }

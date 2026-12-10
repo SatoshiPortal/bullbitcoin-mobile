@@ -17,21 +17,10 @@ dependencies:
     sdk: flutter
   # Presentational pages both tiers render: this package keeps them
   # web-compilable, so the frames under lib/frames/pages/ build for the browser.
-  # Workspace-resolved feature and package members, for the frames that render
-  # a real app screen from fixtures. Never the app package (package:bb_mobile).
-  bitcoin_price:
   bull_ui:
-  flutter_bloc: ^9.1.1
   go_router: ^18.1.4
   material_ui: ^1.11.0
-  overview:
-  preferences:
   primitives:
-  secrets:
-  silent:
-  swap_feature:
-  swaps:
-  sync:
 
 dev_dependencies:
   # The route scanner parses the app's sources; the manifest parser, the
@@ -47,6 +36,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/backgrounds/bg_instant_wallet.png
+    - assets/backgrounds/bg_secure_wallet.png
+    - assets/import/QR-Placeholder.png
   # The brand fonts the bull_ui theme names. Declared here because this package
   # is its own Flutter root: the bundler does not follow the repository's
   # symlinked assets.

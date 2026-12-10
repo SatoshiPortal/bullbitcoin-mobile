@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_desktop_only_frames.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,15 +10,21 @@ import 'atlas_phone_frame.dart';
 import 'atlas_status.dart';
 
 /// The right pane: the selected entry inside a phone frame.
+///
+/// [entry] is the page mounted in the phone; [shown] is the entry the phone
+/// currently displays, which differs once the reviewer navigates inside it. The
+/// caption and the badges describe [shown] so they never contradict the screen.
 class AtlasFramePane extends StatelessWidget {
-  const AtlasFramePane({required this.entry, super.key});
+  const AtlasFramePane({required this.entry, this.shown, super.key});
 
   final AtlasEntry? entry;
+  final AtlasEntry? shown;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final entry = this.entry;
+    final shown = this.shown ?? entry;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -30,7 +37,7 @@ class AtlasFramePane extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry?.title ?? 'No entry selected',
+                      shown?.title ?? 'No entry selected',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.bullType.body.copyWith(
@@ -39,7 +46,7 @@ class AtlasFramePane extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      entry?.pathLabel ?? 'Pick an entry in the list.',
+                      shown?.pathLabel ?? 'Pick an entry in the list.',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.bullType.caption.copyWith(
@@ -49,11 +56,11 @@ class AtlasFramePane extends StatelessWidget {
                   ],
                 ),
               ),
-              if (entry != null) ...[
-                if (atlasFrames.containsKey(entry.id))
+              if (shown != null) ...[
+                if (atlasFrames.containsKey(shown.id))
                   const _FrameBadge(label: 'real frame'),
                 const SizedBox(width: 12),
-                AtlasStatusBadge(status: entry.status, compact: false),
+                AtlasStatusBadge(status: shown.status, compact: false),
               ],
             ],
           ),
@@ -63,10 +70,15 @@ class AtlasFramePane extends StatelessWidget {
               ? const SizedBox.shrink()
               : Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  child: AtlasPhoneFrame(
-                    child: KeyedSubtree(
-                      key: ValueKey(entry.id),
-                      child: _frameOf(entry),
+                  // Keep the phone's route barriers from hiding the chrome
+                  // painted before it in the viewer's semantics container.
+                  child: Semantics(
+                    container: true,
+                    child: AtlasPhoneFrame(
+                      child: KeyedSubtree(
+                        key: ValueKey(entry.id),
+                        child: _frameOf(entry),
+                      ),
                     ),
                   ),
                 ),
@@ -78,9 +90,13 @@ class AtlasFramePane extends StatelessWidget {
   Widget _frameOf(AtlasEntry entry) {
     if (entry.isExcluded) return AtlasExcludedCard(entry: entry);
     return atlasFrameFor(entry) ??
-        // On the web tier the desktop frames do not exist: say so instead of
-        // leaving a placeholder that reads as "not written yet".
-        AtlasPlaceholderCard(entry: entry, desktopHint: !atlasHasDesktopFrames);
+        // Name the desktop build only when that build really has this page:
+        // on the web tier the placeholder otherwise reads as a missing desktop
+        // frame while both tiers show the same card.
+        AtlasPlaceholderCard(
+          entry: entry,
+          desktopHint: atlasDesktopOnlyFrameIds.contains(entry.id),
+        );
   }
 }
 

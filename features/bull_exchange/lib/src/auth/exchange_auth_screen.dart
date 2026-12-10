@@ -1,3 +1,5 @@
+import 'package:bull_ui/pages.dart';
+
 import '../exchange_l10n.dart';
 import 'exchange_auth_machine.dart';
 
@@ -15,8 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullDialog, BullFadingLinearProgress, BullInfoCard, BullShapesX;
+import 'package:bull_ui/bull_ui.dart' show BullDialog, BullShapesX;
 
 typedef ExchangeAuthHost = ({
   Future<Result<ExchangeWebPreferences, ExchangeFailure>> Function()
@@ -282,37 +283,23 @@ class _ExchangeAuthScreenState extends State<ExchangeAuthScreen> {
       AuthKeyFailed() ||
       AuthClosing() => false,
     };
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BullFadingLinearProgress(trigger: busy),
-          Expanded(
-            child: switch (_state) {
-              AuthLoadingConfig() ||
-              AuthGeneratingKey() ||
-              AuthDone() => const SizedBox.shrink(),
-              AuthConfigFailed(:final failure) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CloseButton(
-                    onPressed: () => _add(const AuthCloseRequested()),
-                  ),
-                  BullInfoCard(
-                    description: widget.host.failureMessage(context, failure),
-                    tagColor: context.appColors.error,
-                    bgColor: context.appColors.errorContainer,
-                    onTap: () => _add(const AuthRetryRequested()),
-                  ),
-                ],
-              ),
-              AuthBrowsing() ||
-              AuthKeyFailed() ||
-              AuthClosing() => WebViewWidget(controller: _controller),
-            },
-          ),
-        ],
-      ),
+    return ExchangeAuthView(
+      busy: busy,
+      onExit: () => _add(const AuthCloseRequested()),
+      onRetry: () => _add(const AuthRetryRequested()),
+      error: switch (_state) {
+        AuthConfigFailed(:final failure) => widget.host.failureMessage(
+          context,
+          failure,
+        ),
+        _ => null,
+      },
+      content: switch (_state) {
+        AuthBrowsing() ||
+        AuthKeyFailed() ||
+        AuthClosing() => WebViewWidget(controller: _controller),
+        _ => null,
+      },
     );
   }
 

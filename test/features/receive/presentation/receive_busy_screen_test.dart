@@ -1,4 +1,5 @@
-import 'package:bull_ui/bull_ui.dart' show BullQrCode;
+import 'package:bull_ui/bull_ui.dart'
+    show BullQrCode, bullUiLocalizationsDelegate;
 import 'package:bull_ui/app_theme.dart';
 import 'package:receive/receive.dart';
 import 'package:receive/testing.dart';
@@ -27,14 +28,17 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: const [
+            bullUiLocalizationsDelegate,
+            ...appLocalizationsDelegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider<ReceiveBloc>.value(
             value: bloc,
             child: Builder(
               builder: (context) {
                 Device.init(context);
-                return const Scaffold(body: ReceiveQRDetails());
+                return const Scaffold(body: ReceiveQrContainer());
               },
             ),
           ),

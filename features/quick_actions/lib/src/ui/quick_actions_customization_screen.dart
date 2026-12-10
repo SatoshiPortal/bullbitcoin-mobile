@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 import '../../public/quick_actions.dart';
@@ -112,42 +113,15 @@ class _QuickActionsCustomizationScreenState
   Widget build(BuildContext context) {
     final l10n = QuickActionsLocalizations.of(context);
     final current = draft;
-    return BullScaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            BullTopBar(title: l10n.title, onBack: () => Navigator.pop(context)),
-            Expanded(
-              child: current == null
-                  ? Center(child: BullText(l10n.loading, style: null))
-                  : _editor(context, current),
-            ),
-            if (current != null)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: 24,
-                      child: saving
-                          ? Semantics(
-                              liveRegion: true,
-                              child: BullText(l10n.saving, style: null),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                    BullButton.secondary(
-                      label: l10n.reset,
-                      onPressed: (saving) ? null : _restoreDefaults,
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
+    return QuickActionsSettingsView(
+      title: l10n.title,
+      loadingLabel: l10n.loading,
+      savingLabel: l10n.saving,
+      resetLabel: l10n.reset,
+      saving: saving,
+      editor: current == null ? null : _editor(context, current),
+      onBack: () => Navigator.pop(context),
+      onReset: _restoreDefaults,
     );
   }
 
@@ -159,89 +133,24 @@ class _QuickActionsCustomizationScreenState
       available: widget.cubit.state.available,
       moreOrder: widget.cubit.state.surface.moreOrder,
     );
-    return SingleChildScrollView(
-      key: const ValueKey('quick-actions-list'),
-      padding: const EdgeInsets.all(16),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          const spacing = 8.0;
-          final cell =
-              (constraints.maxWidth -
-                  spacing * (QuickActionsLayout.maximumCells - 1)) /
-              QuickActionsLayout.maximumCells;
-          Widget sized(Widget child) => SizedBox(width: cell, child: child);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullText(_dragHint(l10n), style: null),
-              const SizedBox(height: 16),
-              Semantics(
-                header: true,
-                child: BullText(_onScreen(l10n), style: null),
-              ),
-              const SizedBox(height: 8),
-              _zone(
-                editor,
-                onHome: true,
-                child: Row(
-                  children: [
-                    for (
-                      var slot = 0;
-                      slot < QuickActionsLayout.maximumHomeActions;
-                      slot++
-                    ) ...[
-                      sized(
-                        slot < editor.home.length
-                            ? _tile(context, editor, editor.home[slot], cell)
-                            : _emptySlot(context),
-                      ),
-                      const SizedBox(width: spacing),
-                    ],
-                    sized(_moreTile(context, editor)),
-                  ],
-                ),
-              ),
-              if (editor.home.isEmpty) ...[
-                const SizedBox(height: 8),
-                BullText(l10n.emptyHint, style: null),
-              ],
-              Semantics(
-                key: const ValueKey('quick-actions-divider'),
-                container: true,
-                header: true,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(height: 1, color: context.bull.border),
-                      const SizedBox(height: 12),
-                      BullText(l10n.inMore, style: null),
-                    ],
-                  ),
-                ),
-              ),
-              _zone(
-                editor,
-                onHome: false,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: BullQuickAction.height,
-                  ),
-                  child: Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    children: [
-                      for (final action in editor.more)
-                        sized(_tile(context, editor, action, cell)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+    return QuickActionsEditorView(
+      hint: _dragHint(l10n),
+      primaryTitle: _onScreen(l10n),
+      moreTitle: l10n.inMore,
+      emptyHint: editor.home.isEmpty ? l10n.emptyHint : null,
+      primarySlots: QuickActionsLayout.maximumHomeActions,
+      primary: (context, cell) => [
+        for (var slot = 0; slot < QuickActionsLayout.maximumHomeActions; slot++)
+          slot < editor.home.length
+              ? _tile(context, editor, editor.home[slot], cell)
+              : _emptySlot(context),
+        _moreTile(context, editor),
+      ],
+      more: (context, cell) => [
+        for (final action in editor.more) _tile(context, editor, action, cell),
+      ],
+      primaryZone: (child) => _zone(editor, onHome: true, child: child),
+      moreZone: (child) => _zone(editor, onHome: false, child: child),
     );
   }
 

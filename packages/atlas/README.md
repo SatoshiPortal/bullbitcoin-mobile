@@ -48,20 +48,17 @@ is how the manifest surfaced the unused legacy `walletDetailRoute` in
 | `title` | Frame caption, sentence case. |
 | `kind` | `route` (has `builder`/`pageBuilder`), `redirect_only` (redirect only), `shell`. |
 | `name` | The resolved `name:` argument, `null` when the constructor declares none (Ark host routes) or for shells. |
-| `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`; the prefix above the segment must itself be a path the table mounts, so a nested route cannot be recorded under an invented parent. |
-| `source` | `file:line` of the constructor. Informational for routes: matching uses `name`, `path` and `kind`, so a shifted line does not fail the check. Shells are matched by file and by their ordinal among the shells of that file. |
+| `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`. |
+| `source` | `file:line` of the constructor. Informational: matching uses `name`/`path` (routes) or file and order (shells), so a shifted line does not fail the check. |
 | `status` | `covered` (a self-contained screen), `placeholder` (redirect-first, conditionally mounted, or a flow shell), `excluded` (cannot be presented; a `note` is then required). |
 | `note` | Why an entry is a placeholder or excluded, or what a shell hosts. |
 
 Entries are ordered by `flow` (in the order above), then by `path`. The check
 enforces it.
 
-Shells declare no `name` and no `path`; their `note` says what they host.
-A `ShellRoute` has no other identity than its file and its position, so shells
-are matched by file and by their ordinal among the shells of that file, in
-source order. Adding or removing a shell in the middle of a file therefore
-means adding or removing its record at the same position of the shell flow; the
-check reports the first position that no longer lines up.
+Shells declare no `name` and no `path`; their `note` says what they host. They
+are matched by file and order of appearance within that file, because a
+`ShellRoute` has no other identity.
 
 ## Adding a route
 
@@ -75,11 +72,8 @@ check reports the first position that no longer lines up.
    agree in both directions.
 
 The check also fails when a manifest record no longer has a constructor, when
-its `kind` disagrees with the constructor (a route that lost its builder, say),
-when two records describe the same routing-table entry, when a nested route is
-recorded under a parent the table does not mount, when an `id` is duplicated,
-when a flow/kind/status is unknown, when an `excluded` entry has no `note`, and
-when the file is not ordered by flow then path.
+an `id` is duplicated, when a flow/kind/status is unknown, when an `excluded`
+entry has no `note`, and when the file is not ordered by flow then path.
 
 To watch it fail: delete any entry and run the check (it reports the route
 without a record), or add a fabricated record (it reports a record without a
@@ -96,14 +90,6 @@ route), then restore the file.
   constructors spelled `GoRoute(...)`/`ShellRoute(...)`.
 - The manifest lists constructors, not runtime reachability: a constructor that
   is declared but never mounted is still a record (with its own `source`).
-- A nested route is checked by suffix plus the prefixes the table mounts; the
-  scan does not rebuild the mount chain, so a chain of relative segments is
-  accepted on its suffixes alone. A parent that no constructor declares is
-  still rejected.
-- `name` and `path` are resolved through literals, constants, static members,
-  `const` iterables and enum fields filled by a positional `this.x` constructor
-  parameter. An argument that is a function parameter, a local variable or an
-  enum field the constructor fills another way is an error, not a guess.
 
 ## What is intentionally excluded
 
@@ -127,8 +113,8 @@ viewer could not frame them:
 - **Signers** — `/ledger-*` and `/bitbox-*` drive a paired hardware device; no
   design exists and there is nothing to frame without hardware.
 - **Flow shells and conditional routes** — the exchange flow routes, the Ark
-  host routes (mounted only for an admitted regtest profile), `coins`,
-  `views`, `data-backup`, `recoverbull-flows`, `show-psbt` and the
+  host routes (mounted only for an admitted regtest profile), `views`,
+  `data-backup`, `recoverbull-flows`, `show-psbt` and the
   host-supplied support chat are listed as `placeholder` with the reason.
 
 `packages/atlas` itself is untouched by the scan for the same reason: it
@@ -190,24 +176,27 @@ one of two implementations with
 
 - **Web tier** (`atlas_frames_web.dart`, the default branch): the frames of
   `lib/frames/pages/atlas_pages.dart`, which are `bull_ui` pages from
-  `package:bull_ui/pages.dart` and therefore compile for the browser, and `atlasHasDesktopFrames = false`. It
+  `package:bull_ui/pages.dart` and therefore compile for the browser, and
+  `atlasHasDesktopFrames = false`. It
   imports no app feature package, so the entrypoint, the manifest registry, the
   flow rail, the entry list, the phone frame, the page frames and the
   placeholders compile to static HTML and can be published in the
-  documentation. A placeholder then adds the line
-  `AtlasPlaceholderCard.desktopHintCopy` —
-  `This frame needs the desktop build — make atlas-run.` — because that frame
-  is missing from this build, not from the atlas.
+  documentation. A placeholder adds `AtlasPlaceholderCard.desktopHintCopy` —
+  `This frame needs the desktop build — make atlas-run.` — only when
+  `lib/frames/atlas_desktop_only_frames.dart` lists that id, because the
+  desktop tier is the only build that has it. Every other entry says it has no
+  frame yet: both tiers show the same card.
 - **Desktop tier** (`atlas_frames_io.dart`, `dart.library.io`): the page frames
-  plus the frames that need a feature package and its native plugins (drift,
-  sqlite, platform channels). This is `make atlas-run`.
+  and, if needed in the future, frames with native dependencies. Today it
+  uses the same map as web. This is `make atlas-run`.
 
-`make atlas-web` builds the web tier into `packages/atlas/build/web`; it is
-deliberately not wired into CI yet. `test/atlas_tiers_test.dart` walks the web
+`make atlas-web` builds the web tier into `packages/atlas/build/web`, and CI
+runs it: since every real frame is a `bull_ui` page, that build is also the
+portability check for `packages/bull_ui/lib/pages/`. `test/atlas_tiers_test.dart` walks the web
 closure from `lib/main.dart` with `package:analyzer` and fails on any package
 outside the web allowlist (`flutter`, `atlas`, `bull_ui`,
-`go_router`, `material_ui`), so a frame that needs an app feature can only be
-attached in the desktop file.
+`go_router`, `material_ui`, `primitives`), so a frame that needs an app feature
+can only be attached in the desktop file.
 
 ### The registry
 
@@ -224,17 +213,17 @@ A frame is one builder in a map plus the widget it builds:
 
 1. Write the widget under `packages/atlas/lib/frames/<flow>/`. A frame that
    needs an app feature goes there and is attached on the desktop tier only; a
-   `bull_ui` page goes under `lib/frames/pages/` and both tiers attach
-   it. Either way it must build from fixtures alone: no `GetIt` locator, no
-   bootstrap, no network. `wallet_home` is the reference — it constructs
-   `OverviewHomeController` with fake ports and a nested router so the screen's
-   `GoRouter` lookups resolve.
+   `bull_ui` page goes under `lib/frames/pages/` and both tiers attach it. Either way it must build from fixtures alone: no `GetIt` locator, no
+   bootstrap, no network. `wallet_home_frame.dart` renders `WalletHomeView`
+   from resolved fixture data without an Overview controller or fiat quotes.
 2. Register it by manifest id in
    `packages/atlas/lib/frames/pages/atlas_pages.dart` (a `bull_ui` page) or
    in `packages/atlas/lib/frames/atlas_frames_io.dart` (anything that imports
    an app feature) — never in `atlas_frames_web.dart`, which must stay free of
    feature imports.
-3. Keep the existing copy strings in the fixture file, not in the viewer.
+3. Keep the existing copy strings in the fixture file, not in the viewer. They are
+   hard-coded English: an atlas frame proves a screen's structure and semantics,
+   never the shipped copy, which stays in the owning feature's `context.loc`.
 
 A page frame wraps its page in `AtlasNavigableFrame(entry: entry, builder:
 ...)`, which supplies the atlas theme, the bull_ui localizations and a nested
@@ -243,9 +232,18 @@ A page frame wraps its page in `AtlasNavigableFrame(entry: entry, builder:
 navigation the atlas does not frame is reported inside the phone instead of
 being dropped. The nested router also mounts every other page frame, so a
 control that walks the flow keeps the reviewer inside the phone:
-`AtlasLink.open(context, '<manifest id>')` pushes that entry's path and
+`AtlasLink.open(context, '<manifest id>')` pushes that entry's path
+(supply `pathParameters` for entries such as `/wallet/:walletId`) and
 `AtlasLink.back(context)` pops it. The fallback page keeps a `Back` button when
 the pushed route has one beneath it.
+
+The viewer around the phone follows the page: the frame reports its location
+through `AtlasPhoneLocation` (`lib/frames/atlas_location.dart`), and the flow
+rail, the entry list and the pane caption move to the manifest entry that
+`atlasEntryAt(location)` resolves to (`lib/viewer/atlas_location_match.dart`),
+so walking a flow never leaves the left column on the entry it started from. The
+page stays mounted, so `Back` still pops the phone's own stack; picking an entry
+in the list mounts that entry fresh instead.
 `test/atlas_frames_test.dart` checks that every framed id is a manifest route
 with a path, that its page renders at 390x844, that the nested router starts at
 the manifest path, and that the framed controls move it to the path their
@@ -254,17 +252,12 @@ manifest id names.
 Entries missing from that map render the placeholder card, which repeats the
 manifest record and the sentence stored in
 `AtlasPlaceholderCard.pendingCopy`
-(`packages/atlas/lib/viewer/atlas_entry_cards.dart`). On the web build the card
-adds `AtlasPlaceholderCard.desktopHintCopy`, the line pointing at
-`make atlas-run`. An entry whose `status` is `excluded` never uses the
+(`packages/atlas/lib/viewer/atlas_entry_cards.dart`). A frame that only the
+desktop tier can attach is listed in
+`lib/frames/atlas_desktop_only_frames.dart`, and only those ids add
+`AtlasPlaceholderCard.desktopHintCopy`, the line pointing at `make atlas-run`. An entry whose `status` is `excluded` never uses the
 placeholder: it renders `AtlasExcludedCard` with its `note` and the error
 colour, because an exclusion is a decision with a reason.
 
-Today one entry has a desktop frame (`home-wallet`,
-`OverviewHomeScreen`); five have a page frame that both tiers render
-(`start-app-unlock`, `start-splash`, `settings-hub`, `backup-options` and
-`send-payment`, the review step of the send flow); every other entry is a
-placeholder or excluded entry with its manifest note. A page frame links to
-the manifest ids its real screen opens, so a target without a frame still
-shows its path in the fallback instead of leaving the tap without an effect.
+The framed entries are the ids `atlas_pages.dart` registers, plus the feature-backed frames in `atlas_frames_io.dart` on the desktop tier; those two maps are the list, so this file does not repeat it. Wallet home links to Send, Settings, the Bitcoin receive entry, each fixture wallet's detail location and Swap. Destinations without frames show their manifest path and a Back button; they do not pretend to execute a real wallet flow.
 

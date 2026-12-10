@@ -1,12 +1,11 @@
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swap_feature/swap_feature.dart' show HomeSwapNotice;
 
 import '../../domain/overview_catalogue.dart';
 import '../../presentation/overview_home_controller.dart';
 import '../../presentation/overview_home_state.dart';
-import '../widgets/home_warning_carousel.dart' show HomeWarningDestination;
 import '../widgets/home_warnings.dart';
-import '../widgets/wallet_home_top_section.dart';
 import '../widgets/wallet_picker.dart';
 import 'overview_home.dart';
 

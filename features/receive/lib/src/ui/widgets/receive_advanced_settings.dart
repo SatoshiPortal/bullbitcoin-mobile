@@ -4,7 +4,7 @@ import 'package:receive/receive.dart';
 import 'package:label_editor/label_editor.dart';
 import 'package:primitives/primitives.dart' show StringFormatting;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
-import 'package:receive/src/ui/screens/receive_qr_screen.dart';
+import 'package:receive/src/ui/widgets/receive_address_verification.dart';
 import 'package:receive/src/ui/widgets/receive_payjoin_toggle_button.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

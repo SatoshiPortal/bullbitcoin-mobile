@@ -53,7 +53,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<ReceiveBloc>.value(
           value: bloc,
-          child: const Scaffold(body: ReceiveLnFeesDetails()),
+          child: const Scaffold(body: ReceiveFeesContainer()),
         ),
       ),
     );

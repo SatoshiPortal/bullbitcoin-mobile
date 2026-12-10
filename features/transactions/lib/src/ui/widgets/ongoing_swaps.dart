@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
-import 'package:transactions/src/ui/widgets/tx_list_item.dart';
+import 'package:transactions/src/ui/widgets/transaction_history_entry.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -77,7 +77,7 @@ class OngoingSwapsWidget extends StatelessWidget {
             key: ValueKey((tx.swap?.id, tx.orderSwap?.localId, tx.txId)),
             crossAxisAlignment: .start,
             children: [
-              TransactionListItem.transaction(
+              TransactionHistoryEntry(
                 tx,
                 onDetailsClosed: onDetailsClosed,
                 walletScoped: walletScoped,

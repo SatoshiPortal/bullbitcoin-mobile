@@ -1,6 +1,7 @@
 import 'package:swap_feature/testing.dart';
 import 'package:address_view/address_view.dart';
 import 'package:labels/labels.dart';
+import 'package:bull_ui/pages.dart' show ReceiveAmountView;
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, bullUiLocalizationsDelegate;
@@ -216,7 +217,7 @@ void main() {
         await tester.pump();
         expect(errors, isEmpty);
         final button = find.descendant(
-          of: find.byType(ReceiveAmountContinueButton),
+          of: find.byType(ReceiveAmountView),
           matching: find.byType(BullButton),
         );
         expect(tester.widget<BullButton>(button).disabled, isTrue);

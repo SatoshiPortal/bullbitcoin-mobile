@@ -1,4 +1,5 @@
 import 'package:preferences/preferences.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:settings/src/ui/widgets/amount_input_mode_setting.dart';
 import 'package:settings/src/l10n.dart';
 
@@ -102,26 +103,15 @@ class AppSettingsScreen extends StatelessWidget {
         context,
         message: context.loc.settingsDevModeSpRevokeFailed,
       ),
-      child: Scaffold(
-        appBar: AppBar(title: Text(context.loc.settingsAppSettingsTitle)),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  for (final item in items.inSection(
-                    SettingsItemSection.app,
-                  )) ...[
-                    item.buildTile(context, trailing: namedTrailingFor(item)),
-                    if (item.id == SettingsItemId.currency)
-                      const AmountInputModeSetting(),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
+      child: SettingsListView(
+        title: context.loc.settingsAppSettingsTitle,
+        rows: [
+          for (final item in items.inSection(SettingsItemSection.app)) ...[
+            item.buildTile(context, trailing: namedTrailingFor(item)),
+            if (item.id == SettingsItemId.currency)
+              const AmountInputModeSetting(),
+          ],
+        ],
       ),
     );
   }

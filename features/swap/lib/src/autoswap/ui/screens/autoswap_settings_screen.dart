@@ -1,3 +1,4 @@
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:bull_ui/app_theme.dart';
 import 'package:swap_feature/src/swap_l10n.dart';
@@ -8,14 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullKeyboardActions,
         BullDropdown,
-        BullFadingLinearProgress,
-        BullInfoCard,
         BullInputText,
         BullPickerItem,
         BullShapesX,
-        BullSwitch,
         BullText,
         Gap,
         BullTypographyX;
@@ -42,111 +39,24 @@ class _AutoSwapSettingsScreenState extends State<AutoSwapSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.swapCopyForLocale.autoswapSettingsTitle),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child:
-              BlocSelector<AutoSwapSettingsCubit, AutoSwapSettingsState, bool>(
-                selector: (state) => state.loading,
-                builder: (context, loading) => BullFadingLinearProgress(
-                  height: 3,
-                  trigger: loading,
-                  backgroundColor: context.appColors.surface,
-                  foregroundColor: context.appColors.primary,
-                ),
-              ),
-        ),
-      ),
-      body: SafeArea(
-        child: BullKeyboardActions(
-          doneText: context.swapCopyForLocale.doneButton,
-          disableScroll: true,
-          child: BlocBuilder<AutoSwapSettingsCubit, AutoSwapSettingsState>(
-            builder: (context, state) {
-              final enabled = state.enabledToggle;
-
-              return SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: state.loading
-                      ? const SizedBox.shrink()
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Gap(16),
-                            _EnabledToggle(),
-                            if (state.failure case final failure?) ...[
-                              const Gap(16),
-                              BullInfoCard(
-                                description: failure.toTranslated(context),
-                                tagColor: context.appColors.error,
-                                bgColor: context.appColors.errorContainer,
-                              ),
-                            ],
-                            if (enabled) ...[
-                              const Gap(16),
-                              _AmountThresholdField(focusNode: _amountNode),
-                              const Gap(16),
-                              _TriggerBalanceField(focusNode: _triggerNode),
-                              const Gap(16),
-                              _FeeThresholdField(focusNode: _feeNode),
-                              const Gap(16),
-                              _WalletSelectionDropdown(),
-                            ],
-                          ],
-                        ),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EnabledToggle extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final enabled = context.select(
-      (AutoSwapSettingsCubit cubit) => cubit.state.enabledToggle,
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            ExcludeSemantics(
-              child: BullText(
-                context.swapCopyForLocale.autoswapEnableToggleLabel,
-                style: context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(color: context.appColors.text),
-              ),
-            ),
-            BullSwitch(
-              value: enabled,
-              semanticLabel:
-                  context.swapCopyForLocale.autoswapEnableToggleLabel,
-              onChanged: (value) {
-                context.read<AutoSwapSettingsCubit>().onEnabledToggleChanged(
-                  value,
-                );
-                // Auto-save when toggle changes
-                if (value) {
-                  context.read<AutoSwapSettingsCubit>().updateSettings();
-                }
-              },
-            ),
-          ],
-        ),
-      ],
+    final state = context.watch<AutoSwapSettingsCubit>().state;
+    final cubit = context.read<AutoSwapSettingsCubit>();
+    final copy = context.swapCopyForLocale;
+    return AutoSwapSettingsView(
+      title: copy.autoswapSettingsTitle,
+      doneLabel: copy.doneButton,
+      loading: state.loading,
+      enabled: state.enabledToggle,
+      enabledLabel: copy.autoswapEnableToggleLabel,
+      onEnabledChanged: (value) {
+        cubit.onEnabledToggleChanged(value);
+        if (value) cubit.updateSettings();
+      },
+      error: state.failure?.toTranslated(context),
+      targetBalance: _AmountThresholdField(focusNode: _amountNode),
+      triggerBalance: _TriggerBalanceField(focusNode: _triggerNode),
+      maximumFee: _FeeThresholdField(focusNode: _feeNode),
+      wallet: _WalletSelectionDropdown(),
     );
   }
 }

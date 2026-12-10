@@ -196,6 +196,7 @@ void main() {
         label: 'Note',
         value: 'Coffee',
         isButton: true,
+        isFocusable: true,
         hasTapAction: true,
       ),
     );

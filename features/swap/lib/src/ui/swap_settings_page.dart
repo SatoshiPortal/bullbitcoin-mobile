@@ -1,3 +1,4 @@
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:swaps/swaps.dart'
     show SwapRouteOverride, SwapServer, SwapsBoltzRejectedFailure;
@@ -14,6 +15,11 @@ class SwapSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<SwapSettingsCubit>().state;
+    final cubit = context.read<SwapSettingsCubit>();
+    final canEdit = state.loaded && !state.saving;
+    final copy = context.swapCopyForLocale;
+
     return BlocListener<SwapSettingsCubit, SwapSettingsState>(
       listenWhen: (previous, current) =>
           current.failure != null && previous.failure != current.failure,
@@ -22,135 +28,37 @@ class SwapSettingsPage extends StatelessWidget {
           BullSnackBar.show(context, message: failure.toTranslated(context));
         }
       },
-      child: BullScaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              BullTopBar(
-                title: context.swapCopyForLocale.swapSettingsTitle,
-                onBack: () => context.pop(),
-              ),
-              const Expanded(child: _SwapSettingsBody()),
-            ],
-          ),
-        ),
+      child: SwapSettingsView(
+        title: copy.swapSettingsTitle,
+        onBack: () => context.pop(),
+        fallbackLabel: copy.swapSettingsExchangeFallbackLabel,
+        fallbackDescription: copy.swapSettingsExchangeFallbackDescription,
+        fallbackEnabled: state.exchangeFallbackEnabled,
+        onFallbackChanged: canEdit ? cubit.setExchangeFallbackEnabled : null,
+        server: state.canEditSwapServer
+            ? (
+                title: copy.swapServerTitle,
+                host: state.isDefaultSwapServer
+                    ? copy.swapServerDefault
+                    : state.swapServer.host,
+                onEdit: canEdit ? () => _SwapServerEditor.show(context) : null,
+                test: _SwapServerTest(
+                  key: ValueKey(state.swapServer),
+                  server: state.swapServer,
+                ),
+              )
+            : null,
+        routeOverride: state.loaded && state.devModeEnabled
+            ? (
+                title: copy.swapSettingsRouteOverrideTitle,
+                selector: _RouteOverrideSelector(
+                  key: ValueKey((state.routeOverride, state.failure)),
+                  value: state.routeOverride,
+                  onSelected: cubit.setRouteOverride,
+                ),
+              )
+            : null,
       ),
-    );
-  }
-}
-
-class _SwapSettingsBody extends StatelessWidget {
-  const _SwapSettingsBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<SwapSettingsCubit>().state;
-    final cubit = context.read<SwapSettingsCubit>();
-    final canEdit = state.loaded && !state.saving;
-    final copy = context.swapCopyForLocale;
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: ExcludeSemantics(
-                child: BullText(
-                  copy.swapSettingsExchangeFallbackLabel,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.text,
-                ),
-              ),
-            ),
-            MergeSemantics(
-              child: Semantics(
-                label: copy.swapSettingsExchangeFallbackLabel,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: 48,
-                    minWidth: 48,
-                  ),
-                  child: BullSwitch(
-                    value: state.exchangeFallbackEnabled,
-                    onChanged: canEdit
-                        ? cubit.setExchangeFallbackEnabled
-                        : null,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const Gap(8),
-        BullText(
-          copy.swapSettingsExchangeFallbackDescription,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.textMuted,
-        ),
-        const Gap(24),
-        if (state.canEditSwapServer)
-          BullBorderedTile(
-            onTap: canEdit ? () => _SwapServerEditor.show(context) : null,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      BullText(
-                        copy.swapServerTitle,
-                        style: context.bullType.body.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                        color: context.bull.text,
-                      ),
-                      const Gap(2),
-                      BullText(
-                        state.isDefaultSwapServer
-                            ? copy.swapServerDefault
-                            : state.swapServer.host,
-                        style: context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                        ),
-                        color: context.bull.textMuted,
-                      ),
-                    ],
-                  ),
-                ),
-                BullIcon(
-                  BullIcons.chevronRight,
-                  color: context.bull.textMuted,
-                  size: 22,
-                ),
-              ],
-            ),
-          ),
-        if (state.canEditSwapServer) ...[
-          const Gap(12),
-          _SwapServerTest(
-            key: ValueKey(state.swapServer),
-            server: state.swapServer,
-          ),
-        ],
-        if (state.loaded && state.devModeEnabled) ...[
-          const Gap(32),
-          BullText(
-            copy.swapSettingsRouteOverrideTitle,
-            style: context.bullType.label,
-            color: context.bull.text,
-          ),
-          const Gap(12),
-          _RouteOverrideSelector(
-            key: ValueKey((state.routeOverride, state.failure)),
-            value: state.routeOverride,
-            onSelected: cubit.setRouteOverride,
-          ),
-        ],
-      ],
     );
   }
 }

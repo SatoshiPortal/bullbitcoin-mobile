@@ -1,5 +1,5 @@
 import 'package:receive/receive.dart' show PayjoinDisclaimerDialog;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:settings/src/l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
@@ -10,14 +10,7 @@ import '../../settings_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinAction;
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullText,
-        BullBorderedTile,
-        BullSwitch,
-        Gap,
-        BullSnackBar,
-        BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:go_router/go_router.dart';
 
 /// Payjoin settings: one switch per action, payments with other users
@@ -62,41 +55,21 @@ class _PayjoinSettingsScreenState extends State<PayjoinSettingsScreen> {
     if (mounted) setState(() => _updating = false);
   }
 
-  Widget _switchRow(String label, PayjoinAction action) {
+  PayjoinSwitchData _switchData(String label, PayjoinAction action) {
     final isEnabled = context.select(
       (SettingsCubit cubit) => cubit.state.isPayjoinEnabled(action),
     );
     final isLoaded = context.select(
       (SettingsCubit cubit) => cubit.state.payjoinPolicy != null,
     );
-    // One semantics node: the caption names the switch and its state follows, instead of a caption announced beside an unnamed switch.
-    return MergeSemantics(
-      child: Row(
-        children: [
-          Expanded(
-            child: BullText(
-              label,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          BullSwitch(
-            value: isEnabled,
-            onChanged: _updating || !isLoaded
-                ? null
-                : (enabled) => _setPayjoinEnabled(action, enabled),
-          ),
-        ],
-      ),
+    return (
+      label: label,
+      enabled: isEnabled,
+      onChanged: _updating || !isLoaded
+          ? null
+          : (enabled) => _setPayjoinEnabled(action, enabled),
     );
   }
-
-  Widget _sectionTitle(String title) => BullText(
-    title,
-    style: context.bullType.label,
-    color: context.appColors.secondary,
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -104,79 +77,27 @@ class _PayjoinSettingsScreenState extends State<PayjoinSettingsScreen> {
       (SettingsCubit cubit) => cubit.state.isAnyPayjoinEnabled,
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(context.loc.settingsPayjoinTitle)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _sectionTitle(context.loc.settingsPayjoinUsersSection),
-              const Gap(8),
-              _switchRow(
-                context.loc.settingsPayjoinSendLabel,
-                PayjoinAction.send,
-              ),
-              _switchRow(
-                context.loc.settingsPayjoinReceiveLabel,
-                PayjoinAction.receive,
-              ),
-              const Gap(24),
-              _sectionTitle(context.loc.settingsPayjoinExchangeSection),
-              const Gap(8),
-              _switchRow(
-                context.loc.settingsPayjoinBuyLabel,
-                PayjoinAction.buy,
-              ),
-              _switchRow(
-                context.loc.settingsPayjoinSellLabel,
-                PayjoinAction.sell,
-              ),
-              const Gap(24),
-              BullBorderedTile(
-                onTap: () async {
-                  await PayjoinDisclaimerDialog.show(context);
-                },
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: BullText(
-                        context.loc.settingsPayjoinDisclaimerRowLabel,
-                        style: context.bullType.body.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-              ),
-              if (isAnyEnabled) ...[
-                const Gap(16),
-                BullBorderedTile(
-                  onTap: () => context.pushNamed(
-                    SettingsRoute.payjoinAdvancedSettings.name,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: BullText(
-                          context.loc.settingsPayjoinAdvancedTitle,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
+    final loc = context.loc;
+    return PayjoinSettingsView(
+      title: loc.settingsPayjoinTitle,
+      usersTitle: loc.settingsPayjoinUsersSection,
+      exchangeTitle: loc.settingsPayjoinExchangeSection,
+      users: [
+        _switchData(loc.settingsPayjoinSendLabel, PayjoinAction.send),
+        _switchData(loc.settingsPayjoinReceiveLabel, PayjoinAction.receive),
+      ],
+      exchange: [
+        _switchData(loc.settingsPayjoinBuyLabel, PayjoinAction.buy),
+        _switchData(loc.settingsPayjoinSellLabel, PayjoinAction.sell),
+      ],
+      disclaimerLabel: loc.settingsPayjoinDisclaimerRowLabel,
+      onDisclaimer: () async {
+        await PayjoinDisclaimerDialog.show(context);
+      },
+      advancedLabel: loc.settingsPayjoinAdvancedTitle,
+      onAdvanced: isAnyEnabled
+          ? () => context.pushNamed(SettingsRoute.payjoinAdvancedSettings.name)
+          : null,
     );
   }
 }

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bull_ui/pages.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
@@ -7,7 +10,6 @@ import 'package:sync/sync.dart' show WalletKey;
 import '../../domain/overview_detail_controller.dart';
 import '../../presentation/overview_home_state.dart';
 import '../widgets/overview_wallet_buttons.dart';
-import 'overview_wallet_detail.dart';
 
 typedef OverviewDetailSlot = Widget Function(
   BuildContext,
@@ -73,54 +75,60 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
             : wallet.isDefault
             ? (liquid ? defaultLiquidLabel : defaultBitcoinLabel)
             : wallet.label ?? wallet.origin;
-        return OverviewWalletDetail(
-          walletId: controller.walletId,
-          walletName: name,
+        return WalletDetailView(
+          wallet: (
+            name: name,
+            balanceSat: wallet?.balanceSat?.toInt(),
+            // A syncing wallet has no readable balance yet: loading, not failed.
+            isLoading:
+                wallet == null ||
+                (wallet.balanceSat == null && _isSyncing(wallet, state)),
+            isLiquid: liquid,
+            watchOnly: wallet?.signer == WalletSigner.none,
+          ),
           settings: settings,
-          // A syncing wallet has no readable balance yet: loading, not failed.
-          isLoading:
-              wallet == null ||
-              (wallet.balanceSat == null && _isSyncing(wallet, state)),
           unavailableMessage: unavailableMessage,
-          hasBalance: wallet?.balanceSat != null,
-          isLiquid: liquid,
-          scopeWalletHistory: scopeWalletHistory,
-          refreshPrice: refreshPrice,
-          refreshWalletHistory: refreshWalletHistory,
+          scopeHistory: (child) =>
+              scopeWalletHistory(controller.walletId, child),
+          onRefresh: (context) async {
+            unawaited(refreshPrice(context));
+            await refreshWalletHistory(context);
+          },
           balanceCard: (context) => wallet == null
               ? const SizedBox.shrink()
               : balanceCard(context, wallet),
           consolidation: (context) => wallet == null
               ? const SizedBox.shrink()
               : consolidation(context, wallet),
-          coinsEntry: (context) => wallet == null
+          coinsEntry: (context) => wallet == null || liquid
               ? const SizedBox.shrink()
               : coinsEntry(context, wallet),
           liquidDisclosure: (context) => wallet == null
               ? const SizedBox.shrink()
-              : liquidDisclosure(context, wallet),
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: liquidDisclosure(context, wallet),
+                ),
           history: (context) => wallet == null
               ? const SliverToBoxAdapter()
               : history(context, wallet),
-          bottomActions: wallet == null
-              ? const SizedBox.shrink()
-              : OverviewWalletButtons.wallet(
-                  target: (
+          receiveLabel: receiveLabel,
+          sendLabel: sendLabel,
+          onReceive: wallet == null
+              ? null
+              : () {
+                  if (!context.mounted || !wallet.isCurrent) return;
+                  onReceive((
                     key: wallet.key,
                     scriptType: wallet.scriptType,
                     signsLocally: wallet.signer == WalletSigner.local,
-                  ),
-                  watchOnly: wallet.signer == WalletSigner.none,
-                  receiveLabel: receiveLabel,
-                  sendLabel: sendLabel,
-                  onReceive: (target) {
-                    if (target != null) onReceive(target);
-                  },
-                  onSend: (key) {
-                    if (key != null) onSend(key);
-                  },
-                  isCurrent: () => wallet.isCurrent,
-                ),
+                  ));
+                },
+          onSend: wallet == null || wallet.signer == WalletSigner.none
+              ? null
+              : () {
+                  if (context.mounted && wallet.isCurrent) onSend(wallet.key);
+                },
         );
       },
     ),

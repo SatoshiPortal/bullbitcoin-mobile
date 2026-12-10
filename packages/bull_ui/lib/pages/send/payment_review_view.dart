@@ -159,6 +159,7 @@ class PaymentReviewView extends StatelessWidget {
                         Semantics(
                           button: true,
                           enabled: onNote != null,
+                          focusable: onNote != null,
                           label: noteLabel,
                           value: note,
                           excludeSemantics: true,

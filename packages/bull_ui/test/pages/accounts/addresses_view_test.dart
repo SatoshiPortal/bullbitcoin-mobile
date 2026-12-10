@@ -1,0 +1,64 @@
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets(
+    'address tabs announce selection and render caller rows and errors',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      String selected = 'Receive';
+      await tester.pumpWidget(
+        wrapWithTheme(
+          StatefulBuilder(
+            builder: (_, setState) => AddressesView(
+              title: 'Addresses',
+              receiveLabel: 'Receive',
+              changeLabel: 'Change',
+              selectedTab: selected,
+              onTabSelected: (tab) => setState(() => selected = tab),
+              emptyMessage: 'No addresses found',
+              errorMessage: selected == 'Receive'
+                  ? 'Could not load more addresses'
+                  : null,
+              loading: false,
+              scrollController: scroll,
+              itemCount: selected == 'Receive' ? 1 : 0,
+              itemBuilder: (_, _) => const AddressCardView(
+                usageLabel: 'Used',
+                indexLabel: 'Index: 0',
+                balanceLabel: 'Balance: ',
+                address: Text('Demo address'),
+                balance: Text('1,000 sats'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final receive = find.bySemanticsLabel('Receive');
+      final change = find.bySemanticsLabel('Change');
+      expect(
+        tester.getSemantics(receive),
+        isSemantics(label: 'Receive', isButton: true, isSelected: true),
+      );
+      expect(find.text('Demo address'), findsOneWidget);
+      expect(find.text('1,000 sats'), findsOneWidget);
+      expect(find.text('Could not load more addresses'), findsOneWidget);
+      await tester.tap(change);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(change),
+        isSemantics(label: 'Change', isButton: true, isSelected: true),
+      );
+      expect(find.text('Demo address'), findsNothing);
+      expect(find.text('No addresses found'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      semantics.dispose();
+    },
+  );
+}

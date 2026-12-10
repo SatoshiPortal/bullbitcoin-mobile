@@ -1,0 +1,192 @@
+import 'package:bull_ui/bull_ui.dart';
+
+typedef CoinSelectionRowData = ({
+  ({String txId, int vout}) id,
+  String amount,
+  String? fiat,
+  String address,
+  String? addressType,
+  bool selected,
+  Widget? status,
+  Widget? labels,
+  VoidCallback onToggle,
+});
+
+typedef CoinSelectionCopy = ({
+  String title,
+  String close,
+  String requested,
+  String insufficient,
+  String address,
+  String type,
+  String done,
+});
+
+/// Presents a selection controlled by the calling feature.
+class CoinSelectionView extends StatelessWidget {
+  final String total;
+  final String? totalFiat;
+  final List<CoinSelectionRowData> coins;
+  final CoinSelectionCopy copy;
+  final VoidCallback? onDone;
+  final VoidCallback onClose;
+  final bool showInsufficient;
+
+  /// Renders the displayed address, including any accessible actions it offers.
+  final Widget Function(String address, TextStyle style, Color color)
+  addressBuilder;
+
+  const CoinSelectionView({
+    super.key,
+    required this.total,
+    required this.totalFiat,
+    required this.coins,
+    required this.copy,
+    required this.onDone,
+    required this.onClose,
+    required this.addressBuilder,
+    required this.showInsufficient,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final totalFiat = this.totalFiat;
+    final type = context.bullType;
+    final colors = context.bull;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              const SizedBox(width: 48),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: BullText(
+                    copy.title,
+                    textAlign: TextAlign.center,
+                    style: type.subtitle.copyWith(color: colors.secondary),
+                  ),
+                ),
+              ),
+              BullInlineIconButton(
+                tooltip: copy.close,
+                icon: const BullIcon(BullIcons.close),
+                onPressed: onClose,
+              ),
+            ],
+          ),
+          const Gap(32),
+          BullText(
+            total,
+            style: type.headline.copyWith(color: colors.secondary),
+          ),
+          if (totalFiat != null) ...[
+            const Gap(4),
+            BullText(
+              '~$totalFiat',
+              style: type.body.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
+          const Gap(8),
+          BullText(
+            copy.requested,
+            style: type.label.copyWith(color: colors.onSurfaceVariant),
+          ),
+          if (showInsufficient) ...[
+            const Gap(8),
+            BullText(
+              copy.insufficient,
+              style: type.label.copyWith(color: colors.error),
+            ),
+          ],
+          const Gap(24),
+          ListView.separated(
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: coins.length,
+            shrinkWrap: true,
+            separatorBuilder: (_, _) => const Gap(24),
+            itemBuilder: (_, index) {
+              final coin = coins[index];
+              final amount = coin.amount;
+              final fiat = coin.fiat;
+              final status = coin.status;
+              final addressType = coin.addressType;
+              final coinLabels = coin.labels;
+              return BullBorderedTile(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      key: ValueKey(coin.id),
+                      container: true,
+                      label: '$amount, ${coin.address}',
+                      checked: coin.selected,
+                      button: true,
+                      onTap: coin.onToggle,
+                      child: ExcludeSemantics(
+                        child: GestureDetector(
+                          onTap: coin.onToggle,
+                          behavior: HitTestBehavior.opaque,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                BullText(amount, style: type.headline),
+                                BullCheckbox(
+                                  checked: coin.selected,
+                                  onChanged: null,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (fiat != null)
+                      BullText(
+                        '~$fiat',
+                        style: type.caption.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    if (status != null) ...[const Gap(4), status],
+                    const Gap(12),
+                    Container(height: 1, color: colors.secondaryFixedDim),
+                    Row(
+                      children: [
+                        BullText(copy.address, style: type.caption),
+                        const Gap(4),
+                        Expanded(
+                          child: addressBuilder(
+                            coin.address,
+                            type.label,
+                            colors.onSurface,
+                          ),
+                        ),
+                        if (addressType != null) ...[
+                          const Gap(8),
+                          BullText(copy.type, style: type.caption),
+                          const Gap(4),
+                          BullText(addressType, style: type.label),
+                        ],
+                      ],
+                    ),
+                    if (coinLabels != null) ...[const Gap(8), coinLabels],
+                  ],
+                ),
+              );
+            },
+          ),
+          const Gap(24),
+          BullButton.secondary(label: copy.done, onPressed: onDone),
+          const Gap(24),
+        ],
+      ),
+    );
+  }
+}

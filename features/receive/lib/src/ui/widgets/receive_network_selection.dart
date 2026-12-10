@@ -5,7 +5,7 @@ import 'package:receive/src/domain/extensions/wallet_receive_extensions.dart';
 import 'package:receive/src/ui/receive_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSegmented;
+import 'package:bull_ui/pages.dart';
 
 class ReceiveNetworkSelection extends StatelessWidget {
   const ReceiveNetworkSelection({super.key, this.wallet, this.network});
@@ -23,25 +23,21 @@ class ReceiveNetworkSelection extends StatelessWidget {
             for (final type in ReceiveNetworkType.values)
               if (type.supportsNetwork(activeNetwork)) type,
         ];
-    if (availableNetworks.isEmpty) return const SizedBox.shrink();
     final defaultNetwork =
         wallet?.defaultReceiveNetwork ?? ReceiveNetworkType.bitcoin;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: BullSegmented(
-        items: {for (final type in availableNetworks) _label(context, type)},
-        initialValue: _label(context, defaultNetwork),
-        onSelected: (label) {
-          final type = availableNetworks.firstWhere(
-            (t) => _label(context, t) == label,
-          );
-          // Replace the receive page in place: `go` would rebuild the stack
-          // from this location alone and drop the hub under the receiver, so
-          // the next system back would leave the app instead of returning home.
-          context.replaceNamed(_route(type).name, extra: wallet);
-        },
-      ),
+    return ReceiveNetworkView(
+      labels: {for (final type in availableNetworks) _label(context, type)},
+      selectedLabel: _label(context, defaultNetwork),
+      onSelected: (label) {
+        final type = availableNetworks.firstWhere(
+          (t) => _label(context, t) == label,
+        );
+        // Replace the receive page in place: `go` would rebuild the stack
+        // from this location alone and drop the hub under the receiver, so
+        // the next system back would leave the app instead of returning home.
+        context.replaceNamed(_route(type).name, extra: wallet);
+      },
     );
   }
 

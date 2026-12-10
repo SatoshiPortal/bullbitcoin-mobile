@@ -6,6 +6,7 @@ import '../domain/network_failure.dart';
 import '../presentation/network_failure_l10n.dart';
 import '../status_session.dart';
 
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show Err, Ok, Result;
 import 'package:bull_ui/bull_ui.dart'
@@ -44,21 +45,10 @@ class _ServiceStatusPageState extends State<ServiceStatusPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.statusCheckTitle),
-        actions: [
-          IconButton(
-            tooltip: context.loc.statusCheckRefresh,
-            icon: const Icon(Icons.refresh),
-            style: IconButton.styleFrom(
-              fixedSize: const Size.square(48),
-              visualDensity: VisualDensity.standard,
-            ),
-            onPressed: () => _refreshIndicatorKey.currentState?.show(),
-          ),
-        ],
-      ),
+    return NetworkSettingsView(
+      title: context.loc.statusCheckTitle,
+      refreshLabel: context.loc.statusCheckRefresh,
+      onRefresh: () => _refreshIndicatorKey.currentState?.show(),
       body: StreamBuilder<Result<StatusSnapshot, NetworkFailure>>(
         stream: _updates,
         builder: (context, update) {
@@ -194,56 +184,21 @@ class _ServiceStatusItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            shape: .circle,
-            color: _getStatusColor(context),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: BullText(
-            label,
-            style: context.bullType.body,
-            color: context.bull.onSurface,
-          ),
-        ),
-        const SizedBox(width: 12),
-        BullText(
-          _getStatusText(context),
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.onSurfaceVariant,
-        ),
-      ],
+    final loc = context.loc;
+    return ServiceStatusRow(
+      label: label,
+      status: switch (service.status) {
+        ServiceStatus.online => loc.statusCheckOnline,
+        ServiceStatus.offline => loc.statusCheckOffline,
+        ServiceStatus.unknown => loc.statusCheckUnknown,
+        ServiceStatus.disabled => loc.statusCheckDisabled,
+      },
+      indicator: switch (service.status) {
+        ServiceStatus.online => ServiceIndicator.online,
+        ServiceStatus.offline => ServiceIndicator.offline,
+        ServiceStatus.unknown ||
+        ServiceStatus.disabled => ServiceIndicator.muted,
+      },
     );
-  }
-
-  Color _getStatusColor(BuildContext context) {
-    switch (service.status) {
-      case ServiceStatus.online:
-        return context.bull.success;
-      case ServiceStatus.offline:
-        return context.bull.error;
-      case ServiceStatus.unknown:
-      case ServiceStatus.disabled:
-        return context.bull.textMuted;
-    }
-  }
-
-  String _getStatusText(BuildContext context) {
-    switch (service.status) {
-      case ServiceStatus.online:
-        return context.loc.statusCheckOnline;
-      case ServiceStatus.offline:
-        return context.loc.statusCheckOffline;
-      case ServiceStatus.unknown:
-        return context.loc.statusCheckUnknown;
-      case ServiceStatus.disabled:
-        return context.loc.statusCheckDisabled;
-    }
   }
 }

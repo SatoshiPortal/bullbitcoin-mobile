@@ -1,3 +1,5 @@
+import 'package:bull_ui/pages.dart';
+
 import '../exchange_l10n.dart';
 import '../autobuy/autobuy_mount.dart';
 import '../funding/fund_exchange_router.dart';
@@ -11,13 +13,7 @@ import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullErrorState,
-        BullFadingLinearProgress,
-        BullInfoCard,
-        BullPullableBody,
-        Gap;
+    show BullErrorState, BullFadingLinearProgress, BullInfoCard;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -111,170 +107,66 @@ class ExchangeHomeScreen extends StatelessWidget {
     final autoBuy = summary.autoBuy;
     final isFundingRestricted = summary.isFundingRestricted;
 
-    return Stack(
-      children: [
-        BullPullableBody(
-          onRefresh: () async {
-            onHomeRefresh();
-            await refreshAccount();
-          },
-          slivers: [
-            PinnedHeaderSliver(
-              child: ExchangeHomeTopSection(
-                actions: quickActions(context),
-                balances: state.displayBalances,
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Column(
-                  children: [
-                    const Gap(12),
-                    // A refresh that fails leaves stale data on screen; say
-                    // so instead of letting it look current.
-                    if (getUserSummaryFailure != null) ...[
-                      BullInfoCard(
-                        description: failureMessage(
-                          context,
-                          getUserSummaryFailure,
-                        ),
-                        tagColor: context.appColors.error,
-                        bgColor: context.appColors.errorContainer,
-                        onTap: refreshAccount,
-                      ),
-                      const Gap(12),
-                    ],
-                    if (stopDcaFailure != null) ...[
-                      BullInfoCard(
-                        description: failureMessage(context, stopDcaFailure),
-                        tagColor: context.appColors.error,
-                        bgColor: context.appColors.errorContainer,
-                        onTap: stopDca,
-                      ),
-                      const Gap(12),
-                    ],
-                    if (!isFullyVerified) ...[
-                      ExchangeHomeKycCard(
-                        isKycLight: summary.isLightKycLevel,
-                        isKycLimited: summary.isLimitedKycLevel,
-                      ),
-                      const Gap(12),
-                    ],
-                    DcaListTile(
-                      hasDcaActive: dca.isActive,
-                      dca: dca,
-                      onActivate: onOpenDca,
-                      onDeactivate: stopDca,
-                    ),
-                    const Gap(12),
-                    ExchangeAutoBuyCard(
-                      exchange: exchange,
-                      isActive: autoBuy.isActive,
-                      isRestricted: isFundingRestricted,
-                      onStatusChanged: refreshAccount,
-                    ),
-                    const Gap(12),
-                    for (final card in homeCards) ...[card, const Gap(12)],
-                    AnnouncementBanner(announcements: announcements),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          bottomChild: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    iconData: Icons.arrow_downward,
-                    label: context.loc.exchangeHomeDepositButton,
-                    iconFirst: true,
-                    onPressed: () =>
-                        context.pushNamed(FundExchangeRoute.fundExchange.name),
-                  ),
-                ),
-                const Gap(4),
-                Expanded(
-                  child: BullButton.secondary(
-                    iconData: Icons.arrow_upward,
-                    label: context.loc.exchangeHomeWithdrawButton,
-                    iconFirst: true,
-                    onPressed: onWithdraw,
-                  ),
-                ),
-              ],
-            ),
+    return ExchangeDashboardView(
+      depositButton: context.loc.exchangeHomeDepositButton,
+      withdrawButton: context.loc.exchangeHomeWithdrawButton,
+      settingsScreenTitle: context.loc.settingsScreenTitle,
+      onRefresh: () async {
+        onHomeRefresh();
+        await refreshAccount();
+      },
+      onDeposit: () => context.pushNamed(FundExchangeRoute.fundExchange.name),
+      onWithdraw: onWithdraw,
+      onExit: onExit,
+      onOpenSettings: onOpenSettings,
+      top: ExchangeHomeTopSection(
+        actions: quickActions(context),
+        balances: state.displayBalances,
+      ),
+      chartVisible: BitcoinPriceFeature.watchChartVisible,
+      onHideChart: BitcoinPriceFeature.hideChart,
+      brand: Image.asset(brandAsset, width: 40, height: 40),
+      settingsIcon: Image.asset(
+        settingsAsset,
+        width: 32,
+        height: 32,
+        color: context.appColors.onPrimary,
+      ),
+      cards: [
+        if (getUserSummaryFailure != null)
+          BullInfoCard(
+            description: failureMessage(context, getUserSummaryFailure),
+            tagColor: context.appColors.error,
+            bgColor: context.appColors.errorContainer,
+            onTap: refreshAccount,
           ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: Builder(
-            builder: (context) {
-              final showChart = BitcoinPriceFeature.watchChartVisible(context);
-
-              return AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                centerTitle: true,
-                title: showChart
-                    ? null
-                    : Image.asset(brandAsset, width: 40, height: 40),
-                leading: Padding(
-                  // 48 dp targets keep the back arrow where it was at 16.
-                  padding: EdgeInsets.only(left: showChart ? 16.0 : 4.0),
-                  child: showChart
-                      ? IconButton(
-                          tooltip: MaterialLocalizations.of(context)
-                              .backButtonTooltip,
-                          icon: Icon(
-                            Icons.arrow_back,
-                            color: context.appColors.onPrimary,
-                            size: 24,
-                          ),
-                          onPressed: () {
-                            BitcoinPriceFeature.hideChart(context);
-                          },
-                        )
-                      // Aligned, the button keeps its 48 dp target instead
-                      // of stretching over the whole leading slot.
-                      : Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: BackButton(
-                            color: context.appColors.onPrimary,
-                            onPressed: onExit,
-                          ),
-                        ),
-                ),
-                leadingWidth: 56,
-                actionsIconTheme: IconThemeData(
-                  color: context.appColors.onPrimary,
-                  size: 24,
-                ),
-                // 8 + the 48 dp settings target keep its icon 16 from the edge.
-                actionsPadding: const EdgeInsets.only(right: 8),
-                actions: showChart
-                    ? null
-                    : [
-                        IconButton(
-                          tooltip: context.loc.settingsScreenTitle,
-                          onPressed: onOpenSettings,
-                          icon: Image.asset(
-                            settingsAsset,
-                            width: 32,
-                            height: 32,
-                            color: context.appColors.onPrimary,
-                          ),
-                        ),
-                      ],
-              );
-            },
+        if (stopDcaFailure != null)
+          BullInfoCard(
+            description: failureMessage(context, stopDcaFailure),
+            tagColor: context.appColors.error,
+            bgColor: context.appColors.errorContainer,
+            onTap: stopDca,
           ),
+        if (!isFullyVerified)
+          ExchangeHomeKycCard(
+            isKycLight: summary.isLightKycLevel,
+            isKycLimited: summary.isLimitedKycLevel,
+          ),
+        DcaListTile(
+          hasDcaActive: dca.isActive,
+          dca: dca,
+          onActivate: onOpenDca,
+          onDeactivate: stopDca,
         ),
+        ExchangeAutoBuyCard(
+          exchange: exchange,
+          isActive: autoBuy.isActive,
+          isRestricted: isFundingRestricted,
+          onStatusChanged: refreshAccount,
+        ),
+        ...homeCards,
       ],
+      announcements: AnnouncementBanner(announcements: announcements),
     );
   }
 }

@@ -1,8 +1,8 @@
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/home_network_warnings.dart';
 import '../../domain/overview_load_failure.dart';
-import 'home_warning_carousel.dart';
 
 typedef HomeWarningsCopy = ({
   String bitcoinDown,

@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_location.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullUiLocalizations, bullUiLocalizationsDelegates, BullTypographyX;
@@ -21,37 +22,47 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A navigation the atlas cannot follow lands on [_UnframedLocation] rather
 /// than silently staying on the page, so a reviewer sees that the control went
-/// somewhere the atlas does not frame.
+/// somewhere the atlas does not frame. Either way the location is reported to
+/// the enclosing [AtlasPhoneLocation], so the viewer's rail and entry list
+/// follow the reviewer instead of staying on the entry they started from.
 class AtlasNavigableFrame extends StatefulWidget {
   const AtlasNavigableFrame({
     required this.entry,
     required this.builder,
+    this.initialPathParameters = const {},
     super.key,
   });
 
   /// The manifest entry the page is framed for.
   ///
-  /// Its [AtlasEntry.path] becomes the nested router's location, so the page
-  /// sees the path it has in the app.
+  /// Its [AtlasEntry.path] is the route pattern. A frame opened directly
+  /// uses [initialPathParameters]; a navigated frame uses the link's values.
   final AtlasEntry entry;
 
   /// Builds the page inside the nested route.
   final WidgetBuilder builder;
+
+  /// Fixture parameters for the entry point when this is not a linked frame.
+  final Map<String, String> initialPathParameters;
 
   @override
   State<AtlasNavigableFrame> createState() => _AtlasNavigableFrameState();
 }
 
 class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
-  late final String _location = _pathOf(widget.entry);
+  bool _ownsRouter = false;
+  String? _reportedLocation;
+  late final String _path = _pathOf(widget.entry);
   late final GoRouter _router = GoRouter(
-    initialLocation: _location,
+    initialLocation: widget.initialPathParameters.isEmpty
+        ? _path
+        : AtlasLink.locationOf(
+            widget.entry.id,
+            pathParameters: widget.initialPathParameters,
+          ),
     routes: [
-      GoRoute(
-        path: _location,
-        builder: (context, _) => widget.builder(context),
-      ),
-      ..._linkedRoutes(_location),
+      GoRoute(path: _path, builder: (context, _) => widget.builder(context)),
+      ..._linkedRoutes(_path),
     ],
     errorBuilder: (context, state) =>
         _UnframedLocation(location: state.uri.path),
@@ -69,7 +80,12 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
       final entry = atlasEntryById(id);
       final path = entry?.path;
       if (entry == null || path == null || path == current) continue;
-      routes.add(GoRoute(path: path, builder: (context, _) => build(entry)));
+      routes.add(
+        GoRoute(
+          path: path,
+          builder: (context, _) => _LinkedPage(child: build(entry)),
+        ),
+      );
     }
     return routes;
   }
@@ -87,12 +103,22 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
 
   @override
   void dispose() {
-    _router.dispose();
+    // A linked frame never creates a router of its own.
+    if (_ownsRouter) _router.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (context.dependOnInheritedWidgetOfExactType<_LinkedPage>() != null) {
+      return Builder(builder: widget.builder);
+    }
+    if (!_ownsRouter) {
+      _ownsRouter = true;
+      // The router is built lazily, so this is the first place it exists;
+      // subscribing here keeps a linked page from creating one of its own.
+      _router.routerDelegate.addListener(_reportLocation);
+    }
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: Theme.of(context),
@@ -102,6 +128,43 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
       routerConfig: _router,
     );
   }
+
+  /// Reports where the phone went, so the viewer can follow it.
+  ///
+  /// The router notifies before it rebuilds, so its current configuration still
+  /// describes the previous location; the report therefore reads the location
+  /// after the next frame instead of inside the notification, and the viewer
+  /// never rebuilds inside the navigation that triggered it.
+  void _reportLocation() {
+    final onLocation = AtlasPhoneLocation.maybeOnLocation(context);
+    if (onLocation == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final location = _currentLocation();
+      if (location == _reportedLocation) return;
+      _reportedLocation = location;
+      onLocation(location);
+    });
+  }
+
+  /// The path the phone is on.
+  ///
+  /// A pushed route stays above the match it came from, and the configuration's
+  /// own `uri` keeps describing that first match, so the last match is the page
+  /// a reviewer sees.
+  String _currentLocation() {
+    final matches = _router.routerDelegate.currentConfiguration.matches;
+    if (matches.isEmpty) return '/';
+    return matches.last.matchedLocation;
+  }
+}
+
+/// A page reached through a link already has the frame's scope and router.
+class _LinkedPage extends InheritedWidget {
+  const _LinkedPage({required super.child});
+
+  @override
+  bool updateShouldNotify(_LinkedPage oldWidget) => false;
 }
 
 /// What the frame shows when the page navigates outside the framed route.

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bull_ui/pages.dart';
 import 'package:bull_logs/generated/l10n/logs_localizations.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/domain/log_entry.dart';
@@ -59,39 +60,17 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
       );
     }
 
-    return ColoredBox(
-      color: context.bull.background,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    LogsLocalizations.of(context).logsViewerShowingCount(
-                      state.visibleEntries.length,
-                      state.entries.length,
-                    ),
-                    style: context.bullType.label
-                        .copyWith(fontWeight: FontWeight.w400)
-                        .copyWith(color: context.bull.textMuted),
-                  ),
-                ),
-                BullViewerActionButton(
-                  key: const ValueKey('logs-wrap-all'),
-                  onTap: () => setState(() => _expandAll = !_expandAll),
-                  icon: _expandAll ? Icons.compress : Icons.wrap_text,
-                  label: _expandAll
-                      ? LogsLocalizations.of(context).logsViewerCollapseAll
-                      : LogsLocalizations.of(context).logsViewerWrapAll,
-                ),
-              ],
-            ),
-            Expanded(child: _buildLogList(context, state)),
-          ],
-        ),
+    final loc = LogsLocalizations.of(context);
+    return LogsListView(
+      count: loc.logsViewerShowingCount(
+        state.visibleEntries.length,
+        state.entries.length,
       ),
+      expandAll: _expandAll,
+      wrapLabel: loc.logsViewerWrapAll,
+      collapseLabel: loc.logsViewerCollapseAll,
+      onToggleWrap: () => setState(() => _expandAll = !_expandAll),
+      list: _buildLogList(context, state),
     );
   }
 
@@ -313,7 +292,7 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
   String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
 }
 
-class _LogLine extends StatefulWidget {
+class _LogLine extends StatelessWidget {
   final LogEntry entry;
   final int index;
   final String query;
@@ -328,143 +307,20 @@ class _LogLine extends StatefulWidget {
   });
 
   @override
-  State<_LogLine> createState() => _LogLineState();
-}
+  Widget build(BuildContext context) => LogLineView(
+    text: entry.displayText,
+    index: index,
+    query: query,
+    expandAll: expandAll,
+    severityColor: _colorForSeverity(context, entry.severity),
+    expandHint: LogsLocalizations.of(context).logsViewerExpandHint,
+    collapseHint: LogsLocalizations.of(context).logsViewerCollapseHint,
+    onCopy: () => _copy(context),
+  );
 
-class _LogLineState extends State<_LogLine> {
-  late bool _expanded;
-
-  @override
-  void initState() {
-    super.initState();
-    _expanded = widget.expandAll;
-  }
-
-  @override
-  void didUpdateWidget(_LogLine oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.expandAll != widget.expandAll) {
-      _expanded = widget.expandAll;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _colorForSeverity(context, widget.entry.severity);
-    final text = Text.rich(
-      _highlightedText(context.bull.onSurface),
-      key: ValueKey('log-text-${widget.index}'),
-      maxLines: _expanded ? null : 1,
-      softWrap: _expanded,
-      style: context.bullType.caption.copyWith(
-        fontFamily: 'monospace',
-        color: context.bull.onSurface,
-      ),
-    );
-    final line = Semantics(
-      container: true,
-      button: true,
-      expanded: _expanded,
-      label: widget.entry.displayText,
-      hint: _expanded
-          ? LogsLocalizations.of(context).logsViewerCollapseHint
-          : LogsLocalizations.of(context).logsViewerExpandHint,
-      onTap: _toggleExpanded,
-      onLongPress: _copy,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          key: ValueKey('log-entry-${widget.index}'),
-          behavior: HitTestBehavior.opaque,
-          onTap: _toggleExpanded,
-          onLongPress: _copy,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: _expanded
-                  ? context.bull.surface
-                  : context.bull.transparent,
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: _expanded ? color : context.bull.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-              // The severity colour marks a dot, not the text: FINE green or
-              // CONFIG grey text was too faint to read on the light page.
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Container(
-                      key: ValueKey('log-severity-${widget.index}'),
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: color,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Collapsed lines scroll sideways at their natural width;
-                  // an expanded line wraps within the row.
-                  if (_expanded) Expanded(child: text) else text,
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (_expanded) return line;
-    return SingleChildScrollView(scrollDirection: Axis.horizontal, child: line);
-  }
-
-  TextSpan _highlightedText(Color color) {
-    final text = widget.entry.displayText;
-    final query = widget.query.trim();
-    if (query.isEmpty) return TextSpan(text: text);
-
-    final lowerText = text.toLowerCase();
-    final lowerQuery = query.toLowerCase();
-    final spans = <TextSpan>[];
-    var start = 0;
-    while (start < text.length) {
-      final match = lowerText.indexOf(lowerQuery, start);
-      if (match == -1) {
-        spans.add(TextSpan(text: text.substring(start)));
-        break;
-      }
-      if (match > start) {
-        spans.add(TextSpan(text: text.substring(start, match)));
-      }
-      spans.add(
-        TextSpan(
-          text: text.substring(match, match + query.length),
-          style: TextStyle(
-            color: context.bull.onPrimary,
-            backgroundColor: context.bull.primary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
-      start = match + query.length;
-    }
-    return TextSpan(
-      style: TextStyle(color: color),
-      children: spans,
-    );
-  }
-
-  void _toggleExpanded() => setState(() => _expanded = !_expanded);
-
-  Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: widget.entry.rawLine));
-    if (mounted) {
+  Future<void> _copy(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: entry.rawLine));
+    if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(LogsLocalizations.of(context).copiedToClipboardMessage),

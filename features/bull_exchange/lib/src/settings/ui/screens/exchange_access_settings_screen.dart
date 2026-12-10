@@ -1,3 +1,5 @@
+import 'package:bull_ui/pages.dart';
+
 import 'dart:async';
 
 import 'package:exchange/exchange.dart';
@@ -92,149 +94,59 @@ class ExchangeAccessSettingsScreen extends StatelessWidget {
       }
     }
 
-    return BullScaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            BullTopBar(
-              title: context.loc.exchangeAccessSettingsTitle,
-              onBack: onBack,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child:
-                    BlocConsumer<
-                      ExchangeAccessSettingsBloc,
-                      ExchangeAccessSettingsState
-                    >(
-                      listenWhen: (_, next) => next is AccessSettingsSucceeded,
-                      listener: (_, state) => _followUp(state),
-                      builder: (context, state) {
-                        final access = state.access;
-                        final busy = state is AccessSettingsWorking;
-                        final enabled = access.isEnabled;
-                        final signedIn = access.isSignedIn;
-                        final view = _viewOf(access);
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (view == _AccessView.controls &&
-                                (activationAllowed || signedIn)) ...[
-                              MergeSemantics(
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: BullText(
-                                        context.loc.exchangeAccessSettingsLabel,
-                                        style: context.bullType.body,
-                                      ),
-                                    ),
-                                    BullSwitch(
-                                      value: enabled,
-                                      onChanged:
-                                          busy ||
-                                              access is ExchangeAccessResolving
-                                          ? null
-                                          : (value) async {
-                                              if (value) {
-                                                bloc.add(
-                                                  const AccessSettingsEnableRequested(),
-                                                );
-                                              } else {
-                                                await confirmSignOut();
-                                              }
-                                            },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Gap(12),
-                              BullText(
-                                description,
-                                style: context.bullType.body,
-                              ),
-                              const Gap(12),
-                              BullText(
-                                enabled
-                                    ? context.loc.exchangeAccessSettingsOnHint
-                                    : context.loc.exchangeAccessSettingsOffHint,
-                                style: context.bullType.body,
-                              ),
-                            ],
-                            if (view == _AccessView.signOutIncomplete) ...[
-                              BullText(
-                                context.loc.exchangeAccessLogoutIncomplete,
-                                style: context.bullType.body,
-                              ),
-                              const Gap(16),
-                              BullButton.primary(
-                                label: context.loc.exchangeAccessRetryLogout,
-                                onPressed: busy
-                                    ? null
-                                    : () => bloc.add(
-                                        const AccessSettingsSignOutRequested(),
-                                      ),
-                              ),
-                            ],
-                            if (view == _AccessView.unreadable ||
-                                view == _AccessView.expiring) ...[
-                              BullText(
-                                view == _AccessView.expiring
-                                    ? context.loc.exchangeAccessExpiring
-                                    : context.loc.exchangeAccessUnreadable,
-                                style: context.bullType.body,
-                              ),
-                              const Gap(16),
-                              BullButton.primary(
-                                label: context.loc.exchangeTradingRetry,
-                                onPressed: busy
-                                    ? null
-                                    : () => bloc.add(
-                                        const AccessSettingsRetryRequested(),
-                                      ),
-                              ),
-                              const Gap(12),
-                              BullButton.secondary(
-                                label: context.loc.exchangeAccessReset,
-                                onPressed: busy ? null : confirmSignOut,
-                              ),
-                            ],
-                            if (state is AccessSettingsFailed) ...[
-                              const Gap(16),
-                              BullText(
-                                context.loc.settingsErrorSavingSetting,
-                                style: context.bullType.body,
-                              ),
-                            ],
-                            if (view == _AccessView.controls &&
-                                (signedIn ||
-                                    (activationAllowed && enabled))) ...[
-                              const Gap(24),
-                              BullButton.primary(
-                                label: signedIn
-                                    ? context.loc.settingsAccountSettingsTitle
-                                    : context.loc.exchangeAccessSignIn,
-                                onPressed: busy
-                                    ? null
-                                    : signedIn
-                                    ? onOpenAccount
-                                    : onAuthenticate,
-                              ),
-                            ],
-                            if (footer case final footer?) ...[
-                              const Gap(24),
-                              footer,
-                            ],
-                          ],
-                        );
-                      },
-                    ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return BlocConsumer<
+      ExchangeAccessSettingsBloc,
+      ExchangeAccessSettingsState
+    >(
+      listenWhen: (_, next) => next is AccessSettingsSucceeded,
+      listener: (_, state) => _followUp(state),
+      builder: (context, state) {
+        final access = state.access;
+        final busy = state is AccessSettingsWorking;
+        final view = _viewOf(access);
+        return ExchangeAccessView(
+          settingsTitle: context.loc.exchangeAccessSettingsTitle,
+          settingsLabel: context.loc.exchangeAccessSettingsLabel,
+          settingsOnHint: context.loc.exchangeAccessSettingsOnHint,
+          settingsOffHint: context.loc.exchangeAccessSettingsOffHint,
+          logoutIncomplete: context.loc.exchangeAccessLogoutIncomplete,
+          retryLogout: context.loc.exchangeAccessRetryLogout,
+          expiring: context.loc.exchangeAccessExpiring,
+          unreadable: context.loc.exchangeAccessUnreadable,
+          exchangeTradingRetry: context.loc.exchangeTradingRetry,
+          reset: context.loc.exchangeAccessReset,
+          settingsErrorSavingSetting: context.loc.settingsErrorSavingSetting,
+          settingsAccountSettingsTitle:
+              context.loc.settingsAccountSettingsTitle,
+          signIn: context.loc.exchangeAccessSignIn,
+          showControls: view == _AccessView.controls,
+          showIncomplete: view == _AccessView.signOutIncomplete,
+          showUnreadable: view == _AccessView.unreadable,
+          showExpiring: view == _AccessView.expiring,
+          showError: state is AccessSettingsFailed,
+          signedIn: access.isSignedIn,
+          enabled: access.isEnabled,
+          busy: busy,
+          activationAllowed: activationAllowed,
+          canChange: !busy && access is! ExchangeAccessResolving,
+          onBack: onBack,
+          onRetrySignOut: () =>
+              bloc.add(const AccessSettingsSignOutRequested()),
+          onRetry: () => bloc.add(const AccessSettingsRetryRequested()),
+          onReset: confirmSignOut,
+          onOpenAccount: onOpenAccount,
+          onAuthenticate: onAuthenticate,
+          onChanged: (value) async {
+            if (value) {
+              bloc.add(const AccessSettingsEnableRequested());
+            } else {
+              await confirmSignOut();
+            }
+          },
+          description: description,
+          footer: footer,
+        );
+      },
     );
   }
 }

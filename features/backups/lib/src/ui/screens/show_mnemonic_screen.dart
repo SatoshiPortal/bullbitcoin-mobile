@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:screen_privacy/screen_privacy.dart';
 import 'package:backups/src/backups_l10n.dart';
 import 'package:primitives/primitives.dart';
-import 'package:backups/src/domain/backup_wallet.dart';
 import 'package:backups/src/domain/test_wallet_backup_failure.dart';
 import 'package:backups/src/presentation/bloc/test_wallet_backup_bloc.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:backups/src/ui/app_bar_widget.dart';
 import 'package:backups/src/ui/screens/verify_mnemonic_screen.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:access/access.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,8 +73,7 @@ class _ShowMnemonicScreenState extends State<ShowMnemonicScreen>
                 : context.backupWalletName(wallet);
             final title = context.loc.testBackupWalletTitle(walletName);
 
-            return Scaffold(
-              backgroundColor: context.bull.background,
+            return PhysicalBackupView(
               appBar: PreferredSize(
                 preferredSize: const Size.fromHeight(kToolbarHeight),
                 child: AppBarWidget(title: title),
@@ -97,32 +96,13 @@ class _ShowMnemonicScreenState extends State<ShowMnemonicScreen>
                     ),
                   ),
                 },
-                _ => _body(context, wallet),
+                _ => _MnemonicDisplay(
+                  key: ValueKey(wallet.id),
+                  access: widget.access,
+                ),
               },
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _body(BuildContext context, BackupWallet wallet) => Column(
-    children: [
-      Expanded(
-        child: SingleChildScrollView(
-          child: _MnemonicDisplay(
-            key: ValueKey(wallet.id),
-            access: widget.access,
-          ),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Column(
-          children: [
-            BullButton.primary(
-              label: context.loc.testBackupNext,
-              onPressed: () {
+              nextLabel: wallet == null ? null : context.loc.testBackupNext,
+              onNext: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) => VerifyMnemonicScreen(
@@ -132,13 +112,12 @@ class _ShowMnemonicScreenState extends State<ShowMnemonicScreen>
                   ),
                 );
               },
-            ),
-            Gap(MediaQuery.sizeOf(context).height * 0.05),
-          ],
-        ),
-      ),
-    ],
-  );
+            );
+          },
+        );
+      },
+    );
+  }
 }
 
 /// Sealed secret display: `MnemonicView` reads the mnemonic inside itself and
@@ -237,190 +216,154 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
         .selectedWallet;
     final lastPhysicalBackup = selectedWallet?.latestPhysicalBackup;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          BullText(
-            context.loc.testBackupWriteDownPhrase,
-            textAlign: .center,
-            style: context.bullType.subtitle
-                .copyWith(fontWeight: FontWeight.w700)
-                .copyWith(fontWeight: .w600, color: context.bull.text),
-            maxLines: 2,
-          ),
-          const Gap(20),
-          BullText(
-            context.loc.testBackupStoreItSafe,
-            textAlign: .center,
-            style: context.bullType.caption.copyWith(
-              fontWeight: .w700,
-              color: context.bull.textMuted,
-              letterSpacing: 0,
+    return PhysicalBackupView.instructions(
+      heading: context.loc.testBackupWriteDownPhrase,
+      warning: context.loc.testBackupStoreItSafe,
+      lastTest: lastPhysicalBackup == null
+          ? null
+          : context.loc.testBackupLastBackupTest(
+              lastPhysicalBackup.toString().substring(0, 19),
             ),
-          ),
-          if (lastPhysicalBackup != null)
-            BullText(
-              context.loc.testBackupLastBackupTest(
-                lastPhysicalBackup.toString().substring(0, 19),
-              ),
-              textAlign: .center,
-              style: context.bullType.caption.copyWith(
-                fontWeight: .w700,
-                color: context.bull.textMuted,
-                letterSpacing: 0,
-              ),
-            ),
-          const Gap(32),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            // Keyed by wallet: a FutureBuilder handed a new future keeps the
-            // previous snapshot's data until it resolves, which would draw the
-            // previous wallet's words under the newly selected one.
-            child: FutureBuilder<Result<Secret, TestWalletBackupFailure>>(
-              key: ValueKey<String?>(_fingerprint),
-              future: _secret,
-              builder: (context, snapshot) {
-                // The future no longer throws — a failure comes back as an
-                // Err — but snapshot.hasError is still honoured so an
-                // unexpected throw degrades to the generic message.
-                switch (snapshot.data) {
-                  case Err(:final failure):
-                    return _DisplayError(failure: failure);
-                  case _ when snapshot.hasError:
-                    return const _DisplayError();
-                  default:
-                    break;
-                }
-                final secret = switch (snapshot.data) {
-                  Ok(:final value) => value,
-                  _ => null,
-                };
-                if (secret == null) {
-                  return BullFadingLinearProgress(
-                    trigger: true,
-                    foregroundColor: context.bull.primary,
-                  );
-                }
-                return Column(
+      // Keyed by wallet: a FutureBuilder handed a new future keeps the
+      // previous snapshot's data until it resolves, which would draw the
+      // previous wallet's words under the newly selected one.
+      sealedContent: FutureBuilder<Result<Secret, TestWalletBackupFailure>>(
+        key: ValueKey<String?>(_fingerprint),
+        future: _secret,
+        builder: (context, snapshot) {
+          // The future no longer throws — a failure comes back as an
+          // Err — but snapshot.hasError is still honoured so an
+          // unexpected throw degrades to the generic message.
+          switch (snapshot.data) {
+            case Err(:final failure):
+              return _DisplayError(failure: failure);
+            case _ when snapshot.hasError:
+              return const _DisplayError();
+            default:
+              break;
+          }
+          final secret = switch (snapshot.data) {
+            Ok(:final value) => value,
+            _ => null,
+          };
+          if (secret == null) {
+            return BullFadingLinearProgress(
+              trigger: true,
+              foregroundColor: context.bull.primary,
+            );
+          }
+          return Column(
+            children: [
+              secret.widgets.mnemonicView(
+                showPassphrase: _showPassphrase,
+                placeholder: BullFadingLinearProgress(
+                  trigger: true,
+                  foregroundColor: context.bull.primary,
+                ),
+                failureBuilder: (context, failure, retry) =>
+                    _DisplayError(onRetry: retry),
+                passphraseLabel: context.loc.testBackupPassphrase,
+                passphraseLabelStyle: context.bullType.label.copyWith(
+                  fontWeight: .w700,
+                  color: context.bull.onSurface,
+                  letterSpacing: 0,
+                ),
+                style: context.bullType.label.copyWith(
+                  fontWeight: .w700,
+                  color: context.bull.secondary,
+                ),
+                wordBuilder: (context, number, word) =>
+                    _RecoveryPhraseWord(number: number, word: word),
+                // Two columns, numbered down each: the widgets come back
+                // in order and carry no word this layer can read.
+                layoutBuilder: (context, words) => Column(
                   children: [
-                    secret.widgets.mnemonicView(
-                      showPassphrase: _showPassphrase,
-                      placeholder: BullFadingLinearProgress(
-                        trigger: true,
-                        foregroundColor: context.bull.primary,
-                      ),
-                      failureBuilder: (context, failure, retry) =>
-                          _DisplayError(onRetry: retry),
-                      passphraseLabel: context.loc.testBackupPassphrase,
-                      passphraseLabelStyle: context.bullType.label.copyWith(
-                        fontWeight: .w700,
-                        color: context.bull.onSurface,
-                        letterSpacing: 0,
-                      ),
-                      style: context.bullType.label.copyWith(
-                        fontWeight: .w700,
-                        color: context.bull.secondary,
-                      ),
-                      wordBuilder: (context, number, word) =>
-                          _RecoveryPhraseWord(number: number, word: word),
-                      // Two columns, numbered down each: the widgets come back
-                      // in order and carry no word this layer can read.
-                      layoutBuilder: (context, words) => Column(
+                    for (var i = 0; i < (words.length + 1) ~/ 2; i++)
+                      Row(
                         children: [
-                          for (var i = 0; i < (words.length + 1) ~/ 2; i++)
-                            Row(
-                              children: [
-                                words[i],
-                                if (i + (words.length + 1) ~/ 2 < words.length)
-                                  words[i + (words.length + 1) ~/ 2]
-                                else
-                                  const Expanded(child: SizedBox()),
-                              ],
-                            ),
+                          words[i],
+                          if (i + (words.length + 1) ~/ 2 < words.length)
+                            words[i + (words.length + 1) ~/ 2]
+                          else
+                            const Expanded(child: SizedBox()),
                         ],
                       ),
-                    ),
-                    if (secret.info.hasPassphrase) ...[
-                      Text(context.loc.passphraseWordsIncompleteWarning),
-                      TextButton(
-                        onPressed: _togglePassphrase,
-                        child: Text(
-                          _showPassphrase
-                              ? context.loc.passphraseHide
-                              : context.loc.passphraseShow,
-                        ),
-                      ),
-                    ],
                   ],
-                );
-              },
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: context.bull.border),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(context.bullShapes.card),
-                topRight: Radius.circular(context.bullShapes.card),
-                bottomLeft: Radius.circular(context.bullShapes.card),
-                bottomRight: Radius.circular(context.bullShapes.card),
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: context.bull.secondaryFixedDim,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(context.bullShapes.card),
-                      topRight: Radius.circular(context.bullShapes.card),
-                      bottomLeft: Radius.circular(context.bullShapes.card),
-                      bottomRight: Radius.circular(context.bullShapes.card),
-                    ),
-                  ),
-                  child: BullText(
-                    context.loc.testBackupDoNotShare,
-                    textAlign: .center,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: .w500,
-                      color: context.bull.secondary,
-                    ),
-                  ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 16,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: .spaceEvenly,
-                    children: [
-                      _WarningItem(
-                        icon: CupertinoIcons.check_mark,
-                        text: context.loc.testBackupTranscribe,
-                        iconColor: context.bull.success,
-                      ),
-                      _WarningItem(
-                        icon: CupertinoIcons.xmark,
-                        text: context.loc.testBackupDigitalCopy,
-                        iconColor: context.bull.error,
-                      ),
-                      _WarningItem(
-                        icon: CupertinoIcons.xmark,
-                        text: context.loc.testBackupScreenshot,
-                        iconColor: context.bull.error,
-                      ),
-                    ],
+              ),
+              if (secret.info.hasPassphrase) ...[
+                Text(context.loc.passphraseWordsIncompleteWarning),
+                TextButton(
+                  onPressed: _togglePassphrase,
+                  child: Text(
+                    _showPassphrase
+                        ? context.loc.passphraseHide
+                        : context.loc.passphraseShow,
                   ),
                 ),
               ],
-            ),
+            ],
+          );
+        },
+      ),
+      safetyNotice: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: context.bull.border),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(context.bullShapes.card),
+            topRight: Radius.circular(context.bullShapes.card),
+            bottomLeft: Radius.circular(context.bullShapes.card),
+            bottomRight: Radius.circular(context.bullShapes.card),
           ),
-        ],
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: context.bull.secondaryFixedDim,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(context.bullShapes.card),
+                  topRight: Radius.circular(context.bullShapes.card),
+                  bottomLeft: Radius.circular(context.bullShapes.card),
+                  bottomRight: Radius.circular(context.bullShapes.card),
+                ),
+              ),
+              child: BullText(
+                context.loc.testBackupDoNotShare,
+                textAlign: .center,
+                style: context.bullType.body.copyWith(
+                  fontWeight: .w500,
+                  color: context.bull.secondary,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+              child: Row(
+                mainAxisAlignment: .spaceEvenly,
+                children: [
+                  _WarningItem(
+                    icon: CupertinoIcons.check_mark,
+                    text: context.loc.testBackupTranscribe,
+                    iconColor: context.bull.success,
+                  ),
+                  _WarningItem(
+                    icon: CupertinoIcons.xmark,
+                    text: context.loc.testBackupDigitalCopy,
+                    iconColor: context.bull.error,
+                  ),
+                  _WarningItem(
+                    icon: CupertinoIcons.xmark,
+                    text: context.loc.testBackupScreenshot,
+                    iconColor: context.bull.error,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

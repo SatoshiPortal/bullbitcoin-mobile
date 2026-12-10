@@ -1,12 +1,11 @@
+import 'package:bull_ui/pages.dart';
+import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:onboarding/src/onboarding_l10n.dart';
 import 'package:onboarding/src/onboarding_navigation.dart';
-import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullBackupOptionCard, BullTopBar, Gap;
-import 'package:go_router/go_router.dart';
 
-class OnboardingRecoverOptions extends StatefulWidget {
+class OnboardingRecoverOptions extends StatelessWidget {
   const OnboardingRecoverOptions({
     super.key,
     required this.encryptedBackupIcon,
@@ -17,47 +16,17 @@ class OnboardingRecoverOptions extends StatefulWidget {
   final ImageProvider physicalBackupIcon;
 
   @override
-  State<OnboardingRecoverOptions> createState() =>
-      _OnboardingRecoverOptionsState();
-}
-
-class _OnboardingRecoverOptionsState extends State<OnboardingRecoverOptions> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          onBack: () => context.pop(),
-          title: context.loc.onboardingRecoverYourWallet,
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            const Gap(16),
-            BullBackupOptionCard(
-              icon: Image(image: widget.encryptedBackupIcon, fit: .contain),
-              title: context.loc.onboardingEncryptedVault,
-              description: context.loc.onboardingEncryptedVaultDescription,
-              onTap: () => {
-                RecoverBullFeature.open(context, RecoverBullFlow.recoverVault),
-              },
-            ),
-            const Gap(16),
-            BullBackupOptionCard(
-              icon: Image(image: widget.physicalBackupIcon, fit: .contain),
-              title: context.loc.onboardingPhysicalBackup,
-              description: context.loc.onboardingPhysicalBackupDescription,
-
-              onTap: () => OnboardingNavigation.openPhysicalRecovery(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => OnboardingRecoverOptionsView(
+    title: context.loc.onboardingRecoverYourWallet,
+    encryptedBackupIcon: Image(image: encryptedBackupIcon, fit: .contain),
+    encryptedBackupTitle: context.loc.onboardingEncryptedVault,
+    encryptedBackupDescription: context.loc.onboardingEncryptedVaultDescription,
+    physicalBackupIcon: Image(image: physicalBackupIcon, fit: .contain),
+    physicalBackupTitle: context.loc.onboardingPhysicalBackup,
+    physicalBackupDescription: context.loc.onboardingPhysicalBackupDescription,
+    onBack: () => context.pop(),
+    onEncryptedBackup: () =>
+        RecoverBullFeature.open(context, RecoverBullFlow.recoverVault),
+    onPhysicalBackup: () => OnboardingNavigation.openPhysicalRecovery(context),
+  );
 }

@@ -27,7 +27,7 @@ import 'package:transactions/routes.dart'
         TransactionsNavigation,
         TransactionsRoute;
 import 'package:transactions/setup.dart' show TransactionUiActions;
-import 'package:transactions/src/ui/widgets/tx_list_item.dart';
+import 'package:transactions/src/ui/widgets/transaction_history_entry.dart';
 import 'package:transactions/testing.dart';
 
 import '../presentation/animation_fixtures.dart';
@@ -208,7 +208,7 @@ void main() {
           path: '/below',
           builder: (context, _) => Scaffold(
             body: fromHistory
-                ? TransactionListItem.transaction(
+                ? TransactionHistoryEntry(
                     transaction ?? pendingSend(),
                     onDetailsClosed: () {},
                     walletScoped: true,
@@ -889,7 +889,7 @@ void main() {
             animationsEnabled: null,
             detailsState: const TransactionDetailsState(),
           );
-          await tester.tap(find.byType(TransactionListItem));
+          await tester.tap(find.byType(TransactionHistoryEntry));
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 500));
           expect(find.byType(TransactionDetailsScreen), findsOneWidget);
@@ -930,7 +930,7 @@ void main() {
       'history tap routes to the wallet transaction and opens Status',
       (tester) async {
         await pump(tester, fromHistory: true);
-        await tester.tap(find.byType(TransactionListItem));
+        await tester.tap(find.byType(TransactionHistoryEntry));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         final screen = find.byType(TransactionDetailsScreen);

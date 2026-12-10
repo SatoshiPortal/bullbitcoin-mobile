@@ -1,6 +1,6 @@
 import 'package:primitives/primitives.dart' show Outpoint;
 import 'package:coins/src/presentation/coins_cubit.dart';
-import 'package:coins/src/ui/screens/coins_screen.dart';
+import 'package:coins/src/ui/screens/coins_route_screen.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

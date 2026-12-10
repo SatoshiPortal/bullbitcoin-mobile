@@ -69,13 +69,12 @@ import 'package:wallet_import/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:bull_ui/pages.dart' show EyeToggle, WalletHomeAppBar;
 import 'package:overview/overview.dart'
     show
-        EyeToggle,
         OverviewHomeController,
         OverviewHomeState,
         SilentWalletBalance,
-        WalletHomeAppBar,
         WalletPicker,
         WalletPickerCopy;
 import 'package:silent/setup.dart';

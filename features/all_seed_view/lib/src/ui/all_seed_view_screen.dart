@@ -9,6 +9,7 @@ import 'package:all_seed_view/src/domain/all_seed_view_failure.dart';
 import 'package:all_seed_view/src/presentation/all_seed_view_cubit.dart';
 import 'package:all_seed_view/src/presentation/all_seed_view_failure_l10n.dart';
 import 'package:access/access.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -17,7 +18,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullButtonSize,
         BullConfirmDialog,
         BullButton,
-        BullFadingLinearProgress,
         BullScreenPrivacyGate,
         BullShapesX,
         BullSnackBar,
@@ -134,167 +134,105 @@ class _AllSeedViewScreenState extends State<AllSeedViewScreen>
                   context.read<AllSeedViewCubit>().unlock(grant),
             );
           }
-          return Scaffold(
-            appBar: AppBar(
-              title: BullText(
-                context.loc.allSeedViewTitle,
-                style: context.bullType.subtitle.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+          final copy = context.loc;
+          final canShowContent =
+              !state.loading &&
+              state.failure is! AllSeedViewFetchFailure &&
+              state.allSeeds.isNotEmpty &&
+              state.seedsVisible;
+          return SeedViewerView(
+            title: copy.allSeedViewTitle,
+            loadingMessage: state.loading
+                ? copy.allSeedViewLoadingMessage
+                : null,
+            fetchError: switch (state.failure) {
+              final AllSeedViewFetchFailure failure => failure.toTranslated(
+                context,
               ),
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(3),
-                child: state.loading
-                    ? BullFadingLinearProgress(
-                        height: 3,
-                        trigger: state.loading,
-                        backgroundColor: context.bull.surface,
-                        foregroundColor: context.bull.primary,
-                      )
-                    : const SizedBox(height: 3),
-              ),
-            ),
-            body: Builder(
-              builder: (context) {
-                if (state.loading) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: BullText(
-                        context.loc.allSeedViewLoadingMessage,
-                        style: context.bullType.body,
-                        color: context.bull.onSurface.withValues(alpha: 0.7),
-                        textAlign: .center,
-                      ),
-                    ),
-                  );
-                }
-                if (state.failure case final AllSeedViewFetchFailure failure) {
-                  return Center(
-                    child: BullText(
-                      failure.toTranslated(context),
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      color: context.bull.error,
-                    ),
-                  );
-                }
-                if (state.allSeeds.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: BullText(
-                        // Every entry unreadable is the fss9 cohort's screen:
-                        // "no seeds" would be false and would read as loss.
-                        state.unreadableEntries > 0
-                            ? context.loc.allSeedViewUnreadableEntries(
-                                state.unreadableEntries,
-                              )
-                            : context.loc.allSeedViewNoSeedsFound,
-                        style: context.bullType.body.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                        color: state.unreadableEntries > 0
-                            ? context.bull.error
-                            : context.bull.onSurface,
-                        textAlign: .center,
-                        maxLines: 3,
-                      ),
-                    ),
-                  );
-                }
-                if (!state.seedsVisible) {
-                  return SafeArea(
-                    child: Column(
+              _ => null,
+            },
+            // An unreadable inventory is not evidence that there are no seeds.
+            emptyMessage: state.allSeeds.isNotEmpty
+                ? null
+                : state.unreadableEntries > 0
+                ? copy.allSeedViewUnreadableEntries(state.unreadableEntries)
+                : copy.allSeedViewNoSeedsFound,
+            unreadable: state.unreadableEntries > 0,
+            revealLabel: copy.allSeedViewShowSeedsButton,
+            onReveal: () => _showWarningDialog(context),
+            revealedContent: canShowContent
+                ? Builder(
+                    builder: (context) => ListView(
+                      padding: const EdgeInsets.all(16),
                       children: [
-                        Expanded(
-                          child: Center(
-                            child: Icon(
-                              Icons.visibility_off,
-                              size: 120,
-                              color: context.bull.onSurface.withValues(
-                                alpha: 0.3,
+                        if (state.unreadableEntries > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: BullText(
+                              context.loc.allSeedViewUnreadableEntries(
+                                state.unreadableEntries,
                               ),
+                              style: context.bullType.body,
+                              color: context.bull.error,
+                              textAlign: .center,
+                              maxLines: 3,
                             ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: BullButton.secondary(
-                            label: context.loc.allSeedViewShowSeedsButton,
-                            onPressed: () => _showWarningDialog(context),
+                        if (state.existingWallets.isNotEmpty) ...[
+                          BullText(
+                            context.loc.allSeedViewExistingWallets(
+                              state.existingWallets.length,
+                            ),
+                            style: context.bullType.subtitle
+                                .copyWith(fontWeight: FontWeight.w400)
+                                .copyWith(fontWeight: .bold),
+                            color: context.bull.onSurface,
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          ...state.existingWallets.map<Widget>(
+                            (seed) => _buildSeedCard(
+                              context,
+                              seed,
+                              isOldWallet: false,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+                        if (state.oldWallets.isNotEmpty) ...[
+                          BullText(
+                            context.loc.allSeedViewOldWallets(
+                              state.oldWallets.length,
+                            ),
+                            style: context.bullType.subtitle
+                                .copyWith(fontWeight: FontWeight.w400)
+                                .copyWith(fontWeight: .bold),
+                            color: context.bull.onSurface,
+                          ),
+                          const SizedBox(height: 8),
+                          ...state.oldWallets.map<Widget>(
+                            (seed) => _buildSeedCard(
+                              context,
+                              seed,
+                              isOldWallet: true,
+                            ),
+                          ),
+                        ],
+                        if (state.swapMasterKey case final swapMasterKey?) ...[
+                          const SizedBox(height: 24),
+                          BullText(
+                            context.loc.allSeedViewSwapMnemonicTitle,
+                            style: context.bullType.subtitle
+                                .copyWith(fontWeight: FontWeight.w400)
+                                .copyWith(fontWeight: .bold),
+                            color: context.bull.onSurface,
+                          ),
+                          const SizedBox(height: 8),
+                          _buildSwapKeyCard(context, swapMasterKey),
+                        ],
                       ],
                     ),
-                  );
-                }
-                return ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    if (state.unreadableEntries > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: BullText(
-                          context.loc.allSeedViewUnreadableEntries(
-                            state.unreadableEntries,
-                          ),
-                          style: context.bullType.body,
-                          color: context.bull.error,
-                          textAlign: .center,
-                          maxLines: 3,
-                        ),
-                      ),
-                    if (state.existingWallets.isNotEmpty) ...[
-                      BullText(
-                        context.loc.allSeedViewExistingWallets(
-                          state.existingWallets.length,
-                        ),
-                        style: context.bullType.subtitle
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .copyWith(fontWeight: .bold),
-                        color: context.bull.onSurface,
-                      ),
-                      const SizedBox(height: 8),
-                      ...state.existingWallets.map<Widget>(
-                        (seed) =>
-                            _buildSeedCard(context, seed, isOldWallet: false),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-                    if (state.oldWallets.isNotEmpty) ...[
-                      BullText(
-                        context.loc.allSeedViewOldWallets(
-                          state.oldWallets.length,
-                        ),
-                        style: context.bullType.subtitle
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .copyWith(fontWeight: .bold),
-                        color: context.bull.onSurface,
-                      ),
-                      const SizedBox(height: 8),
-                      ...state.oldWallets.map<Widget>(
-                        (seed) =>
-                            _buildSeedCard(context, seed, isOldWallet: true),
-                      ),
-                    ],
-                    if (state.swapMasterKey case final swapMasterKey?) ...[
-                      const SizedBox(height: 24),
-                      BullText(
-                        context.loc.allSeedViewSwapMnemonicTitle,
-                        style: context.bullType.subtitle
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .copyWith(fontWeight: .bold),
-                        color: context.bull.onSurface,
-                      ),
-                      const SizedBox(height: 8),
-                      _buildSwapKeyCard(context, swapMasterKey),
-                    ],
-                  ],
-                );
-              },
-            ),
+                  )
+                : null,
           );
         },
       ),

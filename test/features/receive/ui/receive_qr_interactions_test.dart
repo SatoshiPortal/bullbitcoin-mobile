@@ -74,35 +74,28 @@ void main() {
           _app(
             BlocProvider<ReceiveBloc>.value(
               value: bloc,
-              child: Scaffold(
-                body: Builder(
-                  builder: (context) => BullButton.primary(
-                    label: 'Open',
-                    onPressed: () => ReceiveEnlargedQr.show(context),
-                  ),
-                ),
-              ),
+              child: const Scaffold(body: ReceiveQrContainer()),
             ),
           ),
         );
-        await tester.tap(find.text('Open'));
+        await tester.tap(find.bySemanticsLabel('Enlarge the QR code'));
         await tester.pumpAndSettle();
-        expect(
-          tester.widget<BullQrCode>(find.byType(BullQrCode)).data,
-          state.paymentRequest,
+        final modal = find.byType(ReceiveEnlargedQrView);
+        final modalQr = find.descendant(
+          of: modal,
+          matching: find.byType(BullQrCode),
         );
-        await tester.tapAt(
-          tester.getTopLeft(find.byType(BullQrCode)) + const Offset(1, 1),
-        );
+        expect(tester.widget<BullQrCode>(modalQr).data, state.paymentRequest);
+        await tester.tapAt(tester.getTopLeft(modalQr) + const Offset(1, 1));
         await tester.pumpAndSettle();
-        expect(find.byType(ReceiveEnlargedQr), findsOneWidget);
+        expect(modal, findsOneWidget);
         if (closeWithX) {
           await tester.tap(find.byTooltip('Close'));
         } else {
           await tester.tapAt(const Offset(10, 100));
         }
         await tester.pumpAndSettle();
-        expect(find.byType(ReceiveEnlargedQr), findsNothing);
+        expect(modal, findsNothing);
       },
     );
   }
@@ -134,8 +127,6 @@ void main() {
     final bloc = _Receive();
     final states = StreamController<ReceiveState>.broadcast();
     addTearDown(states.close);
-    final focus = FocusNode();
-    addTearDown(focus.dispose);
     var state = _state().copyWith(
       walletAdmitted: true,
       inputAmountCurrencyCode: 'sats',
@@ -154,14 +145,7 @@ void main() {
       _app(
         BlocProvider<ReceiveBloc>.value(
           value: bloc,
-          child: Scaffold(
-            body: Column(
-              children: [
-                ReceiveAmountInput(focusNode: focus, live: true, inCard: true),
-                const ReceiveQRDetails(),
-              ],
-            ),
-          ),
+          child: const Scaffold(body: ReceiveQrContainer()),
         ),
       ),
     );
@@ -177,7 +161,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Enlarge the QR code'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 299));
-    final modal = find.byType(ReceiveEnlargedQr);
+    final modal = find.byType(ReceiveEnlargedQrView);
     final modalQr = find.descendant(
       of: modal,
       matching: find.byType(BullQrCode),
@@ -217,7 +201,7 @@ void main() {
       _app(
         BlocProvider<ReceiveBloc>.value(
           value: bloc,
-          child: const Scaffold(body: ReceiveQRDetails()),
+          child: const Scaffold(body: ReceiveQrContainer()),
         ),
       ),
     );
@@ -227,7 +211,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(ReceiveEnlargedQr), findsOneWidget);
+    expect(find.byType(ReceiveEnlargedQrView), findsOneWidget);
   });
 
   testWidgets(
@@ -257,7 +241,7 @@ void main() {
         _app(
           BlocProvider<ReceiveBloc>.value(
             value: bloc,
-            child: const Scaffold(body: ReceiveQRDetails()),
+            child: const Scaffold(body: ReceiveQrContainer()),
           ),
         ),
       );

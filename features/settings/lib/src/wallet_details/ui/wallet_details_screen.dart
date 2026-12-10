@@ -1,15 +1,5 @@
 import 'package:address_view/address_view.dart';
-import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullText,
-        BullButton,
-        BullCopyField,
-        BullFadingLinearProgress,
-        BullIcon,
-        BullIcons,
-        Gap,
-        BullTypographyX;
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -56,56 +46,39 @@ class WalletDetailsScreen extends StatelessWidget {
         final isDeleting =
             state is WalletDetailsDeleted ||
             (state is WalletDetailsLoaded && state.isDeleting);
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              details == null
-                  ? loc.walletDetailsUnnamedWalletFallback
-                  : _displayLabel(loc, details),
-            ),
-            actions: [
-              if (details != null && !details.isDefault)
-                IconButton(
-                  tooltip: loc.walletDeletionConfirmationTitle,
-                  onPressed: isDeleting
-                      ? null
-                      : () => WalletDeletionConfirmationSheet.show(
-                          context,
-                          onConfirm: () =>
-                              context.read<WalletDetailsCubit>().delete(),
-                        ),
-                  icon: const BullIcon(BullIcons.deleteOutline),
+        return WalletDetailsView(
+          title: details == null
+              ? loc.walletDetailsUnnamedWalletFallback
+              : _displayLabel(loc, details),
+          deleteLabel: loc.walletDeletionConfirmationTitle,
+          deletingMessage: loc.walletDetailsDeletingMessage,
+          addressesLabel: loc.addressViewAddressesTitle,
+          copiedMessage: loc.copiedToClipboard,
+          copyLabel: loc.copyDialogButton,
+          showDelete: details != null && !details.isDefault,
+          onDelete: isDeleting
+              ? null
+              : () => WalletDeletionConfirmationSheet.show(
+                  context,
+                  onConfirm: () => context.read<WalletDetailsCubit>().delete(),
                 ),
-            ],
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(3),
-              child: BullFadingLinearProgress(
-                height: 3,
-                trigger: isDeleting || state is WalletDetailsLoading,
-                backgroundColor: context.appColors.surface,
-                foregroundColor: context.appColors.primary,
-              ),
+          loading: state is WalletDetailsLoading,
+          deleting: isDeleting,
+          errorMessage: switch (state) {
+            WalletDetailsMissing(:final failure) => failure.toTranslated(
+              context,
             ),
-          ),
-          body: SafeArea(
-            child: isDeleting
-                ? Center(
-                    child: BullText(
-                      loc.walletDetailsDeletingMessage,
-                      style: context.bullType.body.copyWith(
-                        color: context.appColors.textMuted,
-                      ),
-                    ),
-                  )
-                : switch (state) {
-                    WalletDetailsLoading() => const SizedBox.shrink(),
-                    WalletDetailsMissing(:final failure) => Center(
-                      child: Text(failure.toTranslated(context)),
-                    ),
-                    _ when details != null => _DetailsList(details: details),
-                    _ => const SizedBox.shrink(),
-                  },
-          ),
+            _ => null,
+          },
+          fields: details == null ? null : _fields(loc, details),
+          discovery: details == null
+              ? null
+              : WalletDiscoveryButton(walletId: details.id),
+          onOpenAddresses: () {
+            if (details != null) {
+              AddressViewNavigation.open(context, walletId: details.id);
+            }
+          },
         );
       },
     );
@@ -120,121 +93,48 @@ class WalletDetailsScreen extends StatelessWidget {
       LiquidNetwork() => loc.globalDefaultLiquidWalletLabel,
     };
   }
-}
 
-class _DetailsList extends StatelessWidget {
-  final WalletDetails details;
-
-  const _DetailsList({required this.details});
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = SettingsLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      children: [
-        _InfoField(
-          label: loc.walletDetailsWalletFingerprintLabel,
-          value: details.masterFingerprint,
-        ),
-        const SizedBox(height: 18),
-        _CopyField(label: loc.walletDetailsPubkeyLabel, value: details.xpub),
-        const SizedBox(height: 18),
-        _CopyField(
-          label: loc.walletDetailsDescriptorLabel,
-          value: details.externalDescriptor,
-        ),
-        const SizedBox(height: 18),
-        _InfoField(
-          label: loc.walletDetailsAddressTypeLabel,
-          value: details.addressType,
-        ),
-        const SizedBox(height: 18),
-        _InfoField(
-          label: loc.walletDetailsNetworkLabel,
-          value: details.networkName,
-        ),
-        const SizedBox(height: 18),
-        _InfoField(
-          label: loc.walletDetailsDerivationPathLabel,
-          value: details.derivationPath,
-        ),
-        const SizedBox(height: 18),
-        _InfoField(
-          label: loc.walletDetailsSignerLabel,
-          value: details.signer.displayName,
-        ),
-        const SizedBox(height: 18),
-        _InfoField(
-          label: loc.walletDetailsSignerDeviceLabel,
-          value:
-              details.signerDevice?.displayName ??
-              loc.walletDetailsSignerDeviceNotSupported,
-        ),
-        const Gap(32),
-        WalletDiscoveryButton(walletId: details.id),
-        const Gap(16),
-        BullButton.secondary(
-          label: loc.addressViewAddressesTitle,
-          onPressed: () =>
-              AddressViewNavigation.open(context, walletId: details.id),
-        ),
-      ],
-    );
-  }
-}
-
-class _InfoField extends StatelessWidget {
-  final String label;
-  final String value;
-  const _InfoField({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        BullText(
-          label,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.appColors.textMuted),
-        ),
-        const Gap(4),
-        BullText(
-          value,
-          style: context.bullType.body.copyWith(
-            color: context.appColors.onSurface,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CopyField extends StatelessWidget {
-  final String label;
-  final String value;
-  const _CopyField({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        BullText(
-          label,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.appColors.textMuted),
-        ),
-        const Gap(4),
-        BullCopyField(
-          text: value,
-          copiedMessage: SettingsLocalizations.of(context).copiedToClipboard,
-          copyLabel: SettingsLocalizations.of(context).copyDialogButton,
-        ),
-      ],
-    );
-  }
+  static List<WalletDetailsFieldData> _fields(
+    SettingsLocalizations loc,
+    WalletDetails details,
+  ) => [
+    (
+      label: loc.walletDetailsWalletFingerprintLabel,
+      value: details.masterFingerprint,
+      copyable: false,
+    ),
+    (label: loc.walletDetailsPubkeyLabel, value: details.xpub, copyable: true),
+    (
+      label: loc.walletDetailsDescriptorLabel,
+      value: details.externalDescriptor,
+      copyable: true,
+    ),
+    (
+      label: loc.walletDetailsAddressTypeLabel,
+      value: details.addressType,
+      copyable: false,
+    ),
+    (
+      label: loc.walletDetailsNetworkLabel,
+      value: details.networkName,
+      copyable: false,
+    ),
+    (
+      label: loc.walletDetailsDerivationPathLabel,
+      value: details.derivationPath,
+      copyable: false,
+    ),
+    (
+      label: loc.walletDetailsSignerLabel,
+      value: details.signer.displayName,
+      copyable: false,
+    ),
+    (
+      label: loc.walletDetailsSignerDeviceLabel,
+      value:
+          details.signerDevice?.displayName ??
+          loc.walletDetailsSignerDeviceNotSupported,
+      copyable: false,
+    ),
+  ];
 }

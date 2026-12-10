@@ -1,0 +1,184 @@
+import 'dart:ui' show SemanticsAction, SemanticsFlags, Tristate;
+
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+void main() {
+  testWidgets('home exposes wallet, privacy and named payment actions', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final selections = <int>[];
+    var sent = 0;
+    var received = 0;
+    var refreshes = 0;
+    var silentOpens = 0;
+    final warningsOpened = <HomeWarningDestination>[];
+    var hidden = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: StatefulBuilder(
+          builder: (context, setState) => BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hidden,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: Scaffold(
+              body: WalletHomeView(
+                waitForRefresh: () async {},
+                onRefresh: () async {
+                  refreshes++;
+                },
+                headerBackgroundHeight: (_) => 80,
+                header: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: EyeToggle(
+                    hideAmounts: hidden,
+                    showLabel: 'Show amounts',
+                    hideLabel: 'Hide amounts',
+                    onChanged: (hide) => setState(() => hidden = hide),
+                  ),
+                ),
+                warnings: HomeWarningCarousel(
+                  network: const [
+                    (
+                      copy: (
+                        title: 'Bitcoin server unreachable',
+                        description: 'Open Electrum settings',
+                      ),
+                      destination: HomeWarningDestination.electrum,
+                    ),
+                  ],
+                  swap: null,
+                  load: null,
+                  backup: null,
+                  onOpen: warningsOpened.add,
+                ),
+                wallets: WalletCardList(
+                  unavailableLabel: 'Balance unavailable',
+                  rows: [
+                    (
+                      tagColor: context.appColors.onTertiary,
+                      title: 'Bitcoin wallet',
+                      description: 'Bitcoin network',
+                      balanceSat: 21000,
+                      isSyncing: false,
+                      fiat: null,
+                    ),
+                  ],
+                  onSelectWallet: selections.add,
+                  silent: (
+                    tagColor: context.appColors.tertiary,
+                    title: 'Silent Payments',
+                    description: 'Private payments',
+                    balanceSat: 5000,
+                    isSyncing: false,
+                    fiat: null,
+                  ),
+                  onOpenSilent: () => silentOpens++,
+                ),
+                bottomActions: BullReceiveSendButtons(
+                  receiveLabel: 'Receive',
+                  sendLabel: 'Send',
+                  onReceive: () => received++,
+                  onSend: () => sent++,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final send = find.bySemanticsLabel(RegExp(r'^Send$'));
+    expect(send, findsOneWidget);
+    expect(
+      tester.getSemantics(send),
+      matchesSemantics(
+        label: 'Send',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+        textDirection: TextDirection.ltr,
+      ),
+    );
+    final wallet = find.bySemanticsLabel(
+      RegExp(r'Bitcoin wallet[\s\S]*21,000 sats'),
+    );
+    final silent = find.bySemanticsLabel(RegExp(r'^Silent Payments'));
+    final warning = find.bySemanticsLabel(
+      'Bitcoin server unreachable\nOpen Electrum settings',
+    );
+    expect(wallet, findsOneWidget);
+    expect(silent, findsOneWidget);
+    expect(warning, findsOneWidget);
+    expect(
+      tester.getSemantics(wallet).getSemanticsData().flagsCollection.isButton,
+      isTrue,
+    );
+    expect(find.byTooltip('Hide amounts'), findsOneWidget);
+    SemanticsFlags eyeFlags() => tester
+        .getSemantics(find.byType(EyeToggle))
+        .getSemanticsData()
+        .flagsCollection;
+    expect(eyeFlags().isToggled, Tristate.isTrue);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+    await tester.tap(send);
+    await tester.tap(find.bySemanticsLabel('Receive'));
+    await tester.tap(wallet);
+    await tester.tap(silent);
+    await tester.tap(warning);
+    expect(sent, 1);
+    expect(received, 1);
+    expect(selections, [0]);
+    expect(silentOpens, 1);
+    expect(warningsOpened, [HomeWarningDestination.electrum]);
+
+    await tester.tap(find.byTooltip('Hide amounts'));
+    await tester.pump();
+    expect(find.byTooltip('Show amounts'), findsOneWidget);
+    expect(eyeFlags().isToggled, Tristate.isFalse);
+    expect(wallet, findsNothing);
+
+    final refresh = tester.getSemantics(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.customSemanticsActions != null,
+      ),
+    );
+    final action = CustomSemanticsAction.getIdentifier(
+      const CustomSemanticsAction(label: 'Refresh'),
+    );
+    expect(
+      refresh.getSemanticsData().customSemanticsActionIds,
+      contains(action),
+    );
+    refresh.owner?.performAction(
+      refresh.id,
+      SemanticsAction.customAction,
+      action,
+    );
+    await tester.pumpAndSettle();
+    expect(refreshes, 1);
+    semantics.dispose();
+  });
+}

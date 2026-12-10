@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart';
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:receive/src/ui/receive_localizations.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
@@ -35,14 +35,18 @@ class _ReceiveAmountScreenState extends State<ReceiveAmountScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ReceiveBloc>().state;
+    final loc = context.loc;
     final limits = state.swapLimits;
-    final numbers = NumberFormat.decimalPattern(context.loc.localeName);
+    final numbers = NumberFormat.decimalPattern(loc.localeName);
     final showLimits = state.lightningLimits.requiresBounds && limits != null;
     final outsideLimits =
         state.isInputAmountBelowLimit || state.isInputAmountAboveLimit;
     final failure =
         state.admissionFailure ??
         (state.hasAmountInputFailure ? null : state.failure);
+    final valid = state.isLightning
+        ? state.canCreateInvoice
+        : state.canConfirmAmount;
     return BlocListener<ReceiveBloc, ReceiveState>(
       listenWhen: (previous, current) =>
           previous.type == current.type &&
@@ -58,121 +62,47 @@ class _ReceiveAmountScreenState extends State<ReceiveAmountScreen> {
       listener: (context, state) {
         widget.onContinueNavigation?.call() ?? context.pop();
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(context.loc.amountLabel, style: context.bullType.body),
-                  const Gap(6),
-                  ReceiveAmountInput(focusNode: _amountNode, inCard: true),
-                  const Gap(12),
-                  if (showLimits)
-                    Text(
-                      context.loc.receiveLimits(
-                        numbers.format(limits.min),
-                        numbers.format(limits.max),
-                      ),
-                      style: context.bullType.label.copyWith(
-                        color: context.appColors.textMuted,
-                      ),
-                    ),
-                  if (showLimits &&
-                      state.amountEntryValid &&
-                      !state.hasAmountInputFailure &&
-                      state.inputAmount.isNotEmpty &&
-                      outsideLimits)
-                    Text(
-                      state.isInputAmountBelowLimit
-                          ? context.loc.receiveBelowMinimum(
-                              numbers.format(limits.min),
-                            )
-                          : context.loc.receiveAboveMaximum(
-                              numbers.format(limits.max),
-                            ),
-                      style: context.bullType.label.copyWith(
-                        color: context.appColors.error,
-                      ),
-                    ),
-                  if (state.wallet?.isLiquid == true) ...[
-                    const Gap(12),
-                    Text(
-                      context.loc.receiveArrivesAsLiquid,
-                      style: context.bullType.label.copyWith(
-                        color: context.appColors.textMuted,
-                      ),
-                    ),
-                  ],
-                  if (failure != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: Text(
-                        failure.toTranslated(context),
-                        style: context.bullType.body.copyWith(
-                          color: context.appColors.error,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ReceiveAdvancedSettingsLink(
-              openPayjoinSettings: widget.openPayjoinSettings,
-            ),
-          ),
-          ReceiveAmountContinueButton(
-            onContinueNavigation: widget.onContinueNavigation,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class ReceiveAmountContinueButton extends StatelessWidget {
-  const ReceiveAmountContinueButton({super.key, this.onContinueNavigation});
-  final Function? onContinueNavigation;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<ReceiveBloc>().state;
-    final valid = state.isLightning
-        ? state.canCreateInvoice
-        : state.canConfirmAmount;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BullButton.primary(
-              label: state.creatingSwap
-                  ? context.loc.receiveCreatingInvoice
-                  : state.isLightning
-                  ? context.loc.receiveCreateInvoice
-                  : context.loc.receiveContinue,
-              onPressed:
-                  !valid || state.creatingSwap || state.hasAmountInputFailure
-                  ? null
-                  : () {
-                      final bloc = context.read<ReceiveBloc>();
-                      if (canReuseConfirmedReceiveDetails(bloc.state)) {
-                        onContinueNavigation?.call() ?? context.pop();
-                      } else {
-                        bloc.add(const ReceiveAmountConfirmed());
-                      }
-                    },
-            ),
-          ],
+      child: ReceiveAmountView(
+        amountLabel: loc.amountLabel,
+        amountInput: ReceiveAmountInput(focusNode: _amountNode, inCard: true),
+        limits: showLimits
+            ? loc.receiveLimits(
+                numbers.format(limits.min),
+                numbers.format(limits.max),
+              )
+            : null,
+        limitWarning:
+            showLimits &&
+                state.amountEntryValid &&
+                !state.hasAmountInputFailure &&
+                state.inputAmount.isNotEmpty &&
+                outsideLimits
+            ? (state.isInputAmountBelowLimit
+                  ? loc.receiveBelowMinimum(numbers.format(limits.min))
+                  : loc.receiveAboveMaximum(numbers.format(limits.max)))
+            : null,
+        settlement: state.wallet?.isLiquid == true
+            ? loc.receiveArrivesAsLiquid
+            : null,
+        failure: failure?.toTranslated(context),
+        advancedSettings: ReceiveAdvancedSettingsLink(
+          openPayjoinSettings: widget.openPayjoinSettings,
         ),
+        continueLabel: state.creatingSwap
+            ? loc.receiveCreatingInvoice
+            : state.isLightning
+            ? loc.receiveCreateInvoice
+            : loc.receiveContinue,
+        onContinue: !valid || state.creatingSwap || state.hasAmountInputFailure
+            ? null
+            : () {
+                final bloc = context.read<ReceiveBloc>();
+                if (canReuseConfirmedReceiveDetails(bloc.state)) {
+                  widget.onContinueNavigation?.call() ?? context.pop();
+                } else {
+                  bloc.add(const ReceiveAmountConfirmed());
+                }
+              },
       ),
     );
   }

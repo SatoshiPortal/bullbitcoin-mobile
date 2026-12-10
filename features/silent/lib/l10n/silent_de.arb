@@ -71,6 +71,7 @@
   "silentScanStopButton": "Stoppen",
   "silentScanScannedIn": "In {duration} gescannt",
   "silentScanStartButton": "Scan starten",
+  "silentScanDismissSummary": "Scan-Zusammenfassung ausblenden",
   "silentScanBlocksBehind": "{count, plural, =1{1 Block zurück} other{{count} Blöcke zurück}}",
   "silentScanApproxDuration": "ca. {duration}",
   "silentScanEtaRemaining": "Noch ca. {duration}",

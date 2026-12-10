@@ -1,3 +1,5 @@
+import 'package:bull_ui/pages.dart';
+
 import 'dart:async';
 
 import 'package:bull_exchange/src/buy/presentation/buy_accelerate_bloc.dart';
@@ -7,15 +9,7 @@ import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
 import 'package:exchange/steps.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullDetailsTable,
-        BullDetailsTableItem,
-        BullLoader,
-        BullSuccessScreen,
-        BullTypographyX,
-        Gap;
+import 'package:bull_ui/bull_ui.dart' show BullSuccessScreen;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -209,96 +203,28 @@ class AccelerateFeePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fee = quote.fee;
-    final problem = this.problem;
-    return Scaffold(
-      appBar: AppBar(
-        // The route can be opened with nothing under it: Back is the
-        // flow's event, never implied.
-        automaticallyImplyLeading: false,
-        leading: BackButton(
-          onPressed: () => onEvent(const AccelerateBackPressed()),
-        ),
-        title: Text(context.loc.buyConfirmExpressWithdrawal),
+    return ExchangeAccelerateView(
+      confirmExpressWithdrawal: context.loc.buyConfirmExpressWithdrawal,
+      networkFeeExplanation: context.loc.buyNetworkFeeExplanation,
+      networkFees: context.loc.buyNetworkFees,
+      estimatedFeeValue: context.loc.buyEstimatedFeeValue,
+      networkFeeRate: context.loc.buyNetworkFeeRate,
+      confirmationTime: context.loc.buyConfirmationTime,
+      confirmationTimeValue: context.loc.buyConfirmationTimeValue,
+      waitForFreeWithdrawal: context.loc.buyWaitForFreeWithdrawal,
+      confirmExpress: context.loc.buyConfirmExpress,
+      networkFee: unit == BitcoinUnit.sats
+          ? FormatAmount.sats(fee.sats)
+          : FormatAmount.btc(ConvertAmount.satsToBtc(fee.sats)),
+      estimatedFee: FormatAmount.fiat(
+        ConvertAmount.satsToFiat(fee.sats, fee.fiatPerBitcoin),
+        quote.order.payinCurrency,
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap(16),
-              Text(
-                context.loc.buyNetworkFeeExplanation,
-                textAlign: TextAlign.center,
-                style: context.bullType.body.copyWith(
-                  color: context.appColors.text,
-                ),
-              ),
-              const Gap(32),
-              BullDetailsTable(
-                items: [
-                  BullDetailsTableItem(
-                    label: context.loc.buyNetworkFees,
-                    displayValue: unit == BitcoinUnit.sats
-                        ? FormatAmount.sats(fee.sats)
-                        : FormatAmount.btc(ConvertAmount.satsToBtc(fee.sats)),
-                  ),
-                  BullDetailsTableItem(
-                    label: context.loc.buyEstimatedFeeValue,
-                    displayValue: FormatAmount.fiat(
-                      ConvertAmount.satsToFiat(fee.sats, fee.fiatPerBitcoin),
-                      quote.order.payinCurrency,
-                    ),
-                  ),
-                  BullDetailsTableItem(
-                    label: context.loc.buyNetworkFeeRate,
-                    displayValue:
-                        '${fee.satPerVbyte.toStringAsFixed(2)} sat/vB',
-                  ),
-                  BullDetailsTableItem(
-                    label: context.loc.buyConfirmationTime,
-                    displayValue: context.loc.buyConfirmationTimeValue,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (problem != null) ...[
-                Text(
-                  problem,
-                  style: context.bullType.body.copyWith(
-                    color: context.appColors.error,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const Gap(16),
-              ],
-              if (busy)
-                const Center(child: BullLoader.small())
-              else
-                BullButton.secondary(
-                  label: context.loc.buyWaitForFreeWithdrawal,
-                  onPressed: () => onEvent(const AccelerateBackPressed()),
-                ),
-              const Gap(16),
-              BullButton.primary(
-                label: context.loc.buyConfirmExpress,
-                onPressed: busy
-                    ? null
-                    : () => onEvent(const AccelerateConfirmPressed()),
-              ),
-            ],
-          ),
-        ),
-      ),
+      feeRate: '${fee.satPerVbyte.toStringAsFixed(2)} sat/vB',
+      onBack: () => onEvent(const AccelerateBackPressed()),
+      onConfirm: () => onEvent(const AccelerateConfirmPressed()),
+      problem: problem,
+      busy: busy,
     );
   }
 }

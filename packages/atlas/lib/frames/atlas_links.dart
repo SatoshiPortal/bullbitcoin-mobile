@@ -25,7 +25,19 @@ abstract final class AtlasLink {
   ///
   /// Throws when the id is not a manifest route with a path: a link is written
   /// against the manifest, and a renamed or shell entry is a bug in the frame.
-  static void open(BuildContext context, String entryId) {
+  static void open(
+    BuildContext context,
+    String entryId, {
+    Map<String, String> pathParameters = const {},
+  }) =>
+      GoRouter.of(context)
+          .push(locationOf(entryId, pathParameters: pathParameters));
+
+  /// Expands a manifest route's parameters for links and initial locations.
+  static String locationOf(
+    String entryId, {
+    Map<String, String> pathParameters = const {},
+  }) {
     final path = atlasEntryById(entryId)?.path;
     if (path == null) {
       throw StateError(
@@ -33,16 +45,25 @@ abstract final class AtlasLink {
         'link to it.',
       );
     }
-    GoRouter.of(context).push(path);
+    return path.replaceAllMapped(RegExp(r':(\w+)'), (match) {
+      final value = pathParameters[match[1]];
+      if (value == null || value.isEmpty) {
+        throw StateError('Missing ${match[0]} for atlas entry $entryId.');
+      }
+      return Uri.encodeComponent(value);
+    });
   }
 
   /// Pops the frame's nested router, back to the page it was pushed from.
   ///
-  /// A link target that is itself a frame's first page has nothing beneath it:
-  /// the frame's own back control then leaves the phone where it is, because
-  /// the atlas has no page before the entry it was opened at.
-  static void back(BuildContext context) {
+  /// A frame opened directly has nothing beneath it. It may declare a
+  /// manifest fallback for a known parent; otherwise it stays on the page.
+  static void back(BuildContext context, {String? fallbackEntryId}) {
     final router = GoRouter.of(context);
-    if (router.canPop()) router.pop();
+    if (router.canPop()) {
+      router.pop();
+    } else if (fallbackEntryId != null) {
+      router.go(locationOf(fallbackEntryId));
+    }
   }
 }

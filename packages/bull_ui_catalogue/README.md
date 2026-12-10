@@ -9,11 +9,15 @@ it, so it is never compiled into the APK and has zero reproducible-build impact
 review every `Bull*` component in isolation, in light and dark themes at
 different text scales.
 
+The wallet-home use case renders the `bull_ui` wallet-home page with fixed balances and controls for the loading and hidden-amount states. The catalogue consumes that page; `bull_ui` does not depend on Widgetbook.
+
 ## Why use-cases live here
 
 `bull_ui` stays codegen-free and Widgetbook-free. All `@widgetbook.UseCase`
 functions live in this package (`lib/use_cases/use_cases.dart`), so the design
 system carries no Widgetbook annotations or generated files.
+
+The `bull_ui` pages let the catalogue show the real Receive QR composition with fixture data, without loading the wallet feature.
 
 The `BullTheme` colours are normally injected by the app from its `AppColors`.
 This package must not import the app, so `lib/catalogue_theme.dart` holds small
