@@ -808,11 +808,7 @@ final class Sync implements WalletLifecycleCapability {
         closed = await lifetime.stop();
       } finally {
         _recoveryPending.close();
-        try {
-          await _revisionStates.close();
-        } finally {
-          await _changes.close();
-        }
+        await Future.wait([_revisionStates.close(), _changes.close()]);
       }
     }
     return closed;
@@ -831,11 +827,7 @@ final class Sync implements WalletLifecycleCapability {
         }
       } finally {
         _recoveryPending.close();
-        try {
-          await _revisionStates.close();
-        } finally {
-          await _changes.close();
-        }
+        await Future.wait([_revisionStates.close(), _changes.close()]);
       }
     }
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -631,6 +632,45 @@ void main() {
       } finally {
         await stampSub.cancel();
         await stateSub.cancel();
+        await runtime.close();
+        directory.deleteSync(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'paused revisionStates subscription does not block changes close',
+    () async {
+      final directory = Directory.systemTemp.createTempSync('runtime-pause-');
+      final runtime = openSync(
+        catalog: _Catalog(),
+        reserved: _Reserved(),
+        inputReservations: _NoInputReservations(),
+        deleteCatalogEntry: (_) async => const Ok(null),
+        electrum: ElectrumSync(
+          connections: _Offline(),
+          documentsDirectory: () async => directory.path,
+          readRevision: (_) async => const Err(SyncNotFoundFailure()),
+        ),
+        documentsDirectory: () async => directory.path,
+        freezes: MemoryFreezeStore(),
+        connections: _Offline(),
+      );
+      final revisionSub = runtime.revisionStates.listen((_) {});
+      revisionSub.pause();
+      final changesDone = Completer<void>();
+      final changesSub = runtime.changes.stream.listen(
+        (_) {},
+        onDone: changesDone.complete,
+      );
+      try {
+        final closing = runtime.close();
+        await changesDone.future;
+        await revisionSub.cancel();
+        expect(await closing, isA<Ok<void, SyncFailure>>());
+      } finally {
+        await changesSub.cancel();
+        await revisionSub.cancel();
         await runtime.close();
         directory.deleteSync(recursive: true);
       }
