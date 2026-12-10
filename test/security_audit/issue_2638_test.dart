@@ -11,8 +11,9 @@ import 'package:wallet_import/wallet_import.dart';
 
 void main() {
   group('Security audit #2638 watch-only scan', () {
-    const originPrefixedXpub =
-        '[86241f88/84h/0h/0h]xpub6DJwRncrB8eNrzUq8XxgjwCZsEeWP8FeqBJbJQZ8JfuDwLdAzyjhHiHJieNuar1wjQTyihhMWtaKGE4DUd8uBgtyrNJqF5drwbNVUqb83b7';
+    const xpub =
+        'xpub6DJwRncrB8eNrzUq8XxgjwCZsEeWP8FeqBJbJQZ8JfuDwLdAzyjhHiHJieNuar1wjQTyihhMWtaKGE4DUd8uBgtyrNJqF5drwbNVUqb83b7';
+    const originPrefixedXpub = '[86241f88/84h/0h/0h]$xpub';
 
     test('parser accepts origin-prefixed xpub input as a descriptor and maps unsupported formats', () async {
       final parsed = await WatchOnlyInput.parse(
@@ -26,14 +27,20 @@ void main() {
       expect(descriptorInput.signerDevice, SignerDevice.specter);
       expect(descriptorInput.scriptType, ScriptType.bip84);
 
-      final unsupported = await WatchOnlyInput.parse(
-        'p1of2 [86241f88/84h/0h/0h]xpub6DJwRncr',
-        signerDevice: SignerDevice.specter,
-      );
-      expect(
-        (unsupported as Err<WatchOnlyInput, ImportFailure>).failure,
-        isA<InvalidWatchOnlyInputFailure>(),
-      );
+      for (final unsupportedInput in [
+        '[86241f88/86h/0h/0h]$xpub',
+        '[86241f88/48h/0h/0h/2h]$xpub',
+        'p1of2 [86241f88/84h/0h/0h]$xpub',
+      ]) {
+        final unsupported = await WatchOnlyInput.parse(
+          unsupportedInput,
+          signerDevice: SignerDevice.specter,
+        );
+        expect(
+          (unsupported as Err<WatchOnlyInput, ImportFailure>).failure,
+          isA<InvalidWatchOnlyInputFailure>(),
+        );
+      }
     });
   });
 }
