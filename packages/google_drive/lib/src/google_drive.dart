@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bull_logger/bull_logger.dart';
-import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:googleapis_auth/googleapis_auth.dart' as auth;
@@ -42,6 +41,10 @@ class GoogleDrive {
   _authentication;
   bool _disposed = false;
 
+  /// Opens a Drive transport bound to the shared [GoogleSignIn] singleton.
+  ///
+  /// [serverClientId] is applied on the first process-wide initialization;
+  /// subsequent calls reuse the already-initialized singleton configuration.
   GoogleDrive.open({String? serverClientId})
     : this._(
         GoogleSignIn.instance,
@@ -187,12 +190,6 @@ class GoogleDrive {
           const GoogleDriveAuthorizationRequiredFailure(),
         _ => const GoogleDriveUnavailableFailure(),
       });
-    } on PlatformException catch (error) {
-      return Err(switch (error.code) {
-        'sign_in_canceled' => const GoogleDriveCancelledFailure(),
-        'sign_in_required' => const GoogleDriveAuthorizationRequiredFailure(),
-        _ => const GoogleDriveUnavailableFailure(),
-      });
     } on drive.DetailedApiRequestError catch (error) {
       final reasons = error.errors.map((item) => item.reason).toSet();
       if (error.status == 401) {
@@ -300,17 +297,17 @@ class GoogleDrive {
     );
   }
 
-  void _acceptAccount(GoogleSignInAccount? account, int beforeAuthentication) {
+  void _acceptAccount(GoogleSignInAccount account, int beforeAuthentication) {
     if (_disposed) throw const _DriveAuthenticationCancelledException();
     if (_authenticationEpoch == beforeAuthentication) {
-      if (_currentAccount?.email != account?.email) {
+      if (_currentAccount?.email != account.email) {
         _authenticationEpoch++;
         _clearClient();
       }
       _currentAccount = account;
       _knownAccounts[_google] = account;
     } else if (_authenticationEpoch != beforeAuthentication + 1 ||
-        _currentAccount?.email != account?.email) {
+        _currentAccount?.email != account.email) {
       throw const _DriveAuthenticationCancelledException();
     }
   }
@@ -377,13 +374,18 @@ class GoogleDrive {
       if (_disposed) throw const _DriveAuthenticationCancelledException();
       final beforeAuthentication = _authenticationEpoch;
       final account = await _signIn(interactive: false);
-      _acceptAccount(account, beforeAuthentication);
-      final epoch = _authenticationEpoch;
       if (account == null) {
-        // A real sign-out is different from a transient probe failure.
+        // A null lightweight probe does not prove a global sign-out: fence
+        // against concurrent account changes and clear only this instance's
+        // transport without invalidating other live sessions.
+        if (_disposed || _authenticationEpoch != beforeAuthentication) {
+          throw const _DriveAuthenticationCancelledException();
+        }
         _clearClient();
         return null;
       }
+      _acceptAccount(account, beforeAuthentication);
+      final epoch = _authenticationEpoch;
       if (_authenticatedAccount != null &&
           _authenticatedAccount != account.email) {
         // Never let an authenticated operation reuse the previous account.
@@ -445,7 +447,9 @@ class GoogleDrive {
       if (interactive) {
         return await _google.authenticate(scopeHint: _scopes);
       }
-      final attempt = _google.attemptLightweightAuthentication();
+      final attempt = _google.attemptLightweightAuthentication(
+        reportAllExceptions: true,
+      );
       return attempt == null ? null : await attempt;
     } finally {
       final remaining = (_pendingSignIns[_google] ?? 1) - 1;
