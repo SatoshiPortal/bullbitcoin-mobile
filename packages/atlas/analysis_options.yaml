@@ -1,0 +1,9 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    # Never lint the committed registry (guarded by
+    # test/atlas_registry_test.dart), the Linux runner scaffold or build output.
+    - "**/*.g.dart"
+    - build/**
+    - linux/**
