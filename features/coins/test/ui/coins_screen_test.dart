@@ -103,4 +103,97 @@ void main() {
       verify(() => coinsCubit.load()).called(1);
     });
   }
+
+  Future<void> pumpSelectionScreen(
+    WidgetTester tester,
+    CoinsState state,
+  ) async {
+    final coinsCubit = _MockCoinsCubit();
+    when(() => coinsCubit.state).thenReturn(state);
+    when(() => coinsCubit.stream).thenAnswer((_) => const Stream.empty());
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: [
+          CoinsLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CoinsLocalizations.supportedLocales,
+        home: BlocProvider<CoinsCubit>.value(
+          value: coinsCubit,
+          child: CoinsScreen(onSend: (_) async {}, onSweep: (_) async {}),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets(
+    'mixed frozen and unfrozen selection hides Send and Sweep and shows Freeze and Unfreeze',
+    (tester) async {
+      final frozen = walletUtxoFixture(
+        walletId: 'wallet',
+        txId: 'frozen',
+        sats: 50000,
+        isFrozen: true,
+      );
+      final unfrozen = walletUtxoFixture(
+        walletId: 'wallet',
+        txId: 'unfrozen',
+        sats: 75000,
+      );
+      final coinsState = CoinsState(
+        amountDisplay: (
+          bitcoinUnit: BitcoinUnit.sats,
+          currencyCode: 'USD',
+          hideAmounts: false,
+        ),
+        walletId: 'wallet',
+        utxos: [frozen, unfrozen],
+        selecting: true,
+        selectedOutpoints: {
+          '${frozen.txId}:${frozen.vout}',
+          '${unfrozen.txId}:${unfrozen.vout}',
+        },
+      );
+
+      await pumpSelectionScreen(tester, coinsState);
+
+      expect(find.text('Send'), findsNothing);
+      expect(find.text('Sweep'), findsNothing);
+      expect(find.text('Freeze'), findsOneWidget);
+      expect(find.text('Unfreeze'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'all-frozen selection hides Send, Sweep, and Freeze and shows Unfreeze',
+    (tester) async {
+      final frozen = walletUtxoFixture(
+        walletId: 'wallet',
+        txId: 'frozen',
+        sats: 50000,
+        isFrozen: true,
+      );
+      final coinsState = CoinsState(
+        amountDisplay: (
+          bitcoinUnit: BitcoinUnit.sats,
+          currencyCode: 'USD',
+          hideAmounts: false,
+        ),
+        walletId: 'wallet',
+        utxos: [frozen],
+        selecting: true,
+        selectedOutpoints: {'${frozen.txId}:${frozen.vout}'},
+      );
+
+      await pumpSelectionScreen(tester, coinsState);
+
+      expect(find.text('Send'), findsNothing);
+      expect(find.text('Sweep'), findsNothing);
+      expect(find.text('Freeze'), findsNothing);
+      expect(find.text('Unfreeze'), findsOneWidget);
+    },
+  );
 }
