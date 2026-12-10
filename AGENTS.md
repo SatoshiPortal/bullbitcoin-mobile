@@ -190,13 +190,14 @@ This is fields-first on purpose: our domain, value, and error types are defined 
 
 ## UI Kit — reuse first, build the kit as you go
 
-The shared design-system package is [`bull_ui`](packages/bull_ui/README.md). Its reusable components use the `Bull*` prefix and are published by `package:bull_ui/bull_ui.dart`. Use the kit barrel for widget imports in features built on the kit. The app selects its theme from `package:bull_ui/app_theme.dart`.
+The shared design-system package is [`bull_ui`](packages/bull_ui/README.md), and it publishes two libraries. `package:bull_ui/bull_ui.dart` holds the reusable components, whose names carry the `Bull*` prefix; use that barrel for widget imports in features built on the kit. `package:bull_ui/pages.dart` holds the presentational screens the app and the dev atlas render from the same source: a page takes resolved data, already-translated copy and callbacks, keeps no bloc, state, use case, storage or navigation of its own, and receives sealed content as a `Widget` slot the caller builds. The app selects its theme from `package:bull_ui/app_theme.dart`.
 
 1. **Search `packages/bull_ui` first.** Reuse an existing component. Add a variant when the same component needs another supported presentation.
 2. **Put genuinely shared UI in `bull_ui`.** Give the component localized copy, app assets and actions through parameters. Keep feature services, state and navigation with the caller.
 3. **Put feature-specific widgets in the owning feature's `ui/`.** Publish a component through `public/` only when another feature needs it.
 4. **Localize user-facing copy.** Use `context.loc.<key>` in the app and pass translated labels into shared components. Manage app keys with [`tools/arb.dart`](tools/README.md) and run `make translations`. German (`*_de.arb`) addresses the user with the informal "du" (lowercase `du`/`dein`/`dir`/`dich`, imperatives such as "Gib … ein"), never the formal "Sie": write new and updated German strings that way and keep existing ones informal.
 5. **Use theme tokens for color, spacing and typography.** See rule #10 and the design-system documentation.
+6. **Keep `lib/pages/` web-compilable.** A file under `packages/bull_ui/lib/pages/` may import only `dart:`, `package:flutter`, `package:material_ui`, `package:cupertino_ui`, `package:bull_ui` and `package:primitives`; [`test/pages/dependencies_test.dart`](packages/bull_ui/test/pages/dependencies_test.dart) enforces that set. The atlas compiles these pages for the browser and CI runs `make atlas-web`, so a plugin or feature dependency there breaks that build. Move a screen's presentation there only when the atlas renders it, and leave the owning feature's bloc, use cases, navigation and localized copy where they are.
 
 When you spot a feature duplicating a Bull UI component, record a scoped follow-up in the PR description.
 

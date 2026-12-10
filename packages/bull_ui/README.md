@@ -51,6 +51,16 @@ import 'package:bull_ui/bull_ui.dart';
 It re-exports a curated `show` list of `package:flutter/widgets.dart` layout/foundation
 symbols plus every `Bull*` component and the theme. Internals live under `lib/src/`.
 
+The screens the app and the dev atlas share are a second library, `package:bull_ui/pages.dart`; see [Pages](#pages).
+
+## Pages
+
+`package:bull_ui/pages.dart` publishes the presentational screens the app and the dev atlas (`packages/atlas`) render from the same source. A page is one screen as a pure widget: everything it draws comes from its constructor arguments. The owning feature keeps the bloc, the use cases, the navigation and the localization, maps its state to the page's data types, and supplies callbacks; the page reports intent and never navigates itself.
+
+The contract, in one paragraph: resolved data in, already-translated copy in, callbacks out, and any sealed content (a mnemonic, a PIN field, a fiat amount that depends on the price feature) passed as a `Widget` the caller builds. A page never reads a locator, a scope, a stream or a repository.
+
+Everything under `lib/pages/` must compile for the browser, because the atlas renders these pages in a web build. `test/pages/dependencies_test.dart` restricts the packages a page may import, and CI runs `make atlas-web`, which compiles the atlas and therefore this whole directory for the web: that build is the check that proves portability, and the import guard is the fast local approximation. Add a page here only when the atlas has a frame for it; otherwise keep the screen with its feature.
+
 ## Components
 
 The public barrel groups components by role.
