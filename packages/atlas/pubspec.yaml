@@ -15,6 +15,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Presentational pages both tiers render: this package keeps them
+  # web-compilable, so the frames under lib/frames/pages/ build for the browser.
+  bull_pages:
   # Workspace-resolved feature and package members, for the frames that render
   # a real app screen from fixtures. Never the app package (package:bb_mobile).
   bitcoin_price:

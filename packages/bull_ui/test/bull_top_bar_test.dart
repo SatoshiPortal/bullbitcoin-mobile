@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'test_app.dart';
 
@@ -40,6 +41,30 @@ void main() {
 
       expect(find.byTooltip('Back'), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
+    });
+
+    testWidgets('keeps both buttons at the 48dp tap target', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        wrapWithTheme(
+          BullTopBar(title: 'Import', onBack: () {}, onAction: () {}),
+        ),
+      );
+
+      for (final tooltip in ['Back', 'Close']) {
+        final node = tester.getSemantics(find.byTooltip(tooltip));
+        expect(
+          node.rect.size,
+          const Size(48, 48),
+          reason: '$tooltip is a frequent action, below 48dp it is a miss',
+        );
+        expect(node.getSemanticsData().tooltip, tooltip);
+        expect(node.getSemanticsData().label, isEmpty);
+      }
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
     });
 
     testWidgets('names a custom trailing action with its tooltip', (

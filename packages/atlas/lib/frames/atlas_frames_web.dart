@@ -1,13 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:atlas/frames/atlas_frame.dart';
+import 'package:atlas/frames/pages/atlas_pages.dart';
 
-/// The web tier: no real frame.
+/// The web tier: the frames that compile for the browser.
 ///
-/// A real frame imports a feature package and, through it, native plugins
-/// (drift, sqlite, platform channels) that cannot compile for the browser. The
-/// web build therefore publishes the structure only — flows, entries and
-/// placeholders — and this file must never import a feature package.
-/// `test/atlas_tiers_test.dart` fails if it does.
-final Map<String, Widget Function()> atlasFrames = const {};
+/// Only `bull_pages` pages belong here. An app feature package reaches drift,
+/// sqlite3, platform channels or the Rust bridge, which cannot compile for the
+/// browser, so those frames live in `atlas_frames_io.dart` instead.
+/// `test/atlas_tiers_test.dart` fails if this file reaches a feature package.
+final Map<String, AtlasFrameBuilder> atlasFrames = atlasPageFrames;
 
-/// Whether this build can render real app frames; false for the web tier.
-const bool atlasHasRealFrames = false;
+/// Whether this build attaches the desktop-only frames; false here.
+const bool atlasHasDesktopFrames = false;

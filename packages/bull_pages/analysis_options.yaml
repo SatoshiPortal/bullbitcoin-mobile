@@ -1,0 +1,20 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    - build/**
+
+linter:
+  rules:
+    # These pages are rendered unchanged by the app and by the dev atlas: keep
+    # them cheap to rebuild and free of incidental layout churn.
+    - prefer_const_constructors
+    - prefer_const_constructors_in_immutables
+    - prefer_const_declarations
+    - prefer_const_literals_to_create_immutables
+    - require_trailing_commas
+    - prefer_final_locals
+    - prefer_single_quotes
+    - sort_child_properties_last
+    - use_super_parameters
+    - unnecessary_parenthesis

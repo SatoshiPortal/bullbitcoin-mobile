@@ -1,5 +1,7 @@
+import 'package:atlas/atlas_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'atlas_frame.dart';
 import 'atlas_frames_web.dart'
     if (dart.library.io) 'atlas_frames_io.dart'
     as impl;
@@ -7,7 +9,7 @@ import 'atlas_frames_web.dart'
 /// Real frames, keyed by manifest id.
 ///
 /// An entry absent from this map is shown with the placeholder card. Adding a
-/// screen is one entry here plus a widget that the atlas can build without the
+/// screen is one entry here plus a builder that the atlas can run without the
 /// app bootstrap (fixtures, no locator).
 ///
 /// The map has two tiers, picked by conditional import:
@@ -15,13 +17,18 @@ import 'atlas_frames_web.dart'
 /// * the desktop build (`dart.library.io`, i.e. `make atlas-run`) attaches the
 ///   real frames from `atlas_frames_io.dart`; a frame may import a feature
 ///   package and, through it, native plugins (drift, sqlite, ...);
-/// * the web build attaches the empty map from `atlas_frames_web.dart`, which
-///   imports no app feature package, so the whole atlas structure compiles and
-///   publishes as static HTML. `test/atlas_tiers_test.dart` keeps that boundary.
-final Map<String, Widget Function()> atlasFrames = impl.atlasFrames;
+/// * the web build attaches the frames from `atlas_frames_web.dart`, which may
+///   only reach `bull_pages` and what it depends on, so the whole atlas
+///   compiles and publishes as static HTML. `test/atlas_tiers_test.dart` keeps
+///   that boundary.
+final Map<String, AtlasFrameBuilder> atlasFrames = impl.atlasFrames;
 
-/// Whether this build can render real app frames at all.
+/// The frame of [entry], or null when this build has none for it.
+Widget? atlasFrameFor(AtlasEntry entry) => atlasFrames[entry.id]?.call(entry);
+
+/// Whether this build attaches the frames that need the app's own packages.
 ///
-/// False on the web tier: [atlasFrames] is empty there, so the viewer adds
-/// `AtlasPlaceholderCard.desktopHintCopy` to every placeholder.
-const bool atlasHasRealFrames = impl.atlasHasRealFrames;
+/// False on the web tier: an entry with no web frame gets
+/// `AtlasPlaceholderCard.desktopHintCopy` added, because the frame is missing
+/// from that build rather than from the atlas.
+const bool atlasHasDesktopFrames = impl.atlasHasDesktopFrames;

@@ -16,6 +16,7 @@ flutter:
 dependencies:
   access:
   bull_logger:
+  bull_pages:
   bull_recoverbull:
   bull_ui:
   cupertino_ui: ^1.1.6

@@ -7,21 +7,20 @@ import 'package:path/path.dart' as p;
 
 import '../tool/atlas_paths.dart';
 
-/// App feature packages the web tier must never reach.
+/// The packages an atlas source may import on the web tier.
 ///
-/// Each of them pulls a native dependency (drift, sqlite, platform channels,
-/// the Rust bridge) that cannot compile for the browser. The web build exists
-/// precisely because `atlas_frames_web.dart` imports none of them.
-const Set<String> _deniedPackages = {
-  'overview',
-  'sync',
-  'swaps',
-  'swap_feature',
-  'silent',
-  'secrets',
-  'preferences',
-  'bitcoin_price',
-  'bb_mobile',
+/// The web build publishes the whole atlas as static HTML, so everything it
+/// reaches has to compile for the browser: the SDK, the design system, and
+/// `bull_pages` — the presentational pages the app and the atlas share.
+/// An app feature package reaches drift, sqlite3, OS secure storage or the Rust
+/// bridge, none of which the browser has; those frames are attached in
+/// `atlas_frames_io.dart` instead.
+const Set<String> _webTierPackages = {
+  'bull_pages',
+  'bull_ui',
+  'flutter',
+  'go_router',
+  'material_ui',
 };
 
 /// Holds the two frame tiers apart, statically and without a browser.
@@ -30,15 +29,15 @@ const Set<String> _deniedPackages = {
 /// following the default branch of every conditional import — that is the
 /// branch the web build actually loads, because `dart.library.io` is false in
 /// the browser. So `atlas_frames_web.dart` is in the closure and
-/// `atlas_frames_io.dart` is not: a real frame re-attached to the web tier
+/// `atlas_frames_io.dart` is not: a desktop frame re-attached to the web tier
 /// changes the URI and the test fails.
 ///
 /// Only sources inside this package are walked; an import of another package
-/// is recorded, checked against [_deniedPackages], and not descended into. A
+/// is recorded, checked against [_webTierPackages], and not descended into. A
 /// feature package can therefore only be reached by a direct import in an
 /// atlas source, which is exactly the regression to catch.
 void main() {
-  test('the web tier never imports an app feature package', () {
+  test('the web tier imports only packages that compile for the browser', () {
     final packageRoot = p.join(atlasRepositoryRoot, 'packages', 'atlas');
     final libDir = p.join(packageRoot, 'lib');
     final entrypoint = p.join(libDir, 'main.dart');
@@ -104,15 +103,16 @@ void main() {
     final denied = [
       for (final MapEntry(key: name, value: importer)
           in externalImports.entries)
-        if (_deniedPackages.contains(name))
+        if (!_webTierPackages.contains(name))
           '$importer imports package:$name/...',
     ];
     expect(
       denied,
       isEmpty,
       reason:
-          'The web tier must stay buildable without the app features '
-          '(lib/frames/atlas_frames_web.dart). Attach the real frame in '
+          'The web tier may only import ${_webTierPackages.join(', ')}; '
+          'anything else has to compile for the browser, and an app feature '
+          'package does not. Attach that frame in '
           'lib/frames/atlas_frames_io.dart instead:\n${denied.join('\n')}',
     );
 
@@ -120,6 +120,11 @@ void main() {
       closure,
       contains('lib/frames/atlas_frames_web.dart'),
       reason: 'main.dart must reach the web tier through atlas_frames.dart',
+    );
+    expect(
+      closure,
+      contains('lib/frames/pages/atlas_pages.dart'),
+      reason: 'The web tier renders the shared bull_pages frames',
     );
     expect(
       closure,
@@ -131,7 +136,7 @@ void main() {
     expect(
       closure.where((file) => file.startsWith('lib/frames/wallet_home/')),
       isEmpty,
-      reason: 'The real frames belong to the desktop tier.',
+      reason: 'The frames that need an app feature belong to the desktop tier.',
     );
   });
 }

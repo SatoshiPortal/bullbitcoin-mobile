@@ -26,7 +26,6 @@ class BullTransactionDetailsPage extends StatelessWidget {
     this.errorContent,
     this.canPopBack = true,
     this.handlesBack = true,
-    this.fullSizeClose = false,
   });
 
   final String title;
@@ -59,9 +58,6 @@ class BullTransactionDetailsPage extends StatelessWidget {
   /// False when a parent already owns the route-level back handler, so only
   /// one [PopScope] runs the close action.
   final bool handlesBack;
-
-  /// Use the same 48 dp close target as the transaction status view.
-  final bool fullSizeClose;
 
   @override
   Widget build(BuildContext context) {
@@ -120,11 +116,7 @@ class BullTransactionDetailsPage extends StatelessWidget {
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: title,
-          onAction: onClose,
-          fullSizeAction: fullSizeClose,
-        ),
+        flexibleSpace: BullTopBar(title: title, onAction: onClose),
         bottom: appBarBottom,
       ),
       body: SafeArea(

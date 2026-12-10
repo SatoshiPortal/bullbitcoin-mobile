@@ -43,6 +43,7 @@ workspace:
   - packages/fees
   - packages/ark
   - packages/secrets
+  - packages/bull_pages
   - packages/bull_payjoin
   - packages/bull_ui
   # Dev-only catalogue. Listed here only so the shared workspace

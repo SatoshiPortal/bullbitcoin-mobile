@@ -57,14 +57,22 @@ void main() {
     tester,
   ) async {
     await pumpViewer(tester);
+    // The first entry has a frame now, so pick one the atlas does not frame.
+    await tester.enterText(find.byType(TextField), 'start-onbo');
+    await tester.pump();
+    await tester.tap(find.text('Onboarding'));
+    await tester.pump();
 
     expect(
       find.text('Preview pending — this entry has no frame yet.'),
       findsOneWidget,
     );
     // The selected entry carries its whole manifest record.
-    expect(find.text('start-app-unlock'), findsOneWidget);
-    expect(find.text('features/access/lib/src/routes.dart:31'), findsOneWidget);
+    expect(find.text('start-onboarding'), findsOneWidget);
+    expect(
+      find.text('features/onboarding/lib/src/onboarding_feature.dart:163'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an excluded entry shows its note instead of the placeholder', (
@@ -123,7 +131,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Real frames need the desktop build — make atlas-run.'),
+      find.text('This frame needs the desktop build — make atlas-run.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

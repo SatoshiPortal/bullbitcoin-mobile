@@ -1,5 +1,4 @@
-// Keep new Send tests independent of the application package namespace.
-import 'package:send/src/payment/ui/screens/send_payment_review.dart';
+import 'package:bull_pages/bull_pages.dart';
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -18,7 +17,7 @@ void main() {
             extensions: testBullExtensions,
             textTheme: testBullTypography.toTextTheme(),
           ),
-          home: SendPaymentReview(
+          home: PaymentReviewView(
             title: 'Send',
             stepLabels: const ['Amount', 'Recipients', 'Confirm'],
             stepSemanticLabel: (i, text) => text,
@@ -95,7 +94,7 @@ void main() {
           extensions: testBullExtensions,
           textTheme: testBullTypography.toTextTheme(),
         ),
-        home: SendPaymentReview(
+        home: PaymentReviewView(
           title: 'Send',
           stepLabels: const ['Recipient', 'Amount', 'Confirm'],
           stepSemanticLabel: (i, text) => text,
@@ -125,5 +124,90 @@ void main() {
     final total = tester.getRect(find.text('59,000 sats'));
     expect(warning.top, greaterThan(total.bottom));
     expect(warning.top - total.bottom, lessThan(48));
+  });
+
+  // AGENTS.md "Accessibility — every screen is drivable through its semantics
+  // tree": a page is only done when an agent or a screen reader can find every
+  // control by name and its state, and when every target is big enough.
+  testWidgets('every control is reachable by name in the semantics tree', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var notes = 0;
+    var confirms = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: testBullExtensions,
+          textTheme: testBullTypography.toTextTheme(),
+        ),
+        home: PaymentReviewView(
+          title: 'Send',
+          stepLabels: const ['Recipient', 'Amount', 'Confirm'],
+          stepSemanticLabel: (i, text) => text,
+          youSendLabel: 'You send',
+          amount: const Text('50,000 sats'),
+          equivalent: '≈ 50 CAD',
+          recipients: const [(label: 'To', value: Text('bc1qdest'))],
+          fromLabel: 'From',
+          source: const Text('bitcoin'),
+          editLabel: 'Edit note',
+          noteLabel: 'Note',
+          note: 'Coffee',
+          feeLabel: 'Network fee',
+          fee: const Text('200 sats'),
+          feeDetail: 'Fast · 2 sat/vB',
+          totalLabel: 'Total',
+          total: const Text('50,200 sats'),
+          confirmLabel: 'Confirm payment',
+          onBack: () {},
+          onNote: () => notes++,
+          onConfirm: () => confirms++,
+        ),
+      ),
+    );
+
+    // The screen title is a header, so a reader can jump straight to it.
+    expect(
+      tester.getSemantics(find.text('Send')),
+      isSemantics(label: 'Send', isHeader: true),
+    );
+
+    // Each control announces the name it is found by.
+    expect(find.byTooltip('Back'), findsOneWidget);
+    final confirm = tester.getSemantics(
+      find.bySemanticsLabel('Confirm payment'),
+    );
+    expect(
+      confirm,
+      isSemantics(
+        label: 'Confirm payment',
+        isButton: true,
+        hasTapAction: true,
+        isEnabled: true,
+      ),
+    );
+    // Exactly the visible label: a tooltip repeating it made a reader say
+    // "Confirm payment Confirm payment".
+    expect(confirm.getSemanticsData().tooltip, isEmpty);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Note')),
+      isSemantics(
+        label: 'Note',
+        value: 'Coffee',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Note'));
+    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.bySemanticsLabel('Confirm payment'));
+    expect((notes, confirms), (1, 1));
+
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+    handle.dispose();
   });
 }

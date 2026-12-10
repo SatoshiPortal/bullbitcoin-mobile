@@ -18,17 +18,17 @@ class AtlasPlaceholderCard extends StatelessWidget {
   static const String pendingCopy =
       'Preview pending — this entry has no frame yet.';
 
-  /// The line added on a build that cannot render real frames (the web tier).
+  /// The line added on a build that does not attach the desktop frames.
   ///
-  /// It names the command that does, so a web reader knows the frame is not
+  /// It names the command that does, so a web reader knows this frame is not
   /// missing from the atlas, only from this build.
   static const String desktopHintCopy =
-      'Real frames need the desktop build — make atlas-run.';
+      'This frame needs the desktop build — make atlas-run.';
 
   final AtlasEntry entry;
 
-  /// True when the platform cannot render real frames at all, as opposed to an
-  /// entry that simply has none yet.
+  /// True on a build without the desktop frames (the web tier), as opposed to
+  /// an entry that simply has no frame in any build yet.
   final bool desktopHint;
 
   @override

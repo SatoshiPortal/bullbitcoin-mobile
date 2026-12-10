@@ -169,29 +169,45 @@ right. The frame scales down with the window. A status dot colours each entry
 by its manifest `status`. The three panes assume a desktop-width window; the
 phone body keeps its 390x844 proportions whatever the window height.
 
+### Semantics in the web build
+
+Flutter's web build keeps its semantics tree off until a reader asks for it,
+behind an "Enable accessibility" placeholder. A published atlas that only
+answers screenshots is useless to an agent driving it by name, so
+`lib/main.dart` enables the tree at startup
+(`SemanticsBinding.instance.ensureSemantics()`, a handle never disposed). The
+tree then names what the framed page names — `bull_ui` and `bull_pages` carry
+the labels — so an accessibility snapshot of the built web page exposes the
+page's controls instead of an empty document.
+
 ### Two tiers
 
-`lib/frames/atlas_frames.dart` is the public map. It picks one of two
-implementations with
+`lib/frames/atlas_frames.dart` is the public surface: `atlasFrameFor(entry)`
+returns the frame of one manifest entry or null when this build has none, and
+`atlasHasDesktopFrames` says whether the desktop frames were attached. It picks
+one of two implementations with
 `import 'atlas_frames_web.dart' if (dart.library.io) 'atlas_frames_io.dart'`:
 
-- **Web tier** (`atlas_frames_web.dart`, the default branch): an empty map and
-  `atlasHasRealFrames = false`. It imports no app feature package, so the
-  entrypoint, the manifest registry, the flow rail, the entry list, the phone
-  frame and the placeholders compile to static HTML and can be published in
-  the documentation. A placeholder then adds one line —
-  `Real frames need the desktop build — make atlas-run.` — because the frame is
-  missing from this build, not from the atlas.
-- **Desktop tier** (`atlas_frames_io.dart`, `dart.library.io`): the real frames,
-  which may import a feature package and its native plugins (drift, sqlite,
-  platform channels). This is `make atlas-run`.
+- **Web tier** (`atlas_frames_web.dart`, the default branch): the frames of
+  `lib/frames/pages/atlas_pages.dart`, which are pages from `bull_pages` and
+  therefore compile for the browser, and `atlasHasDesktopFrames = false`. It
+  imports no app feature package, so the entrypoint, the manifest registry, the
+  flow rail, the entry list, the phone frame, the page frames and the
+  placeholders compile to static HTML and can be published in the
+  documentation. A placeholder then adds the line
+  `AtlasPlaceholderCard.desktopHintCopy` —
+  `This frame needs the desktop build — make atlas-run.` — because that frame
+  is missing from this build, not from the atlas.
+- **Desktop tier** (`atlas_frames_io.dart`, `dart.library.io`): the page frames
+  plus the frames that need a feature package and its native plugins (drift,
+  sqlite, platform channels). This is `make atlas-run`.
 
 `make atlas-web` builds the web tier into `packages/atlas/build/web`; it is
 deliberately not wired into CI yet. `test/atlas_tiers_test.dart` walks the web
-closure from `lib/main.dart` with `package:analyzer` and fails if it reaches a
-feature package (`overview`, `sync`, `swaps`, `swap_feature`, `silent`,
-`secrets`, `preferences`, `bitcoin_price`, `bb_mobile`), so a real frame can
-only be attached in the desktop file.
+closure from `lib/main.dart` with `package:analyzer` and fails on any package
+outside the web allowlist (`flutter`, `atlas`, `bull_ui`, `bull_pages`,
+`go_router`, `material_ui`), so a frame that needs an app feature can only be
+attached in the desktop file.
 
 ### The registry
 
@@ -204,14 +220,36 @@ in-process and fails on a stale registry; there is nothing to skip.
 
 ### Adding a frame
 
-1. Write a widget under `packages/atlas/lib/frames/<flow>/`. It must build
-   from fixtures alone: no `GetIt` locator, no bootstrap, no network.
-   `wallet_home` is the reference — it constructs `OverviewHomeController` with
-   fake ports and a nested router so the screen's `GoRouter` lookups resolve.
+A frame is one builder in a map plus the widget it builds:
+
+1. Write the widget under `packages/atlas/lib/frames/<flow>/`. A frame that
+   needs an app feature goes there and is attached on the desktop tier only; a
+   page from `bull_pages` goes under `lib/frames/pages/` and both tiers attach
+   it. Either way it must build from fixtures alone: no `GetIt` locator, no
+   bootstrap, no network. `wallet_home` is the reference — it constructs
+   `OverviewHomeController` with fake ports and a nested router so the screen's
+   `GoRouter` lookups resolve.
 2. Register it by manifest id in
-   `packages/atlas/lib/frames/atlas_frames_io.dart` — never in
-   `atlas_frames_web.dart`, which must stay free of feature imports.
+   `packages/atlas/lib/frames/pages/atlas_pages.dart` (a `bull_pages` page) or
+   in `packages/atlas/lib/frames/atlas_frames_io.dart` (anything that imports
+   an app feature) — never in `atlas_frames_web.dart`, which must stay free of
+   feature imports.
 3. Keep the existing copy strings in the fixture file, not in the viewer.
+
+A page frame wraps its page in `AtlasNavigableFrame(entry: entry, builder:
+...)`, which supplies the atlas theme, the bull_ui localizations and a nested
+`GoRouter` at the entry's own path — so the page's `context.go`,
+`GoRouterState.of` and `BullUiLocalizations.of` lookups resolve, and a
+navigation the atlas does not frame is reported inside the phone instead of
+being dropped. The nested router also mounts every other page frame, so a
+control that walks the flow keeps the reviewer inside the phone:
+`AtlasLink.open(context, '<manifest id>')` pushes that entry's path and
+`AtlasLink.back(context)` pops it. The fallback page keeps a `Back` button when
+the pushed route has one beneath it.
+`test/atlas_frames_test.dart` checks that every framed id is a manifest route
+with a path, that its page renders at 390x844, that the nested router starts at
+the manifest path, and that the framed controls move it to the path their
+manifest id names.
 
 Entries missing from that map render the placeholder card, which repeats the
 manifest record and the sentence stored in
@@ -222,6 +260,11 @@ adds `AtlasPlaceholderCard.desktopHintCopy`, the line pointing at
 placeholder: it renders `AtlasExcludedCard` with its `note` and the error
 colour, because an exclusion is a decision with a reason.
 
-Today one entry has a real frame (`home-wallet`, `OverviewHomeScreen`); every
-other entry is a placeholder or excluded entry with its manifest note.
+Today one entry has a desktop frame (`home-wallet`,
+`OverviewHomeScreen`); five have a page frame that both tiers render
+(`start-app-unlock`, `start-splash`, `settings-hub`, `backup-options` and
+`send-payment`, the review step of the send flow); every other entry is a
+placeholder or excluded entry with its manifest note. A page frame links to
+the manifest ids its real screen opens, so a target without a frame still
+shows its path in the fallback instead of leaving the tap without an effect.
 

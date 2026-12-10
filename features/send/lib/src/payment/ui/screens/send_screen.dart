@@ -14,7 +14,6 @@ import '../../domain/send_source.dart';
 import '../../domain/fixed_amount_wallet_choice_policy.dart';
 import '../send_payment_ui.dart';
 import 'send_payment_page.dart';
-import 'send_payment_review.dart';
 import '../widgets/send_payment_settings.dart';
 import '../widgets/send_custom_fee_editor.dart';
 import '../widgets/send_whole_balance_dialog.dart';
@@ -37,6 +36,7 @@ import 'package:address_view/payment_destination.dart'
     show FullScreenScannerPage;
 import 'package:swaps/swaps.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_pages/bull_pages.dart';
 import 'package:send/src/send_localizations.dart';
 import 'package:send/src/payment/presentation/onchain_send_labels_l10n.dart';
 import 'package:satoshifier/payment_request.dart'

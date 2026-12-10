@@ -77,11 +77,10 @@ class AtlasFramePane extends StatelessWidget {
 
   Widget _frameOf(AtlasEntry entry) {
     if (entry.isExcluded) return AtlasExcludedCard(entry: entry);
-    final frame = atlasFrames[entry.id];
-    if (frame != null) return frame();
-    // On the web tier no frame exists at all: say so instead of leaving a
-    // placeholder that reads as "not written yet".
-    return AtlasPlaceholderCard(entry: entry, desktopHint: !atlasHasRealFrames);
+    return atlasFrameFor(entry) ??
+        // On the web tier the desktop frames do not exist: say so instead of
+        // leaving a placeholder that reads as "not written yet".
+        AtlasPlaceholderCard(entry: entry, desktopHint: !atlasHasDesktopFrames);
   }
 }
 

@@ -1,0 +1,33 @@
+name: bull_pages
+description: >-
+  Presentational app pages shared by the wallet and its dev atlas: screens as
+  pure widgets over resolved data, with the copy passed in and the navigation
+  left to the owning feature. Web-compilable on purpose. NOT the component
+  library (that is bull_ui) and NOT shipped as a dependency of the app's
+  features' business layers.
+publish_to: "none"
+version: 0.0.1
+resolution: workspace
+
+environment:
+  sdk: "3.14.2"
+  flutter: "3.50.2"
+
+# Keep this list to what a screen needs to draw itself. The guard test
+# test/dependencies_test.dart enforces the same set, because a native dependency
+# here would break the atlas web build that renders these pages.
+dependencies:
+  flutter:
+    sdk: flutter
+  bull_ui:
+  material_ui: ^1.11.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0
+  path: ^1.9.1
+  yaml: ^3.1.3
+
+flutter:
+  uses-material-design: true

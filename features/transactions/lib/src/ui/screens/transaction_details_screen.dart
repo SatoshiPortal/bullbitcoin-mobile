@@ -408,7 +408,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             child: BullTopBar(
                               title: title,
                               onAction: closeScreen,
-                              fullSizeAction: true,
                             ),
                           ),
                           phase: animation.phase,
@@ -443,7 +442,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             flexibleSpace: BullTopBar(
                               title: context.loc.transactionDetailTitle,
                               onAction: closeScreen,
-                              fullSizeAction: true,
                             ),
                             bottom: const PreferredSize(
                               preferredSize: Size.fromHeight(
@@ -470,7 +468,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             flexibleSpace: BullTopBar(
                               title: context.loc.transactionDetailTitle,
                               onAction: closeScreen,
-                              fullSizeAction: true,
                             ),
                             bottom: PreferredSize(
                               preferredSize: const Size.fromHeight(
@@ -563,7 +560,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       canPopBack: canPopBack,
       handlesBack: false,
       onClose: closeScreen,
-      fullSizeClose: true,
       onRefresh: () => context.read<TransactionDetailsCubit>().refresh(),
       // A send just broadcast is not found until the wallet syncs it: that is
       // the wait its status shows, not a load error.

@@ -1,13 +1,39 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullShapesX, BullText, BullThemeX, BullTypographyX, Gap;
 
-import '../backups_copy.dart';
+/// Copy of [BackupHelpSheet].
+final class BackupHelpCopy {
+  const BackupHelpCopy({
+    required this.title,
+    required this.closeLabel,
+    required this.losePhysical,
+    required this.encryptedVault,
+    required this.physicalRecommendation,
+    required this.physicalRecommendationText,
+    required this.encryptedRecommendation,
+    required this.encryptedRecommendationText,
+    required this.moreInfo,
+  });
 
-class HowToDecideBackupOption extends StatelessWidget {
-  final BackupsCopy copy;
+  final String title;
+  final String closeLabel;
+  final String losePhysical;
+  final String encryptedVault;
+  final String physicalRecommendation;
+  final String physicalRecommendationText;
+  final String encryptedRecommendation;
+  final String encryptedRecommendationText;
+  final String moreInfo;
+}
 
-  const HowToDecideBackupOption({super.key, required this.copy});
+/// The sheet that explains how to choose between the two backup options.
+///
+/// Presented by [BackupOptionsView] through its `help` slot, so the screen and
+/// its explanation render together in the app and in the dev atlas.
+class BackupHelpSheet extends StatelessWidget {
+  const BackupHelpSheet({super.key, required this.copy});
+
+  final BackupHelpCopy copy;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +48,7 @@ class HowToDecideBackupOption extends StatelessWidget {
         ),
         padding: const EdgeInsets.symmetric(vertical: 30),
         child: Column(
-          mainAxisSize: .min,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -33,11 +59,11 @@ class HowToDecideBackupOption extends StatelessWidget {
                     child: Semantics(
                       header: true,
                       child: BullText(
-                        copy.helpTitle,
+                        copy.title,
                         style: context.bullType.subtitle.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
-                        textAlign: .center,
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),
@@ -55,7 +81,7 @@ class HowToDecideBackupOption extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Column(
-                    crossAxisAlignment: .start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       BullText(
                         copy.losePhysical,
@@ -76,7 +102,7 @@ class HowToDecideBackupOption extends StatelessWidget {
                             TextSpan(
                               text: copy.physicalRecommendation,
                               style: context.bullType.caption.copyWith(
-                                fontWeight: .bold,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                             TextSpan(
@@ -94,7 +120,7 @@ class HowToDecideBackupOption extends StatelessWidget {
                             TextSpan(
                               text: copy.encryptedRecommendation,
                               style: context.bullType.caption.copyWith(
-                                fontWeight: .bold,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                             TextSpan(

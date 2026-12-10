@@ -2,11 +2,16 @@ import 'package:access/src/access_l10n.dart';
 import 'package:access/src/presentation/access_failure_l10n.dart';
 import 'package:access/src/presentation/bloc/app_unlock_bloc.dart';
 import 'package:access/src/locator.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:bull_pages/bull_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
 
+/// The startup unlock route.
+///
+/// Keeps the unlock bloc and its side effects (snack bar, success callback,
+/// cooldown tick) and renders the presentational [PinUnlockView] from the
+/// state it selects.
 class PinCodeUnlockScreen extends StatelessWidget {
   const PinCodeUnlockScreen({
     super.key,
@@ -54,6 +59,10 @@ class PinCodeUnlockScreen extends StatelessWidget {
   }
 }
 
+/// Builds [PinUnlockView] from the unlock bloc.
+///
+/// One selector keeps the page in step with a single state read: every prop it
+/// derives changes together on input, verification and cooldown ticks.
 class PinCodeUnlockInputScreen extends StatelessWidget {
   const PinCodeUnlockInputScreen({super.key, this.canPop = false});
 
@@ -61,166 +70,72 @@ class PinCodeUnlockInputScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: canPop,
-      child: Scaffold(
-        backgroundColor: context.bull.surface,
-        resizeToAvoidBottomInset: true,
-        appBar: AppBar(
-          forceMaterialTransparency: true,
-          automaticallyImplyLeading: false,
-          flexibleSpace: BullTopBar(
-            onBack: canPop ? () => context.pop() : null,
-            title: context.loc.appUnlockScreenTitle,
-          ),
+    return BlocSelector<AppUnlockBloc, AppUnlockState, _UnlockViewProps>(
+      selector: (state) => (
+        pin: state.pinCode,
+        obscure: state.obscurePinCode,
+        status: state.status,
+        isVerifying: state.isVerifying,
+        showError: state.showError,
+        failedAttempts: state.failedAttempts,
+        timeoutSeconds: state.timeoutSeconds,
+        canSubmit: state.canSubmit,
+      ),
+      builder: (context, props) => PinUnlockView(
+        title: context.loc.appUnlockScreenTitle,
+        prompt: context.loc.appUnlockEnterPinMessage,
+        pin: props.pin,
+        obscure: props.obscure,
+        showPinLabel: context.loc.pinCodeShowPin,
+        hidePinLabel: context.loc.pinCodeHidePin,
+        submitLabel: context.loc.appUnlockButton,
+        scrambleHint: context.loc.pinCodeScrambleKeypadHint,
+        errorMessage: _errorMessage(context, props),
+        canPop: canPop,
+        onBack: canPop ? () => context.pop() : null,
+        padEnabled:
+            props.status != AppUnlockStatus.success &&
+            props.timeoutSeconds == 0 &&
+            !props.isVerifying,
+        canSubmit: props.canSubmit,
+        onDigit: (digit) => context.read<AppUnlockBloc>().add(
+          AppUnlockPinCodeNumberAdded(digit),
         ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        const Gap(30),
-                        Text(
-                          context.loc.appUnlockEnterPinMessage,
-                          textAlign: .center,
-                          style: context.bullType.subtitle
-                              .copyWith(fontWeight: FontWeight.w500)
-                              .copyWith(color: context.bull.onSurface),
-                          maxLines: 3,
-                        ),
-                        const Gap(30),
-                        BlocSelector<
-                          AppUnlockBloc,
-                          AppUnlockState,
-                          (String, bool)
-                        >(
-                          selector: (state) =>
-                              (state.pinCode, state.obscurePinCode),
-                          builder: (context, data) {
-                            final (pinCode, obscurePinCode) = data;
-                            return BullPinDots(
-                              showLabel: context.loc.pinCodeShowPin,
-                              hideLabel: context.loc.pinCodeHidePin,
-                              value: pinCode,
-                              obscure: obscurePinCode,
-                              semanticLabel:
-                                  context.loc.appUnlockEnterPinMessage,
-                              onToggleObscure: () => context
-                                  .read<AppUnlockBloc>()
-                                  .add(AppUnlockPinCodeObscureToggled()),
-                            );
-                          },
-                        ),
-                        const Gap(2),
-                        BlocSelector<
-                          AppUnlockBloc,
-                          AppUnlockState,
-                          (bool, int, int)
-                        >(
-                          selector: (state) => (
-                            state.showError,
-                            state.failedAttempts,
-                            state.timeoutSeconds,
-                          ),
-                          builder: (context, data) {
-                            final (showError, failedAttempts, timeoutSeconds) =
-                                data;
-                            // During a cooldown the countdown replaces the
-                            // incorrect-PIN line: the last attempt was never
-                            // verified, so calling it incorrect would leak
-                            // nothing but confuse the user.
-                            if (timeoutSeconds > 0) {
-                              return Text(
-                                context.loc.appUnlockTryAgainIn(timeoutSeconds),
-                                textAlign: .start,
-                                style: context.bullType.caption.copyWith(
-                                  color: context.bull.error,
-                                ),
-                              );
-                            }
-                            return showError && failedAttempts > 0
-                                ? Text(
-                                    context.loc.appUnlockIncorrectPinError(
-                                      failedAttempts,
-                                      failedAttempts == 1
-                                          ? context.loc.appUnlockAttemptSingular
-                                          : context.loc.appUnlockAttemptPlural,
-                                    ),
-                                    textAlign: .start,
-                                    style: context.bullType.caption.copyWith(
-                                      color: context.bull.error,
-                                    ),
-                                  )
-                                : const SizedBox.shrink();
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: BlocSelector<AppUnlockBloc, AppUnlockState, bool>(
-                  selector: (state) =>
-                      state.status != AppUnlockStatus.success &&
-                      state.timeoutSeconds == 0 &&
-                      !state.isVerifying,
-                  builder: (context, padEnabled) {
-                    return BullPinPad(
-                      scrambleHint: context.loc.pinCodeScrambleKeypadHint,
-                      enabled: padEnabled,
-                      onDigit: (digit) => context.read<AppUnlockBloc>().add(
-                        AppUnlockPinCodeNumberAdded(digit),
-                      ),
-                      onBackspace: () => context.read<AppUnlockBloc>().add(
-                        const AppUnlockPinCodeNumberRemoved(),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const Gap(32),
-            ],
-          ),
+        onBackspace: () => context.read<AppUnlockBloc>().add(
+          const AppUnlockPinCodeNumberRemoved(),
         ),
-        bottomNavigationBar: SafeArea(
-          child: AnimatedPadding(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 10,
-            ),
-            child: BlocSelector<AppUnlockBloc, AppUnlockState, bool>(
-              selector: (state) => state.canSubmit,
-              builder: (context, canSubmit) {
-                return BullButton.primary(
-                  label: context.loc.appUnlockButton,
-                  textStyle: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  onPressed: (!canSubmit)
-                      ? null
-                      : () {
-                          if (canSubmit) {
-                            context.read<AppUnlockBloc>().add(
-                              const AppUnlockSubmitted(),
-                            );
-                          }
-                        },
-                );
-              },
-            ),
-          ),
-        ),
+        onToggleObscure: () =>
+            context.read<AppUnlockBloc>().add(AppUnlockPinCodeObscureToggled()),
+        onSubmit: () =>
+            context.read<AppUnlockBloc>().add(const AppUnlockSubmitted()),
       ),
     );
   }
+
+  /// The cooldown line replaces the incorrect-PIN one: the last attempt was
+  /// never verified, so calling it incorrect would leak nothing but confuse the
+  /// user.
+  String? _errorMessage(BuildContext context, _UnlockViewProps props) {
+    if (props.timeoutSeconds > 0) {
+      return context.loc.appUnlockTryAgainIn(props.timeoutSeconds);
+    }
+    if (!props.showError || props.failedAttempts == 0) return null;
+    return context.loc.appUnlockIncorrectPinError(
+      props.failedAttempts,
+      props.failedAttempts == 1
+          ? context.loc.appUnlockAttemptSingular
+          : context.loc.appUnlockAttemptPlural,
+    );
+  }
 }
+
+typedef _UnlockViewProps = ({
+  String pin,
+  bool obscure,
+  AppUnlockStatus status,
+  bool isVerifying,
+  bool showError,
+  int failedAttempts,
+  int timeoutSeconds,
+  bool canSubmit,
+});

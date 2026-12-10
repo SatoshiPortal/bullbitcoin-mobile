@@ -1,19 +1,15 @@
+import 'package:bull_pages/bull_pages.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullBackupOptionCard,
-        BullBottomSheet,
-        BullText,
-        BullThemeX,
-        BullTopBar,
-        Gap,
-        BullTypographyX;
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../backups_copy.dart';
-import 'how_to_decide.dart';
 
+/// The backup options route.
+///
+/// Maps the resolved [BackupsCopy] onto the presentational [BackupOptionsView]
+/// and keeps the destinations: the encrypted vault opens the recovery flow and
+/// the physical backup is the host's callback.
 class BackupOptionsScreen extends StatelessWidget {
   final BackupsCopy copy;
   final bool verify;
@@ -32,79 +28,39 @@ class BackupOptionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          onBack: () => context.pop(),
-          title: verify ? copy.testTitle : copy.backupTitle,
+    return BackupOptionsView(
+      title: verify ? copy.testTitle : copy.backupTitle,
+      importanceWarning: copy.importanceWarning,
+      encrypted: BackupOptionData(
+        title: copy.encrypted.title,
+        description: copy.encrypted.description,
+        tag: copy.encrypted.tag,
+        icon: encryptedIcon,
+        onTap: () => RecoverBullFeature.open(
+          context,
+          verify ? RecoverBullFlow.testVault : RecoverBullFlow.secureVault,
         ),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          children: [
-            const Gap(20),
-            BullText(
-              copy.importanceWarning,
-              textAlign: .center,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-              maxLines: 5,
-            ),
-            const Gap(16),
-            MergeSemantics(
-              child: Semantics(
-                button: true,
-                child: BullBackupOptionCard(
-                  icon: encryptedIcon,
-                  title: copy.encrypted.title,
-                  description: copy.encrypted.description,
-                  tag: copy.encrypted.tag,
-                  onTap: () => RecoverBullFeature.open(
-                    context,
-                    verify
-                        ? RecoverBullFlow.testVault
-                        : RecoverBullFlow.secureVault,
-                  ),
-                ),
-              ),
-            ),
-            const Gap(16),
-
-            MergeSemantics(
-              child: Semantics(
-                button: true,
-                child: BullBackupOptionCard(
-                  icon: physicalIcon,
-                  title: copy.physical.title,
-                  description: copy.physical.description,
-                  tag: copy.physical.tag,
-                  onTap: () => onOpenPhysical(context),
-                ),
-              ),
-            ),
-            const Gap(16),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () {
-                  BullBottomSheet.show(
-                    context: context,
-                    child: HowToDecideBackupOption(copy: copy),
-                  );
-                },
-                child: BullText(
-                  copy.helpLabel,
-                  style: context.bullType.subtitle
-                      .copyWith(fontWeight: FontWeight.w700)
-                      .copyWith(color: context.bull.primary),
-                ),
-              ),
-            ),
-          ],
+      physical: BackupOptionData(
+        title: copy.physical.title,
+        description: copy.physical.description,
+        tag: copy.physical.tag,
+        icon: physicalIcon,
+        onTap: () => onOpenPhysical(context),
+      ),
+      helpLabel: copy.helpLabel,
+      onBack: () => context.pop(),
+      help: BackupHelpSheet(
+        copy: BackupHelpCopy(
+          title: copy.helpTitle,
+          closeLabel: copy.closeLabel,
+          losePhysical: copy.losePhysical,
+          encryptedVault: copy.encryptedVault,
+          physicalRecommendation: copy.physicalRecommendation,
+          physicalRecommendationText: copy.physicalRecommendationText,
+          encryptedRecommendation: copy.encryptedRecommendation,
+          encryptedRecommendationText: copy.encryptedRecommendationText,
+          moreInfo: copy.moreInfo,
         ),
       ),
     );

@@ -1,8 +1,12 @@
 import 'package:bull_ui/bull_ui.dart';
 
 /// Payment facts with viewing/copying callbacks; only the note edits intent.
-class SendPaymentReview extends StatelessWidget {
-  const SendPaymentReview({
+///
+/// A pure page: the owning feature resolves the amounts, the fee detail and
+/// the warning copy, and passes the callbacks in. Nothing here reads the send
+/// state, so the same widget renders in the app and in the dev atlas.
+class PaymentReviewView extends StatelessWidget {
+  const PaymentReviewView({
     super.key,
     required this.title,
     required this.stepLabels,

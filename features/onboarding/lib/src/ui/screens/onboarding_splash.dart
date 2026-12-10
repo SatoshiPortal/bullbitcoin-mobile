@@ -1,21 +1,16 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:onboarding/src/onboarding_l10n.dart';
+import 'package:onboarding/src/onboarding_navigation.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
-import 'package:onboarding/src/ui/widgets/create_wallet_button.dart';
-import 'package:onboarding/src/ui/widgets/recover_backup_button.dart';
 import 'package:onboarding/src/ui/widgets/onboarding_setup_scene.dart';
+import 'package:bull_pages/bull_pages.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullAdvancedOptionsLink,
-        BullFadingLinearProgress,
-        BullText,
-        BullTypography,
-        Gap,
-        BullTypographyX;
+import 'package:go_router/go_router.dart';
 
+/// The splash route.
+///
+/// Resolves the onboarding state and the callbacks it triggers, and renders the
+/// presentational [OnboardingSplashView].
 class OnboardingSplash extends StatelessWidget {
   const OnboardingSplash({
     super.key,
@@ -29,6 +24,7 @@ class OnboardingSplash extends StatelessWidget {
   final Widget logo;
   final ImageProvider background;
   final WidgetBuilder advancedOptions;
+
   @override
   Widget build(BuildContext context) {
     final provisioning =
@@ -43,160 +39,31 @@ class OnboardingSplash extends StatelessWidget {
                   bloc.state.onboardingStepStatus ==
                       OnboardingStepStatus.failed),
         );
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        body: Stack(
-          children: [
-            ExcludeSemantics(
-              excluding: provisioning,
-              child: Stack(
-                children: [
-                  _BG(background),
-                  Center(
-                    child: Column(
-                      mainAxisAlignment: .spaceEvenly,
-                      children: [
-                        const Spacer(flex: 2),
-                        logo,
-                        const Gap(36),
-                        BullText(
-                          context.loc.onboardingBullBitcoin,
-                          style: TextStyle(
-                            fontFamily: BullTypography.brandFamily,
-                            fontSize: 54, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
-                            fontWeight: .w500,
-                            color: context.appColors.onPrimaryFixed,
-                            height: 1,
-                          ),
-                        ),
-                        BullText(
-                          context.loc.onboardingOwnYourMoney,
-                          style: TextStyle(
-                            fontFamily: BullTypography.brandFamily,
-                            fontSize: 40, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
-                            fontWeight: .w500,
-                            color: context.appColors.secondaryFixed,
-                            height: 1,
-                          ),
-                        ),
-                        const Gap(10),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 48),
-                          child: BullText(
-                            context.loc.onboardingSplashDescription,
-                            style: context.bullType.caption,
-                            color: context.appColors.onPrimaryFixed,
-                            textAlign: .center,
-                            maxLines: 2,
-                          ),
-                        ),
-                        const Spacer(flex: 2),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 16,
-                            right: 16,
-                            bottom: 40,
-                          ),
-                          child: Theme(
-                            data: AppTheme.themeData(AppThemeType.light),
-                            child: _Actions(
-                              loading: loading,
-                              advancedOptions: advancedOptions,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (provisioning)
-              const Positioned.fill(child: OnboardingSetupScene()),
-          ],
-        ),
-      ),
-    );
-  }
-}
+    // `loadingCreate` covers the create step itself, so the create button
+    // disables itself through the same flag the progress line is drawn from.
+    final creating =
+        !loading &&
+        context.select((OnboardingBloc bloc) => bloc.state.loadingCreate);
 
-class _Actions extends StatelessWidget {
-  const _Actions({required this.loading, required this.advancedOptions});
-
-  final bool loading;
-  final WidgetBuilder advancedOptions;
-  @override
-  Widget build(BuildContext context) {
-    bool creating = false;
-    if (!loading) {
-      creating = context.select(
-        (OnboardingBloc bloc) => bloc.state.loadingCreate,
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          if (creating || loading) ...[
-            BullFadingLinearProgress(
-              trigger: true,
-              height: 3,
-              backgroundColor: context.appColors.primaryFixed,
-              foregroundColor: context.appColors.onPrimaryFixed,
-            ),
-          ] else ...[
-            const CreateWalletButton(),
-            const Gap(10),
-            const RecoverWalletButton(),
-            const Gap(8),
-            Center(
-              child: BullAdvancedOptionsLink(
-                label: context.loc.onboardingAdvancedOptionsTitle,
-                color: context.appColors.onPrimaryFixed,
-                bold: true,
-                onPressed: () {
-                  Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: advancedOptions));
-                },
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _BG extends StatelessWidget {
-  const _BG(this.background);
-
-  final ImageProvider background;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Container(
-          color: context.appColors.primaryFixed,
-          height: double.infinity,
-          width: double.infinity,
-        ),
-        Opacity(
-          opacity: 0.2,
-          child: Transform.rotate(
-            angle: 3.141,
-            child: Image(
-              image: background,
-              fit: .cover,
-              height: double.infinity,
-              width: double.infinity,
-            ),
-          ),
-        ),
-      ],
+    return OnboardingSplashView(
+      loading: loading,
+      creating: creating,
+      provisioning: provisioning,
+      setupScene: const OnboardingSetupScene(),
+      brandName: context.loc.onboardingBullBitcoin,
+      tagline: context.loc.onboardingOwnYourMoney,
+      description: context.loc.onboardingSplashDescription,
+      logo: logo,
+      background: background,
+      createLabel: context.loc.onboardingCreateNewWallet,
+      recoverLabel: context.loc.onboardingRecoverWalletButton,
+      advancedOptionsLabel: context.loc.onboardingAdvancedOptionsTitle,
+      onCreate: () =>
+          context.read<OnboardingBloc>().add(const OnboardingCreateNewWallet()),
+      onRecover: () => context.goNamed(OnboardingRoute.recoverOptions.name),
+      onAdvancedOptions: () =>
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: advancedOptions)),
     );
   }
 }
