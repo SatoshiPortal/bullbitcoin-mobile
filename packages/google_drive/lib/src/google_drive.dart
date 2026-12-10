@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:googleapis_auth/googleapis_auth.dart' as auth;
 import 'package:http/http.dart' as http;
@@ -19,39 +18,49 @@ class GoogleDrive {
   static const _metadataFields = 'nextPageToken,files($_fileFields)';
   static const _metadataPageSize = 1000;
   static const _scopes = ['https://www.googleapis.com/auth/drive.appdata'];
-  static final _sharedGoogle = GoogleSignIn(scopes: _scopes);
+  static const _defaultServerClientId = String.fromEnvironment(
+    'GOOGLE_DRIVE_SERVER_CLIENT_ID',
+    defaultValue: '97584343569-rtf2iuamd08squfedcgie1h016lj0fop.apps.googleusercontent.com',
+  );
+  static final _initializations = Expando<Future<void>>();
+  static final _knownAccounts = Expando<GoogleSignInAccount>();
   static final _pendingSignIns = Expando<int>();
   static final _clientReferences = Expando<int>();
+
   final GoogleSignIn _google;
+  final String? _serverClientId;
+  final Future<http.Client?> Function()? _authenticatedClient;
+  final http.Client Function() _httpClient;
 
   drive.DriveApi? _driveApi;
   http.Client? _client;
   String? _authenticatedAccount;
-  final Future<http.Client?> Function()? _authenticatedClient;
+  String? _accessToken;
   GoogleSignInAccount? _currentAccount;
   int _authenticationEpoch = 0;
-  late final StreamSubscription<GoogleSignInAccount?> _authentication;
+  late final StreamSubscription<GoogleSignInAuthenticationEvent>
+  _authentication;
   bool _disposed = false;
 
-  GoogleDrive.open() : this._(_sharedGoogle);
+  GoogleDrive.open({String? serverClientId})
+    : this._(
+        GoogleSignIn.instance,
+        serverClientId: serverClientId ?? _defaultServerClientId,
+      );
 
-  GoogleDrive._(this._google, {this._authenticatedClient}) {
-    _currentAccount = _google.currentUser;
-    _authentication = _google.onCurrentUserChanged.listen(
-      (account) {
-        if (account == null || _currentAccount?.email != account.email) {
-          _authenticationEpoch++;
-        }
-        _currentAccount = account;
-        if (account == null ||
-            (_authenticatedAccount != null &&
-                _authenticatedAccount != account.email)) {
-          _clearClient();
-        }
-      },
+  GoogleDrive._(
+    this._google, {
+    this._serverClientId,
+    this._authenticatedClient,
+    http.Client Function()? httpClient,
+  }) : _httpClient = httpClient ?? http.Client.new {
+    _currentAccount = _knownAccounts[_google];
+    _authentication = _google.authenticationEvents.listen(
+      _onAuthenticationEvent,
       onError: (Object error, StackTrace stack) {
-        _authenticationEpoch++;
-        _clearClient();
+        // Authentication attempt errors are also mirrored on this stream in
+        // google_sign_in v7; do not invalidate an active foreground client on a
+        // transient discovery failure.
         log.warning('google_drive.authentication.unavailable');
       },
     );
@@ -64,12 +73,12 @@ class GoogleDrive {
   /// The currently bound account, without probing or refreshing its grant.
   String? get account =>
       _currentAccount?.email == _authenticatedAccount &&
-          _google.currentUser?.email == _authenticatedAccount
+          _knownAccounts[_google]?.email == _authenticatedAccount
       ? _authenticatedAccount
       : null;
 
   /// Returns the authenticated account, or null when silent sign-in is
-  /// unavailable. Silent sign-in avoids sign-in and token recovery prompts.
+  /// unavailable. Silent sign-in avoids interactive authorization prompts.
   @useResult
   Future<Result<String?, GoogleDriveFailure>> connectSilently() =>
       _run(_connectSilently);
@@ -121,6 +130,36 @@ class GoogleDrive {
   Future<Result<void, GoogleDriveFailure>> deleteFile(String fileId) =>
       _run(() => _delete(fileId));
 
+  void _onAuthenticationEvent(GoogleSignInAuthenticationEvent event) {
+    final account = switch (event) {
+      GoogleSignInAuthenticationEventSignIn(:final user) => user,
+      GoogleSignInAuthenticationEventSignOut() => null,
+    };
+    _knownAccounts[_google] = account;
+    if (_currentAccount?.email != account?.email) {
+      _authenticationEpoch++;
+    }
+    _currentAccount = account;
+    if (account == null ||
+        (_authenticatedAccount != null &&
+            _authenticatedAccount != account.email)) {
+      _clearClient();
+    }
+  }
+
+  Future<void> _ensureInitialized() {
+    final existing = _initializations[_google];
+    if (existing != null) return existing;
+    final initialization = _google.initialize(serverClientId: _serverClientId);
+    _initializations[_google] = initialization;
+    return initialization.catchError((Object error, StackTrace stack) {
+      if (identical(_initializations[_google], initialization)) {
+        _initializations[_google] = null;
+      }
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
+
   Future<Result<T, GoogleDriveFailure>> _run<T>(
     Future<T> Function() action,
   ) async {
@@ -137,6 +176,17 @@ class GoogleDrive {
       );
     } on _DriveSignInCancelledException {
       return const Err(GoogleDriveCancelledFailure());
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.clientConfigurationError) {
+        log.warning('google_drive.configuration.invalid');
+      }
+      return Err(switch (error.code) {
+        GoogleSignInExceptionCode.canceled =>
+          const GoogleDriveCancelledFailure(),
+        GoogleSignInExceptionCode.userMismatch =>
+          const GoogleDriveAuthorizationRequiredFailure(),
+        _ => const GoogleDriveUnavailableFailure(),
+      });
     } on PlatformException catch (error) {
       return Err(switch (error.code) {
         'sign_in_canceled' => const GoogleDriveCancelledFailure(),
@@ -145,8 +195,11 @@ class GoogleDrive {
       });
     } on drive.DetailedApiRequestError catch (error) {
       final reasons = error.errors.map((item) => item.reason).toSet();
+      if (error.status == 401) {
+        await _clearInvalidAccessToken();
+        return const Err(GoogleDriveAuthorizationRequiredFailure());
+      }
       return Err(switch (error.status) {
-        401 => const GoogleDriveAuthorizationRequiredFailure(),
         404 => const GoogleDriveNotFoundFailure(),
         403
             when reasons.contains('insufficientPermissions') ||
@@ -175,10 +228,23 @@ class GoogleDrive {
     }
   }
 
+  Future<void> _clearInvalidAccessToken() async {
+    final token = _accessToken;
+    final authClient =
+        _currentAccount?.authorizationClient ?? _google.authorizationClient;
+    _clearClient();
+    if (token == null) return;
+    try {
+      await authClient.clearAuthorizationToken(accessToken: token);
+    } on Exception {
+      log.warning('google_drive.token.clear_failed');
+    }
+  }
+
   static String _escapeQueryValue(String value) =>
       value.replaceAll(r'\', r'\\').replaceAll("'", r"\'");
 
-  Future<http.Client?> _clientFor(
+  Future<({http.Client client, String? accessToken})?> _clientFor(
     GoogleSignInAccount account, {
     required bool interactive,
     required int epoch,
@@ -190,26 +256,31 @@ class GoogleDrive {
       // Test transports can be reused during account replacement.
       if (_client case final _DriveClientLease lease
           when identical(lease.client, client)) {
-        return lease;
+        return (client: lease, accessToken: null);
       }
       _clientReferences[client] = (_clientReferences[client] ?? 0) + 1;
-      return _DriveClientLease(client, () {
-        final remaining = (_clientReferences[client] ?? 1) - 1;
-        _clientReferences[client] = remaining == 0 ? null : remaining;
-        if (remaining == 0) client.close();
-      });
+      return (
+        client: _DriveClientLease(client, () {
+          final remaining = (_clientReferences[client] ?? 1) - 1;
+          _clientReferences[client] = remaining == 0 ? null : remaining;
+          if (remaining == 0) client.close();
+        }),
+        accessToken: null,
+      );
     }
-    // The v6 account.authentication getter always enables interactive recovery.
-    // Request tokens directly so discovery cannot launch a recovery prompt.
-    final tokens = await GoogleSignInPlatform.instance.getTokens(
-      email: account.email,
-      shouldRecoverAuth: interactive,
-    );
+
+    final authClient = account.authorizationClient;
+    var authorization = await authClient.authorizationForScopes(_scopes);
     _checkAccount(account.email, epoch);
-    final accessToken = tokens.accessToken;
-    if (accessToken == null) return null;
-    // Match the previous v2 bridge: platform tokens expose no expiry or refresh
-    // token. Each connection requests its token from the platform.
+    if (authorization == null && interactive) {
+      authorization = await authClient.authorizeScopes(_scopes);
+      _checkAccount(account.email, epoch);
+    }
+    if (authorization == null) return null;
+
+    final accessToken = authorization.accessToken;
+    // Platform client authorizations expose no expiry or refresh token. Each
+    // connection requests its token from the platform and clears it on 401.
     final credentials = auth.AccessCredentials(
       auth.AccessToken(
         'Bearer',
@@ -219,18 +290,26 @@ class GoogleDrive {
       null,
       _scopes,
     );
-    return auth.authenticatedClient(
-      http.Client(),
-      credentials,
-      closeUnderlyingClient: true,
+    return (
+      client: auth.authenticatedClient(
+        _httpClient(),
+        credentials,
+        closeUnderlyingClient: true,
+      ),
+      accessToken: accessToken,
     );
   }
 
-  void _acceptAccount(GoogleSignInAccount? account, int epoch) {
+  void _acceptAccount(GoogleSignInAccount? account, int beforeAuthentication) {
     if (_disposed) throw const _DriveAuthenticationCancelledException();
-    if (_authenticationEpoch == epoch) {
+    if (_authenticationEpoch == beforeAuthentication) {
+      if (_currentAccount?.email != account?.email) {
+        _authenticationEpoch++;
+        _clearClient();
+      }
       _currentAccount = account;
-    } else if (_authenticationEpoch != epoch + 1 ||
+      _knownAccounts[_google] = account;
+    } else if (_authenticationEpoch != beforeAuthentication + 1 ||
         _currentAccount?.email != account?.email) {
       throw const _DriveAuthenticationCancelledException();
     }
@@ -240,7 +319,7 @@ class GoogleDrive {
     if (_disposed ||
         _authenticationEpoch != epoch ||
         _currentAccount?.email != account ||
-        _google.currentUser?.email != account) {
+        _knownAccounts[_google]?.email != account) {
       throw const _DriveAuthenticationCancelledException();
     }
   }
@@ -258,18 +337,29 @@ class GoogleDrive {
   Future<void> _connect() async {
     if (_disposed) throw const _DriveAuthenticationCancelledException();
     try {
+      await _ensureInitialized();
+      if (_disposed) throw const _DriveAuthenticationCancelledException();
       final beforeAuthentication = _authenticationEpoch;
       final account = await _signIn(interactive: true);
       if (account == null) throw const _DriveSignInCancelledException();
       _acceptAccount(account, beforeAuthentication);
       final epoch = _authenticationEpoch;
 
-      final client = await _clientFor(account, interactive: true, epoch: epoch);
-      if (client == null) {
+      final transport = await _clientFor(
+        account,
+        interactive: true,
+        epoch: epoch,
+      );
+      if (transport == null) {
         throw Exception('Drive authenticated client unavailable');
       }
 
-      _replaceClient(client, account.email, epoch);
+      _replaceClient(
+        transport.client,
+        account.email,
+        epoch,
+        accessToken: transport.accessToken,
+      );
     } on Exception {
       log.warning('google_drive.operation.failed');
       // Only forget the cached client: disconnecting would revoke the user's
@@ -283,6 +373,8 @@ class GoogleDrive {
   Future<String?> _connectSilently() async {
     if (_disposed) throw const _DriveAuthenticationCancelledException();
     try {
+      await _ensureInitialized();
+      if (_disposed) throw const _DriveAuthenticationCancelledException();
       final beforeAuthentication = _authenticationEpoch;
       final account = await _signIn(interactive: false);
       _acceptAccount(account, beforeAuthentication);
@@ -297,13 +389,18 @@ class GoogleDrive {
         // Never let an authenticated operation reuse the previous account.
         _clearClient();
       }
-      final client = await _clientFor(
+      final transport = await _clientFor(
         account,
         interactive: false,
         epoch: epoch,
       );
-      if (client == null) return null;
-      _replaceClient(client, account.email, epoch);
+      if (transport == null) return null;
+      _replaceClient(
+        transport.client,
+        account.email,
+        epoch,
+        accessToken: transport.accessToken,
+      );
       return account.email;
     } on Exception {
       log.warning('google_drive.discovery.unavailable');
@@ -321,15 +418,21 @@ class GoogleDrive {
   Future<void> _revokeAccess() async {
     final connection = _connection();
     _checkAccount(connection.account, connection.epoch);
-    if (_google.currentUser?.email != connection.account) {
+    if (_knownAccounts[_google]?.email != connection.account) {
       throw const _DriveAuthenticationCancelledException();
     }
+    if ((_pendingSignIns[_google] ?? 0) > 0) {
+      throw const _DriveBusyException();
+    }
+    await _ensureInitialized();
+    _checkAccount(connection.account, connection.epoch);
     if ((_pendingSignIns[_google] ?? 0) > 0) {
       throw const _DriveBusyException();
     }
     try {
       await _google.disconnect();
       _currentAccount = null;
+      _knownAccounts[_google] = null;
       _authenticationEpoch++;
     } finally {
       _clearClient();
@@ -339,19 +442,27 @@ class GoogleDrive {
   Future<GoogleSignInAccount?> _signIn({required bool interactive}) async {
     _pendingSignIns[_google] = (_pendingSignIns[_google] ?? 0) + 1;
     try {
-      return interactive
-          ? await _google.signIn()
-          : await _google.signInSilently(suppressErrors: false);
+      if (interactive) {
+        return await _google.authenticate(scopeHint: _scopes);
+      }
+      final attempt = _google.attemptLightweightAuthentication();
+      return attempt == null ? null : await attempt;
     } finally {
       final remaining = (_pendingSignIns[_google] ?? 1) - 1;
       _pendingSignIns[_google] = remaining == 0 ? null : remaining;
     }
   }
 
-  void _replaceClient(http.Client client, String account, int epoch) {
+  void _replaceClient(
+    http.Client client,
+    String account,
+    int epoch, {
+    required String? accessToken,
+  }) {
     if (_disposed ||
         _authenticationEpoch != epoch ||
-        _currentAccount?.email != account) {
+        _currentAccount?.email != account ||
+        _knownAccounts[_google]?.email != account) {
       if (!identical(_client, client)) _closeClient(client);
       _clearClient();
       throw const _DriveAuthenticationCancelledException();
@@ -359,6 +470,7 @@ class GoogleDrive {
     final previous = _client;
     _client = client;
     _authenticatedAccount = account;
+    _accessToken = accessToken;
     _driveApi = drive.DriveApi(client);
     if (previous != null && !identical(previous, client)) {
       _closeClient(previous);
@@ -370,6 +482,7 @@ class GoogleDrive {
     _client = null;
     _driveApi = null;
     _authenticatedAccount = null;
+    _accessToken = null;
     if (previous != null) _closeClient(previous);
   }
 
@@ -534,4 +647,11 @@ final class _DriveFileTooLargeException implements Exception {
 GoogleDrive openGoogleDriveForTesting({
   required GoogleSignIn googleSignIn,
   Future<http.Client?> Function()? authenticatedClient,
-}) => GoogleDrive._(googleSignIn, authenticatedClient: authenticatedClient);
+  http.Client Function()? httpClient,
+  String? serverClientId,
+}) => GoogleDrive._(
+  googleSignIn,
+  serverClientId: serverClientId,
+  authenticatedClient: authenticatedClient,
+  httpClient: httpClient,
+);
