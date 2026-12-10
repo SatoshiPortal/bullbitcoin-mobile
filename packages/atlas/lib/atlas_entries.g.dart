@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '466881c880cdb17b96c92e457c58b94a276f2bb0cef149515a77b2dd5645a755';
+    '116dcc9aa62beac1338d45440ff070691ea51c08396d77a8688dca1b6cc5d5e5';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -261,8 +261,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'pendingTransactionDetails',
     path: '/transaction-pending',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:94',
-    status: 'placeholder',
-    note: 'Opened from an in-memory broadcast announcement and redirects to the history when it is absent, so it has no stored state to frame.',
+    status: 'covered',
+    note: 'The app redirects to history without the in-memory broadcast announcement. The frame starts on Details with reviewed facts and can switch to Status while the wallet waits for the transaction.',
   ),
   AtlasEntry(
     id: 'activity-transaction',
@@ -540,7 +540,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/views',
     source: 'features/views/lib/src/views_feature.dart:51',
     status: 'placeholder',
-    note: 'Mounted as an empty list when multiViewSupported is false.',
+    note: 'With multiViewSupported false (the default, including release builds), ViewsFeature registers no /views route and its switcher renders SizedBox.shrink(). ViewsScreen is only mounted in builds with BULL_MULTI_VIEW=true.',
   ),
   AtlasEntry(
     id: 'settings-electrum',
@@ -690,8 +690,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'recoverbullFlows',
     path: '/recoverbull-flows',
     source: 'features/recoverbull/lib/src/public/recoverbull_feature.dart:91',
-    status: 'placeholder',
-    note: 'One route hosts about twelve pages pushed imperatively; the atlas can frame the entry point only.',
+    status: 'covered',
+    note: 'The default entry loads settings then opens RecoverBull Settings. Other entry requests may start with server consent or connection checks; the nested vault flow is not framed.',
   ),
   AtlasEntry(
     id: 'backup-settings',
@@ -721,8 +721,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'dataBackup',
     path: '/settings/backup-settings/data-backup',
     source: 'features/backups/lib/src/backups_feature.dart:91',
-    status: 'placeholder',
-    note: 'Mounted only when a BackupMetadataFeature is registered.',
+    status: 'covered',
+    note: 'Mounted only when BackupMetadataFeature is registered. The frame shows the unconfigured entry; a configured backup opens management instead.',
   ),
   AtlasEntry(
     id: 'backup-seed-viewer',
@@ -1327,8 +1327,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'show',
     path: '/show-psbt',
     source: 'features/signers/lib/src/signers_feature.dart:42',
-    status: 'placeholder',
-    note: 'Requires a prepared PSBT; the prototype has no design for it.',
+    status: 'covered',
+    note: 'The app requires a prepared PSBT. The frame shows the signer handoff using an inert QR fixture, without signing or NFC.',
   ),
   AtlasEntry(
     id: 'shell-onboarding-root',

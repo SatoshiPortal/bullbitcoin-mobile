@@ -1,10 +1,10 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:labels/backup.dart';
 
 import '../../../generated/l10n/backup_metadata_localizations.dart';
 import '../backup_metadata_format.dart';
-import '../widgets/backup_metadata_widgets.dart';
 
 /// Looking in the chosen location. Reading only: nothing is configured.
 class BackupMetadataRestoreRunningPage extends StatelessWidget {

@@ -18,13 +18,43 @@ export 'pages/accounts/wallet_details_view.dart'
     show WalletDetailsFieldData, WalletDetailsView;
 export 'pages/activity/export_transactions_view.dart'
     show ExportDateFieldData, ExportTransactionsView;
+export 'pages/activity/pending_transaction_view.dart'
+    show
+        PendingTransactionData,
+        PendingTransactionView,
+        TransactionPaymentStatusData,
+        TransactionPaymentStatusView;
 export 'pages/backup/backup_settings_view.dart' show BackupSettingsView;
 export 'pages/backup/physical_backup_view.dart' show PhysicalBackupView;
 export 'pages/backup/seed_viewer_view.dart' show SeedViewerView;
 export 'pages/backups/backup_help_sheet.dart'
     show BackupHelpCopy, BackupHelpSheet;
+export 'pages/backups/backup_metadata_intro_view.dart'
+    show BackupMetadataIntroData, BackupMetadataIntroView;
+export 'pages/backups/backup_metadata_layout.dart'
+    show
+        BackupActions,
+        BackupFact,
+        BackupFactsCard,
+        BackupInlineAction,
+        BackupOutcome,
+        BackupPage,
+        BackupPickerRow,
+        BackupSectionTitle,
+        BackupSwitchRow;
+export 'pages/backups/backup_metadata_management_view.dart'
+    show
+        BackupMetadataFactData,
+        BackupMetadataManagementData,
+        BackupMetadataManagementState,
+        BackupMetadataManagementView;
 export 'pages/backups/backup_options_view.dart'
     show BackupOptionData, BackupOptionsView;
+export 'pages/backups/recoverbull_settings_view.dart'
+    show
+        RecoverBullSettingsCopy,
+        RecoverBullSettingsData,
+        RecoverBullSettingsView;
 export 'pages/coins/coin_selection_view.dart'
     show CoinSelectionCopy, CoinSelectionRowData, CoinSelectionView;
 export 'pages/coins/coins_entry_subtitle_view.dart' show CoinsEntrySubtitleView;
@@ -120,6 +150,7 @@ export 'pages/send/consolidation_view.dart'
         ConsolidationView,
         ConsolidationViewStatus;
 export 'pages/send/payment_review_view.dart' show PaymentReviewView;
+export 'pages/signers/show_psbt_view.dart' show ShowPsbtData, ShowPsbtView;
 export 'pages/send/replace_by_fee_view.dart'
     show ReplaceByFeeOptionsData, ReplaceByFeeView;
 export 'pages/settings/log_settings_view.dart'

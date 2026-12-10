@@ -7,6 +7,7 @@ import 'package:backup_metadata/src/ui/pages/backup_metadata_restore_pages.dart'
 import 'package:backup_metadata/src/ui/pages/backup_metadata_setup_pages.dart';
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show BackupMetadataManagementState;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
