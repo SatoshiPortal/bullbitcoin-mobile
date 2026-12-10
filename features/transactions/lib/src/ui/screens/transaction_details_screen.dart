@@ -7,7 +7,6 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinSenderSession;
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/domain/transaction_failure.dart';
@@ -37,18 +36,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullErrorState,
-        BullFadingLinearProgress,
-        BullLoader,
         BullPaymentDirection,
         BullPaymentNetwork,
         BullPaymentPhase,
-        BullPaymentViews,
         BullPaymentViewSwitch,
-        BullShimmerLine,
         BullSnackBar,
-        BullTopBar,
-        BullTransactionDetailsPage,
         Gap;
 import 'package:go_router/go_router.dart';
 
@@ -80,13 +72,8 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
   /// Null until the transaction and the preference are known.
   TransactionDetailsView? _view;
 
-  /// The status view is built once it is first shown, so that a user who keeps
-  /// animations off never builds a scene.
-  bool _statusBuilt = false;
-
   int _broadcastSyncAttempts = 0;
   static const _maxBroadcastSyncAttempts = 3;
-  static const _progressBarHeight = 3.0;
 
   /// The send this screen was opened on before its broadcast returned.
   PendingBroadcast? _pending;
@@ -414,7 +401,6 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     final view = switchable
         ? (_view ?? TransactionDetailsView.details)
         : TransactionDetailsView.details;
-    if (view == TransactionDetailsView.status) _statusBuilt = true;
     final switcher = !switchable
         ? null
         : BullPaymentViewSwitch(
@@ -463,122 +449,64 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) closeScreen();
           },
-          child: BullPaymentViews(
+          child: TransactionDetailsPageView(
             showingStatus: view == TransactionDetailsView.status,
             switcher: switcher,
-            views: IndexedStack(
-              sizing: StackFit.expand,
-              index: view == TransactionDetailsView.status ? 0 : 1,
-              children: [
-                // A hidden view must not tick: its scene stops animating.
-                TickerMode(
-                  enabled: view == TransactionDetailsView.status,
-                  child: animation == null || !_statusBuilt
-                      ? const SizedBox.shrink()
-                      : TransactionPaymentStatusView(
-                          data: TransactionPaymentStatusData(
-                            network: animation.network,
-                            direction: animation.direction,
-                            title: animation.title,
-                            phase: animation.phase,
-                            progress: animation.progress,
-                            status: animation.status,
-                            fallbackChipLabel: animation.fallbackChipLabel,
-                            explanation: animation.explanation,
-                            amountSat: animation.amountSat,
-                          ),
-                          onClose: onClose,
-                          bottom: waiting ? retry : payjoinRecoveryBottom,
-                        ),
-                ),
-                TickerMode(
-                  enabled: view == TransactionDetailsView.details,
-                  // A send announced before its broadcast shows the normal
-                  // details from what its review proved, without an id yet.
-                  child: awaitingInitialStatus
-                      ? Scaffold(
-                          appBar: AppBar(
-                            forceMaterialTransparency: true,
-                            automaticallyImplyLeading: false,
-                            flexibleSpace: BullTopBar(
-                              title: context.loc.transactionDetailTitle,
-                              onAction: onClose,
-                            ),
-                            bottom: const PreferredSize(
-                              preferredSize: Size.fromHeight(
-                                _progressBarHeight,
-                              ),
-                              child: SizedBox.shrink(),
-                            ),
-                          ),
-                          body: knownOrder
-                              ? null
-                              : const Center(child: BullLoader.large()),
-                        )
-                      : waiting && pending != null
-                      ? PendingTransactionView(
-                          data: PendingTransactionData(
-                            title: context.loc.transactionDetailTitle,
-                            waitExpiredMessage: expired ? waitingMessage : null,
-                            working:
-                                detailsState.isBroadcastingPayjoinOriginalTx ||
-                                detailsState.retryingSwap,
-                          ),
-                          onClose: onClose,
-                          onRefresh: context
-                              .read<TransactionDetailsCubit>()
-                              .refresh,
-                          retryLabel: context.loc.retry,
-                          onRetry: expired ? retryBroadcastSync : null,
-                          status: const TransactionDetailsStatusLabel(),
-                          amount: TransactionDetailsAmount(pending: pending),
-                          details: TransactionDetailsTable(
-                            actions: actions,
-                            pending: pending,
-                          ),
-                        )
-                      : waiting
-                      ? Scaffold(
-                          appBar: AppBar(
-                            forceMaterialTransparency: true,
-                            automaticallyImplyLeading: false,
-                            flexibleSpace: BullTopBar(
-                              title: context.loc.transactionDetailTitle,
-                              onAction: onClose,
-                            ),
-                            bottom: PreferredSize(
-                              preferredSize: const Size.fromHeight(
-                                _progressBarHeight,
-                              ),
-                              child: BullFadingLinearProgress(
-                                trigger: !expired,
-                                backgroundColor: context.bull.onPrimary,
-                                foregroundColor: context.bull.primary,
-                              ),
-                            ),
-                          ),
-                          body: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  waitingMessage,
-                                  textAlign: TextAlign.center,
-                                ),
-                                if (retry != null) ...[const Gap(16), retry],
-                              ],
-                            ),
-                          ),
-                        )
-                      : _details(
-                          context,
-                          closeScreen: onClose,
-                          canPopBack: canPopBack,
-                          payjoinRecovery: payjoinRecovery,
-                        ),
-                ),
-              ],
-            ),
+            onClose: onClose,
+            paymentStatus: animation == null
+                ? null
+                : TransactionPaymentStatusData(
+                    network: animation.network,
+                    direction: animation.direction,
+                    title: animation.title,
+                    phase: animation.phase,
+                    progress: animation.progress,
+                    status: animation.status,
+                    fallbackChipLabel: animation.fallbackChipLabel,
+                    explanation: animation.explanation,
+                    amountSat: animation.amountSat,
+                  ),
+            statusBottom: waiting ? retry : payjoinRecoveryBottom,
+            details: awaitingInitialStatus
+                ? TransactionDetailsWaitingView(
+                    title: context.loc.transactionDetailTitle,
+                    onClose: onClose,
+                    showLoader: !knownOrder,
+                  )
+                // A reviewed send can show its details before it has an ID.
+                : waiting && pending != null
+                ? PendingTransactionView(
+                    data: PendingTransactionData(
+                      title: context.loc.transactionDetailTitle,
+                      waitExpiredMessage: expired ? waitingMessage : null,
+                      working:
+                          detailsState.isBroadcastingPayjoinOriginalTx ||
+                          detailsState.retryingSwap,
+                    ),
+                    onClose: onClose,
+                    onRefresh: context.read<TransactionDetailsCubit>().refresh,
+                    retryLabel: context.loc.retry,
+                    onRetry: expired ? retryBroadcastSync : null,
+                    status: const TransactionDetailsStatusLabel(),
+                    amount: TransactionDetailsAmount(pending: pending),
+                    details: TransactionDetailsTable(
+                      actions: actions,
+                      pending: pending,
+                    ),
+                  )
+                : waiting
+                ? TransactionDetailsWaitingView(
+                    title: context.loc.transactionDetailTitle,
+                    onClose: onClose,
+                    waitingMessage: waitingMessage,
+                    working: !expired,
+                    retry: retry,
+                  )
+                : _details(
+                    context,
+                    onClose: onClose,
+                    payjoinRecovery: payjoinRecovery,
+                  ),
           ),
         ),
       ),
@@ -587,30 +515,13 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
 
   Widget _details(
     BuildContext context, {
-    required VoidCallback? closeScreen,
-    required bool canPopBack,
+    required VoidCallback? onClose,
     Widget? payjoinRecovery,
   }) {
     final actions = widget.actions;
-    final isLoading = context.select(
-      (TransactionDetailsCubit cubit) => cubit.state.isLoading,
-    );
-    final hasLoadError = context.select(
-      (TransactionDetailsCubit cubit) => cubit.state.hasLoadError,
-    );
-    final tx = context.select(
-      (TransactionDetailsCubit bloc) => bloc.state.transaction,
-    );
-    final wallet = context.select(
-      (TransactionDetailsCubit bloc) => bloc.state.wallet,
-    );
-    final isBroadcastingPayjoinOriginalTx = context.select(
-      (TransactionDetailsCubit bloc) =>
-          bloc.state.isBroadcastingPayjoinOriginalTx,
-    );
-    final retryingSwap = context.select(
-      (TransactionDetailsCubit bloc) => bloc.state.retryingSwap,
-    );
+    final state = context.watch<TransactionDetailsCubit>().state;
+    final tx = state.transaction;
+    final wallet = state.wallet;
 
     final isOutgoing = tx?.isOutgoing;
     final isIncoming = tx?.isIncoming;
@@ -622,28 +533,26 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     final orderSwap = tx?.orderSwap;
     final isChainSwap = tx?.isChainSwap ?? false;
 
-    return BullTransactionDetailsPage(
+    return TransactionDetailsContent(
       title: isOngoingSwap == true
           ? (isChainSwap
                 ? context.loc.transactionDetailTransferProgress
                 : context.loc.transactionDetailSwapProgress)
           : context.loc.transactionDetailTitle,
-      isLoading: isLoading,
+      isLoading: state.isLoading,
       isIncoming: isIncoming ?? false,
       isSwap: isChainSwap,
-      canPopBack: canPopBack,
-      handlesBack: false,
-      onClose: closeScreen,
-      onRefresh: () => context.read<TransactionDetailsCubit>().refresh(),
-      errorContent: hasLoadError ? const _LoadErrorContent() : null,
-      appBarBottom: PreferredSize(
-        preferredSize: const Size.fromHeight(_progressBarHeight),
-        child: BullFadingLinearProgress(
-          trigger: isBroadcastingPayjoinOriginalTx || retryingSwap,
-          backgroundColor: context.bull.onPrimary,
-          foregroundColor: context.bull.primary,
-        ),
-      ),
+      onClose: onClose,
+      onRefresh: context.read<TransactionDetailsCubit>().refresh,
+      error: state.hasLoadError
+          ? (
+              message:
+                  state.loadFailure?.toTranslated(context) ??
+                  context.loc.transactionDetailLoadError,
+              retryLabel: context.loc.retry,
+            )
+          : null,
+      working: state.isBroadcastingPayjoinOriginalTx || state.retryingSwap,
       header: [
         if (isOngoingSwap == true &&
             swap != null &&
@@ -704,79 +613,46 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           ),
         ],
       ],
-      footer: [
-        if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
-        if (isLoading)
-          const BullShimmerLine(height: 40)
-        else
-          BullButton.secondary(
-            label: context.loc.transactionDetailAddNote,
-            onPressed:
-                (walletTransaction == null ||
-                    !TransactionLabelPolicy.canAdd(
-                      walletTransaction.labels.length,
-                    ))
-                ? null
-                : () async {
-                    final cubit = context.read<TransactionDetailsCubit>();
-                    final saved = await LabelEditor.label(
-                      context,
-                      title: context.loc.transactionNoteAddTitle,
-                      suggestionsFuture: cubit.fetchDistinctLabels(),
-                      hint: context.loc.transactionNoteHint,
-                    );
-                    if (saved == null || !context.mounted) return;
-                    final result = await cubit.saveTransactionLabel(saved);
-                    if (result case Err(:final failure)) {
-                      if (context.mounted) {
-                        BullSnackBar.show(
-                          context,
-                          message: failure.toTranslated(context),
-                        );
-                      }
-                    }
-                  },
-          ),
-        const Gap(16),
-        if (isOutgoing == true &&
-            walletTransaction != null &&
-            !walletTransaction.isConfirmed &&
-            walletTransaction.isRbf &&
-            walletTransaction.isBitcoin &&
-            wallet?.signer == WalletSigner.local &&
-            tx?.txId != null &&
-            tx?.isSwap != true)
-          BullButton.secondary(
-            label: context.loc.transactionDetailAccelerate,
-            onPressed: () {
-              actions.accelerateWalletTransaction(context, walletTransaction);
-            },
-          ),
-      ],
+      addNoteLabel: context.loc.transactionDetailAddNote,
+      onAddNote:
+          walletTransaction == null ||
+              !TransactionLabelPolicy.canAdd(walletTransaction.labels.length)
+          ? null
+          : () => _addNote(context),
+      beforeNote: payjoin == null
+          ? null
+          : BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
+      afterNote:
+          isOutgoing == true &&
+              walletTransaction != null &&
+              !walletTransaction.isConfirmed &&
+              walletTransaction.isRbf &&
+              walletTransaction.isBitcoin &&
+              wallet?.signer == WalletSigner.local &&
+              tx?.txId != null &&
+              tx?.isSwap != true
+          ? BullButton.secondary(
+              label: context.loc.transactionDetailAccelerate,
+              onPressed: () {
+                actions.accelerateWalletTransaction(context, walletTransaction);
+              },
+            )
+          : null,
     );
   }
-}
 
-class _LoadErrorContent extends StatelessWidget {
-  const _LoadErrorContent();
-
-  @override
-  Widget build(BuildContext context) {
-    final failure = context.select(
-      (TransactionDetailsCubit cubit) => cubit.state.loadFailure,
+  Future<void> _addNote(BuildContext context) async {
+    final cubit = context.read<TransactionDetailsCubit>();
+    final saved = await LabelEditor.label(
+      context,
+      title: context.loc.transactionNoteAddTitle,
+      suggestionsFuture: cubit.fetchDistinctLabels(),
+      hint: context.loc.transactionNoteHint,
     );
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: BullErrorState(
-          message:
-              failure?.toTranslated(context) ??
-              context.loc.transactionDetailLoadError,
-          retryLabel: context.loc.retry,
-          onRetry: () => context.read<TransactionDetailsCubit>().refresh(),
-        ),
-      ),
-    );
+    if (saved == null || !context.mounted) return;
+    final result = await cubit.saveTransactionLabel(saved);
+    if (result case Err(:final failure) when context.mounted) {
+      BullSnackBar.show(context, message: failure.toTranslated(context));
+    }
   }
 }

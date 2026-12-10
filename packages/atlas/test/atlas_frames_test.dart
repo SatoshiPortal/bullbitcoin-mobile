@@ -11,7 +11,11 @@ import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullFadingLinearProgress, BullReceiveSendButtons;
+    show
+        BullButton,
+        BullFadingLinearProgress,
+        BullPaymentViewSwitch,
+        BullReceiveSendButtons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -129,6 +133,11 @@ void main() {
     'accounts-wallet': WalletDetailView,
     'activity-list': TransactionHistoryView,
     'activity-pending': PendingTransactionView,
+    'activity-transaction': TransactionDetailsContent,
+    'activity-order': TransactionDetailsContent,
+    'activity-order-swap': TransactionDetailsContent,
+    'activity-payjoin': TransactionDetailsContent,
+    'activity-payjoin-tx': TransactionDetailsContent,
     'home-wallet': WalletHomeView,
     'start-app-unlock': PinUnlockView,
     'start-pin-settings': PinSettingsView,
@@ -229,6 +238,11 @@ void main() {
     'activity-exchange': '/transactions/exchange',
     'activity-export': '/transactions/export',
     'activity-pending': '/transaction-pending',
+    'activity-transaction': '/transaction/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+    'activity-order': '/transaction/order/atlas-order',
+    'activity-order-swap': '/transaction/order-swap/atlas-order-swap',
+    'activity-payjoin': '/transaction/payjoin/atlas-payjoin',
+    'activity-payjoin-tx': '/transaction/payjoin/tx/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
     'backup-data-backup': '/settings/backup-settings/data-backup',
     'backup-recoverbull': '/recoverbull-flows',
     'signers-show-psbt': '/show-psbt',
@@ -839,8 +853,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
 
-    // Transaction detail is not framed. Supply an entrance just for the
-    // nested router test, without adding a fictional link to the phone.
+    // The completed transaction fixture has no fee replacement action.
+    // Supply an entrance just for the nested router test.
     final caller = entryOf('activity-transaction');
     await tester.pumpWidget(const SizedBox.shrink());
     await pumpFrame(
@@ -880,6 +894,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Payjoin fallback switches between details and payment status', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-payjoin');
+    final semantics = tester.ensureSemantics();
+    try {
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      expect(find.text('Aborted'), findsOneWidget);
+
+      Finder tab(String label) => find.descendant(
+        of: find.byType(BullPaymentViewSwitch),
+        matching: find.text(label),
+      );
+      await tester.tap(tab('Status'));
+      await tester.pump();
+      expect(find.byType(TransactionPaymentStatusView), findsOneWidget);
+      expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
+      expect(find.byTooltip('Close'), findsOneWidget);
+      expect(
+        tester.getSize(find.byTooltip('Close')).shortestSide,
+        greaterThanOrEqualTo(48),
+      );
+
+      await tester.tap(tab('Details'));
+      await tester.pump();
+      expect(find.text('Aborted'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('activity rows and Back navigate in the nested router', (
     tester,
   ) async {
@@ -896,6 +942,19 @@ void main() {
       '/transactions',
     );
 
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TransactionHistoryRow &&
+            widget.key == const ValueKey('sample-pending'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/transaction/sample-pending');
+    expect(find.text('Pending in the mempool'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('sample-pending')), findsNothing);
@@ -910,10 +969,12 @@ void main() {
       router.routerDelegate.currentConfiguration.uri.path,
       '/transaction/sample-receive',
     );
-    expect(find.text('Not framed by the atlas'), findsOneWidget);
+    expect(find.byType(TransactionDetailsContent), findsOneWidget);
+    expect(find.text('Amount received'), findsOneWidget);
 
-    router.go('/transactions');
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
+    expect(_location(tester), '/transactions');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(router.routerDelegate.currentConfiguration.uri.path, '/wallet');
@@ -949,9 +1010,10 @@ void main() {
     await tester.tap(find.text('Savings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-savings');
-    expect(find.text('Not framed by the atlas'), findsOneWidget);
+    expect(find.byType(TransactionDetailsContent), findsOneWidget);
+    expect(find.text('Savings'), findsOneWidget);
 
-    await tester.tap(find.text('Back'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/coins');
     await tester.tap(find.byTooltip('Back'));
