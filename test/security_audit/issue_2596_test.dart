@@ -15,7 +15,7 @@ void main() {
       expect(source, contains('yprv'));
       expect(source, contains('zprv'));
       final rejection = source.indexOf('if (_privateKey.hasMatch(text))');
-      final parse = source.indexOf('sat.Satoshifier.parse(normalized)');
+      final parse = source.indexOf('sat.Satoshifier.parse(trimmed)');
       expect(rejection, greaterThanOrEqualTo(0));
       expect(parse, greaterThan(rejection));
       expect(
