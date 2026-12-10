@@ -14,7 +14,9 @@ import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:clock/clock.dart';
+import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,7 +29,7 @@ import 'package:primitives/primitives.dart'
 typedef BuyFlowUi = ({
   ExchangePayoutField payoutField,
   String bitcoinAsset,
-  void Function(BuildContext context, String orderId) openOrder,
+  void Function(BuildContext context, Order order) openOrder,
 });
 
 /// The buy flow's one screen: its page stack is a function of the flow
@@ -52,6 +54,28 @@ class _BuyFlowShellState extends State<BuyFlowShell> {
   late final StreamSubscription<BitcoinUnit> _units;
   BitcoinUnit _unit = BitcoinUnit.btc;
 
+  late final OrderDetailsHandoff _handoff = OrderDetailsHandoff.of(
+    () => context,
+  );
+
+  /// The confirmation plays in the transaction details from its first state:
+  /// the payment status replaces the flow's waiting page.
+  void _follow(BuyFlowState state) {
+    switch (state) {
+      case BuyConfirming(
+        :final order,
+        confirm: ConfirmConfirming() ||
+            ConfirmConfirmed() ||
+            ConfirmVerifying(),
+      ):
+        _handoff.working(order);
+      case BuyDone(:final order):
+        _handoff.confirmed(order);
+      case _:
+        _handoff.fail();
+    }
+  }
+
   void _visible(bool visible) {
     final bloc = context.read<BuyFlowBloc>();
     if (!bloc.isClosed) bloc.add(BuyVisibilityChanged(visible: visible));
@@ -75,6 +99,13 @@ class _BuyFlowShellState extends State<BuyFlowShell> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<BuyFlowBloc, BuyFlowState>(
+      listener: (context, state) => _follow(state),
+      child: _flow(context),
+    );
+  }
+
+  Widget _flow(BuildContext context) {
     return BlocConsumer<BuyFlowBloc, BuyFlowState>(
       listenWhen: (previous, current) =>
           (current is BuyClosed && previous is! BuyClosed) ||
@@ -100,9 +131,17 @@ class _BuyFlowShellState extends State<BuyFlowShell> {
       },
       builder: (context, state) {
         final bloc = context.read<BuyFlowBloc>();
+        final ui = widget.ui;
         final pages = buyPagesFor(
           state,
-          ui: widget.ui,
+          // Details opened on Confirm already follow the payout.
+          ui: (
+            payoutField: ui.payoutField,
+            bitcoinAsset: ui.bitcoinAsset,
+            openOrder: (context, order) {
+              if (!_handoff.isOpen) ui.openOrder(context, order);
+            },
+          ),
           unit: _unit,
           onEvent: bloc.add,
           now: clock.now,
@@ -140,8 +179,7 @@ List<Page<void>> buyPagesFor(
   required void Function(BuyFlowEvent event) onEvent,
   required DateTime Function() now,
 }) {
-  Page<void> page(LocalKey key, Widget child) =>
-      MaterialPage(key: key, child: child);
+  Page<void> page(LocalKey key, Widget child) => flowPage(key, child);
   Page<void> status(
     LocalKey key, {
     String Function(BuildContext)? headline,
@@ -279,8 +317,9 @@ List<Page<void>> buyPagesFor(
     ],
     BuyLoading() => [status(_entryKey, busy: true)],
     final BuyEntry entry => entryPages(entry),
-    BuyOrdering(:final open, :final request, :final order) => [
-      entryUnder(open, request),
+    // Creating the order keeps the entry on screen, then the review.
+    BuyOrdering(:final open, :final request, :final order) => stepPages(
+      [entryUnder(open, request)],
       switch (order) {
         OrderWriteRefused(:final refusal) => status(
           _orderKey,
@@ -318,9 +357,9 @@ List<Page<void>> buyPagesFor(
         OrderCommitted() ||
         OrderSessionEnded() ||
         OrderAmountRefused() ||
-        OrderLeft() => status(_orderKey, busy: true),
+        OrderLeft() => null,
       },
-    ],
+    ),
     BuyReview(:final open, :final request, :final quote, :final notice) => [
       entryUnder(open, request),
       review(open, request, quote, notice: notice),
@@ -381,7 +420,7 @@ List<Page<void>> buyPagesFor(
             unit: unit,
             now: now,
             onClose: () => onEvent(const BuyDonePressed()),
-            openOrder: (orderId) => ui.openOrder(context, orderId),
+            openOrder: (order) => ui.openOrder(context, order),
             onAccelerate: (orderId) => context.pushNamed(
               BuyRoute.buyAccelerate.name,
               pathParameters: {'orderId': orderId},

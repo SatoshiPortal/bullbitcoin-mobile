@@ -1,3 +1,4 @@
+import 'package:exchange/exchange.dart' show Order;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,7 @@ final class TransactionDetailsTarget {
   final String _parameter;
   final String _id;
   final String? _walletId;
+  final Order? _order;
 
   const TransactionDetailsTarget.wallet(String txId, {required String walletId})
     : this._(TransactionsRoute.transactionDetails, 'txId', txId, walletId);
@@ -70,15 +72,21 @@ final class TransactionDetailsTarget {
   const TransactionDetailsTarget.orderSwap(String localId)
     : this._(TransactionsRoute.orderSwapTransactionDetails, 'localId', localId);
 
-  const TransactionDetailsTarget.order(String orderId)
-    : this._(TransactionsRoute.orderTransactionDetails, 'orderId', orderId);
+  /// The order travels with the route, as a send's broadcast does, so the
+  /// status scene plays from the first frame while the details load.
+  TransactionDetailsTarget.order(Order order)
+    : _route = TransactionsRoute.orderTransactionDetails,
+      _parameter = 'orderId',
+      _id = order.orderId,
+      _walletId = null,
+      _order = order;
 
   const TransactionDetailsTarget._(
     this._route,
     this._parameter,
     this._id, [
     this._walletId,
-  ]);
+  ]) : _order = null;
 
   Map<String, String> _query({
     required bool returnHome,
@@ -92,7 +100,8 @@ final class TransactionDetailsTarget {
     if (returnToExchange) 'returnToExchange': 'true',
   };
 
-  Object? _broadcastExtra(bool? isLiquid) {
+  Object? _extra(bool? isLiquid) {
+    if (_order case final order?) return order;
     final walletId = _walletId;
     if (isLiquid == null ||
         walletId == null ||
@@ -171,6 +180,68 @@ final class PendingBroadcast {
   }
 }
 
+/// Where a [PendingOrder] stands while its flow moves the money.
+enum PendingOrderStage {
+  /// The flow is confirming the order, or signing and sending its payin; the
+  /// order is shown as reviewed.
+  confirming,
+
+  /// The exchange confirmed the order, or its payin went out; the flow's
+  /// reads of the order follow.
+  confirmed,
+
+  /// The flow needs the user (an error, a retry, a choice): the details
+  /// close, back to the flow.
+  failed,
+}
+
+/// An exchange order announced when its flow starts moving the money, before
+/// the exchange confirms it. The transaction details open on it at once, the
+/// status at the step the order is in and the details from the reviewed
+/// order, replacing the flow's own waiting pages; [confirmed] carries the
+/// order as the flow learns it, and [fail] closes them.
+final class PendingOrder {
+  final ValueNotifier<Order> _order;
+  final ValueNotifier<PendingOrderStage> _stage = ValueNotifier(
+    PendingOrderStage.confirming,
+  );
+  final ValueNotifier<String?> _payinTxId = ValueNotifier(null);
+  bool _payjoinRequested = false;
+
+  PendingOrder(Order order) : _order = ValueNotifier(order);
+
+  /// The latest order the flow knows: the reviewed one until confirmed.
+  ValueListenable<Order> get order => _order;
+
+  ValueListenable<PendingOrderStage> get stage => _stage;
+
+  /// The payin this app broadcast for the order, before the exchange may
+  /// report it.
+  ValueListenable<String?> get payinTxId => _payinTxId;
+
+  /// Whether a payjoin session holds the signed payin and negotiates it:
+  /// nothing is broadcast yet, and the payin goes out whatever happens here.
+  bool get payjoinRequested => _payjoinRequested && _payinTxId.value == null;
+
+  /// The exchange confirmed [order], or its payin went out: broadcast as
+  /// [payinTxId], or handed to a payjoin session ([payjoinRequested]). A
+  /// later call carries a newer read, such as its payout progressing.
+  void confirmed(
+    Order order, {
+    String? payinTxId,
+    bool payjoinRequested = false,
+  }) {
+    if (_stage.value == PendingOrderStage.failed) return;
+    _payjoinRequested = _payjoinRequested || payjoinRequested;
+    _payinTxId.value = payinTxId ?? _payinTxId.value;
+    _order.value = order;
+    _stage.value = PendingOrderStage.confirmed;
+  }
+
+  /// The flow needs the user back: an error, a retry or a choice.
+  void fail() => _stage.value = PendingOrderStage.failed;
+}
+
 abstract final class TransactionsNavigation {
   static Future<void> openHistory(
     BuildContext context, {
@@ -203,7 +274,21 @@ abstract final class TransactionsNavigation {
       returnToExchange: returnToExchange,
       view: view,
     ),
-    extra: target._broadcastExtra(provenBroadcastIsLiquid),
+    extra: target._extra(provenBroadcastIsLiquid),
+  );
+
+  /// Opens the details of an exchange order whose confirmation is still
+  /// running; see [PendingOrder]. The returned future completes when the
+  /// screen closes.
+  static Future<void> openPendingOrder(
+    BuildContext context,
+    PendingOrder pending,
+  ) => context.pushNamed<void>(
+    TransactionsRoute.orderTransactionDetails.name,
+    pathParameters: {'orderId': pending.order.value.orderId},
+    // The flow's own pages stay behind: Close returns to the exchange.
+    queryParameters: const {'returnToExchange': 'true'},
+    extra: pending,
   );
 
   /// Opens the details of a plain send whose broadcast is still running; see

@@ -17,7 +17,10 @@ void main() {
 
 @widgetbook.App()
 class BullUiCatalogue extends StatelessWidget {
-  const BullUiCatalogue({super.key});
+  /// The Widgetbook route to open first; tests use it to render one use case.
+  final String initialRoute;
+
+  const BullUiCatalogue({super.key, this.initialRoute = '/'});
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +42,7 @@ class BullUiCatalogue extends StatelessWidget {
           ],
         ),
       ],
+      initialRoute: initialRoute,
       // WORKAROUND (widgetbook 3.24.0 on Flutter 3.44.1): the default
       // `materialAppBuilder` wraps each use-case in a nested `MaterialApp`,
       // whose Navigator trips `_history.isNotEmpty` during layout on 3.44.1.

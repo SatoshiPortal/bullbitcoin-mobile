@@ -23,6 +23,7 @@ import 'package:transactions/routes.dart'
     show
         PendingBroadcast,
         PendingBroadcastStage,
+        PendingOrder,
         TransactionDetailsTarget,
         TransactionsNavigation,
         TransactionsRoute;
@@ -52,6 +53,15 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   @override
   Future<void> refresh() async => refreshes++;
+
+  final loadedOrders = <String>[];
+
+  @override
+  void showOrder(Order order) =>
+      emit(state.copyWith(transaction: Transaction(order: order)));
+
+  @override
+  Future<void> initByOrderId(String orderId) async => loadedOrders.add(orderId);
 
   /// Intercepted by name so this test compiles against the previous head, where
   /// the details cubit does not own the retry yet: the pointer to the new
@@ -94,12 +104,13 @@ class _AnimationsOn implements PaymentAnimationPreferencesReader {
 
 class _MockActions {
   static int homes = 0;
+  static int exchanges = 0;
 
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
 
   static final actions = TransactionUiActions(
-    openExchange: (_) {},
+    openExchange: (_) => exchanges++,
     openWalletHome: (context) {
       homes++;
       context.go('/home');
@@ -144,6 +155,7 @@ void main() {
     TransactionDetailsState? detailsState,
     bool? animationsEnabled = true,
     String query = '?returnHome=true',
+    String path = '/transaction/tx',
     TransactionStatusState? statusState,
     Object? extra,
     SettlementPoll? pollOverride,
@@ -167,6 +179,7 @@ void main() {
     )..observed.clear();
     polls = [];
     _MockActions.homes = 0;
+    _MockActions.exchanges = 0;
     _MockActions.viewed.clear();
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -189,9 +202,7 @@ void main() {
           ),
         );
     final router = GoRouter(
-      initialLocation: routeBelow || fromHistory
-          ? '/below'
-          : '/transaction/tx$query',
+      initialLocation: routeBelow || fromHistory ? '/below' : '$path$query',
       initialExtra: extra,
       routes: [
         GoRoute(
@@ -224,6 +235,7 @@ void main() {
           TransactionsRoute.transactionDetails,
           TransactionsRoute.swapTransactionDetails,
           TransactionsRoute.orderSwapTransactionDetails,
+          TransactionsRoute.orderTransactionDetails,
         ])
           GoRoute(name: route.name, path: route.path, builder: buildDetails),
       ],
@@ -580,9 +592,9 @@ void main() {
         detailsState: const TransactionDetailsState(),
       );
 
-      // Leaving now would close the send before anything went out.
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pump();
+      // Leaving now would close the send before anything went out: no Close
+      // is offered, and system back does nothing.
+      expect(find.byTooltip('Close'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(_MockActions.homes, 0);
@@ -1016,6 +1028,140 @@ void main() {
       await pump(tester, transaction: refundableSwap());
       expect(find.byType(BullPaymentTransition), findsNothing);
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+    });
+
+    for (final animated in [true, false]) {
+      testWidgets(
+        'a known order waits for the preference without a loader: $animated',
+        (tester) async {
+          final order = sellOrder();
+          // The route seeds the details with the order it carries.
+          await pump(
+            tester,
+            path: '/transaction/order/${order.orderId}',
+            extra: order,
+            animationsEnabled: null,
+            detailsState: TransactionDetailsState(
+              transaction: Transaction(order: order),
+            ),
+          );
+          final scene = find.byType(BullPaymentTransition);
+          final detailsPage = find.byType(BullTransactionDetailsPage);
+          // Neither view shows before the preference: no flash of the scene
+          // with animations off, and no loader for a frame or two.
+          expect(find.byType(BullLoader), findsNothing);
+          expect(scene, findsNothing);
+          expect(detailsPage, findsNothing);
+
+          status.emit(TransactionStatusState(animationsEnabled: animated));
+          await tester.pump();
+          await tester.pump();
+          expect(scene, animated ? findsOneWidget : findsNothing);
+          expect(detailsPage, animated ? findsNothing : findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets('a payin held by a payjoin session says so and can be left', (
+      tester,
+    ) async {
+      final order = sellOrder(payin: OrderPayinStatus.notStarted);
+      final pending = PendingOrder(order);
+      await pump(
+        tester,
+        routeBelow: true,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(order: order),
+        ),
+      );
+      unawaited(
+        TransactionsNavigation.openPendingOrder(
+          tester.element(find.text('below')),
+          pending,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final transition = find.byType(BullPaymentTransition);
+      String status() =>
+          tester.widget<BullPaymentTransition>(transition).status;
+      expect(status(), 'Signing');
+      expect(find.byTooltip('Close'), findsNothing);
+
+      // Signed and handed to the session: it goes out whatever happens here.
+      pending.confirmed(order, payjoinRequested: true);
+      await tester.pump();
+      expect(status(), 'Payjoin requested');
+      expect(find.byTooltip('Close'), findsOneWidget);
+
+      pending.confirmed(order, payinTxId: 'payin');
+      await tester.pump();
+      expect(status(), isNot('Payjoin requested'));
+      expect(
+        tester.widget<BullPaymentTransition>(transition).progress?.completed,
+        1,
+      );
+    });
+
+    testWidgets('a pending order follows its flow, then closes on failure', (
+      tester,
+    ) async {
+      final order = sellOrder(payin: OrderPayinStatus.notStarted);
+      final pending = PendingOrder(order);
+      await pump(
+        tester,
+        routeBelow: true,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(order: order),
+        ),
+      );
+      unawaited(
+        TransactionsNavigation.openPendingOrder(
+          tester.element(find.text('below')),
+          pending,
+        ),
+      );
+      // The scene loops: let the push land rather than wait for it to settle.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final transition = find.byType(BullPaymentTransition);
+      expect(transition, findsOneWidget);
+      expect(find.byType(BullLoader), findsNothing);
+      BullPaymentProgress? progress() =>
+          tester.widget<BullPaymentTransition>(transition).progress;
+      expect(progress()?.completed, 0);
+      expect(details.loadedOrders, isEmpty);
+
+      // Leaving now would drop the flow still paying the order in: no Close
+      // is offered, and system back does nothing.
+      expect(find.byTooltip('Close'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(_MockActions.exchanges, 0);
+      expect(transition, findsOneWidget);
+
+      // The payin went out before the exchange reports it.
+      pending.confirmed(order, payinTxId: 'payin');
+      await tester.pump();
+      expect(progress()?.completed, 1);
+      expect(details.loadedOrders, [order.orderId]);
+
+      final received = sellOrder(payin: OrderPayinStatus.completed);
+      pending.confirmed(received);
+      await tester.pump();
+      expect(details.state.transaction?.order, received);
+      expect(progress()?.completed, 2);
+
+      // Once sent, Close returns to the exchange, not the flow below.
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pump();
+      expect(_MockActions.exchanges, 1);
+
+      pending.fail();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(transition, findsNothing);
+      expect(find.text('below'), findsOneWidget);
     });
 
     testWidgets('waits for the preference before choosing', (tester) async {

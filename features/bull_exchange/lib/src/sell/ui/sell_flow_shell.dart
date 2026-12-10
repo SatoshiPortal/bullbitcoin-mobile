@@ -8,6 +8,7 @@ import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
 import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
+import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
 import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
 import 'package:bull_exchange/src/payout/ui/payout_requirement_view.dart';
@@ -20,6 +21,7 @@ import 'package:bull_exchange/src/sell/ui/screens/sell_payout_page.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullDetailsTableItem, BullSuccessScreen;
 import 'package:clock/clock.dart';
@@ -38,7 +40,7 @@ class SellFlowShell extends StatefulWidget {
   final ExchangePayinUi ui;
 
   /// Opens an order's transaction details, where the payment continues.
-  final void Function(BuildContext context, String orderId) openOrder;
+  final void Function(BuildContext context, Order order) openOrder;
 
   @override
   State<SellFlowShell> createState() => _SellFlowShellState();
@@ -50,9 +52,27 @@ class _SellFlowShellState extends State<SellFlowShell> {
     onHide: () => _visible(false),
   );
 
+  late final OrderDetailsHandoff _handoff = OrderDetailsHandoff.of(
+    () => context,
+  );
+
   void _visible(bool visible) {
     final bloc = context.read<SellFlowBloc>();
     if (!bloc.isClosed) bloc.add(SellVisibilityChanged(visible: visible));
+  }
+
+  /// An app-wallet payin plays in the transaction details from its first
+  /// state: the payment status replaces the flow's waiting pages.
+  void _follow(SellFlowState state) {
+    switch (state) {
+      case SellPaying(:final payin, :final request)
+          when request.source is PayinFromAppWallet:
+        _handoff.paying(payin);
+      case SellDone(:final order, :final txid):
+        _handoff.confirmed(order, payinTxId: txid);
+      case _:
+        _handoff.fail();
+    }
   }
 
   @override
@@ -69,6 +89,13 @@ class _SellFlowShellState extends State<SellFlowShell> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<SellFlowBloc, SellFlowState>(
+      listener: (context, state) => _follow(state),
+      child: _flow(context),
+    );
+  }
+
+  Widget _flow(BuildContext context) {
     return BlocConsumer<SellFlowBloc, SellFlowState>(
       listenWhen: (previous, current) =>
           (current is SellClosed && previous is! SellClosed) ||
@@ -100,7 +127,10 @@ class _SellFlowShellState extends State<SellFlowShell> {
         final pages = sellPagesFor(
           state,
           ui: widget.ui,
-          openOrder: widget.openOrder,
+          // Details opened on Confirm already follow the payment.
+          openOrder: (context, order) {
+            if (!_handoff.isOpen) widget.openOrder(context, order);
+          },
           onEvent: bloc.add,
           now: clock.now,
           states: bloc.stream,
@@ -138,7 +168,7 @@ const _endKey = ValueKey('sell-end');
 List<Page<void>> sellPagesFor(
   SellFlowState state, {
   required ExchangePayinUi ui,
-  required void Function(BuildContext context, String orderId) openOrder,
+  required void Function(BuildContext context, Order order) openOrder,
   required void Function(SellFlowEvent event) onEvent,
   required DateTime Function() now,
   Stream<SellFlowState> states = const Stream.empty(),
@@ -157,8 +187,7 @@ List<Page<void>> sellPagesFor(
     SellSessionEnded() ||
     SellClosed() => const SpendOptionsNone(),
   };
-  Page<void> page(LocalKey key, Widget child) =>
-      MaterialPage(key: key, child: child);
+  Page<void> page(LocalKey key, Widget child) => flowPage(key, child);
   Page<void> status(
     LocalKey key, {
     String Function(BuildContext)? headline,
@@ -307,9 +336,9 @@ List<Page<void>> sellPagesFor(
         ),
       ),
     ],
-    SellOrdering(:final open, :final request, :final order, :final spend) => [
-      ...orderBase(open, request),
-      switch (order) {
+    // Creating the order keeps the page that asked for it, then the review.
+    SellOrdering(:final open, :final request, :final order, :final spend) =>
+      stepPages(orderBase(open, request), switch (order) {
         OrderQuoted(:final quoted, :final status) => page(
           _orderKey,
           Builder(
@@ -414,9 +443,8 @@ List<Page<void>> sellPagesFor(
         OrderCommitted() ||
         OrderSessionEnded() ||
         OrderAmountRefused() ||
-        OrderLeft() => status(_orderKey, busy: true),
-      },
-    ],
+        OrderLeft() => null,
+      }),
     SellPaying(:final payin) => [
       switch (payin) {
         PayinRefusedByExchange(:final order, :final txid) => status(
@@ -484,7 +512,7 @@ List<Page<void>> sellPagesFor(
         _endKey,
         Builder(
           builder: (context) => ExchangeDoneHandoff(
-            orderId: order.orderId,
+            order: order,
             openOrder: openOrder,
             child: BullSuccessScreen(
               title: context.loc.sellTitle,

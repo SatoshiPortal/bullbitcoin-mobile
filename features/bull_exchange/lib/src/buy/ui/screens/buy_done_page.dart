@@ -36,7 +36,7 @@ class BuyDonePage extends StatefulWidget {
   final BitcoinUnit unit;
   final DateTime Function() now;
   final VoidCallback onClose;
-  final void Function(String orderId) openOrder;
+  final void Function(Order order) openOrder;
   final void Function(String orderId) onAccelerate;
 
   @override
@@ -51,7 +51,7 @@ class _BuyDonePageState extends State<BuyDonePage> {
     // mid-build: payout-watch updates rebuild the page without re-running
     // this, so the hand-off navigates exactly once.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.openOrder(widget.done.order.orderId);
+      if (mounted) widget.openOrder(widget.done.order);
     });
   }
 

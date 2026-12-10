@@ -122,3 +122,5 @@ The animations live in `lib/src/animations/`, one file per scene:
 | `recoverbull/` | Tor connection and vault: widgets, vault timeline and scenes |
 
 The scenes are parts of `payment_scenes.dart`, which chooses the scene for a network and keeps the drawing helpers several scenes use. To redraw a scene with the same states, change only its file and keep its function name and signature. A new network, new steps or a longer finale also touch the dispatch, the step labels, `payment_node_layout.dart` geometry or the timing in `bull_payment_animation.dart`. The library shares one reduced-motion flag and the setup caches, so a scene is not a pure function.
+
+To see every state of a scene without a backend, open the `[Animations]` folders of `bull_ui_catalogue`: they play the real widgets, freeze any instant and lay out key frames. They paint through `package:bull_ui/preview.dart`, a library for catalogues and tests only that is not exported by `bull_ui.dart`.

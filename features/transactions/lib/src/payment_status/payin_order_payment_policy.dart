@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
 
@@ -101,6 +103,7 @@ int _reached(Order order) {
 BullPaymentProgress payinOrderPaymentProgress({
   required List<String> steps,
   required Order order,
+  bool payinSent = false,
 }) {
   assert(steps.length == payinOrderStepCount(order));
   final exchange = payinOrderExchangeScene(order);
@@ -111,7 +114,10 @@ BullPaymentProgress payinOrderPaymentProgress({
       exchange: exchange,
     );
   }
-  final reached = _reached(order);
+  // An on-chain payin this app broadcast is out before the exchange sees it.
+  final reached = _onChain(order) && payinSent
+      ? math.max(_reached(order), 1)
+      : _reached(order);
   if (payinOrderFailed(order)) {
     final failedAt = (reached + 1).clamp(0, steps.length - 1);
     return BullPaymentProgress(

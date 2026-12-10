@@ -19,7 +19,7 @@ enum WithdrawRoute {
 typedef ExchangeWithdrawalHost = ({
   Exchange Function() exchange,
   Preferences Function() preferences,
-  void Function(BuildContext, String) openOrder,
+  void Function(BuildContext, Order) openOrder,
 });
 
 GoRoute withdrawRoute(ExchangeWithdrawalHost host, String brandAsset) =>

@@ -92,10 +92,17 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
   /// The send this screen was opened on before its broadcast returned.
   PendingBroadcast? _pending;
 
+  /// The exchange order this screen was opened on before its confirmation.
+  PendingOrder? _pendingOrder;
+
+  /// Whether the confirmed [_pendingOrder] started its own load.
+  bool _pendingOrderLoaded = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final extra = GoRouterState.of(context).extra;
+    _listenPendingOrder(extra is PendingOrder ? extra : null);
     final pending = extra is PendingBroadcast ? extra : null;
     if (identical(pending, _pending)) return;
     _pending?.txId.removeListener(_onPendingBroadcast);
@@ -113,11 +120,69 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     }
   }
 
+  void _listenPendingOrder(PendingOrder? pending) {
+    if (identical(pending, _pendingOrder)) return;
+    _pendingOrder?.order.removeListener(_onPendingOrder);
+    _pendingOrder?.stage.removeListener(_onPendingOrderStage);
+    _pendingOrder?.payinTxId.removeListener(_onPendingPayin);
+    _pendingOrder = pending;
+    pending?.order.addListener(_onPendingOrder);
+    pending?.stage.addListener(_onPendingOrderStage);
+    pending?.payinTxId.addListener(_onPendingPayin);
+    // The confirmation may have settled before this screen built.
+    if (pending != null &&
+        pending.stage.value != PendingOrderStage.confirming) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _onPendingOrder();
+        _onPendingOrderStage();
+      });
+    }
+  }
+
   @override
   void dispose() {
     _pending?.txId.removeListener(_onPendingBroadcast);
     _pending?.stage.removeListener(_onPendingStage);
+    _pendingOrder?.order.removeListener(_onPendingOrder);
+    _pendingOrder?.stage.removeListener(_onPendingOrderStage);
+    _pendingOrder?.payinTxId.removeListener(_onPendingPayin);
     super.dispose();
+  }
+
+  /// The flow read the order again: confirmed, or its payout progressing.
+  void _onPendingOrder() {
+    final pending = _pendingOrder;
+    if (!mounted || pending == null) return;
+    context.read<TransactionDetailsCubit>().showOrder(pending.order.value);
+  }
+
+  /// The sent payin moves the status even when the order is unchanged.
+  void _onPendingPayin() {
+    if (mounted) setState(() {});
+  }
+
+  /// Once confirmed the order loads as any other, for what the flow does not
+  /// carry and for pull-to-refresh; a confirmation that did not apply closes
+  /// these details, back to the flow and its error.
+  void _onPendingOrderStage() {
+    final pending = _pendingOrder;
+    if (!mounted || pending == null) return;
+    switch (pending.stage.value) {
+      case PendingOrderStage.confirming:
+        break;
+      case PendingOrderStage.confirmed:
+        // Close comes back once the order or its payin went out.
+        setState(() {});
+        if (_pendingOrderLoaded) return;
+        _pendingOrderLoaded = true;
+        unawaited(
+          context.read<TransactionDetailsCubit>().initByOrderId(
+            pending.order.value.orderId,
+          ),
+        );
+      case PendingOrderStage.failed:
+        if (context.canPop()) context.pop();
+    }
   }
 
   /// Leaving is safe once the request went out; a failed send closes these
@@ -201,10 +266,15 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
     final returnToExchange = query['returnToExchange'] == 'true';
     final actions = widget.actions;
 
+    // Leaving while the phone still signs would abandon the payment unseen,
+    // and leaving an order still confirming or paying in drops its flow: no
+    // Close until the request went out, which then reaches its end anyway.
+    final canClose =
+        _pending?.stage.value != PendingBroadcastStage.signing &&
+        _pendingOrder?.stage.value != PendingOrderStage.confirming;
+
     void closeScreen() {
-      // Leaving while the phone still signs would abandon the payment
-      // unseen; once the request went out it reaches the network anyway.
-      if (_pending?.stage.value == PendingBroadcastStage.signing) return;
+      if (!canClose) return;
       if (returnToExchange) {
         actions.openExchange(context);
       } else if (returnHome) {
@@ -215,6 +285,9 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
         actions.openWalletHome(context);
       }
     }
+
+    // No Close is offered while leaving is refused.
+    final onClose = canClose ? closeScreen : null;
 
     // Back always leaves the way closeScreen does when the flow asked for a
     // destination: popping would reveal the send or swap screen the payment
@@ -245,6 +318,11 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
             walletId: pending.walletId,
             isLiquid: pending.isLiquid,
           );
+    // An order opened with what its flow knows only waits for the animation
+    // preference, a frame or two: no loader for that.
+    final knownOrder =
+        (extra is Order || extra is PendingOrder) &&
+        route.name == TransactionsRoute.orderTransactionDetails.name;
     final failure = detailsState.loadFailure;
     final waiting =
         broadcast != null &&
@@ -265,6 +343,8 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           detailsState,
           context.loc,
           settlement: statusState.settlement,
+          payinSent: _pendingOrder?.payinTxId.value != null,
+          payjoinRequested: _pendingOrder?.payjoinRequested ?? false,
         ) ??
         (waiting
             ? TransactionPaymentAnimation(
@@ -450,12 +530,14 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                               child: SizedBox.shrink(),
                             ),
                           ),
-                          body: const Center(child: BullLoader.large()),
+                          body: knownOrder
+                              ? null
+                              : const Center(child: BullLoader.large()),
                         )
                       : waiting && pending != null
                       ? _details(
                           context,
-                          closeScreen: closeScreen,
+                          closeScreen: onClose,
                           canPopBack: canPopBack,
                           pending: pending,
                           pendingRetry: retry,
@@ -495,7 +577,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                         )
                       : _details(
                           context,
-                          closeScreen: closeScreen,
+                          closeScreen: onClose,
                           canPopBack: canPopBack,
                           payjoinRecovery: payjoinRecovery,
                         ),
@@ -510,7 +592,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
 
   Widget _details(
     BuildContext context, {
-    required VoidCallback closeScreen,
+    required VoidCallback? closeScreen,
     required bool canPopBack,
     Widget? payjoinRecovery,
     PendingBroadcast? pending,

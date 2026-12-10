@@ -1,3 +1,4 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -144,6 +145,8 @@ BullVaultFailure vaultAnimationFailure(
 }
 
 /// The page around a vault animation, laid out like the connection page.
+///
+/// The scene is always dark, so the page is dark in either app theme.
 class VaultAnimationScaffold extends StatelessWidget {
   final Widget child;
 
@@ -161,20 +164,23 @@ class VaultAnimationScaffold extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) onBack?.call();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          forceMaterialTransparency: true,
-          title: Text(context.loc.recoverbullTitle),
-          leading: onBack == null
-              ? const RecoverBullBackButton()
-              : BackButton(onPressed: onBack),
-        ),
-        body: SafeArea(
-          child: TickerMode(
-            enabled: scope.routeIsCurrent,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: child,
+      child: Theme(
+        data: AppTheme.themeData(AppThemeType.dark),
+        child: Scaffold(
+          appBar: AppBar(
+            forceMaterialTransparency: true,
+            title: Text(context.loc.recoverbullTitle),
+            leading: onBack == null
+                ? const RecoverBullBackButton()
+                : BackButton(onPressed: onBack),
+          ),
+          body: SafeArea(
+            child: TickerMode(
+              enabled: scope.routeIsCurrent,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                child: child,
+              ),
             ),
           ),
         ),
