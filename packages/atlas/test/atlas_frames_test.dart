@@ -146,6 +146,12 @@ void main() {
     'backup-options': BackupOptionsView,
     'backup-data-backup': BackupMetadataIntroView,
     'backup-recoverbull': RecoverBullSettingsView,
+    'signers-bitbox-import': BitBoxActionView,
+    'signers-bitbox-sign': BitBoxActionView,
+    'signers-bitbox-verify': BitBoxActionView,
+    'signers-ledger-import': LedgerActionView,
+    'signers-ledger-sign': LedgerActionView,
+    'signers-ledger-verify': LedgerActionView,
     'signers-show-psbt': ShowPsbtView,
     'receive-bitcoin': ReceiveQrView,
     'receive-lightning': ReceiveAmountView,
@@ -245,6 +251,12 @@ void main() {
     'activity-payjoin-tx': '/transaction/payjoin/tx/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
     'backup-data-backup': '/settings/backup-settings/data-backup',
     'backup-recoverbull': '/recoverbull-flows',
+    'signers-bitbox-import': '/bitbox-import',
+    'signers-bitbox-sign': '/bitbox-sign-transaction',
+    'signers-bitbox-verify': '/bitbox-verify-address',
+    'signers-ledger-import': '/ledger-import',
+    'signers-ledger-sign': '/ledger-sign-transaction',
+    'signers-ledger-verify': '/ledger-verify-address',
     'signers-show-psbt': '/show-psbt',
     'tools-views': '/views',
   };
@@ -282,6 +294,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('signer fixture states can be selected without connecting', (
+    tester,
+  ) async {
+    const id = 'signers-bitbox-verify';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.text('Connect Your BitBox Device'), findsOneWidget);
+    final start = tester.widget<BullButton>(find.byType(BullButton).first);
+    expect(start.label, 'Verify Address');
+    expect(start.disabled, isTrue);
+
+    await tester.tap(find.text('Initial'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pairing code'));
+    await tester.pumpAndSettle();
+    expect(find.text('DEMO 0000'), findsOneWidget);
+    expect(_location(tester), '/bitbox-verify-address');
+
+    await tester.tap(find.text('Pairing code'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Address verification'));
+    await tester.pumpAndSettle();
+    expect(find.text('Address to verify:'), findsOneWidget);
+    expect(_location(tester), '/bitbox-verify-address');
+  });
 
   testWidgets('Ark settings links to the wallet and its receive page', (
     tester,

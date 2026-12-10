@@ -107,11 +107,11 @@ them, and the guard neither knows nor checks them:
 Routes that *are* listed but marked `excluded` or `placeholder` because a
 viewer could not frame them:
 
-- **Signers** — `/ledger-*` and `/bitbox-*` drive a paired hardware device; no
-  design exists and there is nothing to frame without hardware.
 - **Flow shells and host-dependent routes** — some exchange flow routes and the host-supplied support chat are listed as `placeholder` with the reason.
 
-The atlas covers the native `/settings/exchange-security` screen and the loading and failure states of `/exchange/kyc`. It does not load either external web page. It also covers `/views` even though the app registers the route only in builds with `BULL_MULTI_VIEW=true`.
+The atlas covers the native `/settings/exchange-security` screen and the loading and failure states of `/exchange/kyc`. It does not load either external web page. It also covers `/views` even though the app registers the route only in builds with `BULL_MULTI_VIEW=true`, and `/ledger-*` and `/bitbox-*` with fixture observations of the signer pages.
+
+The signer frames for `/ledger-*` and `/bitbox-*` use selectable fixture observations of the app pages. The connect action is unavailable in the atlas: no device is paired and no signing, NFC, Bluetooth or USB operation is performed.
 
 The Ark host frames use fixture observations for an admitted Regtest profile. The app still enforces profile and route admission. In particular, `/ark/claim-recovery` frames the unavailable screen the mounted route actually serves, not the separate signed-claim recovery builder.
 

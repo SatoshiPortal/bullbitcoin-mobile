@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '644b8c3742d176fd0f87918afbfcae7a35aa8289997af9f95f7b74254de1b83e';
+    '4e8da25acd1aff8e1da370275a1b908dc4d16f8bf9180ebc8ae013298c66fa1e';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1261,8 +1261,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'importBitBox',
     path: '/bitbox-import',
     source: 'features/signers/lib/src/signers_feature.dart:92',
-    status: 'excluded',
-    note: 'Hardware signer flow: needs a paired BitBox device.',
+    status: 'covered',
+    note: 'The page renders the real initial, scanning, connecting, processing, password, pairing, success and error states from fixture data. No device is paired; the connect step cannot be driven, and no signing, NFC or USB operation happens in the atlas.',
   ),
   AtlasEntry(
     id: 'signers-bitbox-sign',
@@ -1272,8 +1272,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'bitboxSignTransaction',
     path: '/bitbox-sign-transaction',
     source: 'features/signers/lib/src/signers_feature.dart:92',
-    status: 'excluded',
-    note: 'Hardware signer flow: needs a paired BitBox device.',
+    status: 'covered',
+    note: 'The page renders the real initial, scanning, connecting, processing, password, pairing, success and error states from fixture data. No device is paired; the connect step cannot be driven, and no signing, NFC or USB operation happens in the atlas.',
   ),
   AtlasEntry(
     id: 'signers-bitbox-verify',
@@ -1283,8 +1283,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'bitboxVerifyAddress',
     path: '/bitbox-verify-address',
     source: 'features/signers/lib/src/signers_feature.dart:92',
-    status: 'excluded',
-    note: 'Hardware signer flow: needs a paired BitBox device.',
+    status: 'covered',
+    note: 'The page renders the real initial, scanning, connecting, processing, password, pairing, address verification, success and error states from fixture data. No device is paired; the connect step cannot be driven, and no signing, NFC or USB operation happens in the atlas.',
   ),
   AtlasEntry(
     id: 'signers-ledger-import',
@@ -1294,8 +1294,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'importLedger',
     path: '/ledger-import',
     source: 'features/signers/lib/src/signers_feature.dart:70',
-    status: 'excluded',
-    note: 'Hardware signer flow: needs a paired Ledger device.',
+    status: 'covered',
+    note: 'The page renders the real initial, scanning, connecting, processing, success and error states from fixture data. No device is paired; the connect step cannot be driven, and no signing, NFC or USB operation happens in the atlas.',
   ),
   AtlasEntry(
     id: 'signers-ledger-sign',
@@ -1305,8 +1305,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'ledgerSignTransaction',
     path: '/ledger-sign-transaction',
     source: 'features/signers/lib/src/signers_feature.dart:70',
-    status: 'excluded',
-    note: 'Hardware signer flow: needs a paired Ledger device.',
+    status: 'covered',
+    note: 'The page renders the real initial, scanning, connecting, processing, success and error states from fixture data. No device is paired; the connect step cannot be driven, and no signing, NFC or USB operation happens in the atlas.',
   ),
   AtlasEntry(
     id: 'signers-ledger-verify',
@@ -1316,8 +1316,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'ledgerVerifyAddress',
     path: '/ledger-verify-address',
     source: 'features/signers/lib/src/signers_feature.dart:70',
-    status: 'excluded',
-    note: 'Hardware signer flow: needs a paired Ledger device.',
+    status: 'covered',
+    note: 'The page renders the real initial, scanning, connecting, processing, success and error states from fixture data. No device is paired; the connect step cannot be driven, and no signing, NFC or USB operation happens in the atlas.',
   ),
   AtlasEntry(
     id: 'signers-show-psbt',
