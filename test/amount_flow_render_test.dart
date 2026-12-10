@@ -102,7 +102,7 @@ void main() {
         );
         when(() => settings.stream).thenAnswer((_) => const Stream.empty());
         final Widget screen = switch (name) {
-          'receive-fiat' => const Scaffold(body: ReceiveAmountScreen()),
+          'receive-fiat' => const Scaffold(body: ReceiveAmountView()),
           _ => const Scaffold(body: ReceiveQrContainer()),
         };
         await tester.pumpWidget(

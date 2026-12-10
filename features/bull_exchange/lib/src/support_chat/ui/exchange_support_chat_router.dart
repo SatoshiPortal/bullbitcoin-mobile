@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';
 
 import '../exchange_support_chat_navigation.dart';
-import 'screens/exchange_support_chat_screen.dart';
-import 'screens/exchange_support_login_screen.dart';
+import 'views/exchange_support_chat_view.dart';
+import 'views/exchange_support_login_view.dart';
 
 class ExchangeSupportChatRouter {
   static GoRoute route({
@@ -32,13 +32,13 @@ class ExchangeSupportChatRouter {
           if (!didPop) exit();
         },
         child: isLoggedIn(context)
-            ? ExchangeSupportChatScreen(
+            ? ExchangeSupportChatView(
                 exchange: exchange(),
                 onExit: exit,
                 onMessagesRead: () => onMessagesRead(context),
                 initialMessage: draft?.initialMessage,
               )
-            : ExchangeSupportLoginScreen(
+            : ExchangeSupportLoginView(
                 enable: enableLogin,
                 onLogin: (context) => onLogin(context, draft),
                 loginLabel: loginLabel,

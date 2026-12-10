@@ -1,7 +1,7 @@
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';
 import 'package:wallet_import/src/presentation/mnemonic/state.dart';
-import 'package:wallet_import/src/ui/mnemonic/mnemonic_page.dart';
-import 'package:wallet_import/src/ui/mnemonic/select_purpose_page.dart';
+import 'package:wallet_import/src/ui/mnemonic/import_mnemonic_view.dart';
+import 'package:wallet_import/src/ui/mnemonic/select_purpose_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
@@ -36,7 +36,7 @@ class ImportMnemonicRouter {
               listener: (context, state) {
                 context.goNamed(ImportMnemonicRoute.selectScriptType.name);
               },
-              child: const MnemonicPage(),
+              child: const ImportMnemonicView(),
             ),
       ),
 
@@ -48,7 +48,7 @@ class ImportMnemonicRouter {
             listenWhen: (previous, current) =>
                 !previous.imported && current.imported,
             listener: (context, state) => onImported(context),
-            child: SelectScriptTypePage(onExit: onExit),
+            child: SelectScriptTypeView(onExit: onExit),
           );
         },
       ),

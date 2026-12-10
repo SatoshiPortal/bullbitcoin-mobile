@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../domain/manage_exchange_access_usecase.dart';
 import '../presentation/exchange_access_settings_bloc.dart';
-import 'screens/exchange_access_settings_screen.dart';
+import 'views/exchange_access_settings_view.dart';
 
 /// Navigation to the exchange access controls nested under app settings.
 abstract final class ExchangeAccessSettingsNavigation {
@@ -36,7 +36,7 @@ GoRoute exchangeAccessSettingsRoute({
       ManageExchangeAccessUsecase(host.actions),
     ),
     child: Builder(
-      builder: (context) => ExchangeAccessSettingsScreen(
+      builder: (context) => ExchangeAccessSettingsView(
         description: host.description(context),
         activationAllowed: !websiteOnly(context),
         onBack: () => context.pop(),

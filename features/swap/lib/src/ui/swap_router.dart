@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:swaps/swaps.dart' show ChainSwap;
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:swap_feature/src/presentation/internal_ark_transfer_cubit.dart';
-import 'package:swap_feature/src/ui/pages/swap_confirm_page.dart';
-import 'package:swap_feature/src/ui/pages/internal_transfer_page.dart';
+import 'package:swap_feature/src/ui/views/swap_confirm_view.dart';
+import 'package:swap_feature/src/ui/views/internal_transfer_view.dart';
 import 'package:transactions/routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +62,7 @@ class SwapRouter {
             bloc.add(const TransferEvent.amountEditingResumed());
           }
         },
-        child: InternalTransferPage(createArkCubit: createArk),
+        child: InternalTransferView(createArkCubit: createArk),
       ),
     ),
     routes: [
@@ -94,8 +94,8 @@ class SwapRouter {
                     ),
                     returnHome: true,
                     view: state.showPaymentAnimations == false || reduced
-                        ? TransactionDetailsView.details
-                        : TransactionDetailsView.status,
+                        ? TransactionDetailsTab.details
+                        : TransactionDetailsTab.status,
                     provenBroadcastIsLiquid: false,
                   ),
                 );

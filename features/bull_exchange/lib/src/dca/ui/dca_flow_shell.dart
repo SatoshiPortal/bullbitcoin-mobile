@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_exchange/src/dca/presentation/dca_flow_bloc.dart';
-import 'package:bull_exchange/src/dca/ui/screens/dca_payout_page.dart';
-import 'package:bull_exchange/src/dca/ui/screens/dca_review_page.dart';
-import 'package:bull_exchange/src/dca/ui/screens/dca_setup_page.dart';
+import 'package:bull_exchange/src/dca/ui/views/dca_payout_view.dart';
+import 'package:bull_exchange/src/dca/ui/views/dca_review_view.dart';
+import 'package:bull_exchange/src/dca/ui/views/dca_setup_view.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -103,7 +103,7 @@ List<Page<void>> dcaPagesFor(
   }) => page(
     key,
     Builder(
-      builder: (context) => FlowStatusPage(
+      builder: (context) => FlowStatusView(
         title: context.loc.dcaSetupTitle,
         onBack: () => onEvent(const DcaBackPressed()),
         headline: headline?.call(context),
@@ -121,7 +121,7 @@ List<Page<void>> dcaPagesFor(
   );
 
   List<Page<void>> setupPages(DcaSetup setup) => [
-    page(_setupKey, DcaSetupPage(setup: setup, onEvent: onEvent)),
+    page(_setupKey, DcaSetupView(setup: setup, onEvent: onEvent)),
     ...switch (setup.amount) {
       AmountFundingDetour() => [
         status(
@@ -167,7 +167,7 @@ List<Page<void>> dcaPagesFor(
     ...setupPages(dcaSetupUnder(pick.open, pick.amount, pick.frequency)),
     page(
       _payoutKey,
-      DcaPayoutPage(pick: pick, payoutField: payoutField, onEvent: onEvent),
+      DcaPayoutView(pick: pick, payoutField: payoutField, onEvent: onEvent),
     ),
   ];
   List<Page<void>> reviewBase(DcaOpen open, DcaPlan plan) =>
@@ -190,7 +190,7 @@ List<Page<void>> dcaPagesFor(
     final DcaPayoutPick pick => payoutPages(pick),
     DcaReview(:final open, :final plan) => [
       ...reviewBase(open, plan),
-      page(_reviewKey, DcaReviewPage(plan: plan, onEvent: onEvent)),
+      page(_reviewKey, DcaReviewView(plan: plan, onEvent: onEvent)),
     ],
     DcaConfirming(:final open, :final plan, :final confirm) => [
       ...reviewBase(open, plan),
@@ -198,7 +198,7 @@ List<Page<void>> dcaPagesFor(
         ConfirmWriteRefused(:final refusal) => page(
           _reviewKey,
           Builder(
-            builder: (context) => DcaReviewPage(
+            builder: (context) => DcaReviewView(
               plan: plan,
               onEvent: onEvent,
               problem: refusal.toTranslated(context),
@@ -208,7 +208,7 @@ List<Page<void>> dcaPagesFor(
         ConfirmFailed(:final problem) => page(
           _reviewKey,
           Builder(
-            builder: (context) => DcaReviewPage(
+            builder: (context) => DcaReviewView(
               plan: plan,
               onEvent: onEvent,
               problem: problem.toTranslated(context),
@@ -242,7 +242,7 @@ List<Page<void>> dcaPagesFor(
         ConfirmSessionEnded() ||
         ConfirmLeft() => page(
           _reviewKey,
-          DcaReviewPage(plan: plan, onEvent: onEvent, busy: true),
+          DcaReviewView(plan: plan, onEvent: onEvent, busy: true),
         ),
       },
     ],
@@ -250,7 +250,7 @@ List<Page<void>> dcaPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => _DonePage(plan: plan, onEvent: onEvent),
+          builder: (context) => _DoneView(plan: plan, onEvent: onEvent),
         ),
       ),
     ],
@@ -271,8 +271,8 @@ List<Page<void>> dcaPagesFor(
   };
 }
 
-class _DonePage extends StatelessWidget {
-  const _DonePage({required this.plan, required this.onEvent});
+class _DoneView extends StatelessWidget {
+  const _DoneView({required this.plan, required this.onEvent});
 
   final DcaPlan plan;
   final void Function(DcaFlowEvent event) onEvent;

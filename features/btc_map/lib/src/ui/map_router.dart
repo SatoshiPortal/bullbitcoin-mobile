@@ -3,7 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:btc_map/src/presentation/map_cubit.dart';
-import 'package:btc_map/src/ui/map_screen.dart';
+import 'package:btc_map/src/ui/map_view.dart';
 
 final class MapRouter {
   static const name = 'map';
@@ -13,7 +13,7 @@ final class MapRouter {
     path: '/map',
     builder: (context, state) => BlocProvider(
       create: (_) => GetIt.I<MapCubit>()..start(),
-      child: const MapScreen(),
+      child: const MapView(),
     ),
   );
 }

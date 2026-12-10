@@ -17,7 +17,7 @@ import 'package:send/src/payment/domain/send_amount_conversion.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
-import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/ui/views/send_view.dart';
 import 'package:send/src/payment/ui/send_payment_ui.dart';
 
 import '../testing/send_source_fixture.dart';
@@ -138,8 +138,8 @@ void main() {
         when(() => send.isSpMode).thenReturn(false);
         when(() => send.preparedMaxAmountSat).thenReturn(max ? 1249580 : null);
         final Widget screen = confirmation
-            ? const SendConfirmScreen()
-            : const SendAmountScreen();
+            ? const SendConfirmView()
+            : const SendAmountView();
         await tester.pumpWidget(
           MaterialApp(
             debugShowCheckedModeBanner: false,

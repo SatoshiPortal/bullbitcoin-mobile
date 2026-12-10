@@ -8,7 +8,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
-import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/ui/views/send_view.dart';
 import 'package:send/src/payment/ui/widgets/recipient_fields.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -74,7 +74,7 @@ void main() {
           path: '/send',
           builder: (_, _) => BlocProvider<SendCubit>.value(
             value: cubit,
-            child: const SendScreen(),
+            child: const SendView(),
           ),
         ),
       ],
@@ -126,7 +126,7 @@ void main() {
     'legacy amountless Bitcoin BIP21 opens My wallet and selects a wallet',
     (tester) async {
       final cubit = await pump(tester, request: uri);
-      expect(find.byType(SendAddressScreen), findsOneWidget);
+      expect(find.byType(SendAddressView), findsOneWidget);
       expect(find.text('Add'), findsNothing);
       final toggle = await openMultipleSwitch(tester);
       expect(toggle, findsOneWidget);
@@ -153,7 +153,7 @@ void main() {
     'normal /send plain Bitcoin Advanced settings opens multiple recipients',
     (tester) async {
       final cubit = await pump(tester, request: raw);
-      expect(find.byType(SendAddressScreen), findsNothing);
+      expect(find.byType(SendAddressView), findsNothing);
       await tester.tap(find.byType(BullSettingsEntryTile));
       await tester.pumpAndSettle();
       final toggle = find.byWidgetPredicate(
@@ -163,7 +163,7 @@ void main() {
       expect(toggle, findsOneWidget);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
-      expect(find.byType(SendAddressScreen), findsOneWidget);
+      expect(find.byType(SendAddressView), findsOneWidget);
       // Opening the list adds nobody until the user asks.
       verifyNever(() => cubit.addRecipient());
       verifyNever(() => cubit.addInternalRecipient(wallet.id));

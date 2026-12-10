@@ -15,7 +15,7 @@ import 'package:bull_ui/bull_ui.dart'
 /// A reusable transaction confirm/review screen that displays transaction
 /// details before broadcasting.
 ///
-/// Styled to match the SendConfirmScreen aesthetic: flat InfoRow layout
+/// Styled to match the SendConfirmView aesthetic: flat InfoRow layout
 /// with thin dividers — not card-based.
 ///
 /// Layout:
@@ -186,7 +186,7 @@ class _LoadedView extends StatelessWidget {
   }
 }
 
-// --- Summary section: flat InfoRow layout matching SendConfirmScreen ---
+// --- Summary section: flat InfoRow layout matching SendConfirmView ---
 
 class _SummarySection extends StatelessWidget {
   const _SummarySection({

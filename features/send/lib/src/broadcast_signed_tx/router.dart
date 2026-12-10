@@ -1,8 +1,8 @@
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';
-import 'package:send/src/broadcast_signed_tx/presentation/pages/broadcast_signed_tx_page.dart';
-import 'package:send/src/broadcast_signed_tx/presentation/pages/scan_nfc_page.dart';
-import 'package:send/src/broadcast_signed_tx/presentation/pages/scan_qr_page.dart';
+import 'package:send/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
+import 'package:send/src/broadcast_signed_tx/presentation/views/scan_nfc_view.dart';
+import 'package:send/src/broadcast_signed_tx/presentation/views/scan_qr_view.dart';
 import 'package:electrum/electrum.dart';
 import 'package:flutter/widgets.dart';
 import 'package:preferences/preferences.dart';
@@ -89,7 +89,7 @@ ShellRoute broadcastSignedTxRoute({
                   listenWhen: (previous, state) =>
                       previous.transaction == null && state.transaction != null,
                   listener: (context, state) => context.pop(),
-                  child: const ScanQrPage(),
+                  child: const ScanQrView(),
                 ),
           ),
           GoRoute(
@@ -100,7 +100,7 @@ ShellRoute broadcastSignedTxRoute({
                   listenWhen: (previous, state) =>
                       previous.transaction == null && state.transaction != null,
                   listener: (context, state) => context.pop(),
-                  child: const ScanNfcPage(),
+                  child: const ScanNfcView(),
                 ),
           ),
         ],

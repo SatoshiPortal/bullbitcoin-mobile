@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/presentation/buy_flow_bloc.dart';
 import 'package:bull_exchange/src/buy/ui/buy_router.dart';
-import 'package:bull_exchange/src/buy/ui/screens/buy_done_page.dart';
-import 'package:bull_exchange/src/buy/ui/screens/buy_entry_page.dart';
+import 'package:bull_exchange/src/buy/ui/views/buy_done_view.dart';
+import 'package:bull_exchange/src/buy/ui/views/buy_entry_view.dart';
 import 'package:bull_exchange/src/buy/ui/buy_payout_method_label.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
-import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
+import 'package:bull_exchange/src/payin/ui/quote_review_view.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:clock/clock.dart';
 import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
@@ -190,7 +190,7 @@ List<Page<void>> buyPagesFor(
   }) => page(
     key,
     Builder(
-      builder: (context) => FlowStatusPage(
+      builder: (context) => FlowStatusView(
         title: context.loc.buyInputTitle,
         onBack: () => onEvent(const BuyBackPressed()),
         headline: headline?.call(context),
@@ -211,7 +211,7 @@ List<Page<void>> buyPagesFor(
 
   Page<void> entryPage(BuyEntry entry) => page(
     _entryKey,
-    BuyEntryPage(
+    BuyEntryView(
       entry: entry,
       unit: unit,
       payoutField: ui.payoutField,
@@ -276,7 +276,7 @@ List<Page<void>> buyPagesFor(
   }) => page(
     _orderKey,
     Builder(
-      builder: (context) => QuoteReviewPage(
+      builder: (context) => QuoteReviewView(
         title: context.loc.buyConfirmTitle,
         rows: buyReviewRows(context, open, request, quote.quoted.order, unit),
         deadline: quote.quoted.order.confirmationDeadline,
@@ -415,7 +415,7 @@ List<Page<void>> buyPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => BuyDonePage(
+          builder: (context) => BuyDoneView(
             done: done,
             unit: unit,
             now: now,

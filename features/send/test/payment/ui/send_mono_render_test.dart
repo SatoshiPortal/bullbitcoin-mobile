@@ -15,7 +15,7 @@ import 'package:bull_pricer/bull_pricer.dart';
 import 'package:send/src/payment/ui/widgets/send_whole_balance_dialog.dart';
 
 // The legacy screen already has a public shell import target.
-import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/ui/views/send_view.dart';
 import 'package:send/src/payment/ui/send_payment_ui.dart';
 
 import 'package:fees/fees.dart';
@@ -139,7 +139,7 @@ void main() {
       successImage: MemoryImage(_successBytes),
       child: BlocProvider<SendCubit>.value(
         value: cubit,
-        child: const SendScreen(),
+        child: const SendView(),
       ),
     );
     await tester.pumpWidget(
@@ -196,7 +196,7 @@ void main() {
         locale: Locale(language),
       );
 
-      final context = tester.element(find.byType(SendConfirmScreen));
+      final context = tester.element(find.byType(SendConfirmView));
       final copy = SendLocalizations.of(context).sendPayjoinPublicationUnknown;
       final warning = tester.renderObject<RenderParagraph>(find.text(copy));
       expect(warning.didExceedMaxLines, isFalse, reason: copy);
@@ -214,7 +214,7 @@ void main() {
       tester,
     ) async {
       final cubit = await pump(tester, value, onRoute: true);
-      final context = tester.element(find.byType(SendScreen));
+      final context = tester.element(find.byType(SendView));
       final copy = SendLocalizations.of(context).sendPayjoinPublicationUnknown;
       expect(find.text(copy), findsOneWidget);
 
@@ -223,7 +223,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(SendScreen), findsNothing);
+      expect(find.byType(SendView), findsNothing);
       expect(find.text('Previous route'), findsOneWidget);
       verifyNever(cubit.backClicked);
     });
@@ -421,7 +421,7 @@ void main() {
           await tester.pumpAndSettle();
         }
         if (scene == 'max-dialog') {
-          final context = tester.element(find.byType(SendScreen));
+          final context = tester.element(find.byType(SendView));
           unawaited(
             BullDialog.show<void>(
               context: context,

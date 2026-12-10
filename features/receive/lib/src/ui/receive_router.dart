@@ -3,9 +3,9 @@ import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/domain/receive_wallet.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';
-import 'package:receive/src/ui/screens/receive_amount_screen.dart';
-import 'package:receive/src/ui/screens/receive_qr_container.dart';
-import 'package:receive/src/ui/screens/receive_scaffold.dart';
+import 'package:receive/src/ui/views/receive_amount_view.dart';
+import 'package:receive/src/ui/views/receive_qr_container.dart';
+import 'package:receive/src/ui/views/receive_scaffold.dart';
 import 'package:transactions/routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,10 +36,10 @@ bool _lightningPaymentStarted(ReceiveState state) =>
 
 /// The details open on their payment status, or on the details alone when
 /// animations are off or reduced motion applies.
-TransactionDetailsView _detailsView(ReceiveState state, bool reduced) =>
+TransactionDetailsTab _detailsView(ReceiveState state, bool reduced) =>
     state.showPaymentAnimations == false || reduced
-    ? TransactionDetailsView.details
-    : TransactionDetailsView.status;
+    ? TransactionDetailsTab.details
+    : TransactionDetailsTab.status;
 
 TransactionDetailsTarget? _lightningDetailsTarget(ReceiveState state) {
   final target = receiveDetailsTarget(state);
@@ -225,7 +225,7 @@ class ReceiveRouter {
             bloc.add(const ReceiveLightningStarted());
           }
           return NoTransitionPage(
-            child: ReceiveAmountScreen(
+            child: ReceiveAmountView(
               openPayjoinSettings: openPayjoinSettings,
               onContinueNavigation: () => context.pushNamed(
                 ReceiveRoute.lightningQr.name,
@@ -249,7 +249,7 @@ class ReceiveRouter {
                 name: ReceiveRoute.lightningAmount.name,
                 path: ReceiveRoute.lightningAmount.path,
                 pageBuilder: (context, state) => NoTransitionPage(
-                  child: ReceiveAmountScreen(
+                  child: ReceiveAmountView(
                     openPayjoinSettings: openPayjoinSettings,
                   ),
                 ),

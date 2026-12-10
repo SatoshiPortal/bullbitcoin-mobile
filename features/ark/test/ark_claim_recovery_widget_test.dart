@@ -8,7 +8,7 @@ import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/usecases/review_ark_claim_recovery_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/rebroadcast_ark_claim_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_claim_recovery_cubit.dart';
-import 'package:bull_ark/src/ui/ark_claim_recovery_screen.dart';
+import 'package:bull_ark/src/ui/ark_claim_recovery_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullDetailsTable, BullDetailsTableItem;
@@ -59,7 +59,7 @@ ArkClaimRecoveryCubit controller(Client client) {
 
 Widget app(ArkClaimRecoveryCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  home: ArkClaimRecoveryScreen(cubit: cubit),
+  home: ArkClaimRecoveryView(cubit: cubit),
 );
 void main() {
   testWidgets('opening displays saved fee and destination without submitting', (
@@ -257,7 +257,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final originalController = tester
-          .widget<ArkClaimRecoveryScreen>(find.byType(ArkClaimRecoveryScreen))
+          .widget<ArkClaimRecoveryView>(find.byType(ArkClaimRecoveryView))
           .cubit;
       first.snapshot = Ok(
         journal(
@@ -279,7 +279,7 @@ void main() {
       expect(find.text('saved-public-destination'), findsNothing);
       expect(find.text('other-account-destination'), findsOneWidget);
       final accountController = tester
-          .widget<ArkClaimRecoveryScreen>(find.byType(ArkClaimRecoveryScreen))
+          .widget<ArkClaimRecoveryView>(find.byType(ArkClaimRecoveryView))
           .cubit;
       configuration.value = RoutingConfig(
         routes: [

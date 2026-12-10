@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_movement_l10n.dart';
 import 'ark_amount.dart';
-import 'ark_movement_details_screen.dart';
+import 'ark_movement_details_view.dart';
 
 /// Observed Ark movements, laid out like the app's wallet transactions and
 /// grouped by day: Today, Yesterday, then dates. An unsettled movement stays
@@ -85,7 +85,7 @@ class ArkActivityList extends StatelessWidget {
       ),
       onOpen: (index) => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ArkMovementDetailsScreen(movement: movements[index]),
+          builder: (_) => ArkMovementDetailsView(movement: movements[index]),
         ),
       ),
     );

@@ -2,14 +2,14 @@ import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
-import 'package:silent/src/ui/screens/sp_coins_screen.dart';
-import 'package:silent/src/ui/screens/sp_header_validation_screen.dart';
-import 'package:silent/src/ui/screens/sp_receive_screen.dart';
-import 'package:silent/src/ui/screens/sp_scan_screen.dart';
-import 'package:silent/src/ui/screens/sp_settings_screen.dart';
-import 'package:silent/src/ui/screens/sp_setup_screen.dart';
-import 'package:silent/src/ui/screens/sp_transaction_details_screen.dart';
-import 'package:silent/src/ui/screens/sp_wallet_detail_screen.dart';
+import 'package:silent/src/ui/views/sp_coins_view.dart';
+import 'package:silent/src/ui/views/sp_header_validation_view.dart';
+import 'package:silent/src/ui/views/sp_receive_view.dart';
+import 'package:silent/src/ui/views/sp_scan_view.dart';
+import 'package:silent/src/ui/views/sp_settings_view.dart';
+import 'package:silent/src/ui/views/sp_setup_view.dart';
+import 'package:silent/src/ui/views/sp_transaction_details_view.dart';
+import 'package:silent/src/ui/views/sp_wallet_detail_view.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:flutter/widgets.dart' show BuildContext, Widget;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -93,7 +93,7 @@ class SpSetupRouter {
     path: SpSetupRoute.spSetup.path,
     builder: (context, state) => BlocProvider(
       create: (_) => createSetupCubit(),
-      child: SpSetupScreen(successRedirectPath: successRedirectPath),
+      child: SpSetupView(successRedirectPath: successRedirectPath),
     ),
   );
 }
@@ -120,7 +120,7 @@ class SpRouter {
       GoRoute(
         name: SpRoute.spWalletDetail.name,
         path: SpRoute.spWalletDetail.path,
-        builder: (context, state) => SpWalletDetailScreen(
+        builder: (context, state) => SpWalletDetailView(
           exitRedirectPath: exitRedirectPath,
           balanceBuilder: balanceBuilder,
           settingsIconBuilder: settingsIconBuilder,
@@ -132,39 +132,37 @@ class SpRouter {
         path: SpRoute.spSettings.path,
         builder: (context, state) => BlocProvider(
           create: (_) => createSettingsCubit(),
-          child: SpSettingsScreen(exitRedirectPath: exitRedirectPath),
+          child: SpSettingsView(exitRedirectPath: exitRedirectPath),
         ),
       ),
       GoRoute(
         name: SpRoute.spCoins.name,
         path: SpRoute.spCoins.path,
-        builder: (context, state) => const SpCoinsScreen(),
+        builder: (context, state) => const SpCoinsView(),
       ),
       GoRoute(
         name: SpRoute.spTransactionDetails.name,
         path: SpRoute.spTransactionDetails.path,
         redirect: (context, state) => spTransactionDetailsRedirect(state.extra),
         builder: (context, state) => switch (state.extra) {
-          final SpPayment payment => SpTransactionDetailsScreen(
-            payment: payment,
-          ),
-          _ => const SpCoinsScreen(),
+          final SpPayment payment => SpTransactionDetailsView(payment: payment),
+          _ => const SpCoinsView(),
         },
       ),
       GoRoute(
         name: SpRoute.spReceive.name,
         path: SpRoute.spReceive.path,
-        builder: (context, state) => const SpReceiveScreen(),
+        builder: (context, state) => const SpReceiveView(),
       ),
       GoRoute(
         name: SpRoute.spScan.name,
         path: SpRoute.spScan.path,
-        builder: (context, state) => const SpScanScreen(),
+        builder: (context, state) => const SpScanView(),
       ),
       GoRoute(
         name: SpRoute.spHeaderValidation.name,
         path: SpRoute.spHeaderValidation.path,
-        builder: (context, state) => const SpHeaderValidationScreen(),
+        builder: (context, state) => const SpHeaderValidationView(),
       ),
     ],
   );

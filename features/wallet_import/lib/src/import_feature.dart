@@ -22,7 +22,7 @@ import 'package:wallet_import/src/import_navigation.dart';
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_cubit.dart';
 import 'package:wallet_import/src/ui/coldcard_routes.dart';
-import 'package:wallet_import/src/ui/import_wallet_page.dart';
+import 'package:wallet_import/src/ui/import_wallet_view.dart';
 import 'package:wallet_import/src/ui/mnemonic/mnemonic_routes.dart';
 import 'package:wallet_import/src/ui/qr_device_routes.dart';
 import 'package:wallet_import/src/ui/watch_only/watch_only_routes.dart';
@@ -74,7 +74,7 @@ class ImportFeature {
         GoRoute(
           name: ImportNavigation.homeName,
           path: ImportNavigation.homePath,
-          builder: (_, _) => ImportWalletPage(networkOf: networkOf),
+          builder: (_, _) => ImportWalletView(networkOf: networkOf),
         ),
         ImportMnemonicRouter.route(
           createCubit: () => ImportMnemonicCubit(

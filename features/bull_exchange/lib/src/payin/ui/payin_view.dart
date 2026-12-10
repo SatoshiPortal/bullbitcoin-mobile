@@ -5,7 +5,7 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/payin_l10n.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bip21_uri/bip21_uri.dart';
 import 'package:bull_exchange/src/payin/exchange_liquid_asset.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -62,13 +62,13 @@ class PayinView extends StatelessWidget {
       () => onEvent(const PayinBackPressed()),
       primary: false,
     );
-    FlowStatusPage page({
+    FlowStatusView page({
       String? headline,
       String? message,
       bool busy = false,
       bool isError = false,
       List<FlowAction> actions = const [],
-    }) => FlowStatusPage(
+    }) => FlowStatusView(
       title: title,
       onBack: onBack,
       headline: headline,

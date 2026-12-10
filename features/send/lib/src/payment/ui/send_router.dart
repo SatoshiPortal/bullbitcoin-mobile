@@ -10,7 +10,7 @@ import '../presentation/send_ark_cubit.dart';
 import '../public/send_psbt_handoff.dart';
 import '../public/send_route.dart';
 import '../public/send_route_args.dart';
-import 'screens/send_screen.dart';
+import 'views/send_view.dart';
 import 'send_payment_ui.dart';
 
 GoRoute paymentRoute({
@@ -46,7 +46,7 @@ GoRoute paymentRoute({
         successImage: successImage,
         child: SendPsbtHandoff(
           openReader: openSignedTransactionReader,
-          child: const SendScreen(),
+          child: const SendView(),
         ),
       ),
     );

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:settings/src/domain/watch_settings_service_health_usecase.dart';
 import 'package:settings/src/settings_menu.dart';
-import 'package:settings/src/ui/all_settings_screen.dart';
+import 'package:settings/src/ui/all_settings_view.dart';
 
 void main() {
   testWidgets('a service-health update repaints only the health entry', (
@@ -18,7 +18,7 @@ void main() {
 
     await tester.pumpWidget(
       wrapWithTheme(
-        AllSettingsScreen(
+        AllSettingsView(
           watchServiceHealth: () => health.stream,
           menuOf: (_) {
             menuBuilds++;
@@ -90,7 +90,7 @@ void main() {
 
     await tester.pumpWidget(
       wrapWithTheme(
-        AllSettingsScreen(
+        AllSettingsView(
           watchServiceHealth: () => health.stream,
           menuOf: (_) {
             menuBuilds++;

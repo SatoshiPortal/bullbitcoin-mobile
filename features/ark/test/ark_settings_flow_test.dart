@@ -11,7 +11,7 @@ import 'package:bull_ark/src/domain/usecases/set_ark_enabled_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_next_round_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_settings_cubit.dart';
-import 'package:bull_ark/src/ui/ark_settings_screen.dart';
+import 'package:bull_ark/src/ui/ark_settings_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,7 +96,7 @@ class Fixture {
   );
   Widget app() => MaterialApp(
     theme: ThemeData(extensions: testBullExtensions),
-    home: ArkSettingsScreen(
+    home: ArkSettingsView(
       cubit: cubit,
       onOpenAccount: (_) => opened.add('account'),
       onInfo: () => opened.add('info'),

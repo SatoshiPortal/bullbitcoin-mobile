@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
-import 'package:bull_exchange/src/withdraw/ui/screens/withdraw_amount_page.dart';
-import 'package:bull_exchange/src/withdraw/ui/screens/withdraw_review_page.dart';
+import 'package:bull_exchange/src/withdraw/ui/views/withdraw_amount_view.dart';
+import 'package:bull_exchange/src/withdraw/ui/views/withdraw_review_view.dart';
 import 'package:bull_exchange/src/withdraw/ui/withdraw_flow_shell.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/testing.dart';
@@ -96,7 +96,7 @@ void main() {
   ) async {
     final events = <WithdrawFlowEvent>[];
     final labels = await _pump(tester, withdrawAmountState, events: events);
-    expect(find.byType(WithdrawAmountPage), findsOneWidget);
+    expect(find.byType(WithdrawAmountView), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '12');
     await tester.tap(find.text(labels.withdrawAmountContinue));
     expect(events.map((e) => (e as WithdrawAmountChanged).event), [
@@ -110,7 +110,7 @@ void main() {
   ) async {
     final events = <WithdrawFlowEvent>[];
     final labels = await _pump(tester, withdrawReviewState, events: events);
-    expect(find.byType(WithdrawReviewPage), findsOneWidget);
+    expect(find.byType(WithdrawReviewView), findsOneWidget);
     await tester.tap(_button(labels.withdrawConfirmButton));
     expect(events.single, isA<WithdrawConfirmPressed>());
 

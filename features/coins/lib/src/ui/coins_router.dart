@@ -1,6 +1,6 @@
 import 'package:primitives/primitives.dart' show Outpoint;
 import 'package:coins/src/presentation/coins_cubit.dart';
-import 'package:coins/src/ui/screens/coins_route_screen.dart';
+import 'package:coins/src/ui/views/coins_route_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +37,7 @@ GoRoute coinsRoute<T extends Object>({
     }
     return BlocProvider(
       create: (_) => createCubit(walletId(wallet))..load(),
-      child: CoinsScreen(
+      child: CoinsView(
         onSend: (outpoints) => onSend(context, wallet, outpoints),
         onSweep: (outpoints) => onSweep(context, wallet, outpoints),
       ),

@@ -7,7 +7,7 @@ export '../src/domain/quick_actions_editor_layout.dart';
 export '../src/domain/quick_actions_failure.dart';
 export '../src/presentation/quick_actions_fallback_delegate.dart';
 export '../src/ui/quick_actions_row.dart';
-export '../src/ui/quick_actions_customization_screen.dart';
+export '../src/ui/quick_actions_customization_view.dart';
 
 export 'package:primitives/primitives.dart' show Result, Ok, Err;
 

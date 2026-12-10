@@ -207,7 +207,7 @@ final class BackupMetadataFeature {
   }
 
   /// The page of the data backup journey, to mount in the host router.
-  Widget page({required VoidCallback onClose}) => _BackupMetadataPage(
+  Widget page({required VoidCallback onClose}) => _BackupMetadataView(
     onChanged: refreshSummary,
     settings: () => _locator<BackupMetadataSettingsCubit>(),
     restore: () => _locator<BackupMetadataRestoreCubit>(),
@@ -216,14 +216,14 @@ final class BackupMetadataFeature {
   );
 }
 
-class _BackupMetadataPage extends StatefulWidget {
+class _BackupMetadataView extends StatefulWidget {
   final Future<void> Function() onChanged;
   final BackupMetadataSettingsCubit Function() settings;
   final BackupMetadataRestoreCubit Function() restore;
   final List<BackupDestination> destinations;
   final VoidCallback onClose;
 
-  const _BackupMetadataPage({
+  const _BackupMetadataView({
     required this.onChanged,
     required this.settings,
     required this.restore,
@@ -232,10 +232,10 @@ class _BackupMetadataPage extends StatefulWidget {
   });
 
   @override
-  State<_BackupMetadataPage> createState() => _BackupMetadataPageState();
+  State<_BackupMetadataView> createState() => _BackupMetadataViewState();
 }
 
-class _BackupMetadataPageState extends State<_BackupMetadataPage> {
+class _BackupMetadataViewState extends State<_BackupMetadataView> {
   late final BackupMetadataSettingsCubit _settings = widget.settings();
   late final BackupMetadataRestoreCubit _restore = widget.restore();
   late final StreamSubscription<BackupMetadataSettingsState> _changes =

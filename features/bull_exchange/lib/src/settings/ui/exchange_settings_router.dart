@@ -24,13 +24,13 @@ import '../presentation/secure_file_upload_bloc.dart';
 import '../presentation/statistics_cubit.dart';
 import 'exchange_access_settings_route.dart';
 import 'exchange_settings_route.dart';
-import 'screens/account_info_screen.dart';
-import 'screens/exchange_preferences_screen.dart';
-import 'screens/exchange_settings_screen.dart';
-import 'screens/referrals_screen.dart';
-import 'screens/secure_file_upload_screen.dart';
-import 'screens/security_screen.dart';
-import 'screens/statistics_screen.dart';
+import 'views/account_info_view.dart';
+import 'views/exchange_preferences_view.dart';
+import 'views/exchange_settings_view.dart';
+import 'views/referrals_view.dart';
+import 'views/secure_file_upload_view.dart';
+import 'views/security_view.dart';
+import 'views/statistics_view.dart';
 import 'widgets/exchange_account_actions.dart';
 
 final class ExchangeSettingsHost {
@@ -106,7 +106,7 @@ class ExchangeSettingsRouter {
     GoRoute(
       name: ExchangeSettingsRoute.home.name,
       path: ExchangeSettingsRoute.home.path,
-      builder: (context, state) => ExchangeSettingsScreen(
+      builder: (context, state) => ExchangeSettingsView(
         isLoggedIn: () => exchangeSignedIn(exchange().currentAccess),
         sessionChanges: () => exchange().watchAccess().map(exchangeSignedIn),
         websiteOnly: config._websiteOnly(context),
@@ -128,7 +128,7 @@ class ExchangeSettingsRouter {
       name: ExchangeSettingsRoute.security.name,
       path: ExchangeSettingsRoute.security.path,
       builder: (context, state) => Builder(
-        builder: (context) => ExchangeSecurityScreen(
+        builder: (context) => ExchangeSecurityView(
           securityUrl: switch (config.networkOf(context)) {
             NetworkEnv.mainnet => Uri.parse(
               ExchangeDefaults.bbAccountSecurityUrl,
@@ -144,7 +144,7 @@ class ExchangeSettingsRouter {
     GoRoute(
       name: ExchangeSettingsRoute.referrals.name,
       path: ExchangeSettingsRoute.referrals.path,
-      builder: (context, state) => const ExchangeReferralsScreen(),
+      builder: (context, state) => const ExchangeReferralsView(),
     ),
     GoRoute(
       name: ExchangeSettingsRoute.accountInfo.name,
@@ -153,7 +153,7 @@ class ExchangeSettingsRouter {
         create: (_) => AccountInfoCubit(
           getAccountInfoUsecase: GetAccountInfoUsecase(exchange: exchange()),
         ),
-        child: const AccountInfoScreen(),
+        child: const AccountInfoView(),
       ),
     ),
     GoRoute(
@@ -173,7 +173,7 @@ class ExchangeSettingsRouter {
             session: owner.currentSession,
           );
         },
-        child: ExchangePreferencesScreen(
+        child: ExchangePreferencesView(
           refreshSession: ExchangeSessionScope.refresh,
         ),
       ),
@@ -191,7 +191,7 @@ class ExchangeSettingsRouter {
             exchange: exchange(),
           ),
         ),
-        child: const SecureFileUploadScreen(),
+        child: const SecureFileUploadView(),
       ),
     ),
     GoRoute(
@@ -203,7 +203,7 @@ class ExchangeSettingsRouter {
             exchange: exchange(),
           ),
         ),
-        child: const StatisticsScreen(),
+        child: const StatisticsView(),
       ),
     ),
   ];

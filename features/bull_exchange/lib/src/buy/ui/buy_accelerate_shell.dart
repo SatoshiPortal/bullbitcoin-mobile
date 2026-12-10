@@ -7,7 +7,7 @@ import 'package:bull_exchange/src/buy/presentation/buy_accelerate_flow.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:exchange/steps.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSuccessScreen;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -87,7 +87,7 @@ Widget accelerateViewFor(
   void onBack() => onEvent(const AccelerateBackPressed());
   FlowAction back() => FlowAction(context.loc.cancel, onBack, primary: false);
   return switch (state) {
-    AccelerateLoading(load: ContextFailed(:final problem)) => FlowStatusPage(
+    AccelerateLoading(load: ContextFailed(:final problem)) => FlowStatusView(
       title: title,
       onBack: onBack,
       message: problem.toTranslated(context),
@@ -100,30 +100,30 @@ Widget accelerateViewFor(
         back(),
       ],
     ),
-    AccelerateLoading() => FlowStatusPage(
+    AccelerateLoading() => FlowStatusView(
       title: title,
       onBack: onBack,
       busy: true,
     ),
-    AccelerateReady(:final quote) => AccelerateFeePage(
+    AccelerateReady(:final quote) => AccelerateFeeView(
       quote: quote,
       unit: unit,
       onEvent: onEvent,
     ),
     AccelerateConfirming(:final quote, :final confirm) => switch (confirm) {
-      ConfirmWriteRefused(:final refusal) => AccelerateFeePage(
+      ConfirmWriteRefused(:final refusal) => AccelerateFeeView(
         quote: quote,
         unit: unit,
         problem: refusal.toTranslated(context),
         onEvent: onEvent,
       ),
-      ConfirmFailed(:final problem) => AccelerateFeePage(
+      ConfirmFailed(:final problem) => AccelerateFeeView(
         quote: quote,
         unit: unit,
         problem: problem.toTranslated(context),
         onEvent: onEvent,
       ),
-      ConfirmUnverified(:final problem) => FlowStatusPage(
+      ConfirmUnverified(:final problem) => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.exchangeStepUnverified,
@@ -141,7 +141,7 @@ Widget accelerateViewFor(
           ),
         ],
       ),
-      ConfirmVerifying() => FlowStatusPage(
+      ConfirmVerifying() => FlowStatusView(
         title: title,
         onBack: onBack,
         message: context.loc.exchangeStepVerifying,
@@ -150,7 +150,7 @@ Widget accelerateViewFor(
       ConfirmConfirming() ||
       ConfirmConfirmed() ||
       ConfirmSessionEnded() ||
-      ConfirmLeft() => AccelerateFeePage(
+      ConfirmLeft() => AccelerateFeeView(
         quote: quote,
         unit: unit,
         busy: true,
@@ -163,7 +163,7 @@ Widget accelerateViewFor(
       message: Text(context.loc.buyThatWasFast),
       onClose: () => onEvent(const AccelerateDonePressed()),
     ),
-    AccelerateSessionEnded() => FlowStatusPage(
+    AccelerateSessionEnded() => FlowStatusView(
       title: title,
       onBack: onBack,
       message: context.loc.exchangeFlowSessionEnded,
@@ -175,7 +175,7 @@ Widget accelerateViewFor(
         ),
       ],
     ),
-    AccelerateClosed() => FlowStatusPage(
+    AccelerateClosed() => FlowStatusView(
       title: title,
       onBack: onBack,
       busy: true,
@@ -184,8 +184,8 @@ Widget accelerateViewFor(
 }
 
 /// What the express payout costs, with Wait and Confirm express.
-class AccelerateFeePage extends StatelessWidget {
-  const AccelerateFeePage({
+class AccelerateFeeView extends StatelessWidget {
+  const AccelerateFeeView({
     super.key,
     required this.quote,
     required this.unit,

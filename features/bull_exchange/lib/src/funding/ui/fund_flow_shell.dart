@@ -6,11 +6,11 @@ import 'package:bull_exchange/src/funding/presentation/fund_exchange_failure_l10
 import 'package:bull_exchange/src/funding/presentation/fund_flow.dart';
 import 'package:bull_exchange/src/funding/presentation/fund_flow_bloc.dart';
 import 'package:bull_exchange/src/funding/presentation/fund_flow_l10n.dart';
-import 'package:bull_exchange/src/funding/ui/screens/fund_cop_input_page.dart';
-import 'package:bull_exchange/src/funding/ui/screens/fund_instructions_page.dart';
-import 'package:bull_exchange/src/funding/ui/screens/fund_methods_page.dart';
+import 'package:bull_exchange/src/funding/ui/views/fund_cop_input_view.dart';
+import 'package:bull_exchange/src/funding/ui/views/fund_instructions_view.dart';
+import 'package:bull_exchange/src/funding/ui/views/fund_methods_view.dart';
 import 'package:bull_exchange/src/funding/ui/widgets/fund_consent_sheet.dart';
-import 'package:bull_exchange/src/recipients/ui/screens/virtual_iban_funding_screen.dart';
+import 'package:bull_exchange/src/recipients/ui/views/virtual_iban_funding_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullInfoCard;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/funding.dart';
@@ -105,9 +105,9 @@ List<Page<void>> fundPagesFor(
   required void Function(FundFlowEvent event) onEvent,
   required void Function(Uri link) onOpenLink,
 }) {
-  Page<void> methods(FundMethodsView view) => MaterialPage(
+  Page<void> methods(FundMethodsState view) => MaterialPage(
     key: _methodsKey,
-    child: FundMethodsPage(view: view, onEvent: onEvent),
+    child: FundMethodsView(view: view, onEvent: onEvent),
   );
   Page<void> railMethods(
     FundOpen open,
@@ -126,7 +126,7 @@ List<Page<void>> fundPagesFor(
     required bool busy,
   }) => MaterialPage(
     key: _copInputKey,
-    child: FundCopInputPage(
+    child: FundCopInputView(
       institutions: institutions,
       senderName: '${open.account.firstName} ${open.account.lastName}'
           .toUpperCase(),
@@ -136,7 +136,7 @@ List<Page<void>> fundPagesFor(
   );
   Page<void> virtualIban() => MaterialPage(
     key: _virtualIbanKey,
-    child: VirtualIbanFundingScreen(
+    child: VirtualIbanFundingView(
       onUseRegularSepa: () => onEvent(const FundRegularSepaChosen()),
       onDone: () => onEvent(const FundDonePressed()),
       onBack: () => onEvent(const FundBackPressed()),
@@ -220,7 +220,7 @@ List<Page<void>> fundPagesFor(
         ...origin(open, request, from, busy: false),
         MaterialPage(
           key: _instructionsKey,
-          child: FundInstructionsPage(
+          child: FundInstructionsView(
             rail: request.rail,
             instructions: instructions,
             onOpenLink: onOpenLink,
@@ -239,7 +239,7 @@ List<Page<void>> fundPagesFor(
         MaterialPage(
           key: _problemKey,
           child: Builder(
-            builder: (context) => FundProblemPage(
+            builder: (context) => FundProblemView(
               title: reason.title(context),
               message: reason.message(context),
               onEvent: onEvent,
@@ -258,7 +258,7 @@ List<Page<void>> fundPagesFor(
         MaterialPage(
           key: _problemKey,
           child: Builder(
-            builder: (context) => FundProblemPage(
+            builder: (context) => FundProblemView(
               title: null,
               message: fundReadProblemMessage(
                 context,
@@ -274,7 +274,7 @@ List<Page<void>> fundPagesFor(
     FundSessionEnded() => [
       MaterialPage(
         key: _endKey,
-        child: _SessionEndedPage(onEvent: onEvent),
+        child: _SessionEndedView(onEvent: onEvent),
       ),
     ],
     FundClosed() => const [
@@ -332,8 +332,8 @@ class _ConsentSheetHost extends StatelessWidget {
       );
 }
 
-class _SessionEndedPage extends StatelessWidget {
-  const _SessionEndedPage({required this.onEvent});
+class _SessionEndedView extends StatelessWidget {
+  const _SessionEndedView({required this.onEvent});
 
   final void Function(FundFlowEvent event) onEvent;
 

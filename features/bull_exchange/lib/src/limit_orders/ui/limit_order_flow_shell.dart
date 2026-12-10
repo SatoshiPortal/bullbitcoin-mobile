@@ -6,9 +6,9 @@ import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/limit_orders/limit_orders_navigation.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow_bloc.dart';
-import 'package:bull_exchange/src/limit_orders/ui/screens/limit_order_pages.dart';
+import 'package:bull_exchange/src/limit_orders/ui/views/limit_order_pages.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -83,7 +83,7 @@ Widget limitPageFor(
     bool isError = false,
     List<FlowAction> Function(BuildContext)? actions,
   }) => Builder(
-    builder: (context) => FlowStatusPage(
+    builder: (context) => FlowStatusView(
       title: context.loc.limitOrdersTitle,
       onBack: () => onEvent(const LimitBackPressed()),
       headline: headline?.call(context),
@@ -108,20 +108,20 @@ Widget limitPageFor(
       actions: (context) => [retry(context), back(context)],
     ),
     LimitLoading() => status(busy: true),
-    LimitNoFundedBalance() => LimitNoBalancePage(
+    LimitNoFundedBalance() => LimitNoBalanceView(
       onEvent: onEvent,
       onFund: onFund,
     ),
-    LimitIntro() => LimitIntroPage(onEvent: onEvent),
+    LimitIntro() => LimitIntroView(onEvent: onEvent),
     LimitTarget(:final open, :final step) => switch (step) {
-      TargetReady(:final target, :final switchProblem) => LimitTargetPage(
+      TargetReady(:final target, :final switchProblem) => LimitTargetView(
         open: open,
         target: target,
         loading: false,
         switchProblem: switchProblem,
         onEvent: onEvent,
       ),
-      TargetLoading(kept: final kept?) => LimitTargetPage(
+      TargetLoading(kept: final kept?) => LimitTargetView(
         open: open,
         target: kept,
         loading: true,
@@ -134,7 +134,7 @@ Widget limitPageFor(
         actions: (context) => [retry(context), back(context)],
       ),
     },
-    LimitDestination(:final open, :final pick) => LimitDestinationPage(
+    LimitDestination(:final open, :final pick) => LimitDestinationView(
       open: open,
       pick: pick,
       payoutField: payoutField,
@@ -142,7 +142,7 @@ Widget limitPageFor(
       onManageDefaultWallets: onManageDefaultWallets,
     ),
     LimitAmount(:final amount) => switch (amount) {
-      final AmountEditing editing => LimitAmountPage(
+      final AmountEditing editing => LimitAmountView(
         key: const ValueKey('limit-amount'),
         state: state,
         editing: editing,
@@ -161,19 +161,19 @@ Widget limitPageFor(
       AmountDone() ||
       AmountSessionRejected() => status(busy: true),
     },
-    LimitReview(:final request, :final check) => LimitReviewPage(
+    LimitReview(:final request, :final check) => LimitReviewView(
       request: request,
       check: check,
       onEvent: onEvent,
     ),
     LimitCreating(:final request, :final rate, :final confirm) =>
-      LimitReviewPage(
+      LimitReviewView(
         request: request,
         check: ReviewLive(rate),
         confirm: confirm,
         onEvent: onEvent,
       ),
-    LimitDone(:final order) => LimitDonePage(order: order, onEvent: onEvent),
+    LimitDone(:final order) => LimitDoneView(order: order, onEvent: onEvent),
     LimitSessionEnded() => status(
       message: (context) => context.loc.exchangeFlowSessionEnded,
       actions: (context) => [

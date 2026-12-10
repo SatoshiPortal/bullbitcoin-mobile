@@ -1,7 +1,7 @@
 import 'package:wallet_import/src/import_navigation.dart';
 import 'package:signers/signers.dart';
-import 'package:wallet_import/src/ui/watch_only/import_watch_only_screen.dart';
-import 'package:wallet_import/src/ui/watch_only/scan_watch_only_screen.dart';
+import 'package:wallet_import/src/ui/watch_only/import_watch_only_view.dart';
+import 'package:wallet_import/src/ui/watch_only/scan_watch_only_view.dart';
 import 'package:wallet_import/src/domain/watch_only/watch_only_wallet_entity.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
@@ -23,7 +23,7 @@ class ImportWatchOnlyRouter {
               ? null
               : WatchOnlyWalletEntity.fromInput(request.input)
                     .copyWith(label: request.label);
-          return ImportWatchOnlyScreen(
+          return ImportWatchOnlyView(
             createCubit: () => createCubit(watchOnlyWallet),
             onImported: onImported,
           );
@@ -34,7 +34,7 @@ class ImportWatchOnlyRouter {
         path: ImportNavigation.watchOnlyScannerPath,
         builder: (context, state) {
           final signerDevice = state.extra as SignerDevice?;
-          return ScanWatchOnlyScreen(signerDevice: signerDevice);
+          return ScanWatchOnlyView(signerDevice: signerDevice);
         },
       ),
     ],

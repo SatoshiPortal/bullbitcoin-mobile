@@ -13,7 +13,7 @@ import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
-import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/ui/views/send_view.dart';
 
 import '../testing/send_source_fixture.dart';
 import '../testing/send_test_localizations.dart';
@@ -92,14 +92,12 @@ void main() {
             localizationsDelegates: sendTestLocalizationsDelegates,
             home: BlocProvider<SendCubit>.value(
               value: cubit,
-              child: const SendScreen(),
+              child: const SendView(),
             ),
           ),
         );
         await tester.pumpAndSettle();
-        final loc = SendLocalizations.of(
-          tester.element(find.byType(SendScreen)),
-        );
+        final loc = SendLocalizations.of(tester.element(find.byType(SendView)));
         final error = find.text(message(loc));
         final recipient = find.byType(BullPaymentDestinationInput);
         final next = find.widgetWithText(BullButton, loc.sendContinue);

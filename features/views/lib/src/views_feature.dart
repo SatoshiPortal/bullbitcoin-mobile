@@ -7,7 +7,7 @@ import 'data/secrets_views_port.dart';
 import 'domain/views_port.dart';
 import 'presentation/views_cubit.dart';
 import 'ui/view_switcher.dart';
-import 'ui/views_screen.dart';
+import 'ui/views_view.dart';
 
 /// The typed route of the list of views.
 final class ViewsRouteData {
@@ -53,7 +53,7 @@ final class ViewsFeature {
               path: ViewsRouteData.path,
               builder: (context, state) => BlocProvider(
                 create: (_) => ViewsCubit(port),
-                child: ViewsScreen(onBack: () => context.pop()),
+                child: ViewsView(onBack: () => context.pop()),
               ),
             ),
           ]

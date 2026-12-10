@@ -6,7 +6,7 @@
 const double kWizardChromeHeight = 140;
 
 /// The 4 fixed pages of the install/upgrade wizard, in render order.
-/// Used by `WizardScreen` to gate chrome (header, dots, navigation button) and by each step widget to forward its position to
+/// Used by `WizardView` to gate chrome (header, dots, navigation button) and by each step widget to forward its position to
 /// `WizardStepLayout`'s eyebrow.
 enum WizardPage {
   welcome,

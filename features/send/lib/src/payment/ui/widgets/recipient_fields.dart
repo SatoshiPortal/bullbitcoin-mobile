@@ -3,7 +3,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:send/src/send_localizations.dart';
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:address_view/payment_destination.dart'
-    show FullScreenScannerPage;
+    show FullScreenScannerView;
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 
 import '../../domain/send_source.dart';
@@ -90,7 +90,7 @@ class RecipientAddressFields extends StatelessWidget {
               },
               onScan: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(
-                  builder: (_) => FullScreenScannerPage(
+                  builder: (_) => FullScreenScannerView(
                     onScannedPaymentRequest: (raw) =>
                         onAddressChanged(recipients[index].id, raw),
                   ),

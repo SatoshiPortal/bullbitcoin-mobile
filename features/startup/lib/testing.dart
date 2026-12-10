@@ -12,5 +12,5 @@ export 'src/domain/usecases/restore_missing_default_secret_usecase.dart';
 export 'src/presentation/app_startup_failure_l10n.dart';
 export 'src/presentation/bloc/app_startup_bloc.dart';
 export 'src/ui/app_startup_widget.dart';
-export 'src/ui/screens/restore_default_secret_screen.dart';
-export 'src/ui/screens/setup_progress_screen.dart' show startupScene;
+export 'src/ui/views/restore_default_secret_view.dart';
+export 'src/ui/views/setup_progress_view.dart' show startupScene;

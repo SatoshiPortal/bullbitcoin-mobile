@@ -16,8 +16,8 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction, Tristate;
 
 // The legacy screen already has a public shell import target.
-import 'package:send/src/payment/ui/screens/send_payment_page.dart';
-import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/ui/views/send_payment_view.dart';
+import 'package:send/src/payment/ui/views/send_view.dart';
 import 'package:bull_ui/pages.dart' show PaymentReviewPage;
 import 'package:send/src/payment/ui/send_payment_ui.dart';
 import 'package:sync/sync.dart' show WalletKey;
@@ -207,7 +207,7 @@ void main() {
                     path: '/',
                     builder: (_, _) => BlocProvider<SendCubit>.value(
                       value: cubit,
-                      child: const SendScreen(),
+                      child: const SendView(),
                     ),
                   ),
                   _pendingDetailsRoute([]),
@@ -259,7 +259,7 @@ void main() {
     (tester) async {
       final cubit = await pump(tester, liquidState());
       when(() => cubit.amountChanged(isMax: true)).thenAnswer((_) async {});
-      expect(find.byType(SendPaymentPage), findsOneWidget);
+      expect(find.byType(SendPaymentView), findsOneWidget);
       await tester.tap(find.text('MAX'));
       verify(() => cubit.amountChanged(isMax: true)).called(1);
     },
@@ -279,7 +279,7 @@ void main() {
 
   testWidgets('Liquid shows no Advanced settings', (tester) async {
     await pump(tester, liquidState());
-    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsOneWidget);
     expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
 
@@ -303,7 +303,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsOneWidget);
     expect(tile, findsNothing);
 
     updates.add(
@@ -348,8 +348,8 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(SendPaymentPage), findsNothing);
-    expect(find.byType(SendAmountScreen), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendAmountView), findsOneWidget);
   });
 
   testWidgets('amount stays synchronized while moving from legacy to Liquid', (
@@ -371,10 +371,10 @@ void main() {
       ),
       updates: updates.stream,
     );
-    expect(find.byType(SendAmountScreen), findsOneWidget);
+    expect(find.byType(SendAmountView), findsOneWidget);
     updates.add(liquid);
     await tester.pumpAndSettle();
-    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsOneWidget);
     expect(
       tester
           .widget<BullAmountInput>(find.byType(BullAmountInput))
@@ -400,14 +400,14 @@ void main() {
       ),
     );
 
-    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsOneWidget);
   });
 
   testWidgets('Continue confirms a recipient kept after Edit', (tester) async {
     final cubit = await pump(tester, state(step: SendStep.address));
     when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
 
-    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsOneWidget);
     final button = find.widgetWithText(BullButton, 'Continue');
     expect(tester.widget<BullButton>(button).disabled, isFalse);
     await tester.tap(button);
@@ -452,7 +452,7 @@ void main() {
     );
 
     // A swap funded by a Bitcoin transaction: its fee is chosen as usual.
-    expect(find.byType(SendAmountScreen), findsOneWidget);
+    expect(find.byType(SendAmountView), findsOneWidget);
     await tester.tap(
       find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
     );
@@ -486,7 +486,7 @@ void main() {
 
       // The wallet funds the swap with a Bitcoin transaction: its fee is
       // chosen as usual, even before the amount.
-      expect(find.byType(SendAddressScreen), findsOneWidget);
+      expect(find.byType(SendAddressView), findsOneWidget);
       await tester.tap(
         find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
       );
@@ -550,7 +550,7 @@ void main() {
 
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Note'), findsOneWidget);
-    expect(find.byType(SendConfirmScreen), findsNothing);
+    expect(find.byType(SendConfirmView), findsNothing);
   });
 
   testWidgets('the classic amount step chooses the fee in Advanced settings', (
@@ -579,7 +579,7 @@ void main() {
         recipientAmountsSat: [8000, 2000],
       ),
     );
-    expect(find.byType(SendPaymentPage), findsNothing);
+    expect(find.byType(SendPaymentView), findsNothing);
 
     await tester.tap(
       find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
@@ -649,7 +649,7 @@ void main() {
 
     // The shared review has no PSBT or device action.
     expect(find.byType(PaymentReviewPage), findsNothing);
-    expect(find.byType(SendConfirmScreen), findsOneWidget);
+    expect(find.byType(SendConfirmView), findsOneWidget);
   });
 
   testWidgets('a Liquid payment on the classic screen has no settings', (
@@ -671,8 +671,8 @@ void main() {
         recipientAmountsSat: [],
       ),
     );
-    expect(find.byType(SendPaymentPage), findsNothing);
-    expect(find.byType(SendAmountScreen), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendAmountView), findsOneWidget);
     expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
 
@@ -701,7 +701,7 @@ void main() {
 
       // The request sets an amount, so the classic screen opens, before any
       // wallet is picked.
-      expect(find.byType(SendPaymentPage), findsNothing);
+      expect(find.byType(SendPaymentView), findsNothing);
       await tester.tap(
         find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
       );
@@ -719,7 +719,7 @@ void main() {
       state(step: SendStep.address)
           .copyWith(sweepOutpoints: {(txId: 'sweep', vout: 0)}),
     );
-    expect(find.byType(SendPaymentPage), findsNothing);
+    expect(find.byType(SendPaymentView), findsNothing);
     await tester.tap(
       find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
     );
@@ -755,8 +755,8 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => cubit.updateSelectedWallet(hardware)).called(1);
-      expect(find.byType(SendPaymentPage), findsNothing);
-      expect(find.byType(SendAmountScreen), findsOneWidget);
+      expect(find.byType(SendPaymentView), findsNothing);
+      expect(find.byType(SendAmountView), findsOneWidget);
     },
   );
 
@@ -777,8 +777,8 @@ void main() {
       ),
     );
 
-    expect(find.byType(SendPaymentPage), findsNothing);
-    expect(find.byType(SendAmountScreen), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendAmountView), findsOneWidget);
   });
 
   testWidgets('the locked invoice amount follows a new invoice', (
@@ -916,7 +916,7 @@ void main() {
       state(step: SendStep.confirm)
           .copyWith(sendType: SendType.lightning, paymentRequest: invoice),
     );
-    expect(find.byType(SendConfirmScreen), findsOneWidget);
+    expect(find.byType(SendConfirmView), findsOneWidget);
     expect(find.byType(PaymentReviewPage), findsNothing);
   });
 
@@ -941,7 +941,7 @@ void main() {
         creatingSwap: true,
       ),
     );
-    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
+    final page = tester.widget<SendPaymentView>(find.byType(SendPaymentView));
     // The From dropdown is the source picker.
     expect(
       tester
@@ -978,7 +978,7 @@ void main() {
         wallets: [lowBalance, wallet],
       ),
     );
-    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
+    final page = tester.widget<SendPaymentView>(find.byType(SendPaymentView));
     expect(page.onContinue, isNull);
     expect(
       tester
@@ -1024,8 +1024,8 @@ void main() {
     await tester.tap(find.text('Multiple recipients'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SendPaymentPage), findsNothing);
-    expect(find.byType(SendAddressScreen), findsOneWidget);
+    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendAddressView), findsOneWidget);
   });
 
   testWidgets('an open recipient list can always be switched off', (
@@ -1039,7 +1039,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Multiple recipients'));
     await tester.pumpAndSettle();
-    expect(find.byType(SendAddressScreen), findsOneWidget);
+    expect(find.byType(SendAddressView), findsOneWidget);
 
     // The first recipient becomes one that has no settings of its own.
     updates.add(
@@ -1058,8 +1058,8 @@ void main() {
     await tester.tap(find.text('Multiple recipients'));
     await tester.pumpAndSettle();
     // The list is closed: the single-recipient page is back.
-    expect(find.byType(SendAddressScreen), findsNothing);
-    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.byType(SendAddressView), findsNothing);
+    expect(find.byType(SendPaymentView), findsOneWidget);
   });
 
   SendState beforeWalletPick(List<SendSource> wallets) =>
@@ -1079,7 +1079,7 @@ void main() {
       final router = GoRouter(
         initialLocation: '/send',
         routes: [
-          GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+          GoRoute(path: '/send', builder: (_, _) => const SendView()),
           GoRoute(
             path: '/coins',
             name: 'coins',
@@ -1121,7 +1121,7 @@ void main() {
       final router = GoRouter(
         initialLocation: '/send',
         routes: [
-          GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+          GoRoute(path: '/send', builder: (_, _) => const SendView()),
           GoRoute(
             path: '/coins',
             name: 'coins',
@@ -1173,7 +1173,7 @@ void main() {
     final router = GoRouter(
       initialLocation: '/send',
       routes: [
-        GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/send', builder: (_, _) => const SendView()),
         GoRoute(
           path: '/coins',
           name: 'coins',
@@ -1278,7 +1278,7 @@ void main() {
             path: '/',
             builder: (_, _) => const Scaffold(body: Text('Origin')),
           ),
-          GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+          GoRoute(path: '/send', builder: (_, _) => const SendView()),
           GoRoute(
             path: '/coins',
             name: 'coins',
@@ -1308,11 +1308,11 @@ void main() {
       await tester.tap(find.text('Open Coins'));
       await tester.pumpAndSettle();
       expect(source, WalletKey(id: wallet.id, network: wallet.network));
-      expect(find.byType(SendScreen), findsNothing);
+      expect(find.byType(SendView), findsNothing);
       router.pop();
       await tester.pumpAndSettle();
       expect(find.text('Origin'), findsOneWidget);
-      expect(find.byType(SendScreen), findsNothing);
+      expect(find.byType(SendView), findsNothing);
     },
   );
 
@@ -1362,7 +1362,7 @@ void main() {
           path: '/',
           builder: (_, _) => const Scaffold(body: Text('Home')),
         ),
-        GoRoute(path: '/send', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/send', builder: (_, _) => const SendView()),
       ],
     );
     addTearDown(router.dispose);
@@ -1375,7 +1375,7 @@ void main() {
 
     // No sending page with the loader: the review holds the payment until
     // the transaction details take over with the payment animation.
-    expect(find.byType(SendSendingScreen), findsNothing);
+    expect(find.byType(SendSendingView), findsNothing);
     expect(find.byType(BullLoader), findsNothing);
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
@@ -1398,7 +1398,7 @@ void main() {
       settle: false,
     );
 
-    expect(find.byType(SendSendingScreen), findsOneWidget);
+    expect(find.byType(SendSendingView), findsOneWidget);
     expect(find.byType(BullLoader), findsOneWidget);
   });
 
@@ -1437,7 +1437,7 @@ void main() {
       final pendingUris = <Uri>[];
       final router = GoRouter(
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+          GoRoute(path: '/', builder: (_, _) => const SendView()),
           _pendingDetailsRoute(pendings, pendingUris),
           GoRoute(
             name: TransactionsRoute.transactionDetails.name,
@@ -1518,7 +1518,7 @@ void main() {
       List<PendingBroadcast>? pendings,
     ]) => GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/', builder: (_, _) => const SendView()),
         _pendingDetailsRoute(pendings ?? []),
         GoRoute(
           name: TransactionsRoute.orderSwapTransactionDetails.name,
@@ -1638,7 +1638,7 @@ void main() {
               );
               await tester.pump();
               expect(opened, isEmpty);
-              expect(find.byType(SendSucessScreen), findsNothing);
+              expect(find.byType(SendSucessView), findsNothing);
               expect(find.byType(PaymentReviewPage), findsOneWidget);
               final semantics = tester.ensureSemantics();
               try {
@@ -1738,7 +1738,7 @@ void main() {
           when(cubit.onConfirmTransactionClicked)
               .thenAnswer((_) => confirmation.future);
           final reviewFinder = find.byType(
-            classic ? SendConfirmScreen : PaymentReviewPage,
+            classic ? SendConfirmView : PaymentReviewPage,
           );
           expect(reviewFinder, findsOneWidget);
           tester
@@ -1784,7 +1784,7 @@ void main() {
 
           router.go('/other');
           await tester.pumpAndSettle();
-          expect(find.byType(SendScreen), findsNothing);
+          expect(find.byType(SendView), findsNothing);
           confirmation.complete();
           await tester.pumpAndSettle();
           expect(find.text('Other'), findsOneWidget);
@@ -1817,11 +1817,11 @@ void main() {
         final success = base.copyWith(step: SendStep.success, txId: receipt);
         updates.add(success);
         await tester.pump();
-        expect(find.byType(SendSucessScreen), findsNothing);
+        expect(find.byType(SendSucessView), findsNothing);
         confirmation.complete();
         await tester.pump();
         expect(opened, isEmpty);
-        expect(find.byType(SendSucessScreen), findsOneWidget);
+        expect(find.byType(SendSucessView), findsOneWidget);
 
         updates.add(
           success.copyWith(
@@ -1831,7 +1831,7 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(opened, isEmpty);
-        expect(find.byType(SendSucessScreen), findsOneWidget);
+        expect(find.byType(SendSucessView), findsOneWidget);
       },
     );
 
@@ -1869,7 +1869,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(opened, isEmpty);
       expect(find.text('Details'), findsNothing);
-      expect(find.byType(SendScreen), findsOneWidget);
+      expect(find.byType(SendView), findsOneWidget);
     });
 
     testWidgets('an order whose payin broadcast now opens details once', (
@@ -2009,7 +2009,7 @@ void main() {
       );
 
       // Its progress, retry and countdown live on the transaction details.
-      expect(find.byType(SendSendingScreen), findsNothing);
+      expect(find.byType(SendSendingView), findsNothing);
       expect(find.byType(BullLoader), findsNothing);
       expect(
         tester.widget<BullButton>(find.byType(BullButton)).disabled,
@@ -2230,7 +2230,7 @@ void main() {
     final pendingUris = <Uri>[];
     final router = GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/', builder: (_, _) => const SendView()),
         _pendingDetailsRoute(pendings, pendingUris),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,
@@ -2287,7 +2287,7 @@ void main() {
       final pendingUris = <Uri>[];
       final router = GoRouter(
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+          GoRoute(path: '/', builder: (_, _) => const SendView()),
           _pendingDetailsRoute(pendings, pendingUris),
           GoRoute(
             name: TransactionsRoute.transactionDetails.name,
@@ -2350,9 +2350,7 @@ void main() {
         GoRoute(
           path: '/',
           builder: (_, _) => const Scaffold(body: Text('Home')),
-          routes: [
-            GoRoute(path: 'send', builder: (_, _) => const SendScreen()),
-          ],
+          routes: [GoRoute(path: 'send', builder: (_, _) => const SendView())],
         ),
         _pendingDetailsRoute(pendings),
         GoRoute(
@@ -2399,7 +2397,7 @@ void main() {
     final payments = <SpPayment>[];
     final router = GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/', builder: (_, _) => const SendView()),
         GoRoute(
           name: 'spTransactionDetails',
           path: '/sp-transaction-details',
@@ -2456,7 +2454,7 @@ void main() {
     expect(payment.amountSat, Sats.fromInt(10000));
     expect(payment.feeSat, Sats.fromInt(200));
     expect(find.text('Payment details'), findsOneWidget);
-    expect(find.byType(SendSucessScreen), findsNothing);
+    expect(find.byType(SendSucessView), findsNothing);
   });
 
   group('the details open as soon as a plain send is confirmed', () {
@@ -2466,7 +2464,7 @@ void main() {
 
     GoRouter router() => GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/', builder: (_, _) => const SendView()),
         GoRoute(
           name: TransactionsRoute.pendingTransactionDetails.name,
           path: TransactionsRoute.pendingTransactionDetails.path,
@@ -2692,7 +2690,7 @@ void main() {
     final pendingUris = <Uri>[];
     final router = GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const SendScreen()),
+        GoRoute(path: '/', builder: (_, _) => const SendView()),
         _pendingDetailsRoute(pendings, pendingUris),
         GoRoute(
           name: TransactionsRoute.transactionDetails.name,

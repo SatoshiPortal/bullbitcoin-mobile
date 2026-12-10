@@ -61,14 +61,14 @@ class RecoverBullProgress extends StatelessWidget {
 }
 
 /// A finished step with one call to action at the bottom.
-class RecoverBullStatusScreen extends StatelessWidget {
+class RecoverBullStatusView extends StatelessWidget {
   final String title;
   final String description;
   final String buttonText;
   final VoidCallback onTap;
   final List<Widget> extras;
 
-  const RecoverBullStatusScreen({
+  const RecoverBullStatusView({
     super.key,
     required this.title,
     required this.description,

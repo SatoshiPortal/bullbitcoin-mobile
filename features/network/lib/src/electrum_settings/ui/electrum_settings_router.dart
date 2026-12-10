@@ -1,4 +1,4 @@
-import 'screens/electrum_settings_screen.dart';
+import 'views/electrum_settings_view.dart';
 import '../presentation/electrum_settings_bloc.dart';
 import '../../tor_settings/presentation/tor_settings_cubit.dart';
 import '../../tor_settings/public/tor_settings_scope.dart';
@@ -25,7 +25,7 @@ class ElectrumSettingsRouter {
           createBloc()..add(const ElectrumSettingsLoaded(isLiquid: false)),
       child: TorSettingsScope(
         createCubit: createTorCubit,
-        child: const ElectrumSettingsScreen(),
+        child: const ElectrumSettingsView(),
       ),
     ),
   );

@@ -1,9 +1,9 @@
-import 'package:bull_ark/src/ui/ark_exit_request_screen.dart';
+import 'package:bull_ark/src/ui/ark_exit_request_view.dart';
 import 'package:bull_ark/src/ui/ark_exit_start_sheet.dart';
 
-import 'ark_exit_request_screen_test.dart' as exit_input;
+import 'ark_exit_request_view_test.dart' as exit_input;
 
-import 'package:bull_ark/src/ui/ark_board_amount_screen.dart';
+import 'package:bull_ark/src/ui/ark_board_amount_view.dart';
 
 import 'fake_ark_board_funding.dart';
 
@@ -18,14 +18,14 @@ import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
-import 'package:bull_ark/src/ui/ark_account_screen.dart';
-import 'package:bull_ark/src/ui/ark_settings_screen.dart';
-import 'package:bull_ark/src/ui/ark_payment_screen.dart';
-import 'package:bull_ark/src/ui/ark_receive_screen.dart';
+import 'package:bull_ark/src/ui/ark_account_view.dart';
+import 'package:bull_ark/src/ui/ark_settings_view.dart';
+import 'package:bull_ark/src/ui/ark_payment_view.dart';
+import 'package:bull_ark/src/ui/ark_receive_view.dart';
 import 'package:bull_ark/src/ui/ark_renew_sheet.dart';
-import 'package:bull_ark/src/ui/ark_operation_review_screen.dart';
-import 'package:bull_ark/src/ui/ark_snapshot_page.dart';
-import 'package:bull_ark/src/ui/ark_unavailable_screen.dart';
+import 'package:bull_ark/src/ui/ark_operation_review_view.dart';
+import 'package:bull_ark/src/ui/ark_snapshot_view.dart';
+import 'package:bull_ark/src/ui/ark_unavailable_view.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -42,8 +42,8 @@ import 'package:primitives/primitives.dart';
 
 import 'ark_settings_flow_test.dart' show config, Selection, Preferences;
 import 'ark_operations_test.dart' show account, Provisioner;
-import 'ark_operation_review_screen_test.dart' show reviewed;
-import 'ark_account_screen_test.dart' as account_test;
+import 'ark_operation_review_view_test.dart' show reviewed;
+import 'ark_account_view_test.dart' as account_test;
 
 // Test-only scripted boundary. No runtime/default adapter is supplied by this suite.
 class Registry implements ArkAccountRegistryRepository {
@@ -290,7 +290,7 @@ void main() {
     await frame(tester);
     rig.router.go('/ark/account', extra: ArkAccountEntry(account()));
     await frame(tester);
-    expect(page<ArkAccountScreen>(tester).cubit.account, account());
+    expect(page<ArkAccountView>(tester).cubit.account, account());
     expect(rig.client.calls, ['read']);
     final selected = account();
     rig.router.go(
@@ -304,8 +304,8 @@ void main() {
       ),
     );
     await frame(tester);
-    expect(find.byType(ArkAccountScreen), findsNothing);
-    expect(find.byType(ArkUnavailableScreen), findsOneWidget);
+    expect(find.byType(ArkAccountView), findsNothing);
+    expect(find.byType(ArkUnavailableView), findsOneWidget);
     expect(rig.client.calls, ['read']);
   });
 
@@ -337,11 +337,11 @@ void main() {
       // Emergency exit lives in Ark settings, not on the wallet screen.
       await tester.pumpWidget(r.app());
       await frame(tester);
-      page<ArkSettingsScreen>(tester).onExits?.call();
+      page<ArkSettingsView>(tester).onExits?.call();
       await frame(tester);
       button(tester, 'Start emergency exit').onPressed();
       await frame(tester);
-      expect(find.byType(ArkExitRequestScreen), findsOneWidget);
+      expect(find.byType(ArkExitRequestView), findsOneWidget);
       // The choose screen prices the exit itself; nothing is submitted.
       await tester.pumpAndSettle();
       final estimate = r.client.arguments
@@ -372,7 +372,7 @@ void main() {
       expect(r.client.calls.where((call) => call == 'submit'), hasLength(1));
       // An unknown outcome closes the form, and the exits list refreshes.
       expect(find.byType(ArkExitStartSheet), findsNothing);
-      expect(find.byType(ArkExitRequestScreen), findsNothing);
+      expect(find.byType(ArkExitRequestView), findsNothing);
       await tester.pumpAndSettle();
       expect(r.client.calls.skipWhile((call) => call != 'submit'), [
         'submit',
@@ -386,20 +386,20 @@ void main() {
     (tester) async {
       final r = Rig();
       await accountPage(tester, r);
-      final original = page<ArkAccountScreen>(tester).cubit;
+      final original = page<ArkAccountView>(tester).cubit;
       final before = r._mark('/ark/account');
       final count = r.count('/ark/account');
       r.rebuildInstalledRoutes();
       await frame(tester);
       r._expectRebuilt('/ark/account', before, count);
-      expect(identical(page<ArkAccountScreen>(tester).cubit, original), true);
+      expect(identical(page<ArkAccountView>(tester).cubit, original), true);
       expect(r.client.calls, ['read']);
       r.router.go(
         '/ark/pay',
         extra: ArkPaymentEntry(account(), destination: 'first'),
       );
       await frame(tester);
-      final old = page<ArkPaymentScreen>(tester).cubit;
+      final old = page<ArkPaymentView>(tester).cubit;
       final reply = Completer<Result<ArkAccountConfig, ArkFailure>>();
       r.selection.pending.add(reply.future);
       r.router.go(
@@ -408,11 +408,11 @@ void main() {
       );
       await frame(tester);
       expect(old.isClosed, true);
-      expect(find.byType(ArkPaymentScreen), findsNothing);
+      expect(find.byType(ArkPaymentView), findsNothing);
       reply.complete(Ok(config()));
       await frame(tester);
-      expect(identical(page<ArkPaymentScreen>(tester).cubit, old), false);
-      expect(page<ArkPaymentScreen>(tester).initialDestination, 'second');
+      expect(identical(page<ArkPaymentView>(tester).cubit, old), false);
+      expect(page<ArkPaymentView>(tester).initialDestination, 'second');
       expect(owners.closed.where((c) => identical(c, old)), hasLength(1));
       expect(r.client.calls, ['read']);
     },
@@ -446,7 +446,7 @@ void main() {
               ),
       );
       await frame(tester);
-      expect(find.byType(ArkPaymentScreen), findsNothing);
+      expect(find.byType(ArkPaymentView), findsNothing);
       expect(owners.created.whereType<ArkPaymentCubit>(), isEmpty);
       expect(r.client.calls, isEmpty);
       expect(r.preferences.writes, isEmpty);
@@ -490,7 +490,7 @@ void main() {
         r.selection.current = variants[i];
         r.router.go('/ark/pay', extra: ArkPaymentEntry(account()));
         await frame(tester);
-        expect(find.byType(ArkPaymentScreen), findsNothing);
+        expect(find.byType(ArkPaymentView), findsNothing);
         expect(r.client.calls, isEmpty);
         expect(
           owners.created,
@@ -506,7 +506,7 @@ void main() {
       await accountPage(tester, r);
       r.router.go('/ark/pay', extra: ArkPaymentEntry(account()));
       await frame(tester);
-      final old = page<ArkPaymentScreen>(tester).cubit;
+      final old = page<ArkPaymentView>(tester).cubit;
       final reply = Completer<Result<ArkAccountConfig, ArkFailure>>();
       r.selection.pending.add(reply.future);
       final native = Client();
@@ -517,7 +517,7 @@ void main() {
       next.invalidate();
       reply.complete(Ok(config()));
       await frame(tester);
-      expect(find.byType(ArkPaymentScreen), findsNothing);
+      expect(find.byType(ArkPaymentView), findsNothing);
       expect(native.calls, isEmpty);
       expect(r.client.calls, ['read']);
       expect(owners.closed.where((c) => identical(c, old)), hasLength(1));
@@ -529,7 +529,7 @@ void main() {
       final r = Rig();
       await tester.pumpWidget(r.app());
       await frame(tester);
-      final settings = page<ArkSettingsScreen>(tester);
+      final settings = page<ArkSettingsView>(tester);
       final opening = settings.onOpenAccount;
       final reply = Completer<Result<ArkAccountConfig, ArkFailure>>();
       r.selection.pending.add(reply.future);
@@ -547,7 +547,7 @@ void main() {
       expect(owners.created, hasLength(1));
       openAccount(tester);
       await frame(tester);
-      final account = page<ArkAccountScreen>(tester);
+      final account = page<ArkAccountView>(tester);
       final oldVtxos = account.onVtxos;
       final disabling = settings.cubit.disable();
       final beforeOldVtxosNavigation = r.router.routeInformationProvider.value;
@@ -579,11 +579,11 @@ void main() {
       expect(r.router.state.uri.path, '/ark/account');
       r.router.pop();
       await frame(tester);
-      final currentSettings = page<ArkSettingsScreen>(tester);
+      final currentSettings = page<ArkSettingsView>(tester);
       expect(identical(currentSettings.cubit, settings.cubit), true);
       currentSettings.onOpenAccount(config());
       await frame(tester);
-      final protective = page<ArkAccountScreen>(tester);
+      final protective = page<ArkAccountView>(tester);
       expect(protective.enabled, false);
       protective.onVtxos();
       await frame(tester);
@@ -614,7 +614,7 @@ void main() {
       );
   Future<void> openDetails(WidgetTester tester, Rig r) async {
     await accountPage(tester, r);
-    page<ArkAccountScreen>(tester).onVtxos();
+    page<ArkAccountView>(tester).onVtxos();
     await frame(tester);
     tester
         .widget<GestureDetector>(find.byKey(const ValueKey('vtxo-details-v')))
@@ -634,7 +634,7 @@ void main() {
       button(tester, 'Renew').onPressed();
       await tester.pump();
       expect(find.byType(ArkRenewSheet), findsOneWidget);
-      expect(find.byType(ArkOperationReviewScreen), findsNothing);
+      expect(find.byType(ArkOperationReviewView), findsNothing);
       expect(sheetButton(tester, 'Renew').disabled, true);
       quote.complete(Ok(renewalOf('v')));
       await frame(tester);
@@ -728,7 +728,7 @@ void main() {
     (tester) async {
       final r = Rig();
       await accountPage(tester, r);
-      final owner = page<ArkAccountScreen>(tester).cubit;
+      final owner = page<ArkAccountView>(tester).cubit;
       final before = r._mark('/ark/account');
       expect(before.state.extra, isNotNull);
       final calls = List<String>.of(r.client.calls);
@@ -736,8 +736,8 @@ void main() {
       r.router.refresh();
       await frame(tester);
       expect(r._mark('/ark/account').state.extra, isNull);
-      expect(find.byType(ArkUnavailableScreen), findsOneWidget);
-      expect(find.byType(ArkAccountScreen), findsNothing);
+      expect(find.byType(ArkUnavailableView), findsOneWidget);
+      expect(find.byType(ArkAccountView), findsNothing);
       expect(owners.created, hasLength(created));
       expect(r.client.calls, calls);
       expect(
@@ -751,10 +751,10 @@ void main() {
     (tester) async {
       final r = Rig();
       await accountPage(tester, r);
-      final account = page<ArkAccountScreen>(tester);
+      final account = page<ArkAccountView>(tester);
       account.onSend();
       await frame(tester);
-      final payment = page<ArkPaymentScreen>(tester).cubit;
+      final payment = page<ArkPaymentView>(tester).cubit;
       r.feature.invalidate();
       r.feature.invalidate();
       expect(account.cubit.isClosed, true);
@@ -771,7 +771,7 @@ void main() {
       );
       expect(r.router.state.uri.path, '/ark/pay');
       await frame(tester);
-      expect(find.byType(ArkPaymentScreen), findsNothing);
+      expect(find.byType(ArkPaymentView), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       expect(
         owners.closed.where((c) => identical(c, account.cubit)),
@@ -787,10 +787,10 @@ void main() {
       final r = Rig();
       await tester.pumpWidget(r.app());
       await frame(tester);
-      final settings = page<ArkSettingsScreen>(tester).cubit;
+      final settings = page<ArkSettingsView>(tester).cubit;
       openAccount(tester);
       await frame(tester);
-      final account = page<ArkAccountScreen>(tester).cubit;
+      final account = page<ArkAccountView>(tester).cubit;
       owners.failClose = settings;
       final errors = <Object>[];
       runZonedGuarded(r.feature.invalidate, (error, _) => errors.add(error));
@@ -809,9 +809,9 @@ void main() {
       // Board lives in Ark settings, not on the wallet screen.
       await tester.pumpWidget(r.app());
       await frame(tester);
-      page<ArkSettingsScreen>(tester).onBoard?.call();
+      page<ArkSettingsView>(tester).onBoard?.call();
       await frame(tester);
-      expect(find.byType(ArkBoardAmountScreen), findsOneWidget);
+      expect(find.byType(ArkBoardAmountView), findsOneWidget);
       expect(r.boardFunding.calls, isEmpty);
       r.router.pop();
       await frame(tester);
@@ -819,7 +819,7 @@ void main() {
       await frame(tester);
       button(tester, 'Receive').onPressed();
       await frame(tester);
-      final cubit = page<ArkReceiveScreen>(tester).cubit;
+      final cubit = page<ArkReceiveView>(tester).cubit;
       cubit.emit(
         ArkReceiveReady(
           ArkReceiveDestination(
@@ -833,10 +833,10 @@ void main() {
       expect(find.widgetWithText(BullButton, 'Share'), findsNothing);
       r.router.go('/ark/vtxos', extra: account());
       await frame(tester);
-      expect(find.byType(ArkUnavailableScreen), findsOneWidget);
+      expect(find.byType(ArkUnavailableView), findsOneWidget);
       r.router.go('/ark/claim-recovery', extra: Object());
       await frame(tester);
-      expect(find.byType(ArkUnavailableScreen), findsOneWidget);
+      expect(find.byType(ArkUnavailableView), findsOneWidget);
       // Board's minimum and the account each read the stored snapshot;
       // opening Receive asks for its Ark address once.
       expect(r.client.calls, ['read', 'read', 'receive']);
@@ -850,7 +850,7 @@ void main() {
       final a = account_test.controller(client);
       Widget display(ArkCubit owner) => MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        home: ArkSnapshotPage(
+        home: ArkSnapshotView(
           cubit: owner,
           builder: (_) => const Text('bound-observation'),
         ),
@@ -922,7 +922,7 @@ void main() {
       expect(r.preferences.enabled, true);
       openAccount(tester);
       await frame(tester);
-      expect(find.byType(ArkAccountScreen), findsOneWidget);
+      expect(find.byType(ArkAccountView), findsOneWidget);
       expect(find.text('1,234 sats'), findsOneWidget);
       expect(r.client.calls, ['create', 'read']);
       expect(r.client.rounds, [account()]);

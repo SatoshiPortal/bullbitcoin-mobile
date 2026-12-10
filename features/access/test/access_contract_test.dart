@@ -5,7 +5,7 @@ import 'package:access/setup.dart';
 import 'package:access/src/locator.dart';
 import 'package:access/src/presentation/access_failure_l10n.dart';
 import 'package:access/src/presentation/bloc/app_unlock_bloc.dart';
-import 'package:access/src/ui/pin_code_unlock_screen.dart';
+import 'package:access/src/ui/pin_code_unlock_view.dart';
 import 'package:access/src/ui/pin_code_setting_flow.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,7 +50,7 @@ Future<void> waitFor(WidgetTester tester, bool Function() ready) async {
 }
 
 AppUnlockBloc unlockBloc(WidgetTester tester) =>
-    tester.element(find.byType(PinCodeUnlockInputScreen)).read<AppUnlockBloc>();
+    tester.element(find.byType(PinCodeUnlockInputView)).read<AppUnlockBloc>();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

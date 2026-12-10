@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:signers/routes.dart';
 import 'package:signers/signers.dart';
-import 'package:signers/src/psbt_flow/show_psbt/show_psbt_screen.dart';
+import 'package:signers/src/psbt_flow/show_psbt/show_psbt_view.dart';
 
 void main() {
   for (final outcome in [
@@ -66,7 +66,7 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      final context = tester.element(find.byType(ShowPsbtScreen));
+      final context = tester.element(find.byType(ShowPsbtView));
       await tester.tap(
         find.text(SignersLocalizations.of(context).psbtFlowSignViaNfc),
       );
@@ -75,10 +75,10 @@ void main() {
       if (outcome == 'success') {
         expect(result, PsbtHandoffResult.readyToReadSignedTransaction);
         expect(returned, isTrue);
-        expect(find.byType(ShowPsbtScreen), findsNothing);
+        expect(find.byType(ShowPsbtView), findsNothing);
       } else {
         expect(returned, isFalse);
-        expect(find.byType(ShowPsbtScreen), findsOneWidget);
+        expect(find.byType(ShowPsbtView), findsOneWidget);
         router.pop();
         await tester.pumpAndSettle();
         if (outcome == 'completion after disposal') {

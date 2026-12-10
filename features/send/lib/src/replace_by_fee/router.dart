@@ -9,7 +9,7 @@ import 'package:send/src/replace_by_fee/domain/replacement_target.dart';
 import 'package:send/src/replace_by_fee/domain/bump_fee_usecase.dart';
 import 'package:send/src/replace_by_fee/presentation/cubit.dart';
 import 'package:send/src/replace_by_fee/presentation/state.dart';
-import 'package:send/src/replace_by_fee/ui/home_page.dart';
+import 'package:send/src/replace_by_fee/ui/home_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -70,7 +70,7 @@ GoRoute replaceByFeeRoute({
         listenWhen: (previous, state) =>
             previous.txid == null && state.txid != null,
         listener: (context, state) => goToWalletHome(context),
-        child: ReplaceByFeeHomePage(tx: tx),
+        child: ReplaceByFeeHomeView(tx: tx),
       ),
     );
   },

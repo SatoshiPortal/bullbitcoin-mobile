@@ -51,7 +51,7 @@ GoRouter _router({required String initialLocation}) {
             BlocProvider<TransactionDetailsCubit>.value(value: cubit),
             BlocProvider<TransactionStatusCubit>.value(value: status),
           ],
-          child: TransactionDetailsScreen(
+          child: TransactionDetailsView(
             actions: transactionUiActions,
             pollSettlement: (_, {required isActive}) async {},
           ),
@@ -119,7 +119,7 @@ void main() {
       initialLocation: '/transaction/order-swap/local-1?returnHome=true',
     );
     await _pump(tester, router);
-    expect(find.byType(TransactionDetailsScreen), findsOneWidget);
+    expect(find.byType(TransactionDetailsView), findsOneWidget);
 
     // false means nothing handled the back and the framework falls through to
     // SystemNavigator.pop() — the app closing, which is issue #2511.
@@ -144,13 +144,13 @@ void main() {
       pathParameters: {'localId': 'local-1'},
     );
     await _frames(tester);
-    expect(find.byType(TransactionDetailsScreen), findsOneWidget);
+    expect(find.byType(TransactionDetailsView), findsOneWidget);
 
     final handled = await tester.binding.handlePopRoute();
     await _frames(tester);
 
     expect(handled, isTrue);
-    expect(find.byType(TransactionDetailsScreen), findsNothing);
+    expect(find.byType(TransactionDetailsView), findsNothing);
     expect(find.text('home'), findsOneWidget);
   });
 
@@ -168,12 +168,12 @@ void main() {
       queryParameters: {'returnHome': 'true'},
     );
     await _frames(tester);
-    expect(find.byType(TransactionDetailsScreen), findsOneWidget);
+    expect(find.byType(TransactionDetailsView), findsOneWidget);
 
     final handled = await tester.binding.handlePopRoute();
     await _frames(tester);
 
     expect(handled, isTrue);
-    expect(find.byType(TransactionDetailsScreen), findsNothing);
+    expect(find.byType(TransactionDetailsView), findsNothing);
   });
 }

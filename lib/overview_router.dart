@@ -53,7 +53,7 @@ abstract final class OverviewRouter {
       child: Builder(
         builder: (context) {
           final home = locator<OverviewHomeController>();
-          return OverviewHomeScreen(
+          return OverviewHomeView(
             controller: home,
             homePath: WalletRoute.walletHome.path,
             empty: _EmptyNetworkHome(provisioning: networkWalletProvisioning),

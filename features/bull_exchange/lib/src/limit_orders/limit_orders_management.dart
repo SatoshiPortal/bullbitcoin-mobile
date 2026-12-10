@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'limit_orders_navigation.dart';
 import 'presentation/limit_order_details_bloc.dart';
 import 'presentation/limit_orders_list_bloc.dart';
-import 'ui/screens/limit_order_details_screen.dart';
+import 'ui/views/limit_order_details_view.dart';
 import 'ui/widgets/limit_orders_dashboard_card.dart';
 
 GoRoute limitOrderDetailsRoute(Exchange Function() exchange) => GoRoute(
@@ -25,7 +25,7 @@ GoRoute limitOrderDetailsRoute(Exchange Function() exchange) => GoRoute(
           accessChanges: capability.watchAccess(),
         );
       },
-      child: const LimitOrderDetailsScreen(),
+      child: const LimitOrderDetailsView(),
     );
   },
 );

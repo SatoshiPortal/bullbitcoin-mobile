@@ -1,7 +1,7 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/interac_answer_problem_l10n.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/steps.dart';
 
@@ -51,19 +51,19 @@ class PayoutRequirementView extends StatelessWidget {
       VibanLoading() ||
       VibanActive() ||
       VibanDeclined() ||
-      VibanSessionEnded() => FlowStatusPage(
+      VibanSessionEnded() => FlowStatusView(
         title: title,
         onBack: onBack,
         busy: true,
       ),
-      VibanLoadFailed(:final problem) => FlowStatusPage(
+      VibanLoadFailed(:final problem) => FlowStatusView(
         title: title,
         onBack: onBack,
         message: problem.toTranslated(context),
         isError: true,
         actions: [retry, regular],
       ),
-      VibanIntro(:final ownerName) => FlowStatusPage(
+      VibanIntro(:final ownerName) => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsVirtualIbanIntroTitle,
@@ -79,20 +79,20 @@ class PayoutRequirementView extends StatelessWidget {
           regular,
         ],
       ),
-      VibanCreating() || VibanVerifying() => FlowStatusPage(
+      VibanCreating() || VibanVerifying() => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsVirtualIbanActivatingTitle,
         busy: true,
       ),
-      VibanCreateFailed(:final problem) => FlowStatusPage(
+      VibanCreateFailed(:final problem) => FlowStatusView(
         title: title,
         onBack: onBack,
         message: problem.toTranslated(context),
         isError: true,
         actions: [retry, regular],
       ),
-      VibanUnverified(:final problem) => FlowStatusPage(
+      VibanUnverified(:final problem) => FlowStatusView(
         title: title,
         onBack: onBack,
         message:
@@ -100,7 +100,7 @@ class PayoutRequirementView extends StatelessWidget {
         isError: true,
         actions: [retry, regular],
       ),
-      VibanActivating() || VibanPaused() => FlowStatusPage(
+      VibanActivating() || VibanPaused() => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsVirtualIbanActivatingTitle,
@@ -108,7 +108,7 @@ class PayoutRequirementView extends StatelessWidget {
         busy: true,
         actions: [regular],
       ),
-      VibanTimedOut() => FlowStatusPage(
+      VibanTimedOut() => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsVirtualIbanActivatingTitle,
@@ -135,20 +135,20 @@ class PayoutRequirementView extends StatelessWidget {
       PayeeActivating() ||
       PayeeActive() ||
       PayeeDeclined() ||
-      PayeeSessionEnded() => FlowStatusPage(
+      PayeeSessionEnded() => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsConfidentialSepaActivatingTitle,
         busy: true,
       ),
-      PayeeLoadFailed(:final problem) => FlowStatusPage(
+      PayeeLoadFailed(:final problem) => FlowStatusView(
         title: title,
         onBack: onBack,
         message: problem.toTranslated(context),
         isError: true,
         actions: [retry, regular],
       ),
-      PayeeActivateFailed(:final problem) => FlowStatusPage(
+      PayeeActivateFailed(:final problem) => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsConfidentialSepaNotActivatedTitle,
@@ -156,7 +156,7 @@ class PayoutRequirementView extends StatelessWidget {
         isError: true,
         actions: [retry, regular],
       ),
-      PayeePending() || PayeePaused() => FlowStatusPage(
+      PayeePending() || PayeePaused() => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsConfidentialSepaActivatingTitle,
@@ -164,14 +164,14 @@ class PayoutRequirementView extends StatelessWidget {
         busy: true,
         actions: [regular],
       ),
-      PayeeTimedOut() => FlowStatusPage(
+      PayeeTimedOut() => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsConfidentialSepaActivatingTitle,
         message: context.loc.exchangeStepTimedOut,
         actions: [retry, regular],
       ),
-      PayeeUnknownStatus() => FlowStatusPage(
+      PayeeUnknownStatus() => FlowStatusView(
         title: title,
         onBack: onBack,
         headline: context.loc.recipientsConfidentialSepaStatusUnknownTitle,

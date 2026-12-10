@@ -29,7 +29,7 @@ import 'autoswap/data/exchange_autoswap_provider.dart';
 import 'autoswap/domain/usecases/load_autoswap_settings_usecase.dart';
 import 'autoswap/domain/usecases/save_autoswap_settings_usecase.dart';
 import 'autoswap/presentation/autoswap_settings_cubit.dart';
-import 'autoswap/ui/screens/autoswap_settings_screen.dart';
+import 'autoswap/ui/views/autoswap_settings_view.dart';
 import 'domain/swap_sync_port.dart';
 import 'domain/usecases/apply_completed_order_swap_labels_usecase.dart';
 import 'domain/usecases/check_swap_spend_admission_usecase.dart';
@@ -63,11 +63,11 @@ import 'presentation/swap_settings_cubit.dart';
 import 'presentation/swap_restore_cubit.dart';
 import 'presentation/swap_rescue_cubit.dart';
 import 'domain/usecases/get_swap_rescue_wallets_usecase.dart';
-import 'ui/swap_restore_screen.dart';
-import 'ui/swap_rescue_details_screen.dart';
+import 'ui/swap_restore_view.dart';
+import 'ui/swap_rescue_details_view.dart';
 import 'swap_l10n.dart';
 import 'swap_watchers.dart';
-import 'ui/swap_settings_page.dart';
+import 'ui/swap_settings_view.dart';
 
 const _settingsRoute = 'swapSettings';
 
@@ -245,7 +245,7 @@ abstract interface class SwapFeature implements SwapActivity {
             ),
             saveAutoswapSettingsUsecase: SaveAutoswapSettingsUsecase(swaps),
           )..loadSettings(),
-          child: const AutoSwapSettingsScreen(),
+          child: const AutoSwapSettingsView(),
         ),
       ),
       RefreshOrderSwapsUsecase(
@@ -284,7 +284,7 @@ List<GoRoute> swapRecoveryRoutes({
     path: 'swap-restore',
     builder: (_, _) => BlocProvider(
       create: (_) => createRestore(),
-      child: const SwapRestoreScreen(),
+      child: const SwapRestoreView(),
     ),
   ),
   GoRoute(
@@ -296,7 +296,7 @@ List<GoRoute> swapRecoveryRoutes({
     builder: (_, state) => switch (state.extra) {
       final RestorableSwap restorable => BlocProvider(
         create: (_) => createRescue(restorable),
-        child: SwapRescueDetailsScreen(restorable: restorable),
+        child: SwapRescueDetailsView(restorable: restorable),
       ),
       _ => const SizedBox.shrink(),
     },

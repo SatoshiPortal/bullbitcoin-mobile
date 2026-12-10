@@ -6,21 +6,21 @@ import 'package:bull_exchange/src/payin/ui/spend_options_section.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
-import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
+import 'package:bull_exchange/src/payin/ui/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
-import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
+import 'package:bull_exchange/src/payin/ui/quote_review_view.dart';
 import 'package:bull_exchange/src/payout/ui/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
-import 'package:bull_exchange/src/recipients/public/recipient_pick_screen.dart';
+import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
-import 'package:bull_exchange/src/sell/ui/screens/sell_amount_page.dart';
-import 'package:bull_exchange/src/sell/ui/screens/sell_payout_page.dart';
+import 'package:bull_exchange/src/sell/ui/views/sell_amount_view.dart';
+import 'package:bull_exchange/src/sell/ui/views/sell_payout_view.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullDetailsTableItem, BullSuccessScreen;
@@ -198,7 +198,7 @@ List<Page<void>> sellPagesFor(
   }) => page(
     key,
     Builder(
-      builder: (context) => FlowStatusPage(
+      builder: (context) => FlowStatusView(
         title: context.loc.sellTitle,
         onBack: () => onEvent(const SellBackPressed()),
         headline: headline?.call(context),
@@ -226,7 +226,7 @@ List<Page<void>> sellPagesFor(
         final AmountEditing editing => [
           page(
             _amountKey,
-            SellAmountPage(open: open, editing: editing, onEvent: onEvent),
+            SellAmountView(open: open, editing: editing, onEvent: onEvent),
           ),
         ],
         AmountKycDetour() => [
@@ -265,7 +265,7 @@ List<Page<void>> sellPagesFor(
     page(
       _sourceKey,
       Builder(
-        builder: (context) => PayinSourcePage(
+        builder: (context) => PayinSourceView(
           title: context.loc.sellTitle,
           ui: ui,
           onPicked: (source) => onEvent(SellSourcePicked(source)),
@@ -276,7 +276,7 @@ List<Page<void>> sellPagesFor(
   ];
   List<Page<void>> payoutPages(SellOpen open, EnteredAmount amount) => [
     ...sourcePages(open, amount),
-    page(_payoutKey, SellPayoutPage(onEvent: onEvent)),
+    page(_payoutKey, SellPayoutView(onEvent: onEvent)),
   ];
   List<Page<void>> recipientPages(
     SellOpen open,
@@ -287,7 +287,7 @@ List<Page<void>> sellPagesFor(
     page(
       _recipientKey,
       Builder(
-        builder: (context) => RecipientPickScreen(
+        builder: (context) => RecipientPickView(
           filter: sellRecipientFilter(amount.market),
           onPicked: (recipient) => onEvent(SellRecipientPicked(recipient)),
           onBack: () => onEvent(const SellBackPressed()),
@@ -342,7 +342,7 @@ List<Page<void>> sellPagesFor(
         OrderQuoted(:final quoted, :final status) => page(
           _orderKey,
           Builder(
-            builder: (context) => QuoteReviewPage(
+            builder: (context) => QuoteReviewView(
               title: context.loc.sellTitle,
               rows: sellReviewRows(context, quoted.order),
               deadline: quoted.order.confirmationDeadline,

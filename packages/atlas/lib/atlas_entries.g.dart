@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '4e8da25acd1aff8e1da370275a1b908dc4d16f8bf9180ebc8ae013298c66fa1e';
+    'b9dc1da43f99a26bf51ef2646cdcc335509a7ca727f0aa5b112a00fbcb5d5a25';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -783,7 +783,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/ark/claim-recovery',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
     status: 'covered',
-    note: 'ArkFeature.routes and the unconfigured host both serve ArkUnavailableScreen here. The signed recovery screen belongs to the separate, unmounted createArkClaimRecoveryRoutes builder.',
+    note: 'ArkFeature.routes and the unconfigured host both serve ArkUnavailableView here. The signed recovery screen belongs to the separate, unmounted createArkClaimRecoveryRoutes builder.',
   ),
   AtlasEntry(
     id: 'ark-exit-request',
@@ -853,7 +853,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/ark/unavailable',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
     status: 'covered',
-    note: 'ArkFeature.routes serves ArkUnavailableScreen explicitly; the foreground host also uses it when runtime admission fails.',
+    note: 'ArkFeature.routes serves ArkUnavailableView explicitly; the foreground host also uses it when runtime admission fails.',
   ),
   AtlasEntry(
     id: 'ark-vtxos',

@@ -4,9 +4,9 @@ import 'package:primitives/primitives.dart' show NetworkEnv, ScriptType;
 
 import 'signer_device.dart';
 import 'ledger_flow/domain/signer_account.dart';
-import 'ledger_flow/ui/screens/ledger_action_screen.dart';
-import 'bitbox_flow/ui/screens/bitbox_action_screen.dart';
-import 'psbt_flow/show_psbt/show_psbt_screen.dart';
+import 'ledger_flow/ui/views/ledger_action_view.dart';
+import 'bitbox_flow/ui/views/bitbox_action_view.dart';
+import 'psbt_flow/show_psbt/show_psbt_view.dart';
 import 'ledger_routes.dart';
 import 'bitbox_routes.dart';
 import 'psbt_routes.dart';

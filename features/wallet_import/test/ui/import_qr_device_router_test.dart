@@ -1,5 +1,5 @@
 import 'package:wallet_import/src/ui/device_config.dart';
-import 'package:wallet_import/src/ui/import_qr_device_page.dart';
+import 'package:wallet_import/src/ui/import_qr_device_view.dart';
 import 'package:wallet_import/src/ui/qr_device_routes.dart';
 import 'package:wallet_import/wallet_import.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +40,6 @@ void main() {
     final loc = await ImportLocalizations.delegate.load(locale);
     expect(tester.takeException(), isNull);
     expect(find.text(loc.oopsSomethingWentWrong), findsOneWidget);
-    expect(find.byType(ImportQrDevicePage), findsNothing);
+    expect(find.byType(ImportQrDeviceView), findsNothing);
   });
 }

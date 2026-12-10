@@ -1,19 +1,19 @@
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
-import 'package:bull_ark/src/ui/ark_board_amount_screen.dart';
-import 'package:bull_ark/src/ui/ark_exit_request_screen.dart';
-import 'package:bull_ark/src/ui/ark_payment_screen.dart';
-import 'package:bull_ark/src/ui/ark_vtxos_screen.dart';
+import 'package:bull_ark/src/ui/ark_board_amount_view.dart';
+import 'package:bull_ark/src/ui/ark_exit_request_view.dart';
+import 'package:bull_ark/src/ui/ark_payment_view.dart';
+import 'package:bull_ark/src/ui/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
-import 'ark_account_screen_test.dart' as wallet;
-import 'ark_exit_request_screen_test.dart' as request;
-import 'ark_exits_screen_test.dart' as exits;
+import 'ark_account_view_test.dart' as wallet;
+import 'ark_exit_request_view_test.dart' as request;
+import 'ark_exits_view_test.dart' as exits;
 import 'ark_information_widget_test.dart' show app, config;
 import 'ark_operations_test.dart' show account;
 import 'ark_payment_cubit_test.dart' as payment;
-import 'ark_vtxos_screen_test.dart' as vtxos;
+import 'ark_vtxos_view_test.dart' as vtxos;
 
 void main() {
   final preferences = <BullAmountSnapshot?>[
@@ -41,7 +41,7 @@ void main() {
           final sender = payment.PaymentRig();
           final screens = <Widget>[
             wallet.screen(controller, []),
-            ArkBoardAmountScreen(
+            ArkBoardAmountView(
               config: config(),
               onReviewRequest: (_, _) {},
               displayData: ArkDisplayData(
@@ -50,22 +50,19 @@ void main() {
                 available: Sats.fromInt(1234),
               ),
             ),
-            ArkPaymentScreen(
+            ArkPaymentView(
               cubit: sender.cubit,
               initialDestination: payment.destination,
               observedSpendable: Sats.fromInt(1234),
               onReconcile: () {},
             ),
-            ArkVtxosScreen(
+            ArkVtxosView(
               snapshot: vtxos.view(),
               renewalThresholdBlocks: 1008,
               onRenew: (_) async => false,
             ),
             exits.Harness(exits.view()).screen,
-            ArkExitRequestScreen(
-              snapshot: request.inventory(),
-              onReview: (_) {},
-            ),
+            ArkExitRequestView(snapshot: request.inventory(), onReview: (_) {}),
           ];
           for (final screen in screens) {
             await tester.pumpWidget(
@@ -112,7 +109,7 @@ void main() {
       await rig.ready();
       await tester.pumpWidget(
         app(
-          ArkPaymentScreen(cubit: rig.cubit, onReconcile: () {}),
+          ArkPaymentView(cubit: rig.cubit, onReconcile: () {}),
           amountPreferences: const BullAmountSnapshot(
             unit: BitcoinUnit.sats,
             hideAmounts: true,

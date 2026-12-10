@@ -1,7 +1,7 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/generated/l10n/ark_localizations.dart';
 import 'package:bull_ark/src/ui/ark_connection_details.dart';
-import 'package:bull_ark/src/ui/ark_information_screen.dart';
+import 'package:bull_ark/src/ui/ark_information_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -110,7 +110,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      app(ArkInformationScreen(snapshot: observed, config: config())),
+      app(ArkInformationView(snapshot: observed, config: config())),
     );
     await tester.pumpAndSettle();
     expect(details(tester), containsPair('Ark server', 'ark.example.com'));
@@ -159,7 +159,7 @@ void main() {
     );
     await tester.pumpWidget(
       app(
-        ArkInformationScreen(snapshot: observed, config: config()),
+        ArkInformationView(snapshot: observed, config: config()),
         language: 'fr',
       ),
     );
@@ -203,7 +203,7 @@ void main() {
       );
       await tester.pumpWidget(
         app(
-          ArkInformationScreen(snapshot: observed, config: config()),
+          ArkInformationView(snapshot: observed, config: config()),
           language: language,
         ),
       );

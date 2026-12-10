@@ -1,5 +1,5 @@
 import 'presentation/mempool_settings_cubit.dart';
-import 'ui/mempool_settings_screen.dart';
+import 'ui/mempool_settings_view.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +16,7 @@ class MempoolSettingsRoute {
       key: state.pageKey,
       child: BlocProvider(
         create: (_) => createCubit(),
-        child: const MempoolSettingsScreen(),
+        child: const MempoolSettingsView(),
       ),
     ),
   );

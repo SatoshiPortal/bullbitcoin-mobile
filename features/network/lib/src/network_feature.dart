@@ -21,11 +21,11 @@ import 'status_check/domain/check_all_service_status_usecase.dart';
 import 'status_check/domain/check_service_status_usecase.dart';
 import 'status_check/domain/read_wallet_network_usecase.dart';
 import 'status_check/status_session.dart';
-import 'status_check/ui/service_status_page.dart';
+import 'status_check/ui/service_status_view.dart';
 import 'tor_settings/presentation/tor_settings_cubit.dart';
 import 'tor_settings/public/tor_settings_scope.dart';
 import 'tor_settings/tor_settings_locator.dart';
-import 'tor_settings/ui/screens/tor_settings_screen.dart';
+import 'tor_settings/ui/views/tor_settings_view.dart';
 import 'tor_settings/ui/tor_settings_router.dart';
 
 typedef NetworkRoutes = ({List<RouteBase> root, List<RouteBase> appSettings});
@@ -88,7 +88,7 @@ final class NetworkFeature {
           GoRoute(
             path: '/service-status',
             name: serviceStatusRouteName,
-            builder: (_, _) => ServiceStatusPage(status: status),
+            builder: (_, _) => ServiceStatusView(status: status),
           ),
         ]),
         appSettings: List.unmodifiable([
@@ -97,7 +97,7 @@ final class NetworkFeature {
             path: TorSettingsRoute.torSettings.path,
             builder: (_, _) => TorSettingsScope(
               createCubit: services.get<TorSettingsCubit>,
-              child: const TorSettingsScreen(),
+              child: const TorSettingsView(),
             ),
           ),
         ]),

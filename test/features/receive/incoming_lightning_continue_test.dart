@@ -204,7 +204,7 @@ void main() {
           (_) {},
         );
         await tester.pumpAndSettle();
-        expect(find.byType(ReceiveAmountScreen), findsOneWidget);
+        expect(find.byType(ReceiveAmountView), findsOneWidget);
         expect(bloc.state.failure, refusal);
         expect(bloc.state.wallet, isNull);
         if (unsupported) {

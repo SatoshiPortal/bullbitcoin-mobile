@@ -1,15 +1,15 @@
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
 import 'package:bull_exchange/src/pay/ui/pay_flow_shell.dart';
-import 'package:bull_exchange/src/pay/ui/screens/pay_amount_page.dart';
+import 'package:bull_exchange/src/pay/ui/views/pay_amount_view.dart';
 import 'package:bull_exchange/src/pay/ui/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
-import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
+import 'package:bull_exchange/src/payin/ui/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
-import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
+import 'package:bull_exchange/src/payin/ui/quote_review_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.dart';
-import 'package:bull_exchange/src/recipients/public/recipient_pick_screen.dart';
+import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/testing.dart';
@@ -116,18 +116,18 @@ void main() {
 
   testWidgets('each step shows its page on top', (tester) async {
     await _pump(tester, payAmountState);
-    expect(find.byType(PayAmountPage), findsOneWidget);
+    expect(find.byType(PayAmountView), findsOneWidget);
     await _pump(tester, paySourceState);
-    expect(find.byType(PayinSourcePage), findsOneWidget);
+    expect(find.byType(PayinSourceView), findsOneWidget);
     await _pump(tester, payReviewState);
-    expect(find.byType(QuoteReviewPage), findsOneWidget);
+    expect(find.byType(QuoteReviewView), findsOneWidget);
     await _pump(tester, payPayingState);
     expect(find.byType(PayinView), findsOneWidget);
   });
 
   testWidgets('the recipient comes first', (tester) async {
     await _pump(tester, payRecipientState);
-    expect(find.byType(RecipientPickScreen), findsOneWidget);
+    expect(find.byType(RecipientPickView), findsOneWidget);
   });
 
   testWidgets('the description is sent to the amount step', (tester) async {
@@ -249,7 +249,7 @@ void main() {
       ),
     ]);
     final labels = await _pump(tester, back);
-    expect(find.byType(PayAmountPage), findsOneWidget);
+    expect(find.byType(PayAmountView), findsOneWidget);
     expect(
       find.text(labels.exchangeOrderBelowMinimum('20.0', 'CAD')),
       findsOneWidget,

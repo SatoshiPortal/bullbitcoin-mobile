@@ -7,22 +7,22 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow_bloc.dart';
-import 'package:bull_exchange/src/pay/ui/screens/pay_amount_page.dart';
+import 'package:bull_exchange/src/pay/ui/views/pay_amount_view.dart';
 import 'package:bull_exchange/src/pay/ui/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/ui/done_handoff.dart';
 import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
-import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
+import 'package:bull_exchange/src/payin/ui/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
-import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
+import 'package:bull_exchange/src/payin/ui/quote_review_view.dart';
 import 'package:bull_exchange/src/payout/ui/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
-import 'package:bull_exchange/src/recipients/public/recipient_pick_screen.dart';
+import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
 import 'package:bull_exchange/src/sell/ui/sell_flow_shell.dart'
     show sellReviewRows;
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullScrollableColumn, BullSuccessScreen, Gap;
@@ -196,7 +196,7 @@ List<Page<void>> payPagesFor(
   }) => page(
     key,
     Builder(
-      builder: (context) => FlowStatusPage(
+      builder: (context) => FlowStatusView(
         title: context.loc.payTitle,
         onBack: () => onEvent(const PayBackPressed()),
         headline: headline?.call(context),
@@ -223,7 +223,7 @@ List<Page<void>> payPagesFor(
     page(
       _recipientKey,
       Builder(
-        builder: (context) => RecipientPickScreen(
+        builder: (context) => RecipientPickView(
           filter: payRecipientFilter,
           onPicked: (recipient) => onEvent(PayRecipientPicked(recipient)),
           onBack: () => onEvent(const PayBackPressed()),
@@ -239,7 +239,7 @@ List<Page<void>> payPagesFor(
     switch (amount) {
       final AmountEditing editing => page(
         _amountKey,
-        PayAmountPage(editing: editing, onEvent: onEvent),
+        PayAmountView(editing: editing, onEvent: onEvent),
       ),
       AmountKycDetour() => status(
         _amountKey,
@@ -275,7 +275,7 @@ List<Page<void>> payPagesFor(
     page(
       _sourceKey,
       Builder(
-        builder: (context) => PayinSourcePage(
+        builder: (context) => PayinSourceView(
           title: context.loc.payTitle,
           ui: ui,
           onPicked: (source) => onEvent(PaySourcePicked(source)),
@@ -318,7 +318,7 @@ List<Page<void>> payPagesFor(
         OrderQuoted(:final quoted, :final status) => page(
           _orderKey,
           Builder(
-            builder: (context) => QuoteReviewPage(
+            builder: (context) => QuoteReviewView(
               title: context.loc.payTitle,
               rows: [
                 (
@@ -515,7 +515,7 @@ List<Page<void>> payPagesFor(
           builder: (context) => ExchangeDoneHandoff(
             order: done.order,
             openOrder: openOrder,
-            child: _ReceiptPage(done: done, onEvent: onEvent),
+            child: _ReceiptView(done: done, onEvent: onEvent),
           ),
         ),
       ),
@@ -538,8 +538,8 @@ List<Page<void>> payPagesFor(
 
 /// A SINPE payment's receipt, updated by the bounded receipt watch; a watch
 /// that timed out or could not read offers Check again.
-class _ReceiptPage extends StatelessWidget {
-  const _ReceiptPage({required this.done, required this.onEvent});
+class _ReceiptView extends StatelessWidget {
+  const _ReceiptView({required this.done, required this.onEvent});
 
   final PayDone done;
   final void Function(PayFlowEvent event) onEvent;

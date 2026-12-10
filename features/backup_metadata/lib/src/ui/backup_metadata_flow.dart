@@ -16,9 +16,9 @@ import '../presentation/backup_metadata_restore_cubit.dart';
 import '../presentation/backup_metadata_settings_cubit.dart';
 import '../presentation/backup_wallet_draft.dart';
 import 'backup_metadata_format.dart';
-import 'pages/backup_metadata_management_page.dart';
-import 'pages/backup_metadata_restore_pages.dart';
-import 'pages/backup_metadata_setup_pages.dart';
+import 'views/backup_metadata_management_view.dart';
+import 'views/backup_metadata_restore_views.dart';
+import 'views/backup_metadata_setup_views.dart';
 
 enum _Step {
   intro,
@@ -260,7 +260,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             _Step.wallets => _wallets(context, status),
             _Step.authorizing => _authorizingPage(),
             _Step.account => _accountPage(),
-            _Step.notChanged => BackupMetadataNotChangedPage(
+            _Step.notChanged => BackupMetadataNotChangedView(
               cancelled:
                   _authorizationFailure is BackupMetadataCancelledFailure,
               accessLost:
@@ -348,7 +348,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
 
   Widget _location({required bool restore}) {
     final chosen = restore ? _restoreFrom : _choice;
-    return BackupMetadataLocationPage(
+    return BackupMetadataLocationView(
       restore: restore,
       destinations: widget.destinations,
       selected: chosen,
@@ -382,7 +382,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     final l10n = BackupMetadataLocalizations.of(context);
     final draft = _draft ?? BackupWalletDraft.from(status);
     final editing = status.destination != null && !_reselect && !_locationFirst;
-    return BackupMetadataWalletsPage(
+    return BackupMetadataWalletsView(
       keptLocation: editing ? status.destination : null,
       keptLocationName: status.accountName,
       rows: [
@@ -475,7 +475,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     final authorized = _authorized;
     if (authorized == null) return const _Waiting(onBack: null);
     final confirmation = authorized.confirmation;
-    return BackupMetadataAccountPage(
+    return BackupMetadataAccountView(
       destination: authorized.destination,
       account: confirmation.accountName ?? confirmation.account,
       onBack: _back,
@@ -491,7 +491,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     );
   }
 
-  Widget _authorizingPage() => BackupMetadataAuthorizingPage(
+  Widget _authorizingPage() => BackupMetadataAuthorizingView(
     destination: _authorizing ?? _choice ?? widget.destinations.first,
     choosing: _choosing,
   );
@@ -503,7 +503,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       for (final entry in pending.status.groups)
         if (pending.groups.contains(entry.group.id)) entry.group.displayName,
     ];
-    return BackupMetadataConfirmPage(
+    return BackupMetadataConfirmView(
       destination: pending.destination,
       accountName: pending.confirmation.accountName,
       account: pending.confirmation.account,
@@ -553,7 +553,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         : BackupMetadataFirstBackupState.failed;
     final locale = Localizations.localeOf(context).toString();
     final latest = _latest(included);
-    return BackupMetadataFirstBackupPage(
+    return BackupMetadataFirstBackupView(
       state: current,
       destination: destination,
       accountName: status?.accountName,
@@ -723,7 +723,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       bloc: widget.restore,
       builder: (context, state) {
         Widget list(List<DiscoveredBackup> backups) =>
-            BackupMetadataRestoreListPage(
+            BackupMetadataRestoreListView(
               destination: source,
               locationName: backups.firstOrNull?.locationName,
               incomplete: backups.any((backup) => backup.discoveryIncomplete),
@@ -751,9 +751,9 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             );
         return switch (state) {
           BackupMetadataRestoreInitial() || BackupMetadataRestoreLoading() =>
-            const BackupMetadataRestoreRunningPage(),
+            const BackupMetadataRestoreRunningView(),
           BackupMetadataRestoreFailed(:final failure) =>
-            BackupMetadataRestoreProblemPage(
+            BackupMetadataRestoreProblemView(
               destination: source,
               problem: switch ((_restoreAction, failure)) {
                 (
@@ -772,7 +772,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             ),
           BackupMetadataRestoreDiscovered(:final backups) =>
             backups.isEmpty
-                ? BackupMetadataRestoreProblemPage(
+                ? BackupMetadataRestoreProblemView(
                     problem: BackupMetadataRestoreProblem.none,
                     destination: source,
                     onChooseAnother: _pop,
@@ -784,7 +784,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             :final choices,
           ) =>
             _previewOpen
-                ? BackupMetadataRestorePreviewPage(
+                ? BackupMetadataRestorePreviewView(
                     wallet: backup.group.displayName,
                     stored: _stored(locale, backup.storedAt),
                     differences: [
@@ -825,7 +825,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     final freezes = report.labels?.freezes.values ?? const <FreezeOutcome>[];
     int count(bool Function(FreezeOutcome) test) => freezes.where(test).length;
     final secrets = report.secrets;
-    return BackupMetadataRestoreResultPage(
+    return BackupMetadataRestoreResultView(
       labelsRestored: report.labels?.labelsApplied ?? 0,
       coinsFrozen: count((outcome) => outcome == FreezeOutcome.applied),
       coinsPending: count(

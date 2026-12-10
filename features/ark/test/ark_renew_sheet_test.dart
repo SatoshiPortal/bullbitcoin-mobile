@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart' show Builder;
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
-import 'ark_operation_review_screen_test.dart' show Rig;
+import 'ark_operation_review_view_test.dart' show Rig;
 
 final price = BitcoinPrice(
   currency: SupportedCurrency.cad,

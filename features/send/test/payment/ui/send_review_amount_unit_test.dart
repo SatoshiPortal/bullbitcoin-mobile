@@ -6,7 +6,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
-import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/ui/views/send_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,7 +75,7 @@ void main() {
           writeUnit: (_) async => true,
           child: BlocProvider<SendCubit>.value(
             value: cubit,
-            child: const SendConfirmScreen(),
+            child: const SendConfirmView(),
           ),
         ),
       ),

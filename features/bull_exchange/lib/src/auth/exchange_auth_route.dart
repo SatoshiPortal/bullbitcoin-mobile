@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exchange_l10n.dart';
 import '../exchange_landing_navigation.dart';
 import '../support_chat/exchange_support_chat_navigation.dart';
-import 'exchange_auth_screen.dart';
+import 'exchange_auth_view.dart';
 import 'exchange_exit_on_back.dart';
 
 GoRoute exchangeAuthRoute({
@@ -39,7 +39,7 @@ GoRoute exchangeAuthRoute({
           host: host,
           onExit: onExit,
           child: Scaffold(
-            body: ExchangeAuthScreen(
+            body: ExchangeAuthView(
               host: host,
               onExit: exitSettingsAuth,
               onDone: exitSettingsAuth,
@@ -83,7 +83,7 @@ GoRoute exchangeAuthRoute({
           host: host,
           onExit: onExit,
           child: Scaffold(
-            body: ExchangeAuthScreen(
+            body: ExchangeAuthView(
               host: host,
               onExit: () => onExit(context),
               onDone: onSignedIn,

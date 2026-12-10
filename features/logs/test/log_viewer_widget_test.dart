@@ -10,7 +10,7 @@ import 'package:bull_logs/src/domain/usecases/load_logs_usecase.dart';
 import 'package:bull_logs/src/domain/usecases/share_logs_usecase.dart';
 import 'package:bull_logs/src/presentation/logs_cubit.dart';
 import 'package:bull_logs/src/presentation/logs_state.dart';
-import 'package:bull_logs/src/ui/log_settings_screen.dart';
+import 'package:bull_logs/src/ui/log_settings_view.dart';
 import 'package:bull_logs/src/ui/log_viewer_widget.dart';
 import 'package:bull_logs/generated/l10n/logs_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -257,10 +257,7 @@ void main() {
         theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: [LogsLocalizations.delegate],
         supportedLocales: [const Locale('en')],
-        home: BlocProvider.value(
-          value: cubit,
-          child: const LogSettingsScreen(),
-        ),
+        home: BlocProvider.value(value: cubit, child: const LogSettingsView()),
       ),
     );
     await tester.pump();
@@ -314,10 +311,7 @@ void main() {
         theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: [LogsLocalizations.delegate],
         supportedLocales: [const Locale('en')],
-        home: BlocProvider.value(
-          value: cubit,
-          child: const LogSettingsScreen(),
-        ),
+        home: BlocProvider.value(value: cubit, child: const LogSettingsView()),
       ),
     );
     await tester.pump();

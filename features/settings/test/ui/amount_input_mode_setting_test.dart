@@ -116,7 +116,7 @@ void main() {
                   availableCurrencies: const ['CAD', 'USD', 'EUR'],
                 ),
               ],
-              child: const AppSettingsScreen(),
+              child: const AppSettingsView(),
             ),
           ),
         );

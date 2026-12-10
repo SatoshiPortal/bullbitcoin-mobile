@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show NavigatorState;
 import 'package:primitives/primitives.dart';
 
-import 'ark_account_screen_test.dart'
+import 'ark_account_view_test.dart'
     show Client, controller, screen, historical, button;
 import 'ark_information_widget_test.dart' show app;
 import 'ark_operations_test.dart' show account;

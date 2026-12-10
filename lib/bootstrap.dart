@@ -7,9 +7,9 @@ import 'package:bb_mobile/app.dart';
 import 'package:legacy_rescue/legacy_rescue.dart' show LegacyRescueFeature;
 import 'package:startup/startup.dart'
     show
-        AppInitErrorScreen,
+        AppInitErrorView,
         InventoryRecoveryRequired,
-        InventoryUnreadableScreen,
+        InventoryUnreadableView,
         StartupProgressController;
 import 'package:settings/settings.dart';
 import 'package:bb_mobile/init.dart';
@@ -68,7 +68,7 @@ Future<void> startAppWith({
         return;
       } finally {
         // Make sure the just-logged severe line is on disk before we
-        // render AppInitErrorScreen — the user typically shares logs
+        // render AppInitErrorView — the user typically shares logs
         // from that screen to support, and the buffered severe write
         // would otherwise still be pending in the IOSink.
         await log.flush();
@@ -244,7 +244,7 @@ Future<void> _blockedInventory(InventoryRecoveryRequired failure) async {
   runApp(
     BullSupportScope(
       onContactSupport: Support.contactSupport,
-      child: InventoryUnreadableScreen(
+      child: InventoryUnreadableView(
         onRetry: retry.complete,
         onQuit: () => unawaited(SystemNavigator.pop()),
         extraLocalizations: const [SettingsLocalizations.delegate],
@@ -260,7 +260,7 @@ void _showInitError(Object error, {VoidCallback? onRetry}) {
   runApp(
     BullSupportScope(
       onContactSupport: Support.contactSupport,
-      child: AppInitErrorScreen(
+      child: AppInitErrorView(
         error: error,
         onRetry: onRetry,
         onMachineTranslationSelected: TranslationWarningBottomSheet.show,

@@ -9,7 +9,7 @@ import 'package:legacy_rescue/src/domain/legacy_rescue_presence.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/legacy_rescue_feature.dart';
 import 'package:legacy_rescue/src/testing/legacy_rescue_fixture.dart';
-import 'package:legacy_rescue/src/ui/screens/legacy_rescue_screen.dart';
+import 'package:legacy_rescue/src/ui/views/legacy_rescue_view.dart';
 
 /// The pre-startup admission: only a store this build classified as normal may
 /// reach the ordinary startup, and nothing ambiguous is ever read as fresh.
@@ -115,7 +115,7 @@ void main() {
     for (var attempt = 1; attempt < answers.length; attempt++) {
       await pumpEventQueue();
       expect(presented, hasLength(attempt), reason: 'one screen per failure');
-      (presented.last as LegacyRescueRetryScreen).onRetry();
+      (presented.last as LegacyRescueRetryView).onRetry();
     }
     final screen = await admission;
     expect(inspections, answers.length);
@@ -131,7 +131,7 @@ void main() {
     final admission = admit(inspect: failed).whenComplete(() => settled = true);
     await pumpEventQueue();
 
-    expect(presented.single, isA<LegacyRescueRetryScreen>());
+    expect(presented.single, isA<LegacyRescueRetryView>());
     expect(settled, isFalse);
     // Nothing else resolves it; the test ends with the admission pending.
     unawaited(admission);
@@ -158,7 +158,7 @@ void main() {
     ]);
 
     expect(screen, isNotNull);
-    expect(screen, isNot(isA<LegacyRescueRetryScreen>()));
+    expect(screen, isNot(isA<LegacyRescueRetryView>()));
   });
 
   test('a non-Android platform never probes the previous store', () async {

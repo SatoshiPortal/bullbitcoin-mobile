@@ -1,7 +1,7 @@
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/testing.dart';
-import 'package:bull_exchange/testing.dart' show PayinSourcePage;
+import 'package:bull_exchange/testing.dart' show PayinSourceView;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullShimmerLine, bullUiLocalizationsDelegate;
@@ -137,7 +137,7 @@ void main() {
     var silentOpens = 0;
     await _pump(
       tester,
-      (context) => PayinSourcePage(
+      (context) => PayinSourceView(
         title: 'Pay or Sell source',
         ui: (
           walletCards: (context, onSelected) => WalletPicker.localSigners(
@@ -272,7 +272,7 @@ void main() {
     var silentOpens = 0;
     await _pump(
       tester,
-      (context) => PayinSourcePage(
+      (context) => PayinSourceView(
         title: 'Pay or Sell source',
         ui: (
           walletCards: (context, onSelected) => WalletPicker.localSigners(

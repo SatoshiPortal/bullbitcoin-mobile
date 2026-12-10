@@ -15,7 +15,7 @@ import 'package:wizard/src/domain/usecase/notification_permission_usecase.dart';
 import 'package:wizard/src/domain/usecase/read_background_tasks_usecase.dart';
 import 'package:wizard/src/domain/usecase/save_pending_wizard_choices_usecase.dart';
 import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
-import 'package:wizard/src/ui/screens/wizard_screen.dart';
+import 'package:wizard/src/ui/views/wizard_view.dart';
 import 'package:wizard/generated/l10n/wizard_localizations.dart';
 import 'package:wizard/generated/novlang/novlang_wizard_localizations.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
@@ -33,7 +33,7 @@ import 'package:settings/settings.dart' show SettingsLocalizations;
 /// usecases → bloc) since the `GetIt` locator isn't yet up at this
 /// point in `main()`.
 ///
-/// Back-gesture handling lives inside [WizardScreen] — it steps the
+/// Back-gesture handling lives inside [WizardView] — it steps the
 /// PageView back one page on each pop and blocks the actual app pop
 /// while on page 1.
 class WizardApp extends StatelessWidget {
@@ -146,7 +146,7 @@ class _WizardAppView extends StatelessWidget {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: WizardLocalizations.supportedLocales,
-          home: WizardScreen(
+          home: WizardView(
             backgroundTasksAvailable: backgroundSyncAvailable,
             exchangeAllowed: exchangeAllowed,
             branding: branding,

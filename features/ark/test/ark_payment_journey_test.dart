@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
-import 'package:bull_ark/src/ui/ark_payment_screen.dart';
+import 'package:bull_ark/src/ui/ark_payment_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_information_widget_test.dart' show app;
 import 'ark_payment_cubit_test.dart' show PaymentRig, destination;
-import 'ark_payment_screen_test.dart'
+import 'ark_payment_view_test.dart'
     show action, input, frame, cancelAction, scanAction;
 
-ArkPaymentScreen page(PaymentRig rig, {Future<String?> Function()? scan}) =>
-    ArkPaymentScreen(cubit: rig.cubit, onReconcile: () {}, onScan: scan);
+ArkPaymentView page(PaymentRig rig, {Future<String?> Function()? scan}) =>
+    ArkPaymentView(cubit: rig.cubit, onReconcile: () {}, onScan: scan);
 
 void main() {
   testWidgets('address and amount steps stay local until explicit review', (
@@ -168,7 +168,7 @@ void main() {
       );
       await tester.pumpWidget(
         app(
-          ArkPaymentScreen(
+          ArkPaymentView(
             cubit: rig.cubit,
             onReconcile: () {},
             onHome: () => homes++,
@@ -212,7 +212,7 @@ void main() {
     var homes = 0;
     await tester.pumpWidget(
       app(
-        ArkPaymentScreen(
+        ArkPaymentView(
           cubit: rig.cubit,
           onReconcile: () {},
           onHome: () => homes++,

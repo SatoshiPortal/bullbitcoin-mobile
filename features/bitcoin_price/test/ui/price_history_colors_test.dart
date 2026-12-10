@@ -2,7 +2,7 @@ import 'package:bull_ui/testing.dart';
 import 'package:bitcoin_price/src/domain/bitcoin_price_failure.dart';
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bitcoin_price/src/presentation/cubit/price_chart_cubit.dart';
-import 'package:bitcoin_price/src/ui/price_history_screen.dart';
+import 'package:bitcoin_price/src/ui/price_history_view.dart';
 import 'package:bitcoin_price/src/ui/price_chart_widget.dart';
 import 'package:bitcoin_price/bitcoin_price.dart'
     show BitcoinPriceLocalizations;
@@ -67,14 +67,14 @@ void main() {
                 BlocProvider<BitcoinPriceBloc>.value(value: price),
                 BlocProvider<PriceChartCubit>.value(value: chart),
               ],
-              child: PriceHistoryScreen(onBack: () {}),
+              child: PriceHistoryView(onBack: () {}),
             ),
           ),
         );
         await tester.pump();
         final panel = tester.widget<Container>(
           find.descendant(
-            of: find.byType(PriceHistoryScreen),
+            of: find.byType(PriceHistoryView),
             matching: find.byWidgetPredicate(
               (w) => w is Container && w.color != null,
             ),

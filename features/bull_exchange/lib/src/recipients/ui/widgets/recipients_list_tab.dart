@@ -6,7 +6,7 @@ import 'package:bull_exchange/src/recipients/ui/widgets/recipients_list_tile.dar
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_view_model.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
-import 'package:bull_exchange/src/recipients/ui/screens/virtual_iban_onboarding_screen.dart';
+import 'package:bull_exchange/src/recipients/ui/views/virtual_iban_onboarding_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_exchange/src/recipients/ui/widgets/confidential_sepa_availability_status.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -78,7 +78,7 @@ class RecipientsListTabState extends State<RecipientsListTab> {
     if (type == RecipientType.confidentialSepaEur &&
         bloc.state.confidentialSepaAvailability ==
             ConfidentialSepaAvailability.needsVirtualIban) {
-      final result = await VirtualIbanOnboardingScreen.showForWithdraw(context);
+      final result = await VirtualIbanOnboardingView.showForWithdraw(context);
       if (!mounted) return;
       if (result == null) {
         setState(

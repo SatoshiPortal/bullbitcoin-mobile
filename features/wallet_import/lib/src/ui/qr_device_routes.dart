@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wallet_import/src/import_navigation.dart';
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:wallet_import/src/ui/device_config.dart';
-import 'package:wallet_import/src/ui/import_qr_device_page.dart';
+import 'package:wallet_import/src/ui/import_qr_device_view.dart';
 
 List<RouteBase> qrDeviceRoutes(ImageProvider<Object> illustration) => [
   for (final device in QrImportDevice.values)
@@ -18,7 +18,7 @@ List<RouteBase> qrDeviceRoutes(ImageProvider<Object> illustration) => [
             body: Center(child: Text(context.loc.oopsSomethingWentWrong)),
           );
         }
-        return ImportQrDevicePage(
+        return ImportQrDeviceView(
           device: config.device,
           deviceName: config.getName(context),
           instructionsTitle: config.getInstructionsTitle(context),

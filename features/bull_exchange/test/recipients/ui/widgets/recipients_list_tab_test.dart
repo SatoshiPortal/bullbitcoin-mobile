@@ -9,7 +9,7 @@ import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/recipients/ui/widgets/recipients_list_tab.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.dart';
-import 'package:bull_exchange/src/recipients/ui/screens/virtual_iban_onboarding_screen.dart';
+import 'package:bull_exchange/src/recipients/ui/views/virtual_iban_onboarding_view.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bull_exchange/src/recipients/presentation/virtual_iban_onboarding_cubit.dart';
@@ -227,7 +227,7 @@ void main() {
       ),
     );
     await chooseConfidentialSepa(tester, loc);
-    expect(find.byType(VirtualIbanOnboardingScreen), findsOneWidget);
+    expect(find.byType(VirtualIbanOnboardingView), findsOneWidget);
   });
 
   testWidgets('cancelling setup preserves the selected regular recipient', (
@@ -238,8 +238,7 @@ void main() {
     await tester.pump();
     await chooseConfidentialSepa(tester, loc);
 
-    Navigator.of(tester.element(find.byType(VirtualIbanOnboardingScreen)))
-        .pop();
+    Navigator.of(tester.element(find.byType(VirtualIbanOnboardingView))).pop();
     await tester.pumpAndSettle();
 
     expect(
@@ -261,7 +260,7 @@ void main() {
       ),
     );
     await chooseConfidentialSepa(tester, loc);
-    expect(find.byType(VirtualIbanOnboardingScreen), findsOneWidget);
+    expect(find.byType(VirtualIbanOnboardingView), findsOneWidget);
   });
 
   testWidgets('an active personal IBAN switches directly to the saved list', (
@@ -273,7 +272,7 @@ void main() {
     );
     await chooseConfidentialSepa(tester, loc);
 
-    expect(find.byType(VirtualIbanOnboardingScreen), findsNothing);
+    expect(find.byType(VirtualIbanOnboardingView), findsNothing);
     verify(
       () => bloc.add(
         const RecipientsEvent.sepaTypeChanged(

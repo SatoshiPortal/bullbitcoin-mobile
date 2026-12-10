@@ -4,9 +4,9 @@ import 'package:transactions/src/presentation/blocs/transaction_details/transact
 import 'package:transactions/src/presentation/blocs/transaction_status/transaction_status_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
 import 'package:transactions/src/ui/widgets/settlement_sync_poller.dart';
-import 'package:transactions/src/ui/screens/export_transactions_screen.dart';
-import 'package:transactions/src/ui/screens/transaction_details_screen.dart';
-import 'package:transactions/src/ui/screens/transactions_screen.dart';
+import 'package:transactions/src/ui/views/export_transactions_view.dart';
+import 'package:transactions/src/ui/views/transaction_details_view.dart';
+import 'package:transactions/src/ui/views/transactions_view.dart';
 import 'package:get_it/get_it.dart';
 
 import 'transaction_ui_actions.dart';
@@ -36,7 +36,7 @@ class TransactionsRouter {
                 locator<TransactionStatusCubit>()..loadPreference(),
           ),
         ],
-        child: TransactionDetailsScreen(
+        child: TransactionDetailsView(
           actions: actions,
           pollSettlement: pollSettlement,
         ),
@@ -51,7 +51,7 @@ class TransactionsRouter {
           return scope(
             BlocProvider(
               create: (context) => locator<TransactionsCubit>()..loadTxs(),
-              child: TransactionsScreen(refreshWallets: actions.refreshWallets),
+              child: TransactionsView(refreshWallets: actions.refreshWallets),
             ),
           );
         },
@@ -62,7 +62,7 @@ class TransactionsRouter {
     path: TransactionsRoute.exchangeTransactions.path,
     builder: (context, state) => BlocProvider(
       create: (context) => locator<TransactionsCubit>(param2: true)..loadTxs(),
-      child: TransactionsScreen(refreshWallets: actions.refreshWallets),
+      child: TransactionsView(refreshWallets: actions.refreshWallets),
     ),
   );
 
@@ -72,7 +72,7 @@ class TransactionsRouter {
     builder: (context, state) {
       return BlocProvider(
         create: (context) => locator<ExportTransactionsCubit>(),
-        child: const ExportTransactionsScreen(),
+        child: const ExportTransactionsView(),
       );
     },
   );

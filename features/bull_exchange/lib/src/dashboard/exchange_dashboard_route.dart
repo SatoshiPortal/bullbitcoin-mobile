@@ -7,7 +7,7 @@ import 'package:preferences/preferences.dart';
 
 import '../exchange_landing_navigation.dart';
 import '../limit_orders/limit_orders_management.dart';
-import 'exchange_home_screen.dart';
+import 'exchange_home_view.dart';
 
 typedef ExchangeDashboardHost = ({
   Exchange Function() exchange,
@@ -94,7 +94,7 @@ class _DashboardContentState extends State<_DashboardContent> {
   @override
   Widget build(BuildContext context) {
     final host = widget.host;
-    return ExchangeHomeScreen(
+    return ExchangeHomeView(
       watchDashboard: host.watchDashboard,
       exchange: host.exchange,
       preferences: host.preferences,

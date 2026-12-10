@@ -11,7 +11,9 @@ void main() {
     test('import bounds input and uses atomic batch storage', () {
       String read(String path) => File(path).readAsStringSync();
 
-      final page = read('features/label_editor/lib/src/ui/page.dart');
+      final page = read(
+        'features/label_editor/lib/src/ui/bip329_labels_view.dart',
+      );
       final datasource = read('packages/file_system/lib/src/file_system.dart');
       final fromFile = read(
         'features/label_editor/lib/src/domain/import_labels_from_file_usecase.dart',

@@ -7,7 +7,7 @@ import 'package:bull_exchange/src/default_wallets/ui/widgets/default_wallets_edi
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullBorderedTile,
@@ -89,7 +89,7 @@ Widget autoBuyPageFor(
     bool isError = false,
     List<FlowAction> Function(BuildContext)? actions,
   }) => Builder(
-    builder: (context) => FlowStatusPage(
+    builder: (context) => FlowStatusView(
       title: context.loc.autoBuyTitle,
       onBack: () => onEvent(const AutoBuyBackPressed()),
       headline: headline?.call(context),
@@ -116,7 +116,7 @@ Widget autoBuyPageFor(
         back(context),
       ],
     ),
-    AutoBuyLoading() => _AutoBuyPage(
+    AutoBuyLoading() => _AutoBuyView(
       title: (context) => context.loc.autoBuyTitle,
       onEvent: onEvent,
       body: const Column(
@@ -128,7 +128,7 @@ Widget autoBuyPageFor(
         ],
       ),
     ),
-    AutoBuyIntro(:final gate) => _AutoBuyPage(
+    AutoBuyIntro(:final gate) => _AutoBuyView(
       title: (context) => context.loc.autoBuyTitle,
       onEvent: onEvent,
       body: _IntroStep(
@@ -148,7 +148,7 @@ Widget autoBuyPageFor(
         back(context),
       ],
     ),
-    AutoBuyWallets() => _AutoBuyPage(
+    AutoBuyWallets() => _AutoBuyView(
       title: (context) => context.loc.exchangeBitcoinWalletsTitle,
       onEvent: onEvent,
       body: DefaultWalletsEditor(
@@ -163,7 +163,7 @@ Widget autoBuyPageFor(
         ),
       ),
     ),
-    AutoBuyReview(:final wallets, :final alreadyActive) => _AutoBuyPage(
+    AutoBuyReview(:final wallets, :final alreadyActive) => _AutoBuyView(
       title: (context) => context.loc.autoBuyConfirmTitle,
       onEvent: onEvent,
       body: _ReviewStep(
@@ -186,7 +186,7 @@ Widget autoBuyPageFor(
               ],
       ),
     ),
-    AutoBuyActivating(:final wallets, :final confirm) => _AutoBuyPage(
+    AutoBuyActivating(:final wallets, :final confirm) => _AutoBuyView(
       title: (context) => context.loc.autoBuyConfirmTitle,
       onEvent: onEvent,
       body: _ReviewStep(
@@ -254,8 +254,8 @@ Widget _error(BuildContext context, String text) => Padding(
   child: Text(text, style: TextStyle(color: context.appColors.error)),
 );
 
-class _AutoBuyPage extends StatelessWidget {
-  const _AutoBuyPage({
+class _AutoBuyView extends StatelessWidget {
+  const _AutoBuyView({
     required this.title,
     required this.onEvent,
     required this.body,

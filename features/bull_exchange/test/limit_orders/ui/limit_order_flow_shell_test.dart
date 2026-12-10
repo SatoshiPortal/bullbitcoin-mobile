@@ -1,7 +1,7 @@
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow.dart';
 import 'package:bull_exchange/src/limit_orders/ui/limit_order_flow_shell.dart';
-import 'package:bull_exchange/src/limit_orders/ui/screens/limit_order_pages.dart';
+import 'package:bull_exchange/src/limit_orders/ui/views/limit_order_pages.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -91,7 +91,7 @@ void main() {
   testWidgets('the intro continues as an event', (tester) async {
     final events = <LimitFlowEvent>[];
     final labels = await _pump(tester, _intro, events);
-    expect(find.byType(LimitIntroPage), findsOneWidget);
+    expect(find.byType(LimitIntroView), findsOneWidget);
     await tester.tap(_button(labels.continueButton));
     expect(events.single, isA<LimitContinuePressed>());
   });

@@ -1,24 +1,24 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
-import 'package:bull_ark/src/ui/ark_board_amount_screen.dart';
-import 'package:bull_ark/src/ui/ark_information_screen.dart';
-import 'package:bull_ark/src/ui/ark_payment_screen.dart';
-import 'package:bull_ark/src/ui/ark_receive_screen.dart';
-import 'package:bull_ark/src/ui/ark_settings_screen.dart';
-import 'package:bull_ark/src/ui/ark_vtxos_screen.dart';
+import 'package:bull_ark/src/ui/ark_board_amount_view.dart';
+import 'package:bull_ark/src/ui/ark_information_view.dart';
+import 'package:bull_ark/src/ui/ark_payment_view.dart';
+import 'package:bull_ark/src/ui/ark_receive_view.dart';
+import 'package:bull_ark/src/ui/ark_settings_view.dart';
+import 'package:bull_ark/src/ui/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart' show Widget;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 import 'ark_flow_visual_fixtures.dart';
-import 'ark_account_screen_test.dart' as wallet;
-import 'ark_board_screen_test.dart' as board;
-import 'ark_exits_screen_test.dart' as exits;
+import 'ark_account_view_test.dart' as wallet;
+import 'ark_board_view_test.dart' as board;
+import 'ark_exits_view_test.dart' as exits;
 import 'ark_information_widget_test.dart' as information;
 import 'ark_payment_cubit_test.dart' as payment;
 import 'ark_receive_flow_test.dart' as receive;
 import 'ark_settings_flow_test.dart' as settings;
-import 'ark_vtxos_screen_test.dart' as vtxos;
+import 'ark_vtxos_view_test.dart' as vtxos;
 import 'fake_ark_client.dart';
 
 typedef ArkVisualCapture = Future<void> Function(
@@ -46,13 +46,13 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
       ),
   );
   addTearDown(receiver.close);
-  await capture('SendArkReceiveEditing', ArkReceiveScreen(cubit: receiver));
+  await capture('SendArkReceiveEditing', ArkReceiveView(cubit: receiver));
   await receiver.request(lightning: false, amount: '');
-  await capture('SendArkReceive', ArkReceiveScreen(cubit: receiver));
+  await capture('SendArkReceive', ArkReceiveView(cubit: receiver));
   final sender = payment.PaymentRig();
   await capture(
     'SendArkScan',
-    ArkPaymentScreen(
+    ArkPaymentView(
       cubit: sender.cubit,
       onReconcile: () {},
       onScan: () async => null,
@@ -61,7 +61,7 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
   final amountSender = payment.PaymentRig();
   await capture(
     'SendArkAmount',
-    ArkPaymentScreen(
+    ArkPaymentView(
       cubit: amountSender.cubit,
       initialDestination: payment.destination,
       observedSpendable: Sats.fromInt(1234),
@@ -71,7 +71,7 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
   await sender.ready();
   await capture(
     'SendArkConfirm',
-    ArkPaymentScreen(cubit: sender.cubit, onReconcile: () {}),
+    ArkPaymentView(cubit: sender.cubit, onReconcile: () {}),
   );
   sender.cubit.emit(
     ArkPaymentSubmitted(
@@ -86,31 +86,31 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
   );
   await capture(
     'SendArkSent',
-    ArkPaymentScreen(cubit: sender.cubit, onReconcile: () {}),
+    ArkPaymentView(cubit: sender.cubit, onReconcile: () {}),
   );
   final boarding = board.Rig();
   await boarding.cubit.prepare(Sats.fromInt(1000));
   await capture('BoardConfirm', boarding.screen);
   await capture(
     'BoardAmount',
-    ArkBoardAmountScreen(
+    ArkBoardAmountView(
       config: information.config(),
       onReviewRequest: (_, _) {},
     ),
   );
   await capture(
     'ArkInfo',
-    ArkInformationScreen(snapshot: vtxos.view(), config: information.config()),
+    ArkInformationView(snapshot: vtxos.view(), config: information.config()),
   );
   final preferences = settings.Fixture()..preferences.enabled = true;
   addTearDown(preferences.cubit.close);
   await capture(
     'ArkSettings',
-    ArkSettingsScreen(cubit: preferences.cubit, onOpenAccount: (_) {}),
+    ArkSettingsView(cubit: preferences.cubit, onOpenAccount: (_) {}),
   );
   await capture(
     'Vtxos',
-    ArkVtxosScreen(
+    ArkVtxosView(
       snapshot: vtxos.view(),
       renewalThresholdBlocks: 1008,
       onRenew: (_) async => false,
@@ -118,7 +118,7 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
   );
   await capture(
     'VtxosEmpty',
-    ArkVtxosScreen(
+    ArkVtxosView(
       snapshot: vtxos.view(values: []),
       renewalThresholdBlocks: 1008,
       onRenew: (_) async => false,

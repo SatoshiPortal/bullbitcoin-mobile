@@ -3,15 +3,15 @@ import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
-import 'package:bull_exchange/src/payin/ui/payin_source_page.dart';
+import 'package:bull_exchange/src/payin/ui/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/ui/payin_view.dart';
-import 'package:bull_exchange/src/payin/ui/quote_review_page.dart';
+import 'package:bull_exchange/src/payin/ui/quote_review_view.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
-import 'package:bull_exchange/src/sell/ui/screens/sell_amount_page.dart';
-import 'package:bull_exchange/src/sell/ui/screens/sell_payout_page.dart';
+import 'package:bull_exchange/src/sell/ui/views/sell_amount_view.dart';
+import 'package:bull_exchange/src/sell/ui/views/sell_payout_view.dart';
 import 'package:bull_exchange/src/sell/ui/sell_flow_shell.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullQrCode;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -100,8 +100,8 @@ void main() {
   ) async {
     final events = <SellFlowEvent>[];
     final labels = await _pump(tester, sellOrderingState, events: events);
-    expect(find.byType(FlowStatusPage), findsNothing);
-    expect(find.byType(SellPayoutPage), findsOneWidget);
+    expect(find.byType(FlowStatusView), findsNothing);
+    expect(find.byType(SellPayoutView), findsOneWidget);
     expect(tester.widget<FlowBusy>(find.byType(FlowBusy).last).busy, isTrue);
     // The order is on its way: a second choice waits.
     await tester.tap(find.text(labels.sellPayoutBalance), warnIfMissed: false);
@@ -135,13 +135,13 @@ void main() {
 
   testWidgets('each step shows its page on top', (tester) async {
     await _pump(tester, sellAmountState);
-    expect(find.byType(SellAmountPage), findsOneWidget);
+    expect(find.byType(SellAmountView), findsOneWidget);
     await _pump(tester, sellSourceState);
-    expect(find.byType(PayinSourcePage), findsOneWidget);
+    expect(find.byType(PayinSourceView), findsOneWidget);
     await _pump(tester, sellPayoutState);
-    expect(find.byType(SellPayoutPage), findsOneWidget);
+    expect(find.byType(SellPayoutView), findsOneWidget);
     await _pump(tester, sellReviewState);
-    expect(find.byType(QuoteReviewPage), findsOneWidget);
+    expect(find.byType(QuoteReviewView), findsOneWidget);
     await _pump(tester, sellPayingState);
     expect(find.byType(PayinView), findsOneWidget);
   });

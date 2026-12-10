@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart' show ListTile;
 import 'dart:io';
 
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
-import 'package:wizard/src/ui/screens/wizard_screen.dart';
+import 'package:wizard/src/ui/views/wizard_view.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +37,7 @@ void main() {
       tester,
       BlocProvider(
         create: (_) => buildWizardBloc(repository, FakePermissions()),
-        child: WizardScreen(
+        child: WizardView(
           branding: testBranding,
           exchangeAllowed: false,
           backgroundTasksAvailable: false,

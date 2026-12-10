@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart'
 import '../../domain/payment_destination.dart';
 import '../../domain/validate_payment_destination_usecase.dart';
 import '../../presentation/address_view_l10n.dart';
-import 'full_screen_scanner_page.dart';
+import 'full_screen_scanner_view.dart';
 
 /// App wiring for the pure destination input. Parsing never navigates forward.
 class PaymentDestinationField extends StatefulWidget {
@@ -142,7 +142,7 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
       },
       onScan: () => Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => FullScreenScannerPage(
+          builder: (_) => FullScreenScannerView(
             onScannedPaymentRequest: (raw) {
               if (mounted && widget.enabled) _change(raw);
             },

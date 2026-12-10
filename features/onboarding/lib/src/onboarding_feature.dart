@@ -18,11 +18,11 @@ import 'onboarding_navigation.dart';
 import 'presentation/bloc/onboarding_bloc.dart';
 import 'presentation/await_finale.dart';
 import 'presentation/onboarding_failure_l10n.dart';
-import 'ui/screens/advanced_options.dart';
-import 'ui/screens/empty_network_wallets.dart';
-import 'ui/screens/onboarding_physical_recovery.dart';
-import 'ui/screens/onboarding_splash.dart';
-import 'ui/screens/recover_options.dart';
+import 'ui/views/advanced_options.dart';
+import 'ui/views/empty_network_wallets.dart';
+import 'ui/views/onboarding_physical_recovery.dart';
+import 'ui/views/onboarding_splash.dart';
+import 'ui/views/recover_options.dart';
 
 final class OnboardingFeature {
   final ShellRoute route;

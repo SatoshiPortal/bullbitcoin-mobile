@@ -11,7 +11,7 @@ import 'package:views/src/domain/views_failure.dart';
 import 'package:views/src/domain/views_port.dart';
 import 'package:views/src/presentation/views_cubit.dart';
 import 'package:views/src/ui/view_switcher.dart';
-import 'package:views/src/ui/views_screen.dart';
+import 'package:views/src/ui/views_view.dart';
 import 'package:views/views.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -96,7 +96,7 @@ void main() {
 
   Widget screen() => BlocProvider(
     create: (_) => ViewsCubit(port),
-    child: ViewsScreen(onBack: () {}),
+    child: ViewsView(onBack: () {}),
   );
 
   testWidgets('lists every opened view with its protection and the one in '

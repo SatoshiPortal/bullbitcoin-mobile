@@ -23,14 +23,14 @@ enum TransactionsRoute {
 /// The view the transaction details open on. [status] is the payment status
 /// (shown only when the transaction has one); [details] the transaction
 /// details. Carried as the `view=details` query parameter, absent for status.
-enum TransactionDetailsView {
+enum TransactionDetailsTab {
   status,
   details;
 
   static const queryParameter = 'view';
 
   /// The view named by the `view` query parameter, [status] when absent.
-  static TransactionDetailsView fromQuery(Map<String, String> query) =>
+  static TransactionDetailsTab fromQuery(Map<String, String> query) =>
       query[queryParameter] == details.name ? details : status;
 }
 
@@ -91,11 +91,11 @@ final class TransactionDetailsTarget {
   Map<String, String> _query({
     required bool returnHome,
     required bool returnToExchange,
-    required TransactionDetailsView view,
+    required TransactionDetailsTab view,
   }) => {
     'walletId': ?_walletId,
-    if (view == TransactionDetailsView.details)
-      TransactionDetailsView.queryParameter: view.name,
+    if (view == TransactionDetailsTab.details)
+      TransactionDetailsTab.queryParameter: view.name,
     if (returnHome) 'returnHome': 'true',
     if (returnToExchange) 'returnToExchange': 'true',
   };
@@ -264,7 +264,7 @@ abstract final class TransactionsNavigation {
     TransactionDetailsTarget target, {
     bool returnHome = false,
     bool returnToExchange = false,
-    TransactionDetailsView view = TransactionDetailsView.status,
+    TransactionDetailsTab view = TransactionDetailsTab.status,
     bool? provenBroadcastIsLiquid,
   }) => context.pushNamed<void>(
     target._route.name,
@@ -296,13 +296,13 @@ abstract final class TransactionsNavigation {
   static Future<void> openPendingBroadcast(
     BuildContext context,
     PendingBroadcast pending, {
-    TransactionDetailsView view = TransactionDetailsView.status,
+    TransactionDetailsTab view = TransactionDetailsTab.status,
   }) => context.pushNamed<void>(
     TransactionsRoute.pendingTransactionDetails.name,
     queryParameters: {
       'walletId': pending.walletId,
-      if (view == TransactionDetailsView.details)
-        TransactionDetailsView.queryParameter: view.name,
+      if (view == TransactionDetailsTab.details)
+        TransactionDetailsTab.queryParameter: view.name,
       'returnHome': 'true',
     },
     extra: pending,
@@ -313,7 +313,7 @@ abstract final class TransactionsNavigation {
     TransactionDetailsTarget target, {
     bool returnHome = false,
     bool returnToExchange = false,
-    TransactionDetailsView view = TransactionDetailsView.status,
+    TransactionDetailsTab view = TransactionDetailsTab.status,
   }) => context.goNamed(
     target._route.name,
     pathParameters: {target._parameter: target._id},

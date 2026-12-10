@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Offset, Size;
 import 'package:primitives/primitives.dart';
 
-import 'ark_account_screen_test.dart' as wallet;
+import 'ark_account_view_test.dart' as wallet;
 import 'ark_information_widget_test.dart' show app;
 
 void main() {

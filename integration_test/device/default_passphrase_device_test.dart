@@ -38,7 +38,7 @@ import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart'
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
-import 'package:bull_recoverbull/src/ui/pages/password_input_page.dart';
+import 'package:bull_recoverbull/src/ui/views/password_input_view.dart';
 import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,7 +88,7 @@ final class _DeviceCancelUnlock extends Access {
     bool canPop = false,
   }) => BlocProvider(
     create: (_) => locator<AppUnlockBloc>(),
-    child: PinCodeUnlockInputScreen(canPop: canPop),
+    child: PinCodeUnlockInputView(canPop: canPop),
   );
 }
 
@@ -304,7 +304,7 @@ void main({bool isInitialized = false}) {
         home: RecoverBullFlowHost(
           flow: flow,
           presentation: presentation,
-          page: const PasswordInputPage(),
+          page: const PasswordInputView(),
           copiedMessage: 'Copied',
           onTestVault: () {},
           onFinished: () {},
@@ -578,7 +578,7 @@ void registerPhysicalRecoveryTests() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider.value(
             value: selectedBloc,
-            child: VerifyMnemonicScreen(
+            child: VerifyMnemonicView(
               onTestSucceeded: (_) {},
               successImage: AssetImage(Assets.animations.successTick.path),
             ),
@@ -610,13 +610,13 @@ void registerPhysicalRecoveryTests() {
         tester,
         () => find.text('Incorrect passphrase.').evaluate().isNotEmpty,
       );
-      expect(find.byType(BackupTestSuccessScreen), findsNothing);
+      expect(find.byType(BackupTestSuccessView), findsNothing);
       await tester.enterText(input, phrase);
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await _waitFor(
         tester,
-        () => find.byType(BackupTestSuccessScreen).evaluate().isNotEmpty,
+        () => find.byType(BackupTestSuccessView).evaluate().isNotEmpty,
       );
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
@@ -637,7 +637,7 @@ void registerReturnNavigationTest() {
           path: '/',
           builder: (_, _) => BlocProvider.value(
             value: bloc,
-            child: ShowMnemonicScreen(
+            child: ShowMnemonicView(
               successImage: AssetImage(Assets.animations.successTick.path),
               onTestSucceeded: (_) {},
               access: const _DeviceCancelUnlock(),
@@ -663,12 +663,12 @@ void registerReturnNavigationTest() {
       await tester.ensureVisible(find.text('Show passphrase'));
       await tester.tap(find.text('Show passphrase'));
       await tester.pumpAndSettle();
-      expect(find.byType(PinCodeUnlockInputScreen), findsOneWidget);
+      expect(find.byType(PinCodeUnlockInputView), findsOneWidget);
       // Invoke the actual top bar callback, which calls context.pop().
       tester.widget<BullTopBar>(find.byType(BullTopBar)).onBack?.call();
       await tester.pumpAndSettle();
-      expect(find.byType(PinCodeUnlockInputScreen), findsNothing);
-      expect(find.byType(ShowMnemonicScreen), findsOneWidget);
+      expect(find.byType(PinCodeUnlockInputView), findsNothing);
+      expect(find.byType(ShowMnemonicView), findsOneWidget);
       expect(
         tester.widget<MnemonicView>(find.byType(MnemonicView)).showPassphrase,
         isFalse,

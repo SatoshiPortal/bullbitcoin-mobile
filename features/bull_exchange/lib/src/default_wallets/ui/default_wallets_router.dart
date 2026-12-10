@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../default_wallets_payout_fields.dart';
-import 'screens/default_wallets_screen.dart';
+import 'views/default_wallets_view.dart';
 
 abstract final class DefaultWalletsNavigation {
   static const name = 'defaultWallets';
@@ -28,5 +28,5 @@ GoRoute defaultWalletsRoute(
   redirect: (_, _) async =>
       await host.isAvailable() ? null : host.unavailableRedirectPath,
   builder: (_, _) =>
-      DefaultWalletsScreen(exchange: exchange(), payoutFields: payoutFields),
+      DefaultWalletsView(exchange: exchange(), payoutFields: payoutFields),
 );

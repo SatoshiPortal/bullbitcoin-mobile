@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
-import 'package:transactions/src/ui/screens/transactions_screen.dart';
+import 'package:transactions/src/ui/views/transactions_view.dart';
 import 'package:transactions/testing.dart';
 
 class _Read extends Mock implements GetTransactionsUsecase {}
@@ -43,7 +43,7 @@ void main() {
         supportedLocales: TransactionsLocalizations.supportedLocales,
         home: BlocProvider.value(
           value: cubit,
-          child: TransactionsScreen(refreshWallets: (_) async {}),
+          child: TransactionsView(refreshWallets: (_) async {}),
         ),
       ),
     );

@@ -77,7 +77,7 @@ void main() {
               builder: (context, _) {
                 Device.init(context);
                 return switch (scene) {
-                  'settings' => const AppSettingsScreen(),
+                  'settings' => const AppSettingsView(),
                   'wallet' => WalletDetailPage(
                     wallet: (
                       name: 'Savings',

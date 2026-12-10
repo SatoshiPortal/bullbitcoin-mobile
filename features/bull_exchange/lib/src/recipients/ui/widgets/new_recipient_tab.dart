@@ -18,7 +18,7 @@ import 'package:bull_exchange/src/recipients/ui/widgets/new_recipient_forms/spei
 import 'package:bull_exchange/src/recipients/ui/widgets/new_recipient_forms/spei_sms_mxn_form.dart';
 import 'package:bull_exchange/src/recipients/ui/widgets/recipient_type_selector.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
-import 'package:bull_exchange/src/recipients/ui/screens/virtual_iban_onboarding_screen.dart';
+import 'package:bull_exchange/src/recipients/ui/views/virtual_iban_onboarding_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -76,7 +76,7 @@ class NewRecipientTabState extends State<NewRecipientTab> {
       return;
     }
 
-    final next = await VirtualIbanOnboardingScreen.showForWithdraw(context);
+    final next = await VirtualIbanOnboardingView.showForWithdraw(context);
     if (!mounted) return;
     if (next == RecipientType.confidentialSepaEur) {
       bloc.add(const RecipientsEvent.virtualIbanActivated());

@@ -1,5 +1,5 @@
 import 'package:send/src/consolidation/presentation/consolidation_cubit.dart';
-import 'package:send/src/consolidation/ui/screens/consolidation_screen.dart';
+import 'package:send/src/consolidation/ui/views/consolidation_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:send/src/consolidation/domain/usecases/consolidate_liquid_wallet_usecase.dart';
 import 'package:spend/spend.dart';
@@ -38,7 +38,7 @@ GoRoute consolidationRoute({
         consolidateLiquidWalletUsecase: ConsolidateLiquidWalletUsecase(spend),
         spend: spend,
       )..load(),
-      child: ConsolidationScreen(selectBalanceSat: selectBalanceSat),
+      child: ConsolidationView(selectBalanceSat: selectBalanceSat),
     );
   },
 );

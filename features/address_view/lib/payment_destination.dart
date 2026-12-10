@@ -4,7 +4,7 @@ import 'src/domain/validate_payment_destination_usecase.dart';
 export 'src/domain/detect_bitcoin_string_usecase.dart'
     show DetectBitcoinStringUsecase;
 export 'src/domain/payment_destination.dart';
-export 'src/ui/widgets/full_screen_scanner_page.dart';
+export 'src/ui/widgets/full_screen_scanner_view.dart';
 export 'src/ui/widgets/payment_destination_field.dart'
     show PaymentDestinationField;
 

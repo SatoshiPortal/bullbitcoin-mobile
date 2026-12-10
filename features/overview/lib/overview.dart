@@ -39,5 +39,5 @@ export 'src/presentation/overview_home_controller.dart'
     show OverviewHomeController;
 export 'src/presentation/overview_home_state.dart'
     show OverviewHomeRow, OverviewHomeSilent, OverviewHomeState;
-export 'src/ui/screens/overview_home_screen.dart'
-    show OverviewHomeHeaderBuilder, OverviewHomeScreen;
+export 'src/ui/views/overview_home_view.dart'
+    show OverviewHomeHeaderBuilder, OverviewHomeView;

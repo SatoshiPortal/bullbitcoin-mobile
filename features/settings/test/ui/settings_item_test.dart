@@ -36,7 +36,7 @@ void main() {
             theme: AppTheme.themeData(AppThemeType.light),
             localizationsDelegates: settingsTestLocalizationsDelegates,
             supportedLocales: SettingsLocalizations.supportedLocales,
-            home: const WalletSettingsScreen(),
+            home: const WalletSettingsView(),
           ),
         ),
       );

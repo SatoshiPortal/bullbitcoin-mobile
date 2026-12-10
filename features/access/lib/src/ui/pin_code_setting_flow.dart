@@ -1,12 +1,12 @@
 import 'package:access/src/access_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/pages.dart' show PinSettingProgressPage;
-import 'package:access/src/ui/pin_code_unlock_screen.dart';
+import 'package:access/src/ui/pin_code_unlock_view.dart';
 import 'package:access/src/presentation/bloc/pin_code_setting_bloc.dart';
 import 'package:access/src/presentation/access_failure_l10n.dart';
-import 'package:access/src/ui/screens/choose_pin_code_screen.dart';
-import 'package:access/src/ui/screens/confirm_pin_code_screen.dart';
-import 'package:access/src/ui/screens/pin_settings_screen.dart';
+import 'package:access/src/ui/views/choose_pin_code_view.dart';
+import 'package:access/src/ui/views/confirm_pin_code_view.dart';
+import 'package:access/src/ui/views/pin_settings_view.dart';
 import 'package:access/src/locator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -64,7 +64,7 @@ class PinCodeSettingFlow extends StatelessWidget {
                       description: context.loc.pinCodeCheckingStatus,
                     );
                   case PinCodeSettingStatus.unlock:
-                    return PinCodeUnlockScreen(
+                    return PinCodeUnlockView(
                       onSuccess: () => context.read<PinCodeSettingBloc>().add(
                         const PinCodeSettingStarted(),
                       ),
@@ -72,7 +72,7 @@ class PinCodeSettingFlow extends StatelessWidget {
                     );
                   case PinCodeSettingStatus.settings:
                   case PinCodeSettingStatus.backupRequired:
-                    return PinSettingsScreen(
+                    return PinSettingsView(
                       onBackUp: () async {
                         final bloc = context.read<PinCodeSettingBloc>();
                         await onBackUp(context);
@@ -83,9 +83,9 @@ class PinCodeSettingFlow extends StatelessWidget {
                       },
                     );
                   case PinCodeSettingStatus.choose:
-                    return const ChoosePinCodeScreen();
+                    return const ChoosePinCodeView();
                   case PinCodeSettingStatus.confirm:
-                    return const ConfirmPinCodeScreen();
+                    return const ConfirmPinCodeView();
                   case PinCodeSettingStatus.success:
                   case PinCodeSettingStatus.deleted:
                   case PinCodeSettingStatus.failure:

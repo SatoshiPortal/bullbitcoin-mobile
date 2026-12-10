@@ -4,15 +4,15 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/payout/ui/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
-import 'package:bull_exchange/src/recipients/public/recipient_pick_screen.dart';
+import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
-import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow_bloc.dart';
-import 'package:bull_exchange/src/withdraw/ui/screens/withdraw_amount_page.dart';
-import 'package:bull_exchange/src/withdraw/ui/screens/withdraw_review_page.dart';
+import 'package:bull_exchange/src/withdraw/ui/views/withdraw_amount_view.dart';
+import 'package:bull_exchange/src/withdraw/ui/views/withdraw_review_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -143,7 +143,7 @@ List<Page<void>> withdrawPagesFor(
   }) => page(
     key,
     Builder(
-      builder: (context) => FlowStatusPage(
+      builder: (context) => FlowStatusView(
         title: title(context),
         onBack: () => onEvent(const WithdrawBackPressed()),
         message: message?.call(context),
@@ -169,7 +169,7 @@ List<Page<void>> withdrawPagesFor(
         final AmountEditing editing => [
           page(
             _amountKey,
-            WithdrawAmountPage(open: open, editing: editing, onEvent: onEvent),
+            WithdrawAmountView(open: open, editing: editing, onEvent: onEvent),
           ),
         ],
         AmountNoMarket() => [
@@ -201,7 +201,7 @@ List<Page<void>> withdrawPagesFor(
     page(
       _recipientKey,
       Builder(
-        builder: (context) => RecipientPickScreen(
+        builder: (context) => RecipientPickView(
           filter: withdrawRecipientFilter(amount.market),
           onPicked: (recipient) => onEvent(WithdrawRecipientPicked(recipient)),
           onBack: () => onEvent(const WithdrawBackPressed()),
@@ -289,7 +289,7 @@ List<Page<void>> withdrawPagesFor(
     WithdrawReview(:final recipient, :final order) => [
       page(
         _reviewKey,
-        WithdrawReviewPage(
+        WithdrawReviewView(
           brandAsset: brandAsset,
           recipient: recipient,
           order: order,
@@ -301,7 +301,7 @@ List<Page<void>> withdrawPagesFor(
     WithdrawConfirming(:final recipient, :final order, :final confirm) => [
       page(
         _reviewKey,
-        WithdrawReviewPage(
+        WithdrawReviewView(
           brandAsset: brandAsset,
           recipient: recipient,
           order: order,

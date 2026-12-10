@@ -8,7 +8,7 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
-import 'package:wizard/src/ui/screens/wizard_screen.dart';
+import 'package:wizard/src/ui/views/wizard_view.dart';
 import 'package:wizard/src/ui/widgets/wizard_network_control.dart';
 
 import 'test_branding.dart';
@@ -35,7 +35,7 @@ Future<FakeWizardRepository> _pump(
     tester,
     BlocProvider(
       create: (_) => buildWizardBloc(repository, FakePermissions()),
-      child: WizardScreen(
+      child: WizardView(
         branding: testBranding,
         exchangeAllowed: false,
         backgroundTasksAvailable: backgroundTasksAvailable,
@@ -76,7 +76,7 @@ void main() {
       await tester.tap(logo);
       await tester.pump(const Duration(milliseconds: 200));
     }
-    final context = tester.element(find.byType(WizardScreen));
+    final context = tester.element(find.byType(WizardView));
     final message = SettingsLocalizations.of(context)
         .settingsSuperuserModeUnlockedMessage;
     expect(find.text(message), findsOneWidget);

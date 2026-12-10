@@ -1,6 +1,6 @@
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/src/settings/ui/exchange_settings_router.dart';
-import 'package:bull_exchange/src/settings/ui/screens/security_screen.dart';
+import 'package:bull_exchange/src/settings/ui/views/security_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/testing.dart';
@@ -68,11 +68,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final screen = tester.widget<ExchangeSecurityScreen>(
-        find.byType(ExchangeSecurityScreen),
+      final screen = tester.widget<ExchangeSecurityView>(
+        find.byType(ExchangeSecurityView),
       );
       expect(screen.securityUrl?.toString(), expected);
-      final context = tester.element(find.byType(ExchangeSecurityScreen));
+      final context = tester.element(find.byType(ExchangeSecurityView));
       final button = find.widgetWithText(
         BullButton,
         ExchangeLocalizations.of(context).exchangeSecurityAccessSettingsButton,

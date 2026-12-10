@@ -1,4 +1,4 @@
-import 'package:startup/src/ui/screens/restore_default_secret_screen.dart';
+import 'package:startup/src/ui/views/restore_default_secret_view.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:startup/src/l10n.dart';
 import 'package:bull_logs/bull_logs.dart';
@@ -62,7 +62,7 @@ class _AppStartupWidgetState extends State<AppStartupWidget> {
               }
               return widget.app;
             } else if (state is AppStartupFailureState) {
-              return AppStartupFailureScreen(
+              return AppStartupFailureView(
                 failure: state.failure,
                 logs: widget.logs,
               );
@@ -163,8 +163,8 @@ class _StartupDecisionListenerState extends State<StartupDecisionListener> {
       );
 }
 
-class AppStartupFailureScreen extends StatefulWidget {
-  const AppStartupFailureScreen({
+class AppStartupFailureView extends StatefulWidget {
+  const AppStartupFailureView({
     super.key,
     required this.failure,
     required this.logs,
@@ -174,18 +174,17 @@ class AppStartupFailureScreen extends StatefulWidget {
   final LogsFacade Function() logs;
 
   @override
-  State<AppStartupFailureScreen> createState() =>
-      _AppStartupFailureScreenState();
+  State<AppStartupFailureView> createState() => _AppStartupFailureViewState();
 }
 
-class _AppStartupFailureScreenState extends State<AppStartupFailureScreen> {
+class _AppStartupFailureViewState extends State<AppStartupFailureView> {
   bool _restoring = false;
 
   @override
   Widget build(BuildContext context) {
     final failure = widget.failure;
     if (_restoring && failure is AppStartupMissingDefaultSecretFailure) {
-      return RestoreDefaultSecretScreen(
+      return RestoreDefaultSecretView(
         onCancel: () => setState(() => _restoring = false),
       );
     }

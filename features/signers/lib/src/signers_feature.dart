@@ -5,15 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'bitbox_flow/bitbox_action.dart';
 import 'bitbox_flow/bitbox_core_locator.dart';
 import 'bitbox_flow/bitbox_locator.dart';
-import 'bitbox_flow/ui/screens/bitbox_action_screen.dart';
+import 'bitbox_flow/ui/views/bitbox_action_view.dart';
 import 'bitbox_routes.dart';
 import 'ledger_flow/ledger_action.dart';
 import 'ledger_flow/ledger_core_locator.dart' as core_ledger;
 import 'ledger_flow/ledger_locator.dart' as flow_ledger;
-import 'ledger_flow/ui/screens/ledger_action_screen.dart';
+import 'ledger_flow/ui/views/ledger_action_view.dart';
 import 'ledger_routes.dart';
 import 'psbt_flow/psbt_flow_locator.dart';
-import 'psbt_flow/show_psbt/show_psbt_screen.dart';
+import 'psbt_flow/show_psbt/show_psbt_view.dart';
 import 'psbt_routes.dart';
 import 'signer_device.dart';
 import 'signers_l10n.dart';
@@ -49,14 +49,14 @@ final class SignersFeature {
                 signerDevice: final SignerDevice? signerDevice,
               )
               when psbt.isNotEmpty) {
-            return ShowPsbtScreen(
+            return ShowPsbtView(
               services: services,
               psbt: psbt,
               signerDevice: signerDevice,
               writeNfc: writeNfc,
             );
           }
-          return const _InvalidSignerRouteScreen();
+          return const _InvalidSignerRouteView();
         },
       ),
       for (final (route, action) in [
@@ -72,13 +72,13 @@ final class SignersFeature {
           path: route.path,
           builder: (context, state) {
             if (state.extra case final LedgerRouteParams parameters) {
-              return LedgerActionScreen(
+              return LedgerActionView(
                 services: services,
                 action: action,
                 parameters: parameters,
               );
             }
-            return const _InvalidSignerRouteScreen();
+            return const _InvalidSignerRouteView();
           },
         ),
       for (final (route, action) in [
@@ -94,21 +94,21 @@ final class SignersFeature {
           path: route.path,
           builder: (context, state) {
             if (state.extra case final BitBoxRouteParams parameters) {
-              return BitBoxActionScreen(
+              return BitBoxActionView(
                 services: services,
                 action: action,
                 parameters: parameters,
               );
             }
-            return const _InvalidSignerRouteScreen();
+            return const _InvalidSignerRouteView();
           },
         ),
     ]);
   }
 }
 
-class _InvalidSignerRouteScreen extends StatelessWidget {
-  const _InvalidSignerRouteScreen();
+class _InvalidSignerRouteView extends StatelessWidget {
+  const _InvalidSignerRouteView();
 
   @override
   Widget build(BuildContext context) => Scaffold(

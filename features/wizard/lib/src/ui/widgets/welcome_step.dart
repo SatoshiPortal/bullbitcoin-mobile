@@ -7,7 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
 /// Page 1 of the wizard — splash-style welcome that mirrors
 /// `OnboardingSplash` visually. Renders only the centered content; the
 /// red + patterned background is painted behind the whole `Scaffold`
-/// body by `WizardScreen` so it extends under the dots + Next button.
+/// body by `WizardView` so it extends under the dots + Next button.
 class WelcomeStep extends StatelessWidget {
   const WelcomeStep({required this.logo, this.logoWidget, super.key});
 

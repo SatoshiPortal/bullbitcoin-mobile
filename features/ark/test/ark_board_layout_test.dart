@@ -1,6 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
-import 'package:bull_ark/src/ui/ark_board_amount_screen.dart';
+import 'package:bull_ark/src/ui/ark_board_amount_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullInputText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
@@ -17,7 +17,7 @@ void main() {
         final requested = <Sats>[];
         await tester.pumpWidget(
           app(
-            ArkBoardAmountScreen(
+            ArkBoardAmountView(
               config: config(),
               displayData: ArkDisplayData(
                 account: account(),
@@ -53,7 +53,7 @@ void main() {
     final requested = <Sats>[];
     await tester.pumpWidget(
       app(
-        ArkBoardAmountScreen(
+        ArkBoardAmountView(
           config: config(),
           displayData: ArkDisplayData(
             account: account(),
@@ -88,7 +88,7 @@ void main() {
     final owner = account();
     await tester.pumpWidget(
       app(
-        ArkBoardAmountScreen(
+        ArkBoardAmountView(
           config: config(),
           displayData: ArkDisplayData(
             account: ArkAccountId(

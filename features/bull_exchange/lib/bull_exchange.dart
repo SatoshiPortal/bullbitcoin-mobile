@@ -15,7 +15,7 @@ export 'src/pay/ui/widgets/sinpe_receipt_bottom_sheet.dart'
     show showSinpeReceiptBottomSheet;
 export 'src/payin/exchange_payin_host.dart' show ExchangePayinHost;
 export 'src/sell/ui/sell_router.dart' show SellRoute;
-export 'src/dashboard/exchange_home_screen.dart' show ExchangeDashboardState;
+export 'src/dashboard/exchange_home_view.dart' show ExchangeDashboardState;
 export 'src/default_wallets/ui/default_wallets_router.dart'
     show DefaultWalletsNavigation;
 export 'src/default_wallets/ui/widgets/default_wallets_editor.dart'
@@ -33,11 +33,11 @@ export 'src/recipients/public/recipient_filter_criteria.dart'
     show RecipientFilterCriteria;
 export 'src/recipients/public/recipient_view_model.dart';
 export 'src/recipients/recipients_scope.dart' show RecipientsScope;
-export 'src/recipients/ui/screens/recipients_screen.dart' show RecipientsScreen;
-export 'src/recipients/ui/screens/sepa_virtual_payee_activation_screen.dart'
-    show SepaVirtualPayeeActivationScreen;
-export 'src/recipients/ui/screens/virtual_iban_onboarding_screen.dart'
-    show VirtualIbanOnboardingScreen;
+export 'src/recipients/ui/views/recipients_view.dart' show RecipientsView;
+export 'src/recipients/ui/views/sepa_virtual_payee_activation_view.dart'
+    show SepaVirtualPayeeActivationView;
+export 'src/recipients/ui/views/virtual_iban_onboarding_view.dart'
+    show VirtualIbanOnboardingView;
 export 'src/session/exchange_access_builder.dart' show ExchangeAccessBuilder;
 export 'src/session/exchange_session_scope.dart' show ExchangeSessionScope;
 export 'src/settings/ui/exchange_access_settings_route.dart'
