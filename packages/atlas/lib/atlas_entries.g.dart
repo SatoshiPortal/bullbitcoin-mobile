@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '0b2582575914cf0a1e61b294fee6349404b7d76d9cb9843cf9c0b3bf88d5e09d';
+    '02644af8f90388a7c66cc3ba33de6781fde9705e72013f42cabe486f0a8974d6';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -261,8 +261,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'pendingTransactionDetails',
     path: '/transaction-pending',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:94',
-    status: 'placeholder',
-    note: 'Opened from an in-memory broadcast announcement and redirects to the history when it is absent, so it has no stored state to frame.',
+    status: 'covered',
+    note: 'The app redirects to history without the in-memory broadcast announcement. The frame starts on Details with reviewed facts and can switch to Status while the wallet waits for the transaction.',
   ),
   AtlasEntry(
     id: 'activity-transaction',
@@ -540,7 +540,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/views',
     source: 'features/views/lib/src/views_feature.dart:51',
     status: 'placeholder',
-    note: 'Mounted as an empty list when multiViewSupported is false.',
+    note: 'With multiViewSupported false (the default, including release builds), ViewsFeature registers no /views route and its switcher renders SizedBox.shrink(). ViewsScreen is only mounted in builds with BULL_MULTI_VIEW=true.',
   ),
   AtlasEntry(
     id: 'settings-electrum',
@@ -690,8 +690,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'recoverbullFlows',
     path: '/recoverbull-flows',
     source: 'features/recoverbull/lib/src/public/recoverbull_feature.dart:91',
-    status: 'placeholder',
-    note: 'One route hosts about twelve pages pushed imperatively; the atlas can frame the entry point only.',
+    status: 'covered',
+    note: 'The default entry loads settings then opens RecoverBull Settings. Other entry requests may start with server consent or connection checks; the nested vault flow is not framed.',
   ),
   AtlasEntry(
     id: 'backup-settings',
@@ -721,8 +721,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'dataBackup',
     path: '/settings/backup-settings/data-backup',
     source: 'features/backups/lib/src/backups_feature.dart:91',
-    status: 'placeholder',
-    note: 'Mounted only when a BackupMetadataFeature is registered.',
+    status: 'covered',
+    note: 'Mounted only when BackupMetadataFeature is registered. The frame shows the unconfigured entry; a configured backup opens management instead.',
   ),
   AtlasEntry(
     id: 'backup-seed-viewer',
@@ -751,8 +751,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-account',
@@ -761,8 +761,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/account',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-board',
@@ -771,8 +771,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/board',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-claim-recovery',
@@ -781,8 +781,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/claim-recovery',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'ArkFeature.routes and the unconfigured host both serve ArkUnavailableScreen here. The signed recovery screen belongs to the separate, unmounted createArkClaimRecoveryRoutes builder.',
   ),
   AtlasEntry(
     id: 'ark-exit-request',
@@ -791,8 +791,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/exit-request',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-exits',
@@ -801,8 +801,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/exits',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-info',
@@ -811,8 +811,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/info',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-pay',
@@ -821,8 +821,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/pay',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-receive',
@@ -831,8 +831,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/receive',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-review',
@@ -841,8 +841,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/review',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'ark-unavailable',
@@ -851,8 +851,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/unavailable',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'ArkFeature.routes serves ArkUnavailableScreen explicitly; the foreground host also uses it when runtime admission fails.',
   ),
   AtlasEntry(
     id: 'ark-vtxos',
@@ -861,8 +861,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/vtxos',
     source: 'features/ark/lib/src/ark_foreground_host.dart:402',
-    status: 'placeholder',
-    note: 'Mounted by ArkForegroundHost only for an admitted regtest Ark profile; otherwise createArkUnavailableRoutes() serves this path. The screen itself is built by ArkFeature.routes.',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),
   AtlasEntry(
     id: 'import-coldcard-mk4',
@@ -1327,8 +1327,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'show',
     path: '/show-psbt',
     source: 'features/signers/lib/src/signers_feature.dart:42',
-    status: 'placeholder',
-    note: 'Requires a prepared PSBT; the prototype has no design for it.',
+    status: 'covered',
+    note: 'The app requires a prepared PSBT. The frame shows the signer handoff using an inert QR fixture, without signing or NFC.',
   ),
   AtlasEntry(
     id: 'shell-onboarding-root',
