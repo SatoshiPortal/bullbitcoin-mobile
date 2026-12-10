@@ -35,7 +35,9 @@ class TransactionPaymentStatusView extends StatelessWidget {
   });
 
   final TransactionPaymentStatusData data;
-  final VoidCallback onClose;
+
+  /// Null when leaving is refused: the close control then hides.
+  final VoidCallback? onClose;
   final Widget? bottom;
 
   @override
@@ -93,7 +95,9 @@ class PendingTransactionView extends StatelessWidget {
   });
 
   final PendingTransactionData data;
-  final VoidCallback onClose;
+
+  /// Null when leaving is refused: the close control then hides.
+  final VoidCallback? onClose;
   final Future<void> Function()? onRefresh;
   final VoidCallback? onRetry;
   final String? retryLabel;
