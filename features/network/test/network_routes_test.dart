@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mempool/mempool.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
-import 'package:network/src/electrum_settings/ui/views/electrum_settings_view.dart';
-import 'package:network/src/mempool_settings/ui/mempool_settings_view.dart';
+import 'package:network/src/electrum_settings/electrum_settings_view.dart';
+import 'package:network/src/mempool_settings/mempool_settings_view.dart';
 import 'package:primitives/primitives.dart';
 
 import 'fixtures.dart';

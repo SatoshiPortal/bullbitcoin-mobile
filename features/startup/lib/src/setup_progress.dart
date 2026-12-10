@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:legacy_storage/coordination.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'ui/views/setup_progress_view.dart';
+import 'views/setup_progress_view.dart';
 
 enum StartupOwnerState {
   pending,

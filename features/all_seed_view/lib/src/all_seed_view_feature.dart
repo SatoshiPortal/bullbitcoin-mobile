@@ -13,7 +13,7 @@ import 'domain/usecases/get_all_secrets_usecase.dart';
 import 'domain/usecases/get_wallets_usecase.dart';
 import 'domain/usecases/separate_secrets_usecase.dart';
 import 'presentation/all_seed_view_cubit.dart';
-import 'ui/all_seed_view_view.dart';
+import 'all_seed_view_view.dart';
 
 enum AllSeedViewRoute {
   allSeedView('seed-viewer');

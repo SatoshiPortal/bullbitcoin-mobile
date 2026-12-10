@@ -19,8 +19,8 @@ import 'domain/usecases/load_wallets_for_network_usecase.dart';
 import 'flow.dart';
 import 'presentation/bloc/test_wallet_backup_bloc.dart';
 import 'presentation/cubit/backup_settings_cubit.dart';
-import 'ui/backup_options_view.dart';
-import 'ui/views/backup_settings_view.dart';
+import 'views/backup_options_view.dart';
+import 'views/backup_settings_view.dart';
 
 const _statusRoute = 'backupSettings';
 const _optionsRoute = 'backupOptions';

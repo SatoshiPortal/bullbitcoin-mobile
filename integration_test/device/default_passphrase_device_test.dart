@@ -38,8 +38,8 @@ import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart'
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
-import 'package:bull_recoverbull/src/ui/views/password_input_view.dart';
-import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
+import 'package:bull_recoverbull/src/views/password_input_view.dart';
+import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

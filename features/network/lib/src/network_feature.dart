@@ -13,7 +13,7 @@ import 'package:secrets/secrets.dart';
 import 'package:silent/silent.dart';
 
 import 'electrum_settings/create_electrum_settings_bloc.dart';
-import 'electrum_settings/ui/electrum_settings_router.dart';
+import 'electrum_settings/electrum_settings_router.dart';
 import 'mempool_settings/create_mempool_settings_cubit.dart';
 import 'mempool_settings/router.dart';
 import 'network_navigation.dart';
@@ -21,12 +21,12 @@ import 'status_check/domain/check_all_service_status_usecase.dart';
 import 'status_check/domain/check_service_status_usecase.dart';
 import 'status_check/domain/read_wallet_network_usecase.dart';
 import 'status_check/status_session.dart';
-import 'status_check/ui/service_status_view.dart';
+import 'status_check/service_status_view.dart';
 import 'tor_settings/presentation/tor_settings_cubit.dart';
 import 'tor_settings/public/tor_settings_scope.dart';
 import 'tor_settings/tor_settings_locator.dart';
-import 'tor_settings/ui/views/tor_settings_view.dart';
-import 'tor_settings/ui/tor_settings_router.dart';
+import 'tor_settings/tor_settings_view.dart';
+import 'tor_settings/tor_settings_router.dart';
 
 typedef NetworkRoutes = ({List<RouteBase> root, List<RouteBase> appSettings});
 

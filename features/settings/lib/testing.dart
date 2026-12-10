@@ -44,22 +44,22 @@ export 'src/presentation/bloc/background_preferences_cubit.dart';
 export 'src/presentation/bloc/settings_cubit.dart';
 export 'src/presentation/settings_failure_l10n.dart';
 export 'src/public/support_links.dart';
-export 'src/ui/views/app_settings/app_settings_view.dart';
-export 'src/ui/views/app_settings/permissions_view.dart';
-export 'src/ui/views/bitcoin/payjoin_advanced_settings_view.dart';
-export 'src/ui/views/bitcoin/payjoin_settings_view.dart';
-export 'src/ui/views/bitcoin/wallet_settings_view.dart';
-export 'src/ui/settings_item.dart';
-export 'src/ui/widgets/amount_input_mode_setting.dart';
-export 'src/ui/widgets/dark_mode_switch.dart';
-export 'src/ui/widgets/dev_mode_switch.dart';
-export 'src/ui/widgets/error_reporting_confirmation_bottom_sheet.dart';
-export 'src/ui/widgets/error_reporting_switch.dart';
-export 'src/ui/widgets/exchange_testnet_basic_auth_dialog.dart';
-export 'src/ui/widgets/screen_capture_protection_switch.dart';
-export 'src/ui/widgets/settings_failure_listener.dart';
-export 'src/ui/widgets/superuser_tap_unlocker.dart';
-export 'src/ui/widgets/testnet_mode_switch.dart';
+export 'src/views/app_settings/app_settings_view.dart';
+export 'src/views/app_settings/permissions_view.dart';
+export 'src/views/bitcoin/payjoin_advanced_settings_view.dart';
+export 'src/views/bitcoin/payjoin_settings_view.dart';
+export 'src/views/bitcoin/wallet_settings_view.dart';
+export 'src/settings_item.dart';
+export 'src/widgets/amount_input_mode_setting.dart';
+export 'src/widgets/dark_mode_switch.dart';
+export 'src/widgets/dev_mode_switch.dart';
+export 'src/widgets/error_reporting_confirmation_bottom_sheet.dart';
+export 'src/widgets/error_reporting_switch.dart';
+export 'src/widgets/exchange_testnet_basic_auth_dialog.dart';
+export 'src/widgets/screen_capture_protection_switch.dart';
+export 'src/widgets/settings_failure_listener.dart';
+export 'src/widgets/superuser_tap_unlocker.dart';
+export 'src/widgets/testnet_mode_switch.dart';
 
 const settingsTestLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   SettingsLocalizations.delegate,

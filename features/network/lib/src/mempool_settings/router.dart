@@ -1,5 +1,5 @@
 import 'presentation/mempool_settings_cubit.dart';
-import 'ui/mempool_settings_view.dart';
+import 'mempool_settings_view.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

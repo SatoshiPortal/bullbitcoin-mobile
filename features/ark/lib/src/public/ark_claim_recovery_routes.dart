@@ -9,7 +9,7 @@ import '../domain/usecases/review_ark_claim_recovery_usecase.dart';
 import '../domain/usecases/rebroadcast_ark_claim_usecase.dart';
 import '../presentation/ark_claim_recovery_cubit.dart';
 import '../presentation/ark_l10n.dart';
-import '../ui/ark_claim_recovery_view.dart';
+import '../views/ark_claim_recovery_view.dart';
 import 'ark_navigation.dart';
 
 /// Foreground module composition. The host owns the client lifetime; its

@@ -39,8 +39,8 @@ const _knownExceptions = <String, Set<String>>{
     'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart',
     'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart',
     'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart',
-    'package:bull_recoverbull/src/ui/views/password_input_view.dart',
-    'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart',
+    'package:bull_recoverbull/src/views/password_input_view.dart',
+    'package:bull_recoverbull/src/recoverbull_flow_navigator.dart',
   },
 };
 

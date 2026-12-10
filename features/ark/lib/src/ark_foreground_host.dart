@@ -5,7 +5,7 @@ import 'package:ark/ark.dart' show ArkSnapshot;
 
 import 'ark_app_services.dart';
 import 'ark_foreground_runtime.dart';
-import 'ui/ark_payment_scanner.dart';
+import 'ark_payment_scanner.dart';
 
 import 'package:secrets/secrets.dart';
 import 'package:bull_ark/ark_setup.dart' show ArkPreferencesRepository;

@@ -13,8 +13,8 @@ import 'src/domain/wallet_address_repository.dart';
 
 export 'src/domain/address_view_failure.dart';
 export 'src/domain/wallet_address.dart';
-export 'src/ui/address_view_navigation.dart';
-export 'src/ui/address_viewer.dart' show AddressViewer;
+export 'src/address_view_navigation.dart';
+export 'src/address_viewer.dart' show AddressViewer;
 
 /// Wallet address reads and presentation.
 abstract interface class AddressView {

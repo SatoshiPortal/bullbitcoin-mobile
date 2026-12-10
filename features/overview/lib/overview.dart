@@ -4,13 +4,13 @@ export 'src/domain/overview_amount_display.dart' show OverviewAmountDisplay;
 export 'src/domain/home_network_warnings.dart';
 export 'src/domain/wallet_card_subtitle.dart' show WalletCardSubtitle;
 
-export 'src/ui/widgets/wallet_card_fiat.dart' show walletCardFiat;
-export 'src/ui/widgets/overview_home_slots.dart'
+export 'src/widgets/wallet_card_fiat.dart' show walletCardFiat;
+export 'src/widgets/overview_home_slots.dart'
     show overviewArkCard, overviewConsolidationWallets, overviewHomeHeader;
-export 'src/ui/widgets/overview_wallet_buttons.dart'
+export 'src/widgets/overview_wallet_buttons.dart'
     show OverviewReceiveTarget, OverviewWalletButtons;
-export 'src/ui/widgets/silent_wallet_balance.dart' show SilentWalletBalance;
-export 'src/ui/widgets/wallet_quick_actions.dart';
+export 'src/widgets/silent_wallet_balance.dart' show SilentWalletBalance;
+export 'src/widgets/wallet_quick_actions.dart';
 export 'src/domain/sync_kind.dart';
 export 'src/domain/ongoing_swaps.dart'
     show OngoingSwaps, OngoingSwapsFailure, OngoingSwapsUnavailableFailure;
@@ -23,9 +23,9 @@ export 'src/domain/overview_catalogue.dart'
         OverviewCatalogueEntry,
         OverviewCatalogueStatus,
         OverviewWalletSelection;
-export 'src/ui/widgets/home_warnings.dart'
+export 'src/widgets/home_warnings.dart'
     show HomeWarningsCopy, OverviewHomeWarnings;
-export 'src/ui/widgets/wallet_picker.dart'
+export 'src/widgets/wallet_picker.dart'
     show
         WalletPicker,
         WalletPickerCopy,
@@ -39,5 +39,5 @@ export 'src/presentation/overview_home_controller.dart'
     show OverviewHomeController;
 export 'src/presentation/overview_home_state.dart'
     show OverviewHomeRow, OverviewHomeSilent, OverviewHomeState;
-export 'src/ui/views/overview_home_view.dart'
+export 'src/views/overview_home_view.dart'
     show OverviewHomeHeaderBuilder, OverviewHomeView;

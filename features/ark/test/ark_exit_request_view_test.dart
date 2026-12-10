@@ -4,9 +4,9 @@ import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/confirm_ark_operation_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/quote_ark_operation_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
-import 'package:bull_ark/src/ui/ark_exit_request_view.dart';
-import 'package:bull_ark/src/ui/ark_exit_start_sheet.dart';
-import 'package:bull_ark/src/ui/ark_hold_button.dart';
+import 'package:bull_ark/src/views/ark_exit_request_view.dart';
+import 'package:bull_ark/src/ark_exit_start_sheet.dart';
+import 'package:bull_ark/src/ark_hold_button.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,

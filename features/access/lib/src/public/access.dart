@@ -3,7 +3,7 @@ import 'package:access/src/domain/access_lock_controller.dart';
 import 'package:access/src/domain/access_lock_policy.dart' show LockSuspension;
 import 'package:access/src/domain/usecases/check_pin_code_exists_usecase.dart';
 import 'package:access/src/locator.dart';
-import 'package:access/src/ui/pin_code_unlock_view.dart';
+import 'package:access/src/views/pin_code_unlock_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:primitives/primitives.dart';
 

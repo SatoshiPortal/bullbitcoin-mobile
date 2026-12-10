@@ -3,7 +3,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/testing.dart';
 import 'package:swap_feature/src/domain/entities/swap_wallet.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
-import 'package:swap_feature/src/ui/swap_router.dart';
+import 'package:swap_feature/src/swap_router.dart';
 
 void main() {
   final from = SwapWallet(

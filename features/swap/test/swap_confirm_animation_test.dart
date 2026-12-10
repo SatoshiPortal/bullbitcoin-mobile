@@ -15,7 +15,7 @@ import 'package:swap_feature/src/domain/entities/swap_wallet.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:swap_feature/src/presentation/transfer_confirm_error.dart';
 import 'package:swap_feature/src/swap_l10n.dart';
-import 'package:swap_feature/src/ui/views/swap_confirm_view.dart';
+import 'package:swap_feature/src/views/swap_confirm_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:swaps/order_swaps.dart' show SwapLockupPendingFailure;
 import 'package:swaps/swaps.dart';

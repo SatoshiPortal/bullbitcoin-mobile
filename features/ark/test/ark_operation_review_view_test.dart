@@ -7,8 +7,8 @@ import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/confirm_ark_operation_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/quote_ark_operation_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
-import 'package:bull_ark/src/ui/ark_amount.dart';
-import 'package:bull_ark/src/ui/ark_operation_review_view.dart';
+import 'package:bull_ark/src/ark_amount.dart';
+import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show

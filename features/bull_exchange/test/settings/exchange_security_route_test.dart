@@ -1,6 +1,6 @@
 import 'package:bull_exchange/bull_exchange.dart';
-import 'package:bull_exchange/src/settings/ui/exchange_settings_router.dart';
-import 'package:bull_exchange/src/settings/ui/views/security_view.dart';
+import 'package:bull_exchange/src/settings/exchange_settings_router.dart';
+import 'package:bull_exchange/src/settings/views/security_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/testing.dart';

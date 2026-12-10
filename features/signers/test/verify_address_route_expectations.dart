@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:signers/signers.dart' show SignerDevice;
-import 'package:signers/src/bitbox_flow/ui/views/bitbox_action_view.dart';
-import 'package:signers/src/ledger_flow/ui/views/ledger_action_view.dart';
+import 'package:signers/src/bitbox_flow/bitbox_action_view.dart';
+import 'package:signers/src/ledger_flow/ledger_action_view.dart';
 
 void expectVerifyAddressRequest(
   WidgetTester tester, {

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bull_recoverbull/bull_recoverbull.dart' show RecoverBullFeature;
 
-import 'package:bull_recoverbull/src/ui/views/view_vault_key_view.dart';
+import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';

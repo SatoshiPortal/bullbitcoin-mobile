@@ -12,7 +12,7 @@ void main() {
       String read(String path) => File(path).readAsStringSync();
 
       final page = read(
-        'features/label_editor/lib/src/ui/bip329_labels_view.dart',
+        'features/label_editor/lib/src/bip329_labels_view.dart',
       );
       final datasource = read('packages/file_system/lib/src/file_system.dart');
       final fromFile = read(

@@ -1,6 +1,6 @@
 import 'package:file_system/file_system.dart';
 import 'package:go_router/go_router.dart';
-import 'package:label_editor/src/ui/bip329_labels_view.dart';
+import 'package:label_editor/src/bip329_labels_view.dart';
 import 'package:labels/labels.dart';
 
 import 'domain/export_labels_to_file_usecase.dart';

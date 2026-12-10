@@ -2,8 +2,8 @@ import 'package:bull_exchange/src/payin/open_order_details.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_host.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
-import 'package:bull_exchange/src/sell/ui/sell_flow_shell.dart';
-import 'package:bull_exchange/src/sell/ui/sell_router.dart';
+import 'package:bull_exchange/src/sell/sell_flow_shell.dart';
+import 'package:bull_exchange/src/sell/sell_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 

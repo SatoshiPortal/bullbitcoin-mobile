@@ -1,6 +1,6 @@
 import 'package:access/access.dart';
-import 'package:backups/src/ui/views/show_mnemonic_view.dart';
-import 'package:backups/src/ui/views/verify_mnemonic_view.dart';
+import 'package:backups/src/views/show_mnemonic_view.dart';
+import 'package:backups/src/views/verify_mnemonic_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum TestPhysicalBackupFlow { backup, verify }

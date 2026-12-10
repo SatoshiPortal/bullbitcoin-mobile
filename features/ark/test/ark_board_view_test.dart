@@ -12,9 +12,9 @@ import 'package:bull_ark/src/domain/usecases/confirm_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/prepare_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_board_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_board_cubit.dart';
-import 'package:bull_ark/src/ui/ark_board_amount_view.dart';
+import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
-import 'package:bull_ark/src/ui/ark_board_view.dart';
+import 'package:bull_ark/src/views/ark_board_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
     show BitcoinPrice, SupportedCurrency;
 import 'package:bull_ui/pages.dart' show ArkReviewFact;

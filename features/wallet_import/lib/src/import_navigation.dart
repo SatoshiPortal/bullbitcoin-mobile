@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:wallet_import/src/ui/coldcard_instructions.dart';
+import 'package:wallet_import/src/coldcard_instructions.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
 import 'package:signers/signers.dart';
 import 'package:wallet_import/src/domain/watch_only_input.dart';

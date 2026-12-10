@@ -27,11 +27,11 @@ import 'package:bull_recoverbull/src/domain/usecases/save_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
-import 'package:bull_recoverbull/src/ui/views/connecting_view.dart';
-import 'package:bull_recoverbull/src/ui/views/password_input_view.dart';
-import 'package:bull_recoverbull/src/ui/views/server_confirmation_view.dart';
-import 'package:bull_recoverbull/src/ui/views/vault_provider_selection_view.dart';
-import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
+import 'package:bull_recoverbull/src/views/connecting_view.dart';
+import 'package:bull_recoverbull/src/views/password_input_view.dart';
+import 'package:bull_recoverbull/src/views/server_confirmation_view.dart';
+import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
+import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:bull_ui/bull_ui.dart'
     show

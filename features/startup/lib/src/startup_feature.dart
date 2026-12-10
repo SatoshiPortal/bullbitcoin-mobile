@@ -20,7 +20,7 @@ import 'domain/usecases/initialize_required_tor_usecase.dart';
 import 'domain/usecases/prepare_wallet_startup_usecase.dart';
 import 'domain/usecases/restore_missing_default_secret_usecase.dart';
 import 'presentation/bloc/app_startup_bloc.dart';
-import 'ui/app_startup_widget.dart';
+import 'app_startup_widget.dart';
 
 final class StartupFeature {
   final PrepareWalletStartupUsecase _prepareWalletStartup;

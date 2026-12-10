@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
-import 'package:bull_ark/src/ui/ark_payment_view.dart';
+import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

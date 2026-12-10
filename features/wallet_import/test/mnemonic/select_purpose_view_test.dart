@@ -1,6 +1,6 @@
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';
 import 'package:wallet_import/src/presentation/mnemonic/state.dart';
-import 'package:wallet_import/src/ui/mnemonic/select_purpose_view.dart';
+import 'package:wallet_import/src/mnemonic/select_purpose_view.dart';
 import 'package:wallet_import/wallet_import.dart';
 import 'package:primitives/primitives.dart' show ScriptType;
 import 'package:bull_ui/app_theme.dart';

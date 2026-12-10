@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 
 import 'presentation/logs_cubit.dart';
-import 'ui/log_settings_view.dart';
+import 'log_settings_view.dart';
 
 final class LogsRouter {
   static final route = GoRoute(

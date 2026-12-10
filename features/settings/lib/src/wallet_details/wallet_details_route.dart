@@ -15,7 +15,7 @@ import 'domain/discover_wallet_usecase.dart';
 import 'domain/read_wallet_details_usecase.dart';
 import 'presentation/wallet_details_cubit.dart';
 import 'presentation/wallet_discovery_cubit.dart';
-import 'ui/wallet_details_view.dart';
+import 'wallet_details_view.dart';
 
 const walletDetailsRouteName = 'walletDetailsSelectedWallet';
 const walletDetailsRoutePath = 'wallet-details/:walletId';

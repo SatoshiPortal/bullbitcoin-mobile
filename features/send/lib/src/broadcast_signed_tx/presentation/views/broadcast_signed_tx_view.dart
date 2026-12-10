@@ -9,7 +9,7 @@ import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_fa
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/transaction_review_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/router.dart';
-import 'package:send/src/broadcast_signed_tx/ui/transaction_review_view.dart';
+import 'package:send/src/broadcast_signed_tx/transaction_review_view.dart';
 import 'package:send/src/send_localizations.dart';
 import 'package:sync/sync.dart' show BitcoinTx;
 

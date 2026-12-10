@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
-import 'package:bull_ark/src/ui/ark_snapshot_view.dart';
+import 'package:bull_ark/src/views/ark_snapshot_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullLoader, Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';

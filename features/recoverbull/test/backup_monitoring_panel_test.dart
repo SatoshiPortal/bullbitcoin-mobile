@@ -9,8 +9,8 @@ import 'package:bull_recoverbull/src/domain/repositories/attempt_monitoring_repo
 import 'package:bull_recoverbull/src/domain/usecases/acknowledge_backup_alerts_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/watch_backup_monitoring_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/backup_monitoring_cubit.dart';
-import 'package:bull_recoverbull/src/ui/widgets/backup_alarm_overlay.dart';
-import 'package:bull_recoverbull/src/ui/widgets/backup_monitoring_panel.dart';
+import 'package:bull_recoverbull/src/widgets/backup_alarm_overlay.dart';
+import 'package:bull_recoverbull/src/widgets/backup_monitoring_panel.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

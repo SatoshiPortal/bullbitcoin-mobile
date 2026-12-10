@@ -4,7 +4,7 @@ import 'package:wallet_import/src/domain/watch_only/parse_watch_only_input_useca
 import 'package:wallet_import/src/domain/watch_only/read_watch_only_network_usecase.dart';
 import 'package:wallet_import/src/domain/watch_only/watch_only_wallet_entity.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_cubit.dart';
-import 'package:wallet_import/src/ui/watch_only/import_watch_only_view.dart';
+import 'package:wallet_import/src/watch_only/import_watch_only_view.dart';
 import 'package:primitives/primitives.dart' show Ok;
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/app_theme.dart';

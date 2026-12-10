@@ -336,17 +336,26 @@ class _NamedCalls extends RecursiveAstVisitor<void> {
   }
 }
 
-/// Widgets under `ui/`. Route and mount files build the blocs, so they hand
-/// the gate over and are not screens.
+/// View, widget and flow-shell files under `features/bull_exchange/lib/src/`.
+/// Route, mount and non-UI layer files build or drive the blocs, so they hand
+/// the gate over and are not views.
 bool _isScreenFile(String path) {
   final normalized = p.normalize(path);
   final name = p.basename(normalized);
+  final segments = p.split(normalized);
   final wiring =
       RegExp(r'_(router|route|routes|mount)\.dart$').hasMatch(name) ||
       name.startsWith('mount_');
+  const nonUiFolders = {'domain', 'data', 'presentation', 'public', 'session'};
+  final inNonUiFolder = segments.any(nonUiFolders.contains);
+  final isUiFolder = segments.contains('views') || segments.contains('widgets');
+  final isUiFile = RegExp(
+    r'_(view|view_v2|flow_shell|shell|card|tile|editor|dialog|sheet|section|banner|field|button|bar)\.dart$',
+  ).hasMatch(name);
   return p.isWithin(p.join(_exchangeFeatureLib, 'src'), normalized) &&
-      p.split(normalized).contains('ui') &&
-      !wiring;
+      !inNonUiFolder &&
+      !wiring &&
+      (isUiFolder || isUiFile);
 }
 
 List<String> screenWrites(Iterable<File> sources, Set<String> writes) {

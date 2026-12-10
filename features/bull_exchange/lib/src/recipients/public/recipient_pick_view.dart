@@ -1,5 +1,5 @@
 import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.dart';
-import 'package:bull_exchange/src/recipients/ui/views/recipients_view.dart';
+import 'package:bull_exchange/src/recipients/views/recipients_view.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter/widgets.dart';
 

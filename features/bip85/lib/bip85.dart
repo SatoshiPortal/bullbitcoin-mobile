@@ -6,7 +6,7 @@ import 'package:secrets/secrets.dart';
 
 import 'src/domain/manage_bip85_usecase.dart';
 import 'src/presentation/bip85_cubit.dart';
-import 'src/ui/bip85_home_view.dart';
+import 'src/bip85_home_view.dart';
 
 export 'generated/l10n/bip85_localizations.dart' show Bip85Localizations;
 

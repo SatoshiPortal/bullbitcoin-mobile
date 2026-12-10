@@ -1,7 +1,7 @@
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:overview/src/ui/widgets/overview_detail_balance_card.dart';
+import 'package:overview/src/widgets/overview_detail_balance_card.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 

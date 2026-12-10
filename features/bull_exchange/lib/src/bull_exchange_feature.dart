@@ -17,7 +17,7 @@ import 'package:transactions/transactions.dart';
 
 import 'autobuy/autobuy_mount.dart';
 import 'dashboard/exchange_dashboard_route.dart';
-import 'dca/ui/dca_router.dart';
+import 'dca/dca_router.dart';
 import 'exchange_failure_l10n.dart';
 import 'exchange_l10n.dart';
 import 'exchange_payout_destinations.dart';
@@ -39,12 +39,12 @@ import 'limit_orders/limit_orders_management.dart';
 import 'pay/mount_pay.dart';
 import 'payin/exchange_payin_host.dart';
 import 'sell/mount_sell.dart';
-import 'settings/ui/exchange_settings_router.dart';
+import 'settings/exchange_settings_router.dart';
 import 'support_chat/exchange_support_chat_navigation.dart';
-import 'support_chat/ui/exchange_support_chat_router.dart';
-import 'ui/views/exchange_landing_view.dart';
-import 'ui/views/exchange_landing_view_v2.dart';
-import 'withdraw/ui/withdraw_router.dart';
+import 'support_chat/exchange_support_chat_router.dart';
+import 'views/exchange_landing_view.dart';
+import 'views/exchange_landing_view_v2.dart';
+import 'withdraw/withdraw_router.dart';
 
 /// Wallet services and app navigation for Buy, DCA and limit orders.
 typedef ExchangePurchaseServices = ({

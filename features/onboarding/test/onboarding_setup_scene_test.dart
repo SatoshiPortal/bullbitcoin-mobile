@@ -13,8 +13,8 @@ import 'package:onboarding/onboarding.dart';
 import 'package:onboarding/src/domain/onboarding_setup_progress.dart';
 import 'package:onboarding/src/domain/usecases/scan_onboarding_wallet_usecase.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
-import 'package:onboarding/src/ui/views/onboarding_physical_recovery.dart';
-import 'package:onboarding/src/ui/views/onboarding_splash.dart';
+import 'package:onboarding/src/views/onboarding_physical_recovery.dart';
+import 'package:onboarding/src/views/onboarding_splash.dart';
 import 'package:primitives/primitives.dart';
 import 'package:provisioning/provisioning.dart';
 

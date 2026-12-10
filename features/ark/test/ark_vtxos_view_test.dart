@@ -1,5 +1,5 @@
 import 'package:ark/ark.dart';
-import 'package:bull_ark/src/ui/ark_vtxos_view.dart';
+import 'package:bull_ark/src/views/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,

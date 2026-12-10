@@ -16,9 +16,9 @@ import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart'
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
-import 'package:bull_recoverbull/src/ui/views/vault_provider_selection_view.dart';
-import 'package:bull_recoverbull/src/ui/views/vault_selected_view.dart';
-import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
+import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
+import 'package:bull_recoverbull/src/views/vault_selected_view.dart';
+import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:file_system/file_system.dart';
 import 'package:material_ui/material_ui.dart';

@@ -12,9 +12,9 @@ import '../domain/entities/recoverbull_flow.dart';
 import '../domain/recoverbull_environment_port.dart';
 import '../domain/recoverbull_permission_port.dart';
 import '../domain/recoverbull_route_port.dart';
-import '../ui/recoverbull_flow_navigator.dart';
-import '../ui/widgets/backup_alarm_overlay.dart';
-import '../ui/widgets/recoverbull_widgets.dart' show ViewVaultKeyWarningSheet;
+import '../recoverbull_flow_navigator.dart';
+import '../widgets/backup_alarm_overlay.dart';
+import '../widgets/recoverbull_widgets.dart' show ViewVaultKeyWarningSheet;
 import 'recoverbull_runtime.dart';
 
 import '../data/secrets_vault_repository.dart';

@@ -4,7 +4,7 @@ import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
-import 'package:bull_ark/src/ui/ark_payment_view.dart';
+import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
     show BitcoinPrice, SupportedCurrency;
 import 'package:bull_ui/bull_ui.dart'
@@ -26,7 +26,7 @@ import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
 
-import 'package:bull_ark/src/ui/ark_review.dart';
+import 'package:bull_ark/src/ark_review.dart';
 
 import 'ark_operations_test.dart' show account;
 import 'ark_payment_cubit_test.dart' show PaymentRig, paymentQuote, destination;

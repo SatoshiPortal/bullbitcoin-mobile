@@ -12,7 +12,7 @@ import 'package:bull_ui/testing.dart' show testBullExtensions;
 import 'dart:async';
 
 import 'package:swap_feature/src/presentation/swap_settings_cubit.dart';
-import 'package:swap_feature/src/ui/swap_settings_view.dart';
+import 'package:swap_feature/src/views/swap_settings_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

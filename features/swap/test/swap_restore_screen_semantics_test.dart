@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:swap_feature/src/presentation/swap_restore_cubit.dart';
-import 'package:swap_feature/src/ui/swap_restore_view.dart';
+import 'package:swap_feature/src/views/swap_restore_view.dart';
 import 'package:swaps/swaps.dart';
 
 class _RestoreCubit extends Mock implements SwapRestoreCubit {}

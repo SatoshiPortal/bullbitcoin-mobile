@@ -1,8 +1,8 @@
 import 'package:bull_exchange/src/buy/presentation/buy_accelerate_bloc.dart';
 import 'package:bull_exchange/src/buy/presentation/buy_flow_bloc.dart';
-import 'package:bull_exchange/src/buy/ui/buy_accelerate_shell.dart';
-import 'package:bull_exchange/src/buy/ui/buy_flow_shell.dart';
-import 'package:bull_exchange/src/buy/ui/buy_router.dart';
+import 'package:bull_exchange/src/buy/buy_accelerate_shell.dart';
+import 'package:bull_exchange/src/buy/buy_flow_shell.dart';
+import 'package:bull_exchange/src/buy/buy_router.dart';
 import 'package:bull_exchange/src/exchange_payout_wallets.dart';
 import 'package:bull_exchange/src/exchange_purchase_routes.dart';
 import 'package:flutter/widgets.dart';

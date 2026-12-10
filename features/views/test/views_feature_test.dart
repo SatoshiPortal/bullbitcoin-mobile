@@ -10,8 +10,8 @@ import 'package:views/setup.dart';
 import 'package:views/src/domain/views_failure.dart';
 import 'package:views/src/domain/views_port.dart';
 import 'package:views/src/presentation/views_cubit.dart';
-import 'package:views/src/ui/view_switcher.dart';
-import 'package:views/src/ui/views_view.dart';
+import 'package:views/src/view_switcher.dart';
+import 'package:views/src/views_view.dart';
 import 'package:views/views.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

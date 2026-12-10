@@ -1,8 +1,8 @@
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
-import 'package:bull_ark/src/ui/ark_board_amount_view.dart';
-import 'package:bull_ark/src/ui/ark_exit_request_view.dart';
-import 'package:bull_ark/src/ui/ark_payment_view.dart';
-import 'package:bull_ark/src/ui/ark_vtxos_view.dart';
+import 'package:bull_ark/src/views/ark_board_amount_view.dart';
+import 'package:bull_ark/src/views/ark_exit_request_view.dart';
+import 'package:bull_ark/src/views/ark_payment_view.dart';
+import 'package:bull_ark/src/views/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';

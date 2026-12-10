@@ -13,7 +13,7 @@ import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
 import 'package:silent/src/silent.dart';
 import 'package:silent/src/silent_graph.dart';
-import 'package:silent/src/ui/sp_router.dart';
+import 'package:silent/src/sp_router.dart';
 import 'package:silent/src/watchers/sp_electrum_reconnect_watcher.dart';
 import 'package:silent/src/watchers/sp_tip_watcher.dart';
 

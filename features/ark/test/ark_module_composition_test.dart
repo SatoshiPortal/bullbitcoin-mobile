@@ -1,9 +1,9 @@
-import 'package:bull_ark/src/ui/ark_exit_request_view.dart';
-import 'package:bull_ark/src/ui/ark_exit_start_sheet.dart';
+import 'package:bull_ark/src/views/ark_exit_request_view.dart';
+import 'package:bull_ark/src/ark_exit_start_sheet.dart';
 
 import 'ark_exit_request_view_test.dart' as exit_input;
 
-import 'package:bull_ark/src/ui/ark_board_amount_view.dart';
+import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 
 import 'fake_ark_board_funding.dart';
 
@@ -18,14 +18,14 @@ import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
-import 'package:bull_ark/src/ui/ark_account_view.dart';
-import 'package:bull_ark/src/ui/ark_settings_view.dart';
-import 'package:bull_ark/src/ui/ark_payment_view.dart';
-import 'package:bull_ark/src/ui/ark_receive_view.dart';
-import 'package:bull_ark/src/ui/ark_renew_sheet.dart';
-import 'package:bull_ark/src/ui/ark_operation_review_view.dart';
-import 'package:bull_ark/src/ui/ark_snapshot_view.dart';
-import 'package:bull_ark/src/ui/ark_unavailable_view.dart';
+import 'package:bull_ark/src/views/ark_account_view.dart';
+import 'package:bull_ark/src/views/ark_settings_view.dart';
+import 'package:bull_ark/src/views/ark_payment_view.dart';
+import 'package:bull_ark/src/views/ark_receive_view.dart';
+import 'package:bull_ark/src/ark_renew_sheet.dart';
+import 'package:bull_ark/src/views/ark_operation_review_view.dart';
+import 'package:bull_ark/src/views/ark_snapshot_view.dart';
+import 'package:bull_ark/src/views/ark_unavailable_view.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
 import 'package:bull_ui/bull_ui.dart'
     show

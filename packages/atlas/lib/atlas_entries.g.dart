@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'b9dc1da43f99a26bf51ef2646cdcc335509a7ca727f0aa5b112a00fbcb5d5a25';
+    '98aa7559284e457ea697c6ec0840e053ba00542824f42ff0c3cfb01e9eeb4360';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -89,7 +89,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'receiveBitcoin',
     path: '/receive/bitcoin',
-    source: 'features/receive/lib/src/ui/receive_router.dart:183',
+    source: 'features/receive/lib/src/receive_router.dart:183',
     status: 'covered',
   ),
   AtlasEntry(
@@ -99,7 +99,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'receiveLightning',
     path: '/receive/lightning',
-    source: 'features/receive/lib/src/ui/receive_router.dart:215',
+    source: 'features/receive/lib/src/receive_router.dart:215',
     status: 'covered',
   ),
   AtlasEntry(
@@ -109,7 +109,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'lightningAmount',
     path: '/receive/lightning/amount',
-    source: 'features/receive/lib/src/ui/receive_router.dart:248',
+    source: 'features/receive/lib/src/receive_router.dart:248',
     status: 'covered',
   ),
   AtlasEntry(
@@ -119,7 +119,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'lightningQr',
     path: '/receive/lightning/qr',
-    source: 'features/receive/lib/src/ui/receive_router.dart:238',
+    source: 'features/receive/lib/src/receive_router.dart:238',
     status: 'covered',
   ),
   AtlasEntry(
@@ -129,7 +129,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'receiveLiquid',
     path: '/receive/liquid',
-    source: 'features/receive/lib/src/ui/receive_router.dart:262',
+    source: 'features/receive/lib/src/receive_router.dart:262',
     status: 'covered',
   ),
   AtlasEntry(
@@ -169,8 +169,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'consolidation',
     path: '/consolidate/:walletId',
-    source:
-        'features/send/lib/src/consolidation/ui/consolidation_router.dart:21',
+    source: 'features/send/lib/src/consolidation/consolidation_router.dart:21',
     status: 'covered',
   ),
   AtlasEntry(
@@ -190,7 +189,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'send',
     path: '/send',
-    source: 'features/send/lib/src/payment/ui/send_router.dart:24',
+    source: 'features/send/lib/src/payment/send_router.dart:24',
     status: 'covered',
   ),
   AtlasEntry(
@@ -230,7 +229,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'swap',
     path: '/swap',
-    source: 'features/swap/lib/src/ui/swap_router.dart:47',
+    source: 'features/swap/lib/src/swap_router.dart:47',
     status: 'covered',
   ),
   AtlasEntry(
@@ -250,7 +249,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'confirmSwap',
     path: '/swap/confirm',
-    source: 'features/swap/lib/src/ui/swap_router.dart:69',
+    source: 'features/swap/lib/src/swap_router.dart:69',
     status: 'covered',
   ),
   AtlasEntry(
@@ -260,7 +259,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'pendingTransactionDetails',
     path: '/transaction-pending',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:94',
+    source: 'features/transactions/lib/src/transactions_router.dart:94',
     status: 'covered',
     note: 'The app redirects to history without the in-memory broadcast announcement. The frame starts on Details with reviewed facts and can switch to Status while the wallet waits for the transaction.',
   ),
@@ -271,7 +270,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'transactionDetails',
     path: '/transaction/:txId',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:80',
+    source: 'features/transactions/lib/src/transactions_router.dart:80',
     status: 'covered',
     note: 'Frames a completed wallet transaction with Details and payment Status tabs.',
   ),
@@ -282,7 +281,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'orderSwapTransactionDetails',
     path: '/transaction/order-swap/:localId',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:146',
+    source: 'features/transactions/lib/src/transactions_router.dart:146',
     status: 'covered',
     note: 'Frames the shared transaction details page with a completed order swap fixture.',
   ),
@@ -293,7 +292,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'orderTransactionDetails',
     path: '/transaction/order/:orderId',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:159',
+    source: 'features/transactions/lib/src/transactions_router.dart:159',
     status: 'covered',
     note: 'Frames the shared transaction details page with a completed exchange funding order fixture.',
   ),
@@ -304,7 +303,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'payjoinTransactionDetails',
     path: '/transaction/payjoin/:payjoinId',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:135',
+    source: 'features/transactions/lib/src/transactions_router.dart:135',
     status: 'covered',
     note: 'Frames a Payjoin session whose original transaction was broadcast, including the fallback chip on Status.',
   ),
@@ -315,7 +314,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'payjoinTransactionDetailsByTxId',
     path: '/transaction/payjoin/tx/:txId',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:107',
+    source: 'features/transactions/lib/src/transactions_router.dart:107',
     status: 'covered',
     note: 'Frames a completed Payjoin identified by its transaction, with Details and payment Status tabs.',
   ),
@@ -326,7 +325,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'swapTransactionDetails',
     path: '/transaction/swap/:swapId',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:121',
+    source: 'features/transactions/lib/src/transactions_router.dart:121',
     status: 'covered',
   ),
   AtlasEntry(
@@ -336,7 +335,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'transactions',
     path: '/transactions',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:45',
+    source: 'features/transactions/lib/src/transactions_router.dart:45',
     status: 'covered',
   ),
   AtlasEntry(
@@ -346,7 +345,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'exchangeTransactions',
     path: '/transactions/exchange',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:59',
+    source: 'features/transactions/lib/src/transactions_router.dart:59',
     status: 'covered',
   ),
   AtlasEntry(
@@ -356,7 +355,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'exportTransactions',
     path: '/transactions/export',
-    source: 'features/transactions/lib/src/ui/transactions_router.dart:68',
+    source: 'features/transactions/lib/src/transactions_router.dart:68',
     status: 'covered',
   ),
   AtlasEntry(
@@ -366,7 +365,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'coins',
     path: '/coins',
-    source: 'features/coins/lib/src/ui/coins_router.dart:22',
+    source: 'features/coins/lib/src/coins_router.dart:22',
     status: 'covered',
     note: 'The app redirects to wallet home without a wallet in extra; the atlas supplies fixture coins.',
   ),
@@ -439,7 +438,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'map',
     path: '/map',
-    source: 'features/btc_map/lib/src/ui/map_router.dart:11',
+    source: 'features/btc_map/lib/src/map_router.dart:11',
     status: 'covered',
   ),
   AtlasEntry(
@@ -459,7 +458,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spCoins',
     path: '/sp-coins',
-    source: 'features/silent/lib/src/ui/sp_router.dart:138',
+    source: 'features/silent/lib/src/sp_router.dart:138',
     status: 'covered',
   ),
   AtlasEntry(
@@ -469,7 +468,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spHeaderValidation',
     path: '/sp-header-validation',
-    source: 'features/silent/lib/src/ui/sp_router.dart:164',
+    source: 'features/silent/lib/src/sp_router.dart:164',
     status: 'covered',
   ),
   AtlasEntry(
@@ -479,7 +478,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spReceive',
     path: '/sp-receive',
-    source: 'features/silent/lib/src/ui/sp_router.dart:154',
+    source: 'features/silent/lib/src/sp_router.dart:154',
     status: 'covered',
   ),
   AtlasEntry(
@@ -489,7 +488,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spScan',
     path: '/sp-scan',
-    source: 'features/silent/lib/src/ui/sp_router.dart:159',
+    source: 'features/silent/lib/src/sp_router.dart:159',
     status: 'covered',
   ),
   AtlasEntry(
@@ -499,7 +498,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spSettings',
     path: '/sp-settings',
-    source: 'features/silent/lib/src/ui/sp_router.dart:130',
+    source: 'features/silent/lib/src/sp_router.dart:130',
     status: 'covered',
   ),
   AtlasEntry(
@@ -509,7 +508,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spSetup',
     path: '/sp-setup',
-    source: 'features/silent/lib/src/ui/sp_router.dart:91',
+    source: 'features/silent/lib/src/sp_router.dart:91',
     status: 'covered',
   ),
   AtlasEntry(
@@ -519,7 +518,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spTransactionDetails',
     path: '/sp-transaction-details',
-    source: 'features/silent/lib/src/ui/sp_router.dart:143',
+    source: 'features/silent/lib/src/sp_router.dart:143',
     status: 'covered',
   ),
   AtlasEntry(
@@ -529,7 +528,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spWalletDetail',
     path: '/sp-wallet-detail',
-    source: 'features/silent/lib/src/ui/sp_router.dart:120',
+    source: 'features/silent/lib/src/sp_router.dart:120',
     status: 'covered',
   ),
   AtlasEntry(
@@ -550,7 +549,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'electrumSettings',
     path: '/electrum-settings',
-    source: 'features/network/lib/src/electrum_settings/ui/electrum_settings_router.dart:20',
+    source: 'features/network/lib/src/electrum_settings/electrum_settings_router.dart:20',
     status: 'covered',
   ),
   AtlasEntry(
@@ -872,7 +871,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importColdcardMk4',
     path: '/import-coldcard-mk4',
-    source: 'features/wallet_import/lib/src/ui/coldcard_routes.dart:25',
+    source: 'features/wallet_import/lib/src/coldcard_routes.dart:25',
     status: 'covered',
   ),
   AtlasEntry(
@@ -882,7 +881,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importColdcardQ',
     path: '/import-coldcard-q',
-    source: 'features/wallet_import/lib/src/ui/coldcard_routes.dart:17',
+    source: 'features/wallet_import/lib/src/coldcard_routes.dart:17',
     status: 'covered',
   ),
   AtlasEntry(
@@ -892,7 +891,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importJade',
     path: '/import-jade',
-    source: 'features/wallet_import/lib/src/ui/qr_device_routes.dart:10',
+    source: 'features/wallet_import/lib/src/qr_device_routes.dart:10',
     status: 'covered',
   ),
   AtlasEntry(
@@ -902,7 +901,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importKeystone',
     path: '/import-keystone',
-    source: 'features/wallet_import/lib/src/ui/qr_device_routes.dart:10',
+    source: 'features/wallet_import/lib/src/qr_device_routes.dart:10',
     status: 'covered',
   ),
   AtlasEntry(
@@ -912,7 +911,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importKrux',
     path: '/import-krux',
-    source: 'features/wallet_import/lib/src/ui/qr_device_routes.dart:10',
+    source: 'features/wallet_import/lib/src/qr_device_routes.dart:10',
     status: 'covered',
   ),
   AtlasEntry(
@@ -922,8 +921,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importMnemonicHome',
     path: '/import-mnemonic-home',
-    source:
-        'features/wallet_import/lib/src/ui/mnemonic/mnemonic_routes.dart:29',
+    source: 'features/wallet_import/lib/src/mnemonic/mnemonic_routes.dart:29',
     status: 'covered',
   ),
   AtlasEntry(
@@ -933,7 +931,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importPassport',
     path: '/import-passport',
-    source: 'features/wallet_import/lib/src/ui/qr_device_routes.dart:10',
+    source: 'features/wallet_import/lib/src/qr_device_routes.dart:10',
     status: 'covered',
   ),
   AtlasEntry(
@@ -943,7 +941,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importSeedSigner',
     path: '/import-seedsigner',
-    source: 'features/wallet_import/lib/src/ui/qr_device_routes.dart:10',
+    source: 'features/wallet_import/lib/src/qr_device_routes.dart:10',
     status: 'covered',
   ),
   AtlasEntry(
@@ -953,7 +951,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'importSpecter',
     path: '/import-specter',
-    source: 'features/wallet_import/lib/src/ui/qr_device_routes.dart:10',
+    source: 'features/wallet_import/lib/src/qr_device_routes.dart:10',
     status: 'covered',
   ),
   AtlasEntry(
@@ -973,7 +971,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'import',
     path: '/import-watch-only',
-    source: 'features/wallet_import/lib/src/ui/watch_only/watch_only_routes.dart:17',
+    source:
+        'features/wallet_import/lib/src/watch_only/watch_only_routes.dart:17',
     status: 'covered',
   ),
   AtlasEntry(
@@ -983,7 +982,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'scan',
     path: '/import-watch-only-scanner',
-    source: 'features/wallet_import/lib/src/ui/watch_only/watch_only_routes.dart:32',
+    source:
+        'features/wallet_import/lib/src/watch_only/watch_only_routes.dart:32',
     status: 'covered',
   ),
   AtlasEntry(
@@ -993,8 +993,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'selectScriptType',
     path: '/select-script-type',
-    source:
-        'features/wallet_import/lib/src/ui/mnemonic/mnemonic_routes.dart:43',
+    source: 'features/wallet_import/lib/src/mnemonic/mnemonic_routes.dart:43',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1089,7 +1088,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'supportChat',
     path: '/exchange/support-chat',
-    source: 'features/bull_exchange/lib/src/support_chat/ui/exchange_support_chat_router.dart:21',
+    source: 'features/bull_exchange/lib/src/support_chat/exchange_support_chat_router.dart:21',
     status: 'placeholder',
     note: 'The authenticated thread is loaded from Exchange and attaching images needs the platform picker. The signed-out route shows a login gate, not the chat.',
   ),
@@ -1156,7 +1155,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'exchangeAccess',
     path: '/settings/exchange-access',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_access_settings_route.dart:30',
+    source: 'features/bull_exchange/lib/src/settings/exchange_access_settings_route.dart:30',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1166,7 +1165,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'accountInfo',
     path: '/settings/exchange-account-info',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:149',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:149',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1176,7 +1175,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'preferences',
     path: '/settings/exchange-app-settings',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:159',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:159',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1186,7 +1185,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'defaultWallets',
     path: '/settings/exchange-bitcoin-wallets',
-    source: 'features/bull_exchange/lib/src/default_wallets/ui/default_wallets_router.dart:25',
+    source: 'features/bull_exchange/lib/src/default_wallets/default_wallets_router.dart:25',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1196,7 +1195,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'referrals',
     path: '/settings/exchange-referrals',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:144',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:144',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1206,7 +1205,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'security',
     path: '/settings/exchange-security',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:127',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:127',
     status: 'covered',
     note: 'The native security screen is shown; the webview it opens cannot be rendered off-device.',
   ),
@@ -1217,7 +1216,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'home',
     path: '/settings/exchange-settings',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:106',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:106',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1227,7 +1226,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'statistics',
     path: '/settings/exchange-statistics',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:197',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:197',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1237,7 +1236,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'secureFileUpload',
     path: '/settings/secure-file-upload',
-    source: 'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:181',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:181',
     status: 'placeholder',
     note: 'Exchange supplies the authenticated document status. Upload needs the platform file picker and an authenticated document submission.',
   ),
@@ -1248,8 +1247,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'withdraw',
     path: '/withdraw',
-    source:
-        'features/bull_exchange/lib/src/withdraw/ui/withdraw_router.dart:26',
+    source: 'features/bull_exchange/lib/src/withdraw/withdraw_router.dart:26',
     status: 'placeholder',
     note: 'Imperative page stack: the signed-in account supplies fiat balances and payout options; confirmation requires an Exchange withdrawal order.',
   ),
@@ -1353,7 +1351,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     flow: 'shell',
     title: 'Receive flow shell',
     kind: 'shell',
-    source: 'features/receive/lib/src/ui/receive_router.dart:159',
+    source: 'features/receive/lib/src/receive_router.dart:159',
     status: 'placeholder',
     note: 'Hosts /receive/bitcoin, /receive/lightning (with its qr and amount children) and /receive/liquid.',
   ),
@@ -1371,7 +1369,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     flow: 'shell',
     title: 'Silent payments shell',
     kind: 'shell',
-    source: 'features/silent/lib/src/ui/sp_router.dart:109',
+    source: 'features/silent/lib/src/sp_router.dart:109',
     status: 'placeholder',
     note: 'Hosts /sp-setup and the seven /sp-* session routes.',
   ),
@@ -1380,8 +1378,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     flow: 'shell',
     title: 'Mnemonic import shell',
     kind: 'shell',
-    source:
-        'features/wallet_import/lib/src/ui/mnemonic/mnemonic_routes.dart:23',
+    source: 'features/wallet_import/lib/src/mnemonic/mnemonic_routes.dart:23',
     status: 'placeholder',
     note: 'Hosts /import-mnemonic-home and /select-script-type.',
   ),
@@ -1390,7 +1387,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     flow: 'shell',
     title: 'Watch-only import shell',
     kind: 'shell',
-    source: 'features/wallet_import/lib/src/ui/watch_only/watch_only_routes.dart:14',
+    source:
+        'features/wallet_import/lib/src/watch_only/watch_only_routes.dart:14',
     status: 'placeholder',
     note: 'Hosts /import-watch-only and /import-watch-only-scanner.',
   ),

@@ -165,7 +165,7 @@ void main() {
     );
     expect(
       find.text(
-        'features/bull_exchange/lib/src/settings/ui/exchange_settings_router.dart:181',
+        'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:181',
       ),
       findsOneWidget,
     );

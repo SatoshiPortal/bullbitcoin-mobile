@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:swap_feature/src/presentation/swap_rescue_cubit.dart';
-import 'package:swap_feature/src/ui/swap_rescue_details_view.dart';
+import 'package:swap_feature/src/views/swap_rescue_details_view.dart';
 import 'package:swaps/swaps.dart';
 
 class _RescueCubit extends Mock implements SwapRescueCubit {}

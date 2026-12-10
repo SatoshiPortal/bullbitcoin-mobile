@@ -5,7 +5,7 @@ import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
-import 'package:bull_ark/src/ui/ark_account_view.dart';
+import 'package:bull_ark/src/views/ark_account_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,

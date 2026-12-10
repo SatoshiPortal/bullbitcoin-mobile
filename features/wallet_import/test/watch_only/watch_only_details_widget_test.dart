@@ -2,7 +2,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:wallet_import/src/domain/watch_only/watch_only_wallet_entity.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_cubit.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_state.dart';
-import 'package:wallet_import/src/ui/watch_only/watch_only_details_widget.dart';
+import 'package:wallet_import/src/watch_only/watch_only_details_widget.dart';
 import 'package:signers/signers.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:wallet_import/wallet_import.dart' show ImportLocalizations;

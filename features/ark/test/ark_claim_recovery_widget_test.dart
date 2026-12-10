@@ -8,7 +8,7 @@ import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/usecases/review_ark_claim_recovery_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/rebroadcast_ark_claim_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_claim_recovery_cubit.dart';
-import 'package:bull_ark/src/ui/ark_claim_recovery_view.dart';
+import 'package:bull_ark/src/views/ark_claim_recovery_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullDetailsTable, BullDetailsTableItem;

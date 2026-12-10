@@ -1,7 +1,7 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/generated/l10n/ark_localizations.dart';
-import 'package:bull_ark/src/ui/ark_connection_details.dart';
-import 'package:bull_ark/src/ui/ark_information_view.dart';
+import 'package:bull_ark/src/ark_connection_details.dart';
+import 'package:bull_ark/src/views/ark_information_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show

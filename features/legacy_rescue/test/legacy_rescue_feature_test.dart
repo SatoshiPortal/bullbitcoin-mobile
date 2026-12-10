@@ -9,7 +9,7 @@ import 'package:legacy_rescue/src/domain/legacy_rescue_presence.dart';
 import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/legacy_rescue_feature.dart';
 import 'package:legacy_rescue/src/testing/legacy_rescue_fixture.dart';
-import 'package:legacy_rescue/src/ui/views/legacy_rescue_view.dart';
+import 'package:legacy_rescue/src/legacy_rescue_view.dart';
 
 /// The pre-startup admission: only a store this build classified as normal may
 /// reach the ordinary startup, and nothing ambiguous is ever read as fresh.

@@ -6,7 +6,7 @@ import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/create_ark_receive_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/request_ark_receive_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
-import 'package:bull_ark/src/ui/ark_receive_view.dart';
+import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBorderedTile, BullButton, BullQrCode;
 import 'package:bull_ui/pages.dart' show ArkReviewFact;

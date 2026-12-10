@@ -4,7 +4,7 @@ import 'package:legacy_storage/coordination.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:startup/generated/l10n/startup_localizations.dart';
 import 'package:startup/startup.dart';
-import 'package:startup/src/ui/views/setup_progress_view.dart';
+import 'package:startup/src/views/setup_progress_view.dart';
 
 void main() {
   test('migration completes only when an owner starts or is skipped', () {

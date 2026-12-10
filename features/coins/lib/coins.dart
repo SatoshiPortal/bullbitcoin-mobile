@@ -5,15 +5,15 @@ import 'package:primitives/primitives.dart';
 
 import 'src/domain/coins_failure.dart';
 import 'src/domain/wallet_utxo.dart';
-import 'src/ui/coins_router.dart';
+import 'src/coins_router.dart';
 
 export 'src/domain/coins_failure.dart';
 export 'src/domain/wallet_utxo.dart';
-export 'src/ui/widgets/coin_selection_sheet.dart'
+export 'src/widgets/coin_selection_sheet.dart'
     show CoinSelectionEntry, CoinSelectionLabels, CoinSelectionSheet;
-export 'src/ui/widgets/coins_entry_binding.dart'
+export 'src/widgets/coins_entry_binding.dart'
     show CoinsEntry, CoinsEntrySubtitle;
-export 'src/ui/widgets/wallet_coin_selection.dart' show walletCoinSelection;
+export 'src/widgets/wallet_coin_selection.dart' show walletCoinSelection;
 
 typedef CoinSummary = ({int count, BigInt frozenSat});
 

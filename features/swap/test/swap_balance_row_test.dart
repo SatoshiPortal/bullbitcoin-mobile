@@ -9,7 +9,7 @@ import 'package:secrets/testing.dart';
 import 'package:swap_feature/src/domain/entities/swap_wallet.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:swap_feature/src/swap_l10n.dart';
-import 'package:swap_feature/src/ui/widgets/swap_balance_row.dart';
+import 'package:swap_feature/src/widgets/swap_balance_row.dart';
 
 class _MockTransferBloc extends Mock implements TransferBloc {}
 

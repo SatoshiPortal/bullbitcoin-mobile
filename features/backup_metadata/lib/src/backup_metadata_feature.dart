@@ -27,8 +27,8 @@ import 'domain/usecases/get_backup_summary_usecase.dart';
 import 'domain/usecases/run_backup_usecase.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
 import 'presentation/backup_metadata_settings_cubit.dart';
-import 'ui/backup_metadata_flow.dart';
-import 'ui/backup_metadata_summary.dart';
+import 'backup_metadata_flow.dart';
+import 'backup_metadata_summary.dart';
 
 /// Runs a backup in the foreground when the user has turned the feature on.
 ///

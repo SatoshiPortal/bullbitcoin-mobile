@@ -1,5 +1,5 @@
 import 'package:address_view/address_view.dart' show AddressViewer;
-import 'package:bull_exchange/src/payin/ui/quote_review_view.dart';
+import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/steps.dart';

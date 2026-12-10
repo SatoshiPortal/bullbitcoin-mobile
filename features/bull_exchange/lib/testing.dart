@@ -14,35 +14,35 @@ export 'src/default_wallets/presentation/default_wallets_bloc.dart'
 export 'src/default_wallets/presentation/default_wallets_machine.dart';
 export 'src/pay/presentation/pay_flow.dart';
 export 'src/pay/presentation/pay_flow_bloc.dart';
-export 'src/pay/ui/pay_flow_shell.dart' show payPagesFor;
+export 'src/pay/pay_flow_shell.dart' show payPagesFor;
 export 'src/payin/exchange_payin_ui.dart' show ExchangePayinUi;
-export 'src/payin/ui/payin_source_view.dart' show PayinSourceView;
+export 'src/payin/views/payin_source_view.dart' show PayinSourceView;
 export 'src/sell/presentation/sell_flow.dart';
 export 'src/sell/presentation/sell_flow_bloc.dart';
-export 'src/sell/ui/sell_flow_shell.dart' show sellPagesFor;
-export 'src/ui/views/exchange_landing_view.dart' show ExchangeLandingView;
+export 'src/sell/sell_flow_shell.dart' show sellPagesFor;
+export 'src/views/exchange_landing_view.dart' show ExchangeLandingView;
 export 'src/auth/exchange_auth_host.dart' show exchangeAuthHost;
 export 'src/auth/exchange_auth_view.dart' show ExchangeAuthView;
 export 'src/auth/exchange_exit_on_back.dart' show ExchangeExitOnBack;
 export 'src/dashboard/exchange_home_view.dart' show ExchangeHomeView;
 export 'src/dashboard/announcement_banner.dart' show AnnouncementBanner;
-export 'src/settings/ui/widgets/exchange_account_sheets.dart'
+export 'src/settings/widgets/exchange_account_sheets.dart'
     show ExchangeAccountSheets;
 export 'src/session/exchange_bloc.dart' show ExchangeBloc;
 export 'src/session/exchange_event.dart';
 export 'src/session/exchange_machine.dart' show transitionExchange;
 export 'src/session/exchange_state.dart';
-export 'src/settings/ui/views/exchange_settings_view.dart'
+export 'src/settings/views/exchange_settings_view.dart'
     show ExchangeSettingsView;
-export 'src/settings/ui/views/security_navigation.dart'
+export 'src/settings/views/security_navigation.dart'
     show allowsSecurityNavigation;
-export 'src/settings/ui/widgets/not_logged_in_bottom_sheet.dart'
+export 'src/settings/widgets/not_logged_in_bottom_sheet.dart'
     show NotLoggedInBottomSheet;
 
 export 'src/exchange_payout_wallets.dart' show ExchangePayoutWallets;
 
 export 'src/limit_orders/domain/entities/limit_order_amount_limits.dart';
-export 'src/ui/exchange_route_guard.dart';
+export 'src/exchange_route_guard.dart';
 export 'src/support_chat/presentation/support_unread_bloc.dart'
     show SupportUnreadBloc;
 export 'src/support_chat/presentation/support_unread_machine.dart'

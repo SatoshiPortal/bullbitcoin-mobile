@@ -21,11 +21,11 @@ import 'package:wallet_import/src/domain/watch_only/read_watch_only_network_usec
 import 'package:wallet_import/src/import_navigation.dart';
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_cubit.dart';
-import 'package:wallet_import/src/ui/coldcard_routes.dart';
-import 'package:wallet_import/src/ui/import_wallet_view.dart';
-import 'package:wallet_import/src/ui/mnemonic/mnemonic_routes.dart';
-import 'package:wallet_import/src/ui/qr_device_routes.dart';
-import 'package:wallet_import/src/ui/watch_only/watch_only_routes.dart';
+import 'package:wallet_import/src/coldcard_routes.dart';
+import 'package:wallet_import/src/views/import_wallet_view.dart';
+import 'package:wallet_import/src/mnemonic/mnemonic_routes.dart';
+import 'package:wallet_import/src/qr_device_routes.dart';
+import 'package:wallet_import/src/watch_only/watch_only_routes.dart';
 
 class ImportFeature {
   final List<RouteBase> routes;
