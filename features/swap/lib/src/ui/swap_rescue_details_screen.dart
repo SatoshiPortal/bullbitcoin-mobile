@@ -35,7 +35,7 @@ class SwapRescueDetailsScreen extends StatelessWidget {
         final cubit = context.read<SwapRescueCubit>();
         final needsWarning = state.lockupCheck != RescueAmountCheck.ok;
         final short = state.lockupCheck == RescueAmountCheck.short;
-        return SwapRescueView(
+        return SwapRescuePage(
           title: copy.swapRescueTitle,
           onBack: () => context.pop(),
           details: [

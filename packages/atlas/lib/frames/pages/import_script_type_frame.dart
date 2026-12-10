@@ -27,7 +27,7 @@ class _ScriptTypeFixtureState extends State<_ScriptTypeFixture> {
   var _selected = 0;
 
   @override
-  Widget build(BuildContext context) => ImportScriptTypeView(
+  Widget build(BuildContext context) => ImportScriptTypePage(
     title: 'Import Mnemonic',
     description: 'All three wallet types are syncing and their balance and transactions will appear soon. You can wait until sync completes or proceed to import if you are sure which wallet type you wish to import.',
     retryLabel: 'Retry',

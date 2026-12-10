@@ -57,7 +57,7 @@ class _InternalTransferPageState extends State<InternalTransferPage> {
     },
     builder: (context, arkState) {
       final ark = arkState.context;
-      if (_legacy || (ark == null && !arkState.busy)) return const SwapPage();
+      if (_legacy || (ark == null && !arkState.busy)) return const SwapView();
       if (ark == null) {
         return const BullScaffold(body: Center(child: BullShimmerLine()));
       }

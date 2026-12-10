@@ -203,7 +203,7 @@ class AccelerateFeePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fee = quote.fee;
-    return ExchangeAccelerateView(
+    return ExchangeAcceleratePage(
       confirmExpressWithdrawal: context.loc.buyConfirmExpressWithdrawal,
       networkFeeExplanation: context.loc.buyNetworkFeeExplanation,
       networkFees: context.loc.buyNetworkFees,

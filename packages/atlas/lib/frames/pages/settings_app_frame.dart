@@ -30,7 +30,7 @@ class _AppSettingsFixtureState extends State<_AppSettingsFixture> {
   bool fiat = false;
 
   @override
-  Widget build(BuildContext context) => SettingsListView(
+  Widget build(BuildContext context) => SettingsListPage(
     title: 'App Settings',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
     rows: [

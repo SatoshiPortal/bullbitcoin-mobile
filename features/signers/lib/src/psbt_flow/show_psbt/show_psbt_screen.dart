@@ -55,7 +55,7 @@ class ShowPsbtScreen extends StatelessWidget {
       }
     }
 
-    return ShowPsbtView(
+    return ShowPsbtPage(
       data: ShowPsbtData(
         title: loc.psbtFlowSignTransaction,
         doneLabel: loc.psbtFlowDone,

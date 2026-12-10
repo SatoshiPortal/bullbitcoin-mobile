@@ -9,7 +9,7 @@ import '../settings_menu.dart';
 ///
 /// Resolves the menu and its labels from the current context, filters the rows
 /// that belong on the home screen and renders the presentational
-/// [SettingsHubView]. The service-health stream stays here, so an update
+/// [SettingsHubPage]. The service-health stream stays here, so an update
 /// repaints one glyph instead of the whole menu.
 class AllSettingsScreen extends StatefulWidget {
   final Stream<SettingsServiceHealth> Function() watchServiceHealth;
@@ -37,7 +37,7 @@ class _AllSettingsScreenState extends State<AllSettingsScreen> {
     final labels = widget.labelsOf(context);
     final appVersion = menu.appVersion;
 
-    return SettingsHubView(
+    return SettingsHubPage(
       title: labels.title,
       searchHint: labels.searchHint,
       onSearch: () => widget.openSearch(context),

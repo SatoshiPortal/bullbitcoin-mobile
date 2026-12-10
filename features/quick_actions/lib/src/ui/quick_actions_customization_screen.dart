@@ -113,7 +113,7 @@ class _QuickActionsCustomizationScreenState
   Widget build(BuildContext context) {
     final l10n = QuickActionsLocalizations.of(context);
     final current = draft;
-    return QuickActionsSettingsView(
+    return QuickActionsSettingsPage(
       title: l10n.title,
       loadingLabel: l10n.loading,
       savingLabel: l10n.saving,
@@ -133,7 +133,7 @@ class _QuickActionsCustomizationScreenState
       available: widget.cubit.state.available,
       moreOrder: widget.cubit.state.surface.moreOrder,
     );
-    return QuickActionsEditorView(
+    return QuickActionsEditor(
       hint: _dragHint(l10n),
       primaryTitle: _onScreen(l10n),
       moreTitle: l10n.inMore,

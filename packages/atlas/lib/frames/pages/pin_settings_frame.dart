@@ -82,7 +82,7 @@ class _PinSettingsFixtureState extends State<_PinSettingsFixture> {
   Widget build(BuildContext context) {
     final step = _step;
     if (step == null) {
-      return PinSettingsView(
+      return PinSettingsPage(
         title: 'Security PIN',
         heading: 'Manage your security PIN',
         description: _description,
@@ -103,7 +103,7 @@ class _PinSettingsFixtureState extends State<_PinSettingsFixture> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && !choosing) setState(_resetEntry);
       },
-      child: PinEntryView(
+      child: PinEntryPage(
         key: ValueKey(step),
         step: step,
         title: 'Authentication',

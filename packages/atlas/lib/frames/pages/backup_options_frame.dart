@@ -18,7 +18,7 @@ class BackupOptionsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => BackupOptionsView(
+    builder: (context) => BackupOptionsPage(
       title: 'Backup your wallet',
       importanceWarning:
           'Without a backup, you will eventually lose access to your money. '

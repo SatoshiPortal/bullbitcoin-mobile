@@ -12,7 +12,7 @@ class ToolsViewsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ViewsView(
+    builder: (context) => ViewsPage(
       copy: (
         title: 'Views',
         backLabel: MaterialLocalizations.of(context).backButtonTooltip,

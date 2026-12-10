@@ -104,7 +104,7 @@ class ExchangeAccessSettingsScreen extends StatelessWidget {
         final access = state.access;
         final busy = state is AccessSettingsWorking;
         final view = _viewOf(access);
-        return ExchangeAccessView(
+        return ExchangeAccessPage(
           settingsTitle: context.loc.exchangeAccessSettingsTitle,
           settingsLabel: context.loc.exchangeAccessSettingsLabel,
           settingsOnHint: context.loc.exchangeAccessSettingsOnHint,

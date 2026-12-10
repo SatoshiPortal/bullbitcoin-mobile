@@ -28,7 +28,7 @@ class _SettingsFixtureState extends State<_SettingsFixture> {
   bool _monitoring = true;
 
   @override
-  Widget build(BuildContext context) => RecoverBullSettingsView(
+  Widget build(BuildContext context) => RecoverBullSettingsPage(
     data: RecoverBullSettingsData(
       url: _url,
       canEdit: true,

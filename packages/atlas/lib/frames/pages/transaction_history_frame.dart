@@ -73,7 +73,7 @@ class _TransactionHistoryFixtureState
         isReady: true,
       ),
       writeUnit: (_) async => false,
-      child: TransactionHistoryView(
+      child: TransactionHistoryPage(
         title: 'Transactions',
         exportLabel: 'Export CSV',
         loadingMessage: 'Loading transactions…',

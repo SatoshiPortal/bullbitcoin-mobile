@@ -13,7 +13,7 @@ class OnboardingPhysicalRecoveryFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => OnboardingPhysicalRecoveryView(
+    builder: (context) => OnboardingPhysicalRecoveryPage(
       title: 'Recover Wallet',
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'start-onboarding'),

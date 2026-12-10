@@ -14,7 +14,7 @@ class SignersShowPsbtFrame extends StatelessWidget {
     entry: entry,
     builder: (context) {
       void back() => AtlasLink.back(context, fallbackEntryId: 'home-wallet');
-      return ShowPsbtView(
+      return ShowPsbtPage(
         data: const ShowPsbtData(
           title: 'Sign transaction',
           doneLabel: "I'm done",

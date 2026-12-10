@@ -116,7 +116,7 @@ class SignersBitBoxFrame extends StatelessWidget {
         Icons.error,
       ),
     };
-    return BitBoxActionView(
+    return BitBoxActionPage(
       copy: SignerActionCopy(title: title, headline: headline, detail: detail),
       icon: icon,
       address: fixture.phase == SignerFixturePhase.verifyAddress

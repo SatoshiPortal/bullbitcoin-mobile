@@ -162,7 +162,7 @@ void main() {
     );
     await tester.tap(action);
     await tester.pumpAndSettle();
-    expect(find.byType(ReceiveFeesView), findsOneWidget);
+    expect(find.byType(ReceiveFeesSection), findsOneWidget);
     final copy = find.byWidgetPredicate(
       (widget) => widget is BullFieldAction && widget.label == 'Copy',
     );
@@ -187,7 +187,7 @@ void main() {
     expect(identifier.maxLines, 1);
     expect(identifier.overflow, TextOverflow.ellipsis);
     final sheetValues = find.descendant(
-      of: find.byType(ReceiveFeesView),
+      of: find.byType(ReceiveFeesSection),
       matching: find.byType(BullAmount),
     );
     for (final element in sheetValues.evaluate()) {
@@ -197,6 +197,6 @@ void main() {
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.byType(ReceiveFeesView), findsNothing);
+    expect(find.byType(ReceiveFeesSection), findsNothing);
   });
 }

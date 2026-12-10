@@ -46,7 +46,7 @@ class BackupSettingsScreen extends StatelessWidget {
           final encryptedTested = state.isDefaultEncryptedBackupTested;
           final historical = state.isDefaultEncryptedBackupHistorical;
           final openAutomatic = onOpenAutomaticBackup;
-          return BackupSettingsView(
+          return BackupSettingsPage(
             title: copy.settingsBackupTitle,
             moneySection: copy.backupSettingsMoneySection,
             dataSection: copy.backupSettingsDataSection,

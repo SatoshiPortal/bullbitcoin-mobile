@@ -56,7 +56,7 @@ class _ArkClaimRecoveryScreenState extends State<ArkClaimRecoveryScreen> {
       ArkClaimRecoveryFailed(:final lastReview) => lastReview,
       _ => null,
     };
-    return ArkClaimRecoveryView(
+    return ArkClaimRecoveryPage(
       data: ArkClaimRecoveryData(
         rows: [
           if (selection != null) ...[

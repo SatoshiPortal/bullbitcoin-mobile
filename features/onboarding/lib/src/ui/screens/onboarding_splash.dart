@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 /// The splash route.
 ///
 /// Resolves the onboarding state and the callbacks it triggers, and renders the
-/// presentational [OnboardingSplashView].
+/// presentational [OnboardingSplashPage].
 class OnboardingSplash extends StatelessWidget {
   const OnboardingSplash({
     super.key,
@@ -45,7 +45,7 @@ class OnboardingSplash extends StatelessWidget {
         !loading &&
         context.select((OnboardingBloc bloc) => bloc.state.loadingCreate);
 
-    return OnboardingSplashView(
+    return OnboardingSplashPage(
       loading: loading,
       creating: creating,
       provisioning: provisioning,

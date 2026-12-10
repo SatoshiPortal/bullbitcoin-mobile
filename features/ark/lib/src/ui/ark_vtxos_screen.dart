@@ -266,7 +266,7 @@ class _ArkVtxosScreenState extends State<ArkVtxosScreen> {
       _VtxoKind.locked => l10n.vtxosLockedNote,
       _VtxoKind.other => null,
     };
-    return ArkVtxoDetailsView(
+    return ArkVtxoDetailsPage(
       data: ArkVtxoDetailsData(
         amount: formatArkObservedSats(context, vtxo.amount),
         headline: headline,
@@ -386,7 +386,7 @@ class _ArkVtxosScreenState extends State<ArkVtxosScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _closeDetails();
       },
-      child: ArkVtxosView(
+      child: ArkVtxosPage(
         data: ArkVtxosData(
           warning: _warnings(l10n, snapshot),
           emptyLabel: shown.isEmpty && _observed(snapshot)

@@ -41,7 +41,7 @@ class _PendingFixtureState extends State<_PendingFixture> {
         onDetails: () => setState(() => _showingStatus = false),
       ),
       views: _showingStatus
-          ? TransactionPaymentStatusView(
+          ? TransactionPaymentStatus(
               data: TransactionPaymentStatusData(
                 network: .bitcoin,
                 direction: .outgoing,
@@ -61,7 +61,7 @@ class _PendingFixtureState extends State<_PendingFixture> {
   }
 
   Widget _details(BuildContext context, VoidCallback close) =>
-      PendingTransactionView(
+      PendingTransactionPage(
         data: const PendingTransactionData(title: 'Transaction details'),
         onClose: close,
         status: BullText(

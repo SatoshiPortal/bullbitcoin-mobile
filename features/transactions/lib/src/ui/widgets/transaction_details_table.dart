@@ -185,7 +185,7 @@ class TransactionDetailsTable extends StatelessWidget {
     final recoveredNetworkFee = context.select(
       (TransactionDetailsCubit cubit) => cubit.state.recoveredNetworkFeeSat,
     );
-    return TransactionDetailsTableView(
+    return TransactionDetailsRows(
       rows: [
         if (txId != null)
           TransactionDetailsRow(

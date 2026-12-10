@@ -28,7 +28,7 @@ class _ReplaceByFeeFixtureState extends State<_ReplaceByFeeFixture> {
   bool _fastest = false;
 
   @override
-  Widget build(BuildContext context) => ReplaceByFeeView(
+  Widget build(BuildContext context) => ReplaceByFeePage(
     title: 'Replace-by-fee',
     doneLabel: 'Done',
     backLabel: 'Back',

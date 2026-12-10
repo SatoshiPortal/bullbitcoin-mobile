@@ -42,7 +42,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
   int _filter = 0;
   String _amount = '';
   String _destination = '';
-  ArkPaymentViewStep _paymentStep = ArkPaymentViewStep.address;
+  ArkPaymentPageStep _paymentStep = ArkPaymentPageStep.address;
 
   @override
   void dispose() {
@@ -66,7 +66,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     'ark-receive' => _receive(),
     'ark-review' => _review(),
     'ark-vtxos' => _vtxos(),
-    'ark-claim-recovery' || 'ark-unavailable' => ArkUnavailableView(
+    'ark-claim-recovery' || 'ark-unavailable' => ArkUnavailablePage(
       data: const ArkUnavailableData(
         title: 'Ark',
         message: 'This Ark action is unavailable in this build.',
@@ -76,7 +76,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     _ => throw StateError('No Ark fixture for ${widget.id}'),
   };
 
-  Widget _settings() => ArkSettingsView(
+  Widget _settings() => ArkSettingsPage(
     data: ArkSettingsData(enabled: _enabled, busy: false, failure: null),
     copy: const ArkSettingsCopy(
       title: 'Ark',
@@ -103,7 +103,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onExits: () => _open('ark-exits'),
   );
 
-  Widget _account() => ArkAccountView(
+  Widget _account() => ArkAccountPage(
     data: const ArkAccountData(
       enabled: true,
       hasSnapshot: true,
@@ -121,7 +121,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
       unavailable: 'Ark is unavailable. Try again.',
       tryAgain: 'Try again',
     ),
-    activity: ArkActivityView(
+    activity: ArkActivityPage(
       data: const ArkActivityData(
         groups: [
           ArkActivityGroupData(
@@ -147,7 +147,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
       ),
       onOpen: (_) => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (context) => ArkMovementDetailsView(
+          builder: (context) => ArkMovementDetailsPage(
             data: const ArkMovementDetailsData(
               incoming: true,
               failed: false,
@@ -185,7 +185,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
   );
 
   Widget _board() => _boardReview
-      ? ArkBoardView(
+      ? ArkBoardPage(
           data: ArkBoardData(
             title: 'Board to Ark',
             busy: false,
@@ -205,7 +205,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
           onBack: () => setState(() => _boardReview = false),
           onConfirm: _demo,
         )
-      : ArkBoardAmountView(
+      : ArkBoardAmountPage(
           data: ArkBoardAmountData(
             available: '250,000 sats',
             amount: _amount,
@@ -237,7 +237,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
 
   Widget _exitRequest() {
     final hasSelection = !_selectedOnly || _selected;
-    return ArkExitRequestView(
+    return ArkExitRequestPage(
       data: ArkExitRequestData(
         claim: false,
         ready: hasSelection,
@@ -304,7 +304,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     );
   }
 
-  Widget _exits() => ArkExitsView(
+  Widget _exits() => ArkExitsPage(
     data: const ArkExitsData(
       online: true,
       empty: false,
@@ -384,7 +384,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onDetails: (_) => setState(() => _exitDetails = true),
   );
 
-  Widget _info() => ArkInformationView(
+  Widget _info() => ArkInformationPage(
     data: const ArkInformationData(
       sections: [
         ArkInformationSectionData(
@@ -460,7 +460,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onBack: _back,
   );
 
-  Widget _pay() => ArkPaymentView(
+  Widget _pay() => ArkPaymentPage(
     data: ArkPaymentData(
       step: _paymentStep,
       editable: true,
@@ -507,13 +507,13 @@ class _ArkFixtureState extends State<_ArkFixture> {
     ],
     onBack: () {
       switch (_paymentStep) {
-        case ArkPaymentViewStep.address:
+        case ArkPaymentPageStep.address:
           _back();
-        case ArkPaymentViewStep.amount:
-          setState(() => _paymentStep = ArkPaymentViewStep.address);
-        case ArkPaymentViewStep.review:
-          setState(() => _paymentStep = ArkPaymentViewStep.amount);
-        case ArkPaymentViewStep.submitting:
+        case ArkPaymentPageStep.amount:
+          setState(() => _paymentStep = ArkPaymentPageStep.address);
+        case ArkPaymentPageStep.review:
+          setState(() => _paymentStep = ArkPaymentPageStep.amount);
+        case ArkPaymentPageStep.submitting:
           _back();
       }
     },
@@ -523,20 +523,20 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onAddress: (value) => setState(() => _destination = value),
     onAmount: (value) => setState(() => _amount = value),
     onContinue: switch (_paymentStep) {
-      ArkPaymentViewStep.address =>
+      ArkPaymentPageStep.address =>
         _destination.isEmpty
             ? null
-            : () => setState(() => _paymentStep = ArkPaymentViewStep.amount),
-      ArkPaymentViewStep.amount =>
+            : () => setState(() => _paymentStep = ArkPaymentPageStep.amount),
+      ArkPaymentPageStep.amount =>
         _amount.isEmpty
             ? null
-            : () => setState(() => _paymentStep = ArkPaymentViewStep.review),
-      ArkPaymentViewStep.review => _demo,
-      ArkPaymentViewStep.submitting => null,
+            : () => setState(() => _paymentStep = ArkPaymentPageStep.review),
+      ArkPaymentPageStep.review => _demo,
+      ArkPaymentPageStep.submitting => null,
     },
   );
 
-  Widget _receive() => ArkReceiveView(
+  Widget _receive() => ArkReceivePage(
     data: ArkReceiveData(
       lightning: _lightning,
       loading: false,
@@ -571,7 +571,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onGenerate: _amount.isEmpty ? null : () => setState(() => _invoice = true),
   );
 
-  Widget _review() => ArkOperationReviewView(
+  Widget _review() => ArkOperationReviewPage(
     data: const ArkOperationReviewData(
       loading: false,
       unavailable: false,
@@ -596,7 +596,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onConfirm: _demo,
   );
 
-  Widget _vtxos() => ArkVtxosView(
+  Widget _vtxos() => ArkVtxosPage(
     data: ArkVtxosData(
       warning: null,
       emptyLabel: null,
@@ -637,7 +637,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
       vtxos: 'VTXOs',
     ),
     details: _vtxoDetails
-        ? ArkVtxoDetailsView(
+        ? ArkVtxoDetailsPage(
             data: const ArkVtxoDetailsData(
               amount: _balance,
               headline: 'Expires in ~2 days',

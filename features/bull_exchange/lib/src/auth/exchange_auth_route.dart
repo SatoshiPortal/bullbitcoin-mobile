@@ -113,7 +113,7 @@ class _AuthAccessGate extends StatelessWidget {
       if (ExchangeAvailability.canAuthenticate(access)) {
         return child;
       }
-      return ExchangeAuthView.unavailable(
+      return ExchangeAuthPage.unavailable(
         title: context.loc.exchangeAccessSettingsTitle,
         message: context.loc.exchangeTradingUnavailable,
         retryLabel: context.loc.exchangeTradingRetry,

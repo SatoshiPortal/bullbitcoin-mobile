@@ -103,7 +103,7 @@ class PriceChartWidget extends StatelessWidget {
                 rates.length - 1,
               );
           // The header reads the selected point; slider semantics also reads its neighbors.
-          return PriceHistoryView.chartContent(
+          return PriceHistoryPage.chartContent(
             points: [
               for (var i = 0; i < rates.length; i++)
                 (

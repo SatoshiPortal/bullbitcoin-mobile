@@ -266,7 +266,7 @@ class _ArkExitRequestScreenState extends State<ArkExitRequestScreen> {
     final quote = _estimated;
     final claimFee = quote?.claimFee;
     final estimateState = _estimate?.state;
-    return ArkExitRequestView(
+    return ArkExitRequestPage(
       data: ArkExitRequestData(
         claim: claim,
         ready: ready,

@@ -12,7 +12,7 @@ class ExchangeAuthFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeAuthView.unavailable(
+    builder: (context) => ExchangeAuthPage.unavailable(
       title: 'BULL Exchange',
       message: 'Trading is unavailable.',
       retryLabel: 'Retry',

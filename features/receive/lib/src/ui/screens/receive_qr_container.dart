@@ -51,7 +51,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
     );
     final failure = state.failure;
 
-    return ReceiveQrView(
+    return ReceiveQrPage(
       isLightning: lightning,
       qrPayload: state.displayQrData,
       enlargeLabel: loc.receiveEnlargeQr,
@@ -192,7 +192,7 @@ Future<void> _showEnlargedQr(
   barrierColor: context.bull.scrim.withValues(alpha: 0.88),
   builder: (_) => BlocBuilder<ReceiveBloc, ReceiveState>(
     bloc: bloc,
-    builder: (context, state) => ReceiveEnlargedQrView(
+    builder: (context, state) => ReceiveEnlargedQrPage(
       data: state.displayQrData,
       caption: state.isLightning
           ? '${context.loc.receiveLightningInvoice} · ${FormatAmount.sats(state.lightningAmountSat ?? state.confirmedAmountSat ?? 0)}'
@@ -217,7 +217,7 @@ class ReceiveFeesContainer extends StatelessWidget {
         state.orderSwap?.order?.orderNumber.toString() ?? swap?.id;
     ReceiveFeeData row(String label, int sats) =>
         (label: label, amount: _amount(state, sats));
-    return ReceiveFeesView(
+    return ReceiveFeesSection(
       title: loc.receiveFees,
       onClose: () => Navigator.of(context).pop(),
       pending: total == null,

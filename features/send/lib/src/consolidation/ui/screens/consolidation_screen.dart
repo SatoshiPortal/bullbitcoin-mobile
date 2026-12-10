@@ -16,15 +16,15 @@ class ConsolidationScreen extends StatelessWidget {
     return BlocBuilder<ConsolidationCubit, ConsolidationState>(
       builder: (context, state) {
         final status = switch (state.status) {
-          ConsolidationStatus.idle => ConsolidationViewStatus.review,
-          ConsolidationStatus.failed => ConsolidationViewStatus.failed,
+          ConsolidationStatus.idle => ConsolidationPageStatus.review,
+          ConsolidationStatus.failed => ConsolidationPageStatus.failed,
           ConsolidationStatus.broadcasting =>
-            ConsolidationViewStatus.broadcasting,
-          ConsolidationStatus.success => ConsolidationViewStatus.success,
+            ConsolidationPageStatus.broadcasting,
+          ConsolidationStatus.success => ConsolidationPageStatus.success,
         };
         final reviewing =
-            status == ConsolidationViewStatus.review ||
-            status == ConsolidationViewStatus.failed;
+            status == ConsolidationPageStatus.review ||
+            status == ConsolidationPageStatus.failed;
         final balanceSat = reviewing
             ? selectBalanceSat(context, state.walletId)
             : null;
@@ -32,7 +32,7 @@ class ConsolidationScreen extends StatelessWidget {
         final cubit = context.read<ConsolidationCubit>();
         final loc = context.loc;
 
-        return ConsolidationView(
+        return ConsolidationPage(
           copy: (
             title: loc.consolidationScreenTitle,
             description: loc.consolidationScreenDescription,

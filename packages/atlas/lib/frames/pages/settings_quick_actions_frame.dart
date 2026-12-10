@@ -106,7 +106,7 @@ class _SettingsQuickActionsFixtureState
   @override
   Widget build(BuildContext context) {
     final surface = widget.exchange ? 'Exchange' : 'Home';
-    return QuickActionsSettingsView(
+    return QuickActionsSettingsPage(
       title: 'Quick actions',
       loadingLabel: 'Loading',
       savingLabel: 'Saving…',
@@ -114,7 +114,7 @@ class _SettingsQuickActionsFixtureState
       saving: false,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       onReset: () => setState(() => home = _actions.take(3).toList()),
-      editor: QuickActionsEditorView(
+      editor: QuickActionsEditor(
         hint:
             'Touch and hold an action to move it. $surface holds up to 3 actions.',
         primaryTitle: 'On $surface',

@@ -22,7 +22,7 @@ class ConfirmPinCodeScreen extends StatelessWidget {
         if (didPop) return;
         backHandler();
       },
-      child: PinEntryView(
+      child: PinEntryPage(
         step: PinEntryStep.confirm,
         title: loc.pinCodeAuthentication,
         prompt: loc.pinCodeConfirmTitle,

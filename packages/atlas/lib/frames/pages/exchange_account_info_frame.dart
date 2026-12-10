@@ -12,7 +12,7 @@ class ExchangeAccountInfoFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeAccountInfoView(
+    builder: (context) => ExchangeAccountInfoPage(
       title: 'Account information',
       retryLabel: 'Retry',
       copyLabel: 'Copy',

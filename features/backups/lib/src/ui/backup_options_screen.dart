@@ -7,7 +7,7 @@ import '../backups_copy.dart';
 
 /// The backup options route.
 ///
-/// Maps the resolved [BackupsCopy] onto the presentational [BackupOptionsView]
+/// Maps the resolved [BackupsCopy] onto the presentational [BackupOptionsPage]
 /// and keeps the destinations: the encrypted vault opens the recovery flow and
 /// the physical backup is the host's callback.
 class BackupOptionsScreen extends StatelessWidget {
@@ -28,7 +28,7 @@ class BackupOptionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BackupOptionsView(
+    return BackupOptionsPage(
       title: verify ? copy.testTitle : copy.backupTitle,
       importanceWarning: copy.importanceWarning,
       encrypted: BackupOptionData(

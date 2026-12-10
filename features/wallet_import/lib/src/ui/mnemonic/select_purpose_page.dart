@@ -1,5 +1,5 @@
 import 'package:bull_ui/pages.dart'
-    show ImportScriptTypeData, ImportScriptTypeView;
+    show ImportScriptTypeData, ImportScriptTypePage;
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +27,7 @@ class SelectScriptTypePage extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<ImportMnemonicCubit>();
           final loc = context.loc;
-          return ImportScriptTypeView(
+          return ImportScriptTypePage(
             title: loc.importMnemonicSelectScriptType,
             description: loc.importMnemonicSyncMessage,
             retryLabel: loc.retry,

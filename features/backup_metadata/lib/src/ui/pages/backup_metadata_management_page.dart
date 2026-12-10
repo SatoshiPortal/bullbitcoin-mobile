@@ -8,7 +8,7 @@ import '../../../generated/l10n/backup_metadata_localizations.dart';
 import '../backup_metadata_format.dart';
 
 /// The backup as it stands: its state and the actions that change it.
-class BackupMetadataManagementPage extends StatelessWidget {
+class BackupMetadataManagementView extends StatelessWidget {
   final BackupMetadataManagementState state;
   final BackupDestination destination;
 
@@ -33,7 +33,7 @@ class BackupMetadataManagementPage extends StatelessWidget {
   final VoidCallback onRestore;
   final VoidCallback onTurnOff;
 
-  const BackupMetadataManagementPage({
+  const BackupMetadataManagementView({
     super.key,
     required this.state,
     required this.destination,
@@ -58,7 +58,7 @@ class BackupMetadataManagementPage extends StatelessWidget {
     final place = backupPlaceLabel(l10n, destination, accountName);
     final when = lastVerified ?? l10n.factNone;
     final account = accountName?.trim();
-    return BackupMetadataManagementView(
+    return BackupMetadataManagementPage(
       data: BackupMetadataManagementData(
         title: l10n.metadataBackupBar,
         state: state,

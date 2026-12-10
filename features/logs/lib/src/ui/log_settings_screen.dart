@@ -21,7 +21,7 @@ final class _LogSettingsView extends StatelessWidget {
   const _LogSettingsView();
 
   @override
-  Widget build(BuildContext context) => LogSettingsView(
+  Widget build(BuildContext context) => LogSettingsPage(
     title: LogsLocalizations.of(context).logSettingsLogsTitle,
     progress: BlocSelector<LogsCubit, LogsState, bool>(
       selector: (state) => state.status == LogsStatus.loading,

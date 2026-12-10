@@ -30,10 +30,10 @@ class _SpSetupFixtureState extends State<_SpSetupFixture> {
   var _history = 0;
 
   @override
-  Widget build(BuildContext context) => SpSetupView(
+  Widget build(BuildContext context) => SpSetupPage(
     title: 'Create Silent Payments Wallet',
     isBusy: false,
-    form: SpBackendFormView(
+    form: SpBackendFormSection(
       networkField: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

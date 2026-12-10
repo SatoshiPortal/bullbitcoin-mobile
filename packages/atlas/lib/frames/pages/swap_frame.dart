@@ -25,7 +25,7 @@ class _SwapFixtureState extends State<_SwapFixture> {
   String _amount = '125000';
 
   @override
-  Widget build(BuildContext context) => SwapView(
+  Widget build(BuildContext context) => SwapPage(
     title: 'Swap',
     doneLabel: 'Done',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),

@@ -12,12 +12,12 @@ class ExchangeDefaultWalletsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeDefaultWalletsView(
+    builder: (context) => ExchangeDefaultWalletsPage(
       title: 'Default Bitcoin Wallets',
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
 
-      editor: const ExchangeDefaultWalletsEditorView(
+      editor: const ExchangeDefaultWalletsEditor(
         description:
             'Set default wallet addresses for automatic Bitcoin withdrawals.',
         bitcoin: _DemoWalletField(

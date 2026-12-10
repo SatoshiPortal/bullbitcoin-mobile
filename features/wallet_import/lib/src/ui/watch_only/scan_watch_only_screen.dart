@@ -1,5 +1,5 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ScanWatchOnlyView;
+import 'package:bull_ui/pages.dart' show ScanWatchOnlyPage;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
@@ -28,7 +28,7 @@ class _ScanWatchOnlyScreenState extends State<ScanWatchOnlyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScanWatchOnlyView(
+    return ScanWatchOnlyPage(
       closeIcon: CupertinoIcons.xmark_circle,
       scanner: QrScannerWidget(
         scanDelay: widget.signerDevice?.supportedQrType == QrType.urqr

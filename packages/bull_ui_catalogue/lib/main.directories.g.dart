@@ -835,7 +835,7 @@ final directories = <_widgetbook.WidgetbookNode>[
     name: 'overview',
     children: [
       _widgetbook.WidgetbookComponent(
-        name: 'WalletHomeView',
+        name: 'WalletHomePage',
         useCases: [
           _widgetbook.WidgetbookUseCase(
             name: 'Wallet home',

@@ -42,7 +42,7 @@ class WalletHomeFrame extends StatelessWidget {
             ),
           ],
         ),
-        body: WalletHomeView(
+        body: WalletHomePage(
           waitForRefresh: () async {},
           onRefresh: () async {},
           headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,

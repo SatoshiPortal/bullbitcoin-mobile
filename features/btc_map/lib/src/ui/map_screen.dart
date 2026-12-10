@@ -35,7 +35,7 @@ class _MapScreenState extends State<MapScreen> {
         actionLabel: context.btcMapLoc.retry,
         onAction: () => context.read<MapCubit>().refresh(),
       ),
-      builder: (context, state) => MerchantMapView(
+      builder: (context, state) => MerchantMapPage(
         title: context.btcMapLoc.merchantMapTitle,
         onBack: () => context.pop(),
         map: BullMapView(

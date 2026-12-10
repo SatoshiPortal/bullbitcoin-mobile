@@ -62,7 +62,7 @@ class _ExportTransactionsScreenState extends State<ExportTransactionsScreen> {
       final end = _endDate;
       final format = MaterialLocalizations.of(context).formatShortDate;
       final loading = state.maybeMap(loading: (_) => true, orElse: () => false);
-      return ExportTransactionsView(
+      return ExportTransactionsPage(
         title: loc.transactionHistoryTitle,
         description: loc.exportTransactionsDescription,
         anyDateLabel: loc.exportTransactionsAnyDate,

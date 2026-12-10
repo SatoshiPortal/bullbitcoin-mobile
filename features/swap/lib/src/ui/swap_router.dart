@@ -100,7 +100,7 @@ class SwapRouter {
                   ),
                 );
               },
-              child: const SwapConfirmPage(),
+              child: const SwapConfirmView(),
             ),
           );
         },

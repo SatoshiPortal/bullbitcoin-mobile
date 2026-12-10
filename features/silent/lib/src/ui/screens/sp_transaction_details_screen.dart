@@ -25,7 +25,7 @@ class SpTransactionDetailsScreen extends StatelessWidget {
         status == SpPaymentStatus.confirmedUnverified ||
         status == SpPaymentStatus.verifyFailed;
     final amount = FormatAmount.sats(payment.amountSat.value.toInt());
-    return SpTransactionView(
+    return SpTransactionPage(
       title: loc.silentTransactionTitle,
       isIncoming: payment.direction == SpPaymentDirection.receive,
       onClose: () => context.pop(),

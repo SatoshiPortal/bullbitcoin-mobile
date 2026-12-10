@@ -134,7 +134,7 @@ class _ArkAccountScreenState extends State<ArkAccountScreen> {
             enabled: widget.enabled,
             l10n: l10n,
           );
-    return ArkAccountView(
+    return ArkAccountPage(
       data: ArkAccountData(
         enabled: widget.enabled,
         hasSnapshot: snapshot != null,

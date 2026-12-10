@@ -10,7 +10,7 @@ class ArkUnavailableScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
-    return ArkUnavailableView(
+    return ArkUnavailablePage(
       data: ArkUnavailableData(
         title: l10n.title,
         message: l10n.nativeUnavailable,

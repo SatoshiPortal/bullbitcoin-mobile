@@ -28,7 +28,7 @@ class _SwapSettingsFixtureState extends State<_SwapSettingsFixture> {
   bool _tested = false;
 
   @override
-  Widget build(BuildContext context) => SwapSettingsView(
+  Widget build(BuildContext context) => SwapSettingsPage(
     title: 'Swaps',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
     fallbackLabel: 'Fallback swap provider',

@@ -21,7 +21,7 @@ final class ViewsScreen extends StatelessWidget {
     return BlocBuilder<ViewsCubit, ViewsState>(
       builder: (context, state) {
         final cubit = context.read<ViewsCubit>();
-        return ViewsView(
+        return ViewsPage(
           copy: (
             title: l10n.viewsTitle,
             backLabel: MaterialLocalizations.of(context).backButtonTooltip,

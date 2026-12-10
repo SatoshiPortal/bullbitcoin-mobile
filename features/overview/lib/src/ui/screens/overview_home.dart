@@ -109,7 +109,7 @@ class _OverviewHomeState extends State<OverviewHome> {
   }
 
   @override
-  Widget build(BuildContext context) => WalletHomeView(
+  Widget build(BuildContext context) => WalletHomePage(
     empty: widget.empty,
     isRefreshing: widget.isRefreshing,
     waitForRefresh: widget.waitForRefresh,

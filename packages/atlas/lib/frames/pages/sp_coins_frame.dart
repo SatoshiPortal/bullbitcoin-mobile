@@ -15,7 +15,7 @@ class SpCoinsFrame extends StatelessWidget {
     entry: entry,
     builder: (context) {
       final accent = context.bull.success;
-      return SpCoinsView(
+      return SpCoinsPage(
         title: 'Coins',
         emptyLabel: 'No coins yet',
         coins: [

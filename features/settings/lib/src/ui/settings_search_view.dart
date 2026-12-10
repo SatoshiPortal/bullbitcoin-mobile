@@ -15,7 +15,7 @@ class SettingsSearchView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => SettingsSearchPageView(
+  Widget build(BuildContext context) => SettingsSearchPage(
     hint: labels.searchHint,
     startTyping: labels.searchStartTyping,
     noResults: labels.searchNoResults,

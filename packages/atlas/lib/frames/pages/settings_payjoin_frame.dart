@@ -38,7 +38,7 @@ class _PayjoinFixtureState extends State<_PayjoinFixture> {
   );
 
   @override
-  Widget build(BuildContext context) => PayjoinSettingsView(
+  Widget build(BuildContext context) => PayjoinSettingsPage(
     title: 'Payjoin',
     usersTitle: 'With other users',
     exchangeTitle: 'With the Bull Bitcoin exchange',

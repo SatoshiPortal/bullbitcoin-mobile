@@ -13,7 +13,7 @@ class BackupSettingsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => BackupSettingsView(
+    builder: (context) => BackupSettingsPage(
       title: 'Backup',
       moneySection: 'Money backup',
       dataSection: 'Data backup',

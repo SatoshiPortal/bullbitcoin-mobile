@@ -44,7 +44,7 @@ import 'package:bull_ui/bull_ui.dart'
         Gap;
 import 'package:go_router/go_router.dart';
 
-/// The transaction, as a payment status ([TransactionPaymentStatusView]) or as its
+/// The transaction, as a payment status ([TransactionPaymentStatus]) or as its
 /// details, switched by a fixed Status | Details bar at the bottom.
 ///
 /// A transaction with no payment animation shows its details alone. The
@@ -449,7 +449,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) closeScreen();
           },
-          child: TransactionDetailsPageView(
+          child: TransactionDetailsPage(
             showingStatus: view == TransactionDetailsView.status,
             switcher: switcher,
             onClose: onClose,
@@ -468,14 +468,14 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                   ),
             statusBottom: waiting ? retry : payjoinRecoveryBottom,
             details: awaitingInitialStatus
-                ? TransactionDetailsWaitingView(
+                ? TransactionDetailsWaitingPage(
                     title: context.loc.transactionDetailTitle,
                     onClose: onClose,
                     showLoader: !knownOrder,
                   )
                 // A reviewed send can show its details before it has an ID.
                 : waiting && pending != null
-                ? PendingTransactionView(
+                ? PendingTransactionPage(
                     data: PendingTransactionData(
                       title: context.loc.transactionDetailTitle,
                       waitExpiredMessage: expired ? waitingMessage : null,
@@ -495,7 +495,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                     ),
                   )
                 : waiting
-                ? TransactionDetailsWaitingView(
+                ? TransactionDetailsWaitingPage(
                     title: context.loc.transactionDetailTitle,
                     onClose: onClose,
                     waitingMessage: waitingMessage,

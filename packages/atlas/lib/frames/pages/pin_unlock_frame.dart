@@ -53,7 +53,7 @@ class _UnlockFixtureState extends State<_UnlockFixture> {
   }
 
   @override
-  Widget build(BuildContext context) => PinUnlockView(
+  Widget build(BuildContext context) => PinUnlockPage(
     title: 'Authentication',
     prompt: _prompt,
     pinField: BullPinDots(

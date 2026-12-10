@@ -42,7 +42,7 @@ class _AutoSwapSettingsScreenState extends State<AutoSwapSettingsScreen> {
     final state = context.watch<AutoSwapSettingsCubit>().state;
     final cubit = context.read<AutoSwapSettingsCubit>();
     final copy = context.swapCopyForLocale;
-    return AutoSwapSettingsView(
+    return AutoSwapSettingsPage(
       title: copy.autoswapSettingsTitle,
       doneLabel: copy.doneButton,
       loading: state.loading,

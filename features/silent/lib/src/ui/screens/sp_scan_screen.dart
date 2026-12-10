@@ -31,9 +31,9 @@ class SpScanScreen extends StatelessWidget {
       final current = state.scanCurrent ?? state.scanFrom;
       final target = state.scanTo;
       final phase = state.scanPhase;
-      return SpScanView(
+      return SpScanPage(
         title: title,
-        content: SpScanProgressView(
+        content: SpScanProgressSection(
           phase: phase == null
               ? null
               : loc.silentScanStep(
@@ -61,9 +61,9 @@ class SpScanScreen extends StatelessWidget {
       );
     }
     if (state.error case final error?) {
-      return SpScanView(
+      return SpScanPage(
         title: title,
-        content: SpScanStatusView(
+        content: SpScanStatusSection(
           kind: SpScanStatusKind.error,
           title: error.toTranslated(context),
           actionLabel: loc.retry,
@@ -76,9 +76,9 @@ class SpScanScreen extends StatelessWidget {
     // A lagging server still needs attention, even if the cursor says the
     // wallet is caught up. The synced message already includes auto-scan status.
     if (state.isCaughtUp && !state.isBlindbitBehind) {
-      return SpScanView(
+      return SpScanPage(
         title: title,
-        content: SpScanStatusView(
+        content: SpScanStatusSection(
           kind: SpScanStatusKind.caughtUp,
           title: state.isAutoScanEnabled
               ? loc.silentScanSyncedAutoOn
@@ -100,7 +100,7 @@ class SpScanScreen extends StatelessWidget {
     final tip = state.chainTip;
     final gap = (last != null && tip != null && tip > last) ? tip - last : 0;
     final lag = state.blindbitLag;
-    return SpScanView(
+    return SpScanPage(
       title: title,
       autoScan: (
         isEnabled: state.isAutoScanEnabled,
@@ -112,7 +112,7 @@ class SpScanScreen extends StatelessWidget {
           ? SpBlindbitBehindCard(blocksBehind: lag.blocksBehind)
           : null,
       content: state.hasScannedBefore || state.hasPendingScan
-          ? SpScanStatusView(
+          ? SpScanStatusSection(
               kind: SpScanStatusKind.resume,
               title: state.hasPendingScan
                   ? loc.silentScanResumeInterrupted
@@ -166,7 +166,7 @@ class _FirstScanViewState extends State<_FirstScanView> {
         }
         final tip = snapshot.data;
         if (tip != null && tip >= min) return _chooser(context, min, tip);
-        return SpScanStatusView(
+        return SpScanStatusSection(
           kind: SpScanStatusKind.error,
           title: context.silentLoc.silentScanTipUnavailable,
           actionLabel: context.silentLoc.retry,
@@ -185,7 +185,7 @@ class _FirstScanViewState extends State<_FirstScanView> {
 
   Widget _chooser(BuildContext context, int min, int tip) {
     final loc = context.silentLoc;
-    return SpScanStartView(
+    return SpScanStartSection(
       minBirthday: min,
       tip: tip,
       ticks: scanStartTicks(

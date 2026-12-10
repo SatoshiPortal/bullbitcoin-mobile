@@ -200,7 +200,7 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
   }) {
     final l10n = arkLocalizationsOf(context);
     final p = reviewed.preparation;
-    return ArkBoardView(
+    return ArkBoardPage(
       data: ArkBoardData(
         title: l10n.boardToArk,
         busy: busy,
@@ -417,7 +417,7 @@ class _ArkBoardScreenState extends State<ArkBoardScreen> {
       case (ArkBoardPending(), final ArkBoardEditing editing):
         return _amount(owner, editing, busy: true);
       case (ArkBoardBusy() || ArkBoardPending(), _):
-        return ArkBoardView(
+        return ArkBoardPage(
           data: ArkBoardData(
             title: arkLocalizationsOf(context).boardToArk,
             busy: false,

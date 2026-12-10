@@ -37,7 +37,7 @@ class SpSetupScreen extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<SpSetupCubit>();
         final loc = context.silentLoc;
-        return SpSetupView(
+        return SpSetupPage(
           title: loc.silentSetupTitle,
           isBusy: state.isCreating || state.isFetchingDefaults,
           form: SpBackendConfigForm<SpSetupState>(

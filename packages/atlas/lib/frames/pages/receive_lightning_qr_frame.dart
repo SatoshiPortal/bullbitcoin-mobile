@@ -67,7 +67,7 @@ class _LightningQrFixture extends StatelessWidget {
           context: context,
           child: Builder(
             builder: (context) => _showAmounts(
-              ReceiveFeesView(
+              ReceiveFeesSection(
                 title: 'Fees',
                 onClose: () => Navigator.of(context).pop(),
                 pending: false,

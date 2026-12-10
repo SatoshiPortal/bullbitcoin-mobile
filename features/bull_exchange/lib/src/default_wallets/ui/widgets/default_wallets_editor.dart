@@ -146,7 +146,7 @@ class _EditorContent extends StatelessWidget {
 
   Widget _ready(BuildContext context, WalletsReady ready) {
     final builder = footerBuilder;
-    return ExchangeDefaultWalletsEditorView(
+    return ExchangeDefaultWalletsEditor(
       padding: padding ?? _defaultPadding,
       description: (showDescription ?? true)
           ? context.loc.exchangeBitcoinWalletsDescription

@@ -12,7 +12,7 @@ class SettingsSearchFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SettingsSearchPageView(
+    builder: (context) => SettingsSearchPage(
       hint: 'Search settings',
       startTyping: 'Start typing to see results.',
       noResults: 'No settings found.',

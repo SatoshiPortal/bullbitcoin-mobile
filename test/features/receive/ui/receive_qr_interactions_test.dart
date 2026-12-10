@@ -80,7 +80,7 @@ void main() {
         );
         await tester.tap(find.bySemanticsLabel('Enlarge the QR code'));
         await tester.pumpAndSettle();
-        final modal = find.byType(ReceiveEnlargedQrView);
+        final modal = find.byType(ReceiveEnlargedQrPage);
         final modalQr = find.descendant(
           of: modal,
           matching: find.byType(BullQrCode),
@@ -161,7 +161,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Enlarge the QR code'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 299));
-    final modal = find.byType(ReceiveEnlargedQrView);
+    final modal = find.byType(ReceiveEnlargedQrPage);
     final modalQr = find.descendant(
       of: modal,
       matching: find.byType(BullQrCode),
@@ -211,7 +211,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(ReceiveEnlargedQrView), findsOneWidget);
+    expect(find.byType(ReceiveEnlargedQrPage), findsOneWidget);
   });
 
   testWidgets(

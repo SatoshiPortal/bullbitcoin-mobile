@@ -174,7 +174,7 @@ class _ArkBoardAmountScreenState extends State<ArkBoardAmountScreen> {
         amount != null &&
         !insufficient &&
         !belowMinimum;
-    return ArkBoardAmountView(
+    return ArkBoardAmountPage(
       data: ArkBoardAmountData(
         available: formatArkObservedSats(context, available),
         amount: raw,

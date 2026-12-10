@@ -14,7 +14,7 @@ class SpTransactionFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SpTransactionView(
+    builder: (context) => SpTransactionPage(
       title: 'Transaction',
       isIncoming: true,
       isVerificationFailed: false,

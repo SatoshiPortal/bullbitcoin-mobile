@@ -52,7 +52,7 @@ class _ReplaceByFeeHomePageState extends State<ReplaceByFeeHomePage> {
         final selected = state.newFeeRate;
         final fastest = state.fastestFeeRate;
 
-        return ReplaceByFeeView(
+        return ReplaceByFeePage(
           title: loc.replaceByFeeScreenTitle,
           doneLabel: loc.doneButton,
           originalTitle: loc.replaceByFeeOriginalTransactionTitle,

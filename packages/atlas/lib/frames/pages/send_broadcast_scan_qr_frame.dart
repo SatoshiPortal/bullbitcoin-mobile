@@ -19,7 +19,7 @@ class _QrFixture extends StatelessWidget {
   const _QrFixture();
 
   @override
-  Widget build(BuildContext context) => BroadcastScanQrView(
+  Widget build(BuildContext context) => BroadcastScanQrPage(
     scanner: ColoredBox(
       color: context.bull.scrim,
       child: Center(

@@ -171,7 +171,7 @@ class _ArkOperationReviewScreenState extends State<ArkOperationReviewScreen> {
         reviewed != null &&
         _payment(owner) &&
         reviewed.quote.kind == ArkOperationKind.payment;
-    return ArkOperationReviewView(
+    return ArkOperationReviewPage(
       data: ArkOperationReviewData(
         loading:
             state is ArkOperationLoading || state is ArkOperationSubmitting,

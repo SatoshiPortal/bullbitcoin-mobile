@@ -61,7 +61,7 @@ class Bip329LabelsPage extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<Bip329LabelsCubit>();
           final copy = context.labelLoc;
-          return LabelsView(
+          return LabelsPage(
             title: copy.bip329LabelsTitle,
             heading: copy.bip329LabelsHeading,
             description: copy.bip329LabelsDescription,

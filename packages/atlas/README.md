@@ -217,7 +217,7 @@ A frame is one builder in a map plus the widget it builds:
 1. Write the widget under `packages/atlas/lib/frames/<flow>/`. A frame that
    needs an app feature goes there and is attached on the desktop tier only; a
    `bull_ui` page goes under `lib/frames/pages/` and both tiers attach it. Either way it must build from fixtures alone: no `GetIt` locator, no
-   bootstrap, no network. `wallet_home_frame.dart` renders `WalletHomeView`
+   bootstrap, no network. `wallet_home_frame.dart` renders `WalletHomePage`
    from resolved fixture data without an Overview controller or fiat quotes.
 2. Register it by manifest id in
    `packages/atlas/lib/frames/pages/atlas_pages.dart` (a `bull_ui` page) or

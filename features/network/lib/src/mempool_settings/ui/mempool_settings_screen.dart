@@ -35,7 +35,7 @@ class _MempoolSettingsScreenState extends State<MempoolSettingsScreen> {
           cubit.state.isDeletingServer,
     );
 
-    return NetworkSettingsView(
+    return NetworkSettingsPage(
       title: context.loc.mempoolSettingsTitle,
       refreshLabel: context.loc.networkRefreshServers,
       onRefresh: isBusy ? null : cubit.refresh,

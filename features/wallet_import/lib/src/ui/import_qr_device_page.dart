@@ -1,5 +1,5 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ImportHardwareView;
+import 'package:bull_ui/pages.dart' show ImportHardwarePage;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:wallet_import/src/import_navigation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +23,7 @@ class ImportQrDevicePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ImportHardwareView(
+    return ImportHardwarePage(
       title: context.loc.importQrDeviceTitle(deviceName),
       description: context.loc.importQrDeviceScanPrompt(deviceName),
       illustration: illustration,

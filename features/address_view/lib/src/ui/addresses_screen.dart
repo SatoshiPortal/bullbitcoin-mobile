@@ -78,7 +78,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
           final failure = showChangeAddresses
               ? state.changeAddressesFailure
               : state.receiveAddressesFailure;
-          return AddressesView(
+          return AddressesPage(
             title: context.loc.addressViewAddressesTitle,
             receiveLabel: context.loc.addressViewReceiveType,
             changeLabel: context.loc.addressViewChangeType,

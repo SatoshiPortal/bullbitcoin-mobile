@@ -20,12 +20,12 @@ String _destinationDescription(
 };
 
 /// What the backup is, with the two ways in: create one or restore one.
-class BackupMetadataIntroPage extends StatelessWidget {
+class BackupMetadataIntroView extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onCreate;
   final VoidCallback onRestore;
 
-  const BackupMetadataIntroPage({
+  const BackupMetadataIntroView({
     super.key,
     required this.onBack,
     required this.onCreate,
@@ -35,7 +35,7 @@ class BackupMetadataIntroPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
-    return BackupMetadataIntroView(
+    return BackupMetadataIntroPage(
       data: BackupMetadataIntroData(
         title: l10n.metadataBackupBar,
         whatIsSaved: l10n.whatIsSaved,

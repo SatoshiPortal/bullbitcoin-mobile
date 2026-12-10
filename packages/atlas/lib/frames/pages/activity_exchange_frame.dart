@@ -65,7 +65,7 @@ class _ExchangeFixtureState extends State<_ExchangeFixture> {
             onTap: () {},
           ),
     ];
-    return TransactionHistoryView(
+    return TransactionHistoryPage(
       title: 'Transactions',
       exportLabel: 'Export CSV',
       loadingMessage: 'Loading transactions…',

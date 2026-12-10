@@ -36,18 +36,18 @@ class _ReceiveBitcoinFrameState extends State<ReceiveBitcoinFrame> {
         copiedMessage: 'Copied to clipboard',
       );
 
-      return ReceiveScaffoldView(
+      return ReceiveScaffoldPage(
         title: 'Receive',
         onBack: () => context.go('/wallet'),
         loading: false,
-        networkSelection: ReceiveNetworkView(
+        networkSelection: ReceiveNetworkPage(
           labels: const {'Bitcoin', 'Lightning'},
           selectedLabel: 'Bitcoin',
           onSelected: (label) {
             if (label == 'Lightning') context.go('/receive/lightning');
           },
         ),
-        child: ReceiveQrView(
+        child: ReceiveQrPage(
           isLightning: false,
           qrPayload: _address,
           enlargeLabel: 'Enlarge the QR code',
@@ -71,7 +71,7 @@ class _ReceiveBitcoinFrameState extends State<ReceiveBitcoinFrame> {
             fullscreen: true,
             padding: EdgeInsets.zero,
             barrierColor: context.bull.scrim.withValues(alpha: 0.88),
-            builder: (context) => ReceiveEnlargedQrView(
+            builder: (context) => ReceiveEnlargedQrPage(
               data: _address,
               caption: 'Bitcoin wallet · bc1qar0s…mdq',
               closeLabel: 'Close',

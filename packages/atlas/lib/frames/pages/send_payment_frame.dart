@@ -19,7 +19,7 @@ class SendPaymentFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return AtlasNavigableFrame(
       entry: entry,
-      builder: (context) => PaymentReviewView(
+      builder: (context) => PaymentReviewPage(
         title: 'Send',
         stepLabels: const ['Recipient', 'Amount', 'Confirm'],
         stepSemanticLabel: (index, label) => '${index + 1}: $label',

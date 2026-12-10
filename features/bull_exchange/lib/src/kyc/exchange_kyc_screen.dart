@@ -202,13 +202,13 @@ class _ExchangeKycScreenState extends State<ExchangeKycScreen> {
   @override
   Widget build(BuildContext context) {
     return switch ((_isLoadingConfiguration, _configurationFailure)) {
-      (true, _) => const ExchangeKycView.loading(),
-      (false, final failure?) => ExchangeKycView.failure(
+      (true, _) => const ExchangeKycPage.loading(),
+      (false, final failure?) => ExchangeKycPage.failure(
         message: widget.host.failureMessage(context, failure),
         onClose: context.pop,
         onRetry: _retry,
       ),
-      (false, null) => ExchangeKycView.ready(
+      (false, null) => ExchangeKycPage.ready(
         body: WebViewWidget(controller: _controller),
       ),
     };

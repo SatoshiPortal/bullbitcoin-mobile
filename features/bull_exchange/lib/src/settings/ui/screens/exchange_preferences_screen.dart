@@ -39,7 +39,7 @@ class _ExchangePreferencesScreenState extends State<ExchangePreferencesScreen> {
         );
         widget.refreshSession(context);
       },
-      child: ExchangeAppSettingsView(
+      child: ExchangeAppSettingsPage(
         settingsAppSettingsTitle: context.loc.settingsAppSettingsTitle,
         preferredLanguageLabel:
             context.loc.exchangeAppSettingsPreferredLanguageLabel,

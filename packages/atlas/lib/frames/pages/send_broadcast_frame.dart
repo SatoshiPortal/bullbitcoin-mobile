@@ -20,7 +20,7 @@ class _BroadcastFixture extends StatelessWidget {
   const _BroadcastFixture();
 
   @override
-  Widget build(BuildContext context) => BroadcastSignedTxView(
+  Widget build(BuildContext context) => BroadcastSignedTxPage(
     title: 'Broadcast signed transaction',
     pasteHint: 'Paste a PSBT or transaction HEX',
     cameraLabel: 'Camera',

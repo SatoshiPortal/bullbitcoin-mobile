@@ -75,7 +75,7 @@ class ArkMovementDetailsScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) close?.call();
       },
-      child: ArkMovementDetailsView(
+      child: ArkMovementDetailsPage(
         data: ArkMovementDetailsData(
           incoming: incoming,
           failed: movement.status == ArkMovementStatus.failed,

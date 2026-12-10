@@ -42,7 +42,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ),
               )
               .toList();
-    return ExchangeStatisticsView(
+    return ExchangeStatisticsPage(
       title: context.loc.exchangeStatisticsTitle,
       retry: context.loc.retry,
       noData: context.loc.exchangeStatisticsNoData,

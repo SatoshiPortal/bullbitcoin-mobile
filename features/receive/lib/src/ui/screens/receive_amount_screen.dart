@@ -62,7 +62,7 @@ class _ReceiveAmountScreenState extends State<ReceiveAmountScreen> {
       listener: (context, state) {
         widget.onContinueNavigation?.call() ?? context.pop();
       },
-      child: ReceiveAmountView(
+      child: ReceiveAmountPage(
         amountLabel: loc.amountLabel,
         amountInput: ReceiveAmountInput(focusNode: _amountNode, inCard: true),
         limits: showLimits

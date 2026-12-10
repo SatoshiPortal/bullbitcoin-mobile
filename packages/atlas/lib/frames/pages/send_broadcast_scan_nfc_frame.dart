@@ -19,7 +19,7 @@ class _NfcFixture extends StatelessWidget {
   const _NfcFixture();
 
   @override
-  Widget build(BuildContext context) => BroadcastScanNfcView(
+  Widget build(BuildContext context) => BroadcastScanNfcPage(
     title: 'NFC',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'send-broadcast'),
     scanner: Center(

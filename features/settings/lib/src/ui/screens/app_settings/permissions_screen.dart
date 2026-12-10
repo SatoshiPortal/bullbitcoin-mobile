@@ -43,7 +43,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PermissionsView(
+    return PermissionsPage(
       title: context.loc.permissionsTitle,
       consents: widget.consents,
       backgroundTasks: widget.backgroundTasksAvailable
@@ -57,7 +57,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     return BlocBuilder<BackgroundPreferencesCubit, BackgroundPreferencesState>(
       builder: (context, state) {
         final failure = state.failure;
-        return BackgroundPermissionsView(
+        return BackgroundPermissionsSection(
           backgroundTitle: context.loc.backgroundTasksTitle,
           notificationsTitle: context.loc.notificationsTitle,
           enabled: state.enabled ?? false,

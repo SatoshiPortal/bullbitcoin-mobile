@@ -27,7 +27,7 @@ class _FeeSourceFixtureState extends State<_FeeSourceFixture> {
   bool _electrum = true;
 
   @override
-  Widget build(BuildContext context) => FeeSourceView(
+  Widget build(BuildContext context) => FeeSourcePage(
     title: 'Bitcoin fee source',
     onBack: () => AtlasLink.back(context),
     busy: false,

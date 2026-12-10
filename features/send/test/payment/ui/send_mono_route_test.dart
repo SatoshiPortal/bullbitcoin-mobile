@@ -18,7 +18,7 @@ import 'dart:ui' show SemanticsAction, Tristate;
 // The legacy screen already has a public shell import target.
 import 'package:send/src/payment/ui/screens/send_payment_page.dart';
 import 'package:send/src/payment/ui/screens/send_screen.dart';
-import 'package:bull_ui/pages.dart' show PaymentReviewView;
+import 'package:bull_ui/pages.dart' show PaymentReviewPage;
 import 'package:send/src/payment/ui/send_payment_ui.dart';
 import 'package:sync/sync.dart' show WalletKey;
 
@@ -269,7 +269,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, liquidState(step: SendStep.confirm));
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Public amount'), findsOneWidget);
     expect(find.text('100 sats'), findsOneWidget);
     expect(find.text('10,100 sats'), findsOneWidget);
@@ -330,7 +330,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Public amount'), findsNothing);
   });
 
@@ -548,7 +548,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Note'), findsOneWidget);
     expect(find.byType(SendConfirmScreen), findsNothing);
   });
@@ -616,7 +616,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
     expect(find.textContaining('2,000'), findsWidgets);
   });
@@ -648,7 +648,7 @@ void main() {
     );
 
     // The shared review has no PSBT or device action.
-    expect(find.byType(PaymentReviewView), findsNothing);
+    expect(find.byType(PaymentReviewPage), findsNothing);
     expect(find.byType(SendConfirmScreen), findsOneWidget);
   });
 
@@ -917,7 +917,7 @@ void main() {
           .copyWith(sendType: SendType.lightning, paymentRequest: invoice),
     );
     expect(find.byType(SendConfirmScreen), findsOneWidget);
-    expect(find.byType(PaymentReviewView), findsNothing);
+    expect(find.byType(PaymentReviewPage), findsNothing);
   });
 
   testWidgets('fixed invoice locks source and continuation while creating', (
@@ -1377,7 +1377,7 @@ void main() {
     // the transaction details take over with the payment animation.
     expect(find.byType(SendSendingScreen), findsNothing);
     expect(find.byType(BullLoader), findsNothing);
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
 
     // Nothing is left to edit: back leaves to Home, as closing the sending
@@ -1639,12 +1639,12 @@ void main() {
               await tester.pump();
               expect(opened, isEmpty);
               expect(find.byType(SendSucessScreen), findsNothing);
-              expect(find.byType(PaymentReviewView), findsOneWidget);
+              expect(find.byType(PaymentReviewPage), findsOneWidget);
               final semantics = tester.ensureSemantics();
               try {
                 await tester.pump();
                 final loc = SendLocalizations.of(
-                  tester.element(find.byType(PaymentReviewView)),
+                  tester.element(find.byType(PaymentReviewPage)),
                 );
                 final sendingButton = find.widgetWithText(
                   BullButton,
@@ -1738,7 +1738,7 @@ void main() {
           when(cubit.onConfirmTransactionClicked)
               .thenAnswer((_) => confirmation.future);
           final reviewFinder = find.byType(
-            classic ? SendConfirmScreen : PaymentReviewView,
+            classic ? SendConfirmScreen : PaymentReviewPage,
           );
           expect(reviewFinder, findsOneWidget);
           tester

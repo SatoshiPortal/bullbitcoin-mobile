@@ -12,7 +12,7 @@ class ToolsBip85Frame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => Bip85View(
+    builder: (context) => Bip85Page(
       title: 'BIP85 Deterministic Entropies',
       warning: 'Experimental \nBackup your derivation paths manually',
       mnemonicLabel: 'Next Mnemonic',

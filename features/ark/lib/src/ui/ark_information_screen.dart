@@ -44,7 +44,7 @@ class ArkInformationScreen extends StatelessWidget {
       );
     }
 
-    return ArkInformationView(
+    return ArkInformationPage(
       data: ArkInformationData(
         sections: [
           ArkInformationSectionData(

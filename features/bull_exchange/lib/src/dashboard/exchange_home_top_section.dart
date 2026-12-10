@@ -17,7 +17,7 @@ class ExchangeHomeTopSection extends StatelessWidget {
   final List<UserBalance> balances;
 
   @override
-  Widget build(BuildContext context) => ExchangeDashboardTopView(
+  Widget build(BuildContext context) => ExchangeDashboardTop(
     actions: actions,
     balances: [
       for (final balance in balances)

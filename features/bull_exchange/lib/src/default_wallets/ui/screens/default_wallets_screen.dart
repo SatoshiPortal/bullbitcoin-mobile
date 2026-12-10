@@ -19,7 +19,7 @@ class DefaultWalletsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ExchangeDefaultWalletsView(
+    return ExchangeDefaultWalletsPage(
       title: context.loc.exchangeBitcoinWalletsTitle,
       onBack: () => context.pop(),
       editor: DefaultWalletsEditor(

@@ -83,7 +83,7 @@ class _ExchangeSettingsScreenState extends State<ExchangeSettingsScreen> {
         void pushWhenLoggedIn(ExchangeSettingsRoute route) =>
             openWhenLoggedIn(() => context.pushNamed(route.name));
 
-        return ExchangeSettingsView(
+        return ExchangeSettingsPage(
           title: widget.title(context),
           accountActions: widget.buildAccountActions(widget.websiteOnly),
           entries: [

@@ -10,7 +10,7 @@ class PriceHistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PriceHistoryView(
+    return PriceHistoryPage(
       title: context.loc.priceHistoryTitle,
       onBack: onBack,
       chart: PriceChartWidget(

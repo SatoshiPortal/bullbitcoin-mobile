@@ -117,122 +117,122 @@ void main() {
   // What each page frame must put in the phone, so a frame that renders an
   // empty box still fails.
   final framedPage = <String, Type>{
-    'ark-root': ArkSettingsView,
-    'ark-account': ArkAccountView,
-    'ark-board': ArkBoardAmountView,
-    'ark-claim-recovery': ArkUnavailableView,
-    'ark-exit-request': ArkExitRequestView,
-    'ark-exits': ArkExitsView,
-    'ark-info': ArkInformationView,
-    'ark-pay': ArkPaymentView,
-    'ark-receive': ArkReceiveView,
-    'ark-review': ArkOperationReviewView,
-    'ark-unavailable': ArkUnavailableView,
-    'ark-vtxos': ArkVtxosView,
-    'accounts-coins': CoinsView,
-    'accounts-wallet': WalletDetailView,
-    'activity-list': TransactionHistoryView,
-    'activity-pending': PendingTransactionView,
+    'ark-root': ArkSettingsPage,
+    'ark-account': ArkAccountPage,
+    'ark-board': ArkBoardAmountPage,
+    'ark-claim-recovery': ArkUnavailablePage,
+    'ark-exit-request': ArkExitRequestPage,
+    'ark-exits': ArkExitsPage,
+    'ark-info': ArkInformationPage,
+    'ark-pay': ArkPaymentPage,
+    'ark-receive': ArkReceivePage,
+    'ark-review': ArkOperationReviewPage,
+    'ark-unavailable': ArkUnavailablePage,
+    'ark-vtxos': ArkVtxosPage,
+    'accounts-coins': CoinsPage,
+    'accounts-wallet': WalletDetailPage,
+    'activity-list': TransactionHistoryPage,
+    'activity-pending': PendingTransactionPage,
     'activity-transaction': TransactionDetailsContent,
     'activity-order': TransactionDetailsContent,
     'activity-order-swap': TransactionDetailsContent,
     'activity-payjoin': TransactionDetailsContent,
     'activity-payjoin-tx': TransactionDetailsContent,
-    'home-wallet': WalletHomeView,
-    'start-app-unlock': PinUnlockView,
-    'start-pin-settings': PinSettingsView,
-    'start-splash': OnboardingSplashView,
-    'settings-hub': SettingsHubView,
-    'backup-options': BackupOptionsView,
-    'backup-data-backup': BackupMetadataIntroView,
-    'backup-recoverbull': RecoverBullSettingsView,
-    'signers-bitbox-import': BitBoxActionView,
-    'signers-bitbox-sign': BitBoxActionView,
-    'signers-bitbox-verify': BitBoxActionView,
-    'signers-ledger-import': LedgerActionView,
-    'signers-ledger-sign': LedgerActionView,
-    'signers-ledger-verify': LedgerActionView,
-    'signers-show-psbt': ShowPsbtView,
-    'receive-bitcoin': ReceiveQrView,
-    'receive-lightning': ReceiveAmountView,
-    'receive-lightning-amount': ReceiveAmountView,
-    'receive-lightning-qr': ReceiveQrView,
-    'receive-liquid': ReceiveQrView,
-    'send-broadcast': BroadcastSignedTxView,
-    'send-broadcast-scan-nfc': BroadcastScanNfcView,
-    'send-broadcast-scan-qr': BroadcastScanQrView,
-    'send-consolidation': ConsolidationView,
-    'send-payment': PaymentReviewView,
-    'send-replace-by-fee': ReplaceByFeeView,
-    'import-coldcard-mk4': ImportHardwareView,
-    'import-coldcard-q': ImportHardwareView,
-    'import-home': ImportHomeView,
-    'import-jade': ImportHardwareView,
-    'import-keystone': ImportHardwareView,
-    'import-krux': ImportHardwareView,
-    'import-mnemonic': ImportMnemonicView,
-    'import-passport': ImportHardwareView,
-    'import-script-type': ImportScriptTypeView,
-    'import-seedsigner': ImportHardwareView,
-    'import-specter': ImportHardwareView,
-    'import-watch-only': ImportWatchOnlyView,
-    'import-watch-only-scan': ScanWatchOnlyView,
-    'settings-app': SettingsListView,
-    'settings-electrum': NetworkSettingsView,
-    'settings-exchange-quick-actions': QuickActionsSettingsView,
-    'settings-logs': LogSettingsView,
-    'settings-mempool': NetworkSettingsView,
-    'settings-payjoin-advanced': PayjoinAdvancedView,
-    'settings-payjoin': PayjoinSettingsView,
-    'settings-permissions': PermissionsView,
-    'settings-quick-actions': QuickActionsSettingsView,
-    'settings-search': SettingsSearchPageView,
-    'settings-service-status': NetworkSettingsView,
-    'settings-tor': TorSettingsView,
-    'settings-wallet': SettingsListView,
-    'tools-sp-coins': SpCoinsView,
-    'tools-sp-header-validation': SpHeaderValidationView,
-    'tools-sp-receive': SpReceiveView,
-    'tools-sp-scan': SpScanView,
-    'tools-sp-settings': SpSettingsView,
-    'tools-sp-setup': SpSetupView,
-    'tools-sp-transaction': SpTransactionView,
-    'tools-sp-wallet-detail': SpWalletDetailView,
-    'move-swap': SwapView,
-    'move-swap-confirm': SwapConfirmView,
-    'move-swap-settings': SwapSettingsView,
-    'move-swap-rescue': SwapRescueView,
-    'move-swap-restore': SwapRestoreView,
-    'move-autoswap': AutoSwapSettingsView,
-    'exchange-buy-accelerate': ExchangeAccelerateView,
-    'exchange-access': ExchangeAccessView,
-    'exchange-account-info': ExchangeAccountInfoView,
-    'exchange-app-settings': ExchangeAppSettingsView,
-    'exchange-auth': ExchangeAuthView,
-    'exchange-dashboard': ExchangeDashboardView,
-    'exchange-default-wallets': ExchangeDefaultWalletsView,
-    'exchange-kyc': ExchangeKycView,
-    'exchange-landing': ExchangeLandingView,
-    'exchange-referrals': ExchangeReferralsView,
-    'exchange-security': ExchangeSecurityView,
-    'exchange-settings': ExchangeSettingsView,
-    'exchange-statistics': ExchangeStatisticsView,
-    'backup-settings': BackupSettingsView,
-    'backup-seed-viewer': SeedViewerView,
-    'backup-physical-test': PhysicalBackupView,
-    'tools-bip85': Bip85View,
-    'tools-fee-source': FeeSourceView,
-    'tools-labels': LabelsView,
-    'tools-map': MerchantMapView,
-    'tools-price-history': PriceHistoryView,
-    'tools-views': ViewsView,
-    'start-onboarding': OnboardingSplashView,
-    'start-physical-recovery': OnboardingPhysicalRecoveryView,
-    'start-recover-options': OnboardingRecoverOptionsView,
-    'accounts-settings-wallet': WalletDetailsView,
-    'accounts-addresses': AddressesView,
-    'activity-exchange': TransactionHistoryView,
-    'activity-export': ExportTransactionsView,
+    'home-wallet': WalletHomePage,
+    'start-app-unlock': PinUnlockPage,
+    'start-pin-settings': PinSettingsPage,
+    'start-splash': OnboardingSplashPage,
+    'settings-hub': SettingsHubPage,
+    'backup-options': BackupOptionsPage,
+    'backup-data-backup': BackupMetadataIntroPage,
+    'backup-recoverbull': RecoverBullSettingsPage,
+    'signers-bitbox-import': BitBoxActionPage,
+    'signers-bitbox-sign': BitBoxActionPage,
+    'signers-bitbox-verify': BitBoxActionPage,
+    'signers-ledger-import': LedgerActionPage,
+    'signers-ledger-sign': LedgerActionPage,
+    'signers-ledger-verify': LedgerActionPage,
+    'signers-show-psbt': ShowPsbtPage,
+    'receive-bitcoin': ReceiveQrPage,
+    'receive-lightning': ReceiveAmountPage,
+    'receive-lightning-amount': ReceiveAmountPage,
+    'receive-lightning-qr': ReceiveQrPage,
+    'receive-liquid': ReceiveQrPage,
+    'send-broadcast': BroadcastSignedTxPage,
+    'send-broadcast-scan-nfc': BroadcastScanNfcPage,
+    'send-broadcast-scan-qr': BroadcastScanQrPage,
+    'send-consolidation': ConsolidationPage,
+    'send-payment': PaymentReviewPage,
+    'send-replace-by-fee': ReplaceByFeePage,
+    'import-coldcard-mk4': ImportHardwarePage,
+    'import-coldcard-q': ImportHardwarePage,
+    'import-home': ImportHomePage,
+    'import-jade': ImportHardwarePage,
+    'import-keystone': ImportHardwarePage,
+    'import-krux': ImportHardwarePage,
+    'import-mnemonic': ImportMnemonicPage,
+    'import-passport': ImportHardwarePage,
+    'import-script-type': ImportScriptTypePage,
+    'import-seedsigner': ImportHardwarePage,
+    'import-specter': ImportHardwarePage,
+    'import-watch-only': ImportWatchOnlyPage,
+    'import-watch-only-scan': ScanWatchOnlyPage,
+    'settings-app': SettingsListPage,
+    'settings-electrum': NetworkSettingsPage,
+    'settings-exchange-quick-actions': QuickActionsSettingsPage,
+    'settings-logs': LogSettingsPage,
+    'settings-mempool': NetworkSettingsPage,
+    'settings-payjoin-advanced': PayjoinAdvancedPage,
+    'settings-payjoin': PayjoinSettingsPage,
+    'settings-permissions': PermissionsPage,
+    'settings-quick-actions': QuickActionsSettingsPage,
+    'settings-search': SettingsSearchPage,
+    'settings-service-status': NetworkSettingsPage,
+    'settings-tor': TorSettingsPage,
+    'settings-wallet': SettingsListPage,
+    'tools-sp-coins': SpCoinsPage,
+    'tools-sp-header-validation': SpHeaderValidationPage,
+    'tools-sp-receive': SpReceivePage,
+    'tools-sp-scan': SpScanPage,
+    'tools-sp-settings': SpSettingsPage,
+    'tools-sp-setup': SpSetupPage,
+    'tools-sp-transaction': SpTransactionPage,
+    'tools-sp-wallet-detail': SpWalletDetailPage,
+    'move-swap': SwapPage,
+    'move-swap-confirm': SwapConfirmPage,
+    'move-swap-settings': SwapSettingsPage,
+    'move-swap-rescue': SwapRescuePage,
+    'move-swap-restore': SwapRestorePage,
+    'move-autoswap': AutoSwapSettingsPage,
+    'exchange-buy-accelerate': ExchangeAcceleratePage,
+    'exchange-access': ExchangeAccessPage,
+    'exchange-account-info': ExchangeAccountInfoPage,
+    'exchange-app-settings': ExchangeAppSettingsPage,
+    'exchange-auth': ExchangeAuthPage,
+    'exchange-dashboard': ExchangeDashboardPage,
+    'exchange-default-wallets': ExchangeDefaultWalletsPage,
+    'exchange-kyc': ExchangeKycPage,
+    'exchange-landing': ExchangeLandingPage,
+    'exchange-referrals': ExchangeReferralsPage,
+    'exchange-security': ExchangeSecurityPage,
+    'exchange-settings': ExchangeSettingsPage,
+    'exchange-statistics': ExchangeStatisticsPage,
+    'backup-settings': BackupSettingsPage,
+    'backup-seed-viewer': SeedViewerPage,
+    'backup-physical-test': PhysicalBackupPage,
+    'tools-bip85': Bip85Page,
+    'tools-fee-source': FeeSourcePage,
+    'tools-labels': LabelsPage,
+    'tools-map': MerchantMapPage,
+    'tools-price-history': PriceHistoryPage,
+    'tools-views': ViewsPage,
+    'start-onboarding': OnboardingSplashPage,
+    'start-physical-recovery': OnboardingPhysicalRecoveryPage,
+    'start-recover-options': OnboardingRecoverOptionsPage,
+    'accounts-settings-wallet': WalletDetailsPage,
+    'accounts-addresses': AddressesPage,
+    'activity-exchange': TransactionHistoryPage,
+    'activity-export': ExportTransactionsPage,
   };
 
   const accessPaths = {
@@ -328,12 +328,12 @@ void main() {
     await tester.tap(find.text('Ark wallet'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/ark/account');
-    expect(find.byType(ArkAccountView), findsOneWidget);
+    expect(find.byType(ArkAccountPage), findsOneWidget);
 
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/ark/receive');
-    expect(find.byType(ArkReceiveView), findsOneWidget);
+    expect(find.byType(ArkReceivePage), findsOneWidget);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -349,7 +349,7 @@ void main() {
       find.text('This Ark action is unavailable in this build.'),
       findsOne,
     );
-    expect(find.byType(ArkClaimRecoveryView), findsNothing);
+    expect(find.byType(ArkClaimRecoveryPage), findsNothing);
     expect(_location(tester), entry.path);
   });
 
@@ -373,7 +373,7 @@ void main() {
 
       await tester.tap(find.text('Status').last);
       await tester.pump();
-      expect(find.byType(TransactionPaymentStatusView), findsOneWidget);
+      expect(find.byType(TransactionPaymentStatus), findsOneWidget);
 
       await tester.tap(find.text('Details'));
       await tester.pump();
@@ -444,7 +444,7 @@ void main() {
       expect(find.bySemanticsLabel('Security Warning'), findsNothing);
       expect(
         tester
-            .widget<SeedViewerView>(find.byType(SeedViewerView))
+            .widget<SeedViewerPage>(find.byType(SeedViewerPage))
             .revealedContent,
         isNull,
       );
@@ -457,11 +457,11 @@ void main() {
   testWidgets('map back pops inside the phone', (tester) async {
     final entry = entryOf('settings-hub');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    final context = tester.element(find.byType(SettingsHubView));
+    final context = tester.element(find.byType(SettingsHubPage));
     // Exercise a phone stack without adding a shortcut to the settings UI.
     AtlasLink.open(context, 'tools-map');
     await tester.pumpAndSettle();
-    expect(find.byType(MerchantMapView), findsOneWidget);
+    expect(find.byType(MerchantMapPage), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
@@ -474,12 +474,12 @@ void main() {
     await pumpFrame(tester, frameOf(entry.id)(entry));
     await tester.tap(find.text('Bitcoin fee source'));
     await tester.pumpAndSettle();
-    expect(find.byType(FeeSourceView), findsOneWidget);
+    expect(find.byType(FeeSourcePage), findsOneWidget);
     await tester.tap(find.text('Mempool'));
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<FeeSourceView>(find.byType(FeeSourceView))
+          .widget<FeeSourcePage>(find.byType(FeeSourcePage))
           .options
           .singleWhere((option) => option.selected)
           .label,
@@ -582,7 +582,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
     // The nested router owns the preview stack, not the app setup listener.
-    GoRouter.of(tester.element(find.byType(WalletHomeView))).pop();
+    GoRouter.of(tester.element(find.byType(WalletHomePage))).pop();
     await tester.pumpAndSettle();
     final existing = find.text('Import existing wallet');
     await tester.ensureVisible(existing);
@@ -648,7 +648,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('home-wallet').path);
-    expect(find.byType(WalletHomeView), findsOneWidget);
+    expect(find.byType(WalletHomePage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -697,7 +697,7 @@ void main() {
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/send');
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
@@ -715,14 +715,14 @@ void main() {
     await tester.tap(find.text('Bitcoin wallet'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet/atlas-btc');
-    expect(find.byType(WalletDetailView), findsOneWidget);
+    expect(find.byType(WalletDetailPage), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
-    expect(find.byType(SettingsHubView), findsOneWidget);
+    expect(find.byType(SettingsHubPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -739,7 +739,7 @@ void main() {
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/send');
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet/atlas-btc');
@@ -749,7 +749,7 @@ void main() {
     await tester.tap(find.text('Wallet addresses'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc/addresses');
-    expect(find.byType(AddressesView), findsOneWidget);
+    expect(find.byType(AddressesPage), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet/atlas-btc');
@@ -757,14 +757,14 @@ void main() {
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/receive/bitcoin');
-    expect(find.byType(ReceiveQrView), findsOneWidget);
-    GoRouter.of(tester.element(find.byType(ReceiveQrView))).pop();
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+    GoRouter.of(tester.element(find.byType(ReceiveQrPage))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
-    expect(find.byType(WalletHomeView), findsOneWidget);
+    expect(find.byType(WalletHomePage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -780,8 +780,8 @@ void main() {
       await tester.tap(find.text(title));
       await tester.pumpAndSettle();
       expect(_location(tester), '/wallet/$id');
-      final detail = tester.widget<WalletDetailView>(
-        find.byType(WalletDetailView),
+      final detail = tester.widget<WalletDetailPage>(
+        find.byType(WalletDetailPage),
       );
       expect(detail.wallet.name, title);
       expect(
@@ -807,7 +807,7 @@ void main() {
     await tester.tap(find.text('Camera'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
-    expect(find.byType(BroadcastScanQrView), findsOneWidget);
+    expect(find.byType(BroadcastScanQrPage), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
@@ -815,7 +815,7 @@ void main() {
     await tester.tap(find.text('PushTx'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('send-broadcast-scan-nfc').path);
-    expect(find.byType(BroadcastScanNfcView), findsOneWidget);
+    expect(find.byType(BroadcastScanNfcPage), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
@@ -823,7 +823,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('send-payment').path);
-    expect(find.byType(PaymentReviewView), findsOneWidget);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
   });
 
   testWidgets('NFC opens at its own path and goes back to broadcast', (
@@ -872,7 +872,7 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('home-wallet').path);
-    expect(find.byType(WalletHomeView), findsOneWidget);
+    expect(find.byType(WalletHomePage), findsOneWidget);
   });
 
   testWidgets('fee replacement keeps broadcast inert and pops when linked', (
@@ -926,7 +926,7 @@ void main() {
 
     expect(find.text('Confirm payment'), findsOneWidget);
     expect(find.text('251 240 sats'), findsOneWidget);
-    final router = GoRouter.of(tester.element(find.byType(PaymentReviewView)));
+    final router = GoRouter.of(tester.element(find.byType(PaymentReviewPage)));
     expect(router.routerDelegate.currentConfiguration.uri.path, entry.path);
     expect(tester.takeException(), isNull);
   });
@@ -946,7 +946,7 @@ void main() {
       );
       await tester.tap(tab('Status'));
       await tester.pump();
-      expect(find.byType(TransactionPaymentStatusView), findsOneWidget);
+      expect(find.byType(TransactionPaymentStatus), findsOneWidget);
       expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
       expect(
@@ -971,7 +971,7 @@ void main() {
     if (build == null) fail('Activity has no page frame');
     await pumpFrame(tester, build(entry));
 
-    final page = find.byType(TransactionHistoryView);
+    final page = find.byType(TransactionHistoryPage);
     expect(page, findsOneWidget);
     final router = GoRouter.of(tester.element(page));
     expect(
@@ -1056,7 +1056,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
-    expect(find.byType(WalletHomeView), findsOneWidget);
+    expect(find.byType(WalletHomePage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1068,12 +1068,12 @@ void main() {
     await tester.tap(find.text('Security PIN'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/pin-code');
-    expect(find.byType(PinSettingsView), findsOneWidget);
+    expect(find.byType(PinSettingsPage), findsOneWidget);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
-    expect(find.byType(SettingsHubView), findsOneWidget);
+    expect(find.byType(SettingsHubPage), findsOneWidget);
   });
 
   testWidgets('the splash links to the wallet home and the recovery options', (
@@ -1210,7 +1210,7 @@ void main() {
     await tester.tap(find.text('Physical backup'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/onboarding/recover-from-physical');
-    expect(find.byType(OnboardingPhysicalRecoveryView), findsOneWidget);
+    expect(find.byType(OnboardingPhysicalRecoveryPage), findsOneWidget);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -1357,7 +1357,7 @@ void main() {
     await tester.ensureVisible(link);
     await tester.tap(link);
     await tester.pumpAndSettle();
-    expect(find.byType(ArkSettingsView), findsOneWidget);
+    expect(find.byType(ArkSettingsPage), findsOneWidget);
     expect(_location(tester), entryOf('ark-root').path);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -1369,25 +1369,25 @@ void main() {
       'receive-lightning',
       () => find.text('Create invoice'),
       'receive-lightning-amount',
-      ReceiveAmountView,
+      ReceiveAmountPage,
     ),
     (
       'receive-lightning-amount',
       () => find.text('Create invoice'),
       'receive-lightning-qr',
-      ReceiveQrView,
+      ReceiveQrPage,
     ),
     (
       'receive-lightning-qr',
       () => find.bySemanticsLabel('Edit amount'),
       'receive-lightning-amount',
-      ReceiveAmountView,
+      ReceiveAmountPage,
     ),
     (
       'receive-liquid',
       () => find.text('Lightning'),
       'receive-lightning',
-      ReceiveAmountView,
+      ReceiveAmountPage,
     ),
   ]) {
     testWidgets('$id follows its in-phone link and returns on Back', (
@@ -1450,7 +1450,7 @@ void main() {
   ) async {
     final entry = entryOf('receive-bitcoin');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    final page = find.byType(ReceiveQrView);
+    final page = find.byType(ReceiveQrPage);
     expect(page, findsOneWidget);
     expect(find.text('Receive'), findsOneWidget);
     expect(find.text('Advanced settings'), findsOneWidget);
@@ -1459,7 +1459,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(router.routerDelegate.currentConfiguration.uri.path, '/wallet');
-    expect(find.byType(WalletHomeView), findsOneWidget);
+    expect(find.byType(WalletHomePage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('swap reviews the fixture and returns to the original amount', (

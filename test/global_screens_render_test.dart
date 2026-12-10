@@ -9,7 +9,7 @@ import 'package:settings/testing.dart';
 import 'package:transactions/testing.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart'
     show QuickActionsLocalizations;
-import 'package:bull_ui/pages.dart' show WalletDetailView;
+import 'package:bull_ui/pages.dart' show WalletDetailPage;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -78,7 +78,7 @@ void main() {
                 Device.init(context);
                 return switch (scene) {
                   'settings' => const AppSettingsScreen(),
-                  'wallet' => WalletDetailView(
+                  'wallet' => WalletDetailPage(
                     wallet: (
                       name: 'Savings',
                       balanceSat: 0,

@@ -20,7 +20,7 @@ class PinSettingsScreen extends StatelessWidget {
     final backupRequired = state.status == PinCodeSettingStatus.backupRequired;
     final loc = context.loc;
 
-    return PinSettingsView(
+    return PinSettingsPage(
       title: loc.pinCodeSecurityPinTitle,
       heading: loc.pinCodeManageTitle,
       description: loc.pinCodeCreateDescription,

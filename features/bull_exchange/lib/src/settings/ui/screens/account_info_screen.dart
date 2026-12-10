@@ -32,7 +32,7 @@ class _AccountInfoScreenState extends State<AccountInfoScreen> {
     final info = state.accountInfo;
     final loc = context.loc;
     final signedOut = state.failure is ExchangeSettingsNotAuthenticatedFailure;
-    return ExchangeAccountInfoView(
+    return ExchangeAccountInfoPage(
       title: loc.exchangeAccountInfoTitle,
       loading: state.isLoading,
       error: signedOut

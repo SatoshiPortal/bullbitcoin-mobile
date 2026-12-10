@@ -13,7 +13,7 @@ class ExchangeSettingsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeSettingsView(
+    builder: (context) => ExchangeSettingsPage(
       title: 'Exchange Settings',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       entries: [

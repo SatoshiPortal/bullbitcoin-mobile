@@ -1,5 +1,5 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ImportHardwareView;
+import 'package:bull_ui/pages.dart' show ImportHardwarePage;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_ui/app_theme.dart' show Device;
 import 'package:bull_logger/bull_logger.dart';
@@ -66,7 +66,7 @@ class ImportColdcardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final deviceName = signerDevice.displayName;
 
-    return ImportHardwareView(
+    return ImportHardwarePage(
       title: context.loc.importColdcardConnectTitle(deviceName),
       description: context.loc.importColdcardConnectDescription(deviceName),
       layoutSize: Device.screen,

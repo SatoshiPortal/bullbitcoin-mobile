@@ -123,7 +123,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         failure != null &&
         (_amount.isNotEmpty || failure is SwapUnsupportedNetworkFailure);
     final copy = context.swapCopyForLocale;
-    return ArkSwapView(
+    return ArkSwapPage(
       title: copy.swapTransferTitle,
       onBack: () => Navigator.pop(context),
       description: copy.swapInternalTransferDescription,

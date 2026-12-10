@@ -13,7 +13,7 @@ class ExchangeLandingFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeLandingView(
+    builder: (context) => ExchangeLandingPage(
       data: const ExchangeLandingData(
         heading: 'Connect your Bull Bitcoin exchange account',
         benefits: [

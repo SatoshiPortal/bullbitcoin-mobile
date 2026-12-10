@@ -12,7 +12,7 @@ class OnboardingRecoverOptionsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => OnboardingRecoverOptionsView(
+    builder: (context) => OnboardingRecoverOptionsPage(
       title: 'Recover your wallet',
       encryptedBackupTitle: 'Encrypted vault',
       encryptedBackupDescription:

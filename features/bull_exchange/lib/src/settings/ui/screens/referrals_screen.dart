@@ -11,7 +11,7 @@ class ExchangeReferralsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ExchangeReferralsView(
+    return ExchangeReferralsPage(
       title: context.loc.exchangeReferralsTitle,
       joinMissionTitle: context.loc.exchangeReferralsJoinMissionTitle,
       contactSupportMessage: context.loc.exchangeReferralsContactSupportMessage,

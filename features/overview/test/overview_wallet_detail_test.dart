@@ -22,7 +22,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.themeData(AppThemeType.values.first),
-            home: WalletDetailView(
+            home: WalletDetailPage(
               wallet: (
                 name: 'Savings',
                 balanceSat: 0,
@@ -90,7 +90,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.values.first),
-        home: WalletDetailView(
+        home: WalletDetailPage(
           wallet: (
             name: 'Savings',
             balanceSat: null,

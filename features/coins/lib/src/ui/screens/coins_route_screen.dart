@@ -50,15 +50,15 @@ class CoinsScreen extends StatelessWidget {
             : FormatAmount.sats(sats.toInt());
         final total = state.totalSat;
         final hasFrozen = state.hasFrozen;
-        return CoinsView(
+        return CoinsPage(
           status: switch (state.status) {
-            CoinsStatus.loading => CoinsViewStatus.loading,
-            CoinsStatus.error => CoinsViewStatus.error,
-            CoinsStatus.empty => CoinsViewStatus.empty,
+            CoinsStatus.loading => CoinsPageStatus.loading,
+            CoinsStatus.error => CoinsPageStatus.error,
+            CoinsStatus.empty => CoinsPageStatus.empty,
             CoinsStatus.ready =>
               state.isFilteredEmpty
-                  ? CoinsViewStatus.filteredEmpty
-                  : CoinsViewStatus.ready,
+                  ? CoinsPageStatus.filteredEmpty
+                  : CoinsPageStatus.ready,
           },
           copy: (
             title: loc.coinsTitle,

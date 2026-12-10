@@ -73,7 +73,7 @@ class _ShowMnemonicScreenState extends State<ShowMnemonicScreen>
                 : context.backupWalletName(wallet);
             final title = context.loc.testBackupWalletTitle(walletName);
 
-            return PhysicalBackupView(
+            return PhysicalBackupPage(
               appBar: PreferredSize(
                 preferredSize: const Size.fromHeight(kToolbarHeight),
                 child: AppBarWidget(title: title),
@@ -216,7 +216,7 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
         .selectedWallet;
     final lastPhysicalBackup = selectedWallet?.latestPhysicalBackup;
 
-    return PhysicalBackupView.instructions(
+    return PhysicalBackupPage.instructions(
       heading: context.loc.testBackupWriteDownPhrase,
       warning: context.loc.testBackupStoreItSafe,
       lastTest: lastPhysicalBackup == null

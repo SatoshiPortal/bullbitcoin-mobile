@@ -158,7 +158,7 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
                 state.onboardingStepStatus == OnboardingStepStatus.loading ||
                 state.onboardingStepStatus == OnboardingStepStatus.success ||
                 state.onboardingStepStatus == OnboardingStepStatus.failed;
-            return OnboardingPhysicalRecoveryView(
+            return OnboardingPhysicalRecoveryPage(
               title: context.loc.onboardingRecoverWallet,
               onBack: () {
                 context.read<OnboardingBloc>().add(const OnboardingGoBack());

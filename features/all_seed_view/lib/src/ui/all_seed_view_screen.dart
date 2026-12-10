@@ -140,7 +140,7 @@ class _AllSeedViewScreenState extends State<AllSeedViewScreen>
               state.failure is! AllSeedViewFetchFailure &&
               state.allSeeds.isNotEmpty &&
               state.seedsVisible;
-          return SeedViewerView(
+          return SeedViewerPage(
             title: copy.allSeedViewTitle,
             loadingMessage: state.loading
                 ? copy.allSeedViewLoadingMessage

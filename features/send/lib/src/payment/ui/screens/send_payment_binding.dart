@@ -949,7 +949,7 @@ final class _SendPaymentSession {
     final entered = state.confirmedConversion;
     final quoteTime = entered?.quotedAt.toLocal();
     final sending = state.isSending || awaitingSwapFallback;
-    return PaymentReviewView(
+    return PaymentReviewPage(
       title: context.loc.sendTitle,
       stepLabels: steps(context),
       stepSemanticLabel: (i, label) => '${i + 1}: $label',

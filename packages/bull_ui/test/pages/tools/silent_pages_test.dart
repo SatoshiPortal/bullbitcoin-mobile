@@ -38,7 +38,7 @@ void main() {
     var backs = 0;
     await _pump(
       tester,
-      SpCoinsView(
+      SpCoinsPage(
         title: 'Coins',
         emptyLabel: 'No coins yet',
         coins: const [
@@ -67,7 +67,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      const SpHeaderValidationView(
+      const SpHeaderValidationPage(
         title: 'Header validation',
         status: 'Invalid chain',
         failed: true,
@@ -88,7 +88,7 @@ void main() {
       var generated = 0;
       await _pump(
         tester,
-        SpReceiveView(
+        SpReceivePage(
           copy: const (
             title: 'Receive',
             reusableTab: 'Silent Payment',
@@ -135,10 +135,10 @@ void main() {
     int? height;
     await _pump(
       tester,
-      SpScanView(
+      SpScanPage(
         title: 'Scan',
         autoScan: (isEnabled: false, label: 'Automatic scanning is off'),
-        content: SpScanStartView(
+        content: SpScanStartSection(
           minBirthday: 899000,
           tip: 900000,
           ticks: const [(height: 899500, label: 'Demo stop')],
@@ -162,7 +162,7 @@ void main() {
       var opened = 0;
       await _pump(
         tester,
-        SpSettingsView(
+        SpSettingsPage(
           copy: const (
             title: 'Settings',
             backendTitle: 'Server settings',
@@ -199,7 +199,7 @@ void main() {
     int? selected;
     await _pump(
       tester,
-      SpSetupView(
+      SpSetupPage(
         title: 'Create Silent Payments Wallet',
         isBusy: true,
         form: SpScanStartOptions(
@@ -230,7 +230,7 @@ void main() {
       var closed = 0;
       await _pump(
         tester,
-        SpTransactionView(
+        SpTransactionPage(
           title: 'Transaction',
           isIncoming: true,
           status: 'Verifying',
@@ -259,7 +259,7 @@ void main() {
       var scan = 0;
       await _pump(
         tester,
-        SpWalletDetailView(
+        SpWalletDetailPage(
           copy: const (
             title: 'Silent Payment Wallet',
             settings: 'Wallet settings',

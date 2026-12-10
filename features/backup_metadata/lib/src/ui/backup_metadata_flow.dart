@@ -250,7 +250,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
             if (!didPop) _back();
           },
           child: switch (step) {
-            _Step.intro => BackupMetadataIntroPage(
+            _Step.intro => BackupMetadataIntroView(
               onBack: widget.onClose,
               onCreate: () => _startCreate(status),
               onRestore: _startRestore,
@@ -609,7 +609,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
         : BackupMetadataManagementState.upToDate;
     final latest = _latest(live);
     final locale = Localizations.localeOf(context).toString();
-    return BackupMetadataManagementPage(
+    return BackupMetadataManagementView(
       state: kind,
       destination: destination,
       accountName: status.accountName,

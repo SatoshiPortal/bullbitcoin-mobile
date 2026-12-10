@@ -53,7 +53,7 @@ class _LogsFixtureState extends State<_LogsFixture> {
     final visible = warningOnly
         ? rows.where((row) => row.$2 == 'WARNING')
         : rows;
-    return LogSettingsView(
+    return LogSettingsPage(
       title: 'Logs',
       progress: const SizedBox(height: 3),
       deleteLabel: 'Delete',
@@ -66,7 +66,7 @@ class _LogsFixtureState extends State<_LogsFixture> {
       onDelete: _previewOnly,
       onShare: _previewOnly,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      viewer: LogsListView(
+      viewer: LogsList(
         count: 'Showing ${visible.length} of ${rows.length} logs',
         expandAll: wrap,
         wrapLabel: 'Wrap all',
@@ -75,7 +75,7 @@ class _LogsFixtureState extends State<_LogsFixture> {
         list: ListView(
           children: [
             for (final (index, (time, level, message, path)) in visible.indexed)
-              LogLineView(
+              LogLine(
                 key: ValueKey(time),
                 text: '$time [$level] $message · $path',
                 index: index,

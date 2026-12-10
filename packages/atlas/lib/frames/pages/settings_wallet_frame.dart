@@ -13,7 +13,7 @@ class SettingsWalletFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SettingsListView(
+    builder: (context) => SettingsListPage(
       title: 'Wallet Settings',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       rows: [

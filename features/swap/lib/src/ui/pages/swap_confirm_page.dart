@@ -17,14 +17,14 @@ import '../../presentation/transfer_confirm_error.dart';
 import '../../swap_l10n.dart';
 import '../widgets/swap_confirmation_details.dart';
 
-class SwapConfirmPage extends StatefulWidget {
-  const SwapConfirmPage({super.key});
+class SwapConfirmView extends StatefulWidget {
+  const SwapConfirmView({super.key});
 
   @override
-  State<SwapConfirmPage> createState() => _SwapConfirmPageState();
+  State<SwapConfirmView> createState() => _SwapConfirmPageState();
 }
 
-class _SwapConfirmPageState extends State<SwapConfirmPage> {
+class _SwapConfirmPageState extends State<SwapConfirmView> {
   String? _attemptSwapId;
   String? _attemptOrderId;
   bool _detailsOpen = false;
@@ -166,7 +166,7 @@ class _SwapConfirmPageState extends State<SwapConfirmPage> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop && requiresStatus) _openDetails();
         },
-        child: SwapConfirmView(
+        child: SwapConfirmPage(
           title: copy.swapConfirmTransferTitle,
           transferLabel: state.sendToExternal
               ? copy.coreScreensExternalTransfer

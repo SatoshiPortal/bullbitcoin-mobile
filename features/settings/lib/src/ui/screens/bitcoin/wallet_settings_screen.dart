@@ -25,7 +25,7 @@ class _WalletSettingsScreenState extends State<WalletSettingsScreen> {
   Widget build(BuildContext context) {
     final items = settingsItemsOf(context);
 
-    return SettingsListView(
+    return SettingsListPage(
       title: context.loc.settingsWalletSettingsTitle,
       rows: [
         for (final id in walletSettingsItemOrder)

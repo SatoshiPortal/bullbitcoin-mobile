@@ -21,7 +21,7 @@ class _ScannerFixture extends StatelessWidget {
   const _ScannerFixture();
 
   @override
-  Widget build(BuildContext context) => ScanWatchOnlyView(
+  Widget build(BuildContext context) => ScanWatchOnlyPage(
     closeIcon: Icons.cancel_outlined,
     scanner: const Center(
       child: BullText('Camera preview unavailable in the atlas.'),

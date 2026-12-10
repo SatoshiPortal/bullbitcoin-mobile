@@ -14,12 +14,12 @@ class ExchangeDashboardFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => Scaffold(
-      body: ExchangeDashboardView(
+      body: ExchangeDashboardPage(
         depositButton: 'Deposit',
         withdrawButton: 'Withdraw',
         settingsScreenTitle: 'Settings',
 
-        top: ExchangeDashboardTopView(
+        top: ExchangeDashboardTop(
           balances: const ['250.00 CAD', '0.00125000 BTC'],
           chart: const SizedBox.shrink(),
           showChart: false,

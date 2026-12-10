@@ -106,7 +106,7 @@ class SignersLedgerFrame extends StatelessWidget {
       ),
       _ => throw StateError('Not a Ledger phase: ${fixture.phase}'),
     };
-    return LedgerActionView(
+    return LedgerActionPage(
       copy: SignerActionCopy(title: title, headline: headline, detail: detail),
       icon: icon,
       initial: fixture.initial,

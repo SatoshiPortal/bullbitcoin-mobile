@@ -80,7 +80,7 @@ class _CoinsEntryState extends State<CoinsEntry> {
   @override
   Widget build(BuildContext context) {
     final summary = _summary;
-    return CoinsEntryView(
+    return CoinsEntryCard(
       label: widget.label,
       subtitle: summary == null
           ? null
@@ -115,7 +115,7 @@ class CoinsEntrySubtitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = context.loc;
     final parts = loc.walletCoinsEntryFrozen(_marker).split(_marker);
-    return CoinsEntrySubtitleView(
+    return CoinsEntrySubtitleText(
       count: loc.walletCoinsEntryUtxoCount(utxoCount),
       frozenAmount: frozenSat <= BigInt.zero
           ? null

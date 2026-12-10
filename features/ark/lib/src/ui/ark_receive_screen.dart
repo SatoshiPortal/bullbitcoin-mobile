@@ -84,7 +84,7 @@ class _ArkReceiveScreenState extends State<ArkReceiveScreen> {
     final state = owner.state;
     final ready = state is ArkReceiveReady ? state : null;
     final destination = ready?.destination;
-    return ArkReceiveView(
+    return ArkReceivePage(
       data: ArkReceiveData(
         lightning: _lightning,
         loading: state is ArkReceiveLoading,

@@ -45,7 +45,7 @@ class _ServiceStatusPageState extends State<ServiceStatusPage> {
 
   @override
   Widget build(BuildContext context) {
-    return NetworkSettingsView(
+    return NetworkSettingsPage(
       title: context.loc.statusCheckTitle,
       refreshLabel: context.loc.statusCheckRefresh,
       onRefresh: () => _refreshIndicatorKey.currentState?.show(),

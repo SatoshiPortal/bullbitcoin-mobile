@@ -40,10 +40,10 @@ class _PriceHistoryFixtureState extends State<_PriceHistoryFixture> {
   @override
   Widget build(BuildContext context) {
     final prices = _currency == 'CAD' ? _cad : _usd;
-    return PriceHistoryView(
+    return PriceHistoryPage(
       title: 'Price history',
       onBack: () => AtlasLink.back(context),
-      chart: PriceHistoryView.chartContent(
+      chart: PriceHistoryPage.chartContent(
         points: [
           for (var index = 0; index < prices.length; index++)
             (

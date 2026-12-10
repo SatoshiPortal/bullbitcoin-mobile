@@ -17,7 +17,7 @@ class FeeSourceScreen extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<FeeSourceCubit>();
         final busy = state is FeeSourceLoading;
-        return FeeSourceView(
+        return FeeSourcePage(
           title: copy.settingsTitle,
           onBack: () => Navigator.of(context).maybePop(),
           busy: busy,

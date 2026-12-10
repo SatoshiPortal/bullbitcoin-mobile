@@ -19,11 +19,11 @@ class ReceiveFixtureScaffold extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ReceiveScaffoldView(
+  Widget build(BuildContext context) => ReceiveScaffoldPage(
     title: 'Receive',
     onBack: () => AtlasLink.back(context, fallbackEntryId: backEntryId),
     loading: false,
-    networkSelection: ReceiveNetworkView(
+    networkSelection: ReceiveNetworkPage(
       // A pushed method leaves this route mounted; reset its selector on return.
       key: ValueKey(ModalRoute.isCurrentOf(context)),
       labels: selectedMethod == 'Liquid'
@@ -76,7 +76,7 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
     return ReceiveFixtureScaffold(
       selectedMethod: 'Lightning',
       backEntryId: widget.backEntryId,
-      child: ReceiveAmountView(
+      child: ReceiveAmountPage(
         amountLabel: 'Amount',
         amountInput: BullAmountInput(
           canonicalUnit: .sats,
@@ -138,7 +138,7 @@ class ReceiveQrFixture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = isLightning ? 'Invoice' : 'Address';
-    return ReceiveQrView(
+    return ReceiveQrPage(
       isLightning: isLightning,
       qrPayload: payload,
       enlargeLabel: 'Enlarge the QR code',
@@ -165,7 +165,7 @@ class ReceiveQrFixture extends StatelessWidget {
         fullscreen: true,
         padding: EdgeInsets.zero,
         barrierColor: context.bull.scrim.withValues(alpha: 0.88),
-        builder: (context) => ReceiveEnlargedQrView(
+        builder: (context) => ReceiveEnlargedQrPage(
           data: payload,
           caption: caption,
           closeLabel: 'Close',

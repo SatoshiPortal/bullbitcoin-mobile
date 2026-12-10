@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:bull_ui/pages.dart' show ImportHomeView;
+import 'package:bull_ui/pages.dart' show ImportHomePage;
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +36,7 @@ class ImportWalletPage extends StatelessWidget {
           NetworkCapability.hardwareWallet,
         );
     final loc = context.loc;
-    return ImportHomeView(
+    return ImportHomePage(
       title: loc.importWalletTitle,
       genericTitle: loc.importWalletSectionGeneric,
       genericActions: [

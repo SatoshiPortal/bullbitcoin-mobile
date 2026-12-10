@@ -27,7 +27,7 @@ class _WatchOnlyFixtureState extends State<_WatchOnlyFixture> {
   bool _pasteAttempted = false;
 
   @override
-  Widget build(BuildContext context) => ImportWatchOnlyView(
+  Widget build(BuildContext context) => ImportWatchOnlyPage(
     title: 'Import watch-only',
     pasteHint: 'Paste xpub, ypub, zpub or descriptor',
     scanLabel: 'Scan QR',

@@ -22,7 +22,7 @@ class _MnemonicFixture extends StatelessWidget {
   const _MnemonicFixture();
 
   @override
-  Widget build(BuildContext context) => ImportMnemonicView(
+  Widget build(BuildContext context) => ImportMnemonicPage(
     title: 'Import Mnemonic',
     isLoading: false,
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-home'),

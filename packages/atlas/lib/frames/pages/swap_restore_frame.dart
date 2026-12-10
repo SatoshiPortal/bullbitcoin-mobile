@@ -12,7 +12,7 @@ class SwapRestoreFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SwapRestoreView(
+    builder: (context) => SwapRestorePage(
       title: 'Swap Restore',
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'move-swap-settings'),

@@ -94,7 +94,7 @@ class _TransactionFixtureState extends State<_TransactionFixture> {
           : 'activity-list',
     );
 
-    return TransactionDetailsPageView(
+    return TransactionDetailsPage(
       onClose: close,
       showingStatus: showingStatus,
       switcher: !canSwitch
@@ -153,7 +153,7 @@ class _TransactionFixtureState extends State<_TransactionFixture> {
                 ),
               ),
         addNoteLabel: 'Add note',
-        details: TransactionDetailsTableView(
+        details: TransactionDetailsRows(
           rows: order || orderSwap
               ? [
                   if (order)

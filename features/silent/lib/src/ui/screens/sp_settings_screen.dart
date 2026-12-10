@@ -65,7 +65,7 @@ class _SpSettingsScreenState extends State<SpSettingsScreen> {
         },
         builder: (context, state) {
           final loc = context.silentLoc;
-          return SpSettingsView(
+          return SpSettingsPage(
             onBack: () {
               if (context.canPop()) {
                 context.pop();

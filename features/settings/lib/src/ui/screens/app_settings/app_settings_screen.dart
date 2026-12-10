@@ -103,7 +103,7 @@ class AppSettingsScreen extends StatelessWidget {
         context,
         message: context.loc.settingsDevModeSpRevokeFailed,
       ),
-      child: SettingsListView(
+      child: SettingsListPage(
         title: context.loc.settingsAppSettingsTitle,
         rows: [
           for (final item in items.inSection(SettingsItemSection.app)) ...[

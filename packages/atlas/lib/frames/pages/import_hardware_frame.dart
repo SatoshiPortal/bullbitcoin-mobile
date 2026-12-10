@@ -30,7 +30,7 @@ class _ImportHardwareFixture extends StatelessWidget {
     }
     final (name, instructions) = device;
     final coldcard = id == 'import-coldcard-mk4' || id == 'import-coldcard-q';
-    return ImportHardwareView(
+    return ImportHardwarePage(
       title: 'Connect $name',
       description: coldcard
           ? 'Import the wallet descriptor from your $name'

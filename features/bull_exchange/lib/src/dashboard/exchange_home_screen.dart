@@ -107,7 +107,7 @@ class ExchangeHomeScreen extends StatelessWidget {
     final autoBuy = summary.autoBuy;
     final isFundingRestricted = summary.isFundingRestricted;
 
-    return ExchangeDashboardView(
+    return ExchangeDashboardPage(
       depositButton: context.loc.exchangeHomeDepositButton,
       withdrawButton: context.loc.exchangeHomeWithdrawButton,
       settingsScreenTitle: context.loc.settingsScreenTitle,

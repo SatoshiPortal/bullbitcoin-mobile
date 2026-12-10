@@ -10,8 +10,8 @@ import '../presentation/swap_settings_cubit.dart';
 import '../presentation/swap_settings_failure_l10n.dart';
 import '../swap_l10n.dart';
 
-class SwapSettingsPage extends StatelessWidget {
-  const SwapSettingsPage({super.key});
+class SwapSettingsView extends StatelessWidget {
+  const SwapSettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class SwapSettingsPage extends StatelessWidget {
           BullSnackBar.show(context, message: failure.toTranslated(context));
         }
       },
-      child: SwapSettingsView(
+      child: SwapSettingsPage(
         title: copy.swapSettingsTitle,
         onBack: () => context.pop(),
         fallbackLabel: copy.swapSettingsExchangeFallbackLabel,

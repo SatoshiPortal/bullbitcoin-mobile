@@ -16,7 +16,7 @@ class AccountsWalletDetailsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     initialPathParameters: const {'walletId': accountsFixtureWalletId},
-    builder: (context) => WalletDetailsView(
+    builder: (context) => WalletDetailsPage(
       title: 'Savings',
       deleteLabel: 'Delete Wallet',
       deletingMessage: 'Deleting wallet…',

@@ -38,7 +38,7 @@ class SettingsPage extends StatelessWidget {
     final state = cubit.state;
     final settings = state.settings;
     final loc = context.loc;
-    return RecoverBullSettingsView(
+    return RecoverBullSettingsPage(
       data: RecoverBullSettingsData(
         url: settings?.server.toString() ?? '',
         canEdit: settings?.serverEditable ?? false,

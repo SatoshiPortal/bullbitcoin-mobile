@@ -149,7 +149,7 @@ class _PayjoinAdvancedSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final loc = context.loc;
-    return PayjoinAdvancedView(
+    return PayjoinAdvancedPage(
       title: loc.settingsPayjoinAdvancedTitle,
       doneLabel: loc.doneButton,
       minimum: (

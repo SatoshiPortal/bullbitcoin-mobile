@@ -399,6 +399,6 @@ GoRoute swapSettingsRoute(
       setSwapServerUsecase: SetSwapServerUsecase(servers),
       checkSwapServerUsecase: CheckSwapServerUsecase(boltz),
     )..load(),
-    child: const SwapSettingsPage(),
+    child: const SwapSettingsView(),
   ),
 );

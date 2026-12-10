@@ -14,7 +14,7 @@ class OnboardingStartFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => OnboardingSplashView(
+    builder: (context) => OnboardingSplashPage(
       loading: false,
       brandName: 'Bull Bitcoin',
       tagline: 'Own your Money',

@@ -71,7 +71,7 @@ class ArkActivityList extends StatelessWidget {
             ),
           );
     }
-    return ArkActivityView(
+    return ArkActivityPage(
       data: ArkActivityData(
         groups: [
           for (final group in groups.entries)

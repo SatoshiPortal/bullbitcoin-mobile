@@ -13,7 +13,7 @@ class ToolsMapFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => MerchantMapView(
+    builder: (context) => MerchantMapPage(
       title: 'Map',
       onBack: () => AtlasLink.back(context),
       map: _OfflineMap(

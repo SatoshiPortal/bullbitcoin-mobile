@@ -32,7 +32,7 @@ class _SpSettingsFixtureState extends State<_SpSettingsFixture> {
   var _showConsole = true;
 
   @override
-  Widget build(BuildContext context) => SpSettingsView(
+  Widget build(BuildContext context) => SpSettingsPage(
     copy: const (
       title: 'Silent Payments Wallet Settings',
       backendTitle: 'Server settings',
@@ -43,7 +43,7 @@ class _SpSettingsFixtureState extends State<_SpSettingsFixture> {
     ),
     onBack: () =>
         AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
-    backendForm: SpBackendFormView(
+    backendForm: SpBackendFormSection(
       networkField: TextFormField(
         initialValue: 'mainnet',
         enabled: false,

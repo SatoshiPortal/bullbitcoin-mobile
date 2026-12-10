@@ -31,7 +31,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
       (false, 'Bitcoin') => 'https://mempool.space',
       (false, _) => 'https://liquid.network',
     };
-    return NetworkSettingsView(
+    return NetworkSettingsPage(
       title: electrum ? 'Electrum Server' : 'Mempool Server',
       refreshLabel: 'Refresh servers',
       onRefresh: () => indicator.currentState?.show(),

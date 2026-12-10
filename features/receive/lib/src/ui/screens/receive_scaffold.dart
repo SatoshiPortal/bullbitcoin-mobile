@@ -112,7 +112,7 @@ class ReceiveScaffold extends StatelessWidget {
           view: _detailsView(state, reduced),
         );
       },
-      child: ReceiveScaffoldView(
+      child: ReceiveScaffoldPage(
         title: context.loc.receiveTitle,
         onBack: onBack,
         loading: context.select((ReceiveBloc bloc) => bloc.state.creatingSwap),

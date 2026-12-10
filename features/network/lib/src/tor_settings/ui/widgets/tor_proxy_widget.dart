@@ -44,7 +44,7 @@ class TorProxyWidget extends StatelessWidget {
     };
 
     final loc = context.loc;
-    return TorProxyView(
+    return TorProxySection(
       proxyTitle: loc.torSettingsLocalProxyTitle,
       proxyDescription: loc.torSettingsLocalProxyDescription,
       learnLabel: loc.torSettingsLearnAboutOrbot,

@@ -555,12 +555,12 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
     }
 
     final step = editing
-        ? (_amountStep ? ArkPaymentViewStep.amount : ArkPaymentViewStep.address)
+        ? (_amountStep ? ArkPaymentPageStep.amount : ArkPaymentPageStep.address)
         : state is ArkPaymentSubmitting ||
               state is ArkPaymentSubmitted ||
               state is ArkPaymentUncertain
-        ? ArkPaymentViewStep.submitting
-        : ArkPaymentViewStep.review;
+        ? ArkPaymentPageStep.submitting
+        : ArkPaymentPageStep.review;
     final preview = _preview;
     final price = widget.displayData?.account == account
         ? widget.displayData?.price
@@ -570,7 +570,7 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back(owner, account, state, phase);
       },
-      child: ArkPaymentView(
+      child: ArkPaymentPage(
         data: ArkPaymentData(
           step: step,
           editable: state is ArkPaymentEditing,
@@ -635,11 +635,11 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
           }
         },
         onContinue: switch (step) {
-          ArkPaymentViewStep.review =>
+          ArkPaymentPageStep.review =>
             review == null || _animations == null
                 ? null
                 : () => _confirm(owner, account, review),
-          ArkPaymentViewStep.amount =>
+          ArkPaymentPageStep.amount =>
             state is ArkPaymentQuoting || _amount.isEmpty
                 ? null
                 : () {
@@ -647,7 +647,7 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
                       _review(owner, account, state, phase);
                     }
                   },
-          ArkPaymentViewStep.address =>
+          ArkPaymentPageStep.address =>
             state is! ArkPaymentEditing || _destination.trim().isEmpty
                 ? null
                 : () {
@@ -656,7 +656,7 @@ class _ArkPaymentScreenState extends State<ArkPaymentScreen> {
                       _advance(owner, account, current, phase);
                     }
                   },
-          ArkPaymentViewStep.submitting => null,
+          ArkPaymentPageStep.submitting => null,
         },
       ),
     );

@@ -15,7 +15,7 @@ class ChoosePinCodeScreen extends StatelessWidget {
     final state = context.watch<PinCodeSettingBloc>().state;
     final loc = context.loc;
 
-    return PinEntryView(
+    return PinEntryPage(
       step: PinEntryStep.choose,
       title: loc.pinCodeAuthentication,
       prompt: loc.pinCodeCreateTitle,

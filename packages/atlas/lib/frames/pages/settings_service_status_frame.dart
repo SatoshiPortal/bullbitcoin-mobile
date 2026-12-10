@@ -29,7 +29,7 @@ class _ServiceFixtureState extends State<_ServiceFixture> {
   String checked = '09:43';
 
   @override
-  Widget build(BuildContext context) => NetworkSettingsView(
+  Widget build(BuildContext context) => NetworkSettingsPage(
     title: 'Service Status',
     refreshLabel: 'Refresh service status',
     onRefresh: () => indicator.currentState?.show(),

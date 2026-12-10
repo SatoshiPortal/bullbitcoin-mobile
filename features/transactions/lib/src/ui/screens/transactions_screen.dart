@@ -29,7 +29,7 @@ class TransactionsScreen extends StatelessWidget {
         state.filter == TransactionsFilter.all ||
         state.filter == TransactionsFilter.swap;
 
-    return TransactionHistoryView(
+    return TransactionHistoryPage(
       title: loc.transactionTitle,
       exportLabel: loc.exportTransactionsButton,
       loadingMessage: loc.transactionListLoadingTransactions,

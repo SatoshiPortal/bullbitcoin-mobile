@@ -12,7 +12,7 @@ class SpHeaderValidationFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SpHeaderValidationView(
+    builder: (context) => SpHeaderValidationPage(
       title: 'Header validation',
       status: 'Syncing headers',
       description: 'Bitcoin headers and transaction inclusion proofs are being verified. Payments remain in Verifying until this process completes.',

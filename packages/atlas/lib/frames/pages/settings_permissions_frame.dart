@@ -36,7 +36,7 @@ class _PermissionsFixtureState extends State<_PermissionsFixture> {
   );
 
   @override
-  Widget build(BuildContext context) => PermissionsView(
+  Widget build(BuildContext context) => PermissionsPage(
     title: 'Permissions',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
     consents: [
@@ -63,7 +63,7 @@ class _PermissionsFixtureState extends State<_PermissionsFixture> {
         ),
       ),
     ],
-    backgroundTasks: BackgroundPermissionsView(
+    backgroundTasks: BackgroundPermissionsSection(
       backgroundTitle: 'Background Tasks',
       notificationsTitle: 'Notifications',
       enabled: background,

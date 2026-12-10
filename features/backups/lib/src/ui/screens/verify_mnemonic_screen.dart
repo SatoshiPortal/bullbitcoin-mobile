@@ -60,7 +60,7 @@ class VerifyMnemonicScreen extends StatelessWidget {
         final walletName = wallet == null
             ? ''
             : context.backupWalletName(wallet);
-        return PhysicalBackupView(
+        return PhysicalBackupPage(
           verifying: true,
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(kToolbarHeight),

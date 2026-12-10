@@ -12,7 +12,7 @@ class SpReceiveScreen extends StatelessWidget {
     final cubit = context.watch<SpCubit>();
     final state = cubit.state;
     final loc = context.silentLoc;
-    return SpReceiveView(
+    return SpReceivePage(
       reusableAddress: state.spAddress,
       taprootAddress: state.taprootReceiveAddress,
       isLoading: state.isLoading,

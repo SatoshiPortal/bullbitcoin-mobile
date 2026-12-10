@@ -75,7 +75,7 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
             : wallet.isDefault
             ? (liquid ? defaultLiquidLabel : defaultBitcoinLabel)
             : wallet.label ?? wallet.origin;
-        return WalletDetailView(
+        return WalletDetailPage(
           wallet: (
             name: name,
             balanceSat: wallet?.balanceSat?.toInt(),

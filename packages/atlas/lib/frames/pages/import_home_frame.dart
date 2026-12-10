@@ -24,7 +24,7 @@ class _ImportHomeFixture extends StatelessWidget {
     ImportHomeActionData link(String title, String id) =>
         (title: title, onTap: () => AtlasLink.open(context, id));
 
-    return ImportHomeView(
+    return ImportHomePage(
       title: 'Add a new wallet',
       genericTitle: 'Generic wallets',
       genericActions: [

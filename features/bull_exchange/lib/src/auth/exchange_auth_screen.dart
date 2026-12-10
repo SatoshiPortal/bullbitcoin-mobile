@@ -283,7 +283,7 @@ class _ExchangeAuthScreenState extends State<ExchangeAuthScreen> {
       AuthKeyFailed() ||
       AuthClosing() => false,
     };
-    return ExchangeAuthView(
+    return ExchangeAuthPage(
       busy: busy,
       onExit: () => _add(const AuthCloseRequested()),
       onRetry: () => _add(const AuthRetryRequested()),

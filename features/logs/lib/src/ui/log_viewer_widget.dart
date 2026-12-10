@@ -61,7 +61,7 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
     }
 
     final loc = LogsLocalizations.of(context);
-    return LogsListView(
+    return LogsList(
       count: loc.logsViewerShowingCount(
         state.visibleEntries.length,
         state.entries.length,
@@ -307,7 +307,7 @@ class _LogLine extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => LogLineView(
+  Widget build(BuildContext context) => LogLine(
     text: entry.displayText,
     index: index,
     query: query,

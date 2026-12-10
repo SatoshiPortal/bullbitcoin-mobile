@@ -46,7 +46,7 @@ class WalletDetailsScreen extends StatelessWidget {
         final isDeleting =
             state is WalletDetailsDeleted ||
             (state is WalletDetailsLoaded && state.isDeleting);
-        return WalletDetailsView(
+        return WalletDetailsPage(
           title: details == null
               ? loc.walletDetailsUnnamedWalletFallback
               : _displayLabel(loc, details),

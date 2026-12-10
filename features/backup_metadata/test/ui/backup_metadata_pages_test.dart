@@ -80,7 +80,7 @@ void main() {
   Widget management(
     BackupMetadataManagementState state, {
     BackupDestination destination = BackupDestination.folder,
-  }) => BackupMetadataManagementPage(
+  }) => BackupMetadataManagementView(
     state: state,
     destination: destination,
     lastVerified: '10:41 PM',
@@ -97,7 +97,7 @@ void main() {
   );
 
   final pages = <String, Widget Function()>{
-    'intro': () => const BackupMetadataIntroPage(
+    'intro': () => const BackupMetadataIntroView(
       onBack: _noop,
       onCreate: _noop,
       onRestore: _noop,

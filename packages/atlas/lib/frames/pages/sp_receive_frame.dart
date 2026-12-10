@@ -27,7 +27,7 @@ class _SpReceiveFixtureState extends State<_SpReceiveFixture> {
   int _demoAddress = 0;
 
   @override
-  Widget build(BuildContext context) => SpReceiveView(
+  Widget build(BuildContext context) => SpReceivePage(
     copy: const (
       title: 'Receive',
       reusableTab: 'Silent Payment',

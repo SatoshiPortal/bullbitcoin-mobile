@@ -6,7 +6,7 @@ import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-@widgetbook.UseCase(name: 'Wallet home', type: WalletHomeView)
+@widgetbook.UseCase(name: 'Wallet home', type: WalletHomePage)
 Widget walletHomeUseCase(BuildContext context) {
   final hidden = context.knobs.boolean(label: 'Hide amounts');
   final loading = context.knobs.boolean(label: 'Loading balance');
@@ -18,7 +18,7 @@ Widget walletHomeUseCase(BuildContext context) {
     ),
     writeUnit: (_) async => true,
     child: Scaffold(
-      body: WalletHomeView(
+      body: WalletHomePage(
         waitForRefresh: () async {},
         onRefresh: () async {},
         headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,

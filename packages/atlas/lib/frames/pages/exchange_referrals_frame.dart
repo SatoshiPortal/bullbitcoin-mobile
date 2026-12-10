@@ -12,7 +12,7 @@ class ExchangeReferralsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeReferralsView(
+    builder: (context) => ExchangeReferralsPage(
       title: 'Referral Codes',
       joinMissionTitle: 'Join the mission',
       contactSupportMessage:

@@ -12,7 +12,7 @@ class BackupDataFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => BackupMetadataIntroView(
+    builder: (context) => BackupMetadataIntroPage(
       data: const BackupMetadataIntroData(
         title: 'Metadata backup',
         whatIsSaved: 'What is saved',

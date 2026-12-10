@@ -12,7 +12,7 @@ class ScanNfcPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BroadcastScanNfcView(
+    return BroadcastScanNfcPage(
       title: context.loc.broadcastSignedTxNfcTitle,
       onBack: () => context.pop(),
       scanner: BlocBuilder<BroadcastSignedTxCubit, BroadcastSignedTxState>(

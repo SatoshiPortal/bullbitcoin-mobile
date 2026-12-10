@@ -38,7 +38,7 @@ class SpBackendConfigForm<S extends SpBackendFormState<S>>
   @override
   Widget build(BuildContext context) {
     final loc = context.silentLoc;
-    return SpBackendFormView(
+    return SpBackendFormSection(
       networkField: networkField,
       extraFields: extraFields,
       isBusy: isBusy,

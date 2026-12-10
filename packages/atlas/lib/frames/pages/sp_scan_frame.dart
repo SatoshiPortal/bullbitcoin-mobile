@@ -12,7 +12,7 @@ class SpScanFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SpScanView(
+    builder: (context) => SpScanPage(
       title: 'Scan',
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
@@ -20,7 +20,7 @@ class SpScanFrame extends StatelessWidget {
         isEnabled: false,
         label: 'Automatic scanning is off, so you start each scan.',
       ),
-      content: SpScanStartView(
+      content: SpScanStartSection(
         minBirthday: 899000,
         tip: 900001,
         ticks: const [(height: 899000, label: 'Earliest')],

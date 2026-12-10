@@ -13,8 +13,8 @@ import 'package:send/src/broadcast_signed_tx/ui/transaction_review_view.dart';
 import 'package:send/src/send_localizations.dart';
 import 'package:sync/sync.dart' show BitcoinTx;
 
-class BroadcastSignedTxPage extends StatelessWidget {
-  const BroadcastSignedTxPage({
+class BroadcastSignedTxView extends StatelessWidget {
+  const BroadcastSignedTxView({
     super.key,
     required this.createReview,
     required this.onDone,
@@ -34,7 +34,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
         final transaction = state.transaction;
         final forSend = state.unsignedPsbt != null;
 
-        return BroadcastSignedTxView(
+        return BroadcastSignedTxPage(
           title: loc.broadcastSignedTxPageTitle,
           pasteHint: loc.broadcastSignedTxPasteHint,
           cameraLabel: loc.broadcastSignedTxCameraButton,

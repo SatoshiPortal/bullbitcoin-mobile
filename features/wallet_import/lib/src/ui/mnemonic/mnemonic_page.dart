@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:screen_privacy/screen_privacy.dart';
-import 'package:bull_ui/pages.dart' show ImportMnemonicView;
+import 'package:bull_ui/pages.dart' show ImportMnemonicPage;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:mnemonic_entry/mnemonic_entry.dart';
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';
@@ -40,7 +40,7 @@ class _MnemonicPageState extends State<MnemonicPage> with PrivacyScreen {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<ImportMnemonicCubit, ImportMnemonicState>(
-        builder: (context, state) => ImportMnemonicView(
+        builder: (context, state) => ImportMnemonicPage(
           title: context.loc.importMnemonicTitle,
           isLoading: state.isLoading,
           onBack: context.pop,

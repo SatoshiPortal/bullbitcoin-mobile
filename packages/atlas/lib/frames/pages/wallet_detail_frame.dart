@@ -54,7 +54,7 @@ class _WalletDetailFixtureState extends State<_WalletDetailFixture> {
         isReady: true,
       ),
       writeUnit: (_) async => true,
-      child: WalletDetailView(
+      child: WalletDetailPage(
         wallet: (
           name: name,
           balanceSat: sats,

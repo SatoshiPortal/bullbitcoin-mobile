@@ -133,7 +133,7 @@ class _ArkSettingsScreenState extends State<ArkSettingsScreen> {
             if (current() && owner.state.settings?.enabled == true) action();
           }
         : null;
-    return ArkSettingsView(
+    return ArkSettingsPage(
       data: ArkSettingsData(
         enabled: settings?.enabled,
         busy: state.busy,

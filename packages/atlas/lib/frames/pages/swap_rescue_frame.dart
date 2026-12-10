@@ -28,7 +28,7 @@ class _SwapRescueFixtureState extends State<_SwapRescueFixture> {
   String? _wallet = 'liquid';
 
   @override
-  Widget build(BuildContext context) => SwapRescueView(
+  Widget build(BuildContext context) => SwapRescuePage(
     title: 'Rescue swap',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'move-swap-restore'),
     details: [

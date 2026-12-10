@@ -34,12 +34,12 @@ class _TorFixtureState extends State<_TorFixture> {
   );
 
   @override
-  Widget build(BuildContext context) => TorSettingsView(
+  Widget build(BuildContext context) => TorSettingsPage(
     title: 'Tor Settings',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
     panel: SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: TorProxyView(
+      child: TorProxySection(
         proxyTitle: 'Local SOCKS5 proxy (advanced)',
         proxyDescription: 'You can use Orbot in VPN mode to route Bull’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.',
         learnLabel: 'Learn about Orbot',

@@ -13,7 +13,7 @@ class SpCoinsScreen extends StatelessWidget {
   const SpCoinsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => SpCoinsView(
+  Widget build(BuildContext context) => SpCoinsPage(
     title: context.silentLoc.coinsTitle,
     emptyLabel: context.silentLoc.silentCoinsEmpty,
     coins: context

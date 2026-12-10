@@ -24,7 +24,7 @@ class ExchangeLandingScreen extends StatelessWidget {
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) onExit();
     },
-    child: ExchangeLandingView(
+    child: ExchangeLandingPage(
       data: ExchangeLandingData(
         heading: copy.connectAccount,
         benefits: [

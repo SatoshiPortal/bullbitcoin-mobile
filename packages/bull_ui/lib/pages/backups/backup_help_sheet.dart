@@ -28,7 +28,7 @@ final class BackupHelpCopy {
 
 /// The sheet that explains how to choose between the two backup options.
 ///
-/// Presented by [BackupOptionsView] through its `help` slot, so the screen and
+/// Presented by [BackupOptionsPage] through its `help` slot, so the screen and
 /// its explanation render together in the app and in the dev atlas.
 class BackupHelpSheet extends StatelessWidget {
   const BackupHelpSheet({super.key, required this.copy});

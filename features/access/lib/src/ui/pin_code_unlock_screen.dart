@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 /// The startup unlock route.
 ///
 /// Keeps the unlock bloc and its side effects (snack bar, success callback,
-/// cooldown tick) and renders the presentational [PinUnlockView] from the
+/// cooldown tick) and renders the presentational [PinUnlockPage] from the
 /// state it selects.
 class PinCodeUnlockScreen extends StatelessWidget {
   const PinCodeUnlockScreen({
@@ -59,7 +59,7 @@ class PinCodeUnlockScreen extends StatelessWidget {
   }
 }
 
-/// Builds [PinUnlockView] from the unlock bloc.
+/// Builds [PinUnlockPage] from the unlock bloc.
 ///
 /// One selector keeps the page in step with a single state read: every prop it
 /// derives changes together on input, verification and cooldown ticks.
@@ -81,7 +81,7 @@ class PinCodeUnlockInputScreen extends StatelessWidget {
         timeoutSeconds: state.timeoutSeconds,
         canSubmit: state.canSubmit,
       ),
-      builder: (context, props) => PinUnlockView(
+      builder: (context, props) => PinUnlockPage(
         title: context.loc.appUnlockScreenTitle,
         prompt: context.loc.appUnlockEnterPinMessage,
         pinField: BullPinDots(

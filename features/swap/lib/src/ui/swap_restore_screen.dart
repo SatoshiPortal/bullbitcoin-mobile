@@ -16,7 +16,7 @@ class SwapRestoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SwapRestoreCubit>().state;
-    return SwapRestoreView(
+    return SwapRestorePage(
       title: context.loc.swapRestoreTitle,
       onBack: () => context.pop(),
       loading:

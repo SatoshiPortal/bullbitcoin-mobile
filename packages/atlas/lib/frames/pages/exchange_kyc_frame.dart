@@ -54,8 +54,8 @@ class _KycPreviewPageState extends State<_KycPreviewPage> {
           ),
           Expanded(
             child: switch (_preview) {
-              _KycPreview.loading => const ExchangeKycView.loading(),
-              _KycPreview.failure => ExchangeKycView.failure(
+              _KycPreview.loading => const ExchangeKycPage.loading(),
+              _KycPreview.failure => ExchangeKycPage.failure(
                 message: 'Could not load verification. Tap to retry.',
                 onClose: () => AtlasLink.back(
                   context,
@@ -63,7 +63,7 @@ class _KycPreviewPageState extends State<_KycPreviewPage> {
                 ),
                 onRetry: () => setState(() => _preview = _KycPreview.loading),
               ),
-              _KycPreview.webview => const ExchangeKycView.ready(
+              _KycPreview.webview => const ExchangeKycPage.ready(
                 body: Center(
                   child: Text('Host webview slot: external page not rendered'),
                 ),

@@ -130,7 +130,7 @@ class _BitBoxActionBodyState extends State<_BitBoxActionBody> {
           : null;
       return ScreenAwakeScope(
         enabled: !state.isInitial && !state.isSuccess && !state.isError,
-        child: BitBoxActionView(
+        child: BitBoxActionPage(
           copy: SignerActionCopy(
             title: widget.action.toTitle(context),
             headline: _getMainTextForState(context, state),

@@ -25,7 +25,7 @@ class ElectrumSettingsScreen extends StatelessWidget {
       bloc.add(ElectrumSettingsLoaded(isLiquid: bloc.state.isLiquid));
     }
 
-    return NetworkSettingsView(
+    return NetworkSettingsPage(
       title: context.loc.electrumTitle,
       refreshLabel: context.loc.networkRefreshServers,
       onRefresh: isLoading ? null : reload,

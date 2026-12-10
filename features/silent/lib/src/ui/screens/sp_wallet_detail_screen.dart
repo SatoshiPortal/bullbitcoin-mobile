@@ -49,7 +49,7 @@ class SpWalletDetailScreen extends StatelessWidget {
     final lag = state.blindbitLag;
     final scannedHeight = state.lastScannedHeight;
     final tip = state.chainTip;
-    return SpWalletDetailView(
+    return SpWalletDetailPage(
       copy: (
         title: loc.silentWalletDetailTitle,
         settings: loc.silentSettingsTitle,

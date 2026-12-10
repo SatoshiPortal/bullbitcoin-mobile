@@ -37,7 +37,7 @@ void main() {
         theme: ThemeData(extensions: testBullExtensions),
         home: BlocProvider<SwapSettingsCubit>.value(
           value: cubit,
-          child: const SwapSettingsPage(),
+          child: const SwapSettingsView(),
         ),
       ),
     );

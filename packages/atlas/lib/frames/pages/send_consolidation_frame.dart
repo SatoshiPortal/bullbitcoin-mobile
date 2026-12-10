@@ -28,7 +28,7 @@ class _ConsolidationFixtureState extends State<_ConsolidationFixture> {
   bool _submitted = false;
 
   @override
-  Widget build(BuildContext context) => ConsolidationView(
+  Widget build(BuildContext context) => ConsolidationPage(
     copy: const (
       title: 'Consolidate',
       description: 'Too many outputs can lead to an unstable wallet. Consolidating combines them into fewer to keep your wallet working properly.',
@@ -45,8 +45,8 @@ class _ConsolidationFixtureState extends State<_ConsolidationFixture> {
       done: 'Done',
     ),
     status: _submitted
-        ? ConsolidationViewStatus.success
-        : ConsolidationViewStatus.review,
+        ? ConsolidationPageStatus.success
+        : ConsolidationPageStatus.review,
     review: const (
       amount: '612 000 sats',
       fee: '960 sats',

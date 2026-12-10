@@ -16,7 +16,7 @@ class OnboardingRecoverOptions extends StatelessWidget {
   final ImageProvider physicalBackupIcon;
 
   @override
-  Widget build(BuildContext context) => OnboardingRecoverOptionsView(
+  Widget build(BuildContext context) => OnboardingRecoverOptionsPage(
     title: context.loc.onboardingRecoverYourWallet,
     encryptedBackupIcon: Image(image: encryptedBackupIcon, fit: .contain),
     encryptedBackupTitle: context.loc.onboardingEncryptedVault,

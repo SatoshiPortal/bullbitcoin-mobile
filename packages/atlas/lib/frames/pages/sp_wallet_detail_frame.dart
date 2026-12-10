@@ -36,7 +36,7 @@ class _SpWalletFixtureState extends State<_SpWalletFixture> {
       isReady: true,
     ),
     writeUnit: (_) async => true,
-    child: SpWalletDetailView(
+    child: SpWalletDetailPage(
       copy: const (
         title: 'Silent Payment Wallet',
         settings: 'Silent Payments Wallet Settings',

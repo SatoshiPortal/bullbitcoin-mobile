@@ -29,7 +29,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final hub = find.byType(SettingsHubView);
+      final hub = find.byType(SettingsHubPage);
       final router = GoRouter.of(tester.element(hub));
       String location() =>
           router.routerDelegate.currentConfiguration.last.matchedLocation;
@@ -40,10 +40,10 @@ void main() {
       }
 
       await tap('Security PIN');
-      expect(find.byType(PinSettingsView), findsOneWidget);
+      expect(find.byType(PinSettingsPage), findsOneWidget);
       expect(location(), '/settings/pin-code');
       expect(
-        GoRouter.of(tester.element(find.byType(PinSettingsView))),
+        GoRouter.of(tester.element(find.byType(PinSettingsPage))),
         same(router),
       );
       await tap('Create PIN');
@@ -67,8 +67,8 @@ void main() {
       );
       final random = Random();
       final taps = <Offset>[];
-      final entry = find.byType(PinEntryView);
-      while (tester.widget<PinEntryView>(entry).onSubmit == null) {
+      final entry = find.byType(PinEntryPage);
+      while (tester.widget<PinEntryPage>(entry).onSubmit == null) {
         if (taps.length == keyCount) {
           fail('Choosing never enabled submission');
         }
@@ -87,7 +87,7 @@ void main() {
         findsOneWidget,
       );
       expect(location(), '/settings/pin-code');
-      expect(tester.widget<PinEntryView>(entry).onSubmit, isNull);
+      expect(tester.widget<PinEntryPage>(entry).onSubmit, isNull);
 
       for (final position in taps) {
         await tester.tapAt(position);

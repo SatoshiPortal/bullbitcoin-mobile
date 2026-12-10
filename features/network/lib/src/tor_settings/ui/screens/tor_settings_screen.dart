@@ -9,7 +9,7 @@ class TorSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TorSettingsView(
+    return TorSettingsPage(
       title: context.loc.torSettingsTitle,
       panel: const TorSettingsPanel(),
     );

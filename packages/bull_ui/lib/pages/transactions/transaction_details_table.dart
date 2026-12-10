@@ -2,8 +2,8 @@ import 'package:bull_ui/bull_ui.dart';
 
 /// The resolved, ordered rows of a transaction. A caller can insert custom
 /// rows for features such as editable labels without the table owning them.
-class TransactionDetailsTableView extends StatelessWidget {
-  const TransactionDetailsTableView({super.key, required this.rows});
+class TransactionDetailsRows extends StatelessWidget {
+  const TransactionDetailsRows({super.key, required this.rows});
 
   final List<Widget> rows;
 

@@ -12,12 +12,12 @@ class BackupPhysicalTestFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => PhysicalBackupView(
+    builder: (context) => PhysicalBackupPage(
       appBar: AppBar(
         leading: BackButton(onPressed: () => AtlasLink.back(context)),
         title: const Text('Test Daily wallet'),
       ),
-      body: PhysicalBackupView.instructions(
+      body: PhysicalBackupPage.instructions(
         heading: 'Write down your recovery phrase\nin the correct order',
         warning: 'Store it somewhere safe.',
         lastTest: 'Last backup test: 2026-11-25 16:30:00',

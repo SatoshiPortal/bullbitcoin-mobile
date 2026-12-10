@@ -12,7 +12,7 @@ class ToolsLabelsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => LabelsView(
+    builder: (context) => LabelsPage(
       title: 'BIP329 Labels',
       heading: 'BIP329 Labels Import/Export',
       description:

@@ -12,7 +12,7 @@ class ExchangeAccessFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeAccessView(
+    builder: (context) => ExchangeAccessPage(
       settingsTitle: 'BULL Exchange',
       settingsLabel: 'Exchange features',
       settingsOnHint: 'Exchange features are enabled.',

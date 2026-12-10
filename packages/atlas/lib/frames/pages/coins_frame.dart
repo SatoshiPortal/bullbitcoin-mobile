@@ -87,7 +87,7 @@ class _CoinsFixtureState extends State<_CoinsFixture> {
     final canFreeze = _selected.any((id) => !_frozen.contains(id));
     final canUnfreeze = _selected.any(_frozen.contains);
 
-    return CoinsView(
+    return CoinsPage(
       status: visible.isEmpty ? .filteredEmpty : .ready,
       copy: (
         title: 'Coins',

@@ -20,7 +20,7 @@ class SpHeaderValidationScreen extends StatelessWidget {
     final progress = _progressValue(state);
     final percent = (progress * 100).round();
 
-    return SpHeaderValidationView(
+    return SpHeaderValidationPage(
       title: context.silentLoc.silentHeaderValidationTitle,
       status: _title(context, state),
       description:

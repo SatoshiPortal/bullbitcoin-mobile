@@ -48,7 +48,7 @@ class _ExportFixtureState extends State<_ExportFixture> {
     final format = MaterialLocalizations.of(context).formatShortDate;
     final start = _start;
     final end = _end;
-    return ExportTransactionsView(
+    return ExportTransactionsPage(
       title: 'Transaction History',
       description: 'Export all your wallet transactions (Bitcoin, Liquid, Lightning and swaps) as a CSV file. Optionally filter by date range.',
       anyDateLabel: 'Any',

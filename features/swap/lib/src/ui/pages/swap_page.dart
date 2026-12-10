@@ -24,14 +24,14 @@ import '../widgets/swap_external_address_input.dart';
 import '../widgets/swap_from_wallet_dropdown.dart';
 import '../widgets/swap_to_wallet_dropdown.dart';
 
-class SwapPage extends StatefulWidget {
-  const SwapPage({super.key});
+class SwapView extends StatefulWidget {
+  const SwapView({super.key});
 
   @override
   SwapPageState createState() => SwapPageState();
 }
 
-class SwapPageState extends State<SwapPage> {
+class SwapPageState extends State<SwapView> {
   final _formKey = GlobalKey<FormState>();
   final _errorKey = GlobalKey();
   final _amountController = TextEditingController();
@@ -90,7 +90,7 @@ class SwapPageState extends State<SwapPage> {
           listener: (context, state) => _revealError(),
         ),
       ],
-      child: SwapView(
+      child: SwapPage(
         title: copy.swapTransferTitle,
         doneLabel: copy.doneButton,
         formKey: _formKey,

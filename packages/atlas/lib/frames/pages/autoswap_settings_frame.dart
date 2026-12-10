@@ -32,7 +32,7 @@ class _AutoSwapSettingsFixtureState extends State<_AutoSwapSettingsFixture> {
   String _wallet = 'savings';
 
   @override
-  Widget build(BuildContext context) => AutoSwapSettingsView(
+  Widget build(BuildContext context) => AutoSwapSettingsPage(
     title: 'Auto Swap Settings',
     doneLabel: 'Done',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),

@@ -26,7 +26,7 @@ class ReceiveNetworkSelection extends StatelessWidget {
     final defaultNetwork =
         wallet?.defaultReceiveNetwork ?? ReceiveNetworkType.bitcoin;
 
-    return ReceiveNetworkView(
+    return ReceiveNetworkPage(
       labels: {for (final type in availableNetworks) _label(context, type)},
       selectedLabel: _label(context, defaultNetwork),
       onSelected: (label) {

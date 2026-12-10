@@ -123,7 +123,7 @@ class _CoinSelectionSheetState extends State<CoinSelectionSheet> {
         .fold(BigInt.zero, (sum, coin) => sum + coin.amount.value);
     final hasEnough = total >= widget.requestedAmount.value;
 
-    return CoinSelectionView(
+    return CoinSelectionContent(
       total: _formatBitcoin(total),
       totalFiat: _formatFiat(total),
       coins: [

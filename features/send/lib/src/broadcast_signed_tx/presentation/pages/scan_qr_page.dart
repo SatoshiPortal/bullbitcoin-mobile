@@ -19,7 +19,7 @@ class ScanQrPage extends StatelessWidget {
         final parts = state.bbqr.parts;
         final options = state.bbqr.options;
 
-        return BroadcastScanQrView(
+        return BroadcastScanQrPage(
           scanner: QrScannerWidget(
             onScanned: cubit.onQrScanned,
             resolution: ResolutionPreset.high,

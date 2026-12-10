@@ -28,7 +28,7 @@ class _AdvancedFixtureState extends State<_AdvancedFixture> {
   String expiry = '30';
 
   @override
-  Widget build(BuildContext context) => PayjoinAdvancedView(
+  Widget build(BuildContext context) => PayjoinAdvancedPage(
     title: 'Advanced Payjoin Settings',
     doneLabel: 'Done',
     minimum: (

@@ -13,7 +13,7 @@ class ExchangeAccelerateFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     initialPathParameters: const {'orderId': 'demo-order-1'},
-    builder: (context) => ExchangeAccelerateView(
+    builder: (context) => ExchangeAcceleratePage(
       confirmExpressWithdrawal: 'Confirm express withdrawal',
       networkFeeExplanation: 'The Bitcoin network fee will be deducted from the amount you receive and collected by the Bitcoin miners',
       networkFees: 'Network fees',

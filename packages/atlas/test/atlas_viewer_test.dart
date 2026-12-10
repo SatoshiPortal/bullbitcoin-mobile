@@ -245,7 +245,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(ReceiveQrView), findsOneWidget);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
     // The viewer around the phone followed: the rail moved to the entry's flow,
     // the list now lists that flow, and the caption names the entry on screen.
     expect(
@@ -271,7 +271,7 @@ void main() {
       'home',
     );
     expect(find.text('Home · 1 entry'), findsOneWidget);
-    expect(find.byType(ReceiveQrView), findsNothing);
+    expect(find.byType(ReceiveQrPage), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -293,7 +293,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(WalletDetailView), findsOneWidget);
+    expect(find.byType(WalletDetailPage), findsOneWidget);
     expect(
       tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
       'accounts',

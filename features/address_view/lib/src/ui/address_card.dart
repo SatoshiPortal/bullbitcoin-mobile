@@ -25,7 +25,7 @@ class AddressCard extends StatelessWidget {
   final List<Label> labels;
 
   @override
-  Widget build(BuildContext context) => AddressCardView(
+  Widget build(BuildContext context) => AddressDetailCard(
     usageLabel: isUsed
         ? context.loc.addressCardUsedLabel
         : context.loc.addressCardUnusedLabel,

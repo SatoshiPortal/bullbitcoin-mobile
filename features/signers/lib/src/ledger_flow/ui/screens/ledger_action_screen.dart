@@ -121,7 +121,7 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
               widget.parameters.requestedDeviceType?.supportsBluetooth ?? true;
           return ScreenAwakeScope(
             enabled: !state.isInitial && !state.isSuccess && !state.isError,
-            child: LedgerActionView(
+            child: LedgerActionPage(
               copy: SignerActionCopy(
                 title: widget.action.getTitle(context),
                 headline: _getMainTextForState(context, state),

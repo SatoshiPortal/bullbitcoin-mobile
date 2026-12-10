@@ -12,7 +12,7 @@ class SwapConfirmFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SwapConfirmView(
+    builder: (context) => SwapConfirmPage(
       title: 'Confirm Swap',
       transferLabel: 'Internal Swap',
       amount: '125,000 sats',

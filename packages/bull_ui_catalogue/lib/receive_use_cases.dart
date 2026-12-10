@@ -25,16 +25,16 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
   Widget build(BuildContext context) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 390, maxHeight: 844),
-      child: ReceiveScaffoldView(
+      child: ReceiveScaffoldPage(
         title: 'Receive',
         onBack: () {},
         loading: false,
-        networkSelection: ReceiveNetworkView(
+        networkSelection: ReceiveNetworkPage(
           labels: const {'Bitcoin', 'Lightning'},
           selectedLabel: 'Bitcoin',
           onSelected: (_) {},
         ),
-        child: ReceiveQrView(
+        child: ReceiveQrPage(
           isLightning: false,
           qrPayload: _address,
           enlargeLabel: 'Enlarge the QR code',
@@ -64,7 +64,7 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
             fullscreen: true,
             padding: EdgeInsets.zero,
             barrierColor: context.bull.scrim.withValues(alpha: 0.88),
-            builder: (context) => ReceiveEnlargedQrView(
+            builder: (context) => ReceiveEnlargedQrPage(
               data: _address,
               caption: 'Bitcoin wallet · bc1qar0s…mdq',
               closeLabel: 'Close',

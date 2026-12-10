@@ -22,7 +22,7 @@ class ExchangeSecurityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = securityUrl;
     final loc = context.loc;
-    return ExchangeSecurityView(
+    return ExchangeSecurityPage(
       title: loc.exchangeSettingsSecuritySettingsTitle,
       description: loc.exchangeSecurityManage2FAPasswordLabel,
       accessSettingsLabel: loc.exchangeSecurityAccessSettingsButton,

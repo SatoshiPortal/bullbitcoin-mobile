@@ -36,7 +36,7 @@ class _AddressesFixtureState extends State<_AddressesFixture> {
   }
 
   @override
-  Widget build(BuildContext context) => AddressesView(
+  Widget build(BuildContext context) => AddressesPage(
     title: 'Addresses',
     receiveLabel: 'Receive',
     changeLabel: 'Change',
@@ -49,7 +49,7 @@ class _AddressesFixtureState extends State<_AddressesFixture> {
     itemBuilder: (context, index) {
       final used = index == 0;
       final address = 'bc1q-demo-${_tab.toLowerCase()}-$index';
-      return AddressCardView(
+      return AddressDetailCard(
         usageLabel: used ? 'Used' : 'Unused',
         indexLabel: 'Index: $index',
         balanceLabel: 'Balance: ',

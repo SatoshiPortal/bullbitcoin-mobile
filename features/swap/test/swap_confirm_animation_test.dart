@@ -91,7 +91,7 @@ void main() {
           path: '/',
           builder: (_, _) => BlocProvider<TransferBloc>.value(
             value: bloc,
-            child: const SwapConfirmPage(),
+            child: const SwapConfirmView(),
           ),
         ),
         GoRoute(

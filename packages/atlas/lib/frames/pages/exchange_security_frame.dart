@@ -12,7 +12,7 @@ class ExchangeSecurityFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeSecurityView(
+    builder: (context) => ExchangeSecurityPage(
       title: 'Security Settings',
       description: 'Manage 2FA and password',
       accessSettingsLabel: 'Access Settings',

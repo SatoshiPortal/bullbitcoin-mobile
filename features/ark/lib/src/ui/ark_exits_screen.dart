@@ -346,7 +346,7 @@ class _ArkExitsScreenState extends State<ArkExitsScreen> {
     final account = widget.snapshot.account;
     final detail = _detail;
     final snapshot = widget.snapshot;
-    return ArkExitsView(
+    return ArkExitsPage(
       data: ArkExitsData(
         online: !snapshot.stale && snapshot.serverInfo != null,
         empty: _exits.isEmpty && snapshot.exits == ArkExitStatus.none,

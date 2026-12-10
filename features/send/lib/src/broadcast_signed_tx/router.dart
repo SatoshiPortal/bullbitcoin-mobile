@@ -73,7 +73,7 @@ ShellRoute broadcastSignedTxRoute({
       GoRoute(
         name: BroadcastSignedTxRoute.broadcastHome.name,
         path: BroadcastSignedTxRoute.broadcastHome.path,
-        builder: (context, state) => BroadcastSignedTxPage(
+        builder: (context, state) => BroadcastSignedTxView(
           createReview: () => TransactionReviewCubit(
             buildReviewableTransactionUsecase: buildReview,
           ),

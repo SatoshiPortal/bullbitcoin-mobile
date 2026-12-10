@@ -78,7 +78,7 @@ class _PayjoinSettingsScreenState extends State<PayjoinSettingsScreen> {
     );
 
     final loc = context.loc;
-    return PayjoinSettingsView(
+    return PayjoinSettingsPage(
       title: loc.settingsPayjoinTitle,
       usersTitle: loc.settingsPayjoinUsersSection,
       exchangeTitle: loc.settingsPayjoinExchangeSection,

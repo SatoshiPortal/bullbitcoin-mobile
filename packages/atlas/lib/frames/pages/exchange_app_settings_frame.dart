@@ -12,7 +12,7 @@ class ExchangeAppSettingsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeAppSettingsView(
+    builder: (context) => ExchangeAppSettingsPage(
       settingsAppSettingsTitle: 'App Settings',
       preferredLanguageLabel: 'Preferred Language',
       defaultCurrencyLabel: 'Default Currency',

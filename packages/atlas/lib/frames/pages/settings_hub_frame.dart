@@ -18,7 +18,7 @@ class SettingsHubFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SettingsHubView(
+    builder: (context) => SettingsHubPage(
       title: 'Settings',
       searchHint: 'Search settings',
       onSearch: () => AtlasLink.open(context, 'settings-search'),

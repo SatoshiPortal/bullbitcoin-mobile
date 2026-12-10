@@ -12,7 +12,7 @@ class BackupSeedViewerFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SeedViewerView(
+    builder: (context) => SeedViewerPage(
       title: 'Seed Viewer',
       onBack: () => AtlasLink.back(context),
       revealLabel: 'Show Seeds',

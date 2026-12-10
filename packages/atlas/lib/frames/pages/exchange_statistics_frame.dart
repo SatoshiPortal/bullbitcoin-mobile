@@ -12,7 +12,7 @@ class ExchangeStatisticsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeStatisticsView(
+    builder: (context) => ExchangeStatisticsPage(
       title: 'Statistics',
       noData: 'No statistics available',
       retry: 'Retry',

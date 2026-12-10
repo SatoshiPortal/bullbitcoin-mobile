@@ -37,7 +37,7 @@ class _Bip85HomePageView extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<Bip85EntropyCubit>();
         final copy = context.bip85Loc;
-        return Bip85View(
+        return Bip85Page(
           title: copy.bip85Title,
           warning: copy.bip85ExperimentalWarning,
           mnemonicLabel: copy.bip85NextMnemonic,
