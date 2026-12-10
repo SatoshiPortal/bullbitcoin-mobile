@@ -152,6 +152,8 @@ export 'pages/exchange/exchange_dashboard_view.dart'
     show ExchangeDashboardTopView, ExchangeDashboardView;
 export 'pages/exchange/exchange_default_wallets_view.dart'
     show ExchangeDefaultWalletsEditorView, ExchangeDefaultWalletsView;
+export 'pages/exchange/exchange_landing_view.dart'
+    show ExchangeLandingData, ExchangeLandingView;
 export 'pages/exchange/exchange_referrals_view.dart' show ExchangeReferralsView;
 export 'pages/exchange/exchange_settings_view.dart'
     show ExchangeSettingsEntry, ExchangeSettingsView;
