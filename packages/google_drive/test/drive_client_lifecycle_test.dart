@@ -453,6 +453,7 @@ void main() {
       await drive.connectSilently(),
       isA<Err<String?, GoogleDriveFailure>>(),
     );
+    expect(google.lastReportAllExceptions, isTrue);
     expect(
       (await drive.listFiles()).fold(
         (value) => value,
@@ -463,6 +464,39 @@ void main() {
     expect(client.closes, 0);
     expect(google.disconnects, 0);
   });
+
+  test(
+    'a null silent probe on a second instance preserves a connected session',
+    () async {
+      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      final probe = openGoogleDriveForTesting(
+        googleSignIn: google,
+        authenticatedClient: () async => _Client(),
+        serverClientId: 'test-web-client-id',
+      );
+      addTearDown(probe.dispose);
+      google.returnNullSilently = true;
+
+      expect(
+        (await probe.connectSilently()).fold(
+          (value) => value,
+          (_) => fail('silent probe should return null'),
+        ),
+        isNull,
+      );
+      expect(google.lastReportAllExceptions, isTrue);
+      expect(drive.account, 'first@example.invalid');
+      expect(
+        (await drive.listFiles()).fold(
+          (value) => value,
+          (_) => fail('foreground session must remain usable'),
+        ),
+        isEmpty,
+      );
+      expect(client.closes, 0);
+      expect(google.disconnects, 0);
+    },
+  );
 
   test(
     'a changed account cannot retain the old client on refresh failure',
@@ -553,6 +587,8 @@ final class _Google extends Fake implements GoogleSignIn {
   final initializations = <String?>[];
   bool failInitializeOnce = false;
   bool failSilently = false;
+  bool returnNullSilently = false;
+  bool? lastReportAllExceptions;
   GoogleSignInException? authenticateError;
   Future<GoogleSignInAccount?>? pendingSilent;
   List<String>? lastScopeHint;
@@ -634,6 +670,7 @@ final class _Google extends Fake implements GoogleSignIn {
   Future<GoogleSignInAccount?>? attemptLightweightAuthentication({
     bool reportAllExceptions = false,
   }) {
+    lastReportAllExceptions = reportAllExceptions;
     final pending = pendingSilent;
     if (pending != null) return pending;
     if (failSilently) {
@@ -643,6 +680,9 @@ final class _Google extends Fake implements GoogleSignIn {
       );
       events.addError(error);
       return Future<GoogleSignInAccount?>.error(error);
+    }
+    if (returnNullSilently) {
+      return Future<GoogleSignInAccount?>.value();
     }
     final value = account;
     if (value != null) {
