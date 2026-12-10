@@ -166,10 +166,7 @@ final class SyncAddressRepository implements WalletAddressRepository {
           return Err(failure);
       }
     }
-    switch (addressUsage(
-      transactions: snapshot.history,
-      utxos: snapshot.utxos,
-    )) {
+    switch (snapshot.addressUsage()) {
       case Ok(:final value):
         final enriched = <WalletAddress>[];
         for (final address in addresses) {

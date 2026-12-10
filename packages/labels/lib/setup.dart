@@ -5,8 +5,9 @@ import 'package:labels/labels.dart';
 import 'package:labels/src/public/labels.dart' show LabelsSetup;
 import 'package:labels/src/data/payjoin_labels_adapter.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart';
+import 'package:sync/setup.dart';
 
+export 'src/data/wallet_freeze_adapter.dart' show WalletFreezeSyncException;
 export 'src/public/labels.dart' show LabelsSetup;
 
 void setupLabels(GetIt services, Labels labels) {

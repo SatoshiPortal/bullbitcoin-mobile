@@ -11,8 +11,10 @@ import 'package:legacy_storage/coordination.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
+import 'package:sync/protocol.dart' show InputReservationPort, SyncProtocol;
+import 'package:sync/setup.dart'
+    show ElectrumSync, ForegroundWalletSynchronization, WalletCatalogPort;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import '../../transactions.dart';
 import 'payjoin_blockchain_adapter.dart';
@@ -48,7 +50,7 @@ void mountPayjoin(
     ForegroundWalletSynchronization walletSync() =>
         openedWalletSync ??= ForegroundWalletSynchronization(
           locator<ElectrumSync>(),
-          native: locator<WalletNativeRuntime>(),
+          native: locator<Sync>(),
         );
     Future<Result<PublicWalletDescriptor, SyncFailure>> descriptorOf(
       WalletKey key,
@@ -58,7 +60,7 @@ void mountPayjoin(
           switch (payjoinBroadcastWallet(
             await locator<SecretsInventory>().readWallet(id),
           )) {
-            Ok(:final value) => locator<WalletNativeRuntime>().broadcast(
+            Ok(:final value) => locator<Sync>().broadcast(
               value,
               transaction,
               network: network,
@@ -69,7 +71,7 @@ void mountPayjoin(
             Err(:final failure) => Err(failure),
           },
       broadcastImportedBitcoin: (transaction, {required network}) =>
-          locator<WalletNativeRuntime>().broadcastImportedBitcoin(
+          locator<Sync>().broadcastImportedBitcoin(
             transaction,
             network: network,
           ),
@@ -83,12 +85,11 @@ void mountPayjoin(
       cutover: locator<PayjoinCutover>(),
       wallet: PayjoinWalletAdapter(
         locator<Secrets>(),
-        locator<WalletNativeRuntime>().wallet,
+        locator<Sync>().wallet,
         locator<SecretsInventory>(),
         locator<ArkFundingSigningGuard>(),
-        captureOwnership:
-            locator<WalletNativeRuntime>().capturePayjoinOwnership,
-        annotatePayjoin: locator<WalletNativeRuntime>().annotatePayjoin,
+        captureOwnership: locator<Sync>().capturePayjoinOwnership,
+        annotatePayjoin: locator<Sync>().annotatePayjoin,
       ),
       blockchain: blockchain,
       fees: locator<Fees>().payjoin,
@@ -110,17 +111,16 @@ void mountPayjoin(
         finished: locator<ElectrumSync>().finished.map((event) => event.key),
         protectSpend: (id, txid) async =>
             switch (await locator<SecretsInventory>().readWallet(id)) {
-              Ok(:final value) =>
-                (await locator<WalletNativeRuntime>().protectObservedSpend(
-                  WalletKey(id: value.id, network: value.network),
-                  txid,
-                )).fold((protected) => protected, (_) => false),
+              Ok(:final value) => (await locator<Sync>().protectObservedSpend(
+                WalletKey(id: value.id, network: value.network),
+                txid,
+              )).fold((protected) => protected, (_) => false),
               Err() => false,
             },
       ),
       labels: locator<PayjoinLabelsPort>(),
       admitInputs: payjoinInputAdmission(
-        locator<WalletNativeRuntime>(),
+        locator<Sync>(),
         catalogue: locator<SecretsInventory>().walletCatalogue,
       ),
       log: const AppPayjoinLogAdapter(),

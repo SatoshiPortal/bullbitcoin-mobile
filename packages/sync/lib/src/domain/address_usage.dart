@@ -7,8 +7,9 @@ import 'wallet_values.dart';
 
 /// Counts each transaction once per paying address and sums all supplied coins.
 /// Liquid uses confidential addresses. Raw outputs include frozen coins.
+@internal
 @useResult
-Result<Map<String, AddressUsage>, SyncFailure> addressUsage({
+Result<Map<String, AddressUsage>, SyncFailure> computeAddressUsage({
   required ChainTransactionList transactions,
   required Iterable<NativeUtxo> utxos,
 }) {

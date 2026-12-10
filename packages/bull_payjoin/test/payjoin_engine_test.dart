@@ -21,8 +21,6 @@ import 'package:drift/native.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:payjoin/payjoin.dart' show OhttpKeys, PjUri;
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart'
-    show SyncClosedFailure, SyncStorageFailure, WalletSnapshotException;
 import 'package:test/test.dart';
 
 import 'support/test_codec.dart';
@@ -2123,7 +2121,7 @@ void main() {
     'a busy wallet retry does not recover after an ownership capture error after disposal',
     () => checkOwnershipCaptureRefusal(
       disposeDuringCapture: true,
-      captureError: const WalletSnapshotException(SyncClosedFailure()),
+      captureError: Exception('sync: closed'),
     ),
   );
 
@@ -2165,7 +2163,7 @@ void main() {
         if (++reads == 1) throw const PayjoinSpendBlockedException(busy: true);
         if (!retryEntered.isCompleted) retryEntered.complete();
         await releaseRetry.future;
-        throw const WalletSnapshotException(SyncStorageFailure());
+        throw Exception('sync: storage');
       });
       when(
         () => blockchain.broadcastTransaction(

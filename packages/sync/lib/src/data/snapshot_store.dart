@@ -94,7 +94,7 @@ final class _FrameRefresh {
 /// without an await in between sees the same snapshot.
 ///
 /// After a commit elsewhere, the revision reader emits on [changes] when it
-/// finds a new state, and `WalletNativeRuntime.refreshLocalState` re-reads it
+/// finds a new state, and `SyncSetup.refreshLocalState` re-reads it
 /// after every worker outcome. A change for a wallet that has a snapshot or
 /// subscribers schedules a reload here.
 final class SnapshotStore {
@@ -471,7 +471,7 @@ final class SnapshotStore {
     }
     final initial = (state as Ok<WalletRevisionState, SyncFailure>).value;
     _invalidateLifecycle(slot, initial);
-    final lifecycle = initial.stamp.lifecycle;
+    final lifecycle = internalWalletRevisionLifecycle(initial.stamp);
     if (initial.lifecycle == WalletLifecycle.deleted ||
         initial.stamp.key != key) {
       slot.coldPublication = null;
@@ -622,7 +622,8 @@ final class SnapshotStore {
     ) {
       witnessed = committed;
       if (!currentCatalogue()) return const Err(SyncClosedFailure());
-      if (slot.epoch != epoch || committed.stamp.lifecycle != lifecycle) {
+      if (slot.epoch != epoch ||
+          internalWalletRevisionLifecycle(committed.stamp) != lifecycle) {
         return Err(slot.failure ?? const SyncNotFoundFailure());
       }
       if (committed.lifecycle != WalletLifecycle.active ||
@@ -659,7 +660,7 @@ final class SnapshotStore {
     _LoadResult result;
     if (loaded case Ok(value: (snapshot: final candidate, admitted: true))
         when candidate.revision.key == key &&
-            candidate.revision.lifecycle == lifecycle) {
+            internalWalletRevisionLifecycle(candidate.revision) == lifecycle) {
       do {
         retryPolicy = false;
         final policy = _policy();
@@ -841,7 +842,9 @@ final class SnapshotStore {
                 internalWalletLifecycleGeneration(cold.lifecycle))) {
       slot.coldPublication = null;
     }
-    final tracked = previous?.lifecycle ?? slot.publicationWake?.lifecycle;
+    final tracked =
+        (previous != null ? internalWalletRevisionLifecycle(previous) : null) ??
+        slot.publicationWake?.lifecycle;
     if ((tracked != null &&
             stampNumbers.generation >
                 internalWalletLifecycleGeneration(tracked)) ||
@@ -933,7 +936,7 @@ final class SnapshotStore {
     return switch (current) {
       Err(:final failure) => Err(failure),
       Ok(:final value)
-          when value.lifecycle == lifecycle &&
+          when internalWalletRevisionLifecycle(value) == lifecycle &&
               slot.epoch == epoch &&
               published(key, lifecycle) != null =>
         result,
@@ -958,9 +961,11 @@ final class SnapshotStore {
   WalletSnapshot? published(WalletKey key, WalletLifecycleToken lifecycle) {
     final slot = _slots[key];
     final publication = slot?.publication;
+    final publishedRevision = publication?.native.revision;
     return !_closed &&
             slot != null &&
-            publication?.native.revision.lifecycle == lifecycle &&
+            publishedRevision != null &&
+            internalWalletRevisionLifecycle(publishedRevision) == lifecycle &&
             _grantIsCurrent(slot)
         ? publication?.value
         : null;

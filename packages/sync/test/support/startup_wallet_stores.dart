@@ -7,8 +7,9 @@ import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/write/native_write_session.dart';
 import 'package:sync/src/data/write/writer_session.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import 'native_funding.dart' show fundBitcoinNativeStore;
 

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 /// A TCP Electrum fixture with an empty history and a fixed Elements tip.

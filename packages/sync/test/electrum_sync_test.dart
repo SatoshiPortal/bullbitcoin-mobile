@@ -14,6 +14,8 @@ import 'package:sync/src/data/write/sync/electrum_sync.dart';
 import 'package:sync/src/data/write/sync/sync_pass.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/writer_diagnostics.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 final class _FixedReader implements WalletRevisionReaderPort {

@@ -1,6 +1,8 @@
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
+import '../public/sync.dart' show internalOpenForegroundSyncForTesting;
 import 'test_wallets.dart' show MemoryFreezeStore;
 
 /// A catalog without wallets, for a [Sync] used only for its freezes.
@@ -27,10 +29,36 @@ final class NoReservedAddresses implements ReservedAddressPort {
   ) async => const Ok(false);
 }
 
+/// Opens a foreground [Sync] with synchronous [ForegroundStores] mounting,
+/// for low-level sync tests.
+Sync openForegroundSyncForTesting({
+  required String documentsDirectory,
+  required WalletCatalogPort catalog,
+  required ReservedAddressPort reservedAddresses,
+  required FreezeStorePort freezes,
+  required InputReservationPort inputReservations,
+  FundingReservationPort? fundingReservations,
+  required WalletConnectionPort connections,
+  Future<Result<void, SyncFailure>> Function(WalletKey)? deleteCatalogEntry,
+  ElectrumSync? electrum,
+  void Function(WalletKey key)? onBroadcastAccepted,
+}) => internalOpenForegroundSyncForTesting(
+  documentsDirectory: documentsDirectory,
+  catalog: catalog,
+  reservedAddresses: reservedAddresses,
+  freezes: freezes,
+  inputReservations: inputReservations,
+  fundingReservations: fundingReservations,
+  connections: connections,
+  deleteCatalogEntry: deleteCatalogEntry,
+  electrum: electrum,
+  onBroadcastAccepted: onBroadcastAccepted,
+);
+
 /// A foreground [Sync] in [documentsDirectory] over [freezes], an empty
 /// in-memory store by default.
 Sync freezesOnlySync(String documentsDirectory, {FreezeStorePort? freezes}) =>
-    Sync.foreground(
+    openForegroundSyncForTesting(
       documentsDirectory: documentsDirectory,
       catalog: const NoCatalog(),
       reservedAddresses: const NoReservedAddresses(),

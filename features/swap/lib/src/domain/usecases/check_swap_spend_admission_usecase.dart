@@ -1,10 +1,9 @@
 import 'package:primitives/primitives.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 class CheckSwapSpendAdmissionUsecase {
-  final WalletNativeRuntime _sync;
+  final Sync _sync;
 
   const CheckSwapSpendAdmissionUsecase(this._sync);
 

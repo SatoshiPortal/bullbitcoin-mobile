@@ -1,7 +1,7 @@
 import 'package:primitives/primitives.dart';
 import 'package:startup/startup.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 /// Runs [load] with a test-owned step before, after, or instead of it.
 typedef AroundLoad = Future<Result<WalletRevision, SyncFailure>> Function(
@@ -12,7 +12,7 @@ typedef AroundLoad = Future<Result<WalletRevision, SyncFailure>> Function(
 /// each startup-driven catalogue-bound load. The handle itself is the real
 /// wallet handle: only the timing or the outcome of the local load changes.
 Future<Result<ForegroundBalanceHandle, SyncFailure>> openWalletWithLoad(
-  WalletNativeRuntime native,
+  Sync native,
   WalletKey key, {
   AroundLoad? around,
 }) async {
@@ -24,7 +24,7 @@ Future<Result<ForegroundBalanceHandle, SyncFailure>> openWalletWithLoad(
       return Ok((
         snapshot: () => value.snapshot,
         snapshots: value.snapshots,
-        lifecycle: value.lifecycle,
+        revision: value.revision,
         load: (catalogue) {
           Future<Result<WalletRevision, SyncFailure>> load() =>
               native.loadWalletFromCatalogue(value, catalogue);

@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart' as swaps;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:secrets/secrets.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 /// App logger behind the package's silent-by-default log seam.

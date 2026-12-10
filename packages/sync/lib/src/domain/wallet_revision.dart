@@ -10,10 +10,8 @@ final class WalletLifecycleToken {
 
   const WalletLifecycleToken._(this.key, this._generation);
 
-  String get diagnosticLabel => 'g$_generation';
-
   @override
-  String toString() => 'WalletLifecycleToken($key, $diagnosticLabel)';
+  String toString() => 'WalletLifecycleToken($key, g$_generation)';
 
   @override
   bool operator ==(Object other) =>
@@ -33,10 +31,6 @@ final class WalletRevision {
 
   const WalletRevision._(this.key, this._generation, this._revision);
 
-  /// The lifecycle/incarnation token of this revision.
-  WalletLifecycleToken get lifecycle =>
-      WalletLifecycleToken._(key, _generation);
-
   /// True iff [other] belongs to the same wallet key and lifecycle incarnation.
   bool sameLifecycle(WalletRevision other) =>
       key == other.key && _generation == other._generation;
@@ -46,10 +40,8 @@ final class WalletRevision {
   bool isAtOrAfter(WalletRevision other) =>
       sameLifecycle(other) && _revision >= other._revision;
 
-  String get diagnosticLabel => '$_generation:$_revision';
-
   @override
-  String toString() => 'WalletRevision($key, $diagnosticLabel)';
+  String toString() => 'WalletRevision($key, $_generation:$_revision)';
 
   @override
   bool operator ==(Object other) =>
@@ -61,6 +53,14 @@ final class WalletRevision {
   @override
   int get hashCode => Object.hash(key, _generation, _revision);
 }
+
+@internal
+WalletLifecycleToken internalWalletRevisionLifecycle(WalletRevision rev) =>
+    WalletLifecycleToken._(rev.key, rev._generation);
+
+@internal
+String internalWalletRevisionLabel(WalletRevision rev) =>
+    '${rev._generation}:${rev._revision}';
 
 @internal
 WalletLifecycleToken internalWalletLifecycleToken({

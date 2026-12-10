@@ -30,8 +30,8 @@ import 'package:preferences/migration.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
-import 'package:sync/write.dart'
-    show AuthorizedWalletAccess, WalletNativeRuntime;
+import 'package:sync/setup.dart' show AuthorizedWalletAccess;
+import 'package:sync/sync.dart' show Sync;
 
 import 'support/inventory_fixture.dart';
 
@@ -169,12 +169,12 @@ void main() {
           createLabelsForTesting(
             database: database,
             listAttributedFreezes: () =>
-                services<WalletNativeRuntime>().listAttributedFreezes(),
+                services<Sync>().listAttributedFreezes(),
             freezeAttributedOutpoints: (rows) =>
-                services<WalletNativeRuntime>().freezeAttributedOutpoints(rows),
+                services<Sync>().freezeAttributedOutpoints(rows),
             openWallet: AuthorizedWalletAccess(
               inventory: services<WalletInventory>(),
-              runtime: services.call<WalletNativeRuntime>,
+              sync: services.call<Sync>,
             ).open,
           ),
         );

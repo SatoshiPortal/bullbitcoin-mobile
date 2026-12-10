@@ -19,12 +19,11 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show SyncStorageFailure;
+import 'package:sync/sync.dart' show Sync, SyncStorageFailure;
 import 'package:secrets/secrets.dart';
 import 'package:legacy_storage/coordination.dart'
     show LifecycleHandle, RuntimeAdmission;
 
-import 'package:sync/write.dart' show WalletNativeRuntime;
 import 'package:material_ui/material_ui.dart' show WidgetsBinding;
 
 import 'ark_app_services.dart';
@@ -385,8 +384,8 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
           ? registry
           : _ScheduledArkRegistry(registry, dispatcher);
       final board = boardFunding.bind(client, selection.sourceWalletId);
-      if (locator.isRegistered<WalletNativeRuntime>()) {
-        final runtime = locator<WalletNativeRuntime>();
+      if (locator.isRegistered<Sync>()) {
+        final runtime = locator<Sync>();
         final settings = locator<RuntimeDisplayPreferencesReader>();
         displayData = WalletArkDisplayData(
           runtime: runtime,

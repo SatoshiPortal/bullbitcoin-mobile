@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labels/labels.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart' show WalletCatalogPort;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 
@@ -73,7 +74,7 @@ void main() {
     expect(wallet.snapshot, isNull);
     final listed = await repository(wallet).list(key, change: false);
     expect(wallet.snapshot?.coins, isNull);
-    expect(wallet.snapshot?.utxos, hasLength(1));
+    expect(wallet.snapshot?.utxoCount, 1);
     expect(
       listed,
       isA<Ok<List<WalletAddress>, AddressViewFailure>>()
@@ -129,7 +130,7 @@ void main() {
       when(() => catalog.find(fixture.key))
           .thenAnswer((_) async => Ok(fixture.descriptor));
       when(catalog.list).thenAnswer((_) async => Ok([fixture.descriptor]));
-      final owner = Sync.foreground(
+      final owner = openForegroundSyncForTesting(
         documentsDirectory: directory.path,
         catalog: catalog,
         reservedAddresses: const NoReservedAddresses(),

@@ -6,8 +6,9 @@ import 'package:sync/src/domain/wallet_revision.dart'
         internalWalletLifecycleToken,
         internalWalletRevision,
         internalWalletRevisionNumbers;
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 void main() {
   final keyA = WalletKey(id: 'wallet-a', network: BitcoinNetwork.testnet);

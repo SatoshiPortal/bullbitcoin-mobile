@@ -2,6 +2,7 @@ import 'package:swaps/src/data/swap_integrations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart' as swaps;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 /// Answers every run with [answer] without contacting a server, recording the

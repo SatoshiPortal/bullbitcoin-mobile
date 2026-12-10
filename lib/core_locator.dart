@@ -1,8 +1,7 @@
 import 'package:labels/labels.dart';
-import 'package:sync/sync.dart'
-    show FrozenOutpoint, SyncFailure, Wallet, WalletConnectionPort;
-import 'package:sync/write.dart'
-    show AuthorizedWalletAccess, WalletNativeRuntime;
+import 'package:sync/setup.dart'
+    show AuthorizedWalletAccess, WalletConnectionPort;
+import 'package:sync/sync.dart' show FrozenOutpoint, Sync, SyncFailure, Wallet;
 import 'package:electrum/electrum.dart';
 import 'package:electrum/setup.dart';
 import 'package:bull_exchange/setup.dart';
@@ -62,16 +61,16 @@ class CoreLocator {
     required Future<Result<Labels, LabelFailure>> Function(
       Future<Result<List<FrozenOutpoint>, SyncFailure>> Function() listFreezes,
       Future<Result<void, SyncFailure>> Function(List<FrozenOutpoint>) freeze,
-      Future<Wallet> Function(String) openWallet,
+      Future<Result<Wallet, SyncFailure>> Function(String) openWallet,
     )
     openLabels,
   }) async {
     final labels = await openLabels(
-      () => locator<WalletNativeRuntime>().listAttributedFreezes(),
-      (rows) => locator<WalletNativeRuntime>().freezeAttributedOutpoints(rows),
+      () => locator<Sync>().listAttributedFreezes(),
+      (rows) => locator<Sync>().freezeAttributedOutpoints(rows),
       AuthorizedWalletAccess(
         inventory: locator<WalletInventory>(),
-        runtime: locator.call<WalletNativeRuntime>,
+        sync: locator.call<Sync>,
       ).open,
     );
     if (labels case Err(:final failure)) return Err(failure);

@@ -9,6 +9,8 @@ import 'package:bull_ark/bull_ark.dart'
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 import '../../../core_test/wallet/support/sync_spend_fixture.dart';

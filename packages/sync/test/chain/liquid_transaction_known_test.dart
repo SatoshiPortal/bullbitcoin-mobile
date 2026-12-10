@@ -5,6 +5,7 @@ import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:rust_bindings/testing.dart' show BullSdk, BullSdkApi;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 final _txid = 'ab' * 32;

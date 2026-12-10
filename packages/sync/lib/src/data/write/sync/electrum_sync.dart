@@ -259,7 +259,7 @@ final class ElectrumSync {
     final WalletLifecycleToken? lifecycle;
     switch (state) {
       case Ok(:final value):
-        lifecycle = value.stamp.lifecycle;
+        lifecycle = internalWalletRevisionLifecycle(value.stamp);
       case Err(failure: SyncNotFoundFailure()):
         lifecycle = null;
       case Err(:final failure):
@@ -564,7 +564,10 @@ Future<SyncPassOutcome> _performDetachedSync(
             operation.failureBeforeApply = failure;
           }
       }
-      final expectedLifecycle = preparedStamp?.lifecycle ?? params.lifecycle;
+      final stamp = preparedStamp;
+      final expectedLifecycle = stamp != null
+          ? internalWalletRevisionLifecycle(stamp)
+          : params.lifecycle;
       final verdict = await writer.commitDetached(
         key,
         expectedLifecycle: expectedLifecycle,

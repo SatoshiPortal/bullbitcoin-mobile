@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_logger/bull_logger.dart' show log;
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -19,8 +20,8 @@ import 'package:sync/sync.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision, internalWalletRevisionNumbers;
-import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
+import 'package:sync/testing.dart'
+    show MemoryFreezeStore, openForegroundSyncForTesting;
 
 import '../support/connections.dart';
 import '../support/funding_reservations.dart';
@@ -686,7 +687,7 @@ void main() {
     );
 
     test('public wallet refuses an absent configured funding port', () async {
-      final sync = Sync.foreground(
+      final sync = openForegroundSyncForTesting(
         documentsDirectory: dir.path,
         catalog: _Catalog([bitcoin]),
         reservedAddresses: _Reserved(),
@@ -1758,7 +1759,7 @@ void main() {
     });
 
     test('wallet.tx.check() returns Ok when healthy', () async {
-      final sync = Sync.foreground(
+      final sync = openForegroundSyncForTesting(
         documentsDirectory: dir.path,
         catalog: _Catalog([bitcoin, liquid]),
         reservedAddresses: _Reserved(),

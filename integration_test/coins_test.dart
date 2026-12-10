@@ -15,8 +15,9 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart' show SecretsInventory;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spend/spend.dart';
+import 'package:sync/setup.dart' as sync_setup;
 import 'package:sync/sync.dart' as sync;
-import 'package:sync/write.dart' show WalletNativeRuntime;
+import 'package:sync/testing.dart' show openForegroundSyncForTesting;
 
 import 'developer_network.dart';
 import 'funded_regtest_wallet.dart';
@@ -68,10 +69,10 @@ Future<void> main({bool isInitialized = false}) async {
       vout: 0,
     );
 
-    late final WalletNativeRuntime native;
+    late final sync.Sync native;
 
     setUpAll(() {
-      native = locator<WalletNativeRuntime>();
+      native = locator<sync.Sync>();
     });
 
     Future<void> clear() async {
@@ -131,7 +132,7 @@ Future<void> main({bool isInitialized = false}) async {
             Ok(:final value) => value,
             Err(:final failure) => fail('open Labels: ${failure.runtimeType}'),
           };
-          runtime = sync.Sync.foreground(
+          runtime = openForegroundSyncForTesting(
             documentsDirectory: dir.path,
             catalog: const _NoCatalog(),
             reservedAddresses: const _NoReserved(),
@@ -230,7 +231,7 @@ Future<void> main({bool isInitialized = false}) async {
           mnemonic: mnemonic ?? fail('missing Alice fixture'),
           secrets: locator<Secrets>(),
           inventory: locator<SecretsInventory>(),
-          native: locator<WalletNativeRuntime>(),
+          native: locator<sync.Sync>(),
         );
         wallet = await syncFundedTestnetWallet(key);
       });
@@ -407,7 +408,7 @@ Future<void> main({bool isInitialized = false}) async {
   );
 }
 
-final class _NoCatalog implements sync.WalletCatalogPort {
+final class _NoCatalog implements sync_setup.WalletCatalogPort {
   const _NoCatalog();
 
   @override
@@ -420,7 +421,7 @@ final class _NoCatalog implements sync.WalletCatalogPort {
   list() async => const Ok([]);
 }
 
-final class _NoReserved implements sync.ReservedAddressPort {
+final class _NoReserved implements sync_setup.ReservedAddressPort {
   const _NoReserved();
 
   @override
@@ -431,20 +432,22 @@ final class _NoReserved implements sync.ReservedAddressPort {
 }
 
 /// The test broadcasts nothing.
-final class _NoConnections implements sync.WalletConnectionPort {
+final class _NoConnections implements sync_setup.WalletConnectionPort {
   const _NoConnections();
 
   @override
   Future<Result<T, sync.SyncFailure>> run<T>({
     required Network network,
-    required Future<Result<T, sync.SyncFailure>> Function(sync.WalletConnection)
+    required Future<Result<T, sync.SyncFailure>> Function(
+      sync_setup.WalletConnection,
+    )
     operation,
     required bool Function(sync.SyncFailure) mayRetry,
   }) async => const Err(sync.SyncConnectionFailure());
 }
 
-final class _NoInputReservations implements sync.InputReservationPort {
+final class _NoInputReservations implements sync_setup.InputReservationPort {
   @override
-  Future<Result<List<sync.InputReservation>, sync.SyncFailure>>
+  Future<Result<List<sync_setup.InputReservation>, sync.SyncFailure>>
   reservations() async => const Ok([]);
 }

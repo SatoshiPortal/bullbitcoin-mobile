@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
+import 'address_usage.dart';
+import 'sync_failure.dart';
 import 'wallet_values.dart';
 
 /// One immutable local publication. No sync or spend admission is implied.
@@ -12,7 +14,7 @@ final class WalletSnapshot {
   final AddressBook addresses;
 
   /// Native order, independent of freeze policy. Liquid includes L-BTC only.
-  final List<NativeUtxo> utxos;
+  final List<NativeUtxo> _utxos;
 
   /// Null when the freeze policy is unknown; not an empty partition.
   final CoinPartition? coins;
@@ -23,10 +25,23 @@ final class WalletSnapshot {
     required this.balances,
     required this.history,
     required this.addresses,
-    required this.utxos,
+    required this._utxos,
     required this.coins,
     required this._ownership,
   });
+
+  /// Counts each transaction once per paying address and sums all coins.
+  /// Liquid uses confidential addresses. Raw outputs include frozen coins.
+  @useResult
+  Result<Map<String, AddressUsage>, SyncFailure> addressUsage() =>
+      computeAddressUsage(transactions: history, utxos: _utxos);
+
+  /// Outpoints of unspent native coins in native order. Liquid includes L-BTC only.
+  List<Outpoint> get outpoints =>
+      List.unmodifiable(_utxos.map((u) => u.outpoint));
+
+  /// Count of unspent native coins in this snapshot.
+  int get utxoCount => _utxos.length;
 
   /// Null for Liquid. Bitcoin includes revealed scripts and lookahead.
   bool? ownsScript(Uint8List script) => _ownership?.ownsScript(script);

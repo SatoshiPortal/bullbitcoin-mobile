@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 
@@ -48,7 +49,7 @@ void main() {
     );
     final snapshot = wallet.snapshot;
     if (freezeFailure != null) {
-      expect(snapshot?.utxos.single.outpoint, point);
+      expect(snapshot?.outpoints.single, point);
       expect(snapshot?.coins, isNull);
     }
     return availableArkSourceBalance(

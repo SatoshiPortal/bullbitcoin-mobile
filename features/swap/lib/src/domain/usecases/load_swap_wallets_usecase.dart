@@ -3,13 +3,12 @@ import 'package:secrets/secrets.dart';
 import 'package:signers/storage.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import '../entities/swap_wallet.dart';
 
 class LoadSwapWalletsUsecase {
   final WalletInventory inventory;
-  final WalletNativeRuntime sync;
+  final Sync sync;
   final SignerDevices Function() signerDevices;
 
   const LoadSwapWalletsUsecase(this.inventory, this.sync, this.signerDevices);

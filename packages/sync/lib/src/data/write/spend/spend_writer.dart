@@ -350,7 +350,8 @@ final class SpendWriter implements WalletSpender {
     if (expectedLifecycle != null &&
         (record == null ||
             record.state.lifecycle == WalletLifecycle.deleted ||
-            record.state.stamp.lifecycle != expectedLifecycle)) {
+            internalWalletRevisionLifecycle(record.state.stamp) !=
+                expectedLifecycle)) {
       return const Err(SyncNotFoundFailure());
     }
     if (record == null || record.state.lifecycle == WalletLifecycle.deleted) {
@@ -458,7 +459,7 @@ final class SpendWriter implements WalletSpender {
       () async {
         final record = _session.active(
           key,
-          expectedLifecycle: revision.lifecycle,
+          expectedLifecycle: internalWalletRevisionLifecycle(revision),
         );
         if (record.needsSync) {
           throw WriterRefusal(
@@ -469,7 +470,7 @@ final class SpendWriter implements WalletSpender {
         }
         return operation(record, await _session.descriptor(key));
       },
-      expectedLifecycle: revision.lifecycle,
+      expectedLifecycle: internalWalletRevisionLifecycle(revision),
       spend: true,
     );
   }
@@ -694,7 +695,7 @@ final class SpendWriter implements WalletSpender {
         if (_closed()) return const Err(SyncClosedFailure());
         final admitted = await _admitHealth(
           key,
-          expectedLifecycle: revision.lifecycle,
+          expectedLifecycle: internalWalletRevisionLifecycle(revision),
         );
         if (admitted case Err(:final failure)) return Err(failure);
         final descriptor =
@@ -717,7 +718,7 @@ final class SpendWriter implements WalletSpender {
         // Under the lease, before the queue: the build below runs inside it.
         final record = await _syncLocksBeforeGuard(
           key,
-          revision.lifecycle,
+          internalWalletRevisionLifecycle(revision),
           descriptor,
         );
         // Same lock order as broadcast. Never call _policy(), build(),
@@ -800,7 +801,9 @@ final class SpendWriter implements WalletSpender {
         }
         final admitted = await _admitHealth(
           key,
-          expectedLifecycle: expectedLifecycle?.lifecycle,
+          expectedLifecycle: expectedLifecycle == null
+              ? null
+              : internalWalletRevisionLifecycle(expectedLifecycle),
         );
         if (admitted case Err(:final failure)) return Err(failure);
         final admittedValue =
@@ -826,7 +829,7 @@ final class SpendWriter implements WalletSpender {
         // Under the lease, before the queue the reservation is written in.
         await _syncLocksBeforeGuard(
           key,
-          admittedValue.record.state.stamp.lifecycle,
+          internalWalletRevisionLifecycle(admittedValue.record.state.stamp),
           descriptor,
         );
         return await _freezes.guard<void>((frozen) async {
@@ -1093,7 +1096,7 @@ final class SpendWriter implements WalletSpender {
       try {
         return (await _admitHealth(
           key,
-          expectedLifecycle: revision.lifecycle,
+          expectedLifecycle: internalWalletRevisionLifecycle(revision),
         )).map((_) {});
       } on Exception catch (error) {
         return Err(WriterSession.mapFailure(error));
@@ -1294,7 +1297,9 @@ final class SpendWriter implements WalletSpender {
       try {
         final admitted = await _admitHealth(
           key,
-          expectedLifecycle: expectedLifecycle?.lifecycle,
+          expectedLifecycle: expectedLifecycle == null
+              ? null
+              : internalWalletRevisionLifecycle(expectedLifecycle),
         );
         if (admitted case Err(:final failure)) return Err(failure);
         final admittedValue =
@@ -1408,7 +1413,7 @@ final class SpendWriter implements WalletSpender {
       try {
         final admitted = await _admitHealth(
           key,
-          expectedLifecycle: expectedLifecycle.lifecycle,
+          expectedLifecycle: internalWalletRevisionLifecycle(expectedLifecycle),
         );
         if (admitted case Err(:final failure)) return Err(failure);
         final admittedValue =
@@ -1529,7 +1534,7 @@ final class SpendWriter implements WalletSpender {
         }
         final admitted = await _admitHealth(
           key,
-          expectedLifecycle: spend.revision.lifecycle,
+          expectedLifecycle: internalWalletRevisionLifecycle(spend.revision),
         );
         if (admitted case Err(:final failure)) return Err(failure);
         final admittedValue =
@@ -1554,7 +1559,7 @@ final class SpendWriter implements WalletSpender {
         // admission checks protections, not ownership.
         final record = await _syncLocksBeforeGuard(
           key,
-          spend.revision.lifecycle,
+          internalWalletRevisionLifecycle(spend.revision),
           descriptor,
         );
         final guarded = await _freezes.guard((frozen) async {

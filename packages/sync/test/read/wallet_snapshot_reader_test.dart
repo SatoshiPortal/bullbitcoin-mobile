@@ -8,6 +8,7 @@ import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sync/diagnostics.dart';
+import 'package:sync/setup.dart';
 
 import 'dart:async';
 import 'dart:io';

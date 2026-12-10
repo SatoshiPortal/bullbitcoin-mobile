@@ -9,8 +9,8 @@ import 'package:bull_ark/ark_setup.dart';
 import 'package:crypto/crypto.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:sync/protocol.dart';
 import 'package:sync/sync.dart' as sync;
-import 'package:sync/write.dart';
 
 import 'package:fees/fees.dart';
 
@@ -20,7 +20,7 @@ import 'sqlite_ark_funding_reservations.dart';
 /// Every ambiguous signer/delivery result retains the original operation/holds.
 final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
   final ArkClient _client;
-  final WalletNativeRuntime _runtime;
+  final sync.Sync _runtime;
   final SqliteArkFundingReservations _authority;
   final WalletInventory _inventory;
   final Future<Result<void, sync.SyncFailure>> Function(sync.WalletKey)
@@ -136,7 +136,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
                 accountIdentity: account.canonical,
                 sourceParent: parent,
                 key: key,
-                lifecycle: handle.lifecycle,
+                lifecycle: handle.revision.lifecycle,
                 context: context,
               )) {
                 Ok() => const Ok(null),
@@ -408,7 +408,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
               accountIdentity: config.id.canonical,
               sourceParent: parent,
               key: handle.key,
-              lifecycle: handle.lifecycle,
+              lifecycle: handle.revision.lifecycle,
               context: context,
             )) {
               Ok() => const Ok(null),

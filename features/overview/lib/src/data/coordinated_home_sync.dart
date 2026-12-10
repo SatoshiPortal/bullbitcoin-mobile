@@ -1,5 +1,4 @@
-import 'package:sync/sync.dart'
-    show SyncBusyFailure, SyncFailure, WalletKey, WalletSnapshotException;
+import 'package:sync/sync.dart' show SyncBusyFailure, SyncFailure, WalletKey;
 
 import '../domain/home_sync_pass.dart';
 import '../domain/sync_trigger.dart';
@@ -27,11 +26,7 @@ final class CoordinatedHomeSync implements HomeSyncPass {
       final failures = error.failures.values;
       final onlyBusy =
           failures.isNotEmpty &&
-          failures.every(
-            (failure) =>
-                failure is WalletSnapshotException &&
-                failure.failure is SyncBusyFailure,
-          );
+          failures.every((failure) => failure is SyncBusyFailure);
       return onlyBusy ? HomeSyncOutcome.busy : HomeSyncOutcome.failed;
     } on Exception {
       return HomeSyncOutcome.failed;

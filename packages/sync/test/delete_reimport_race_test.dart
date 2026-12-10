@@ -7,6 +7,8 @@ import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:sync/diagnostics.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -21,8 +23,8 @@ import 'package:sync/src/data/write/writer_sync_operation.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
+import 'package:sync/testing.dart'
+    show MemoryFreezeStore, openForegroundSyncForTesting;
 
 import 'support/connections.dart';
 import 'support/electrum_fixture.dart';
@@ -361,7 +363,7 @@ void main() {
     final fixtureConnections = FixtureConnections([fixture.url]);
     ok(await foregroundSync(dir.path, fixtureConnections).execute(descriptor));
 
-    final sync = Sync.foreground(
+    final sync = openForegroundSyncForTesting(
       documentsDirectory: dir.path,
       catalog: SingleWalletCatalog(descriptor),
       reservedAddresses: NoReservedAddresses(),

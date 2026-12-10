@@ -9,9 +9,9 @@ import 'package:secrets/custody.dart' show SeedReferences;
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:silent/silent.dart' show Silent;
 import 'package:swaps/swaps.dart' show SwapStore, Swaps;
-import 'package:sync/sync.dart' show WalletCatalogPort, WalletKey;
-import 'package:sync/write.dart'
-    show ElectrumSync, ForegroundWalletSynchronization, WalletNativeRuntime;
+import 'package:sync/setup.dart'
+    show ElectrumSync, ForegroundWalletSynchronization, WalletCatalogPort;
+import 'package:sync/sync.dart' show Sync, WalletKey;
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:secrets/storage.dart';
 import 'package:secrets/secrets.dart';
@@ -375,7 +375,7 @@ class AppRouter {
     purchases: (
       displayPreferences: () => locator<AmountDisplayPreferencesReader>(),
       inventory: () => locator<SecretsInventory>(),
-      native: () => locator<WalletNativeRuntime>(),
+      native: () => locator<Sync>(),
       fees: () => locator<Fees>(),
       payjoinSessions: () => locator<PayjoinSessions>(),
       payjoinReceiver: () => locator<PayjoinReceiver>(),
@@ -390,7 +390,7 @@ class AppRouter {
       exchange: () => locator<Exchange>(),
       preferences: () => locator<Preferences>(),
       inventory: () => locator<SecretsInventory>(),
-      native: () => locator<WalletNativeRuntime>(),
+      native: () => locator<Sync>(),
       spend: () => locator<Spend>(),
       fees: () => locator<Fees>(),
       payjoinPolicy: () => locator<PayjoinPolicyAccess>(),
@@ -431,7 +431,7 @@ class AppRouter {
     selectBalanceSat: _selectBalanceSat,
     payment: () => (
       inventory: locator<SecretsInventory>(),
-      native: locator<WalletNativeRuntime>(),
+      native: locator<Sync>(),
       synchronize: (key) => locator<ForegroundWalletSynchronization>()
           .executeKey(key, locator<WalletCatalogPort>()),
       finishedSyncs: locator<ElectrumSync>().finished.map((event) => event.key),
@@ -585,7 +585,7 @@ class AppRouter {
             SettingsFeature.walletDetails(
               inventory: locator<SecretsInventory>(),
               devices: locator<SignerDevices>(),
-              native: locator<WalletNativeRuntime>(),
+              native: locator<Sync>(),
               swaps: locator<SwapStore>(),
               orders: locator<OrderSwaps>(),
               references: locator<SeedReferences>(),

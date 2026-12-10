@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/snapshot_loader.dart';
 import 'package:sync/src/data/snapshot_store.dart';
@@ -225,28 +227,29 @@ void main() {
 
         // Publish via the same local drain, without Wallet.load's explicit
         // Labels demand. Listening later replays the publication, not null.
-        ok(await projections.load(key, wallet.lifecycle));
+        ok(await projections.load(key, wallet.revision.lifecycle));
         final native = wallet.snapshot;
         if (native == null) fail('Expected native facts with unknown Labels');
         expect(await stream.first, same(native));
         expect(native.coins, isNull);
         expect(native.ownsOutpoint(outpoint('b', 1)), isNull);
         expect(native.ownsScript(Uint8List(0)), isNull);
-        final raw = native.utxos.single as LiquidUtxo;
         final expected = source.coins.single as LiquidCoin;
-        expect(raw.outpoint, expected.outpoint);
-        expect(raw.amountSat, expected.amountSat);
-        expect(raw.scriptPubkey, expected.scriptPubkey);
-        expect(raw.standardAddress, expected.standardAddress);
-        expect(raw.confidentialAddress, expected.confidentialAddress);
-        expect(raw.blockHeight, expected.blockHeight);
-        expect(native.utxos.clear, throwsUnsupportedError);
+        expect(native.utxoCount, 1);
+        expect(native.outpoints, [expected.outpoint]);
+        expect(native.outpoints.clear, throwsUnsupportedError);
+        expect(native.addressUsage().fold((u) => u, (_) => null), {
+          expected.confidentialAddress: (
+            balanceSat: expected.amountSat,
+            transactionCount: 0,
+          ),
+        });
 
         ok(await authority.read());
         await projections.settlePublication(key);
         final known = wallet.snapshot;
-        expect(known?.utxos, same(native.utxos));
-        expect(known?.coins?.spendable.single.outpoint, raw.outpoint);
+        expect(known?.outpoints, native.outpoints);
+        expect(known?.coins?.spendable.single.outpoint, expected.outpoint);
         expect(known?.coins?.frozen, isEmpty);
         expect(source.loads, 1);
       },
@@ -341,7 +344,7 @@ void main() {
       await pumpEventQueue();
 
       expect(seen.single?.coins, isNull);
-      expect(seen.single?.utxos, hasLength(2));
+      expect(seen.single?.utxoCount, 2);
       expect(projections.snapshotOf(key)?.revision, revisions.state.stamp);
       expect(err(await authority.read()), isA<SyncStorageFailure>());
       expect(
@@ -376,7 +379,7 @@ void main() {
       expect(await wallet.coins.freeze(point), isA<Ok>());
       expect(store.committed, [FrozenOutpoint(point, origin: key.id)]);
       expect(wallet.snapshot?.coins, isNull);
-      expect(wallet.snapshot?.utxos, same(known?.utxos));
+      expect(wallet.snapshot?.outpoints, known?.outpoints);
       await pumpEventQueue();
       expect(events.last, same(wallet.snapshot));
       expect(events.last?.coins, isNull);
@@ -385,7 +388,7 @@ void main() {
       ok(await authority.read());
       await projections.settlePublication(key);
       expect(wallet.snapshot?.coins?.frozen.single.outpoint, point);
-      expect(wallet.snapshot?.utxos, same(known?.utxos));
+      expect(wallet.snapshot?.outpoints, known?.outpoints);
     });
 
     test('freeze and unfreeze republish the coins without a reload', () async {
@@ -470,7 +473,7 @@ void main() {
         expect(events, hasLength(3));
         expect(events.first, isNull);
         expect(events[1]?.coins, isNull);
-        expect(events[1]?.utxos, same(publication?.utxos));
+        expect(events[1]?.outpoints, publication?.outpoints);
         expect(events.last, same(publication));
         expect(await wallet.snapshots.first, same(publication));
 

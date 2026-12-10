@@ -7,7 +7,8 @@ import 'package:electrum/src/domain/electrum_server_network.dart';
 import 'package:electrum/src/domain/value_objects/electrum_server_status.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart' show Err;
-import 'package:sync/sync.dart' show WalletConnection, probeBitcoinServer;
+import 'package:sync/setup.dart' show WalletConnection;
+import 'package:sync/sync.dart' show probeBitcoinServer;
 import 'package:bull_tor/tor.dart';
 
 typedef BdkElectrumProbe = Future<void> Function({

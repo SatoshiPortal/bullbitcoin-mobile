@@ -13,6 +13,7 @@ import 'package:primitives/primitives.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 import '../test/read/wallet_snapshot_reader_test.dart'

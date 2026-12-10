@@ -10,8 +10,9 @@ import 'package:bull_ark/ark_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:fees/fees.dart';
-import 'package:sync/write.dart'
-    show ForegroundWalletSynchronization, WalletNativeRuntime;
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart'
+    show ForegroundWalletSynchronization, WalletCatalogPort;
 import 'package:secrets/custody.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
@@ -360,7 +361,7 @@ void main() {
         inventory: locator<SecretsInventory>(),
         boardFunding: () => arkBoardFundingBinding(
           authority: locator<SqliteArkFundingReservations>(),
-          runtime: locator<WalletNativeRuntime>(),
+          runtime: locator<Sync>(),
           inventory: locator<SecretsInventory>(),
           synchronize: (key) =>
               locator<ForegroundWalletSynchronization>().executeKey(
@@ -708,7 +709,7 @@ void main() {
           withProfile ? isA<ElectrumSaveFailure>() : isA<ElectrumLoadFailure>(),
         );
         expect(locator.isRegistered<WalletCatalogPort>(), isFalse);
-        expect(locator.isRegistered<WalletNativeRuntime>(), isFalse);
+        expect(locator.isRegistered<Sync>(), isFalse);
         expect(locator.isRegistered<OverviewHomeController>(), isFalse);
         expect(locator.isRegistered<OverviewSynchronization>(), isFalse);
         expect(locator.isRegistered<SilentFeature>(), isFalse);

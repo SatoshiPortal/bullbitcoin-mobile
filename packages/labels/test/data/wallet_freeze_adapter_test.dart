@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labels/src/data/wallet_freeze_adapter.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show WalletSnapshotException;
 import 'package:sync/sync.dart' as sync;
 import 'package:sync/testing.dart';
 
@@ -53,7 +52,7 @@ void main() {
           freezeAttributedOutpoints: (_) => fail('Unexpected freeze'),
           openWallet: (id) async {
             expect(id, walletId);
-            return wallet;
+            return Ok(wallet);
           },
         );
 
@@ -67,17 +66,23 @@ void main() {
     }
 
     test('does not report an absent wallet as an empty coin list', () async {
-      const failure = WalletSnapshotException(sync.SyncNotFoundFailure());
+      const failure = sync.SyncNotFoundFailure();
       final adapter = WalletFreezeAdapter(
         readInSession: (read) async => Ok(await read()),
         listAttributedFreezes: () => fail('Unexpected freeze read'),
         freezeAttributedOutpoints: (_) => fail('Unexpected freeze'),
-        openWallet: (_) async => throw failure,
+        openWallet: (_) async => const Err(failure),
       );
 
       await expectLater(
         adapter.getOwnedOutpoints(walletId: walletId),
-        throwsA(same(failure)),
+        throwsA(
+          isA<WalletFreezeSyncException>().having(
+            (error) => error.failure,
+            'failure',
+            same(failure),
+          ),
+        ),
       );
     });
 
@@ -88,7 +93,7 @@ void main() {
         final adapter = WalletFreezeAdapter(
           listAttributedFreezes: () => fail('Unexpected freeze read'),
           freezeAttributedOutpoints: (_) => fail('Unexpected freeze'),
-          openWallet: (_) async => wallet,
+          openWallet: (_) async => Ok(wallet),
           readInSession: (read) async => Ok(await read()),
         );
 
@@ -108,12 +113,12 @@ void main() {
           readInSession: (read) async => Ok(await read()),
           listAttributedFreezes: () => fail('Unexpected freeze read'),
           freezeAttributedOutpoints: (_) => fail('Unexpected freeze'),
-          openWallet: (_) async => wallet,
+          openWallet: (_) async => Ok(wallet),
         );
         await expectLater(
           adapter.getOwnedOutpoints(walletId: walletId),
           throwsA(
-            isA<WalletSnapshotException>().having(
+            isA<WalletFreezeSyncException>().having(
               (error) => error.failure,
               'failure',
               isA<sync.SyncBusyFailure>(),

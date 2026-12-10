@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 
 import 'dart:io';
 
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 

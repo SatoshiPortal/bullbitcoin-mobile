@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/write.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/sync.dart' as sync show Wallet;
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -38,7 +38,7 @@ final class _Catalog implements WalletCatalogPort {
 
 T _value<T>(Result<T, SyncFailure> result) => switch (result) {
   Ok(:final value) => value,
-  Err(:final failure) => throw WalletSnapshotException(failure),
+  Err(:final failure) => throw StateError(failure.logCode),
 };
 
 BitcoinWalletDescriptor _descriptor({
@@ -81,12 +81,12 @@ void main() {
       final catalog = _Catalog();
       ForegroundStores? abandoned;
       var attempts = 0;
-      final runtime = WalletNativeRuntime.open(
+      final runtime = openSync(
         catalog: catalog,
         reserved: _Reserved(),
         inputReservations: _NoInputReservations(),
         deleteCatalogEntry: (_) async => const Ok(null),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: _Offline(),
           documentsDirectory: () async => directory.path,
           readRevision: (_) async => const Err(SyncNotFoundFailure()),
@@ -127,12 +127,12 @@ void main() {
       final directory = Directory.systemTemp.createTempSync('runtime-retry-');
       final catalog = _Catalog();
       var attempts = 0;
-      final runtime = WalletNativeRuntime.open(
+      final runtime = openSync(
         catalog: catalog,
         reserved: _Reserved(),
         inputReservations: _NoInputReservations(),
         deleteCatalogEntry: (_) async => const Ok(null),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: _Offline(),
           documentsDirectory: () async => directory.path,
           readRevision: (_) async => const Err(SyncNotFoundFailure()),
@@ -159,12 +159,12 @@ void main() {
     () async {
       final directory = Directory.systemTemp.createTempSync('runtime-refresh-');
       final catalog = _Catalog();
-      final runtime = WalletNativeRuntime.open(
+      final runtime = openSync(
         catalog: catalog,
         reserved: _Reserved(),
         inputReservations: _NoInputReservations(),
         deleteCatalogEntry: (_) async => const Ok(null),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: _Offline(),
           documentsDirectory: () async => directory.path,
           readRevision: (_) async => const Err(SyncNotFoundFailure()),
@@ -237,7 +237,7 @@ void main() {
     final rows = <String, PublicWalletDescriptor>{row.key.id: row};
     final deletedFromCatalog = <String>[];
     final catalog = _Catalog(rows);
-    WalletNativeRuntime open() => WalletNativeRuntime.open(
+    Sync open() => openSync(
       catalog: catalog,
       reserved: _Reserved(),
       inputReservations: _NoInputReservations(),
@@ -246,7 +246,7 @@ void main() {
         rows.remove(key.id);
         return const Ok(null);
       },
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: _Offline(),
         documentsDirectory: () async => directory.path,
         readRevision: (_) async => const Err(SyncNotFoundFailure()),
@@ -300,18 +300,23 @@ void main() {
         catalog.failList = false;
       }
       final revisions = <WalletRevisionState>[];
-      final observation = runtime.changes.stream.listen(revisions.add);
+      final stamps = <WalletRevision>[];
+      final observation = runtime.revisionStates.listen(revisions.add);
+      final stampObservation = runtime.changes.stream.listen(stamps.add);
       final other = open();
       _value(await other.initialize());
       address = _value(await other.receive(row.key, advance: true));
       await other.close();
       await pumpEventQueue();
       expect(revisions, isEmpty);
+      expect(stamps, isEmpty);
       _value(await runtime.refreshAllLocalStates());
       await pumpEventQueue();
       expect(revisions, hasLength(1));
       expect(revisions.single.lifecycle, WalletLifecycle.active);
+      expect(stamps, [revisions.single.stamp]);
       await observation.cancel();
+      await stampObservation.cancel();
 
       await runtime.close();
       runtime = open();
@@ -352,9 +357,9 @@ void main() {
       final listCallsBeforeReads = catalog.listCalls;
       for (var i = 0; i < 5; i++) {
         await loaded(row);
-        await expectLater(
-          loaded(missing),
-          throwsA(isA<WalletSnapshotException>()),
+        expect(
+          await runtime.loadWallet(missing.key),
+          isA<Err<sync.Wallet, SyncFailure>>(),
         );
       }
       expect(catalog.listCalls, listCallsBeforeReads);
@@ -384,7 +389,10 @@ void main() {
         isNotEmpty,
       );
       _value(await runtime.delete(row.key));
-      await expectLater(loaded(row), throwsA(isA<WalletSnapshotException>()));
+      expect(
+        await runtime.loadWallet(row.key),
+        isA<Err<sync.Wallet, SyncFailure>>(),
+      );
       // Simulate crash after writer.delete and before catalog deletion.
       expect(rows, isNotEmpty);
       await runtime.close();
@@ -407,7 +415,10 @@ void main() {
       metadataFile.writeAsStringSync('corrupt deletion metadata');
       runtime = open();
       _value(await runtime.initialize());
-      await expectLater(loaded(row), throwsA(isA<WalletSnapshotException>()));
+      expect(
+        await runtime.loadWallet(row.key),
+        isA<Err<sync.Wallet, SyncFailure>>(),
+      );
       expect(recoveryMarker.existsSync(), isFalse);
       _value(await runtime.resumeProvisioning());
       expect(
@@ -455,12 +466,12 @@ void main() {
     mnemonic.dispose();
     final catalog = _Catalog({row.key.id: row});
     // Any server contact throws: the refusal must come before transport.
-    final runtime = WalletNativeRuntime.open(
+    final runtime = openSync(
       catalog: catalog,
       reserved: _Reserved(),
       inputReservations: _NoInputReservations(),
       deleteCatalogEntry: (_) async => const Ok(null),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: _Offline(),
         documentsDirectory: () async => directory.path,
         readRevision: (_) async => const Err(SyncNotFoundFailure()),

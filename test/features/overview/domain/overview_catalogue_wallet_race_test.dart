@@ -13,10 +13,9 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/storage.dart';
 import 'package:silent/silent.dart';
 import 'package:startup/startup.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../../packages/sync/test/support/connections.dart';
@@ -42,7 +41,7 @@ void main() {
   late String directory;
   late SecretsInventory inventory;
   late Preferences preferences;
-  late WalletNativeRuntime native;
+  late Sync native;
   late ForegroundWalletStartup startup;
   late OverviewCatalogue overview;
   late BitcoinWalletDescriptor bitcoin;
@@ -62,12 +61,12 @@ void main() {
     valueOf(await preferences.setEnvironment(Environment.regtest));
     beforeLoad = null;
     final connections = FixtureConnections([]);
-    native = WalletNativeRuntime.open(
+    native = openSync(
       catalog: SecretsWalletCatalog.foreground(inventory),
       reserved: const NoReservedAddresses(),
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () => throw StateError('Unexpected sync'),
         readRevision: (_) => throw StateError('Unexpected sync'),

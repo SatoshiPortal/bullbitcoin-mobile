@@ -14,6 +14,7 @@ import 'package:secrets/storage.dart'
 import 'package:secrets/testing.dart';
 import 'package:silent/silent.dart';
 import 'package:swap_feature/swap_feature.dart';
+import 'package:sync/setup.dart' show WalletCatalogPort;
 import 'package:sync/sync.dart';
 
 import '../../../support/inventory_fixture.dart';

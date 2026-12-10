@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/protocol.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 

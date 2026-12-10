@@ -22,7 +22,7 @@ void main() {
     test('busy classification preserves mixed failures: $mixed', () async {
       when(() => coordinator.sync(trigger: any(named: 'trigger'))).thenThrow(
         SyncCoordinatorException({
-          SyncKind.bitcoin: const WalletSnapshotException(SyncBusyFailure()),
+          SyncKind.bitcoin: const SyncBusyFailure(),
           if (mixed) SyncKind.liquid: Exception('connection'),
         }),
       );

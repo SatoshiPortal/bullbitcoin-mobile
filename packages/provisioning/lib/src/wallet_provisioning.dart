@@ -5,7 +5,6 @@ import 'package:satoshifier/bip32_derivation.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 
 import '../provisioning_failure.dart';
 
@@ -43,7 +42,7 @@ final class WatchOnlyAccount {
 abstract interface class WalletProvisioning {
   factory WalletProvisioning.open({
     required SecretsInventory inventory,
-    required WalletNativeLifecycle native,
+    required WalletLifecycleCapability native,
     required Future<Result<void, SyncFailure>> Function() resume,
     required List<WalletPropertyStore> properties,
   }) = _WalletProvisioning;
@@ -113,7 +112,7 @@ final class _WalletProvisioning implements WalletProvisioning {
   static const _regtestSuffix = ':regtest';
 
   final SecretsInventory _inventory;
-  final WalletNativeLifecycle _native;
+  final WalletLifecycleCapability _native;
   final Future<Result<void, SyncFailure>> Function() _resume;
   final List<WalletPropertyStore> _properties;
 

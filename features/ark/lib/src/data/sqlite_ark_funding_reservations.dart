@@ -7,8 +7,8 @@ import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show SeedReferencePort;
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/protocol.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletRevisionStorageV1;
 
 /// Immutable journal data, not a caller-created signing capability.
 final class ArkFundingBinding {

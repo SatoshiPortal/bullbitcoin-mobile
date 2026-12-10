@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
@@ -15,7 +17,6 @@ import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision, internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
 
 import '../support/connections.dart';
 import '../support/electrum_fixture.dart';
@@ -66,7 +67,7 @@ void main() {
   Future<
     ({
       ElectrumFixture fixture,
-      WalletNativeRuntime runtime,
+      Sync runtime,
       ForegroundStores stores,
       _Reservations reservations,
       MemoryFreezeStore freezes,
@@ -83,12 +84,12 @@ void main() {
     final reservations = _Reservations();
     late ForegroundStores stores;
     final connections = FixtureConnections(const []);
-    final runtime = WalletNativeRuntime.open(
+    final runtime = openSync(
       catalog: SingleWalletCatalog(descriptor),
       reserved: NoReservedAddresses(),
       inputReservations: reservations,
       deleteCatalogEntry: (_) async => const Ok(null),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => dir.path,
         readRevision: (_) async => throw StateError('unused'),
@@ -545,12 +546,12 @@ void main() {
     final key = descriptor.key;
     final readyDir = Completer<String>();
     final connections = FixtureConnections(const []);
-    final delayedRuntime = WalletNativeRuntime.open(
+    final delayedRuntime = openSync(
       catalog: SingleWalletCatalog(descriptor),
       reserved: NoReservedAddresses(),
       inputReservations: env.reservations,
       deleteCatalogEntry: (_) async => const Ok(null),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () => readyDir.future,
         readRevision: (_) async => throw StateError('unused'),

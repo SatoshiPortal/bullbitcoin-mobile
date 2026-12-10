@@ -29,7 +29,7 @@ void main() {
             }) async {
               calls.add((discover, reason));
               if (fail) {
-                throw const WalletSnapshotException(SyncConnectionFailure());
+                throw const SyncConnectionFailure();
               }
             },
       );

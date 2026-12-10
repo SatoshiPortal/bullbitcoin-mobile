@@ -1,4 +1,3 @@
-import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -13,6 +12,7 @@ import 'dart:io';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:test/test.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 // Published BIP39 test-vector account, also pinned by wallet_identity_pins_test.

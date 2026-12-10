@@ -19,10 +19,10 @@ import 'package:secrets/secrets.dart'
     show SecretFailure, WalletInventory, WalletSelection, WalletSigner;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:startup/startup.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../../packages/sync/test/support/connections.dart';
@@ -71,7 +71,7 @@ void main() {
   late String directory;
   late SecretsInventory inventory;
   late Preferences preferences;
-  late WalletNativeRuntime native;
+  late Sync native;
   late ForegroundWalletStartup startup;
   late OverviewCatalogue overview;
   late BitcoinWalletDescriptor bitcoin;
@@ -101,12 +101,12 @@ void main() {
     refuseInitialization = false;
     final connections = FixtureConnections([]);
     reserved = _ReservedAddresses();
-    native = WalletNativeRuntime.open(
+    native = openSync(
       catalog: SecretsWalletCatalog.foreground(inventory),
       reserved: reserved,
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () => throw StateError('Unexpected sync'),
         readRevision: (_) => throw StateError('Unexpected sync'),

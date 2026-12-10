@@ -14,8 +14,9 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 import 'package:transactions/testing.dart';
 import 'package:transactions/setup.dart' show mountPayjoin;
 
@@ -139,7 +140,7 @@ void main() {
   late ElectrumFixture server;
   late FixtureConnections connections;
   late BitcoinWalletDescriptor descriptor;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late ElectrumSync engine;
   late FreezeStorePort freezes;
   late _Reservations reservations;
@@ -195,12 +196,12 @@ void main() {
       documentsDirectory: () async => root.path,
       readRevision: (key) => runtime.readRevision(key),
     );
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: SingleWalletCatalog(descriptor),
       reserved: NoReservedAddresses(),
       inputReservations: reservations,
       deleteCatalogEntry: (_) async => fail('Unexpected delete'),
-      sync: engine,
+      electrum: engine,
       documentsDirectory: () async => root.path,
       freezes: freezes,
       connections: connections,

@@ -4,7 +4,6 @@ import 'package:transactions/src/data/models/transaction_input_model.dart';
 import 'package:transactions/src/data/models/transaction_output_model.dart';
 import 'package:transactions/src/data/models/wallet_transaction_model.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show WalletSnapshotException;
 import 'package:sync/sync.dart' as sync;
 
 class WalletHistoryDatasource {
@@ -41,7 +40,7 @@ class WalletHistoryDatasource {
           toAddress: filter,
         ),
       });
-    } on WalletSnapshotException catch (error) {
+    } on _HistoryFailureException catch (error) {
       return Err(error.failure);
     }
   }
@@ -50,7 +49,7 @@ class WalletHistoryDatasource {
   /// know; its history fails as a whole, as it did before sync published it.
   static int _feeOf(sync.ChainTransaction tx) =>
       tx.feeSat ??
-      (throw const WalletSnapshotException(sync.SyncNeedsRepairFailure()));
+      (throw const _HistoryFailureException(sync.SyncNeedsRepairFailure()));
 
   static List<WalletTransactionModel> _bitcoinHistory(
     List<sync.BitcoinTransaction> transactions, {
@@ -249,4 +248,9 @@ class WalletHistoryDatasource {
     }
     return result;
   }
+}
+
+final class _HistoryFailureException implements Exception {
+  final sync.SyncFailure failure;
+  const _HistoryFailureException(this.failure);
 }

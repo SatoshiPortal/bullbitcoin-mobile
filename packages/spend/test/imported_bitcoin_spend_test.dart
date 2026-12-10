@@ -8,9 +8,9 @@ import 'package:secrets/secrets.dart';
 import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import 'public_bitcoin_fixture.dart';
 
@@ -21,7 +21,7 @@ void main() {
   late MemoryFreezeStore freezes;
   late _Connections connections;
   late _Reservations reservations;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late Spend spend;
   late String hex;
   late Outpoint input;
@@ -31,12 +31,12 @@ void main() {
     freezes = MemoryFreezeStore();
     connections = _Connections();
     reservations = _Reservations();
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: const NoCatalog(),
       reserved: const NoReservedAddresses(),
       inputReservations: reservations,
       deleteCatalogEntry: (_) async => throw StateError('Unexpected deletion'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => directory.path,
         readRevision: (_) async => throw StateError('Unexpected revision read'),

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, BitcoinUnit, Err, Fingerprint, Ok, Result;
 import 'package:provisioning/provisioning.dart';
-import 'package:sync/sync.dart' show SyncFailure, SyncStorageFailure, WalletKey;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart'
+    show SyncFailure, SyncStorageFailure, WalletKey, WalletLifecycleCapability;
 
 import '../../../support/inventory_fixture.dart';
 
@@ -23,7 +23,7 @@ class _MockCheckDuplicateMnemonicUsecase extends Mock
 
 class _MockSettingsRepository extends Mock implements Preferences {}
 
-final class _Native extends Fake implements WalletNativeLifecycle {
+final class _Native extends Fake implements WalletLifecycleCapability {
   Future<Result<void, SyncFailure>> Function()? beforeCreate;
   int creates = 0;
 

@@ -17,19 +17,18 @@ void main() {
   });
 
   test('Coins and Labels cannot borrow the foreground Sync', () {
-    final runtime = File(
-      'packages/sync/lib/src/data/runtime/wallet_native_runtime.dart',
-    ).readAsStringSync();
-    final declarations = parseString(content: runtime).unit.declarations;
-    final native = declarations.whereType<ClassDeclaration>().singleWhere(
-      (node) => node.namePart.typeName.lexeme == 'WalletNativeRuntime',
+    final syncSource = File('packages/sync/lib/src/public/sync.dart')
+        .readAsStringSync();
+    final declarations = parseString(content: syncSource).unit.declarations;
+    final syncClass = declarations.whereType<ClassDeclaration>().singleWhere(
+      (node) => node.namePart.typeName.lexeme == 'Sync',
     );
-    expect(
-      native.body.members.whereType<MethodDeclaration>().map(
-        (node) => node.name.lexeme,
-      ),
-      isNot(contains('foreground')),
-    );
+    final memberNames = syncClass.body.members
+        .whereType<MethodDeclaration>()
+        .map((node) => node.name.lexeme)
+        .toList();
+    expect(memberNames, isNot(contains('foreground')));
+    expect(memberNames, isNot(contains('stores')));
     final sources = [
       ...Directory('features/coins/lib').listSync(recursive: true),
       ...Directory('packages/labels/lib').listSync(recursive: true),
@@ -78,19 +77,25 @@ Future<void> inspect() async {
           violations.add('${file.path}: $loan');
         }
       }
-      final writes = parseString(
-        content: File('packages/sync/lib/write.dart').readAsStringSync(),
-      ).unit;
-      for (final export in writes.directives.whereType<ExportDirective>()) {
-        if (export.uri.stringValue != 'src/public/sync.dart') continue;
-        final shown = export.combinators.whereType<ShowCombinator>();
-        if (shown.isEmpty ||
-            shown.any(
-              (show) => show.shownNames.any(
-                (name) => name.name == 'SyncForegroundStores',
-              ),
-            )) {
-          violations.add('packages/sync/lib/write.dart: SyncForegroundStores');
+      for (final barrel in [
+        'packages/sync/lib/sync.dart',
+        'packages/sync/lib/setup.dart',
+        'packages/sync/lib/protocol.dart',
+      ]) {
+        final unit = parseString(content: File(barrel).readAsStringSync()).unit;
+        for (final export in unit.directives.whereType<ExportDirective>()) {
+          final shown = export.combinators.whereType<ShowCombinator>();
+          final exportsSyncForegroundStores =
+              shown.any(
+                (show) => show.shownNames.any(
+                  (name) => name.name == 'SyncForegroundStores',
+                ),
+              ) ||
+              (export.uri.stringValue == 'src/public/sync.dart' &&
+                  shown.isEmpty);
+          if (exportsSyncForegroundStores) {
+            violations.add('$barrel: SyncForegroundStores');
+          }
         }
       }
       expect(violations, isEmpty);

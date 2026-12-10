@@ -9,6 +9,7 @@ import 'package:bull_ark/bull_ark.dart' show ArkFailure;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 import '../../../core_test/wallet/support/sync_spend_fixture.dart';
@@ -167,7 +168,7 @@ void main() {
       final revisionWake = wakes.moveNext();
       final nativeRevisions = <WalletRevision>[];
       final subscription = revisions.runtime.changes.stream.listen(
-        (state) => nativeRevisions.add(state.stamp),
+        nativeRevisions.add,
       );
       addTearDown(subscription.cancel);
       await pumpEventQueue(times: 1);

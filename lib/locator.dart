@@ -3,8 +3,13 @@ import 'dart:io' show File;
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
-import 'package:sync/write.dart'
-    show ElectrumSync, ForegroundWalletSynchronization, WalletNativeRuntime;
+import 'package:sync/setup.dart'
+    show
+        ElectrumSync,
+        ForegroundWalletSynchronization,
+        SyncSetup,
+        WalletCatalogPort,
+        WalletConnectionPort;
 
 import 'dart:async';
 
@@ -76,12 +81,11 @@ import 'package:transactions/setup.dart';
 import 'package:sync/sync.dart'
     show
         FrozenOutpoint,
-        Wallet,
+        Sync,
         SyncFailure,
         SyncStorageFailure,
-        WalletConnectionPort,
-        WalletKey,
-        WalletCatalogPort;
+        Wallet,
+        WalletKey;
 import 'package:swap_feature/swap_feature.dart';
 import 'package:address_view/address_view.dart';
 import 'package:bb_mobile/address_view_setup.dart';
@@ -220,7 +224,7 @@ class AppLocator {
     required Future<Result<Labels, LabelFailure>> Function(
       Future<Result<List<FrozenOutpoint>, SyncFailure>> Function() listFreezes,
       Future<Result<void, SyncFailure>> Function(List<FrozenOutpoint>) freeze,
-      Future<Wallet> Function(String) openWallet,
+      Future<Result<Wallet, SyncFailure>> Function(String) openWallet,
     )
     openLabels,
     required Future<Result<Electrum, ElectrumFailure>> Function(
@@ -395,7 +399,7 @@ class AppLocator {
         environment: locator<ActiveEnvironmentReader>(),
         catalog: () => locator<WalletCatalogPort>(),
         synchronize: locator<ForegroundWalletSynchronization>().execute,
-        refreshRevisions: locator<WalletNativeRuntime>().refreshAllLocalStates,
+        refreshRevisions: locator<Sync>().refreshAllLocalStates,
         swaps: () => locator<SwapActivity>(),
         silent: () => locator<Silent>(),
       ),
@@ -406,7 +410,7 @@ class AppLocator {
     );
     locator.registerLazySingleton<Spend>(
       () => Spend.open(
-        sync: locator<WalletNativeRuntime>(),
+        sync: locator<Sync>(),
         secrets: locator<Secrets>(),
         arkFunding: locator<ArkFundingSigningGuard>(),
         catalog: SpendCatalog.fromInventory(inventory),
@@ -548,7 +552,7 @@ class AppLocator {
         display: locator<RuntimeDisplayPreferencesReader>(),
       ),
     );
-    final native = locator<WalletNativeRuntime>();
+    final native = locator<Sync>();
     final electrumSync = locator<ElectrumSync>();
     OverviewSynchronization overviewSync() =>
         locator<OverviewSynchronization>();
@@ -556,7 +560,7 @@ class AppLocator {
       TransactionsFeature.mount(
         locator,
         inventory: inventory,
-        loadWallet: (key) => locator<WalletNativeRuntime>().loadWallet(key),
+        loadWallet: (key) => locator<Sync>().loadWallet(key),
         findDescriptor: (key) => locator<WalletCatalogPort>().find(key),
         synchronize: (descriptor) =>
             locator<ForegroundWalletSynchronization>().execute(descriptor),
@@ -609,7 +613,7 @@ class AppLocator {
         locator,
         rootNavigatorKey: AppRouter.rootNavigatorKey,
         inventory: inventory,
-        loadWallet: (key) => locator<WalletNativeRuntime>().loadWallet(key),
+        loadWallet: (key) => locator<Sync>().loadWallet(key),
         readSigner: locator<SignerDevices>().read,
         poll: (id, {required isActive}) =>
             overviewSync().coordinator.pollWallet(id, isActive: isActive),
@@ -638,7 +642,7 @@ class AppLocator {
     locator.registerLazySingleton(
       () => CoinsFeature.mount<WalletKey>(
         inventory: inventory,
-        loadWallet: locator<WalletNativeRuntime>().loadWallet,
+        loadWallet: locator<Sync>().loadWallet,
         labelFrozenOutpoints: native.labelFrozenOutpoints,
         freezeWalletOutpoints: native.freezeWalletOutpoints,
         unfreezeOutpoints: native.unfreezeOutpoints,
@@ -647,7 +651,7 @@ class AppLocator {
         poll: (id) =>
             overviewSync().coordinator.pollWallet(id, isActive: () => true),
         watchRevisions: (id) => native.changes.stream
-            .map((revision) => revision.stamp.key.id)
+            .map((revision) => revision.key.id)
             .where((walletId) => walletId == id),
         watchStartedSyncs: (id) => electrumSync.started
             .map((key) => key.id)
@@ -667,7 +671,7 @@ class AppLocator {
         swaps: locator<Swaps>(),
         orders: locator<OrderSwaps>(),
         inventory: inventory,
-        sync: locator<WalletNativeRuntime>(),
+        sync: locator<Sync>(),
         synchronize: (key) => locator<ForegroundWalletSynchronization>()
             .executeKey(key, locator<WalletCatalogPort>()),
         finished: locator<ElectrumSync>().finished.map((event) => event.key),
@@ -726,9 +730,9 @@ class AppLocator {
       ),
     );
 
-    WalletNativeRuntime walletRuntime() => locator<WalletNativeRuntime>();
+    Sync walletRuntime() => locator<Sync>();
     final balances = ForegroundBalanceStartup.mount(
-      runtime: walletRuntime,
+      runtime: () => locator<Sync>(),
       inventory: inventory,
       preferences: locator<Preferences>(),
     );

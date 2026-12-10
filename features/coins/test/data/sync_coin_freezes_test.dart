@@ -10,6 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show WalletInventory;
 import 'package:secrets/testing.dart';
+import 'package:sync/setup.dart' show FreezeStorePort;
 import 'package:sync/sync.dart' as sync;
 import 'package:sync/testing.dart';
 
@@ -17,7 +18,7 @@ class _Labels extends Mock implements Labels {}
 
 class _Inventory extends Mock implements WalletInventory {}
 
-class _FreezeStore implements sync.FreezeStorePort {
+class _FreezeStore implements FreezeStorePort {
   final _store = MemoryFreezeStore();
   final bool failReadback;
   bool _committed = false;
@@ -134,7 +135,7 @@ void main() {
       coins: [coin(kept)],
       freezeFailure: const sync.SyncStorageFailure(),
     );
-    expect(wallet.snapshot?.utxos.single.outpoint, kept);
+    expect(wallet.snapshot?.outpoints.single, kept);
     expect(wallet.snapshot?.coins, isNull);
     expect(
       await repository(wallet).getWalletUtxos(walletId: walletId),
@@ -170,7 +171,7 @@ void main() {
               (snapshot) => snapshot?.coins?.all.single.frozen ?? false,
             );
           }
-          expect(wallet.snapshot?.utxos, same(before?.utxos));
+          expect(wallet.snapshot?.outpoints, before?.outpoints);
           expect(wallet.snapshot?.coins, isNot(same(before?.coins)));
           if (mode == 'withdrawn') {
             expect(wallet.snapshot?.coins, isNull);

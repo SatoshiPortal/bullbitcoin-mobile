@@ -20,10 +20,9 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/storage.dart';
 import 'package:startup/startup.dart';
 import 'package:startup/testing.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../packages/sync/test/support/connections.dart';
@@ -96,7 +95,7 @@ void main() {
   tearDownAll(BullSdk.dispose);
   late Directory directory;
   late SecretsInventory inventory;
-  late WalletNativeRuntime native;
+  late Sync native;
   late ForegroundBalanceStartup balances;
   late ForegroundWalletStartup startup;
   late Completer<Result<void, SyncFailure>> initializing;
@@ -106,11 +105,7 @@ void main() {
   late Map<WalletKey, _Balances> values;
   late Map<WalletKey, int> generations;
   late List<
-    ({
-      WalletKey key,
-      WalletCatalogueStamp catalogue,
-      WalletLifecycleToken lifecycle,
-    })
+    ({WalletKey key, WalletCatalogueStamp catalogue, WalletRevision revision})
   >
   loads;
   late Future<void> Function(WalletKey key)? beforeLoad;
@@ -171,17 +166,21 @@ void main() {
       return Err(failure);
     }
     final generation = generations[key] ?? 1;
-    final lifecycle = testLifecycle(key: key, generation: generation);
+    final revision = testRevision(
+      key: key,
+      generation: generation,
+      revision: 1,
+    );
     final balances = values.putIfAbsent(key, _Balances.new);
     return Ok((
       snapshot: () => balances.now,
       snapshots: balances.stream,
-      lifecycle: lifecycle,
+      revision: revision,
       load: (catalogue) async {
-        loads.add((key: key, catalogue: catalogue, lifecycle: lifecycle));
+        loads.add((key: key, catalogue: catalogue, revision: revision));
         await beforeLoad?.call(key);
         if (loadFailures.remove(key) case final failure?) return Err(failure);
-        return Ok(testRevision(key: key, generation: generation, revision: 1));
+        return Ok(revision);
       },
     ));
   }
@@ -211,12 +210,12 @@ void main() {
     BalanceStartupProbe.reset();
     initializing = Completer<Result<void, SyncFailure>>();
     final connections = FixtureConnections([]);
-    native = WalletNativeRuntime.open(
+    native = openSync(
       catalog: SecretsWalletCatalog.foreground(inventory),
       reserved: const NoReservedAddresses(),
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: (_) => throw StateError('Unexpected delete'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () => throw StateError('Unexpected sync'),
         readRevision: (_) => throw StateError('Unexpected sync'),
@@ -324,12 +323,12 @@ void main() {
       documentsDirectory: () async => '${directory.path}/native',
       readRevision: (key) => stores.revisions.read(key),
     );
-    native = WalletNativeRuntime.open(
+    native = openSync(
       catalog: SecretsWalletCatalog.foreground(inventory),
       reserved: const NoReservedAddresses(),
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: (_) => fail('Unexpected delete'),
-      sync: engine,
+      electrum: engine,
       documentsDirectory: () async => '${directory.path}/native',
       freezes: MemoryFreezeStore(),
       connections: connections,
@@ -491,7 +490,7 @@ void main() {
               return Ok((
                 snapshot: () => value.snapshot,
                 snapshots: value.snapshots,
-                lifecycle: value.lifecycle,
+                revision: value.revision,
                 load: (catalogue) async {
                   final result = await native.loadWalletFromCatalogue(
                     value,
@@ -886,7 +885,10 @@ void main() {
     );
     await until(() => loads.where((value) => value.key == btc).length == 2);
     expect(loads.last.key, btc);
-    expect(loads.last.lifecycle, testLifecycle(key: btc, generation: 2));
+    expect(
+      loads.last.revision,
+      testRevision(key: btc, generation: 2, revision: 1),
+    );
     expect(previous.cancels, 1);
     expect(balancesOf(btc).listens, 1);
     // The new generation has published nothing yet: null, never the old total.

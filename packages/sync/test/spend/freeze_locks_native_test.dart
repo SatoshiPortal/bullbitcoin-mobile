@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart' show writerLockPath;
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
@@ -12,8 +13,8 @@ import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
+import 'package:sync/testing.dart'
+    show MemoryFreezeStore, openForegroundSyncForTesting;
 
 import '../support/connections.dart';
 import '../support/native_spend_fixture.dart';
@@ -224,7 +225,7 @@ void main() {
     'a native lock still excludes a spendable coin after label loss',
     () async {
       await open();
-      final sync = Sync.foreground(
+      final sync = openForegroundSyncForTesting(
         documentsDirectory: dir.path,
         catalog: _Catalog([first]),
         reservedAddresses: NoReservedAddresses(),
@@ -420,7 +421,7 @@ void main() {
     await open();
     // Attest the fixture's commonly revealed indices before warming a frame.
     ok(await stores.writer.create(first.key, existingOnly: true));
-    final sync = Sync.foreground(
+    final sync = openForegroundSyncForTesting(
       documentsDirectory: dir.path,
       catalog: _Catalog([first]),
       reservedAddresses: NoReservedAddresses(),

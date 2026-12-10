@@ -7,13 +7,13 @@ import '../../domain/sync_failure.dart';
 import '../../domain/sync_reason.dart';
 import '../../domain/sync_transaction_target.dart';
 import '../../domain/wallet_key.dart';
+import '../../public/sync.dart';
 import '../write/sync/electrum_sync.dart';
-import 'wallet_native_runtime.dart';
 
 /// Foreground synchronization and repair under the native writer's lifecycle.
 final class ForegroundWalletSynchronization {
   final ElectrumSync _sync;
-  final WalletNativeRuntime? _native;
+  final Sync? _native;
 
   const ForegroundWalletSynchronization(this._sync, {this._native});
 
@@ -57,7 +57,7 @@ final class ForegroundWalletSynchronization {
   }) async {
     final native = _native;
     if (native != null) {
-      if (await native.initialize() case Err(:final failure)) {
+      if (await native.internalInitialize() case Err(:final failure)) {
         return Err(failure);
       }
     }
@@ -70,7 +70,9 @@ final class ForegroundWalletSynchronization {
     );
     if (result case Err(failure: SyncNeedsRepairFailure())
         when native != null) {
-      if (await native.repair(descriptor.key) case Err(:final failure)) {
+      if (await native.internalRepair(descriptor.key) case Err(
+        :final failure,
+      )) {
         return Err(failure);
       }
       result = await _sync.execute(
@@ -82,7 +84,7 @@ final class ForegroundWalletSynchronization {
       );
     }
     if (native != null) {
-      if (await native.refreshLocalState(descriptor.key) case Err(
+      if (await native.internalRefreshLocalState(descriptor.key) case Err(
         :final failure,
       )) {
         return Err(failure);

@@ -12,9 +12,9 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart' show multiViewSupported;
 import 'package:secrets/testing.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../support/inventory_fixture.dart';
 
@@ -45,7 +45,7 @@ final class _Catalog implements WalletCatalogPort {
       const Ok([]);
 }
 
-Matcher _failure<T extends SyncFailure>() => isA<WalletSnapshotException>()
+Matcher _failure<T extends SyncFailure>() => isA<Err<Wallet, SyncFailure>>()
     .having((e) => e.failure, 'failure', isA<T>());
 
 T _value<T, F extends Failure>(Result<T, F> result) => switch (result) {
@@ -60,7 +60,7 @@ void main() {
     late _Inventory inventory;
     late _Catalog catalog;
     late GetIt locator;
-    late Future<Wallet> Function(String) openWallet;
+    late Future<Result<Wallet, SyncFailure>> Function(String) openWallet;
     late int runtimeResolutions;
 
     setUp(() {
@@ -69,7 +69,7 @@ void main() {
       locator = GetIt.asNewInstance();
       openWallet = AuthorizedWalletAccess(
         inventory: inventory,
-        runtime: locator.call<WalletNativeRuntime>,
+        sync: locator.call<Sync>,
       ).open;
       final dir = Directory.systemTemp.createTempSync('labels-sync-');
       addTearDown(() => dir.delete(recursive: true));
@@ -78,14 +78,14 @@ void main() {
       final connections = _Connections();
       Future<String> directory() async => dir.path;
       runtimeResolutions = 0;
-      locator.registerLazySingleton<WalletNativeRuntime>(() {
+      locator.registerLazySingleton<Sync>(() {
         runtimeResolutions++;
-        return WalletNativeRuntime.open(
+        return openSync(
           catalog: catalog,
           reserved: _Reserved(),
           inputReservations: _Reservations(),
           deleteCatalogEntry: (_) async => const Ok(null),
-          sync: ElectrumSync(
+          electrum: ElectrumSync(
             connections: connections,
             documentsDirectory: directory,
             readRevision: (_) async => const Err(SyncNotFoundFailure()),
@@ -109,10 +109,7 @@ void main() {
         when(() => inventory.readWallet(_id)).thenAnswer(
           (_) async => const Err(WalletRegistrationNotFoundFailure()),
         );
-        await expectLater(
-          openWallet(_id),
-          throwsA(_failure<SyncNotFoundFailure>()),
-        );
+        expect(await openWallet(_id), _failure<SyncNotFoundFailure>());
         expect(runtimeResolutions, 0);
         expect(catalog.keys, isEmpty);
       },
@@ -128,10 +125,7 @@ void main() {
         () async {
           when(() => inventory.readWallet(_id))
               .thenAnswer((_) async => Err(failure));
-          await expectLater(
-            openWallet(_id),
-            throwsA(_failure<SyncStorageFailure>()),
-          );
+          expect(await openWallet(_id), _failure<SyncStorageFailure>());
           expect(runtimeResolutions, 0);
           expect(catalog.keys, isEmpty);
         },
@@ -142,10 +136,7 @@ void main() {
       'forwards the exact inventory network and preserves a catalog failure',
       () async {
         row(BitcoinNetwork.testnet);
-        await expectLater(
-          openWallet(_id),
-          throwsA(_failure<SyncInvalidCatalogFailure>()),
-        );
+        expect(await openWallet(_id), _failure<SyncInvalidCatalogFailure>());
         expect(catalog.keys, [
           WalletKey(id: _id, network: BitcoinNetwork.testnet),
         ]);
@@ -157,10 +148,7 @@ void main() {
       () async {
         row(BitcoinNetwork.testnet);
         catalog.failure = const SyncNotFoundFailure();
-        await expectLater(
-          openWallet(_id),
-          throwsA(_failure<SyncInvalidCatalogFailure>()),
-        );
+        expect(await openWallet(_id), _failure<SyncInvalidCatalogFailure>());
         expect(catalog.keys, [
           WalletKey(id: _id, network: BitcoinNetwork.testnet),
         ]);
@@ -171,9 +159,9 @@ void main() {
       'refuses a Signet wallet without falling back or opening native storage',
       () async {
         row(BitcoinNetwork.signet);
-        await expectLater(
-          openWallet(_id),
-          throwsA(_failure<SyncUnsupportedNetworkFailure>()),
+        expect(
+          await openWallet(_id),
+          _failure<SyncUnsupportedNetworkFailure>(),
         );
         expect(runtimeResolutions, 0);
         expect(catalog.keys, isEmpty);
@@ -228,7 +216,7 @@ void main() {
         openWallet: (id) async {
           expect(id, _id);
           expect(await inventory.readWallet(id), isA<Ok>());
-          return wallet;
+          return Ok(wallet);
         },
       );
       final scope = LabelBackupScope(

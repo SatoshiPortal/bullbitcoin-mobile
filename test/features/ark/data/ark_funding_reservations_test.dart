@@ -8,9 +8,9 @@ import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/protocol.dart' show WalletRevisionStorageV1;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart' show WalletRevisionStorageV1;
 
 // Synthetic public PSBT: one input100200sat, one output100000sat. No keys.
 const psbt =

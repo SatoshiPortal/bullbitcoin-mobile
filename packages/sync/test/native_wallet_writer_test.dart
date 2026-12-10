@@ -12,6 +12,7 @@ import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart' hide Sync;
 import 'package:sync/src/data/write/native_write_session.dart';
 import 'package:sync/src/data/write/native_wallet_writer_repository.dart';

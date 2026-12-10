@@ -11,15 +11,18 @@ import 'package:bull_ark/bull_ark.dart'
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/protocol.dart'
+    show WalletLifecycleToken, WalletRevisionProtocol;
+import 'package:sync/setup.dart'
+    show SyncSetup, WalletLifecycle, WalletRevisionState;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeRuntime;
 
 typedef ArkDisplayWalletOpen = ({Wallet wallet, SyncFailure? hydrationFailure});
 
 /// Explicit local hydration for the host composition. A warm display uses
 /// the existing publication without trying to acquire a native read lease.
 Future<Result<ArkDisplayWalletOpen, SyncFailure>> openArkDisplayWallet(
-  WalletNativeRuntime runtime,
+  Sync runtime,
   WalletKey key,
 ) async {
   switch (await runtime.wallet(key)) {
@@ -40,7 +43,7 @@ Future<Result<ArkDisplayWalletOpen, SyncFailure>> openArkDisplayWallet(
 
 /// Observations only: no coin selection, address allocation or funding writes.
 final class WalletArkDisplayData implements ArkDisplayDataPort {
-  final WalletNativeRuntime _runtime;
+  final Sync _runtime;
   final Future<Result<ArkDisplayWalletOpen, SyncFailure>> Function(WalletKey)
   _openWallet;
   final ArkAccountId _account;
@@ -74,7 +77,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
     _currencySubscription = currencyChanges.listen((_) {
       if (_live) _changes.add(null);
     });
-    _sourceSubscription = _runtime.changes.stream.listen((revision) {
+    _sourceSubscription = _runtime.revisionStates.listen((revision) {
       if (_live &&
           revision.stamp.key.id == _walletId &&
           revision.stamp.key.network == _account.network) {
@@ -120,11 +123,11 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
   ) {
     if (sequence != _readSequence ||
         _walletId != wallet.key.id ||
-        _publicationLifecycle == wallet.lifecycle) {
+        _publicationLifecycle == wallet.revision.lifecycle) {
       return;
     }
     unawaited(_cancelPublication());
-    _publicationLifecycle = wallet.lifecycle;
+    _publicationLifecycle = wallet.revision.lifecycle;
     // Drop only the replay of the publication this explicit read captured.
     // A replacement before the first delivery must invalidate the read too.
     var first = true;
@@ -239,7 +242,7 @@ final class WalletArkDisplayData implements ArkDisplayDataPort {
             Ok(value: final end),
             Ok(value: final held?),
           )
-          when start.stamp.lifecycle == handle.lifecycle &&
+          when start.stamp.lifecycle == handle.revision.lifecycle &&
               start.lifecycle == WalletLifecycle.active &&
               !start.syncFailed &&
               identical(snapshot, handle.snapshot)) {

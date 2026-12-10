@@ -4,13 +4,13 @@ import 'package:labels/labels.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show WalletLifecycleCapability;
 
 class _Inventory extends Mock implements WalletInventory {}
 
 class _Labels extends Mock implements Labels {}
 
-class _Native extends Mock implements WalletNativeLifecycle {}
+class _Native extends Mock implements WalletLifecycleCapability {}
 
 void main() {
   test('an indexed read cannot bypass inventory admission', () async {

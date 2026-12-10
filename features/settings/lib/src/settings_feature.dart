@@ -12,7 +12,7 @@ import 'package:secrets/storage.dart' show SecretsInventory;
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:swaps/order_swaps.dart' show OrderSwaps;
 import 'package:swaps/swaps.dart' show SwapStore;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show WalletLifecycleCapability;
 
 import 'domain/watch_settings_service_health_usecase.dart';
 import 'settings.dart';
@@ -38,7 +38,7 @@ final class SettingsFeature {
   static GoRoute walletDetails({
     required SecretsInventory inventory,
     required SignerDevices devices,
-    required WalletNativeLifecycle native,
+    required WalletLifecycleCapability native,
     required SwapStore swaps,
     required OrderSwaps orders,
     required SeedReferences references,

@@ -9,10 +9,10 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
-import 'package:spend/testing.dart';
-import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
+import 'package:spend/testing.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/sync.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -44,13 +44,13 @@ void main() {
       final freezes = MemoryFreezeStore();
       final reservations = _Reservations();
       const connections = NoConnections();
-      final runtime = WalletNativeRuntime.open(
+      final runtime = openSync(
         catalog: catalog,
         reserved: const NoReservedAddresses(),
         inputReservations: reservations,
         deleteCatalogEntry: (_) async =>
             throw StateError('Unexpected deletion'),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: connections,
           documentsDirectory: () async => throw StateError('Unexpected sync'),
           readRevision: (_) async => throw StateError('Unexpected sync'),

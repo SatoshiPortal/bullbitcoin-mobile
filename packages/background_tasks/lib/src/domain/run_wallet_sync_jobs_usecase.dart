@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 import 'ports/background_task_logger_port.dart';

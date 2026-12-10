@@ -1,5 +1,6 @@
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';

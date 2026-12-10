@@ -9,9 +9,9 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart' show unlockedSessionAuthority;
 import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../packages/sync/test/support/native_funding.dart'
     show revisionStorePath;
@@ -44,12 +44,12 @@ void main() {
       );
       final freezes = MemoryFreezeStore()..failure = const SyncStorageFailure();
       const connections = NoConnections();
-      final runtime = WalletNativeRuntime.open(
+      final runtime = openSync(
         catalog: SingleWalletCatalog(descriptor),
         reserved: const NoReservedAddresses(),
         inputReservations: NoInputReservations(),
         deleteCatalogEntry: (_) => fail('Unexpected deletion'),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: connections,
           documentsDirectory: () async => root.path,
           readRevision: (_) => fail('Unexpected synchronization'),

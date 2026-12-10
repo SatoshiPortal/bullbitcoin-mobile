@@ -1,7 +1,7 @@
 part of 'spend.dart';
 
 final class _Spend extends _SpendPreviews {
-  final WalletNativeRuntime _sync;
+  final Sync _sync;
   final Secrets _secrets;
   final ArkFundingSigningGuard _arkFunding;
   final SpendCatalog _catalog;
@@ -703,7 +703,7 @@ final class _Spend extends _SpendPreviews {
   Future<Result<int, SpendFailure>> countLiquidCoins(String walletId) async =>
       switch (await _liquidSnapshot(walletId)) {
         Err(:final failure) => Err(failure),
-        Ok(:final value) => Ok(value.utxos.whereType<LiquidUtxo>().length),
+        Ok(:final value) => Ok(value.utxoCount),
       };
 
   Future<Result<WalletSnapshot, SpendFailure>> _liquidSnapshot(

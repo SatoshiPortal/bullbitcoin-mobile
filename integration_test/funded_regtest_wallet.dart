@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import 'initialization_result.dart';
 
@@ -49,7 +49,7 @@ Future<Wallet> fundedRegtestWallet() async {
     ),
     'derive fixture descriptors',
   );
-  final native = locator<WalletNativeRuntime>();
+  final native = locator<Sync>();
   final inventory = locator<SecretsInventory>();
   requireValue(await native.prepareCreate(key), 'prepare fixture wallet');
   requireValue(

@@ -7,6 +7,7 @@ import 'package:primitives/primitives.dart'
 import 'package:preferences/preferences.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:secrets/secrets.dart';
+import 'package:sync/setup.dart' show WalletConnection;
 import 'package:sync/sync.dart' as sync;
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 
@@ -159,7 +160,7 @@ class CheckWalletStatusUsecase {
       externalDescriptor: externalDescriptor,
       internalDescriptor: internalDescriptor,
       network: network,
-      connection: sync.WalletConnection(
+      connection: WalletConnection(
         url: electrumServer.url,
         socks5: electrumServer.socks5,
         timeout: Duration(seconds: electrumServer.effectiveTimeout),
@@ -173,7 +174,7 @@ class CheckWalletStatusUsecase {
         satoshis: value.confirmedSat,
         transactions: value.transactions,
       ),
-      Err(:final failure) => throw sync.WalletSnapshotException(failure),
+      Err(:final failure) => throw StateError('prescan: ${failure.logCode}'),
     };
   }
 

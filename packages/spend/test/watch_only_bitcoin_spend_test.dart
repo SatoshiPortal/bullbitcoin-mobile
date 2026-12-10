@@ -8,9 +8,10 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 import 'package:secrets/testing.dart' show unlockedSessionAuthority;
 
 // Public BIP84 descriptors of the published BIP39 vector "abandon ... about"
@@ -41,7 +42,7 @@ void main() {
   late MemoryFreezeStore freezes;
   late _Reservations reservations;
   late _Connections connections;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late Spend spend;
 
   setUp(() async {
@@ -49,12 +50,12 @@ void main() {
     freezes = MemoryFreezeStore();
     reservations = _Reservations();
     connections = _Connections();
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: _Catalog(),
       reserved: _NoReservedAddresses(),
       inputReservations: reservations,
       deleteCatalogEntry: (_) async => throw StateError('Unexpected deletion'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => directory.path,
         readRevision: (_) async => throw StateError('Unexpected revision read'),
@@ -343,7 +344,7 @@ void main() {
   });
 }
 
-Future<String> _receive(WalletNativeRuntime runtime) async =>
+Future<String> _receive(Sync runtime) async =>
     switch (await runtime.receive(_key)) {
       Ok(:final value) => value.address,
       Err(:final failure) => throw StateError('No receive address: $failure'),

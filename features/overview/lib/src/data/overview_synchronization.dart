@@ -3,6 +3,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:silent/silent.dart';
 import 'package:swap_feature/swap_feature.dart';
+import 'package:sync/setup.dart' show WalletCatalogPort;
 import 'package:sync/sync.dart';
 
 import '../domain/sync_order_swaps_usecase.dart';
@@ -40,7 +41,7 @@ final class OverviewSynchronization {
     Future<NetworkEnv> activeNetwork() async =>
         switch (await environment.readActiveEnvironment()) {
           Ok(:final value) => value.networkEnv,
-          Err() => throw const WalletSnapshotException(SyncStorageFailure()),
+          Err() => throw const SyncStorageFailure(),
         };
 
     Future<Result<WalletRead<WalletKey, SyncFailure>, SyncFailure>>
@@ -135,6 +136,6 @@ final class OverviewSynchronization {
 
   static T _value<T>(Result<T, SyncFailure> result) => switch (result) {
     Ok(:final value) => value,
-    Err(:final failure) => throw WalletSnapshotException(failure),
+    Err(:final failure) => throw failure,
   };
 }

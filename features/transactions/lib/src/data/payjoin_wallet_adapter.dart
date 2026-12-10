@@ -4,9 +4,9 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart'
     show SecretsInventory, WalletCatalogueSignal, WalletCatalogueStamp;
+import 'package:sync/protocol.dart' show SyncProtocol, WalletRevisionProtocol;
 import 'package:sync/sync.dart' show WalletKey;
 import 'package:sync/sync.dart' as sync;
-import 'package:sync/write.dart' show WalletNativeRuntime;
 
 final class _PayjoinWitness {
   final sync.WalletRevision revision;
@@ -27,7 +27,7 @@ final class _PayjoinWitness {
 }
 
 PayjoinInputAdmission payjoinInputAdmission(
-  WalletNativeRuntime runtime, {
+  sync.Sync runtime, {
   WalletCatalogueSignal? catalogue,
 }) =>
     ({
@@ -323,7 +323,7 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
           throw const PayjoinSpendBlockedException(busy: true),
         Err(failure: sync.SyncNotFoundFailure() || sync.SyncClosedFailure()) =>
           throw const PayjoinSpendBlockedException(busy: false),
-        Err(:final failure) => throw sync.WalletSnapshotException(failure),
+        Err(:final failure) => throw StateError('sync: ${failure.logCode}'),
       };
 
   Future<WalletRegistration> _loadMetadata(

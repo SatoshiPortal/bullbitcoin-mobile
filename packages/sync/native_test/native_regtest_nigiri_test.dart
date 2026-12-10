@@ -11,9 +11,9 @@ import 'dart:io';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import '../test/support/connections.dart';
 import '../test/support/regtest_wallet.dart';

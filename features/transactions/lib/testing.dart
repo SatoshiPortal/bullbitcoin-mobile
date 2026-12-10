@@ -67,14 +67,13 @@ export 'src/widgets/payjoin_sender_recovery.dart';
 export 'src/widgets/transaction_details_table.dart';
 
 WalletHistoryEvents walletHistoryEvents(
-  Stream<WalletRevisionState> revisions, {
+  Stream<WalletRevision> revisions, {
   Stream<void> syncFinished = const Stream.empty(),
   Stream<bool> syncPassActivity = const Stream.empty(),
   bool Function()? isSyncPassActive,
 }) => WalletHistoryEvents(
-  watchRevisions: ({walletId}) => revisions.where(
-    (event) => walletId == null || event.stamp.key.id == walletId,
-  ),
+  watchRevisions: ({walletId}) =>
+      revisions.where((event) => walletId == null || event.key.id == walletId),
   watchSyncPassActivity: () => syncPassActivity,
   watchSyncFinished: () => syncFinished,
   isSyncPassActive: isSyncPassActive ?? () => false,

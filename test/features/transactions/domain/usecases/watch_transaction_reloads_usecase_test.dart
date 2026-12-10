@@ -4,8 +4,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 
-import 'package:sync/sync.dart'
-    show WalletKey, WalletLifecycle, WalletRevisionState;
+import 'package:sync/sync.dart' show WalletKey, WalletRevision;
 import 'package:sync/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
@@ -13,25 +12,18 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork;
 void main() {
   late StreamController<void> finishes;
   late StreamController<bool> activity;
-  late StreamController<WalletRevisionState> revisions;
+  late StreamController<WalletRevision> revisions;
   late StreamSubscription<TransactionHistoryUpdate> subscription;
   late WatchTransactionReloadsUsecase watcher;
   var active = false;
   var reloads = 0;
 
-  void revision(
-    String id, {
-    WalletLifecycle lifecycle = WalletLifecycle.active,
-    int generation = 0,
-  }) {
+  void revision(String id, {int generation = 0, int revision = 1}) {
     revisions.add(
-      WalletRevisionState(
-        stamp: testRevision(
-          key: WalletKey(id: id, network: BitcoinNetwork.mainnet),
-          generation: generation,
-          revision: 1,
-        ),
-        lifecycle: lifecycle,
+      testRevision(
+        key: WalletKey(id: id, network: BitcoinNetwork.mainnet),
+        generation: generation,
+        revision: revision,
       ),
     );
   }
@@ -44,7 +36,7 @@ void main() {
   void setup() {
     finishes = StreamController<void>.broadcast();
     activity = StreamController<bool>.broadcast(sync: true);
-    revisions = StreamController<WalletRevisionState>.broadcast();
+    revisions = StreamController<WalletRevision>.broadcast();
     active = false;
     reloads = 0;
     watcher = WatchTransactionReloadsUsecase(
@@ -158,7 +150,7 @@ void main() {
       clock.elapse(const Duration(seconds: 3));
       clock.flushMicrotasks();
       expect(reloads, 1);
-      revision('created', lifecycle: WalletLifecycle.deleted, generation: 1);
+      revision('created', generation: 1, revision: 2);
       clock.flushMicrotasks();
       clock.elapse(const Duration(seconds: 3));
       clock.flushMicrotasks();

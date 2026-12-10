@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
@@ -22,7 +24,6 @@ import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
 
 import '../support/connections.dart';
 import '../support/electrum_fixture.dart';
@@ -43,7 +44,7 @@ void main() {
   late ElectrumSync electrumSync;
   late ForegroundStores stores;
   late SqliteFundingReservations funding;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late _TestSpendSessions sessions;
   late _Transport transport;
 
@@ -160,13 +161,13 @@ void main() {
       documentsDirectory: () async => dir.path,
       readRevision: stores.revisions.read,
     );
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: catalog,
       reserved: reserved,
       inputReservations: inputReservations,
       fundingReservations: funding,
       deleteCatalogEntry: (_) async => const Ok(null),
-      sync: electrumSync,
+      electrum: electrumSync,
       documentsDirectory: () async => dir.path,
       freezes: freezes,
       connections: connections,

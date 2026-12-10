@@ -333,8 +333,8 @@ Object tearOff(bdk.WalletInterface wallet) => wallet.lockOutpoint;
   test('native file deletion and its sync variant are rejected', () async {
     final violations = await inspect('delete', '''
 import 'dart:io';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 void remove(String root, WalletKey key) {
   final path = nativeWalletStoragePath(root, key);
   final alias = File(path);

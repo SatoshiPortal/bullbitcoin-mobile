@@ -13,9 +13,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import 'ark_funding_test_fixture.dart';
 
@@ -60,7 +61,7 @@ void main() {
   late _Client client;
   late _Metadata metadata;
   late FakeSecureStoragePlatform keystore;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late _Catalog catalog;
   late _Freezes freezes;
   late _Connections connections;
@@ -123,7 +124,7 @@ void main() {
     catalog = _Catalog();
     freezes = _Freezes();
     when(freezes.readAll).thenAnswer((_) async => const Ok([]));
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: catalog,
       reserved: _Reserved(),
       inputReservations: fixture.store,
@@ -131,7 +132,7 @@ void main() {
       deleteCatalogEntry: (key) async {
         return const Ok(null);
       },
-      sync: engine,
+      electrum: engine,
       documentsDirectory: () async => fixture.directory.path,
       freezes: freezes,
       connections: connections,
@@ -809,14 +810,14 @@ void main() {
         documentsDirectory: () async => fixture.directory.path,
         readRevision: (_) async => const Err(SyncNotFoundFailure()),
       );
-      final unconfigured = WalletNativeRuntime.open(
+      final unconfigured = openSync(
         catalog: _Catalog(),
         reserved: _Reserved(),
         inputReservations: fixture.store,
         deleteCatalogEntry: (key) async {
           return const Ok(null);
         },
-        sync: engine,
+        electrum: engine,
         documentsDirectory: () async => fixture.directory.path,
         freezes: _Freezes(),
         connections: connections,

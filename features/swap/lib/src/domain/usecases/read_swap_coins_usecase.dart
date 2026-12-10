@@ -1,9 +1,8 @@
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 class ReadSwapCoinsUsecase {
-  final WalletNativeRuntime _sync;
+  final Sync _sync;
 
   const ReadSwapCoinsUsecase(this._sync);
 

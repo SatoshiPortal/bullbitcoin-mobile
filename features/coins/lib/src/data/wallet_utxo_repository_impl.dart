@@ -37,13 +37,13 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
       switch (await _inventory.readWallet(walletId)) {
         Ok(:final value) => WalletKey(id: value.id, network: value.network),
         Err(failure: WalletRegistrationNotFoundFailure()) =>
-          throw const WalletSnapshotException(SyncNotFoundFailure()),
-        Err() => throw const WalletSnapshotException(SyncStorageFailure()),
+          throw const _CoinsSyncException(SyncNotFoundFailure()),
+        Err() => throw const _CoinsSyncException(SyncStorageFailure()),
       };
 
   static T _value<T>(Result<T, SyncFailure> result) => switch (result) {
     Ok(:final value) => value,
-    Err(:final failure) => throw WalletSnapshotException(failure),
+    Err(:final failure) => throw _CoinsSyncException(failure),
   };
 
   Future<Result<T, CoinsFailure>> _read<T>(
@@ -76,13 +76,13 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     final key = await _walletKey(walletId);
     final wallet = _value(await _loadWallet(key));
     if (wallet.key != key) {
-      throw const WalletSnapshotException(SyncInvalidCatalogFailure());
+      throw const _CoinsSyncException(SyncInvalidCatalogFailure());
     }
     // An unavailable freeze policy must never publish apparently spendable coins.
     final snapshot = wallet.snapshot;
     final partition = snapshot?.coins;
     if (partition == null) {
-      throw const WalletSnapshotException(SyncBusyFailure());
+      throw const _CoinsSyncException(SyncBusyFailure());
     }
 
     final utxos = await Future.wait(
@@ -119,7 +119,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
 
     // Label lookups can overlap a withdrawal or replacement of the publication.
     if (!identical(wallet.snapshot, snapshot)) {
-      throw const WalletSnapshotException(SyncBusyFailure());
+      throw const _CoinsSyncException(SyncBusyFailure());
     }
     return utxos;
   }
@@ -155,4 +155,10 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     CoinsLoadFailure.new,
     'Failed to load frozen outpoints',
   );
+}
+
+final class _CoinsSyncException implements Exception {
+  final SyncFailure failure;
+
+  const _CoinsSyncException(this.failure);
 }

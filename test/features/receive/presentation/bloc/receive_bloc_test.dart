@@ -12,8 +12,7 @@ import 'package:transactions/testing.dart'
         WalletTransactionRepository,
         WatchWalletTransactionByAddressUsecase,
         walletHistoryEvents;
-import 'package:sync/sync.dart'
-    show WalletRevisionState, WalletKey, WalletLifecycle;
+import 'package:sync/sync.dart' show WalletKey, WalletRevision;
 import 'package:sync/testing.dart';
 
 import 'dart:typed_data';
@@ -3566,7 +3565,7 @@ void main() {
       () async {
         final wallet = _testWallet();
         final address = _testAddress(walletId: wallet.id);
-        final revisions = StreamController<WalletRevisionState>.broadcast();
+        final revisions = StreamController<WalletRevision>.broadcast();
         final facade = walletHistoryEvents(revisions.stream);
         final transactions = _MockTransactions();
         final price = Completer<Result<double, ReceiveFailure>>();
@@ -3625,13 +3624,10 @@ void main() {
           await bloc.close();
           await revisions.close();
         });
-        WalletRevisionState revision(int number) => WalletRevisionState(
-          stamp: testRevision(
-            key: WalletKey(id: wallet.id, network: BitcoinNetwork.mainnet),
-            generation: 1,
-            revision: number,
-          ),
-          lifecycle: WalletLifecycle.active,
+        WalletRevision revision(int number) => testRevision(
+          key: WalletKey(id: wallet.id, network: BitcoinNetwork.mainnet),
+          generation: 1,
+          revision: number,
         );
 
         bloc.add(ReceiveBitcoinStarted(wallet));
@@ -3668,7 +3664,7 @@ void main() {
     test(
       'real watcher coalesces in-flight revisions (cancel=$cancel)',
       () async {
-        final revisions = StreamController<WalletRevisionState>.broadcast();
+        final revisions = StreamController<WalletRevision>.broadcast();
         final transactions = _MockTransactions();
         final first =
             Completer<Result<List<WalletTransaction>, TransactionFailure>>();
@@ -3705,13 +3701,10 @@ void main() {
         expect(reads, 1);
         for (var number = 1; number <= 3; number++) {
           revisions.add(
-            WalletRevisionState(
-              stamp: testRevision(
-                key: WalletKey(id: 'w1', network: BitcoinNetwork.mainnet),
-                generation: 1,
-                revision: number,
-              ),
-              lifecycle: WalletLifecycle.active,
+            testRevision(
+              key: WalletKey(id: 'w1', network: BitcoinNetwork.mainnet),
+              generation: 1,
+              revision: number,
             ),
           );
         }

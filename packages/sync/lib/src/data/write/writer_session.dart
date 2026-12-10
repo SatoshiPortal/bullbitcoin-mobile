@@ -778,7 +778,7 @@ final class WriterSession {
   void expectLifecycle(RevisionRecord? record, WalletLifecycleToken expected) {
     if (record == null ||
         record.state.lifecycle == WalletLifecycle.deleted ||
-        record.state.stamp.lifecycle != expected) {
+        internalWalletRevisionLifecycle(record.state.stamp) != expected) {
       throw const WriterRefusal(SyncNotFoundFailure());
     }
   }

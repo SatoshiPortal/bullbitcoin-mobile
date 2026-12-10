@@ -7,7 +7,8 @@ import 'package:legacy_storage/coordination.dart' show RuntimeAdmission;
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/storage.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/lease_diagnostics.dart';
@@ -25,10 +26,10 @@ import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
-import 'package:sync/src/public/sync.dart' show walletOver;
+import 'package:sync/src/public/sync.dart'
+    show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../secrets/test/support/open_inventory.dart';
 import 'support/connections.dart';
@@ -255,7 +256,7 @@ void main() {
   late String directory;
   late ({SecretsInventory inventory, RuntimeAdmission admission}) opened;
   late FixtureConnections connections;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late SecretsWalletCatalog catalog;
   late BitcoinWalletDescriptor bitcoin;
   late WalletKey liquid;
@@ -276,12 +277,12 @@ void main() {
     connections = FixtureConnections([]);
     catalog = SecretsWalletCatalog.foreground(opened.inventory);
     labels = _DelayedUnfreeze();
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: catalog,
       reserved: heldReceive = _HeldReceive(),
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(opened.inventory),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => throw StateError('Unexpected sync'),
         readRevision: (_) async => throw StateError('Unexpected sync'),
@@ -581,7 +582,7 @@ void main() {
         revisions.state.stamp,
       );
       expect(counted.hydrationRequests, requestsBeforeRelease);
-      expect(wallet.snapshot?.utxos, same(previous?.utxos));
+      expect(wallet.snapshot?.outpoints, previous?.outpoints);
       expect(seen.last?.coins?.frozen.single.outpoint, outpoint);
       expect(
         seen.map((value) => value?.coins?.frozen.length),
@@ -743,7 +744,7 @@ void main() {
     final loaded = wallet.load();
     await released;
     expect(valueOf(await loaded), fixture.revisions.state.stamp);
-    expect(wallet.snapshot?.utxos, isNot(same(before?.utxos)));
+    expect(wallet.snapshot, isNot(same(before)));
     expect(wallet.snapshot?.coins?.frozen.single.outpoint, outpoint);
     expect(fixture.catalog.hydrationRequests, 3);
   });
@@ -1225,7 +1226,7 @@ void main() {
       });
       final wallet = walletOver(projections, initial);
       Future<Result<WalletRevision, SyncFailure>> restore() =>
-          projections.load(key, wallet.lifecycle, catalogue: grant);
+          projections.load(key, wallet.revision.lifecycle, catalogue: grant);
       expect(wallet.snapshot, isNull);
       expect(revisionReader.reads, 0);
       expect(counted.hydrationRequests, 0);
@@ -1405,7 +1406,7 @@ void main() {
     );
     expect(snapshot?.addresses.receive.last.address, issued.address);
     expect(snapshot?.balances.totalSat, BigInt.from(54321));
-    final publishedRev = (await runtime.syncForTesting).snapshotStore
+    final publishedRev = (await runtime.snapshotStoreAsync)
         .snapshotOf(key)
         ?.revision;
     if (publishedRev == null) fail('Expected published snapshot revision');
@@ -1522,7 +1523,7 @@ void main() {
         final exact = projections
             .load(
               key,
-              wallet.lifecycle,
+              wallet.revision.lifecycle,
               catalogue: rotatesGrant
                   ? catalog.walletCatalogue?.capture()
                   : null,
@@ -1589,7 +1590,7 @@ void main() {
           if (newRestore) {
             replacementLoad = projections.load(
               key,
-              wallet.lifecycle,
+              wallet.revision.lifecycle,
               catalogue: latest,
             );
           }
@@ -1650,7 +1651,7 @@ void main() {
       internalWalletRevisionNumbers(stamp).generation,
     );
 
-    final snapshotStore = (await runtime.syncForTesting).snapshotStore;
+    final snapshotStore = (await runtime.snapshotStoreAsync);
     // A complete frame is published from the funded native store first.
     expect(valueOf(await wallet.load()), stamp);
     final published = wallet.snapshot;
@@ -1817,7 +1818,7 @@ void main() {
           valueOf(await wallet.load());
           expect(wallet.snapshot?.coins?.all.single.frozen, isTrue);
         }
-        final storeView = (await runtime.syncForTesting).snapshotStore;
+        final storeView = (await runtime.snapshotStoreAsync);
         final prior = storeView.snapshotOf(key)?.revision;
         final published = nativeChange
             ? wallet.snapshots.firstWhere(
@@ -1885,7 +1886,7 @@ void main() {
       final stamp = valueOf(await wallet.load());
       valueOf(await wallet.coins.freeze(coin.outpoint));
       expect(valueOf(await stores.revisions.read(key)).stamp, stamp);
-      final storeView = (await runtime.syncForTesting).snapshotStore;
+      final storeView = (await runtime.snapshotStoreAsync);
       await _flushPublication();
       await storeView.settlePublication(key);
       expect(storeView.isStale(key), isFalse);
@@ -1924,7 +1925,7 @@ void main() {
         await release.future;
         return WriterCommitted(next);
       });
-      final storeView = (await runtime.syncForTesting).snapshotStore;
+      final storeView = (await runtime.snapshotStoreAsync);
       final next = await committed.future;
       try {
         // The old metadata notification has already reached the drain. No
@@ -1957,15 +1958,15 @@ void main() {
         key,
         () async => fundBitcoinNativeStore(directory, bitcoin),
       );
-      final storeView = (await runtime.syncForTesting).snapshotStore;
+      final storeView = (await runtime.snapshotStoreAsync);
       final wallet = valueOf(await runtime.wallet(key));
       expect(valueOf(await wallet.load()), stamp);
       expect(storeView.isStale(key), isFalse);
 
       final publicRevisions = <WalletRevision>[];
       final revisionSubscription = runtime.changes.stream
-          .where((state) => state.stamp.key == key)
-          .listen((state) => publicRevisions.add(state.stamp));
+          .where((revision) => revision.key == key)
+          .listen(publicRevisions.add);
       addTearDown(revisionSubscription.cancel);
 
       // Adoption opens the native store under a load intent, just like a
@@ -2032,10 +2033,7 @@ void main() {
         ),
       );
       expect(wallet.snapshot, isNull);
-      expect(
-        (await runtime.syncForTesting).snapshotStore.snapshotOf(liquid),
-        isNull,
-      );
+      expect((await runtime.snapshotStoreAsync).snapshotOf(liquid), isNull);
     },
   );
 
@@ -2092,12 +2090,12 @@ void main() {
     'catalogue loading refuses a handle from another native runtime',
     () async {
       valueOf(await runtime.initialize());
-      final foreign = WalletNativeRuntime.open(
+      final foreign = openSync(
         catalog: catalog,
         reserved: const NoReservedAddresses(),
         inputReservations: NoInputReservations(),
         deleteCatalogEntry: SecretsWalletCatalog.removal(opened.inventory),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: connections,
           documentsDirectory: () async => throw StateError('Unexpected sync'),
           readRevision: (_) async => throw StateError('Unexpected sync'),

@@ -4,9 +4,8 @@ import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import 'balance_startup_probe.dart';
 
@@ -21,7 +20,7 @@ typedef _Candidate = ({WalletCatalogueStamp catalogue, int environmentEpoch});
 typedef ForegroundBalanceHandle = ({
   WalletSnapshot? Function() snapshot,
   Stream<WalletSnapshot?> snapshots,
-  WalletLifecycleToken lifecycle,
+  WalletRevision revision,
   Future<Result<WalletRevision, SyncFailure>> Function(WalletCatalogueStamp)
   load,
 });
@@ -82,7 +81,7 @@ final class ForegroundBalanceStartup {
   Future<void>? _disposing;
 
   factory ForegroundBalanceStartup.mount({
-    required WalletNativeRuntime Function() runtime,
+    required Sync Function() runtime,
     required SecretsInventory inventory,
     required Preferences preferences,
     ForegroundBalanceOpen? open,
@@ -106,7 +105,7 @@ final class ForegroundBalanceStartup {
           (descriptors) => descriptors.map((value) => value.key).toList(),
         );
       },
-      revisions: () => runtime().changes.stream,
+      revisions: () => runtime().revisionStates,
       open:
           open ??
           (key) async {
@@ -115,7 +114,7 @@ final class ForegroundBalanceStartup {
               (wallet) => (
                 snapshot: () => wallet.snapshot,
                 snapshots: wallet.snapshots,
-                lifecycle: wallet.lifecycle,
+                revision: wallet.revision,
                 load: (catalogue) =>
                     native.loadWalletFromCatalogue(wallet, catalogue),
               ),
@@ -299,7 +298,7 @@ final class ForegroundBalanceStartup {
     final handle = _handles[key];
     if (handle == null) {
       _due.add(key);
-    } else if (handle.lifecycle != state.stamp.lifecycle) {
+    } else if (!handle.revision.sameLifecycle(state.stamp)) {
       _stale.add(key);
     } else {
       return;
@@ -421,7 +420,8 @@ final class ForegroundBalanceStartup {
         return false;
       case Ok(:final value):
         final previous = _handles[key];
-        if (previous != null && previous.lifecycle == value.lifecycle) {
+        if (previous != null &&
+            previous.revision.sameLifecycle(value.revision)) {
           return false;
         }
         _watch(key, value);

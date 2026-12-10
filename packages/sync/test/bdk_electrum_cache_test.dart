@@ -13,7 +13,8 @@ import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'support/connections.dart';
 import 'support/regtest_wallet.dart';
 
-import 'package:sync/write.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';

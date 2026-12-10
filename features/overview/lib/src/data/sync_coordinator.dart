@@ -1,5 +1,5 @@
 import 'package:sync/sync.dart'
-    show WalletKey, WalletSnapshotException, SyncReason, SyncBusyFailure;
+    show WalletKey, SyncFailure, SyncReason, SyncBusyFailure;
 
 import 'dart:async';
 
@@ -533,8 +533,7 @@ class SyncCoordinator<W extends Object, F extends Failure> {
   }
 
   void _settle(_SyncPass pass, Object? error) {
-    final busy =
-        error is WalletSnapshotException && error.failure is SyncBusyFailure;
+    final busy = error is SyncBusyFailure;
     final walletId = pass.walletId;
     if (walletId != null && pass.isActive == null) {
       _manualPasses.remove(walletId);
@@ -562,8 +561,8 @@ class SyncCoordinator<W extends Object, F extends Failure> {
         : 'failed';
     final category = busy
         ? 'busy'
-        : error is WalletSnapshotException
-        ? error.failure.logCode
+        : error is SyncFailure
+        ? error.logCode
         : readFailure != null
         ? readFailure.code
         : error == null

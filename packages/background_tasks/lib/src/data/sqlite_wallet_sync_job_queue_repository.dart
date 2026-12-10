@@ -6,8 +6,8 @@ import 'package:bull_logger/bull_logger.dart' show log;
 import 'package:crypto/crypto.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/protocol.dart' show WalletRevisionStorageV1;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletRevisionStorageV1;
 
 import '../domain/ports/background_task_logger_port.dart';
 import 'logger_background_task_logger.dart';

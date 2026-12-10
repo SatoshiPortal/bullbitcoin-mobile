@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/snapshot_loader.dart';
 import 'package:sync/src/data/snapshot_store.dart';
 import 'package:sync/src/public/sync.dart' show walletOver;

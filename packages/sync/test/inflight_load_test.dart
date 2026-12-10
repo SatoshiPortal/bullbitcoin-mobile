@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/freeze_authority.dart';
 import 'package:sync/src/data/native_store_paths.dart';
@@ -12,7 +13,8 @@ import 'package:sync/src/domain/wallet_revision.dart'
 import 'package:sync/src/public/sync.dart'
     show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore;
+import 'package:sync/testing.dart'
+    show MemoryFreezeStore, openForegroundSyncForTesting;
 
 import 'support/connections.dart';
 import 'support/projection_fakes.dart';
@@ -26,7 +28,7 @@ void main() {
     addTearDown(() => directory.deleteSync(recursive: true));
     final descriptor = regtestDescriptor();
     final catalog = _SuspendedCatalog(descriptor);
-    final sync = Sync.foreground(
+    final sync = openForegroundSyncForTesting(
       documentsDirectory: directory.path,
       catalog: catalog,
       reservedAddresses: NoReservedAddresses(),

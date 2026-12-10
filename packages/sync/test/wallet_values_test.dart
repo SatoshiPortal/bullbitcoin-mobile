@@ -5,12 +5,15 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart' show WalletCatalogueSignal;
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/data/snapshot_loader.dart';
 import 'package:sync/src/data/snapshot_store.dart';
+import 'package:sync/src/domain/address_usage.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevision, internalWalletRevisionNumbers;
+import 'package:sync/src/domain/wallet_snapshot.dart' show NativeUtxo;
 import 'package:sync/src/public/sync.dart' show walletOver;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
@@ -116,7 +119,7 @@ void main() {
   test('address usage counts each paying transaction once', () {
     const address = 'first-address';
     const spentAddress = 'spent-address';
-    final usage = addressUsage(
+    final usage = computeAddressUsage(
       transactions: ChainTransactionList([
         BitcoinTransaction(
           txid: 'received',
@@ -170,7 +173,7 @@ void main() {
       const confidential = 'confidential';
       const outpoint = (txId: 'liquid-funding', vout: 0);
       final amount = BigInt.from(42);
-      final usage = addressUsage(
+      final usage = computeAddressUsage(
         transactions: ChainTransactionList([
           LiquidTransaction(
             txid: outpoint.txId,
@@ -215,7 +218,7 @@ void main() {
     'address usage preserves the failure for an unknown transaction fee',
     () {
       expect(
-        addressUsage(
+        computeAddressUsage(
           transactions: ChainTransactionList([
             BitcoinTransaction(
               txid: 'unknown-fee',
@@ -350,14 +353,12 @@ void main() {
       final publication = handle.snapshot;
       if (publication == null) fail('Expected Bitcoin snapshot');
       final script = Uint8List.fromList([1, 2]);
-      final output = publication.utxos.single as BitcoinUtxo;
-      expect(output.outpoint, (txId: 'coin', vout: 0));
-      expect(output.amountSat, BigInt.one);
-      expect(output.scriptPubkey, script);
-      expect(output.address, 'addr-external-0');
-      expect(output.keychain, Keychain.external);
-      expect(output.confirmations, 2);
-      expect(() => output.scriptPubkey[0] = 3, throwsUnsupportedError);
+      expect(publication.utxoCount, 1);
+      expect(publication.outpoints, [(txId: 'coin', vout: 0)]);
+      expect(publication.outpoints.clear, throwsUnsupportedError);
+      expect(publication.addressUsage().fold((usage) => usage, (_) => null), {
+        'addr-external-0': (balanceSat: BigInt.one, transactionCount: 0),
+      });
       expect(publication.ownsScript(script), isTrue);
       expect(publication.ownsScript(Uint8List(0)), isFalse);
       expect(publication.ownsOutpoint((txId: 'spent', vout: 0)), isTrue);

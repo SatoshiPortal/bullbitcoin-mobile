@@ -1,10 +1,12 @@
+import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart'
     show Err, NetworkCapabilities, NetworkCapability, Ok, Result;
 import 'package:secrets/secrets.dart'
     show WalletInventory, WalletRegistrationNotFoundFailure;
-import 'package:sync/sync.dart' as sync;
 
-import 'wallet_native_runtime.dart';
+import '../../domain/sync_failure.dart';
+import '../../domain/wallet_key.dart';
+import '../../public/sync.dart';
 
 /// Resolves an authorized inventory row before loading its local publication.
 ///
@@ -13,43 +15,40 @@ import 'wallet_native_runtime.dart';
 /// not confused with an absent authorized row.
 final class AuthorizedWalletAccess {
   final WalletInventory inventory;
-  final WalletNativeRuntime Function() runtime;
+  final Sync Function() sync;
 
-  const AuthorizedWalletAccess({
-    required this.inventory,
-    required this.runtime,
-  });
+  const AuthorizedWalletAccess({required this.inventory, required this.sync});
 
-  Future<sync.Wallet> open(String walletId) async {
-    final key = switch (await inventory.readWallet(walletId)) {
-      Ok(:final value) => sync.WalletKey(id: value.id, network: value.network),
-      Err(failure: WalletRegistrationNotFoundFailure()) =>
-        throw const sync.WalletSnapshotException(sync.SyncNotFoundFailure()),
-      Err() => throw const sync.WalletSnapshotException(
-        sync.SyncStorageFailure(),
-      ),
-    };
+  @useResult
+  Future<Result<Wallet, SyncFailure>> open(String walletId) async {
+    final WalletKey key;
+    switch (await inventory.readWallet(walletId)) {
+      case Ok(:final value):
+        key = WalletKey(id: value.id, network: value.network);
+      case Err(failure: WalletRegistrationNotFoundFailure()):
+        return const Err(SyncNotFoundFailure());
+      case Err():
+        return const Err(SyncStorageFailure());
+    }
     if (!NetworkCapabilities.supports(
       key.network,
       NetworkCapability.softwareWallet,
     )) {
-      throw const sync.WalletSnapshotException(
-        sync.SyncUnsupportedNetworkFailure(),
-      );
+      return const Err(SyncUnsupportedNetworkFailure());
     }
-    final wallet = _value(
-      (await runtime().wallet(key)).mapErr(
-        (failure) => failure is sync.SyncNotFoundFailure
-            ? const sync.SyncInvalidCatalogFailure()
-            : failure,
-      ),
+    final opened = (await sync().wallet(key)).mapErr(
+      (failure) => failure is SyncNotFoundFailure
+          ? const SyncInvalidCatalogFailure()
+          : failure,
     );
-    _value(await wallet.load());
-    return wallet;
+    switch (opened) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: final wallet):
+        if (await wallet.load() case Err(:final failure)) {
+          return Err(failure);
+        }
+        return Ok(wallet);
+    }
   }
-
-  static T _value<T>(Result<T, sync.SyncFailure> result) => switch (result) {
-    Ok(:final value) => value,
-    Err(:final failure) => throw sync.WalletSnapshotException(failure),
-  };
 }

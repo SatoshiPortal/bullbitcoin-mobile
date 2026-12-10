@@ -220,10 +220,10 @@ void main() {
         psbt: publicFundingPsbt,
       ),
       throwsA(
-        isA<WalletSnapshotException>().having(
-          (error) => error.failure,
-          'failure',
-          isA<SyncStorageFailure>(),
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          'sync: ${const SyncStorageFailure().logCode}',
         ),
       ),
     );

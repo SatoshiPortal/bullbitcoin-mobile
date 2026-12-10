@@ -13,6 +13,7 @@ import 'package:sync/src/data/write/writer_session.dart';
 import 'package:sync/src/data/write/writer_sync_operation.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletLifecycleToken, internalWalletRevisionNumbers;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart' hide Sync;
 
 import 'native_wallet_writer_test.dart'

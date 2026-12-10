@@ -4,13 +4,14 @@ import 'dart:isolate';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/src/data/datasources/revision_store_datasource.dart';
 import 'package:sync/src/data/native_store_paths.dart';
 import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/src/data/write/writer_lock.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore, NoConnections;
-import 'package:sync/write.dart';
 
 import 'support/regtest_wallet.dart';
 
@@ -40,18 +41,15 @@ void main() {
     funding = _Reservations();
   });
 
-  WalletNativeRuntime runtime({
-    Future<String> Function()? path,
-    FreezeStorePort? freezes,
-  }) {
+  Sync runtime({Future<String> Function()? path, FreezeStorePort? freezes}) {
     const connections = NoConnections();
-    final result = WalletNativeRuntime.open(
+    final result = openSync(
       catalog: SingleWalletCatalog(descriptor),
       reserved: NoReservedAddresses(),
       inputReservations: ordinary,
       fundingReservations: funding,
       deleteCatalogEntry: (_) async => throw StateError('Unexpected deletion'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => throw StateError('Unexpected sync'),
         readRevision: (_) async => throw StateError('Unexpected sync'),
