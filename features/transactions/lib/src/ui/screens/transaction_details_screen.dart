@@ -485,10 +485,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                                       kToolbarHeight) +
                                   _progressBarHeight,
                             ),
-                            child: BullTopBar(
-                              title: title,
-                              onAction: closeScreen,
-                            ),
+                            child: BullTopBar(title: title, onAction: onClose),
                           ),
                           phase: animation.phase,
                           progress: animation.progress,
@@ -521,7 +518,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             automaticallyImplyLeading: false,
                             flexibleSpace: BullTopBar(
                               title: context.loc.transactionDetailTitle,
-                              onAction: closeScreen,
+                              onAction: onClose,
                             ),
                             bottom: const PreferredSize(
                               preferredSize: Size.fromHeight(
@@ -549,7 +546,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             automaticallyImplyLeading: false,
                             flexibleSpace: BullTopBar(
                               title: context.loc.transactionDetailTitle,
-                              onAction: closeScreen,
+                              onAction: onClose,
                             ),
                             bottom: PreferredSize(
                               preferredSize: const Size.fromHeight(
