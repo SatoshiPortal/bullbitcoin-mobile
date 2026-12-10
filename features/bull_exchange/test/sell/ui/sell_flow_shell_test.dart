@@ -10,6 +10,8 @@ import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/ui/screens/sell_amount_page.dart';
 import 'package:bull_exchange/src/sell/ui/screens/sell_payout_page.dart';
 import 'package:bull_exchange/src/sell/ui/sell_flow_shell.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_busy.dart';
+import 'package:bull_exchange/src/ui/widgets/flow_status_page.dart';
 import 'package:bull_ui/bull_ui.dart' show BullQrCode;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -50,7 +52,7 @@ Future<ExchangeLocalizations> _pump(
         pages: sellPagesFor(
           state,
           ui: _ui,
-          openOrder: (_, id) => opened?.add(id),
+          openOrder: (_, order) => opened?.add(order.orderId),
           onEvent: (event) => events?.add(event),
           now: () => sellNow,
         ),
@@ -73,6 +75,39 @@ SellFlowState _reviewWith(QuoteStatus status) {
 }
 
 void main() {
+  testWidgets('the payout choices are named buttons that pick', (tester) async {
+    final handle = tester.ensureSemantics();
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(tester, sellPayoutState, events: events);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(labels.sellPayoutBalance)),
+      matchesSemantics(
+        label: labels.sellPayoutBalance,
+        value: labels.sellBalanceWillBeCredited,
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(find.text(labels.sellPayoutRecipient));
+    expect(events, [isA<SellPayoutPicked>()]);
+    handle.dispose();
+  });
+
+  testWidgets('creating the order keeps the payout page, held busy', (
+    tester,
+  ) async {
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(tester, sellOrderingState, events: events);
+    expect(find.byType(FlowStatusPage), findsNothing);
+    expect(find.byType(SellPayoutPage), findsOneWidget);
+    expect(tester.widget<FlowBusy>(find.byType(FlowBusy).last).busy, isTrue);
+    // The order is on its way: a second choice waits.
+    await tester.tap(find.text(labels.sellPayoutBalance), warnIfMissed: false);
+    expect(events, isEmpty);
+  });
+
   testWidgets('Sell preserves the selected Liquid wallet ID and raw label', (
     tester,
   ) async {

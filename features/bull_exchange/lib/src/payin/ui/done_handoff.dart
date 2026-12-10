@@ -1,3 +1,4 @@
+import 'package:exchange/exchange.dart' show Order;
 import 'package:flutter/widgets.dart';
 
 /// Opens the order's transaction details once, after the first frame, so a
@@ -7,13 +8,13 @@ import 'package:flutter/widgets.dart';
 class ExchangeDoneHandoff extends StatefulWidget {
   const ExchangeDoneHandoff({
     super.key,
-    required this.orderId,
+    required this.order,
     required this.openOrder,
     required this.child,
   });
 
-  final String orderId;
-  final void Function(BuildContext context, String orderId) openOrder;
+  final Order order;
+  final void Function(BuildContext context, Order order) openOrder;
   final Widget child;
 
   @override
@@ -25,7 +26,7 @@ class _ExchangeDoneHandoffState extends State<ExchangeDoneHandoff> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.openOrder(context, widget.orderId);
+      if (mounted) widget.openOrder(context, widget.order);
     });
   }
 
