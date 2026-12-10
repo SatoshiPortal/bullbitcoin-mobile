@@ -119,6 +119,7 @@ class _PinSettingsFixtureState extends State<_PinSettingsFixture> {
             showLabel: 'Show PIN',
             hideLabel: 'Hide PIN',
             hint: choosing ? 'Enter $_minLength to $_maxLength digits' : null,
+            semanticLabel: prompt,
             onToggleObscure: () => setState(() => _obscure = !_obscure),
           ),
         ),

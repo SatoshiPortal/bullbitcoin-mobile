@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullPinDots;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +48,13 @@ void main() {
       );
       await tap('Create PIN');
       expect(find.text('Create new pin'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BullPinDots),
+          matching: find.bySemanticsLabel('Create new pin'),
+        ),
+        findsOneWidget,
+      );
 
       // Use actual keypad positions, generated at runtime. Neither the entered
       // value nor individual keys are used as assertion labels.
@@ -71,6 +79,13 @@ void main() {
       }
       await tap('Continue');
       expect(find.text('Confirm new pin'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BullPinDots),
+          matching: find.bySemanticsLabel('Confirm new pin'),
+        ),
+        findsOneWidget,
+      );
       expect(location(), '/settings/pin-code');
       expect(tester.widget<PinEntryView>(entry).onSubmit, isNull);
 

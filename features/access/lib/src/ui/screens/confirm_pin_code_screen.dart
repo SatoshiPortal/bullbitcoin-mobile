@@ -37,6 +37,7 @@ class ConfirmPinCodeScreen extends StatelessWidget {
             hideLabel: loc.pinCodeHidePin,
             value: state.pinCodeConfirmation,
             obscure: state.obscurePinCode,
+            semanticLabel: loc.pinCodeConfirmTitle,
             onToggleObscure: () =>
                 bloc.add(const PinCodeSettingPinCodeObscureToggled()),
           ),

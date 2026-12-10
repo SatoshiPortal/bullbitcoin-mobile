@@ -32,6 +32,7 @@ class ChoosePinCodeScreen extends StatelessWidget {
           hideLabel: loc.pinCodeHidePin,
           value: state.pinCode,
           obscure: state.obscurePinCode,
+          semanticLabel: loc.pinCodeCreateTitle,
           onToggleObscure: () =>
               bloc.add(const PinCodeSettingPinCodeObscureToggled()),
         ),
