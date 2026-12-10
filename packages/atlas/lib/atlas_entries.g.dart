@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '645cba2e57811c4f213d6df9bfa10a127a87f31115bcaae651e14813b1e887a5';
+    '466881c880cdb17b96c92e457c58b94a276f2bb0cef149515a77b2dd5645a755';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -282,7 +282,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'orderSwapTransactionDetails',
     path: '/transaction/order-swap/:localId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:146',
-    status: 'covered',
+    status: 'excluded',
+    note: 'Resolves a stored swap order; the atlas has no order model to hand it, so no frame presents it.',
   ),
   AtlasEntry(
     id: 'activity-order',
@@ -292,7 +293,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'orderTransactionDetails',
     path: '/transaction/order/:orderId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:159',
-    status: 'covered',
+    status: 'excluded',
+    note: 'Resolves a stored exchange order; the atlas has no order model to hand it, so no frame presents it.',
   ),
   AtlasEntry(
     id: 'activity-payjoin',
@@ -302,7 +304,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'payjoinTransactionDetails',
     path: '/transaction/payjoin/:payjoinId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:135',
-    status: 'covered',
+    status: 'excluded',
+    note: 'Resolves a stored Payjoin session; the atlas has no session to hand it, so no frame presents it.',
   ),
   AtlasEntry(
     id: 'activity-payjoin-tx',
@@ -312,7 +315,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'payjoinTransactionDetailsByTxId',
     path: '/transaction/payjoin/tx/:txId',
     source: 'features/transactions/lib/src/ui/transactions_router.dart:107',
-    status: 'covered',
+    status: 'excluded',
+    note: 'Resolves a stored Payjoin session by its transaction; the atlas has no session to hand it, so no frame presents it.',
   ),
   AtlasEntry(
     id: 'activity-swap',
@@ -362,8 +366,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'coins',
     path: '/coins',
     source: 'features/coins/lib/src/ui/coins_router.dart:22',
-    status: 'placeholder',
-    note: 'Redirects to the wallet home when opened without a coin summary in extra.',
+    status: 'covered',
+    note: 'The app redirects to wallet home without a wallet in extra; the atlas supplies fixture coins.',
   ),
   AtlasEntry(
     id: 'accounts-settings-wallet',
@@ -665,7 +669,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'quickActions',
     path: '/settings/quick-actions',
-    source: 'lib/router.dart:289',
+    source: 'lib/router.dart:251',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1395,7 +1399,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     flow: 'shell',
     title: 'Root tab shell',
     kind: 'shell',
-    source: 'lib/router.dart:481',
+    source: 'lib/router.dart:439',
     status: 'placeholder',
     note: 'Hosts the wallet home and exchange dashboard tabs, the shared app bar and the back-to-home pop.',
   ),
