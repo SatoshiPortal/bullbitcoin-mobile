@@ -151,11 +151,11 @@ atlas-run:
 	@cd packages/atlas && fvm flutter run -d linux
 
 # The web build publishes the atlas structure — flows, entries, placeholders —
-# as static HTML, so the routing map can ship in the project documentation. The
-# real frames are desktop-only (see atlas-run): this build compiles the empty
-# frame map of lib/frames/atlas_frames_web.dart and reaches no app feature
-# package. Deliberately not wired into CI: a web build on every PR is not worth
-# it yet.
+# as static HTML, so the routing map can ship in the project documentation. It
+# also compiles every real page frame: the frames are `bull_ui` pages now, so a
+# plugin or feature dependency under packages/bull_ui/lib/pages/ fails here. That
+# makes this build the portability check CI runs, not a documentation artefact
+# only.
 atlas-web:
 	@echo "🗺️  Building the app atlas for web (bull_ui pages only)"
 	@cd packages/atlas && fvm flutter build web --release
