@@ -17,6 +17,7 @@ import 'package:bull_pricer/bull_pricer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' show Result;
 
@@ -31,6 +32,19 @@ class _MockReadPriceCurrencyUsecase extends Mock
 
 class _MockWatchPriceCurrencyUsecase extends Mock
     implements WatchPriceCurrencyUsecase {}
+
+class _CountingDate extends Fake implements DateTime {
+  final DateTime date;
+  final void Function() onToLocal;
+
+  _CountingDate(this.date, this.onToLocal);
+
+  @override
+  DateTime toLocal() {
+    onToLocal();
+    return date.toLocal();
+  }
+}
 
 PricePoint _point(double price, int day) => PricePoint(
   currency: SupportedCurrency.cad,
@@ -125,6 +139,47 @@ void main() {
     expect(cubit.state.selectedDataPointIndex, 2);
   });
 
+  testWidgets('formats only the displayed date and its slider neighbors', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      final formattedIndices = <int>[];
+      final dates = List.generate(186, (i) => DateTime.utc(2026, 1, 1, i));
+      final cubit = await pumpChart(tester, [
+        for (var i = 0; i < dates.length; i++)
+          PricePoint(
+            currency: SupportedCurrency.cad,
+            fiatAmount: 100 + i.toDouble(),
+            time: _CountingDate(dates[i], () => formattedIndices.add(i)),
+          ),
+      ]);
+      final initialIndices = formattedIndices.toList();
+      formattedIndices.clear();
+      cubit.selectDataPoint(90);
+      await tester.pump();
+      expect(
+        formattedIndices.length,
+        3,
+        reason: 'date format calls on rebuild',
+      );
+      expect(formattedIndices, [89, 90, 91]);
+      expect(initialIndices, [184, 185]);
+
+      final format = DateFormat.yMMMd('en').add_jm();
+      String dateAt(int i) => format.format(dates[i].toLocal());
+      final chart = tester.getSemantics(find.bySemanticsLabel('Price history'));
+      final data = chart.getSemanticsData();
+      expect(data.value, dateAt(90));
+      expect(data.increasedValue, dateAt(91));
+      expect(data.decreasedValue, dateAt(89));
+      expect(find.text(dateAt(90)), findsOneWidget);
+      expect(find.text('190.00'), findsOneWidget);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('settles after the chart animations finish', (tester) async {
     final priceChartCubit = await pumpChart(tester, [
       _point(100, 1),
@@ -151,6 +206,13 @@ void main() {
 
     expect(priceChartCubit.state.selectedDataPointIndex, 2);
     expect(tester.binding.transientCallbackCount, 0);
+
+    await tester.dragFrom(
+      Offset(chartRect.right - 1, chartRect.center.dy),
+      Offset(2 - chartRect.width, 0),
+    );
+    await tester.pump();
+    expect(priceChartCubit.state.selectedDataPointIndex, 0);
 
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
