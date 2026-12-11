@@ -10,7 +10,7 @@ import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:address_view/payment_destination.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
-import 'package:send/src/payment/ui/screens/send_screen.dart';
+import 'package:send/src/payment/views/send_view.dart';
 import 'package:address_view/routes.dart' show AddressViewLocalizations;
 import 'package:send/setup.dart' show SendLocalizations;
 import 'package:silent/localizations.dart' show SilentLocalizations;

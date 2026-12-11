@@ -716,6 +716,8 @@ void main() {
       );
       addTearDown(controller.dispose);
       const historySlot = SliverToBoxAdapter(child: SizedBox());
+      final price = Completer<void>();
+      final refreshes = <String>[];
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.values.first),
@@ -726,8 +728,11 @@ void main() {
             unavailableMessage: 'Unavailable',
             settings: const SizedBox(),
             scopeWalletHistory: (_, child) => child,
-            refreshPrice: (_) async {},
-            refreshWalletHistory: (_) async {},
+            refreshPrice: (_) {
+              refreshes.add('price');
+              return price.future;
+            },
+            refreshWalletHistory: (_) async => refreshes.add('history'),
             balanceCard: (_, wallet) => Text('balance ${wallet.balanceSat}'),
             consolidation: (_, _) => const SizedBox(),
             coinsEntry: (_, _) => const SizedBox(),
@@ -742,6 +747,14 @@ void main() {
       );
       expect(find.text('balance 54321'), findsOneWidget);
       expect(find.byType(BullPullableBody), findsOneWidget);
+      final body = tester.widget<BullPullableBody>(
+        find.byType(BullPullableBody),
+      );
+      final refreshed = body.onRefresh();
+      expect(refreshes, ['price', 'history']);
+      expect(price.isCompleted, isFalse);
+      price.complete();
+      await refreshed;
       expect(
         tester
             .widget<BullPullableBody>(find.byType(BullPullableBody))
@@ -847,6 +860,13 @@ void main() {
         buttons.onSend?.call();
         expect(sent, key);
       }
+      received = null;
+      sent = null;
+      await tester.runAsync(() async => inventory.lock());
+      buttons.onReceive();
+      buttons.onSend?.call();
+      expect(received, isNull);
+      expect(sent, isNull);
     });
   }
 

@@ -7,8 +7,8 @@ import 'package:preferences/preferences.dart';
 import '../default_wallets/default_wallets_payout_fields.dart';
 import 'presentation/autobuy_bloc.dart';
 import 'presentation/autobuy_switch.dart';
-import 'ui/autobuy_flow_shell.dart';
-import 'ui/widgets/autobuy_home_card.dart';
+import 'autobuy_flow_shell.dart';
+import 'autobuy_home_card.dart';
 
 typedef AutoBuyHost = ({
   Exchange Function() exchange,

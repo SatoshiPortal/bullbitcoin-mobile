@@ -141,6 +141,37 @@ final class OverviewHomeController
   @override
   OverviewHomeState get value => _state.value;
 
+  /// Home's refreshing state for the onboarding slot.
+  Stream<bool> refreshStates() {
+    late final StreamController<bool> output;
+    void publish() => output.add(value.isRefreshing);
+    output = StreamController<bool>.broadcast(
+      onListen: () {
+        addListener(publish);
+        publish();
+      },
+      onCancel: () => removeListener(publish),
+    );
+    return output.stream;
+  }
+
+  /// Emits when Home transitions out of a refresh.
+  Stream<void> refreshCompletions() {
+    late final StreamController<void> output;
+    var wasRefreshing = value.isRefreshing;
+    void publish() {
+      final refreshing = value.isRefreshing;
+      if (wasRefreshing && !refreshing) output.add(null);
+      wasRefreshing = refreshing;
+    }
+
+    output = StreamController<void>.broadcast(
+      onListen: () => addListener(publish),
+      onCancel: () => removeListener(publish),
+    );
+    return output.stream;
+  }
+
   @override
   void addListener(VoidCallback listener) {
     if (!_closed) _state.addListener(listener);

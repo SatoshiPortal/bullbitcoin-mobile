@@ -1,5 +1,5 @@
 import 'package:bull_exchange/src/funding/presentation/fund_flow_bloc.dart';
-import 'package:bull_exchange/src/funding/ui/fund_flow_shell.dart';
+import 'package:bull_exchange/src/funding/fund_flow_shell.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

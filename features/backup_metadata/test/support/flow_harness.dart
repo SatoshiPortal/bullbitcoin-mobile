@@ -10,7 +10,7 @@ import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_metadata/src/presentation/backup_metadata_restore_cubit.dart';
 import 'package:backup_metadata/src/presentation/backup_metadata_settings_cubit.dart';
-import 'package:backup_metadata/src/ui/backup_metadata_flow.dart';
+import 'package:backup_metadata/src/backup_metadata_flow.dart';
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';

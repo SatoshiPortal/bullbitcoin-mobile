@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:legacy_storage/coordination.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'ui/screens/setup_progress_screen.dart';
+import 'views/setup_progress_view.dart';
 
 enum StartupOwnerState {
   pending,
@@ -40,7 +40,7 @@ final class StartupProgressController extends ChangeNotifier {
   void showPreparing() {
     if (_closed || _mounted) return;
     _mounted = true;
-    _mount(StartupProgressScreen(controller: this));
+    _mount(StartupProgressView(controller: this));
   }
 
   void observe(StorageCutoverProgress event) {
@@ -81,7 +81,7 @@ final class StartupProgressController extends ChangeNotifier {
         _owners[ownerId] = StartupOwnerState.inFlight;
         if (!_mounted) {
           _mounted = true;
-          _mount(StartupProgressScreen(controller: this));
+          _mount(StartupProgressView(controller: this));
         }
       case StorageCutoverOwnerAdmitted(:final ownerId, :final origin):
         _owners[ownerId] = origin == OwnerOrigin.fresh
@@ -92,7 +92,7 @@ final class StartupProgressController extends ChangeNotifier {
         _owners[ownerId] = StartupOwnerState.skipped;
         if (!_mounted) {
           _mounted = true;
-          _mount(StartupProgressScreen(controller: this));
+          _mount(StartupProgressView(controller: this));
         }
       case StorageCutoverCompleted():
         _storageAdmitted = true;
@@ -105,7 +105,7 @@ final class StartupProgressController extends ChangeNotifier {
         }
         if (!_mounted) {
           _mounted = true;
-          _mount(StartupProgressScreen(controller: this));
+          _mount(StartupProgressView(controller: this));
         }
     }
     notifyListeners();

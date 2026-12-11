@@ -39,14 +39,15 @@ class BullSelectableListItem {
 
 /// A vertical list of single-select cards.
 ///
-/// Tapping a row pops the enclosing route with that row's
-/// [BullSelectableListItem.value]; the row matching [selectedValue] is shown
+/// Tapping a row reports its value to [onSelected] if supplied, or pops the
+/// enclosing route with that value; the row matching [selectedValue] is shown
 /// elevated and with a filled radio glyph.
 class BullSelectableList extends StatelessWidget {
   const BullSelectableList({
     super.key,
     required this.items,
     required this.selectedValue,
+    this.onSelected,
   });
 
   /// The rows to render.
@@ -55,8 +56,11 @@ class BullSelectableList extends StatelessWidget {
   /// The currently selected row's value.
   final String selectedValue;
 
+  final ValueChanged<String>? onSelected;
+
   @override
   Widget build(BuildContext context) {
+    final select = onSelected ?? (value) => Navigator.pop(context, value);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -64,7 +68,7 @@ class BullSelectableList extends StatelessWidget {
           _BullSelectableRow(
             key: ValueKey(item.title),
             item: item,
-            onSelected: () => Navigator.pop(context, item.value),
+            onSelected: () => select(item.value),
             isSelected: item.value == selectedValue,
           ),
           const Gap(16),

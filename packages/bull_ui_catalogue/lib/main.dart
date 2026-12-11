@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart'
     show BullUiLocalizations, bullUiLocalizationsDelegates;
 import 'package:bull_ui_catalogue/catalogue_theme.dart';
+import 'package:bull_ui_catalogue/receive_use_cases.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -24,7 +25,23 @@ class BullUiCatalogue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Widgetbook.material(
-      directories: directories,
+      directories: [
+        ...directories,
+        WidgetbookFolder(
+          name: 'Pages',
+          children: [
+            WidgetbookComponent(
+              name: 'Receive',
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Bitcoin receive',
+                  builder: bitcoinReceive,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
       initialRoute: initialRoute,
       // WORKAROUND (widgetbook 3.24.0 on Flutter 3.44.1): the default
       // `materialAppBuilder` wraps each use-case in a nested `MaterialApp`,

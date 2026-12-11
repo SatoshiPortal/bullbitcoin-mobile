@@ -19,8 +19,8 @@ import 'domain/usecases/load_wallets_for_network_usecase.dart';
 import 'flow.dart';
 import 'presentation/bloc/test_wallet_backup_bloc.dart';
 import 'presentation/cubit/backup_settings_cubit.dart';
-import 'ui/backup_options_screen.dart';
-import 'ui/screens/backup_settings_screen.dart';
+import 'views/backup_options_view.dart';
+import 'views/backup_settings_view.dart';
 
 const _statusRoute = 'backupSettings';
 const _optionsRoute = 'backupOptions';
@@ -77,7 +77,7 @@ final class BackupsFeature {
               vaultStatus,
             ),
           )..checkBackupStatus(),
-          child: BackupSettingsScreen(
+          child: BackupSettingsView(
             onExportTransactions: () => onExportTransactions(context),
             onOpenAutomaticBackup: dataBackup == null
                 ? null
@@ -156,7 +156,7 @@ GoRoute backupOptionsRoute({
   path: 'backup-options',
   builder: (context, state) {
     final verify = state.extra == _BackupIntent.verify;
-    return BackupOptionsScreen(
+    return BackupOptionsView(
       copy: copyOf(context),
       verify: verify,
       encryptedIcon: encryptedIcon,

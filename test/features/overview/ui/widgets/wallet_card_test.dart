@@ -1,5 +1,6 @@
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:overview/overview.dart';
+import 'package:overview/overview.dart' show walletCardFiat;
 import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
 import 'package:bb_mobile/localizations.dart';
@@ -60,6 +61,7 @@ Future<void> _pumpCard(
                         title: title,
                         description: description,
                         balanceSat: balanceSat,
+                        fiat: walletCardFiat(balanceSat),
                       ),
                     ],
                   )
@@ -70,6 +72,7 @@ Future<void> _pumpCard(
                         title: title,
                         description: description,
                         balanceSat: balanceSat,
+                        fiat: walletCardFiat(balanceSat),
                       ),
                     ],
                   ),

@@ -17,9 +17,9 @@ import 'package:sync/write.dart' show WalletNativeLifecycle;
 import 'domain/watch_settings_service_health_usecase.dart';
 import 'settings.dart';
 import 'settings_menu.dart';
-import 'ui/all_settings_screen.dart';
-import 'ui/settings_search_view.dart';
-import 'ui/settings_hub_bindings.dart';
+import 'views/all_settings_view.dart';
+import 'views/settings_search_view.dart';
+import 'settings_hub_bindings.dart';
 import 'wallet_details/wallet_details_route.dart';
 
 const _homePath = '/settings';
@@ -89,7 +89,7 @@ final class SettingsFeature {
         name: _homeName,
         path: _homePath,
         builder: (_, _) => scoped(
-          AllSettingsScreen(
+          AllSettingsView(
             menuOf: menuOf,
             labelsOf: labelsOf,
             openSearch: SettingsNavigation.openSearch,

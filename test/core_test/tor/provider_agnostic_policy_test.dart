@@ -45,7 +45,7 @@ void main() {
     expect(Directory('packages/bull_tor/android').existsSync(), isFalse);
     expect(
       File(
-        'features/network/lib/src/tor_settings/ui/widgets/tor_proxy_widget.dart',
+        'features/network/lib/src/tor_settings/widgets/tor_proxy_widget.dart',
       ).readAsStringSync(),
       isNot(contains('canLaunchUrl')),
     );

@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Top bar — back button + centered title + an optional trailing action, with
 /// an optional red-dot badge on the trailing action to flag an active filter.
+///
+/// Both buttons keep the 48dp minimum tap target, so they never use
+/// `VisualDensity.compact`: that density shrinks an `IconButton` to 40dp.
 class BullTopBar extends StatelessWidget {
   const BullTopBar({
     super.key,
@@ -14,7 +17,6 @@ class BullTopBar extends StatelessWidget {
     this.actionIcon,
     this.actionBadge = false,
     this.actionTooltip,
-    this.fullSizeAction = false,
     this.color,
     this.titleWidget,
   }) : assert(
@@ -42,9 +44,6 @@ class BullTopBar extends StatelessWidget {
   /// "Close" when [actionIcon] is null; required with a custom [actionIcon].
   final String? actionTooltip;
 
-  /// Use a 48 dp action target instead of the compact default.
-  final bool fullSizeAction;
-
   /// Optional background colour. Transparent when null.
   final Color? color;
 
@@ -56,6 +55,12 @@ class BullTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final material = MaterialLocalizations.of(context);
+    // Material 3 sizes a bare IconButton at 40 dp. The back and close controls
+    // are frequent, so both keep a 48 dp box instead.
+    final tapTarget = IconButton.styleFrom(
+      minimumSize: const Size.square(48),
+      padding: const EdgeInsets.all(12),
+    );
     return Container(
       color: color,
       padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
@@ -69,10 +74,10 @@ class BullTopBar extends StatelessWidget {
               onPressed: onBack,
               iconSize: 24,
               color: colors.text,
-              visualDensity: VisualDensity.compact,
+              style: tapTarget,
             )
           else if (onAction != null)
-            SizedBox(width: fullSizeAction ? 48 : 40),
+            const SizedBox(width: 48),
           Expanded(
             child: Container(
               padding: const EdgeInsets.only(bottom: 8),
@@ -104,15 +109,7 @@ class BullTopBar extends StatelessWidget {
                   onPressed: onAction,
                   iconSize: 24,
                   color: colors.text,
-                  visualDensity: fullSizeAction
-                      ? VisualDensity.standard
-                      : VisualDensity.compact,
-                  style: fullSizeAction
-                      ? IconButton.styleFrom(
-                          minimumSize: const Size.square(48),
-                          padding: const EdgeInsets.all(12),
-                        )
-                      : null,
+                  style: tapTarget,
                 ),
                 if (actionBadge)
                   Positioned(
@@ -130,7 +127,7 @@ class BullTopBar extends StatelessWidget {
               ],
             )
           else if (onBack != null)
-            const SizedBox(width: 40),
+            const SizedBox(width: 48),
         ],
       ),
     );

@@ -1,4 +1,4 @@
-.PHONY: regtest-hosted-check workspace-graph workspace-graph-check rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
+.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas atlas-check atlas-registry atlas-run atlas-web atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
 
 fvm-check:
 	@echo "🔍 Checking FVM"
@@ -55,12 +55,12 @@ format-check:
 	@bash -c 'set -o pipefail; git ls-files "*.dart" | grep -vE "\.(g|freezed|gr|config|mocks|steps)\.dart$$|/generated/" | while IFS= read -r file; do if [ -f "$$file" ]; then printf "%s\n" "$$file"; fi; done | xargs -r -n 100 fvm dart format --output=none --set-exit-if-changed'
 
 # The only typed-in font sizes outside BullTypography.standard: the Bebas Neue brand wordmarks, sized by their splash layout and marked "Brand wordmark" at the call site.
-FONT_SIZE_ALLOWLIST := ^(features/onboarding/lib/src/ui/screens/onboarding_splash|features/wizard/lib/src/ui/widgets/welcome_step|features/bull_exchange/lib/src/ui/screens/exchange_landing_screen(_v2)?)\.dart:[0-9]+: *fontSize: [0-9]+, // Brand wordmark
+FONT_SIZE_ALLOWLIST := ^(packages/bull_ui/lib/pages/onboarding/onboarding_splash_page|features/wizard/lib/src/widgets/welcome_step|features/bull_exchange/lib/src/views/exchange_landing_view(_v2)?)\.dart:[0-9]+: *fontSize: [0-9]+, // Brand wordmark
 BULL_KEYPAD_FILES := packages/bull_ui/lib/src/inputs/bull_keypad.dart packages/bull_ui/lib/src/inputs/bull_mnemonic_keyboard.dart packages/bull_ui/lib/src/inputs/bull_pin_pad.dart
 
 bull-ui-check: typography-check
 	@echo "🧱 bull_ui import boundary (coins/ui imports only package:bull_ui)"
-	@if grep -rEl "package:(flutter/(material|cupertino|widgets)|material_ui/material_ui|cupertino_ui/cupertino_ui)\.dart" features/coins/lib/src/ui; then echo "features/coins/lib/src/ui must import only package:bull_ui/bull_ui.dart, not Flutter UI directly"; exit 1; fi
+	@if grep -rEl "package:(flutter/(material|cupertino|widgets)|material_ui/material_ui|cupertino_ui/cupertino_ui)\.dart" features/coins/lib/src/coins_route_view.dart features/coins/lib/src/coins_router.dart features/coins/lib/src/widgets; then echo "features/coins UI must import only package:bull_ui/bull_ui.dart, not Flutter UI directly"; exit 1; fi
 	@echo "🧱 corner radius roles (widgets read context.bullShapes, never a typed-in radius)"
 	@if grep -rnE "Radius\.circular\( *[0-9]" lib features packages --include='*.dart' | grep -v "/test/" | grep -v "^packages/bull_ui/lib/src/theme/app_theme.dart:"; then echo "Read a corner radius from context.bullShapes.<role>; the numbers live only in BullShapes.standard"; exit 1; fi
 	@echo "🧱 text sizes (typography roles, never a typed-in font size)"
@@ -124,7 +124,61 @@ workspace-graph:
 workspace-graph-check:
 	@fvm dart tools/workspace_graph.dart --check
 
-checks: app-icons-check workspace-graph-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
+# The app atlas manifest (packages/atlas/manifest.yaml) must list every GoRoute
+# and ShellRoute constructor of the app under lib/ and features/, and no entry
+# the code no longer declares; packages/ is never scanned.
+# packages/atlas/README.md explains the fields and the workflow. `dart <file>`
+# on purpose: `dart run` would run the app's native build hooks.
+atlas-check:
+	@echo "🗺️  Route atlas manifest should match the go_router table"
+	@fvm dart packages/atlas/tool/check_routes.dart
+
+# The dev viewer compiles a committed Dart registry instead of parsing YAML, so
+# the manifest stays the only source of truth. Run this after editing
+# packages/atlas/manifest.yaml and commit packages/atlas/lib/atlas_entries.g.dart
+# with it; packages/atlas/test/atlas_registry_test.dart fails on a stale
+# registry.
+atlas-registry:
+	@echo "🗺️  Regenerating the atlas registry from packages/atlas/manifest.yaml"
+	@fvm dart packages/atlas/tool/generate_registry.dart
+
+# The atlas entry point to reach for: prepare what the web build reads, then
+# build it. `deps` resolves the workspace and `translations` writes the generated
+# localizations the pages import, both gitignored and therefore absent in a fresh
+# checkout; `atlas-web` follows. The desktop runner and the registry generator
+# stay out of this path: the runner needs a desktop session, and the registry only
+# changes after an edit to packages/atlas/manifest.yaml.
+atlas: deps translations atlas-web
+
+# The dev-only app atlas: every routing-table entry in a 390x844 frame. No app
+# bootstrap, no locator, no native wallet. The package is its own Flutter root,
+# so the run happens from packages/atlas; packages/atlas/README.md explains the
+# viewer.
+atlas-run:
+	@echo "🗺️  Launching the app atlas (dev-only, no app bootstrap)"
+	@cd packages/atlas && fvm flutter run -d linux
+
+# The web build publishes the atlas structure — flows, entries, placeholders —
+# as static HTML, so the routing map can ship in the project documentation. It
+# also compiles every real page frame: the frames are `bull_ui` pages now, so a
+# plugin or feature dependency under packages/bull_ui/lib/pages/ fails here. That
+# makes this build the portability check CI runs, not a documentation artefact
+# only.
+atlas-web:
+	@echo "🗺️  Building the app atlas for web (bull_ui pages only)"
+	@cd packages/atlas && fvm flutter build web --release
+	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
+
+# The atlas tests guard cross-package state that the app's own unit tests do
+# not: the manifest against the app routing table, the committed registry
+# against the manifest, the viewer against its fixtures. `make unit-test`
+# covers this member in a full run; CI also runs it here on every PR because
+# the impacted selection only picks packages/atlas when it is itself changed.
+atlas-test:
+	@echo "🗺️  Route atlas tests (manifest, registry, viewer)"
+	@cd packages/atlas && fvm flutter test
+
+checks: app-icons-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
 
 # Supply-chain regression gate: every external GitHub Actions `uses:` reference
 # must stay pinned to a full commit SHA (mutable tags can be repointed).

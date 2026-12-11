@@ -1,5 +1,5 @@
 import 'package:swap_feature/src/swap_l10n.dart';
-import 'package:swap_feature/src/ui/payment_network_l10n.dart';
+import 'package:swap_feature/src/payment_network_l10n.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:sync/sync.dart' show BitcoinSpendStatus;
 import 'package:flutter/widgets.dart';

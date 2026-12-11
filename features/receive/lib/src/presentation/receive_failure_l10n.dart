@@ -1,4 +1,4 @@
-import 'package:receive/src/ui/receive_localizations.dart';
+import 'package:receive/src/receive_localizations.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
 import 'package:receive/receive.dart';
 import 'package:flutter/widgets.dart';

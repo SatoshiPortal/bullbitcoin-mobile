@@ -297,5 +297,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coinsSelectCoins": "Selecione moedas"
 }

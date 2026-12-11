@@ -7,3 +7,4 @@
 ## Dependencies
 
 - The host supplies the wallet revision stream that refreshes the coin projection; `address_view` renders addresses for coin selection.
+- `bull_ui` pages provide the Coins list, wallet entry and selection sheet as web-compilable views. The feature still owns coin state, localization and wallet navigation.

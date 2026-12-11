@@ -1,0 +1,39 @@
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('receive network segments have full-size tap targets', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            extensions: testBullExtensions,
+            textTheme: testBullTypography.toTextTheme(),
+          ),
+          home: Scaffold(
+            body: Center(
+              child: ReceiveNetworkPage(
+                labels: const {'Bitcoin', 'Lightning'},
+                selectedLabel: 'Bitcoin',
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Bitcoin'), findsOneWidget);
+      expect(find.bySemanticsLabel('Lightning'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    } finally {
+      semantics.dispose();
+    }
+  });
+}

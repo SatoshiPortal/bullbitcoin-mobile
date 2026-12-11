@@ -135,6 +135,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   pkg_ark["ark"]
+  pkg_atlas["atlas"]
   pkg_background_tasks["background_tasks"]
   pkg_backup_storage["backup_storage"]
   pkg_bbx_api["bbx_api"]
@@ -171,6 +172,8 @@ flowchart TD
   pkg_swaps["swaps"]
   pkg_sync["sync"]
   pkg_ark --> pkg_primitives
+  pkg_atlas --> pkg_bull_ui
+  pkg_atlas --> pkg_primitives
   pkg_background_tasks --> pkg_bull_logger
   pkg_background_tasks --> pkg_electrum
   pkg_background_tasks --> pkg_legacy_storage

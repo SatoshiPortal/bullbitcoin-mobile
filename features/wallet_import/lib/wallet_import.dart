@@ -8,4 +8,4 @@ export 'src/import_feature.dart' show ImportFeature;
 export 'src/import_navigation.dart' show ImportNavigation, QrImportDevice;
 export 'src/presentation/mnemonic_scan_failure_l10n.dart'
     show ImportMnemonicScanFailureL10n;
-export 'src/ui/watch_only_qr.dart' show readWatchOnlyQr;
+export 'src/watch_only_qr.dart' show readWatchOnlyQr;

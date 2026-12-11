@@ -1,5 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:overview/overview.dart' show EyeToggle;
+import 'package:bull_ui/pages.dart' show EyeToggle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,5 @@
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
+import 'package:bull_ui/pages.dart' show WalletDetailBalanceCard;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

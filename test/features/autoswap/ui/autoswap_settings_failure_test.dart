@@ -45,7 +45,7 @@ void main() {
       app(
         BlocProvider(
           create: (_) => buildCubit()..loadSettings(),
-          child: const AutoSwapSettingsScreen(),
+          child: const AutoSwapSettingsView(),
         ),
       ),
     );

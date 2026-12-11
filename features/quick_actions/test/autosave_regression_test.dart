@@ -17,7 +17,7 @@ void main() {
           QuickActionsFallbackDelegate(),
           ...GlobalMaterialLocalizations.delegates,
         ],
-        home: QuickActionsCustomizationScreen(
+        home: QuickActionsCustomizationView(
           cubit: createQuickActionsCubit(
             storage: storage,
             warning: (_) {},
@@ -28,12 +28,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     final l10n = QuickActionsLocalizations.of(
-      tester.element(find.byType(QuickActionsCustomizationScreen)),
+      tester.element(find.byType(QuickActionsCustomizationView)),
     );
     await semanticMove(tester, QuickAction.map, l10n.moveToMore);
     await tester.pumpAndSettle();
     expect(homeValue(storage.value), '["transfer","support"]');
-    expect(find.byType(QuickActionsCustomizationScreen), findsOneWidget);
+    expect(find.byType(QuickActionsCustomizationView), findsOneWidget);
   });
 }
 

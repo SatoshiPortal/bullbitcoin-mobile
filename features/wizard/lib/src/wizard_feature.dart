@@ -15,8 +15,8 @@ import 'package:wizard/src/domain/usecase/apply_pending_wizard_choices_usecase.d
 import 'package:wizard/src/domain/usecase/is_wizard_complete_usecase.dart';
 import 'package:wizard/src/domain/usecase/read_pending_wizard_choices_usecase.dart';
 import 'package:wizard/src/domain/wizard_failure.dart';
-import 'package:wizard/src/ui/wizard_app.dart';
-import 'package:wizard/src/ui/wizard_branding.dart';
+import 'package:wizard/src/wizard_app.dart';
+import 'package:wizard/src/wizard_branding.dart';
 
 enum WizardRun { skipped, completed }
 

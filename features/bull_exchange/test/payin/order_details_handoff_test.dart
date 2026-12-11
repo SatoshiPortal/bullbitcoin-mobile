@@ -1,4 +1,4 @@
-import 'package:bull_exchange/src/payin/ui/order_details_handoff.dart';
+import 'package:bull_exchange/src/payin/order_details_handoff.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';

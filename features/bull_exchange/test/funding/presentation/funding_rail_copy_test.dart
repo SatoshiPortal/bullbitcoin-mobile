@@ -1,6 +1,6 @@
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/src/funding/presentation/funding_rail_copy.dart';
-import 'package:bull_exchange/src/funding/ui/widgets/funding_instructions_view.dart';
+import 'package:bull_exchange/src/funding/widgets/funding_instructions_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/funding.dart';
 import 'package:flutter_test/flutter_test.dart';

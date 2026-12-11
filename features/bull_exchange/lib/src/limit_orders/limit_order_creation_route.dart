@@ -5,7 +5,7 @@ import '../exchange_payout_wallets.dart';
 import '../exchange_purchase_routes.dart';
 import 'limit_orders_navigation.dart';
 import 'presentation/limit_order_flow_bloc.dart';
-import 'ui/limit_order_flow_shell.dart';
+import 'limit_order_flow_shell.dart';
 
 /// One route: the flow's page is a function of its state
 /// ([LimitFlowShell]).

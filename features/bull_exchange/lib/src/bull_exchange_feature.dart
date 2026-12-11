@@ -17,7 +17,7 @@ import 'package:transactions/transactions.dart';
 
 import 'autobuy/autobuy_mount.dart';
 import 'dashboard/exchange_dashboard_route.dart';
-import 'dca/ui/dca_router.dart';
+import 'dca/dca_router.dart';
 import 'exchange_failure_l10n.dart';
 import 'exchange_l10n.dart';
 import 'exchange_payout_destinations.dart';
@@ -25,7 +25,7 @@ import 'session/exchange_access_builder.dart';
 import 'session/exchange_session_scope.dart';
 import 'auth/exchange_auth_route.dart';
 import 'auth/exchange_auth_host.dart';
-import 'auth/exchange_auth_screen.dart';
+import 'auth/exchange_auth_view.dart';
 import 'exchange_landing_copy.dart';
 import 'exchange_landing_navigation.dart';
 import 'buy/mount_buy.dart';
@@ -33,18 +33,18 @@ import 'dca/mount_dca.dart';
 import 'exchange_purchase_routes.dart';
 import 'funding/fund_exchange_router.dart';
 import 'kyc/exchange_kyc_host.dart';
-import 'kyc/exchange_kyc_screen.dart';
+import 'kyc/exchange_kyc_view.dart';
 import 'limit_orders/limit_order_creation_route.dart';
 import 'limit_orders/limit_orders_management.dart';
 import 'pay/mount_pay.dart';
 import 'payin/exchange_payin_host.dart';
 import 'sell/mount_sell.dart';
-import 'settings/ui/exchange_settings_router.dart';
+import 'settings/exchange_settings_router.dart';
 import 'support_chat/exchange_support_chat_navigation.dart';
-import 'support_chat/ui/exchange_support_chat_router.dart';
-import 'ui/screens/exchange_landing_screen.dart';
-import 'ui/screens/exchange_landing_screen_v2.dart';
-import 'withdraw/ui/withdraw_router.dart';
+import 'support_chat/exchange_support_chat_router.dart';
+import 'views/exchange_landing_view.dart';
+import 'views/exchange_landing_view_v2.dart';
+import 'withdraw/withdraw_router.dart';
 
 /// Wallet services and app navigation for Buy, DCA and limit orders.
 typedef ExchangePurchaseServices = ({
@@ -269,7 +269,7 @@ BullExchangeFeature mountBullExchange({
       : GoRoute(
           name: BullExchangeNavigation.kycName,
           path: BullExchangeNavigation.kycSegment,
-          builder: (_, _) => ExchangeKycScreen(host: kyc),
+          builder: (_, _) => ExchangeKycView(host: kyc),
         );
   return BullExchangeFeature._(
     List.unmodifiable([
@@ -284,12 +284,12 @@ BullExchangeFeature mountBullExchange({
           return NoTransitionPage(
             key: state.pageKey,
             child: showWebsiteOnly(context)
-                ? ExchangeLandingScreenV2(
+                ? ExchangeLandingViewV2(
                     copy: labels,
                     brandAssetPath: brandAssetPath,
                     onExit: exit,
                   )
-                : ExchangeLandingScreen(
+                : ExchangeLandingView(
                     copy: labels,
                     brandAssetPath: brandAssetPath,
                     onSignIn: () =>

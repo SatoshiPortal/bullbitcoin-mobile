@@ -6,7 +6,7 @@ import 'package:onboarding/onboarding.dart';
 import 'package:onboarding/src/domain/onboarding_operations.dart';
 import 'package:onboarding/src/domain/usecases/scan_onboarding_wallet_usecase.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
-import 'package:onboarding/src/ui/screens/onboarding_physical_recovery.dart';
+import 'package:onboarding/src/views/onboarding_physical_recovery.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/bull_ui.dart'
     show BullFadingLinearProgress, bullUiLocalizationsDelegates;

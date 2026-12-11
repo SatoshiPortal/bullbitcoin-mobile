@@ -11,9 +11,9 @@ import 'package:sync/sync.dart' show WalletKey;
 import 'src/broadcast_signed_tx/router.dart';
 import 'src/payment/send_payment_dependencies.dart';
 import 'src/payment/payment_composition.dart';
-import 'src/payment/ui/send_router.dart';
+import 'src/payment/send_router.dart';
 import 'src/replace_by_fee/router.dart';
-import 'src/consolidation/ui/consolidation_router.dart';
+import 'src/consolidation/consolidation_router.dart';
 
 export 'generated/l10n/send_localizations.dart' show SendLocalizations;
 export 'src/payment/send_payment_dependencies.dart'

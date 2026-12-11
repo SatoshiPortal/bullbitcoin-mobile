@@ -4,7 +4,7 @@ import 'package:ark/ark.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
-import 'ark_account_screen_test.dart' show Client, controller;
+import 'ark_account_view_test.dart' show Client, controller;
 
 void main() {
   test('a refresh asked during another runs once more after it', () async {

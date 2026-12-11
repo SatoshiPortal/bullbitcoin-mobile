@@ -3,20 +3,20 @@ import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/presentation/ark_board_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
-import 'package:bull_ark/src/ui/ark_board_amount_screen.dart';
-import 'package:bull_ark/src/ui/ark_vtxos_screen.dart';
+import 'package:bull_ark/src/views/ark_board_amount_view.dart';
+import 'package:bull_ark/src/views/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
-import 'ark_account_screen_test.dart' as wallet;
-import 'ark_board_screen_test.dart' as board;
-import 'ark_exit_request_screen_test.dart' as request;
-import 'ark_exits_screen_test.dart' as exits;
+import 'ark_account_view_test.dart' as wallet;
+import 'ark_board_view_test.dart' as board;
+import 'ark_exit_request_view_test.dart' as request;
+import 'ark_exits_view_test.dart' as exits;
 import 'ark_information_widget_test.dart' as info;
-import 'ark_operation_review_screen_test.dart' as review;
+import 'ark_operation_review_view_test.dart' as review;
 import 'ark_operations_test.dart' show account;
-import 'ark_vtxos_screen_test.dart' as vtxos;
+import 'ark_vtxos_view_test.dart' as vtxos;
 
 /// Each frame is a real screen with public, synthetic native observations.
 /// No fixture registers a wallet, opens a client or possesses signing keys.
@@ -74,7 +74,7 @@ Future<List<ArkFlowFrame>> arkFlowFrames() async {
   frames.add(
     ArkFlowFrame(
       'BoardNoFunds',
-      ArkBoardAmountScreen(
+      ArkBoardAmountView(
         config: info.config(),
         onReviewRequest: (_, _) {},
         displayData: ArkDisplayData(
@@ -101,7 +101,7 @@ Future<List<ArkFlowFrame>> arkFlowFrames() async {
   frames.add(
     ArkFlowFrame(
       'VtxoFlowDetails',
-      ArkVtxosScreen(
+      ArkVtxosView(
         snapshot: vtxos.view(),
         renewalThresholdBlocks: 1008,
         onRenew: (_) async => false,

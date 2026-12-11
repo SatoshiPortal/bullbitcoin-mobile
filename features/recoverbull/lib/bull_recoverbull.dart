@@ -46,7 +46,7 @@ export 'src/domain/recoverbull_server_url.dart'
 export 'src/domain/recoverbull_wallet_port.dart' show RecoverBullWalletPort;
 export 'src/public/recoverbull_facade.dart' show RecoverBullFacade;
 export 'src/public/recoverbull_feature.dart' show RecoverBullFeature;
-export 'src/ui/widgets/historical_backup_warning.dart'
+export 'src/widgets/historical_backup_warning.dart'
     show RecoverBullHistoricalWarning;
 
 export 'src/domain/entities/vault_completion.dart' show VaultCompletion;

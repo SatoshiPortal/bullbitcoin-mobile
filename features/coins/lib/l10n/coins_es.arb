@@ -264,5 +264,6 @@
       }
     }
   },
-  "coinsSweep": "Barrer"
+  "coinsSweep": "Barrer",
+  "coinsSelectCoins": "Seleccionar Monedas"
 }

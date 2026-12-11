@@ -15,7 +15,7 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:overview/overview.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 const _actionsKey = ValueKey('home-quick-actions');
@@ -71,7 +71,13 @@ Future<void> _pump(
                     totalSat: total,
                     isLoading: false,
                     hideAmounts: hide,
-                    onCurrencyChanged: (_, _) {},
+                    fiat: total == null
+                        ? null
+                        : HomeFiatBalance(
+                            balanceSat: total,
+                            onCurrencyChanged: (_, _) {},
+                            forceHideAmounts: hide ?? true,
+                          ),
                     showChart: chart,
                     chart: const Text('Price history'),
                     closeChartLabel: 'Back to balance',

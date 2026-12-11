@@ -278,14 +278,14 @@ void main() {
     expect(promptFactories, 1);
     await tester.longPress(find.text('Swap'));
     await tester.pumpAndSettle();
-    final screen = tester.widget<QuickActionsCustomizationScreen>(
-      find.byType(QuickActionsCustomizationScreen),
+    final screen = tester.widget<QuickActionsCustomizationView>(
+      find.byType(QuickActionsCustomizationView),
     );
     expect(screen.cubit, same(actions));
     expect(resolutions, greaterThanOrEqualTo(1));
     expect(
       GoRouterState.of(
-        tester.element(find.byType(QuickActionsCustomizationScreen)),
+        tester.element(find.byType(QuickActionsCustomizationView)),
       ).uri.path,
       '/settings/quick-actions',
     );

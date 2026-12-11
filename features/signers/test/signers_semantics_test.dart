@@ -9,9 +9,9 @@ import 'package:primitives/primitives.dart';
 import 'package:signers/routes.dart';
 import 'package:signers/signers.dart';
 import 'package:signers/src/bitbox_flow/bitbox_action.dart';
-import 'package:signers/src/bitbox_flow/ui/screens/bitbox_action_screen.dart';
+import 'package:signers/src/bitbox_flow/bitbox_action_view.dart';
 import 'package:signers/src/ledger_flow/ledger_action.dart';
-import 'package:signers/src/ledger_flow/ui/screens/ledger_action_screen.dart';
+import 'package:signers/src/ledger_flow/ledger_action_view.dart';
 import 'package:signers/src/psbt_flow/domain/psbt_qr_encoder_port.dart';
 import 'package:signers/src/psbt_flow/domain/psbt_flow_failure.dart';
 import 'package:signers/src/psbt_flow/show_animated_qr/show_animated_qr_widget.dart';
@@ -91,14 +91,14 @@ void main() {
           await tester.pumpWidget(
             _app(
               ledger
-                  ? LedgerActionScreen(
+                  ? LedgerActionView(
                       services: services,
                       action: const LedgerAction.importWallet(),
                       parameters: const LedgerRouteParams(
                         network: NetworkEnv.mainnet,
                       ),
                     )
-                  : BitBoxActionScreen(
+                  : BitBoxActionView(
                       services: services,
                       action: const BitBoxAction.importWallet(),
                       parameters: const BitBoxRouteParams(

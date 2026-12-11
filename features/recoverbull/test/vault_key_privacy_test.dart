@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bull_recoverbull/bull_recoverbull.dart' show RecoverBullFeature;
 
-import 'package:bull_recoverbull/src/ui/screens/view_vault_key_page.dart';
+import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -42,7 +42,7 @@ void main() {
         return false;
       });
       await tester.pumpWidget(
-        _app(ViewVaultKeyPage(vaultKey: key, copiedMessage: 'Copied')),
+        _app(ViewVaultKeyView(vaultKey: key, copiedMessage: 'Copied')),
       );
       await tester.pump();
       expect(find.byType(BullCopyField), findsNothing);
@@ -66,7 +66,7 @@ void main() {
     );
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      _app(ViewVaultKeyPage(vaultKey: key, copiedMessage: 'Copied')),
+      _app(ViewVaultKeyView(vaultKey: key, copiedMessage: 'Copied')),
     );
     await tester.pump();
     await tester.tap(find.byType(BullButton));

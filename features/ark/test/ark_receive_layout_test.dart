@@ -1,5 +1,5 @@
 import 'package:ark/ark.dart';
-import 'package:bull_ark/src/ui/ark_receive_screen.dart';
+import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBorderedTile, BullQrCode, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +32,7 @@ void main() {
         lightning: kind == ArkDestinationKind.bolt11,
         amount: '1000',
       );
-      await tester.pumpWidget(app(ArkReceiveScreen(cubit: cubit)));
+      await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
       await tester.pumpAndSettle();
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
       expect(qr.size, 240);

@@ -1,2 +1,2 @@
 export 'src/transactions_feature.dart' show TransactionsFeature;
-export 'src/ui/transactions_navigation.dart';
+export 'src/transactions_navigation.dart';

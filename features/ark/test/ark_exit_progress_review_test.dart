@@ -3,12 +3,12 @@ import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/usecases/confirm_ark_operation_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/quote_ark_operation_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
-import 'package:bull_ark/src/ui/ark_operation_review_screen.dart';
+import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
-import 'ark_operation_review_screen_test.dart'
+import 'ark_operation_review_view_test.dart'
     show Client, button, details, pumpState;
 import 'ark_operations_test.dart' show account, Preferences;
 
@@ -54,8 +54,8 @@ class _Rig {
     );
     addTearDown(cubit.close);
   }
-  ArkOperationReviewScreen get screen =>
-      ArkOperationReviewScreen(cubit: cubit, onReconcile: () {});
+  ArkOperationReviewView get screen =>
+      ArkOperationReviewView(cubit: cubit, onReconcile: () {});
   Future<void> load(ArkQuote quote) async {
     client.quoted = Ok(quote);
     await cubit.load();

@@ -65,11 +65,7 @@ Future<void> _pump(WidgetTester tester, ReceiveState state) async {
       supportedLocales: AppLocalizations.supportedLocales,
       home: BlocProvider<ReceiveBloc>.value(
         value: bloc,
-        child: const Scaffold(
-          body: SingleChildScrollView(
-            child: Column(children: [ReceiveQRDetails(), ReceiveInfoDetails()]),
-          ),
-        ),
+        child: const Scaffold(body: ReceiveQrContainer()),
       ),
     ),
   );

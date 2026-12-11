@@ -1,0 +1,343 @@
+import 'package:address_view/address_view.dart' show AddressViewer;
+import 'package:bull_exchange/src/payin/spend_options.dart';
+import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
+import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
+import 'package:bull_exchange/src/payin/payin_runner.dart';
+import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
+import 'package:bull_exchange/src/payin/views/payin_view.dart';
+import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
+import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
+import 'package:bull_exchange/src/sell/views/sell_amount_view.dart';
+import 'package:bull_exchange/src/sell/views/sell_payout_view.dart';
+import 'package:bull_exchange/src/sell/sell_flow_shell.dart';
+import 'package:bull_exchange/src/widgets/flow_busy.dart';
+import 'package:bull_exchange/src/widgets/flow_status_view.dart';
+import 'package:bull_ui/bull_ui.dart' show BullQrCode;
+import 'package:bull_ui/testing.dart';
+import 'package:exchange/exchange.dart';
+import 'package:exchange/steps.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount, LiquidNetwork;
+import 'package:sync/sync.dart' show WalletKey;
+
+import 'sell_fixtures.dart';
+
+final ExchangePayinUi _ui = (
+  walletCards: (_, onSelected) => TextButton(
+    onPressed: () => onSelected?.call((
+      key: WalletKey(id: 'liquid:regtest', network: LiquidNetwork.regtest),
+      label: 'Savings',
+      isDefault: false,
+    )),
+    child: const Text('Pick Liquid wallet'),
+  ),
+  openWalletHome: (context) {},
+  brandAsset: 'assets/none.png',
+  successAsset: 'assets/none.png',
+);
+
+Future<ExchangeLocalizations> _pump(
+  WidgetTester tester,
+  SellFlowState state, {
+  List<SellFlowEvent>? events,
+  List<String>? opened,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(extensions: testBullExtensions),
+      localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+      supportedLocales: ExchangeLocalizations.supportedLocales,
+      home: Navigator(
+        pages: sellPagesFor(
+          state,
+          ui: _ui,
+          openOrder: (_, order) => opened?.add(order.orderId),
+          onEvent: (event) => events?.add(event),
+          now: () => sellNow,
+        ),
+        onDidRemovePage: (_) {},
+      ),
+    ),
+  );
+  await tester.pump();
+  return ExchangeLocalizations.of(tester.element(find.byType(Navigator).last));
+}
+
+SellFlowState _reviewWith(QuoteStatus status) {
+  final review = sellReviewState as SellOrdering;
+  return SellOrdering(
+    review.open,
+    review.request,
+    OrderQuoted(QuotedOrder<Order>('s-1', sellOrder()), status),
+    review.spend,
+  );
+}
+
+void main() {
+  testWidgets('the payout choices are named buttons that pick', (tester) async {
+    final handle = tester.ensureSemantics();
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(tester, sellPayoutState, events: events);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(labels.sellPayoutBalance)),
+      matchesSemantics(
+        label: labels.sellPayoutBalance,
+        value: labels.sellBalanceWillBeCredited,
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(find.text(labels.sellPayoutRecipient));
+    expect(events, [isA<SellPayoutPicked>()]);
+    handle.dispose();
+  });
+
+  testWidgets('creating the order keeps the payout page, held busy', (
+    tester,
+  ) async {
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(tester, sellOrderingState, events: events);
+    expect(find.byType(FlowStatusView), findsNothing);
+    expect(find.byType(SellPayoutView), findsOneWidget);
+    expect(tester.widget<FlowBusy>(find.byType(FlowBusy).last).busy, isTrue);
+    // The order is on its way: a second choice waits.
+    await tester.tap(find.text(labels.sellPayoutBalance), warnIfMissed: false);
+    expect(events, isEmpty);
+  });
+
+  testWidgets('Sell preserves the selected Liquid wallet ID and raw label', (
+    tester,
+  ) async {
+    final events = <SellFlowEvent>[];
+    await _pump(tester, sellSourceState, events: events);
+    await tester.tap(find.text('Pick Liquid wallet'));
+    expect(
+      (events.single as SellSourcePicked).source,
+      const PayinFromAppWallet(
+        'liquid:regtest',
+        BtcNetwork.liquid,
+        label: 'Savings',
+      ),
+    );
+  });
+
+  testWidgets('back cancels Sell source selection without picking a wallet', (
+    tester,
+  ) async {
+    final events = <SellFlowEvent>[];
+    await _pump(tester, sellSourceState, events: events);
+    await tester.tap(find.byType(BackButton));
+    expect(events.single, isA<SellBackPressed>());
+  });
+
+  testWidgets('each step shows its page on top', (tester) async {
+    await _pump(tester, sellAmountState);
+    expect(find.byType(SellAmountView), findsOneWidget);
+    await _pump(tester, sellSourceState);
+    expect(find.byType(PayinSourceView), findsOneWidget);
+    await _pump(tester, sellPayoutState);
+    expect(find.byType(SellPayoutView), findsOneWidget);
+    await _pump(tester, sellReviewState);
+    expect(find.byType(QuoteReviewView), findsOneWidget);
+    await _pump(tester, sellPayingState);
+    expect(find.byType(PayinView), findsOneWidget);
+  });
+
+  testWidgets('an external rail is a payin source', (tester) async {
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(tester, sellSourceState, events: events);
+    await tester.tap(find.text(labels.sellLiquidNetwork));
+    expect(
+      (events.single as SellSourcePicked).source,
+      const PayinFromExternal(BtcNetwork.liquid),
+    );
+  });
+
+  testWidgets('Confirm only on a live quote', (tester) async {
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(
+      tester,
+      _reviewWith(const QuoteLive()),
+      events: events,
+    );
+    await tester.ensureVisible(find.text(labels.sellConfirmPayment));
+    await tester.tap(find.text(labels.sellConfirmPayment));
+    expect(
+      events.single,
+      isA<SellConfirmPressed>().having((e) => e.at, 'at', sellNow),
+    );
+    events.clear();
+    await _pump(tester, _reviewWith(const QuoteRefreshing(0)), events: events);
+    await tester.ensureVisible(find.text(labels.sellConfirmPayment));
+    await tester.tap(find.text(labels.sellConfirmPayment));
+    expect(events, isEmpty);
+    await _pump(tester, _reviewWith(const QuoteUnavailable()), events: events);
+    await tester.ensureVisible(find.text(labels.retry));
+    await tester.tap(find.text(labels.retry));
+    expect(events.single, isA<SellRetryPressed>());
+  });
+
+  testWidgets('the review shows the deposit, payout and spend options', (
+    tester,
+  ) async {
+    final labels = await _pump(tester, sellReviewState);
+    expect(find.text(labels.sellPriceWillRefreshIn), findsOneWidget);
+    expect(find.text(labels.sellDepositAddress), findsOneWidget);
+    final viewer = tester.widget<AddressViewer>(find.byType(AddressViewer));
+    expect(viewer.data, 'bc1qdeposit');
+    expect(viewer.textAlign, TextAlign.end);
+    expect(find.text(labels.sellPayoutRecipient), findsOneWidget);
+    expect(find.text(labels.sellCadBalance), findsOneWidget);
+    expect(find.text(labels.sellFeePriority), findsOneWidget);
+    expect(find.text(labels.sellFastest), findsOneWidget);
+    expect(find.text(labels.sellSendPaymentNetworkFees), findsOneWidget);
+    expect(find.text(labels.sellAdvancedSettings), findsOneWidget);
+  });
+
+  testWidgets('the review names the wallet the payin comes from', (
+    tester,
+  ) async {
+    final review = sellReviewState as SellOrdering;
+    final labels = await _pump(
+      tester,
+      SellOrdering(
+        review.open,
+        SellRequest(
+          review.request.amount,
+          const PayinFromAppWallet('w-1', BtcNetwork.bitcoin, label: 'Savings'),
+          review.request.payout,
+        ),
+        review.order,
+        review.spend,
+      ),
+    );
+    expect(find.text(labels.sellPayFromWallet), findsOneWidget);
+    expect(find.text('Savings'), findsOneWidget);
+  });
+
+  testWidgets('Confirm waits for the fee estimates; a failure offers Retry', (
+    tester,
+  ) async {
+    final review = sellReviewState as SellOrdering;
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(
+      tester,
+      SellOrdering(
+        review.open,
+        review.request,
+        review.order,
+        const SpendFeesUnavailable('w-1', 1),
+      ),
+      events: events,
+    );
+    expect(find.text(labels.sellErrorFeesUnavailable), findsOneWidget);
+    await tester.ensureVisible(find.text(labels.sellConfirmPayment));
+    await tester.tap(find.text(labels.sellConfirmPayment));
+    expect(events, isEmpty);
+    await tester.ensureVisible(find.text(labels.retry));
+    await tester.tap(find.text(labels.retry));
+    expect(
+      events.single,
+      isA<SellSpendChanged>().having(
+        (e) => e.event,
+        'event',
+        isA<SpendRetryPressed>(),
+      ),
+    );
+  });
+
+  testWidgets('an external payin offers the countdown, copy and the QR code', (
+    tester,
+  ) async {
+    final paying = sellPayingState as SellPaying;
+    final labels = await _pump(
+      tester,
+      SellPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinExternal<PayinSpend>(
+          sellOrder(),
+          const OnchainDeposit('bc1qdeposit'),
+          WatchWatching<Order>(sellOrder(), 0, 0, 1),
+        ),
+        paying.spend,
+      ),
+    );
+    expect(find.text(labels.sellPriceWillRefreshIn), findsOneWidget);
+    expect(find.text(labels.sellCopyInvoice), findsOneWidget);
+    expect(
+      tester.widget<AddressViewer>(find.byType(AddressViewer)).data,
+      'bc1qdeposit',
+    );
+    await tester.ensureVisible(find.text(labels.sellShowQrCode));
+    await tester.tap(find.text(labels.sellShowQrCode));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullQrCode), findsOneWidget);
+  });
+
+  testWidgets('a refused payin shows Leave, never a send', (tester) async {
+    final paying = sellPayingState as SellPaying;
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(
+      tester,
+      SellPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinRefusedByExchange<PayinSpend>(sellOrder(), 'tx-1'),
+        paying.spend,
+      ),
+      events: events,
+    );
+    expect(find.text(labels.exchangePayinRefusedByExchange), findsOneWidget);
+    expect(find.text(labels.sellConfirmPayment), findsNothing);
+    await tester.tap(find.text(labels.exchangePaymentSentLeave));
+    expect(events.single, isA<SellDonePressed>());
+  });
+
+  testWidgets('done hands the payment to its transaction details', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    final labels = await _pump(tester, sellDoneState, opened: opened);
+    expect(opened, ['s-1']);
+    // The success content stays in place under the details.
+    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+  });
+
+  testWidgets('done says the payment was received', (tester) async {
+    final labels = await _pump(tester, sellDoneState);
+    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+    // The received page is terminal: no status or details detour.
+    expect(find.text('View details'), findsNothing);
+    expect(find.text('View status'), findsNothing);
+    expect(
+      find.text(
+        labels.sellYouSold(
+          FormatAmount.btc(0.0002),
+          FormatAmount.fiat(10, 'CAD'),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(labels.sellBalanceWillBeCredited), findsOneWidget);
+  });
+
+  for (final (name, state) in [
+    ('loading', sellLoadingState),
+    ('amount', sellAmountState),
+  ]) {
+    testWidgets('the $name page has a back that sends SellBackPressed', (
+      tester,
+    ) async {
+      final events = <SellFlowEvent>[];
+      await _pump(tester, state, events: events);
+      await tester.tap(find.byTooltip('Back').last);
+      expect(events.single, isA<SellBackPressed>());
+    });
+  }
+}

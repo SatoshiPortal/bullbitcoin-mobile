@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bip85/bip85.dart' show Bip85Localizations;
 import 'package:bip85/src/domain/manage_bip85_usecase.dart';
 import 'package:bip85/src/presentation/bip85_cubit.dart';
-import 'package:bip85/src/ui/bip85_home_page.dart';
+import 'package:bip85/src/bip85_home_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,7 +74,7 @@ Widget _app(Bip85EntropyCubit Function() createCubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: Bip85Localizations.localizationsDelegates,
   supportedLocales: Bip85Localizations.supportedLocales,
-  home: Bip85HomePage(createCubit: createCubit),
+  home: Bip85HomeView(createCubit: createCubit),
 );
 
 /// A BIP85 child is copied from a button on a screen whose capture permission

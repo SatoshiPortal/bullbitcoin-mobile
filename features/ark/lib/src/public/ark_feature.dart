@@ -49,21 +49,21 @@ import '../presentation/ark_receive_cubit.dart';
 import '../presentation/ark_operation_cubit.dart';
 import '../presentation/ark_board_cubit.dart';
 import '../presentation/ark_l10n.dart';
-import '../ui/ark_settings_screen.dart';
-import '../ui/ark_account_screen.dart';
-import '../ui/ark_payment_screen.dart';
-import '../ui/ark_scanner.dart';
-import '../ui/ark_receive_screen.dart';
-import '../ui/ark_exit_start_sheet.dart';
-import '../ui/ark_renew_sheet.dart';
-import '../ui/ark_vtxos_screen.dart';
-import '../ui/ark_information_screen.dart';
-import '../ui/ark_exits_screen.dart';
-import '../ui/ark_exit_request_screen.dart';
-import '../ui/ark_operation_review_screen.dart';
-import '../ui/ark_snapshot_page.dart';
-import '../ui/ark_unavailable_screen.dart';
-import '../ui/ark_board_screen.dart';
+import '../views/ark_settings_view.dart';
+import '../views/ark_account_view.dart';
+import '../views/ark_payment_view.dart';
+import '../ark_scanner.dart';
+import '../views/ark_receive_view.dart';
+import '../ark_exit_start_sheet.dart';
+import '../ark_renew_sheet.dart';
+import '../views/ark_vtxos_view.dart';
+import '../views/ark_information_view.dart';
+import '../views/ark_exits_view.dart';
+import '../views/ark_exit_request_view.dart';
+import '../views/ark_operation_review_view.dart';
+import '../views/ark_snapshot_view.dart';
+import '../views/ark_unavailable_view.dart';
+import '../views/ark_board_view.dart';
 import 'ark_facade.dart';
 import 'ark_transfer_facade.dart';
 import 'ark_navigation.dart';
@@ -152,7 +152,7 @@ final class ArkFeature {
     for (final entry in _paths.entries)
       GoRoute(
         path: entry.value,
-        builder: (_, state) => _ArkPage(
+        builder: (_, state) => _ArkView(
           key: state.pageKey,
           feature: this,
           kind: entry.key,
@@ -160,7 +160,7 @@ final class ArkFeature {
         ),
       ),
     for (final path in ['/ark/unavailable', '/ark/claim-recovery'])
-      GoRoute(path: path, builder: (_, _) => const ArkUnavailableScreen()),
+      GoRoute(path: path, builder: (_, _) => const ArkUnavailableView()),
   ]);
 
   ArkFeature(
@@ -259,7 +259,7 @@ final class _ScopedSelection implements ArkAccountSelectionPort {
 
 /// Private navigation origin only, never native/account/registry authority.
 final class _Origin {
-  final _ArkPageState page;
+  final _ArkViewState page;
   final BlocBase<Object?> owner;
   final ArkSettingsReady? publication;
   final _Origin? parent;
@@ -291,21 +291,21 @@ final class _Entry {
   });
 }
 
-class _ArkPage extends StatefulWidget {
+class _ArkView extends StatefulWidget {
   final ArkFeature feature;
   final _Kind kind;
   final Object? entry;
-  const _ArkPage({
+  const _ArkView({
     super.key,
     required this.feature,
     required this.kind,
     this.entry,
   });
   @override
-  State<_ArkPage> createState() => _ArkPageState();
+  State<_ArkView> createState() => _ArkViewState();
 }
 
-class _ArkPageState extends State<_ArkPage> {
+class _ArkViewState extends State<_ArkView> {
   BlocBase<Object?>? _owner;
   ArkOperationCubit? _renewOwner;
   ArkDisplayDataCubit? _displayOwner;
@@ -359,7 +359,7 @@ class _ArkPageState extends State<_ArkPage> {
   }
 
   @override
-  void didUpdateWidget(_ArkPage oldWidget) {
+  void didUpdateWidget(_ArkView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.feature, widget.feature) ||
         !identical(oldWidget.feature._client, widget.feature._client) ||
@@ -626,17 +626,17 @@ class _ArkPageState extends State<_ArkPage> {
 
   Widget _observed(ArkCubit owner, ArkSnapshot snapshot) {
     if (!_live(owner) || snapshot.account != widget.feature._config.id) {
-      return const ArkUnavailableScreen();
+      return const ArkUnavailableView();
     }
     return switch (widget.kind) {
-      _Kind.vtxos => ArkVtxosScreen(
+      _Kind.vtxos => ArkVtxosView(
         snapshot: snapshot,
         renewalThresholdBlocks: widget.feature._config.renewalThresholdBlocks,
         // Boarding is new money: offer it only while Ark is enabled.
         onBoard: _enabled ? () => _open(owner, _Kind.board) : null,
         onRenew: (ids) => _renew(owner, ids),
       ),
-      _Kind.exitRequest => ArkExitRequestScreen(
+      _Kind.exitRequest => ArkExitRequestView(
         snapshot: snapshot,
         claimIds: switch (widget.entry) {
           _Entry(:final claimIds) => claimIds,
@@ -657,7 +657,7 @@ class _ArkPageState extends State<_ArkPage> {
           null => null,
         },
       ),
-      _Kind.info => ArkInformationScreen(
+      _Kind.info => ArkInformationView(
         snapshot: snapshot,
         config: widget.feature._config,
       ),
@@ -672,7 +672,7 @@ class _ArkPageState extends State<_ArkPage> {
   }
 
   Widget _exits(ArkCubit owner, ArkSnapshot snapshot, Sats? waitingForFunds) =>
-      ArkExitsScreen(
+      ArkExitsView(
         snapshot: snapshot,
         waitingForFunds: waitingForFunds,
         readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
@@ -810,7 +810,7 @@ class _ArkPageState extends State<_ArkPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_validEntry()) return const ArkUnavailableScreen();
+    if (!_validEntry()) return const ArkUnavailableView();
     final owner = _owner;
     final publication = owner is ArkSettingsCubit ? owner.state : null;
     final displayData = switch (_displayOwner?.state) {
@@ -820,7 +820,7 @@ class _ArkPageState extends State<_ArkPage> {
       _ => null,
     };
     return switch (owner) {
-      ArkSettingsCubit() => ArkSettingsScreen(
+      ArkSettingsCubit() => ArkSettingsView(
         cubit: owner,
         onInfo: () => _open(owner, _Kind.info, publication: publication),
         onVtxos: () => _open(owner, _Kind.vtxos, publication: publication),
@@ -835,7 +835,7 @@ class _ArkPageState extends State<_ArkPage> {
             _open(owner, _Kind.account, publication: publication),
         nextRound: _nextRoundOwner,
       ),
-      ArkPaymentCubit() => ArkPaymentScreen(
+      ArkPaymentCubit() => ArkPaymentView(
         cubit: owner,
         displayData: displayData,
         observedSpendable: _observedSpendable(),
@@ -850,11 +850,11 @@ class _ArkPageState extends State<_ArkPage> {
         confirmIcon: widget.feature._confirmIcon,
         readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
       ),
-      ArkReceiveCubit() => ArkReceiveScreen(
+      ArkReceiveCubit() => ArkReceiveView(
         cubit: owner,
         displayData: displayData,
       ),
-      ArkBoardCubit() => ArkBoardScreen(
+      ArkBoardCubit() => ArkBoardView(
         cubit: owner,
         displayData: displayData,
         onReconcile: () => _open(owner, _Kind.vtxos),
@@ -862,7 +862,7 @@ class _ArkPageState extends State<_ArkPage> {
         confirmIcon: widget.feature._confirmIcon,
         readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
       ),
-      ArkOperationCubit() => ArkOperationReviewScreen(
+      ArkOperationCubit() => ArkOperationReviewView(
         cubit: owner,
         displayData: displayData,
         onReconcile: () => _open(
@@ -874,7 +874,7 @@ class _ArkPageState extends State<_ArkPage> {
               : _Kind.vtxos,
         ),
       ),
-      ArkCubit() when widget.kind == _Kind.account => ArkAccountScreen(
+      ArkCubit() when widget.kind == _Kind.account => ArkAccountView(
         cubit: owner,
         displayData: displayData,
         enabled: _enabled,
@@ -887,7 +887,7 @@ class _ArkPageState extends State<_ArkPage> {
           if (_live(owner)) ArkNavigation.open(context);
         },
       ),
-      ArkCubit() => ArkSnapshotPage(
+      ArkCubit() => ArkSnapshotView(
         cubit: owner,
         builder: (snapshot) => _observed(owner, snapshot),
       ),
@@ -895,7 +895,7 @@ class _ArkPageState extends State<_ArkPage> {
       _ when _loading => const BullScaffold(
         body: Center(child: BullLoader.large()),
       ),
-      _ => const ArkUnavailableScreen(),
+      _ => const ArkUnavailableView(),
     };
   }
 }

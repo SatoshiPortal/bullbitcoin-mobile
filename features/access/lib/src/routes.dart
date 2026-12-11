@@ -1,8 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'ui/pin_code_setting_flow.dart';
-import 'ui/pin_code_unlock_screen.dart';
+import 'pin_code_setting_flow.dart';
+import 'views/pin_code_unlock_view.dart';
 
 /// Optional completion override for the startup unlock route.
 final class AppUnlockRouteData {
@@ -36,7 +36,7 @@ abstract final class AccessRoutes {
             AppUnlockRouteData(:final onSuccess) => onSuccess,
             _ => null,
           };
-          return PinCodeUnlockScreen(
+          return PinCodeUnlockView(
             onSuccess: onSuccess ?? () => onUnlocked(context),
           );
         },

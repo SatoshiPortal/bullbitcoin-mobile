@@ -10,7 +10,7 @@ import 'package:receive/receive.dart';
 import 'package:receive/setup.dart' show ReceiveLocalizations;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
-import 'package:receive/src/ui/receive_router.dart';
+import 'package:receive/src/receive_router.dart';
 import 'package:swaps/swaps.dart'
     show LnReceiveSwap, Swap, SwapStatus, SwapType;
 import 'package:transactions/routes.dart';

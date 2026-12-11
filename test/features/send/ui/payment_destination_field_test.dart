@@ -97,7 +97,7 @@ void main() {
     final route = observer.pushed as MaterialPageRoute<void>;
     final scanner = route.builder(
       tester.element(find.byType(PaymentDestinationField)),
-    ) as FullScreenScannerPage;
+    ) as FullScreenScannerView;
     scanner.onScannedPaymentRequest(address);
     route.navigator?.pop();
     await tester.pumpAndSettle();
@@ -126,7 +126,7 @@ void main() {
     final route = observer.pushed as MaterialPageRoute<void>;
     final scanner = route.builder(
       tester.element(find.byType(PaymentDestinationField)),
-    ) as FullScreenScannerPage;
+    ) as FullScreenScannerView;
     scanner.onScannedPaymentRequest(uri);
     route.navigator?.pop();
     await tester.pumpAndSettle();
