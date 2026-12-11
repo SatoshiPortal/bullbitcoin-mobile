@@ -1,12 +1,18 @@
 import 'package:primitives/primitives.dart';
-import 'package:secrets/storage.dart' show WalletCatalogueStamp;
+import 'package:secrets/storage.dart'
+    show WalletCatalogueSignal, WalletCatalogueStamp;
 
 import '../domain/ports/wallet_catalog_port.dart';
+import '../domain/ports/wallet_revision_reader_port.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
 import '../domain/wallet_snapshot.dart';
 import '../domain/wallet_values.dart';
+import '../writer/freeze_authority.dart';
+import 'snapshot_types.dart';
+
+export 'snapshot_types.dart' show SnapshotLoadResult;
 
 /// Everything one revision of a wallet publishes, mapped once from the native
 /// handle and reused for every status that revision is later published with.
@@ -116,9 +122,6 @@ abstract interface class FencedSnapshotSource implements SnapshotSource {
   });
 }
 
-typedef SnapshotLoadResult =
-    Result<({MappedWalletSnapshot snapshot, bool exact}), SyncFailure>;
-
 bool sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp? b) =>
     a == null || b == null
     ? a == b
@@ -133,3 +136,211 @@ Future<Result<LoadedSnapshot, SyncFailure>> loadSnapshotFromSource(
 ) => bound != null && source is CatalogueSnapshotSource
     ? source.loadFrom(key, current, bound)
     : source.load(key, current);
+
+/// Evaluates frame freshness, loads candidates from [SnapshotSource], and
+/// installs fenced or direct [SnapshotPublication] values.
+final class SnapshotLoader {
+  final WalletRevisionReaderPort revisions;
+  final SnapshotSource _source;
+  final FreezePolicy _freezes;
+  final WalletCatalogueSignal? catalogueSignal;
+  final bool Function(WalletRevision)? admitSyncFrame;
+  final bool Function() isClosed;
+
+  SnapshotLoader(
+    this.revisions,
+    this._source,
+    this._freezes,
+    this.catalogueSignal,
+    this.admitSyncFrame,
+    this.isClosed,
+  );
+
+  SnapshotPolicy policy() =>
+      (snapshot: _freezes.snapshot, failure: _freezes.failure);
+
+  Future<void> publishFrame(SnapshotRebuildPass pass) async {
+    final slot = pass.slot;
+    final key = pass.key;
+    final cat = pass.catalogue;
+    final initial = pass.initial;
+    final epoch = slot.epoch;
+    final lifecycle = internalWalletRevisionLifecycle(initial.stamp);
+    final explicit = pass.active.any((r) => r.lifecycle == lifecycle);
+    final current = sameCatalogue(slot.snapshotCatalogue, cat)
+        ? slot.snapshot
+        : null;
+    final previous = slot.publication;
+    void complete(SnapshotLoadResult r, [WalletLifecycleToken? lc]) =>
+        slot.completeLoads(pass.active, r, lifecycle: lc);
+    bool nativeMatches(SnapshotPublication p, WalletRevision s, bool stale) =>
+        sameCatalogue(p.catalogue, cat) &&
+        p.native.revision == s &&
+        !slot.heldStale &&
+        p.native.stale == stale;
+    bool publicationPending(WalletRevision stamp, bool stale) {
+      if (isClosed() ||
+          slot.epoch != epoch ||
+          !sameCatalogue(catalogueSignal?.capture(), cat)) {
+        return false;
+      }
+      final pub = slot.publication;
+      return pub == null
+          ? pass.coldDemand
+          : !nativeMatches(pub, stamp, stale) ||
+                !sameSnapshotPolicy(pub.policy, policy());
+    }
+
+    final policyOnly =
+        !explicit &&
+        previous != null &&
+        nativeMatches(previous, initial.stamp, initial.syncFailed);
+    final source = _source;
+    SnapshotPublicationFence? fence;
+    final Result<LoadedSnapshot, SyncFailure> loaded;
+    if (policyOnly) {
+      if (slot.publicationWake != null ||
+          !publicationPending(initial.stamp, initial.syncFailed)) {
+        return complete(const Err(SyncNotFoundFailure()));
+      }
+      loaded = Ok((snapshot: previous.native, admitted: true));
+      fence = previous.fence;
+    } else if (source is FencedSnapshotSource) {
+      final mapped = await pass.watchPublicationAdmission(
+        pass,
+        source,
+        () => publicationPending(initial.stamp, initial.syncFailed),
+        (arm) =>
+            source.loadFenced(key, current, pass.bound, beforeAdmission: arm),
+      );
+      loaded = mapped.map((v) {
+        fence = v.fence;
+        return v.loaded;
+      });
+    } else {
+      loaded = await loadSnapshotFromSource(source, key, current, pass.bound);
+    }
+    if (!pass.currentCatalogue()) {
+      return complete(const Err(SyncClosedFailure()));
+    }
+
+    WalletRevisionState? witnessed;
+    var changed = false;
+    var retryPolicy = false;
+    SnapshotLoadResult install(
+      WalletRevisionState committed,
+      MappedWalletSnapshot candidate,
+      WalletSnapshot value,
+      SnapshotPolicy activePolicy,
+    ) {
+      witnessed = committed;
+      if (!pass.currentCatalogue()) return const Err(SyncClosedFailure());
+      if (slot.epoch != epoch ||
+          internalWalletRevisionLifecycle(committed.stamp) != lifecycle) {
+        return Err(slot.failure ?? const SyncNotFoundFailure());
+      }
+      if (committed.lifecycle != WalletLifecycle.active ||
+          committed.stamp != candidate.revision) {
+        return const Err(SyncBusyFailure());
+      }
+      if (!sameSnapshotPolicy(activePolicy, policy())) {
+        retryPolicy = true;
+        return const Err(SyncBusyFailure());
+      }
+      final installed = slot.installPublication(
+        cat,
+        candidate,
+        value,
+        activePolicy,
+        fence,
+        committed.syncFailed,
+      );
+      changed = installed.changed;
+      return Ok((snapshot: installed.snapshot, exact: true));
+    }
+
+    SnapshotLoadResult result;
+    if (loaded case Ok(value: (snapshot: final candidate, admitted: true))
+        when candidate.revision.key == key &&
+            internalWalletRevisionLifecycle(candidate.revision) == lifecycle) {
+      do {
+        retryPolicy = false;
+        final activePolicy = policy();
+        final value = SnapshotPublication.view(
+          candidate.data,
+          activePolicy,
+          slot.publication,
+        );
+        SnapshotLoadResult publish(WalletRevisionState s) =>
+            install(s, candidate, value, activePolicy);
+        final activeFence = fence;
+        if (activeFence == null) {
+          result = (await revisions.read(key)).fold(publish, Err.new);
+        } else if (source is FencedSnapshotSource) {
+          result = await pass.watchPublicationAdmission(
+            pass,
+            source,
+            () => publicationPending(candidate.revision, candidate.stale),
+            (arm) {
+              arm();
+              return activeFence(publish);
+            },
+          );
+        } else {
+          result = await activeFence(publish);
+        }
+      } while (retryPolicy && pass.currentCatalogue() && slot.epoch == epoch);
+    } else {
+      result = loaded.fold((_) => const Err(SyncBusyFailure()), Err.new);
+    }
+
+    if (result is Ok) {
+      final valid = pass.currentCatalogue() && slot.epoch == epoch;
+      if (valid && changed) slot.notify();
+      return complete(
+        valid ? result : Err(slot.failure ?? const SyncClosedFailure()),
+        lifecycle,
+      );
+    }
+    final settled = witnessed == null ? await revisions.read(key) : null;
+    if (!pass.currentCatalogue()) {
+      return complete(const Err(SyncClosedFailure()));
+    }
+    if (settled case Err(failure: SyncNotFoundFailure())) {
+      slot.clearWakeAndCold();
+    }
+    final committed =
+        witnessed ??
+        (settled is Ok<WalletRevisionState, SyncFailure>
+            ? settled.value
+            : null);
+    if (committed != null) {
+      if (slot.isLifecycleRetired(committed)) {
+        slot.invalidateWith(const SyncNotFoundFailure());
+      }
+      if (committed.lifecycle == WalletLifecycle.pendingWrite) {
+        slot.markStaleIfPublished();
+      } else if (committed.lifecycle == WalletLifecycle.active &&
+          committed.stamp != initial.stamp) {
+        slot.pendingRefresh = SnapshotFrameRefresh(cat);
+      }
+    }
+    if (slot.epoch != epoch) {
+      return complete(Err(slot.failure ?? const SyncNotFoundFailure()));
+    }
+    if (result case Err(:final failure)) {
+      if (failure is SyncNotFoundFailure) slot.cancelPublicationWake();
+      if (failure is! SyncBusyFailure) slot.clearCold();
+      if (failure is SyncBusyFailure &&
+          current != null &&
+          admitSyncFrame?.call(current.revision) == true) {
+        return complete(Ok((snapshot: current, exact: false)), lifecycle);
+      }
+      if (slot.snapshot == null && explicit) {
+        slot.failure = failure;
+        slot.notify();
+      }
+    }
+    complete(result, lifecycle);
+  }
+}

@@ -15,7 +15,7 @@ import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
 import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/writer/native_write_session.dart';
-import 'package:sync/src/writer/sync/bitcoin_sync_pass.dart';
+import 'package:sync/src/writer/sync/prepared_bitcoin_sync.dart';
 import 'package:sync/src/writer/sync/prepared_sync_pass.dart';
 import 'package:sync/src/writer/sync/sync_pass.dart';
 import 'package:sync/src/writer/writer_session.dart';

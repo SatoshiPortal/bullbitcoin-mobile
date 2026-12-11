@@ -34,6 +34,7 @@ import '../datasources/bdk_electrum_datasource.dart';
 import '../datasources/native_store_errors.dart';
 import 'bitcoin_sync_pass.dart';
 import 'liquid_sync_pass.dart';
+import 'prepared_bitcoin_sync.dart';
 import 'sync_pass.dart';
 import 'payment_observation.dart';
 import 'prepared_sync_pass.dart';

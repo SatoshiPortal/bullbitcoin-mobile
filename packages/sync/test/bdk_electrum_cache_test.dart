@@ -1,5 +1,6 @@
 import 'package:sync/src/writer/datasources/bdk_electrum_datasource.dart';
-import 'package:sync/src/writer/sync/bitcoin_sync_pass.dart';
+import 'package:sync/src/writer/sync/bitcoin_cache_prefill.dart';
+import 'package:sync/src/writer/sync/prepared_bitcoin_sync.dart';
 import 'package:sync/src/writer/sync/sync_pass.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/writer/native_wallet_writer_repository.dart';
