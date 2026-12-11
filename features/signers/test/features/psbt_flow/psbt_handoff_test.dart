@@ -1,6 +1,6 @@
 import 'package:signers/routes.dart';
 import 'package:bull_ui/testing.dart';
-import 'package:signers/src/psbt_flow/show_psbt/show_psbt_screen.dart';
+import 'package:signers/src/psbt_flow/show_psbt/show_psbt_view.dart';
 import 'package:signers/signers.dart';
 import 'package:get_it/get_it.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -57,7 +57,7 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
         if (confirm) {
-          final context = tester.element(find.byType(ShowPsbtScreen));
+          final context = tester.element(find.byType(ShowPsbtView));
           await tester.tap(
             find.text(SignersLocalizations.of(context).psbtFlowDone),
           );

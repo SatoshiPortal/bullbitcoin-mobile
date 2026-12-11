@@ -12,12 +12,12 @@ import 'package:signers/src/bitbox/domain/errors/bitbox_failure.dart';
 import 'package:signers/src/bitbox_flow/bitbox_action.dart';
 import 'package:signers/src/bitbox/domain/repositories/bitbox_device_repository.dart';
 import 'package:signers/src/bitbox_flow/presentation/cubit/bitbox_operation_cubit.dart';
-import 'package:signers/src/bitbox_flow/ui/screens/bitbox_action_screen.dart';
+import 'package:signers/src/bitbox_flow/bitbox_action_view.dart';
 import 'package:signers/src/ledger/domain/entities/ledger_device_entity.dart';
 import 'package:signers/src/ledger_flow/ledger_action.dart';
 import 'package:signers/src/ledger/domain/repositories/ledger_device_repository.dart';
 import 'package:signers/src/ledger_flow/presentation/cubit/ledger_operation_cubit.dart';
-import 'package:signers/src/ledger_flow/ui/screens/ledger_action_screen.dart';
+import 'package:signers/src/ledger_flow/ledger_action_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,12 +156,8 @@ void main() {
           await tester.tap(find.text('Open'));
           await tester.pumpAndSettle();
           final screen = ledger
-              ? tester.widget<LedgerActionScreen>(
-                  find.byType(LedgerActionScreen),
-                )
-              : tester.widget<BitBoxActionScreen>(
-                  find.byType(BitBoxActionScreen),
-                );
+              ? tester.widget<LedgerActionView>(find.byType(LedgerActionView))
+              : tester.widget<BitBoxActionView>(find.byType(BitBoxActionView));
           final (
             network,
             psbt,
@@ -170,7 +166,7 @@ void main() {
             script,
             device,
           ) = switch (screen) {
-            LedgerActionScreen(:final parameters) => (
+            LedgerActionView(:final parameters) => (
               parameters.network,
               parameters.psbt,
               parameters.address,
@@ -178,7 +174,7 @@ void main() {
               parameters.scriptType,
               parameters.requestedDeviceType,
             ),
-            BitBoxActionScreen(:final parameters) => (
+            BitBoxActionView(:final parameters) => (
               parameters.network,
               parameters.psbt,
               parameters.address,
@@ -195,14 +191,14 @@ void main() {
           expect(path, needsPath ? account.derivationPath : null);
           expect(script, needsPath ? ScriptType.bip84 : null);
           expect(device, requestedDevice);
-          if (screen case LedgerActionScreen(:final action)) {
+          if (screen case LedgerActionView(:final action)) {
             expect(action, switch (operation) {
               'sign' => const LedgerAction.signTransaction(),
               'verify' => const LedgerAction.verifyAddress(),
               _ => const LedgerAction.importWallet(),
             });
           }
-          if (screen case BitBoxActionScreen(:final action)) {
+          if (screen case BitBoxActionView(:final action)) {
             expect(action, switch (operation) {
               'sign' => const BitBoxAction.signTransaction(),
               'verify' => const BitBoxAction.verifyAddress(),

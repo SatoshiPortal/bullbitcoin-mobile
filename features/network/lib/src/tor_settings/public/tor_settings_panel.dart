@@ -1,4 +1,4 @@
-import '../ui/widgets/tor_proxy_widget.dart';
+import '../widgets/tor_proxy_widget.dart';
 
 import 'package:material_ui/material_ui.dart';
 

@@ -225,7 +225,7 @@ void main() {
     await semanticMove(tester, QuickAction.support, l10n.moveToMore);
     await tester.pumpAndSettle();
     expect(homeValue(storage.value), '["history","transfer"]');
-    expect(find.byType(QuickActionsCustomizationScreen), findsOneWidget);
+    expect(find.byType(QuickActionsCustomizationView), findsOneWidget);
   });
   testWidgets('four cells stay on one line at 360 pixels with large text', (
     tester,

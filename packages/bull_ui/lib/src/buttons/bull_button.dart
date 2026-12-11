@@ -310,8 +310,14 @@ class BullButton extends StatelessWidget {
         // No tooltip for icon-only buttons (empty label → an empty bubble is
         // worse than none) or when there's no overlay to host one.
         if (overlay == null || label.isEmpty) return accessibleButton;
+        // The bubble repeats the label that is already on screen, so it stays
+        // out of the semantics tree: a reader would otherwise announce the
+        // same words twice (label then tooltip). The visible text still names
+        // the button, and the bubble still helps a pointer user when the label
+        // is ellipsized.
         return Tooltip(
           message: label,
+          excludeFromSemantics: true,
           waitDuration: const Duration(milliseconds: 500),
           child: accessibleButton,
         );

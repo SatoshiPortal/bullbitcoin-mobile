@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import 'electrum_settings/ui/electrum_settings_router.dart';
+import 'electrum_settings/electrum_settings_router.dart';
 import 'mempool_settings/router.dart';
-import 'tor_settings/ui/tor_settings_router.dart';
+import 'tor_settings/tor_settings_router.dart';
 
 const serviceStatusRouteName = 'serviceStatus';
 

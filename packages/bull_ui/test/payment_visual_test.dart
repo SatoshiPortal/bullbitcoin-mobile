@@ -83,4 +83,42 @@ void main() {
     expect(pixel(d, 0, 300), 0x000000, reason: 'left of the frame');
     expect(pixel(d, 335, 300), 0x000000, reason: 'right of the frame');
   });
+
+  for (final tilt in [.37, -.37]) {
+    testWidgets('liquid fills both bottom corners of the gauge at tilt $tilt', (
+      tester,
+    ) async {
+      final recorder = ui.PictureRecorder();
+      PaymentScenes().paint(
+        ui.Canvas(recorder),
+        const ui.Size(336, 696),
+        network: BullPaymentNetwork.liquid,
+        phase: BullPaymentPhase.success,
+        elapsed: 3,
+        time: 1,
+        roll: tilt,
+        springRoll: tilt,
+        palette: PaymentAnimationPalette.standard,
+      );
+      final picture = recorder.endRecording();
+      final d = (await tester.runAsync(() async {
+        final image = await picture.toImage(336, 696);
+        return image.toByteData();
+      }))!;
+      // The gauge spans x 160..290, y 190..450; the grid stays under 0x30.
+      int brightest(int x0, int x1) {
+        var best = 0;
+        for (var y = 425; y <= 445; y++) {
+          for (var x = x0; x <= x1; x++) {
+            final i = (y * 336 + x) * 4;
+            if (d.getUint8(i) > best) best = d.getUint8(i);
+          }
+        }
+        return best;
+      }
+
+      expect(brightest(165, 185), greaterThan(0x60), reason: 'bottom left');
+      expect(brightest(265, 285), greaterThan(0x60), reason: 'bottom right');
+    });
+  }
 }

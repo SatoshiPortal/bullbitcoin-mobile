@@ -709,7 +709,6 @@
   "sellPriceWillRefreshIn": "价格上涨 ",
   "sellArsBalance": "ARS 平衡",
   "sellPayFromWallet": "付款钱包",
-  "sellBitcoinAmount": "数额",
   "sellBalanceWillBeCredited": "你的账户余额将在交易收到1份链条确认书后入账.",
   "copyDialogButton": "页: 1",
   "payQrCode": "QR 法典",
@@ -947,5 +946,8 @@
   "recipientsValidationDebitCard": "借记卡号为 16 位数字",
   "recipientsErrorFieldRefused": "交易平台未接受此值",
   "recipientsErrorCheckFields": "部分信息未被接受，请检查上方标出的字段。",
-  "recipientsErrorFieldsRefused": "部分信息未被接受：{fields}"
+  "recipientsErrorFieldsRefused": "部分信息未被接受：{fields}",
+  "exchangeAmountSwitchUnit": "以 {unit} 输入金额",
+  "sellFromExternalWallet": "{network}（其他钱包）",
+  "sellMaxUnavailable": "无法计算此钱包的最大金额，请手动输入金额。"
 }

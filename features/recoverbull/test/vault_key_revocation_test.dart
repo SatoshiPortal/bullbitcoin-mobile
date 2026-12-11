@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bull_recoverbull/bull_recoverbull.dart' show RecoverBullFeature;
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
-import 'package:bull_recoverbull/src/ui/screens/view_vault_key_page.dart';
+import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/services.dart';
@@ -104,7 +104,7 @@ void main() {
   /// Mounts the page, waits for its confirmed protection and reveals the key.
   Future<void> reveal(WidgetTester tester) async {
     await tester.pumpWidget(
-      _app(ViewVaultKeyPage(vaultKey: key, copiedMessage: 'Copied')),
+      _app(ViewVaultKeyView(vaultKey: key, copiedMessage: 'Copied')),
     );
     await tester.pump();
     expect(protected, isTrue, reason: 'the screen must be protected first');

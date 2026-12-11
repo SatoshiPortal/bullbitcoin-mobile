@@ -678,7 +678,6 @@
   "sellReplaceByFeeActivated": "Replace-by-fee გააქტიურებულია",
   "sellSelectCoinsManually": "მონეტების ხელით არჩევა",
   "sellDone": "დასრულდა",
-  "sellBitcoinAmount": "Bitcoin-ის თანხა",
   "sellCopyInvoice": "ინვოისის კოპირება",
   "sellShowQrCode": "QR კოდის ჩვენება",
   "sellQrCode": "QR კოდი",
@@ -895,5 +894,8 @@
   "recipientsValidationDebitCard": "სადებეტო ბარათის ნომერი შედგება 16 ციფრისგან",
   "recipientsErrorFieldRefused": "ბირჟამ ეს მნიშვნელობა არ მიიღო",
   "recipientsErrorCheckFields": "ზოგიერთი მონაცემი არ იქნა მიღებული. შეამოწმეთ ზემოთ მონიშნული ველები.",
-  "recipientsErrorFieldsRefused": "ზოგიერთი მონაცემი არ იქნა მიღებული: {fields}"
+  "recipientsErrorFieldsRefused": "ზოგიერთი მონაცემი არ იქნა მიღებული: {fields}",
+  "exchangeAmountSwitchUnit": "შეიყვანეთ თანხა {unit}-ში",
+  "sellFromExternalWallet": "{network} (სხვა საფულე)",
+  "sellMaxUnavailable": "ამ საფულის მაქსიმუმის გამოთვლა ვერ მოხერხდა. შეიყვანეთ თანხა."
 }

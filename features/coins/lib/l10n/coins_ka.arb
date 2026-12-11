@@ -259,5 +259,6 @@
   "addressLabel": "მისამართი: ",
   "typeLabel": "ტიპი: ",
   "closeDialogButton": "დახურვა",
-  "cancel": "გაუქმება"
+  "cancel": "გაუქმება",
+  "coinsSelectCoins": "მონეტების არჩევა"
 }

@@ -16,8 +16,8 @@ import 'domain/usecases/watch_wallet_transaction_by_address_usecase.dart';
 import 'domain/usecases/watch_wallet_transaction_by_tx_id_usecase.dart';
 import 'presentation/blocs/transactions_cubit.dart';
 import 'transactions_locator.dart';
-import 'ui/transaction_ui_actions.dart';
-import 'ui/transactions_router.dart';
+import 'transaction_ui_actions.dart';
+import 'transactions_router.dart';
 
 final class TransactionsFeature {
   final List<RouteBase> routes;

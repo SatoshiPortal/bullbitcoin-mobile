@@ -1,17 +1,17 @@
 import 'domain/usecases/background_preferences_usecase.dart';
 import 'presentation/bloc/background_preferences_cubit.dart';
 import 'background_setup.dart';
-import 'ui/settings_item.dart';
-import 'ui/settings_route.dart';
+import 'settings_item.dart';
+import 'settings_route.dart';
 import 'data/payjoin_disclaimer_repository_impl.dart';
-import 'ui/widgets/error_reporting_switch.dart';
-import 'ui/widgets/settings_failure_listener.dart';
-import 'ui/widgets/statistics_consent_switch.dart';
-import 'ui/screens/app_settings/app_settings_screen.dart';
-import 'ui/screens/app_settings/permissions_screen.dart';
-import 'ui/screens/bitcoin/payjoin_advanced_settings_screen.dart';
-import 'ui/screens/bitcoin/wallet_settings_screen.dart';
-import 'ui/screens/bitcoin/payjoin_settings_screen.dart';
+import 'widgets/error_reporting_switch.dart';
+import 'widgets/settings_failure_listener.dart';
+import 'widgets/statistics_consent_switch.dart';
+import 'views/app_settings/app_settings_view.dart';
+import 'views/app_settings/permissions_view.dart';
+import 'views/bitcoin/payjoin_advanced_settings_view.dart';
+import 'views/bitcoin/wallet_settings_view.dart';
+import 'views/bitcoin/payjoin_settings_view.dart';
 import 'domain/usecases/sync_exchange_currency_usecase.dart';
 import 'domain/usecases/load_settings_usecase.dart';
 import 'domain/usecases/set_theme_mode_usecase.dart';
@@ -54,7 +54,7 @@ import 'package:settings/src/domain/usecases/set_payjoin_enabled_usecase.dart';
 import 'package:settings/src/domain/usecases/watch_payjoin_policy_usecase.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 
-part 'ui/amount_preferences_binder.dart';
+part 'amount_preferences_binder.dart';
 
 /// Public settings contract consumed by other features.
 class Settings {
@@ -290,17 +290,17 @@ class Settings {
     GoRoute(
       name: SettingsRoute.walletSettings.name,
       path: SettingsRoute.walletSettings.path,
-      builder: (_, _) => const WalletSettingsScreen(),
+      builder: (_, _) => const WalletSettingsView(),
     ),
     GoRoute(
       name: SettingsRoute.payjoinSettings.name,
       path: SettingsRoute.payjoinSettings.path,
-      builder: (_, _) => const PayjoinSettingsScreen(),
+      builder: (_, _) => const PayjoinSettingsView(),
     ),
     GoRoute(
       name: SettingsRoute.payjoinAdvancedSettings.name,
       path: SettingsRoute.payjoinAdvancedSettings.path,
-      builder: (_, _) => const PayjoinAdvancedSettingsScreen(),
+      builder: (_, _) => const PayjoinAdvancedSettingsView(),
     ),
   ];
 
@@ -310,7 +310,7 @@ class Settings {
   }) => GoRoute(
     name: SettingsRoute.appSettings.name,
     path: SettingsRoute.appSettings.path,
-    builder: (_, _) => const AppSettingsScreen(),
+    builder: (_, _) => const AppSettingsView(),
     routes: [
       ...routes,
       GoRoute(
@@ -320,7 +320,7 @@ class Settings {
           create: (_) =>
               BackgroundPreferencesCubit(settings()._backgroundPreferences)
                 ..load(),
-          child: PermissionsScreen(
+          child: PermissionsView(
             backgroundTasksAvailable: backgroundSyncAvailable,
             consents: const [
               StatisticsConsentSwitch(

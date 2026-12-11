@@ -264,5 +264,6 @@
       }
     }
   },
-  "coinsSweep": "Tout transférer"
+  "coinsSweep": "Tout transférer",
+  "coinsSelectCoins": "Sélectionner les pièces"
 }

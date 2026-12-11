@@ -3,4 +3,4 @@ library;
 
 export 'src/domain/bip85_failure.dart';
 export 'src/domain/manage_bip85_usecase.dart';
-export 'src/ui/bip85_derivation_widget.dart';
+export 'src/bip85_derivation_widget.dart';

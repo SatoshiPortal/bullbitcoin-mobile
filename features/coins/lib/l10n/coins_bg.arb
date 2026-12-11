@@ -291,5 +291,6 @@
       }
     }
   },
-  "cancel": "Отказ"
+  "cancel": "Отказ",
+  "coinsSelectCoins": "Изберете монети"
 }

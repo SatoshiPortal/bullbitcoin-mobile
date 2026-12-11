@@ -1,6 +1,6 @@
 import 'package:access/access.dart';
-import 'package:backups/src/ui/screens/show_mnemonic_screen.dart';
-import 'package:backups/src/ui/screens/verify_mnemonic_screen.dart';
+import 'package:backups/src/views/show_mnemonic_view.dart';
+import 'package:backups/src/views/verify_mnemonic_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum TestPhysicalBackupFlow { backup, verify }
@@ -35,12 +35,12 @@ class TestPhysicalBackupFlowNavigator extends StatelessWidget {
         onGenerateRoute: (settings) {
           return MaterialPageRoute(
             builder: (context) => switch (flow) {
-              TestPhysicalBackupFlow.backup => ShowMnemonicScreen(
+              TestPhysicalBackupFlow.backup => ShowMnemonicView(
                 access: access,
                 onTestSucceeded: onTestSucceeded,
                 successImage: successImage,
               ),
-              TestPhysicalBackupFlow.verify => VerifyMnemonicScreen(
+              TestPhysicalBackupFlow.verify => VerifyMnemonicView(
                 onTestSucceeded: onTestSucceeded,
                 successImage: successImage,
               ),

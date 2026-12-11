@@ -38,7 +38,7 @@ import 'package:go_router/go_router.dart';
 import 'package:secrets/secrets.dart';
 import 'package:swaps/order_swaps.dart';
 
-import 'ui/receive_router.dart';
+import 'receive_router.dart';
 
 final class ReceiveFeature {
   final ShellRoute route;

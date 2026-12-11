@@ -4,7 +4,7 @@ import 'package:legacy_storage/coordination.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:startup/generated/l10n/startup_localizations.dart';
 import 'package:startup/startup.dart';
-import 'package:startup/src/ui/screens/setup_progress_screen.dart';
+import 'package:startup/src/views/setup_progress_view.dart';
 
 void main() {
   test('migration completes only when an owner starts or is skipped', () {
@@ -91,7 +91,7 @@ void main() {
 
   testWidgets('renders an empty setup scene', (tester) async {
     final controller = StartupProgressController(mount: (_) {});
-    await tester.pumpWidget(StartupProgressScreen(controller: controller));
+    await tester.pumpWidget(StartupProgressView(controller: controller));
     await tester.pump(const Duration(seconds: 1));
     final transition = tester.widget<BullPaymentTransition>(
       find.byType(BullPaymentTransition),
@@ -216,7 +216,7 @@ void main() {
       final controller = StartupProgressController(mount: (_) {});
       controller.observe(StorageCutoverStarted(['secrets'], false));
       controller.observe(const StorageCutoverOwnerStarted('secrets'));
-      await tester.pumpWidget(StartupProgressScreen(controller: controller));
+      await tester.pumpWidget(StartupProgressView(controller: controller));
       await tester.pump();
       controller.close();
       await tester.pump();
@@ -230,7 +230,7 @@ void main() {
     controller.observe(StorageCutoverStarted(['secrets'], false));
     controller.observe(const StorageCutoverOwnerStarted('secrets'));
     controller.observe(const StorageCutoverFailed(ownerId: 'secrets'));
-    await tester.pumpWidget(StartupProgressScreen(controller: controller));
+    await tester.pumpWidget(StartupProgressView(controller: controller));
     await tester.pump();
     final transition = tester.widget<BullPaymentTransition>(
       find.byType(BullPaymentTransition),
@@ -253,7 +253,7 @@ void main() {
       const StorageCutoverOwnerAdmitted('b', OwnerOrigin.fresh),
     );
     controller.observe(const StorageCutoverOwnerStarted('c'));
-    await tester.pumpWidget(StartupProgressScreen(controller: controller));
+    await tester.pumpWidget(StartupProgressView(controller: controller));
     await tester.pump();
     expect(
       tester
@@ -334,7 +334,7 @@ void main() {
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
-        child: StartupProgressScreen(controller: controller),
+        child: StartupProgressView(controller: controller),
       ),
     );
     final semantics = tester.ensureSemantics();

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:btc_map/src/domain/entities/geo_point.dart';
 import 'package:btc_map/src/domain/entities/merchant.dart';
-import 'package:btc_map/src/ui/bull_map_view.dart';
+import 'package:btc_map/src/views/bull_map_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/foundation.dart' show Factory;

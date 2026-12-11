@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mempool/mempool.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
-import 'package:network/src/electrum_settings/ui/screens/electrum_settings_screen.dart';
-import 'package:network/src/mempool_settings/ui/mempool_settings_screen.dart';
+import 'package:network/src/electrum_settings/electrum_settings_view.dart';
+import 'package:network/src/mempool_settings/mempool_settings_view.dart';
 import 'package:primitives/primitives.dart';
 
 import 'fixtures.dart';
@@ -133,7 +133,7 @@ void main() {
     router.goNamed('electrumSettings');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(ElectrumSettingsScreen), findsOneWidget);
+    expect(find.byType(ElectrumSettingsView), findsOneWidget);
     verify(
       () => electrumServers.watchChecks(
         network: ElectrumServerNetwork.bitcoinTestnet,
@@ -143,7 +143,7 @@ void main() {
     router.goNamed('mempoolSettings');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(MempoolSettingsScreen), findsOneWidget);
+    expect(find.byType(MempoolSettingsView), findsOneWidget);
     verify(() => mempoolServers.fetch(network: BitcoinNetwork.testnet))
         .called(1);
   });

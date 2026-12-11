@@ -106,17 +106,30 @@ void main() {
     );
 
     final done = find.byType(BullButton);
+    final doneLabel = find.bySemanticsLabel('Done');
+    expect(
+      tester.getSemantics(doneLabel),
+      matchesSemantics(
+        label: 'Done',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+      ),
+    );
+
     final secondTarget = find.byKey(
       ValueKey(second.outpoint),
       skipOffstage: false,
     );
     await tester.ensureVisible(secondTarget);
     await tester.pumpAndSettle();
-    final secondCoin = find.bySemanticsLabel(RegExp(', second address\$'));
+    const secondLabel = '3,000 sats, second address';
+    final secondCoin = find.bySemanticsLabel(secondLabel);
     expect(tester.widget<BullButton>(done).disabled, isTrue);
     expect(
       tester.getSemantics(secondCoin),
       matchesSemantics(
+        label: secondLabel,
         isButton: true,
         hasCheckedState: true,
         hasTapAction: true,
@@ -129,6 +142,7 @@ void main() {
     expect(
       tester.getSemantics(secondCoin),
       matchesSemantics(
+        label: secondLabel,
         isButton: true,
         hasCheckedState: true,
         isChecked: true,
@@ -140,7 +154,7 @@ void main() {
 
     refresh(() => available = [second]);
     await tester.pump();
-    expect(find.bySemanticsLabel(RegExp(', first address\$')), findsNothing);
+    expect(find.bySemanticsLabel('2,000 sats, first address'), findsNothing);
     expect(tester.widget<BullButton>(done).disabled, isTrue);
     semantics.dispose();
   });

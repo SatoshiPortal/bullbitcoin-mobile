@@ -1,6 +1,6 @@
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bitcoin_price/src/presentation/cubit/price_chart_cubit.dart';
-import 'package:bitcoin_price/src/ui/price_history_screen.dart';
+import 'package:bitcoin_price/src/price_history_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
@@ -66,7 +66,7 @@ final class BitcoinPriceFeature {
       path: 'price-history',
       builder: (context, state) => BlocProvider(
         create: (_) => _createChart()..loadPriceHistory(),
-        child: PriceHistoryScreen(onBack: () => context.pop()),
+        child: PriceHistoryView(onBack: () => context.pop()),
       ),
     ),
   ];

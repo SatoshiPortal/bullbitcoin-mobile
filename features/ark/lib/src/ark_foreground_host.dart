@@ -5,7 +5,7 @@ import 'package:ark/ark.dart' show ArkSnapshot;
 
 import 'ark_app_services.dart';
 import 'ark_foreground_runtime.dart';
-import 'ui/ark_payment_scanner.dart';
+import 'ark_payment_scanner.dart';
 
 import 'package:secrets/secrets.dart';
 import 'package:bull_ark/ark_setup.dart' show ArkPreferencesRepository;
@@ -401,7 +401,7 @@ final class ArkForegroundHost {
     for (final path in arkHostPaths)
       GoRoute(
         path: path,
-        builder: (_, state) => _ArkHostPage(
+        builder: (_, state) => _ArkHostView(
           key: state.pageKey,
           host: this,
           path: path,
@@ -411,11 +411,11 @@ final class ArkForegroundHost {
   ];
 }
 
-class _ArkHostPage extends StatefulWidget {
+class _ArkHostView extends StatefulWidget {
   final ArkForegroundHost host;
   final String path;
   final GoRouterState state;
-  const _ArkHostPage({
+  const _ArkHostView({
     super.key,
     required this.host,
     required this.path,
@@ -423,10 +423,10 @@ class _ArkHostPage extends StatefulWidget {
   });
 
   @override
-  State<_ArkHostPage> createState() => _ArkHostPageState();
+  State<_ArkHostView> createState() => _ArkHostViewState();
 }
 
-class _ArkHostPageState extends State<_ArkHostPage> {
+class _ArkHostViewState extends State<_ArkHostView> {
   late final Future<Result<ArkForegroundRuntime, ArkFailure>> _runtime = widget
       .host
       .current();

@@ -44,7 +44,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<TransferBloc>.value(
           value: bloc,
-          child: const SwapPage(),
+          child: const SwapView(),
         ),
       ),
     );
@@ -123,7 +123,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<TransferBloc>.value(
           value: bloc,
-          child: const SwapPage(),
+          child: const SwapView(),
         ),
       ),
     );

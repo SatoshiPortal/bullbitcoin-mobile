@@ -17,4 +17,4 @@ export 'domain/entities/merchant.dart'
         MerchantVerification,
         MerchantsInCategory;
 export 'domain/entities/merchant_listing.dart' show MerchantListing;
-export 'ui/bull_map_view.dart' show BullMapController, BullMapView;
+export 'views/bull_map_view.dart' show BullMapController, BullMapView;

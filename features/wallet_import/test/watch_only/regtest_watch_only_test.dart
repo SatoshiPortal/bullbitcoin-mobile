@@ -78,6 +78,34 @@ void main() {
     expect((hardware as Err).failure, isA<InvalidWatchOnlyInputFailure>());
   });
 
+  test('origin-prefixed BIP84 tpub is accepted on regtest as a software descriptor', () async {
+    final tpub = changeVersionBytes(vpub, Slip132Format.tpub);
+    final originTpub = '[73c5da0a/84h/1h/0h]$tpub';
+    final result = await parse.execute(
+      originTpub,
+      environment: NetworkEnv.regtest,
+    );
+    final entity =
+        (result as Ok<WatchOnlyWalletEntity, ImportWatchOnlyFailure>).value;
+    expect(entity, isA<WatchOnlyDescriptorEntity>());
+    final descriptorEntity = entity as WatchOnlyDescriptorEntity;
+    expect(descriptorEntity.network, BitcoinNetwork.regtest);
+    expect(descriptorEntity.scriptType, ScriptType.bip84);
+    expect(descriptorEntity.signer, SignerEntity.none);
+    expect(descriptorEntity.signerDevice, isNull);
+    expect(
+      descriptorEntity.descriptor.external,
+      'wpkh([73c5da0a/84h/1h/0h]$tpub/0/*)',
+    );
+    expect(
+      () => bdk.Descriptor(
+        descriptor: descriptorEntity.descriptor.external,
+        networkKind: bdk.NetworkKind.test,
+      ),
+      returnsNormally,
+    );
+  });
+
   test(
     'plain tpub captures the explicit BIP84 context without changing its key',
     () async {

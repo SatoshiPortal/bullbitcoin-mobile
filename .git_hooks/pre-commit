@@ -14,7 +14,7 @@ has_coins_ui=false
 format_paths=()
 while IFS= read -r -d '' path; do
   case "$path" in
-    features/coins/lib/src/ui/*) has_coins_ui=true ;;
+    features/coins/lib/src/coins_route_view.dart|features/coins/lib/src/coins_router.dart|features/coins/lib/src/widgets/*) has_coins_ui=true ;;
   esac
   [[ "$path" == *.dart ]] || continue
   has_dart=true
@@ -109,9 +109,14 @@ fi
 # (Until a first-party analyzer rule lands, this grep is the enforcement.)
 # Only relevant when files under the coins UI are staged.
 if $has_coins_ui; then
-  if grep -rEl "package:(flutter/(material|cupertino|widgets)|material_ui/material_ui|cupertino_ui/cupertino_ui)\.dart" "$REPO_ROOT/features/coins/lib/src/ui" >/dev/null 2>&1; then
-    echo "features/coins/lib/src/ui must import only package:bull_ui/bull_ui.dart, not Flutter or standalone Material/Cupertino UI:"
-    grep -rEl "package:(flutter/(material|cupertino|widgets)|material_ui/material_ui|cupertino_ui/cupertino_ui)\.dart" "$REPO_ROOT/features/coins/lib/src/ui"
+  coins_ui_targets=(
+    "$REPO_ROOT/features/coins/lib/src/coins_route_view.dart"
+    "$REPO_ROOT/features/coins/lib/src/coins_router.dart"
+    "$REPO_ROOT/features/coins/lib/src/widgets"
+  )
+  if grep -rEl "package:(flutter/(material|cupertino|widgets)|material_ui/material_ui|cupertino_ui/cupertino_ui)\.dart" "${coins_ui_targets[@]}" >/dev/null 2>&1; then
+    echo "features/coins UI must import only package:bull_ui/bull_ui.dart, not Flutter or standalone Material/Cupertino UI:"
+    grep -rEl "package:(flutter/(material|cupertino|widgets)|material_ui/material_ui|cupertino_ui/cupertino_ui)\.dart" "${coins_ui_targets[@]}"
     exit 1
   fi
 fi

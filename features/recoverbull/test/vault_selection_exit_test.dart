@@ -16,9 +16,9 @@ import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart'
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
-import 'package:bull_recoverbull/src/ui/pages/vault_provider_selection_page.dart';
-import 'package:bull_recoverbull/src/ui/pages/vault_selected_page.dart';
-import 'package:bull_recoverbull/src/ui/recoverbull_flow_navigator.dart';
+import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
+import 'package:bull_recoverbull/src/views/vault_selected_view.dart';
+import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:file_system/file_system.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +87,7 @@ void main() {
               builder: (_, _) => RecoverBullFlowHost(
                 flow: flow,
                 presentation: presentation,
-                page: const VaultProviderSelectionPage(),
+                page: const VaultProviderSelectionView(),
                 copiedMessage: 'Copied',
                 onTestVault: () {},
                 onFinished: () {},
@@ -112,7 +112,7 @@ void main() {
           expect(files.picks, 1);
           expect(cubit.state.failure, isNull);
           expect(cubit.state.vault, same(previous));
-          expect(find.byType(VaultSelectedPage), findsNothing);
+          expect(find.byType(VaultSelectedView), findsNothing);
           expect(find.text('Custom location'), findsOneWidget);
           return;
         }
@@ -148,7 +148,7 @@ void main() {
           expect(drive.reads, 1);
           expect(drive.readId, 'a');
           expect(cubit.state.vault, same(drive.vault));
-          expect(find.byType(VaultSelectedPage), findsOneWidget);
+          expect(find.byType(VaultSelectedView), findsOneWidget);
         }
       });
     }

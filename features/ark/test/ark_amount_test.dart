@@ -1,4 +1,4 @@
-import 'package:bull_ark/src/ui/ark_amount.dart';
+import 'package:bull_ark/src/ark_amount.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

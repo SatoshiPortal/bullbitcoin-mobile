@@ -718,7 +718,6 @@
   "sellPriceWillRefreshIn": "Il prezzo si aggiorna in ",
   "sellArsBalance": "ARS Balance",
   "sellPayFromWallet": "Paga dal portafoglio",
-  "sellBitcoinAmount": "Importo in Bitcoin",
   "sellBalanceWillBeCredited": "Il saldo del tuo conto verrà accreditato dopo che la tua transazione riceve 1 conferma in contanti.",
   "copyDialogButton": "Copia",
   "payQrCode": "Codice QR QR",
@@ -972,5 +971,8 @@
   "recipientsValidationDebitCard": "Il numero di una carta di debito ha 16 cifre",
   "recipientsErrorFieldRefused": "L'exchange non ha accettato questo valore",
   "recipientsErrorCheckFields": "Alcuni dati non sono stati accettati. Controlla i campi evidenziati sopra.",
-  "recipientsErrorFieldsRefused": "Alcuni dati non sono stati accettati: {fields}"
+  "recipientsErrorFieldsRefused": "Alcuni dati non sono stati accettati: {fields}",
+  "exchangeAmountSwitchUnit": "Inserisci l'importo in {unit}",
+  "sellFromExternalWallet": "{network} (altro wallet)",
+  "sellMaxUnavailable": "Impossibile calcolare il massimo di questo wallet. Inserisci un importo."
 }

@@ -1,0 +1,249 @@
+import 'dart:async';
+
+import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'transaction_filter_chip.dart';
+
+enum TransactionHistoryDirection { incoming, outgoing, transfer, exchange }
+
+typedef TransactionHistoryRowBuilder = TransactionHistoryRowData Function(
+  BuildContext context,
+);
+
+/// Resolved labels and presentation for a row. The amount and notes are slots
+/// so the app can retain its amount preferences and label rendering.
+class TransactionHistoryRowData {
+  final Key key;
+  final TransactionHistoryDirection direction;
+  final bool isOngoing;
+  final Color networkColor;
+  final String networkLabel;
+  final Widget amount;
+  final List<Widget> labels;
+  final TransactionHistoryStatusData status;
+  final VoidCallback onTap;
+
+  const TransactionHistoryRowData({
+    required this.key,
+    required this.direction,
+    required this.networkColor,
+    required this.networkLabel,
+    required this.amount,
+    required this.status,
+    required this.onTap,
+    this.labels = const [],
+    this.isOngoing = false,
+  });
+}
+
+class TransactionHistoryStatusData {
+  final String label;
+  final IconData? icon;
+  final bool mutedIcon;
+
+  /// Localized state when the visible label only gives the time.
+  final String? stateLabel;
+
+  const TransactionHistoryStatusData(
+    this.label, {
+    this.icon,
+    this.mutedIcon = false,
+    this.stateLabel,
+  });
+}
+
+class TransactionHistoryFilterData {
+  final String title;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const TransactionHistoryFilterData({
+    required this.title,
+    required this.isSelected,
+    required this.onTap,
+  });
+}
+
+class TransactionHistoryRow extends StatelessWidget {
+  final TransactionHistoryRowData data;
+
+  const TransactionHistoryRow(this.data, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final status = BullTransactionStatusRow(
+      label: data.status.label,
+      icon: data.status.icon,
+      iconColor: data.status.mutedIcon ? context.bull.textMuted : null,
+    );
+    final stateLabel = data.status.stateLabel;
+    final row = BullTransactionListItem(
+      BullTransactionListItemData(
+        icon: switch (data.direction) {
+          TransactionHistoryDirection.incoming => Icons.arrow_downward,
+          TransactionHistoryDirection.outgoing => Icons.arrow_upward,
+          TransactionHistoryDirection.transfer => Icons.swap_vert_rounded,
+          TransactionHistoryDirection.exchange => Icons.payments,
+        },
+        iconBackgroundColor: data.isOngoing
+            ? context.bull.border.withValues(alpha: 0.3)
+            : context.bull.surface,
+        iconBorderColor: data.isOngoing
+            ? context.bull.border.withValues(alpha: 0.5)
+            : context.bull.border,
+        amount: data.amount,
+        labels: data.labels,
+        networkLabel: data.networkLabel,
+        networkColor: data.networkColor,
+        status: stateLabel == null
+            ? status
+            : Semantics(label: stateLabel, child: status),
+        onTap: data.onTap,
+      ),
+      key: data.key,
+    );
+    // Keep each action separate from the shared day heading and other rows.
+    return Semantics(container: true, child: row);
+  }
+}
+
+class TransactionHistoryPage extends StatelessWidget {
+  final String title;
+  final String exportLabel;
+  final String loadingMessage;
+  final String pendingLabel;
+  final String todayLabel;
+  final String yesterdayLabel;
+  final String emptyMessage;
+  final String? errorMessage;
+  final List<TransactionHistoryFilterData> filters;
+
+  /// Null means loading. Keys are the day buckets (epoch milliseconds).
+  /// Resolve a day's rows only when that sliver child is built.
+  final Map<int, List<TransactionHistoryRowBuilder>>? itemsByDay;
+  final bool isSyncing;
+  final Widget? notice;
+  final Widget? listHeader;
+  final VoidCallback onBack;
+  final VoidCallback onExport;
+  final Future<void> Function() onRefresh;
+
+  const TransactionHistoryPage({
+    super.key,
+    required this.title,
+    required this.exportLabel,
+    required this.loadingMessage,
+    required this.pendingLabel,
+    required this.todayLabel,
+    required this.yesterdayLabel,
+    required this.emptyMessage,
+    required this.filters,
+    required this.itemsByDay,
+    required this.onBack,
+    required this.onExport,
+    required this.onRefresh,
+    this.errorMessage,
+    this.isSyncing = false,
+    this.notice,
+    this.listHeader,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final failure = errorMessage;
+    final notice = this.notice;
+    final body = BullPullableBody(
+      onRefresh: onRefresh,
+      slivers: [
+        SliverToBoxAdapter(
+          child: SingleChildScrollView(
+            scrollDirection: .horizontal,
+            // 3 + the 48 dp chip targets keep the 8 dp around each 38 dp chip.
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 3.0,
+            ),
+            child: Row(
+              children: [
+                for (final filter in filters)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: TransactionFilterChip(
+                      title: filter.title,
+                      isSelected: filter.isSelected,
+                      onTap: filter.onTap,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: BullFadingLinearProgress(
+            trigger: isSyncing,
+            height: 3,
+            backgroundColor: Theme.of(context).colorScheme.secondary,
+            foregroundColor: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        if (failure != null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: BullText(
+                failure,
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+                color: context.bull.error,
+              ),
+            ),
+          ),
+        if (notice != null) SliverToBoxAdapter(child: notice),
+        const SliverToBoxAdapter(child: Gap(16.0)),
+        BullTransactionsByDayList<TransactionHistoryRowBuilder>(
+          itemsByDay: itemsByDay,
+          itemBuilder: (context, buildRow) {
+            final data = buildRow(context);
+            return TransactionHistoryRow(data, key: data.key);
+          },
+          loadingMessage: loadingMessage,
+          pendingLabel: pendingLabel,
+          todayLabel: todayLabel,
+          yesterdayLabel: yesterdayLabel,
+          emptyMessage: emptyMessage,
+          errorMessage: failure,
+          header: failure == null ? listHeader : null,
+          sliver: true,
+        ),
+      ],
+    );
+    return Scaffold(
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        title: BullTopBar(
+          title: title,
+          onBack: onBack,
+          actionIcon: Icons.file_download,
+          actionTooltip: exportLabel,
+          onAction: onExport,
+        ),
+        backgroundColor: context.bull.onPrimary,
+        elevation: 0,
+      ),
+      body: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(
+            label: MaterialLocalizations.of(context)
+                .refreshIndicatorSemanticLabel,
+          ): () =>
+              unawaited(onRefresh()),
+        },
+        child: body,
+      ),
+    );
+  }
+}

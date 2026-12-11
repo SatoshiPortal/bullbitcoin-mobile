@@ -1,0 +1,315 @@
+/// Presentational app pages shared by the wallet and its dev atlas.
+///
+/// Import this single barrel. A page takes resolved data, already-translated
+/// copy and callbacks; the owning feature keeps the bloc, the use cases, the
+/// navigation and the localization. `README.md` states the full contract,
+/// including the accessibility rules every page must meet and the
+/// web-compilability constraint the guard test enforces.
+library;
+
+export 'pages/access/pin_entry_page.dart' show PinEntryStep, PinEntryPage;
+export 'pages/access/pin_setting_progress_page.dart'
+    show PinSettingProgressPage;
+export 'pages/access/pin_settings_page.dart' show PinSettingsPage;
+export 'pages/access/pin_unlock_page.dart' show PinUnlockPage;
+export 'pages/accounts/address_detail_card.dart' show AddressDetailCard;
+export 'pages/accounts/addresses_page.dart' show AddressesPage;
+export 'pages/accounts/wallet_details_page.dart'
+    show WalletDetailsFieldData, WalletDetailsPage;
+export 'pages/activity/export_transactions_page.dart'
+    show ExportDateFieldData, ExportTransactionsPage;
+export 'pages/activity/pending_transaction_page.dart'
+    show
+        PendingTransactionData,
+        PendingTransactionPage,
+        TransactionPaymentStatusData,
+        TransactionPaymentStatus;
+export 'pages/ark/ark_account_page.dart'
+    show ArkAccountCopy, ArkAccountData, ArkAccountPage;
+export 'pages/ark/ark_activity_page.dart'
+    show
+        ArkActivityCopy,
+        ArkActivityData,
+        ArkActivityGroupData,
+        ArkActivityRowData,
+        ArkActivityTile,
+        ArkActivityTone,
+        ArkActivityPage;
+export 'pages/ark/ark_board_amount_page.dart'
+    show ArkBoardAmountCopy, ArkBoardAmountData, ArkBoardAmountPage;
+export 'pages/ark/ark_board_page.dart'
+    show ArkBoardData, ArkBoardReviewData, ArkBoardPage;
+export 'pages/ark/ark_claim_recovery_page.dart'
+    show ArkClaimRecoveryCopy, ArkClaimRecoveryData, ArkClaimRecoveryPage;
+export 'pages/ark/ark_exit_request_page.dart'
+    show
+        ArkExitChoiceData,
+        ArkExitEstimateData,
+        ArkExitRequestCopy,
+        ArkExitRequestData,
+        ArkExitRequestPage;
+export 'pages/ark/ark_exit_steps.dart'
+    show ArkExitStep, ArkExitStepState, ArkExitSteps, ArkExitStepsCopy;
+export 'pages/ark/ark_exits_page.dart'
+    show
+        ArkExitDetailData,
+        ArkExitRowData,
+        ArkExitTone,
+        ArkExitsCopy,
+        ArkExitsData,
+        ArkExitsPage;
+export 'pages/ark/ark_information_page.dart'
+    show
+        ArkInformationCopy,
+        ArkInformationData,
+        ArkInformationRowData,
+        ArkInformationSectionData,
+        ArkInformationPage;
+export 'pages/ark/ark_movement_details_page.dart'
+    show
+        ArkMovementDetailRowData,
+        ArkMovementDetailsCopy,
+        ArkMovementDetailsData,
+        ArkMovementDetailsPage;
+export 'pages/ark/ark_operation_review_page.dart'
+    show ArkOperationReviewCopy, ArkOperationReviewData, ArkOperationReviewPage;
+export 'pages/ark/ark_payment_page.dart'
+    show ArkPaymentCopy, ArkPaymentData, ArkPaymentPage, ArkPaymentPageStep;
+export 'pages/ark/ark_receive_page.dart'
+    show ArkReceiveCopy, ArkReceiveData, ArkReceivePage;
+export 'pages/ark/ark_review_facts.dart'
+    show ArkReviewFact, ArkReviewFacts, ArkReviewHeader;
+export 'pages/ark/ark_settings_page.dart'
+    show ArkNextRoundCard, ArkSettingsCopy, ArkSettingsData, ArkSettingsPage;
+export 'pages/ark/ark_unavailable_page.dart'
+    show ArkUnavailableData, ArkUnavailablePage;
+export 'pages/ark/ark_vtxo_details_page.dart'
+    show
+        ArkVtxoDetailRowData,
+        ArkVtxoDetailTone,
+        ArkVtxoDetailsCopy,
+        ArkVtxoDetailsData,
+        ArkVtxoDetailsPage;
+export 'pages/ark/ark_vtxos_page.dart'
+    show
+        ArkVtxoFilterData,
+        ArkVtxoRowData,
+        ArkVtxoSummaryData,
+        ArkVtxoTone,
+        ArkVtxosCopy,
+        ArkVtxosData,
+        ArkVtxosPage;
+export 'pages/backup/backup_settings_page.dart' show BackupSettingsPage;
+export 'pages/backup/physical_backup_page.dart' show PhysicalBackupPage;
+export 'pages/backup/seed_viewer_page.dart' show SeedViewerPage;
+export 'pages/backups/backup_help_sheet.dart'
+    show BackupHelpCopy, BackupHelpSheet;
+export 'pages/backups/backup_metadata_intro_page.dart'
+    show BackupMetadataIntroData, BackupMetadataIntroPage;
+export 'pages/backups/backup_metadata_layout.dart'
+    show
+        BackupActions,
+        BackupFact,
+        BackupFactsCard,
+        BackupInlineAction,
+        BackupOutcome,
+        BackupPage,
+        BackupPickerRow,
+        BackupSectionTitle,
+        BackupSwitchRow;
+export 'pages/backups/backup_metadata_management_page.dart'
+    show
+        BackupMetadataFactData,
+        BackupMetadataManagementData,
+        BackupMetadataManagementState,
+        BackupMetadataManagementPage;
+export 'pages/backups/backup_options_page.dart'
+    show BackupOptionData, BackupOptionsPage;
+export 'pages/backups/recoverbull_settings_page.dart'
+    show
+        RecoverBullSettingsCopy,
+        RecoverBullSettingsData,
+        RecoverBullSettingsPage;
+export 'pages/coins/coin_selection_content.dart'
+    show CoinSelectionCopy, CoinSelectionRowData, CoinSelectionContent;
+export 'pages/coins/coins_entry_subtitle_text.dart' show CoinsEntrySubtitleText;
+export 'pages/coins/coins_entry_card.dart' show CoinsEntryCard;
+export 'pages/coins/coins_selection_bar.dart' show CoinsSelectionActionsData;
+export 'pages/coins/coins_summary_bar.dart' show CoinsSummaryData;
+export 'pages/coins/coins_page.dart'
+    show CoinFilterChipData, CoinsPage, CoinsPageCopy, CoinsPageStatus;
+export 'pages/coins/freeze_confirm_dialog.dart' show FreezeConfirmDialog;
+export 'pages/coins/utxo_tile.dart' show CoinRowData;
+export 'pages/exchange/exchange_accelerate_page.dart'
+    show ExchangeAcceleratePage;
+export 'pages/exchange/exchange_access_page.dart' show ExchangeAccessPage;
+export 'pages/exchange/exchange_account_info_page.dart'
+    show ExchangeAccountField, ExchangeAccountInfoPage;
+export 'pages/exchange/exchange_app_settings_page.dart'
+    show ExchangeAppSettingsPage;
+export 'pages/exchange/exchange_auth_page.dart' show ExchangeAuthPage;
+export 'pages/exchange/exchange_dashboard_page.dart'
+    show ExchangeDashboardTop, ExchangeDashboardPage;
+export 'pages/exchange/exchange_default_wallets_page.dart'
+    show ExchangeDefaultWalletsEditor, ExchangeDefaultWalletsPage;
+export 'pages/exchange/exchange_kyc_page.dart' show ExchangeKycPage;
+export 'pages/exchange/exchange_landing_page.dart'
+    show ExchangeLandingData, ExchangeLandingPage;
+export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;
+export 'pages/exchange/exchange_security_page.dart' show ExchangeSecurityPage;
+export 'pages/exchange/exchange_settings_page.dart'
+    show ExchangeSettingsEntry, ExchangeSettingsPage;
+export 'pages/exchange/exchange_statistics_page.dart'
+    show
+        ExchangeBillerStat,
+        ExchangeStatisticsCopy,
+        ExchangeStatisticsData,
+        ExchangeStatisticsPage;
+export 'pages/import/import_hardware_page.dart'
+    show ImportHardwareActionData, ImportHardwarePage;
+export 'pages/import/import_home_page.dart'
+    show ImportHomeActionData, ImportHomePage;
+export 'pages/import/import_mnemonic_page.dart' show ImportMnemonicPage;
+export 'pages/import/import_script_type_page.dart'
+    show ImportScriptTypeData, ImportScriptTypePage;
+export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
+export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
+export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
+export 'pages/move/autoswap_settings_page.dart' show AutoSwapSettingsPage;
+export 'pages/move/swap_confirm_page.dart' show SwapConfirmPage;
+export 'pages/move/swap_rescue_page.dart' show SwapRescuePage;
+export 'pages/move/swap_restore_page.dart'
+    show SwapRestoreRowData, SwapRestorePage;
+export 'pages/move/swap_settings_page.dart' show SwapSettingsPage;
+export 'pages/move/swap_page.dart' show SwapPage;
+export 'pages/onboarding/onboarding_physical_recovery_page.dart'
+    show OnboardingPhysicalRecoveryPage;
+export 'pages/onboarding/onboarding_recover_options_page.dart'
+    show OnboardingRecoverOptionsPage;
+export 'pages/onboarding/onboarding_splash_page.dart' show OnboardingSplashPage;
+export 'pages/overview/eye_toggle.dart' show EyeToggle;
+export 'pages/overview/home_warning_carousel.dart'
+    show
+        HomeNetworkWarning,
+        HomeWarningCarousel,
+        HomeWarningCopy,
+        HomeWarningDestination;
+export 'pages/overview/wallet_card.dart' show WalletCard, WalletCardFiatBuilder;
+export 'pages/overview/wallet_card_list.dart'
+    show WalletCardData, WalletCardList;
+export 'pages/overview/wallet_detail_balance_amount.dart'
+    show WalletDetailBalanceAmount;
+export 'pages/overview/wallet_detail_balance_card.dart'
+    show WalletDetailBalanceCard;
+export 'pages/overview/wallet_detail_page.dart'
+    show WalletDetailData, WalletDetailPage;
+export 'pages/overview/wallet_home_app_bar.dart' show WalletHomeAppBar;
+export 'pages/overview/wallet_home_top_section.dart' show WalletHomeTopSection;
+export 'pages/overview/wallet_home_page.dart' show WalletHomePage;
+export 'pages/overview/wallet_refresh_body.dart' show WalletRefreshBody;
+export 'pages/receive/receive_amount_page.dart' show ReceiveAmountPage;
+export 'pages/receive/receive_enlarged_qr_page.dart' show ReceiveEnlargedQrPage;
+export 'pages/receive/receive_qr_page.dart'
+    show
+        ReceiveAmountData,
+        ReceiveFeeData,
+        ReceiveFeeWarningData,
+        ReceiveFeesSection,
+        ReceiveInvoiceData,
+        ReceiveQrPage;
+export 'pages/receive/receive_scaffold_page.dart'
+    show ReceiveNetworkPage, ReceiveScaffoldPage;
+export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
+export 'pages/send/broadcast_scan_qr_page.dart' show BroadcastScanQrPage;
+export 'pages/send/broadcast_signed_tx_page.dart' show BroadcastSignedTxPage;
+export 'pages/send/consolidation_page.dart'
+    show
+        ConsolidationCopy,
+        ConsolidationReviewData,
+        ConsolidationPage,
+        ConsolidationPageStatus;
+export 'pages/send/payment_review_page.dart' show PaymentReviewPage;
+export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
+export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
+export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;
+export 'pages/signers/signer_action_layout.dart'
+    show
+        SignerActionControl,
+        SignerActionCopy,
+        SignerWalletType,
+        SignerWalletTypeSheet;
+export 'pages/send/replace_by_fee_page.dart'
+    show ReplaceByFeeOptionsData, ReplaceByFeePage;
+export 'pages/settings/log_settings_page.dart'
+    show LogLine, LogSettingsPage, LogsFilterButton, LogsList;
+export 'pages/settings/network_settings_page.dart'
+    show NetworkSettingsPage, ServiceIndicator, ServiceStatusRow;
+export 'pages/settings/payjoin_advanced_page.dart'
+    show PayjoinAdvancedPage, PayjoinThreshold;
+export 'pages/settings/payjoin_settings_page.dart'
+    show PayjoinSettingsPage, PayjoinSwitchData;
+export 'pages/settings/permissions_page.dart'
+    show BackgroundPermissionsSection, PermissionsPage;
+export 'pages/settings/quick_actions_settings_page.dart'
+    show QuickActionsEditor, QuickActionsSettingsPage;
+export 'pages/settings/settings_hub_page.dart'
+    show
+        SettingsEntryHealth,
+        SettingsHealthIcon,
+        SettingsHubEntry,
+        SettingsHubPage;
+export 'pages/settings/settings_list_page.dart' show SettingsListPage;
+export 'pages/settings/settings_search_page.dart'
+    show SettingsSearchPage, SettingsSearchResult;
+export 'pages/settings/tor_settings_page.dart'
+    show TorProxySection, TorSettingsPage;
+export 'pages/tools/bip85_page.dart' show Bip85Page;
+export 'pages/tools/fee_source_page.dart' show FeeSourcePage;
+export 'pages/tools/labels_page.dart' show LabelsPage;
+export 'pages/tools/merchant_map_page.dart' show MerchantMapPage;
+export 'pages/tools/price_history_page.dart' show PriceHistoryPage;
+export 'pages/tools/silent/sp_backend_form_section.dart'
+    show SpBackendFieldData, SpBackendFormSection, SpBackendTestDisplay;
+export 'pages/tools/silent/sp_coins_page.dart' show SpCoinRowData, SpCoinsPage;
+export 'pages/tools/silent/sp_header_validation_page.dart'
+    show SpHeaderValidationPage;
+export 'pages/tools/silent/sp_receive_page.dart'
+    show SpReceiveCopy, SpReceivePage;
+export 'pages/tools/silent/sp_scan_page.dart'
+    show
+        SpScanHeightTick,
+        SpScanProgressSection,
+        SpScanStartSection,
+        SpScanStatusKind,
+        SpScanStatusSection,
+        SpScanPage;
+export 'pages/tools/silent/sp_settings_page.dart'
+    show SpSettingsCopy, SpSettingsPage;
+export 'pages/tools/silent/sp_setup_page.dart'
+    show SpScanStartOptions, SpSetupPage;
+export 'pages/tools/silent/sp_transaction_page.dart' show SpTransactionPage;
+export 'pages/tools/silent/sp_wallet_detail_page.dart'
+    show SpActivityRow, SpWalletDetailCopy, SpWalletDetailPage;
+export 'pages/transactions/transaction_details_table.dart'
+    show
+        TransactionDetailsExplanation,
+        TransactionDetailsFeeBreakdown,
+        TransactionDetailsId,
+        TransactionDetailsRow,
+        TransactionDetailsRows;
+export 'pages/transactions/transaction_details_page.dart'
+    show
+        TransactionDetailsContent,
+        TransactionDetailsPage,
+        TransactionDetailsWaitingPage;
+export 'pages/transactions/transaction_history_page.dart'
+    show
+        TransactionHistoryDirection,
+        TransactionHistoryFilterData,
+        TransactionHistoryRow,
+        TransactionHistoryRowBuilder,
+        TransactionHistoryRowData,
+        TransactionHistoryStatusData,
+        TransactionHistoryPage;
+export 'pages/views/views_page.dart'
+    show ViewsBackgroundData, ViewsCopy, ViewsRowData, ViewsPage;

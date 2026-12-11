@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart' show BullCarousel, BullInfoCard;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/overview.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart' show WalletKey;
 

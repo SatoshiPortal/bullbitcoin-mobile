@@ -7,7 +7,7 @@ library;
 import 'dart:io';
 import 'dart:ui' show Brightness, PlatformDispatcher;
 
-import 'package:btc_map/src/ui/map_style.dart';
+import 'package:btc_map/src/map_style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Every app locale's ARB file mapped to the label language its map reads.

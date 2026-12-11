@@ -12,7 +12,7 @@ part 'wizard_event.dart';
 part 'wizard_state.dart';
 
 /// Owns the wizard's choices state machine. Pure UI state — the page
-/// index stays in `WizardScreen`'s ephemeral state (PageController is
+/// index stays in `WizardView`'s ephemeral state (PageController is
 /// intrinsically UI). Consumed only by [WizardApp], which manually
 /// wires the bloc's deps because the `GetIt` locator isn't yet up at
 /// pre-init time. On `completed`, stages the blob via

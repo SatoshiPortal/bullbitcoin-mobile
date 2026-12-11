@@ -1,6 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/ark_ui.dart';
-import 'package:bull_ui/bull_ui.dart' show BullInfoBar;
+import 'package:bull_ui/bull_ui.dart' show BullInfoCard;
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +49,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(BullInfoBar), findsNothing);
+    expect(find.byType(BullInfoCard), findsNothing);
   });
   test('fallback catalogues preserve French locale variants and serve English otherwise', () async {
     const delegate = ArkFallbackDelegate();

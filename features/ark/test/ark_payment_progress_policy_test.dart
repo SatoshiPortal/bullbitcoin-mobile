@@ -1,5 +1,5 @@
 import 'package:ark/ark.dart';
-import 'package:bull_ark/src/ui/ark_payment_progress_policy.dart';
+import 'package:bull_ark/src/ark_payment_progress_policy.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

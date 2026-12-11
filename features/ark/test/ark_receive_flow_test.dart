@@ -6,10 +6,10 @@ import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/create_ark_receive_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/request_ark_receive_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
-import 'package:bull_ark/src/ui/ark_receive_screen.dart';
-import 'package:bull_ark/src/ui/ark_review.dart';
+import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBorderedTile, BullButton, BullQrCode;
+import 'package:bull_ui/pages.dart' show ArkReviewFact;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,7 +66,7 @@ void main() {
       final cubit = controller(client);
       addTearDown(cubit.close);
       await cubit.request(lightning: true, amount: '1000');
-      await tester.pumpWidget(app(ArkReceiveScreen(cubit: cubit)));
+      await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
       await tester.pumpAndSettle();
       // Already ready: nothing is requested again on open.
       expect(client.calls, ['receive']);
@@ -124,14 +124,14 @@ void main() {
       final replacement = controller(newClient, id: newAccount);
       addTearDown(old.close);
       addTearDown(replacement.close);
-      await tester.pumpWidget(app(ArkReceiveScreen(cubit: old)));
+      await tester.pumpWidget(app(ArkReceiveView(cubit: old)));
       // The old owner's automatic Ark address request stays pending.
       await tester.pump();
       expect(oldClient.calls, ['receive']);
       await tester.tap(find.text('Lightning'));
       await tester.pump();
       expect(find.byType(TextField), findsOneWidget);
-      await tester.pumpWidget(app(ArkReceiveScreen(cubit: replacement)));
+      await tester.pumpWidget(app(ArkReceiveView(cubit: replacement)));
       await tester.pump();
       final amountFieldsAfterReplacement = find
           .byType(TextField)
@@ -162,7 +162,7 @@ void main() {
       final cubit = controller(client);
       addTearDown(cubit.close);
       // Opening asks for the Ark address once; its refusal shows in red.
-      await tester.pumpWidget(app(ArkReceiveScreen(cubit: cubit)));
+      await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
       await tester.pumpAndSettle();
       expect(find.text('Ark is unavailable. Try again.'), findsOneWidget);
       expect(find.byType(ArkReviewFact), findsNothing);
@@ -270,7 +270,7 @@ void main() {
         );
       final cubit = controller(client);
       addTearDown(cubit.close);
-      await tester.pumpWidget(app(ArkReceiveScreen(cubit: cubit)));
+      await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
       await tester.pumpAndSettle();
       // Opening asked for the Ark address only.
       expect(client.calls, ['receive']);

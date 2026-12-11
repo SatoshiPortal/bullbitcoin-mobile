@@ -2,7 +2,7 @@ import 'package:announcements/src/domain/usecases/dismiss_announcement_usecase.d
 import 'package:announcements/src/domain/usecases/get_visible_announcements_usecase.dart';
 import 'package:announcements/src/domain/usecases/watch_app_update_announcement_usecase.dart';
 import 'package:announcements/src/presentation/announcements_cubit.dart';
-import 'package:announcements/src/ui/widgets/announcement_carousel.dart';
+import 'package:announcements/src/widgets/announcement_carousel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

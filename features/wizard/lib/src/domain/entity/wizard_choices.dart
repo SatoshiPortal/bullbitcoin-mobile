@@ -71,7 +71,7 @@ class WizardChoices {
 
   /// Tracks which fields the user explicitly picked via the wizard's UI
   /// controls (theme/language/currency pickers, consent switches).
-  /// Auto-detected values (e.g. `WizardScreen.initState` brightness +
+  /// Auto-detected values (e.g. `WizardView.initState` brightness +
   /// keyboard probes) update the corresponding field via [copyWithSilent]
   /// without joining this set, so they update the wizard's display
   /// without committing to user settings.

@@ -184,6 +184,29 @@ void main() {
       );
     });
 
+    test('getSellRate asks for the rate from bitcoin', () async {
+      final http = FakeBbxHttp(
+        body: {
+          'result': {
+            'element': {
+              'fromCurrency': 'BTC',
+              'indexPrice': 6817530,
+              'userPrice': 6657430,
+              'precision': 2,
+            },
+          },
+        },
+      );
+      final rate = _valueOf(await repository(http).getSellRate('CAD'));
+      expect(
+        sent(http, path: '/public/price'),
+        '{"jsonrpc":"2.0","id":"0","method":"getUserRate","params":'
+        '{"element":{"fromCurrency":"BTC","toCurrency":"CAD"}}}',
+      );
+      expect(rate.currencyCode, 'CAD');
+      expect(rate.userPrice, 66574.30);
+    });
+
     test('getRate sends the old request', () async {
       final http = FakeBbxHttp(
         body: {

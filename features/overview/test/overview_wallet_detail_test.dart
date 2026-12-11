@@ -1,11 +1,9 @@
-import 'dart:async';
-
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:overview/overview.dart';
 import 'package:overview/routes.dart';
 
 class _HistoryScope extends InheritedWidget {
@@ -20,44 +18,37 @@ void main() {
     testWidgets(
       'owner layout preserves ${liquid ? 'Liquid' : 'Bitcoin'} slots and scoped refresh',
       (tester) async {
-        final calls = <String>[];
-        final price = Completer<void>();
+        var refreshes = 0;
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.themeData(AppThemeType.values.first),
-            home: OverviewWalletDetail(
-              walletId: 'abc',
-              walletName: 'Savings',
+            home: WalletDetailPage(
+              wallet: (
+                name: 'Savings',
+                balanceSat: 0,
+                isLoading: false,
+                isLiquid: liquid,
+                watchOnly: false,
+              ),
               settings: const SizedBox(),
-              isLoading: false,
               unavailableMessage: 'Unavailable',
-              hasBalance: true,
-              isLiquid: liquid,
-              scopeWalletHistory: (id, child) {
-                expect(id, 'abc');
-                return _HistoryScope(child: child);
-              },
-              refreshPrice: (context) {
+              scopeHistory: (child) => _HistoryScope(child: child),
+              onRefresh: (context) async {
                 expect(
                   context.dependOnInheritedWidgetOfExactType<_HistoryScope>(),
                   isNotNull,
                 );
-                calls.add('price');
-                return price.future;
-              },
-              refreshWalletHistory: (context) async {
-                expect(
-                  context.dependOnInheritedWidgetOfExactType<_HistoryScope>(),
-                  isNotNull,
-                );
-                calls.add('history');
+                refreshes++;
               },
               balanceCard: (_) => const Text('balance'),
               consolidation: (_) => const Text('consolidation'),
               coinsEntry: (_) => const Text('coins'),
               liquidDisclosure: (_) => const Text('disclosure'),
               history: (_) => const SliverToBoxAdapter(child: Text('history')),
-              bottomActions: const Text('actions'),
+              receiveLabel: 'Receive',
+              sendLabel: 'Send',
+              onReceive: null,
+              onSend: null,
             ),
           ),
         );
@@ -89,9 +80,7 @@ void main() {
           isA<Text>().having((w) => w.data, 'history', 'history'),
         );
         await pull.onRefresh();
-        expect(calls, ['price', 'history']);
-        expect(price.isCompleted, isFalse);
-        price.complete();
+        expect(refreshes, 1);
       },
     );
   }
@@ -101,26 +90,30 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.values.first),
-        home: OverviewWalletDetail(
-          walletId: 'abc',
-          walletName: 'Savings',
+        home: WalletDetailPage(
+          wallet: (
+            name: 'Savings',
+            balanceSat: null,
+            isLoading: false,
+            isLiquid: false,
+            watchOnly: false,
+          ),
           settings: const SizedBox(),
-          isLoading: false,
           unavailableMessage: 'Unavailable',
-          hasBalance: false,
-          isLiquid: false,
-          scopeWalletHistory: (id, child) {
+          scopeHistory: (child) {
             scoped = true;
             return child;
           },
-          refreshPrice: (_) async {},
-          refreshWalletHistory: (_) async {},
+          onRefresh: (_) async {},
           balanceCard: (_) => const SizedBox(),
           consolidation: (_) => const SizedBox(),
           coinsEntry: (_) => const SizedBox(),
           liquidDisclosure: (_) => const SizedBox(),
           history: (_) => const SliverToBoxAdapter(),
-          bottomActions: const SizedBox(),
+          receiveLabel: 'Receive',
+          sendLabel: 'Send',
+          onReceive: null,
+          onSend: null,
         ),
       ),
     );

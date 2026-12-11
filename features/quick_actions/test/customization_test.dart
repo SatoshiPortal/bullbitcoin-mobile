@@ -58,7 +58,7 @@ Future<void> openEditor(
           body: TextButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => QuickActionsCustomizationScreen(cubit: facade),
+                builder: (_) => QuickActionsCustomizationView(cubit: facade),
               ),
             ),
             child: const Text('Open editor'),
@@ -73,7 +73,7 @@ Future<void> openEditor(
 
 QuickActionsLocalizations localizations(WidgetTester tester) =>
     QuickActionsLocalizations.of(
-      tester.element(find.byType(QuickActionsCustomizationScreen)),
+      tester.element(find.byType(QuickActionsCustomizationView)),
     );
 
 Future<void> clearNotice(WidgetTester tester) async {
@@ -166,7 +166,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(homeValue(storage.value), '["transfer","history","support"]');
     expect(storage.writes, 1);
-    expect(find.byType(QuickActionsCustomizationScreen), findsOneWidget);
+    expect(find.byType(QuickActionsCustomizationView), findsOneWidget);
   });
 
   for (final locale in ['en', 'fr']) {
@@ -309,7 +309,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(storage.value, isNull);
         expect(facade.state.selection, isNull);
-        expect(find.byType(QuickActionsCustomizationScreen), findsOneWidget);
+        expect(find.byType(QuickActionsCustomizationView), findsOneWidget);
         expect(find.text(l10n.defaultsRestored), findsOneWidget);
         await tester.tap(find.text(l10n.undo));
         await tester.pumpAndSettle();
@@ -455,7 +455,7 @@ void main() {
     final l10n = localizations(tester);
     await semanticMove(tester, QuickAction.map, l10n.moveToMore);
     await tester.pump();
-    Navigator.of(tester.element(find.byType(QuickActionsCustomizationScreen)))
+    Navigator.of(tester.element(find.byType(QuickActionsCustomizationView)))
         .pop();
     await tester.pumpAndSettle();
     gate.complete();
@@ -485,7 +485,7 @@ void main() {
     try {
       await semanticMove(tester, QuickAction.map, l10n.moveToMore);
       await tester.pump();
-      Navigator.of(tester.element(find.byType(QuickActionsCustomizationScreen)))
+      Navigator.of(tester.element(find.byType(QuickActionsCustomizationView)))
           .pop();
       await tester.pumpAndSettle();
       gate.complete();
@@ -514,7 +514,7 @@ void main() {
     try {
       await tester.tap(find.text(l10n.reset));
       await tester.pumpAndSettle();
-      Navigator.of(tester.element(find.byType(QuickActionsCustomizationScreen)))
+      Navigator.of(tester.element(find.byType(QuickActionsCustomizationView)))
           .pop();
       await tester.pumpAndSettle();
       expect(storage.value, isNull);

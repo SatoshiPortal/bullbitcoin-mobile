@@ -1009,10 +1009,6 @@
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellBitcoinAmount": "จํานวน Bitcoin",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellBalanceWillBeCredited": "ยอดคงเหลือบัญชีของคุณจะได้รับเครดิตหลังจากการทําธุรกรรมของคุณได้รับ 1 เพื่อยืนยัน.",
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
@@ -1452,5 +1448,8 @@
   "recipientsValidationDebitCard": "หมายเลขบัตรเดบิตมี 16 หลัก",
   "recipientsErrorFieldRefused": "แพลตฟอร์มซื้อขายไม่ยอมรับค่านี้",
   "recipientsErrorCheckFields": "ข้อมูลบางส่วนไม่ได้รับการยอมรับ โปรดตรวจสอบช่องที่ทำเครื่องหมายไว้ด้านบน",
-  "recipientsErrorFieldsRefused": "ข้อมูลบางส่วนไม่ได้รับการยอมรับ: {fields}"
+  "recipientsErrorFieldsRefused": "ข้อมูลบางส่วนไม่ได้รับการยอมรับ: {fields}",
+  "exchangeAmountSwitchUnit": "ป้อนจำนวนเป็น {unit}",
+  "sellFromExternalWallet": "{network} (กระเป๋าอื่น)",
+  "sellMaxUnavailable": "ไม่สามารถคำนวณจำนวนสูงสุดของกระเป๋านี้ได้ โปรดป้อนจำนวนแทน"
 }

@@ -45,7 +45,7 @@ import 'package:btc_map/btc_map.dart';
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 
 import 'package:bb_mobile/localization/app_localizations_context.dart';
-import 'package:startup/startup.dart' show RouteErrorScreen;
+import 'package:startup/startup.dart' show RouteErrorView;
 import 'package:announcements/setup.dart';
 import 'package:views/setup.dart' show ViewsFeature;
 import 'package:swaps/order_swaps.dart' show OrderSwaps;
@@ -69,13 +69,12 @@ import 'package:wallet_import/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:bull_ui/pages.dart' show EyeToggle, WalletHomeAppBar;
 import 'package:overview/overview.dart'
     show
-        EyeToggle,
         OverviewHomeController,
         OverviewHomeState,
         SilentWalletBalance,
-        WalletHomeAppBar,
         WalletPicker,
         WalletPickerCopy;
 import 'package:silent/setup.dart';
@@ -289,13 +288,13 @@ class AppRouter {
     GoRoute(
       name: SettingsRoute.quickActions.name,
       path: SettingsRoute.quickActions.path,
-      builder: (_, _) => QuickActionsCustomizationScreen(cubit: quickActions()),
+      builder: (_, _) => QuickActionsCustomizationView(cubit: quickActions()),
     ),
     GoRoute(
       name: SettingsRoute.exchangeQuickActions.name,
       path: SettingsRoute.exchangeQuickActions.path,
       builder: (_, _) =>
-          QuickActionsCustomizationScreen(cubit: exchangeQuickActions()),
+          QuickActionsCustomizationView(cubit: exchangeQuickActions()),
     ),
     ...exchangeSettingsRoutes,
     ...swapRecoveryRoutes,
@@ -493,7 +492,7 @@ class AppRouter {
             child: withBackupWarning(
               Scaffold(
                 // The app bar of the exchange tab is rendered by the
-                // ExchangeHomeScreen itself, as an overlay.
+                // ExchangeHomeView itself, as an overlay.
                 appBar: tabIndex == 0 ? walletHomeAppBar() : null,
                 extendBodyBehindAppBar: true,
                 body: child,
@@ -637,6 +636,6 @@ class AppRouter {
       ...LabelEditorFeature.mount(labels: () => locator<Labels>()).routes,
       BtcMapFeature.route,
     ],
-    errorBuilder: (context, state) => const RouteErrorScreen(),
+    errorBuilder: (context, state) => const RouteErrorView(),
   );
 }

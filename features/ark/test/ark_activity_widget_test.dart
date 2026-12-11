@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
-import 'package:bull_ark/src/ui/ark_activity_list.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullDetailsTable, BullDetailsTableItem, Navigator;
+import 'package:bull_ui/pages.dart' show ArkActivityTile;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show NavigatorState;
 import 'package:primitives/primitives.dart';
 
-import 'ark_account_screen_test.dart'
+import 'ark_account_view_test.dart'
     show Client, controller, screen, historical, button;
 import 'ark_information_widget_test.dart' show app;
 import 'ark_operations_test.dart' show account;

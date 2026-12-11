@@ -837,7 +837,7 @@ void main() {
 
     Future<void> pin(String digits) async {
       final bloc = tester
-          .element(find.byType(PinCodeUnlockInputScreen))
+          .element(find.byType(PinCodeUnlockInputView))
           .read<AppUnlockBloc>();
       await untilReady(() => bloc.state.status == AppUnlockStatus.inProgress);
       for (final digit in digits.split('')) {

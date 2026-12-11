@@ -26,14 +26,15 @@ class BullTransactionDetailsPage extends StatelessWidget {
     this.errorContent,
     this.canPopBack = true,
     this.handlesBack = true,
-    this.fullSizeClose = false,
   });
 
   final String title;
   final bool isLoading;
   final bool isIncoming;
   final bool isSwap;
-  final VoidCallback onClose;
+
+  /// Null hides Close while nothing may leave the page yet.
+  final VoidCallback? onClose;
   final PreferredSizeWidget? appBarBottom;
   final Widget status;
   final Widget amount;
@@ -59,9 +60,6 @@ class BullTransactionDetailsPage extends StatelessWidget {
   /// False when a parent already owns the route-level back handler, so only
   /// one [PopScope] runs the close action.
   final bool handlesBack;
-
-  /// Use the same 48 dp close target as the transaction status view.
-  final bool fullSizeClose;
 
   @override
   Widget build(BuildContext context) {
@@ -120,11 +118,7 @@ class BullTransactionDetailsPage extends StatelessWidget {
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: title,
-          onAction: onClose,
-          fullSizeAction: fullSizeClose,
-        ),
+        flexibleSpace: BullTopBar(title: title, onAction: onClose),
         bottom: appBarBottom,
       ),
       body: SafeArea(
@@ -139,7 +133,7 @@ class BullTransactionDetailsPage extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
 
-        onClose();
+        onClose?.call();
       },
       child: page,
     );

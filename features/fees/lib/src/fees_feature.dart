@@ -7,7 +7,7 @@ import 'domain/usecases/load_fee_source_usecase.dart';
 import 'domain/usecases/save_fee_source_usecase.dart';
 import 'fees_l10n.dart';
 import 'presentation/fee_source_cubit.dart';
-import 'ui/fee_source_screen.dart';
+import 'fee_source_view.dart';
 
 const _feeSourceRoute = 'bitcoinFeeSource';
 
@@ -29,7 +29,7 @@ final class FeesFeature {
               saveSource: SaveFeeSourceUsecase(capability),
             )..load();
           },
-          child: const FeeSourceScreen(),
+          child: const FeeSourceView(),
         ),
       ),
     ]),

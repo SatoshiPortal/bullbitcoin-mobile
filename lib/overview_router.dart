@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:backups/backups.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkHomeCard;
+import 'package:bull_ui/pages.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ui/app_theme.dart';
@@ -18,9 +17,7 @@ import 'package:overview/catalogue.dart';
 import 'package:overview/detail.dart';
 import 'package:overview/overview.dart';
 import 'package:overview/routes.dart';
-import 'package:primitives/primitives.dart'
-    show LiquidNetwork, NetworkCapability, Result, SignerEntity;
-import 'package:secrets/secrets.dart' show WalletSigner;
+import 'package:primitives/primitives.dart' show NetworkCapability, Result;
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 import 'package:receive/receive.dart';
 import 'package:receive/routes.dart';
@@ -56,7 +53,7 @@ abstract final class OverviewRouter {
       child: Builder(
         builder: (context) {
           final home = locator<OverviewHomeController>();
-          return OverviewHomeScreen(
+          return OverviewHomeView(
             controller: home,
             homePath: WalletRoute.walletHome.path,
             empty: _EmptyNetworkHome(provisioning: networkWalletProvisioning),
@@ -66,7 +63,8 @@ abstract final class OverviewRouter {
                   required int? totalSat,
                   required bool isLoading,
                   required bool? hideAmounts,
-                }) => WalletHomeTopSection(
+                }) => overviewHomeHeader(
+                  context,
                   actions: WalletQuickActions(
                     quickActions: quickActions(),
                     onAction: onQuickAction,
@@ -80,11 +78,6 @@ abstract final class OverviewRouter {
                   isLoading: isLoading,
                   hideAmounts: hideAmounts,
                   onCurrencyChanged: Settings.changeDisplayCurrency,
-                  showChart: BitcoinPriceFeature.watchChartVisible(context),
-                  chart: const PriceChartWidget(),
-                  onCloseChart: () => BitcoinPriceFeature.hideChart(context),
-                  closeChartLabel: MaterialLocalizations.of(context)
-                      .backButtonTooltip,
                 ),
             announcements: announcements(),
             consolidation: ValueListenableBuilder<OverviewHomeState>(
@@ -92,14 +85,11 @@ abstract final class OverviewRouter {
               builder: (context, current, _) => HomeConsolidationBanner(
                 consolidation: context.read<Consolidation>(),
                 isRefreshing: current.isRefreshing,
-                wallets: [
-                  for (final row in current.rows)
-                    if (row.selection.key.network is LiquidNetwork)
-                      (
-                        walletId: row.selection.key.id,
-                        walletName: _walletName(context, row),
-                      ),
-                ],
+                wallets: overviewConsolidationWallets(
+                  current.rows,
+                  defaultLiquidLabel:
+                      context.loc.globalDefaultLiquidWalletLabel,
+                ),
               ),
             ),
             backupWarning: BackupCard(
@@ -135,22 +125,7 @@ abstract final class OverviewRouter {
                   host: arkHost,
                   refresh: refresh,
                   scope: scope,
-                  buildCard:
-                      (
-                        context, {
-                        required title,
-                        required description,
-                        required balanceSat,
-                        required isSyncing,
-                        required onTap,
-                      }) => WalletCard(
-                        tagColor: context.appColors.bitcoinOrange,
-                        title: title,
-                        description: description,
-                        balanceSat: balanceSat,
-                        isSyncing: isSyncing,
-                        onTap: onTap,
-                      ),
+                  buildCard: overviewArkCard,
                 ),
               );
             },
@@ -214,9 +189,8 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
         catalogue: _catalogue,
         walletId: widget.walletId,
       );
-  late final Stream<void> _syncCompletions = _refreshCompletions(
-    locator<OverviewHomeController>(),
-  );
+  late final Stream<void> _syncCompletions = locator<OverviewHomeController>()
+      .refreshCompletions();
 
   @override
   void dispose() {
@@ -250,21 +224,10 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
       context,
       () => locator<OverviewHomeController>().refresh(),
     ),
-    balanceCard: (context, wallet) => WalletDetailBalanceCard(
-      background: AssetImage(
-        wallet.key.network is LiquidNetwork
-            ? Assets.backgrounds.bgInstantWallet.path
-            : Assets.backgrounds.bgSecureWallet.path,
-      ),
-      isLiquid: wallet.key.network is LiquidNetwork,
-      signer: switch (wallet.signer) {
-        WalletSigner.local => SignerEntity.local,
-        WalletSigner.remote => SignerEntity.remote,
-        WalletSigner.none => SignerEntity.none,
-      },
-      balanceText: WalletDetailBalanceAmount(
-        balanceSat: wallet.balanceSat?.toInt() ?? 0,
-      ),
+    balanceCard: (context, wallet) => overviewDetailBalanceCard(
+      wallet: wallet,
+      bitcoinBackground: AssetImage(Assets.backgrounds.bgSecureWallet.path),
+      liquidBackground: AssetImage(Assets.backgrounds.bgInstantWallet.path),
       eyeToggle: ValueListenableBuilder<OverviewHomeState>(
         valueListenable: locator<OverviewHomeController>(),
         builder: (context, state, _) => EyeToggle(
@@ -274,9 +237,9 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
           onChanged: (hide) => Settings.setAmountsHidden(context, hide),
         ),
       ),
-      fiatBalance: HomeFiatBalance(
+      fiatBalance: (balanceSat) => HomeFiatBalance(
         onCurrencyChanged: Settings.changeDisplayCurrency,
-        balanceSat: wallet.balanceSat?.toInt() ?? 0,
+        balanceSat: balanceSat,
       ),
       syncingIndicator: const TxsSyncingIndicator(),
     ),
@@ -289,24 +252,19 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
             isRefreshing: state.isRefreshing,
           ),
         ),
-    coinsEntry: (context, wallet) => wallet.key.network is LiquidNetwork
-        ? const SizedBox.shrink()
-        : CoinsEntry(
-            walletId: wallet.key.id,
-            label: context.loc.walletButtonCoins,
-            loadCoinSummary: widget.loadCoinSummary,
-            syncCompletions: _syncCompletions,
-            onOpen: (context, id) => widget.onOpenCoins(context, wallet.key),
-          ),
-    liquidDisclosure: (context, wallet) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: BullDisclosureLink(
-        label: context.loc.walletLiquidRiskDisclosureLabel,
-        semanticLabel: context.loc.liquidRiskDisclosureSemanticLabel,
-        title: context.loc.liquidRiskDisclosureTitle,
-        body: context.loc.liquidRiskDisclosureBody,
-        closeLabel: context.loc.closeDialogButton,
-      ),
+    coinsEntry: (context, wallet) => CoinsEntry(
+      walletId: wallet.key.id,
+      label: context.loc.walletButtonCoins,
+      loadCoinSummary: widget.loadCoinSummary,
+      syncCompletions: _syncCompletions,
+      onOpen: (context, id) => widget.onOpenCoins(context, wallet.key),
+    ),
+    liquidDisclosure: (context, wallet) => BullDisclosureLink(
+      label: context.loc.walletLiquidRiskDisclosureLabel,
+      semanticLabel: context.loc.liquidRiskDisclosureSemanticLabel,
+      title: context.loc.liquidRiskDisclosureTitle,
+      body: context.loc.liquidRiskDisclosureBody,
+      closeLabel: context.loc.closeDialogButton,
     ),
     history: (context, wallet) => const WalletDetailTxsList(sliver: true),
     receiveLabel: context.loc.walletButtonReceive,
@@ -326,9 +284,8 @@ class _EmptyNetworkHome extends StatefulWidget {
 }
 
 class _EmptyNetworkHomeState extends State<_EmptyNetworkHome> {
-  late final Stream<bool> _refreshing = _refreshStates(
-    locator<OverviewHomeController>(),
-  );
+  late final Stream<bool> _refreshing = locator<OverviewHomeController>()
+      .refreshStates();
 
   @override
   Widget build(BuildContext context) => OnboardingFeature.emptyNetworkWallets(
@@ -343,35 +300,6 @@ class _EmptyNetworkHomeState extends State<_EmptyNetworkHome> {
   );
 }
 
-Stream<bool> _refreshStates(OverviewHomeController home) {
-  late StreamController<bool> output;
-  void publish() => output.add(home.value.isRefreshing);
-  output = StreamController<bool>.broadcast(
-    onListen: () {
-      home.addListener(publish);
-      publish();
-    },
-    onCancel: () => home.removeListener(publish),
-  );
-  return output.stream;
-}
-
-Stream<void> _refreshCompletions(OverviewHomeController home) {
-  late StreamController<void> output;
-  var wasRefreshing = home.value.isRefreshing;
-  void publish() {
-    final refreshing = home.value.isRefreshing;
-    if (wasRefreshing && !refreshing) output.add(null);
-    wasRefreshing = refreshing;
-  }
-
-  output = StreamController<void>.broadcast(
-    onListen: () => home.addListener(publish),
-    onCancel: () => home.removeListener(publish),
-  );
-  return output.stream;
-}
-
 void _openReceive(BuildContext context, OverviewReceiveTarget? target) =>
     ReceiveNavigation.open<void>(
       context,
@@ -384,15 +312,6 @@ void _openReceive(BuildContext context, OverviewReceiveTarget? target) =>
               signsLocally: target.signsLocally,
             ),
     );
-
-String _walletName(BuildContext context, OverviewHomeRow row) {
-  if (row.selection.isDefault) {
-    return row.selection.key.network is LiquidNetwork
-        ? context.loc.globalDefaultLiquidWalletLabel
-        : context.loc.globalDefaultBitcoinWalletLabel;
-  }
-  return row.selection.label ?? row.origin;
-}
 
 WalletPickerCopy _pickerCopy(BuildContext context) => (
   defaultBitcoinTitle: context.loc.globalDefaultBitcoinWalletLabel,

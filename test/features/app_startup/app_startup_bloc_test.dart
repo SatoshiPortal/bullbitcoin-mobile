@@ -6,7 +6,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:access/setup.dart';
-import 'package:access/testing.dart' show PinCodeUnlockInputScreen;
+import 'package:access/testing.dart' show PinCodeUnlockInputView;
 import 'package:startup/testing.dart';
 import 'package:settings/testing.dart';
 import 'package:bb_mobile/localizations.dart';
@@ -319,7 +319,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(PinCodeUnlockInputScreen), findsOneWidget);
+    expect(find.byType(PinCodeUnlockInputView), findsOneWidget);
     expect(homeBuilds, 0);
     verifyNever(() => checkDefaultWallets.execute());
 
@@ -328,7 +328,7 @@ void main() {
       await tester.pump();
     }
     final loc = AccessLocalizations.of(
-      tester.element(find.byType(PinCodeUnlockInputScreen)),
+      tester.element(find.byType(PinCodeUnlockInputView)),
     );
     await tester.tap(find.text(loc.appUnlockButton));
     await pumpUntilInventoryReady(tester, () => unlocks == 1);
@@ -338,7 +338,7 @@ void main() {
     walletRuntime.complete();
     await tester.pumpAndSettle();
     expect(homeBuilds, greaterThan(0));
-    expect(find.byType(PinCodeUnlockInputScreen), findsNothing);
+    expect(find.byType(PinCodeUnlockInputView), findsNothing);
     verify(() => checkDefaultWallets.execute()).called(1);
     await tester.pumpWidget(const SizedBox.shrink());
   });

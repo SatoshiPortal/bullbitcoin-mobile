@@ -58,10 +58,15 @@ final class TransactionPaymentAnimation {
 /// [settlementTargetOf]); only a confirmed observation of that exact
 /// transaction completes the last status.
 /// A Buy order is shown from its snapshot alone, never a fabricated watch.
+/// [payinSent] marks a sell or pay payin this app has broadcast, before the
+/// exchange reports it; [payjoinRequested] one signed and held by a payjoin
+/// session, which names its first status.
 TransactionPaymentAnimation? transactionPaymentAnimation(
   TransactionDetailsState state,
   TransactionsLocalizations labels, {
   WalletTransaction? settlement,
+  bool payinSent = false,
+  bool payjoinRequested = false,
 }) {
   final transaction = state.transaction;
   if (transaction == null) return null;
@@ -98,7 +103,14 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   final order = transaction.order;
   if (order is BuyOrder) return _buy(order, labels);
-  if (order != null) return _payinOrder(order, labels);
+  if (order != null) {
+    return _payinOrder(
+      order,
+      labels,
+      payinSent: payinSent,
+      payjoinRequested: payjoinRequested,
+    );
+  }
   final walletTransaction = transaction.walletTransaction;
   if (walletTransaction != null) return _wallet(walletTransaction, labels);
   return null;
@@ -466,8 +478,10 @@ TransactionPaymentAnimation? _genericOrder(
 /// the order out. Both legs are read from the order alone.
 TransactionPaymentAnimation? _payinOrder(
   Order order,
-  TransactionsLocalizations labels,
-) {
+  TransactionsLocalizations labels, {
+  required bool payinSent,
+  required bool payjoinRequested,
+}) {
   final kind = payinOrderKind(order);
   if (kind == null) return _genericOrder(order, labels);
   final wallet = payinOrderWallet(order);
@@ -489,13 +503,20 @@ TransactionPaymentAnimation? _payinOrder(
       last,
     ],
     _ => [
-      labels.paymentStatusSigning,
+      // Signed already: the payjoin session negotiates, then broadcasts.
+      payjoinRequested
+          ? labels.transactionStatusPayjoinRequested
+          : labels.paymentStatusSigning,
       labels.paymentStatusPayinBroadcast,
       labels.paymentStatusPayinConfirmed,
       last,
     ],
   };
-  final progress = payinOrderPaymentProgress(steps: steps, order: order);
+  final progress = payinOrderPaymentProgress(
+    steps: steps,
+    order: order,
+    payinSent: payinSent,
+  );
   final phase = payinOrderPaymentPhase(order);
   return TransactionPaymentAnimation(
     network: BullPaymentNetwork.exchange,

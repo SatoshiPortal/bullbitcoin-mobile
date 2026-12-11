@@ -49,6 +49,9 @@ void main(List<String> args) {
         path.contains('/test/') ||
         path.contains('/generated/') ||
         path.contains('/.dart_tool/') ||
+        // Flutter symlinks the platform plugins of a desktop-enabled package
+        // into `<platform>/flutter/ephemeral/`: their sources are not ours.
+        path.contains('/ephemeral/') ||
         path.contains('/build/') ||
         path.endsWith('.g.dart') ||
         path.endsWith('.freezed.dart')) {

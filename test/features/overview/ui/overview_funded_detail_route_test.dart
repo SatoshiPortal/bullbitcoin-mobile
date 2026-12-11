@@ -7,6 +7,7 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/overview_router.dart';
 import 'package:bitcoin_price/testing.dart';
+import 'package:bull_ui/pages.dart' show WalletDetailBalanceAmount;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:coins/coins.dart';
@@ -351,7 +352,7 @@ void main() {
       final body = tester.widget<BullPullableBody>(
         find.byType(BullPullableBody),
       );
-      final context = tester.element(find.byType(OverviewWalletButtons));
+      final context = tester.element(find.byType(BullReceiveSendButtons));
       if (variant == 'bitcoin-local') {
         expect(summaryIds, [key.id]);
         final coins = find.text(context.loc.walletButtonCoins);

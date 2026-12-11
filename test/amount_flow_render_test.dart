@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:address_view/address_view.dart' show WalletAddress;
 import 'package:bull_ui/app_theme.dart';
 import 'package:receive/receive.dart';
 import 'package:receive/testing.dart';
@@ -69,6 +70,16 @@ void main() {
             fiatCurrencyCode: 'CAD',
             amountQuotes: quotes,
             confirmedAmountSat: 10000,
+            payjoinAttemptSettled: !fiat,
+            bitcoinAddress: fiat
+                ? null
+                : WalletAddress(
+                    walletId: receiveWallet.id,
+                    index: 0,
+                    address: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+                    createdAt: at,
+                    updatedAt: at,
+                  ),
             confirmedConversion: ReceiveAmountConversion(
               enteredText: '12.50',
               currencyCode: 'CAD',
@@ -91,8 +102,8 @@ void main() {
         );
         when(() => settings.stream).thenAnswer((_) => const Stream.empty());
         final Widget screen = switch (name) {
-          'receive-fiat' => const Scaffold(body: ReceiveAmountScreen()),
-          _ => const Scaffold(body: Center(child: ReceiveInfoDetails())),
+          'receive-fiat' => const Scaffold(body: ReceiveAmountView()),
+          _ => const Scaffold(body: ReceiveQrContainer()),
         };
         await tester.pumpWidget(
           MaterialApp(

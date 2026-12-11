@@ -1,4 +1,4 @@
-import 'package:bull_recoverbull/src/ui/widgets/recoverbull_widgets.dart';
+import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

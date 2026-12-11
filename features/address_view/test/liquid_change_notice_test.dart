@@ -1,5 +1,5 @@
 import 'package:address_view/src/presentation/address_view_bloc.dart';
-import 'package:address_view/src/ui/addresses_screen.dart';
+import 'package:address_view/src/addresses_view.dart';
 import 'package:address_view/routes.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -25,7 +25,7 @@ void main() {
         theme,
         BlocProvider<AddressViewBloc>.value(
           value: bloc,
-          child: const AddressesScreen(walletId: 'example'),
+          child: const AddressesView(walletId: 'example'),
         ),
       );
       await tester.tap(find.text(loc.addressViewChangeType));
