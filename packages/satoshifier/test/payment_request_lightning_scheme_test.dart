@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:satoshifier/_test_value.dart';
@@ -28,5 +31,29 @@ void main() {
       PaymentRequest.parse('lightning:lightning:${TestValue.bolt11Lowercase}'),
       throwsA('Invalid payment request'),
     );
+  });
+
+  test('failed Lightning parsing logs fixed labels, not the input', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'payment-link-log-',
+    );
+    final previousDirectory = log.dir;
+    log = Logger.replace(directory: directory);
+    addTearDown(() async {
+      await log.flush();
+      log = Logger.replace(directory: previousDirectory);
+      await directory.delete(recursive: true);
+    });
+
+    const invalid = 'lightning:lnbc1privatepaymentfixture';
+    await expectLater(
+      PaymentRequest.parse(invalid),
+      throwsA('Invalid payment request'),
+    );
+    await log.flush();
+    final lines = (await log.readLogs()).join('\n');
+    expect(lines, contains('Invalid Lightning invoice'));
+    expect(lines, contains('Invalid payment request'));
+    expect(lines, isNot(contains('privatepaymentfixture')));
   });
 }

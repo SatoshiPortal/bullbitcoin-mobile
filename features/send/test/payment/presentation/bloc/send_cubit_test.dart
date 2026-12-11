@@ -13,7 +13,6 @@ import 'send_qr_network_regression.dart';
 
 import 'package:send/src/payment/domain/usecases/prepare_internal_recipient_usecase.dart';
 import 'package:send/src/payment/domain/usecases/retry_payjoin_proposal_usecase.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'dart:io';
 
@@ -87,8 +86,16 @@ import 'package:mocktail/mocktail.dart';
 import 'package:silent/silent.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart';
+import 'package:bull_ui/app_theme.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
 import 'package:send/src/payment/presentation/send_mode.dart';
+import 'package:send/src/payment/presentation/send_ark_cubit.dart';
+import 'package:send/src/payment/send_payment_links.dart';
+import 'package:send/src/payment/send_router.dart';
+
+import '../../testing/send_test_localizations.dart';
 
 import 'package:coins/testing.dart';
 
@@ -1299,6 +1306,446 @@ void main() {
     when(() => feeEstimates.estimate(any()))
         .thenAnswer((_) async => Ok(_sweepFeeOptions));
   }
+
+  group('incoming payment link', () {
+    const raw =
+        'bitcoin:tb1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3apj6d3?amount=0.001';
+    const recipient = 'tb1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3apj6d3';
+    const request = PaymentRequest.bip21(
+      uri: raw,
+      address: recipient,
+      network: BitcoinNetwork.testnet,
+      amountSat: 100000,
+    );
+
+    setUp(() {
+      stubSweepLoad(wallet: _bitcoinLocalWallet(), utxos: const []);
+      when(() => detectBitcoinStringUsecase.execute(data: raw))
+          .thenAnswer((_) async => request);
+    });
+
+    void expectNoPaymentActivity() {
+      verifyZeroInteractions(bestWalletUsecase);
+      verifyZeroInteractions(lnurlPayLimitsRepository);
+      verifyZeroInteractions(resolveLightningAddressUsecase);
+      verifyZeroInteractions(prepareBitcoinSendUsecase);
+      verifyZeroInteractions(prepareLiquidSendUsecase);
+      verifyZeroInteractions(signBitcoinTxUsecase);
+      verifyZeroInteractions(signLiquidTxUsecase);
+      verifyZeroInteractions(broadcastBitcoinTxUsecase);
+      verifyZeroInteractions(broadcastLiquidTxUsecase);
+      verifyZeroInteractions(sendWithPayjoinUsecase);
+      verifyZeroInteractions(createSendSwapUsecase);
+    }
+
+    test(
+      'has the same recipient state as paste and does not continue',
+      () async {
+        final linked = buildCubit();
+        final pasted = buildCubit();
+        addTearDown(linked.close);
+        addTearDown(pasted.close);
+        await linked.loadWalletWithRatesAndFees(
+          claimInitialRecipient: () =>
+              (input: raw, admitPublication: () => true, abandon: () {}),
+        );
+        await pasted.loadWalletWithRatesAndFees();
+        await pasted.onChangedText(raw);
+        expect(linked.state, pasted.state);
+        expect(linked.state.step, SendStep.address);
+        expect(linked.state.paymentRequest?.amountSat, 100000);
+        expect(linked.state.paymentRequestAddress, recipient);
+        expectNoPaymentActivity();
+      },
+    );
+
+    test('LNURL prefill does not fetch limits or an invoice', () async {
+      const link = 'lightning:alice@example.invalid';
+      const lnRequest = PaymentRequest.lnAddress(
+        address: 'alice@example.invalid',
+      );
+      when(() => detectBitcoinStringUsecase.execute(data: link))
+          .thenAnswer((_) async => lnRequest);
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.loadWalletWithRatesAndFees(
+        claimInitialRecipient: () =>
+            (input: link, admitPublication: () => true, abandon: () {}),
+      );
+      expect(cubit.state.step, SendStep.address);
+      expect(cubit.state.paymentRequest, lnRequest);
+      expectNoPaymentActivity();
+    });
+
+    test('manual edits win even when the input is cleared before loading completes', () async {
+      final wallets = Completer<Result<List<SendSource>, SendFailure>>();
+      when(() => loadSources.execute()).thenAnswer((_) => wallets.future);
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      final loading = cubit.loadWalletWithRatesAndFees(
+        claimInitialRecipient: () => fail('Do not claim after a manual edit'),
+      );
+      await cubit.onChangedText(raw);
+      await cubit.onChangedText('');
+      wallets.complete(Ok([_bitcoinLocalWallet()]));
+      await loading;
+      expect(cubit.state.copiedRawPaymentRequest, isEmpty);
+      expect(cubit.state.paymentRequest, isNull);
+      expectNoPaymentActivity();
+    });
+
+    test('an invalid external destination is never prefilled', () async {
+      when(() => detectBitcoinStringUsecase.execute(data: raw))
+          .thenThrow(const FormatException('Invalid destination'));
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.loadWalletWithRatesAndFees(
+        claimInitialRecipient: () =>
+            (input: raw, admitPublication: () => true, abandon: () {}),
+      );
+      expect(cubit.state.step, SendStep.address);
+      expect(cubit.state.copiedRawPaymentRequest, isEmpty);
+      expect(cubit.state.paymentRequest, isNull);
+      expectNoPaymentActivity();
+    });
+
+    Future<
+      ({
+        GoRouter router,
+        List<SendCubit> cubits,
+        void Function([String]) deliver,
+        void Function({required bool locked}) invalidate,
+        void Function() close,
+      })
+    >
+    mountLinkRoute(
+      WidgetTester tester,
+      PaymentLinkHostState Function(GoRouter router) readHost,
+    ) async {
+      final source = StreamController<String>(sync: true);
+      final links = SendPaymentLinks.capture(source: source.stream);
+      final cubits = <SendCubit>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: Text('Wallet')),
+          ),
+          paymentRoute(
+            createCubit: (_, _) {
+              final cubit = buildCubit();
+              cubits.add(cubit);
+              return cubit;
+            },
+            createArkCubit: () => SendArkCubit(null),
+            openSignedTransactionReader: (_, _, _) async => null,
+            openHome: (_) {},
+            openCoins: (_, _) {},
+            orderUnderReview: (_) => const SizedBox.shrink(),
+            successImage: MemoryImage(Uint8List(0)),
+          ),
+        ],
+      );
+      // The harness simulates the same explicit invalidations as the shell.
+      void updateAdmission({required bool locked}) {
+        if (locked) {
+          links.revokeDelivery();
+        } else {
+          links.discard();
+        }
+      }
+
+      addTearDown(() {
+        unawaited(links.close());
+        unawaited(source.close());
+        router.dispose();
+      });
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: sendTestLocalizationsDelegates,
+        ),
+      );
+      await tester.pumpAndSettle();
+      links.attach(router: router, readHostState: () => readHost(router));
+      links.walletsReady();
+      return (
+        router: router,
+        cubits: cubits,
+        deliver: ([value = raw]) => source.add(value),
+        invalidate: updateAdmission,
+        close: () => unawaited(links.close()),
+      );
+    }
+
+    for (final lock in [true, false]) {
+      testWidgets(
+        'does not publish a link after ${lock ? 'locking' : 'changing network'} during detection',
+        (tester) async {
+          final detection = Completer<PaymentRequest>();
+          when(() => detectBitcoinStringUsecase.execute(data: raw))
+              .thenAnswer((_) => detection.future);
+          var unlocked = true;
+          var network = NetworkEnv.testnet;
+          final route = await mountLinkRoute(
+            tester,
+            (router) => (
+              network: network,
+              foreground: true,
+              unlocked: unlocked,
+              navigationReady: true,
+              homeVisible: !router.canPop(),
+              waitingForUnlock: !unlocked,
+            ),
+          );
+          route.deliver();
+          await tester.pumpAndSettle();
+          final cubit = route.cubits.single;
+          verify(() => detectBitcoinStringUsecase.execute(data: raw)).called(1);
+          expect(cubit.state.copiedRawPaymentRequest, isEmpty);
+          final emitted = <SendState>[];
+          final subscription = cubit.stream.listen(emitted.add);
+          addTearDown(subscription.cancel);
+          if (lock) {
+            unlocked = false;
+          } else {
+            network = NetworkEnv.mainnet;
+          }
+          route.invalidate(locked: lock);
+          // Returning to the same host facts cannot restore a revoked claim.
+          unlocked = true;
+          network = NetworkEnv.testnet;
+          detection.complete(request);
+          await tester.pumpAndSettle();
+          expect(cubit.isClosed, isFalse);
+          expect(
+            emitted.map((state) => state.copiedRawPaymentRequest),
+            everyElement(isEmpty),
+          );
+          expect(cubit.state.paymentRequest, isNull);
+          expectNoPaymentActivity();
+          route.close();
+        },
+      );
+    }
+
+    testWidgets('deduplicates immediately after a slow Send prefill and Back', (
+      tester,
+    ) async {
+      final wallets = Completer<Result<List<SendSource>, SendFailure>>();
+      when(() => loadSources.execute()).thenAnswer((_) => wallets.future);
+      final route = await mountLinkRoute(
+        tester,
+        (router) => (
+          network: NetworkEnv.testnet,
+          foreground: true,
+          unlocked: true,
+          navigationReady: true,
+          homeVisible: !router.canPop(),
+          waitingForUnlock: false,
+        ),
+      );
+      route.deliver();
+      await tester.pumpAndSettle();
+      final cubit = route.cubits.single;
+      expect(cubit.state.paymentRequest, isNull);
+      await tester.pump(const Duration(seconds: 3));
+      wallets.complete(Ok([_bitcoinLocalWallet()]));
+      await tester.pumpAndSettle();
+      expect(cubit.state.paymentRequest, request);
+      route.router.pop();
+      await tester.pumpAndSettle();
+      route.deliver();
+      await tester.pumpAndSettle();
+      expect(route.cubits, hasLength(1));
+      await tester.pump(const Duration(seconds: 2));
+      route.deliver();
+      await tester.pumpAndSettle();
+      expect(route.cubits, hasLength(2));
+      route.close();
+    });
+
+    for (final exit in ['detector failure', 'manual winner', 'cubit close']) {
+      testWidgets(
+        'an abandoned link after $exit allows a different link after Home go',
+        (tester) async {
+          const next = 'bitcoin:$recipient?amount=0.002';
+          const nextRequest = PaymentRequest.bip21(
+            uri: next,
+            address: recipient,
+            network: BitcoinNetwork.testnet,
+            amountSat: 200000,
+          );
+          const manualRequest = PaymentRequest.bitcoin(
+            address: recipient,
+            isTestnet: true,
+          );
+          final detection = Completer<PaymentRequest>();
+          final nextDetection = Completer<PaymentRequest>();
+          when(() => detectBitcoinStringUsecase.execute(data: raw))
+              .thenAnswer((_) => detection.future);
+          when(() => detectBitcoinStringUsecase.execute(data: next))
+              .thenAnswer((_) => nextDetection.future);
+          when(() => detectBitcoinStringUsecase.execute(data: recipient))
+              .thenAnswer((_) async => manualRequest);
+          final route = await mountLinkRoute(
+            tester,
+            (router) => (
+              network: NetworkEnv.testnet,
+              foreground: true,
+              unlocked: true,
+              navigationReady: true,
+              homeVisible: !router.canPop(),
+              waitingForUnlock: false,
+            ),
+          );
+          route.deliver();
+          await tester.pumpAndSettle();
+          final first = route.cubits.single;
+          verify(() => detectBitcoinStringUsecase.execute(data: raw)).called(1);
+
+          if (exit == 'detector failure') {
+            detection.completeError(
+              const FormatException('Invalid destination'),
+            );
+            await tester.pumpAndSettle();
+            expect(first.state.copiedRawPaymentRequest, isEmpty);
+          } else if (exit == 'manual winner') {
+            await first.onChangedText(recipient);
+            detection.complete(request);
+            await tester.pumpAndSettle();
+            expect(first.state.paymentRequest, manualRequest);
+            expect(first.state.copiedRawPaymentRequest, recipient);
+          }
+
+          route.router.go('/');
+          await tester.pumpAndSettle();
+          expect(first.isClosed, isTrue);
+          route.deliver(next);
+          await tester.pumpAndSettle();
+          expect(route.cubits, hasLength(2));
+          verify(() => detectBitcoinStringUsecase.execute(data: next))
+              .called(1);
+          if (exit == 'cubit close') {
+            // The old detector finishes while the second link owns its claim.
+            detection.complete(request);
+            await tester.pumpAndSettle();
+            expect(first.state.copiedRawPaymentRequest, isEmpty);
+          }
+          nextDetection.complete(nextRequest);
+          await tester.pumpAndSettle();
+          expect(route.cubits.last.state.paymentRequest, nextRequest);
+          expectNoPaymentActivity();
+          route.close();
+        },
+      );
+    }
+
+    for (final phase in [
+      'inventory waiting',
+      'inventory failure',
+      'manual edit',
+      'settings waiting',
+    ]) {
+      testWidgets(
+        'a reservation before take after $phase does not block the next link',
+        (tester) async {
+          const next = 'bitcoin:$recipient?amount=0.002';
+          const nextRequest = PaymentRequest.bip21(
+            uri: next,
+            address: recipient,
+            network: BitcoinNetwork.testnet,
+            amountSat: 200000,
+          );
+          const manualRequest = PaymentRequest.bitcoin(
+            address: recipient,
+            isTestnet: true,
+          );
+          const settings = SettingsEntity(
+            environment: Environment.testnet,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'USD',
+          );
+          final inventory = Completer<Result<List<SendSource>, SendFailure>>();
+          final preferences =
+              Completer<Result<SettingsEntity, PreferencesFailure>>();
+          final nextDetection = Completer<PaymentRequest>();
+          final sources = Ok<List<SendSource>, SendFailure>([
+            _bitcoinLocalWallet(),
+          ]);
+          var inventoryReads = 0;
+          var preferenceReads = 0;
+          when(() => loadSources.execute()).thenAnswer(
+            (_) => ++inventoryReads == 1 && phase != 'settings waiting'
+                ? inventory.future
+                : Future.value(sources),
+          );
+          when(() => getSettingsUsecase.fetch()).thenAnswer(
+            (_) => ++preferenceReads == 1 && phase == 'settings waiting'
+                ? preferences.future
+                : Future.value(const Ok(settings)),
+          );
+          when(() => detectBitcoinStringUsecase.execute(data: next))
+              .thenAnswer((_) => nextDetection.future);
+          when(() => detectBitcoinStringUsecase.execute(data: recipient))
+              .thenAnswer((_) async => manualRequest);
+          final route = await mountLinkRoute(
+            tester,
+            (router) => (
+              network: NetworkEnv.testnet,
+              foreground: true,
+              unlocked: true,
+              navigationReady: true,
+              homeVisible: !router.canPop(),
+              waitingForUnlock: false,
+            ),
+          );
+          route.deliver();
+          await tester.pumpAndSettle();
+          final first = route.cubits.single;
+          expect(inventoryReads, 1);
+          expect(preferenceReads, phase == 'settings waiting' ? 1 : 0);
+
+          if (phase == 'inventory failure') {
+            inventory.complete(
+              const Err(SendUnexpectedFailure('Inventory fixture failed')),
+            );
+            await tester.pumpAndSettle();
+            expect(first.state.failure, isA<SendUnexpectedFailure>());
+          } else if (phase == 'manual edit') {
+            await first.onChangedText(recipient);
+            inventory.complete(sources);
+            await tester.pumpAndSettle();
+            expect(first.state.copiedRawPaymentRequest, recipient);
+            expect(first.state.paymentRequest, manualRequest);
+          }
+          verifyNever(() => detectBitcoinStringUsecase.execute(data: raw));
+
+          route.router.go('/');
+          await tester.pumpAndSettle();
+          expect(first.isClosed, isTrue);
+          route.deliver(next);
+          await tester.pumpAndSettle();
+          expect(route.cubits, hasLength(2));
+          verify(() => detectBitcoinStringUsecase.execute(data: next))
+              .called(1);
+
+          if (phase == 'inventory waiting') inventory.complete(sources);
+          if (phase == 'settings waiting') {
+            preferences.complete(const Ok(settings));
+          }
+          await tester.pumpAndSettle();
+          verifyNever(() => detectBitcoinStringUsecase.execute(data: raw));
+          nextDetection.complete(nextRequest);
+          await tester.pumpAndSettle();
+          expect(route.cubits.last.state.paymentRequest, nextRequest);
+          expectNoPaymentActivity();
+          route.close();
+        },
+      );
+    }
+  });
 
   for (final builtSats in [25000, 25001]) {
     test(
