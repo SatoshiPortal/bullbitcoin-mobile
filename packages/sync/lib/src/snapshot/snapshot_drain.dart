@@ -49,6 +49,7 @@ final class SnapshotDrain {
   }
 
   Future<void> schedule(WalletKey key, SnapshotSlot slot) {
+    // Withdraw freezes at drain ingress so an in-flight candidate cannot undo it.
     final policy = _loader.policy();
     if (policy.snapshot == null && grantIsCurrent(slot)) {
       slot.applyFreezeWithdrawal(policy);
@@ -295,6 +296,7 @@ final class SnapshotDrain {
     }
 
     void arm() {
+      // Arm at actual admission after async preparation.
       if (slot.publicationWake != null || !publicationPending()) return;
       final cancel = source.watchLeaseRelease(pass.key, wake);
       if (cancel == null) return;
@@ -306,6 +308,7 @@ final class SnapshotDrain {
       final result = await attempt(arm);
       if (result case Err(failure: SyncBusyFailure())) {
         busy = true;
+        // Latch release if it beat delivery of Busy.
         if (released) wake();
       }
       return result;
@@ -320,17 +323,16 @@ final class SnapshotDrain {
       slot.invalidateWith(failure);
 
   void invalidateLifecycle(SnapshotSlot slot, WalletRevisionState state) {
-    if (slot.isLifecycleRetired(state)) {
+    if (slot.checkAndRetireLifecycle(state)) {
       invalidate(slot, const SyncNotFoundFailure());
     }
   }
 
-  bool grantIsCurrent(SnapshotSlot slot) =>
-      _catalogueSignal == null ||
-      identical(
-        _catalogueSignal!.capture()?.grant,
-        slot.snapshotCatalogue?.grant,
-      );
+  bool grantIsCurrent(SnapshotSlot slot) {
+    final signal = _catalogueSignal;
+    return signal == null ||
+        identical(signal.capture()?.grant, slot.snapshotCatalogue?.grant);
+  }
 
   bool discardRevoked(SnapshotSlot slot) {
     if (slot.snapshot == null || grantIsCurrent(slot)) return false;

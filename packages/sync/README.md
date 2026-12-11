@@ -279,7 +279,7 @@ lib/src/public/            Sync, Wallet, SyncSetup, SyncProtocol, BackgroundSync
 lib/src/testing/           test-only fixtures and freezes-only sync helpers
 ```
 
-Shared code never imports `src/writer/`, and `src/snapshot/` never does. `make native-write-check` enforces the boundary on symbols: native store mutations only under `lib/src/writer/`, hydration only under `lib/src/snapshot/`. It also enforces native import ownership: outside this package, only the files in `tool/native_import_allowlist.dart` may use BDK or LWK, and a listed file that stops must leave the list, so the list only shrinks.
+`src/snapshot/` reads and publishes snapshots without mutating native stores (using shared lock, error, path, lease, and freeze helpers). `make native-write-check` enforces the boundary on symbols: native store mutations are confined to mutating modules under `lib/src/writer/` (excluding shared path, diagnostic, freeze, reservation, and foreground-sync coordinators), and store hydration is confined to `wallet_snapshot_reader.dart`, `native_snapshot_source.dart`, and `wallet_snapshot_mapper.dart` under `lib/src/snapshot/`. It also enforces native import ownership: outside this package, only the files in `tool/native_import_allowlist.dart` may use BDK or LWK, and a listed file that stops must leave the list, so the list only shrinks.
 
 ## Stores
 

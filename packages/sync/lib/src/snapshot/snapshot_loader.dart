@@ -12,8 +12,6 @@ import '../domain/wallet_values.dart';
 import '../writer/freeze_authority.dart';
 import 'snapshot_types.dart';
 
-export 'snapshot_types.dart' show SnapshotLoadResult;
-
 /// Everything one revision of a wallet publishes, mapped once from the native
 /// handle and reused for every status that revision is later published with.
 /// Kept internal; consumers see the public snapshot.
@@ -233,6 +231,7 @@ final class SnapshotLoader {
       WalletSnapshot value,
       SnapshotPolicy activePolicy,
     ) {
+      // No await from final checks until the pointer is installed.
       witnessed = committed;
       if (!pass.currentCatalogue()) return const Err(SyncClosedFailure());
       if (slot.epoch != epoch ||
@@ -315,7 +314,7 @@ final class SnapshotLoader {
             ? settled.value
             : null);
     if (committed != null) {
-      if (slot.isLifecycleRetired(committed)) {
+      if (slot.checkAndRetireLifecycle(committed)) {
         slot.invalidateWith(const SyncNotFoundFailure());
       }
       if (committed.lifecycle == WalletLifecycle.pendingWrite) {

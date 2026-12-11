@@ -266,14 +266,78 @@ final reopen = lwk.Wallet.openExisting;
       isNotEmpty,
     );
     expect(await inspect('snapshot', source, path: snapshotModule), isEmpty);
+    for (final path in [
+      'packages/sync/lib/src/snapshot/native_snapshot_source.dart',
+      'packages/sync/lib/src/snapshot/wallet_snapshot_mapper.dart',
+    ]) {
+      expect(await inspect('hydration_read', source, path: path), isEmpty);
+    }
     expect(
       await inspect(
         'other_read',
         source,
         path: 'packages/sync/lib/src/snapshot/other.dart',
       ),
-      isEmpty,
+      isNotEmpty,
     );
+  });
+
+  test(
+    'non-mutating modules under writer/ cannot mutate native stores',
+    () async {
+      const source = '''
+import 'package:rust_bindings/bdk.dart' as bdk;
+Object persist(bdk.Wallet wallet) => wallet.persist;
+''';
+      for (final path in [
+        'packages/sync/lib/src/writer/freeze_authority.dart',
+        'packages/sync/lib/src/writer/lease_diagnostics.dart',
+        'packages/sync/lib/src/writer/native_store_paths.dart',
+        'packages/sync/lib/src/writer/store_identity.dart',
+        'packages/sync/lib/src/writer/writer_diagnostics.dart',
+        'packages/sync/lib/src/writer/spend/input_reservations.dart',
+        'packages/sync/lib/src/writer/sync/foreground_wallet_synchronization.dart',
+      ]) {
+        expect(
+          await inspect('non_mutating_writer', source, path: path),
+          contains(contains('Wallet.persist')),
+          reason: path,
+        );
+      }
+    },
+  );
+
+  test('non-hydration snapshot modules cannot hydrate native stores, while hydration readers can', () async {
+    const source = '''
+import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:rust_bindings/lwk.dart' as lwk;
+final load = bdk.Wallet.load;
+final reopen = lwk.Wallet.openExisting;
+''';
+    for (final path in [
+      'packages/sync/lib/src/snapshot/snapshot_store.dart',
+      'packages/sync/lib/src/snapshot/snapshot_loader.dart',
+      'packages/sync/lib/src/snapshot/snapshot_drain.dart',
+      'packages/sync/lib/src/snapshot/snapshot_types.dart',
+    ]) {
+      final violations = await inspect('non_hydration', source, path: path);
+      expect(violations, contains(contains('Wallet.load')), reason: path);
+      expect(
+        violations,
+        contains(contains('Wallet.openExisting')),
+        reason: path,
+      );
+    }
+    for (final path in [
+      'packages/sync/lib/src/snapshot/wallet_snapshot_reader.dart',
+      'packages/sync/lib/src/snapshot/native_snapshot_source.dart',
+    ]) {
+      expect(
+        await inspect('hydration_allowed', source, path: path),
+        isEmpty,
+        reason: path,
+      );
+    }
   });
 
   test('outside the writer, hydration never extends to mutation', () async {
@@ -283,7 +347,7 @@ import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/lwk.dart' as lwk;
 Object persist(bdk.Wallet wallet) => wallet.persist;
 Object sync(lwk.Wallet wallet) => wallet.sync_;
-''', path: '$package/snapshot/other.dart');
+''', path: '$package/snapshot/native_snapshot_source.dart');
     expect(mutation, contains(contains('Wallet.persist')));
     expect(mutation, contains(contains('Wallet.sync_')));
     const hydration =
@@ -316,7 +380,7 @@ Object tearOff(bdk.WalletInterface wallet) => wallet.lockOutpoint;
       for (final path in [
         'packages/sync/lib/src/writer/spend/native_spend.dart',
         'packages/sync/lib/src/writer/writer_session.dart',
-        'packages/sync/lib/src/snapshot/other.dart',
+        snapshotModule,
         'packages/sync/lib/sync.dart',
       ]) {
         final violations = await inspect('locks', source, path: path);

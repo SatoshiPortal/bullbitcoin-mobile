@@ -92,8 +92,9 @@ final class PayjoinSpendOps {
           internalWalletRevisionLifecycle(revision),
           descriptor,
         );
-        // Same lock order as broadcast. Never call policy(), build(),
-        // WriterSession.run() or another freeze read inside this callback.
+        // Same lock order as broadcast. Never call _admission.policy(),
+        // SpendWriter.build(), WriterSession.run() or another freeze read
+        // inside this callback.
         return await _admission.freezes.guard((frozen) async {
           final policy = await _admission.policyWith(
             key,

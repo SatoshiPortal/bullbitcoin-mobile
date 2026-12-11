@@ -144,7 +144,7 @@ final class SnapshotSlot {
     }
   }
 
-  bool isLifecycleRetired(WalletRevisionState state) {
+  bool checkAndRetireLifecycle(WalletRevisionState state) {
     final prev = snapshot?.revision;
     final gen = internalWalletRevisionNumbers(state.stamp).generation;
     if (coldPublication case final cold?
