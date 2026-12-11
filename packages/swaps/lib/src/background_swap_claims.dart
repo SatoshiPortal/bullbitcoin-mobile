@@ -67,7 +67,7 @@ final class BackgroundSwapClaims {
       final isTestnet = environment == NetworkEnv.testnet;
       final server = (await SwapServerSettingRepositoryImpl(
         secrets: keychain,
-      ).fetch(isTestnet: isTestnet)).forEnvironment(isTestnet: isTestnet);
+      ).fetchFresh(isTestnet: isTestnet)).forEnvironment(isTestnet: isTestnet);
       if (isOnionHost(server.host)) return const Ok(null);
       final storage = SwapStorage(
         rows: DriftSwapRowStore(database),

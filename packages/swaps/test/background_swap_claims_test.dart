@@ -1,8 +1,12 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:electrum/setup.dart' show ElectrumServersPort;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:secrets/storage.dart' show backgroundSwapKeychain;
 import 'package:secrets/testing.dart';
 import 'package:swaps/src/data/models/swap_network.dart';
@@ -22,6 +26,10 @@ class _Keychain extends FakeSecureStoragePlatform {
     return super.read(key: key, options: options);
   }
 }
+
+class _Preferences extends Mock implements Preferences {}
+
+class _Electrum extends Mock implements ElectrumServersPort {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,6 +81,52 @@ void main() {
         BackgroundSwapClaims.isOnionHost('https://api.boltz.exchange'),
         isFalse,
       );
+    });
+  });
+
+  group('open', () {
+    Future<Result<BackgroundSwapClaims?, SwapsFailure>> open() {
+      final preferences = _Preferences();
+      when(preferences.fetch).thenAnswer(
+        (_) async => const Ok(
+          SettingsEntity(
+            environment: Environment.mainnet,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'USD',
+          ),
+        ),
+      );
+      final db = BoltzSwapsDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      return BackgroundSwapClaims.open(
+        database: db,
+        keychain: ReproKeychainBackend().capability,
+        preferences: preferences,
+        electrum: _Electrum(),
+        fastestFee: ({
+          required txSize,
+          required isLiquid,
+          required environment,
+        }) async => 1,
+      );
+    }
+
+    test('an unreadable server choice is retried, not replaced by the '
+        'default server', () async {
+      SharedPreferences.setMockInitialValues({'swaps.boltz.url': 'not a host'});
+
+      expect(await open(), isA<Err<BackgroundSwapClaims?, SwapsFailure>>());
+    });
+
+    test('an onion server choice is skipped', () async {
+      SharedPreferences.setMockInitialValues({
+        'swaps.boltz.url': 'boltzabc.onion',
+      });
+
+      expect(switch (await open()) {
+        Ok(:final value) => value,
+        Err() => fail('An onion server is skipped, not failed'),
+      }, isNull);
     });
   });
 
