@@ -68,6 +68,22 @@ class Fees {
     }
   }
 
+  /// Electrum alone, for headless callers that open no mempool store.
+  /// Liquid uses its relay floor.
+  @useResult
+  static Future<Result<FeeOptions, FeesFailure>> estimateWithElectrum(
+    WalletConnectionPort connections,
+    Network network,
+  ) => switch (network) {
+    LiquidNetwork() => Future.value(const Ok(_liquidFees)),
+    BitcoinNetwork.signet => Future.value(
+      const Err(FeeEstimateUnavailableFailure()),
+    ),
+    final BitcoinNetwork bitcoin => ElectrumFeeSource(
+      connections,
+    ).estimate(bitcoin),
+  };
+
   /// Liquid uses its relay floor and regtest always uses local Electrum.
   @useResult
   Future<Result<FeeOptions, FeesFailure>> estimate(

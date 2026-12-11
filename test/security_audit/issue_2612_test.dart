@@ -22,6 +22,7 @@ void main() {
     test('registers exactly the tasks Dart schedules on iOS', () {
       expect(registered, {
         BackgroundTask.walletsSync.id,
+        BackgroundTask.swapsClaim.id,
         BackgroundTask.logsPrune.id,
       });
     });

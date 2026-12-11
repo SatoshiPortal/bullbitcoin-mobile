@@ -10,36 +10,32 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test(
-    'persisted Off acknowledges wallet callback before building its graph',
-    () async {
-      expect(
-        await const SharedPreferencesBackgroundSyncIntervalRepository().write(
-          BackgroundSyncInterval.off,
-        ),
-        isA<Ok>(),
-      );
-      final logger = _Logger();
-      final runner = await BackgroundTaskRunner.forTask(
-        task: BackgroundTask.walletsSync,
-        logger: logger,
-        intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
-        tasks: {
-          BackgroundTask.walletsSync: (_) async =>
-              fail('wallet graph opened after opt-out'),
-        },
-      );
-      expect(
-        (await runner.run(BackgroundTask.walletsSync)).shouldRetry,
-        isFalse,
-      );
-      expect(runner.handlers, isEmpty);
-      expect(
-        logger.messages,
-        contains('Background admission stopped: category=opt_out'),
-      );
-    },
-  );
+  for (final task in [BackgroundTask.walletsSync, BackgroundTask.swapsClaim]) {
+    test(
+      'persisted Off acknowledges ${task.name} before building its graph',
+      () async {
+        expect(
+          await const SharedPreferencesBackgroundSyncIntervalRepository().write(
+            BackgroundSyncInterval.off,
+          ),
+          isA<Ok>(),
+        );
+        final logger = _Logger();
+        final runner = await BackgroundTaskRunner.forTask(
+          task: task,
+          logger: logger,
+          intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
+          tasks: {task: (_) async => fail('graph opened after opt-out')},
+        );
+        expect((await runner.run(task)).shouldRetry, isFalse);
+        expect(runner.handlers, isEmpty);
+        expect(
+          logger.messages,
+          contains('Background admission stopped: category=opt_out'),
+        );
+      },
+    );
+  }
 
   test('unknown and obsolete tasks never build a graph', () async {
     for (final task in ['unknown', BackgroundTask.swapsSync.id]) {

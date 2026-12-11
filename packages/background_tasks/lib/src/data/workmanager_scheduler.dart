@@ -88,23 +88,30 @@ Future<void> applyBackgroundTaskSchedule({
     }
     if (!enabled) {
       await platform.cancelByUniqueName(BackgroundTask.walletsSync.id);
+      await platform.cancelByUniqueName(BackgroundTask.swapsClaim.id);
       await platform.cancelByUniqueName(BackgroundTask.logsPrune.id);
       log.config('Background scheduling disabled by rollout gate');
       return;
     }
     final frequency = interval.frequency;
-    if (frequency == null) {
-      await platform.cancelByUniqueName(BackgroundTask.walletsSync.id);
-    } else {
-      await platform.registerPeriodic(
-        uniqueName: BackgroundTask.walletsSync.id,
-        taskName: BackgroundTask.walletsSync.name,
-        requiresNetwork: true,
-        frequency: frequency,
-        // iOS ignores the frequency: the delay is its "not before" hint, saved by the plugin (workmanager_apple 0.9.11) on each submit.
-        // A background run reschedules with the delay registered at launch: the one saved last session, or none on a fresh install.
-        initialDelay: Platform.isIOS ? frequency : null,
-      );
+    // Swap claims follow the user's background interval: off stops both.
+    for (final task in [
+      BackgroundTask.walletsSync,
+      BackgroundTask.swapsClaim,
+    ]) {
+      if (frequency == null) {
+        await platform.cancelByUniqueName(task.id);
+      } else {
+        await platform.registerPeriodic(
+          uniqueName: task.id,
+          taskName: task.name,
+          requiresNetwork: true,
+          frequency: frequency,
+          // iOS ignores the frequency: the delay is its "not before" hint, saved by the plugin (workmanager_apple 0.9.11) on each submit.
+          // A background run reschedules with the delay registered at launch: the one saved last session, or none on a fresh install.
+          initialDelay: Platform.isIOS ? frequency : null,
+        );
+      }
     }
     if (mobile) {
       await platform.registerPeriodic(

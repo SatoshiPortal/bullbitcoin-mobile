@@ -88,6 +88,11 @@ final class SecretNotFoundFailure extends SecretFailure {
   const SecretNotFoundFailure([super.logMessage]);
 }
 
+/// A background keychain view refused a key or a write outside its scope.
+final class BackgroundKeychainRefusedFailure extends SecretFailure {
+  const BackgroundKeychainRefusedFailure();
+}
+
 /// The keystore is locked; the secret is intact. Callers must surface a
 /// "unlock your device and retry" state, never a recovery flow.
 final class KeystoreLockedFailure extends SecretFailure {
