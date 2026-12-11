@@ -69,6 +69,20 @@ void main() {
     );
   });
 
+  test('the headless estimate asks Electrum only, Liquid its floor', () async {
+    expect(
+      await Fees.estimateWithElectrum(connections, BitcoinNetwork.mainnet),
+      isA<Err<FeeOptions, FeesFailure>>(),
+    );
+    expect(
+      await Fees.estimateWithElectrum(connections, LiquidNetwork.mainnet),
+      isA<Ok<FeeOptions, FeesFailure>>(),
+    );
+    expect(connections.networks, [BitcoinNetwork.mainnet]);
+    expect(bases, isEmpty);
+    verifyZeroInteractions(servers);
+  });
+
   test('Electrum is the default and its failures never reach HTTP', () async {
     expect(
       await fees.estimate(BitcoinNetwork.testnet),
