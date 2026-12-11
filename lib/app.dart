@@ -73,6 +73,30 @@ void resumePayjoinsOnAppResume(
 }
 
 @visibleForTesting
+void updatePaymentLinksOnAppLifecycle(
+  AppLifecycleState state,
+  SendPaymentLinks? links, {
+  required AppLifecycleState? previousState,
+  required bool startupPinVisible,
+  required bool awaitingPin,
+  required String? visiblePath,
+}) {
+  final pinVisible =
+      startupPinVisible ||
+      (awaitingPin && visiblePath == AppUnlockRouteData.path);
+  // Android can leave the PIN at onPause without reaching onStop. Flutter
+  // reports hidden in both directions, so it cannot mark PIN abandonment.
+  final leftPin =
+      pinVisible &&
+      previousState == AppLifecycleState.resumed &&
+      state == AppLifecycleState.inactive;
+  if (leftPin || state == AppLifecycleState.detached) {
+    links?.discard();
+  }
+  links?.admissionChanged();
+}
+
+@visibleForTesting
 AppUnlockRouteData returnAfterWalletUnlock(
   GoRouter router,
   Uri destination,
@@ -98,6 +122,8 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
   late final tor.TorLifecycleController _torLifecycleController;
   StreamSubscription<bool>? _lockSubscription;
   SendPaymentLinks? _links;
+  AppLifecycleState? _previousLifecycleState;
+  bool _startupPinVisible = false;
   NetworkEnv? _network;
   var _locked = false;
   var _awaitingPin = false;
@@ -144,6 +170,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
     // Initialize the AppLifecycleListener class and pass callbacks
     _listener = AppLifecycleListener(onStateChange: _onStateChanged);
     final state = WidgetsBinding.instance.lifecycleState;
+    _previousLifecycleState = state;
     Statistics.instance.setForeground(
       state == null || state == AppLifecycleState.resumed,
     );
@@ -212,18 +239,28 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
 
   // Overview schedules its own resume sync through its lifecycle listener.
   void _onStateChanged(AppLifecycleState state) {
+    final previousState = _previousLifecycleState;
+    _previousLifecycleState = state;
     Statistics.instance.setForeground(state == AppLifecycleState.resumed);
     log.info(state.name);
     if (locator.isRegistered<Access>()) {
       locator<Access>().onLifecycle(state);
     }
-    if (state == AppLifecycleState.detached ||
-        (state == AppLifecycleState.hidden &&
-            (_awaitingPin ||
-                locator.maybeGet<SecretsInventory>()?.isLocked == true))) {
-      _links?.discard();
-    }
-    _links?.admissionChanged();
+    updatePaymentLinksOnAppLifecycle(
+      state,
+      _links,
+      previousState: previousState,
+      startupPinVisible: _startupPinVisible,
+      awaitingPin: _awaitingPin,
+      visiblePath: _awaitingPin
+          ? AppRouter
+                .router
+                .routerDelegate
+                .currentConfiguration
+                .lastOrNull
+                ?.matchedLocation
+          : null,
+    );
     // A locked app resumes no engine: they would only be refused by Secrets.
     if (!_locked && locator.isRegistered<ForegroundWalletStartup>()) {
       resumePayjoinsOnAppResume(state, locator<ForegroundWalletStartup>());
@@ -364,6 +401,9 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                       ],
                       supportedLocales: AppLocalizations.supportedLocales,
                       builder: (context, child) {
+                        _startupPinVisible = StartupFeature.pinGateVisibleOf(
+                          context,
+                        );
                         if (child == null) return const SizedBox.shrink();
                         // keyboard_actions still uses SDK Material widgets;
                         // the official bridge supports this transition.
