@@ -128,6 +128,12 @@ final class _PreparedLiquidSync implements PreparedSyncPass {
       );
       _fetched = true;
       return const Ok(null);
+    } on lwk.LwkError catch (error) {
+      return Err(
+        isLiquidStatusConflict(error)
+            ? const SyncNeedsRepairFailure()
+            : const SyncConnectionFailure(),
+      );
     } on Exception {
       return const Err(SyncConnectionFailure());
     }

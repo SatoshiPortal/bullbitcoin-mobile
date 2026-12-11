@@ -13,6 +13,8 @@ import 'package:sync/sync.dart'
         SyncBusyFailure,
         SyncConnectionFailure,
         SyncInvalidTransactionFailure,
+        SyncNeedsRepairFailure,
+        SyncNotFoundFailure,
         SyncOutcomeUnknownFailure,
         SyncProtectedInputsFailure,
         SyncSpendBlockedFailure;
@@ -51,6 +53,41 @@ void main() {
       expect(attempts, 1);
     },
   );
+
+  for (final failure in <SyncFailure>[
+    SyncProtectedInputsFailure(),
+    const SyncNeedsRepairFailure(),
+    const SyncNotFoundFailure(),
+  ]) {
+    test(
+      'raw relay ${failure.logCode} is a typed non-busy spend refusal without retry',
+      () async {
+        var attempts = 0;
+        final adapter = AppPayjoinBlockchainAdapter(
+          (_, _, {required network, built, owner, replacing}) =>
+              fail('Unexpected signed spend'),
+          broadcastImportedBitcoin: (_, {required network}) async {
+            attempts++;
+            return Err(failure);
+          },
+        );
+        await expectLater(
+          adapter.broadcastTransaction(
+            network: BitcoinNetwork.testnet,
+            transaction: Uint8List(0),
+          ),
+          throwsA(
+            isA<PayjoinSpendBlockedException>().having(
+              (refusal) => refusal.busy,
+              'busy',
+              isFalse,
+            ),
+          ),
+        );
+        expect(attempts, 1);
+      },
+    );
+  }
 
   Future<void> broadcast(Result<SpendReceipt, SyncFailure> outcome) =>
       AppPayjoinBlockchainAdapter(

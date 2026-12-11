@@ -9,6 +9,7 @@ import 'package:sync/sync.dart'
         SyncClosedFailure,
         SyncConnectionFailure,
         SyncInvalidTransactionFailure,
+        SyncNeedsRepairFailure,
         SyncNotFoundFailure,
         SyncProtectedInputsFailure,
         SyncSpendBlockedFailure,
@@ -56,7 +57,11 @@ final class AppPayjoinBlockchainAdapter implements PayjoinBlockchainPort {
       transaction,
       network: network,
     );
-    if (result case Err(failure: SyncProtectedInputsFailure())) {
+    if (result case Err(
+      failure: SyncProtectedInputsFailure() ||
+          SyncNeedsRepairFailure() ||
+          SyncNotFoundFailure(),
+    )) {
       throw const PayjoinSpendBlockedException(busy: false);
     }
     if (result case Err(failure: SyncBusyFailure())) {

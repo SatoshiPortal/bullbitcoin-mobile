@@ -11,6 +11,9 @@ import 'package:sync/sync.dart' as sync show Wallet;
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import 'support/connections.dart';
+import 'support/electrum_fixture.dart';
+
 final class _Catalog implements WalletCatalogPort {
   final Map<String, PublicWalletDescriptor> rows;
   bool failList = false;
@@ -676,6 +679,89 @@ void main() {
       }
     },
   );
+
+  test('provision-repaired wallet stays needsSync offline and becomes readable after foreground sync', () async {
+    final directory = Directory.systemTemp.createTempSync(
+      'runtime-provision-repair-',
+    );
+    final fixture = await ElectrumFixture.start(const {});
+    final connections = FixtureConnections([fixture.url]);
+    final row = _descriptor(
+      id: 'wpkh([aabbccdd/84h/1h/0h])',
+      network: BitcoinNetwork.testnet,
+      external: 'wpkh(tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/0/*)',
+      internal: 'wpkh(tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/1/*)',
+    );
+    final catalog = _Catalog({row.key.id: row});
+    late Sync runtime;
+    ElectrumSync buildElectrum() => ElectrumSync(
+      connections: connections,
+      documentsDirectory: () async => directory.path,
+      readRevision: (key) => runtime.readRevision(key),
+    );
+    Sync open(ElectrumSync electrum) => openSync(
+      catalog: catalog,
+      reserved: _Reserved(),
+      inputReservations: _NoInputReservations(),
+      deleteCatalogEntry: (_) async => const Ok(null),
+      electrum: electrum,
+      documentsDirectory: () async => directory.path,
+      freezes: MemoryFreezeStore(),
+      connections: connections,
+    );
+    var electrum = buildElectrum();
+    runtime = open(electrum);
+    try {
+      _value(await runtime.create(row.key));
+      _value(await runtime.initialize());
+      _value(await runtime.loadWallet(row.key));
+      await runtime.close();
+
+      // Remove the native wallet store so provisioning rebuilds it with
+      // needsSync, without performing network I/O during initialize().
+      File(nativeWalletStoragePath(directory.path, row.key)).deleteSync();
+
+      electrum = buildElectrum();
+      runtime = open(electrum);
+      _value(await runtime.initialize());
+      expect(connections.attempts, 0);
+      expect(
+        await runtime.loadWallet(row.key),
+        isA<Err<sync.Wallet, SyncFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SyncNeedsRepairFailure>(),
+        ),
+      );
+      expect(
+        await runtime.receive(row.key),
+        isA<Err<({String address, int index}), SyncFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SyncNeedsRepairFailure>(),
+        ),
+      );
+
+      final foreground = ForegroundWalletSynchronization(
+        electrum,
+        native: runtime,
+      );
+      _value(await foreground.executeKey(row.key, catalog));
+      expect(connections.attempts, greaterThan(0));
+
+      final loaded = _value(await runtime.loadWallet(row.key));
+      expect(loaded.snapshot, isNotNull);
+      expect(loaded.snapshot?.balances.totalSat, BigInt.zero);
+      expect(
+        await runtime.receive(row.key),
+        isA<Ok<({String address, int index}), SyncFailure>>(),
+      );
+    } finally {
+      await runtime.close();
+      fixture.close();
+      directory.deleteSync(recursive: true);
+    }
+  });
 }
 
 /// A one-input, one-output transaction in its consensus serialization.
