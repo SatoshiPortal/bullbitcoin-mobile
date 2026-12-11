@@ -5,6 +5,7 @@ import 'package:overview/catalogue.dart';
 import 'package:overview/detail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:startup/startup.dart';
+import 'package:sync/setup.dart' show WalletRevisionState;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 
@@ -64,7 +65,7 @@ void main() {
           return Ok((
             snapshot: () => snapshot,
             snapshots: Stream<WalletSnapshot?>.value(snapshot),
-            lifecycle: revision.lifecycle,
+            revision: revision,
             load: (_) async => Ok(revision),
           ));
         },
