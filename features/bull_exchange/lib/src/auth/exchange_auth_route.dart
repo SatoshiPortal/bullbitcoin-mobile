@@ -1,5 +1,4 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullScaffold, BullTopBar, BullButton, BullText, Gap, BullTypographyX;
+import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exchange_l10n.dart';
 import '../exchange_landing_navigation.dart';
 import '../support_chat/exchange_support_chat_navigation.dart';
-import 'exchange_auth_screen.dart';
+import 'exchange_auth_view.dart';
 import 'exchange_exit_on_back.dart';
 
 GoRoute exchangeAuthRoute({
@@ -40,7 +39,7 @@ GoRoute exchangeAuthRoute({
           host: host,
           onExit: onExit,
           child: Scaffold(
-            body: ExchangeAuthScreen(
+            body: ExchangeAuthView(
               host: host,
               onExit: exitSettingsAuth,
               onDone: exitSettingsAuth,
@@ -84,7 +83,7 @@ GoRoute exchangeAuthRoute({
           host: host,
           onExit: onExit,
           child: Scaffold(
-            body: ExchangeAuthScreen(
+            body: ExchangeAuthView(
               host: host,
               onExit: () => onExit(context),
               onDone: onSignedIn,
@@ -114,27 +113,12 @@ class _AuthAccessGate extends StatelessWidget {
       if (ExchangeAvailability.canAuthenticate(access)) {
         return child;
       }
-      return BullScaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              BullTopBar(
-                title: context.loc.exchangeAccessSettingsTitle,
-                onBack: () => onExit(context),
-              ),
-              const Gap(24),
-              BullText(
-                context.loc.exchangeTradingUnavailable,
-                style: context.bullType.body,
-              ),
-              const Gap(16),
-              BullButton.primary(
-                label: context.loc.exchangeTradingRetry,
-                onPressed: () => host.retryAccess(context),
-              ),
-            ],
-          ),
-        ),
+      return ExchangeAuthPage.unavailable(
+        title: context.loc.exchangeAccessSettingsTitle,
+        message: context.loc.exchangeTradingUnavailable,
+        retryLabel: context.loc.exchangeTradingRetry,
+        onExit: () => onExit(context),
+        onRetry: () => host.retryAccess(context),
       );
     },
   );

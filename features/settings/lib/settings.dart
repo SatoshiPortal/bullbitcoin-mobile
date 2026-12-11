@@ -15,10 +15,9 @@ export 'src/settings_menu.dart'
     show SettingsEntry, SettingsLabels, SettingsMenu;
 export 'src/translation_warning_bottom_sheet.dart'
     show TranslationWarningBottomSheet;
-export 'src/ui/settings_route.dart' show SettingsRoute;
-export 'src/ui/widgets/superuser_tap_unlocker.dart'
+export 'src/settings_route.dart' show SettingsRoute;
+export 'src/widgets/superuser_tap_unlocker.dart'
     show SuperuserTapUnlocker, SevenTapUnlocker;
-export 'src/ui/widgets/error_reporting_switch.dart'
-    show ErrorReportingConsentTile;
-export 'src/ui/widgets/statistics_consent_switch.dart'
+export 'src/widgets/error_reporting_switch.dart' show ErrorReportingConsentTile;
+export 'src/widgets/statistics_consent_switch.dart'
     show StatisticsConsentSwitch;

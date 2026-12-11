@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 
-import '../dashboard/exchange_home_screen.dart';
+import '../dashboard/exchange_home_view.dart';
 import '../recipients/recipients_scope.dart';
 import '../support_chat/presentation/support_unread_bloc.dart';
 import '../support_chat/presentation/support_unread_machine.dart';

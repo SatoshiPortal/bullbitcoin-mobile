@@ -2,7 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 
 import 'ark_l10n.dart';
 import '../domain/ark_failure.dart';
-import '../ui/ark_amount.dart' show formatArkSats;
+import '../ark_amount.dart' show formatArkSats;
 
 extension ArkFailureL10n on ArkFailure {
   String toTranslated(BuildContext context) {

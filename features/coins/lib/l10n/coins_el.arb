@@ -297,5 +297,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coinsSelectCoins": "Επιλέξτε νομίσματα"
 }

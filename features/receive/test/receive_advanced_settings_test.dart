@@ -8,7 +8,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, ScriptType;
 import 'package:receive/receive.dart';
 import 'package:receive/setup.dart' show ReceiveLocalizations;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
-import 'package:receive/src/ui/widgets/receive_advanced_settings.dart';
+import 'package:receive/src/widgets/receive_advanced_settings.dart';
 
 class _FakeBloc extends Fake implements ReceiveBloc {
   _FakeBloc(this.state);

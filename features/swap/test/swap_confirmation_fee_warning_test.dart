@@ -3,7 +3,7 @@ import 'package:bull_ui/testing.dart' show testBullExtensions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
-import 'package:swap_feature/src/ui/widgets/swap_confirmation_details.dart';
+import 'package:swap_feature/src/widgets/swap_confirmation_details.dart';
 import 'package:swaps/swaps.dart';
 
 void main() {

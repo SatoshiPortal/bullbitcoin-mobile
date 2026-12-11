@@ -4,8 +4,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
-import 'package:overview/overview.dart'
-    show OverviewHomeController, WalletHomeAppBar;
+import 'package:overview/overview.dart' show OverviewHomeController;
+import 'package:bull_ui/pages.dart' show WalletHomeAppBar;
 import 'package:overview/routes.dart' show WalletRoute;
 import 'package:announcements/setup.dart' show AnnouncementDismissals;
 import 'package:labels/labels.dart' show Labels;

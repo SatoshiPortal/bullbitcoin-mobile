@@ -13,8 +13,8 @@ import 'package:legacy_rescue/src/data/legacy_rescue_transport.dart';
 import 'package:legacy_rescue/src/data/legacy_store_claim.dart';
 import 'package:legacy_rescue/src/domain/legacy_rescue_presence.dart';
 import 'package:legacy_rescue/src/public/legacy_rescue.dart';
-import 'package:legacy_rescue/src/ui/screens/legacy_rescue_screen.dart';
-import 'package:legacy_rescue/src/ui/widgets/legacy_seed_view.dart';
+import 'package:legacy_rescue/src/legacy_rescue_view.dart';
+import 'package:legacy_rescue/src/legacy_seed_view.dart';
 
 /// The terminal rescue, wired to the real storage adapter.
 ///
@@ -99,7 +99,7 @@ final class LegacyRescueFeature {
         case null:
           final retry = Completer<void>();
           present(
-            LegacyRescueRetryScreen(
+            LegacyRescueRetryView(
               key: ValueKey('legacy-rescue-retry-$attempt'),
               onRetry: () {
                 if (!retry.isCompleted) retry.complete();
@@ -122,7 +122,7 @@ final class LegacyRescueFeature {
     List<LocalizationsDelegate<dynamic>> extraLocalizations = const [],
   }) {
     return LegacyRescueFeature._(
-      LegacyRescueScreen(
+      LegacyRescueView(
         rescue: LegacyRescueRepositoryImpl(),
         phraseViewer: legacyRescuePhraseViewer,
         onContactSupport: onContactSupport,

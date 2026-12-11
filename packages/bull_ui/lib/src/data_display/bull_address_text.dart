@@ -45,10 +45,13 @@ class BullAddressText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final copyLabel = MaterialLocalizations.of(context).copyButtonLabel;
     return Semantics(
+      container: true,
+      excludeSemantics: true,
       button: true,
-      label: address,
-      hint: 'Copy address',
+      label: '$copyLabel $address',
+      onTap: _copy,
       child: GestureDetector(
         onTap: _copy,
         behavior: HitTestBehavior.opaque,

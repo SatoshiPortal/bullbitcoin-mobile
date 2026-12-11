@@ -297,5 +297,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coinsSelectCoins": "কয়েন নির্বাচন করুন"
 }

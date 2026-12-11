@@ -235,7 +235,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final loc = AppLocalizations.of(
-        tester.element(find.byType(OverviewWalletButtons)),
+        tester.element(find.byType(BullReceiveSendButtons)),
       );
       final buttons = tester.widget<BullReceiveSendButtons>(
         find.byType(BullReceiveSendButtons),

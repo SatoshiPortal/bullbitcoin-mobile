@@ -256,5 +256,6 @@
   "addressLabel": "Địa chỉ: ",
   "typeLabel": "Loại: ",
   "closeDialogButton": "Đóng",
-  "cancel": "Hủy"
+  "cancel": "Hủy",
+  "coinsSelectCoins": "Chọn coin"
 }

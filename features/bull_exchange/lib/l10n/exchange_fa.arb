@@ -1017,10 +1017,6 @@
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellBitcoinAmount": "مقدار Bitcoin",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellBalanceWillBeCredited": "تعادل حساب شما پس از معامله شما 1 تایید در زنجیره دریافت خواهد شد.",
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
@@ -1452,5 +1448,8 @@
   "recipientsValidationDebitCard": "شماره کارت دبیت ۱۶ رقم دارد",
   "recipientsErrorFieldRefused": "صرافی این مقدار را نپذیرفت",
   "recipientsErrorCheckFields": "برخی اطلاعات پذیرفته نشد. فیلدهای مشخص‌شده در بالا را بررسی کنید.",
-  "recipientsErrorFieldsRefused": "برخی اطلاعات پذیرفته نشد: {fields}"
+  "recipientsErrorFieldsRefused": "برخی اطلاعات پذیرفته نشد: {fields}",
+  "exchangeAmountSwitchUnit": "مبلغ را به {unit} وارد کنید",
+  "sellFromExternalWallet": "{network} (کیف پول دیگر)",
+  "sellMaxUnavailable": "محاسبه حداکثر این کیف پول ممکن نشد. به‌جای آن مبلغی وارد کنید."
 }

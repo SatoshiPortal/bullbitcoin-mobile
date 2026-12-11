@@ -1,1 +1,1 @@
-export '../src/ui/share_logs_widget.dart' show ShareLogsWidget;
+export '../src/share_logs_widget.dart' show ShareLogsWidget;

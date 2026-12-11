@@ -751,7 +751,6 @@
   "sellReplaceByFeeActivated": "Remplacement par frais activé",
   "sellSelectCoinsManually": "Sélectionner les pièces manuellement",
   "sellDone": "Terminé",
-  "sellBitcoinAmount": "Montant Bitcoin",
   "sellCopyInvoice": "Copier la facture",
   "sellShowQrCode": "Afficher le code QR",
   "sellQrCode": "Code QR",
@@ -977,5 +976,8 @@
   "limitOrdersAmountBelowOnchainMin": "Le montant est inférieur au minimum de {amount} sur la chaîne",
   "limitOrdersAmountBelowLiquidMin": "Le montant est inférieur au minimum de {amount} sur Liquid",
   "limitOrdersAmountAboveLightningMax": "Le montant dépasse le maximum de {amount} sur Lightning",
-  "limitOrdersViewOrder": "Voir les détails de l’ordre"
+  "limitOrdersViewOrder": "Voir les détails de l’ordre",
+  "exchangeAmountSwitchUnit": "Saisir le montant en {unit}",
+  "sellFromExternalWallet": "{network} (autre portefeuille)",
+  "sellMaxUnavailable": "Impossible de calculer le maximum de ce portefeuille. Saisissez plutôt un montant."
 }

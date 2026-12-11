@@ -10,8 +10,8 @@ import 'address_view.dart';
 import 'src/domain/resolve_address_wallet_usecase.dart';
 import 'src/domain/watch_address_revisions_usecase.dart';
 import 'src/presentation/address_view_bloc.dart';
-import 'src/ui/address_view_route.dart';
-import 'src/ui/addresses_screen.dart';
+import 'src/address_view_route.dart';
+import 'src/addresses_view.dart';
 
 export 'generated/l10n/address_view_localizations.dart'
     show AddressViewLocalizations;
@@ -53,7 +53,7 @@ final class AddressViewFeature {
               walletId: walletId,
               limit: 10,
             ),
-            child: AddressesScreen(walletId: walletId),
+            child: AddressesView(walletId: walletId),
           );
         },
       ),

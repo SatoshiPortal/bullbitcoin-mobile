@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import '../generated/l10n/btc_map_localizations.dart';
 import '../src/bull_map.dart';
 import '../src/map_locator.dart';
-import '../src/ui/map_router.dart';
+import '../src/map_router.dart';
 
 /// Application-shell composition for the BTC Map feature.
 abstract final class BtcMapFeature {

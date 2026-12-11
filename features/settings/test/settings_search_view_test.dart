@@ -2,7 +2,7 @@ import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:settings/settings.dart';
-import 'package:settings/src/ui/settings_search_view.dart';
+import 'package:settings/src/views/settings_search_view.dart';
 
 const _labels = (
   title: 'Settings',

@@ -72,6 +72,7 @@
   "silentReceiveGenerateAddress": "Générer une adresse",
   "silentScanStopButton": "Arrêter",
   "silentScanScannedIn": "Analyse effectuée en {duration}",
+  "silentScanDismissSummary": "Masquer le résumé de l’analyse",
   "silentScanStartButton": "Lancer l’analyse",
   "silentScanBlocksBehind": "{count, plural, =1{1 bloc de retard} other{{count} blocs de retard}}",
   "silentScanApproxDuration": "~{duration}",

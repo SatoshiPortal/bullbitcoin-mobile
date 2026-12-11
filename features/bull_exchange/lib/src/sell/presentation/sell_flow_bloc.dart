@@ -7,6 +7,7 @@ import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
 import 'package:bull_exchange/src/payout/payout_requirements_runner.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -17,6 +18,7 @@ import 'package:primitives/primitives.dart';
 typedef SellFlowCalls = ({
   Future<ExchangeRead<SellContext>> Function() loadContext,
   Future<ExchangeRead<double>> Function(Market market) rate,
+  Future<int?> Function(PayinFromAppWallet source) max,
   Future<OrderCreateAnswered<SellRequest, Order>> Function(
     OrderSendCreate<SellRequest> effect,
   )
@@ -33,16 +35,24 @@ typedef SellFlowCalls = ({
 SellFlowCalls sellFlowCallsOf(
   Exchange exchange,
   ExchangeSession session,
-  PayinWalletServices wallets,
-) {
+  PayinWalletServices wallets, {
+  required Future<List<SellWallet>?> Function() sellWallets,
+  required Future<int?> Function(PayinFromAppWallet source) sellMax,
+}) {
   final orders = exchange.orders(session.environment);
   return (
     loadContext: () async {
       final summary = readOfResult(
         await exchange.getUserSummary(session.environment),
       );
+      // The account's own answer comes first: a rejected session ends the
+      // flow whatever the wallets say.
+      final listed = summary is ReadGot ? await sellWallets() : null;
       return switch (summary) {
-        ReadGot(:final value) => ReadGot(SellContext(value)),
+        ReadGot(:final value) =>
+          listed == null
+              ? const ReadUnreachable('sell wallets', isNetwork: false)
+              : ReadGot(SellContext(value, wallets: listed)),
         ReadMissing() => const ReadMissing(),
         ReadUnreachable(:final reason, :final isNetwork) => ReadUnreachable(
           reason,
@@ -52,9 +62,10 @@ SellFlowCalls sellFlowCallsOf(
         ReadMalformed(:final reason) => ReadMalformed(reason),
       };
     },
+    max: sellMax,
     rate: (market) async =>
-        switch (await exchange.limitOrders.getRate(market.currency.code)) {
-          Ok(:final value) => ReadGot(value.indexPrice),
+        switch (await exchange.limitOrders.getSellRate(market.currency.code)) {
+          Ok(:final value) => ReadGot(value.userPrice),
           Err(:final failure) => readOfExchangeFailure(failure),
         },
     create: (effect) => runOrderCreate(
@@ -179,7 +190,7 @@ class SellFlowBloc extends Bloc<SellFlowEvent, SellFlowState> {
 
   void _onEvent(SellFlowEvent event, Emitter<SellFlowState> emit) {
     var admitted = event;
-    if (state is SellSource && event is SellSourcePicked) {
+    if (state is SellAmount && event is SellSourcePicked) {
       if (event.source case final PayinFromAppWallet source) {
         final bound = source.bindAttempt();
         if (bound == null) return;
@@ -193,9 +204,7 @@ class SellFlowBloc extends Bloc<SellFlowEvent, SellFlowState> {
       }
     }
     final next = transitionSellFlow(state, admitted);
-    if (next.state is SellClosed ||
-        next.state is SellSessionEnded ||
-        (next.state is SellSource && state is! SellSource)) {
+    if (next.state is SellClosed || next.state is SellSessionEnded) {
       _walletAttempt?.retire();
       _walletAttempt = null;
     }
@@ -221,6 +230,18 @@ class SellFlowBloc extends Bloc<SellFlowEvent, SellFlowState> {
                 .rate(market)
                 .then((r) => SellAmountChanged(AmountRateArrived(market, r))),
           );
+        case SellReadMax(:final source, :final draft):
+          _answer(
+            calls
+                .max(source)
+                .then<SellFlowEvent>((sats) => SellMaxRead(source, draft, sats))
+                // A fee or wallet call that throws is a max that could not be
+                // read: the page says so instead of a button that does nothing.
+                .onError<Exception>((_, _) {
+                  log.warning('Sell max unavailable: read failed');
+                  return SellMaxRead(source, draft, null);
+                }),
+          );
         case SellRequirementsEffect(:final effect):
           _requirements?.run([effect]);
         case SellOrderEffect(:final effect):
@@ -237,7 +258,6 @@ class SellFlowBloc extends Bloc<SellFlowEvent, SellFlowState> {
     SellOrdering(order: OrderQuoted(:final quoted)) => quoted.order,
     SellLoading() ||
     SellAmount() ||
-    SellSource() ||
     SellPayoutPick() ||
     SellRecipient() ||
     SellRequirements() ||
@@ -275,7 +295,6 @@ class SellFlowBloc extends Bloc<SellFlowEvent, SellFlowState> {
           SellPaying(:final quoted) => quoted.order,
           SellLoading() ||
           SellAmount() ||
-          SellSource() ||
           SellPayoutPick() ||
           SellRecipient() ||
           SellRequirements() ||

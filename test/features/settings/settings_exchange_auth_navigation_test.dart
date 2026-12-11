@@ -235,7 +235,7 @@ void main() {
       find.text(ExchangeLocalizations.of(context).settingsAccountSettingsTitle),
     );
     await tester.pumpAndSettle();
-    context = tester.element(find.byType(ExchangeSettingsScreen));
+    context = tester.element(find.byType(ExchangeSettingsView));
     await tester.tap(
       find.text(
         AppLocalizations.of(context).exchangeSettingsSecuritySettingsTitle,
@@ -466,7 +466,7 @@ void main() {
     router.pushNamed<void>(ExchangeSettingsRoute.home.name);
     await tester.pumpAndSettle();
     final loc = ExchangeLocalizations.of(
-      tester.element(find.byType(ExchangeSettingsScreen)),
+      tester.element(find.byType(ExchangeSettingsView)),
     );
     for (final (label, destination) in [
       (loc.exchangeSettingsRecipientsTitle, 'Pay destination'),
@@ -477,7 +477,7 @@ void main() {
       expect(find.text(destination), findsOneWidget);
       router.pop();
       await tester.pumpAndSettle();
-      expect(find.byType(ExchangeSettingsScreen), findsOneWidget);
+      expect(find.byType(ExchangeSettingsView), findsOneWidget);
     }
     router.pop();
     router.pushNamed<void>(ExchangeAccessSettingsNavigation.name);

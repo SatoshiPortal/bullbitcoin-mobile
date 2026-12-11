@@ -250,7 +250,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.byType(ExchangeLandingScreen), findsNothing);
+      expect(find.byType(ExchangeLandingView), findsNothing);
       expect(find.text('home'), findsOneWidget);
       expect(exits, 1);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -297,14 +297,14 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(_loading, findsOneWidget);
-    expect(find.byType(ExchangeLandingScreen), findsNothing);
+    expect(find.byType(ExchangeLandingView), findsNothing);
 
     current = signedOut;
     changes.add(signedOut);
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(ExchangeLandingScreen), findsOneWidget);
+    expect(find.byType(ExchangeLandingView), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await changes.close();
     await cubit.close();

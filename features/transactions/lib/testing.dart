@@ -60,11 +60,10 @@ export 'src/presentation/order_payment_method_l10n.dart';
 export 'src/presentation/order_swap_status_l10n.dart';
 export 'src/presentation/transaction_payment_animation.dart';
 export 'src/presentation/transaction_failure_l10n.dart';
-export 'src/ui/screens/transaction_details_screen.dart';
-export 'src/ui/widgets/broadcast_payjoin_original_tx_button.dart';
-export 'src/ui/widgets/payjoin_sender_recovery.dart';
-export 'src/ui/widgets/transaction_details_table.dart';
-export 'src/ui/widgets/txs_filter_item.dart';
+export 'src/views/transaction_details_view.dart';
+export 'src/widgets/broadcast_payjoin_original_tx_button.dart';
+export 'src/widgets/payjoin_sender_recovery.dart';
+export 'src/widgets/transaction_details_table.dart';
 
 WalletHistoryEvents walletHistoryEvents(
   Stream<WalletRevisionState> revisions, {

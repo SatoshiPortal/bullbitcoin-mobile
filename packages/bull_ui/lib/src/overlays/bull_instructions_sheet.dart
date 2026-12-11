@@ -17,6 +17,7 @@ class BullInstructionsSheet extends StatelessWidget {
     this.subtitle,
     required this.instructions,
     this.onClose,
+    this.closeTooltip,
   });
 
   /// Sheet header title.
@@ -31,6 +32,9 @@ class BullInstructionsSheet extends StatelessWidget {
   /// Invoked by the close icon; defaults to popping the sheet.
   final VoidCallback? onClose;
 
+  /// Use a labeled 48 dp close control when supplied by the caller.
+  final String? closeTooltip;
+
   /// Present the instructions sheet via [BullBottomSheet].
   static Future<void> show(
     BuildContext context, {
@@ -38,6 +42,7 @@ class BullInstructionsSheet extends StatelessWidget {
     String? subtitle,
     required List<String> instructions,
     VoidCallback? onClose,
+    String? closeTooltip,
   }) {
     return BullBottomSheet.show(
       context: context,
@@ -46,6 +51,7 @@ class BullInstructionsSheet extends StatelessWidget {
         subtitle: subtitle,
         instructions: instructions,
         onClose: onClose,
+        closeTooltip: closeTooltip,
       ),
     );
   }
@@ -53,6 +59,14 @@ class BullInstructionsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final closeTooltip = this.closeTooltip;
+    final close = onClose ?? () => Navigator.of(context).pop();
+    final subtitle = this.subtitle;
+    final heading = BullText(
+      title,
+      style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
+      textAlign: TextAlign.center,
+    );
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.8,
@@ -70,20 +84,31 @@ class BullInstructionsSheet extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Gap(24),
+                    Gap(closeTooltip == null ? 24 : 48),
                     Expanded(
-                      child: BullText(
-                        title,
-                        style: context.bullType.subtitle.copyWith(
-                          fontWeight: FontWeight.w500,
+                      child: closeTooltip == null
+                          ? heading
+                          : Semantics(
+                              header: true,
+                              namesRoute: true,
+                              child: heading,
+                            ),
+                    ),
+                    if (closeTooltip == null)
+                      GestureDetector(
+                        onTap: close,
+                        child: const Icon(Icons.close),
+                      )
+                    else
+                      IconButton(
+                        tooltip: closeTooltip,
+                        onPressed: close,
+                        icon: const Icon(Icons.close),
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size.square(48),
+                          padding: const EdgeInsets.all(12),
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: onClose ?? () => Navigator.of(context).pop(),
-                      child: const Icon(Icons.close),
-                    ),
                   ],
                 ),
                 if (subtitle != null) ...[
@@ -91,7 +116,7 @@ class BullInstructionsSheet extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: BullText(
-                      subtitle!,
+                      subtitle,
                       style: context.bullType.body,
                       color: colors.text,
                       textAlign: TextAlign.left,

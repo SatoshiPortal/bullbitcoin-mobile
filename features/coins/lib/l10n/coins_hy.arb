@@ -256,5 +256,6 @@
   "addressLabel": "Հասցե․ ",
   "typeLabel": "Տեսակ․ ",
   "closeDialogButton": "Փակել",
-  "cancel": "Չեղարկել"
+  "cancel": "Չեղարկել",
+  "coinsSelectCoins": "Ընտրել մետաղադրամները"
 }

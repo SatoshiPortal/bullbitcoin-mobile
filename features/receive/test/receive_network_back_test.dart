@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:receive/setup.dart' show ReceiveLocalizations;
-import 'package:receive/src/ui/widgets/receive_network_selection.dart';
+import 'package:receive/src/widgets/receive_network_selection.dart';
 
 /// Drives the real receive tab control inside a router shaped like the app's:
 /// the hub is pushed under the receive shell, and the three receive pages are

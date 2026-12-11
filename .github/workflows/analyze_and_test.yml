@@ -286,6 +286,26 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make workspace-graph-check
 
+      - name: Route atlas manifest should match the go_router table
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make atlas-check
+
+      # The atlas tests guard cross-package state the impacted unit-test
+      # selection does not attribute to a member: the app routing table against
+      # the manifest, the committed registry against the manifest, the viewer
+      # against its fixtures. `make unit-test` only picks packages/atlas when
+      # the package itself changed.
+      - name: Route atlas manifest, registry and viewer tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make atlas-test
+
+      # Every real atlas frame is a `bull_ui` page, so this build compiles the
+      # shared page tier for the browser. It is the portability check the
+      # package-level import guard can only approximate.
+      - name: The atlas and its pages must compile for the web
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make atlas-web
+
       - name: bull_ui import boundary (coins/ui imports only package:bull_ui)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make bull-ui-check

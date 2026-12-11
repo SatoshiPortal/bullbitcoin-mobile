@@ -16,7 +16,7 @@ import 'domain/usecases/unfreeze_utxos_usecase.dart';
 import 'domain/usecases/watch_coins_amount_display_usecase.dart';
 import 'domain/usecases/watch_wallet_revisions_usecase.dart';
 import 'presentation/coins_cubit.dart';
-import 'ui/coins_router.dart';
+import 'coins_router.dart';
 
 final class CoinsFeature {
   final Coins coins;

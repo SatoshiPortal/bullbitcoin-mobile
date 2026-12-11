@@ -1,5 +1,9 @@
 # Overview catalogue
 
+The wallet home adapter renders the `bull_ui` pages with the Overview controller's resolved balances, warnings and localized copy. This dependency is UI-only: Overview retains the route-visibility refresh and builds the native feature slots, while Atlas can render the same layout without them.
+
+The selected-wallet adapter likewise passes resolved state to `WalletDetailView`. It keeps the wallet admission checks and refresh orchestration, and the app supplies the wallet-scoped history, fiat, coin controls and settings link. Wallet management and address inspection still belong to the settings and address-view routes.
+
 The application mounts one `OverviewCatalogue` outside its screens. Secrets owns wallet membership and metadata; Startup supplies passive foreground admission and exact per-key receipts; Sync verifies the durable native revision when a receipt is used. Overview does not request hydration or drive wallet synchronization. A missing receipt never removes a row or represents zero. Selection requires a current local signer and a durable receipt; it does not authorize spending or bind a later route to that wallet.
 
 ## Production Secrets writer boundary

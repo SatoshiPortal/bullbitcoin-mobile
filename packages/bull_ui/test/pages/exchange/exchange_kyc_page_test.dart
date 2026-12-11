@@ -1,0 +1,38 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('KYC failure exposes named close and retry actions', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var closed = false;
+    var retried = false;
+    const message = 'Verification is unavailable.';
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          home: Scaffold(
+            body: ExchangeKycPage.failure(
+              message: message,
+              onClose: () => closed = true,
+              onRetry: () => retried = true,
+            ),
+          ),
+        ),
+      );
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.bySemanticsLabel(message));
+      expect(closed, isTrue);
+      expect(retried, isTrue);
+    } finally {
+      semantics.dispose();
+    }
+  });
+}

@@ -301,5 +301,9 @@
   "coinsSweep": "Sweep",
   "@coinsSweep": {
     "description": "Action label for spending every satoshi from the selected coins to one recipient."
+  },
+  "coinsSelectCoins": "Select coins",
+  "@coinsSelectCoins": {
+    "description": "Accessibility action for entering coin selection with this coin selected"
   }
 }

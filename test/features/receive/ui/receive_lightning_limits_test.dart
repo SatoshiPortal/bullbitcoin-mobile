@@ -57,7 +57,7 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: BlocProvider<ReceiveBloc>.value(
               value: bloc,
-              child: const Scaffold(body: ReceiveAmountScreen()),
+              child: const Scaffold(body: ReceiveAmountView()),
             ),
           ),
         );

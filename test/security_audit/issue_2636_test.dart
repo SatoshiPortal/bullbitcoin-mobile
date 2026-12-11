@@ -11,7 +11,7 @@ void main() {
   group('Security audit #2636 scanner latch', () {
     test('cancelled derivation choice releases the scanner latch', () {
       final source = File(
-        'features/wallet_import/lib/src/ui/watch_only/scan_watch_only_screen.dart',
+        'features/wallet_import/lib/src/watch_only/scan_watch_only_view.dart',
       ).readAsStringSync();
 
       final latch = source.indexOf('_handled = true;');
@@ -19,7 +19,7 @@ void main() {
       expect(latch, greaterThanOrEqualTo(0));
       expect(read, greaterThan(latch));
 
-      final qr = File('features/wallet_import/lib/src/ui/watch_only_qr.dart')
+      final qr = File('features/wallet_import/lib/src/watch_only_qr.dart')
           .readAsStringSync();
       expect(qr, contains('return Ok(choice);'));
       expect(

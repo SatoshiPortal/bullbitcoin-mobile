@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:btc_map/src/domain/entities/geo_bounds.dart';
 import 'package:btc_map/src/domain/entities/geo_point.dart';
 import 'package:btc_map/src/domain/entities/merchant.dart';
-import 'package:btc_map/src/ui/map_marker_index.dart';
+import 'package:btc_map/src/map_marker_index.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Merchant point(int id, double latitude, double longitude) => Merchant(

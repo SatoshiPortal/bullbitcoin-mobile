@@ -678,7 +678,6 @@
   "sellReplaceByFeeActivated": "Replace-by-fee imewashwa",
   "sellSelectCoinsManually": "Chagua sarafu wewe mwenyewe",
   "sellDone": "Imekamilika",
-  "sellBitcoinAmount": "Kiasi cha bitcoin",
   "sellCopyInvoice": "Nakili ankara",
   "sellShowQrCode": "Onyesha msimbo wa QR",
   "sellQrCode": "Msimbo wa QR",
@@ -895,5 +894,8 @@
   "recipientsValidationDebitCard": "Nambari ya kadi ya debit ina tarakimu 16",
   "recipientsErrorFieldRefused": "Exchange haikukubali thamani hii",
   "recipientsErrorCheckFields": "Baadhi ya maelezo hayakukubaliwa. Angalia sehemu zilizowekwa alama hapo juu.",
-  "recipientsErrorFieldsRefused": "Baadhi ya maelezo hayakukubaliwa: {fields}"
+  "recipientsErrorFieldsRefused": "Baadhi ya maelezo hayakukubaliwa: {fields}",
+  "exchangeAmountSwitchUnit": "Weka kiasi kwa {unit}",
+  "sellFromExternalWallet": "{network} (pochi nyingine)",
+  "sellMaxUnavailable": "Imeshindwa kukokotoa kiwango cha juu cha pochi hii. Weka kiasi badala yake."
 }

@@ -15,6 +15,7 @@ import '../sell_fixtures.dart';
 
 final class _Calls {
   final log = <String>[];
+  bool maxThrows = false;
 
   PayoutRequirementsCalls get requirements => (
     loadVirtualIban: () => throw StateError('no virtual IBAN in this test'),
@@ -40,6 +41,11 @@ final class _Calls {
     loadContext: () async {
       log.add('load');
       return ReadGot(sellContext);
+    },
+    max: (source) async {
+      log.add('max ${source.walletId}');
+      if (maxThrows) throw Exception('fee service down');
+      return 150000;
     },
     rate: (market) async {
       log.add('rate ${market.currency.code}');
@@ -91,9 +97,8 @@ void main() {
       addTearDown(bloc.close);
       await _settle();
       bloc.add(const SellAmountChanged(AmountTyped('10')));
-      bloc.add(const SellAmountChanged(AmountContinuePressed()));
       await _settle();
-      expect(bloc.state, isA<SellSource>());
+      expect(bloc.state, isA<SellAmount>());
       var live = true;
       bloc.add(
         SellSourcePicked(
@@ -109,7 +114,8 @@ void main() {
       );
       live = false;
       await _settle();
-      expect(bloc.state, isA<SellSource>());
+      // The revoked choice is refused; the preselected wallet stays.
+      expect((bloc.state as SellAmount).source, sellAppWallet);
       expect(calls.log.where((call) => call.startsWith('create')), isEmpty);
     }),
   );
@@ -150,6 +156,40 @@ void main() {
       );
     }),
   );
+
+  test('Max reads the picked wallet and enters what it can sell', () async {
+    final calls = _Calls();
+    final bloc = SellFlowBloc(
+      calls: calls.of,
+      session: sellSession,
+      accessChanges: const Stream.empty(),
+    );
+    addTearDown(bloc.close);
+    await _settle();
+    bloc.add(const SellMaxPressed());
+    await _settle();
+    expect(calls.log, contains('max ${sellAppWallet.walletId}'));
+    final state = bloc.state as SellAmount;
+    // 150 000 sats at 50 000 CAD/BTC.
+    expect((state.amount as AmountEditing).draft.text, '75.00');
+    expect(state.maxUnavailable, isFalse);
+  });
+
+  test('a Max read that throws says the max is unavailable', () async {
+    final calls = _Calls()..maxThrows = true;
+    final bloc = SellFlowBloc(
+      calls: calls.of,
+      session: sellSession,
+      accessChanges: const Stream.empty(),
+    );
+    addTearDown(bloc.close);
+    await _settle();
+    bloc.add(const SellMaxPressed());
+    await _settle();
+    final state = bloc.state as SellAmount;
+    expect(state.maxUnavailable, isTrue);
+    expect((state.amount as AmountEditing).draft.text, '');
+  });
 
   test('a session change ends the flow', () async {
     final access = StreamController<ExchangeAccess>();
