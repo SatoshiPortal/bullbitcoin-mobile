@@ -50,7 +50,7 @@ void main() {
         ]),
         revisions: () => const Stream<WalletRevisionState>.empty(),
         open: (key) async {
-          final revision = WalletRevision(key: key, generation: 1, revision: 1);
+          final revision = testRevision(key: key, generation: 1, revision: 1);
           final snapshot = testBalanceSnapshot(
             Balances(
               confirmedSat: BigInt.zero,
@@ -64,7 +64,7 @@ void main() {
           return Ok((
             snapshot: () => snapshot,
             snapshots: Stream<WalletSnapshot?>.value(snapshot),
-            generation: revision.generation,
+            lifecycle: revision.lifecycle,
             load: (_) async => Ok(revision),
           ));
         },
