@@ -1,0 +1,207 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
+import 'package:swaps/swaps.dart';
+import 'package:transactions/generated/l10n/transactions_localizations.dart';
+import 'package:transactions/routes.dart'
+    show
+        TransactionDetailsTab,
+        TransactionDetailsTarget,
+        TransactionsNavigation,
+        TransactionsRoute;
+import 'package:transactions/setup.dart' show TransactionUiActions;
+import 'package:transactions/src/transactions_router.dart';
+import 'package:transactions/testing.dart';
+
+import 'presentation/animation_fixtures.dart';
+
+/// Records what the route asks of the details cubit; never loads anything, so
+/// whatever the screen shows came from the route itself.
+class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
+    implements TransactionDetailsCubit {
+  _FakeDetailsCubit() : super(const TransactionDetailsState());
+
+  final shown = <Transaction>[];
+  final loads = <String>[];
+  final wallets = <String?>[];
+
+  @override
+  void showTransaction(Transaction transaction, {String? walletId}) {
+    shown.add(transaction);
+    wallets.add(walletId);
+    emit(state.copyWith(transaction: transaction));
+  }
+
+  @override
+  Future<void> initByWalletTxId(
+    String txId, {
+    required String walletId,
+  }) async => loads.add('wallet:$txId:$walletId');
+
+  @override
+  Future<void> initBySwapId(String swapId, {required String walletId}) async =>
+      loads.add('swap:$swapId');
+
+  @override
+  Future<Result<bool, TransactionFailure>>
+  canBroadcastPayjoinOriginalTx() async => const Ok(false);
+
+  @override
+  Future<void> refresh() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeStatusCubit extends Cubit<TransactionStatusState>
+    implements TransactionStatusCubit {
+  _FakeStatusCubit()
+    : super(const TransactionStatusState(animationsEnabled: true));
+
+  @override
+  void observeSettlement(TransactionSettlementTarget? target) {}
+
+  @override
+  Future<void> loadPreference() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final _actions = TransactionUiActions(
+  openExchange: (_) {},
+  openWalletHome: (_) {},
+  refreshWallets: (_) async {},
+  accelerateOrder: (_, _) => const SizedBox.shrink(),
+  showReceipt: (_, _) {},
+  accelerateWalletTransaction: (_, _) {},
+  orderSwapUnderReview: (_) => const SizedBox.shrink(),
+  addressViewer: (address, {required style, required color}) =>
+      Text(address, style: style.copyWith(color: color)),
+);
+
+void main() {
+  late _FakeDetailsCubit details;
+
+  final sent = Transaction(walletTransaction: walletTx('tx'));
+  final swap = Transaction(
+    swap: Swap.chain(
+      id: 'chain',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLiquid,
+      status: SwapStatus.completed,
+      network: BitcoinNetwork.testnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'wallet',
+      paymentAddress: 'address',
+      paymentAmount: 1000,
+    ),
+  );
+
+  /// Opens the real detail routes from a screen whose button runs [open].
+  Future<void> pump(
+    WidgetTester tester,
+    void Function(BuildContext context) open,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    details = _FakeDetailsCubit();
+    final locator = GetIt.asNewInstance()
+      ..registerFactory<TransactionDetailsCubit>(() => details)
+      ..registerFactory<TransactionStatusCubit>(_FakeStatusCubit.new);
+    final routes = TransactionsRouter(
+      locator,
+      _actions,
+      (walletId, {required isActive}) async {},
+    );
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => open(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        ...routes.transactionDetailsRoutes,
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: const [
+          ...TransactionsLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
+        supportedLocales: TransactionsLocalizations.supportedLocales,
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  for (final (label, transaction, load) in [
+    ('wallet transaction', sent, 'wallet:tx:wallet'),
+    ('swap', swap, 'swap:chain'),
+  ]) {
+    testWidgets('a $label from the history shows at once, then loads', (
+      tester,
+    ) async {
+      await pump(tester, (context) {
+        if (TransactionDetailsTarget.of(transaction) case final target?) {
+          TransactionsNavigation.openDetails(
+            context,
+            target,
+            view: TransactionDetailsTab.details,
+          );
+        }
+      });
+      expect(details.shown, [transaction]);
+      // The wallet the load resolves is asked for at once too.
+      expect(details.wallets, ['wallet']);
+      expect(details.loads, [load]);
+      // No load ran: the screen holds what the history passed.
+      expect(details.state.transaction, transaction);
+      expect(details.state.isLoading, isFalse);
+    });
+  }
+
+  for (final (label, foreign) in [
+    ('another transaction', Transaction(walletTransaction: walletTx('other'))),
+    (
+      'the same txid in another wallet',
+      Transaction(walletTransaction: walletTx('tx', walletId: 'other')),
+    ),
+  ]) {
+    testWidgets('$label passed along is never shown in its place', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        (context) => context.pushNamed(
+          TransactionsRoute.transactionDetails.name,
+          pathParameters: {'txId': 'tx'},
+          queryParameters: {
+            'walletId': 'wallet',
+            TransactionDetailsTab.queryParameter: 'details',
+          },
+          extra: foreign,
+        ),
+      );
+      expect(details.shown, isEmpty);
+      expect(details.loads, ['wallet:tx:wallet']);
+      expect(details.state.isLoading, isTrue);
+    });
+  }
+}
