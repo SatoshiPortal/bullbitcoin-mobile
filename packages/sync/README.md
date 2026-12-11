@@ -270,7 +270,7 @@ lib/src/domain/            values, failures, repositories/, ports/ (no SDK)
 lib/src/codec/             wallet-free PSBT, address, Bitcoin and Liquid codecs; txid parsing and Bitcoin decoder
 lib/src/chain/             Electrum broadcasts, lookups, probes and fee estimates; broadcast reply classification; address scripts and validation
 lib/src/revision/          SQLite revision and local-broadcast store, revision reader, readiness and foreground lifetime
-lib/src/snapshot/          reader hydration under admission, snapshot mapping, loader and store (never a mutation)
+lib/src/snapshot/          reader hydration under admission, snapshot mapping, types, loader, drain and store (never a mutation)
 lib/src/writer/            every native store mutation: writer session, lock, paths, store identity, diagnostics, freeze authority and leases
 lib/src/writer/spend/      native spends: one fresh wallet per command, input checks, input reservations, broadcast
 lib/src/writer/datasources/  BDK wallet store, LWK wallet store, BDK Electrum client, parents cache
@@ -279,7 +279,7 @@ lib/src/public/            Sync, Wallet, SyncSetup, SyncProtocol, BackgroundSync
 lib/src/testing/           test-only fixtures and freezes-only sync helpers
 ```
 
-`src/snapshot/` reads and publishes snapshots without mutating native stores (using shared lock, error, path, lease, and freeze helpers). `make native-write-check` enforces the boundary on symbols: native store mutations are confined to mutating modules under `lib/src/writer/` (excluding shared path, diagnostic, freeze, reservation, and foreground-sync coordinators), and store hydration is confined to `wallet_snapshot_reader.dart`, `native_snapshot_source.dart`, and `wallet_snapshot_mapper.dart` under `lib/src/snapshot/`. It also enforces native import ownership: outside this package, only the files in `tool/native_import_allowlist.dart` may use BDK or LWK, and a listed file that stops must leave the list, so the list only shrinks.
+`src/snapshot/` reads and publishes snapshots without mutating native stores (using shared lock, error, path, lease, and freeze helpers). `make native-write-check` enforces the boundary on symbols: native store mutations are confined to mutating modules under `lib/src/writer/` (excluding shared path, diagnostic, freeze, reservation, and foreground-sync coordinators), and within `lib/src/snapshot/` only `wallet_snapshot_reader.dart`, `native_snapshot_source.dart`, and `wallet_snapshot_mapper.dart` may hydrate stores. It also enforces native import ownership: outside this package, only the files in `tool/native_import_allowlist.dart` may use BDK or LWK, and a listed file that stops must leave the list, so the list only shrinks.
 
 ## Stores
 
