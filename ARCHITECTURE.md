@@ -89,18 +89,20 @@ The entry method is **`execute(...)`** — the codebase convention (206 of 209 u
 
 ### Repositories: concrete `final class` by default; abstract interface only at real boundaries
 
-The repository is the single source of truth for one data type ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer)). Default to a **concrete `final class <Noun>Repository`** in `data/` — do not add a 1-to-1 `abstract interface class` + `*Impl` pair for a single internal implementation ("in case we swap it later" is obsolete).
+The repository is the single source of truth for one data type ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer)). Default to a **concrete `final class <Noun>Repository`** in `data/<noun>_repository.dart` — do not add a 1-to-1 `abstract interface class` + `*Impl` pair for a single internal implementation ("in case we swap it later" is obsolete).
+
+A use case may import its own member's concrete repository from `data/`, while `domain/` still **never** imports wire models, DTOs, datasources, or SDK/library types. Because `final class` cannot be implemented from `test/`, unit-test use cases over the **real repository** backed by an in-memory Drift/SQLite database, a faked datasource, or a typed function (`typedef`) seam (in-memory Drift/SQLite does **not** justify an interface).
 
 Introduce an `abstract interface class` only when it earns its keep (AGENTS.md rule #6):
 - **Cross-member dependency inversion (port)** to keep the workspace graph acyclic;
 - **Real polymorphism today** (two or more live implementations, or `sealed class` for closed variants);
-- **An external I/O, FFI, or network test seam** — preferring a typed function (`typedef`) when only 1–2 operations need substitution.
+- **An external I/O seam (network, FFI, OS/platform)** — preferring a typed function (`typedef`) when only 1–2 operations need substitution.
 
 When an abstract contract is earned:
-- **Interface (the contract):** `domain/repositories/<noun>_repository.dart` — the single `repositories/` folder. It imports only domain types, so `domain` never depends on `data`.
+- **Interface (the contract):** `domain/repositories/<noun>_repository.dart` — the single `repositories/` folder.
 - **Implementation:** `data/<noun>_repository_impl.dart`, next to the datasources it wraps. There is **no second folder named `repositories`**.
 
-> **Source / trade-off.** The Flutter team's case study puts the abstract class *and* its implementations together in `data/repositories/<entity>/` and keeps `domain/` for models only — `BookingRepository` + `BookingRepositoryRemote` + `BookingRepositoryLocal` all in `data/` ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer), folder tree in the [case study](https://docs.flutter.dev/app-architecture/case-study)). We deviate on purpose: because we keep a real use-case layer in `domain/`, the interface lives in `domain/` so the dependency rule holds. It is the same Ports-&-Adapters idea — interface = port, impl = adapter — expressed in our vocabulary and without a duplicate `repositories/` folder.
+> **Source / trade-off.** The Flutter team's case study puts the repository in `data/repositories/<entity>/` ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer)). Keeping concrete repositories in `data/` avoids 1-to-1 boilerplate while preserving the type boundary that actually matters: wire models and SDK types stay inside `data/`, and only domain types cross the repository's public signatures. When an abstract contract *is* earned, its interface lives in `domain/repositories/` so `domain/` owns the contract.
 
 **The boundary rule — this one never bends.** A repository's **public signatures — returns *and* params — use only domain types**: entities, value objects, `Result<Entity, …>`. Wire models, library types (a BDK `LocalUtxo`, an LWK type, a Drift row), JSON `Map`s and DTOs **never cross the repository boundary** — they live and die inside `data/`. This is *why* entity and model stay separate (see "Entity vs. model" below); it is not abstraction for its own sake.
 
@@ -153,8 +155,8 @@ ui  ── user opens a screen that lists coins
  └─ bloc       e.g. SendCubit / SellBloc   holds List<WalletUtxo> in state; no logic
      └─ usecase  GetWalletUtxosUsecase.execute(walletId)
                   coordinates, maps failures → WalletFailure
-         └─ repo  WalletUtxoRepository.getWalletUtxos(walletId)     [interface: domain/]
-             │     impl merges datasources, maps model → entity     [impl: data/]
+         └─ repo  WalletUtxoRepository.getWalletUtxos(walletId)     [concrete final class in data/, or domain interface → data impl when earned]
+             │     merges datasources, maps model → entity          [domain types only at the boundary]
              ├─ datasource  WalletMetadataDatasource              → WalletMetadataModel
              ├─ datasource  BdkWalletDatasource / LwkWalletDatasource → WalletUtxoModel
              └─ datasource  SyncFreezesDatasource                 → frozen outpoints (sync)
@@ -190,26 +192,27 @@ Map the heavier vocabulary back onto the consolidated one — opportunistically,
 | Hexagonal (today) | Consolidated (target) |
 |---|---|
 | `application/usecases/` | `domain/usecases/` |
-| `application/` ports | `domain/repositories/` (or `domain/` for non-repo ports) |
-| `adapters/` (repo impls) | `data/<noun>_repository_impl.dart` |
+| `application/` ports | `domain/ports/` (or `domain/repositories/` when an abstract repo is earned) |
+| `adapters/` (repo impls) | `data/<noun>_repository.dart` (default concrete) or `data/<noun>_repository_impl.dart` |
 | `frameworks/` (datasources, drivers) | `data/datasources/` |
 | `interface_adapters/` | `presentation/` + `views/` / `widgets/` |
 
-What is deprecated is the hexagonal **folders** above, not the word "port". Both a repository and a non-repository port are `abstract` domain interfaces living in `domain/` with their implementation in `data/`, and in Ports-&-Adapters terms a repository *is* a port. The convention splits them by **what they abstract**:
+What is deprecated is the hexagonal **folders** above, not the word "port". Keep the distinction by **what they represent**:
 
-- A **repository** owns a **data type**: it is the single source of truth for one entity, shaped around fetch / persist / cache and model↔entity mapping. *Litmus: "does it store and retrieve a domain entity?"* Name it `<Noun>Repository` (never `<Noun>Port`).
-- A **non-repository port** abstracts a **capability** — an action or external service with no entity ownership and no source-of-truth role. *Litmus: "is it a verb/service rather than a data type I own?"* Examples in the codebase: `BlockchainPort.broadcastLiquidTransaction`, `ElectrumConnectivityPort.checkServersInUseAreOnline`, `SocketPort.connect`. Keep the `Port` suffix and name it `<Capability>Port`.
+- A **repository** owns a **data type**: it is the single source of truth for one entity, shaped around fetch / persist / cache and model↔entity mapping. *Litmus: "does it store and retrieve a domain entity?"* Name it `<Noun>Repository` (concrete `final class` in `data/` by default; add an `abstract interface class` in `domain/repositories/` only when earned per AGENTS.md rule #6).
+- A **non-repository port** abstracts a **capability** — an action or external service with no entity ownership and no source-of-truth role. *Litmus: "is it a verb/service rather than a data type I own?"* Examples in the codebase: `BlockchainPort.broadcastLiquidTransaction`, `ElectrumConnectivityPort.checkServersInUseAreOnline`, `SocketPort.connect`. Keep the `Port` suffix, declare it as an `abstract interface class` in `domain/` (or `domain/ports/` once ≥ 2 exist), and name it `<Capability>Port`.
 
-The repository's own interface is the canonical port (the Ports-&-Adapters analogy in "Repositories" above); we just give it the `<Noun>Repository` name. Reach for a `Port` only when no entity is being owned — otherwise it is a repository.
+Reach for a `Port` only when no entity is being owned and an inversion boundary is needed — otherwise it is a repository.
 
 ## 🗂️ Layer glossary (our terms)
 
 - `domain/entities/` — entities and value objects; **rich** models that enforce their own invariants in the constructor/factory (an invalid instance can't exist), never anemic DB mirrors. Never carry serialization — that's the model's job.
-- `domain/repositories/` — the **abstract** repository interfaces (the contracts use-cases depend on).
-- `domain/usecases/` — one per user intent; **thin orchestration** only.
+- `domain/ports/` — non-repository `abstract interface class <Capability>Port` contracts (directly in `domain/` when single, rule #14).
+- `domain/repositories/` — optional `abstract interface class <Noun>Repository` contracts, only when earned (rule #6).
+- `domain/usecases/` — one per user intent; **thin orchestration** only. May import the member's own concrete repository from `data/`, never wire models, DTOs, or datasources.
 - `domain/<feature>_failure.dart` — the feature's sealed `Failure` family (Flutter-free); its `toTranslated(context)` lives in a `presentation/<feature>_failure_l10n.dart` extension, never on the failure itself.
 - `data/datasources/` — stateless wrappers around one external system each; private to their repository.
-- `data/<noun>_repository_impl.dart` — the concrete repository implementation.
+- `data/<noun>_repository.dart` (or `<noun>_repository_impl.dart`) — concrete `final class` repository (default), or implementation of an earned `domain/repositories/` contract.
 - `data/models/` — the wire/persistence model, one per entity, always separate from the domain entity (serialization only). `data/mappers/` — model ↔ entity; a file only once it earns one (rule #14), inline/extension when trivial.
 - `presentation/` — bloc/cubit + state + event. The ViewModel: holds UI state, exposes intents, calls use-cases. Thin — no business decisions.
 - `views/` & `widgets/` — routed `*View` widgets and feature-local widgets (living directly in `lib/src/` when single, grouped in `views/` or `widgets/` once two or more exist per AGENTS.md rule #14; no `ui/` wrapper folder); depend on the bloc only. Routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`.
@@ -227,14 +230,15 @@ features/<feature>/lib/
   src/
     domain/
       entities/       # (+ value objects) — rich models
-      repositories/   # abstract interfaces (the contracts)
+      ports/          # earned cross-member / capability ports (in domain/ if single)
+      repositories/   # optional abstract contracts (only when earned, rule #6)
       usecases/       # one per intent, thin orchestration
       <feature>_failure.dart
     data/
       datasources/    # one external system each, private to the repo
       models/         # wire/persistence model, separate from the entity
       mappers/        # model ↔ entity (a file only once it earns one)
-      <noun>_repository_impl.dart
+      <noun>_repository.dart   # concrete final class (or _impl.dart for an earned contract)
     presentation/     # bloc/cubit, state, events and failure translation
     views/            # routed *View widgets (or <noun>_view.dart in src/ if single)
     widgets/          # feature-local widgets (or <noun>_widget.dart in src/ if single)
@@ -253,10 +257,11 @@ graph LR
     API --> UI
     P --> UC[domain · usecase]
     W[watchers] --> UC
-    UC --> R[domain · repository interface]
+    UC --> R[data · concrete repository]
     UC --> E[domain · entities / value objects]
-    R -.implemented by.-> IMPL[data · repository impl]
-    IMPL --> DS[data · datasource]
+    R --> DS[data · datasource]
+    UC -.optional when earned.-> PPORT[domain · port / repo interface]
+    PPORT -.implemented by.-> R
 ```
 
 A feature whose data is **shared** does not hold `domain/` + `data/` itself — it consumes a package (below). A feature with **private** data keeps the full stack. The dividing line is one question: *is this data used by more than one feature?*
@@ -496,7 +501,7 @@ Each member declares `resolution: workspace` and is listed under the `workspace:
 
 **Custody coverage.** RecoverBull creation, restoration and backup inspection use `secrets`; inspection returns a computed fingerprint without reading or writing the keystore. Recovery creates the default wallets from a `Secret` handle. A RecoverBull vault contains the words and their language; a protected wallet requires its passphrase separately at restoration. `make custody-check` resolves production symbols to reject private derivation and vault decryption outside the package, with named exceptions for swap-scoped credentials. It checks known operations, not arbitrary information flow. The pre-import scan receives only public descriptors from `secrets.preview`; public derivation outputs and explicitly exported BIP85 children remain application inputs.
 
-**Historical note — `secrets` concrete repository** (2026-09-15; now aligned with AGENTS.md rule #6). `packages/secrets` uses concrete `final` repositories (`SecretRepository`, `DatabaseKeyRepository`) in `data/` that build their own `flutter_secure_storage` rather than accepting an injected interface.
+**Historical note — `secrets` concrete repository** (2026-09-15; now aligned with AGENTS.md rule #6). `packages/secrets` uses concrete repositories (`SecretRepository`, `DatabaseKeyRepository`) in `data/` that build their own `flutter_secure_storage` rather than accepting an injected interface.
 
 The reason is the security property the package exists for: it hands a keystore handle to nobody, so reaching the seeds from outside means constructing the plugin yourself and hardcoding the storage prefix — visible in review, rather than an ordinary-looking call on an injected object. An interface would put a substitutable seam exactly where that must not be one. The test seam is one layer lower instead, at `FlutterSecureStoragePlatform.instance`, which `package:secrets/testing.dart` replaces — so tests exercise the package's real key composition, JSON encoding and `PlatformException` translation rather than a mock's. `Secrets` and `Secret` are `final` for the same reason: they cannot be implemented or mocked from outside, and a test that wants a different keystore substitutes the platform.
 
