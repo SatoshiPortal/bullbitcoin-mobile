@@ -23,6 +23,8 @@ class GoogleDrive {
   );
   static final _initializations = Expando<Future<void>>();
   static final _knownAccounts = Expando<GoogleSignInAccount>();
+  static final _pendingLightweightSignIns =
+      Expando<Future<GoogleSignInAccount?>>();
   static final _pendingSignIns = Expando<int>();
   static final _clientReferences = Expando<int>();
 
@@ -373,7 +375,31 @@ class GoogleDrive {
       await _ensureInitialized();
       if (_disposed) throw const _DriveAuthenticationCancelledException();
       final beforeAuthentication = _authenticationEpoch;
-      final account = await _signIn(interactive: false);
+      final knownAccount = _knownAccounts[_google];
+      final GoogleSignInAccount? account;
+      if (knownAccount != null) {
+        // Reuse the process-wide signed-in account without invoking Credential
+        // Manager again; authorizationForScopes below validates the Drive grant
+        // silently without launching an activity.
+        account = knownAccount;
+      } else {
+        if (_authenticatedClient == null) {
+          // Probe Drive authorization silently before calling
+          // attemptLightweightAuthentication: on Android, Credential Manager's
+          // lightweight flow launches an activity when no account is
+          // auto-selected, which can also trigger an onResume retry loop.
+          final probe = await _google.authorizationClient
+              .authorizationForScopes(_scopes);
+          if (_disposed || _authenticationEpoch != beforeAuthentication) {
+            throw const _DriveAuthenticationCancelledException();
+          }
+          if (probe == null) {
+            _clearClient();
+            return null;
+          }
+        }
+        account = await _signIn(interactive: false);
+      }
       if (account == null) {
         // A null lightweight probe does not prove a global sign-out: fence
         // against concurrent account changes and clear only this instance's
@@ -442,18 +468,35 @@ class GoogleDrive {
   }
 
   Future<GoogleSignInAccount?> _signIn({required bool interactive}) async {
+    if (!interactive) {
+      final existing = _pendingLightweightSignIns[_google];
+      if (existing != null) return existing;
+    }
     _pendingSignIns[_google] = (_pendingSignIns[_google] ?? 0) + 1;
-    try {
-      if (interactive) {
-        return await _google.authenticate(scopeHint: _scopes);
+    Future<GoogleSignInAccount?> run() async {
+      try {
+        if (interactive) {
+          return await _google.authenticate(scopeHint: _scopes);
+        }
+        final attempt = _google.attemptLightweightAuthentication(
+          reportAllExceptions: true,
+        );
+        return attempt == null ? null : await attempt;
+      } finally {
+        final remaining = (_pendingSignIns[_google] ?? 1) - 1;
+        _pendingSignIns[_google] = remaining == 0 ? null : remaining;
       }
-      final attempt = _google.attemptLightweightAuthentication(
-        reportAllExceptions: true,
-      );
-      return attempt == null ? null : await attempt;
+    }
+
+    if (interactive) return run();
+    final future = run();
+    _pendingLightweightSignIns[_google] = future;
+    try {
+      return await future;
     } finally {
-      final remaining = (_pendingSignIns[_google] ?? 1) - 1;
-      _pendingSignIns[_google] = remaining == 0 ? null : remaining;
+      if (identical(_pendingLightweightSignIns[_google], future)) {
+        _pendingLightweightSignIns[_google] = null;
+      }
     }
   }
 
