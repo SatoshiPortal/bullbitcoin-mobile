@@ -178,10 +178,13 @@ abstract final class SilentGraph {
     locator.registerLazySingleton<SpRecipientAddressValidatorPort>(
       BwkSpRecipientAddressValidator.new,
     );
-    locator.registerLazySingleton<SpBackendConfigRepository>(
+    locator.registerLazySingleton<KeyValueSpBackendConfigRepository>(
       () => KeyValueSpBackendConfigRepository(
         storage: locator<Secrets>().silentPaymentKeychain,
       ),
+    );
+    locator.registerLazySingleton<SpBackendConfigRepository>(
+      locator.get<KeyValueSpBackendConfigRepository>,
     );
   }
 
@@ -225,6 +228,7 @@ abstract final class SilentGraph {
       () => CheckSpWalletSetupUsecase(
         configRepository: locator<SpBackendConfigRepository>(),
         files: locator<SpAccountFilesPort>(),
+        guard: locator<SpSessionGuard>(),
       ),
     );
     locator.registerFactory<GetSpActiveNetworkUsecase>(

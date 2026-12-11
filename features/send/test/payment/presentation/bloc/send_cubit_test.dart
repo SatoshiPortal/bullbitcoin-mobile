@@ -31,6 +31,7 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:signers/signers.dart';
 import 'package:fees/fees.dart';
 import 'package:preferences/preferences.dart';
@@ -87,6 +88,8 @@ import 'package:silent/silent.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullPaymentDestinationInput, BullSettingsEntryTile;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
@@ -94,6 +97,7 @@ import 'package:send/src/payment/presentation/send_mode.dart';
 import 'package:send/src/payment/presentation/send_ark_cubit.dart';
 import 'package:send/src/payment/send_payment_links.dart';
 import 'package:send/src/payment/send_router.dart';
+import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 
 import '../../testing/send_test_localizations.dart';
 
@@ -115,6 +119,8 @@ class _MockDetectBitcoinStringUsecase extends Mock
 class _MockPreferences extends Mock implements Preferences {}
 
 class _MockSend extends Mock implements Send {}
+
+class _MockLinkSilent extends Mock implements Silent {}
 
 class _MockLnurlPayLimitsRepository extends Mock
     implements LnurlPayLimitsRepository {}
@@ -1346,8 +1352,13 @@ void main() {
         addTearDown(linked.close);
         addTearDown(pasted.close);
         await linked.loadWalletWithRatesAndFees(
-          claimInitialRecipient: () =>
-              (input: raw, admitPublication: () => true, abandon: () {}),
+          claimInitialRecipient: () => (
+            input: raw,
+            selectedRequest: null,
+            recheckRail: null,
+            admitPublication: () => true,
+            abandon: () {},
+          ),
         );
         await pasted.loadWalletWithRatesAndFees();
         await pasted.onChangedText(raw);
@@ -1369,8 +1380,13 @@ void main() {
       final cubit = buildCubit();
       addTearDown(cubit.close);
       await cubit.loadWalletWithRatesAndFees(
-        claimInitialRecipient: () =>
-            (input: link, admitPublication: () => true, abandon: () {}),
+        claimInitialRecipient: () => (
+          input: link,
+          selectedRequest: null,
+          recheckRail: null,
+          admitPublication: () => true,
+          abandon: () {},
+        ),
       );
       expect(cubit.state.step, SendStep.address);
       expect(cubit.state.paymentRequest, lnRequest);
@@ -1400,8 +1416,13 @@ void main() {
       final cubit = buildCubit();
       addTearDown(cubit.close);
       await cubit.loadWalletWithRatesAndFees(
-        claimInitialRecipient: () =>
-            (input: raw, admitPublication: () => true, abandon: () {}),
+        claimInitialRecipient: () => (
+          input: raw,
+          selectedRequest: null,
+          recheckRail: null,
+          admitPublication: () => true,
+          abandon: () {},
+        ),
       );
       expect(cubit.state.step, SendStep.address);
       expect(cubit.state.copiedRawPaymentRequest, isEmpty);
@@ -1420,20 +1441,48 @@ void main() {
     >
     mountLinkRoute(
       WidgetTester tester,
-      PaymentLinkHostState Function(GoRouter router) readHost,
-    ) async {
+      PaymentLinkHostState Function(GoRouter router) readHost, {
+      Silent? silent,
+      TextScaler? scaler,
+      OnEnter? onEnter,
+      bool nested = false,
+    }) async {
       final source = StreamController<String>(sync: true);
       final links = SendPaymentLinks.capture(source: source.stream);
       final cubits = <SendCubit>[];
+      List<RouteBase> routeTable(List<RouteBase> routes) => nested
+          ? [ShellRoute(builder: (_, _, child) => child, routes: routes)]
+          : routes;
       final router = GoRouter(
-        routes: [
+        onEnter: (context, current, next, router) async {
+          final decision = await onEnter?.call(context, current, next, router);
+          if (decision is Block) return decision;
+          return SendPaymentLinks.guardEntry(next);
+        },
+        observers: [links.observeNavigator()],
+        routes: routeTable([
           GoRoute(
             path: '/',
             builder: (_, _) => const Scaffold(body: Text('Wallet')),
           ),
           paymentRoute(
-            createCubit: (_, _) {
-              final cubit = buildCubit();
+            createCubit: (_, walletLabel) {
+              final cubit = buildCubit(
+                isSpMode: walletLabel != null,
+                spWalletLabel: walletLabel ?? '',
+                refreshSpWalletForSendUsecase: silent == null
+                    ? null
+                    : RefreshSpWalletForSendUsecase(
+                        silent,
+                        GetSpNetworkForSendUsecase(silent),
+                      ),
+                getSpNetworkForSendUsecase: silent == null
+                    ? null
+                    : GetSpNetworkForSendUsecase(silent),
+                validateSpRecipientForSendUsecase: silent == null
+                    ? null
+                    : ValidateSpRecipientForSendUsecase(silent),
+              );
               cubits.add(cubit);
               return cubit;
             },
@@ -1444,7 +1493,15 @@ void main() {
             orderUnderReview: (_) => const SizedBox.shrink(),
             successImage: MemoryImage(Uint8List(0)),
           ),
-        ],
+          GoRoute(
+            path: '/other',
+            builder: (_, _) => const Scaffold(body: Text('Other page')),
+          ),
+          GoRoute(
+            path: '/latest',
+            builder: (_, _) => const Scaffold(body: Text('Latest page')),
+          ),
+        ]),
       );
       // The harness simulates the same explicit invalidations as the shell.
       void updateAdmission({required bool locked}) {
@@ -1462,13 +1519,23 @@ void main() {
       });
       await tester.pumpWidget(
         MaterialApp.router(
-          routerConfig: router,
+          routerConfig: links.navigationConfig(router),
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: sendTestLocalizationsDelegates,
+          builder: scaler == null
+              ? null
+              : (context, child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaler: scaler),
+                  child: child ?? const SizedBox.shrink(),
+                ),
         ),
       );
       await tester.pumpAndSettle();
-      links.attach(router: router, readHostState: () => readHost(router));
+      links.attach(
+        router: router,
+        readHostState: () => readHost(router),
+        silent: silent,
+      );
       links.walletsReady();
       return (
         router: router,
@@ -1478,6 +1545,920 @@ void main() {
         close: () => unawaited(links.close()),
       );
     }
+
+    group('Silent Payments link on the real Send route', () {
+      const address =
+          'tsp1qqdpels3srq45dlezqvk20t3dlueftry6p5thc7msjm0s6jm3g84jzq5rxzzunfck6d45va2jcqxk429agt3e4klf3vzmcgp3zqthryhhqgnz4k3n';
+      const link =
+          'bitcoin:$recipient?sp=$address&amount=0.00012345&label=%0AExample';
+      const available = SilentSendLinkAvailability.available;
+      const absent = SilentSendLinkAvailability.absent;
+      late _MockLinkSilent silent;
+
+      setUpAll(() async {
+        await BullSdk.init();
+        final local = File('assets/fonts/GolosText.ttf');
+        final font = local.existsSync()
+            ? local
+            : File('../../assets/fonts/GolosText.ttf');
+        await (FontLoader('Golos Text')..addFont(
+              Future.value(ByteData.sublistView(await font.readAsBytes())),
+            ))
+            .load();
+        await (FontLoader(
+          'MaterialIcons',
+        )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+      });
+      tearDownAll(BullSdk.dispose);
+      setUp(() {
+        silent = _MockLinkSilent();
+        when(() => silent.sendLinkConfigurationChanges)
+            .thenAnswer((_) => const Stream.empty());
+        when(() => silent.validateSendLink(address, BitcoinNetwork.testnet))
+            .thenAnswer((_) async => const Ok(null));
+        when(silent.network)
+            .thenAnswer((_) async => const Ok(BitcoinNetwork.testnet));
+        when(silent.refresh).thenAnswer(
+          (_) async => Ok(
+            SilentWallet(
+              spAddress: '',
+              network: BitcoinNetwork.testnet,
+              balance: SilentBalance(
+                confirmedSat: Sats.fromInt(100000),
+                totalUnifiedSat: Sats.fromInt(100000),
+              ),
+              isScanning: false,
+            ),
+          ),
+        );
+      });
+
+      PaymentLinkHostState host(GoRouter router) => (
+        network: NetworkEnv.testnet,
+        foreground: true,
+        unlocked: true,
+        navigationReady: true,
+        homeVisible: !router.canPop(),
+        waitingForUnlock: false,
+      );
+
+      for (final goElsewhere in [false, true]) {
+        testWidgets(
+          'accepted Send revoked before first frame ${goElsewhere ? 'preserves later navigation' : 'restores Home'}',
+          (tester) async {
+            final changes = StreamController<SilentSendLinkChange>.broadcast(
+              sync: true,
+            );
+            addTearDown(() => unawaited(changes.close()));
+            when(() => silent.sendLinkConfigurationChanges)
+                .thenAnswer((_) => changes.stream);
+            when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+                .thenAnswer((_) async => const Ok(available));
+            final route = await mountLinkRoute(tester, host, silent: silent);
+            var invalidated = false;
+            route.router.routerDelegate.addListener(() {
+              final latest = route
+                  .router
+                  .routerDelegate
+                  .currentConfiguration
+                  .lastOrNull
+                  ?.route;
+              if (invalidated || latest is! GoRoute || latest.path != '/send') {
+                return;
+              }
+              invalidated = true;
+              expect(route.cubits, isEmpty);
+              if (goElsewhere) route.router.go('/other');
+              changes.add(SilentSendLinkChange.revocation);
+            });
+            route.deliver(link);
+            await tester.pumpAndSettle();
+            expect(invalidated, isTrue);
+            expect(route.cubits, isEmpty);
+            verifyNever(silent.refresh);
+            expect(
+              find.text(goElsewhere ? 'Other page' : 'Wallet'),
+              findsOneWidget,
+            );
+            route.close();
+          },
+        );
+      }
+
+      for (final (
+            scenario,
+            slowCover,
+            systemBack,
+            overtakeRestore,
+            refuse,
+            noop,
+          )
+          in [
+            ('immediate cover guard', false, false, false, false, false),
+            ('suspended cover guard', true, false, false, false, false),
+            ('system Back inside a shell', false, true, false, false, false),
+            (
+              'user push overtakes restoration',
+              false,
+              false,
+              true,
+              false,
+              false,
+            ),
+            (
+              'refused push overtakes restoration',
+              false,
+              false,
+              true,
+              true,
+              false,
+            ),
+            (
+              'suspended refusal overtakes restoration',
+              true,
+              false,
+              true,
+              true,
+              false,
+            ),
+            (
+              'no-op restore overtakes restoration',
+              false,
+              false,
+              true,
+              false,
+              true,
+            ),
+          ]) {
+        testWidgets(
+          'revoked Send cannot reappear under a newer push ($scenario)',
+          (tester) async {
+            final changes = StreamController<SilentSendLinkChange>.broadcast(
+              sync: true,
+            );
+            addTearDown(() => unawaited(changes.close()));
+            when(() => silent.sendLinkConfigurationChanges)
+                .thenAnswer((_) => changes.stream);
+            when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+                .thenAnswer((_) async => const Ok(available));
+            final cover = Completer<void>();
+            var refused = false;
+            final route = await mountLinkRoute(
+              tester,
+              host,
+              silent: silent,
+              nested: systemBack,
+              onEnter: (_, _, next, _) async {
+                if (slowCover && next.uri.path == '/other') await cover.future;
+                if (refuse && next.uri.path == '/other') {
+                  refused = true;
+                  return const Block.stop();
+                }
+                return const Allow();
+              },
+            );
+            var requested = false;
+            var overtook = false;
+            Future<void>? userPush;
+            if (overtakeRestore) {
+              final provider = route.router.routeInformationProvider;
+              provider.addListener(() {
+                final state = provider.value.state;
+                if (requested &&
+                    !overtook &&
+                    state is RouteInformationState &&
+                    state.type == NavigatingType.restore) {
+                  overtook = true;
+                  if (noop) {
+                    route.router.restore(
+                      route.router.routerDelegate.currentConfiguration,
+                    );
+                  } else {
+                    userPush = route.router.push<void>('/other');
+                  }
+                }
+              });
+            }
+            route.router.routerDelegate.addListener(() {
+              final latest = route
+                  .router
+                  .routerDelegate
+                  .currentConfiguration
+                  .lastOrNull
+                  ?.route;
+              if (requested || latest is! GoRoute || latest.path != '/send') {
+                return;
+              }
+              requested = true;
+              expect(route.cubits, isEmpty);
+              if (!overtakeRestore) {
+                userPush = route.router.push<void>('/other');
+              }
+              changes.add(SilentSendLinkChange.revocation);
+            });
+            route.deliver(link);
+            await tester.pumpAndSettle();
+            expect(requested, isTrue);
+            expect(overtook, overtakeRestore);
+            if (slowCover) {
+              expect(find.text('Other page'), findsNothing);
+              expect(route.cubits, isEmpty);
+              cover.complete();
+              await tester.pumpAndSettle();
+            }
+            expect(refused, refuse);
+            if (refuse || noop) {
+              expect(find.text('Other page'), findsNothing);
+            } else {
+              expect(find.text('Other page'), findsOneWidget);
+              expect(route.cubits, isEmpty);
+              verifyNever(silent.refresh);
+              if (systemBack) {
+                await tester.binding.handlePopRoute();
+              } else {
+                route.router.pop();
+              }
+              await tester.pumpAndSettle();
+              await userPush;
+            }
+            expect(find.text('Wallet'), findsOneWidget);
+            expect(route.router.canPop(), isFalse);
+            expect(route.cubits, isEmpty);
+            verifyNever(silent.refresh);
+            route.close();
+          },
+        );
+      }
+
+      for (final refuseLatest in [false, true]) {
+        testWidgets(
+          'a stale refusal waits for the latest guard (${refuseLatest ? 'refused' : 'allowed'})',
+          (tester) async {
+            final changes = StreamController<SilentSendLinkChange>.broadcast(
+              sync: true,
+            );
+            addTearDown(() => unawaited(changes.close()));
+            when(() => silent.sendLinkConfigurationChanges)
+                .thenAnswer((_) => changes.stream);
+            when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+                .thenAnswer((_) async => const Ok(available));
+            final older = Completer<void>();
+            final newer = Completer<void>();
+            var enteredLatest = false;
+            final route = await mountLinkRoute(
+              tester,
+              host,
+              silent: silent,
+              onEnter: (_, _, next, _) async {
+                switch (next.uri.path) {
+                  case '/other':
+                    await older.future;
+                    return const Block.stop();
+                  case '/latest':
+                    enteredLatest = true;
+                    await newer.future;
+                    return refuseLatest ? const Block.stop() : const Allow();
+                  default:
+                    return const Allow();
+                }
+              },
+            );
+            final router = route.router;
+            final provider = router.routeInformationProvider;
+            final delegate = router.routerDelegate;
+            RouteMatchList? retired;
+            var restores = 0;
+            provider.addListener(() {
+              final state = provider.value.state;
+              if (state is RouteInformationState &&
+                  state.type == NavigatingType.restore &&
+                  ++restores == 1) {
+                unawaited(router.push<void>('/other'));
+              }
+            });
+            delegate.addListener(() {
+              final current = delegate.currentConfiguration;
+              final latest = current.lastOrNull?.route;
+              if (retired != null ||
+                  latest is! GoRoute ||
+                  latest.path != '/send') {
+                return;
+              }
+              retired = current;
+              changes.add(SilentSendLinkChange.revocation);
+            });
+
+            route.deliver(link);
+            await tester.pumpAndSettle();
+            expect(retired, isNotNull);
+            expect(restores, 1);
+            router.go('/latest');
+            await tester.pumpAndSettle();
+            expect(enteredLatest, isTrue);
+            final latestRequest = provider.value;
+            older.complete();
+            await tester.pumpAndSettle();
+            expect(delegate.currentConfiguration, same(retired));
+            expect(provider.value, same(latestRequest));
+            expect(restores, 1);
+            expect(route.cubits, isEmpty);
+            verifyNever(silent.refresh);
+
+            newer.complete();
+            await tester.pumpAndSettle();
+            expect(
+              find.text(refuseLatest ? 'Wallet' : 'Latest page'),
+              findsOneWidget,
+            );
+            expect(find.text('Other page'), findsNothing);
+            expect(restores, refuseLatest ? 2 : 1);
+            expect(route.cubits, isEmpty);
+            verifyNever(silent.refresh);
+            route.close();
+          },
+        );
+      }
+
+      testWidgets(
+        'an ordinary configuration reread during onEnter retries the same link once',
+        (tester) async {
+          final changes = StreamController<SilentSendLinkChange>.broadcast(
+            sync: true,
+          );
+          addTearDown(() => unawaited(changes.close()));
+          when(() => silent.sendLinkConfigurationChanges)
+              .thenAnswer((_) => changes.stream);
+          when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+              .thenAnswer((_) async => const Ok(available));
+          final gate = Completer<void>();
+          var entries = 0;
+          late List<SendCubit> mounts;
+          final route = await mountLinkRoute(
+            tester,
+            host,
+            silent: silent,
+            onEnter: (_, _, next, _) async {
+              if (next.uri.path == '/send' && ++entries == 1) await gate.future;
+              if (next.uri.path == '/send' && entries == 2) {
+                expect(mounts, isEmpty);
+                verifyNever(silent.refresh);
+              }
+              return const Allow();
+            },
+          );
+          mounts = route.cubits;
+          route.deliver(link);
+          await tester.pumpAndSettle();
+          expect(entries, 1);
+          changes.add(SilentSendLinkChange.configuration);
+          changes.add(SilentSendLinkChange.configuration);
+          expect(route.cubits, isEmpty);
+          verifyNever(silent.refresh);
+          gate.complete();
+          await tester.pumpAndSettle();
+          expect(entries, 2);
+          expect(mounts, hasLength(1));
+          expect(route.cubits.single.state.paymentRequestAddress, address);
+          verify(() => silent.validateSendLink(address, BitcoinNetwork.testnet))
+              .called(2);
+          verify(silent.refresh).called(1);
+          route.close();
+        },
+      );
+
+      testWidgets(
+        'an ordinary configuration reread after acceptance removes only the unmounted Send',
+        (tester) async {
+          final changes = StreamController<SilentSendLinkChange>.broadcast(
+            sync: true,
+          );
+          addTearDown(() => unawaited(changes.close()));
+          when(() => silent.sendLinkConfigurationChanges)
+              .thenAnswer((_) => changes.stream);
+          when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+              .thenAnswer((_) async => const Ok(available));
+          final route = await mountLinkRoute(tester, host, silent: silent);
+          var changed = false;
+          route.router.routerDelegate.addListener(() {
+            final latest = route
+                .router
+                .routerDelegate
+                .currentConfiguration
+                .lastOrNull
+                ?.route;
+            if (changed || latest is! GoRoute || latest.path != '/send') return;
+            changed = true;
+            expect(route.cubits, isEmpty);
+            changes.add(SilentSendLinkChange.configuration);
+            changes.add(SilentSendLinkChange.configuration);
+          });
+          route.deliver(link);
+          await tester.pumpAndSettle();
+          expect(changed, isTrue);
+          expect(route.cubits.single.state.paymentRequestAddress, address);
+          verify(() => silent.validateSendLink(address, BitcoinNetwork.testnet))
+              .called(2);
+          verify(silent.refresh).called(1);
+          route.close();
+        },
+      );
+
+      for (final sp in [false, true]) {
+        testWidgets(
+          'configuration revision revokes ${sp ? 'SP' : 'fallback'} while entering Send',
+          (tester) async {
+            final changes = StreamController<SilentSendLinkChange>.broadcast(
+              sync: true,
+            );
+            addTearDown(() => unawaited(changes.close()));
+            when(() => silent.sendLinkConfigurationChanges)
+                .thenAnswer((_) => changes.stream);
+            var availability = sp ? available : absent;
+            var inconclusive = false;
+            when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+                .thenAnswer(
+                  (_) async => inconclusive
+                      ? const Err(SilentSessionBusy('configuration reread'))
+                      : Ok(availability),
+                );
+            final suspended = Completer<void>();
+            var entered = false;
+            var navigationReady = true;
+            final route = await mountLinkRoute(
+              tester,
+              (router) => (
+                network: host(router).network,
+                foreground: true,
+                unlocked: true,
+                navigationReady: navigationReady,
+                homeVisible: host(router).homeVisible,
+                waitingForUnlock: false,
+              ),
+              silent: silent,
+              onEnter: (_, _, next, _) async {
+                if (next.uri.path == '/send' && !entered) {
+                  entered = true;
+                  await suspended.future;
+                }
+                return const Allow();
+              },
+            );
+            route.deliver(link);
+            await tester.pumpAndSettle();
+            expect(entered, isTrue);
+            expect(route.cubits, isEmpty);
+            // SP becomes absent; a chosen Bitcoin fallback becomes inconclusive.
+            inconclusive = !sp;
+            availability = absent;
+            // Deliver the synchronous observation before the host publishes
+            // navigation readiness. The opaque route right must stand on its own.
+            navigationReady = false;
+            changes.add(SilentSendLinkChange.configuration);
+            navigationReady = true;
+            suspended.complete();
+            await tester.pumpAndSettle();
+            expect(route.cubits, isEmpty);
+            verifyNever(silent.refresh);
+            expect(find.text('Wallet'), findsOneWidget);
+            inconclusive = false;
+            availability = sp ? absent : available;
+            changes.add(SilentSendLinkChange.configuration);
+            await tester.pumpAndSettle();
+            expect(
+              route.cubits,
+              isEmpty,
+              reason: 'a revoked attempt is not replayed',
+            );
+            route.deliver(link);
+            await tester.pumpAndSettle();
+            expect(route.cubits.single.isSpMode, !sp);
+            if (sp) {
+              verifyNever(silent.refresh);
+            } else {
+              verify(silent.refresh).called(1);
+            }
+            route.close();
+          },
+        );
+      }
+
+      testWidgets(
+        'the normal SP wallet refresh and a pending local reread do not abandon a valid SP link',
+        (tester) async {
+          final observed = StreamController<SilentSendLinkChange>.broadcast(
+            sync: true,
+          );
+          addTearDown(() => unawaited(observed.close()));
+          when(() => silent.sendLinkConfigurationChanges)
+              .thenAnswer((_) => observed.stream);
+          var reads = 0;
+          when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+              .thenAnswer((_) async {
+                reads++;
+                return reads == 2
+                    ? const Err(SilentSessionBusy('config reread pending'))
+                    : const Ok(available);
+              });
+          final refresh = Completer<Result<SilentWallet?, SilentFailure>>();
+          when(silent.refresh).thenAnswer((_) {
+            observed.add(SilentSendLinkChange.configuration);
+            return refresh.future;
+          });
+          final route = await mountLinkRoute(tester, host, silent: silent);
+          route.deliver(link);
+          await tester.pumpAndSettle();
+          final cubit = route.cubits.single;
+          expect(cubit.state.paymentRequest, isNull);
+          observed.add(SilentSendLinkChange.configuration);
+          refresh.complete(
+            Ok(
+              SilentWallet(
+                spAddress: '',
+                network: BitcoinNetwork.testnet,
+                balance: SilentBalance(
+                  confirmedSat: Sats.fromInt(100000),
+                  totalUnifiedSat: Sats.fromInt(100000),
+                ),
+                isScanning: false,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(reads, 2);
+          expect(cubit.state.paymentRequest, isNull);
+          observed.add(SilentSendLinkChange.configuration);
+          await tester.pumpAndSettle();
+          expect(cubit.state.paymentRequestAddress, address);
+          expect(cubit.state.inputAmountSat, 12345);
+          expect(route.cubits, hasLength(1));
+          verify(silent.refresh).called(1);
+          route.close();
+        },
+      );
+
+      for (final sp in [true, false]) {
+        testWidgets(
+          '${sp ? 'SP' : 'Bitcoin fallback'} keeps exact sats after explicit Continue',
+          (tester) async {
+            final wallet = _bitcoinWallet(
+              network: BitcoinNetwork.testnet,
+              balanceSat: 1000000,
+              signer: WalletSigner.remote,
+            );
+            stubSweepLoad(
+              wallet: wallet,
+              utxos: [
+                walletUtxoFixture(
+                  walletId: wallet.id,
+                  txId: 'funding',
+                  sats: 100000,
+                ),
+              ],
+            );
+            when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+                .thenAnswer((_) async => Ok(sp ? available : absent));
+            final amount = Sats.fromInt(12345);
+            when(
+              () => silent.validateRecipient(
+                input: address,
+                amountSat: amount,
+                isMax: false,
+              ),
+            ).thenAnswer(
+              (_) async => Ok(
+                SilentRecipientSp(
+                  address: SilentAddress(address),
+                  amountSat: amount,
+                  isMax: false,
+                ),
+              ),
+            );
+            when(
+              () => bestWalletUsecase.execute(
+                wallets: [wallet],
+                request: any(named: 'request'),
+                amountSat: 12345,
+              ),
+            ).thenReturn(Ok(wallet));
+            when(
+              () => prepareBitcoinSendUsecase.execute(
+                walletId: wallet.id,
+                recipients: any(named: 'recipients'),
+                networkFee: any(named: 'networkFee'),
+                replaceByFee: any(named: 'replaceByFee'),
+                selectedInputs: any(named: 'selectedInputs'),
+                selectedOnly: false,
+                hasFrozenInputs: false,
+              ),
+            ).thenAnswer(
+              (_) async => Ok((
+                unsignedPsbt: 'unsigned',
+                txSize: 110,
+                isToSelf: false,
+                recipientAmountsSat: [amount],
+              )),
+            );
+            when(
+              () =>
+                  calculateBitcoinAbsoluteFeesUsecase.execute(psbt: 'unsigned'),
+            ).thenAnswer((_) async => 1000);
+            final route = await mountLinkRoute(tester, host, silent: silent);
+            route.deliver(link);
+            await tester.pumpAndSettle();
+            final cubit = route.cubits.single;
+            expect(cubit.state.step, SendStep.address);
+            expectNoPaymentActivity();
+            verifyNever(
+              () => silent.validateRecipient(
+                input: any(named: 'input'),
+                amountSat: any(named: 'amountSat'),
+                isMax: any(named: 'isMax'),
+              ),
+            );
+            await cubit.continueOnAddressConfirmed();
+            expect(cubit.state.inputAmountSat, 12345);
+            expect(cubit.state.paymentRequest?.amountSat, 12345);
+            if (sp) {
+              expect(cubit.state.step, SendStep.amount);
+              verify(
+                () => silent.validateRecipient(
+                  input: address,
+                  amountSat: amount,
+                  isMax: false,
+                ),
+              ).called(1);
+              verifyZeroInteractions(prepareBitcoinSendUsecase);
+            } else {
+              expect(cubit.state.step, SendStep.confirm);
+              final prepared =
+                  verify(
+                        () => prepareBitcoinSendUsecase.execute(
+                          walletId: wallet.id,
+                          recipients: captureAny(named: 'recipients'),
+                          networkFee: any(named: 'networkFee'),
+                          replaceByFee: any(named: 'replaceByFee'),
+                          selectedInputs: any(named: 'selectedInputs'),
+                          selectedOnly: false,
+                          hasFrozenInputs: false,
+                        ),
+                      ).captured.single
+                      as List<BitcoinTransactionRecipient>;
+              expect(prepared.single.address, recipient);
+              expect(prepared.single.amountSat, amount);
+            }
+            verifyZeroInteractions(signBitcoinTxUsecase);
+            verifyZeroInteractions(broadcastBitcoinTxUsecase);
+            route.close();
+          },
+        );
+      }
+
+      for (final revoke in [true, false]) {
+        testWidgets(
+          'suspended Send entry ${revoke ? 'revoked by a modal' : 'remains admitted'}',
+          (tester) async {
+            final gate = Completer<void>();
+            var requested = false;
+            when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+                .thenAnswer((_) async => const Ok(available));
+            final route = await mountLinkRoute(
+              tester,
+              host,
+              silent: silent,
+              onEnter: (_, _, next, _) async {
+                if (next.uri.path == '/send' && !requested) {
+                  requested = true;
+                  await gate.future;
+                }
+                return const Allow();
+              },
+            );
+            route.deliver(link);
+            await tester.pumpAndSettle();
+            expect(requested, isTrue);
+            expect(route.cubits, isEmpty);
+            verifyNever(silent.refresh);
+            if (revoke) {
+              final context = tester.element(find.text('Wallet'));
+              unawaited(
+                showDialog<void>(
+                  context: context,
+                  builder: (_) => const Dialog(child: Text('Covered')),
+                ),
+              );
+              await tester.pumpAndSettle();
+              Navigator.of(context).pop();
+              await tester.pumpAndSettle();
+            }
+            gate.complete();
+            await tester.pumpAndSettle();
+            expect(route.cubits, hasLength(revoke ? 0 : 1));
+            if (revoke) {
+              verifyNever(silent.refresh);
+              expect(find.text('Wallet'), findsOneWidget);
+              route.deliver(link);
+              await tester.pumpAndSettle();
+              expect(route.cubits, hasLength(1));
+            }
+            verify(silent.refresh).called(1);
+            route.close();
+          },
+        );
+      }
+
+      for (final manual in [false, true]) {
+        testWidgets(
+          'editing a fallback recipient ${manual ? 'preserves a manual note' : 'drops the imported note'}',
+          (tester) async {
+            final wallet = _bitcoinWallet(
+              network: BitcoinNetwork.testnet,
+              balanceSat: 1000000,
+            );
+            stubSweepLoad(wallet: wallet, utxos: const []);
+            final walletRefreshes =
+                StreamController<Result<SendSource?, SendFailure>>.broadcast();
+            addTearDown(() => unawaited(walletRefreshes.close()));
+            when(() => loadSources.watchFinished(wallet.key))
+                .thenAnswer((_) => walletRefreshes.stream);
+            when(
+              () => bestWalletUsecase.execute(
+                wallets: [wallet],
+                request: any(named: 'request'),
+                amountSat: any(named: 'amountSat'),
+              ),
+            ).thenReturn(Ok(wallet));
+            when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+                .thenAnswer((_) async => const Ok(absent));
+            const bob = 'tb1qnewrecipient';
+            when(() => detectBitcoinStringUsecase.execute(data: bob))
+                .thenAnswer(
+                  (_) async => const PaymentRequest.bip21(
+                    network: BitcoinNetwork.testnet,
+                    uri: '',
+                    address: bob,
+                    label: 'Bob',
+                  ),
+                );
+            final route = await mountLinkRoute(tester, host, silent: silent);
+            route.deliver('bitcoin:$recipient?sp=$address&label=Alice');
+            await tester.pumpAndSettle();
+            final cubit = route.cubits.single;
+            await cubit.continueOnAddressConfirmed();
+            expect(cubit.state.step, SendStep.amount);
+            expect(cubit.state.label, 'Alice');
+            if (manual) cubit.noteChanged('My note');
+            cubit.backClicked();
+            await cubit.onChangedText('');
+            expect(cubit.state.label, manual ? 'My note' : isEmpty);
+            await cubit.onChangedText(bob);
+            await tester.runAsync(
+              () => cubit.continueOnAddressConfirmed().timeout(
+                const Duration(seconds: 4),
+              ),
+            );
+            expect(cubit.state.step, SendStep.amount);
+            expect(cubit.state.label, manual ? 'My note' : 'Bob');
+            verifyZeroInteractions(prepareBitcoinSendUsecase);
+            route.close();
+          },
+        );
+      }
+
+      for (final sp in [true, false]) {
+        for (final scale in [1.0, 2.0]) {
+          testWidgets(
+            '${sp ? 'SP' : 'fallback'} publishes a complete neutral summary at $scale',
+            (tester) async {
+              tester.view.devicePixelRatio = 1;
+              tester.view.physicalSize = const Size(390, 844);
+              addTearDown(tester.view.resetDevicePixelRatio);
+              addTearDown(tester.view.resetPhysicalSize);
+              final initial =
+                  Completer<
+                    Result<SilentSendLinkAvailability, SilentFailure>
+                  >();
+              var choosing = true;
+              when(
+                () => silent.canReceiveSendLink(BitcoinNetwork.testnet),
+              ).thenAnswer((_) {
+                if (!choosing) return Future.value(Ok(sp ? available : absent));
+                choosing = false;
+                return initial.future;
+              });
+              final route = await mountLinkRoute(
+                tester,
+                host,
+                silent: silent,
+                scaler: TextScaler.linear(scale),
+              );
+              route.deliver(link);
+              await tester.pumpAndSettle();
+              expect(route.cubits, isEmpty);
+              verifyNever(silent.refresh);
+              initial.complete(Ok(sp ? available : absent));
+              await tester.pumpAndSettle();
+              final cubit = route.cubits.single;
+              final destination = sp ? address : recipient;
+              final summary =
+                  '${sp ? 'Silent payment address' : 'Bitcoin address'} · 12,345 sats';
+              expect(cubit.state.step, SendStep.address);
+              expect(cubit.state.copiedRawPaymentRequest, destination);
+              expect(cubit.state.paymentRequest?.amountSat, 12345);
+              expect(cubit.state.inputAmountSat, 12345);
+              expect(cubit.state.label, isEmpty);
+              expect(find.text(summary), findsOneWidget);
+              final semantics = tester.ensureSemantics();
+              try {
+                await tester.pump();
+                expect(
+                  find.bySemanticsLabel(RegExp(RegExp.escape(summary))),
+                  findsOneWidget,
+                );
+                expect(find.bySemanticsLabel('Continue'), findsOneWidget);
+              } finally {
+                semantics.dispose();
+              }
+              expect(tester.getRect(find.text(summary)).bottom, lessThan(844));
+              final field = tester.widget<BullPaymentDestinationInput>(
+                find.byType(BullPaymentDestinationInput),
+              );
+              expect(field.kind, scale == 1 ? summary : isNull);
+              expect(
+                find.byType(BullSettingsEntryTile),
+                sp ? findsNothing : findsOneWidget,
+              );
+              final continueButton = find.widgetWithText(
+                BullButton,
+                'Continue',
+              );
+              expect(
+                tester.widget<BullButton>(continueButton).disabled,
+                isFalse,
+              );
+              expect(
+                tester.getSize(continueButton).height,
+                greaterThanOrEqualTo(48),
+              );
+              expectNoPaymentActivity();
+              verifyZeroInteractions(detectBitcoinStringUsecase);
+              verifyZeroInteractions(previewBitcoinFeeUsecase);
+              verifyZeroInteractions(previewBitcoinFeePresetsUsecase);
+              verifyNever(
+                () => silent.validateRecipient(
+                  input: any(named: 'input'),
+                  amountSat: any(named: 'amountSat'),
+                  isMax: any(named: 'isMax'),
+                ),
+              );
+              verifyNever(
+                () => silent.preparePayment(
+                  recipients: any(named: 'recipients'),
+                  feerateSatVb: any(named: 'feerateSatVb'),
+                ),
+              );
+              if (sp) {
+                verify(silent.refresh).called(1);
+              } else {
+                verifyNever(silent.refresh);
+              }
+              route.close();
+            },
+          );
+        }
+      }
+
+      testWidgets('local recheck cannot overwrite a draft still being typed', (
+        tester,
+      ) async {
+        final recheck =
+            Completer<Result<SilentSendLinkAvailability, SilentFailure>>();
+        var choosing = true;
+        when(() => silent.canReceiveSendLink(BitcoinNetwork.testnet))
+            .thenAnswer((_) {
+              if (!choosing) return recheck.future;
+              choosing = false;
+              return Future.value(const Ok(absent));
+            });
+        when(
+          () => detectBitcoinStringUsecase.execute(data: recipient),
+        ).thenAnswer(
+          (_) async =>
+              const PaymentRequest.bitcoin(address: recipient, isTestnet: true),
+        );
+        final route = await mountLinkRoute(tester, host, silent: silent);
+        route.deliver(link);
+        await tester.pumpAndSettle();
+        final cubit = route.cubits.single;
+        expect(cubit.state.paymentRequest, isNull);
+        await tester.enterText(find.byType(TextField), recipient);
+        recheck.complete(const Ok(absent));
+        await tester.pumpAndSettle();
+        expect(cubit.state.paymentRequest, isA<BitcoinPaymentRequest>());
+        expect(cubit.state.inputAmountSat, 0);
+        expectNoPaymentActivity();
+        route.close();
+      });
+    });
 
     for (final lock in [true, false]) {
       testWidgets(

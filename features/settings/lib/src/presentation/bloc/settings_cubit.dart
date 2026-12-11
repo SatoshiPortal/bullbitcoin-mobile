@@ -294,9 +294,16 @@ class SettingsCubit extends Cubit<SettingsState> {
       return;
     }
 
+    final currentSettings = state.storedSettings;
     emit(
       state.copyWith(
-        storedSettings: state.storedSettings?.copyWith(isSuperuser: active),
+        storedSettings: currentSettings?.copyWith(
+          isSuperuser: active,
+          isDevModeEnabled: active ? currentSettings.isDevModeEnabled : false,
+          environment: active
+              ? currentSettings.environment
+              : Environment.mainnet,
+        ),
       ),
     );
   }

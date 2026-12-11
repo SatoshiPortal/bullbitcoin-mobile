@@ -64,9 +64,20 @@ class SpAccountFilesRepository implements SpAccountFilesPort {
   Future<Result<void, SilentFailure>> deleteOrphanBackups() =>
       _guard(_files.deleteOrphanBackups, 'orphan backup delete');
 
-  @override
   Future<Result<bool, SilentFailure>> hasRevokedSentinel() =>
       _guard(_files.hasRevokedSentinel, 'sentinel check');
+
+  @override
+  Future<Result<bool, SilentFailure>> hasRevocation() =>
+      _guard(_files.hasRevocation, 'revocation check');
+
+  @override
+  Future<Result<void, SilentFailure>> preserveRevocation() =>
+      _guard(_files.preserveRevocation, 'revocation receipt write');
+
+  @override
+  Future<Result<void, SilentFailure>> clearRevocationReceipt() =>
+      _guard(_files.clearRevocationReceipt, 'revocation receipt clear');
 
   /// The one try/catch boundary: every datasource call throws on failure and
   /// comes back as a typed failure carrying only a log message.

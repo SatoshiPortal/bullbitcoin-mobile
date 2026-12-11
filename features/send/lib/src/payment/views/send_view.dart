@@ -958,13 +958,21 @@ class AddressField extends StatelessWidget {
         ? context.loc.exchangeDcaAddressLabelBitcoin
         : context.loc.exchangeDcaAddressLabelLiquid;
     final amount = request?.amountSat;
-    return BullPaymentDestinationInput(
+    final summary =
+        state.incomingSilentLinkDraft == IncomingSilentLinkDraft.published &&
+            amount != null
+        ? context.loc.destinationAmountFromLink(kind, amount)
+        : null;
+    Widget field(String? kind) => BullPaymentDestinationInput(
       label: showLabel ? context.loc.sendRecipientAddress : null,
       value: state.copiedRawPaymentRequest,
       enabled: !state.selectedInputsUnavailable,
       hint: context.loc.sendPasteAddressOrInvoice,
       onChanged: onInput ?? cubit.onChangedText,
-      onCommitted: onInput ?? cubit.onChangedText,
+      onCommitted:
+          state.incomingSilentLinkDraft == IncomingSilentLinkDraft.waiting
+          ? null
+          : onInput ?? cubit.onChangedText,
       pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
       scanLabel: context.silentLoc.silentScan,
       clearLabel: context.silentLoc.silentClearButton,
@@ -993,11 +1001,44 @@ class AddressField extends StatelessWidget {
       error: state.failure is SendInvalidPaymentRequestFailure
           ? state.failure?.toTranslated(context)
           : null,
-      kind: amount != null && amount > 0
-          ? request?.isBolt11 == true
-                ? context.loc.sendLightningInvoiceAmount(amount)
-                : context.loc.destinationAmountFromQr(kind, amount)
-          : kind,
+      kind: kind,
+    );
+    if (summary == null) {
+      return field(
+        amount != null && amount > 0
+            ? request?.isBolt11 == true
+                  ? context.loc.sendLightningInvoiceAmount(amount)
+                  : context.loc.destinationAmountFromQr(kind, amount)
+            : kind,
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final style = context.bullType.label.copyWith(
+          fontWeight: FontWeight.w400,
+          color: context.appColors.textMuted,
+        );
+        final painter = TextPainter(
+          text: TextSpan(text: summary, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        )..layout();
+        // Match the inset and trailing clear action of the destination field.
+        final fits =
+            painter.width <= constraints.maxWidth - 72 &&
+            scaler.scale(16) <= 20;
+        painter.dispose();
+        if (fits) return field(summary);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            field(null),
+            const Gap(8),
+            Text(summary, style: style),
+          ],
+        );
+      },
     );
   }
 }

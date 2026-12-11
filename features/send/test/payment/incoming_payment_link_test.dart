@@ -9,6 +9,129 @@ import 'package:satoshifier/payment_request.dart'
 import 'package:send/src/payment/domain/incoming_payment_link.dart';
 
 void main() {
+  test('SP identity folds only Bech32 Bitcoin body case', () {
+    const sp = 'tsp1qqexample';
+    SilentPaymentLink? parse(String body) =>
+        IncomingPaymentLink.parse('bitcoin:$body?sp=$sp')?.silentPayment;
+    for (final prefix in ['bc1', 'tb1', 'bcrt1']) {
+      final lower = '${prefix}qexample';
+      final upper = lower.toUpperCase();
+      expect(parse(upper)?.bitcoinAddress, upper);
+      expect(parse(lower)?.bitcoinAddress, lower);
+      expect(parse(upper)?.identity, parse(lower)?.identity);
+    }
+    expect(
+      parse('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')?.identity,
+      isNot(parse('1a1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')?.identity),
+    );
+  });
+
+  test('SP rejects duplicate BIP321 message and proof-of-payment keys', () {
+    const base = 'bitcoin:?sp=tsp1qqexample';
+    for (final query in ['message=x&MESSAGE=y', 'pop=x&%50OP=y']) {
+      expect(IncomingPaymentLink.parse('$base&$query'), isNull);
+    }
+    expect(
+      IncomingPaymentLink.parse('$base&message=x&pop=app%3A&x=a&X=b'),
+      isNotNull,
+    );
+  });
+
+  test('SP query decodes literal plus without changing encoded values', () {
+    const base = 'bitcoin:?%53P=%74sp1qqexample';
+    for (final (input, expected) in [
+      ('A+B', 'A+B'),
+      ('A%2BB', 'A+B'),
+      ('A%20B', 'A B'),
+    ]) {
+      expect(
+        IncomingPaymentLink.parse('$base&%4CABEL=$input')?.silentPayment?.label,
+        expected,
+      );
+    }
+    for (final query in ['label=%FF', 'label=%2', 'label=A+B&%4CABEL=A%20B']) {
+      expect(IncomingPaymentLink.parse('$base&$query'), isNull);
+    }
+  });
+
+  const sp = 'sp1qqexample';
+  const tsp = 'tsp1qqexample';
+
+  test('accepts optional Bitcoin body and case-insensitive SP keys', () {
+    expect(IncomingPaymentLink.parse('BiTcOiN:?SP=$sp'), isNotNull);
+    expect(
+      IncomingPaymentLink.parse('bitcoin:?TSP=$tsp&other=a&OTHER=b'),
+      isNotNull,
+    );
+    expect(IncomingPaymentLink.parse('bitcoin:?sp=$tsp'), isNotNull);
+  });
+
+  test('rejects ambiguous or unsupported SP envelopes', () {
+    for (final query in [
+      'tsp=$sp',
+      'sp=sprt1example',
+      'sprt=sprt1example',
+      'sp=$tsp&tsp=$tsp',
+      'sp=$tsp&SP=$tsp',
+      'sp=$tsp&lightning=',
+      'sp=$tsp&ARK=',
+      'sp=$tsp&tark=unreadable',
+      'sp=$tsp&req-unknown=x',
+      'sp=$tsp&amount=.1',
+      'sp=$tsp&amount=1.',
+      'sp=$tsp&amount=0',
+      'sp=$tsp&amount=0.000000001',
+      'sp=$tsp&amount=21000000.00000001',
+      'sp=$tsp&amount=999999999999999999999',
+      'sp=$tsp&label=x&LABEL=y',
+    ]) {
+      expect(IncomingPaymentLink.parse('bitcoin:tb1qabc?$query'), isNull);
+    }
+  });
+
+  test('SP permits literal question marks in unknown query fields only', () {
+    for (final other in ['a?b', 'a%3Fb']) {
+      expect(
+        IncomingPaymentLink.parse('bitcoin:?sp=$tsp&other=$other&other=c')
+            ?.silentPayment
+            ?.address,
+        tsp,
+      );
+    }
+    expect(IncomingPaymentLink.parse('bitcoin:tb1qabc?other=a?b'), isNull);
+    expect(IncomingPaymentLink.parse('bitcoin:?sp=$tsp?other=z'), isNull);
+  });
+
+  test(
+    'SP preserves values, enforces the applied network and parses exact sats',
+    () {
+      for (final (amount, expected) in [
+        ('', null),
+        ('&AmOuNt=0.00000001', 1),
+        ('&amount=0.00012345', 12345),
+        ('&amount=21000000', 2100000000000000),
+      ]) {
+        final parsed = IncomingPaymentLink.parse(
+          'BITCOIN:?%73p=${tsp.toUpperCase()}$amount&LABEL=MiXeD',
+        );
+        expect(parsed?.silentPayment?.address, tsp.toUpperCase());
+        expect(parsed?.silentPayment?.amountSat, expected);
+        expect(parsed?.silentPayment?.label, 'MiXeD');
+        expect(parsed?.supports(NetworkEnv.testnet), isTrue);
+        expect(parsed?.supports(NetworkEnv.mainnet), isFalse);
+        expect(parsed?.supports(NetworkEnv.regtest), isFalse);
+      }
+      expect(
+        IncomingPaymentLink.parse('bitcoin:?sp=$sp')
+            ?.supports(NetworkEnv.mainnet),
+        isTrue,
+      );
+      expect(IncomingPaymentLink.parse('sp:$sp'), isNull);
+      expect(IncomingPaymentLink.parse('ark:example'), isNull);
+      expect(IncomingPaymentLink.parse('bitcoin:?sp=$sp&label=%FF'), isNull);
+    },
+  );
+
   test('normalizes only the scheme and Lightning address separator', () {
     const payload = 'TB1QABC?label=Coffee%20%26%20Tea&amount=0.001';
     expect(

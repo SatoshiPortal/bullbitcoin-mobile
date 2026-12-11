@@ -77,24 +77,66 @@ class SpAccountFilesDatasource {
     '$dataDir/${SpStorageNames.accountName}/${SpStorageNames.pendingScanFile}',
   );
 
-  Future<bool> accountDirExists() async => (await _accountDir()).exists();
+  // Unlike exists()/stat(), realpath distinguishes inaccessible paths from
+  // missing ones. Only the latter may remove a revocation veto.
+  Future<bool> _existsOrThrow(FileSystemEntity entity) async {
+    try {
+      await entity.resolveSymbolicLinks();
+      return true;
+    } on PathNotFoundException catch (error) {
+      if (error.osError?.errorCode != 2) rethrow; // ENOENT
+      return false;
+    }
+  }
+
+  Future<bool> accountDirExists() async => _existsOrThrow(await _accountDir());
 
   Future<bool> hasRevokedSentinel() async =>
-      _sentinelFile(await _accountDir()).exists();
+      _existsOrThrow(_sentinelFile(await _accountDir()));
 
   /// Write the `.revoked` sentinel into the account dir. With [skipIfPresent]
   /// it leaves an existing sentinel untouched (the partial-delete recovery).
   Future<void> writeRevokedSentinel({bool skipIfPresent = false}) async {
-    final sentinel = _sentinelFile(await _accountDir());
-    if (skipIfPresent && await sentinel.exists()) return;
+    final root = await dataDir();
+    final sentinel = _sentinelFile(
+      Directory('$root/${SpStorageNames.accountName}'),
+    );
     final timestamp = DateTime.now().toUtc().toIso8601String();
-    await sentinel.writeAsString('revoked-at: $timestamp\n', flush: true);
+    if (!skipIfPresent || !await _existsOrThrow(sentinel)) {
+      await sentinel.writeAsString('revoked-at: $timestamp\n', flush: true);
+    }
+    await _linkRevocationFile(root).writeAsString('', flush: true);
+  }
+
+  // Preserve revocation even when the account directory (and its sentinel)
+  // does not survive. Presence alone is the receipt; it contains no data.
+  Future<void> preserveRevocation() async {
+    await _linkRevocationFile(await dataDir()).writeAsString('', flush: true);
+  }
+
+  Future<bool> hasRevocation() async {
+    final root = await dataDir();
+    return await _existsOrThrow(_linkRevocationFile(root)) ||
+        await _existsOrThrow(
+          _sentinelFile(Directory('$root/${SpStorageNames.accountName}')),
+        );
+  }
+
+  Future<void> clearRevocationReceipt() async {
+    final receipt = _linkRevocationFile(await dataDir());
+    if (!await _existsOrThrow(receipt)) return;
+    try {
+      await receipt.delete();
+    } on PathNotFoundException {
+      // Dart's delete can report ENOENT even on EACCES. Recheck the path.
+      if (await _existsOrThrow(receipt)) rethrow;
+    }
   }
 
   /// Recursively delete the account dir. No-op when it is already gone.
   Future<void> deleteAccountDir() async {
     final accountDir = await _accountDir();
-    if (await accountDir.exists()) {
+    if (await _existsOrThrow(accountDir)) {
       await accountDir.delete(recursive: true);
     }
   }
@@ -206,4 +248,7 @@ class SpAccountFilesDatasource {
 
   File _sentinelFile(Directory accountDir) =>
       File('${accountDir.path}/${SpStorageNames.revokedSentinelFile}');
+
+  File _linkRevocationFile(String root) =>
+      File('$root/${SpStorageNames.accountName}.link-revoked');
 }

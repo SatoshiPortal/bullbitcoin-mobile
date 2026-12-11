@@ -86,11 +86,11 @@ void main() {
       expect(await recover(secret.id, false), isA<Err>());
       expect(await recover(Fingerprint('deadbeef'), true), isA<Err>());
       accountRepo.sentinel = true;
+      accountRepo.accountDir = true;
       expect(await recover(secret.id, true), isA<Err>());
       expect(accountRepo.sentinel, isTrue);
       expect(accountRepo.createCount, 0);
       accountRepo.sentinel = false;
-      accountRepo.accountDir = true;
       expect(await recover(secret.id, true), isA<Err>());
       expect(accountRepo.createCount, 0);
       accountRepo.accountDir = false;

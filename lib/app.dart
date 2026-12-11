@@ -61,6 +61,7 @@ import 'package:novlang/novlang.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:onboarding/onboarding.dart';
 import 'package:onboarding/setup.dart';
+import 'package:silent/setup.dart' show SilentFeature;
 
 @visibleForTesting
 void resumePayjoinsOnAppResume(
@@ -92,6 +93,10 @@ void updatePaymentLinksOnAppLifecycle(
       state == AppLifecycleState.inactive;
   if (leftPin || state == AppLifecycleState.detached) {
     links?.discard();
+  } else if (previousState == AppLifecycleState.resumed &&
+      state != AppLifecycleState.resumed &&
+      !pinVisible) {
+    links?.leftForeground();
   }
   links?.admissionChanged();
 }
@@ -122,9 +127,12 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
   late final tor.TorLifecycleController _torLifecycleController;
   StreamSubscription<bool>? _lockSubscription;
   SendPaymentLinks? _links;
+  late final _routerConfig =
+      _links?.navigationConfig(AppRouter.router) ?? AppRouter.router;
+  OverviewHomeController? _paymentLinkHome;
+  bool? _linkBackupWarning;
   AppLifecycleState? _previousLifecycleState;
   bool _startupPinVisible = false;
-  NetworkEnv? _network;
   var _locked = false;
   var _awaitingPin = false;
   var _unlockFromHome = false;
@@ -147,16 +155,31 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
         router.routeInformationProvider.value.uri.path ==
             AppUnlockRouteData.path;
     return (
-      network: _network,
+      network: _links?.appliedNetwork,
       foreground:
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       unlocked: !_locked && !_awaitingPin && inventory?.isLocked == false,
-      navigationReady: AppRouter.rootNavigatorKey.currentState != null,
+      navigationReady:
+          AppRouter.rootNavigatorKey.currentState != null &&
+          visiblePath != null &&
+          (visiblePath != WalletRoute.walletHome.path ||
+              _paymentLinkHome?.value.backupWarning != null),
       homeVisible: !_awaitingPin && _atWalletHome(router),
       waitingForUnlock:
           _unlockFromHome &&
           (visiblePath == AppUnlockRouteData.path || goingToUnlock),
     );
+  }
+
+  void _onPaymentLinkHomeChanged() {
+    final warning = _paymentLinkHome?.value.backupWarning;
+    if (warning == _linkBackupWarning) return;
+    _linkBackupWarning = warning;
+    if (warning == true) {
+      _links?.discard();
+    } else {
+      _links?.admissionChanged();
+    }
   }
 
   @override
@@ -175,16 +198,25 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
       state == null || state == AppLifecycleState.resumed,
     );
     _links = locator.maybeGet<SendPaymentLinks>();
+    if (_links != null) {
+      _paymentLinkHome = locator.maybeGet<OverviewHomeController>()
+        ?..addListener(_onPaymentLinkHomeChanged);
+    }
     _links?.attach(
       router: AppRouter.router,
       readHostState: _paymentLinkHostState,
+      silent: locator.maybeGet<SilentFeature>()?.silent,
+      preferences: locator.maybeGet<Preferences>(),
+      refreshPersistedNetwork: refreshPersistedWalletNetwork,
     );
+    _onPaymentLinkHomeChanged();
   }
 
   @override
   void dispose() {
     // Do not forget to dispose the listener
     _listener.dispose();
+    _paymentLinkHome?.removeListener(_onPaymentLinkHomeChanged);
     _links?.detach();
     _links?.discard();
     Statistics.instance.setForeground(false);
@@ -291,9 +323,8 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
 
     final app = locator<Settings>().provide(
       child: locator<StartupFeature>().scope(
-        onWalletsReady: (context) async {
-          _links?.walletsReady();
-          await refreshMountedWallets();
+        onWalletsReady: (_) async {
+          await applyMountedWalletNetwork();
           final _ = await locator<Exchange>().resolveAccess();
         },
         child: ExchangeSessionScope(
@@ -306,16 +337,13 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                     AppRouter.rootNavigatorKey.currentState?.overlay,
               ),
               Settings.onEnvironmentChanged(
-                onChanged: (context) async {
-                  _links?.discard();
-                  _network = Settings.readEnvironment(context)
-                      .environment
-                      ?.networkEnv;
+                onChanged: (_) async {
                   // Ark pages must not act for the previous network's wallet.
                   if (locator.isRegistered<ArkForegroundHost>()) {
                     locator<ArkForegroundHost>().invalidate();
                   }
-                  await refreshMountedWallets();
+                  await (_links?.latestWalletApplication ??
+                      refreshMountedWallets());
                   final _ = await locator<Exchange>().resolveAccess();
                 },
               ),
@@ -345,10 +373,6 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                 }
 
                 final selectedNetwork = Settings.networkOf(context);
-                if (_network != selectedNetwork) {
-                  _network = selectedNetwork;
-                  _links?.admissionChanged();
-                }
                 return AppliedNetworkBuilder(
                   selected: selectedNetwork,
                   builder: (context, appliedNetwork) => MultiRepositoryProvider(
@@ -366,7 +390,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                           kDebugMode &&
                           appliedNetwork != NetworkEnv.testnet &&
                           appliedNetwork != NetworkEnv.regtest,
-                      routerConfig: AppRouter.router,
+                      routerConfig: _routerConfig,
                       theme: AppTheme.themeData(appThemeType),
                       locale: language?.locale,
                       localizationsDelegates: [

@@ -57,7 +57,7 @@ import 'package:network/network.dart'
         ExternalTorProxyStatusAttention,
         NetworkFeature;
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:primitives/primitives.dart' show Err, Failure, Ok;
+import 'package:primitives/primitives.dart' show Err, Failure, NetworkEnv, Ok;
 import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
@@ -125,6 +125,24 @@ Future<void> refreshMountedWallets({bool user = false}) async {
   }
   home.refreshVisible();
   await home.waitForRefresh();
+}
+
+Future<NetworkEnv?> refreshPersistedWalletNetwork() async {
+  final network = (await locator<Preferences>().readActiveEnvironment()).fold(
+    (environment) => environment.networkEnv,
+    (_) => null,
+  );
+  await refreshMountedWallets();
+  return network;
+}
+
+Future<void> applyMountedWalletNetwork() async {
+  final links = locator.maybeGet<SendPaymentLinks>();
+  if (links == null) return refreshMountedWallets();
+  await links.applyWalletNetwork(
+    refreshPersistedWalletNetwork,
+    changingNetwork: false,
+  );
 }
 
 class AppLocator {
@@ -450,9 +468,8 @@ class AppLocator {
         records: (_) => locator<RecoverBullWalletBackups>(),
         walletImport: locator<ImportFeature>(),
         onWalletReady: (context) {
-          unawaited(refreshMountedWallets());
+          unawaited(applyMountedWalletNetwork());
           context.goNamed(WalletRoute.walletHome.name);
-          locator.maybeGet<SendPaymentLinks>()?.walletsReady();
         },
         languageOf: (context) =>
             Settings.languageOf(context) ?? Language.unitedStatesEnglish,

@@ -10,6 +10,7 @@ use std::{
 };
 
 use bitcoin::{
+    bech32::{primitives::decode::CheckedHrpstring, Bech32m},
     consensus::encode::{deserialize_hex, serialize},
     BlockHash, Network,
 };
@@ -219,6 +220,10 @@ pub fn validate_recipient_address(
     if let Ok(sp_address) =
         bwk_sp::core::utils::common::SilentPaymentAddress::try_from(address.as_str())
     {
+        // The pinned BWK parser accepts either checksum; BIP352 requires Bech32m.
+        if CheckedHrpstring::new::<Bech32m>(&address).is_err() {
+            return Err("invalid SP address checksum".to_string());
+        }
         if !sp_network_matches(sp_address.get_network(), network) {
             return Err(format!("wrong network for '{address}'"));
         }
@@ -1789,6 +1794,27 @@ mod tests {
         let address = test_sp_address(bwk_sp::core::utils::common::Network::Mainnet);
         let kind = validate_recipient_address(address, SpNetwork::Bitcoin).expect("valid address");
         assert_eq!(kind, SpRecipientAddressKind::Sp);
+    }
+
+    #[test]
+    fn validate_recipient_address_rejects_legacy_checksum_on_bip352_vector() {
+        use bitcoin::bech32::{
+            primitives::{decode::CheckedHrpstring, iter::Fe32IterExt},
+            Bech32, Bech32m,
+        };
+        const BIP352: &str = "sp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xc9pkqwv";
+        let decoded = CheckedHrpstring::new::<Bech32m>(BIP352).expect("public BIP352 vector");
+        let legacy: String = decoded
+            .fe32_iter::<std::iter::Empty<u8>>()
+            .with_checksum::<Bech32>(&decoded.hrp())
+            .chars()
+            .collect();
+        assert_eq!(legacy, "sp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xcsaxvtw");
+        assert_eq!(
+            validate_recipient_address(BIP352.to_owned(), SpNetwork::Bitcoin),
+            Ok(SpRecipientAddressKind::Sp)
+        );
+        assert!(validate_recipient_address(legacy, SpNetwork::Bitcoin).is_err());
     }
 
     #[test]

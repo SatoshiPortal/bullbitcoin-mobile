@@ -145,6 +145,46 @@ void main() {
   });
 
   group('environment change stream', () {
+    test(
+      'disabling dev mode brackets the reset to mainnet synchronously',
+      () async {
+        final gate = Completer<void>();
+        when(() => datasource.setIsDevMode(false))
+            .thenAnswer((_) => gate.future);
+        when(() => datasource.setIsDevMode(true)).thenAnswer((_) async {});
+        final repository = build();
+        addTearDown(repository.close);
+        final seen = <bool>[];
+        final published = <Environment>[];
+        final subscription = repository.environmentTransitions.listen(seen.add);
+        addTearDown(subscription.cancel);
+        addTearDown(
+          repository.environmentChangeStream
+              .listen(
+                (event) => published.add(
+                  event.fold(
+                    (value) => value,
+                    (_) => fail('Unexpected environment failure event'),
+                  ),
+                ),
+              )
+              .cancel,
+        );
+        expect(await repository.setIsDevMode(true), isA<Ok>());
+        expect(seen, isEmpty);
+        final reset = repository.setIsDevMode(false);
+        final whileWriting = repository.isEnvironmentChanging;
+        final signalsAtStart = List.of(seen);
+        gate.complete();
+        expect(await reset, isA<Ok>());
+        expect(whileWriting, isTrue);
+        expect(signalsAtStart, [true]);
+        expect(seen, [true, false]);
+        await Future<void>.delayed(Duration.zero);
+        expect(published, [Environment.mainnet]);
+      },
+    );
+
     test('network transitions invalidate before a pending write', () async {
       final gate = Completer<void>();
       when(() => datasource.setEnvironment(any()))
@@ -195,6 +235,56 @@ void main() {
       expect(repository.isEnvironmentChanging, isFalse);
       expect(seen, [true, true, true, false]);
     });
+
+    for (final superuser in [false, true]) {
+      test(
+        'a failed ${superuser ? 'superuser withdrawal' : 'dev mode reset'} does not settle an overlapping environment write',
+        () async {
+          final reset = Completer<void>();
+          final selection = Completer<void>();
+          when(() => datasource.setIsDevMode(false))
+              .thenAnswer((_) => reset.future);
+          when(() => datasource.setIsSuperuser(false))
+              .thenAnswer((_) => reset.future);
+          when(() => datasource.setEnvironment(Environment.testnet))
+              .thenAnswer((_) => selection.future);
+          final repository = build();
+          addTearDown(repository.close);
+          final transitions = <bool>[];
+          final written = <Environment>[];
+          addTearDown(
+            repository.environmentTransitions.listen(transitions.add).cancel,
+          );
+          addTearDown(
+            repository.environmentChangeStream
+                .listen(
+                  (event) => written.add(
+                    event.fold(
+                      (value) => value,
+                      (_) => fail('Unexpected environment failure event'),
+                    ),
+                  ),
+                )
+                .cancel,
+          );
+          final disabling = superuser
+              ? repository.setIsSuperuser(false)
+              : repository.setIsDevMode(false);
+          final selecting = repository.setEnvironment(Environment.testnet);
+          reset.completeError(Exception('developer mode write failed'));
+          expect(await disabling, isA<Err>());
+          expect(repository.isEnvironmentChanging, isTrue);
+          await Future<void>.delayed(Duration.zero);
+          expect(written, isEmpty);
+          selection.complete();
+          expect(await selecting, isA<Ok>());
+          expect(repository.isEnvironmentChanging, isFalse);
+          expect(transitions, [true, true, true, false]);
+          await Future<void>.delayed(Duration.zero);
+          expect(written, [Environment.testnet]);
+        },
+      );
+    }
 
     test('a successful write emits the new environment', () async {
       when(() => datasource.setEnvironment(any())).thenAnswer((_) async {});
