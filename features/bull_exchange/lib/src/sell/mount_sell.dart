@@ -1,9 +1,11 @@
+import 'package:bull_exchange/src/exchange_bitcoin_units.dart';
 import 'package:bull_exchange/src/payin/open_order_details.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_host.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
 import 'package:bull_exchange/src/sell/sell_flow_shell.dart';
 import 'package:bull_exchange/src/sell/sell_router.dart';
+import 'package:bull_exchange/src/sell/sell_wallets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,11 +26,28 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
         coins: walletCoinsOf(host.inventory(), host.native()),
       );
       return SellFlowBloc(
-        calls: (session) => sellFlowCallsOf(exchange, session, wallets),
+        calls: (session) => sellFlowCallsOf(
+          exchange,
+          session,
+          wallets,
+          sellWallets: sellWalletsOf(
+            inventory: host.inventory(),
+            environment: session.environment,
+          ),
+          sellMax: sellMaxOf(
+            inventory: host.inventory(),
+            coins: wallets.coins,
+            fees: wallets.fees,
+          ),
+        ),
         session: exchange.currentSession,
         accessChanges: exchange.watchAccess(),
       );
     },
-    child: SellFlowShell(ui: host.ui, openOrder: openOrderDetails),
+    child: SellFlowShell(
+      ui: host.ui,
+      openOrder: openOrderDetails,
+      unit: exchangeBitcoinUnits(host.preferences()),
+    ),
   ),
 );

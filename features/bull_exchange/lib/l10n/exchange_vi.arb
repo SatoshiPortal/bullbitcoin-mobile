@@ -678,7 +678,6 @@
   "sellReplaceByFeeActivated": "Đã kích hoạt thay thế bằng phí (RBF)",
   "sellSelectCoinsManually": "Chọn coin thủ công",
   "sellDone": "Xong",
-  "sellBitcoinAmount": "Số lượng Bitcoin",
   "sellCopyInvoice": "Sao chép hóa đơn",
   "sellShowQrCode": "Hiện mã QR",
   "sellQrCode": "Mã QR",
@@ -895,5 +894,8 @@
   "recipientsValidationDebitCard": "Số thẻ ghi nợ gồm 16 chữ số",
   "recipientsErrorFieldRefused": "Sàn giao dịch không chấp nhận giá trị này",
   "recipientsErrorCheckFields": "Một số thông tin không được chấp nhận. Vui lòng kiểm tra các trường được đánh dấu ở trên.",
-  "recipientsErrorFieldsRefused": "Một số thông tin không được chấp nhận: {fields}"
+  "recipientsErrorFieldsRefused": "Một số thông tin không được chấp nhận: {fields}",
+  "exchangeAmountSwitchUnit": "Nhập số tiền bằng {unit}",
+  "sellFromExternalWallet": "{network} (ví khác)",
+  "sellMaxUnavailable": "Không tính được số tối đa của ví này. Hãy nhập số tiền."
 }

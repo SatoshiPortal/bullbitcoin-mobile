@@ -1009,10 +1009,6 @@
   "@sellArsBalance": {
     "description": "Display text for ARS balance payout method"
   },
-  "sellBitcoinAmount": "Quantidade de Bitcoin",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "payQrCode": "Código QR",
   "@payQrCode": {
     "description": "Title for QR code bottom sheet"
@@ -1452,5 +1448,8 @@
   "recipientsValidationDebitCard": "Um número de cartão de débito tem 16 dígitos",
   "recipientsErrorFieldRefused": "A exchange não aceitou este valor",
   "recipientsErrorCheckFields": "Alguns dados não foram aceitos. Verifique os campos marcados acima.",
-  "recipientsErrorFieldsRefused": "Alguns dados não foram aceitos: {fields}"
+  "recipientsErrorFieldsRefused": "Alguns dados não foram aceitos: {fields}",
+  "exchangeAmountSwitchUnit": "Insira o valor em {unit}",
+  "sellFromExternalWallet": "{network} (outra carteira)",
+  "sellMaxUnavailable": "Não foi possível calcular o máximo desta carteira. Insira um valor."
 }

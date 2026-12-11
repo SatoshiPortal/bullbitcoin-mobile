@@ -1009,10 +1009,6 @@
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellBitcoinAmount": "Bitcoin राशि",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellBalanceWillBeCredited": "आपके लेनदेन को ऑनचेन पर 1 पुष्टि मिलने के बाद आपके खाते का शेष जमा हो जाएगा।",
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
@@ -1455,5 +1451,8 @@
   "recipientsValidationDebitCard": "डेबिट कार्ड नंबर में 16 अंक होते हैं",
   "recipientsErrorFieldRefused": "एक्सचेंज ने यह मान स्वीकार नहीं किया",
   "recipientsErrorCheckFields": "कुछ जानकारी स्वीकार नहीं की गई। ऊपर चिह्नित फ़ील्ड जाँचें।",
-  "recipientsErrorFieldsRefused": "कुछ जानकारी स्वीकार नहीं की गई: {fields}"
+  "recipientsErrorFieldsRefused": "कुछ जानकारी स्वीकार नहीं की गई: {fields}",
+  "exchangeAmountSwitchUnit": "राशि {unit} में दर्ज करें",
+  "sellFromExternalWallet": "{network} (दूसरा वॉलेट)",
+  "sellMaxUnavailable": "इस वॉलेट की अधिकतम राशि का पता नहीं चल सका। इसके बजाय राशि दर्ज करें।"
 }

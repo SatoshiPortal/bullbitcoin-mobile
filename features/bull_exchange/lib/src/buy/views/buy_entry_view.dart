@@ -1,23 +1,22 @@
 import 'dart:async';
 
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
-import 'package:bull_exchange/src/buy/buy_amount_text.dart';
 import 'package:bull_exchange/src/buy/buy_payout_method_label.dart';
+import 'package:bull_exchange/src/exchange_amount_text.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_card.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullAmountInputFormatter,
         BullButton,
         BullDropdown,
         BullInfoCard,
         BullKeyboardActions,
         BullPickerItem,
         BullScrollableColumn,
-        BullShapesX,
         BullShimmerLine,
         BullSwitch,
         BullTypographyX,
@@ -25,7 +24,6 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
@@ -68,7 +66,7 @@ class _BuyEntryViewState extends State<BuyEntryView> {
   };
 
   String get _fieldText => switch (_editing) {
-    final editing? => BuyAmountText.toField(
+    final editing? => ExchangeAmountText.toField(
       editing.draft.text,
       editing.draft.unit,
       widget.unit,
@@ -92,7 +90,7 @@ class _BuyEntryViewState extends State<BuyEntryView> {
     super.didUpdateWidget(oldWidget);
     final editing = _editing;
     if (editing == null) return;
-    final shown = BuyAmountText.toDraft(
+    final shown = ExchangeAmountText.toDraft(
       _amount.text,
       editing.draft.unit,
       widget.unit,
@@ -103,7 +101,7 @@ class _BuyEntryViewState extends State<BuyEntryView> {
   void _typed() {
     final editing = _editing;
     if (editing == null) return;
-    final text = BuyAmountText.toDraft(
+    final text = ExchangeAmountText.toDraft(
       _amount.text,
       editing.draft.unit,
       widget.unit,
@@ -186,114 +184,32 @@ class _BuyEntryViewState extends State<BuyEntryView> {
   Widget _amountCard(BuildContext context, AmountEditing editing) {
     final currency = editing.draft.market.currency;
     final inFiat = editing.draft.unit == AmountUnit.fiat;
-    final code = inFiat ? currency.code : widget.unit.code;
-    final decimals = inFiat ? currency.decimals : widget.unit.decimals;
+    final alternate = inFiat ? widget.unit.code : currency.code;
     final balance = editing.context.balanceOf(currency);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(context.loc.buyEnterAmount, style: context.bullType.body),
-        const Gap(4),
-        Card(
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(context.bullShapes.input),
+    return ExchangeAmountCard(
+      title: context.loc.buyEnterAmount,
+      controller: _amount,
+      focusNode: _focus,
+      code: inFiat ? currency.code : widget.unit.code,
+      decimals: inFiat ? currency.decimals : widget.unit.decimals,
+      alternateCode: alternate,
+      switchLabel: context.loc.exchangeAmountSwitchUnit(alternate),
+      onSwitch: () =>
+          widget.onEvent(const BuyAmountChanged(AmountUnitToggled())),
+      maxLabel: context.loc.buyMax,
+      // The balance in the unit being typed in; in bitcoin before the rate
+      // is known, the balance in fiat.
+      onMax: () {
+        final max = maxDraftText(balance, editing.draft, editing.quote);
+        if (max == null) {
+          widget.onEvent(const BuyAmountChanged(AmountUnitToggled()));
+        }
+        widget.onEvent(
+          BuyAmountChanged(
+            AmountTyped(max ?? balance.toStringAsFixed(currency.decimals)),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _amount,
-                        focusNode: _focus,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          BullAmountInputFormatter(code, maxDecimals: decimals),
-                        ],
-                        style: context.bullType.headline.copyWith(
-                          color: context.appColors.primary,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: NumberFormat.decimalPatternDigits(
-                            decimalDigits: decimals,
-                          ).format(0),
-                          hintStyle: context.bullType.headline.copyWith(
-                            color: context.appColors.onSurfaceVariant,
-                          ),
-                          border: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                    const Gap(8),
-                    Text(
-                      code,
-                      style: context.bullType.headline.copyWith(
-                        color: context.appColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-                const Gap(16),
-                Row(
-                  children: [
-                    InkWell(
-                      onTap: () => widget.onEvent(
-                        const BuyAmountChanged(AmountUnitToggled()),
-                      ),
-                      child: Icon(
-                        Icons.swap_vert,
-                        color: context.appColors.outline,
-                      ),
-                    ),
-                    const Gap(8),
-                    Text(
-                      inFiat ? widget.unit.code : currency.code,
-                      style: context.bullType.body.copyWith(
-                        color: context.appColors.outline,
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      onPressed: () {
-                        if (!inFiat) {
-                          widget.onEvent(
-                            const BuyAmountChanged(AmountUnitToggled()),
-                          );
-                        }
-                        widget.onEvent(
-                          BuyAmountChanged(
-                            AmountTyped(
-                              balance.toStringAsFixed(currency.decimals),
-                            ),
-                          ),
-                        );
-                      },
-                      child: Text(
-                        context.loc.buyMax,
-                        style: context.bullType.body.copyWith(
-                          color: context.appColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 

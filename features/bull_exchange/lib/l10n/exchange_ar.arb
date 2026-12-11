@@ -1009,10 +1009,6 @@
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellBitcoinAmount": "مبلغ البتروين",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellBalanceWillBeCredited": "رصيد حسابك سيقيد بعد أن تتلقى صفقتك تأكيداً واحداً.",
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
@@ -1452,5 +1448,8 @@
   "recipientsValidationDebitCard": "يتكون رقم بطاقة الخصم من 16 رقمًا",
   "recipientsErrorFieldRefused": "لم تقبل المنصة هذه القيمة",
   "recipientsErrorCheckFields": "لم تُقبل بعض البيانات. تحقق من الحقول المحددة أعلاه.",
-  "recipientsErrorFieldsRefused": "لم تُقبل بعض البيانات: {fields}"
+  "recipientsErrorFieldsRefused": "لم تُقبل بعض البيانات: {fields}",
+  "exchangeAmountSwitchUnit": "أدخل المبلغ بـ {unit}",
+  "sellFromExternalWallet": "{network} (محفظة أخرى)",
+  "sellMaxUnavailable": "تعذّر حساب الحد الأقصى لهذه المحفظة. أدخل مبلغًا بدلاً من ذلك."
 }

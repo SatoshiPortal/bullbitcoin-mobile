@@ -11,7 +11,6 @@ import '../sell_fixtures.dart';
 final _states = <String, SellFlowState>{
   'loading': sellLoadingState,
   'amount': sellAmountState,
-  'source': sellSourceState,
   'payout': sellPayoutState,
   'recipient': sellRecipientState,
   'requirements': sellRequirementsState,
@@ -30,6 +29,13 @@ final _events = <String, SellFlowEvent>{
   'kycReturned': const SellKycReturned(),
   'detourLoaded': SellDetourLoaded(ReadGot(sellContext)),
   'source': const SellSourcePicked(sellAppWallet),
+  'external': const SellSourcePicked(PayinFromExternal(BtcNetwork.liquid)),
+  'max': const SellMaxPressed(),
+  'maxRead': const SellMaxRead(
+    sellAppWallet,
+    AmountDraft(market: ExchangeCatalog.cad),
+    150000,
+  ),
   'payout': const SellPayoutPicked(SellPayoutChoice.balance),
   'picked': SellRecipientPicked(sellBankRecipient),
   'requirements': const SellRequirementsChanged(
@@ -63,11 +69,11 @@ const _moves = <(String, String), Type>{
   ('amount', 'amount'): SellAmount,
   ('amount', 'back'): SellClosed,
   ('amount', 'session'): SellSessionEnded,
-  ('source', 'source'): SellPayoutPick,
-  ('source', 'back'): SellAmount,
-  ('source', 'session'): SellSessionEnded,
+  ('amount', 'external'): SellAmount,
+  ('amount', 'max'): SellAmount,
+  ('amount', 'maxRead'): SellAmount,
   ('payout', 'payout'): SellOrdering,
-  ('payout', 'back'): SellSource,
+  ('payout', 'back'): SellAmount,
   ('payout', 'session'): SellSessionEnded,
   ('recipient', 'picked'): SellOrdering,
   ('recipient', 'back'): SellPayoutPick,
@@ -110,7 +116,7 @@ void main() {
       (sellAmountState as SellAmount).amount,
       isA<AmountEditing>().having((s) => s.quote, 'quote', isA<RateReady>()),
     );
-    expect(sellSourceState, isA<SellSource>());
+    expect((sellAmountState as SellAmount).source, sellAppWallet);
     expect(sellPayoutState, isA<SellPayoutPick>());
     expect(sellRecipientState, isA<SellRecipient>());
     expect(sellRequirementsState, isA<SellRequirements>());
@@ -157,7 +163,6 @@ void main() {
     expect(reached, {
       SellLoading,
       SellAmount,
-      SellSource,
       SellPayoutPick,
       SellRecipient,
       SellRequirements,
@@ -431,7 +436,163 @@ void main() {
         SellAmountChanged(AmountTyped('25')),
         SellAmountChanged(AmountContinuePressed()),
       ]),
-      isA<SellSource>(),
+      isA<SellPayoutPick>(),
     );
+  });
+
+  group('the source beside the amount', () {
+    SellFlowState opened(List<SellWallet> wallets) =>
+        applySell(sellLoadingState, [
+          SellContextLoaded(
+            1,
+            ReadGot(SellContext(sellSummary, wallets: wallets)),
+          ),
+        ]);
+
+    test('the one Liquid setup wallet is preselected', () {
+      const liquid = SellWallet(
+        walletId: 'l-1',
+        rail: BtcNetwork.liquid,
+        isDefault: true,
+      );
+      expect(
+        (opened(const [sellWallet, liquid]) as SellAmount).source,
+        liquid.source,
+      );
+    });
+
+    test('a wallet gone after the KYC detour gives way to a listed one', () {
+      const other = SellWallet(walletId: 'w-2', rail: BtcNetwork.bitcoin);
+      const draft = AmountDraft(market: ExchangeCatalog.cad, text: '100');
+      const quote = RateReady(MarketRate(ExchangeCatalog.cad, 50000));
+      final detour = SellAmount(
+        SellOpen(sellSession, sellContext),
+        const AmountKycDetour(draft, quote),
+        sellAppWallet,
+      );
+      final back = applySell(detour, [
+        SellDetourLoaded(
+          ReadGot(SellContext(sellSummary, wallets: const [other])),
+        ),
+      ]);
+      expect((back as SellAmount).source, other.source);
+    });
+
+    test('without a wallet nothing is preselected and Continue waits', () {
+      final amount = applySell(opened(const []), const [
+        SellAmountChanged(
+          AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+        ),
+        SellAmountChanged(AmountTyped('10')),
+      ]);
+      expect((amount as SellAmount).source, isNull);
+      final next = transitionSellFlow(
+        amount,
+        const SellAmountChanged(AmountContinuePressed()),
+      );
+      expect(identical(next.state, amount), isTrue);
+      final picked = applySell(amount, const [
+        SellSourcePicked(PayinFromExternal(BtcNetwork.bitcoin)),
+        SellAmountChanged(AmountTyped('10')),
+        SellAmountChanged(AmountContinuePressed()),
+      ]);
+      expect(
+        (picked as SellPayoutPick).source,
+        const PayinFromExternal(BtcNetwork.bitcoin),
+      );
+    });
+
+    AmountDraft draftOf(SellFlowState state) =>
+        ((state as SellAmount).amount as AmountEditing).draft;
+
+    /// Max pressed on [state], answered with [sats] for the draft it was
+    /// pressed on.
+    SellFlowState maxed(SellFlowState state, int? sats) => applySell(state, [
+      const SellMaxPressed(),
+      SellMaxRead(sellAppWallet, draftOf(state), sats),
+    ]);
+
+    test('Max reads the wallet, then enters its max in fiat', () {
+      final pressed = transitionSellFlow(
+        sellAmountState,
+        const SellMaxPressed(),
+      );
+      expect(pressed.effects, [
+        SellReadMax(sellAppWallet, draftOf(sellAmountState)),
+      ]);
+      // 150 001 sats at 50 000 CAD/BTC is 75.0005 CAD: rounded down.
+      final read = maxed(sellAmountState, 150001);
+      final draft = draftOf(read);
+      expect(draft.unit, AmountUnit.fiat);
+      expect(draft.text, '75.00');
+      expect((read as SellAmount).maxUnavailable, isFalse);
+    });
+
+    test('in bitcoin, Max enters the bitcoin itself', () {
+      final bitcoin = applySell(sellAmountState, const [
+        SellAmountChanged(AmountUnitToggled()),
+      ]);
+      final draft = draftOf(maxed(bitcoin, 150000));
+      expect(draft.unit, AmountUnit.bitcoin);
+      expect(draft.text, '0.0015');
+    });
+
+    test('an unreadable max says so; a stale answer is dropped', () {
+      final failed = maxed(sellAmountState, null);
+      expect((failed as SellAmount).maxUnavailable, isTrue);
+      final stale = transitionSellFlow(
+        sellAmountState,
+        SellMaxRead(
+          const PayinFromAppWallet('w-2', BtcNetwork.liquid),
+          draftOf(sellAmountState),
+          1,
+        ),
+      );
+      expect(identical(stale.state, sellAmountState), isTrue);
+    });
+
+    test('a late Max never replaces what was typed since', () {
+      final pressedOn = draftOf(sellAmountState);
+      for (final since in const <SellFlowEvent>[
+        SellAmountChanged(AmountTyped('12')),
+        SellAmountChanged(AmountUnitToggled()),
+        SellAmountChanged(AmountMarketChosen(ExchangeCatalog.eur)),
+      ]) {
+        final edited = applySell(sellAmountState, [
+          const SellMaxPressed(),
+          since,
+        ]);
+        for (final sats in const [150000, null]) {
+          final late = transitionSellFlow(
+            edited,
+            SellMaxRead(sellAppWallet, pressedOn, sats),
+          );
+          expect(identical(late.state, edited), isTrue, reason: '$since');
+        }
+      }
+    });
+
+    test('an outside wallet has no Max to read', () {
+      final external = applySell(sellAmountState, const [
+        SellSourcePicked(PayinFromExternal(BtcNetwork.liquid)),
+      ]);
+      final next = transitionSellFlow(external, const SellMaxPressed());
+      expect(identical(next.state, external), isTrue);
+      expect(next.effects, isEmpty);
+    });
+
+    test('another source starts the amount from zero', () {
+      final picked = applySell(maxed(sellAmountState, 150000), const [
+        SellSourcePicked(PayinFromExternal(BtcNetwork.liquid)),
+      ]);
+      expect(((picked as SellAmount).amount as AmountEditing).draft.text, '');
+      expect(picked.source, const PayinFromExternal(BtcNetwork.liquid));
+    });
+
+    test('Back from the payout keeps the amount and the source', () {
+      final back = applySell(sellPayoutState, const [SellBackPressed()]);
+      expect((back as SellAmount).source, sellAppWallet);
+      expect((back.amount as AmountEditing).draft.text, '10');
+    });
   });
 }

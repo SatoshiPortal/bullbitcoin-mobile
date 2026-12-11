@@ -149,7 +149,7 @@ BuyFlowCalls buyFlowCallsOf(
     },
     rate: (market) async =>
         switch (await exchange.limitOrders.getRate(market.currency.code)) {
-          Ok(:final value) => ReadGot(value.indexPrice),
+          Ok(:final value) => ReadGot(value.userPrice),
           Err(:final failure) => readOfExchangeFailure(failure),
         },
     receiveAddress: (option) async {

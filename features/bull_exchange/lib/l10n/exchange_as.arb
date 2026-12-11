@@ -893,7 +893,6 @@
   "sellReplaceByFeeActivated": "Replace-by-fee সক্ৰিয় কৰা হৈছে",
   "sellSelectCoinsManually": "Coin হাতেৰে বাছক",
   "sellDone": "সম্পন্ন",
-  "sellBitcoinAmount": "Bitcoin পৰিমাণ",
   "sellCopyInvoice": "Invoice কপি কৰক",
   "sellShowQrCode": "QR code দেখুৱাওক",
   "sellQrCode": "QR Code",
@@ -1190,5 +1189,8 @@
   "recipientsValidationDebitCard": "ডেবিট কাৰ্ডৰ নম্বৰত 16টা অংক থাকে",
   "recipientsErrorFieldRefused": "Exchange-এ এই মানটো গ্ৰহণ নকৰিলে",
   "recipientsErrorCheckFields": "কিছুমান তথ্য গ্ৰহণ কৰা নহ'ল। ওপৰত চিহ্নিত ক্ষেত্ৰসমূহ পৰীক্ষা কৰক।",
-  "recipientsErrorFieldsRefused": "কিছুমান তথ্য গ্ৰহণ কৰা নহ'ল: {fields}"
+  "recipientsErrorFieldsRefused": "কিছুমান তথ্য গ্ৰহণ কৰা নহ'ল: {fields}",
+  "exchangeAmountSwitchUnit": "{unit}ত পৰিমাণ দিয়ক",
+  "sellFromExternalWallet": "{network} (আন ৱালেট)",
+  "sellMaxUnavailable": "এই ৱালেটৰ সৰ্বাধিক পৰিমাণ নিৰ্ণয় কৰিব পৰা নগ'ল। ইয়াৰ সলনি এটা পৰিমাণ দিয়ক।"
 }

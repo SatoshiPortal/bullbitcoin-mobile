@@ -720,7 +720,6 @@
   "sellReplaceByFeeActivated": "Replace-by-fee aktivoitu",
   "sellSelectCoinsManually": "Valitse kolikot manuaalisesti",
   "sellDone": "Valmis",
-  "sellBitcoinAmount": "Bitcoin-määrä",
   "sellCopyInvoice": "Kopioi lasku",
   "sellShowQrCode": "Näytä QR-koodi",
   "sellQrCode": "QR-koodi",
@@ -947,5 +946,8 @@
   "recipientsValidationDebitCard": "Debit-kortin numerossa on 16 numeroa",
   "recipientsErrorFieldRefused": "Pörssi ei hyväksynyt tätä arvoa",
   "recipientsErrorCheckFields": "Joitakin tietoja ei hyväksytty. Tarkista yllä merkityt kentät.",
-  "recipientsErrorFieldsRefused": "Joitakin tietoja ei hyväksytty: {fields}"
+  "recipientsErrorFieldsRefused": "Joitakin tietoja ei hyväksytty: {fields}",
+  "exchangeAmountSwitchUnit": "Syötä summa yksikössä {unit}",
+  "sellFromExternalWallet": "{network} (toinen lompakko)",
+  "sellMaxUnavailable": "Lompakon enimmäismäärää ei voitu laskea. Syötä summa itse."
 }
