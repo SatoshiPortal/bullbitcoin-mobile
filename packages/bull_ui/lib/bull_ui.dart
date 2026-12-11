@@ -148,6 +148,7 @@ export 'src/theme/bull_typography.dart';
 export 'src/theme/bull_ui_extensions.dart';
 
 // Chrome.
+export 'src/chrome/bull_page_shell.dart';
 export 'src/chrome/bull_scaffold.dart';
 export 'src/chrome/bull_selection_action_bar.dart';
 export 'src/chrome/bull_success_screen.dart';
@@ -207,6 +208,7 @@ export 'src/feedback/bull_reference_notice.dart';
 export 'src/feedback/bull_refresh_indicator.dart';
 export 'src/feedback/bull_shimmer.dart';
 export 'src/feedback/bull_loader.dart';
+export 'src/feedback/bull_notice.dart';
 export 'src/feedback/bull_payment_preparation_view.dart';
 export 'src/feedback/bull_snack_bar.dart';
 
@@ -215,6 +217,7 @@ export 'src/layout/bull_carousel.dart';
 export 'src/layout/bull_onchain_send_info_section.dart';
 export 'src/layout/bull_stream_value_builder.dart';
 export 'src/layout/bull_header_background.dart';
+export 'src/layout/bull_pattern_background.dart';
 export 'src/layout/bull_pullable_body.dart';
 export 'src/layout/bull_scrollable_column.dart';
 export 'src/layout/bull_stacked_page.dart';
@@ -236,9 +239,11 @@ export 'src/data_display/bull_info_bar.dart';
 export 'src/data_display/bull_info_card.dart';
 export 'src/data_display/bull_home_notice.dart';
 export 'src/data_display/bull_label_chip.dart';
+export 'src/data_display/bull_list_group.dart';
 export 'src/data_display/bull_options_tag.dart';
 export 'src/data_display/bull_price_card.dart';
 export 'src/data_display/bull_qr_code.dart';
+export 'src/data_display/bull_section_header.dart';
 export 'src/data_display/bull_settings_entry_item.dart';
 export 'src/data_display/bull_settings_entry_tile.dart';
 export 'src/data_display/bull_server_tile.dart';
