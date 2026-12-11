@@ -893,17 +893,13 @@ void main() {
   group('initial view', () {
     for (final transactionFirst in [true, false]) {
       testWidgets(
-        'history Status waits without painting Details (transaction first=$transactionFirst)',
+        'Status waits without painting Details (transaction first=$transactionFirst)',
         (tester) async {
           await pump(
             tester,
-            fromHistory: true,
             animationsEnabled: null,
             detailsState: const TransactionDetailsState(),
           );
-          await tester.tap(find.byType(TransactionHistoryEntry));
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 500));
           expect(find.byType(TransactionDetailsView), findsOneWidget);
           final detailsPage = find.byType(BullTransactionDetailsPage);
           final scene = find.byType(BullPaymentTransition);
@@ -939,7 +935,7 @@ void main() {
     }
 
     testWidgets(
-      'history tap routes to the wallet transaction and opens Status',
+      'history tap routes to the wallet transaction and opens Details',
       (tester) async {
         await pump(tester, fromHistory: true);
         await tester.tap(find.byType(TransactionHistoryEntry));
@@ -950,9 +946,14 @@ void main() {
         final destination = GoRouterState.of(tester.element(screen));
         expect(destination.pathParameters, {'txId': 'tx'});
         expect(destination.uri.queryParameters['walletId'], 'wallet');
+        expect(destination.uri.queryParameters['view'], 'details');
+        expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+        expect(find.byType(BullPaymentTransition), findsNothing);
+        expect(selected(tester, 'Details'), isTrue);
+        // The payment status stays one tap away.
+        await tester.tap(button('Status'));
+        await tester.pump();
         expect(find.byType(BullPaymentTransition), findsOneWidget);
-        expect(selected(tester, 'Status'), isTrue);
-        expect(destination.uri.queryParameters.containsKey('view'), isFalse);
       },
     );
 
