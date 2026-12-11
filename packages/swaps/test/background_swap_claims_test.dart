@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -79,8 +81,23 @@ void main() {
     late SwapStorage storage;
     late _Keychain keychain;
     late BackgroundSwapClaims claims;
+    late HttpServer boltzServer;
+    late int boltzRequests;
 
-    setUp(() {
+    setUp(() async {
+      // The test binding fakes every HTTP request; this group counts the
+      // real ones reaching a local Boltz stand-in.
+      final overrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = overrides);
+      boltzRequests = 0;
+      boltzServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      boltzServer.listen((request) {
+        boltzRequests++;
+        request.response
+          ..statusCode = HttpStatus.notFound
+          ..close();
+      });
       db = BoltzSwapsDatabase(NativeDatabase.memory());
       keychain = _Keychain()..install();
       keychain.entries['swap_master_key_mainnet'] = 'never-read';
@@ -89,7 +106,7 @@ void main() {
         secrets: backgroundSwapKeychain(),
       );
       final boltz = BoltzSwapRepository.connect(
-        url: 'http://127.0.0.1:1',
+        url: 'http://127.0.0.1:${boltzServer.port}',
         storage: storage,
         environment: NetworkEnv.mainnet,
         electrum: ReproElectrumBackend(),
@@ -111,8 +128,9 @@ void main() {
         SwapStoreImpl(storage: storage, environment: NetworkEnv.mainnet),
       );
       addTearDown(() async {
-        claims.close();
+        await claims.close();
         await db.close();
+        await boltzServer.close(force: true);
       });
     });
 
@@ -140,13 +158,14 @@ void main() {
       );
     });
 
-    test('a run out of time is retried before claiming', () async {
+    test('a run out of time is retried before reaching Boltz', () async {
       await storage.store(receive());
 
       expect(
         await claims.run(mayContinue: () => false),
         BackgroundSwapClaimsOutcome.retry,
       );
+      expect(boltzRequests, 0);
       expect(keychain.readKeys, isEmpty);
     });
   });

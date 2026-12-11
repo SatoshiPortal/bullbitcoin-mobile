@@ -120,6 +120,7 @@ final class BackgroundSwapClaims {
         if (claimSide(swap)) swap.id,
     ];
     if (ids.isEmpty) return BackgroundSwapClaimsOutcome.done;
+    if (!mayContinue()) return BackgroundSwapClaimsOutcome.retry;
     await _boltz.reconcileSwaps(ids);
     var outcome = BackgroundSwapClaimsOutcome.done;
     for (final id in ids) {
@@ -146,7 +147,9 @@ final class BackgroundSwapClaims {
     return outcome;
   }
 
-  void close() => _boltz.dispose();
+  /// Stops Boltz traffic and joins the swap updates already admitted, so the
+  /// database can close after it.
+  Future<void> close() => _boltz.close();
 
   /// A swap this pass may claim: it pays one of our wallets at a stored
   /// address, and nothing has settled it yet.
