@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:secrets/storage.dart' show backgroundSwapKeychain;
 import 'package:secrets/testing.dart';
 
 void main() {
@@ -13,7 +14,7 @@ void main() {
       'swap_liquidMainnet_abc': 'blob',
       'swap_server_credentials': 'credentials',
     });
-    final keychain = SwapKeychain.background();
+    final keychain = backgroundSwapKeychain();
 
     String? value(Result<String?, SecretFailure> result) =>
         (result as Ok<String?, SecretFailure>).value;
@@ -29,7 +30,7 @@ void main() {
       'swap_master_key_mainnet': 'master',
       'swap_master_key_index_mainnet': '7',
     });
-    final keychain = SwapKeychain.background();
+    final keychain = backgroundSwapKeychain();
 
     for (final key in [
       'swap_master_key_mainnet',
@@ -48,7 +49,7 @@ void main() {
 
   test('writes and deletes nothing', () async {
     store.entries['swap_liquidMainnet_abc'] = 'blob';
-    final keychain = SwapKeychain.background();
+    final keychain = backgroundSwapKeychain();
 
     expect(
       await keychain.write('swap_liquidMainnet_abc', 'other'),

@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:secrets/secrets.dart' show SwapKeychain;
+import 'package:secrets/storage.dart' show backgroundSwapKeychain;
 import 'package:secrets/testing.dart';
 import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/swaps.dart';
@@ -86,7 +86,7 @@ void main() {
       keychain.entries['swap_master_key_mainnet'] = 'never-read';
       storage = SwapStorage(
         rows: DriftSwapRowStore(db),
-        secrets: SwapKeychain.background(),
+        secrets: backgroundSwapKeychain(),
       );
       final boltz = BoltzSwapRepository.connect(
         url: 'http://127.0.0.1:1',

@@ -52,19 +52,17 @@ void main() {
 
     test('swap claims read only their own swap secrets', () {
       final setup = File('lib/background_swap_claims.dart').readAsStringSync();
-      expect(
-        setup,
-        contains(
-          "import 'package:secrets/secrets.dart' show Secrets, SwapKeychain;",
-        ),
-      );
-      expect(
-        RegExp('package:secrets').allMatches(setup),
-        hasLength(1),
-        reason: 'one secrets import, nothing else from the custody package',
-      );
-      expect(setup, contains('SwapKeychain.background()'));
-      expect(setup, isNot(contains('SwapKeychain()')));
+      const imports = [
+        "import 'package:secrets/secrets.dart' show Secrets;",
+        "import 'package:secrets/storage.dart' show backgroundSwapKeychain;",
+      ];
+      var remaining = setup;
+      for (final allowed in imports) {
+        expect(setup, contains(allowed));
+        remaining = remaining.replaceFirst(allowed, '');
+      }
+      expect(remaining, isNot(contains('package:secrets')));
+      expect(setup, contains('backgroundSwapKeychain()'));
       // Secrets is used for its static database opener only: no instance,
       // so no session, seed or swap master key can be reached.
       expect(

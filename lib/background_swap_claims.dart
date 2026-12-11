@@ -14,7 +14,8 @@ import 'package:preferences/preferences.dart'
     show Preferences, PreferencesFailure;
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
-import 'package:secrets/secrets.dart' show Secrets, SwapKeychain;
+import 'package:secrets/secrets.dart' show Secrets;
+import 'package:secrets/storage.dart' show backgroundSwapKeychain;
 import 'package:swaps/migration.dart' show BoltzCutover;
 import 'package:swaps/swaps.dart';
 
@@ -107,7 +108,7 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
   final connections = electrum.walletConnections;
   final opened = await BackgroundSwapClaims.open(
     database: swaps.database,
-    keychain: SwapKeychain.background(),
+    keychain: backgroundSwapKeychain(),
     preferences: settings,
     electrum: electrum.integrationRunner,
     fastestFee:
