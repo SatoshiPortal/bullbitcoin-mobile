@@ -8,13 +8,26 @@ void main() {
     (AppThemeType.light, AppColors.light),
     (AppThemeType.dark, AppColors.dark),
   ]) {
-    test('app theme projects the action and card border roles ($type)', () {
+    test('app theme projects the Field Manual and semantic roles ($type)', () {
       final bull = AppTheme.themeData(type).extension<BullTheme>();
       expect(bull?.actionButton, colors.actionButton);
       expect(bull?.onActionButton, colors.onActionButton);
       expect(bull?.cardBorder, colors.cardBorder);
+      expect(bull?.textSecondary, colors.textSecondary);
+      expect(bull?.primaryText, colors.primaryText);
+      expect(bull?.successContainer, colors.successContainer);
+      expect(bull?.liquidTeal, colors.liquidTeal);
+      expect(bull?.torPurple, colors.torPurple);
+      expect(bull?.arkSlate, colors.arkSlate);
+      expect(bull?.onSurfaceInkMuted, colors.onSurfaceInkMuted);
     });
   }
+
+  test('dark theme uses pure OLED black background and lifted primaryText', () {
+    expect(AppColors.dark.background, const Color(0xFF000000));
+    expect(AppColors.dark.primaryText, const Color(0xFFFF5A4E));
+    expect(AppColors.light.background, const Color(0xFFF5F4F0));
+  });
 
   test('lerp blends the action and card border roles', () {
     final to = testBullTheme.copyWith(

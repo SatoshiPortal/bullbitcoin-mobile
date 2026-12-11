@@ -11,23 +11,44 @@ void main() {
     test('holds Bull\'s size, line height and weight per role', () {
       void expectRole(
         TextStyle style,
+        String family,
         double size,
         double lineHeight,
         FontWeight weight,
       ) {
-        expect(style.fontFamily, 'Golos Text');
+        expect(style.fontFamily, family);
         expect(style.fontSize, size);
         expect(style.height, lineHeight / size);
         expect(style.fontWeight, weight);
       }
 
-      expectRole(t.display, 45, 52, FontWeight.w500);
-      expectRole(t.headline, 28, 36, FontWeight.w500);
-      expectRole(t.title, 22, 28, FontWeight.w500);
-      expectRole(t.subtitle, 18, 24, FontWeight.w500);
-      expectRole(t.body, 16, 24, FontWeight.w400);
-      expectRole(t.label, 14, 20, FontWeight.w500);
-      expectRole(t.caption, 12, 16, FontWeight.w400);
+      expectRole(
+        t.display,
+        BullTypography.brandFamily,
+        44,
+        44,
+        FontWeight.w400,
+      );
+      expectRole(
+        t.headline,
+        BullTypography.brandFamily,
+        28,
+        32,
+        FontWeight.w400,
+      );
+      expectRole(t.title, BullTypography.fontFamily, 22, 28, FontWeight.w700);
+      expectRole(
+        t.subtitle,
+        BullTypography.fontFamily,
+        18,
+        24,
+        FontWeight.w500,
+      );
+      expectRole(t.body, BullTypography.fontFamily, 16, 24, FontWeight.w400);
+      expectRole(t.label, BullTypography.fontFamily, 14, 20, FontWeight.w500);
+      expectRole(t.caption, BullTypography.fontFamily, 12, 16, FontWeight.w400);
+      expect(t.display.fontFamilyFallback, [BullTypography.fontFamily]);
+      expect(t.headline.fontFamilyFallback, [BullTypography.fontFamily]);
     });
 
     test('no role is smaller than 12', () {
@@ -63,20 +84,20 @@ void main() {
 
     void expectSlot(TextStyle? slot, TextStyle role, FontWeight weight) {
       expect(slot, isNotNull);
-      expect(slot?.fontFamily, BullTypography.fontFamily);
+      expect(slot?.fontFamily, role.fontFamily);
       expect(slot?.fontSize, role.fontSize);
       expect(slot?.height, role.height);
       expect(slot?.fontWeight, weight);
     }
 
     test('fills every Material slot from a role', () {
-      expectSlot(theme.displayLarge, t.display, FontWeight.w500);
-      expectSlot(theme.displayMedium, t.display, FontWeight.w500);
-      expectSlot(theme.displaySmall, t.headline, FontWeight.w500);
+      expectSlot(theme.displayLarge, t.display, FontWeight.w400);
+      expectSlot(theme.displayMedium, t.display, FontWeight.w400);
+      expectSlot(theme.displaySmall, t.headline, FontWeight.w400);
       expectSlot(theme.headlineLarge, t.subtitle, FontWeight.w700);
       expectSlot(theme.headlineMedium, t.subtitle, FontWeight.w500);
       expectSlot(theme.headlineSmall, t.subtitle, FontWeight.w400);
-      expectSlot(theme.titleLarge, t.title, FontWeight.w500);
+      expectSlot(theme.titleLarge, t.title, FontWeight.w700);
       expectSlot(theme.titleMedium, t.body, FontWeight.w500);
       expectSlot(theme.titleSmall, t.label, FontWeight.w500);
       expectSlot(theme.bodyLarge, t.body, FontWeight.w500);

@@ -8,13 +8,13 @@ void main() {
   group('BullShapes.standard', () {
     test('holds Bull\'s radii', () {
       const s = BullShapes.standard;
-      expect(s.button, 2);
+      expect(s.button, 4);
       expect(s.key, 6);
-      expect(s.card, 2);
+      expect(s.card, 4);
       expect(s.input, 4);
-      expect(s.checkbox, 2);
-      expect(s.badge, 2);
-      expect(s.chip, 2);
+      expect(s.checkbox, 4);
+      expect(s.badge, 4);
+      expect(s.chip, 4);
       expect(s.sheet, 8);
       expect(s.dot, 999);
     });
@@ -36,7 +36,7 @@ void main() {
 
     test('interpolates every role', () {
       final mid = a.lerp(b, 0.5);
-      expect(mid.button, 7);
+      expect(mid.button, 8);
       expect(mid.sheet, 16);
       expect(mid.card, a.card);
     });
