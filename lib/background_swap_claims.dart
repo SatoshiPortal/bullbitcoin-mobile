@@ -83,20 +83,7 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
     }
   }
 
-  final database = File(p.join(support.path, 'databases', 'swaps.sqlite'));
-  final openedSwaps = await BoltzCutover(
-    file: database,
-    standalone: File(p.join(documents.path, 'boltz_swaps.sqlite')),
-    warning: log.warning,
-    executor: Secrets.databaseOpener<LegacyImportFailure>(
-      file: database,
-      module: 'swaps',
-      name: 'main',
-      schema: BoltzCutover.schema,
-      deferred: const LegacyImportDeferred(),
-      unavailable: const LegacyImportUnavailable(),
-    ),
-  ).open(admission);
+  final openedSwaps = await swapsCutover(support, documents).open(admission);
   if (openedSwaps case Err()) return _retry;
   final swaps =
       (openedSwaps
@@ -104,7 +91,7 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
           .value;
   resources.onClose(swaps.handle.close);
 
-  await BullSdk.init();
+  await _initRustBridge();
   final connections = electrum.walletConnections;
   final opened = await BackgroundSwapClaims.open(
     database: swaps.database,
@@ -136,7 +123,7 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
     case Err():
       return _retry;
   }
-  resources.onClose(() async => claims.close());
+  resources.onClose(claims.close);
   return () async => switch (await claims.run(
     mayContinue: () => resources.mayAdmitNextStage,
   )) {
@@ -146,6 +133,34 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
       const BackgroundTaskExecutionResult.retry(),
   };
 }
+
+/// The swaps owner as the foreground created it; the bootstrap admits the
+/// task only once this owner is imported.
+BoltzCutover swapsCutover(Directory support, Directory documents) {
+  final database = File(p.join(support.path, 'databases', 'swaps.sqlite'));
+  return BoltzCutover(
+    file: database,
+    standalone: File(p.join(documents.path, 'boltz_swaps.sqlite')),
+    warning: log.warning,
+    executor: Secrets.databaseOpener<LegacyImportFailure>(
+      file: database,
+      module: 'swaps',
+      name: 'main',
+      schema: BoltzCutover.schema,
+      deferred: const LegacyImportDeferred(),
+      unavailable: const LegacyImportUnavailable(),
+    ),
+  );
+}
+
+// A background engine may run this task again in the same isolate, and the
+// bridge throws when initialized twice.
+Future<void>? _rustBridge;
+Future<void> _initRustBridge() =>
+    _rustBridge ??= BullSdk.init().catchError((Object error) {
+      _rustBridge = null;
+      throw error;
+    });
 
 Future<BackgroundTaskExecutionResult> _retry() async =>
     const BackgroundTaskExecutionResult.retry();

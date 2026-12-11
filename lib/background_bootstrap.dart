@@ -73,6 +73,8 @@ Future<BackgroundTaskRunner> bootstrapAdmittedBackgroundRunner(
       if (task == BackgroundTask.walletsSync ||
           task == BackgroundTask.swapsClaim)
         ElectrumImport(file: File('${support.path}/databases/electrum.sqlite')),
+      if (task == BackgroundTask.swapsClaim)
+        swapsCutover(support, documents).participant,
       if (task == BackgroundTask.arkRenewal ||
           task == BackgroundTask.walletsSync ||
           task == BackgroundTask.swapsClaim)
