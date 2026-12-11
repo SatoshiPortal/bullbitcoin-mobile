@@ -87,11 +87,17 @@ Keeping the use-case *thin* (per the table above) is what prevents the "use-case
 
 The entry method is **`execute(...)`** — the codebase convention (206 of 209 use-cases; not `call`), one public method per use-case. Real example: `GetWalletUtxosUsecase.execute(walletId)`. A one-line use-case that merely forwards to a repository is **fine** — it is the uniform, testable seam where errors get mapped, not dead weight; that uniformity is worth more than saving a file.
 
-### Repositories: abstract interface in `domain/`, implementation in `data/`
+### Repositories: concrete `final class` by default; abstract interface only at real boundaries
 
-The repository is the data **seam** and the single source of truth for one data type ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer)). Declare it as an **`abstract interface class`** so the compiler enforces the contract and implementations can be swapped (regtest / mock / production).
+The repository is the single source of truth for one data type ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer)). Default to a **concrete `final class <Noun>Repository`** in `data/` — do not add a 1-to-1 `abstract interface class` + `*Impl` pair for a single internal implementation ("in case we swap it later" is obsolete).
 
-- **Interface (the contract):** `domain/repositories/<noun>_repository.dart` — the single `repositories/` folder. It imports only domain types, so `domain` never depends on `data`. This is the Dependency Inversion Principle: the contract belongs with its consumer, the use-case.
+Introduce an `abstract interface class` only when it earns its keep (AGENTS.md rule #6):
+- **Cross-member dependency inversion (port)** to keep the workspace graph acyclic;
+- **Real polymorphism today** (two or more live implementations, or `sealed class` for closed variants);
+- **An external I/O, FFI, or network test seam** — preferring a typed function (`typedef`) when only 1–2 operations need substitution.
+
+When an abstract contract is earned:
+- **Interface (the contract):** `domain/repositories/<noun>_repository.dart` — the single `repositories/` folder. It imports only domain types, so `domain` never depends on `data`.
 - **Implementation:** `data/<noun>_repository_impl.dart`, next to the datasources it wraps. There is **no second folder named `repositories`**.
 
 > **Source / trade-off.** The Flutter team's case study puts the abstract class *and* its implementations together in `data/repositories/<entity>/` and keeps `domain/` for models only — `BookingRepository` + `BookingRepositoryRemote` + `BookingRepositoryLocal` all in `data/` ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer), folder tree in the [case study](https://docs.flutter.dev/app-architecture/case-study)). We deviate on purpose: because we keep a real use-case layer in `domain/`, the interface lives in `domain/` so the dependency rule holds. It is the same Ports-&-Adapters idea — interface = port, impl = adapter — expressed in our vocabulary and without a duplicate `repositories/` folder.
@@ -259,8 +265,8 @@ A feature whose data is **shared** does not hold `domain/` + `data/` itself — 
 
 For a new user-facing flow in `features/<feature>/`, working **outside-in is fine but design domain-first**:
 
-1. **Domain.** Rich entity + value objects (`domain/entities/`), the `abstract interface class <Noun>Repository` (`domain/repositories/`), the sealed `<feature>_failure.dart` (`<Feature>Failure extends Failure`, Flutter-free — translation comes later as a presentation extension), and one `<Verb><Noun>Usecase` per intent (entry method `execute(...)`).
-2. **Data.** Datasource(s) (`data/datasources/`, one external system each), wire model + mapper (`data/models/`, `data/mappers/`), and `<noun>_repository_impl.dart`. The repository returns entities only — never a model (see "boundary rule").
+1. **Domain.** Rich entity + value objects (`domain/entities/`), the sealed `<feature>_failure.dart` (`<Feature>Failure extends Failure`, Flutter-free — translation comes later as a presentation extension), any earned `abstract interface class` port/repository (`domain/repositories/` or `domain/ports/`, per AGENTS.md rule #6), and one `<Verb><Noun>Usecase` per intent (entry method `execute(...)`).
+2. **Data.** Datasource(s) (`data/datasources/`, one external system each), wire model + mapper (`data/models/`, `data/mappers/`), and concrete `<noun>_repository.dart` (or `<noun>_repository_impl.dart` when implementing a domain contract). The repository returns entities only — never a model (see "boundary rule").
 3. **Presentation.** `<Feature>Bloc`/`Cubit` + sealed state/event, plus the `<feature>_failure_l10n.dart` extension exposing `toTranslated(BuildContext)` (`presentation/`). The bloc stores the `<Feature>Failure` in state; it calls use-cases only — never a repository or datasource.
 4. **Views, widgets & routing.** Keep feature files flat under `lib/src/` with no `ui/` wrapper folder: routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`; routed `*View` files live directly in `lib/src/` when single or in `views/` once two or more exist, and feature-local widgets live directly in `lib/src/` when single or in `widgets/` once two or more exist (AGENTS.md rule #14). A `*View` observes the bloc/cubit, translates strings via `context.loc.<key>`, handles navigation and delegates pure rendering to a `*Page` from `package:bull_ui/pages.dart` when shared with the dev atlas (see [Pages](packages/bull_ui/README.md#pages) and AGENTS.md "UI Kit"). Take colors from the theme.
 5. **Wire it in.** Call `<Feature>Feature.mount(...)` from the shell and add the returned routes in `lib/router.dart`. The mount owns construction and registration of feature internals.
@@ -273,7 +279,7 @@ For a new user-facing flow in `features/<feature>/`, working **outside-in is fin
 
 | Rule | Lever |
 |---|---|
-| Repository is a contract | `abstract interface class <Noun>Repository` (Dart class modifiers) — the compiler forbids `extends`, forces `implements` |
+| Ports & earned contracts | `abstract interface class` (forbids `extends`, forces `implements`); default single-impl classes to `final class` (rule #6) |
 | Exhaustive failure/state handling | `sealed class <Feature>Failure` / sealed states — a missing `switch` case is a compile error |
 | A returned `Result` must be handled | `@useResult` (`package:meta`) on repo methods — the analyzer warns if the result is discarded |
 | Published entry libraries | workspace package boundaries + the `implementation_imports` lint (a member's `src/` is unreachable from outside) |
@@ -490,7 +496,7 @@ Each member declares `resolution: workspace` and is listed under the `workspace:
 
 **Custody coverage.** RecoverBull creation, restoration and backup inspection use `secrets`; inspection returns a computed fingerprint without reading or writing the keystore. Recovery creates the default wallets from a `Secret` handle. A RecoverBull vault contains the words and their language; a protected wallet requires its passphrase separately at restoration. `make custody-check` resolves production symbols to reject private derivation and vault decryption outside the package, with named exceptions for swap-scoped credentials. It checks known operations, not arbitrary information flow. The pre-import scan receives only public descriptors from `secrets.preview`; public derivation outputs and explicitly exported BIP85 children remain application inputs.
 
-**Sanctioned derogation — `secrets` keeps a concrete repository** (2026-09-15). AGENTS.md rule #6 asks for `abstract interface class <Noun>Repository` in `domain/` with the implementation in `data/`. `packages/secrets` does not: `SecretRepository` and `DatabaseKeyRepository` are concrete classes in `data/`, and they build their own `flutter_secure_storage` rather than accepting one.
+**Historical note — `secrets` concrete repository** (2026-09-15; now aligned with AGENTS.md rule #6). `packages/secrets` uses concrete `final` repositories (`SecretRepository`, `DatabaseKeyRepository`) in `data/` that build their own `flutter_secure_storage` rather than accepting an injected interface.
 
 The reason is the security property the package exists for: it hands a keystore handle to nobody, so reaching the seeds from outside means constructing the plugin yourself and hardcoding the storage prefix — visible in review, rather than an ordinary-looking call on an injected object. An interface would put a substitutable seam exactly where that must not be one. The test seam is one layer lower instead, at `FlutterSecureStoragePlatform.instance`, which `package:secrets/testing.dart` replaces — so tests exercise the package's real key composition, JSON encoding and `PlatformException` translation rather than a mock's. `Secrets` and `Secret` are `final` for the same reason: they cannot be implemented or mocked from outside, and a test that wants a different keystore substitutes the platform.
 
