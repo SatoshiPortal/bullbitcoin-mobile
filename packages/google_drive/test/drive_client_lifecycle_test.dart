@@ -262,8 +262,10 @@ void main() {
         'first@example.invalid',
       ),
     );
-    expect(authorization.silentRequests, 1);
+    expect(authorization.silentRequests, 2);
     expect(authorization.interactiveRequests, 0);
+    expect(google.lightweightSignIns, 1);
+    expect(google.lastReportAllExceptions, isTrue);
     expect(google.signIns, 0);
     expect(google.disconnects, 0);
   });
@@ -285,6 +287,7 @@ void main() {
     );
     expect(authorization.silentRequests, 1);
     expect(authorization.interactiveRequests, 0);
+    expect(google.lightweightSignIns, 0);
     expect(google.signIns, 0);
     expect(google.disconnects, 0);
     expect(
@@ -292,6 +295,69 @@ void main() {
       isA<Err<List<GoogleDriveFileMetadata>, GoogleDriveFailure>>(),
     );
   });
+
+  test('silent connect after interactive connect reuses known account without Credential Manager', () async {
+    drive.dispose();
+    drive = openGoogleDriveForTesting(
+      googleSignIn: google,
+      httpClient: () => client,
+    );
+    expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+
+    final second = openGoogleDriveForTesting(
+      googleSignIn: google,
+      httpClient: () => _Client(),
+    );
+    addTearDown(second.dispose);
+
+    expect(
+      await second.connectSilently(),
+      isA<Ok<String?, GoogleDriveFailure>>().having(
+        (result) => result.value,
+        'account',
+        'first@example.invalid',
+      ),
+    );
+    expect(google.lightweightSignIns, 0);
+    expect(authorization.interactiveRequests, 0);
+  });
+
+  test(
+    'concurrent cold-start silent connects share one lightweight attempt',
+    () async {
+      final pending = Completer<GoogleSignInAccount?>();
+      google.pendingSilent = pending.future;
+      final second = openGoogleDriveForTesting(
+        googleSignIn: google,
+        authenticatedClient: () async => _Client(),
+        serverClientId: 'test-web-client-id',
+      );
+      addTearDown(second.dispose);
+
+      final firstCall = drive.connectSilently();
+      final secondCall = second.connectSilently();
+      await Future<void>.delayed(Duration.zero);
+      expect(google.lightweightSignIns, 1);
+
+      pending.complete(google.account);
+      expect(
+        await firstCall,
+        isA<Ok<String?, GoogleDriveFailure>>().having(
+          (result) => result.value,
+          'account',
+          'first@example.invalid',
+        ),
+      );
+      expect(
+        await secondCall,
+        isA<Ok<String?, GoogleDriveFailure>>().having(
+          (result) => result.value,
+          'account',
+          'first@example.invalid',
+        ),
+      );
+    },
+  );
 
   test(
     'foreground connection requests interactive scopes when needed',
@@ -419,7 +485,6 @@ void main() {
     test(
       'a late silent result ($returnsAccount) cannot replace a newer account',
       () async {
-        expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
         final first = google.account;
         final pending = Completer<GoogleSignInAccount?>();
         google.pendingSilent = pending.future;
@@ -431,7 +496,6 @@ void main() {
         expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
         pending.complete(returnsAccount ? first : null);
         expect(await refresh, isA<Err<String?, GoogleDriveFailure>>());
-        expect(client.closes, 1);
         expect(client.writes, 0);
         expect(replacement.closes, 0);
         expect(
@@ -448,12 +512,11 @@ void main() {
 
   test('a failed silent discovery preserves the foreground client', () async {
     expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
-    google.failSilently = true;
+    authenticate = () async => throw const FormatException('Unavailable');
     expect(
       await drive.connectSilently(),
       isA<Err<String?, GoogleDriveFailure>>(),
     );
-    expect(google.lastReportAllExceptions, isTrue);
     expect(
       (await drive.listFiles()).fold(
         (value) => value,
@@ -468,22 +531,20 @@ void main() {
   test(
     'a null silent probe on a second instance preserves a connected session',
     () async {
-      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
       final probe = openGoogleDriveForTesting(
         googleSignIn: google,
         authenticatedClient: () async => _Client(),
         serverClientId: 'test-web-client-id',
       );
       addTearDown(probe.dispose);
-      google.returnNullSilently = true;
+      final pending = Completer<GoogleSignInAccount?>();
+      google.pendingSilent = pending.future;
+      final discovery = probe.connectSilently();
+      await Future<void>.delayed(Duration.zero);
 
-      expect(
-        (await probe.connectSilently()).fold(
-          (value) => value,
-          (_) => fail('silent probe should return null'),
-        ),
-        isNull,
-      );
+      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      pending.complete(null);
+      expect(await discovery, isA<Err<String?, GoogleDriveFailure>>());
       expect(google.lastReportAllExceptions, isTrue);
       expect(drive.account, 'first@example.invalid');
       expect(
@@ -503,7 +564,7 @@ void main() {
     () async {
       expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
       google.account = _Account('second@example.invalid', authorization);
-      google.failSilently = true;
+      authenticate = () async => throw const FormatException('Unavailable');
       expect(
         await drive.connectSilently(),
         isA<Err<String?, GoogleDriveFailure>>(),
@@ -594,6 +655,7 @@ final class _Google extends Fake implements GoogleSignIn {
   List<String>? lastScopeHint;
   int disconnects = 0;
   int signIns = 0;
+  int lightweightSignIns = 0;
 
   _Google(
     this._authorization, {
@@ -670,6 +732,7 @@ final class _Google extends Fake implements GoogleSignIn {
   Future<GoogleSignInAccount?>? attemptLightweightAuthentication({
     bool reportAllExceptions = false,
   }) {
+    lightweightSignIns++;
     lastReportAllExceptions = reportAllExceptions;
     final pending = pendingSilent;
     if (pending != null) return pending;
