@@ -82,7 +82,13 @@ void main() {
         scheduler: scheduler,
         enabled: true,
       );
-      expect(scheduler.registered, contains(BackgroundTask.walletsSync.id));
+      expect(
+        scheduler.registered,
+        containsAll([
+          BackgroundTask.walletsSync.id,
+          BackgroundTask.swapsClaim.id,
+        ]),
+      );
     },
   );
 }

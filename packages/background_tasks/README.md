@@ -4,7 +4,9 @@ Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncE
 
 ## Runs
 
-`workmanager_runner.dart` receives the task WorkManager resolved, builds only that task (`BackgroundTaskRunner.forTask`), runs it and closes its resources in reverse order, even after a partial startup. Unknown and obsolete tasks are acknowledged without building anything. The published names and ids (`wallets-sync`, `bitcoin-sync`, `liquid-sync`, `swaps-sync`, `logs-prune`) and the app's entry point `backgroundTasksHandler` in `lib/background_entrypoint.dart` are fixed.
+`workmanager_runner.dart` receives the task WorkManager resolved, builds only that task (`BackgroundTaskRunner.forTask`), runs it and closes its resources in reverse order, even after a partial startup. Unknown and obsolete tasks are acknowledged without building anything. The published names and ids (`wallets-sync`, `swaps-claim`, `bitcoin-sync`, `liquid-sync`, `swaps-sync`, `logs-prune`) and the app's entry point `backgroundTasksHandler` in `lib/background_entrypoint.dart` are fixed.
+
+`swaps-claim` follows the wallet sync interval, needs a network and stops with it when the user turns background tasks off. The app composes it in `lib/background_swap_claims.dart`; see the swaps README.
 
 Wallet sync never opens a Tor route. After storage admission, an enabled external Tor proxy or any active onion Electrum endpoint on a network in the background wallet catalog causes the whole run to be acknowledged without opening the queue or notification store.
 

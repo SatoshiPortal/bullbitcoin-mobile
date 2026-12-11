@@ -151,7 +151,8 @@ final class BackgroundTaskRunner {
       final setup = tasks[task];
       final handlers = <BackgroundTask, BackgroundTaskHandler>{};
       final optedOut =
-          task == BackgroundTask.walletsSync &&
+          (task == BackgroundTask.walletsSync ||
+              task == BackgroundTask.swapsClaim) &&
           await intervals.read() == BackgroundSyncInterval.off;
       if (optedOut) {
         logger.write(
