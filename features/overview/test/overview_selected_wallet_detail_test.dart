@@ -6,6 +6,7 @@ import 'package:overview/detail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:startup/startup.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 import '../../../packages/secrets/test/support/open_inventory.dart';
 
@@ -50,8 +51,19 @@ void main() {
         revisions: () => const Stream<WalletRevisionState>.empty(),
         open: (key) async {
           final revision = WalletRevision(key: key, generation: 1, revision: 1);
+          final snapshot = testBalanceSnapshot(
+            Balances(
+              confirmedSat: BigInt.zero,
+              immatureSat: BigInt.zero,
+              trustedPendingSat: BigInt.zero,
+              untrustedPendingSat: BigInt.zero,
+              spendableSat: BigInt.zero,
+              totalSat: BigInt.zero,
+            ),
+          );
           return Ok((
-            balances: _ReadyBalance(revision),
+            snapshot: () => snapshot,
+            snapshots: Stream<WalletSnapshot?>.value(snapshot),
             generation: revision.generation,
             load: (_) async => Ok(revision),
           ));
@@ -117,25 +129,4 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox.shrink());
   });
-}
-
-final class _ReadyBalance implements Observed<WalletBalances> {
-  @override
-  final WalletBalances now;
-
-  _ReadyBalance(WalletRevision revision)
-    : now = WalletValue.ready(
-        Balances(
-          confirmedSat: BigInt.zero,
-          immatureSat: BigInt.zero,
-          trustedPendingSat: BigInt.zero,
-          untrustedPendingSat: BigInt.zero,
-          spendableSat: BigInt.zero,
-          totalSat: BigInt.zero,
-        ),
-        revision,
-      );
-
-  @override
-  Stream<WalletBalances> watch() => Stream.value(now);
 }
