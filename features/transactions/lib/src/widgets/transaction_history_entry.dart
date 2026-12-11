@@ -132,25 +132,7 @@ class TransactionHistoryEntry extends StatelessWidget {
     Transaction tx,
     VoidCallback onDetailsClosed,
   ) async {
-    final target = switch (tx) {
-      Transaction(orderSwap: final swap?) => TransactionDetailsTarget.orderSwap(
-        swap.localId,
-      ),
-      Transaction(walletTransaction: final walletTx?) =>
-        TransactionDetailsTarget.wallet(
-          walletTx.txId,
-          walletId: walletTx.walletId,
-        ),
-      Transaction(swap: final swap?) => TransactionDetailsTarget.swap(
-        swap.id,
-        walletId: swap.walletId,
-      ),
-      Transaction(payjoin: final payjoin?) => TransactionDetailsTarget.payjoin(
-        payjoin.id,
-      ),
-      Transaction(order: final order?) => TransactionDetailsTarget.order(order),
-      _ => null,
-    };
+    final target = TransactionDetailsTarget.of(tx);
     if (target == null) return;
 
     // A row opened from the history is looked up, not followed: the details

@@ -1,4 +1,5 @@
 import 'package:exchange/exchange.dart' show Order;
+import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/presentation/blocs/export/export_transactions_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transaction_status/transaction_status_cubit.dart';
@@ -41,6 +42,22 @@ class TransactionsRouter {
           pollSettlement: pollSettlement,
         ),
       );
+
+  /// A details cubit that shows at once the transaction its caller passed,
+  /// when it is the one the route names; a stale or foreign extra never stands
+  /// in for it. The load the route starts then completes it. [walletId] is
+  /// the wallet that load resolves, shown at once too.
+  TransactionDetailsCubit _cubit(
+    GoRouterState state,
+    bool Function(Transaction known) isNamed, {
+    required String? Function(Transaction known) walletId,
+  }) {
+    final cubit = locator<TransactionDetailsCubit>();
+    if (state.extra case final Transaction known when isNamed(known)) {
+      cubit.showTransaction(known, walletId: walletId(known));
+    }
+    return cubit;
+  }
 
   GoRoute transactionsRoute({required Widget Function(Widget) scope}) =>
       GoRoute(
@@ -86,9 +103,13 @@ class TransactionsRouter {
         final walletId = state.uri.queryParameters['walletId'];
         if (txId == null || walletId == null) return const SizedBox.shrink();
         return _details(
-          () =>
-              locator<TransactionDetailsCubit>()
-                ..initByWalletTxId(txId, walletId: walletId),
+          () => _cubit(
+            state,
+            (known) =>
+                known.walletTransaction?.txId == txId &&
+                known.walletTransaction?.walletId == walletId,
+            walletId: (_) => walletId,
+          )..initByWalletTxId(txId, walletId: walletId),
         );
       },
     ),
@@ -127,9 +148,11 @@ class TransactionsRouter {
         final walletId = state.uri.queryParameters['walletId'];
         if (swapId == null || walletId == null) return const SizedBox.shrink();
         return _details(
-          () =>
-              locator<TransactionDetailsCubit>()
-                ..initBySwapId(swapId, walletId: walletId),
+          () => _cubit(
+            state,
+            (known) => known.swap?.id == swapId,
+            walletId: (_) => walletId,
+          )..initBySwapId(swapId, walletId: walletId),
         );
       },
     ),
@@ -140,7 +163,11 @@ class TransactionsRouter {
         final payjoinId = state.pathParameters['payjoinId'];
         if (payjoinId == null) return const SizedBox.shrink();
         return _details(
-          () => locator<TransactionDetailsCubit>()..initByPayjoinId(payjoinId),
+          () => _cubit(
+            state,
+            (known) => known.payjoin?.id == payjoinId,
+            walletId: (known) => known.payjoin?.walletId,
+          )..initByPayjoinId(payjoinId),
         );
       },
     ),
@@ -151,9 +178,11 @@ class TransactionsRouter {
         final localId = state.pathParameters['localId'];
         if (localId == null) return const SizedBox.shrink();
         return _details(
-          () =>
-              locator<TransactionDetailsCubit>()
-                ..initByOrderSwapLocalId(localId),
+          () => _cubit(
+            state,
+            (known) => known.orderSwap?.localId == localId,
+            walletId: (known) => known.orderSwap?.canonicalWalletId,
+          )..initByOrderSwapLocalId(localId),
         );
       },
     ),

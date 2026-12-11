@@ -202,6 +202,13 @@ void main() {
       expect(destination?.name, expectedRoute.name);
       expect(destination?.pathParameters, path);
       expect(destination?.uri.queryParameters, {...query, 'view': 'details'});
+      // The details render what the row already holds while they load.
+      expect(
+        destination?.extra,
+        expectedRoute == TransactionsRoute.orderTransactionDetails
+            ? transaction.order
+            : transaction,
+      );
     });
   }
 
