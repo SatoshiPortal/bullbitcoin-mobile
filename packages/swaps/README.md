@@ -8,6 +8,12 @@ The unpublished Boltz and public-order schema-1 snapshots were amended in place 
 
 The app opens the engine with `Swaps.open` after the single database has been admitted. One set of `store`, `resolver` and `boltz` handles follows provider and environment changes without reopening storage; `followEnvironment` does not start polling by itself. The package reads and updates the Boltz server and autoswap settings, with a typed failure for unsupported environments. Before the app wallet catalogue is retired, composition supplies the wallet choice and wallet-relative address and history projections.
 
+## Background claims
+
+`BackgroundSwapClaims` claims, while the app is closed, the swaps that pay one of our wallets: a Lightning receive, or a chain swap whose claim address is stored. A missed claim can lose the swap at its timeout; a refund can wait, so the pass never refunds, coop-signs or sends a lockup. It refreshes those swaps' status from Boltz over REST, then claims the ones due, one at a time while the run's budget admits the next.
+
+It runs while the app session is locked, by design: it reads each swap's own stored secret through `SwapKeychain.background()`, which refuses the swap master key and any write, and it never builds `Secrets`, reads a seed or asks a wallet for an address. A swap without a stored claim address waits for the app. The task has no Tor: it skips the run when the user routes through Tor, an Electrum server of the environment is an onion or behind a SOCKS proxy, or the Boltz server is an onion. The app may run at the same time. A claim the other side already broadcast is refused as a double spend, and the app records the spending transaction when it next resolves the swap: funds are never at risk, at worst one attempt is wasted.
+
 ## Dependencies
 
 Composition supplies fresh receive addresses for claim and refund destinations, and wallet-relative transaction evidence for swap reconciliation. These callbacks avoid importing either feature owner from the package.
