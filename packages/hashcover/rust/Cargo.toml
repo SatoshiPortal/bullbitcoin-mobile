@@ -1,0 +1,26 @@
+[package]
+name = "hashcover"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Hashcover (P2MR and OP_CHECKSHRINCS) wallet library for Bull Bitcoin Mobile."
+
+[lib]
+# Use rust_lib_ to match rust_lib_bull_sdk and avoid Native Assets iOS framework collisions, and include lib so tests/ can link the crate.
+name = "rust_lib_hashcover"
+crate-type = ["lib", "cdylib", "staticlib"]
+doctest = false
+
+[dependencies]
+bdk_shrincs = { git = "https://github.com/shrincsnet/bdk-dev", rev = "6c7e049a3416cc3ff1b635511419d62daefa0aec" }
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+strip = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
