@@ -23,12 +23,21 @@ final class SilentPaymentKeychain {
 /// Engine credentials restricted to the fixed legacy swap_ namespace.
 final class SwapKeychain {
   final _store = OwnerKeychain();
+  final bool _background;
   @internal
-  SwapKeychain();
+  SwapKeychain() : _background = false;
+
+  /// The headless swap claim task's view: it reads a swap's own stored
+  /// secrets and the server credentials, never the swap master key or its
+  /// index, and writes nothing. Like every owner keychain it needs no session.
+  SwapKeychain.background() : _background = true;
+
   Future<Result<String?, SecretFailure>> read(String key) =>
-      _store.readSwap(key);
+      _background ? _store.readSwapInBackground(key) : _store.readSwap(key);
   Future<Result<void, SecretFailure>> write(String key, String value) =>
-      _store.writeSwap(key, value);
+      _background
+      ? _store.refuseBackgroundWrite()
+      : _store.writeSwap(key, value);
   Future<Result<void, SecretFailure>> delete(String key) =>
-      _store.deleteSwap(key);
+      _background ? _store.refuseBackgroundWrite() : _store.deleteSwap(key);
 }
