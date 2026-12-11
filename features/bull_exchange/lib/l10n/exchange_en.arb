@@ -3064,10 +3064,6 @@
   "@sellDone": {
     "description": "Button to close bottom sheet"
   },
-  "sellBitcoinAmount": "Bitcoin amount",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellCopyInvoice": "Copy invoice",
   "@sellCopyInvoice": {
     "description": "Button to copy invoice"
@@ -3860,5 +3856,27 @@
         "example": "email, lastname"
       }
     }
+  },
+  "exchangeAmountSwitchUnit": "Enter the amount in {unit}",
+  "@exchangeAmountSwitchUnit": {
+    "description": "Accessible name of the button that switches the amount field to another unit",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "sellFromExternalWallet": "{network} (another wallet)",
+  "@sellFromExternalWallet": {
+    "description": "Dropdown option to sell from a wallet outside the app on the given network",
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sellMaxUnavailable": "Couldn't work out this wallet's maximum. Enter an amount instead.",
+  "@sellMaxUnavailable": {
+    "description": "Shown under the sell amount when Max could not read the wallet's coins or the fee rate"
   }
 }

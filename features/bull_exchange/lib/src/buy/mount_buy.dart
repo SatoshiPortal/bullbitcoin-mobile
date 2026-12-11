@@ -3,24 +3,12 @@ import 'package:bull_exchange/src/buy/presentation/buy_flow_bloc.dart';
 import 'package:bull_exchange/src/buy/buy_accelerate_shell.dart';
 import 'package:bull_exchange/src/buy/buy_flow_shell.dart';
 import 'package:bull_exchange/src/buy/buy_router.dart';
+import 'package:bull_exchange/src/exchange_bitcoin_units.dart';
 import 'package:bull_exchange/src/exchange_payout_wallets.dart';
 import 'package:bull_exchange/src/exchange_purchase_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:preferences/preferences.dart'
-    show AmountDisplayPreferencesReader;
-import 'package:primitives/primitives.dart' show BitcoinUnit;
-
-/// The user's bitcoin unit as it changes; an unreadable preference keeps
-/// the last one.
-Stream<BitcoinUnit> buyBitcoinUnits(AmountDisplayPreferencesReader reader) =>
-    reader
-        .watchDisplayPreferences()
-        .map((result) => result.fold((value) => value.bitcoinUnit, (_) => null))
-        .where((unit) => unit != null)
-        .cast<BitcoinUnit>()
-        .distinct();
 
 /// The buy flow's route and the accelerate route, over the host.
 List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
@@ -46,7 +34,7 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
         );
       },
       child: BuyFlowShell(
-        unit: buyBitcoinUnits(host.displayPreferences()),
+        unit: exchangeBitcoinUnits(host.displayPreferences()),
         ui: (
           payoutField: host.payoutField,
           bitcoinAsset: host.bitcoinAsset,
@@ -73,7 +61,7 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
           );
         },
         child: AccelerateFlowShell(
-          unit: buyBitcoinUnits(host.displayPreferences()),
+          unit: exchangeBitcoinUnits(host.displayPreferences()),
         ),
       );
     },

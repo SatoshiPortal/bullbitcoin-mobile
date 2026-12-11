@@ -3,7 +3,6 @@ import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
-import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/views/payin_view.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
@@ -108,52 +107,67 @@ void main() {
     expect(events, isEmpty);
   });
 
-  testWidgets('Sell preserves the selected Liquid wallet ID and raw label', (
+  testWidgets('the amount page picks the source beside the amount', (
     tester,
   ) async {
     final events = <SellFlowEvent>[];
-    await _pump(tester, sellSourceState, events: events);
-    await tester.tap(find.text('Pick Liquid wallet'));
+    final labels = await _pump(tester, sellAmountState, events: events);
+    await tester.tap(find.text(labels.sellBitcoinOnChain).first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text(labels.sellFromExternalWallet(labels.sellLiquidNetwork)).last,
+    );
+    await tester.pumpAndSettle();
     expect(
       (events.single as SellSourcePicked).source,
-      const PayinFromAppWallet(
-        'liquid:regtest',
-        BtcNetwork.liquid,
-        label: 'Savings',
-      ),
+      const PayinFromExternal(BtcNetwork.liquid),
     );
   });
 
-  testWidgets('back cancels Sell source selection without picking a wallet', (
-    tester,
-  ) async {
+  testWidgets('the whole unit row switches the amount unit', (tester) async {
+    final handle = tester.ensureSemantics();
     final events = <SellFlowEvent>[];
-    await _pump(tester, sellSourceState, events: events);
-    await tester.tap(find.byType(BackButton));
-    expect(events.single, isA<SellBackPressed>());
+    final labels = await _pump(tester, sellAmountState, events: events);
+    final name = labels.exchangeAmountSwitchUnit('BTC');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(name)),
+      isSemantics(label: name, isButton: true, hasTapAction: true),
+    );
+    await tester.tap(find.bySemanticsLabel(name));
+    expect(
+      (events.single as SellAmountChanged).event,
+      isA<AmountUnitToggled>(),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+
+  testWidgets('Max reads the picked app wallet', (tester) async {
+    final events = <SellFlowEvent>[];
+    final labels = await _pump(tester, sellAmountState, events: events);
+    await tester.tap(find.text(labels.buyMax));
+    expect(events.single, isA<SellMaxPressed>());
+  });
+
+  testWidgets('a wallet whose max is unknown says so', (tester) async {
+    final amount = sellAmountState as SellAmount;
+    final labels = await _pump(
+      tester,
+      SellAmount(amount.open, amount.amount, amount.source, true),
+    );
+    expect(find.text(labels.sellMaxUnavailable), findsOneWidget);
   });
 
   testWidgets('each step shows its page on top', (tester) async {
     await _pump(tester, sellAmountState);
     expect(find.byType(SellAmountView), findsOneWidget);
-    await _pump(tester, sellSourceState);
-    expect(find.byType(PayinSourceView), findsOneWidget);
     await _pump(tester, sellPayoutState);
     expect(find.byType(SellPayoutView), findsOneWidget);
     await _pump(tester, sellReviewState);
     expect(find.byType(QuoteReviewView), findsOneWidget);
     await _pump(tester, sellPayingState);
     expect(find.byType(PayinView), findsOneWidget);
-  });
-
-  testWidgets('an external rail is a payin source', (tester) async {
-    final events = <SellFlowEvent>[];
-    final labels = await _pump(tester, sellSourceState, events: events);
-    await tester.tap(find.text(labels.sellLiquidNetwork));
-    expect(
-      (events.single as SellSourcePicked).source,
-      const PayinFromExternal(BtcNetwork.liquid),
-    );
   });
 
   testWidgets('Confirm only on a live quote', (tester) async {

@@ -3,7 +3,7 @@ import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The amount field's text and the amount step's draft text are the same
 /// except for a bitcoin amount shown in sats: the draft holds BTC.
-abstract final class BuyAmountText {
+abstract final class ExchangeAmountText {
   static const _satsPerBitcoin = 100000000;
 
   /// The draft text for what the field shows.

@@ -74,4 +74,36 @@ void main() {
 
     handle.dispose();
   });
+
+  testWidgets('the whole unit row switches the amount unit', (tester) async {
+    final handle = tester.ensureSemantics();
+    final events = <BuyFlowEvent>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        supportedLocales: ExchangeLocalizations.supportedLocales,
+        home: BuyEntryView(
+          entry: _payjoinEntry,
+          unit: BitcoinUnit.sats,
+          payoutField: _payoutField,
+          onEvent: events.add,
+        ),
+      ),
+    );
+    await tester.pump();
+    final labels = ExchangeLocalizations.of(
+      tester.element(find.byType(BuyEntryView)),
+    );
+    // The unit's name, not only its icon, switches.
+    await tester.tap(find.text('sats'));
+    expect((events.single as BuyAmountChanged).event, isA<AmountUnitToggled>());
+    final name = labels.exchangeAmountSwitchUnit('sats');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(name)),
+      isSemantics(label: name, isButton: true, hasTapAction: true),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    handle.dispose();
+  });
 }
