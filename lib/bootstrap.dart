@@ -24,8 +24,10 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:legacy_storage/legacy_storage.dart' show LegacyImportFailure;
 import 'package:material_ui/material_ui.dart';
+import 'package:send/setup.dart' show SendPaymentLinks;
 import 'package:wizard/wizard.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:bb_mobile/locator.dart' show locator;
 
 /// The classification of the previous install's storage. Production
 /// asks [LegacyRescueFeature], which owns the probe and the fail-closed
@@ -33,11 +35,24 @@ import 'package:path_provider/path_provider.dart';
 /// admission does.
 typedef LegacyRescueAdmission = Future<Widget?> Function();
 
-Future<void> startApp() => startAppWith(
-  admit: admitLegacyRescue,
-  prepare: _prepareStartup,
-  launch: _launchApp,
-);
+Future<void> startApp() {
+  SendPaymentLinks? captured;
+  return startAppWith(
+    admit: admitLegacyRescue,
+    prepare: () async {
+      final links = SendPaymentLinks.capture();
+      var prepared = false;
+      try {
+        prepared = await _prepareStartup();
+        if (prepared) captured = links;
+        return prepared;
+      } finally {
+        if (!prepared) await links.close();
+      }
+    },
+    launch: () => _launchApp(captured),
+  );
+}
 
 /// Starts the app through the two steps the terminal rescue can short-circuit.
 ///
@@ -216,7 +231,10 @@ Future<bool> _prepareStartup() async {
 }
 
 /// Shows the app and attaches the work that follows a completed startup.
-void _launchApp() {
+void _launchApp(SendPaymentLinks? links) {
+  if (links != null) {
+    locator.registerSingleton(links, dispose: (links) => links.close());
+  }
   runApp(const BullBitcoinWalletApp());
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(Bull.startBackgroundWork());

@@ -98,6 +98,7 @@ import 'package:onboarding/setup.dart';
 import 'package:receive/receive.dart' show Receive;
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
+import 'package:send/setup.dart' show SendPaymentLinks;
 import 'package:bull_quick_actions/setup.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
@@ -451,6 +452,7 @@ class AppLocator {
         onWalletReady: (context) {
           unawaited(refreshMountedWallets());
           context.goNamed(WalletRoute.walletHome.name);
+          locator.maybeGet<SendPaymentLinks>()?.walletsReady();
         },
         languageOf: (context) =>
             Settings.languageOf(context) ?? Language.unitedStatesEnglish,

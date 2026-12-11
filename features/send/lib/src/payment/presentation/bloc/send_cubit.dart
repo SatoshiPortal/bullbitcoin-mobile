@@ -35,6 +35,7 @@ import 'package:satoshifier/payment_request.dart';
 import 'package:coins/coins.dart' show WalletUtxo;
 import 'package:sync/sync.dart' show WalletKey;
 
+import '../../domain/incoming_payment_link.dart';
 import '../../domain/send_source.dart';
 import '../../domain/usecases/load_send_coins_usecase.dart';
 import '../../domain/usecases/load_send_sources_usecase.dart';
@@ -309,6 +310,7 @@ class SendCubit extends Cubit<SendState>
   StreamSubscription<PayjoinSession>? _payjoinSubscription;
   ({int generation, Future<PaymentRequest> future})?
   _pendingPaymentRequestInput;
+  void Function()? _abandonInitialRecipient;
 
   /// Monotonic token bumped by [clearBitcoinFeePreviews]. A preview build
   /// captures it before its `await` and re-checks before writing results
@@ -330,6 +332,7 @@ class SendCubit extends Cubit<SendState>
 
   @override
   Future<void> close() async {
+    _releaseInitialRecipient(_abandonInitialRecipient);
     _internalRecipientGeneration++;
     _recipientPreviewTimer?.cancel();
     _amountQuoteTimer?.cancel();
@@ -486,7 +489,20 @@ class SendCubit extends Cubit<SendState>
     }
   }
 
-  Future<void> loadWalletWithRatesAndFees() async {
+  Future<void> loadWalletWithRatesAndFees({
+    IncomingRecipientClaim? Function()? claimInitialRecipient,
+    void Function()? abandonInitialRecipient,
+  }) async {
+    if (isClosed) {
+      abandonInitialRecipient?.call();
+      return;
+    }
+    // Own the reservation while loading, but do not read the payload until
+    // local settings and the original recipient generation allow it.
+    if (abandonInitialRecipient != null) {
+      _abandonInitialRecipient = abandonInitialRecipient;
+    }
+    final initialInputGeneration = _paymentRequestInputGeneration;
     try {
       // Silent Payments sends from the SP wallet, not the regular list, so it
       // returns before the wallets are loaded and cannot be blocked by them.
@@ -514,8 +530,10 @@ class SendCubit extends Cubit<SendState>
         return;
       }
 
+      final loaded = await _loadSources.execute();
+      if (isClosed) return;
       final List<SendSource> wallets;
-      switch (await _loadSources.execute()) {
+      switch (loaded) {
         case Ok(:final value):
           wallets = value;
         case Err(:final failure):
@@ -527,7 +545,6 @@ class SendCubit extends Cubit<SendState>
           );
           return;
       }
-      if (isClosed) return;
       final walletKey = _walletKey;
       _wallet = walletKey == null
           ? null
@@ -549,11 +566,20 @@ class SendCubit extends Cubit<SendState>
         await _initializeSweep(state.sweepOutpoints);
       } else if (state.selectedInputOutpoints.isNotEmpty) {
         await _initializeSelectedInputs();
+      } else if (!isClosed &&
+          _paymentRequestInputGeneration == initialInputGeneration &&
+          state.copiedRawPaymentRequest.isEmpty) {
+        if (claimInitialRecipient?.call() case final claim?) {
+          await _prefillPaymentLink(claim, initialInputGeneration);
+        }
       }
+      _releaseInitialRecipient(abandonInitialRecipient);
+      if (isClosed) return;
       await _loadCurrencyData();
       await getExchangeRate();
       await loadFees();
     } catch (e) {
+      if (isClosed) return;
       log.warning('Failed to load wallet rates and fees', error: e);
       emit(
         state.copyWith(
@@ -561,6 +587,8 @@ class SendCubit extends Cubit<SendState>
           failure: SendUnexpectedFailure(e.toString()),
         ),
       );
+    } finally {
+      _releaseInitialRecipient(abandonInitialRecipient);
     }
   }
 
@@ -641,7 +669,49 @@ class SendCubit extends Cubit<SendState>
   }
 
   /// Called when text is pasted or entered manually
-  Future<void> onChangedText(String text) async {
+  Future<void> onChangedText(String text) => _applyRecipientInput(text);
+
+  void _releaseInitialRecipient(void Function()? abandon) {
+    if (abandon == null || !identical(_abandonInitialRecipient, abandon)) {
+      return;
+    }
+    _abandonInitialRecipient = null;
+    abandon();
+  }
+
+  Future<void> _prefillPaymentLink(
+    IncomingRecipientClaim claim,
+    int generation,
+  ) async {
+    final abandon = claim.abandon;
+    _abandonInitialRecipient = abandon;
+    try {
+      final PaymentRequest request;
+      try {
+        // An invalid external address must not become a prefilled destination.
+        // The same local detector and recipient state updates are used to paste.
+        request = await _detectBitcoinStringUsecase.execute(data: claim.input);
+      } on Error {
+        rethrow;
+      } catch (_) {
+        log.warning('Payment link destination rejected');
+        return;
+      }
+      if (isClosed ||
+          generation != _paymentRequestInputGeneration ||
+          !claim.admitPublication()) {
+        return;
+      }
+      await _applyRecipientInput(claim.input, recognizedLink: request);
+    } finally {
+      _releaseInitialRecipient(abandon);
+    }
+  }
+
+  Future<void> _applyRecipientInput(
+    String text, {
+    PaymentRequest? recognizedLink,
+  }) async {
     if (state.selectedInputsUnavailable) return;
     final inputGeneration = _startNewPaymentRequestInput();
     clearFailure();
@@ -698,15 +768,19 @@ class SendCubit extends Cubit<SendState>
       );
       return;
     }
-    final parsing = Future<PaymentRequest>.sync(
-      () => _detectBitcoinStringUsecase.execute(data: sanitizedText),
-    );
+    final parsing = recognizedLink == null
+        ? Future<PaymentRequest>.sync(
+            () => _detectBitcoinStringUsecase.execute(data: sanitizedText),
+          )
+        : Future.value(recognizedLink);
     _pendingPaymentRequestInput = (
       generation: inputGeneration,
       future: parsing,
     );
     try {
-      final paymentRequest = await parsing;
+      // A recognized external input has just rechecked admission. Publish
+      // both its raw and recognized state without yielding between them.
+      final paymentRequest = recognizedLink ?? await parsing;
       if (isClosed ||
           inputGeneration != _paymentRequestInputGeneration ||
           state.copiedRawPaymentRequest != sanitizedText) {
@@ -2069,9 +2143,12 @@ class SendCubit extends Cubit<SendState>
   }
 
   Future<bool> _loadLocalSendSettings() async {
-    switch (await _loadPreferencesUsecase.execute()) {
+    final settings = await _loadPreferencesUsecase.execute();
+    if (isClosed) return false;
+    switch (settings) {
       case Ok(:final value):
         final payjoinEnabled = await _getSendPayjoinEnabledUsecase.execute();
+        if (isClosed) return false;
         emit(
           state.copyWith(
             fiatCurrencyCode: value.currencyCode,
@@ -5130,11 +5207,9 @@ class SendCubit extends Cubit<SendState>
       }
       // No wallet can fund the lightning leg — fall through to the on-chain
       // part of the unified BIP21.
-    } catch (e, st) {
+    } catch (_) {
       log.info(
         'Unified BIP21 lightning part did not parse; using the on-chain part',
-        error: e,
-        trace: st,
       );
       if (inputGeneration != _paymentRequestInputGeneration) return;
     }

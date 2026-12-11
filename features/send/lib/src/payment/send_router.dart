@@ -33,10 +33,14 @@ GoRoute paymentRoute({
       providers: [
         BlocProvider<SendArkCubit>(create: (_) => createArkCubit()),
         BlocProvider<SendCubit>(
-          create: (_) => createCubit(
-            args,
-            args?.isSpMode == true ? context.loc.walletSpTitle : null,
-          )..loadWalletWithRatesAndFees(),
+          create: (_) =>
+              createCubit(
+                args,
+                args?.isSpMode == true ? context.loc.walletSpTitle : null,
+              )..loadWalletWithRatesAndFees(
+                claimInitialRecipient: args?.claimRecipient,
+                abandonInitialRecipient: args?.abandonRecipient,
+              ),
         ),
       ],
       child: SendPaymentUi(
