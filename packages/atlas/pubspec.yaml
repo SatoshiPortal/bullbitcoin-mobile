@@ -55,3 +55,11 @@ flutter:
           weight: 500
         - asset: assets/fonts/GolosText.ttf
           weight: 700
+    # Bitcoin Jungle's theme (AppTheme.typography) renders in DM Sans.
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700

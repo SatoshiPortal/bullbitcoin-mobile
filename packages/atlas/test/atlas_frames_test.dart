@@ -33,6 +33,13 @@ void main() {
     await (FontLoader(
       'Golos Text',
     )..addFont(rootBundle.load('assets/fonts/GolosText.ttf'))).load();
+    // Bitcoin Jungle's theme renders in DM Sans; without it the frames lay
+    // out in the wide test fallback font and overflow.
+    final dmSans = FontLoader('DM Sans');
+    for (final weight in ['Regular', 'Medium', 'Bold']) {
+      dmSans.addFont(rootBundle.load('assets/fonts/DMSans-$weight.ttf'));
+    }
+    await dmSans.load();
   });
 
   AtlasEntry entryOf(String id) {
