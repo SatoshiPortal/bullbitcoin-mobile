@@ -7,6 +7,39 @@ abstract final class BullSizes {
   /// Space between the cards stacked on a home screen, and between the
   /// quick action bar and the first card.
   static const double homeCardGap = 8;
+
+  /// Minimum interactive tap target across the design system (accessibility floor).
+  static const double touchTarget = 48;
+
+  /// Standard action button height.
+  static const double button = 52;
+
+  /// Compact button visual height (keeps [touchTarget] hit box when permitted).
+  static const double buttonCompact = 40;
+
+  /// Letter spacing for button labels (validated against long FR/DE/RU copy).
+  static const double buttonTracking = 0.4;
+
+  /// Standard top app bar height.
+  static const double topBar = 52;
+
+  /// Standard single-line text input height.
+  static const double input = 52;
+
+  /// Minimum height of a compact list row.
+  static const double rowCompact = 48;
+
+  /// Minimum height of a standard list row.
+  static const double row = 60;
+
+  /// Minimum height of a tall list row (icon + two lines or rich leading).
+  static const double rowTall = 68;
+
+  /// Standard hairline divider / outline stroke width.
+  static const double borderHairline = 1;
+
+  /// Left accent bar thickness on [BullNotice].
+  static const double noticeAccent = 3;
 }
 
 /// Brightness-invariant spacing scale (px).
@@ -18,6 +51,10 @@ abstract final class BullSpacing {
   static const double xs = 8;
   static const double sm = 12;
   static const double md = 16;
+
+  /// Standard horizontal page gutter shared by page bodies, footers and sheets.
+  static const double page = 20;
+
   static const double lg = 24;
   static const double xl = 32;
   static const double xxl = 48;

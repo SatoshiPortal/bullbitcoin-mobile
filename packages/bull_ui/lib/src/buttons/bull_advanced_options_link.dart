@@ -15,13 +15,13 @@ class BullAdvancedOptionsLink extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// Text colour; defaults to `context.bull.primary`.
+  /// Text colour; defaults to `context.bull.primaryText`.
   final Color? color;
   final bool bold;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = color ?? context.bull.primary;
+    final foreground = color ?? context.bull.primaryText;
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(

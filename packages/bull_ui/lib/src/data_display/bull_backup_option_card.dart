@@ -54,10 +54,12 @@ class BullBackupOptionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: chosen ? colors.surfaceContainerHighest : colors.surface,
+          color: chosen
+              ? colors.surfaceContainerHighest
+              : colors.cardBackground,
           border: Border.all(
             width: chosen ? 2 : 1,
-            color: chosen ? colors.primary : colors.border,
+            color: chosen ? colors.primary : colors.outlineVariant,
           ),
           boxShadow: choice == null
               ? [BoxShadow(color: colors.border, offset: const Offset(0, 2))]

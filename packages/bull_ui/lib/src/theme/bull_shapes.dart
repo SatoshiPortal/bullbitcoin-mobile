@@ -50,13 +50,13 @@ class BullShapes extends ThemeExtension<BullShapes> {
 
   /// Bull's corner radii in px.
   static const standard = BullShapes(
-    button: 2,
+    button: 4,
     key: 6,
-    card: 2,
+    card: 4,
     input: 4,
-    checkbox: 2,
-    badge: 2,
-    chip: 2,
+    checkbox: 4,
+    badge: 4,
+    chip: 4,
     sheet: 8,
     dot: 999,
   );

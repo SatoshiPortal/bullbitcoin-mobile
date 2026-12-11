@@ -1,9 +1,10 @@
-import 'package:bull_ui/src/theme/bull_typography.dart';
-import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/data_display/bull_text.dart';
-import 'package:bull_ui/src/theme/bull_shapes.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/src/layout/gap.dart';
+import 'package:bull_ui/src/theme/bull_shapes.dart';
+import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
+import 'package:bull_ui/src/theme/bull_typography.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Button size variants.
 enum BullButtonSize {
@@ -14,9 +15,10 @@ enum BullButtonSize {
   large,
 }
 
-enum _BullButtonRole { primary, secondary }
+enum _BullButtonRole { primary, secondary, ghost, onDark }
 
-/// Themed action button. Prefer [BullButton.primary] and [BullButton.secondary].
+/// Themed action button. Prefer [BullButton.primary], [BullButton.secondary],
+/// [BullButton.ghost] and [BullButton.onDark].
 /// Legacy colour-based constructors remain available during the Ark migration.
 class BullButton extends StatelessWidget {
   const BullButton.primary({
@@ -32,6 +34,7 @@ class BullButton extends StatelessWidget {
     this.textStyle,
     this.loading = false,
     this.wrapLabel = false,
+    this.uppercase = false,
   }) : _role = _BullButtonRole.primary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -40,6 +43,8 @@ class BullButton extends StatelessWidget {
        outlined = false,
        borderColor = null;
 
+  /// Outlined secondary action button: card fill, hairline [BullTheme.outline]
+  /// border and ink foreground so one primary filled CTA stays dominant.
   const BullButton.secondary({
     super.key,
     required this.label,
@@ -53,12 +58,59 @@ class BullButton extends StatelessWidget {
     this.textStyle,
     this.loading = false,
     this.wrapLabel = false,
+    this.uppercase = false,
   }) : _role = _BullButtonRole.secondary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
        bgColor = null,
        textColor = null,
+       outlined = true,
+       borderColor = null;
+
+  /// Borderless, transparent tertiary action button with ink foreground.
+  const BullButton.ghost({
+    super.key,
+    required this.label,
+    required VoidCallback? onPressed,
+    this.size = BullButtonSize.large,
+    this.iconData,
+    this.iconFirst = false,
+    this.compact = false,
+    this.width,
+    this.height,
+    this.textStyle,
+    this.loading = false,
+    this.wrapLabel = false,
+    this.uppercase = false,
+  }) : _role = _BullButtonRole.ghost,
+       onPressed = onPressed ?? _ignorePress,
+       disabled = onPressed == null || loading,
+       bgColor = null,
+       textColor = null,
        outlined = false,
+       borderColor = null;
+
+  /// Outlined button designed to sit over dark or red patterned launch surfaces.
+  const BullButton.onDark({
+    super.key,
+    required this.label,
+    required VoidCallback? onPressed,
+    this.size = BullButtonSize.large,
+    this.iconData,
+    this.iconFirst = false,
+    this.compact = false,
+    this.width,
+    this.height,
+    this.textStyle,
+    this.loading = false,
+    this.wrapLabel = false,
+    this.uppercase = false,
+  }) : _role = _BullButtonRole.onDark,
+       onPressed = onPressed ?? _ignorePress,
+       disabled = onPressed == null || loading,
+       bgColor = null,
+       textColor = null,
+       outlined = true,
        borderColor = null;
 
   const BullButton.big({
@@ -79,6 +131,7 @@ class BullButton extends StatelessWidget {
   }) : size = BullButtonSize.large,
        loading = false,
        wrapLabel = false,
+       uppercase = false,
        _role = null;
 
   const BullButton.small({
@@ -99,12 +152,13 @@ class BullButton extends StatelessWidget {
   }) : size = BullButtonSize.small,
        loading = false,
        wrapLabel = false,
+       uppercase = false,
        _role = null;
 
   /// Optional leading/trailing icon glyph.
   final IconData? iconData;
 
-  /// Button label.
+  /// Button label (kept intact for semantics and tooltips even when [uppercase] is true).
   final String label;
 
   /// Explicit legacy fill; role constructors resolve it from the theme.
@@ -126,7 +180,7 @@ class BullButton extends StatelessWidget {
   /// Size variant.
   final BullButtonSize size;
 
-  /// Border colour when [outlined]; defaults to [textColor].
+  /// Border colour when [outlined]; defaults to theme outline or [textColor].
   final Color? borderColor;
 
   /// When true, dims the button and ignores taps.
@@ -152,6 +206,10 @@ class BullButton extends StatelessWidget {
   /// Lets the label wrap and the button grow vertically at large text sizes.
   final bool wrapLabel;
 
+  /// When true, renders the visible text in uppercase while keeping the
+  /// original [label] in semantics and tooltips.
+  final bool uppercase;
+
   final _BullButtonRole? _role;
 
   static void _ignorePress() {}
@@ -161,13 +219,22 @@ class BullButton extends StatelessWidget {
     final colors = context.bull;
     final fill = switch (_role) {
       _BullButtonRole.primary => colors.primary,
-      _BullButtonRole.secondary => colors.secondary,
+      _BullButtonRole.secondary => colors.cardBackground,
+      _BullButtonRole.ghost => colors.transparent,
+      _BullButtonRole.onDark => colors.transparent,
       null => bgColor,
     };
     final foreground = switch (_role) {
       _BullButtonRole.primary => colors.onPrimary,
-      _BullButtonRole.secondary => colors.onSecondary,
+      _BullButtonRole.secondary => colors.text,
+      _BullButtonRole.ghost => colors.text,
+      _BullButtonRole.onDark => colors.onPrimaryFixed,
       null => textColor,
+    };
+    final resolvedBorderColor = switch (_role) {
+      _BullButtonRole.secondary => colors.outline,
+      _BullButtonRole.onDark => colors.onPrimaryFixed.withValues(alpha: 0.85),
+      _ => borderColor ?? foreground ?? colors.text,
     };
     final radius = BorderRadius.circular(context.bullShapes.button);
 
@@ -175,31 +242,36 @@ class BullButton extends StatelessWidget {
         ? Icon(iconData, size: 20, color: foreground)
         : const SizedBox.shrink();
 
+    final displayLabel = uppercase ? label.toUpperCase() : label;
     final labelStyle =
         textStyle ??
-        context.bullType.subtitle.copyWith(fontWeight: FontWeight.w700);
+        context.bullType.label.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: BullSizes.buttonTracking,
+        );
+    final rawText = wrapLabel
+        ? Text(
+            displayLabel,
+            textAlign: TextAlign.center,
+            style: labelStyle.copyWith(color: foreground),
+          )
+        : compact && _role != null
+        // Dialog actions measure intrinsic widths before laying out.
+        ? Text(
+            displayLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: labelStyle.copyWith(color: foreground),
+          )
+        : BullText(
+            displayLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: labelStyle,
+            color: foreground,
+          );
     final labelText = Flexible(
-      child: wrapLabel
-          ? Text(
-              label,
-              textAlign: TextAlign.center,
-              style: labelStyle.copyWith(color: foreground),
-            )
-          : compact && _role != null
-          // Dialog actions measure intrinsic widths before laying out.
-          ? Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: labelStyle.copyWith(color: foreground),
-            )
-          : BullText(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: labelStyle,
-              color: foreground,
-            ),
+      child: uppercase ? ExcludeSemantics(child: rawText) : rawText,
     );
 
     final button = AnimatedOpacity(
@@ -217,14 +289,21 @@ class BullButton extends StatelessWidget {
               height: wrapLabel
                   ? null
                   : _role == null
-                  ? height ?? (compact ? 36 : 52)
-                  : (height ?? (compact ? 48 : 52)).clamp(48, double.infinity),
+                  ? height ?? (compact ? 36 : BullSizes.button)
+                  : (height ??
+                            (compact
+                                ? BullSizes.touchTarget
+                                : BullSizes.button))
+                        .clamp(BullSizes.touchTarget, double.infinity),
               constraints: _role == null
                   ? null
                   : BoxConstraints(
-                      minWidth: 48,
+                      minWidth: BullSizes.touchTarget,
                       minHeight: wrapLabel
-                          ? (height ?? 52).clamp(48, double.infinity)
+                          ? (height ?? BullSizes.button).clamp(
+                              BullSizes.touchTarget,
+                              double.infinity,
+                            )
                           : 0,
                     ),
               width:
@@ -236,12 +315,13 @@ class BullButton extends StatelessWidget {
                   ? const EdgeInsets.symmetric(horizontal: 16)
                   : height != null
                   ? null
-                  : const EdgeInsets.symmetric(vertical: 12),
+                  : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: fill,
                 border: outlined
                     ? Border.all(
-                        color: borderColor ?? foreground ?? colors.text,
+                        color: resolvedBorderColor,
+                        width: BullSizes.borderHairline,
                       )
                     : null,
                 borderRadius: radius,
@@ -257,11 +337,11 @@ class BullButton extends StatelessWidget {
                   ] else ...[
                     if (iconFirst) ...[
                       image,
-                      const Gap(10),
+                      const Gap(BullSpacing.xs),
                       labelText,
                     ] else ...[
                       labelText,
-                      const Gap(10),
+                      const Gap(BullSpacing.xs),
                       image,
                     ],
                   ],
@@ -276,6 +356,7 @@ class BullButton extends StatelessWidget {
     final accessibleButton = Semantics(
       button: true,
       enabled: !disabled,
+      label: uppercase && label.isNotEmpty ? label : null,
       child: loading
           ? ClipRRect(
               borderRadius: radius,
@@ -305,11 +386,6 @@ class BullButton extends StatelessWidget {
         // No tooltip for icon-only buttons (empty label → an empty bubble is
         // worse than none) or when there's no overlay to host one.
         if (overlay == null || label.isEmpty) return accessibleButton;
-        // The bubble repeats the label that is already on screen, so it stays
-        // out of the semantics tree: a reader would otherwise announce the
-        // same words twice (label then tooltip). The visible text still names
-        // the button, and the bubble still helps a pointer user when the label
-        // is ellipsized.
         return Tooltip(
           message: label,
           excludeFromSemantics: true,

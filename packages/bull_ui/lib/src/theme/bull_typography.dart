@@ -10,7 +10,7 @@ enum BullTextRole { display, headline, title, subtitle, body, label, caption }
 /// Sizes are logical px, never pre-multiplied: [Text] applies the system text scaler. A caller may `copyWith` a role's `fontWeight` or `color`, never its `fontSize`.
 @immutable
 class BullTypography extends ThemeExtension<BullTypography> {
-  /// Large figures, such as a balance.
+  /// Large figures, such as a balance or hero display.
   final TextStyle display;
 
   /// Screen headings.
@@ -41,31 +41,36 @@ class BullTypography extends ThemeExtension<BullTypography> {
     required this.caption,
   });
 
-  /// The family of every role, declared by the app's `pubspec.yaml`.
+  /// The body and UI family, declared by the app's `pubspec.yaml`.
   static const fontFamily = 'Golos Text';
 
-  /// Bull's brand family, for the few wordmark headings sized by their layout rather than by a role.
+  /// Bull's display/brand family (`Bebas Neue`), with [fontFamily] fallback for
+  /// scripts outside Latin (e.g. Cyrillic).
   static const brandFamily = 'Bebas Neue';
 
-  /// Bull's type scale: size and line height in logical px, in Golos Text, which ships only the 400, 500 and 700 weights.
+  /// Bull's Field Manual type scale: `Bebas Neue` on `display` and `headline`
+  /// (falling back to `Golos Text` on non-Latin scripts), and `Golos Text` on
+  /// `title` through `caption`, using only the shipped weights (400, 500, 700).
   static const standard = BullTypography(
     display: TextStyle(
-      fontFamily: fontFamily,
-      fontSize: 45,
-      height: 52 / 45,
-      fontWeight: FontWeight.w500,
+      fontFamily: brandFamily,
+      fontFamilyFallback: [fontFamily],
+      fontSize: 44,
+      height: 44 / 44,
+      fontWeight: FontWeight.w400,
     ),
     headline: TextStyle(
-      fontFamily: fontFamily,
+      fontFamily: brandFamily,
+      fontFamilyFallback: [fontFamily],
       fontSize: 28,
-      height: 36 / 28,
-      fontWeight: FontWeight.w500,
+      height: 32 / 28,
+      fontWeight: FontWeight.w400,
     ),
     title: TextStyle(
       fontFamily: fontFamily,
       fontSize: 22,
       height: 28 / 22,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w700,
     ),
     subtitle: TextStyle(
       fontFamily: fontFamily,
@@ -92,6 +97,14 @@ class BullTypography extends ThemeExtension<BullTypography> {
       fontWeight: FontWeight.w400,
     ),
   );
+
+  /// Section eyebrow style: bold tracked caption derived from [caption].
+  TextStyle get eyebrow =>
+      caption.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.0);
+
+  /// Tabular numeric / identifier style derived from [label].
+  TextStyle get mono =>
+      label.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
   /// Resolves the scale once at the theme boundary, before projecting it.
   ///

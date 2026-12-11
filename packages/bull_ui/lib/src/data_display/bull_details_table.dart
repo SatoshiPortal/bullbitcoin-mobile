@@ -1,6 +1,7 @@
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/feedback/bull_shimmer.dart';
 import 'package:bull_ui/src/feedback/bull_snack_bar.dart';
+import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +11,8 @@ import 'package:flutter/services.dart';
 /// hairline dividers between them.
 ///
 /// Used to present key/value transaction or address details. The fill is
-/// [BullTheme.surface], the border and dividers use [BullTheme.outline], and a
-/// soft drop shadow derives from [BullTheme.onSurface].
+/// [BullTheme.cardBackground] and the border and dividers use
+/// [BullTheme.outlineVariant].
 class BullDetailsTable extends StatelessWidget {
   const BullDetailsTable({super.key, required this.items});
 
@@ -25,22 +26,17 @@ class BullDetailsTable extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border.all(color: colors.outline),
-        boxShadow: [
-          BoxShadow(
-            color: colors.onSurface.withValues(alpha: 0.3),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: colors.cardBackground,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(context.bullShapes.card),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (int i = 0; i < items.length; i++) ...[
             items[i],
-            if (i != items.length - 1) Divider(color: colors.outline),
+            if (i != items.length - 1)
+              Divider(height: 1, color: colors.outlineVariant),
           ],
         ],
       ),
@@ -178,11 +174,15 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
                         value,
                         textAlign: TextAlign.end,
                         style: context.bullType.body.copyWith(
-                          color: colors.primary,
+                          color: colors.primaryText,
                         ),
                       ),
                     ),
-                    Icon(Icons.chevron_right, size: 20, color: colors.primary),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: colors.primaryText,
+                    ),
                   ],
                 ),
               ),
@@ -228,14 +228,14 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
                       _DetailsTableAction(
                         label: copyLabel,
                         icon: Icons.copy_outlined,
-                        color: colors.primary,
+                        color: colors.primaryText,
                         onPressed: () => _copy(copyValue),
                       ),
                     if (expandable)
                       _DetailsTableAction(
                         label: expandLabel,
                         icon: _expanded ? Icons.expand_less : Icons.expand_more,
-                        color: colors.primary,
+                        color: colors.primaryText,
                         onPressed: _toggleExpanded,
                         expanded: _expanded,
                       ),

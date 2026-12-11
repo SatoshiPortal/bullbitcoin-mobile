@@ -7,6 +7,9 @@ class AppColors {
   final Color primaryFixed;
   final Color onPrimaryFixed;
 
+  /// Accessible brand-red text/icon colour (lifted in dark OLED mode for WCAG contrast).
+  final Color primaryText;
+
   // Secondary colors
   final Color secondary;
   final Color onSecondary;
@@ -19,8 +22,11 @@ class AppColors {
   final Color onTertiary;
   final Color tertiaryContainer;
 
-  // Asset colors (same in both themes)
+  // Asset & network colors
   final Color bitcoinOrange;
+  final Color liquidTeal;
+  final Color torPurple;
+  final Color arkSlate;
 
   // Action buttons: the main wallet actions (Receive / Send)
   final Color actionButton;
@@ -53,7 +59,11 @@ class AppColors {
 
   // Text colors
   final Color text;
+  final Color textSecondary;
   final Color textMuted;
+
+  /// Muted ink used on fixed dark surfaces (heroes, launch screens, ink blocks).
+  final Color onSurfaceInkMuted;
 
   // Border colors
   final Color border;
@@ -66,6 +76,7 @@ class AppColors {
   final Color errorContainer;
   final Color success;
   final Color onSuccess;
+  final Color successContainer;
   final Color warning;
   final Color warningContainer;
   final Color info;
@@ -88,6 +99,7 @@ class AppColors {
     required this.onPrimary,
     required this.primaryFixed,
     required this.onPrimaryFixed,
+    required this.primaryText,
     required this.secondary,
     required this.onSecondary,
     required this.secondaryFixed,
@@ -97,6 +109,9 @@ class AppColors {
     required this.onTertiary,
     required this.tertiaryContainer,
     required this.bitcoinOrange,
+    required this.liquidTeal,
+    required this.torPurple,
+    required this.arkSlate,
     required this.actionButton,
     required this.onActionButton,
     required this.banner,
@@ -115,7 +130,9 @@ class AppColors {
     required this.inverseSurface,
     required this.cardBackground,
     required this.text,
+    required this.textSecondary,
     required this.textMuted,
+    required this.onSurfaceInkMuted,
     required this.border,
     required this.outline,
     required this.outlineVariant,
@@ -124,6 +141,7 @@ class AppColors {
     required this.errorContainer,
     required this.success,
     required this.onSuccess,
+    required this.successContainer,
     required this.warning,
     required this.warningContainer,
     required this.info,
@@ -136,109 +154,127 @@ class AppColors {
     required this.shimmerHighlight,
   });
 
+  /// Field Manual light palette: warm paper background with crisp white cards
+  /// and deep ink typography.
   static const light = AppColors(
     primary: Color(0xFFC50909),
     onPrimary: Color(0xFFFFFFFF),
     primaryFixed: Color(0xFFC50909),
     onPrimaryFixed: Color(0xFFFFFFFF),
-    secondary: Color(0xFF000000),
-    onSecondary: Color(0xFFFFFFFF),
-    secondaryFixed: Color(0xFF000000),
-    secondaryFixedDim: Color(0xFFC9CACD),
-    onSecondaryFixed: Color(0xFFFFFFFF),
-    tertiary: Color(0xFFFFCC00),
-    onTertiary: Color(0xFFFF9500),
-    tertiaryContainer: Color(0xFFFFF4E6),
+    primaryText: Color(0xFFC50909),
+    secondary: Color(0xFF15171C),
+    onSecondary: Color(0xFFF5F4F0),
+    secondaryFixed: Color(0xFF15171C),
+    secondaryFixedDim: Color(0xFFBDB9AE),
+    onSecondaryFixed: Color(0xFFF5F4F0),
+    tertiary: Color(0xFFA65F00),
+    onTertiary: Color(0xFFA65F00),
+    tertiaryContainer: Color(0xFFF8ECD6),
     bitcoinOrange: Color(0xFFF7931A),
-    actionButton: Color(0xFF000000),
-    onActionButton: Color(0xFFFFFFFF),
-    banner: Color(0xFF000000),
-    onBanner: Color(0xFFF5F5F5),
+    liquidTeal: Color(0xFF2FA7A0),
+    torPurple: Color(0xFF7D4698),
+    arkSlate: Color(0xFF34363E),
+    actionButton: Color(0xFF15171C),
+    onActionButton: Color(0xFFF5F4F0),
+    banner: Color(0xFF15171C),
+    onBanner: Color(0xFFF5F4F0),
     bannerBorder: Color(0x00000000),
-    cardBorder: Color(0x00000000),
-    homeHeaderBackground: Color(0xFF000000),
-    walletCardBackground: Color(0xFFF5F5F5),
-    background: Color(0xFFFFFFFF),
-    surface: Color(0xFFF5F5F5),
-    surfaceContainer: Color(0xFFE8E8E8),
-    surfaceContainerHighest: Color(0xFFDCDCDC),
+    cardBorder: Color(0xFFD8D5CC),
+    homeHeaderBackground: Color(0xFF15171C),
+    walletCardBackground: Color(0xFFFFFFFF),
+    background: Color(0xFFF5F4F0),
+    surface: Color(0xFFEBE9E3),
+    surfaceContainer: Color(0xFFEBE9E3),
+    surfaceContainerHighest: Color(0xFFD8D5CC),
     surfaceBright: Color(0xFFFFFFFF),
-    onSurface: Color(0xFF000000),
-    onSurfaceVariant: Color(0xFF70747D),
-    inverseSurface: Color(0xFF000000),
-    cardBackground: Color(0xFFF5F5F5),
-    text: Color(0xFF000000),
-    textMuted: Color(0xFF70747D),
-    border: Color(0xFFC9CACD),
-    outline: Color(0xFFC9CACD),
-    outlineVariant: Color(0xFFE8E8E8),
-    error: Color(0xFFFF3B30),
+    onSurface: Color(0xFF15171C),
+    onSurfaceVariant: Color(0xFF6B6C70),
+    inverseSurface: Color(0xFF15171C),
+    cardBackground: Color(0xFFFFFFFF),
+    text: Color(0xFF15171C),
+    textSecondary: Color(0xFF3A3C42),
+    textMuted: Color(0xFF6B6C70),
+    onSurfaceInkMuted: Color(0xFFA3A29C),
+    border: Color(0xFFBDB9AE),
+    outline: Color(0xFFBDB9AE),
+    outlineVariant: Color(0xFFD8D5CC),
+    error: Color(0xFFC50909),
     onError: Color(0xFFFFFFFF),
-    errorContainer: Color(0xFFFFEBEE),
-    success: Color(0xFF34C759),
+    errorContainer: Color(0xFFF6E2DF),
+    success: Color(0xFF1D7A45),
     onSuccess: Color(0xFFFFFFFF),
-    warning: Color(0xFFFB9300),
-    warningContainer: Color(0xFFFFF4E6),
-    info: Color(0xFF0063F7),
+    successContainer: Color(0xFFDFEFE4),
+    warning: Color(0xFFA65F00),
+    warningContainer: Color(0xFFF8ECD6),
+    info: Color(0xFF1F4FB8),
     scrim: Color(0x26000000),
     overlay: Color(0x80000000),
     transparent: Color(0x00000000),
-    surfaceFixed: Color(0xFFF5F5F5),
-    onSurfaceFixed: Color(0xFF000000),
-    shimmerBase: Color(0xFFE0E0E0),
-    shimmerHighlight: Color(0xFFF5F5F5),
+    surfaceFixed: Color(0xFFF5F4F0),
+    onSurfaceFixed: Color(0xFF15171C),
+    shimmerBase: Color(0xFFD8D5CC),
+    shimmerHighlight: Color(0xFFEBE9E3),
   );
 
+  /// Field Manual dark OLED palette: pure `#000000` background with lifted
+  /// dark surfaces and WCAG-lifted `primaryText` (`#FF5A4E`).
   static const dark = AppColors(
     primary: Color(0xFFC50909),
     onPrimary: Color(0xFFFFFFFF),
     primaryFixed: Color(0xFFC50909),
     onPrimaryFixed: Color(0xFFFFFFFF),
-    secondary: Color(0xFFFFFFFF),
+    primaryText: Color(0xFFFF5A4E),
+    secondary: Color(0xFFF5F4F0),
     onSecondary: Color(0xFF15171C),
     secondaryFixed: Color(0xFF15171C),
-    secondaryFixedDim: Color(0xFF58585A),
-    onSecondaryFixed: Color(0xFFFFFFFF),
-    tertiary: Color(0xFFFFCC00),
-    onTertiary: Color(0xFFFF9F0A),
-    tertiaryContainer: Color(0xFF3D2D00),
+    secondaryFixedDim: Color(0xFF3E4048),
+    onSecondaryFixed: Color(0xFFF5F4F0),
+    tertiary: Color(0xFFE39B2E),
+    onTertiary: Color(0xFFE39B2E),
+    tertiaryContainer: Color(0xFF33270F),
     bitcoinOrange: Color(0xFFF7931A),
-    actionButton: Color(0xFFFFFFFF),
+    liquidTeal: Color(0xFF2FA7A0),
+    torPurple: Color(0xFFC79BFF),
+    arkSlate: Color(0xFF34363E),
+    actionButton: Color(0xFFF5F4F0),
     onActionButton: Color(0xFF15171C),
-    banner: Color(0xFFFFFFFF),
-    onBanner: Color(0xFF1C1C1E),
-    bannerBorder: Color(0x00000000),
-    cardBorder: Color(0x00000000),
+    banner: Color(0xFF1E2026),
+    onBanner: Color(0xFFF5F4F0),
+    bannerBorder: Color(0xFF3E4048),
+    cardBorder: Color(0xFF26282F),
     homeHeaderBackground: Color(0xFF000000),
-    walletCardBackground: Color(0xFF1C1C1E),
+    walletCardBackground: Color(0xFF14161B),
     background: Color(0xFF000000),
-    surface: Color(0xFF1C1C1E),
-    surfaceContainer: Color(0xFF2C2C2E),
-    surfaceContainerHighest: Color(0xFF3C3C3E),
-    surfaceBright: Color(0xFF48484A),
-    onSurface: Color(0xFFFFFFFF),
-    onSurfaceVariant: Color(0xFF8E8E93),
-    inverseSurface: Color(0xFFFFFFFF),
-    cardBackground: Color(0xFF2C2C2E),
-    text: Color(0xFFFFFFFF),
-    textMuted: Color(0xFF8E8E93),
-    border: Color(0xFF58585A),
-    outline: Color(0xFF58585A),
-    outlineVariant: Color(0xFF3C3C3E),
-    error: Color(0xFFFF453A),
+    surface: Color(0xFF181A20),
+    surfaceContainer: Color(0xFF1E2026),
+    surfaceContainerHighest: Color(0xFF2A2C34),
+    surfaceBright: Color(0xFF14161B),
+    onSurface: Color(0xFFF5F4F0),
+    onSurfaceVariant: Color(0xFF95958F),
+    inverseSurface: Color(0xFFF5F4F0),
+    cardBackground: Color(0xFF14161B),
+    text: Color(0xFFF5F4F0),
+    textSecondary: Color(0xFFD2D0CA),
+    textMuted: Color(0xFF95958F),
+    onSurfaceInkMuted: Color(0xFF95958F),
+    border: Color(0xFF3E4048),
+    outline: Color(0xFF3E4048),
+    outlineVariant: Color(0xFF26282F),
+    error: Color(0xFFFF5A4E),
     onError: Color(0xFFFFFFFF),
-    errorContainer: Color(0xFF3D0000),
-    success: Color(0xFF32D74B),
-    onSuccess: Color(0xFFFFFFFF),
-    warning: Color(0xFFFF9F0A),
-    warningContainer: Color(0xFF3D2D00),
-    info: Color(0xFF0A84FF),
+    errorContainer: Color(0xFF3A1212),
+    success: Color(0xFF4CC27A),
+    onSuccess: Color(0xFF000000),
+    successContainer: Color(0xFF13291C),
+    warning: Color(0xFFE39B2E),
+    warningContainer: Color(0xFF33270F),
+    info: Color(0xFF5C8AE6),
     scrim: Color(0x26000000),
     overlay: Color(0x80000000),
     transparent: Color(0x00000000),
-    surfaceFixed: Color(0xFFFFFFFF),
+    surfaceFixed: Color(0xFFF5F4F0),
     onSurfaceFixed: Color(0xFF15171C),
-    shimmerBase: Color(0xFF3C3C3E),
-    shimmerHighlight: Color(0xFF48484A),
+    shimmerBase: Color(0xFF1E2026),
+    shimmerHighlight: Color(0xFF2A2C34),
   );
 }

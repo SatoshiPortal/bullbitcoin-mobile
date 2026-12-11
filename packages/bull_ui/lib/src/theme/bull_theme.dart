@@ -19,6 +19,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.onPrimary,
     required this.primaryFixed,
     required this.onPrimaryFixed,
+    required this.primaryText,
     required this.secondary,
     required this.onSecondary,
     required this.secondaryFixed,
@@ -28,6 +29,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.onTertiary,
     required this.tertiaryContainer,
     required this.bitcoinOrange,
+    required this.liquidTeal,
+    required this.torPurple,
+    required this.arkSlate,
     required this.actionButton,
     required this.onActionButton,
     required this.cardBorder,
@@ -41,7 +45,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.inverseSurface,
     required this.cardBackground,
     required this.text,
+    required this.textSecondary,
     required this.textMuted,
+    required this.onSurfaceInkMuted,
     required this.border,
     required this.outline,
     required this.outlineVariant,
@@ -49,6 +55,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.onError,
     required this.errorContainer,
     required this.success,
+    required this.successContainer,
     required this.warning,
     required this.warningContainer,
     required this.info,
@@ -67,6 +74,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
   final Color primaryFixed;
   final Color onPrimaryFixed;
 
+  /// Accessible brand-red text/icon colour (lifted in dark OLED mode).
+  final Color primaryText;
+
   // Secondary colours.
   final Color secondary;
   final Color onSecondary;
@@ -79,9 +89,17 @@ class BullTheme extends ThemeExtension<BullTheme> {
   final Color onTertiary;
   final Color tertiaryContainer;
 
-  /// Bitcoin asset colour (`#f7931a`). Used for the on-chain keychain badge and
-  /// other BTC-specific accents.
+  /// Bitcoin asset colour (`#f7931a`).
   final Color bitcoinOrange;
+
+  /// Liquid asset colour (`#2fa7a0`).
+  final Color liquidTeal;
+
+  /// Tor network accent colour.
+  final Color torPurple;
+
+  /// Ark pattern & account accent colour.
+  final Color arkSlate;
 
   // Action buttons: the main wallet actions (Receive / Send)
   final Color actionButton;
@@ -103,7 +121,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
 
   // Text colours.
   final Color text;
+  final Color textSecondary;
   final Color textMuted;
+  final Color onSurfaceInkMuted;
 
   // Border colours.
   final Color border;
@@ -115,6 +135,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
   final Color onError;
   final Color errorContainer;
   final Color success;
+  final Color successContainer;
   final Color warning;
   final Color warningContainer;
   final Color info;
@@ -138,6 +159,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? onPrimary,
     Color? primaryFixed,
     Color? onPrimaryFixed,
+    Color? primaryText,
     Color? secondary,
     Color? onSecondary,
     Color? secondaryFixed,
@@ -147,6 +169,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? onTertiary,
     Color? tertiaryContainer,
     Color? bitcoinOrange,
+    Color? liquidTeal,
+    Color? torPurple,
+    Color? arkSlate,
     Color? actionButton,
     Color? onActionButton,
     Color? cardBorder,
@@ -160,7 +185,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? inverseSurface,
     Color? cardBackground,
     Color? text,
+    Color? textSecondary,
     Color? textMuted,
+    Color? onSurfaceInkMuted,
     Color? border,
     Color? outline,
     Color? outlineVariant,
@@ -168,6 +195,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? onError,
     Color? errorContainer,
     Color? success,
+    Color? successContainer,
     Color? warning,
     Color? warningContainer,
     Color? info,
@@ -184,6 +212,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
       onPrimary: onPrimary ?? this.onPrimary,
       primaryFixed: primaryFixed ?? this.primaryFixed,
       onPrimaryFixed: onPrimaryFixed ?? this.onPrimaryFixed,
+      primaryText: primaryText ?? this.primaryText,
       secondary: secondary ?? this.secondary,
       onSecondary: onSecondary ?? this.onSecondary,
       secondaryFixed: secondaryFixed ?? this.secondaryFixed,
@@ -193,6 +222,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
       onTertiary: onTertiary ?? this.onTertiary,
       tertiaryContainer: tertiaryContainer ?? this.tertiaryContainer,
       bitcoinOrange: bitcoinOrange ?? this.bitcoinOrange,
+      liquidTeal: liquidTeal ?? this.liquidTeal,
+      torPurple: torPurple ?? this.torPurple,
+      arkSlate: arkSlate ?? this.arkSlate,
       actionButton: actionButton ?? this.actionButton,
       onActionButton: onActionButton ?? this.onActionButton,
       cardBorder: cardBorder ?? this.cardBorder,
@@ -207,7 +239,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
       inverseSurface: inverseSurface ?? this.inverseSurface,
       cardBackground: cardBackground ?? this.cardBackground,
       text: text ?? this.text,
+      textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
+      onSurfaceInkMuted: onSurfaceInkMuted ?? this.onSurfaceInkMuted,
       border: border ?? this.border,
       outline: outline ?? this.outline,
       outlineVariant: outlineVariant ?? this.outlineVariant,
@@ -215,6 +249,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
       onError: onError ?? this.onError,
       errorContainer: errorContainer ?? this.errorContainer,
       success: success ?? this.success,
+      successContainer: successContainer ?? this.successContainer,
       warning: warning ?? this.warning,
       warningContainer: warningContainer ?? this.warningContainer,
       info: info ?? this.info,
@@ -229,13 +264,14 @@ class BullTheme extends ThemeExtension<BullTheme> {
   }
 
   @override
-  BullTheme lerp(covariant BullTheme? other, double t) {
-    if (other == null) return this;
+  BullTheme lerp(covariant ThemeExtension<BullTheme>? other, double t) {
+    if (other is! BullTheme) return this;
     return BullTheme(
       primary: Color.lerp(primary, other.primary, t)!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       primaryFixed: Color.lerp(primaryFixed, other.primaryFixed, t)!,
       onPrimaryFixed: Color.lerp(onPrimaryFixed, other.onPrimaryFixed, t)!,
+      primaryText: Color.lerp(primaryText, other.primaryText, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
       onSecondary: Color.lerp(onSecondary, other.onSecondary, t)!,
       secondaryFixed: Color.lerp(secondaryFixed, other.secondaryFixed, t)!,
@@ -257,6 +293,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
         t,
       )!,
       bitcoinOrange: Color.lerp(bitcoinOrange, other.bitcoinOrange, t)!,
+      liquidTeal: Color.lerp(liquidTeal, other.liquidTeal, t)!,
+      torPurple: Color.lerp(torPurple, other.torPurple, t)!,
+      arkSlate: Color.lerp(arkSlate, other.arkSlate, t)!,
       actionButton: Color.lerp(actionButton, other.actionButton, t)!,
       onActionButton: Color.lerp(onActionButton, other.onActionButton, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
@@ -282,7 +321,13 @@ class BullTheme extends ThemeExtension<BullTheme> {
       inverseSurface: Color.lerp(inverseSurface, other.inverseSurface, t)!,
       cardBackground: Color.lerp(cardBackground, other.cardBackground, t)!,
       text: Color.lerp(text, other.text, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
+      onSurfaceInkMuted: Color.lerp(
+        onSurfaceInkMuted,
+        other.onSurfaceInkMuted,
+        t,
+      )!,
       border: Color.lerp(border, other.border, t)!,
       outline: Color.lerp(outline, other.outline, t)!,
       outlineVariant: Color.lerp(outlineVariant, other.outlineVariant, t)!,
@@ -290,6 +335,11 @@ class BullTheme extends ThemeExtension<BullTheme> {
       onError: Color.lerp(onError, other.onError, t)!,
       errorContainer: Color.lerp(errorContainer, other.errorContainer, t)!,
       success: Color.lerp(success, other.success, t)!,
+      successContainer: Color.lerp(
+        successContainer,
+        other.successContainer,
+        t,
+      )!,
       warning: Color.lerp(warning, other.warning, t)!,
       warningContainer: Color.lerp(
         warningContainer,
