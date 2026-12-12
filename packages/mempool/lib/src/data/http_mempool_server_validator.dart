@@ -182,10 +182,8 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     Network network, {
     CancelToken? cancel,
   }) async {
-    final response = await dio.get<Object?>(
-      '/api/v1/blocks/tip/height',
-      cancelToken: cancel,
-    );
+    const path = '/api/v1/blocks/tip/height';
+    final response = await dio.get<Object?>(path, cancelToken: cancel);
     final data = response.data;
     final blockHeight = data is int ? data : int.tryParse(data.toString());
     if (blockHeight == null || blockHeight <= 0) {
