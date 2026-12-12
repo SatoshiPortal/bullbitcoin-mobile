@@ -61,7 +61,16 @@ void main() {
       await tester.tap(find.text(button));
       await tester.pumpAndSettle();
       expect(optionsPath, '/settings/backup-settings/backup-options');
-      expect(find.text(title), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.header == true &&
+              widget.properties.label == title,
+          description: 'top bar header $title',
+        ),
+        findsOneWidget,
+      );
       final physical = find.ancestor(
         of: find.text(_copy.physical.title),
         matching: find.byType(BullBackupOptionCard),
