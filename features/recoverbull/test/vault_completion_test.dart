@@ -171,6 +171,7 @@ void main() {
     DriveVaultDataBackup.willRetry: 'Data backup will retry',
     DriveVaultDataBackup.notConfigured:
         'Data backup is not on for this account',
+    DriveVaultDataBackup.changeNotApplied: 'Data backup change not applied',
     DriveVaultDataBackup.unknown: 'Data backup status unknown',
   };
   for (final entry in outcomes.entries) {
@@ -273,6 +274,16 @@ void main() {
       if (entry.key == DriveVaultDataBackup.notConfigured || elsewhere) {
         await tester.ensureVisible(find.text('Turn on'));
         await tester.tap(find.text('Turn on'));
+        expect(dataOpened, 1);
+      }
+      if (entry.key == DriveVaultDataBackup.changeNotApplied) {
+        expect(
+          find.text('Data backup is not on for this account'),
+          findsNothing,
+        );
+        final manage = find.widgetWithText(BullButton, 'Data backup');
+        await tester.ensureVisible(manage);
+        await tester.tap(manage);
         expect(dataOpened, 1);
       }
       semantics.dispose();

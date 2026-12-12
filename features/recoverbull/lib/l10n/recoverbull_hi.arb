@@ -693,5 +693,6 @@
   "recoverbullDriveRestoreAction": "डेटा बैकअप से पुनर्स्थापित करें",
   "recoverbullDriveRestoreSkipped": "डेटा बैकअप खोलें और मिलान प्रतिलिपि देखने के लिए रीस्टोर चुनें।",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, Google Drive की नवीनतम प्रति से।",
-  "recoverbullDriveRestoreWalletDetail": "आपका वॉलेट आपकी एन्क्रिप्टेड वॉल्ट से बहाल हो गया है।"
+  "recoverbullDriveRestoreWalletDetail": "आपका वॉलेट आपकी एन्क्रिप्टेड वॉल्ट से बहाल हो गया है।",
+  "recoverbullDriveBackupChangeNotApplied": "डेटा बैकअप में बदलाव लागू नहीं हुआ"
 }

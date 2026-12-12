@@ -228,5 +228,6 @@
   "recoverbullDriveRestoreAction": "Rejesha kutoka kwa chelezo ya data",
   "recoverbullDriveRestoreSkipped": "Fungua Hifadhi rudufu ya Data na uchague Rejesha ili kutafuta nakala inayolingana.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{Lebo {labels}} other{Lebo {labels}}} na {walletNames, plural, one{{walletNames} jina la pochi} other{{walletNames} majina ya pochi}}, kutoka nakala mpya zaidi katika Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Pochi yako imerejeshwa kutoka kwenye hifadhi yako iliyosimbwa."
+  "recoverbullDriveRestoreWalletDetail": "Pochi yako imerejeshwa kutoka kwenye hifadhi yako iliyosimbwa.",
+  "recoverbullDriveBackupChangeNotApplied": "Mabadiliko ya hifadhi nakala ya data hayakutekelezwa"
 }
