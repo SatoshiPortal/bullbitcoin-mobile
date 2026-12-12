@@ -262,6 +262,26 @@ final class LabelBackupRepository {
             walletId: _conflictWallet(local, conflict),
           ),
     ];
+    final replacements = <_SqlKey, int>{};
+    if (choices.replaceConflictingLabels) {
+      for (final conflict in plan.conflicts) {
+        if (choices.resolutions[conflict] != ConflictResolution.useBackup) {
+          continue;
+        }
+        final previous = local[(conflict.chain, conflict.type, conflict.ref)]
+            ?.where((label) => label.label == conflict.localLabel)
+            .singleOrNull;
+        final owner = previous?.origin;
+        if (previous == null || owner == null) continue;
+        replacements[(
+              LabelEntity.sanitizeLabel(conflict.incomingLabel),
+              conflict.ref,
+              LabelRowMapper.columnTypeOf(_labelType(conflict.type)).name,
+              owner,
+            )] =
+            previous.id;
+      }
+    }
     final rejected = <LabelRejection, int>{};
     void reject(LabelRejection reason) =>
         rejected.update(reason, (count) => count + 1, ifAbsent: () => 1);
@@ -342,6 +362,13 @@ final class LabelBackupRepository {
       } else {
         // Drift's upsert would replace the existing origin on a SQL collision.
         reject(LabelRejection.notOwned);
+        continue;
+      }
+      if (replacements[entry.key] case final previousId?
+          when previousId != row?.id) {
+        // The surrounding transaction rolls this back together with the
+        // incoming label. Trashing text never removes a coin freeze.
+        await _labels.trash(previousId);
       }
     }
     return _LabelWrites(applied, unchanged, rejected);

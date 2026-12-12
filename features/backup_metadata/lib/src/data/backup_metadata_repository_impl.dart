@@ -18,6 +18,7 @@ import '../domain/entities/backup_status.dart';
 import '../domain/entities/backup_summary.dart';
 import '../domain/entities/discovered_backup.dart';
 import '../domain/entities/drive_backup_creation.dart';
+import '../domain/entities/drive_restore_scope.dart';
 import '../domain/ports/backup_attention_port.dart';
 import '../domain/ports/backup_inventory_port.dart';
 import '../domain/ports/backup_labels_port.dart';
@@ -827,6 +828,182 @@ final class BackupMetadataRepositoryImpl
     }
     _admit(live);
     return List.unmodifiable(discovered);
+  }
+
+  @override
+  Future<Result<DriveRestoreMatch?, BackupMetadataFailure>> findDriveRestore({
+    required String account,
+    required Fingerprint recoveredParent,
+    required BitcoinNetwork network,
+  }) async {
+    final opened = await _secrets.session();
+    if (opened case Err(:final failure)) return Err(failure);
+    final live = (opened as Ok<BackupSessionRef, BackupMetadataFailure>).value;
+    const destination = BackupDestination.googleDrive;
+    StorageSession? authorized;
+    var retained = false;
+    try {
+      _admit(live);
+      final session = await _authorize(
+        destination,
+        view: live.view,
+        interactive: false,
+      );
+      authorized = session;
+      if (session.account.id != account) {
+        throw const _OperationFailure(
+          BackupMetadataAccountChangedFailure(),
+          BackupActionReason.accountChanged,
+        );
+      }
+      if (session is! AccountBoundStorageSession) {
+        throw const _OperationFailure.unexpected(site: 'drive.accountBinding');
+      }
+      final scope = DriveRestoreScope(live, () => session.isAccountCurrent);
+      final result = await _serializeInspection(
+        () => _locked(
+          (_, _) =>
+              _findDriveCopy(scope, session, recoveredParent.hex, network),
+          opened: live,
+        ),
+      );
+      _admitDriveRestore(scope);
+      retained =
+          result is Ok<DriveRestoreMatch?, BackupMetadataFailure> &&
+          result.value != null;
+      return result;
+    } on _OperationFailure catch (error) {
+      return Err(error.failure);
+    } finally {
+      if (!retained) await authorized?.close();
+    }
+  }
+
+  Future<DriveRestoreMatch?> _findDriveCopy(
+    DriveRestoreScope scope,
+    AccountBoundStorageSession session,
+    String parent,
+    BitcoinNetwork network,
+  ) async {
+    const incomplete = _OperationFailure(
+      BackupMetadataScanIncompleteFailure(),
+      BackupActionReason.unexpected,
+    );
+    const incompatible = _OperationFailure(
+      BackupMetadataIncompatibleFailure(),
+      BackupActionReason.unexpected,
+    );
+    _admitDriveRestore(scope);
+    final inventory = _value(await _inventory.read(), 'inventory.read');
+    _admitDriveRestore(scope);
+    // The fingerprint selects a single candidate in this view. The envelope
+    // must still authenticate and match the network and public descriptors.
+    final targets = inventory.groups.where(
+      (group) => group.secretReference == parent && group.network == network,
+    );
+    if (targets.length != 1 || !targets.single.eligibleForDefaultBackup) {
+      throw incompatible;
+    }
+    final target = targets.single;
+    final listed = await session.listBounded(
+      mimeType: backupMetadataMimeType,
+      namePrefix: backupMetadataNamePrefix,
+      maxObjects: 128,
+    );
+    _admitDriveRestore(scope);
+    if (listed case Err(:final failure)) {
+      throw _OperationFailure(
+        const BackupMetadataScanIncompleteFailure(),
+        BackupActionReason.unexpected,
+        storage: failure.runtimeType.toString(),
+        site: 'drive.list',
+      );
+    }
+    final listing = (listed as Ok<StorageListing, BackupStorageFailure>).value;
+    if (listing.truncated) throw incomplete;
+    DateTime? timestamp(StoredObject object) =>
+        object.createdAt ?? object.modifiedAt;
+    final objects =
+        listing.objects
+            .where(
+              (object) =>
+                  object.name.startsWith(backupMetadataNamePrefix) &&
+                  object.name.endsWith('.bullmeta'),
+            )
+            .toList()
+          ..sort((a, b) {
+            final left = timestamp(a);
+            final right = timestamp(b);
+            if (left == null) return right == null ? 0 : -1;
+            if (right == null) return 1;
+            return right.compareTo(left);
+          });
+    DriveRestoreMatch? latest;
+    var reads = 0;
+    var remaining = 16 * 1024 * 1024;
+    for (final object in objects) {
+      final storedAt = timestamp(object);
+      final best = latest?.backup.storedAt;
+      if (best != null && storedAt != null && best.isAfter(storedAt)) break;
+      final limit = min(remaining, backupMetadataMaxBytes);
+      if (reads++ >= 32 || limit == 0 || (object.size ?? 0) > limit) {
+        throw incomplete;
+      }
+      _admitDriveRestore(scope);
+      final read = await session.read(object, maxBytes: limit);
+      _admitDriveRestore(scope);
+      if (read is! Ok<Uint8List, BackupStorageFailure>) throw incomplete;
+      if (read.value.length > limit) throw incomplete;
+      remaining -= read.value.length;
+      final opened = _value(
+        await _secrets.open(scope.secrets, [read.value], {parent}),
+        'secrets.open',
+      );
+      _admitDriveRestore(scope);
+      if (opened.incomplete || opened.entries.length != 1) throw incomplete;
+      final authenticated = opened.entries.single;
+      if (authenticated == null) continue;
+      if (authenticated.parent != parent) throw incompatible;
+      final decoded = _value(
+        _codec.decode(
+          target,
+          authenticated.plaintext,
+          allowUnmatchedAccounts: true,
+        ),
+        'codec.decode',
+      );
+      if (decoded == null) continue;
+      final localized = localizeDriveContent(target, sanitizeContent(decoded));
+      if (localized.content.wallets.isEmpty) throw incompatible;
+      // Null dates and timestamp ties give no priority among matching copies.
+      if (latest != null) throw incomplete;
+      final writeScope = scope.withWallets(localized.content.wallets);
+      latest = (
+        backup: DiscoveredBackup(
+          group: target,
+          destination: BackupDestination.googleDrive,
+          storedAt: storedAt,
+          content: localized.content,
+          scope: writeScope,
+        ),
+        scope: writeScope,
+        unmatchedAccounts: localized.unmatchedAccounts,
+        close: session.close,
+      );
+    }
+    _admitDriveRestore(scope);
+    return latest;
+  }
+
+  void _admitDriveRestore(DriveRestoreScope scope) {
+    if (scope.failure case final failure?) {
+      throw _OperationFailure(
+        failure,
+        failure is BackupMetadataAccountChangedFailure
+            ? BackupActionReason.accountChanged
+            : BackupActionReason.unexpected,
+      );
+    }
   }
 
   @override

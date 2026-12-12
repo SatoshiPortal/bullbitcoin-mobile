@@ -4,6 +4,7 @@ import 'package:primitives/primitives.dart';
 
 import '../backup_metadata_failure.dart';
 import '../entities/drive_backup_creation.dart';
+import '../entities/drive_restore_scope.dart';
 import '../ports/backup_secrets_port.dart';
 
 typedef DriveBackupRevision = ({
@@ -41,4 +42,11 @@ abstract interface class DriveBackupRepository {
   Future<Result<DriveBackupCreation, BackupMetadataFailure>> runForDrive(
     DriveBackupPlan configured,
   );
+
+  @useResult
+  Future<Result<DriveRestoreMatch?, BackupMetadataFailure>> findDriveRestore({
+    required String account,
+    required Fingerprint recoveredParent,
+    required BitcoinNetwork network,
+  });
 }
