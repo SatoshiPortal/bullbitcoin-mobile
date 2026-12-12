@@ -10,4 +10,5 @@ export 'src/domain/entities/backup_status.dart';
 export 'src/domain/entities/backup_summary.dart';
 export 'src/domain/entities/discovered_backup.dart';
 export 'src/domain/entities/drive_backup_creation.dart';
+export 'src/domain/entities/drive_backup_restore.dart';
 export 'src/domain/entities/restore_report.dart';
