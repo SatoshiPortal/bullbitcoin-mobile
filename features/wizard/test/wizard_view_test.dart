@@ -14,15 +14,28 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart' show Environment, Language;
+import 'package:primitives/primitives.dart';
 import 'package:settings/settings.dart'
     show SettingsLocalizations, TranslationWarningBottomSheet;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
+import 'package:wizard/src/domain/wizard_failure.dart';
+import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
 import 'package:wizard/src/widgets/setup_step.dart';
 import 'package:wizard/src/widgets/wizard_server_sheet.dart';
 import 'package:wizard/src/wizard_view.dart';
 
 import 'test_branding.dart';
 import 'wizard_test_support.dart';
+
+const _onionHost =
+    'mempoolhqx4isw62xs7abwphsq7ldayuidyx2v2oethdhhj6mlo2r6ad.onion';
+
+Future<Result<void, WizardServerProbeFailure>> _acceptProbe({
+  required String address,
+  required bool enableSsl,
+  required BitcoinNetwork network,
+}) async => const Ok(null);
 
 Future<void> _pumpView(
   WidgetTester tester,
@@ -31,6 +44,8 @@ Future<void> _pumpView(
   bool exchangeAllowed = false,
   bool backgroundTasksAvailable = false,
   bool allowDeveloperNetwork = false,
+  WizardServerProbe electrumProbe = _acceptProbe,
+  WizardServerProbe mempoolProbe = _acceptProbe,
 }) => pumpWizard(
   tester,
   BlocProvider(
@@ -41,6 +56,8 @@ Future<void> _pumpView(
       exchangeAllowed: exchangeAllowed,
       backgroundTasksAvailable: backgroundTasksAvailable,
       allowDeveloperNetwork: allowDeveloperNetwork,
+      electrumProbe: electrumProbe,
+      mempoolProbe: mempoolProbe,
     ),
   ),
 );
@@ -492,8 +509,8 @@ void main() {
     ),
     (
       WizardField.electrumServer,
-      'electrum.example.onion:50001',
-      'electrum.example.onion:50001',
+      '$_onionHost:50001',
+      '$_onionHost:50001',
       false,
     ),
     (
@@ -509,6 +526,7 @@ void main() {
       false,
     ),
     (WizardField.mempoolServer, 'mempool.example', 'mempool.example', true),
+    (WizardField.mempoolServer, 'http://$_onionHost.', _onionHost, false),
   ]) {
     final electrum = field == WizardField.electrumServer;
     final title = electrum ? 'Custom Electrum server' : 'Custom Mempool server';
@@ -519,7 +537,22 @@ void main() {
       tester,
     ) async {
       final repository = FakeWizardRepository();
-      await _pumpView(tester, repository);
+      var probes = 0;
+      Future<Result<void, WizardServerProbeFailure>> probe({
+        required String address,
+        required bool enableSsl,
+        required BitcoinNetwork network,
+      }) async {
+        probes++;
+        return const Ok(null);
+      }
+
+      await _pumpView(
+        tester,
+        repository,
+        electrumProbe: probe,
+        mempoolProbe: probe,
+      );
       await _showNetworkPrivacy(tester);
       final row = _setupRow(title);
       final sheet = find.byType(WizardServerSheet);
@@ -547,14 +580,19 @@ void main() {
 
       const requiredAddress = 'Enter a server address.';
       const invalidAddress = 'That address does not look right.';
-      const notice =
-          'Bull tests the connection once setup finishes. If it fails, the address stays saved until you change it.';
       await _openServerSheet(tester, row);
       expect(named(title), findsOne);
       expect(named('Address'), findsOne);
-      expect(named(notice), findsOne);
       expect(named(requiredAddress), findsNothing);
       expect(named(invalidAddress), findsNothing);
+      await expectSaveEnabled(false);
+
+      await tester.enterText(
+        inputField,
+        electrum ? 'obsolete.onion:50001' : 'http://obsolete.onion.',
+      );
+      await tester.pumpAndSettle();
+      expect(named(invalidAddress), findsOne);
       await expectSaveEnabled(false);
 
       await tester.enterText(inputField, malformed);
@@ -581,6 +619,7 @@ void main() {
       expect(sheet, findsNothing);
       expect(tester.widget<BullListRow>(row).subtitle, address);
       expect(repository.pending, isNull);
+      expect(probes, address.contains('.onion') ? 0 : 1);
 
       await _openServerSheet(tester, row);
       expect(tester.widget<TextField>(inputField).controller?.text, address);
@@ -661,6 +700,195 @@ void main() {
       expect(server?.enableSsl, isFalse);
     });
   }
+
+  for (final electrum in [true, false]) {
+    final protocol = electrum ? 'Electrum' : 'Mempool';
+    final title = 'Custom $protocol server';
+    final address = electrum ? 'electrum.example:50001' : 'mempool.example';
+    final input = electrum ? '$address:t' : 'http://$address';
+    final sheet = find.byType(WizardServerSheet);
+    final field = find.descendant(of: sheet, matching: find.byType(TextField));
+
+    testWidgets(
+      '$protocol checks, displays typed errors and saves on success',
+      (tester) async {
+        final repository = FakeWizardRepository();
+        var response = Completer<Result<void, WizardServerProbeFailure>>();
+        final calls = <(String, bool, BitcoinNetwork)>[];
+        Future<Result<void, WizardServerProbeFailure>> probe({
+          required String address,
+          required bool enableSsl,
+          required BitcoinNetwork network,
+        }) {
+          calls.add((address, enableSsl, network));
+          return response.future;
+        }
+
+        await _pumpView(
+          tester,
+          repository,
+          electrumProbe: probe,
+          mempoolProbe: probe,
+        );
+        await _showNetworkPrivacy(tester);
+        final row = _setupRow(title);
+        await _openServerSheet(tester, row);
+        await tester.enterText(field, input);
+        await tester.pumpAndSettle();
+
+        Future<void> save() async {
+          await tester.tap(find.bySemanticsLabel('Save'));
+          await tester.pump();
+          final checking = find.widgetWithText(
+            BullButton,
+            'CHECKING CONNECTION…',
+          );
+          final progress = find.byType(LinearProgressIndicator);
+          expect(tester.widget<BullButton>(checking).disabled, isTrue);
+          expect(tester.widget<TextField>(field).enabled, isFalse);
+          expect(
+            tester.getRect(progress).bottom,
+            lessThan(tester.getRect(checking).top),
+          );
+          expect(
+            tester.getSize(progress).width,
+            tester.getSize(checking).width,
+          );
+        }
+
+        for (final (kind, message) in [
+          (
+            WizardServerProbeFailureKind.unreachable,
+            'Couldn’t reach the server. Check the address and try again.',
+          ),
+          (
+            WizardServerProbeFailureKind.tls,
+            'Couldn’t establish a secure connection to this server.',
+          ),
+          (
+            WizardServerProbeFailureKind.wrongNetwork,
+            'This server is on a different Bitcoin network.',
+          ),
+          (
+            WizardServerProbeFailureKind.invalidProtocol,
+            electrum
+                ? 'This doesn’t look like an Electrum server.'
+                : 'This doesn’t look like a Mempool server.',
+          ),
+          (
+            WizardServerProbeFailureKind.timeout,
+            'The server didn’t respond in time. Try again.',
+          ),
+        ]) {
+          await save();
+          response.complete(Err(WizardServerProbeFailure(kind)));
+          await tester.pumpAndSettle();
+          expect(find.text(message), findsOneWidget);
+          expect(
+            tester.getRect(find.text(message)).top,
+            greaterThan(tester.getRect(field).bottom),
+          );
+          expect(
+            tester
+                .widget<BullButton>(find.widgetWithText(BullButton, 'SAVE'))
+                .disabled,
+            isFalse,
+          );
+          expect(tester.widget<TextField>(field).enabled, isTrue);
+          expect(repository.pending, isNull);
+          expect(
+            tester.widget<BullListRow>(row).subtitle,
+            'Bull Bitcoin (default)',
+          );
+          response = Completer();
+        }
+        await save();
+        response.complete(const Ok(null));
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(tester.widget<BullListRow>(row).subtitle, address);
+        expect(calls, List.filled(6, (address, false, BitcoinNetwork.mainnet)));
+      },
+    );
+
+    testWidgets('$protocol ignores a late success after dismissal', (
+      tester,
+    ) async {
+      final repository = FakeWizardRepository();
+      final response = Completer<Result<void, WizardServerProbeFailure>>();
+      Future<Result<void, WizardServerProbeFailure>> probe({
+        required String address,
+        required bool enableSsl,
+        required BitcoinNetwork network,
+      }) => response.future;
+
+      await _pumpView(
+        tester,
+        repository,
+        electrumProbe: probe,
+        mempoolProbe: probe,
+      );
+      await _showNetworkPrivacy(tester);
+      final row = _setupRow(title);
+      await _openServerSheet(tester, row);
+      await tester.enterText(field, input);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Save'));
+      await tester.pump();
+      if (electrum) {
+        await tester.tap(find.byTooltip('Close'));
+      } else {
+        await tester.binding.handlePopRoute();
+      }
+      response.complete(const Ok(null));
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+      expect(
+        tester.widget<BullListRow>(row).subtitle,
+        'Bull Bitcoin (default)',
+      );
+      expect(repository.pending, isNull);
+    });
+  }
+
+  testWidgets('changing Bitcoin network invalidates staged custom servers', (
+    tester,
+  ) async {
+    final repository = FakeWizardRepository();
+    final networks = <BitcoinNetwork>[];
+    Future<Result<void, WizardServerProbeFailure>> probe({
+      required String address,
+      required bool enableSsl,
+      required BitcoinNetwork network,
+    }) async {
+      networks.add(network);
+      return const Ok(null);
+    }
+
+    await _pumpView(tester, repository, electrumProbe: probe);
+    await _showNetworkPrivacy(tester);
+    final row = _setupRow('Custom Electrum server');
+    Future<void> stageServer() async {
+      await _openServerSheet(tester, row);
+      await tester.enterText(find.byType(TextField), 'server.example:50002');
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await stageServer();
+    final bloc = tester.element(find.byType(WizardView)).read<WizardBloc>();
+    expect(bloc.state.choices.electrumServer?.url, 'server.example:50002');
+    bloc.add(const WizardEvent.networkPicked(Environment.testnet));
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullListRow>(row).subtitle, 'Bull Bitcoin (default)');
+    expect(
+      bloc.state.choices.touched,
+      isNot(contains(WizardField.electrumServer)),
+    );
+    await stageServer();
+    expect(networks, [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]);
+  });
 
   testWidgets('Continue saves once and lets the user retry a failed write', (
     tester,
