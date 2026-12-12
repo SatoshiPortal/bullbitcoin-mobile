@@ -128,6 +128,7 @@ class _SetupStepState extends State<SetupStep> {
     return BullPageShell(
       collapsingTitle: loc.wizardSetupTitle,
       onBack: widget.onBack,
+      resizeToAvoidBottomInset: false,
       trailing: BullButton.ghost(
         label: loc.wizardSkipButton,
         uppercase: true,
