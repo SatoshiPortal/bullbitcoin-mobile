@@ -21,3 +21,10 @@ final class DriveBackupNotConfiguredForAccount extends DriveBackupCreation {
 
   const DriveBackupNotConfiguredForAccount(this.cause);
 }
+
+/// Consent expired or an update failed before replacing a saved selection.
+final class DriveBackupChangeNotApplied extends DriveBackupCreation {
+  final BackupMetadataFailure cause;
+
+  const DriveBackupChangeNotApplied(this.cause);
+}

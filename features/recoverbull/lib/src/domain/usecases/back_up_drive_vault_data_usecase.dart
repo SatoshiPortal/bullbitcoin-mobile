@@ -9,6 +9,7 @@ enum DriveVaultDataBackup {
   verified,
   willRetry,
   notConfigured,
+  changeNotApplied,
   unknown,
 }
 
@@ -65,17 +66,14 @@ final class BackUpDriveVaultDataUsecase {
       offer,
       writtenVaultAccount: writtenVaultAccount,
     );
-    if (result case Err(failure: BackupMetadataStalePlanFailure())) {
-      // Refresh once but never silently consent to a different selection.
-      await capability.inspectDriveBackup(writtenVaultAccount);
-      return DriveVaultDataBackup.notConfigured;
-    }
     return switch (result) {
       Ok(value: DriveBackupCopiesVerified()) => DriveVaultDataBackup.verified,
       Ok(value: DriveBackupConfiguredForRetry()) =>
         DriveVaultDataBackup.willRetry,
       Ok(value: DriveBackupNotConfiguredForAccount()) =>
         DriveVaultDataBackup.notConfigured,
+      Ok(value: DriveBackupChangeNotApplied()) =>
+        DriveVaultDataBackup.changeNotApplied,
       Err() => DriveVaultDataBackup.unknown,
     };
   }

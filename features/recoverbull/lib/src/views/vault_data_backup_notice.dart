@@ -40,6 +40,15 @@ class VaultDataBackupNotice extends StatelessWidget {
           body: loc.recoverbullDriveBackupNotOn,
           action: action,
         ),
+        DriveVaultDataBackup.changeNotApplied => BullNotice(
+          body: loc.recoverbullDriveBackupChangeNotApplied,
+          action: open == null
+              ? null
+              : BullButton.ghost(
+                  label: loc.recoverbullDriveBackupSection,
+                  onPressed: open,
+                ),
+        ),
         DriveVaultDataBackup.unknown => BullNotice(
           body: loc.recoverbullDriveBackupUnknown,
           action: action,

@@ -333,5 +333,6 @@
   "recoverbullDriveRestoreAction": "Restaurar do backup de dados",
   "recoverbullDriveRestoreSkipped": "Abra o backup de dados e escolha Restaurar para procurar uma cópia correspondente.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia no Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "A tua carteira foi restaurada a partir do teu cofre encriptado."
+  "recoverbullDriveRestoreWalletDetail": "A tua carteira foi restaurada a partir do teu cofre encriptado.",
+  "recoverbullDriveBackupChangeNotApplied": "A alteração à cópia de segurança dos dados não foi aplicada"
 }

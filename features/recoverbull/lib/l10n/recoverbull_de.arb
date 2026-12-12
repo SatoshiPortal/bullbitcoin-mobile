@@ -335,5 +335,6 @@
   "recoverbullDriveRestoreAction": "Aus Datensicherung wiederherstellen",
   "recoverbullDriveRestoreSkipped": "Öffne Datensicherung und wähle Wiederherstellen, um nach einer passenden Kopie zu suchen.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} Label} other{{labels} Labels}} und {walletNames, plural, one{{walletNames} Wallet-Name} other{{walletNames} Wallet-Namen}} aus der neuesten Kopie in Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Deine Wallet wurde aus deinem verschlüsselten Tresor wiederhergestellt."
+  "recoverbullDriveRestoreWalletDetail": "Deine Wallet wurde aus deinem verschlüsselten Tresor wiederhergestellt.",
+  "recoverbullDriveBackupChangeNotApplied": "Die Änderung an deiner Datensicherung wurde nicht übernommen"
 }

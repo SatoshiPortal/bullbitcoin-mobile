@@ -650,5 +650,6 @@
   "recoverbullDriveRestoreAction": "Data backup se restore karein",
   "recoverbullDriveRestoreSkipped": "Matching copy dhoondhne ke liye Data backup kholein aur Restore chunein.",
   "recoverbullDriveRestoreCounts": "Google Drive ki sabse nayi copy se {labels, plural, one{{labels} label} other{{labels} labels}} aur {walletNames, plural, one{{walletNames} wallet ka naam} other{{walletNames} wallets ke naam}}.",
-  "recoverbullDriveRestoreWalletDetail": "Aapka wallet aapke encrypted vault se restore ho gaya hai."
+  "recoverbullDriveRestoreWalletDetail": "Aapka wallet aapke encrypted vault se restore ho gaya hai.",
+  "recoverbullDriveBackupChangeNotApplied": "Data backup ka badlav lagu nahi hua"
 }

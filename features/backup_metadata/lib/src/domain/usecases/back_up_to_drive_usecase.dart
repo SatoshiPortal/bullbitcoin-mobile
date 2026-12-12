@@ -21,17 +21,25 @@ final class BackUpToDriveUsecase {
     required Future<void> Function() afterRun,
   }) async {
     if (plan.account != writtenVaultAccount) {
-      return const Err(BackupMetadataStalePlanFailure());
+      return const Ok(
+        DriveBackupChangeNotApplied(BackupMetadataStalePlanFailure()),
+      );
     }
     final result = await _repository.configureDriveBackup(plan);
+    if (result case Err(
+      failure: final BackupMetadataStalePlanFailure failure,
+    )) {
+      return Ok(DriveBackupChangeNotApplied(failure));
+    }
     if (result case Err(:final failure)) return Err(failure);
-    final (:configured, :cause) =
+    final (:configured, :cause, :accountConfigured) =
         (result as Ok<DriveBackupConfiguration, BackupMetadataFailure>).value;
     if (configured == null) {
+      final failure = cause ?? const BackupMetadataUnexpectedFailure();
       return Ok(
-        DriveBackupNotConfiguredForAccount(
-          cause ?? const BackupMetadataUnexpectedFailure(),
-        ),
+        accountConfigured
+            ? DriveBackupChangeNotApplied(failure)
+            : DriveBackupNotConfiguredForAccount(failure),
       );
     }
     if (cause != null) {
