@@ -52,11 +52,19 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
   }
 
   @override
-  Future<Result<BackupSessionRef, BackupMetadataFailure>> session() async =>
-      switch (await _inventory.backupSession()) {
-        Ok(:final value) => Ok(_SecretsSession(value)),
-        Err() => const Err(BackupMetadataNotReadyFailure()),
-      };
+  Future<Result<BackupSessionRef, BackupMetadataFailure>> session({
+    BackupSession? expected,
+  }) async {
+    if (expected != null) {
+      return expected.isCurrentFor(_inventory)
+          ? Ok(_SecretsSession(expected))
+          : const Err(BackupMetadataScopeChangedFailure());
+    }
+    return switch (await _inventory.backupSession()) {
+      Ok(:final value) => Ok(_SecretsSession(value)),
+      Err() => const Err(BackupMetadataNotReadyFailure()),
+    };
+  }
 
   @override
   Future<Result<BackupDerivation, BackupMetadataFailure>> reserveMetadataPath(
