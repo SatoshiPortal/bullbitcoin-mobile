@@ -53,6 +53,26 @@ void main() {
     },
   );
 
+  test(
+    'local write admission can check the bound account without I/O',
+    () async {
+      final session = await authorize() as AccountBoundStorageSession;
+      expect(session.isAccountCurrent, isTrue);
+      final first = google.account;
+      google.account = _Account('second@example.invalid', google.authorization);
+      await Future<void>.delayed(Duration.zero);
+      expect(session.isAccountCurrent, isFalse);
+      google.account = first;
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        session.isAccountCurrent,
+        isFalse,
+        reason: 'switching back does not revive the session',
+      );
+      expect(client.requests, isEmpty);
+    },
+  );
+
   test('pages exhaust internally, metadata includes size and MD5', () async {
     final queries = <Map<String, String>>[];
     client.respond = (request) {

@@ -95,6 +95,28 @@ void main() {
     },
   );
 
+  test(
+    'losing external admission before commit rolls back wallet metadata',
+    () async {
+      valueOf(await inventory.registerWallet(watchOnlyWallet(id)));
+      var checks = 0;
+      final result = await inventory.restorePublicWalletProperties(
+        session: session,
+        network: BitcoinNetwork.testnet,
+        external: _external,
+        internal: _internal,
+        label: 'Not committed',
+        birthday: DateTime.utc(2026),
+        admission: () => ++checks == 1,
+      );
+      expect(result, isA<Err<({bool label, bool birthday}), SecretFailure>>());
+      expect(checks, greaterThan(1));
+      final unchanged = valueOf(await inventory.readWallet(id));
+      expect(unchanged.label, isNull);
+      expect(unchanged.birthday, isNull);
+    },
+  );
+
   test('two wallets with the same public material are ambiguous', () async {
     valueOf(await inventory.registerWallet(watchOnlyWallet(id)));
     valueOf(

@@ -59,6 +59,7 @@ final class MemoryBackupStorage implements BackupStorage {
   /// Runs at the start of every read / listing: a test ends a session here.
   Future<void> Function()? onRead;
   Future<void> Function()? onList;
+  BackupStorageFailure? failBoundedList;
   Future<void> Function()? onAuthorize;
   Future<void> Function()? onCommit;
   Future<void> Function()? onDiscover;
@@ -115,6 +116,7 @@ final class MemoryBackupStorage implements BackupStorage {
         account,
         accounts.putIfAbsent(account, () => {}),
         name: displayName,
+        scope: scope,
       ),
     );
   }
@@ -206,9 +208,10 @@ final class MemoryBackupStorage implements BackupStorage {
   }
 }
 
-final class _Session implements StorageSession {
+final class _Session implements AccountBoundStorageSession {
   final MemoryBackupStorage storage;
   final Map<StoredObject, Uint8List> objects;
+  final String scope;
 
   @override
   final StorageAccount account;
@@ -219,11 +222,15 @@ final class _Session implements StorageSession {
     this.objects, {
     String? pick,
     String? name,
+    this.scope = '',
   }) : account = StorageAccount(
          id: accountId,
          displayName: name,
          pendingPick: pick,
        );
+
+  @override
+  bool get isAccountCurrent => storage.accountOf(scope) == account.id;
 
   @override
   Future<Result<StoredObject, BackupStorageFailure>> create({
@@ -255,6 +262,8 @@ final class _Session implements StorageSession {
     String? namePrefix,
   }) async {
     await storage.onList?.call();
+    final failure = storage.failBoundedList;
+    if (failure != null) return Err(failure);
     return Ok((
       objects: objects.keys.take(maxObjects).toList(),
       truncated: objects.length > maxObjects,

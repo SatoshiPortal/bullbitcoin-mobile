@@ -19,6 +19,7 @@ final class SecretsRestoreReport {
   /// The registry conflicted with this phone's records and nothing of it
   /// was written.
   final bool derivationsRefused;
+  final BackupMetadataFailure? interruption;
 
   const SecretsRestoreReport({
     required this.walletsMatched,
@@ -28,6 +29,7 @@ final class SecretsRestoreReport {
     required this.derivationsAdded,
     required this.derivationsUpdated,
     this.derivationsRefused = false,
+    this.interruption,
   });
 }
 

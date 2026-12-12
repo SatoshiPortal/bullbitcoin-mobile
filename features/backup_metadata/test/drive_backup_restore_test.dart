@@ -1,0 +1,514 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:backup_metadata/backup_metadata.dart';
+import 'package:backup_metadata/setup.dart';
+import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
+import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
+import 'package:backup_storage/backup_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:labels/backup.dart';
+import 'package:labels/testing.dart';
+import 'package:primitives/primitives.dart';
+import 'package:rust_bindings/rust_bindings.dart';
+import 'package:secrets/secrets.dart' show Language;
+
+import 'support/memory_backup_storage.dart';
+import 'support/open_inventory.dart';
+import 'support/round_trip_support.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BullSdk.init);
+  const network = BitcoinNetwork.testnet;
+  const account = StorageAccount(id: 'a');
+  const secondTxid =
+      'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  late Directory directory;
+  late MemoryBackupStorage storage;
+  var phoneCount = 0;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('drive-restore-test');
+    storage = MemoryBackupStorage();
+    phoneCount = 0;
+    addTearDown(() => directory.delete(recursive: true));
+  });
+
+  Future<Phone> phone() async {
+    final path = Directory('${directory.path}/${phoneCount++}')..createSync();
+    final value = await Phone.open(path);
+    addTearDown(value.close);
+    return value;
+  }
+
+  Future<Fingerprint> seed(
+    Phone phone, {
+    String words = seedWords,
+    String? passphrase,
+  }) async => valueOf(
+    await phone.secrets.import(
+      words: words.split(' '),
+      language: Language.english,
+      passphrase: passphrase,
+    ),
+  ).id;
+
+  String walletId(String name) => 'wpkh([01234567/84h/1h/0h])-$name';
+
+  Future<void> wallet(
+    Phone phone,
+    Fingerprint parent,
+    String id, {
+    String words = seedWords,
+    String? passphrase,
+    BitcoinNetwork chain = network,
+    ScriptType script = ScriptType.bip84,
+    String? label,
+  }) async {
+    final descriptors = valueOf(
+      await phone.secrets.preview.bitcoinDescriptors(
+        words: words.split(' '),
+        language: Language.english,
+        passphrase: passphrase,
+        network: chain,
+        scriptTypes: {script},
+      ),
+    )[script];
+    if (descriptors == null) throw StateError('Missing test descriptors');
+    valueOf(
+      await phone.inventory.registerWallet(
+        registeredWallet(
+          id: walletId(id),
+          network: chain == BitcoinNetwork.mainnet
+              ? 'bitcoinMainnet'
+              : 'bitcoinTestnet',
+          external: descriptors.external,
+          internal: descriptors.internal,
+          parent: parent.hex,
+          label: label,
+        ),
+      ),
+    );
+  }
+
+  BackupMetadata capability(Engine engine, {BackupSecretsPort? secrets}) {
+    final port = secrets ?? engine.secretsPort;
+    final repository = secrets == null
+        ? engine.repository
+        : BackupMetadataRepositoryImpl(
+            store: engine.store,
+            inventory: engine.inventoryPort,
+            labels: engine.labelsPort,
+            secrets: port,
+            codec: const SeedBackupMetadataCodec(),
+            storages: [storage],
+          );
+    return BackupMetadata(
+      BackUpToDriveUsecase(repository, RunBackupUsecase(repository, port)),
+      RestoreFromDriveUsecase(repository, engine.labelsPort, port),
+      () async {},
+    );
+  }
+
+  Future<Result<DriveBackupRestore, BackupMetadataFailure>> restore(
+    Engine engine,
+    Fingerprint parent, {
+    BitcoinNetwork chain = network,
+    StorageAccount expected = account,
+    BackupSecretsPort? secrets,
+  }) => capability(engine, secrets: secrets).restoreFromDrive(
+    readVaultAccount: expected,
+    recoveredParent: parent,
+    network: chain,
+  );
+
+  Future<({Engine engine, Fingerprint parent})> recovered({
+    BitcoinNetwork chain = network,
+    LabelBackupsFixture? labels,
+  }) async {
+    final target = await phone();
+    final parent = await seed(target);
+    await wallet(target, parent, 'recovered', chain: chain);
+    return (engine: Engine(target, storage, real: labels), parent: parent);
+  }
+
+  void addLabel(Engine engine, String id, String ref, String label) {
+    engine.labels.add(
+      BackupLabelRecord(
+        chain: BackupLabelChain.bitcoin,
+        type: BackupLabelType.tx,
+        ref: ref,
+        label: label,
+        walletId: walletId(id),
+      ),
+      walletId(id),
+    );
+  }
+
+  Future<StoredObject> writeCopy({String label = 'From backup'}) async {
+    final source = await phone();
+    final parent = await seed(source);
+    await wallet(source, parent, 'archived', label: 'Archive wallet');
+    final sourceEngine = Engine(source, storage);
+    addLabel(sourceEngine, 'archived', txid, label);
+    await sourceEngine.backUpEverything();
+    return storage.objects.keys.last;
+  }
+
+  StoredObject put(Uint8List bytes, {required String id, DateTime? date}) {
+    final object = StoredObject(
+      id: id,
+      name: 'bull-data-$id.bullmeta',
+      createdAt: date,
+      size: bytes.length,
+      durability: Durability.durable,
+    );
+    storage.objects[object] = bytes;
+    return object;
+  }
+
+  Matcher failure<F extends BackupMetadataFailure>() =>
+      isA<Err<DriveBackupRestore, BackupMetadataFailure>>().having(
+        (result) => result.failure,
+        'failure',
+        isA<F>(),
+      );
+
+  test(
+    'scans only the recovered parent: two seeds and two passphrases',
+    () async {
+      final source = await phone();
+      final first = await seed(source, passphrase: 'first');
+      final second = await seed(source, passphrase: 'second');
+      final other = await seed(source, words: watchWords);
+      expect({first, second, other}, hasLength(3));
+      await wallet(source, first, 'first', passphrase: 'first');
+      await wallet(source, second, 'second', passphrase: 'second');
+      await wallet(source, other, 'other', words: watchWords);
+      final sourceEngine = Engine(source, storage);
+      addLabel(sourceEngine, 'second', txid, 'second passphrase');
+      addLabel(sourceEngine, 'first', secondTxid, 'first passphrase');
+      addLabel(sourceEngine, 'other', 'other', 'other seed');
+      await sourceEngine.backUpEverything();
+      expect(storage.created, 3);
+
+      final target = await phone();
+      expect(await seed(target, passphrase: 'first'), first);
+      expect(await seed(target, passphrase: 'second'), second);
+      expect(await seed(target, words: watchWords), other);
+      await wallet(target, first, 'local-first', passphrase: 'first');
+      await wallet(target, second, 'local-second', passphrase: 'second');
+      await wallet(target, other, 'local-other', words: watchWords);
+      final engine = Engine(target, storage);
+      final probes = _RestoreSecrets(engine.secretsPort);
+      final pickers = storage.interactiveAuthorizations;
+      expect(
+        valueOf(await restore(engine, first, secrets: probes)),
+        isA<DriveBackupRestored>(),
+      );
+      expect(probes.parents, isNotEmpty);
+      expect(probes.parents, everyElement({first.hex}));
+      expect(engine.labels.entries.values.single.$1.label, 'first passphrase');
+      expect(engine.labels.entries.values.single.$2, walletId('local-first'));
+      expect(storage.interactiveAuthorizations, pickers);
+      expect(storage.discoveries, 0);
+      expect(
+        valueOf(await engine.repository.discover(storage.destination)),
+        hasLength(3),
+      );
+      expect(
+        storage.discoveries,
+        1,
+        reason: 'standalone discovery still chooses',
+      );
+    },
+  );
+
+  test('other network authenticated by the same seed is not a match', () async {
+    await writeCopy();
+    final target = await recovered(chain: BitcoinNetwork.mainnet);
+    expect(
+      valueOf(
+        await restore(
+          target.engine,
+          target.parent,
+          chain: BitcoinNetwork.mainnet,
+        ),
+      ),
+      isA<DriveBackupNotFound>(),
+    );
+    expect(target.engine.labels.entries, isEmpty);
+  });
+
+  test('a complete empty scan establishes absence', () async {
+    final target = await recovered();
+    expect(
+      valueOf(await restore(target.engine, target.parent)),
+      isA<DriveBackupNotFound>(),
+    );
+    expect(storage.interactiveAuthorizations, 0);
+  });
+
+  test('different account refuses even to list', () async {
+    final target = await recovered();
+    storage.onList = () async => fail('must verify the account before listing');
+    expect(
+      await restore(
+        target.engine,
+        target.parent,
+        expected: const StorageAccount(id: 'b'),
+      ),
+      failure<BackupMetadataAccountChangedFailure>(),
+    );
+  });
+
+  test('account change during read admits neither owner', () async {
+    await writeCopy();
+    final target = await recovered();
+    final probes = _RestoreSecrets(target.engine.secretsPort);
+    storage.onRead = () async => storage.accountId = 'b';
+    expect(
+      await restore(target.engine, target.parent, secrets: probes),
+      failure<BackupMetadataAccountChangedFailure>(),
+    );
+    expect(probes.parents, isEmpty);
+    expect(target.engine.labels.appliedRuns, 0);
+  });
+
+  test(
+    'account change after Secrets commits returns partial before Labels',
+    () async {
+      await writeCopy();
+      final target = await recovered();
+      final port = _RestoreSecrets(
+        target.engine.secretsPort,
+        afterRestore: () => storage.accountId = 'b',
+      );
+      final result = valueOf(
+        await restore(target.engine, target.parent, secrets: port),
+      );
+      expect(
+        result,
+        isA<DriveBackupPartiallyRestored>()
+            .having(
+              (result) => result.cause,
+              'cause',
+              isA<BackupMetadataAccountChangedFailure>(),
+            )
+            .having(
+              (result) => result.counts.walletNames,
+              'committed wallet names',
+              1,
+            ),
+      );
+      expect(target.engine.labels.appliedRuns, 0);
+    },
+  );
+
+  test('Secrets view change during read admits neither owner', () async {
+    await writeCopy();
+    final target = await recovered();
+    storage.onRead = () async {
+      await target.engine.phone.inventory.lock();
+    };
+    expect(
+      await restore(target.engine, target.parent),
+      failure<BackupMetadataScopeChangedFailure>(),
+    );
+    expect(target.engine.labels.appliedRuns, 0);
+  });
+
+  test('listing truncation with a valid copy is indeterminate', () async {
+    await writeCopy();
+    final target = await recovered();
+    for (var index = 0; index < 128; index++) {
+      put(Uint8List(0), id: 'extra-$index');
+    }
+    expect(
+      await restore(target.engine, target.parent),
+      failure<BackupMetadataScanIncompleteFailure>(),
+    );
+    expect(target.engine.labels.appliedRuns, 0);
+  });
+
+  test('an unavailable listing does not establish absence', () async {
+    final target = await recovered();
+    storage.failBoundedList = const BackupStorageUnavailableFailure();
+    expect(
+      await restore(target.engine, target.parent),
+      failure<BackupMetadataScanIncompleteFailure>(),
+    );
+  });
+
+  test('a newer unreadable candidate prevents falling back', () async {
+    await writeCopy();
+    final target = await recovered();
+    final unreadable = put(
+      Uint8List(0),
+      id: 'unreadable',
+      date: DateTime.utc(2027),
+    );
+    storage.unavailableReads.add(unreadable.id);
+    expect(
+      await restore(target.engine, target.parent),
+      failure<BackupMetadataScanIncompleteFailure>(),
+    );
+    expect(target.engine.labels.appliedRuns, 0);
+  });
+
+  test('authenticated incompatible newer copy prevents falling back', () async {
+    await writeCopy();
+    final target = await recovered();
+    final group = (await target.engine.groups()).single;
+    final secrets = target.engine.secretsPort;
+    final scope = valueOf(await secrets.session());
+    final reservation = valueOf(
+      await secrets.reserveMetadataPath(scope, group),
+    );
+    final authenticated = valueOf(
+      await secrets.seal(scope, group, Uint8List(4), reservation),
+    );
+    put(authenticated, id: 'incompatible', date: DateTime.utc(2027));
+    expect(
+      await restore(target.engine, target.parent),
+      failure<BackupMetadataIncompatibleFailure>(),
+    );
+    expect(target.engine.labels.appliedRuns, 0);
+  });
+
+  test(
+    'untimed valid copy makes priority between two copies indeterminate',
+    () async {
+      final object = await writeCopy();
+      final bytes = storage.objects[object];
+      if (bytes == null) throw StateError('Missing test copy');
+      put(bytes, id: 'undated');
+      final target = await recovered();
+      expect(
+        await restore(target.engine, target.parent),
+        failure<BackupMetadataScanIncompleteFailure>(),
+      );
+    },
+  );
+
+  test('most recent dated matching copy wins', () async {
+    await writeCopy(label: 'Older');
+    await writeCopy(label: 'Newer');
+    final target = await recovered();
+    expect(
+      valueOf(await restore(target.engine, target.parent)),
+      isA<DriveBackupRestored>(),
+    );
+    expect(target.engine.labels.entries.values.single.$1.label, 'Newer');
+  });
+
+  test('backup wins conflicts, skips id collisions, then replays after provisioning', () async {
+    final source = await phone();
+    final parent = await seed(source);
+    await wallet(source, parent, 'archived-main');
+    await wallet(source, parent, 'id-collision', script: ScriptType.bip49);
+    final sourceEngine = Engine(source, storage);
+    addLabel(sourceEngine, 'archived-main', txid, 'Backup wins');
+    addLabel(sourceEngine, 'id-collision', secondTxid, 'Missing account label');
+    await sourceEngine.backUpEverything();
+
+    final target = await phone();
+    expect(await seed(target), parent);
+    await wallet(target, parent, 'id-collision');
+    final labels = LabelBackupsFixture.open();
+    addTearDown(labels.close);
+    await labels.addTransactionLabel(
+      walletId: walletId('id-collision'),
+      txId: txid,
+      label: 'Local',
+    );
+    final targetEngine = Engine(target, storage, real: labels);
+    final first = valueOf(await restore(targetEngine, parent));
+    expect(
+      first,
+      isA<DriveBackupPartiallyRestored>()
+          .having((result) => result.unmatchedCount, 'unmatched accounts', 1)
+          .having((result) => result.counts.labels, 'updated labels', 1),
+    );
+    expect(await labels.labels(), [
+      (label: 'Backup wins', reference: txid, origin: walletId('id-collision')),
+    ]);
+
+    await wallet(target, parent, 'local-secondary', script: ScriptType.bip49);
+    final second = valueOf(await restore(targetEngine, parent));
+    expect(
+      second,
+      isA<DriveBackupRestored>().having(
+        (result) => result.counts.labels,
+        'new labels',
+        1,
+      ),
+    );
+    expect(
+      await labels.labels(),
+      unorderedEquals([
+        (
+          label: 'Backup wins',
+          reference: txid,
+          origin: walletId('id-collision'),
+        ),
+        (
+          label: 'Missing account label',
+          reference: secondTxid,
+          origin: walletId('local-secondary'),
+        ),
+      ]),
+    );
+    expect(
+      valueOf(await restore(targetEngine, parent)),
+      isA<DriveBackupRestored>().having(
+        (result) => result.counts.labels,
+        'idempotent label writes',
+        0,
+      ),
+    );
+    expect(await labels.labels(), hasLength(2));
+  });
+}
+
+final class _RestoreSecrets extends Fake implements BackupSecretsPort {
+  final BackupSecretsPort _delegate;
+  final void Function()? afterRestore;
+  final List<Set<String>> parents = [];
+
+  _RestoreSecrets(this._delegate, {this.afterRestore});
+
+  @override
+  Future<Result<BackupSessionRef, BackupMetadataFailure>> session() =>
+      _delegate.session();
+
+  @override
+  Future<
+    Result<
+      ({List<OpenedBackup?> entries, bool incomplete}),
+      BackupMetadataFailure
+    >
+  >
+  open(
+    BackupSessionRef session,
+    List<Uint8List> envelopes,
+    Set<String> parents,
+  ) {
+    this.parents.add(Set.of(parents));
+    return _delegate.open(session, envelopes, parents);
+  }
+
+  @override
+  Future<Result<SecretsRestoreReport, BackupMetadataFailure>> restore(
+    BackupSessionRef session,
+    BackupGroup group,
+    BackupContent content,
+  ) async {
+    final result = await _delegate.restore(session, group, content);
+    afterRestore?.call();
+    return result;
+  }
+}
