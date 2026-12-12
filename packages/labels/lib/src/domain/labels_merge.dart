@@ -8,12 +8,16 @@ final class LabelConflict {
   final String localLabel;
   final String incomingLabel;
 
+  /// The exact owner in a wallet-scoped merge; absent for interactive merges.
+  final String? walletId;
+
   const LabelConflict({
     required this.chain,
     required this.type,
     required this.ref,
     required this.localLabel,
     required this.incomingLabel,
+    this.walletId,
   });
 
   /// One conflict per record identity.
@@ -22,10 +26,11 @@ final class LabelConflict {
       other is LabelConflict &&
       other.chain == chain &&
       other.type == type &&
-      other.ref == ref;
+      other.ref == ref &&
+      other.walletId == walletId;
 
   @override
-  int get hashCode => Object.hash(chain, type, ref);
+  int get hashCode => Object.hash(chain, type, ref, walletId);
 }
 
 /// A freeze from the backup, checked against its attributed wallet only.
