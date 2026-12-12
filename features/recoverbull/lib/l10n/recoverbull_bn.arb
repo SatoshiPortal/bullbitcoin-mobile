@@ -664,5 +664,18 @@
   "recoverbullStepVaultDecryptedDescription": "ভল্ট কী আপনার ভল্ট ডিক্রিপ্ট করে: আপনার রিকভারি ফ্রেজ।",
   "recoverbullStepWalletRecoveredDescription": "আপনার রিকভারি ফ্রেজ থেকে আপনার ওয়ালেট পুনরুদ্ধার হয়।",
   "recoverbullStepBackupVerifiedDescription": "এই রিকভারি ফ্রেজ আপনার ওয়ালেটের কি না তা যাচাই করা হচ্ছে। কিছুই ইমপোর্ট হয় না।",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "ডেটা ব্যাকআপ",
+  "recoverbullDriveBackupSwitch": "এছাড়াও আমার ডেটা ব্যাক আপ করুন",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive এর সাথে: লেবেল, ওয়ালেটের নাম এবং অ্যাকাউন্ট একই জায়গায় যায়৷ BULL 3টি সর্বশেষ কপি রাখে।",
+  "recoverbullDriveBackupElsewhere": "ডেটা ব্যাকআপ ইতিমধ্যেই অন্যত্র সংরক্ষণ করে",
+  "recoverbullDriveBackupMove": "এই Google Drive-এ আপনার ডেটা ব্যাকআপ সরাতে এটি চালু করুন।",
+  "recoverbullDriveBackupPending": "প্রথম ডেটা ব্যাকআপ সংরক্ষণ করা হচ্ছে...",
+  "recoverbullDriveBackupOn": "ডেটা ব্যাকআপ চালু আছে",
+  "recoverbullDriveBackupVerified": "প্রথম কপি Google Drive-এ সংরক্ষিত। BULL 3টি সর্বশেষ কপি রাখে।",
+  "recoverbullDriveBackupRetry": "ডেটা ব্যাকআপ আবার চেষ্টা করবে",
+  "recoverbullDriveBackupRetryDetail": "প্রথম কপি এখনও সংরক্ষণ করা হয় নি. BULL পরের বার অ্যাপ খুললে বা আপনার ডেটা পরিবর্তন হলে আবার চেষ্টা করবে। আপনার ভল্ট নিরাপদ.",
+  "recoverbullDriveBackupNotOn": "এই অ্যাকাউন্টের জন্য ডেটা ব্যাকআপ চালু নেই",
+  "recoverbullDriveBackupUnknown": "ডেটা ব্যাকআপ স্থিতি অজানা৷",
+  "recoverbullDriveBackupTurnOn": "চালু করুন"
 }

@@ -307,5 +307,18 @@
   "recoverbullStepVaultDecryptedDescription": "Ключ сховища розшифровує ваше сховище: вашу фразу відновлення.",
   "recoverbullStepWalletRecoveredDescription": "Ваш гаманець відновлюється з вашої фрази відновлення.",
   "recoverbullStepBackupVerifiedDescription": "Перевіряємо, що ця фраза відновлення належить вашому гаманцю. Нічого не імпортується.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Резервне копіювання даних",
+  "recoverbullDriveBackupSwitch": "Також зробіть резервну копію моїх даних",
+  "recoverbullDriveBackupSwitchDetail": "З Google Drive: мітки, назви гаманців і облікові записи переміщуються в те саме місце. BULL зберігає 3 останні примірники.",
+  "recoverbullDriveBackupElsewhere": "Резервне копіювання даних уже зберігається в іншому місці",
+  "recoverbullDriveBackupMove": "Увімкніть це, щоб перемістити резервну копію даних на цей Google Drive.",
+  "recoverbullDriveBackupPending": "Зберігання першої резервної копії даних…",
+  "recoverbullDriveBackupOn": "Резервне копіювання даних увімкнено",
+  "recoverbullDriveBackupVerified": "Перша копія збережена в Google Drive. BULL зберігає 3 останні примірники.",
+  "recoverbullDriveBackupRetry": "Резервне копіювання даних буде повторено",
+  "recoverbullDriveBackupRetryDetail": "Перша копія ще не збережена. BULL повторить спробу наступного разу, коли відкриється програма або зміниться ваші дані. Ваше сховище в безпеці.",
+  "recoverbullDriveBackupNotOn": "Для цього облікового запису не ввімкнено резервне копіювання даних",
+  "recoverbullDriveBackupUnknown": "Статус резервного копіювання даних невідомий",
+  "recoverbullDriveBackupTurnOn": "Увімкніть"
 }

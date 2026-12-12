@@ -382,5 +382,18 @@
   "recoverbullStepVaultDecryptedDescription": "La clave de bóveda descifra tu bóveda: tu frase de recuperación.",
   "recoverbullStepWalletRecoveredDescription": "Tu billetera se restaura a partir de tu frase de recuperación.",
   "recoverbullStepBackupVerifiedDescription": "Se comprueba que esta frase de recuperación corresponde a tu billetera. No se importa nada.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Copia de seguridad de datos",
+  "recoverbullDriveBackupSwitch": "También hacer una copia de seguridad de mis datos.",
+  "recoverbullDriveBackupSwitchDetail": "Con Google Drive: las etiquetas, los nombres de las billeteras y las cuentas van al mismo lugar. BULL se queda con las 3 últimas copias.",
+  "recoverbullDriveBackupElsewhere": "La copia de seguridad de datos ya se guarda en otro lugar",
+  "recoverbullDriveBackupMove": "Active esta opción para mover la copia de seguridad de sus datos a este Google Drive.",
+  "recoverbullDriveBackupPending": "Guardando la primera copia de seguridad de datos…",
+  "recoverbullDriveBackupOn": "La copia de seguridad de datos está activada",
+  "recoverbullDriveBackupVerified": "Primera copia guardada en Google Drive. BULL se queda con las 3 últimas copias.",
+  "recoverbullDriveBackupRetry": "La copia de seguridad de datos se volverá a intentar",
+  "recoverbullDriveBackupRetryDetail": "La primera copia aún no se ha guardado. BULL vuelve a intentarlo la próxima vez que se abra la aplicación o cambien sus datos. Tu bóveda está a salvo.",
+  "recoverbullDriveBackupNotOn": "La copia de seguridad de datos no está activada para esta cuenta",
+  "recoverbullDriveBackupUnknown": "Estado de la copia de seguridad de datos desconocido",
+  "recoverbullDriveBackupTurnOn": "encender"
 }

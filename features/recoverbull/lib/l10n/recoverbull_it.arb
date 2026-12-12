@@ -308,5 +308,18 @@
   "recoverbullStepVaultDecryptedDescription": "La chiave della cassaforte decritta la tua cassaforte: la tua frase di recupero.",
   "recoverbullStepWalletRecoveredDescription": "Il tuo wallet viene ripristinato dalla tua frase di recupero.",
   "recoverbullStepBackupVerifiedDescription": "Si verifica che questa frase di recupero corrisponda al tuo wallet. Non viene importato nulla.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Backup dei dati",
+  "recoverbullDriveBackupSwitch": "Effettua anche il backup dei miei dati",
+  "recoverbullDriveBackupSwitchDetail": "Con Google Drive: etichette, nomi di portafogli e conti vanno nello stesso posto. BULL conserva le 3 ultime copie.",
+  "recoverbullDriveBackupElsewhere": "Il backup dei dati viene già salvato altrove",
+  "recoverbullDriveBackupMove": "Attiva questa opzione per spostare il backup dei dati su questo Google Drive.",
+  "recoverbullDriveBackupPending": "Salvataggio del primo backup dei dati…",
+  "recoverbullDriveBackupOn": "Il backup dei dati è attivo",
+  "recoverbullDriveBackupVerified": "Prima copia salvata in Google Drive. BULL conserva le 3 ultime copie.",
+  "recoverbullDriveBackupRetry": "Il backup dei dati verrà riprovato",
+  "recoverbullDriveBackupRetryDetail": "La prima copia non è ancora stata salvata. BULL riprova alla prossima apertura dell'app o alla modifica dei dati. Il tuo caveau è al sicuro.",
+  "recoverbullDriveBackupNotOn": "Il backup dei dati non è attivo per questo account",
+  "recoverbullDriveBackupUnknown": "Stato del backup dei dati sconosciuto",
+  "recoverbullDriveBackupTurnOn": "Accendi"
 }

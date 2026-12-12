@@ -1,3 +1,4 @@
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 
@@ -55,6 +56,7 @@ final class CreateAndStoreVaultUsecase {
     required VaultProvider provider,
     required String password,
     bool passphraseWarningAccepted = false,
+    StorageAccount? preparedDriveAccount,
   }) async {
     if (_closed) return const Err(VaultCancelledFailure());
     if (_busy || hasPendingProviderSave) {
@@ -125,7 +127,11 @@ final class CreateAndStoreVaultUsecase {
           );
           _pending = pending;
       }
-      return await _savePending(pending, provider);
+      return await _savePending(
+        pending,
+        provider,
+        preparedDriveAccount: preparedDriveAccount,
+      );
     } finally {
       _busy = false;
     }
@@ -166,15 +172,20 @@ final class CreateAndStoreVaultUsecase {
       VaultProvider provider,
     })
     pending,
-    VaultProvider provider,
-  ) async {
+    VaultProvider provider, {
+    StorageAccount? preparedDriveAccount,
+  }) async {
     // From here onward even a provider failure may have written a file.
     // Neither close nor retry may trash its key.
-    final saved = await _save.execute(pending.vault, provider);
+    final saved = await _save.execute(
+      pending.vault,
+      provider,
+      preparedAccount: preparedDriveAccount,
+    );
     switch (saved) {
       case Err(:final failure):
         return Err(failure);
-      case Ok():
+      case Ok(:final value):
         _pending = null;
         final recorded = await _metadata.markStored(
           pending.context,
@@ -183,6 +194,7 @@ final class CreateAndStoreVaultUsecase {
         return Ok(
           VaultCompletion(
             vault: pending.vault,
+            writtenDriveAccount: value,
             warning: switch (recorded) {
               Err(:final failure) => failure,
               Ok() => null,
