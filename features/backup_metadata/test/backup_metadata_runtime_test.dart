@@ -220,10 +220,14 @@ void main() {
               offer,
               written: change == 'vault account' ? other : account,
             ),
-            isA<Err<DriveBackupCreation, BackupMetadataFailure>>().having(
-              (result) => result.failure,
-              'failure',
-              isA<BackupMetadataStalePlanFailure>(),
+            isA<Ok<DriveBackupCreation, BackupMetadataFailure>>().having(
+              (result) => result.value,
+              'unapplied change',
+              isA<DriveBackupChangeNotApplied>().having(
+                (change) => change.cause,
+                'cause',
+                isA<BackupMetadataStalePlanFailure>(),
+              ),
             ),
           );
           expect(storage.interactiveAuthorizations, 0);
@@ -281,6 +285,23 @@ void main() {
         },
       );
     }
+
+    test('failed extension leaves the existing account configured', () async {
+      await select(BackupDestination.googleDrive, account);
+      inventory.extraParents = 1;
+      final offer = await inspect();
+      storage.failReconcile = (_) => const BackupStorageUnavailableFailure();
+
+      final result = value(await confirm(offer));
+      expect(result, isA<DriveBackupChangeNotApplied>());
+      expect((await inspect()).state, DriveBackupState.sameAccount);
+      final selection = await store.locked(
+        (state) async => state.selection,
+        view: 'scope',
+      );
+      expect(selection.groups, {'group'});
+      expect(storage.created, 0);
+    });
 
     test('first upload failure retries through the trigger after reopening the journal', () async {
       storage.failCreate = true;

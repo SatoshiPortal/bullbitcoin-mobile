@@ -333,5 +333,6 @@
   "recoverbullDriveRestoreAction": "从数据备份恢复",
   "recoverbullDriveRestoreSkipped": "打开数据备份并选择恢复以查找匹配的副本。",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} 个标签} other{{labels} 个标签}} 和 {walletNames, plural, one{{walletNames}个钱包名称} other{{walletNames}个钱包名称}}，来自 Google Drive 中的最新副本。",
-  "recoverbullDriveRestoreWalletDetail": "你的钱包已从加密保险库恢复。"
+  "recoverbullDriveRestoreWalletDetail": "你的钱包已从加密保险库恢复。",
+  "recoverbullDriveBackupChangeNotApplied": "数据备份更改未应用"
 }
