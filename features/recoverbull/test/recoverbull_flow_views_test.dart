@@ -45,6 +45,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_privacy/screen_privacy.dart';
 
+import 'support/live_notice.dart';
+
 const _channel = MethodChannel('com.flutterplaza.no_screenshot_methods');
 
 Widget app(Widget child) => MaterialApp(
@@ -309,9 +311,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Got it'), findsOneWidget);
       expect(find.text('Restoring data from Google Drive…'), findsOneWidget);
+      final pendingNotice = liveNoticeId('Restoring data from Google Drive…');
       answer.complete(entry.value);
       await tester.pumpAndSettle();
       expect(find.text(entry.key), findsOneWidget);
+      expect(liveNoticeId(entry.key), pendingNotice);
       expect(find.text('Got it'), findsOneWidget);
       if (entry.value case Ok(value: data.DriveBackupNotFound())) {
         expect(
@@ -339,7 +343,16 @@ void main() {
           case Err() || Ok(value: data.DriveBackupPartiallyRestored())) {
         final action = find.text('Restore from Data backup');
         await tester.ensureVisible(action);
-        await tester.tap(action);
+        await tester.pump();
+        tester.semantics.tap(
+          find.semantics.byPredicate(
+            (node) =>
+                !node.isMergedIntoParent &&
+                node.getSemanticsData().label.contains(
+                  'Restore from Data backup',
+                ),
+          ),
+        );
         expect(opened, 1);
       }
       await tester.pumpWidget(const SizedBox.shrink());
