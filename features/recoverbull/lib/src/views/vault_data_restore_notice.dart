@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,7 +19,10 @@ class VaultDataRestoreNotice extends StatelessWidget {
         ? null
         : BullButton.ghost(
             label: loc.recoverbullDriveRestoreAction,
-            onPressed: open,
+            onPressed: () {
+              final cubit = context.read<VaultFlowCubit>();
+              unawaited(cubit.dismissDriveRestoreAfter(open));
+            },
           );
     // Merge the warning's built-in live region and its single named action.
     return MergeSemantics(

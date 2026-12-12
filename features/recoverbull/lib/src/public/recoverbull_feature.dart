@@ -92,7 +92,7 @@ final class RecoverBullFeature {
     required void Function(BuildContext) onTested,
     void Function(BuildContext)? onOpenTorSettings,
     void Function(BuildContext)? onOpenDataBackup,
-    void Function(BuildContext)? onOpenDataRestore,
+    Future<bool?> Function(BuildContext)? onOpenDataRestore,
   }) => GoRoute(
     path: '/recoverbull-flows',
     name: 'recoverbullFlows',

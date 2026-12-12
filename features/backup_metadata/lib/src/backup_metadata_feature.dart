@@ -219,15 +219,19 @@ final class BackupMetadataFeature {
   }
 
   /// The page of the data backup journey, to mount in the host router.
-  Widget page({required VoidCallback onClose, bool startInRestore = false}) =>
-      _BackupMetadataView(
-        onChanged: refreshSummary,
-        settings: () => _locator<BackupMetadataSettingsCubit>(),
-        restore: () => _locator<BackupMetadataRestoreCubit>(),
-        destinations: _destinations,
-        onClose: onClose,
-        startInRestore: startInRestore,
-      );
+  Widget page({
+    required VoidCallback onClose,
+    bool startInRestore = false,
+    VoidCallback? onRestoreCompleted,
+  }) => _BackupMetadataView(
+    onChanged: refreshSummary,
+    settings: () => _locator<BackupMetadataSettingsCubit>(),
+    restore: () => _locator<BackupMetadataRestoreCubit>(),
+    destinations: _destinations,
+    onClose: onClose,
+    startInRestore: startInRestore,
+    onRestoreCompleted: onRestoreCompleted,
+  );
 }
 
 class _BackupMetadataView extends StatefulWidget {
@@ -237,6 +241,7 @@ class _BackupMetadataView extends StatefulWidget {
   final List<BackupDestination> destinations;
   final VoidCallback onClose;
   final bool startInRestore;
+  final VoidCallback? onRestoreCompleted;
 
   const _BackupMetadataView({
     required this.onChanged,
@@ -245,6 +250,7 @@ class _BackupMetadataView extends StatefulWidget {
     required this.destinations,
     required this.onClose,
     required this.startInRestore,
+    this.onRestoreCompleted,
   });
 
   @override
@@ -279,5 +285,6 @@ class _BackupMetadataViewState extends State<_BackupMetadataView> {
     destinations: widget.destinations,
     onClose: widget.onClose,
     startInRestore: widget.startInRestore,
+    onRestoreCompleted: widget.onRestoreCompleted,
   );
 }
