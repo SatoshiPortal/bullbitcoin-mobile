@@ -35,6 +35,8 @@ import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
+import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart'
+    show VaultProviderSelector;
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -310,6 +312,85 @@ void main() {
       await tester.runAsync(presentation.close);
     });
   }
+
+  testWidgets('file save can finish after its selection route is removed', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final drive = _Drive();
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(drive.connect, (_) async => null),
+    );
+    final presentation = VaultFlowPresentation(
+      cubit,
+      const Ok(BitcoinNetwork.testnet),
+      null,
+    );
+    addTearDown(presentation.close);
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigator,
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: RecoverBullFeature.localizationsDelegates,
+        supportedLocales: RecoverBullLocalizations.supportedLocales,
+        home: const SizedBox.shrink(),
+      ),
+    );
+    final password = SealingPassword('test password');
+    var passwordReads = 0;
+    final route = MaterialPageRoute<void>(
+      builder: (_) => RecoverBullFlowHost(
+        flow: RecoverBullFlow.secureVault,
+        presentation: presentation,
+        page: _ProviderSelectionProbe(
+          password: password,
+          onRead: () => passwordReads++,
+        ),
+        copiedMessage: 'Copied',
+        onTestVault: () {},
+        onFinished: () {},
+      ),
+    );
+    final navigation = navigator.currentState;
+    if (navigation == null) fail('Expected a navigator');
+    unawaited(navigation.push(route));
+    await tester.pumpAndSettle();
+    expect(find.byType(_ProviderSelectionProbe), findsOneWidget);
+    final select = tester
+        .widget<VaultProviderSelector>(find.byType(VaultProviderSelector))
+        .onProviderSelected;
+    if (select is! Future<void> Function(VaultProvider)) {
+      fail('Expected an asynchronous save callback');
+    }
+    late Future<void> saveFinished;
+    await tester.runAsync(() async {
+      saveFinished = select(VaultProvider.customLocation);
+      await files.started.future;
+    });
+    navigation.removeRoute(route);
+    await tester.pumpAndSettle();
+    expect(find.byType(_ProviderSelectionProbe), findsNothing);
+    expect(password.value, isNull);
+    final readsAtDisposal = passwordReads;
+
+    await tester.runAsync(() async {
+      final completed = expectLater(saveFinished, completes);
+      files.pending.complete(const Ok(true));
+      await completed;
+    });
+    await tester.pump();
+    expect(cubit.state.completion, isNotNull);
+    expect(
+      passwordReads,
+      readsAtDisposal,
+      reason: 'Do not read the disposed widget',
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   Future<Result<VaultCompletion, RecoverBullFailure>> save() => create.execute(
     settings: settings,
@@ -701,6 +782,21 @@ final class _Wallets implements RecoverBullWalletPort {
   ) async {
     restores++;
     return Ok(requested);
+  }
+}
+
+final class _ProviderSelectionProbe extends VaultProviderSelectionView {
+  final VoidCallback onRead;
+
+  const _ProviderSelectionProbe({
+    required super.password,
+    required this.onRead,
+  });
+
+  @override
+  SealingPassword? get password {
+    onRead();
+    return super.password;
   }
 }
 
