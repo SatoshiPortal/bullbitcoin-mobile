@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 /// The journal key of the tests: a fixed raw SQLCipher key.
 Future<String?> testJournalKey() async => "x'${'ab' * 32}'";
@@ -68,8 +69,14 @@ final class FakeBackupSecrets implements BackupSecretsPort {
   void lock() => live.current = false;
 
   @override
-  Future<Result<BackupSessionRef, BackupMetadataFailure>> session() async =>
-      live.current ? Ok(live) : const Err(BackupMetadataNotReadyFailure());
+  Future<Result<BackupSessionRef, BackupMetadataFailure>> session({
+    BackupSession? expected,
+  }) async {
+    if (expected != null) {
+      return const Err(BackupMetadataScopeChangedFailure());
+    }
+    return live.current ? Ok(live) : const Err(BackupMetadataNotReadyFailure());
+  }
 
   @override
   Future<Result<BackupDerivation, BackupMetadataFailure>> reserveMetadataPath(
