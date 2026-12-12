@@ -29,12 +29,12 @@ void main() {
     await tester.tap(find.byTooltip('Currency: Bitcoin'));
     await tester.pumpAndSettle();
     final sheet = tester.widget<BottomSheet>(find.byType(BottomSheet));
-    expect(sheet.backgroundColor, testBullTheme.background);
+    expect(sheet.backgroundColor, testBullTheme.sheetBackground);
     expect((sheet.shape as RoundedRectangleBorder?)?.side, BorderSide.none);
     final barrier = tester
         .widgetList<ModalBarrier>(find.byType(ModalBarrier))
         .where((barrier) => barrier.color != null)
         .last;
-    expect(barrier.color, testBullTheme.scrim.withValues(alpha: 0.45));
+    expect(barrier.color, testBullTheme.sheetScrim);
   });
 }

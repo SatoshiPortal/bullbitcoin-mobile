@@ -9,6 +9,15 @@ import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('the standard action uses the Field Manual height', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithTheme(BullButton.primary(label: 'Continue', onPressed: () {})),
+    );
+    expect(tester.getSize(find.byType(InkWell)).height, 54);
+  });
+
   testWidgets('compact action works in AlertDialog intrinsic layout', (
     tester,
   ) async {
@@ -185,8 +194,17 @@ void main() {
               as BoxDecoration;
       expect(decoration('Confirm').color, colors.primary);
       expect(decoration('Confirm').border, isNull);
-      expect(decoration('Cancel').color, colors.cardBackground);
-      expect(decoration('Cancel').border, Border.all(color: colors.outline));
+      expect(decoration('Cancel').color, colors.transparent);
+      expect(
+        decoration('Cancel').border,
+        Border.all(color: colors.text, width: 1.5),
+      );
+      for (final label in ['Confirm', 'Cancel']) {
+        expect(
+          decoration(label).borderRadius,
+          BorderRadius.circular(BullShapes.standard.button),
+        );
+      }
       for (final (label, foreground) in [
         ('Confirm', colors.onPrimary),
         ('Cancel', colors.text),
@@ -225,6 +243,19 @@ void main() {
       final node = nodes.evaluate().single;
       expect(node.flagsCollection.isEnabled, Tristate.isFalse);
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      final scope = find.byType(BullButton);
+      final container = tester.widget<Container>(
+        find.descendant(of: scope, matching: find.byType(Container)).first,
+      );
+      expect((container.decoration as BoxDecoration).color, colors.surface);
+      expect(
+        tester.widget<BullText>(find.byType(BullText)).color,
+        colors.textMuted,
+      );
+      expect(
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+        1,
+      );
       expect(tester.widget<InkWell>(find.byType(InkWell)).onTap, isNull);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);

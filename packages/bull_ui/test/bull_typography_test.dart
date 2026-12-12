@@ -44,7 +44,7 @@ void main() {
         24,
         FontWeight.w500,
       );
-      expectRole(t.body, BullTypography.fontFamily, 16, 24, FontWeight.w400);
+      expectRole(t.body, BullTypography.fontFamily, 15, 21, FontWeight.w400);
       expectRole(t.label, BullTypography.fontFamily, 14, 20, FontWeight.w500);
       expectRole(t.caption, BullTypography.fontFamily, 12, 16, FontWeight.w400);
       expect(t.display.fontFamilyFallback, [BullTypography.fontFamily]);
@@ -144,12 +144,12 @@ void main() {
     final b = a.copyWith(body: a.body.copyWith(fontSize: 20));
 
     test('interpolates every role', () {
-      expect(a.lerp(b, 0.5).body.fontSize, 18);
+      expect(a.lerp(b, 0.5).body.fontSize, 17.5);
       expect(a.lerp(b, 0.5).caption.fontSize, a.caption.fontSize);
     });
 
     test('returns the endpoints at 0 and 1', () {
-      expect(a.lerp(b, 0).body.fontSize, 16);
+      expect(a.lerp(b, 0).body.fontSize, 15);
       expect(a.lerp(b, 1).body.fontSize, 20);
     });
 

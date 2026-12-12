@@ -34,11 +34,11 @@ void main() {
   TextField findTextField(WidgetTester tester) =>
       tester.widget<TextField>(find.byType(TextField));
 
-  testWidgets('default entered values use body at 16/24', (tester) async {
+  testWidgets('default entered values use body at 15/21', (tester) async {
     await pumpInput(tester);
     final style = findTextField(tester).style;
-    expect(style?.fontSize, 16);
-    expect(style?.height, 24 / 16);
+    expect(style?.fontSize, 15);
+    expect(style?.height, 21 / 15);
     expect(style?.fontWeight, FontWeight.w400);
     expect(style?.color, testBullTheme.onSurface);
   });
