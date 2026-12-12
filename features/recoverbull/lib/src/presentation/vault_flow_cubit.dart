@@ -15,9 +15,12 @@ import 'package:secrets/secrets.dart' show VaultKey;
 
 import '../domain/entities/backup_settings.dart';
 import '../domain/entities/drive_file_metadata.dart';
+import '../domain/entities/drive_vault_read_receipt.dart';
 import '../domain/entities/encrypted_vault.dart';
 import '../domain/entities/vault_completion.dart';
+import '../domain/entities/vault_context.dart';
 import '../domain/entities/vault_provider.dart';
+import '../domain/entities/vault_recovery.dart';
 import '../domain/recoverbull_failure.dart';
 import '../domain/usecases/complete_vault_usecase.dart';
 import '../domain/usecases/back_up_drive_vault_data_usecase.dart';
@@ -28,6 +31,7 @@ import '../domain/usecases/read_drive_vault_usecase.dart';
 import '../domain/usecases/delete_drive_vault_usecase.dart';
 import '../domain/usecases/export_drive_vault_usecase.dart';
 import '../domain/usecases/manage_vault_session_usecase.dart';
+import '../domain/usecases/restore_drive_vault_data_usecase.dart';
 
 enum KeyServerStatus { unknown, connecting, online, offline }
 
@@ -50,6 +54,9 @@ final class VaultFlowState {
   final DriveVaultDataOffer? driveOffer;
   final bool backUpDriveData;
   final DriveVaultDataBackup? driveBackup;
+  final StorageAccount? readDriveAccount;
+  final bool restoreDriveData;
+  final DriveVaultDataRestore? driveRestore;
 
   const VaultFlowState({
     this.busy = false,
@@ -66,6 +73,9 @@ final class VaultFlowState {
     this.driveOffer,
     this.backUpDriveData = false,
     this.driveBackup,
+    this.readDriveAccount,
+    this.restoreDriveData = true,
+    this.driveRestore,
   });
 }
 
@@ -84,6 +94,8 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   final ManageVaultSessionUsecase? _session;
   final CompleteVaultUsecase _complete;
   final BackUpDriveVaultDataUsecase? _driveDataBackup;
+  final RestoreDriveVaultDataUsecase? _driveDataRestore;
+  bool _driveRestoreStarted = false;
   final RecoverBullFailure unavailable;
   StreamSubscription<TorConnectionState>? _torSubscription;
   final bool Function() _snowflakeAvailable;
@@ -104,6 +116,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     Stream<TorConnectionState>? tor,
     bool Function()? snowflakeAvailable,
     this._driveDataBackup,
+    this._driveDataRestore,
   }) : _snowflakeAvailable = snowflakeAvailable ?? (() => false),
        super(VaultFlowState(vault: vault)) {
     _torSubscription = tor?.listen((value) {
@@ -132,6 +145,8 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     DriveVaultDataOffer? Function()? driveOffer,
     bool? backUpDriveData,
     DriveVaultDataBackup? driveBackup,
+    bool? restoreDriveData,
+    DriveVaultDataRestore? Function()? driveRestore,
   }) => VaultFlowState(
     busy: state.busy,
     keyServer: keyServer ?? state.keyServer,
@@ -150,6 +165,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     driveOffer: driveOffer == null ? state.driveOffer : driveOffer(),
     backUpDriveData: backUpDriveData ?? state.backUpDriveData,
     driveBackup: driveBackup ?? state.driveBackup,
+    readDriveAccount: state.readDriveAccount,
+    restoreDriveData: restoreDriveData ?? state.restoreDriveData,
+    driveRestore: driveRestore == null ? state.driveRestore : driveRestore(),
   );
 
   void _publish({
@@ -159,6 +177,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     List<DriveFileMetadata>? files,
     VaultCompletion? completion,
     RecoverBullFailure? failure,
+    StorageAccount? Function()? selectDriveAccount,
   }) {
     if (_closing || isClosed) return;
     emit(
@@ -177,6 +196,13 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         driveOffer: state.driveOffer,
         backUpDriveData: state.backUpDriveData,
         driveBackup: state.driveBackup,
+        readDriveAccount: selectDriveAccount == null
+            ? state.readDriveAccount
+            : selectDriveAccount(),
+        restoreDriveData: selectDriveAccount == null
+            ? state.restoreDriveData
+            : true,
+        driveRestore: selectDriveAccount == null ? state.driveRestore : null,
       ),
     );
   }
@@ -207,7 +233,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
 
   Future<void> pick() async {
     final value = await _run(_files.pick.execute);
-    if (value != null) _publish(vault: value);
+    if (value != null) adoptSelectedVault(value);
   }
 
   Future<void> list() async {
@@ -217,7 +243,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
 
   Future<void> select(DriveFileMetadata file) async {
     final value = await _run(() => _files.select.execute(file));
-    if (value != null) _publish(vault: value);
+    if (value != null) {
+      adoptSelectedVault(value.vault, driveAccount: value.account);
+    }
   }
 
   /// Runs an opening operation without publishing its result as the selection.
@@ -238,14 +266,22 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   Future<Result<List<DriveFileMetadata>, RecoverBullFailure>?>
   openDriveList() => _openVaultOperation(_files.list.execute);
 
-  Future<Result<EncryptedVault, RecoverBullFailure>?> openDriveVault(
+  Future<Result<DriveVaultReadReceipt, RecoverBullFailure>?> openDriveVault(
     DriveFileMetadata file,
   ) => _openVaultOperation(() => _files.select.execute(file));
 
   /// Adopts only the vault accepted by the active selection machine.
-  bool adoptSelectedVault(EncryptedVault vault) {
+  bool adoptSelectedVault(
+    EncryptedVault vault, {
+    StorageAccount? driveAccount,
+  }) {
     if (state.busy || _closing || isClosed) return false;
-    _publish(vault: vault, files: state.files);
+    _driveRestoreStarted = false;
+    _publish(
+      vault: vault,
+      files: state.files,
+      selectDriveAccount: () => driveAccount,
+    );
     return true;
   }
 
@@ -411,7 +447,68 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         await _complete.retryWallets(completion),
       ),
     );
-    if (value != null) _publish(vault: value.vault, completion: value);
+    if (value != null) _recovered(value);
+  }
+
+  bool get offersDriveRestore =>
+      _driveDataRestore != null && state.readDriveAccount != null;
+
+  void setRestoreDriveData(bool enabled) {
+    if (_closing ||
+        isClosed ||
+        state.busy ||
+        _driveRestoreStarted ||
+        !offersDriveRestore) {
+      return;
+    }
+    emit(_copy(restoreDriveData: enabled));
+  }
+
+  void _recovered(VaultCompletion completion) {
+    final account = identical(state.vault, completion.vault)
+        ? state.readDriveAccount
+        : null;
+    _publish(vault: completion.vault, completion: completion);
+    final restore = _driveDataRestore;
+    final recovery = completion.recovery;
+    if (_closing ||
+        isClosed ||
+        !state.restoreDriveData ||
+        _driveRestoreStarted ||
+        account == null ||
+        restore == null ||
+        recovery is! VaultRecovered) {
+      return;
+    }
+    _driveRestoreStarted = true;
+    final verified = completion.verifiedContext;
+    if (verified == null || !verified.matches(recovery.context)) {
+      emit(
+        _copy(
+          driveRestore: () =>
+              (status: DriveVaultDataRestoreStatus.skipped, counts: null),
+        ),
+      );
+      return;
+    }
+    emit(
+      _copy(
+        driveRestore: () =>
+            (status: DriveVaultDataRestoreStatus.pending, counts: null),
+      ),
+    );
+    unawaited(_restoreDriveData(restore, account, verified, completion.vault));
+  }
+
+  Future<void> _restoreDriveData(
+    RestoreDriveVaultDataUsecase restore,
+    StorageAccount account,
+    VaultContext verified,
+    EncryptedVault vault,
+  ) async {
+    final result = await restore.execute(account, verified);
+    if (_closing || isClosed || !identical(state.vault, vault)) return;
+    emit(_copy(driveRestore: () => result));
   }
 
   /// Forgets a backup whose save did not complete, so the user can start over.
@@ -434,7 +531,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
           ) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
-    if (value != null) _publish(completion: value);
+    if (value != null) _recovered(value);
   }
 
   Future<void> manual(
@@ -457,7 +554,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         capturedSettings: capturedSettings,
       ),
     );
-    if (value != null) _publish(completion: value);
+    if (value != null) _recovered(value);
   }
 
   Future<({VaultKey key, BackupSettings settings})?> verificationKey(

@@ -215,5 +215,18 @@
   "recoverbullDriveBackupRetryDetail": "Nakala ya kwanza bado haijahifadhiwa. BULL itajaribu tena wakati programu itafunguliwa au data yako itabadilika. Chumba chako kiko salama.",
   "recoverbullDriveBackupNotOn": "Hifadhi rudufu ya data haijawashwa kwa akaunti hii",
   "recoverbullDriveBackupUnknown": "Hali ya kuhifadhi data haijulikani",
-  "recoverbullDriveBackupTurnOn": "Washa"
+  "recoverbullDriveBackupTurnOn": "Washa",
+  "recoverbullDriveRestoreSwitch": "Pia rejesha data yangu",
+  "recoverbullDriveRestoreSwitchDetail": "Nakala ya hivi punde ya data katika Google Drive hii",
+  "recoverbullDriveRestorePending": "Inarejesha data kutoka Google Drive...",
+  "recoverbullDriveRestoreDone": "Data imerejeshwa",
+  "recoverbullDriveRestoreAbsent": "Hakuna chelezo ya data iliyopatikana",
+  "recoverbullDriveRestoreAbsentDetail": "Hakukuwa na hifadhi ya data katika Google Drive hii. Mkoba wako na fedha zimerejeshwa kikamilifu.",
+  "recoverbullDriveRestorePartial": "Baadhi ya data haikuweza kurejeshwa bado",
+  "recoverbullDriveRestorePartialDetail": "Rejesha tena kutoka kwa Hifadhi rudufu ya Data mara tu akaunti zako zitakapomaliza kusawazisha.",
+  "recoverbullDriveRestoreFailed": "Data haijarejeshwa",
+  "recoverbullDriveRestoreAction": "Rejesha kutoka kwa chelezo ya data",
+  "recoverbullDriveRestoreSkipped": "Fungua Hifadhi rudufu ya Data na uchague Rejesha ili kutafuta nakala inayolingana.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{Lebo {labels}} other{Lebo {labels}}} na {walletNames, plural, one{{walletNames} jina la pochi} other{{walletNames} majina ya pochi}}, kutoka nakala mpya zaidi katika Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "Pochi yako imerejeshwa kutoka kwenye hifadhi yako iliyosimbwa."
 }

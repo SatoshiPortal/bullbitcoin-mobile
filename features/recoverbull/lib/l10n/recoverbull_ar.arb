@@ -638,5 +638,18 @@
   "recoverbullDriveBackupRetryDetail": "لم يتم حفظ النسخة الأولى بعد. يحاول BULL مرة أخرى في المرة التالية التي يفتح فيها التطبيق أو تتغير بياناتك. قبو الخاص بك آمن.",
   "recoverbullDriveBackupNotOn": "النسخ الاحتياطي للبيانات غير قيد التشغيل لهذا الحساب",
   "recoverbullDriveBackupUnknown": "حالة النسخ الاحتياطي للبيانات غير معروفة",
-  "recoverbullDriveBackupTurnOn": "تشغيل"
+  "recoverbullDriveBackupTurnOn": "تشغيل",
+  "recoverbullDriveRestoreSwitch": "استعادة البيانات الخاصة بي أيضا",
+  "recoverbullDriveRestoreSwitchDetail": "أحدث نسخة احتياطية للبيانات في Google Drive",
+  "recoverbullDriveRestorePending": "جارٍ استعادة البيانات من Google Drive...",
+  "recoverbullDriveRestoreDone": "تمت استعادة البيانات",
+  "recoverbullDriveRestoreAbsent": "لم يتم العثور على نسخة احتياطية للبيانات",
+  "recoverbullDriveRestoreAbsentDetail": "لم يكن هناك نسخة احتياطية للبيانات في Google Drive. تمت استعادة محفظتك وأموالك بالكامل.",
+  "recoverbullDriveRestorePartial": "لا يمكن استعادة بعض البيانات بعد",
+  "recoverbullDriveRestorePartialDetail": "قم بالاستعادة مرة أخرى من النسخة الاحتياطية للبيانات بمجرد انتهاء مزامنة حساباتك.",
+  "recoverbullDriveRestoreFailed": "لم تتم استعادة البيانات",
+  "recoverbullDriveRestoreAction": "استعادة من النسخة الاحتياطية للبيانات",
+  "recoverbullDriveRestoreSkipped": "افتح النسخة الاحتياطية للبيانات واختر استعادة للبحث عن نسخة مطابقة.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} تسمية} other{{labels} علامة}} و{walletNames, plural, one{{walletNames} اسم المحفظة} other{{walletNames} اسم المحفظة}}، من أحدث نسخة في Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "تمت استعادة محفظتك من خزنتك المشفّرة."
 }
