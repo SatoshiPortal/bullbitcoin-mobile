@@ -651,5 +651,6 @@
   "recoverbullDriveRestoreAction": "بازیابی از پشتیبان گیری اطلاعات",
   "recoverbullDriveRestoreSkipped": "پشتیبان‌گیری داده‌ها را باز کنید و Restore را انتخاب کنید تا به دنبال یک کپی منطبق بگردید.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} برچسب} other{{labels} برچسب}} و {walletNames, plural, one{{walletNames} نام کیف پول} other{{walletNames} نام کیف پول}}، از آخرین نسخه در Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "کیف پول شما از خزانهٔ رمزگذاری‌شدهٔ شما بازیابی شد."
+  "recoverbullDriveRestoreWalletDetail": "کیف پول شما از خزانهٔ رمزگذاری‌شدهٔ شما بازیابی شد.",
+  "recoverbullDriveBackupChangeNotApplied": "تغییر پشتیبان‌گیری از داده‌ها اعمال نشد"
 }

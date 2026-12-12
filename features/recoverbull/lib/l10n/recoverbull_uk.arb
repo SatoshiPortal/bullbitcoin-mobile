@@ -333,5 +333,6 @@
   "recoverbullDriveRestoreAction": "Відновити з резервної копії даних",
   "recoverbullDriveRestoreSkipped": "Відкрийте Резервне копіювання даних і виберіть Відновити, щоб знайти відповідну копію.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} етикетка} other{{labels} етикетки}} і {walletNames, plural, one{{walletNames} назва гаманця} other{{walletNames} назви гаманців}}, з останньої копії в Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Твій гаманець відновлено із зашифрованого сховища."
+  "recoverbullDriveRestoreWalletDetail": "Твій гаманець відновлено із зашифрованого сховища.",
+  "recoverbullDriveBackupChangeNotApplied": "Зміну резервного копіювання даних не застосовано"
 }

@@ -651,5 +651,6 @@
   "recoverbullDriveRestoreAction": "กู้คืนจากการสำรองข้อมูล",
   "recoverbullDriveRestoreSkipped": "เปิดการสำรองข้อมูลและเลือกคืนค่าเพื่อค้นหาสำเนาที่ตรงกัน",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน Google Drive",
-  "recoverbullDriveRestoreWalletDetail": "กู้คืนกระเป๋าเงินจากห้องนิรภัยที่เข้ารหัสแล้ว"
+  "recoverbullDriveRestoreWalletDetail": "กู้คืนกระเป๋าเงินจากห้องนิรภัยที่เข้ารหัสแล้ว",
+  "recoverbullDriveBackupChangeNotApplied": "ไม่ได้ใช้การเปลี่ยนแปลงการสำรองข้อมูล"
 }
