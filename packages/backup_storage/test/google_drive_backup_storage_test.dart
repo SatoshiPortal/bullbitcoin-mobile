@@ -6,7 +6,6 @@ import 'package:backup_storage/backup_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_drive/testing.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:primitives/primitives.dart';
 
@@ -116,11 +115,19 @@ void main() {
         final session = await authorize();
         final pending = Completer<http.StreamedResponse>();
         client.pending = pending.future;
-        if (!duringRead) google.account = _Account('second@example.invalid');
+        if (!duringRead) {
+          google.account = _Account(
+            'second@example.invalid',
+            google.authorization,
+          );
+        }
         final operation = session.list(mimeType: 'application/json');
         if (duringRead) {
           await Future<void>.delayed(Duration.zero);
-          google.account = _Account('second@example.invalid');
+          google.account = _Account(
+            'second@example.invalid',
+            google.authorization,
+          );
           pending.complete(_json({'files': []}));
         }
         final result = await operation;
@@ -143,7 +150,7 @@ void main() {
       client.pending = pending.future;
       final operation = session.list(mimeType: 'application/json');
       await Future<void>.delayed(Duration.zero);
-      google.account = _Account('second@example.invalid');
+      google.account = _Account('second@example.invalid', google.authorization);
       pending.completeError(http.ClientException('closed'));
       final result = await operation;
       expect(
@@ -173,8 +180,14 @@ void main() {
               .then((result) => result.map((_) => null));
         }
         await Future<void>.delayed(Duration.zero);
-        google.account = _Account('second@example.invalid');
-        google.account = _Account('first@example.invalid');
+        google.account = _Account(
+          'second@example.invalid',
+          google.authorization,
+        );
+        google.account = _Account(
+          'first@example.invalid',
+          google.authorization,
+        );
         pending.complete(
           creating
               ? _json(_metadata('file'))
@@ -288,7 +301,7 @@ void main() {
     'disconnect cannot queue behind another storage instance signing in',
     () async {
       final session = await authorize();
-      final pending = Completer<GoogleSignInAccount?>();
+      final pending = Completer<GoogleSignInAccount>();
       google.pendingSignIn = pending.future;
       final other = GoogleDriveBackupStorage(
         open: () => openGoogleDriveForTesting(
@@ -298,7 +311,10 @@ void main() {
       );
       final switching = other.authorize(interactive: true);
       final revoked = await session.disconnect();
-      final replacement = _Account('second@example.invalid');
+      final replacement = _Account(
+        'second@example.invalid',
+        google.authorization,
+      );
       google.account = replacement;
       pending.complete(replacement);
       final replacementResult = await switching;
@@ -373,7 +389,7 @@ void main() {
     );
     final operation = storage.authorize(interactive: false);
     await Future<void>.delayed(Duration.zero);
-    google.account = _Account('second@example.invalid');
+    google.account = _Account('second@example.invalid', google.authorization);
     pending.complete(client);
     final result = await operation;
     expect(
@@ -421,20 +437,17 @@ void main() {
 
     expect(client.closes, 1);
     expect(google.disconnects, 0);
-    expect(google.currentUser, isNotNull);
+    expect(google.account, isNotNull);
   });
 
   test('noninteractive tokens never permit recovery UI', () async {
-    final previous = GoogleSignInPlatform.instance;
-    final tokens = _Tokens();
-    GoogleSignInPlatform.instance = tokens;
-    addTearDown(() => GoogleSignInPlatform.instance = previous);
     storage = GoogleDriveBackupStorage(
       open: () => openGoogleDriveForTesting(googleSignIn: google),
     );
     final result = await storage.authorize(interactive: false);
     expect(result, isA<Err<StorageSession, BackupStorageFailure>>());
-    expect(tokens.recoveryRequests, [false]);
+    expect(google.authorization.silentRequests, 1);
+    expect(google.authorization.interactiveRequests, 0);
     expect(google.signIns, 0);
   });
 }
@@ -531,53 +544,106 @@ final class _Client extends http.BaseClient {
 final class _Account extends Fake implements GoogleSignInAccount {
   @override
   final String email;
-  _Account(this.email);
+  @override
+  final GoogleSignInAuthorizationClient authorizationClient;
+
+  _Account(this.email, this.authorizationClient);
+}
+
+final class _AuthorizationClient extends Fake
+    implements GoogleSignInAuthorizationClient {
+  int silentRequests = 0;
+  int interactiveRequests = 0;
+
+  @override
+  Future<GoogleSignInClientAuthorization?> authorizationForScopes(
+    List<String> scopes,
+  ) async {
+    silentRequests++;
+    return null;
+  }
+
+  @override
+  Future<GoogleSignInClientAuthorization> authorizeScopes(
+    List<String> scopes,
+  ) async {
+    interactiveRequests++;
+    return const GoogleSignInClientAuthorization(
+      accessToken: 'synthetic-interactive-token',
+    );
+  }
 }
 
 final class _Google extends Fake implements GoogleSignIn {
-  GoogleSignInAccount? _account = _Account('first@example.invalid');
-  final events = StreamController<GoogleSignInAccount?>.broadcast(sync: true);
+  final authorization = _AuthorizationClient();
+  GoogleSignInAccount? _account;
+  final events = StreamController<GoogleSignInAuthenticationEvent>.broadcast(
+    sync: true,
+  );
   int disconnects = 0;
   int signIns = 0;
-  Future<GoogleSignInAccount?>? pendingSignIn;
+  Future<GoogleSignInAccount>? pendingSignIn;
+
+  _Google() {
+    _account = _Account('first@example.invalid', authorization);
+  }
+
+  GoogleSignInAccount? get account => _account;
   set account(GoogleSignInAccount? value) {
     _account = value;
-    events.add(value);
+    events.add(
+      value == null
+          ? GoogleSignInAuthenticationEventSignOut()
+          : GoogleSignInAuthenticationEventSignIn(user: value),
+    );
   }
 
   @override
-  GoogleSignInAccount? get currentUser => _account;
+  GoogleSignInAuthorizationClient get authorizationClient => authorization;
+
   @override
-  Stream<GoogleSignInAccount?> get onCurrentUserChanged => events.stream;
+  Stream<GoogleSignInAuthenticationEvent> get authenticationEvents =>
+      events.stream;
+
   @override
-  Future<GoogleSignInAccount?> signIn() async {
+  Future<void> initialize({
+    String? clientId,
+    String? serverClientId,
+    String? nonce,
+    String? hostedDomain,
+  }) async {}
+
+  @override
+  Future<GoogleSignInAccount> authenticate({
+    List<String> scopeHint = const <String>[],
+  }) async {
     signIns++;
     final pending = pendingSignIn;
     if (pending != null) return pending;
-    return _account;
+    final value = _account;
+    if (value == null) {
+      throw const GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+      );
+    }
+    events.add(GoogleSignInAuthenticationEventSignIn(user: value));
+    return value;
   }
 
   @override
-  Future<GoogleSignInAccount?> signInSilently({
-    bool suppressErrors = true,
-    bool reAuthenticate = false,
-  }) async => _account;
+  Future<GoogleSignInAccount?>? attemptLightweightAuthentication({
+    bool reportAllExceptions = false,
+  }) async {
+    final value = _account;
+    if (value != null) {
+      events.add(GoogleSignInAuthenticationEventSignIn(user: value));
+    }
+    return value;
+  }
+
   @override
-  Future<GoogleSignInAccount?> disconnect() async {
+  Future<void> disconnect() async {
     disconnects++;
     account = null;
-    return null;
-  }
-}
-
-final class _Tokens extends GoogleSignInPlatform {
-  final recoveryRequests = <bool?>[];
-  @override
-  Future<GoogleSignInTokenData> getTokens({
-    required String email,
-    bool? shouldRecoverAuth,
-  }) async {
-    recoveryRequests.add(shouldRecoverAuth);
-    return GoogleSignInTokenData();
   }
 }
