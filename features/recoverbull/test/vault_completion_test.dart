@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/data/attempt_monitoring_repository_impl.dart';
@@ -15,6 +17,7 @@ import 'package:bull_recoverbull/src/domain/repositories/key_server_session_repo
 import 'package:file_system/file_system.dart';
 import 'package:bull_recoverbull/src/data/mappers/encrypted_vault_mapper.dart';
 import 'package:bull_recoverbull/src/domain/usecases/complete_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/back_up_drive_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/create_and_store_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/create_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/delete_drive_vault_usecase.dart';
@@ -103,6 +106,180 @@ void main() {
     );
   });
   tearDown(() => database.close());
+
+  VaultFlowCubit setupDrive(_Drive drive, BackUpDriveVaultDataUsecase data) =>
+      VaultFlowCubit(
+        ManageBackupSettingsUsecase(metadata, const VaultStorageFailure()),
+        (
+          pick: PickVaultUsecase(files),
+          list: ListDriveVaultsUsecase(drive),
+          select: ReadDriveVaultUsecase(drive),
+          delete: DeleteDriveVaultUsecase(drive),
+          export: ExportDriveVaultUsecase(files, drive),
+        ),
+        ManageVaultSessionUsecase(
+          metadata,
+          OpenKeyServerUsecase(metadata, _Sessions(server)),
+          FetchVaultKeyUsecase(monitoring),
+          CreateAndStoreVaultUsecase(
+            CreateVaultUsecase(vaults, wallets),
+            SaveVaultUsecase(files, drive),
+            metadata,
+            monitoring,
+            FetchVaultKeyUsecase(monitoring),
+          ),
+          complete,
+        ),
+        complete,
+        unavailable: const VaultStorageFailure(),
+        driveDataBackup: data,
+      );
+
+  for (final failVault in [true, false]) {
+    test(
+      'no data backup when ${failVault ? 'vault storage fails' : 'the switch is off'}',
+      () async {
+        final drive = _Drive()..failStore = failVault;
+        var calls = 0;
+        final cubit = setupDrive(
+          drive,
+          BackUpDriveVaultDataUsecase(
+            drive.connect,
+            (_) async => (
+              state: DriveBackupState.off,
+              save: (_) async {
+                calls++;
+                return DriveVaultDataBackup.verified;
+              },
+            ),
+          ),
+        );
+        addTearDown(cubit.close);
+        expect(await cubit.prepareDriveSave(), isTrue);
+        expect(cubit.state.backUpDriveData, isTrue);
+        if (!failVault) cubit.setBackUpDriveData(false);
+        await cubit.create(VaultProvider.googleDrive, 'example');
+        expect(cubit.state.completion, failVault ? isNull : isNotNull);
+        expect(cubit.state.driveBackup, isNull);
+        expect(calls, 0);
+      },
+    );
+  }
+
+  const outcomes = {
+    DriveVaultDataBackup.verified: 'Data backup is on',
+    DriveVaultDataBackup.willRetry: 'Data backup will retry',
+    DriveVaultDataBackup.notConfigured:
+        'Data backup is not on for this account',
+    DriveVaultDataBackup.unknown: 'Data backup status unknown',
+  };
+  for (final entry in outcomes.entries) {
+    testWidgets('shows ${entry.key.name} without holding the vault success', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      final drive = _Drive();
+      late Completer<DriveVaultDataBackup> answer;
+      final accounts = <StorageAccount>[];
+      var dataOpened = 0;
+      final elsewhere = entry.key == DriveVaultDataBackup.unknown;
+      final cubit = setupDrive(
+        drive,
+        BackUpDriveVaultDataUsecase(
+          drive.connect,
+          (_) async => (
+            state: elsewhere
+                ? DriveBackupState.elsewhere
+                : DriveBackupState.sameAccount,
+            save: (account) {
+              accounts.add(account);
+              answer = Completer<DriveVaultDataBackup>();
+              return answer.future;
+            },
+          ),
+        ),
+      );
+      final presentation = VaultFlowPresentation(
+        cubit,
+        const Ok(BitcoinNetwork.testnet),
+        null,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates: RecoverBullFeature.localizationsDelegates,
+          supportedLocales: RecoverBullLocalizations.supportedLocales,
+          home: RecoverBullFlowHost(
+            flow: RecoverBullFlow.secureVault,
+            presentation: presentation,
+            page: VaultProviderSelectionView(
+              password: SealingPassword('example'),
+            ),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+            onOpenDataBackup: () => dataOpened++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final toggle = find.descendant(
+        of: find.byType(BullSwitch),
+        matching: find.bySemanticsLabel('Also back up my data'),
+      );
+      expect(toggle, findsNothing, reason: 'no choice for a local-file save');
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+      expect(toggle, findsOneWidget);
+      expect(
+        tester.getSemantics(toggle).flagsCollection.isToggled.toBoolOrNull(),
+        !elsewhere,
+      );
+      expect(
+        find.text('Data backup already saves elsewhere'),
+        elsewhere ? findsOneWidget : findsNothing,
+      );
+      if (elsewhere) {
+        await tester.tap(toggle);
+        await tester.pump();
+      }
+      drive.written = const StorageAccount(id: 'written');
+      await tester.runAsync(() async {
+        final completed = cubit.stream.firstWhere(
+          (state) => state.driveBackup == DriveVaultDataBackup.pending,
+        );
+        await tester.tap(find.text('Continue'));
+        await completed;
+      });
+      expect(cubit.state.completion, isNotNull);
+      expect(accounts, [
+        drive.written,
+      ], reason: 'the write receipt, not the offer account');
+      await _pumpUntilFound(tester, find.text('Test Recovery'));
+      expect(find.text('Saving the first data backup…'), findsOneWidget);
+      await tester.runAsync(() async {
+        final presented = cubit.stream.firstWhere(
+          (state) => state.driveBackup == entry.key,
+        );
+        answer.complete(entry.key);
+        await presented;
+      });
+      await tester.pumpAndSettle();
+      expect(find.text(entry.value), findsOneWidget);
+      expect(find.text('Test Recovery'), findsOneWidget);
+      if (entry.key == DriveVaultDataBackup.notConfigured || elsewhere) {
+        await tester.ensureVisible(find.text('Turn on'));
+        await tester.tap(find.text('Turn on'));
+        expect(dataOpened, 1);
+      }
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(presentation.close);
+    });
+  }
 
   Future<Result<VaultCompletion, RecoverBullFailure>> save() => create.execute(
     settings: settings,
@@ -515,7 +692,24 @@ final class _Files extends Fake implements FileSystem {
   }
 }
 
-final class _Drive extends Fake implements GoogleDriveRepository {}
+final class _Drive extends Fake implements GoogleDriveRepository {
+  static const connected = StorageAccount(id: 'presented');
+  StorageAccount written = connected;
+  bool failStore = false;
+
+  @override
+  Future<Result<StorageAccount, RecoverBullFailure>> connect() async =>
+      const Ok(connected);
+
+  @override
+  Future<Result<StorageAccount, RecoverBullFailure>> store(
+    EncryptedVault vault, {
+    StorageAccount? expectedAccount,
+  }) async {
+    expect(expectedAccount?.id, connected.id);
+    return failStore ? const Err(RecoverBullUnexpectedFailure()) : Ok(written);
+  }
+}
 
 final class _Server extends Fake implements KeyServerRepository {
   final started = Completer<void>();

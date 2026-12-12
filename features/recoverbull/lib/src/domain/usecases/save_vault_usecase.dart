@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:file_system/file_system.dart';
 import 'package:primitives/primitives.dart';
 
@@ -15,10 +16,11 @@ final class SaveVaultUsecase {
 
   const SaveVaultUsecase(this._files, this._drive);
 
-  Future<Result<void, RecoverBullFailure>> execute(
+  Future<Result<StorageAccount?, RecoverBullFailure>> execute(
     EncryptedVault vault,
-    VaultProvider provider,
-  ) async {
+    VaultProvider provider, {
+    StorageAccount? preparedAccount,
+  }) async {
     if (provider != VaultProvider.googleDrive) {
       final content = EncryptedVaultMapper.fromEntity(vault).toFile();
       return switch (await _files.save(
@@ -31,11 +33,12 @@ final class SaveVaultUsecase {
         Err() => const Err(RecoverBullUnexpectedFailure()),
       };
     }
-    switch (await _drive.connect()) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok():
-        return _drive.store(vault);
+    if (preparedAccount != null) {
+      return _drive.store(vault, expectedAccount: preparedAccount);
     }
+    return switch (await _drive.connect()) {
+      Err(:final failure) => Err(failure),
+      Ok(:final value) => _drive.store(vault, expectedAccount: value),
+    };
   }
 }

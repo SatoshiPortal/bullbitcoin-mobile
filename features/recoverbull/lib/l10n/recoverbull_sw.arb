@@ -202,5 +202,18 @@
   "recoverbullStepVaultDecryptedDescription": "Funguo ya hifadhi hufungua hifadhi yako: kifungu chako cha urejeshaji.",
   "recoverbullStepWalletRecoveredDescription": "Pochi yako hurejeshwa kutoka kwa kifungu chako cha urejeshaji.",
   "recoverbullStepBackupVerifiedDescription": "Inakagua kama kifungu hiki cha urejeshaji ni cha pochi yako. Hakuna kinachoingizwa.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Hifadhi nakala ya data",
+  "recoverbullDriveBackupSwitch": "Pia hifadhi data yangu",
+  "recoverbullDriveBackupSwitchDetail": "Na Google Drive: lebo, majina ya pochi na akaunti huenda mahali pamoja. BULL huhifadhi nakala 3 mpya zaidi.",
+  "recoverbullDriveBackupElsewhere": "Hifadhi rudufu ya data tayari imehifadhiwa mahali pengine",
+  "recoverbullDriveBackupMove": "Washa hii ili kuhamisha nakala yako ya data hadi kwenye Google Drive hii.",
+  "recoverbullDriveBackupPending": "Inahifadhi hifadhi rudufu ya data ya kwanza...",
+  "recoverbullDriveBackupOn": "Hifadhi rudufu ya data imewashwa",
+  "recoverbullDriveBackupVerified": "Nakala ya kwanza imehifadhiwa katika Google Drive. BULL huhifadhi nakala 3 mpya zaidi.",
+  "recoverbullDriveBackupRetry": "Hifadhi rudufu ya data itajaribu tena",
+  "recoverbullDriveBackupRetryDetail": "Nakala ya kwanza bado haijahifadhiwa. BULL itajaribu tena wakati programu itafunguliwa au data yako itabadilika. Chumba chako kiko salama.",
+  "recoverbullDriveBackupNotOn": "Hifadhi rudufu ya data haijawashwa kwa akaunti hii",
+  "recoverbullDriveBackupUnknown": "Hali ya kuhifadhi data haijulikani",
+  "recoverbullDriveBackupTurnOn": "Washa"
 }
