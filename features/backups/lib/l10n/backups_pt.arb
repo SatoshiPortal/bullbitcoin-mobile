@@ -95,5 +95,6 @@
   "backupWarningLoseReasonKeystore": "O seu dispositivo invalida o keystore ao alterar a autenticação do ecrã de bloqueio ou do dispositivo",
   "backupWarningLoseReasonLostPhone": "Perder o telefone",
   "backupWarningNoRecovery": "Não há como recuperar sua carteira sem um backup.",
-  "backupWarningTitle": "FAÇA BACKUP DA SUA CARTEIRA AGORA"
+  "backupWarningTitle": "FAÇA BACKUP DA SUA CARTEIRA AGORA",
+  "backupSettingsAutomaticBackup": "Backup de dados"
 }

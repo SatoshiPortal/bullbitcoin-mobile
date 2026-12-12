@@ -519,6 +519,10 @@ void main() {
       await tapText(tester, l10n.createBackup);
       expect(findHeader(l10n.whereToSave), findsOneWidget);
       expect(find.text(l10n.googleDrive), findsOneWidget);
+      expect(
+        find.text('Saved in your Google account. Keeps the 3 latest copies.'),
+        findsOneWidget,
+      );
       expect(find.text(l10n.iCloud), findsNothing);
       expect(find.text(l10n.customLocation), findsNothing);
       Tristate drive() => tester

@@ -96,5 +96,6 @@
   "backupWarningLoseReasonKeystore": "Il dispositivo invalida il keystore quando modifichi l'autenticazione della schermata di blocco o del dispositivo",
   "backupWarningLoseReasonLostPhone": "Perdi il telefono",
   "backupWarningNoRecovery": "Non c'è modo di recuperare il portafoglio senza un backup.",
-  "backupWarningTitle": "ESEGUI IL BACKUP DEL TUO PORTAFOGLIO ORA"
+  "backupWarningTitle": "ESEGUI IL BACKUP DEL TUO PORTAFOGLIO ORA",
+  "backupSettingsAutomaticBackup": "Backup dei dati"
 }

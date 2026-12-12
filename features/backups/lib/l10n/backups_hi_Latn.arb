@@ -243,5 +243,6 @@
   "backupWarningLoseReasonKeystore": "Jab aap lockscreen ya device authentication change karte hain, tab aapka device keystore ko invalid kar deta hai",
   "backupWarningLoseReasonLostPhone": "Aap apna phone kho dete hain",
   "backupWarningNoRecovery": "Backup ke bina wallet recover karne ka koi tarika nahi hai.",
-  "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO"
+  "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO",
+  "backupSettingsAutomaticBackup": "Data backup"
 }

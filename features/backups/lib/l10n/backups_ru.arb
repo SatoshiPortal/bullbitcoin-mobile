@@ -95,5 +95,6 @@
   "backupWarningLoseReasonKeystore": "Устройство аннулирует keystore при смене блокировки экрана или способа аутентификации устройства",
   "backupWarningLoseReasonLostPhone": "Потеряете телефон",
   "backupWarningNoRecovery": "Без резервной копии восстановить кошелёк невозможно.",
-  "backupWarningTitle": "СДЕЛАЙТЕ РЕЗЕРВНУЮ КОПИЮ КОШЕЛЬКА СЕЙЧАС"
+  "backupWarningTitle": "СДЕЛАЙТЕ РЕЗЕРВНУЮ КОПИЮ КОШЕЛЬКА СЕЙЧАС",
+  "backupSettingsAutomaticBackup": "Резервное копирование данных"
 }

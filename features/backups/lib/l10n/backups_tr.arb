@@ -242,5 +242,6 @@
   "backupWarningLoseReasonKeystore": "Kilit ekranını veya cihaz kimlik doğrulamasını değiştirdiğinizde cihazınız keystore'u geçersiz kılar",
   "backupWarningLoseReasonLostPhone": "Telefonunuzu kaybederseniz",
   "backupWarningNoRecovery": "Yedek olmadan cüzdanınızı kurtarmanın hiçbir yolu yoktur.",
-  "backupWarningTitle": "CÜZDANINIZI ŞİMDİ YEDEKLEYİN"
+  "backupWarningTitle": "CÜZDANINIZI ŞİMDİ YEDEKLEYİN",
+  "backupSettingsAutomaticBackup": "Veri yedekleme"
 }

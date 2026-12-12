@@ -243,5 +243,6 @@
   "backupWarningLoseReasonKeystore": "जब आप लॉकस्क्रीन या डिवाइस ऑथेंटिकेशन बदलते हैं, तो आपका डिवाइस कीस्टोर (keystore) को अमान्य कर देता है",
   "backupWarningLoseReasonLostPhone": "आप अपना फ़ोन खो देते हैं",
   "backupWarningNoRecovery": "बैकअप के बिना आपके वॉलेट को पुनर्प्राप्त करने का कोई तरीका नहीं है।",
-  "backupWarningTitle": "अभी अपना वॉलेट बैकअप करें"
+  "backupWarningTitle": "अभी अपना वॉलेट बैकअप करें",
+  "backupSettingsAutomaticBackup": "डेटा बैकअप"
 }
