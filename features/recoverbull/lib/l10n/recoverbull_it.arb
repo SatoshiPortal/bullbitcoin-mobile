@@ -321,5 +321,18 @@
   "recoverbullDriveBackupRetryDetail": "La prima copia non è ancora stata salvata. BULL riprova alla prossima apertura dell'app o alla modifica dei dati. Il tuo caveau è al sicuro.",
   "recoverbullDriveBackupNotOn": "Il backup dei dati non è attivo per questo account",
   "recoverbullDriveBackupUnknown": "Stato del backup dei dati sconosciuto",
-  "recoverbullDriveBackupTurnOn": "Accendi"
+  "recoverbullDriveBackupTurnOn": "Accendi",
+  "recoverbullDriveRestoreSwitch": "Ripristina anche i miei dati",
+  "recoverbullDriveRestoreSwitchDetail": "Ultimo backup dei dati in questo Google Drive",
+  "recoverbullDriveRestorePending": "Ripristino dei dati da Google Drive…",
+  "recoverbullDriveRestoreDone": "Dati ripristinati",
+  "recoverbullDriveRestoreAbsent": "Nessun backup dei dati trovato",
+  "recoverbullDriveRestoreAbsentDetail": "Non è stato effettuato il backup dei dati in questo Google Drive. Il tuo portafoglio e i tuoi fondi sono completamente ripristinati.",
+  "recoverbullDriveRestorePartial": "Non è stato ancora possibile ripristinare alcuni dati",
+  "recoverbullDriveRestorePartialDetail": "Ripristina nuovamente dal backup dei dati una volta terminata la sincronizzazione degli account.",
+  "recoverbullDriveRestoreFailed": "Dati non ripristinati",
+  "recoverbullDriveRestoreAction": "Ripristina dal backup dei dati",
+  "recoverbullDriveRestoreSkipped": "Apri Backup dati e scegli Ripristina per cercare una copia corrispondente.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etichetta} other{{labels} etichette}} e {walletNames, plural, one{{walletNames} nome del portafoglio} other{{walletNames} nomi di portafogli}}, dall'ultima copia in Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "Il tuo portafoglio è stato ripristinato dal tuo vault crittografato."
 }
