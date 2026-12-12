@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "อย่าลบแอป ติดต่อทีมสนับสนุนของเราเพื่อพยายามกู้คืน",
+  "appInitErrorNoBackupMessage": "อย่าลบแอป โปรดติดต่อทีมสนับสนุนของเราเพื่อให้เราลองกู้คืนกระเป๋าสตางค์ของคุณ",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -73,6 +73,6 @@
   "appInitErrorExportLogsSubtitle": "บันทึกเป็นไฟล์",
   "appInitErrorLogsSheetTitle": "บันทึก",
   "appInitErrorExportLogsButton": "ส่งออกบันทึก",
-  "inventoryUnreadableExplanation": "ไม่สามารถอ่านพื้นที่จัดเก็บที่มีกระเป๋าเงินของคุณบนอุปกรณ์นี้ได้ ไม่มีการลบหรือแทนที่ข้อมูลใด ๆ",
+  "inventoryUnreadableExplanation": "อุปกรณ์นี้ไม่สามารถอ่านพื้นที่จัดเก็บที่มีกระเป๋าสตางค์ของคุณได้ ไม่มีการลบหรือแทนที่ข้อมูลใด ๆ",
   "inventoryUnreadableNextSteps": "ลองอีกครั้งหรือติดต่อฝ่ายสนับสนุนก่อนถอนการติดตั้งแอปหรือเปลี่ยนแปลงสิ่งใดในโทรศัพท์นี้"
 }

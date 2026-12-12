@@ -267,6 +267,6 @@
   "torSettingsRetryOrbot": "Orbot erneut versuchen",
   "torSettingsSnowflakeAdvice": "Probiere Snowflake unter „Erweitert“ aus.",
   "torSettingsOrbotVpnNote": "Im VPN-Modus kann Orbot den gesamten Datenverkehr der App über Tor leiten.",
-  "torSettingsProxyKeptPort": "Beibehaltener Port: {port}",
+  "torSettingsProxyKeptPort": "Bisheriger Port: {port}",
   "torSettingsHelp": "Hilfe"
 }

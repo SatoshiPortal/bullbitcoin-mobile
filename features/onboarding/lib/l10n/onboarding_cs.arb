@@ -39,7 +39,7 @@
   "walletLoadFailed": "Vaše peněženky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
   "networkWalletCreateAction": "Vytvořit peněženku",
   "networkWalletImportAction": "Importovat peněženku",
-  "networkWalletSetupDescription": "Vývojářský režim. Vytvořte testovací peněženku, importujte nějakou nebo znovu použijte tajemství peněženky, kterou už máte.",
+  "networkWalletSetupDescription": "Vývojářský režim. Vytvořte testovací peněženku, importujte stávající nebo znovu použijte tajné údaje peněženky, kterou už máte.",
   "onboardingRecoveryPhrase": "Fráze pro obnovení",
   "onboardingRestoreYourWallet": "Obnovte svou peněženku",
   "onboardingStartCreateWallet": "Vytvořit peněženku",

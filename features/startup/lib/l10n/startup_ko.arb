@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "앱을 삭제하지 마세요. 구조를 시도하려면 지원팀에 문의하세요.",
+  "appInitErrorNoBackupMessage": "앱을 삭제하지 마세요. 지갑 복구를 시도할 수 있도록 지원팀에 문의하세요.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -73,6 +73,6 @@
   "appInitErrorExportLogsSubtitle": "파일로 저장",
   "appInitErrorLogsSheetTitle": "로그",
   "appInitErrorExportLogsButton": "로그 내보내기",
-  "inventoryUnreadableExplanation": "이 기기에서 지갑이 저장된 저장소를 읽을 수 없습니다. 삭제되거나 교체된 것은 없습니다.",
+  "inventoryUnreadableExplanation": "이 기기에서 지갑 데이터가 있는 저장소를 읽을 수 없습니다. 삭제되거나 교체된 데이터는 없습니다.",
   "inventoryUnreadableNextSteps": "앱을 삭제하거나 이 휴대전화에서 어떤 사항이든 변경하기 전에 다시 시도하거나 지원팀에 문의하세요."
 }

@@ -40,11 +40,11 @@
   "walletDeletionErrorWalletNotFound": "Jis wallet ko delete karna hai woh exist nahi karta.",
   "walletDetailsWalletFingerprintLabel": "Wallet fingerprint",
   "walletLoadFailed": "Aapke wallet load nahi ho sake. Apna connection check karein aur dobara koshish karein.",
-  "networkWalletCreateAction": "Ek wallet banao",
-  "networkWalletImportAction": "Ek wallet import karo",
-  "networkWalletSetupDescription": "Developer mode. Ek test wallet banao, ek import karo, ya apne pehle se maujood wallet ka secret dobara use karo.",
-  "onboardingRecoveryPhrase": "Recovery phrase",
-  "onboardingRestoreYourWallet": "Apna wallet restore karo",
-  "onboardingStartCreateWallet": "Wallet banao",
-  "onboardingStartImportWallet": "Wallet import karo"
+  "networkWalletCreateAction": "Ek wallet banaayein",
+  "networkWalletImportAction": "Ek wallet import karein",
+  "networkWalletSetupDescription": "Yeh vikalp developers ke liye hain. Jaanch ke liye naya wallet banaayein, koi wallet import karein, ya apne maujooda wallet ki gupt jaankaari dobara istemaal karein.",
+  "onboardingRecoveryPhrase": "Wallet wapas paane ke shabd",
+  "onboardingRestoreYourWallet": "Apna wallet wapas paayein",
+  "onboardingStartCreateWallet": "Wallet banaayein",
+  "onboardingStartImportWallet": "Wallet import karein"
 }

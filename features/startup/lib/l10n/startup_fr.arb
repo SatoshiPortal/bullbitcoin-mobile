@@ -31,7 +31,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Grâce à votre sauvegarde, vos fonds sont en sécurité. Essayez d'abord de redémarrer l'application ; si elle échoue toujours, réinstallez-la et récupérez votre portefeuille avec votre sauvegarde.",
+  "appInitErrorHasBackupMessage": "Grâce à votre sauvegarde, vos fonds sont en sécurité. Essayez d’abord de redémarrer l’application. Si le problème persiste, réinstallez-la et restaurez votre portefeuille à partir de votre sauvegarde.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -39,7 +39,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Ne supprimez pas l'application. Contactez notre équipe de support pour tenter un sauvetage.",
+  "appInitErrorNoBackupMessage": "Ne supprimez pas l’application. Contactez notre équipe d’assistance pour tenter de récupérer votre portefeuille.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

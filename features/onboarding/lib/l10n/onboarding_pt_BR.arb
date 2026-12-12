@@ -39,9 +39,9 @@
   "walletLoadFailed": "Não foi possível carregar suas carteiras. Verifique sua conexão e tente novamente.",
   "networkWalletCreateAction": "Criar uma carteira",
   "networkWalletImportAction": "Importar uma carteira",
-  "networkWalletSetupDescription": "Modo desenvolvedor. Crie uma carteira de teste, importe uma ou reutilize o segredo de uma carteira que você já tem.",
+  "networkWalletSetupDescription": "Modo desenvolvedor. Crie uma carteira de teste, importe uma carteira ou reutilize os dados secretos de uma carteira que você já tem.",
   "onboardingRecoveryPhrase": "Frase de recuperação",
-  "onboardingRestoreYourWallet": "Restaure sua carteira",
+  "onboardingRestoreYourWallet": "Recupere sua carteira",
   "onboardingStartCreateWallet": "Criar carteira",
   "onboardingStartImportWallet": "Importar carteira"
 }

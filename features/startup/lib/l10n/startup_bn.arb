@@ -53,7 +53,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "অ্যাপটি মুছে ফেলবেন না। উদ্ধার প্রচেষ্টার জন্য আমাদের সহায়তা দলের সাথে যোগাযোগ করুন।",
+  "appInitErrorNoBackupMessage": "অ্যাপটি মুছে ফেলবেন না। ওয়ালেট পুনরুদ্ধারের চেষ্টা করতে আমাদের সহায়তা দলের সঙ্গে যোগাযোগ করুন।",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

@@ -241,7 +241,7 @@
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
   },
-  "torSettingsSaveButton": "Čeština",
+  "torSettingsSaveButton": "Uložit",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },

@@ -73,7 +73,7 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "torSettingsSaveButton": "Save",
+  "torSettingsSaveButton": "ذخیره",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
@@ -481,6 +481,6 @@
   "torSettingsRetryOrbot": "تلاش دوباره با Orbot",
   "torSettingsSnowflakeAdvice": "در بخش «پیشرفته» Snowflake را امتحان کنید.",
   "torSettingsOrbotVpnNote": "حالت VPN در Orbot می‌تواند تمام ترافیک برنامه را از طریق Tor عبور دهد.",
-  "torSettingsProxyKeptPort": "درگاه حفظ‌شده: {port}",
+  "torSettingsProxyKeptPort": "درگاه قبلی: {port}",
   "torSettingsHelp": "راهنما"
 }

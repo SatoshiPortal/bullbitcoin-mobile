@@ -245,7 +245,7 @@
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
   },
-  "torSettingsSaveButton": "أنقذ",
+  "torSettingsSaveButton": "حفظ",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
@@ -454,7 +454,7 @@
   "torSettingsDescCensored": "تعذّر على Tor الوصول إلى الشبكة. غالبًا ما يعني هذا أن الاتصال يخضع للترشيح.",
   "torSettingsBootstrapProgress": "جارٍ الاتصال… {percent}%",
   "torSettingsEmbeddedTitle": "Tor المدمج",
-  "torSettingsEmbeddedDescription": "يُستخدم Tor مع RecoverBull وخوادم Bitcoin Electrum ذات عناوين .onion. تبقى بقية حركة مرور Bull مباشرة.",
+  "torSettingsEmbeddedDescription": "يُستخدم Tor مع RecoverBull وخوادم Electrum الخاصة ببيتكوين ذات عناوين .onion. أما بقية حركة بيانات Bull فتنتقل مباشرةً دون المرور عبر Tor.",
   "torSettingsTransportMode": "طريقة الاتصال",
   "torSettingsModeAutomatic": "تلقائي",
   "torSettingsModeDirect": "مباشر",
@@ -476,11 +476,11 @@
   "torSettingsProxySelected": "محدد",
   "torSettingsProxyNotSelected": "غير محدد",
   "torSettingsModeRecommended": "تلقائي · موصى به",
-  "torSettingsConnect": "اتصال",
-  "torSettingsVerify": "تحقق",
-  "torSettingsRetryOrbot": "أعد محاولة Orbot",
+  "torSettingsConnect": "اتصل",
+  "torSettingsVerify": "تحقّق",
+  "torSettingsRetryOrbot": "أعد المحاولة مع Orbot",
   "torSettingsSnowflakeAdvice": "جرّب Snowflake في قسم «متقدم».",
   "torSettingsOrbotVpnNote": "يمكن لوضع VPN في Orbot توجيه كل حركة مرور التطبيق عبر Tor.",
-  "torSettingsProxyKeptPort": "المنفذ المحتفظ به: {port}",
+  "torSettingsProxyKeptPort": "المنفذ السابق: {port}",
   "torSettingsHelp": "مساعدة"
 }

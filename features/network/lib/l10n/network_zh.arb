@@ -120,7 +120,7 @@
     }
   },
   "electrumDeleteServerTitle": "删除自定义服务器",
-  "torSettingsSaveButton": "Save",
+  "torSettingsSaveButton": "保存",
   "electrumPrivacyNoticeTitle": "隐私通知",
   "electrumMainnet": "Mainnet",
   "statusCheckLastChecked": "上次检查:{time}",
@@ -223,7 +223,7 @@
   "torSettingsDescCensored": "Tor 无法连接到网络。这通常意味着连接正在被过滤。",
   "torSettingsBootstrapProgress": "正在连接… {percent}%",
   "torSettingsEmbeddedTitle": "内置 Tor",
-  "torSettingsEmbeddedDescription": "RecoverBull 和 Bitcoin Electrum 的 .onion 服务器使用 Tor。Bull 的其他流量仍直接传输。",
+  "torSettingsEmbeddedDescription": "RecoverBull 和使用 .onion 地址的 Bitcoin Electrum 服务器会通过 Tor 连接。Bull 的其他流量不经过 Tor。",
   "torSettingsTransportMode": "连接方式",
   "torSettingsModeAutomatic": "自动",
   "torSettingsModeDirect": "直连",
@@ -248,7 +248,7 @@
   "torSettingsConnect": "连接",
   "torSettingsVerify": "验证",
   "torSettingsRetryOrbot": "重试 Orbot",
-  "torSettingsSnowflakeAdvice": "请在高级设置中尝试 Snowflake。",
+  "torSettingsSnowflakeAdvice": "请在“高级”中尝试使用 Snowflake。",
   "torSettingsOrbotVpnNote": "Orbot 的 VPN 模式可通过 Tor 路由应用的全部流量。",
   "torSettingsProxyKeptPort": "保留的端口：{port}",
   "torSettingsHelp": "帮助"

@@ -18,7 +18,7 @@
   "walletLoadFailed": "Không thể tải ví của bạn. Hãy kiểm tra kết nối và thử lại.",
   "networkWalletCreateAction": "Tạo ví",
   "networkWalletImportAction": "Nhập ví",
-  "networkWalletSetupDescription": "Chế độ nhà phát triển. Tạo ví thử nghiệm, nhập một ví hoặc dùng lại bí mật của ví bạn đã có.",
+  "networkWalletSetupDescription": "Chế độ nhà phát triển. Tạo ví thử nghiệm, nhập ví hoặc dùng lại dữ liệu bí mật của ví hiện có.",
   "onboardingRecoveryPhrase": "Cụm từ khôi phục",
   "onboardingRestoreYourWallet": "Khôi phục ví của bạn",
   "onboardingStartCreateWallet": "Tạo ví",

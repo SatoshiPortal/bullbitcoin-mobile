@@ -21,7 +21,7 @@
   "walletLoadFailed": "Lompakoitasi ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
   "networkWalletCreateAction": "Luo lompakko",
   "networkWalletImportAction": "Tuo lompakko",
-  "networkWalletSetupDescription": "Kehittäjätila. Luo testilompakko, tuo lompakko tai käytä uudelleen jo olemassa olevan lompakon salaisuutta.",
+  "networkWalletSetupDescription": "Kehittäjätila. Luo testilompakko, tuo lompakko tai käytä uudelleen olemassa olevan lompakon salaisia tietoja.",
   "onboardingRecoveryPhrase": "Palautuslause",
   "onboardingRestoreYourWallet": "Palauta lompakkosi",
   "onboardingStartCreateWallet": "Luo lompakko",

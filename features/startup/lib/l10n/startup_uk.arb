@@ -36,7 +36,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Завдяки резервній копії ваші кошти в безпеці. Спочатку спробуйте перезапустити застосунок; якщо він усе ще не запускається, перевстановіть його та відновіть за допомогою резервної копії.",
+  "appInitErrorHasBackupMessage": "Завдяки резервній копії ваші кошти в безпеці. Спочатку спробуйте перезапустити застосунок. Якщо він усе ще не запускається, перевстановіть його й відновіть гаманець із резервної копії.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -44,7 +44,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Не видаляйте застосунок. Зв'яжіться з нашою командою підтримки, щоб спробувати відновлення.",
+  "appInitErrorNoBackupMessage": "Не видаляйте застосунок. Зверніться до нашої служби підтримки, щоб ми могли спробувати відновити ваш гаманець.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

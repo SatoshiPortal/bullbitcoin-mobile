@@ -140,11 +140,11 @@
   "torSettingsExternalProxyTitle": "Proxy bên ngoài (Orbot)",
   "torSettingsProxySelected": "Đã chọn",
   "torSettingsProxyNotSelected": "Chưa chọn",
-  "torSettingsModeRecommended": "Tự động · đề xuất",
+  "torSettingsModeRecommended": "Tự động · khuyên dùng",
   "torSettingsConnect": "Kết nối",
   "torSettingsVerify": "Kiểm tra",
   "torSettingsRetryOrbot": "Thử lại Orbot",
-  "torSettingsSnowflakeAdvice": "Thử Snowflake trong phần Nâng cao.",
+  "torSettingsSnowflakeAdvice": "Thử Snowflake trong mục “Nâng cao”.",
   "torSettingsOrbotVpnNote": "Chế độ VPN của Orbot có thể định tuyến toàn bộ lưu lượng của ứng dụng qua Tor.",
   "torSettingsProxyKeptPort": "Cổng được giữ lại: {port}",
   "torSettingsHelp": "Trợ giúp"

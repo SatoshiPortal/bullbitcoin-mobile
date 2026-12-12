@@ -38,10 +38,10 @@
   "walletDetailsWalletFingerprintLabel": "ওয়ালেট ফিঙ্গারপ্রিন্ট",
   "walletLoadFailed": "আপনার ওয়ালেটগুলি লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "networkWalletCreateAction": "একটি ওয়ালেট তৈরি করুন",
-  "networkWalletImportAction": "একটি ওয়ালেট ইমপোর্ট করুন",
-  "networkWalletSetupDescription": "ডেভেলপার মোড। একটি টেস্ট ওয়ালেট তৈরি করুন, একটি ইমপোর্ট করুন, অথবা আপনার আগে থেকে থাকা কোনো ওয়ালেটের সিক্রেট আবার ব্যবহার করুন।",
-  "onboardingRecoveryPhrase": "রিকভারি ফ্রেজ",
+  "networkWalletImportAction": "ওয়ালেট আমদানি করুন",
+  "networkWalletSetupDescription": "ডেভেলপার মোড। একটি পরীক্ষামূলক ওয়ালেট তৈরি করুন, একটি ওয়ালেট আমদানি করুন, অথবা আপনার আগে থেকে থাকা কোনো ওয়ালেটের গোপন তথ্য আবার ব্যবহার করুন।",
+  "onboardingRecoveryPhrase": "পুনরুদ্ধারের বাক্যাংশ",
   "onboardingRestoreYourWallet": "আপনার ওয়ালেট পুনরুদ্ধার করুন",
   "onboardingStartCreateWallet": "ওয়ালেট তৈরি করুন",
-  "onboardingStartImportWallet": "ওয়ালেট ইমপোর্ট করুন"
+  "onboardingStartImportWallet": "ওয়ালেট আমদানি করুন"
 }

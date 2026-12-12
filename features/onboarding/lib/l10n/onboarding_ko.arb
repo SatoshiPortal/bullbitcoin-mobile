@@ -41,7 +41,7 @@
   "networkWalletImportAction": "지갑 가져오기",
   "networkWalletSetupDescription": "개발자 모드. 테스트 지갑을 만들거나, 지갑을 가져오거나, 이미 가진 지갑의 비밀을 재사용하세요.",
   "onboardingRecoveryPhrase": "복구 문구",
-  "onboardingRestoreYourWallet": "지갑 복원하기",
+  "onboardingRestoreYourWallet": "지갑 복구하기",
   "onboardingStartCreateWallet": "지갑 만들기",
   "onboardingStartImportWallet": "지갑 가져오기"
 }

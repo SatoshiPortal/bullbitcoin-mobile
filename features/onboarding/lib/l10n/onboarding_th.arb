@@ -37,11 +37,11 @@
   "walletDeletionErrorWalletNotFound": "กระเป๋าเงินที่คุณพยายามที่จะลบ.",
   "walletDetailsWalletFingerprintLabel": "ลายนิ้วมือ",
   "walletLoadFailed": "ไม่สามารถโหลดกระเป๋าเงินของคุณได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง",
-  "networkWalletCreateAction": "สร้างกระเป๋าเงิน",
-  "networkWalletImportAction": "นำเข้ากระเป๋าเงิน",
-  "networkWalletSetupDescription": "โหมดนักพัฒนา สร้างกระเป๋าเงินทดสอบ นำเข้ากระเป๋าเงิน หรือใช้ความลับของกระเป๋าเงินที่คุณมีอยู่แล้วซ้ำ",
+  "networkWalletCreateAction": "สร้างกระเป๋าสตางค์",
+  "networkWalletImportAction": "นำเข้ากระเป๋าสตางค์",
+  "networkWalletSetupDescription": "โหมดนักพัฒนา สร้างกระเป๋าสตางค์ทดสอบ นำเข้ากระเป๋าสตางค์ หรือใช้ข้อมูลลับของกระเป๋าสตางค์ที่คุณมีอยู่แล้วอีกครั้ง",
   "onboardingRecoveryPhrase": "วลีกู้คืน",
-  "onboardingRestoreYourWallet": "กู้คืนกระเป๋าเงินของคุณ",
-  "onboardingStartCreateWallet": "สร้างกระเป๋าเงิน",
-  "onboardingStartImportWallet": "นำเข้ากระเป๋าเงิน"
+  "onboardingRestoreYourWallet": "กู้คืนกระเป๋าสตางค์ของคุณ",
+  "onboardingStartCreateWallet": "สร้างกระเป๋าสตางค์",
+  "onboardingStartImportWallet": "นำเข้ากระเป๋าสตางค์"
 }

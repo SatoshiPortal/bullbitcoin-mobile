@@ -69,7 +69,7 @@
   "logsExportFailedMessage": "Αποτυχία εξαγωγής αρχείων καταγραφής",
   "deleteLogsTitle": "Διαγραφή αρχείων καταγραφής",
   "logsDeletedMessage": "Τα αρχεία καταγραφής διαγράφηκαν",
-  "appInitErrorMoreOptionsButton": "Περισσότερες επιλογές",
+  "appInitErrorMoreOptionsButton": "Άλλες επιλογές",
   "appInitErrorExportLogsSubtitle": "Αποθήκευση ως αρχείο",
   "appInitErrorLogsSheetTitle": "Αρχεία καταγραφής",
   "appInitErrorExportLogsButton": "Εξαγωγή αρχείων καταγραφής",

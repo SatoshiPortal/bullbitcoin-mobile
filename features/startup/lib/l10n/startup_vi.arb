@@ -11,7 +11,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Nhờ bản sao lưu, tiền của bạn vẫn an toàn. Trước tiên hãy thử khởi động lại ứng dụng; nếu vẫn không chạy, gỡ cài đặt và cài lại rồi khôi phục bằng bản sao lưu.",
+  "appInitErrorHasBackupMessage": "Nhờ bản sao lưu, tiền của bạn vẫn an toàn. Trước tiên, hãy thử khởi động lại ứng dụng. Nếu vẫn không hoạt động, hãy cài đặt lại ứng dụng rồi khôi phục ví từ bản sao lưu.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -19,7 +19,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Đừng xóa ứng dụng. Liên hệ với đội hỗ trợ của chúng tôi để thử giải cứu.",
+  "appInitErrorNoBackupMessage": "Đừng xóa ứng dụng. Hãy liên hệ với đội ngũ hỗ trợ để chúng tôi thử khôi phục ví của bạn.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

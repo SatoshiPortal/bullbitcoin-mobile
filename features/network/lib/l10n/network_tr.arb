@@ -478,9 +478,9 @@
   "torSettingsModeRecommended": "Otomatik · önerilen",
   "torSettingsConnect": "Bağlan",
   "torSettingsVerify": "Doğrula",
-  "torSettingsRetryOrbot": "Orbot’u yeniden dene",
+  "torSettingsRetryOrbot": "Orbot’u tekrar dene",
   "torSettingsSnowflakeAdvice": "Gelişmiş bölümünde Snowflake’i dene.",
   "torSettingsOrbotVpnNote": "Orbot’un VPN modu tüm uygulama trafiğini Tor üzerinden yönlendirebilir.",
-  "torSettingsProxyKeptPort": "Korunan bağlantı noktası: {port}",
+  "torSettingsProxyKeptPort": "Önceki bağlantı noktası: {port}",
   "torSettingsHelp": "Yardım"
 }

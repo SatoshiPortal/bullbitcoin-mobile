@@ -36,7 +36,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Graças à sua cópia de segurança, os seus fundos estão seguros. Tente primeiro reiniciar a aplicação; se continuar a falhar, reinstale-a e recupere com a sua cópia de segurança.",
+  "appInitErrorHasBackupMessage": "Graças à sua cópia de segurança, os seus fundos estão seguros. Tente primeiro reiniciar a aplicação. Se continuar a falhar, reinstale-a e recupere a carteira a partir da cópia de segurança.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -44,7 +44,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Não elimine a aplicação. Contacte a nossa equipa de suporte para tentar um resgate.",
+  "appInitErrorNoBackupMessage": "Não elimine a aplicação. Contacte a nossa equipa de suporte para tentarmos recuperar a sua carteira.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -63,6 +63,6 @@
   "appInitErrorExportLogsSubtitle": "Guardá-los num ficheiro",
   "appInitErrorLogsSheetTitle": "Registos",
   "appInitErrorExportLogsButton": "Exportar registos",
-  "inventoryUnreadableExplanation": "Não é possível ler o armazenamento que contém as tuas carteiras neste dispositivo. Nada foi apagado nem substituído.",
-  "inventoryUnreadableNextSteps": "Tenta novamente ou contacta o suporte antes de desinstalares a aplicação ou alterares algo neste telemóvel."
+  "inventoryUnreadableExplanation": "Não é possível ler o armazenamento que contém as suas carteiras neste dispositivo. Nada foi apagado nem substituído.",
+  "inventoryUnreadableNextSteps": "Tente novamente ou contacte o suporte antes de desinstalar a aplicação ou alterar algo neste telemóvel."
 }

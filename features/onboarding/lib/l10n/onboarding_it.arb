@@ -23,7 +23,7 @@
   "networkWalletImportAction": "Importa un portafoglio",
   "networkWalletSetupDescription": "Modalità sviluppatore. Crea un portafoglio di test, importane uno o riutilizza il segreto di un portafoglio che hai già.",
   "onboardingRecoveryPhrase": "Frase di recupero",
-  "onboardingRestoreYourWallet": "Ripristina il tuo portafoglio",
+  "onboardingRestoreYourWallet": "Recupera il tuo portafoglio",
   "onboardingStartCreateWallet": "Crea portafoglio",
   "onboardingStartImportWallet": "Importa portafoglio"
 }

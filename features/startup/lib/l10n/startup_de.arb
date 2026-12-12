@@ -20,7 +20,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Dank deiner Sicherung ist dein Guthaben sicher. Versuche zuerst, die App neu zu starten. Wenn sie weiterhin nicht startet, installiere sie neu und stelle sie mit deiner Sicherung wieder her.",
+  "appInitErrorHasBackupMessage": "Dank deiner Sicherung ist dein Guthaben sicher. Versuche zuerst, die App neu zu starten. Wenn sie weiterhin nicht startet, installiere sie neu und stelle deine Wallet aus deiner Sicherung wieder her.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -28,7 +28,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Lösche die App nicht. Kontaktiere unser Kundenbetreuungsteam, um einen Rettungsversuch zu starten.",
+  "appInitErrorNoBackupMessage": "Lösche die App nicht. Kontaktiere den Support, damit wir versuchen können, deine Wallet wiederherzustellen.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

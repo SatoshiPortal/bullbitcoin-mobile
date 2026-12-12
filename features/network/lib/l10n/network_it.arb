@@ -265,8 +265,8 @@
   "torSettingsConnect": "Connetti",
   "torSettingsVerify": "Verifica",
   "torSettingsRetryOrbot": "Riprova con Orbot",
-  "torSettingsSnowflakeAdvice": "Prova Snowflake nelle impostazioni avanzate.",
+  "torSettingsSnowflakeAdvice": "Prova Snowflake in «Avanzate».",
   "torSettingsOrbotVpnNote": "La modalità VPN di Orbot può instradare tutto il traffico dell’app attraverso Tor.",
-  "torSettingsProxyKeptPort": "Porta mantenuta: {port}",
+  "torSettingsProxyKeptPort": "Porta precedente: {port}",
   "torSettingsHelp": "Aiuto"
 }

@@ -36,7 +36,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "多亏了您的备份，您的资金是安全的。请先尝试重启应用，如果仍然无法启动，请重新安装并使用您的备份恢复。",
+  "appInitErrorHasBackupMessage": "有了备份，你的资金是安全的。请先尝试重启应用。如果仍然无法启动，请重新安装应用，再从备份恢复钱包。",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -44,7 +44,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "请勿删除应用程序。联系我们的支持团队尝试救援。",
+  "appInitErrorNoBackupMessage": "请勿删除应用。请联系我们的支持团队，以便我们尝试帮你恢复钱包。",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -64,5 +64,5 @@
   "appInitErrorLogsSheetTitle": "日志",
   "appInitErrorExportLogsButton": "导出日志",
   "inventoryUnreadableExplanation": "此设备无法读取存放你钱包的存储空间。没有删除或替换任何内容。",
-  "inventoryUnreadableNextSteps": "请重试，或在卸载应用或更改此手机上的任何内容之前联系支持团队。"
+  "inventoryUnreadableNextSteps": "卸载应用或对这部手机做任何更改之前，请先重试，或联系支持团队。"
 }

@@ -11,7 +11,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "আপোনাৰ বেকআপৰ বাবে আপোনাৰ ধন সুৰক্ষিত। প্ৰথমে এপটো পুনৰ আৰম্ভ কৰাৰ চেষ্টা কৰক, যদি এতিয়াও ব্যৰ্থ হয়, পুনৰ ইনষ্টল কৰক আৰু আপোনাৰ বেকআপৰ সৈতে উদ্ধাৰ কৰক।",
+  "appInitErrorHasBackupMessage": "আপোনাৰ বেকআপ থকাৰ বাবে আপোনাৰ ধন সুৰক্ষিত। প্ৰথমে এপটো পুনৰ আৰম্ভ কৰি চাওক। তথাপি কাম নকৰিলে এপটো পুনৰ ইনষ্টল কৰক আৰু বেকআপৰ পৰা ৱালেটটো পুনৰুদ্ধাৰ কৰক।",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -19,7 +19,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "এপটো মচি নেপেলাব। ৰেস্কিউৰ চেষ্টা কৰিবলৈ আমাৰ সহায় দলৰ সৈতে যোগাযোগ কৰক।",
+  "appInitErrorNoBackupMessage": "এপটো মচি নেপেলাব। ৱালেটটো পুনৰুদ্ধাৰৰ চেষ্টা কৰিবলৈ আমাৰ সহায় দলৰ সৈতে যোগাযোগ কৰক।",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

@@ -249,7 +249,7 @@
   "torSettingsConnect": "Yhdistä",
   "torSettingsVerify": "Tarkista",
   "torSettingsRetryOrbot": "Yritä Orbotia uudelleen",
-  "torSettingsSnowflakeAdvice": "Kokeile Snowflakea lisäasetuksissa.",
+  "torSettingsSnowflakeAdvice": "Kokeile Snowflakea kohdassa ”Lisäasetukset”.",
   "torSettingsOrbotVpnNote": "Orbotin VPN-tila voi ohjata kaiken sovelluksen liikenteen Torin kautta.",
   "torSettingsProxyKeptPort": "Säilytetty portti: {port}",
   "torSettingsHelp": "Ohje"

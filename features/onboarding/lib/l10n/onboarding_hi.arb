@@ -40,8 +40,8 @@
   "networkWalletCreateAction": "एक वॉलेट बनाएं",
   "networkWalletImportAction": "एक वॉलेट इम्पोर्ट करें",
   "networkWalletSetupDescription": "डेवलपर मोड। एक टेस्ट वॉलेट बनाएं, कोई वॉलेट इम्पोर्ट करें, या अपने मौजूदा वॉलेट का सीक्रेट दोबारा इस्तेमाल करें।",
-  "onboardingRecoveryPhrase": "रिकवरी फ़्रेज़",
-  "onboardingRestoreYourWallet": "अपना वॉलेट रीस्टोर करें",
+  "onboardingRecoveryPhrase": "पुनर्प्राप्ति वाक्यांश",
+  "onboardingRestoreYourWallet": "अपना वॉलेट पुनर्प्राप्त करें",
   "onboardingStartCreateWallet": "वॉलेट बनाएं",
   "onboardingStartImportWallet": "वॉलेट इम्पोर्ट करें"
 }

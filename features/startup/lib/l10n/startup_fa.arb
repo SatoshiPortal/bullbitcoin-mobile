@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "برنامه را حذف نکنید. برای تلاش برای نجات با تیم پشتیبانی ما تماس بگیرید.",
+  "appInitErrorNoBackupMessage": "برنامه را حذف نکنید. با تیم پشتیبانی ما تماس بگیرید تا برای بازیابی کیف پولتان تلاش کنیم.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

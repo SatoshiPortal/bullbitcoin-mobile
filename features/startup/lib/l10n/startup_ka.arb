@@ -45,8 +45,8 @@
   "coreScreensPageNotFound": "გვერდი ვერ მოიძებნა",
   "appInitErrorMoreOptionsButton": "სხვა ვარიანტები",
   "appInitErrorExportLogsSubtitle": "ფაილად შენახვა",
-  "appInitErrorLogsSheetTitle": "ჟურნალები",
-  "appInitErrorExportLogsButton": "ჟურნალების ექსპორტი",
+  "appInitErrorLogsSheetTitle": "ჩანაწერები",
+  "appInitErrorExportLogsButton": "ჩანაწერების ექსპორტი",
   "inventoryUnreadableExplanation": "საცავი, რომელშიც თქვენი საფულეებია, ამ მოწყობილობაზე ვერ იკითხება. არაფერი წაშლილა ან ჩანაცვლებულა.",
   "inventoryUnreadableNextSteps": "სცადეთ ხელახლა ან დაუკავშირდით მხარდაჭერის გუნდს, სანამ აპს წაშლით ან ამ ტელეფონზე რაიმეს შეცვლით."
 }

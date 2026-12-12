@@ -148,7 +148,7 @@
   "serverEncrypted": "დაშიფრული",
   "serverUnencrypted": "დაუშიფრავი",
   "torSettingsOptions": "პარამეტრები",
-  "torSettingsAdvanced": "გაფართოებული",
+  "torSettingsAdvanced": "დამატებითი პარამეტრები",
   "torSettingsExternalProxyTitle": "გარე პროქსი (Orbot)",
   "torSettingsProxySelected": "არჩეულია",
   "torSettingsProxyNotSelected": "არ არის არჩეული",
@@ -156,7 +156,7 @@
   "torSettingsConnect": "დაკავშირება",
   "torSettingsVerify": "შემოწმება",
   "torSettingsRetryOrbot": "Orbot-ის ხელახლა ცდა",
-  "torSettingsSnowflakeAdvice": "სცადეთ Snowflake გაფართოებულ პარამეტრებში.",
+  "torSettingsSnowflakeAdvice": "სცადეთ Snowflake სექციაში „დამატებითი პარამეტრები“.",
   "torSettingsOrbotVpnNote": "Orbot-ის VPN რეჟიმს შეუძლია აპის მთელი ტრაფიკი Tor-ის გავლით გაატაროს.",
   "torSettingsProxyKeptPort": "შენარჩუნებული პორტი: {port}",
   "torSettingsHelp": "დახმარება"

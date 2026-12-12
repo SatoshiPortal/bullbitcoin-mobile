@@ -489,8 +489,8 @@
   "torSettingsConnect": "कनेक्ट करें",
   "torSettingsVerify": "जाँचें",
   "torSettingsRetryOrbot": "Orbot फिर से आज़माएँ",
-  "torSettingsSnowflakeAdvice": "उन्नत सेटिंग्स में Snowflake आज़माएँ।",
+  "torSettingsSnowflakeAdvice": "“उन्नत” में Snowflake आज़माएँ।",
   "torSettingsOrbotVpnNote": "Orbot का VPN मोड ऐप का सारा ट्रैफ़िक Tor से भेज सकता है।",
-  "torSettingsProxyKeptPort": "बनाए रखा गया पोर्ट: {port}",
+  "torSettingsProxyKeptPort": "पिछला पोर्ट: {port}",
   "torSettingsHelp": "मदद"
 }

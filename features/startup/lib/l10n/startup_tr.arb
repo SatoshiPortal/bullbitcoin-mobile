@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Yedeğiniz sayesinde fonlarınız güvende. Önce uygulamayı yeniden başlatmayı deneyin; yine başlamazsa kaldırıp yeniden yükleyin ve yedeğinizle kurtarın.",
+  "appInitErrorHasBackupMessage": "Yedeğiniz sayesinde fonlarınız güvende. Önce uygulamayı yeniden başlatmayı deneyin. Sorun sürerse uygulamayı yeniden yükleyin ve cüzdanınızı yedekten geri yükleyin.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Uygulamayı silmeyin. Kurtarma girişimi için destek ekibimizle iletişime geçin.",
+  "appInitErrorNoBackupMessage": "Uygulamayı silme. Cüzdanını kurtarmayı deneyebilmemiz için destek ekibimizle iletişime geç.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

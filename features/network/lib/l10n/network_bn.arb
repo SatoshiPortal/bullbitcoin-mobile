@@ -500,7 +500,7 @@
   "torSettingsModeRecommended": "স্বয়ংক্রিয় · প্রস্তাবিত",
   "torSettingsConnect": "সংযোগ করুন",
   "torSettingsVerify": "যাচাই করুন",
-  "torSettingsRetryOrbot": "Orbot আবার চেষ্টা করুন",
+  "torSettingsRetryOrbot": "Orbot দিয়ে আবার চেষ্টা করুন",
   "torSettingsSnowflakeAdvice": "‘উন্নত’ থেকে Snowflake চেষ্টা করুন।",
   "torSettingsOrbotVpnNote": "Orbot-এর VPN মোড অ্যাপের সব ট্রাফিক Tor-এর মাধ্যমে পাঠাতে পারে।",
   "torSettingsProxyKeptPort": "রাখা পোর্ট: {port}",

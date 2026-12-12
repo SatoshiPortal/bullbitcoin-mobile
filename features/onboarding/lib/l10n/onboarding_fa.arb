@@ -39,7 +39,7 @@
   "walletLoadFailed": "کیف‌پول‌های شما بارگذاری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
   "networkWalletCreateAction": "ساخت کیف پول",
   "networkWalletImportAction": "وارد کردن کیف پول",
-  "networkWalletSetupDescription": "حالت توسعه‌دهنده. یک کیف پول آزمایشی بسازید، یکی را وارد کنید یا راز کیف پولی را که از قبل دارید دوباره استفاده کنید.",
+  "networkWalletSetupDescription": "حالت توسعه‌دهنده. یک کیف پول آزمایشی بسازید، کیف پولی را وارد کنید یا از اطلاعات محرمانهٔ یک کیف پول موجود دوباره استفاده کنید.",
   "onboardingRecoveryPhrase": "عبارت بازیابی",
   "onboardingRestoreYourWallet": "کیف پول خود را بازیابی کنید",
   "onboardingStartCreateWallet": "ایجاد کیف پول",

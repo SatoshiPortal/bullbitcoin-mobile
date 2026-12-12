@@ -44,7 +44,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Не удаляйте приложение. Свяжитесь с нашей командой поддержки для попытки восстановления.",
+  "appInitErrorNoBackupMessage": "Не удаляйте приложение. Обратитесь в нашу службу поддержки, чтобы мы могли попытаться восстановить кошелёк.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

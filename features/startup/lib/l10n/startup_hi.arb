@@ -53,7 +53,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "ऐप को न हटाएं। बचाव के प्रयास के लिए हमारी सहायता टीम से संपर्क करें।",
+  "appInitErrorNoBackupMessage": "ऐप को न हटाएँ। वॉलेट को वापस पाने की कोशिश के लिए हमारी सहायता टीम से संपर्क करें।",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

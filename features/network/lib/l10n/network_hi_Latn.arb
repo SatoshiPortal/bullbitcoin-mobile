@@ -478,11 +478,11 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "torSettingsSaveButton": "Save",
+  "torSettingsSaveButton": "Sahejein",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "torSettingsConnectionStatus": "Connection",
+  "torSettingsConnectionStatus": "Jodne ki sthiti",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -494,7 +494,7 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "torSettingsStatusUnknown": "Tor abhi connected nahin hai",
+  "torSettingsStatusUnknown": "Tor abhi juda nahi hai",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -534,16 +534,16 @@
   "torSettingsExternalProxyUnavailableDescription": "Bull configured SOCKS5 proxy se connect nahin kar saka.",
   "serverEncrypted": "Encrypted",
   "serverUnencrypted": "Encrypted nahi",
-  "torSettingsOptions": "Settings",
-  "torSettingsAdvanced": "Advanced",
+  "torSettingsOptions": "Judaav ke vikalp",
+  "torSettingsAdvanced": "Atirikt vikalp",
   "torSettingsExternalProxyTitle": "Baahari proxy (Orbot)",
   "torSettingsProxySelected": "Chuna gaya",
   "torSettingsProxyNotSelected": "Nahin chuna gaya",
-  "torSettingsModeRecommended": "Automatic · sujhaaya gaya",
-  "torSettingsConnect": "Connect karein",
+  "torSettingsModeRecommended": "Apne aap · sujhaaya gaya",
+  "torSettingsConnect": "Judein",
   "torSettingsVerify": "Jaanchein",
   "torSettingsRetryOrbot": "Orbot phir azmaayein",
-  "torSettingsSnowflakeAdvice": "Advanced mein Snowflake azmaayein.",
+  "torSettingsSnowflakeAdvice": "“Atirikt vikalp” mein Snowflake aazmaayein.",
   "torSettingsOrbotVpnNote": "Orbot ka VPN mode app ka saara traffic Tor se bhej sakta hai.",
   "torSettingsProxyKeptPort": "Rakha gaya port: {port}",
   "torSettingsHelp": "Madad"

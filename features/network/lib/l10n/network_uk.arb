@@ -247,7 +247,7 @@
   "torSettingsModeRecommended": "Автоматично · рекомендовано",
   "torSettingsConnect": "Підключитися",
   "torSettingsVerify": "Перевірити",
-  "torSettingsRetryOrbot": "Повторити спробу з Orbot",
+  "torSettingsRetryOrbot": "Спробувати ще раз з Orbot",
   "torSettingsSnowflakeAdvice": "Спробуйте Snowflake у розділі «Додатково».",
   "torSettingsOrbotVpnNote": "Режим VPN в Orbot може спрямовувати весь трафік застосунку через Tor.",
   "torSettingsProxyKeptPort": "Збережений порт: {port}",

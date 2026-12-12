@@ -39,7 +39,7 @@
   "walletLoadFailed": "Cüzdanlarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "networkWalletCreateAction": "Cüzdan oluştur",
   "networkWalletImportAction": "Cüzdan içe aktar",
-  "networkWalletSetupDescription": "Geliştirici modu. Bir test cüzdanı oluştur, bir cüzdan içe aktar ya da zaten sahip olduğun bir cüzdanın sırrını yeniden kullan.",
+  "networkWalletSetupDescription": "Geliştirici modu. Bir test cüzdanı oluştur, bir cüzdanı içe aktar veya mevcut cüzdanının gizli bilgilerini yeniden kullan.",
   "onboardingRecoveryPhrase": "Kurtarma ifadesi",
   "onboardingRestoreYourWallet": "Cüzdanını geri yükle",
   "onboardingStartCreateWallet": "Cüzdan oluştur",

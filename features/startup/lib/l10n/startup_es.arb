@@ -31,7 +31,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Gracias a tu copia de seguridad, tus fondos están a salvo. Primero intenta reiniciar la app; si sigue fallando, reinstálala y recupera con tu copia de seguridad.",
+  "appInitErrorHasBackupMessage": "Gracias a tu copia de seguridad, tus fondos están a salvo. Primero intenta reiniciar la app. Si sigue fallando, reinstálala y restaura tu billetera con la copia de seguridad.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -39,7 +39,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "No elimines la aplicación. Contacta con nuestro equipo de soporte para intentar un rescate.",
+  "appInitErrorNoBackupMessage": "No elimines la app. Contacta con nuestro equipo de soporte para intentar recuperar tu billetera.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },

@@ -479,7 +479,7 @@
   "torSettingsConnect": "เชื่อมต่อ",
   "torSettingsVerify": "ตรวจสอบ",
   "torSettingsRetryOrbot": "ลอง Orbot อีกครั้ง",
-  "torSettingsSnowflakeAdvice": "ลองใช้ Snowflake ในขั้นสูง",
+  "torSettingsSnowflakeAdvice": "ลองใช้ Snowflake ในเมนู «ขั้นสูง»",
   "torSettingsOrbotVpnNote": "โหมด VPN ของ Orbot สามารถส่งการรับส่งข้อมูลทั้งหมดของแอปผ่าน Tor ได้",
   "torSettingsProxyKeptPort": "พอร์ตที่เก็บไว้: {port}",
   "torSettingsHelp": "ความช่วยเหลือ"

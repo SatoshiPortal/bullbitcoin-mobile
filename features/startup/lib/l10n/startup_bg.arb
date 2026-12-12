@@ -36,7 +36,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Не изтривайте приложението. Свържете се с нашия екип за поддръжка за опит за спасяване.",
+  "appInitErrorNoBackupMessage": "Не изтривайте приложението. Свържете се с нашия екип за поддръжка, за да се опитаме да възстановим портфейла ви.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -60,7 +60,7 @@
   "appInitErrorMoreOptionsButton": "Още опции",
   "appInitErrorExportLogsSubtitle": "Запазване като файл",
   "appInitErrorLogsSheetTitle": "Логове",
-  "appInitErrorExportLogsButton": "Експортиране на логове",
-  "inventoryUnreadableExplanation": "Хранилището с портфейлите ти не може да се прочете на това устройство. Нищо не е изтрито или заменено.",
-  "inventoryUnreadableNextSteps": "Опитай отново или се свържи с поддръжката, преди да деинсталираш приложението или да промениш нещо на този телефон."
+  "appInitErrorExportLogsButton": "Експорт на логове",
+  "inventoryUnreadableExplanation": "Хранилището с портфейлите ви не може да се прочете на това устройство. Нищо не е изтрито или заменено.",
+  "inventoryUnreadableNextSteps": "Опитайте отново или се свържете с поддръжката, преди да деинсталирате приложението или да промените нещо на този телефон."
 }

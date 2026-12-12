@@ -21,7 +21,7 @@
   "walletLoadFailed": "Не вдалося завантажити ваші гаманці. Перевірте підключення та спробуйте ще раз.",
   "networkWalletCreateAction": "Створити гаманець",
   "networkWalletImportAction": "Імпортувати гаманець",
-  "networkWalletSetupDescription": "Режим розробника. Створіть тестовий гаманець, імпортуйте наявний або повторно використайте секрет гаманця, який у вас уже є.",
+  "networkWalletSetupDescription": "Режим розробника. Створіть тестовий гаманець, імпортуйте наявний або повторно використайте секретні дані свого гаманця.",
   "onboardingRecoveryPhrase": "Фраза відновлення",
   "onboardingRestoreYourWallet": "Відновіть свій гаманець",
   "onboardingStartCreateWallet": "Створити гаманець",
