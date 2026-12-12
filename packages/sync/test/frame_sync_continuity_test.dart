@@ -7,6 +7,7 @@ import 'package:legacy_storage/coordination.dart' show RuntimeAdmission;
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/storage.dart';
+import 'package:sync/src/domain/ports/read_admission_port.dart';
 import 'package:sync/protocol.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
@@ -19,13 +20,11 @@ import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/snapshot/snapshot_loader.dart';
 import 'package:sync/src/snapshot/snapshot_store.dart';
 import 'package:sync/src/writer/datasources/native_store_errors.dart';
-import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/writer/native_write_session.dart';
 import 'package:sync/src/writer/writer_lock.dart';
 import 'package:sync/src/writer/writer_session.dart';
 import 'package:sync/src/writer/writer_sync_operation.dart';
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletRevisionNumbers;
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/src/public/sync.dart'
     show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';
@@ -1908,7 +1907,7 @@ void main() {
 
       // Use the actual foreground session and lock. Hold the writer after
       // finish has notified its reader, as can happen during reconciliation.
-      final store = (stores.writer as NativeWalletWriterRepository).revisions;
+      final store = stores.writer.revisions;
       final session = WriterSession.app(
         documentsDirectory: directory,
         revisions: store,
@@ -1998,8 +1997,7 @@ void main() {
       final issued = valueOf(await runtime.receive(liquid, advance: true));
       expect(issued.index, greaterThan(0));
       final descriptor = valueOf(await catalog.find(liquid));
-      final metadata =
-          (stores.writer as NativeWalletWriterRepository).revisions;
+      final metadata = stores.writer.revisions;
       final before = metadata.record(liquid) ?? fail('Missing Liquid revision');
       final cache = before.liquidCachePath ?? fail('Missing cache witness');
       final root = Directory(nativeWalletStoragePath(directory, liquid));

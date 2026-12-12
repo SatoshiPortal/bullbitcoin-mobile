@@ -30,7 +30,7 @@ import 'snapshot_types.dart';
 final class SnapshotStore {
   final WalletRevisionReaderPort _revisions;
   final SnapshotSource _source;
-  final FreezePolicy freezes;
+  final FreezeAuthority freezes;
   final _slots = <WalletKey, SnapshotSlot>{};
   final WalletCatalogueSignal? catalogueSignal;
   final WalletCatalogPort? Function(WalletCatalogueStamp)? bindCatalogue;

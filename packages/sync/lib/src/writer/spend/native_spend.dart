@@ -443,18 +443,22 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
     final outputs = _decodePsbt(psbt).outputs;
     final fixed = <String, int>{};
     final payees = <String>{};
+    final drains = <String>{};
     for (final recipient in request.recipients) {
       final script = _script(recipient.address);
       try {
         final key = _hex(script.toBytes());
         payees.add(key);
-        fixed[key] = (fixed[key] ?? 0) + (recipient.amountSat ?? 0);
+        if (recipient.amountSat case final amount?) {
+          fixed[key] = (fixed[key] ?? 0) + amount;
+        } else {
+          drains.add(key);
+        }
       } finally {
         script.dispose();
       }
     }
     final paid = <String, int>{};
-    var remainder = 0;
     for (final output in outputs) {
       final key = _hex(output.scriptPubkey);
       if (payees.contains(key)) {
@@ -463,14 +467,13 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
         return false;
       }
     }
-    for (final MapEntry(:key, :value) in fixed.entries) {
+    for (final key in payees) {
+      final requiredSat = fixed[key] ?? 0;
       final total = paid[key] ?? 0;
-      if (total < value) return false;
-      remainder += total - value;
+      if (total < requiredSat) return false;
+      if (drains.contains(key) && total <= requiredSat) return false;
     }
-    // A remainder recipient must receive something above its fixed share.
-    final drains = request.recipients.any((r) => r.amountSat == null);
-    return !drains || remainder > 0;
+    return true;
   }
 
   @override

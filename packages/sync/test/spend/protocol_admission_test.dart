@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
+import 'package:sync/src/writer/writer_stores.dart';
 import 'package:sync/protocol.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
-import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/writer/spend/native_spend.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
 import 'package:sync/src/domain/wallet_revision.dart'
@@ -499,7 +499,7 @@ void main() {
     );
     addTearDown(stores.close);
 
-    final revisions = (stores.writer as NativeWalletWriterRepository).revisions;
+    final revisions = stores.writer.revisions;
     revisions.begin(liquid.key, WriteIntent.create);
     final gen1 = revisions.finish(liquid.key, initializedDescriptor: liquid);
     final gen2 = revisions.record(liquid.key);

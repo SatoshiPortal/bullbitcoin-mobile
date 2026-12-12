@@ -1,4 +1,5 @@
 // Run explicitly against a disposable local Nigiri instance; not a unit test.
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/src/revision/persisted_wallet_readiness.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/writer/native_wallet_writer_repository.dart';

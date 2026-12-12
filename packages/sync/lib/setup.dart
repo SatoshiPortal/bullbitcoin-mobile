@@ -20,26 +20,14 @@ export 'src/writer/sync/electrum_sync.dart' show ElectrumSync;
 export 'src/public/secrets_wallet_catalog.dart' show SecretsWalletCatalog;
 export 'src/public/authorized_wallet_access.dart' show AuthorizedWalletAccess;
 export 'src/writer/writer_stores.dart'
-    show ForegroundStores, ExistingStores, openForeground, openExisting;
-export 'src/revision/revision_store_datasource.dart'
-    show RevisionStoreUnavailable;
+    show ForegroundStores, ExistingStores, openExisting;
 export 'src/writer/native_store_paths.dart' show nativeWalletStoragePath;
 export 'src/domain/wallet_revision.dart'
-    show
-        ReceiveAddressIssued,
-        WalletLifecycle,
-        WalletRevisionState,
-        WriterCommitted,
-        WriterOutcome,
-        WriterUnchanged;
-export 'src/domain/repositories/wallet_writer_repository.dart'
-    show WalletWriterRepository;
+    show WalletLifecycle, WalletRevisionState;
 export 'src/domain/ports/freeze_store_port.dart';
 export 'src/domain/ports/funding_reservation_port.dart';
 export 'src/domain/ports/input_reservation_port.dart';
-export 'src/domain/ports/read_admission_port.dart';
 export 'src/domain/ports/reserved_address_port.dart';
 export 'src/domain/ports/wallet_catalog_port.dart';
 export 'src/domain/ports/wallet_connection_port.dart';
-export 'src/domain/ports/wallet_read_readiness_port.dart';
 export 'src/domain/ports/wallet_revision_reader_port.dart';

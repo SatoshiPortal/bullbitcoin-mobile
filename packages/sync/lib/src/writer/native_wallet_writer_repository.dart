@@ -9,7 +9,6 @@ import '../domain/native_network_policy.dart';
 import '../domain/ports/read_admission_port.dart';
 import '../domain/ports/reserved_address_port.dart';
 import '../domain/ports/wallet_catalog_port.dart';
-import '../domain/repositories/wallet_writer_repository.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
@@ -27,8 +26,7 @@ import 'writer_session.dart';
 /// which resolves descriptors from the catalog. Invoke inside the isolate
 /// doing native IO. The caller owns the shared RevisionStoreDatasource and subscribes
 /// before reading. No method times out native work.
-final class NativeWalletWriterRepository
-    implements WalletWriterRepository, ReadAdmissionPort {
+final class NativeWalletWriterRepository implements ReadAdmissionPort {
   final WriterSession _session;
   final WalletCatalogPort _catalog;
   final ReservedAddressPort _reserved;
@@ -78,7 +76,6 @@ final class NativeWalletWriterRepository
 
   /// Re-import reserves the next generation before publishing a new catalog
   /// row, so startup cannot mistake it for the row of an interrupted deletion.
-  @override
   @useResult
   Future<Result<WriterOutcome, SyncFailure>> prepareReimport(WalletKey key) =>
       _session.run(key, WriteIntent.create, () async {
@@ -102,14 +99,12 @@ final class NativeWalletWriterRepository
         return WriterUnchanged(prepared.state.stamp);
       }, preparing: true);
 
-  @override
   @useResult
   Future<Result<WriterOutcome, SyncFailure>> create(
     WalletKey key, {
     bool existingOnly = false,
   }) => _session.create(key, existingOnly: existingOnly);
 
-  @override
   @useResult
   Future<Result<ReceiveAddressIssued, SyncFailure>> receive(
     WalletKey key, {
@@ -170,14 +165,12 @@ final class NativeWalletWriterRepository
     }
   });
 
-  @override
   @useResult
   Future<Result<WriterOutcome, SyncFailure>> delete(WalletKey key) =>
       _session.delete(key);
 
   /// Repair is explicit and only erases a store after the precise LWK conflict.
   /// It keeps issued metadata and requires a successful sync before receive.
-  @override
   @useResult
   Future<Result<WriterOutcome, SyncFailure>> repair(WalletKey key) =>
       _session.run(key, WriteIntent.repair, () async {

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
+import 'package:sync/src/writer/writer_stores.dart';
 import 'package:sync/diagnostics.dart';
 import 'package:sync/protocol.dart';
 import 'package:sync/setup.dart';
@@ -13,7 +14,6 @@ import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
-import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/writer/native_write_session.dart';
 import 'package:sync/src/writer/sync/prepared_bitcoin_sync.dart';
 import 'package:sync/src/writer/sync/prepared_sync_pass.dart';
@@ -393,7 +393,7 @@ void main() {
     final staleSignedFromHandle = staleHandle.tx.signed(signedPsbt);
 
     // Fetch a detached PreparedSyncPass against the old incarnation.
-    final revisions = (stores.writer as NativeWalletWriterRepository).revisions;
+    final revisions = stores.writer.revisions;
     final reader = SqliteWalletRevisionReader(revisions);
     addTearDown(reader.close);
     final session = WriterSession.worker(

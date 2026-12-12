@@ -1,7 +1,6 @@
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletRevision;
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 

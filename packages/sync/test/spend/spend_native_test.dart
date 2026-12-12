@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/src/writer/writer_stores.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/writer/spend/native_spend.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart'
     show MemoryFreezeStore, openForegroundSyncForTesting;
@@ -242,4 +244,100 @@ void main() {
     expect(changeIndex(), 1);
     expect(sent, hasLength(1));
   });
+
+  test(
+    'paysAsRequested requires excess on the drain recipient script itself',
+    () async {
+      final key = descriptor.key;
+      final otherRecipient = ok(
+        bitcoinScriptAddress(
+          Uint8List.fromList([0x00, 0x14, ...List.filled(20, 0x11)]),
+          BitcoinNetwork.regtest,
+        ),
+      );
+      final fixedExcessPsbt = ok(
+        await stores.spend.build(
+          key,
+          await revision(),
+          BitcoinSpendRequest(
+            recipients: [SpendRecipient(_recipient, amountSat: 15000)],
+            fee: SpendFeeRate(500),
+          ),
+        ),
+      ).encoded;
+      final paidBothPsbt = ok(
+        await stores.spend.build(
+          key,
+          await revision(),
+          BitcoinSpendRequest(
+            recipients: [
+              SpendRecipient(_recipient, amountSat: 10000),
+              SpendRecipient(otherRecipient, amountSat: 5000),
+            ],
+            fee: SpendFeeRate(500),
+          ),
+        ),
+      ).encoded;
+
+      final native = await SdkSpendSessions(dir.path).bitcoin(descriptor);
+      try {
+        // Excess on a fixed payee must not satisfy an unpaid drain recipient.
+        expect(
+          native.paysAsRequested(
+            fixedExcessPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 10000),
+                SpendRecipient(otherRecipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          native.paysAsRequested(
+            paidBothPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 10000),
+                SpendRecipient(otherRecipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isTrue,
+        );
+        // Same script as both fixed and drain requires strictly above fixed.
+        expect(
+          native.paysAsRequested(
+            fixedExcessPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 15000),
+                SpendRecipient(_recipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          native.paysAsRequested(
+            fixedExcessPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 10000),
+                SpendRecipient(_recipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isTrue,
+        );
+      } finally {
+        native.close();
+      }
+    },
+  );
 }

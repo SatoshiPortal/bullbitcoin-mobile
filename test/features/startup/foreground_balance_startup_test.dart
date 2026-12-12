@@ -468,7 +468,7 @@ void main() {
       final stamp = fundStoredBitcoin('${directory.path}/native', bitcoin);
       final connections = _StartupConnections();
       final writer = HeldStartupWriter();
-      late Future<Result<WriterOutcome, SyncFailure>> writing;
+      late Future<Result<WalletRevision, SyncFailure>> writing;
       reopenNative(
         connections,
         onOpen: (stores) {
@@ -519,7 +519,7 @@ void main() {
         expect(observation.balance(context, bitcoin.key), isNull);
       } finally {
         writer.release.complete();
-        expect(valueOf(await writing).revision, stamp);
+        expect(valueOf(await writing), stamp);
       }
       await waitForBalance(mountedBalances, bitcoin.key, BigInt.from(54321));
       expect(connections.runs, isEmpty);

@@ -625,7 +625,7 @@ final class _HookedRevisions implements WalletRevisionReaderPort {
 /// Answers like the native snapshot source over this store: one map per revision,
 /// then that same data republished with the durable stale flag, and a refusal
 /// while any write intent holds the wallet.
-final class _RecordSource implements CatalogueSnapshotSource {
+final class _RecordSource implements SnapshotSource {
   final RevisionStoreDatasource _store;
   final _loads = <WalletKey, int>{};
   final _maps = <WalletKey, int>{};
@@ -660,13 +660,6 @@ final class _RecordSource implements CatalogueSnapshotSource {
   Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
     MappedWalletSnapshot? current,
-  ) => _answer(key);
-
-  @override
-  Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
-    WalletKey key,
-    MappedWalletSnapshot? current,
-    WalletCatalogPort catalog,
   ) => _answer(key);
 
   Future<Result<LoadedSnapshot, SyncFailure>> _answer(WalletKey key) async {

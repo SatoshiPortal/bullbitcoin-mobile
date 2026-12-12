@@ -63,42 +63,13 @@ abstract interface class FreezeLeases {
   });
 }
 
-/// What wallets and projections use of the freezes: [FreezeAuthority].
-abstract interface class FreezePolicy {
-  /// The last committed or read freezes of this isolate; null until a read
-  /// succeeded, or after a change whose result could not be read back.
-  FreezeSnapshot? get snapshot;
-
-  /// Why [snapshot] is null, once known.
-  SyncFailure? get failure;
-
-  /// Emits after every change of [snapshot] or [failure].
-  Stream<void> get changes;
-
-  /// Schedules a read while [snapshot] is null, never inline.
-  void demand();
-
-  /// Every freeze with its attribution, read from the store.
-  Future<Result<List<FrozenOutpoint>, SyncFailure>> read();
-
-  /// The outpoints no spend may use, read from the store at call time.
-  Future<Result<Set<Outpoint>, SyncFailure>> forbiddenInputs();
-
-  Future<Result<PolicyRevision, SyncFailure>> freeze(List<FrozenOutpoint> rows);
-
-  /// Removes every attribution of [outpoints].
-  Future<Result<PolicyRevision, SyncFailure>> unfreeze(
-    List<Outpoint> outpoints,
-  );
-}
-
 /// Foreground owner of the freezes the app keeps behind [FreezeStorePort].
 ///
 /// Every read and change goes to the store; this only remembers the outpoints
 /// last read, numbered by a [PolicyRevision] of this isolate, so coins are
 /// republished without reloading a wallet. Reads, changes and [guard] run
 /// one after the other here.
-final class FreezeAuthority implements FreezePolicy {
+final class FreezeAuthority {
   final FreezeStorePort _store;
   final _changes = StreamController<void>.broadcast(sync: true);
   Future<void> _tail = Future.value();
@@ -116,21 +87,22 @@ final class FreezeAuthority implements FreezePolicy {
   /// native store) only the labels change.
   void attach(FreezeLeases leases) => _leases = leases;
 
-  @override
+  /// The last committed or read freezes of this isolate; null until a read
+  /// succeeded, or after a change whose result could not be read back.
   FreezeSnapshot? get snapshot => _snapshot;
 
-  @override
+  /// Why [snapshot] is null, once known.
   SyncFailure? get failure => _failure;
 
-  @override
+  /// Emits after every change of [snapshot] or [failure].
   Stream<void> get changes => _changes.stream;
 
-  @override
+  /// Schedules a read while [snapshot] is null, never inline.
   void demand() {
     if (_snapshot == null && !_closed) unawaited(read());
   }
 
-  @override
+  /// Every freeze with its attribution, read from the store.
   Future<Result<List<FrozenOutpoint>, SyncFailure>> read() => _serial(() async {
     final read = await _store.readAll();
     switch (read) {
@@ -150,7 +122,7 @@ final class FreezeAuthority implements FreezePolicy {
     return read;
   });
 
-  @override
+  /// The outpoints no spend may use, read from the store at call time.
   Future<Result<Set<Outpoint>, SyncFailure>> forbiddenInputs() async =>
       switch (await read()) {
         Ok(:final value) => Ok({for (final row in value) row.outpoint}),
@@ -175,7 +147,6 @@ final class FreezeAuthority implements FreezePolicy {
 
   /// The label fact first, then the native locks: a lock that fails to write
   /// leaves the label, so the coin stays frozen and a retry is idempotent.
-  @override
   Future<Result<PolicyRevision, SyncFailure>> freeze(
     List<FrozenOutpoint> rows,
   ) {
@@ -192,7 +163,6 @@ final class FreezeAuthority implements FreezePolicy {
 
   /// The native locks first, then the label facts: a crash or failure in
   /// between leaves the label, so the next reconcile locks the coin again.
-  @override
   Future<Result<PolicyRevision, SyncFailure>> unfreeze(
     List<Outpoint> outpoints,
   ) {

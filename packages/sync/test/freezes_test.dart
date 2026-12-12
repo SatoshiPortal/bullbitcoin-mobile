@@ -188,7 +188,10 @@ void main() {
       blockHeight: 1,
     );
 
-    SnapshotStore projectionsOver(FreezePolicy freezes, {_CoinSource? source}) {
+    SnapshotStore projectionsOver(
+      FreezeAuthority freezes, {
+      _CoinSource? source,
+    }) {
       revisions = source?.revisions ?? ScriptedRevisions(key);
       return projections = SnapshotStore(
         revisions: revisions,

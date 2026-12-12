@@ -68,6 +68,4 @@ export 'src/chain/electrum_chain.dart'
         probeBitcoinServer;
 export 'src/domain/ports/wallet_connection_port.dart' show WalletConnection;
 export 'src/chain/bitcoin_prescan.dart' show prescanBitcoinWallet;
-export 'src/writer/datasources/native_store_errors.dart'
-    show isLiquidStatusConflict;
 export 'src/codec/bitcoin_recipient_amounts.dart' show bitcoinRecipientAmounts;

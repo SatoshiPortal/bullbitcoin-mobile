@@ -1,3 +1,4 @@
+import 'package:sync/src/writer/writer_stores.dart';
 import 'package:sync/src/writer/datasources/bdk_electrum_datasource.dart';
 import 'package:sync/src/writer/sync/bitcoin_cache_prefill.dart';
 import 'package:sync/src/writer/sync/prepared_bitcoin_sync.dart';
@@ -7,8 +8,7 @@ import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletLifecycleToken, internalWalletRevisionNumbers;
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 
 import 'support/connections.dart';
@@ -4487,6 +4487,34 @@ void main() {
         ),
         startsWith('cache=degraded '),
       );
+    });
+
+    test('a contended healthy sidecar is preserved instead of deleted', () {
+      final seeded = ElectrumCacheDatasource.open(path)!;
+      seeded.storeParents({
+        'a' * 64: Uint8List.fromList([1, 2, 3, 4]),
+      });
+      seeded.close();
+
+      final holder = sqlite3.open(ElectrumCacheDatasource.pathFor(path));
+      addTearDown(holder.close);
+      holder.execute('BEGIN EXCLUSIVE');
+      try {
+        final contended = ElectrumCacheDatasource.open(path, busyTimeoutMs: 50);
+        expect(contended, isNull);
+        expect(
+          File(ElectrumCacheDatasource.pathFor(path)).existsSync(),
+          isTrue,
+        );
+      } finally {
+        holder.execute('ROLLBACK');
+      }
+
+      final reopened = ElectrumCacheDatasource.open(path);
+      addTearDown(() => reopened?.close());
+      expect(reopened, isNotNull);
+      expect(reopened?.rebuilt, isFalse);
+      expect(reopened?.knownParents(), {'a' * 64});
     });
 
     test('delete removes the sidecar', () async {

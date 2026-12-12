@@ -1,6 +1,8 @@
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/src/writer/datasources/native_store_errors.dart'
+    show isLiquidStatusConflict;
 import 'package:sync/sync.dart';
 
 // Version 2, one 100200 sat witness UTXO, one 100000 sat output: 200 sat fee.
