@@ -1,5 +1,6 @@
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import '../backup_metadata_failure.dart';
 import '../entities/drive_backup_restore.dart';
@@ -19,11 +20,13 @@ final class RestoreFromDriveUsecase {
     required String account,
     required Fingerprint recoveredParent,
     required BitcoinNetwork network,
+    required BackupSession provisioningSession,
   }) async {
     final searched = await _repository.findDriveRestore(
       account: account,
       recoveredParent: recoveredParent,
       network: network,
+      provisioningSession: provisioningSession,
     );
     if (searched case Err(:final failure)) return Err(failure);
     final match =

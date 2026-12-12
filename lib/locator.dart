@@ -30,6 +30,7 @@ import 'package:provisioning/provisioning.dart';
 import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
+import 'package:secrets/metadata_backup.dart' show MetadataBackupRestore;
 import 'package:material_ui/material_ui.dart' show AssetImage, Image;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
@@ -194,6 +195,7 @@ class AppLocator {
       locator<DeveloperEnvironmentReader>(),
       locator<Secrets>(),
       locator<DefaultWalletProvisioning>(),
+      captureBackupSession: locator<SecretsInventory>().backupSession,
     );
     locator.registerSingleton<RecoverBullWalletPort>(wallets);
     final feature = await RecoverBullFeature.mount(

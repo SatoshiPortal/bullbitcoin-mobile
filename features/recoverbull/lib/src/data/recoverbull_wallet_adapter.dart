@@ -2,6 +2,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:provisioning/provisioning.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 import 'package:secrets/secrets.dart';
 
 import '../domain/entities/vault_context.dart';
@@ -13,19 +14,23 @@ final class RecoverBullWalletAdapter implements RecoverBullWalletPort {
   final DeveloperEnvironmentReader _settings;
   final Secrets _secrets;
   final DefaultWalletProvisioning _provisioning;
+  final Future<Result<BackupSession, SecretFailure>> Function()?
+  _captureBackupSession;
 
   const RecoverBullWalletAdapter(
     this._wallets,
     this._settings,
     this._secrets,
-    this._provisioning,
-  );
+    this._provisioning, {
+    this._captureBackupSession,
+  });
 
   /// Provisions the default accounts and returns the identity actually
   /// committed for [network].
   Future<Result<VaultContext, RecoverBullFailure>> _restoreDefaults(
     Secret secret,
     BitcoinNetwork network,
+    BackupSession? provisioningSession,
   ) async {
     final List<WalletRegistration> wallets;
     switch (await _provisioning.execute(
@@ -46,7 +51,13 @@ final class RecoverBullWalletAdapter implements RecoverBullWalletPort {
     if (wallet.signer != WalletSigner.local || fingerprint == null) {
       return const Err(VaultContextChangedFailure());
     }
-    return Ok(VaultContext(fingerprint: fingerprint, network: network));
+    return Ok(
+      VaultContext(
+        fingerprint: fingerprint,
+        network: network,
+        provisioningSession: provisioningSession,
+      ),
+    );
   }
 
   @override
@@ -112,6 +123,10 @@ final class RecoverBullWalletAdapter implements RecoverBullWalletPort {
           settings.environment.networkEnv != requested.network.env) {
         return const Err(VaultContextChangedFailure());
       }
+      final captured = await _captureBackupSession?.call();
+      final session = captured is Ok<BackupSession, SecretFailure>
+          ? captured.value
+          : null;
       final fetched = await _secrets.fetch(requested.fingerprint);
       switch (fetched) {
         case Err(failure: KeystoreLockedFailure()):
@@ -122,7 +137,10 @@ final class RecoverBullWalletAdapter implements RecoverBullWalletPort {
           if (!await _stillSelected(settings.environment)) {
             return const Err(VaultContextChangedFailure());
           }
-          return await _restoreDefaults(value, requested.network);
+          if (session?.isCurrent == false) {
+            return const Err(VaultContextChangedFailure());
+          }
+          return await _restoreDefaults(value, requested.network, session);
       }
     } on Exception {
       log.warning('recoverbull.wallet.restore.failed');

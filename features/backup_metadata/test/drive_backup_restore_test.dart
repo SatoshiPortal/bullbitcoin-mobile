@@ -13,7 +13,10 @@ import 'package:labels/backup.dart';
 import 'package:labels/testing.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart';
+import 'package:secrets/metadata_backup.dart'
+    show BackupSession, MetadataBackupRestore;
 import 'package:secrets/secrets.dart' show Language;
+import 'package:secrets/storage.dart' show multiViewSupported;
 
 import 'support/memory_backup_storage.dart';
 import 'support/open_inventory.dart';
@@ -119,10 +122,14 @@ void main() {
     BitcoinNetwork chain = network,
     StorageAccount expected = account,
     BackupSecretsPort? secrets,
-  }) => capability(engine, secrets: secrets).restoreFromDrive(
+    BackupSession? provisioningSession,
+  }) async => capability(engine, secrets: secrets).restoreFromDrive(
     readVaultAccount: expected,
     recoveredParent: parent,
     network: chain,
+    provisioningSession:
+        provisioningSession ??
+        valueOf(await engine.phone.inventory.backupSession()),
   );
 
   Future<({Engine engine, Fingerprint parent})> recovered({
@@ -277,6 +284,41 @@ void main() {
     expect(probes.parents, isEmpty);
     expect(target.engine.labels.appliedRuns, 0);
   });
+
+  test('a switch after provisioning does not restore into a view with the same parent', () async {
+    await writeCopy();
+    final target = await recovered();
+    final inventory = target.engine.phone.inventory;
+    final opened =
+        inventory.openedViews ??
+        valueOf(await inventory.authenticate('')).views;
+    if (opened == null) fail('Expected an opened inventory');
+    final alternate = valueOf(
+      await opened.administration.create(
+        name: 'Other',
+        secrets: {target.parent},
+      ),
+    );
+    final provisioned = valueOf(await inventory.backupSession());
+    valueOf(await opened.activate(alternate.id));
+    expect(provisioned.isCurrent, isFalse);
+    expect(
+      (await target.engine.groups()).single.secretReference,
+      target.parent.hex,
+    );
+
+    final probes = _RestoreSecrets(target.engine.secretsPort);
+    final result = await restore(
+      target.engine,
+      target.parent,
+      secrets: probes,
+      provisioningSession: provisioned,
+    );
+    expect(probes.parents, isEmpty, reason: 'Do not decrypt in the new view');
+    expect(probes.restoreCalls, 0);
+    expect(target.engine.labels.appliedRuns, 0);
+    expect(result, failure<BackupMetadataScopeChangedFailure>());
+  }, skip: !multiViewSupported);
 
   test(
     'account change after Secrets commits returns partial before Labels',
@@ -478,12 +520,14 @@ final class _RestoreSecrets extends Fake implements BackupSecretsPort {
   final BackupSecretsPort _delegate;
   final void Function()? afterRestore;
   final List<Set<String>> parents = [];
+  var restoreCalls = 0;
 
   _RestoreSecrets(this._delegate, {this.afterRestore});
 
   @override
-  Future<Result<BackupSessionRef, BackupMetadataFailure>> session() =>
-      _delegate.session();
+  Future<Result<BackupSessionRef, BackupMetadataFailure>> session({
+    BackupSession? expected,
+  }) => _delegate.session(expected: expected);
 
   @override
   Future<
@@ -507,6 +551,7 @@ final class _RestoreSecrets extends Fake implements BackupSecretsPort {
     BackupGroup group,
     BackupContent content,
   ) async {
+    restoreCalls++;
     final result = await _delegate.restore(session, group, content);
     afterRestore?.call();
     return result;

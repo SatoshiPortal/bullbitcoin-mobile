@@ -1,6 +1,7 @@
 import 'package:backup_storage/backup_storage.dart' show BackupDestination;
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import '../backup_metadata_failure.dart';
 import '../entities/drive_backup_creation.dart';
@@ -48,5 +49,6 @@ abstract interface class DriveBackupRepository {
     required String account,
     required Fingerprint recoveredParent,
     required BitcoinNetwork network,
+    required BackupSession provisioningSession,
   });
 }

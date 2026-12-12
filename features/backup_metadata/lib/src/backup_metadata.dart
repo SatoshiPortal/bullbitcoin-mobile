@@ -2,6 +2,7 @@ import 'package:backup_storage/backup_storage.dart'
     show BackupDestination, StorageAccount;
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/drive_backup_creation.dart';
@@ -60,9 +61,11 @@ final class BackupMetadata {
     required StorageAccount readVaultAccount,
     required Fingerprint recoveredParent,
     required BitcoinNetwork network,
+    required BackupSession provisioningSession,
   }) => _restore.execute(
     account: readVaultAccount.id,
     recoveredParent: recoveredParent,
     network: network,
+    provisioningSession: provisioningSession,
   );
 }
