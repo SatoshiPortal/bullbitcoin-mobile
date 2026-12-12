@@ -8,7 +8,6 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     var activations = 0;
     await tester.pumpWidget(
       MaterialApp(
@@ -48,5 +47,6 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await tester.tap(find.bySemanticsLabel('Retry'));
     expect(activations, 1);
+    semantics.dispose();
   });
 }
