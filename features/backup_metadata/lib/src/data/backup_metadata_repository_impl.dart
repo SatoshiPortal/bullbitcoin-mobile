@@ -17,12 +17,14 @@ import '../domain/entities/backup_inventory.dart';
 import '../domain/entities/backup_status.dart';
 import '../domain/entities/backup_summary.dart';
 import '../domain/entities/discovered_backup.dart';
+import '../domain/entities/drive_backup_creation.dart';
 import '../domain/ports/backup_attention_port.dart';
 import '../domain/ports/backup_inventory_port.dart';
 import '../domain/ports/backup_labels_port.dart';
 import '../domain/ports/backup_secrets_port.dart';
 import '../domain/repositories/backup_metadata_codec.dart';
 import '../domain/repositories/backup_metadata_repository.dart';
+import '../domain/repositories/drive_backup_repository.dart';
 import '../domain/content_sanitizer.dart';
 import 'backup_content_localizer.dart';
 import 'backup_metadata_store.dart';
@@ -31,7 +33,8 @@ const backupMetadataNamePrefix = 'bull-data-';
 const backupMetadataMimeType = 'application/vnd.bull.metadata+json';
 const backupMetadataMaxBytes = 4 * 1024 * 1024;
 
-final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
+final class BackupMetadataRepositoryImpl
+    implements BackupMetadataRepository, DriveBackupRepository {
   final BackupMetadataStore _store;
   final BackupInventoryPort _inventory;
   final BackupLabelsPort _labels;
@@ -139,13 +142,15 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   Future<BackupRunStatus> _inspectStatus(
     BackupMetadataState state,
     BackupSessionRef live,
-    bool write,
-  ) async {
+    bool write, {
+    BackupInventory? capturedInventory,
+  }) async {
     _admit(live);
     final seen = <String>{};
     // Whatever an interruption left, settled against what the journal says.
     await _settleAll(state, live.view);
-    final inventory = _value(await _inventory.read(), 'inventory.read');
+    final BackupInventory inventory =
+        capturedInventory ?? _value(await _inventory.read(), 'inventory.read');
     var selection = state.selection;
     final destination = selection.destination;
     final selected = inventory.groups.where(
@@ -181,6 +186,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           BackupActionReason.accountChanged,
         );
       }
+      _admit(live);
       final listed = await _list(session);
       final groups = <BackupGroupStatus>[];
       var unattributedCount = 0;
@@ -839,6 +845,243 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       );
 
   @override
+  Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
+    String account,
+  ) => _serializeInspection(
+    () => _locked((state, live) async {
+      final inventory = _value(await _inventory.read(), 'inventory.read');
+      _admit(live);
+      return (
+        session: live,
+        account: account,
+        eligible: Set.unmodifiable(_eligible(inventory)),
+        revision: _revision(state.selection),
+      );
+    }),
+  );
+
+  @override
+  Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
+  configureDriveBackup(DriveBackupPlan plan) => _serializeInspection(
+    () => _locked((state, live) async {
+      _requireRevision(state, plan);
+      final previous = plan.revision;
+      const destination = BackupDestination.googleDrive;
+      final expected = (
+        destination: destination,
+        account: plan.account,
+        lineage: previous.lineage,
+        generation:
+            previous.generation +
+            (previous.destination == destination &&
+                    previous.account == plan.account
+                ? 0
+                : 1),
+        groups: plan.eligible,
+      );
+      BackupMetadataFailure? cause;
+      String? token;
+      try {
+        await _driveInventory(plan);
+        if (plan.eligible.isEmpty) {
+          return (
+            configured: null,
+            cause: const BackupMetadataIncompatibleFailure(),
+          );
+        }
+        final selection = state.selection;
+        if (selection.pickingUntil case final until?
+            when until.isAfter(_now())) {
+          throw const _OperationFailure(
+            BackupMetadataPickInProgressFailure(),
+            BackupActionReason.unavailable,
+          );
+        }
+        final StorageSession session;
+        try {
+          session = await _authorize(
+            destination,
+            view: live.view,
+            interactive: false,
+          );
+        } on _OperationFailure catch (error) {
+          if (_choosingAgainFixes(error.reason)) throw _accessLost;
+          rethrow;
+        }
+        try {
+          if (session.account.id != plan.account) throw _staleDrivePlan;
+          _requireRevision(state, plan);
+          // No picker or grant promotion is allowed on this path.
+          if (session.account.pendingPick != null) {
+            throw const _OperationFailure.unexpected(site: 'drive.pendingPick');
+          }
+          final staged = _stage(state, live, destination, session, const {});
+          token = staged.token;
+          final confirmation = _stageGroups(state, live, staged, plan.eligible);
+          await _include(
+            state,
+            live,
+            plan.eligible,
+            confirmation,
+            beforeConfigure: () async {
+              await _driveInventory(plan);
+              _requireRevision(state, plan);
+            },
+          );
+        } finally {
+          session.dispose();
+        }
+      } on Exception catch (error) {
+        if (error is _OperationFailure &&
+            error.failure is BackupMetadataStalePlanFailure) {
+          rethrow;
+        }
+        final failure = _driveFailure(error);
+        if (failure == null) rethrow;
+        cause = failure;
+      } finally {
+        if (token != null && state.selection.pendingToken == token) {
+          state.clearStaged();
+        }
+      }
+      // _select settles in a finally after its durable write. Classify from
+      // the journal, not from whether that call returned normally.
+      if (!_matchesRevision(state.selection, expected)) {
+        return (
+          configured: null,
+          cause: cause ?? const BackupMetadataUnexpectedFailure(),
+        );
+      }
+      return (
+        configured: (
+          session: live,
+          account: plan.account,
+          eligible: plan.eligible,
+          revision: expected,
+        ),
+        cause: cause,
+      );
+    }, opened: plan.session),
+  );
+
+  @override
+  Future<Result<DriveBackupCreation, BackupMetadataFailure>> runForDrive(
+    DriveBackupPlan configured,
+  ) => _serializeInspection(
+    () => _locked(
+      (state, live) async {
+        _requireRevision(state, configured);
+        BackupMetadataFailure? cause;
+        try {
+          final inventory = await _driveInventory(configured);
+          final status = await _inspectStatus(
+            state,
+            live,
+            true,
+            capturedInventory: inventory,
+          );
+          final included = status.groups.where((group) => group.included);
+          for (final group in included) {
+            cause ??= group.failure;
+          }
+          final verified = {
+            for (final group in included)
+              if (group.failure == null &&
+                  !group.pendingChanges &&
+                  group.lastDurableBackup != null)
+                group.group.id,
+          };
+          if (!_sameGroups(verified, configured.eligible)) {
+            cause ??= const BackupMetadataUnexpectedFailure();
+          }
+          if (cause == null) {
+            await _driveInventory(configured);
+            _settleAttention(state, live, status, automatic: false);
+          }
+        } on Exception catch (error) {
+          if (error is _OperationFailure &&
+              error.failure is BackupMetadataStalePlanFailure) {
+            rethrow;
+          }
+          final failure = _driveFailure(error);
+          if (failure == null) rethrow;
+          cause = failure;
+        }
+        // Even an I/O error may leave a valid configured selection. An
+        // unreadable journal instead escapes through _locked as indeterminate.
+        _requireRevision(state, configured);
+        return cause == null
+            ? const DriveBackupCopiesVerified()
+            : DriveBackupConfiguredForRetry(cause);
+      },
+      opened: configured.session,
+      isRun: true,
+    ),
+  );
+
+  static const _staleDrivePlan = _OperationFailure(
+    BackupMetadataStalePlanFailure(),
+    BackupActionReason.unexpected,
+  );
+
+  static Set<String> _eligible(BackupInventory inventory) => {
+    for (final group in inventory.groups)
+      if (group.eligibleForDefaultBackup) group.id,
+  };
+
+  static bool _sameGroups(Set<String> a, Set<String> b) =>
+      a.length == b.length && a.containsAll(b);
+
+  static DriveBackupRevision _revision(BackupSelection selection) => (
+    destination: selection.destination,
+    account: selection.account,
+    lineage: selection.lineage,
+    generation: selection.generation,
+    groups: Set.unmodifiable(selection.groups),
+  );
+
+  static bool _matchesRevision(
+    BackupSelection selection,
+    DriveBackupRevision revision,
+  ) =>
+      selection.destination == revision.destination &&
+      selection.account == revision.account &&
+      selection.lineage == revision.lineage &&
+      selection.generation == revision.generation &&
+      _sameGroups(selection.groups, revision.groups);
+
+  void _requireRevision(BackupMetadataState state, DriveBackupPlan plan) {
+    if (!plan.session.isCurrent ||
+        !_matchesRevision(state.selection, plan.revision)) {
+      throw _staleDrivePlan;
+    }
+  }
+
+  Future<BackupInventory> _driveInventory(DriveBackupPlan plan) async {
+    final result = await _inventory.read();
+    if (!plan.session.isCurrent) throw _staleDrivePlan;
+    final inventory = _value(result, 'inventory.read');
+    if (!_sameGroups(_eligible(inventory), plan.eligible)) {
+      throw _staleDrivePlan;
+    }
+    return inventory;
+  }
+
+  BackupMetadataFailure? _driveFailure(Exception error) {
+    if (error is _OperationFailure) {
+      _logOperation(error);
+      return error.failure;
+    }
+    if (error is SqliteException ||
+        error is FileSystemException ||
+        error is FormatException) {
+      _logCause(error);
+      return const BackupMetadataUnexpectedFailure();
+    }
+    return null;
+  }
+
+  @override
   Future<Result<BackupConfirmation, BackupMetadataFailure>> stage(
     BackupDestination destination,
     Set<String> groups, {
@@ -942,6 +1185,23 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     BackupConfirmation authorized,
     Set<String> groups,
   ) => _locked((state, live) async {
+    try {
+      return _stageGroups(state, live, authorized, groups);
+    } on _OperationFailure {
+      final pick = authorized.pick;
+      if (pick != null) {
+        await _discardPick(authorized.destination, live.view, pick: pick);
+      }
+      rethrow;
+    }
+  });
+
+  BackupConfirmation _stageGroups(
+    BackupMetadataState state,
+    BackupSessionRef live,
+    BackupConfirmation authorized,
+    Set<String> groups,
+  ) {
     final selection = state.selection;
     final stale =
         !authorized.session.isCurrent ||
@@ -951,11 +1211,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         selection.pendingToken != authorized.token ||
         selection.generation != authorized.generation;
     if (stale || !state.stageGroups(authorized.token, groups)) {
-      // Dead: its own pick, if it made one, goes with it.
-      final pick = authorized.pick;
-      if (pick != null) {
-        await _discardPick(authorized.destination, live.view, pick: pick);
-      }
       throw const _OperationFailure(
         BackupMetadataScopeChangedFailure(),
         BackupActionReason.unexpected,
@@ -971,7 +1226,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       token: authorized.token,
       groups: Set.unmodifiable(groups),
     );
-  });
+  }
 
   @override
   Future<Result<void, BackupMetadataFailure>> discardStaged(
@@ -997,7 +1252,15 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   Future<Result<void, BackupMetadataFailure>> include(
     Set<String> groups,
     BackupConfirmation confirmation,
-  ) => _locked((state, live) async {
+  ) => _locked((state, live) => _include(state, live, groups, confirmation));
+
+  Future<void> _include(
+    BackupMetadataState state,
+    BackupSessionRef live,
+    Set<String> groups,
+    BackupConfirmation confirmation, {
+    Future<void> Function()? beforeConfigure,
+  }) async {
     final selection = state.selection;
     // One conditional write of exactly what was shown: the destination and
     // account that were granted, the generation they replace, the session.
@@ -1033,8 +1296,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       account: confirmation.account,
       accountName: confirmation.accountName,
       groups: groups,
+      beforeConfigure: beforeConfigure,
     );
-  });
+  }
 
   /// Records the selection in the journal, then settles the grant: the
   /// journal is committed before the previous grant is released, so an
@@ -1047,6 +1311,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required String account,
     String? accountName,
     required Set<String> groups,
+    Future<void> Function()? beforeConfigure,
   }) async {
     try {
       _admit(live);
@@ -1056,7 +1321,8 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       }
       rethrow;
     }
-    await _settle(state, destination, live.view);
+    final strict = beforeConfigure != null;
+    await _settle(state, destination, live.view, strict: strict);
     if (pick != null) {
       final storage = _storages[destination];
       if (storage == null) throw const _OperationFailure.unexpected();
@@ -1064,6 +1330,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         await storage.commitAuthorization(scope: live.view, pick: pick),
       );
     }
+    if (beforeConfigure != null) await beforeConfigure();
     try {
       _admit(live);
       state.configure(
@@ -1074,7 +1341,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       );
     } finally {
       // Whichever way the journal write ended, the grant follows it.
-      await _settle(state, destination, live.view);
+      await _settle(state, destination, live.view, strict: strict);
     }
   }
 
@@ -1283,8 +1550,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   Future<void> _settle(
     BackupMetadataState state,
     BackupDestination destination,
-    String view,
-  ) async {
+    String view, {
+    bool strict = false,
+  }) async {
     final storage = _storages[destination];
     if (storage == null) return;
     final selection = state.selection;
@@ -1301,13 +1569,12 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     final staged = selection.pendingDestination == destination
         ? selection.pendingPick
         : null;
-    await storage
-        .reconcileAuthorization(
-          scope: view,
-          selectedAccount: _selected(state, destination),
-          keepPicks: {?staged, ..._inFlight},
-        )
-        .then((_) {});
+    final result = await storage.reconcileAuthorization(
+      scope: view,
+      selectedAccount: _selected(state, destination),
+      keepPicks: {?staged, ..._inFlight},
+    );
+    if (strict) _storageValue(result);
   }
 
   Future<void> _settleAll(BackupMetadataState state, String view) async {
