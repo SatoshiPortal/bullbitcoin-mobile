@@ -46,6 +46,9 @@ final class MemoryBackupStorage implements BackupStorage {
   /// Fails every create before the object exists, as a network drop does.
   bool failCreate = false;
 
+  /// Fails deletion without removing the object.
+  bool failDelete = false;
+
   /// Fails every interactive authorization, as a dismissed picker does.
   BackupStorageFailure? failInteractive;
 
@@ -283,6 +286,9 @@ final class _Session implements StorageSession {
 
   @override
   Future<Result<void, BackupStorageFailure>> delete(StoredObject object) async {
+    if (storage.failDelete) {
+      return const Err(BackupStorageUnavailableFailure());
+    }
     storage.deleted.add(object.id);
     objects.remove(object);
     return const Ok(null);

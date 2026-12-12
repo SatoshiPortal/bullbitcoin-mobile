@@ -644,8 +644,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     StorageSession session,
     Map<String, StoredObject> listed,
   ) async {
+    const retainedGenerations = 3;
     final generations = state.verified(scope);
-    if (generations.length >= 3) {
+    if (generations.length > retainedGenerations) {
       // Revalidate every candidate against the latest listing before deletion.
       final refreshed = await _list(session);
       listed
@@ -658,7 +659,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       listed,
       generations,
     );
-    for (final old in durable.skip(2)) {
+    for (final old in durable.skip(retainedGenerations)) {
       final object = listed[old.objectId];
       if (object == null) continue;
       await _delete(
@@ -671,7 +672,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       );
       listed.remove(old.objectId);
     }
-    return durable.take(2).toList();
+    return durable.take(retainedGenerations).toList();
   }
 
   @override

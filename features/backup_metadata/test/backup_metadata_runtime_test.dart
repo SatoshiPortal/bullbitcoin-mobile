@@ -218,18 +218,61 @@ void main() {
         await run();
       }
 
+      expect(storage.deleted, isEmpty);
+      labels.revision = 3;
+      await run();
       expect(storage.deleted, ['2']);
       expect(storage.objects, contains(foreign));
+      await run();
+      expect(storage.created, 5);
       final discovered = await repository().discover(storage.destination);
       expect(
         discovered.fold(
           (backups) => backups.map((backup) => backup.storedAt?.second),
           (_) => const <int>[],
         ),
-        [4, 3, 1],
+        [5, 4, 3, 1],
       );
     },
   );
+
+  test('a failed prune keeps every generation for the next run', () async {
+    await enable();
+    for (var revision = 0; revision < 3; revision++) {
+      labels.revision = revision;
+      await run();
+    }
+    storage.failDelete = true;
+    labels.revision = 3;
+    final failed = await run();
+    expect(failed.actionNeeded, isNotNull);
+    expect(storage.objects, hasLength(4));
+    expect(storage.deleted, isEmpty);
+
+    storage.failDelete = false;
+    await run();
+    expect(storage.deleted, ['1']);
+    expect(storage.objects, hasLength(3));
+    expect(storage.created, 4);
+  });
+
+  test('a corrupt fourth read-back leaves three durable copies', () async {
+    storage = MemoryBackupStorage(destination: BackupDestination.folder);
+    await enable();
+    for (var revision = 0; revision < 3; revision++) {
+      labels.revision = revision;
+      await run();
+    }
+    storage.corruptRead = true;
+    labels.revision = 3;
+    final failed = await run();
+    expect(failed.actionNeeded, isNotNull);
+    expect(storage.deleted, isEmpty);
+    expect(storage.objects, hasLength(4));
+    storage.corruptRead = false;
+    final discovered = await repository().discover(storage.destination);
+    expect(discovered.fold((copies) => copies.length, (_) => 0), 4);
+  });
 
   test(
     'keeps old durable generations until the iCloud upload becomes durable',
@@ -239,6 +282,8 @@ void main() {
       await run();
       labels.revision = 1;
       await run();
+      labels.revision = 2;
+      await run();
       final previousStorage = storage;
       storage =
           MemoryBackupStorage(
@@ -247,14 +292,14 @@ void main() {
             )
             ..accounts.addAll(previousStorage.accounts)
             ..created = previousStorage.created;
-      labels.revision = 2;
+      labels.revision = 3;
 
       final pending = await run();
 
       expect(pending.previousVersionKept, isTrue);
       expect(pending.pendingChanges, isTrue);
       expect(storage.deleted, isEmpty);
-      expect(storage.objects, hasLength(3));
+      expect(storage.objects, hasLength(4));
 
       final uploaded = storage.objects.entries.singleWhere(
         (entry) => entry.key.durability == Durability.pending,
@@ -275,7 +320,7 @@ void main() {
       expect(durable.pendingChanges, isFalse);
       expect(durable.previousVersionKept, isTrue);
       expect(storage.deleted, ['1']);
-      expect(storage.created, 3);
+      expect(storage.created, 4);
     },
   );
 
@@ -2836,8 +2881,10 @@ void main() {
         await run();
         labels.revision = 1;
         await run();
-
         labels.revision = 2;
+        await run();
+
+        labels.revision = 3;
         storage.failCreate = true;
         await failedAutomatically();
         expect(await claimed('scope'), isTrue);
@@ -2848,7 +2895,7 @@ void main() {
         // before the rearm boundary. Lists: start, upload confirmation, prune.
         storage.failCreate = false;
         storage.objects.remove(storage.objects.keys.first);
-        labels.revision = 3;
+        labels.revision = 4;
         var listings = 0;
         storage.onList = () async {
           if (++listings == 3) secrets.lock();
@@ -2867,7 +2914,7 @@ void main() {
         // A live session still rearms: the latch above is not stuck.
         secrets.reopen();
         storage.onList = null;
-        labels.revision = 4;
+        labels.revision = 5;
         expect(
           await automatic(),
           isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
