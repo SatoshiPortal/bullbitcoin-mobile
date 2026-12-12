@@ -261,11 +261,11 @@ class _VaultProviderSelectionViewState
       _actions = const [];
     });
     await work();
+    if (!mounted) return;
     // Once sealed, a retry saves the same vault and needs no password.
     if (cubit.state.hasPendingProviderSave || cubit.state.completion != null) {
       widget.password?.forget();
     }
-    if (!mounted) return;
     _settleCreation(cubit.state);
     setState(() => _creating = false);
   }
