@@ -361,6 +361,9 @@ void main() {
   testWidgets('validates the port, commits on Save, and cancels a draft', (
     tester,
   ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 840);
+    addTearDown(tester.view.reset);
     final cubit = await pumpWidgetWithState(tester, const TorSettingsState());
     final loc = await NetworkLocalizations.delegate.load(const Locale('en'));
     final proxy = find.text(loc.torSettingsExternalProxyTitle).hitTestable();
@@ -373,6 +376,13 @@ void main() {
     await tester.tap(port);
     await tester.pumpAndSettle();
     expect(tester.widget<TextFormField>(input).controller?.text, '9050');
+    final saveBottom = tester.getBottomLeft(save).dy;
+    for (final inset in [80.0, 160.0, 300.0, 160.0, 80.0, 0.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pump();
+      expect(tester.getBottomLeft(save).dy, saveBottom - inset);
+      expect(tester.testTextInput.isVisible, isTrue);
+    }
     for (final invalid in ['', '0', '65536']) {
       await tester.enterText(input, invalid);
       await tester.tap(save);

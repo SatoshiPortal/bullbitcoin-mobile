@@ -452,6 +452,31 @@ void main() {
     expect(repository.pending?.touched, isEmpty);
   });
 
+  testWidgets('only the Electrum sheet moves during the keyboard animation', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 840);
+    addTearDown(tester.view.reset);
+    await _pumpView(tester, FakeWizardRepository());
+    await _showNetworkPrivacy(tester);
+    await _openServerSheet(tester, _setupRow('Custom Electrum server'));
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.pumpAndSettle();
+
+    final pageFooter = find.text('CONTINUE');
+    final sheetFooter = find.text('SAVE');
+    final pageBounds = tester.getRect(pageFooter);
+    final sheetBottom = tester.getBottomLeft(sheetFooter).dy;
+    for (final inset in [60.0, 140.0, 260.0, 140.0, 60.0, 0.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pump();
+      expect(tester.getRect(pageFooter), pageBounds);
+      expect(tester.getBottomLeft(sheetFooter).dy, sheetBottom - inset);
+    }
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
   for (final (field, input, address, ssl) in [
     (
       WizardField.electrumServer,
