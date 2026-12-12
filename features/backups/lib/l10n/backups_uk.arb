@@ -95,5 +95,6 @@
   "backupWarningLoseReasonKeystore": "Пристрій анулює keystore під час зміни блокування екрана або способу автентифікації пристрою",
   "backupWarningLoseReasonLostPhone": "Втратите телефон",
   "backupWarningNoRecovery": "Відновити гаманець без резервної копії неможливо.",
-  "backupWarningTitle": "СТВОРІТЬ РЕЗЕРВНУ КОПІЮ ГАМАНЦЯ ЗАРАЗ"
+  "backupWarningTitle": "СТВОРІТЬ РЕЗЕРВНУ КОПІЮ ГАМАНЦЯ ЗАРАЗ",
+  "backupSettingsAutomaticBackup": "Резервне копіювання даних"
 }

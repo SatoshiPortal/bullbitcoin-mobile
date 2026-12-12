@@ -95,5 +95,6 @@
   "backupWarningLoseReasonKeystore": "更改锁屏密码/设备验证方式时，您的设备会使密钥库（Keystore）失效",
   "backupWarningLoseReasonLostPhone": "您丢失手机",
   "backupWarningNoRecovery": "没有备份，就无法恢复您的钱包。",
-  "backupWarningTitle": "立即备份您的钱包"
+  "backupWarningTitle": "立即备份您的钱包",
+  "backupSettingsAutomaticBackup": "数据备份"
 }
