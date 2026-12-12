@@ -1088,8 +1088,20 @@ final class BackupMetadataRepositoryImpl
           rethrow;
         }
         try {
-          if (session.account.id != plan.account) throw _staleDrivePlan;
-          _requireRevision(state, plan);
+          final bound = switch (session) {
+            AccountBoundStorageSession value => value,
+            _ => throw const _OperationFailure.unexpected(
+              site: 'drive.accountBinding',
+            ),
+          };
+          void admitSelection() {
+            if (bound.account.id != plan.account || !bound.isAccountCurrent) {
+              throw _staleDrivePlan;
+            }
+            _requireRevision(state, plan);
+          }
+
+          admitSelection();
           // No picker or grant promotion is allowed on this path.
           if (session.account.pendingPick != null) {
             throw const _OperationFailure.unexpected(site: 'drive.pendingPick');
@@ -1104,8 +1116,8 @@ final class BackupMetadataRepositoryImpl
             confirmation,
             beforeConfigure: () async {
               await _driveInventory(plan);
-              _requireRevision(state, plan);
             },
+            admitConfigure: admitSelection,
           );
         } finally {
           session.dispose();
@@ -1439,6 +1451,7 @@ final class BackupMetadataRepositoryImpl
     Set<String> groups,
     BackupConfirmation confirmation, {
     Future<void> Function()? beforeConfigure,
+    void Function()? admitConfigure,
   }) async {
     final selection = state.selection;
     // One conditional write of exactly what was shown: the destination and
@@ -1476,6 +1489,7 @@ final class BackupMetadataRepositoryImpl
       accountName: confirmation.accountName,
       groups: groups,
       beforeConfigure: beforeConfigure,
+      admitConfigure: admitConfigure,
     );
   }
 
@@ -1491,6 +1505,7 @@ final class BackupMetadataRepositoryImpl
     String? accountName,
     required Set<String> groups,
     Future<void> Function()? beforeConfigure,
+    void Function()? admitConfigure,
   }) async {
     try {
       _admit(live);
@@ -1512,6 +1527,7 @@ final class BackupMetadataRepositoryImpl
     if (beforeConfigure != null) await beforeConfigure();
     try {
       _admit(live);
+      admitConfigure?.call();
       state.configure(
         destination: destination,
         account: account,

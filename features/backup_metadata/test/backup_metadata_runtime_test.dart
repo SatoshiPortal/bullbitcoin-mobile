@@ -232,6 +232,32 @@ void main() {
       );
     }
 
+    test(
+      'account switch at the last inventory read preserves the selection',
+      () async {
+        await select(BackupDestination.folder, other);
+        final offer = await inspect();
+        final inspectionReads = inventory.calls;
+        inventory.onRead = () {
+          if (inventory.calls == inspectionReads + 2) {
+            storage.accountId = other.id;
+          }
+        };
+
+        await confirm(offer);
+
+        expect(storage.accountId, other.id);
+        final selection = await store.locked(
+          (state) async => state.selection,
+          view: 'scope',
+        );
+        expect(selection.destination, BackupDestination.folder);
+        expect(selection.account, other.id);
+        expect(selection.groups, {'group'});
+        expect(storage.created, 0);
+      },
+    );
+
     for (final afterCommit in [false, true]) {
       test(
         'settlement failure ${afterCommit ? 'after' : 'before'} configure is classified from the journal',
@@ -3442,10 +3468,12 @@ final class _Inventory implements BackupInventoryPort {
   String descriptor = 'first descriptor';
   int calls = 0;
   bool ambiguous = false;
+  void Function()? onRead;
 
   @override
   Future<Result<BackupInventory, BackupMetadataFailure>> read() async {
     calls++;
+    onRead?.call();
     return Ok(
       BackupInventory(
         groups: [
