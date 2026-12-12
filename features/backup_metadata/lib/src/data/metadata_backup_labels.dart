@@ -71,6 +71,9 @@ final class MetadataBackupLabels implements BackupLabelsPort {
     if (group == null) return const Err(BackupMetadataStalePlanFailure());
     if (session is DriveRestoreScope &&
         (group.ambiguous ||
+            !session.matchedLiquidWallets.every(
+              group.liquidWalletIds.contains,
+            ) ||
             !session.matchedWallets.every(
               (expected) => group.wallets.any(
                 (wallet) =>

@@ -13,7 +13,7 @@ import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart';
 import 'package:secrets/metadata_backup.dart'
     show BackupSession, MetadataBackupRestore;
-import 'package:secrets/secrets.dart' show Language;
+import 'package:secrets/secrets.dart' show Language, SecretExtension;
 import 'package:secrets/storage.dart' show multiViewSupported;
 import 'package:secrets/testing.dart' show failWalletNamesAfterFirstForTesting;
 
@@ -256,6 +256,107 @@ void main() {
     );
     expect(storage.interactiveAuthorizations, 0);
   });
+
+  for (final belongsToRecoveredParent in [true, false]) {
+    test(
+      'restores Bitcoin and only attributable Liquid labels ($belongsToRecoveredParent)',
+      () async {
+        final source = await phone();
+        final parent = await seed(source);
+        final liquidId = 'elwpkh([${parent.hex}/84h/1h/0h])';
+        Future<void> liquid(Phone device, Fingerprint owner) async {
+          final secret = valueOf(await device.secrets.fetch(owner));
+          final descriptor = valueOf(
+            await secret.derive.descriptors.liquid(
+              network: LiquidNetwork.testnet,
+            ),
+          );
+          valueOf(
+            await device.inventory.registerWallet(
+              registeredWallet(
+                id: liquidId,
+                network: 'liquidTestnet',
+                external: descriptor,
+                internal: descriptor,
+                parent: owner.hex,
+                isDefault: true,
+              ),
+            ),
+          );
+        }
+
+        await wallet(source, parent, 'bitcoin');
+        await liquid(source, parent);
+        final engine = Engine(source, storage);
+        for (final (chain, id, ref, text) in [
+          (
+            BackupLabelChain.bitcoin,
+            walletId('bitcoin'),
+            'bitcoin-receive-address',
+            'Bitcoin receive',
+          ),
+          (
+            BackupLabelChain.liquid,
+            liquidId,
+            'liquid-receive-address',
+            'Liquid receive',
+          ),
+        ]) {
+          engine.labels.add(
+            BackupLabelRecord(
+              chain: chain,
+              type: BackupLabelType.addr,
+              ref: ref,
+              label: text,
+              walletId: id,
+            ),
+            id,
+          );
+        }
+        await engine.backUpEverything();
+        expect(storage.created, 1);
+
+        final receiving = LabelBackupsFixture.open();
+        addTearDown(receiving.close);
+        final target = await recovered(labels: receiving);
+        final owner = belongsToRecoveredParent
+            ? target.parent
+            : await seed(target.engine.phone, words: watchWords);
+        await liquid(target.engine.phone, owner);
+        final result = valueOf(await restore(target.engine, target.parent));
+        expect(
+          result,
+          belongsToRecoveredParent
+              ? isA<DriveBackupRestored>().having(
+                  (r) => r.counts.labels,
+                  'labels',
+                  2,
+                )
+              : isA<DriveBackupPartiallyRestored>().having(
+                  (r) => r.unmatchedCount,
+                  'unmatched',
+                  1,
+                ),
+        );
+        expect(
+          await receiving.labels(),
+          unorderedEquals([
+            (
+              label: 'Bitcoin receive',
+              reference: 'bitcoin-receive-address',
+              origin: walletId('recovered'),
+            ),
+            if (belongsToRecoveredParent)
+              (
+                label: 'Liquid receive',
+                reference: 'liquid-receive-address',
+                origin: liquidId,
+              ),
+          ]),
+        );
+      },
+    );
+  }
 
   test('different account refuses even to list', () async {
     final target = await recovered();

@@ -979,7 +979,11 @@ final class BackupMetadataRepositoryImpl
       if (localized.content.wallets.isEmpty) throw incompatible;
       // Null dates and timestamp ties give no priority among matching copies.
       if (latest != null) throw incomplete;
-      final writeScope = scope.withWallets(localized.content.wallets);
+      final writeScope = scope.withWallets(localized.content.wallets, {
+        for (final record in localized.content.labels.records)
+          if (record.chain == BackupLabelChain.liquid)
+            if (record.walletId case final String id) id,
+      });
       latest = (
         backup: DiscoveredBackup(
           group: target,

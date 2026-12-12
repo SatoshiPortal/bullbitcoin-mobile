@@ -9,15 +9,24 @@ final class DriveRestoreScope implements BackupSessionRef {
   final BackupSessionRef secrets;
   final bool Function() _accountCurrent;
   final List<BackupWallet> matchedWallets;
+  final Set<String> matchedLiquidWallets;
 
   const DriveRestoreScope(
     this.secrets,
     this._accountCurrent, {
     this.matchedWallets = const [],
+    this.matchedLiquidWallets = const {},
   });
 
-  DriveRestoreScope withWallets(List<BackupWallet> wallets) =>
-      DriveRestoreScope(secrets, _accountCurrent, matchedWallets: wallets);
+  DriveRestoreScope withWallets(
+    List<BackupWallet> wallets,
+    Set<String> liquidWallets,
+  ) => DriveRestoreScope(
+    secrets,
+    _accountCurrent,
+    matchedWallets: wallets,
+    matchedLiquidWallets: Set.unmodifiable(liquidWallets),
+  );
 
   @override
   String get view => secrets.view;
