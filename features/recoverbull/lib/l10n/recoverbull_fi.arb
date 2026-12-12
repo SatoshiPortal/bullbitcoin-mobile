@@ -320,5 +320,18 @@
   "recoverbullDriveBackupRetryDetail": "Ensimmäistä kopiota ei ole vielä tallennettu. BULL yrittää uudelleen seuraavan kerran, kun sovellus avautuu tai tietosi muuttuvat. Holvisi on turvassa.",
   "recoverbullDriveBackupNotOn": "Tietojen varmuuskopiointi ei ole käytössä tällä tilillä",
   "recoverbullDriveBackupUnknown": "Tietojen varmuuskopioinnin tila tuntematon",
-  "recoverbullDriveBackupTurnOn": "Kytke päälle"
+  "recoverbullDriveBackupTurnOn": "Kytke päälle",
+  "recoverbullDriveRestoreSwitch": "Palauta myös tietoni",
+  "recoverbullDriveRestoreSwitchDetail": "Viimeisin tietojen varmuuskopiointi tässä Google Driveissa",
+  "recoverbullDriveRestorePending": "Palautetaan tietoja Google Driveista…",
+  "recoverbullDriveRestoreDone": "Tiedot palautettu",
+  "recoverbullDriveRestoreAbsent": "Tietojen varmuuskopiota ei löytynyt",
+  "recoverbullDriveRestoreAbsentDetail": "Tässä Google Drive:ssa ei ollut tietojen varmuuskopiota. Lompakkosi ja rahasi on täysin palautettu.",
+  "recoverbullDriveRestorePartial": "Joitakin tietoja ei voitu vielä palauttaa",
+  "recoverbullDriveRestorePartialDetail": "Palauta uudelleen tietojen varmuuskopiosta, kun tilisi on synkronoitu.",
+  "recoverbullDriveRestoreFailed": "Tietoja ei palautettu",
+  "recoverbullDriveRestoreAction": "Palauta tietojen varmuuskopiosta",
+  "recoverbullDriveRestoreSkipped": "Avaa Tietojen varmuuskopiointi ja etsi vastaava kopio valitsemalla Palauta.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta Google Driveissa.",
+  "recoverbullDriveRestoreWalletDetail": "Lompakkosi on palautettu salatusta holvistasi."
 }

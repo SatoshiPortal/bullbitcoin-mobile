@@ -396,6 +396,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    bool startInRestore = false,
     List<BackupDestination> destinations = const [
       BackupDestination.googleDrive,
     ],
@@ -437,6 +438,7 @@ void main() {
           restore: restore,
           destinations: destinations,
           onClose: () => closed++,
+          startInRestore: startInRestore,
         ),
       ),
     );
@@ -458,6 +460,16 @@ void main() {
         widget.properties.label == title,
     description: 'top bar header $title',
   );
+
+  testWidgets('restore entry opens the location step without authorizing', (
+    tester,
+  ) async {
+    await pump(tester, startInRestore: true);
+    expect(findHeader(l10n.restoreFromTitle), findsOneWidget);
+    expect(find.text(l10n.googleDrive), findsOneWidget);
+    expect(repository.calls, isNot(contains('discover')));
+    expect(repository.calls, isNot(contains('stage')));
+  });
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text));

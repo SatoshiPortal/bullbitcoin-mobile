@@ -677,5 +677,18 @@
   "recoverbullDriveBackupRetryDetail": "প্রথম কপি এখনও সংরক্ষণ করা হয় নি. BULL পরের বার অ্যাপ খুললে বা আপনার ডেটা পরিবর্তন হলে আবার চেষ্টা করবে। আপনার ভল্ট নিরাপদ.",
   "recoverbullDriveBackupNotOn": "এই অ্যাকাউন্টের জন্য ডেটা ব্যাকআপ চালু নেই",
   "recoverbullDriveBackupUnknown": "ডেটা ব্যাকআপ স্থিতি অজানা৷",
-  "recoverbullDriveBackupTurnOn": "চালু করুন"
+  "recoverbullDriveBackupTurnOn": "চালু করুন",
+  "recoverbullDriveRestoreSwitch": "এছাড়াও আমার ডেটা পুনরুদ্ধার করুন",
+  "recoverbullDriveRestoreSwitchDetail": "এই Google Drive-এ সর্বশেষ ডেটা ব্যাকআপ",
+  "recoverbullDriveRestorePending": "Google Drive থেকে ডেটা পুনরুদ্ধার করা হচ্ছে...",
+  "recoverbullDriveRestoreDone": "ডেটা পুনরুদ্ধার করা হয়েছে",
+  "recoverbullDriveRestoreAbsent": "কোনো ডেটা ব্যাকআপ পাওয়া যায়নি",
+  "recoverbullDriveRestoreAbsentDetail": "এই Google Drive-এ কোনো ডেটা ব্যাকআপ ছিল না। আপনার ওয়ালেট এবং তহবিল সম্পূর্ণরূপে পুনরুদ্ধার করা হয়েছে.",
+  "recoverbullDriveRestorePartial": "কিছু ডেটা এখনও পুনরুদ্ধার করা যায়নি",
+  "recoverbullDriveRestorePartialDetail": "আপনার অ্যাকাউন্টগুলি সিঙ্ক করা শেষ হয়ে গেলে ডেটা ব্যাকআপ থেকে আবার পুনরুদ্ধার করুন৷",
+  "recoverbullDriveRestoreFailed": "ডেটা পুনরুদ্ধার করা হয়নি",
+  "recoverbullDriveRestoreAction": "ডেটা ব্যাকআপ থেকে পুনরুদ্ধার করুন",
+  "recoverbullDriveRestoreSkipped": "ডেটা ব্যাকআপ খুলুন এবং একটি মিলে যাওয়া অনুলিপি সন্ধান করতে পুনরুদ্ধার নির্বাচন করুন৷",
+  "recoverbullDriveRestoreCounts": "Google Drive-এর সাম্প্রতিক কপি থেকে {labels, plural, one{{labels} লেবেল} other{{labels} লেবেল}} এবং {walletNames, plural, one{{walletNames}টি মানিব্যাগের নাম} other{{walletNames}টি ওয়ালেটের নাম}}।",
+  "recoverbullDriveRestoreWalletDetail": "আপনার এনক্রিপ্ট করা ভল্ট থেকে আপনার ওয়ালেট পুনরুদ্ধার করা হয়েছে।"
 }

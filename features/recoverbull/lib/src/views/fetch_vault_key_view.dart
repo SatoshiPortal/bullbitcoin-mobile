@@ -23,6 +23,7 @@ import '../widgets/recoverbull_widgets.dart';
 import '../widgets/vault_animation.dart';
 import 'password_input_view.dart';
 import 'vault_completed_pages.dart';
+import 'vault_data_restore_notice.dart';
 
 /// Recovery network, or null when the flow does not restore wallets.
 Result<BitcoinNetwork?, RecoverBullFailure> _network(BuildContext context) {
@@ -39,6 +40,7 @@ Future<void> _showCompletion(BuildContext context, VaultCompletion completion) {
   final scope = RecoverBullFlowScope.of(context);
   if (completion.recovery is VaultRecovered &&
       completion.warning == null &&
+      context.read<VaultFlowCubit>().state.driveRestore == null &&
       scope.onRecovered != null) {
     scope.onRecovered?.call();
     return Future.value();
@@ -286,8 +288,11 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
     final scope = RecoverBullFlowScope.of(context);
     final loc = context.loc;
     final recovered = completion.recovery != null;
+    final withData =
+        recovered && context.read<VaultFlowCubit>().state.driveRestore != null;
     if (completion.recovery is VaultRecovered &&
         completion.warning == null &&
+        !withData &&
         scope.onRecovered != null) {
       _settle(
         BullVaultProgress.done,
@@ -312,12 +317,19 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
       _progress = BullVaultProgress.done;
       _outcome = (
         title: recovered
-            ? loc.recoverbullVaultImportedSuccess
+            ? withData
+                  ? loc.recoverbullStepWalletRecovered
+                  : loc.recoverbullVaultImportedSuccess
             : loc.recoverbullTestCompletedTitle,
-        description: recovered ? '' : loc.recoverbullTestSuccessDescription,
+        description: recovered
+            ? withData
+                  ? loc.recoverbullDriveRestoreWalletDetail
+                  : ''
+            : loc.recoverbullTestSuccessDescription,
       );
       _actions = [
         ...vaultCompletionNotices(context, completion),
+        if (withData) const VaultDataRestoreNotice(),
         const Gap(16),
         BullButton.secondary(
           label: loc.recoverbullGotIt,

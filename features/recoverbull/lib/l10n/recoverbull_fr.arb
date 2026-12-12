@@ -398,5 +398,18 @@
   "recoverbullDriveBackupRetryDetail": "La première copie n'est pas encore enregistrée. BULL réessaiera la prochaine fois que l'application s'ouvrira ou que vos données seront modifiées. Votre coffre-fort est en sécurité.",
   "recoverbullDriveBackupNotOn": "La sauvegarde des données n'est pas activée pour ce compte",
   "recoverbullDriveBackupUnknown": "État de sauvegarde des données inconnu",
-  "recoverbullDriveBackupTurnOn": "Allumer"
+  "recoverbullDriveBackupTurnOn": "Allumer",
+  "recoverbullDriveRestoreSwitch": "Restaurer également mes données",
+  "recoverbullDriveRestoreSwitchDetail": "Dernière sauvegarde de données dans ce Google Drive",
+  "recoverbullDriveRestorePending": "Restauration des données de Google Drive…",
+  "recoverbullDriveRestoreDone": "Données restaurées",
+  "recoverbullDriveRestoreAbsent": "Aucune sauvegarde de données trouvée",
+  "recoverbullDriveRestoreAbsentDetail": "Il n'y a eu aucune sauvegarde de données dans ce Google Drive. Votre portefeuille et vos fonds sont entièrement restaurés.",
+  "recoverbullDriveRestorePartial": "Certaines données n'ont pas encore pu être restaurées",
+  "recoverbullDriveRestorePartialDetail": "Restaurez à nouveau à partir de la sauvegarde des données une fois la synchronisation de vos comptes terminée.",
+  "recoverbullDriveRestoreFailed": "Données non restaurées",
+  "recoverbullDriveRestoreAction": "Restaurer à partir d'une sauvegarde de données",
+  "recoverbullDriveRestoreSkipped": "Ouvrez la sauvegarde des données et choisissez Restaurer pour rechercher une copie correspondante.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "Ton portefeuille a été restauré depuis ton coffre chiffré."
 }

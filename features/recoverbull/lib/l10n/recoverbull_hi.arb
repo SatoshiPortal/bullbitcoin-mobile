@@ -680,5 +680,18 @@
   "recoverbullDriveBackupRetryDetail": "पहली प्रति अभी तक सहेजी नहीं गई है. अगली बार ऐप खुलने या आपका डेटा बदलने पर BULL फिर से प्रयास करता है। आपकी तिजोरी सुरक्षित है.",
   "recoverbullDriveBackupNotOn": "इस खाते के लिए डेटा बैकअप चालू नहीं है",
   "recoverbullDriveBackupUnknown": "डेटा बैकअप स्थिति अज्ञात",
-  "recoverbullDriveBackupTurnOn": "चालू करो"
+  "recoverbullDriveBackupTurnOn": "चालू करो",
+  "recoverbullDriveRestoreSwitch": "मेरा डेटा भी पुनर्स्थापित करें",
+  "recoverbullDriveRestoreSwitchDetail": "इस Google Drive में नवीनतम डेटा बैकअप",
+  "recoverbullDriveRestorePending": "Google Drive से डेटा पुनर्स्थापित किया जा रहा है...",
+  "recoverbullDriveRestoreDone": "डेटा पुनर्स्थापित किया गया",
+  "recoverbullDriveRestoreAbsent": "कोई डेटा बैकअप नहीं मिला",
+  "recoverbullDriveRestoreAbsentDetail": "इस Google Drive में कोई डेटा बैकअप नहीं था. आपका बटुआ और धनराशि पूरी तरह से बहाल हो गई है।",
+  "recoverbullDriveRestorePartial": "कुछ डेटा अभी तक पुनर्स्थापित नहीं किया जा सका",
+  "recoverbullDriveRestorePartialDetail": "एक बार आपके खाते का समन्वयन समाप्त हो जाने पर डेटा बैकअप से पुनः पुनर्स्थापित करें।",
+  "recoverbullDriveRestoreFailed": "डेटा पुनर्स्थापित नहीं किया गया",
+  "recoverbullDriveRestoreAction": "डेटा बैकअप से पुनर्स्थापित करें",
+  "recoverbullDriveRestoreSkipped": "डेटा बैकअप खोलें और मिलान प्रतिलिपि देखने के लिए रीस्टोर चुनें।",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, Google Drive की नवीनतम प्रति से।",
+  "recoverbullDriveRestoreWalletDetail": "आपका वॉलेट आपकी एन्क्रिप्टेड वॉल्ट से बहाल हो गया है।"
 }

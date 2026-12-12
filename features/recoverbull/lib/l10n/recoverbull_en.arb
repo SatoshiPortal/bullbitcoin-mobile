@@ -1089,5 +1089,40 @@
   "recoverbullDriveBackupUnknown": "Data backup status unknown",
   "@recoverbullDriveBackupUnknown": {},
   "recoverbullDriveBackupTurnOn": "Turn on",
-  "@recoverbullDriveBackupTurnOn": {}
+  "@recoverbullDriveBackupTurnOn": {},
+  "recoverbullDriveRestoreSwitch": "Also restore my data",
+  "@recoverbullDriveRestoreSwitch": {},
+  "recoverbullDriveRestoreSwitchDetail": "Latest data backup in this Google Drive",
+  "@recoverbullDriveRestoreSwitchDetail": {},
+  "recoverbullDriveRestorePending": "Restoring data from Google Drive…",
+  "@recoverbullDriveRestorePending": {},
+  "recoverbullDriveRestoreDone": "Data restored",
+  "@recoverbullDriveRestoreDone": {},
+  "recoverbullDriveRestoreAbsent": "No data backup found",
+  "@recoverbullDriveRestoreAbsent": {},
+  "recoverbullDriveRestoreAbsentDetail": "There was no data backup in this Google Drive. Your wallet and funds are fully restored.",
+  "@recoverbullDriveRestoreAbsentDetail": {},
+  "recoverbullDriveRestorePartial": "Some data could not be restored yet",
+  "@recoverbullDriveRestorePartial": {},
+  "recoverbullDriveRestorePartialDetail": "Restore again from Data backup once your accounts finish syncing.",
+  "@recoverbullDriveRestorePartialDetail": {},
+  "recoverbullDriveRestoreFailed": "Data not restored",
+  "@recoverbullDriveRestoreFailed": {},
+  "recoverbullDriveRestoreAction": "Restore from Data backup",
+  "@recoverbullDriveRestoreAction": {},
+  "recoverbullDriveRestoreSkipped": "Open Data backup and choose Restore to look for a matching copy.",
+  "@recoverbullDriveRestoreSkipped": {},
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} label} other{{labels} labels}} and {walletNames, plural, one{{walletNames} wallet name} other{{walletNames} wallet names}}, from the latest copy in Google Drive.",
+  "@recoverbullDriveRestoreCounts": {
+    "placeholders": {
+      "labels": {
+        "type": "int"
+      },
+      "walletNames": {
+        "type": "int"
+      }
+    }
+  },
+  "recoverbullDriveRestoreWalletDetail": "Your wallet is restored from your encrypted vault.",
+  "@recoverbullDriveRestoreWalletDetail": {}
 }

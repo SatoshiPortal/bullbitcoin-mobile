@@ -25,6 +25,7 @@ class RecoverBullFlowScope extends InheritedWidget {
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
   final VoidCallback? onOpenDataBackup;
+  final VoidCallback? onOpenDataRestore;
   final bool routeIsCurrent;
 
   const RecoverBullFlowScope({
@@ -39,6 +40,7 @@ class RecoverBullFlowScope extends InheritedWidget {
     this.onRecovered,
     this.onOpenTorSettings,
     this.onOpenDataBackup,
+    this.onOpenDataRestore,
   });
 
   static RecoverBullFlowScope of(BuildContext context) {
@@ -76,6 +78,7 @@ class RecoverBullFlowNavigator extends StatefulWidget {
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
   final VoidCallback? onOpenDataBackup;
+  final VoidCallback? onOpenDataRestore;
 
   const RecoverBullFlowNavigator({
     super.key,
@@ -87,6 +90,7 @@ class RecoverBullFlowNavigator extends StatefulWidget {
     this.onRecovered,
     this.onOpenTorSettings,
     this.onOpenDataBackup,
+    this.onOpenDataRestore,
   });
 
   @override
@@ -140,6 +144,7 @@ class _RecoverBullFlowNavigatorState extends State<RecoverBullFlowNavigator> {
       onFinished: widget.onFinished,
       onOpenTorSettings: widget.onOpenTorSettings,
       onOpenDataBackup: widget.onOpenDataBackup,
+      onOpenDataRestore: widget.onOpenDataRestore,
       routeIsCurrent: ModalRoute.isCurrentOf(context) ?? true,
       page: switch (widget.flow) {
         RecoverBullFlow.settings => const SettingsView(),
@@ -161,6 +166,7 @@ class RecoverBullFlowHost extends StatefulWidget {
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
   final VoidCallback? onOpenDataBackup;
+  final VoidCallback? onOpenDataRestore;
   final bool routeIsCurrent;
 
   const RecoverBullFlowHost({
@@ -174,6 +180,7 @@ class RecoverBullFlowHost extends StatefulWidget {
     this.onRecovered,
     this.onOpenTorSettings,
     this.onOpenDataBackup,
+    this.onOpenDataRestore,
     this.routeIsCurrent = true,
   });
 
@@ -196,6 +203,7 @@ class _RecoverBullFlowHostState extends State<RecoverBullFlowHost> {
       onFinished: widget.onFinished,
       onOpenTorSettings: widget.onOpenTorSettings,
       onOpenDataBackup: widget.onOpenDataBackup,
+      onOpenDataRestore: widget.onOpenDataRestore,
       routeIsCurrent: widget.routeIsCurrent,
       child: NavigatorPopHandler<Object?>(
         onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),

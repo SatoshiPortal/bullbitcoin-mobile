@@ -132,6 +132,16 @@ void main() {
       final restored = (latest as Ok<EncryptedVault, RecoverBullFailure>).value;
       expect(restored.ciphertext, vault.ciphertext);
       expect(session.reads.single, (id: 'latest', maxBytes: 2 * 1024 * 1024));
+      final listed = (await repository.fetchAllMetadata()).fold(
+        (value) => value,
+        (_) => throw StateError('Expected the Drive listing'),
+      );
+      final read = (await repository.fetchVault(listed.last)).fold(
+        (value) => value,
+        (_) => throw StateError('Expected the read receipt'),
+      );
+      expect(read.account, same(session.account));
+      expect(read.vault.ciphertext, vault.ciphertext);
     },
   );
 

@@ -29,6 +29,8 @@ const _dataBackupRoute = 'dataBackup';
 
 enum _BackupIntent { start, verify }
 
+enum _DataBackupIntent { restore }
+
 final class BackupsFeature {
   final GoRoute route;
 
@@ -59,7 +61,7 @@ final class BackupsFeature {
     required void Function(BuildContext) onTestSucceeded,
     required void Function(BuildContext) onExportTransactions,
     Access access = const Access(),
-    Widget Function(BuildContext)? dataBackup,
+    Widget Function(BuildContext, {required bool restore})? dataBackup,
     String Function(BuildContext)? dataBackupStatus,
     Listenable? dataBackupChanges,
   }) {
@@ -91,7 +93,10 @@ final class BackupsFeature {
             GoRoute(
               name: _dataBackupRoute,
               path: 'data-backup',
-              builder: (context, _) => dataBackup(context),
+              builder: (context, state) => dataBackup(
+                context,
+                restore: state.extra == _DataBackupIntent.restore,
+              ),
             ),
           backupOptionsRoute(
             copyOf: _copyOf,
@@ -167,8 +172,13 @@ GoRoute backupOptionsRoute({
 );
 
 abstract final class BackupsNavigation {
-  static Future<void> openDataBackup(BuildContext context) =>
-      context.pushNamed<void>(_dataBackupRoute);
+  static Future<void> openDataBackup(
+    BuildContext context, {
+    bool restore = false,
+  }) => context.pushNamed<void>(
+    _dataBackupRoute,
+    extra: restore ? _DataBackupIntent.restore : null,
+  );
 
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(_statusRoute);

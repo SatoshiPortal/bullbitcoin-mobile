@@ -172,7 +172,14 @@ class _VaultProviderSelectionViewState
       if (_selection case VaultSelectionReading(:final file)) {
         final opened = await cubit.openDriveVault(file);
         if (!mounted || !current() || opened == null) return;
-        _acceptOpening(attempt, opened);
+        _selection = transitionVaultSelection(_selection, switch (opened) {
+          Ok(:final value) => VaultSelectionOpened(
+            attempt,
+            value.vault,
+            driveAccount: value.account,
+          ),
+          Err(:final failure) => VaultSelectionError(attempt, failure),
+        });
       }
     } else {
       final opened = await cubit.openPickedVault();
@@ -181,8 +188,14 @@ class _VaultProviderSelectionViewState
     }
     if (!mounted || !current()) return;
     switch (_selection) {
-      case VaultSelectionSelected(:final provider, :final vault):
-        if (!cubit.adoptSelectedVault(vault)) return;
+      case VaultSelectionSelected(
+        :final provider,
+        :final vault,
+        :final driveAccount,
+      ):
+        if (!cubit.adoptSelectedVault(vault, driveAccount: driveAccount)) {
+          return;
+        }
         unawaited(
           Navigator.of(context).push(
             MaterialPageRoute<void>(

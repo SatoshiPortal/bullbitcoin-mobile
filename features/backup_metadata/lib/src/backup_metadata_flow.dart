@@ -49,6 +49,7 @@ class BackupMetadataFlow extends StatefulWidget {
   final BackupMetadataRestoreCubit restore;
   final List<BackupDestination> destinations;
   final VoidCallback onClose;
+  final bool startInRestore;
 
   const BackupMetadataFlow({
     super.key,
@@ -56,6 +57,7 @@ class BackupMetadataFlow extends StatefulWidget {
     required this.restore,
     required this.destinations,
     required this.onClose,
+    this.startInRestore = false,
   });
 
   @override
@@ -104,6 +106,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   @override
   void initState() {
     super.initState();
+    if (widget.startInRestore) _stack.add(_Step.restoreLocation);
     widget.settings.refresh();
   }
 

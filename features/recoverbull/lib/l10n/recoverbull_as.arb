@@ -632,5 +632,18 @@
   "recoverbullDriveBackupRetryDetail": "প্ৰথম কপিটো এতিয়াও সংৰক্ষণ কৰা হোৱা নাই। BULL এ পৰৱৰ্তী সময়ত এপটো খোলাৰ সময়ত বা আপোনাৰ ডাটা সলনি হ'লে পুনৰ চেষ্টা কৰে। আপোনাৰ ভল্টটো নিৰাপদ।",
   "recoverbullDriveBackupNotOn": "এই একাউণ্টৰ বাবে ডাটা বেকআপ অন নহয়",
   "recoverbullDriveBackupUnknown": "ডাটা বেকআপৰ অৱস্থা অজ্ঞাত",
-  "recoverbullDriveBackupTurnOn": "অন কৰক"
+  "recoverbullDriveBackupTurnOn": "অন কৰক",
+  "recoverbullDriveRestoreSwitch": "লগতে মোৰ ডাটা পুনৰুদ্ধাৰ কৰক",
+  "recoverbullDriveRestoreSwitchDetail": "এই Google Drive ত শেহতীয়া ডাটা বেকআপ",
+  "recoverbullDriveRestorePending": "Google Drive থেকে তথ্য পুনরুদ্ধার...",
+  "recoverbullDriveRestoreDone": "তথ্য পুনৰুদ্ধাৰ কৰা হৈছে",
+  "recoverbullDriveRestoreAbsent": "কোনো ডাটা বেকআপ পোৱা নগ'ল",
+  "recoverbullDriveRestoreAbsentDetail": "এই Google Drive ত কোনো ডাটা বেকআপ নাছিল। আপোনাৰ মানিবেগ আৰু ধন সম্পূৰ্ণৰূপে পুনৰুদ্ধাৰ কৰা হৈছে।",
+  "recoverbullDriveRestorePartial": "কিছুমান তথ্য এতিয়াও পুনৰুদ্ধাৰ কৰিব পৰা নগ’ল",
+  "recoverbullDriveRestorePartialDetail": "আপোনাৰ একাউণ্টসমূহে সিঙ্ক শেষ কৰিলে ডাটা বেকআপৰ পৰা পুনৰুদ্ধাৰ কৰক।",
+  "recoverbullDriveRestoreFailed": "তথ্য পুনৰুদ্ধাৰ কৰা হোৱা নাই",
+  "recoverbullDriveRestoreAction": "ডাটা বেকআপৰ পৰা পুনৰুদ্ধাৰ কৰক",
+  "recoverbullDriveRestoreSkipped": "তথ্য বেকআপ খোলক আৰু এটা মিল থকা কপি বিচাৰিবলৈ পুনৰুদ্ধাৰ কৰক নিৰ্ব্বাচন কৰক।",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} লেবেল} other{{labels} টা লেবেল}} আৰু {walletNames, plural, one{{walletNames}টা মানিবেগৰ নাম} other{{walletNames} টা ৱালেটৰ নাম}}, Google Drive ৰ শেহতীয়া কপিৰ পৰা।",
+  "recoverbullDriveRestoreWalletDetail": "আপোনাৰ এনক্ৰিপ্ট কৰা ভল্টৰ পৰা আপোনাৰ ৱালেট পুনৰুদ্ধাৰ কৰা হৈছে।"
 }
