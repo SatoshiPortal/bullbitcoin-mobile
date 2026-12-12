@@ -533,6 +533,7 @@ class AppRouter {
                         locator<BackupMetadataFeature>().page(
                           onClose: () => context.pop(),
                           startInRestore: restore,
+                          onRestoreCompleted: () => context.pop(true),
                         )
                   : null,
               dataBackupStatus: locator.isRegistered<BackupMetadataFeature>()
