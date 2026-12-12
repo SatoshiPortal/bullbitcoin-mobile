@@ -89,6 +89,7 @@ final class MetadataBackupLabels implements BackupLabelsPort {
       bitcoinWalletIds: group.bitcoinWalletIds,
       liquidWalletIds: group.liquidWalletIds,
       authority: () => session.isCurrent,
+      walletScopedConflicts: session is DriveRestoreScope,
       allWalletIds: [
         for (final group in groups) ...group.bitcoinWalletIds,
         for (final group in groups) ...group.liquidWalletIds,

@@ -122,7 +122,7 @@ final class LabelBackupRepository {
       final rows = await _readRows();
       final local = _localLabels(rows, scope);
       final additions = <BackupLabelRecord>[];
-      final conflicts = <_LabelKey, LabelConflict>{};
+      final conflicts = <(_LabelKey, String?), LabelConflict>{};
       final freezes = <FreezeRequest>{};
       final seen =
           <(BackupLabelChain, BackupLabelType, String, String, String?)>{};
@@ -162,19 +162,23 @@ final class LabelBackupRepository {
           // A conflict can reconstruct the wallet only from the local record.
           // If legacy rows normalize to the same label, retain explicit
           // attribution in the addition instead of guessing at apply time.
-          if (conflicts.containsKey(key) ||
-              local[key]
+          final owner = scope.walletScopedConflicts ? walletId : null;
+          final conflictKey = (key, owner);
+          final candidates = scope.walletScopedConflicts ? matches : local[key];
+          if (conflicts.containsKey(conflictKey) ||
+              candidates
                       ?.where((item) => item.label == previous.label)
                       .length !=
                   1) {
             additions.add(record);
           } else {
-            conflicts[key] = LabelConflict(
+            conflicts[conflictKey] = LabelConflict(
               chain: record.chain,
               type: record.type,
               ref: record.ref,
               localLabel: previous.label,
               incomingLabel: label,
+              walletId: owner,
             );
           }
         } else {
@@ -239,12 +243,19 @@ final class LabelBackupRepository {
     );
     final keptKeys = {
       for (final conflict in kept)
-        (conflict.chain, conflict.type, conflict.ref),
+        (conflict.chain, conflict.type, conflict.ref, conflict.walletId),
     };
     final blocked = plan.additions
         .where(
           (record) =>
-              keptKeys.contains((record.chain, record.type, record.ref)) &&
+              keptKeys.contains((
+                record.chain,
+                record.type,
+                record.ref,
+                scope.walletScopedConflicts
+                    ? _incomingWallet(record, scope)
+                    : null,
+              )) &&
               !LabelSystem.isSystemLabel(
                 LabelEntity.sanitizeLabel(record.label ?? ''),
               ),
@@ -268,9 +279,7 @@ final class LabelBackupRepository {
         if (choices.resolutions[conflict] != ConflictResolution.useBackup) {
           continue;
         }
-        final previous = local[(conflict.chain, conflict.type, conflict.ref)]
-            ?.where((label) => label.label == conflict.localLabel)
-            .singleOrNull;
+        final previous = _conflictLabels(local, conflict)?.singleOrNull;
         final owner = previous?.origin;
         if (previous == null || owner == null) continue;
         replacements[(
@@ -581,11 +590,17 @@ String? _conflictWallet(
   Map<_LabelKey, List<LabelEntity>> local,
   LabelConflict conflict,
 ) {
-  return local[(conflict.chain, conflict.type, conflict.ref)]
-      ?.where((label) => label.label == conflict.localLabel)
-      .firstOrNull
-      ?.origin;
+  return _conflictLabels(local, conflict)?.firstOrNull?.origin;
 }
+
+Iterable<LabelEntity>? _conflictLabels(
+  Map<_LabelKey, List<LabelEntity>> local,
+  LabelConflict conflict,
+) => local[(conflict.chain, conflict.type, conflict.ref)]?.where(
+  (label) =>
+      label.label == conflict.localLabel &&
+      (conflict.walletId == null || label.origin == conflict.walletId),
+);
 
 String _digest(Iterable<_StoredLabel> rows, LabelBackupScope scope) {
   final wallets = scope.wallets.keys.toList()..sort();

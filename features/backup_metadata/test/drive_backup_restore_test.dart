@@ -504,6 +504,51 @@ void main() {
     expect(target.engine.labels.entries.values.single.$1.label, 'Newer');
   });
 
+  test(
+    'restores different labels for two accounts sharing a reference',
+    () async {
+      final source = await phone();
+      final parent = await seed(source);
+      final target = await phone();
+      expect(await seed(target), parent);
+      final archivedLabels = LabelBackupsFixture.open();
+      final localLabels = LabelBackupsFixture.open();
+      addTearDown(archivedLabels.close);
+      addTearDown(localLabels.close);
+      for (final (id, script) in [
+        ('a', ScriptType.bip84),
+        ('b', ScriptType.bip49),
+      ]) {
+        await wallet(source, parent, id, script: script);
+        await wallet(target, parent, id, script: script);
+        await archivedLabels.addTransactionLabel(
+          walletId: walletId(id),
+          txId: txid,
+          label: 'Backup $id',
+        );
+        await localLabels.addTransactionLabel(
+          walletId: walletId(id),
+          txId: txid,
+          label: 'Local $id',
+        );
+      }
+      await Engine(source, storage, real: archivedLabels).backUpEverything();
+
+      final engine = Engine(target, storage, real: localLabels);
+      expect(
+        valueOf(await restore(engine, parent)),
+        isA<DriveBackupRestored>(),
+      );
+      expect(
+        await localLabels.labels(),
+        unorderedEquals([
+          (label: 'Backup a', reference: txid, origin: walletId('a')),
+          (label: 'Backup b', reference: txid, origin: walletId('b')),
+        ]),
+      );
+    },
+  );
+
   test('backup wins conflicts, skips id collisions, then replays after provisioning', () async {
     final source = await phone();
     final parent = await seed(source);
