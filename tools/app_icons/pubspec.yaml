@@ -2,7 +2,7 @@ name: bull_app_icons
 description: Isolated launcher icon tooling for the BULL app.
 publish_to: none
 environment:
-  sdk: "3.14.2"
+  sdk: "3.14.3"
 dependencies:
   flutter_launcher_icons: 0.14.4
 dev_dependencies:

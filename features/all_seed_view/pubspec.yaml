@@ -3,8 +3,8 @@ description: Authenticated display and management of stored recovery phrases.
 publish_to: none
 resolution: workspace
 environment:
-  sdk: '3.14.2'
-  flutter: '3.50.2'
+  sdk: '3.14.3'
+  flutter: '3.50.3'
 dependencies:
   access:
   bull_logger:
