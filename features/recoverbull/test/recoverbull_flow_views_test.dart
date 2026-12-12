@@ -36,11 +36,15 @@ import 'package:bull_recoverbull/src/views/password_input_view.dart';
 import 'package:bull_recoverbull/src/views/fetch_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/vault_completed_pages.dart';
+import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
+import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart'
+    show KeyServerStatusWidget;
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_privacy/screen_privacy.dart';
@@ -132,6 +136,47 @@ void main() {
   );
 
   const drive = StorageAccount(id: 'reading-session');
+  testWidgets(
+    'provider title fits at 360 dp and server status is in the body',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final presentation = flow();
+      addTearDown(presentation.close);
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: RecoverBullFlow.secureVault,
+            presentation: presentation,
+            page: VaultProviderSelectionView(
+              password: SealingPassword('example'),
+            ),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = find.text('Select Vault Provider');
+      expect(title, findsOneWidget);
+      expect(find.byType(KeyServerStatusWidget), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(KeyServerStatusWidget),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   const network = BitcoinNetwork.testnet;
   const counts = data.DriveRestoreCounts(
     labels: 1,
