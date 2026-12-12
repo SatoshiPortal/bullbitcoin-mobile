@@ -25,8 +25,7 @@ final class BackupWalletDraft {
         ? committed
         : {
             for (final entry in status.groups)
-              if (!entry.group.ambiguous && !entry.group.isWatchOnly)
-                entry.group.id,
+              if (entry.group.eligibleForDefaultBackup) entry.group.id,
           };
     return BackupWalletDraft._(committed, initial, initial);
   }

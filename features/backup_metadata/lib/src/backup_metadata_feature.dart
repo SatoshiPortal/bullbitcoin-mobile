@@ -14,6 +14,7 @@ import 'package:secrets/secrets.dart' show Secrets;
 import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../generated/l10n/backup_metadata_localizations.dart';
+import 'backup_metadata.dart';
 import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
@@ -98,6 +99,7 @@ final class BackupMetadataFeature {
   final GetIt _locator;
   final List<BackupDestination> _destinations;
   final BackupMetadataTrigger trigger;
+  final BackupMetadata capability;
   final GetBackupSummaryUsecase _summary;
 
   /// What the entry shows: off, or on with the last durable backup. Updated
@@ -108,6 +110,7 @@ final class BackupMetadataFeature {
     this._locator,
     this._destinations,
     this.trigger,
+    this.capability,
     this._summary,
   );
 
@@ -200,6 +203,7 @@ final class BackupMetadataFeature {
         hasJournal: journal.existsSync,
         afterRun: () => feature.refreshSummary(),
       ),
+      BackupMetadata(locator(), () => feature.refreshSummary()),
       summary,
     );
     if (journal.existsSync()) unawaited(feature.refreshSummary());
