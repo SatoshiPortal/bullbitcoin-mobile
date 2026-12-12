@@ -2,6 +2,7 @@ import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
+import 'package:bull_ui/src/theme/bull_glyph.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Minimum height density for [BullListRow]. Rows always grow when text scales.
@@ -149,7 +150,7 @@ class BullListRow extends StatelessWidget {
           title,
           style: typography.body.copyWith(
             color: colors.text,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
           ),
         ),
         if (subtitle case final sub?) ...[
@@ -197,7 +198,7 @@ class BullListRow extends StatelessWidget {
           children: [
             if (leadingWidget != null) ...[
               leadingWidget,
-              const Gap(BullSpacing.sm),
+              const Gap(BullSpacing.sm + BullSpacing.xs),
             ],
             Expanded(child: textBlock),
             if (valueBlock != null) ...[
@@ -210,7 +211,11 @@ class BullListRow extends StatelessWidget {
             ],
             if (displayChevron) ...[
               const Gap(BullSpacing.xs),
-              Icon(Icons.chevron_right, size: 20, color: colors.textMuted),
+              BullGlyph(
+                BullGlyphShape.chevronRight,
+                size: 20,
+                color: colors.textMuted,
+              ),
             ],
           ],
         ),
@@ -222,9 +227,13 @@ class BullListRow extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(onTap: effectiveTap, child: rowContent),
       );
-      if (trailing == null) {
-        rowContent = MergeSemantics(child: rowContent);
-      }
+    }
+    if (onTap != null && trailing == null) {
+      // The whole row is one control: announce it as a button, dimmed while
+      // disabled.
+      rowContent = MergeSemantics(
+        child: Semantics(button: true, enabled: enabled, child: rowContent),
+      );
     }
 
     if (!enabled) {

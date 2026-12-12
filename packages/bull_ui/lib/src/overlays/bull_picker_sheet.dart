@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
 import '../layout/gap.dart';
-import '../theme/bull_shapes.dart';
-import '../theme/bull_selection_fill.dart';
+import '../theme/bull_glyph.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 
-/// Generic single-selection sheet with neutral selected rows and a muted subtitle.
+/// Generic single-selection sheet (prototype `w-lang`): a Bebas sheet title,
+/// then hairline-separated rows with a red check on the selected one.
 /// By default picking pops the route with the option; [onSelected] can map it.
 class BullPickerSheet<T> extends StatelessWidget {
   const BullPickerSheet({
@@ -38,29 +38,30 @@ class BullPickerSheet<T> extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            const SizedBox(width: BullSpacing.xxl),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: context.bullType.subtitle,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: BullSpacing.page,
+            end: BullSpacing.xs,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: context.bullType.sheetTitle),
                 ),
               ),
-            ),
-            IconButton(
-              tooltip: BullUiLocalizations.of(context).pickerClose,
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close),
-            ),
-          ],
+              IconButton(
+                tooltip: BullUiLocalizations.of(context).pickerClose,
+                onPressed: () => Navigator.pop(context),
+                icon: const BullGlyph(BullGlyphShape.close),
+              ),
+            ],
+          ),
         ),
         Flexible(
           child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
             shrinkWrap: true,
             itemCount: options.length,
             itemBuilder: (_, index) {
@@ -115,54 +116,53 @@ class BullPickerRow extends StatelessWidget {
       button: true,
       enabled: onPressed != null,
       child: Material(
-        color: selected ? bullSelectionFill(context) : colors.transparent,
-        borderRadius: BorderRadius.circular(context.bullShapes.input),
+        type: MaterialType.transparency,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(context.bullShapes.input),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BullSpacing.md,
-                vertical: BullSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  if (leading case final widget?) ...[
-                    widget,
-                    const Gap(BullSpacing.sm),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+          child: Container(
+            constraints: const BoxConstraints(minHeight: BullSizes.rowCompact),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+            ),
+            padding: const EdgeInsets.symmetric(
+              vertical: BullSpacing.sm + BullSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                if (leading case final widget?) ...[
+                  widget,
+                  const Gap(BullSpacing.sm + BullSpacing.xs),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: context.bullType.body.copyWith(
+                          color: onPressed == null
+                              ? colors.textMuted
+                              : colors.text,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (subtitle case final text?)
                         Text(
-                          label,
-                          style: context.bullType.body.copyWith(
-                            color: onPressed == null
-                                ? colors.textMuted
-                                : selected
-                                ? colors.primary
-                                : colors.text,
-                            fontWeight: selected
-                                ? FontWeight.w500
-                                : FontWeight.w400,
+                          text,
+                          style: context.bullType.caption.copyWith(
+                            color: colors.textMuted,
                           ),
                         ),
-                        if (subtitle case final text?)
-                          Text(
-                            text,
-                            style: context.bullType.label.copyWith(
-                              color: colors.textMuted,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                if (selected)
+                  BullGlyph(
+                    BullGlyphShape.check,
+                    size: 20,
+                    color: colors.primaryText,
+                  ),
+              ],
             ),
           ),
         ),

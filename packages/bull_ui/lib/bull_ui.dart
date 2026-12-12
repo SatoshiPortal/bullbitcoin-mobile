@@ -144,6 +144,7 @@ export 'src/theme/bull_shapes.dart';
 export 'src/theme/bull_theme.dart';
 export 'src/theme/bull_tokens.dart';
 export 'src/theme/payment_animation_palette.dart';
+export 'src/theme/bull_glyph.dart';
 export 'src/theme/bull_typography.dart';
 export 'src/theme/bull_ui_extensions.dart';
 
@@ -239,6 +240,8 @@ export 'src/data_display/bull_info_bar.dart';
 export 'src/data_display/bull_info_card.dart';
 export 'src/data_display/bull_home_notice.dart';
 export 'src/data_display/bull_label_chip.dart';
+export 'src/data_display/bull_icon_box.dart';
+export 'src/feedback/bull_guidance_block.dart';
 export 'src/data_display/bull_list_group.dart';
 export 'src/data_display/bull_options_tag.dart';
 export 'src/data_display/bull_price_card.dart';
@@ -267,5 +270,6 @@ export 'src/overlays/bull_dialog.dart';
 export 'src/overlays/bull_disclosure_sheet.dart';
 export 'src/overlays/bull_instructions_sheet.dart';
 export 'src/overlays/bull_picker_sheet.dart';
+export 'src/overlays/bull_sheet_content.dart';
 
 export 'src/localization/bull_ui_localizations_delegate.dart';

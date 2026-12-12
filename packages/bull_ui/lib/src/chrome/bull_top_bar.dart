@@ -1,6 +1,7 @@
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_glyph.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Top bar — back button + centered title + an optional trailing action, with
@@ -78,7 +79,7 @@ class BullTopBar extends StatelessWidget {
         children: [
           if (onBack != null)
             IconButton(
-              icon: const BullIcon(BullIcons.arrowBack),
+              icon: const BullGlyph(BullGlyphShape.back),
               tooltip: material.backButtonTooltip,
               onPressed: onBack,
               iconSize: 24,
@@ -93,15 +94,22 @@ class BullTopBar extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child:
                   titleWidget ??
+                  // Field Manual bar title: small, bold, tracked uppercase;
+                  // screen readers keep the original casing.
                   Semantics(
                     header: true,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.bullType.subtitle
-                          .copyWith(fontWeight: FontWeight.w500)
-                          .copyWith(color: colors.text),
+                    label: title,
+                    child: ExcludeSemantics(
+                      child: Text(
+                        title.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.bullType.caption.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                          color: colors.text,
+                        ),
+                      ),
                     ),
                   ),
             ),
@@ -113,7 +121,9 @@ class BullTopBar extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 IconButton(
-                  icon: BullIcon(actionIcon ?? BullIcons.close),
+                  icon: actionIcon != null
+                      ? BullIcon(actionIcon!)
+                      : const BullGlyph(BullGlyphShape.close),
                   tooltip:
                       actionTooltip ??
                       (actionIcon == null ? material.closeButtonTooltip : null),

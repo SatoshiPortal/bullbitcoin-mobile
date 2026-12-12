@@ -3,6 +3,9 @@ import 'package:bull_ui/src/chrome/bull_top_bar.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
+import 'package:bull_ui/src/theme/bull_typography.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:material_ui/material_ui.dart';
 
 /// Canonical page shell shared across screens: optional [BullTopBar],
@@ -12,11 +15,12 @@ import 'package:material_ui/material_ui.dart';
 /// Composes [BullScaffold] and [BullTopBar] so every screen shares one
 /// background token, horizontal page gutter ([BullSpacing.page]) and pinned
 /// footer rhythm.
-class BullPageShell extends StatelessWidget {
+final class BullPageShell extends StatefulWidget {
   const BullPageShell({
     super.key,
     this.title,
     this.titleWidget,
+    this.collapsingTitle,
     this.onBack,
     this.onAction,
     this.actionIcon,
@@ -49,6 +53,14 @@ class BullPageShell extends StatelessWidget {
                  onAction == null &&
                  trailing == null),
          'Pass either a custom topBar or BullTopBar parameters, not both',
+       ),
+       assert(
+         collapsingTitle == null ||
+             (scrollable &&
+                 title == null &&
+                 titleWidget == null &&
+                 topBar == null),
+         'collapsingTitle needs shell-owned scrolling and no other title or topBar',
        );
 
   /// Centered title text for the default [BullTopBar].
@@ -56,6 +68,10 @@ class BullPageShell extends StatelessWidget {
 
   /// Replaces [title] in the default [BullTopBar].
   final Widget? titleWidget;
+
+  /// A large heading in the scroll body. Once it has completely scrolled
+  /// away, the same heading appears in the top bar instead.
+  final String? collapsingTitle;
 
   /// Back callback for the default [BullTopBar].
   final VoidCallback? onBack;
@@ -126,24 +142,81 @@ class BullPageShell extends StatelessWidget {
   /// Forwarded to [BullScaffold.resizeToAvoidBottomInset].
   final bool resizeToAvoidBottomInset;
 
+  @override
+  State<BullPageShell> createState() => _BullPageShellState();
+}
+
+final class _BullPageShellState extends State<BullPageShell> {
+  final _titleKey = GlobalKey();
+  bool _titleCollapsed = false;
+  bool _titleCheckScheduled = false;
+
   bool get _hasDefaultTopBar =>
-      title != null ||
-      titleWidget != null ||
-      onBack != null ||
-      onAction != null ||
-      trailing != null;
+      widget.title != null ||
+      widget.titleWidget != null ||
+      widget.collapsingTitle != null ||
+      widget.onBack != null ||
+      widget.onAction != null ||
+      widget.trailing != null;
 
-  bool get _hasTopBar => topBar != null || _hasDefaultTopBar;
+  void _scheduleTitleCheck() {
+    if (_titleCheckScheduled) return;
+    _titleCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _titleCheckScheduled = false;
+      _checkTitle();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 
-  bool get _hasFooter =>
-      footer != null || (footerActions != null && footerActions!.isNotEmpty);
+  void _checkTitle() {
+    if (!mounted) return;
+    final context = _titleKey.currentContext;
+    final render = context?.findRenderObject();
+    if (context == null || render is! RenderBox || !render.hasSize) return;
+    final viewport = RenderAbstractViewport.of(render);
+    final titleEnd =
+        viewport.getOffsetToReveal(render, 0).offset + render.size.height;
+    final collapsed = Scrollable.of(context).position.pixels >= titleEnd;
+    if (_titleCollapsed != collapsed) {
+      setState(() => _titleCollapsed = collapsed);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final BullPageShell(
+      :title,
+      :titleWidget,
+      :collapsingTitle,
+      :onBack,
+      :onAction,
+      :actionIcon,
+      :actionBadge,
+      :actionTooltip,
+      :trailing,
+      :topBar,
+      :progress,
+      :body,
+      :scrollable,
+      :applyHorizontalPadding,
+      :bodyPadding,
+      :scrollController,
+      :footer,
+      :footerActions,
+      :showFooterDivider,
+      :hideFooterWhenKeyboardVisible,
+      :background,
+      :backgroundColor,
+      :resizeToAvoidBottomInset,
+    ) = widget;
     final colors = context.bull;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final actions = footerActions ?? const <Widget>[];
+    final hasFooter = footer != null || actions.isNotEmpty;
+    final hasTopBar = topBar != null || _hasDefaultTopBar;
     final showFooter =
-        _hasFooter && !(hideFooterWhenKeyboardVisible && keyboardOpen);
+        hasFooter && !(hideFooterWhenKeyboardVisible && keyboardOpen);
 
     final PreferredSizeWidget? resolvedAppBar =
         topBar ??
@@ -153,8 +226,10 @@ class BullPageShell extends StatelessWidget {
                 automaticallyImplyLeading: false,
                 forceMaterialTransparency: true,
                 flexibleSpace: BullTopBar(
-                  title: title ?? '',
-                  titleWidget: titleWidget,
+                  title: collapsingTitle ?? title ?? '',
+                  titleWidget: collapsingTitle != null && !_titleCollapsed
+                      ? const SizedBox.shrink()
+                      : titleWidget,
                   onBack: onBack,
                   onAction: onAction,
                   actionIcon: actionIcon,
@@ -175,12 +250,60 @@ class BullPageShell extends StatelessWidget {
             : EdgeInsets.zero);
 
     Widget content = body;
+    if (collapsingTitle != null) {
+      _scheduleTitleCheck();
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizeChangedLayoutNotifier(
+            key: _titleKey,
+            child: ExcludeSemantics(
+              excluding: _titleCollapsed,
+              child: Semantics(
+                header: true,
+                child: Text(collapsingTitle, style: context.bullType.pageTitle),
+              ),
+            ),
+          ),
+          const Gap(BullSpacing.sm),
+          body,
+        ],
+      );
+    }
     if (scrollable) {
       content = SingleChildScrollView(
         controller: scrollController,
         padding: effectiveBodyPadding,
         child: content,
       );
+      if (collapsingTitle != null) {
+        content = NotificationListener<SizeChangedLayoutNotification>(
+          onNotification: (_) {
+            _scheduleTitleCheck();
+            return false;
+          },
+          child: NotificationListener<ScrollMetricsNotification>(
+            onNotification: (notification) {
+              if (notification.depth == 0) _scheduleTitleCheck();
+              return false;
+            },
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification.depth == 0) {
+                  if (WidgetsBinding.instance.schedulerPhase ==
+                      SchedulerPhase.persistentCallbacks) {
+                    _scheduleTitleCheck();
+                  } else {
+                    _checkTitle();
+                  }
+                }
+                return false;
+              },
+              child: content,
+            ),
+          ),
+        );
+      }
     } else if (effectiveBodyPadding != EdgeInsets.zero) {
       content = Padding(padding: effectiveBodyPadding, child: content);
     }
@@ -190,11 +313,7 @@ class BullPageShell extends StatelessWidget {
       children: [
         ?progress,
         Expanded(
-          child: SafeArea(
-            top: !_hasTopBar,
-            bottom: !showFooter,
-            child: content,
-          ),
+          child: SafeArea(top: !hasTopBar, bottom: !showFooter, child: content),
         ),
         if (showFooter)
           _ShellFooter(
@@ -205,9 +324,9 @@ class BullPageShell extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var i = 0; i < footerActions!.length; i++) ...[
+                    for (var i = 0; i < actions.length; i++) ...[
                       if (i > 0) const Gap(BullSpacing.xs),
-                      footerActions![i],
+                      actions[i],
                     ],
                   ],
                 ),

@@ -11,6 +11,7 @@ class BullSectionHeader extends StatelessWidget {
     required this.title,
     this.actionLabel,
     this.onAction,
+    this.showDivider = false,
     this.padding = const EdgeInsetsDirectional.only(
       top: BullSpacing.md,
       bottom: BullSpacing.xs,
@@ -33,11 +34,14 @@ class BullSectionHeader extends StatelessWidget {
   /// Outer padding around the header row.
   final EdgeInsetsGeometry padding;
 
+  /// Draws a hairline rule under the header (prototype `.sec.wsec`).
+  final bool showDivider;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
     final typography = context.bullType;
-    return Padding(
+    final header = Padding(
       padding: padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -67,13 +71,22 @@ class BullSectionHeader extends StatelessWidget {
                 ),
                 tapTargetSize: MaterialTapTargetSize.padded,
                 textStyle: typography.label.copyWith(
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.underline,
+                  decorationColor: colors.primaryText,
                 ),
               ),
               child: Text(label),
             ),
         ],
       ),
+    );
+    if (!showDivider) return header;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+      ),
+      child: header,
     );
   }
 }
