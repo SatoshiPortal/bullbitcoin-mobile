@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:primitives/primitives.dart';
+import 'package:sync/src/domain/wallet_revision.dart' show WriterUnchanged;
 import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
@@ -50,20 +51,21 @@ final class HeldStartupWriter {
   final entered = Completer<void>();
   final release = Completer<void>();
 
-  Future<Result<WriterOutcome, SyncFailure>> hold(
+  Future<Result<WalletRevision, SyncFailure>> hold(
     ForegroundStores stores,
     WalletCatalogPort catalogue,
     WalletRevision stamp,
-  ) =>
-      WriterSession.app(
-        documentsDirectory: stores.documentsDirectory,
-        revisions: stores.writer.revisions,
-        reader: stores.revisions as SqliteWalletRevisionReader,
-        sessions: SdkWriteSessions(stores.documentsDirectory),
-        catalog: catalogue,
-      ).run(stamp.key, WriteIntent.receive, () async {
-        entered.complete();
-        await release.future;
-        return WriterUnchanged(stamp);
-      }, expectedLifecycle: stamp.lifecycle);
+  ) async =>
+      (await WriterSession.app(
+            documentsDirectory: stores.documentsDirectory,
+            revisions: stores.writer.revisions,
+            reader: stores.revisions as SqliteWalletRevisionReader,
+            sessions: SdkWriteSessions(stores.documentsDirectory),
+            catalog: catalogue,
+          ).run(stamp.key, WriteIntent.receive, () async {
+            entered.complete();
+            await release.future;
+            return WriterUnchanged(stamp);
+          }, expectedLifecycle: stamp.lifecycle))
+          .map((outcome) => outcome.revision);
 }

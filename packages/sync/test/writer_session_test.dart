@@ -11,9 +11,7 @@ import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/writer/writer_lock.dart';
 import 'package:sync/src/writer/writer_session.dart';
 import 'package:sync/src/writer/writer_sync_operation.dart';
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletLifecycleToken, internalWalletRevisionNumbers;
-import 'package:sync/setup.dart';
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/sync.dart' hide Sync;
 
 import 'native_wallet_writer_test.dart'

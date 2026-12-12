@@ -7,6 +7,7 @@ import 'package:legacy_storage/coordination.dart' show RuntimeAdmission;
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/storage.dart';
+import 'package:sync/src/domain/ports/read_admission_port.dart';
 import 'package:sync/protocol.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
@@ -23,8 +24,7 @@ import 'package:sync/src/writer/native_write_session.dart';
 import 'package:sync/src/writer/writer_lock.dart';
 import 'package:sync/src/writer/writer_session.dart';
 import 'package:sync/src/writer/writer_sync_operation.dart';
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletRevisionNumbers;
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/src/public/sync.dart'
     show SyncForegroundStores, walletOver;
 import 'package:sync/sync.dart';

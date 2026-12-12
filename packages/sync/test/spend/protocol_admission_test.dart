@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
+import 'package:sync/src/writer/writer_stores.dart';
 import 'package:sync/protocol.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';

@@ -1,3 +1,4 @@
+import 'package:sync/src/writer/writer_stores.dart';
 import 'package:sync/src/writer/datasources/bdk_electrum_datasource.dart';
 import 'package:sync/src/writer/sync/bitcoin_cache_prefill.dart';
 import 'package:sync/src/writer/sync/prepared_bitcoin_sync.dart';
@@ -7,8 +8,7 @@ import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/domain/spend.dart' show signedForRevision;
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletLifecycleToken, internalWalletRevisionNumbers;
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 
 import 'support/connections.dart';

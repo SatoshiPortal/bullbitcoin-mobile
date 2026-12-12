@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+import 'package:sync/src/writer/writer_stores.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/writer/writer_lock.dart';

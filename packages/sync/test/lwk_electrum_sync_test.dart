@@ -12,8 +12,7 @@ import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/writer/native_wallet_writer_repository.dart';
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletRevisionNumbers;
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
 

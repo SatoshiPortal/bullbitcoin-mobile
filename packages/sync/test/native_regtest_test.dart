@@ -1,3 +1,4 @@
+import 'package:sync/src/domain/wallet_revision.dart';
 import 'package:sync/src/revision/persisted_wallet_readiness.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/writer/native_wallet_writer_repository.dart';
@@ -9,7 +10,6 @@ import 'dart:io';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/src/snapshot/wallet_snapshot_reader.dart';
 

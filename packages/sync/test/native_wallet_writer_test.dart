@@ -1,3 +1,4 @@
+import 'package:sync/src/domain/ports/read_admission_port.dart';
 import 'package:sync/src/writer/datasources/native_store_errors.dart';
 
 import 'dart:async';
@@ -21,8 +22,7 @@ import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 import 'package:sync/src/writer/writer_sync_operation.dart';
 import 'package:sync/src/writer/writer_diagnostics.dart';
 import 'package:sync/src/writer/writer_session.dart';
-import 'package:sync/src/domain/wallet_revision.dart'
-    show internalWalletLifecycleToken, internalWalletRevisionNumbers;
+import 'package:sync/src/domain/wallet_revision.dart';
 
 final key = WalletKey(id: 'test', network: LiquidNetwork.testnet);
 final descriptor = LiquidWalletDescriptor(
