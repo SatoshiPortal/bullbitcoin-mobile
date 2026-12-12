@@ -323,6 +323,21 @@ void main() {
       expect(storage.interactiveAuthorizations, 0);
     });
 
+    test('a partially saved Drive run still needs a retry', () async {
+      inventory.extraParents = 1;
+      var captured = 0;
+      labels.onCapture = () {
+        if (++captured == 2) storage.failCreate = true;
+      };
+
+      expect(
+        value(await confirm(await inspect())),
+        isA<DriveBackupConfiguredForRetry>(),
+      );
+      expect(storage.created, 1);
+      expect(storage.objects, hasLength(1));
+    });
+
     test(
       'an old verified copy does not prove a changed snapshot was backed up',
       () async {
