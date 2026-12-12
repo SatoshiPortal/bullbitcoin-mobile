@@ -35,10 +35,9 @@ import 'package:settings/settings.dart';
 import 'package:settings/testing.dart';
 import 'package:startup/startup.dart';
 import 'package:spend/spend.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 import 'package:transactions/testing.dart';
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
@@ -136,12 +135,12 @@ void main() {
           ),
         );
         final connections = FixtureConnections([]);
-        final native = WalletNativeRuntime.open(
+        final native = openSync(
           catalog: SecretsWalletCatalog.foreground(inventory),
           reserved: const NoReservedAddresses(),
           inputReservations: NoInputReservations(),
           deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
-          sync: ElectrumSync(
+          electrum: ElectrumSync(
             connections: connections,
             documentsDirectory: () => throw StateError('Unexpected sync'),
             readRevision: (_) => throw StateError('Unexpected sync'),

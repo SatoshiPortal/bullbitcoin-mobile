@@ -13,10 +13,9 @@ import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:silent/silent.dart';
 import 'package:startup/startup.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../../packages/sync/test/support/regtest_wallet.dart'
@@ -166,12 +165,12 @@ void main() {
           documentsDirectory: () async => '${temp.path}/native',
           readRevision: (_) async => const Err(SyncNotFoundFailure()),
         );
-        final native = WalletNativeRuntime.open(
+        final native = openSync(
           catalog: SecretsWalletCatalog.foreground(inventory),
           reserved: const NoReservedAddresses(),
           inputReservations: NoInputReservations(),
           deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
-          sync: sync,
+          electrum: sync,
           documentsDirectory: () async => '${temp.path}/native',
           freezes: MemoryFreezeStore(),
           connections: connections,

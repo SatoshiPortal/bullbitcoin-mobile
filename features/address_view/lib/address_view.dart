@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 
 import 'src/data/sync_address_repository.dart';
 import 'src/domain/address_view_failure.dart';
@@ -21,7 +20,7 @@ abstract interface class AddressView {
   factory AddressView.open({
     required Labels labels,
     required WalletInventory inventory,
-    required WalletNativeLifecycle native,
+    required WalletLifecycleCapability native,
     required Future<Result<Wallet, SyncFailure>> Function(WalletKey) loadWallet,
   }) => _AddressView(
     ResolveAddressWalletUsecase(inventory),

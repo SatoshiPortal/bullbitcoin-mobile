@@ -7,8 +7,8 @@ import 'package:legacy_storage/coordination.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sync/sync.dart'
-    show InputReservation, InputReservationPort, SyncFailure;
+import 'package:sync/setup.dart' show InputReservation, InputReservationPort;
+import 'package:sync/sync.dart' show SyncFailure;
 
 class _Settings extends Mock implements Preferences {}
 

@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' as primitives;
 import 'package:swaps/swaps.dart';
 import 'package:swaps/src/data/models/swap_network.dart';
+import 'package:sync/setup.dart' as sync_setup;
 import 'package:sync/sync.dart' as sync;
 
 import 'support/real_swap_backends.dart';
@@ -21,7 +22,7 @@ import 'support/preferences_database.dart';
 
 // Selects a real local Electrum endpoint and executes the actual sync call.
 // Neither the adapter nor decoding/broadcast/repository logic is replaced.
-class _Connections implements sync.WalletConnectionPort {
+class _Connections implements sync_setup.WalletConnectionPort {
   final int port;
   _Connections(this.port);
 
@@ -29,12 +30,12 @@ class _Connections implements sync.WalletConnectionPort {
   Future<primitives.Result<T, sync.SyncFailure>> run<T>({
     required primitives.Network network,
     required Future<primitives.Result<T, sync.SyncFailure>> Function(
-      sync.WalletConnection,
+      sync_setup.WalletConnection,
     )
     operation,
     required bool Function(sync.SyncFailure) mayRetry,
   }) => operation(
-    sync.WalletConnection(
+    sync_setup.WalletConnection(
       url: 'tcp://127.0.0.1:$port',
       timeout: const Duration(seconds: 2),
       retry: 0,

@@ -9,8 +9,8 @@ import 'package:bull_ark/ark_setup.dart';
 import 'package:crypto/crypto.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:sync/protocol.dart';
 import 'package:sync/sync.dart' as sync;
-import 'package:sync/write.dart';
 
 import 'package:fees/fees.dart';
 
@@ -20,7 +20,7 @@ import 'sqlite_ark_funding_reservations.dart';
 /// Every ambiguous signer/delivery result retains the original operation/holds.
 final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
   final ArkClient _client;
-  final WalletNativeRuntime _runtime;
+  final sync.Sync _runtime;
   final SqliteArkFundingReservations _authority;
   final WalletInventory _inventory;
   final Future<Result<void, sync.SyncFailure>> Function(sync.WalletKey)
@@ -136,7 +136,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
                 accountIdentity: account.canonical,
                 sourceParent: parent,
                 key: key,
-                generation: handle.generation,
+                lifecycle: handle.revision.lifecycle,
                 context: context,
               )) {
                 Ok() => const Ok(null),
@@ -208,64 +208,70 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
             binding.context == context,
       );
       final loaded = _sync(await handle.load());
-      final history = handle.history.now;
-      if (history.revision == loaded &&
-          history.status == sync.ValueStatus.ready) {
-        final transactions = history.data?.whereType<sync.BitcoinTransaction>();
-        if (transactions != null) {
-          for (final tx in transactions) {
+      if (!isCurrent()) return const Err(ArkServiceUnavailableFailure());
+      final savedSigned = entry.signedPsbt;
+      final changeScripts = savedSigned == null
+          ? _extractChangeScripts(
+              _sync(sync.inspectBitcoinPsbt(binding.unsignedPsbt)),
+              reserveAddress,
+              amount,
+            )
+          : const <Uint8List>[];
+      String? confirmedTxid;
+      var unconfirmed = false;
+      _sync(
+        await _runtime.withRevisionAdmission(key, (admission) async {
+          _require(admission.revision == loaded);
+          final confirmed = _sync(await admission.readConfirmedTransactions());
+          for (final tx in confirmed) {
             if (tx.txid != binding.unsignedTxid) continue;
             if ((tx.confirmationTime ?? 0) > 0) {
               _sync(
-                await _runtime.withBitcoinRevisionAdmission(key, (
-                  revision,
-                ) async {
-                  _require(revision == loaded);
-                  _sync(
-                    await _authority.observe(
-                      key,
-                      history,
-                      admittedRevision: revision,
-                    ),
-                  );
-                }),
+                await _authority.observe(
+                  key,
+                  confirmed,
+                  admittedRevision: admission.revision,
+                ),
               );
-              final settled = _sync(
-                await _authority.readExitReserveRequest(id),
-              );
-              if (settled?.confirmed != true || settled?.txid != tx.txid) {
-                return const Err(ArkFeatureStorageFailure());
-              }
-              return Ok(ArkExitReserveFunding(txid: tx.txid, amount: amount));
+              confirmedTxid = tx.txid;
+            } else {
+              unconfirmed = true;
             }
-            return const Err(ArkOperationBusyFailure());
+            return;
           }
-        }
-      }
-      if (!isCurrent()) return const Err(ArkServiceUnavailableFailure());
-      final String signed;
-      if (entry.signedPsbt case final String savedSigned) {
-        signed = savedSigned;
-      } else {
-        final ownership = _sync(await handle.ownership());
-        _require(ownership.revision == loaded);
-        _checkOutputs(
-          _sync(sync.inspectBitcoinPsbt(binding.unsignedPsbt)),
-          reserveAddress,
-          amount,
-          ownership,
-        );
-        _sync(
-          await _runtime.withBitcoinRevisionAdmission(key, (revision) async {
-            _require(revision == loaded);
+          if (_sync(
+            await admission.hasUnconfirmedTransaction(binding.unsignedTxid),
+          )) {
+            unconfirmed = true;
+            return;
+          }
+          if (savedSigned == null) {
+            if (!isCurrent()) {
+              throw const _HostFailure(ArkServiceUnavailableFailure());
+            }
+            _require(_sync(await admission.ownsScripts(changeScripts)));
             _sync(
               await _authority.admitExitReserveSigning(
                 expected: binding,
-                admittedRevision: revision,
+                admittedRevision: admission.revision,
               ),
             );
-          }),
-        );
+          }
+        }),
+      );
+      if (confirmedTxid case final txid?) {
+        final settled = _sync(await _authority.readExitReserveRequest(id));
+        if (settled?.confirmed != true || settled?.txid != txid) {
+          return const Err(ArkFeatureStorageFailure());
+        }
+        return Ok(ArkExitReserveFunding(txid: txid, amount: amount));
+      }
+      if (unconfirmed) return const Err(ArkOperationBusyFailure());
+      if (!isCurrent()) return const Err(ArkServiceUnavailableFailure());
+      final String signed;
+      if (savedSigned != null) {
+        signed = savedSigned;
+      } else {
         final secret = _secret(await _secrets.fetch(parent));
         _require(secret.info.isMnemonic);
         final candidate = _secret(
@@ -292,11 +298,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           ),
         ),
       );
-      _require(
-        receipt.durable &&
-            receipt.guarded &&
-            receipt.txid == binding.unsignedTxid,
-      );
+      _require(receipt.durable && receipt.txid == binding.unsignedTxid);
       return const Err(ArkOperationBusyFailure());
     } catch (error) {
       if (error is Error) rethrow;
@@ -406,7 +408,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
               accountIdentity: config.id.canonical,
               sourceParent: parent,
               key: handle.key,
-              generation: handle.generation,
+              lifecycle: handle.revision.lifecycle,
               context: context,
             )) {
               Ok() => const Ok(null),
@@ -454,13 +456,24 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         ),
       );
       _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
       final facts = _sync(sync.inspectBitcoinPsbt(built.encoded));
-      _checkOutputs(facts, funding.address, quote.amount, ownership);
+      final fundingCheck = _sync(
+        await _runtime.checkPsbtFunding(
+          handle.key,
+          built.encoded,
+          expectedLifecycle: built.revision,
+        ),
+      );
+      _checkPsbtOutputs(
+        facts,
+        funding.address,
+        quote.amount,
+        fundingCheck.scriptOwnership,
+      );
       _require(
         built.inputs.length == facts.inputs.length &&
-            built.inputs.every(ownership.ownsOutpoint) &&
-            ownership.revision.generation == built.revision.generation,
+            fundingCheck.ownsInputs &&
+            fundingCheck.revision.sameLifecycle(built.revision),
       );
       final registered = _ark(
         await _client.submit(
@@ -554,14 +567,20 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       }
       final review = _Review(entry, account);
       await _eligible(entry.binding.key.id, expected: entry.binding);
-      final handle = _sync(await _runtime.wallet(entry.binding.key));
-      _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
-      _checkOutputs(
-        _sync(sync.inspectBitcoinPsbt(entry.binding.unsignedPsbt)),
+      final facts = _sync(sync.inspectBitcoinPsbt(entry.binding.unsignedPsbt));
+      final fundingCheck = _sync(
+        await _runtime.checkPsbtFunding(
+          entry.binding.key,
+          entry.binding.unsignedPsbt,
+          expectedLifecycle: entry.binding.revision,
+        ),
+      );
+      _require(fundingCheck.ownsInputs);
+      _checkPsbtOutputs(
+        facts,
         review.address,
         review.display.fundingAmount,
-        ownership,
+        fundingCheck.scriptOwnership,
       );
       if (review.boardEvidence == null) {
         final snapshot = _ark(await _client.read(account));
@@ -624,34 +643,24 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         expected: entry.binding,
       );
       await _fresh(review);
-      final handle = _sync(
-        await _runtime.wallet(
-          sync.WalletKey(id: metadata.id, network: metadata.network),
-        ),
-      );
-      final loaded = _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
-      _require(
-        loaded == ownership.revision &&
-            loaded.generation == entry.binding.revision.generation,
-      );
-      _checkOutputs(
-        _sync(sync.inspectBitcoinPsbt(entry.binding.unsignedPsbt)),
+      final facts = _sync(sync.inspectBitcoinPsbt(entry.binding.unsignedPsbt));
+      final changeScripts = _extractChangeScripts(
+        facts,
         review.address,
         review.display.fundingAmount,
-        ownership,
       );
       _sync(
-        await _runtime.withBitcoinRevisionAdmission(entry.binding.key, (
-          revision,
+        await _runtime.withRevisionAdmission(entry.binding.key, (
+          admission,
         ) async {
-          _require(revision == loaded);
+          _require(admission.revision.isAtOrAfter(entry.binding.revision));
+          _require(_sync(await admission.ownsScripts(changeScripts)));
           // A failed CAS may follow a durable irreversible seal.
           admitted = true;
           _sync(
             await _authority.admitBoardSigning(
               expected: entry.binding,
-              admittedRevision: revision,
+              admittedRevision: admission.revision,
             ),
           );
         }),
@@ -699,11 +708,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           built: built,
         ),
       );
-      _require(
-        receipt.guarded &&
-            receipt.durable &&
-            receipt.txid == entry.binding.unsignedTxid,
-      );
+      _require(receipt.durable && receipt.txid == entry.binding.unsignedTxid);
       _sync(await _authority.finishBoardBroadcast(operationId, receipt));
       return Ok(_packageOperation(_ark(await _client.read(account)), review));
     } catch (error) {
@@ -767,11 +772,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           built: built,
         ),
       );
-      _require(
-        receipt.guarded &&
-            receipt.durable &&
-            receipt.txid == entry.binding.unsignedTxid,
-      );
+      _require(receipt.durable && receipt.txid == entry.binding.unsignedTxid);
       _sync(await _authority.finishBoardBroadcast(operationId, receipt));
       log.fine('Ark board delivered after signing');
       return const Ok(null);
@@ -820,37 +821,25 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       final metadata = await _eligible(key.id, expected: binding);
       _require(metadata.secretFingerprint == parent);
       _sync(await _refreshSource(metadata));
-      final handle = _sync(
-        await _runtime.wallet(
-          sync.WalletKey(id: metadata.id, network: metadata.network),
-        ),
-      );
-      final loaded = _sync(await handle.load());
-      final ownership = _sync(await handle.ownership());
-      final history = handle.history.now;
-      _require(
-        loaded == ownership.revision &&
-            history.revision == loaded &&
-            history.status == sync.ValueStatus.ready &&
-            history.data != null,
-      );
       _sync(
-        await _runtime.withBitcoinRevisionAdmission(key, (revision) async {
-          _require(revision == loaded);
+        await _runtime.withRevisionAdmission(key, (admission) async {
           if (request != null) {
             _sync(
               await _authority.closeNeverPrepared(
                 expected: request,
-                admittedRevision: revision,
+                admittedRevision: admission.revision,
               ),
             );
           } else {
             // Positive confirmed settlement takes precedence over local expiry.
+            final confirmed = _sync(
+              await admission.readConfirmedTransactions(),
+            );
             _sync(
               await _authority.observe(
                 key,
-                history,
-                admittedRevision: revision,
+                confirmed,
+                admittedRevision: admission.revision,
               ),
             );
             if ((expiredUnsigned &&
@@ -871,7 +860,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
               _sync(
                 await _authority.tombstoneNeverSigned(
                   expected: binding,
-                  admittedRevision: revision,
+                  admittedRevision: admission.revision,
                 ),
               );
             }
@@ -1063,13 +1052,13 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
     return metadata;
   }
 
-  static void _checkOutputs(
+  static List<Uint8List> _extractChangeScripts(
     sync.BitcoinPsbtFacts facts,
     String target,
     Sats amount,
-    sync.OwnershipIndex ownership,
   ) {
     int targets = 0;
+    final changeScripts = <Uint8List>[];
     for (final output in facts.outputs) {
       final address = sync.bitcoinScriptAddress(
         output.scriptPubkey,
@@ -1079,13 +1068,28 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         _require(output.valueSat == amount.value.toInt());
         targets++;
       } else {
-        _require(ownership.ownsScript(Uint8List.fromList(output.scriptPubkey)));
+        changeScripts.add(Uint8List.fromList(output.scriptPubkey));
       }
     }
     _require(
       targets == 1 && facts.finalTransaction == null && facts.feeSat >= 0,
     );
+    return changeScripts;
   }
+
+  static void _checkPsbtOutputs(
+    sync.BitcoinPsbtFacts facts,
+    String target,
+    Sats amount,
+    Map<String, bool> scriptOwnership,
+  ) {
+    for (final script in _extractChangeScripts(facts, target, amount)) {
+      _require(scriptOwnership[_hex(script)] == true);
+    }
+  }
+
+  static String _hex(Uint8List bytes) =>
+      bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
   static void _unexpired(_Review review) {
     if (!DateTime.now().toUtc().isBefore(review.display.validUntil)) {
@@ -1244,7 +1248,6 @@ final class _Review {
       account: account,
       sourceWalletId: entry.binding.key.id,
       sourceParent: entry.binding.sourceParent,
-      sourceGeneration: entry.binding.revision.generation,
       fundingAmount: _amount(_request['amount']),
       minerFee: Sats.fromInt(fee),
       arkFee: _amount(_request['arkFee']),

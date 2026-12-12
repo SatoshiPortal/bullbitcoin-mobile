@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:ark/funding.dart';
@@ -7,9 +8,10 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 import 'package:secrets/testing.dart' show unlockedSessionAuthority;
 
 // Public BIP84 descriptors of the published BIP39 vector "abandon ... about"
@@ -40,7 +42,7 @@ void main() {
   late MemoryFreezeStore freezes;
   late _Reservations reservations;
   late _Connections connections;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late Spend spend;
 
   setUp(() async {
@@ -48,12 +50,12 @@ void main() {
     freezes = MemoryFreezeStore();
     reservations = _Reservations();
     connections = _Connections();
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: _Catalog(),
       reserved: _NoReservedAddresses(),
       inputReservations: reservations,
       deleteCatalogEntry: (_) async => throw StateError('Unexpected deletion'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => directory.path,
         readRevision: (_) async => throw StateError('Unexpected revision read'),
@@ -141,6 +143,84 @@ void main() {
   });
 
   group('Bitcoin preparation', () {
+    test('display ownership cannot replace committed ownership', () async {
+      final address = await _receive(runtime);
+      final wallet = switch (await runtime.loadWallet(_key)) {
+        Ok(:final value) => value,
+        Err(:final failure) => fail('Wallet load refused: ${failure.logCode}'),
+      };
+      final script = switch (bitcoinAddressScript(
+        address,
+        BitcoinNetwork.regtest,
+      )) {
+        Ok(:final value) => value,
+        Err(:final failure) => fail(
+          'Address script refused: ${failure.logCode}',
+        ),
+      };
+      expect(wallet.snapshot?.ownsScript(script), isTrue);
+      expect(
+        wallet.tx
+            .signed(const SignedPsbt(''))
+            .revision
+            .sameLifecycle(wallet.revision),
+        isTrue,
+      );
+      expect(await wallet.tx.check(), isA<Ok<void, SyncFailure>>());
+
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      final admission = runtime.withRevisionAdmission(_key, (_) async {
+        entered.complete();
+        await release.future;
+      });
+      try {
+        await Future.any([
+          entered.future,
+          admission.then((_) => fail('The writer admission did not hold')),
+        ]);
+        expect(wallet.snapshot?.ownsScript(script), isTrue);
+        expect(
+          await wallet.tx.check(),
+          isA<Err<void, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(
+          await runtime.checkBitcoinSelection(_key, const {}),
+          isA<Err<void, SyncFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SyncBusyFailure>(),
+          ),
+        );
+        expect(
+          await spend.prepareBitcoin(
+            walletId: _key.id,
+            recipients: [
+              BitcoinTransactionRecipient.fixed(
+                address: address,
+                amountSat: Sats.fromInt(10000),
+              ),
+            ],
+            networkFee: const RelativeFee(500),
+          ),
+          isA<Err<PreparedBitcoinSpend, SpendFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SpendUnavailableFailure>().having((f) => f.busy, 'busy', true),
+          ),
+        );
+        expect(wallet.snapshot?.ownsScript(script), isTrue);
+        expect(reservations.reads, 0);
+      } finally {
+        release.complete();
+        expect(await admission, isA<Ok>());
+      }
+    });
+
     test('refuses an amount above the Bitcoin supply', () async {
       expect(
         await spend.prepareBitcoin(
@@ -264,7 +344,7 @@ void main() {
   });
 }
 
-Future<String> _receive(WalletNativeRuntime runtime) async =>
+Future<String> _receive(Sync runtime) async =>
     switch (await runtime.receive(_key)) {
       Ok(:final value) => value.address,
       Err(:final failure) => throw StateError('No receive address: $failure'),

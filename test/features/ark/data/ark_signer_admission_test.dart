@@ -32,9 +32,17 @@ void main() {
       nativeAccesses++;
       throw StateError('annotation must not occur');
     },
-    (_) async => BitcoinSpendStatus.ready,
     inventory,
     guard,
+    captureOwnership: (_) async {
+      nativeAccesses++;
+      throw StateError('ownership capture must not occur');
+    },
+    annotatePayjoin:
+        (_, _, {required expectedLifecycle, catalogueIsCurrent}) async {
+          nativeAccesses++;
+          throw StateError('annotation must not occur');
+        },
   );
   setUp(() {
     fixture = FundingFixture();
@@ -194,9 +202,16 @@ void main() {
         opens++;
         return const Err(SyncStorageFailure());
       },
-      (_) async => BitcoinSpendStatus.ready,
       inventory,
       guard,
+      captureOwnership: (_) async =>
+          throw StateError('no ownership capture expected'),
+      annotatePayjoin: (
+        _,
+        _, {
+        required expectedLifecycle,
+        catalogueIsCurrent,
+      }) async => throw StateError('no payjoin annotation expected'),
     );
     await expectLater(
       adapter.signPsbt(
@@ -205,10 +220,10 @@ void main() {
         psbt: publicFundingPsbt,
       ),
       throwsA(
-        isA<WalletSnapshotException>().having(
-          (error) => error.failure,
-          'failure',
-          isA<SyncStorageFailure>(),
+        isA<Exception>().having(
+          (e) => e.toString(),
+          'toString',
+          contains('storage'),
         ),
       ),
     );

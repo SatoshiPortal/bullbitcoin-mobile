@@ -3,10 +3,12 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:silent/silent.dart';
 import 'package:swap_feature/swap_feature.dart';
+import 'package:sync/setup.dart' show WalletCatalogPort;
 import 'package:sync/sync.dart';
 
 import '../domain/sync_order_swaps_usecase.dart';
 import 'coordinated_swap_sync.dart';
+import 'overview_sync_exception.dart';
 import 'sync_coordinator.dart';
 
 /// Foreground queue and scheduling port for the mounted overview.
@@ -37,15 +39,24 @@ final class OverviewSynchronization {
     required Silent Function() silent,
     int maxConcurrentWallets = SyncCoordinator.defaultMaxConcurrentWallets,
   }) {
-    Future<NetworkEnv> activeNetwork() async =>
+    Future<Result<NetworkEnv, SyncFailure>> activeNetworkResult() async =>
         switch (await environment.readActiveEnvironment()) {
-          Ok(:final value) => value.networkEnv,
-          Err() => throw const WalletSnapshotException(SyncStorageFailure()),
+          Ok(:final value) => Ok(value.networkEnv),
+          Err() => const Err(SyncStorageFailure()),
         };
+
+    Future<NetworkEnv> activeNetwork() async =>
+        _value(await activeNetworkResult());
 
     Future<Result<WalletRead<WalletKey, SyncFailure>, SyncFailure>>
     selectWallets({bool? onlyBitcoin, bool? onlyLiquid}) async {
-      final active = await activeNetwork();
+      final NetworkEnv active;
+      switch (await activeNetworkResult()) {
+        case Ok(:final value):
+          active = value;
+        case Err(:final failure):
+          return Err(failure);
+      }
       final keys = <WalletKey>[];
       // A selection read only in part still surfaces its readable wallets:
       // they are synced, then the pass fails so the throttle does not hide
@@ -135,6 +146,6 @@ final class OverviewSynchronization {
 
   static T _value<T>(Result<T, SyncFailure> result) => switch (result) {
     Ok(:final value) => value,
-    Err(:final failure) => throw WalletSnapshotException(failure),
+    Err(:final failure) => throw OverviewSyncException(failure),
   };
 }

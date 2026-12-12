@@ -1,6 +1,5 @@
 import 'package:primitives/primitives.dart';
 
-import 'bitcoin_spend.dart';
 import 'spend.dart';
 import 'wallet_revision.dart';
 
@@ -137,13 +136,11 @@ sealed class SyncSpendFailure extends SyncFailure {
   const SyncSpendFailure();
 }
 
-/// The Bitcoin guard refuses spends for now: an earlier broadcast awaits a
-/// sync ([BitcoinSpendStatus.pending]), the transaction to replace has not
-/// been observed ([BitcoinSpendStatus.replacementPending]), or the guard is
-/// unavailable. Contention is [SyncBusyFailure] instead.
+/// The wallet cannot currently admit a spend (for example, pending sync
+/// reconciliation or global recovery). Contention is [SyncBusyFailure] instead.
 final class SyncSpendBlockedFailure extends SyncSpendFailure {
-  final BitcoinSpendStatus status;
-  const SyncSpendBlockedFailure(this.status);
+  final bool needsSync;
+  const SyncSpendBlockedFailure({this.needsSync = false});
 }
 
 /// The spend uses inputs the user froze, or that another session reserved.

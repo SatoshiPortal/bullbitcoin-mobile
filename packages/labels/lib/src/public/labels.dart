@@ -35,6 +35,7 @@ import 'package:labels/src/domain/usecases/trash_label_usecase.dart';
 import 'package:labels/src/public/label.dart';
 import 'package:labels/src/public/new_label.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 /// Label persistence and BIP-329 import and export.
@@ -72,7 +73,7 @@ class Labels {
     listAttributedFreezes,
     required Future<Result<void, SyncFailure>> Function(List<FrozenOutpoint>)
     freezeAttributedOutpoints,
-    required Future<Wallet> Function(String) openWallet,
+    required Future<Result<Wallet, SyncFailure>> Function(String) openWallet,
     required ReadOwnedOutpointsInSession readInSession,
   }) async {
     try {
@@ -132,7 +133,7 @@ class Labels {
     listAttributedFreezes,
     required Future<Result<void, SyncFailure>> Function(List<FrozenOutpoint>)
     freezeAttributedOutpoints,
-    required Future<Wallet> Function(String) openWallet,
+    required Future<Result<Wallet, SyncFailure>> Function(String) openWallet,
     required ReadOwnedOutpointsInSession readInSession,
   }) {
     final repository = DriftLabelsRepository(database: database);
@@ -266,7 +267,7 @@ Labels createLabelsForTesting({
   listAttributedFreezes,
   required Future<Result<void, SyncFailure>> Function(List<FrozenOutpoint>)
   freezeAttributedOutpoints,
-  required Future<Wallet> Function(String) openWallet,
+  required Future<Result<Wallet, SyncFailure>> Function(String) openWallet,
   ReadOwnedOutpointsInSession readInSession = _testReadInSession,
 }) => Labels._usingDatabase(
   database: database,

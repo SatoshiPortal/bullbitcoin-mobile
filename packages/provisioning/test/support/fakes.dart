@@ -4,10 +4,9 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 
 /// A scriptable native store: no engine, only the lifecycle the caller sees.
-final class FakeNativeLifecycle implements WalletNativeLifecycle {
+final class FakeNativeLifecycle implements WalletLifecycleCapability {
   Future<Result<void, SyncFailure>> Function(WalletKey key)? onCreate;
   Future<Result<void, SyncFailure>> Function(WalletKey key)? onPrepare;
 

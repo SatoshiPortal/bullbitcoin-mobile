@@ -13,10 +13,9 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/storage.dart';
 import 'package:silent/silent.dart';
 import 'package:startup/startup.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../../packages/sync/test/support/connections.dart';
@@ -42,7 +41,7 @@ void main() {
   late String directory;
   late SecretsInventory inventory;
   late Preferences preferences;
-  late WalletNativeRuntime native;
+  late Sync native;
   late ForegroundWalletStartup startup;
   late OverviewCatalogue overview;
   late BitcoinWalletDescriptor bitcoin;
@@ -62,12 +61,12 @@ void main() {
     valueOf(await preferences.setEnvironment(Environment.regtest));
     beforeLoad = null;
     final connections = FixtureConnections([]);
-    native = WalletNativeRuntime.open(
+    native = openSync(
       catalog: SecretsWalletCatalog.foreground(inventory),
       reserved: const NoReservedAddresses(),
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () => throw StateError('Unexpected sync'),
         readRevision: (_) => throw StateError('Unexpected sync'),
@@ -249,8 +248,8 @@ void main() {
       // Both receipts are re-read independently, the lower-ranked chain first.
       // Neither receipt lands in another wallet's row, and Home keeps the
       // admitted order and the exact sum.
-      valueOf(await native.refresh(liquid));
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(liquid));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await until(
         () => home.current.rows.length == 2 && home.current.totalSat != null,
       );
@@ -321,7 +320,7 @@ void main() {
       final second = SecondRevisionConnection(revisionStorePath(directory));
       addTearDown(second.close);
       second.begin(bitcoin.key, WriteIntent.sync);
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await pumpEventQueue();
 
       final rows = {
@@ -375,7 +374,7 @@ void main() {
       // never bring the removed one back.
       await until(() => overview.snapshot.rows.length == 1);
       expect(overview.snapshot.rows.single.entry.key, bitcoin.key);
-      valueOf(await native.refresh(bitcoin.key));
+      valueOf(await native.refreshLocalState(bitcoin.key));
       await until(() => row(bitcoin.key).balanceSat != null);
       for (var i = 0; i < 25; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));

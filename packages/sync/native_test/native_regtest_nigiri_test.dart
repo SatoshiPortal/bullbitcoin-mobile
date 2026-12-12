@@ -1,10 +1,9 @@
 // Run explicitly against a disposable local Nigiri instance; not a unit test.
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
-import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/revision/persisted_wallet_readiness.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 
 import 'dart:convert';
 import 'dart:io';
@@ -12,9 +11,9 @@ import 'dart:io';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/snapshot/wallet_snapshot_reader.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import '../test/support/connections.dart';
 import '../test/support/regtest_wallet.dart';
@@ -30,7 +29,6 @@ void main() {
       final revisions = RevisionStoreDatasource.openForeground(
         revisionStorePath(directory.path),
       );
-      SpendGateStoreDatasource.provision(spendGateStorePath(directory.path));
       final writer = NativeWalletWriterRepository(
         revisions: revisions,
         reader: SqliteWalletRevisionReader(revisions),
@@ -57,8 +55,8 @@ void main() {
       );
       final http = HttpClient();
       try {
-        expect(await writer.create(key, expectedGeneration: 0), isA<Ok>());
-        final issued = await writer.receive(key, expectedGeneration: 1);
+        expect(await writer.create(key), isA<Ok>());
+        final issued = await writer.receive(key);
         expect(issued, isA<Ok>());
         final address =
             (issued as Ok<ReceiveAddressIssued, SyncFailure>).value.address;

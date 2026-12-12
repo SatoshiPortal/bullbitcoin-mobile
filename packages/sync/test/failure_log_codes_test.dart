@@ -31,7 +31,7 @@ void main() {
       SyncAlreadyInChainFailure(),
       SyncOutcomeUnknownFailure(),
       SyncUnrecognizedReplyFailure(),
-      SyncSpendBlockedFailure(BitcoinSpendStatus.pending),
+      SyncSpendBlockedFailure(),
       SyncProtectedInputsFailure(),
       SyncInsufficientFundsFailure(),
       SyncNoSpendableInputsFailure(),

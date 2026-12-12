@@ -1,10 +1,35 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/lease_diagnostics.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/native_write_session.dart';
+import 'package:sync/src/writer/sync/electrum_sync.dart';
+import 'package:sync/src/writer/sync/sync_pass.dart';
+import 'package:sync/src/writer/writer_session.dart';
+import 'package:sync/src/writer/writer_diagnostics.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
+
+final class _FixedReader implements WalletRevisionReaderPort {
+  final Result<WalletRevisionState, SyncFailure> response;
+
+  _FixedReader(this.response);
+
+  @override
+  Future<Result<WalletRevisionState, SyncFailure>> read(WalletKey key) async =>
+      response;
+
+  @override
+  Stream<WalletRevisionState> watch(WalletKey key) => const Stream.empty();
+}
 
 /// Holds every pass at the connection until [release], then throws [thrown].
 final class _ThrowingPort implements WalletConnectionPort {
@@ -198,4 +223,98 @@ void main() {
     );
     expect(sync.isSyncing(), isFalse);
   });
+
+  for (final failure in [const SyncBusyFailure(), const SyncStorageFailure()]) {
+    test(
+      'foreground sync dispatch refuses ${failure.runtimeType} from revision read without adopting',
+      () async {
+        final dir = Directory.systemTemp.createTempSync('electrum-dispatch-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final revisions = RevisionStoreDatasource.openForeground(
+          revisionStorePath(dir.path),
+        );
+        addTearDown(revisions.close);
+
+        revisions.begin(descriptor.key, WriteIntent.create);
+        final active = revisions.finish(
+          descriptor.key,
+          initializedDescriptor: descriptor,
+        );
+
+        final diagnostics = ReceivePort();
+        final messages = <String>[];
+        final sub = diagnostics.listen((event) {
+          if (event case (WriterLogLevel _, String text)) {
+            messages.add(text);
+          }
+        });
+        addTearDown(() async {
+          await sub.cancel();
+          diagnostics.close();
+        });
+
+        final backingReader = SqliteWalletRevisionReader(revisions);
+        addTearDown(backingReader.close);
+        final writer = WriterSession.worker(
+          documentsDirectory: dir.path,
+          revisions: revisions,
+          reader: backingReader,
+          sessions: SdkWriteSessions(dir.path),
+          descriptor: descriptor,
+          leaseScope: LeaseScope.compute,
+          diagnostics: (level, message) =>
+              diagnostics.sendPort.send((level, message)),
+        );
+
+        final params = SyncParams(
+          descriptor,
+          dir.path,
+          WalletConnection(
+            url: '127.0.0.1:1',
+            timeout: const Duration(seconds: 1),
+            retry: 0,
+            stopGap: 20,
+            validateDomain: false,
+          ),
+          false,
+          active.stamp.lifecycle,
+          diagnostics.sendPort,
+          false,
+          true,
+          false,
+          1,
+        );
+
+        final outcome = await dispatchSyncPassForTesting(
+          params,
+          _FixedReader(Err(failure)),
+          writer,
+        );
+        await pumpEventQueue();
+
+        expect(outcome.retryable, isFalse);
+        expect(
+          outcome.result,
+          isA<Err<SyncCompletion, SyncFailure>>().having(
+            (e) => e.failure.runtimeType,
+            'failure',
+            failure.runtimeType,
+          ),
+        );
+        final record = revisions.record(descriptor.key);
+        expect(record?.intent, isNull);
+        expect(record?.state.stamp, active.stamp);
+        if (failure is SyncBusyFailure) {
+          expect(
+            messages.any((m) => m.contains('busy_source=revision_read')),
+            isTrue,
+          );
+          expect(
+            messages.any((m) => m.contains('busy_source=schema_gate')),
+            isFalse,
+          );
+        }
+      },
+    );
+  }
 }

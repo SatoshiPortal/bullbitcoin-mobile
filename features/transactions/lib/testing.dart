@@ -8,7 +8,8 @@ export 'src/data/payjoin_blockchain_adapter.dart'
 export 'src/data/payjoin_broadcast_wallet.dart' show payjoinBroadcastWallet;
 export 'src/data/payjoin_transaction_adapter.dart'
     show AppPayjoinTransactionAdapter;
-export 'src/data/payjoin_wallet_adapter.dart' show PayjoinWalletAdapter;
+export 'src/data/payjoin_wallet_adapter.dart'
+    show PayjoinWalletAdapter, payjoinInputAdmission;
 export 'src/data/csv_transaction_export_formatter.dart';
 export 'src/data/models/wallet_transaction_model.dart';
 export 'src/data/wallet_history_datasource.dart';
@@ -66,14 +67,13 @@ export 'src/widgets/payjoin_sender_recovery.dart';
 export 'src/widgets/transaction_details_table.dart';
 
 WalletHistoryEvents walletHistoryEvents(
-  Stream<WalletRevisionState> revisions, {
+  Stream<WalletRevision> revisions, {
   Stream<void> syncFinished = const Stream.empty(),
   Stream<bool> syncPassActivity = const Stream.empty(),
   bool Function()? isSyncPassActive,
 }) => WalletHistoryEvents(
-  watchRevisions: ({walletId}) => revisions.where(
-    (event) => walletId == null || event.stamp.key.id == walletId,
-  ),
+  watchRevisions: ({walletId}) =>
+      revisions.where((event) => walletId == null || event.key.id == walletId),
   watchSyncPassActivity: () => syncPassActivity,
   watchSyncFinished: () => syncFinished,
   isSyncPassActive: isSyncPassActive ?? () => false,

@@ -31,12 +31,27 @@ final class SyncAddressRepository implements WalletAddressRepository {
     WalletKey key,
     int index,
   ) async {
+    if (index < 0) return Err(_unavailable(const SyncNotFoundFailure()));
     switch (await _loadWallet(key)) {
       case Err(:final failure):
         return Err(_unavailable(failure));
-      case Ok(:final value):
-        return switch (await _derive(value, key, index, Keychain.external)) {
-          Ok(:final value) => Ok(await attachLabels(value)),
+      case Ok(value: final wallet):
+        if (wallet.key != key) {
+          return Err(_unavailable(const SyncInvalidCatalogFailure()));
+        }
+        final snapshot = wallet.snapshot;
+        if (snapshot == null) return Err(_unavailable(const SyncBusyFailure()));
+        return switch (await _derive(
+          wallet,
+          snapshot.addresses,
+          index,
+          Keychain.external,
+        )) {
+          Ok(:final value) => _stillPublished(
+            wallet,
+            snapshot,
+            await attachLabels(value),
+          ),
           Err(:final failure) => Err(failure),
         };
     }
@@ -114,23 +129,24 @@ final class SyncAddressRepository implements WalletAddressRepository {
       case Err(:final failure):
         return Err(_unavailable(failure));
     }
+    if (wallet.key != key) {
+      return Err(_unavailable(const SyncInvalidCatalogFailure()));
+    }
+    final snapshot = wallet.snapshot;
+    if (snapshot == null) return Err(_unavailable(const SyncBusyFailure()));
+    final book = snapshot.addresses;
 
     final int from;
     if (fromIndex != null) {
       from = fromIndex;
     } else {
-      switch (wallet.addresses.book.now.latest) {
-        case Ok(:final value):
-          final index = change
-              ? value.changeIndex
-              : max(issued ?? -1, value.receiveIndex);
-          if (index == null) {
-            return Err(_unavailable(const SyncUnsupportedNetworkFailure()));
-          }
-          from = index;
-        case Err(:final failure):
-          return Err(_unavailable(failure));
+      final index = change
+          ? book.changeIndex
+          : max(issued ?? -1, book.receiveIndex);
+      if (index == null) {
+        return Err(_unavailable(const SyncUnsupportedNetworkFailure()));
       }
+      from = index;
     }
     if (from < 0) return const Ok([]);
     final to = limit == null ? 0 : max(from - limit + 1, 0);
@@ -138,7 +154,7 @@ final class SyncAddressRepository implements WalletAddressRepository {
     final keychain = change ? Keychain.internal : Keychain.external;
     final projected = await Future.wait([
       for (var offset = 0; offset <= (to - from).abs(); offset++)
-        _derive(wallet, key, from + offset * step, keychain),
+        _derive(wallet, book, from + offset * step, keychain),
     ]);
 
     final addresses = <WalletAddress>[];
@@ -150,7 +166,7 @@ final class SyncAddressRepository implements WalletAddressRepository {
           return Err(failure);
       }
     }
-    switch (wallet.addresses.usage()) {
+    switch (snapshot.addressUsage()) {
       case Ok(:final value):
         final enriched = <WalletAddress>[];
         for (final address in addresses) {
@@ -165,7 +181,7 @@ final class SyncAddressRepository implements WalletAddressRepository {
             ),
           );
         }
-        return Ok(enriched);
+        return _stillPublished(wallet, snapshot, enriched);
       case Err(:final failure):
         return Err(_unavailable(failure));
     }
@@ -180,20 +196,28 @@ final class SyncAddressRepository implements WalletAddressRepository {
 
   Future<Result<WalletAddress, AddressViewFailure>> _derive(
     Wallet wallet,
-    WalletKey key,
+    AddressBook book,
     int index,
     Keychain keychain,
   ) async {
-    final projected = await wallet.addresses
-        .at(index, keychain: keychain)
-        .watch()
-        .firstWhere(
-          (value) => value.status != ValueStatus.notLoaded,
-          orElse: () => const WalletAddressAt.closed(),
-        );
-    return projected.latest
-        .map((value) => _address(key, index, value.address))
-        .mapErr(_unavailable);
+    final known = book.at(index, keychain);
+    if (known != null) return Ok(_address(wallet.key, index, known.address));
+    return switch (await wallet.addresses.derive(index, keychain: keychain)) {
+      Ok(:final value) => Ok(_address(wallet.key, index, value.address)),
+      Err(:final failure) => Err(_unavailable(failure)),
+    };
+  }
+
+  Result<T, AddressViewFailure> _stillPublished<T>(
+    Wallet wallet,
+    WalletSnapshot captured,
+    T value,
+  ) {
+    final current = wallet.snapshot;
+    if (current == null || !identical(current.addresses, captured.addresses)) {
+      return Err(_unavailable(const SyncBusyFailure()));
+    }
+    return Ok(value);
   }
 
   WalletAddress _address(WalletKey key, int index, String address) {

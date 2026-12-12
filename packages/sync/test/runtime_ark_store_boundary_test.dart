@@ -4,13 +4,14 @@ import 'dart:isolate';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/writer/writer_lock.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart' show MemoryFreezeStore, NoConnections;
-import 'package:sync/write.dart';
 
 import 'support/regtest_wallet.dart';
 
@@ -40,18 +41,15 @@ void main() {
     funding = _Reservations();
   });
 
-  WalletNativeRuntime runtime({
-    Future<String> Function()? path,
-    FreezeStorePort? freezes,
-  }) {
+  Sync runtime({Future<String> Function()? path, FreezeStorePort? freezes}) {
     const connections = NoConnections();
-    final result = WalletNativeRuntime.open(
+    final result = openSync(
       catalog: SingleWalletCatalog(descriptor),
       reserved: NoReservedAddresses(),
       inputReservations: ordinary,
       fundingReservations: funding,
       deleteCatalogEntry: (_) async => throw StateError('Unexpected deletion'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => throw StateError('Unexpected sync'),
         readRevision: (_) async => throw StateError('Unexpected sync'),
@@ -95,7 +93,7 @@ void main() {
       if (!directoryPath.isCompleted) directoryPath.complete(directory.path);
       if (!finishRead.isCompleted) finishRead.complete();
     });
-    final read = sync.readFrozenOutpoints();
+    final read = sync.labelFrozenOutpoints();
     await opening.future;
     final closing = sync.close();
     expect(sync.close(), same(closing));
@@ -103,7 +101,7 @@ void main() {
       expect(result, isA<Ok>());
       journal.add('closed');
     });
-    expectClosed(await sync.readFrozenOutpoints());
+    expectClosed(await sync.labelFrozenOutpoints());
     expect(reads, 0);
     directoryPath.complete(directory.path);
     await readingStore.future;
@@ -119,7 +117,7 @@ void main() {
     );
     await closed;
     expect(journal, ['read', 'settled', 'closed']);
-    expectClosed(await sync.readFrozenOutpoints());
+    expectClosed(await sync.labelFrozenOutpoints());
     expect(reads, 2);
   });
 
@@ -218,7 +216,7 @@ void main() {
         isA<Ok>().having((ok) => ok.value, 'rows', kept),
       );
       expect(
-        await sync.readFrozenOutpoints(),
+        await sync.labelFrozenOutpoints(),
         isA<Ok>().having((ok) => ok.value, 'outpoints', {first}),
       );
       expect(await sync.unfreezeOutpoints([first]), isA<Ok>());
@@ -253,7 +251,7 @@ void main() {
       if (!finishRead.isCompleted) finishRead.complete();
       if (!finishArk.isCompleted) finishArk.complete();
     });
-    final ark = sync.withBitcoinRevisionAdmission(descriptor.key, (_) async {
+    final ark = sync.withRevisionAdmission(descriptor.key, (_) async {
       arkEntered.complete();
       await finishArk.future;
       journal.add('ark settled');
@@ -295,11 +293,11 @@ void main() {
         addTearDown(() {
           if (!release.isCompleted) release.complete();
         });
-        final effect = sync.withBitcoinRevisionAdmission(descriptor.key, (
+        final effect = sync.withRevisionAdmission(descriptor.key, (
           actual,
         ) async {
           journal.add('callback');
-          entered.complete(actual);
+          entered.complete(actual.revision);
           await release.future;
           journal.add('callback settled');
           if (error != null) throw error;
@@ -321,7 +319,7 @@ void main() {
         });
         expectClosed(await sync.readReservedOutpointsForDisplay());
         expectClosed(
-          await sync.withBitcoinRevisionAdmission(
+          await sync.withRevisionAdmission(
             descriptor.key,
             (_) async => fail('A late callback was admitted'),
           ),
@@ -337,26 +335,29 @@ void main() {
     );
   }
 
-  test('a normal refusal is busy and does not invoke the callback', () async {
-    final sync = runtime();
-    final missing = WalletKey(
-      id: 'not-registered:regtest',
-      network: BitcoinNetwork.regtest,
-    );
-    final result = await sync.withBitcoinRevisionAdmission(
-      missing,
-      (_) async => fail('Refusal invoked the callback'),
-    );
-    expect(
-      result,
-      isA<Err>().having(
-        (err) => err.failure,
-        'failure',
-        isA<SyncBusyFailure>(),
-      ),
-    );
-    expect(await _probe(directory.path, missing), isNull);
-  });
+  test(
+    'a normal refusal is blocked and does not invoke the callback',
+    () async {
+      final sync = runtime();
+      final missing = WalletKey(
+        id: 'not-registered:regtest',
+        network: BitcoinNetwork.regtest,
+      );
+      final result = await sync.withRevisionAdmission(
+        missing,
+        (_) async => fail('Refusal invoked the callback'),
+      );
+      expect(
+        result,
+        isA<Err>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncSpendBlockedFailure>(),
+        ),
+      );
+      expect(await _probe(directory.path, missing), isNull);
+    },
+  );
 
   test(
     'a reservation read already admitted before opening delays close',

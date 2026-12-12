@@ -64,7 +64,7 @@ void main() {
               reason = SyncReason.auto,
             }) async {
               if (key == bitcoin) {
-                throw const WalletSnapshotException(SyncBusyFailure());
+                throw const SyncBusyFailure();
               }
               throw Exception('electrum.example.com private-certificate');
             },
@@ -80,11 +80,7 @@ void main() {
           unorderedEquals([SyncKind.bitcoin, SyncKind.liquid]),
         );
         final busy = error.failures[SyncKind.bitcoin];
-        expect(busy, isA<WalletSnapshotException>());
-        expect(
-          (busy as WalletSnapshotException).failure,
-          isA<SyncBusyFailure>(),
-        );
+        expect(busy, isA<SyncBusyFailure>());
         expect(error.failures[SyncKind.liquid], isA<Exception>());
       }
       final rows = (await log.readLogs())

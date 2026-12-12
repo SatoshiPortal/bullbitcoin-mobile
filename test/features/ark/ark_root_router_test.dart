@@ -20,15 +20,11 @@ import 'package:swaps/swaps.dart' show SwapStore;
 import 'package:sync/sync.dart'
     show
         PublicWalletDescriptor,
-        WalletCatalogPort,
-        InputReservation,
-        InputReservationPort,
-        ReservedAddressPort,
+        Sync,
         SyncFailure,
         SyncNotFoundFailure,
-        WalletConnection,
-        WalletConnectionPort,
-        WalletKey;
+        WalletKey,
+        WalletLifecycleCapability;
 import 'package:sync/testing.dart' show MemoryFreezeStore;
 import 'package:swaps/swaps.dart' show BoltzSwaps;
 import 'package:transactions/routes.dart';
@@ -98,8 +94,16 @@ import '../overview/support/overview_home_harness.dart';
 import 'package:silent/setup.dart';
 import 'package:silent/silent.dart' show Silent;
 import 'package:secrets/storage.dart' show SecretsInventory;
-import 'package:sync/write.dart'
-    show ElectrumSync, WalletNativeLifecycle, WalletNativeRuntime;
+import 'package:sync/setup.dart'
+    show
+        ElectrumSync,
+        InputReservation,
+        InputReservationPort,
+        ReservedAddressPort,
+        WalletCatalogPort,
+        WalletConnection,
+        WalletConnectionPort,
+        openSync;
 
 class PricePreferences extends Mock
     implements
@@ -170,7 +174,7 @@ class _SwapRoutes extends Fake implements SwapFeature {
 
 class _UnusedLabels extends Mock implements Labels {}
 
-class _UnusedNative extends Mock implements WalletNativeLifecycle {}
+class _UnusedNative extends Mock implements WalletLifecycleCapability {}
 
 class _UnusedReferences extends Mock implements SeedReferencePort {}
 
@@ -376,7 +380,7 @@ void main() {
           inventory: inventoryFixture.inventory,
           loadWallet: (_) async =>
               throw StateError('Unexpected coins wallet read'),
-          readFrozenOutpoints: () => fail('Unexpected freeze read'),
+          labelFrozenOutpoints: () => fail('Unexpected freeze read'),
           freezeWalletOutpoints: (_, _) => fail('Unexpected freeze'),
           unfreezeOutpoints: (_) => fail('Unexpected unfreeze'),
           labels: _UnusedLabels(),
@@ -417,17 +421,17 @@ void main() {
         readRevision: (_) async => const Err(SyncNotFoundFailure()),
       );
       locator.registerSingleton<ElectrumSync>(electrumSync);
-      final nativeRuntime = WalletNativeRuntime.open(
+      final nativeRuntime = openSync(
         catalog: _EmptyWalletCatalog(),
         reserved: _UnusedReserved(),
         inputReservations: _UnusedInputReservations(),
         deleteCatalogEntry: (_) async => const Ok(null),
-        sync: electrumSync,
+        electrum: electrumSync,
         documentsDirectory: () async => directory.path,
         freezes: MemoryFreezeStore(),
         connections: _UnusedConnections(),
       );
-      locator.registerSingleton<WalletNativeRuntime>(nativeRuntime);
+      locator.registerSingleton<Sync>(nativeRuntime);
       locator.registerSingleton(
         AddressViewFeature.mount(
           labels: _UnusedLabels(),
@@ -561,7 +565,7 @@ void main() {
         await locator.unregister<SilentFeature>();
         await locator.unregister<TransactionsFeature>();
         await locator.unregister<ReceiveFeature>();
-        await locator.unregister<WalletNativeRuntime>();
+        await locator.unregister<Sync>();
         await nativeRuntime.close();
         await locator.unregister<ElectrumSync>();
         await locator.unregister<AnnouncementDismissals>();

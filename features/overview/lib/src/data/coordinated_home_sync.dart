@@ -1,8 +1,8 @@
-import 'package:sync/sync.dart'
-    show SyncBusyFailure, SyncFailure, WalletKey, WalletSnapshotException;
+import 'package:sync/sync.dart' show SyncBusyFailure, SyncFailure, WalletKey;
 
 import '../domain/home_sync_pass.dart';
 import '../domain/sync_trigger.dart';
+import 'overview_sync_exception.dart';
 import 'sync_coordinator.dart';
 
 /// Gives Home the Overview coordinator's queue without leaking its exception
@@ -29,8 +29,9 @@ final class CoordinatedHomeSync implements HomeSyncPass {
           failures.isNotEmpty &&
           failures.every(
             (failure) =>
-                failure is WalletSnapshotException &&
-                failure.failure is SyncBusyFailure,
+                (failure is OverviewSyncException &&
+                    failure.failure is SyncBusyFailure) ||
+                failure is SyncBusyFailure,
           );
       return onlyBusy ? HomeSyncOutcome.busy : HomeSyncOutcome.failed;
     } on Exception {

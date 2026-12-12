@@ -4,8 +4,8 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/lease_diagnostics.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/src/writer/lease_diagnostics.dart';
+import 'package:sync/src/writer/writer_lock.dart';
 import 'package:sync/sync.dart';
 
 void main() {

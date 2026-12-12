@@ -6,6 +6,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:notifications/notifications.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart' show WalletRevisionDiagnostics;
 import 'package:sync/sync.dart';
 
 /// The wallet's payments as notification events: what a visible sync saw is
@@ -49,7 +50,7 @@ final class WalletPaymentObserver implements PaymentAnnouncementPort {
         return const Err(SyncStorageFailure());
       }
       log.fine(
-        'Payment observation recorded foreground=true incoming=${incoming.length} revision=${revision.revision}',
+        'Payment observation recorded foreground=true incoming=${incoming.length} revision=${revision.diagnosticLabel}',
       );
       return const Ok(null);
     } on Exception {

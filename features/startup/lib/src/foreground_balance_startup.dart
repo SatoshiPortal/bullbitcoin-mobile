@@ -4,9 +4,8 @@ import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import 'balance_startup_probe.dart';
 
@@ -19,8 +18,9 @@ typedef _Candidate = ({WalletCatalogueStamp catalogue, int environmentEpoch});
 /// local load that fills them. Opening and loading stay separate, so the
 /// observation exists before the first frame is published.
 typedef ForegroundBalanceHandle = ({
-  Observed<WalletBalances> balances,
-  int generation,
+  WalletSnapshot? Function() snapshot,
+  Stream<WalletSnapshot?> snapshots,
+  WalletRevision revision,
   Future<Result<WalletRevision, SyncFailure>> Function(WalletCatalogueStamp)
   load,
 });
@@ -58,8 +58,8 @@ final class ForegroundBalanceStartup {
   final _due = <WalletKey>{};
   final _stale = <WalletKey>{};
   final _handles = <WalletKey, ForegroundBalanceHandle>{};
-  final _watchers = <WalletKey, StreamSubscription<WalletBalances>>{};
-  final _probe = BalanceStartupProbe.enabled ? BalanceStartupProbe() : null;
+  final _watchers = <WalletKey, StreamSubscription<WalletSnapshot?>>{};
+  final BalanceStartupProbe? _probe;
   _Candidate? _candidate;
   var _environmentEpoch = 0;
   var _admitted = false;
@@ -81,7 +81,7 @@ final class ForegroundBalanceStartup {
   Future<void>? _disposing;
 
   factory ForegroundBalanceStartup.mount({
-    required WalletNativeRuntime Function() runtime,
+    required Sync Function() runtime,
     required SecretsInventory inventory,
     required Preferences preferences,
     ForegroundBalanceOpen? open,
@@ -105,15 +105,16 @@ final class ForegroundBalanceStartup {
           (descriptors) => descriptors.map((value) => value.key).toList(),
         );
       },
-      revisions: () => runtime().changes,
+      revisions: () => runtime().revisionStates,
       open:
           open ??
           (key) async {
             final native = runtime();
             return (await native.wallet(key)).map(
               (wallet) => (
-                balances: wallet.balances,
-                generation: wallet.generation,
+                snapshot: () => wallet.snapshot,
+                snapshots: wallet.snapshots,
+                revision: wallet.revision,
                 load: (catalogue) =>
                     native.loadWalletFromCatalogue(wallet, catalogue),
               ),
@@ -133,7 +134,10 @@ final class ForegroundBalanceStartup {
     required this._select,
     required this._open,
     required this._revisions,
-  });
+    BalanceStartupProbe? probe,
+  }) : _probe =
+           probe ??
+           (BalanceStartupProbe.enabled ? BalanceStartupProbe() : null);
 
   /// Called by the accepted PIN continuation (or the explicit no-PIN path).
   /// Arm and capture before starting or waiting for anything.
@@ -279,31 +283,6 @@ final class ForegroundBalanceStartup {
       !_environmentChanging() &&
       _catalogue.isCurrent(candidate.catalogue);
 
-  /// A published balance changed, or the handle stopped being observable. Every
-  /// event is one observation change: readers re-read the shared value. An
-  /// unavailable or closed handle is reopened once, to resolve a delete or
-  /// re-import; a handle of the same generation is left alone, so a refused
-  /// read cannot loop.
-  void _onBalance(
-    WalletKey key,
-    ForegroundBalanceHandle handle,
-    WalletBalances value,
-  ) {
-    final candidate = _candidate;
-    if (candidate == null ||
-        !_current(candidate) ||
-        !identical(_handles[key], handle)) {
-      return;
-    }
-    _changes.add(null);
-    if (value.status != ValueStatus.unavailable &&
-        value.status != ValueStatus.closed) {
-      return;
-    }
-    _stale.add(key);
-    _wake();
-  }
-
   /// A commit for an admitted key never reloads a handle of its generation:
   /// the shared values reload their own frames. A key without a handle, or one
   /// whose handle still describes an older generation, is opened again.
@@ -319,7 +298,7 @@ final class ForegroundBalanceStartup {
     final handle = _handles[key];
     if (handle == null) {
       _due.add(key);
-    } else if (handle.generation != state.stamp.generation) {
+    } else if (!handle.revision.sameLifecycle(state.stamp)) {
       _stale.add(key);
     } else {
       return;
@@ -410,7 +389,7 @@ final class ForegroundBalanceStartup {
     _probe?.attempt();
     final result = await handle.load(candidate.catalogue);
     if (!_current(candidate)) return;
-    _probe?.completed(result is Ok, liquid: key.network is LiquidNetwork);
+    if (result is Err) _probe?.refused();
   }
 
   /// Opens [key] for the first time and starts observing it before anything is
@@ -441,7 +420,8 @@ final class ForegroundBalanceStartup {
         return false;
       case Ok(:final value):
         final previous = _handles[key];
-        if (previous != null && previous.generation == value.generation) {
+        if (previous != null &&
+            previous.revision.sameLifecycle(value.revision)) {
           return false;
         }
         _watch(key, value);
@@ -453,9 +433,22 @@ final class ForegroundBalanceStartup {
     final previous = _watchers.remove(key);
     if (previous != null) unawaited(previous.cancel());
     _handles[key] = handle;
-    _watchers[key] = handle.balances.watch().listen(
-      (value) => _onBalance(key, handle, value),
-    );
+    var sawSnapshot = false;
+    _watchers[key] = handle.snapshots.listen((value) {
+      final candidate = _candidate;
+      if (candidate == null ||
+          !_current(candidate) ||
+          !identical(_handles[key], handle)) {
+        return;
+      }
+      _changes.add(null);
+      // No publication (including the initial replay) is not an open
+      // failure. Only a generation change can replace the handle.
+      if (value != null && !sawSnapshot) {
+        sawSnapshot = true;
+        _probe?.published(liquid: key.network is LiquidNetwork);
+      }
+    });
   }
 
   Future<void> _drop(WalletKey key) async {

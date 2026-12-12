@@ -12,8 +12,8 @@ import 'package:coins/src/domain/utxo_sort_filter.dart';
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
 import 'package:labels/labels.dart';
-import 'package:sync/sync.dart'
-    show WalletRevisionState, WalletKey, WalletRevision, WalletLifecycle;
+import 'package:sync/sync.dart' show WalletKey, WalletRevision;
+import 'package:sync/testing.dart' show testRevision;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -38,7 +38,7 @@ void main() {
   late _MockUnfreezeUtxosUsecase unfreezeUtxos;
   late _MockRefreshCoinsUsecase refreshCoins;
   late _MockLabels labelsFacade;
-  late StreamController<WalletRevisionState> revisions;
+  late StreamController<WalletRevision> revisions;
   late StreamController<String> startedController;
   late StreamController<String> finishedController;
 
@@ -47,7 +47,7 @@ void main() {
   CoinsCubit buildCubit() => CoinsCubit(
     watchWalletRevisionsUsecase: WatchWalletRevisionsUsecase(
       (id) => revisions.stream
-          .map((r) => r.stamp.key.id)
+          .map((r) => r.key.id)
           .where((value) => id == null || value == id),
     ),
     walletId: walletId,
@@ -61,7 +61,7 @@ void main() {
   );
 
   setUp(() {
-    revisions = StreamController<WalletRevisionState>.broadcast();
+    revisions = StreamController<WalletRevision>.broadcast();
     getUtxos = _MockGetUtxosUsecase();
     freezeUtxos = _MockFreezeUtxosUsecase();
     unfreezeUtxos = _MockUnfreezeUtxosUsecase();
@@ -87,16 +87,11 @@ void main() {
       when(() => getUtxos.execute(walletId: walletId))
           .thenAnswer((_) async => const Ok([]));
       final cubit = buildCubit();
-      WalletRevisionState revision(String id, int number) =>
-          WalletRevisionState(
-            stamp: WalletRevision(
-              key: WalletKey(id: id, network: BitcoinNetwork.testnet),
-              generation: 1,
-              revision: number,
-            ),
-            lifecycle: WalletLifecycle.active,
-            initializedSchema: 1,
-          );
+      WalletRevision revision(String id, int number) => testRevision(
+        key: WalletKey(id: id, network: BitcoinNetwork.testnet),
+        generation: 1,
+        revision: number,
+      );
       revisions.add(revision('other', 1));
       async.elapse(const Duration(seconds: 3));
       verifyNever(() => getUtxos.execute(walletId: walletId));

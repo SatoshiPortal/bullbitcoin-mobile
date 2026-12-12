@@ -1,19 +1,18 @@
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/data/write/writer_sync_operation.dart';
-import 'package:sync/src/data/lease_diagnostics.dart';
-import 'package:sync/src/data/write/native_write_session.dart';
-import 'package:sync/src/data/writer_diagnostics.dart';
-import 'package:sync/src/data/write/writer_session.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/writer_sync_operation.dart';
+import 'package:sync/src/writer/lease_diagnostics.dart';
+import 'package:sync/src/writer/native_write_session.dart';
+import 'package:sync/src/writer/writer_diagnostics.dart';
+import 'package:sync/src/writer/writer_session.dart';
 
 import 'dart:io';
 
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:test/test.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 // Published BIP39 test-vector account, also pinned by wallet_identity_pins_test.
@@ -64,7 +63,6 @@ void main() {
         final revisions = RevisionStoreDatasource.openForeground(
           '${dir.path}/revisions.sqlite',
         );
-        SpendGateStoreDatasource.provision(spendGateStorePath(dir.path));
         final sessions = SdkWriteSessions(dir.path);
         final writer = NativeWalletWriterRepository(
           revisions: revisions,
@@ -78,25 +76,11 @@ void main() {
           await session.revealAndPersist(10);
           session.close();
           if (interrupted) revisions.begin(_key, WriteIntent.load);
-          expect(
-            await writer.create(
-              _key,
-              expectedGeneration: 0,
-              existingOnly: true,
-            ),
-            isA<Ok>(),
-          );
+          expect(await writer.create(_key, existingOnly: true), isA<Ok>());
           // No receive between adoption and loss: that would mask the defect.
           final adoptedIndex = revisions.record(_key)?.issued;
           await sessions.delete(_key);
-          expect(
-            await writer.create(
-              _key,
-              expectedGeneration: 0,
-              existingOnly: true,
-            ),
-            isA<Ok>(),
-          );
+          expect(await writer.create(_key, existingOnly: true), isA<Ok>());
           expect(
             await WriterSession.worker(
               documentsDirectory: dir.path,
@@ -106,10 +90,10 @@ void main() {
               descriptor: _descriptor,
               diagnostics: persistWriterDiagnostic,
               leaseScope: LeaseScope.compute,
-            ).sync(_key, expectedGeneration: 0, operation: _Sync()),
+            ).sync(_key, operation: _Sync()),
             isA<Ok>(),
           );
-          final result = await writer.receive(_key, expectedGeneration: 0);
+          final result = await writer.receive(_key);
           expect(result, isA<Ok>());
           expect(((result as Ok).value as ReceiveAddressIssued).index, 10);
           expect(adoptedIndex, 10);
@@ -125,7 +109,6 @@ void main() {
     final directory = Directory.systemTemp.createTempSync('native-bdk-writer-');
     final metadataPath = '${directory.path}/revisions.sqlite';
     var revisions = RevisionStoreDatasource.openForeground(metadataPath);
-    SpendGateStoreDatasource.provision(spendGateStorePath(directory.path));
     final reserved = _Reserved();
     NativeWalletWriterRepository writer() => NativeWalletWriterRepository(
       revisions: revisions,
@@ -141,31 +124,30 @@ void main() {
       revisions.begin(_key, WriteIntent.create);
       bdk.Persister.newSqlite(path: staging).dispose();
 
-      expect(await writer().create(_key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer().create(_key), isA<Ok>());
       expect(File(staging).existsSync(), isFalse);
-      final initial = await writer().receive(_key, expectedGeneration: 1);
+      final initial = await writer().receive(_key);
       expect(initial, isA<Ok>());
       final first = (initial as Ok).value as ReceiveAddressIssued;
       expect(first.index, 0);
       reserved.reserved = first.address;
-      final next = await writer().receive(_key, expectedGeneration: 1) as Ok;
+      final next = await writer().receive(_key) as Ok;
       expect((next.value as ReceiveAddressIssued).index, 1);
       revisions.close();
       revisions = RevisionStoreDatasource.openForeground(metadataPath);
-      final reopened =
-          await writer().receive(_key, expectedGeneration: 1) as Ok;
+      final reopened = await writer().receive(_key) as Ok;
       expect(
         (reopened.value as ReceiveAddressIssued).address,
         (next.value as ReceiveAddressIssued).address,
       );
-      expect(await writer().delete(_key, expectedGeneration: 1), isA<Ok>());
+      expect(await writer().delete(_key), isA<Ok>());
       expect(
         File(nativeWalletStoragePath(directory.path, _key)).existsSync(),
         isFalse,
       );
       final damaged = File(nativeWalletStoragePath(directory.path, _key));
       damaged.writeAsStringSync('not a wallet database');
-      expect(await writer().create(_key, expectedGeneration: 2), isA<Err>());
+      expect(await writer().create(_key), isA<Err>());
       expect(damaged.readAsStringSync(), 'not a wallet database');
     } finally {
       revisions.close();

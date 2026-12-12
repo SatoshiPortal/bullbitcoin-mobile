@@ -5,8 +5,8 @@ import 'package:fees/fees.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:sync/protocol.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeRuntime;
 
 import 'domain/spend_catalog.dart';
 import 'domain/spend_failure.dart';
@@ -14,7 +14,7 @@ import 'domain/spend_failure.dart';
 part 'spend_operations.dart';
 part 'spend_testing.dart';
 
-typedef SpendBroadcastReceipt = ({String txid, bool guarded, bool durable});
+typedef SpendBroadcastReceipt = ({String txid, bool durable});
 typedef BitcoinSpendPreview = ({PreparedBitcoinSpend prepared, Sats fee});
 
 final class PreparedBitcoinSpend {
@@ -91,7 +91,7 @@ const liquidConsolidationThreshold = 250;
 
 abstract interface class Spend {
   static Spend open({
-    required WalletNativeRuntime sync,
+    required Sync sync,
     required Secrets secrets,
     required ArkFundingSigningGuard arkFunding,
     required SpendCatalog catalog,

@@ -2,7 +2,10 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/wallet_projections.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/snapshot/snapshot_loader.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision, internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 
 /// A revision store whose state the test moves, with a hook run before each
@@ -23,33 +26,47 @@ final class ScriptedRevisions implements WalletRevisionReaderPort {
     WalletLifecycle lifecycle = WalletLifecycle.active,
     bool syncFailed = false,
   }) => WalletRevisionState(
-    stamp: WalletRevision(key: key, generation: generation, revision: revision),
+    stamp: internalWalletRevision(
+      key: key,
+      generation: generation,
+      revision: revision,
+    ),
     lifecycle: lifecycle,
     initializedSchema: 1,
     syncFailed: syncFailed,
   );
 
   /// The worker committed the next revision.
-  void commit({bool syncFailed = false}) => state = at(
-    state.stamp.generation,
-    state.stamp.revision + 1,
-    syncFailed: syncFailed,
-  );
+  void commit({bool syncFailed = false}) {
+    final numbers = internalWalletRevisionNumbers(state.stamp);
+    state = at(
+      numbers.generation,
+      numbers.revision + 1,
+      syncFailed: syncFailed,
+    );
+  }
 
   /// A writer holds the wallet: the revision is unchanged until it commits.
-  void beginWrite() => state = at(
-    state.stamp.generation,
-    state.stamp.revision,
-    lifecycle: WalletLifecycle.pendingWrite,
-  );
+  void beginWrite() {
+    final numbers = internalWalletRevisionNumbers(state.stamp);
+    state = at(
+      numbers.generation,
+      numbers.revision,
+      lifecycle: WalletLifecycle.pendingWrite,
+    );
+  }
 
-  void delete() => state = at(
-    state.stamp.generation,
-    state.stamp.revision + 1,
-    lifecycle: WalletLifecycle.deleted,
-  );
+  void delete() {
+    final numbers = internalWalletRevisionNumbers(state.stamp);
+    state = at(
+      numbers.generation,
+      numbers.revision + 1,
+      lifecycle: WalletLifecycle.deleted,
+    );
+  }
 
-  void reimport() => state = at(state.stamp.generation + 1, 0);
+  void reimport() =>
+      state = at(internalWalletRevisionNumbers(state.stamp).generation + 1, 0);
 
   /// What the foreground revision reader emits after reading a new state.
   void emit() => changes.add(state);
@@ -64,13 +81,13 @@ final class ScriptedRevisions implements WalletRevisionReaderPort {
   Stream<WalletRevisionState> watch(WalletKey key) => changes.stream;
 }
 
-/// Behaves like the native frame source over a reader: it hydrates the
+/// Behaves like the native snapshot source over a reader: it hydrates the
 /// committed revision, or serves its cached one when the writer holds the
-/// wallet (a busy admission), marking that frame stale.
-final class ScriptedSource implements FrameSource {
+/// wallet (a busy admission), marking that snapshot stale.
+final class ScriptedSource implements SnapshotSource {
   final ScriptedRevisions revisions;
 
-  /// Serve the cached frame, as the reader does when admission is busy.
+  /// Serve the cached snapshot, as the reader does when admission is busy.
   bool busy = false;
 
   /// Run when a load starts, before the reader answers.
@@ -84,21 +101,21 @@ final class ScriptedSource implements FrameSource {
 
   int maps = 0;
   int derives = 0;
-  WalletFrame? _cached;
+  MappedWalletSnapshot? _cached;
 
   ScriptedSource(this.revisions);
 
   @override
-  Future<Result<LoadedFrame, SyncFailure>> load(
+  Future<Result<LoadedSnapshot, SyncFailure>> load(
     WalletKey key,
-    WalletFrame? current,
+    MappedWalletSnapshot? current,
   ) async {
     onLoad?.call();
     final cached = _cached;
     if (busy) {
       if (cached == null) return const Err(SyncBusyFailure());
       return Ok((
-        frame: WalletFrame(cached.data, stale: true),
+        snapshot: MappedWalletSnapshot(cached.data, stale: true),
         admitted: false,
       ));
     }
@@ -107,9 +124,9 @@ final class ScriptedSource implements FrameSource {
     final suspended = mapping;
     if (suspended != null) await suspended.future;
     maps++;
-    final mapped = frame(state.stamp, stale: state.syncFailed);
+    final mapped = snapshot(state.stamp, stale: state.syncFailed);
     _cached = mapped;
-    return Ok((frame: mapped, admitted: true));
+    return Ok((snapshot: mapped, admitted: true));
   }
 
   @override
@@ -128,34 +145,39 @@ final class ScriptedSource implements FrameSource {
     address: 'addr-${keychain.name}-$index',
   );
 
-  static WalletFrame frame(WalletRevision revision, {required bool stale}) =>
-      WalletFrame(
-        WalletFrameData(
-          revision: revision,
-          balances: Balances(
-            confirmedSat: BigInt.from(revision.revision),
-            immatureSat: BigInt.zero,
-            trustedPendingSat: BigInt.zero,
-            untrustedPendingSat: BigInt.zero,
-            spendableSat: BigInt.from(revision.revision),
-            totalSat: BigInt.from(revision.revision),
-          ),
-          coins: CoinList(const []),
-          transactions: ChainTransactionList(const []),
-          addresses: AddressBook(
-            receiveIndex: 0,
-            changeIndex: -1,
-            receive: [address(Keychain.external, 0)],
-            change: const [],
-          ),
-          ownership: OwnershipIndex(
-            revision: revision,
-            scripts: [
-              Uint8List.fromList([revision.revision]),
-            ],
-            outpoints: const [],
-          ),
+  static MappedWalletSnapshot snapshot(
+    WalletRevision revision, {
+    required bool stale,
+  }) {
+    final revisionNumber = internalWalletRevisionNumbers(revision).revision;
+    return MappedWalletSnapshot(
+      WalletSnapshotData(
+        revision: revision,
+        balances: Balances(
+          confirmedSat: BigInt.from(revisionNumber),
+          immatureSat: BigInt.zero,
+          trustedPendingSat: BigInt.zero,
+          untrustedPendingSat: BigInt.zero,
+          spendableSat: BigInt.from(revisionNumber),
+          totalSat: BigInt.from(revisionNumber),
         ),
-        stale: stale,
-      );
+        coins: CoinList(const []),
+        transactions: ChainTransactionList(const []),
+        addresses: AddressBook(
+          receiveIndex: 0,
+          changeIndex: -1,
+          receive: [address(Keychain.external, 0)],
+          change: const [],
+        ),
+        ownership: OwnershipIndex(
+          revision: revision,
+          scripts: [
+            Uint8List.fromList([revisionNumber]),
+          ],
+          outpoints: const [],
+        ),
+      ),
+      stale: stale,
+    );
+  }
 }

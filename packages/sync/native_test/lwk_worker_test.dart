@@ -1,5 +1,5 @@
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
 
 import 'dart:io';
 

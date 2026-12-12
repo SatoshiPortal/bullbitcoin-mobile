@@ -1,8 +1,8 @@
-import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/revision/persisted_wallet_readiness.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
 
 import 'dart:io';
 
@@ -10,7 +10,10 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/read/wallet_snapshot_reader.dart';
+import 'package:sync/src/snapshot/wallet_snapshot_reader.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 import '../test/read/wallet_snapshot_reader_test.dart'
@@ -46,7 +49,7 @@ void main() {
       reservedAddresses: _Reserved(),
     );
     try {
-      expect(await writer.create(key, expectedGeneration: 0), isA<Ok>());
+      expect(await writer.create(key), isA<Ok>());
       final reader = WalletSnapshotReader(
         documentsDirectory: root.path,
         readiness: PersistedWalletReadiness(revisions),
@@ -70,7 +73,7 @@ void main() {
         Directory(nativeWalletStoragePath(root.path, key)),
       );
       expect(
-        (await writer.create(key, expectedGeneration: 1) as Err).failure,
+        (await writer.create(key) as Err).failure,
         isA<SyncInvalidCatalogFailure>(),
       );
       expect(
@@ -173,7 +176,7 @@ void main() {
       // A corrupt update must never trigger the legacy delete/recreate path.
       await File('${store.path}/000000000000').writeAsString('corrupt update');
       revisions.state = WalletRevisionState(
-        stamp: WalletRevision(key: key, generation: 0, revision: 1),
+        stamp: internalWalletRevision(key: key, generation: 0, revision: 1),
         lifecycle: WalletLifecycle.active,
         initializedSchema: 1,
       );

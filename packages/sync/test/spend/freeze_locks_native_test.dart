@@ -1,15 +1,20 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
-import 'package:sync/src/data/write/native_wallet_writer_repository.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/native_store_paths.dart' show writerLockPath;
+import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/writer/native_wallet_writer_repository.dart';
+import 'package:sync/src/writer/writer_lock.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
+import 'package:sync/testing.dart'
+    show MemoryFreezeStore, openForegroundSyncForTesting;
 
 import '../support/connections.dart';
 import '../support/native_spend_fixture.dart';
@@ -125,7 +130,7 @@ void main() {
       },
     );
     for (final wallet in all) {
-      ok(await stores.writer.create(wallet.key, expectedGeneration: 0));
+      ok(await stores.writer.create(wallet.key));
       onStore(wallet, (store) {
         final scripts = [
           for (var index = 0; index < 2; index++)
@@ -168,8 +173,8 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  Future<int> generation(BitcoinWalletDescriptor wallet) async =>
-      ok(await stores.revisions.read(wallet.key)).stamp.generation;
+  Future<WalletRevision> revision(BitcoinWalletDescriptor wallet) async =>
+      ok(await stores.revisions.read(wallet.key)).stamp;
 
   BitcoinSpendRequest pay({
     List<Outpoint>? selected,
@@ -184,7 +189,7 @@ void main() {
   Future<Result<UnsignedSpend, SyncFailure>> build(
     BitcoinWalletDescriptor wallet,
     BitcoinSpendRequest request,
-  ) async => stores.spend.build(wallet.key, await generation(wallet), request);
+  ) async => stores.spend.build(wallet.key, await revision(wallet), request);
 
   FrozenOutpoint frozen(Outpoint outpoint, BitcoinWalletDescriptor wallet) =>
       FrozenOutpoint(outpoint, origin: wallet.key.id);
@@ -210,11 +215,17 @@ void main() {
     expect(labels.inner.rows, isEmpty);
   });
 
+  CoinPartition requireCoins(Wallet wallet) {
+    final coins = wallet.snapshot?.coins;
+    if (coins == null) fail('Expected snapshot coins');
+    return coins;
+  }
+
   test(
     'a native lock still excludes a spendable coin after label loss',
     () async {
       await open();
-      final sync = Sync.foreground(
+      final sync = openForegroundSyncForTesting(
         documentsDirectory: dir.path,
         catalog: _Catalog([first]),
         reservedAddresses: NoReservedAddresses(),
@@ -226,20 +237,16 @@ void main() {
         final wallet = ok(await sync.wallet(first.key));
         ok(await wallet.coins.freeze(big));
         expect(locked(first), {big});
-        expect(ok(await wallet.coins.frozen()).map((coin) => coin.outpoint), [
-          big,
-        ]);
+        ok(await wallet.load());
+        expect(requireCoins(wallet).frozen.map((coin) => coin.outpoint), [big]);
 
         ok(await labels.inner.unfreeze([big]));
         expect(labels.inner.rows, isEmpty);
+        ok(await wallet.load());
 
-        expect(
-          ok(await wallet.coins.spendable()).map((coin) => coin.outpoint),
-          [small],
-        );
-        expect(ok(await wallet.coins.frozen()).map((coin) => coin.outpoint), [
-          big,
-        ]);
+        final coins = requireCoins(wallet);
+        expect(coins.spendable.map((coin) => coin.outpoint), [small]);
+        expect(coins.frozen.map((coin) => coin.outpoint), [big]);
       } finally {
         await sync.close();
       }
@@ -405,15 +412,53 @@ void main() {
     onStore(first, (store) => store.unlock(big));
     expect(locked(first), isEmpty);
 
-    ok(
-      await stores.writer.create(
-        first.key,
-        expectedGeneration: await generation(first),
-        existingOnly: true,
-      ),
-    );
+    ok(await stores.writer.create(first.key, existingOnly: true));
 
     expect(locked(first), {big});
+  });
+
+  test('adopting an initialized store invalidates a frame when it persists a freeze', () async {
+    await open();
+    // Attest the fixture's commonly revealed indices before warming a frame.
+    ok(await stores.writer.create(first.key, existingOnly: true));
+    final sync = openForegroundSyncForTesting(
+      documentsDirectory: dir.path,
+      catalog: _Catalog([first]),
+      reservedAddresses: NoReservedAddresses(),
+      freezes: labels,
+      inputReservations: NoInputReservations(),
+      connections: FixtureConnections(const []),
+    );
+    addTearDown(sync.close);
+    final wallet = ok(await sync.wallet(first.key));
+    final before = ok(await stores.revisions.read(first.key)).stamp;
+    ok(await wallet.load());
+    expect(
+      requireCoins(wallet).spendable.map((coin) => coin.outpoint),
+      unorderedEquals([big, small]),
+    );
+    ok(await labels.inner.freeze([frozen(big, first)]));
+    expect(locked(first), isEmpty);
+
+    ok(await stores.writer.create(first.key, existingOnly: true));
+
+    expect(locked(first), {big});
+    ok(await labels.inner.unfreeze([big]));
+    expect(labels.inner.rows, isEmpty);
+    final after = ok(await stores.revisions.read(first.key)).stamp;
+    ok(await wallet.load());
+    final candidates = requireCoins(wallet).spendable
+        .map((coin) => coin.outpoint)
+        .toSet();
+    expect(
+      (
+        internalWalletRevisionNumbers(after).revision,
+        candidates.contains(big),
+        candidates.contains(small),
+        candidates.length,
+      ),
+      (internalWalletRevisionNumbers(before).revision + 1, false, true, 1),
+    );
   });
 
   test('a busy wallet lease refuses a freeze with nothing written', () async {
@@ -431,6 +476,121 @@ void main() {
     expect(labels.inner.rows, isEmpty);
     expect(locked(first), isEmpty);
   });
+
+  test('raw relay guard releases leases but keeps the freeze queue', () async {
+    await open(wallets: [first, second]);
+    ok(await stores.freezes.freeze([frozen(big, first)]));
+    ok(await labels.inner.unfreeze([big]));
+    final released = <WalletKey>[];
+    (stores.writer as NativeWalletWriterRepository).revisions.onWriteReleased =
+        (key) {
+          ok(WriterLock.acquire(dir.path, key)).release();
+          released.add(key);
+        };
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    final guarded = stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, (
+      locks,
+    ) async {
+      entered.complete();
+      expect(locks, {big});
+      await release.future;
+      return const Ok<void, SyncFailure>(null);
+    });
+    var followingGuardRan = false;
+    Future<Result<void, SyncFailure>>? followingGuard;
+    try {
+      await entered.future.timeout(const Duration(seconds: 5));
+      for (final descriptor in [first, second]) {
+        ok(WriterLock.acquire(dir.path, descriptor.key)).release();
+      }
+      followingGuard = stores.freezes.guard((_) {
+        followingGuardRan = true;
+      });
+      await pumpEventQueue();
+      expect(followingGuardRan, isFalse);
+    } finally {
+      release.complete();
+      ok(await guarded);
+      if (followingGuard != null) ok(await followingGuard);
+    }
+    expect(followingGuardRan, isTrue);
+    final ordered = [first.key, second.key]
+      ..sort(
+        (a, b) =>
+            ok(writerLockPath(dir.path, a))
+                .compareTo(ok(writerLockPath(dir.path, b))),
+      );
+    expect(released, ordered.reversed);
+  });
+
+  test('raw relay exceptions propagate after leases are released', () async {
+    await open(wallets: [first, second]);
+    final failure = Exception('relay outcome unknown');
+    await expectLater(
+      stores.guardRawBitcoinRelay<void>(BitcoinNetwork.regtest, (_) async {
+        for (final wallet in [first, second]) {
+          ok(WriterLock.acquire(dir.path, wallet.key)).release();
+        }
+        throw failure;
+      }),
+      throwsA(same(failure)),
+    );
+    ok(await stores.freezes.guard((_) {}));
+  });
+
+  test('raw relay refuses a busy later lease and releases the first', () async {
+    await open(wallets: [first, second]);
+    final ordered = [first, second]
+      ..sort(
+        (a, b) => nativeWalletStoragePath(
+          dir.path,
+          a.key,
+        ).compareTo(nativeWalletStoragePath(dir.path, b.key)),
+      );
+    final later = ok(WriterLock.acquire(dir.path, ordered.last.key));
+    final released = <WalletKey>[];
+    (stores.writer as NativeWalletWriterRepository).revisions.onWriteReleased =
+        (key) {
+          ok(WriterLock.acquire(dir.path, key)).release();
+          released.add(key);
+        };
+    try {
+      expect(
+        err(
+          await stores.guardRawBitcoinRelay<void>(
+            BitcoinNetwork.regtest,
+            (_) async => fail('A required writer lease was busy'),
+          ),
+        ),
+        isA<SyncBusyFailure>(),
+      );
+      ok(WriterLock.acquire(dir.path, ordered.first.key)).release();
+      expect(released, [ordered.first.key]);
+    } finally {
+      later.release();
+    }
+  });
+
+  test(
+    'raw relay guard fails closed if either freeze store is unreadable',
+    () async {
+      await open();
+      Future<Result<void, SyncFailure>> relay(Set<Outpoint> _) async =>
+          fail('Unexpected raw relay');
+      labels.inner.failure = const SyncStorageFailure();
+      expect(
+        err(await stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, relay)),
+        isA<SyncStorageFailure>(),
+      );
+      labels.inner.failure = null;
+      File(nativeWalletStoragePath(dir.path, first.key)).deleteSync();
+      expect(
+        err(await stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, relay)),
+        isA<SyncNotFoundFailure>(),
+      );
+    },
+  );
 
   test(
     'a busy wallet lease refuses an unfreeze with nothing written',

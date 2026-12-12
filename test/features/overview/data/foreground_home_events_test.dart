@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:overview/overview.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/silent.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import '../support/overview_home_harness.dart';
 

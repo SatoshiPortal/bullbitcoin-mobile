@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 import 'ark_funding_test_fixture.dart';
 
@@ -20,7 +21,7 @@ void main() {
           accountIdentity: 'account',
           sourceParent: Fingerprint('00112233'),
           key: fundingKey,
-          generation: 1,
+          lifecycle: testLifecycle(key: fundingKey, generation: 1),
           context: 'public',
         ),
       );
@@ -30,7 +31,7 @@ void main() {
           accountIdentity: 'account',
           sourceParent: Fingerprint('00112233'),
           key: fundingKey,
-          generation: 1,
+          lifecycle: testLifecycle(key: fundingKey, generation: 1),
           context: 'public',
         ),
         isA<Err>(),
@@ -142,10 +143,25 @@ void main() {
         ),
         isA<Err>(),
       );
+      expect(
+        await reopened.finishBoardBroadcast(
+          'op',
+          SpendReceipt(binding.unsignedTxid, durable: false),
+        ),
+        isA<Err<void, SyncFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<SyncSpendRefusedFailure>(),
+        ),
+      );
+      expect(
+        sourceOk(await reopened.readBoardReview('op')).phase,
+        'broadcasting',
+      );
       sourceOk(
         await reopened.finishBoardBroadcast(
           'op',
-          SpendReceipt(binding.unsignedTxid, durable: true, guarded: true),
+          SpendReceipt(binding.unsignedTxid, durable: true),
         ),
       );
       expect(sourceOk(await reopened.readBoardReview('op')).phase, 'broadcast');

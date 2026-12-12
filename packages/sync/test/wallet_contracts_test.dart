@@ -1,6 +1,8 @@
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
-import 'package:sync/src/data/native_store_paths.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 void main() {
@@ -89,18 +91,25 @@ void main() {
 
   test('revision equality includes lifecycle generation and key', () {
     final key = WalletKey(id: 'wallet', network: BitcoinNetwork.mainnet);
-    final revision = WalletRevision(key: key, generation: 2, revision: 3);
-    expect(revision, WalletRevision(key: key, generation: 2, revision: 3));
-    expect(
-      revision,
-      isNot(WalletRevision(key: key, generation: 3, revision: 3)),
+    final revision = internalWalletRevision(
+      key: key,
+      generation: 2,
+      revision: 3,
     );
     expect(
-      () => WalletRevision(key: key, generation: -1, revision: 0),
+      revision,
+      internalWalletRevision(key: key, generation: 2, revision: 3),
+    );
+    expect(
+      revision,
+      isNot(internalWalletRevision(key: key, generation: 3, revision: 3)),
+    );
+    expect(
+      () => internalWalletRevision(key: key, generation: -1, revision: 0),
       throwsArgumentError,
     );
     expect(
-      () => WalletRevision(key: key, generation: 0, revision: -1),
+      () => internalWalletRevision(key: key, generation: 0, revision: -1),
       throwsArgumentError,
     );
     expect(

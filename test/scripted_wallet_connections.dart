@@ -1,4 +1,5 @@
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart' show WalletConnection, WalletConnectionPort;
 import 'package:sync/sync.dart';
 
 /// Supplies the outcome of the selected servers without opening a connection.

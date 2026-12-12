@@ -9,6 +9,7 @@ import 'package:overview/overview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sync/sync.dart' hide Wallet;
+import 'package:sync/testing.dart';
 
 class _Read extends Mock implements GetTransactionsUsecase {}
 
@@ -20,7 +21,7 @@ void main() {
     tester,
   ) async {
     final read = _Read();
-    final revisions = StreamController<WalletRevisionState>.broadcast();
+    final revisions = StreamController<WalletRevision>.broadcast();
     final finishes = StreamController<String>.broadcast();
     final facade = walletHistoryEvents(revisions.stream);
     var reads = 0;
@@ -68,7 +69,7 @@ void main() {
     final b = WalletKey(id: 'b', network: BitcoinNetwork.mainnet);
     final first = Completer<void>();
     final second = Completer<void>();
-    final revisions = StreamController<WalletRevisionState>.broadcast();
+    final revisions = StreamController<WalletRevision>.broadcast();
     final finishes = StreamController<WalletKey>.broadcast();
     var walletRuns = 0;
     final coordinator = SyncCoordinator<WalletKey, Failure>(
@@ -156,15 +157,8 @@ void main() {
   });
 }
 
-WalletRevisionState _revision(
-  String id, {
-  WalletLifecycle lifecycle = WalletLifecycle.active,
-  int generation = 0,
-}) => WalletRevisionState(
-  stamp: WalletRevision(
-    key: WalletKey(id: id, network: BitcoinNetwork.mainnet),
-    generation: generation,
-    revision: 1,
-  ),
-  lifecycle: lifecycle,
+WalletRevision _revision(String id, {int generation = 0}) => testRevision(
+  key: WalletKey(id: id, network: BitcoinNetwork.mainnet),
+  generation: generation,
+  revision: 1,
 );

@@ -5,7 +5,7 @@ import 'package:rust_bindings/testing.dart' show BullSdk, BullSdkApi;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/codec/liquid_codec.dart'
+import 'package:sync/src/codec/liquid_codec.dart'
     show liquidPsetAmountToAddress;
 
 // The pinned LWK library is not built for unit tests: this fake stands in for

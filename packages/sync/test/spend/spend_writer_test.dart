@@ -7,15 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_logger/bull_logger.dart' show log;
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/spend/native_spend.dart';
-import 'package:sync/src/data/write/writer_lock.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/writer/native_write_session.dart';
+import 'package:sync/src/writer/spend/native_spend.dart';
+import 'package:sync/src/writer/writer_lock.dart';
+import 'package:sync/src/writer/writer_session.dart';
+import 'package:sync/src/writer/writer_sync_operation.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/domain/spend.dart' show signedForGeneration;
-import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
+import 'package:sync/src/domain/spend.dart' show signedForRevision;
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision, internalWalletRevisionNumbers;
+import 'package:sync/testing.dart'
+    show MemoryFreezeStore, openForegroundSyncForTesting;
 
 import '../support/connections.dart';
 import '../support/funding_reservations.dart';
@@ -77,14 +83,12 @@ String _fundingPsbt(
   return base64Encode(bytes.toBytes());
 }
 
-SignedSpend signedForGenerationForTest(
-  WalletKey key,
-  int generation,
+SignedSpend signedForRevisionForTest(
+  WalletRevision revision,
   List<int> bytes,
   SpendOwner? owner,
-) => signedForGeneration(
-  key: key,
-  generation: generation,
+) => signedForRevision(
+  revision: revision,
   transaction: SignedBitcoinTransaction(bytes),
   owner: owner,
 );
@@ -154,12 +158,53 @@ final class _Bitcoin implements NativeBitcoinSpend {
   String annotate(String psbt) => '$psbt+paths';
 
   @override
+  void applyUnconfirmedTx(
+    Uint8List transactionBytes, {
+    required int lastSeenEpochSeconds,
+  }) {
+    final txid = decodeBitcoinTransaction(transactionBytes).txid;
+    natives.appliedUnconfirmed[txid] = (
+      bytes: Uint8List.fromList(transactionBytes),
+      lastSeen: lastSeenEpochSeconds,
+    );
+  }
+
+  @override
+  int? unconfirmedLastSeen(String txid) =>
+      natives.appliedUnconfirmed[txid]?.lastSeen;
+
+  @override
+  bool hasTx(String txid) => natives.appliedUnconfirmed.containsKey(txid);
+
+  @override
   bool persist() {
+    if (natives.failAfterPersist) {
+      natives.persisted++;
+      natives.durableLocks = {...natives.locked};
+      throw const FormatException('failure after native commit');
+    }
     final failure = natives.persistFailure;
     if (failure != null) throw failure;
     natives.persisted++;
     return natives.persistWrites;
   }
+
+  @override
+  bool hasUnconfirmedTx(String txid) =>
+      natives.appliedUnconfirmed.containsKey(txid);
+
+  @override
+  bool ownsScripts(List<Uint8List> scripts) => false;
+
+  @override
+  List<BitcoinTransaction> confirmedTransactions() => const [];
+
+  @override
+  OwnershipIndex ownershipIndex(WalletRevision revision) => OwnershipIndex(
+    revision: revision,
+    scripts: const [],
+    outpoints: const [],
+  );
 
   @override
   void close() => natives.closed++;
@@ -225,9 +270,12 @@ final class _Natives implements NativeSpendSessions {
   List<Outpoint> bumpInputs = [];
   List<List<Outpoint>> lwkBatches = [];
   final Map<String, List<Outpoint>> psets = {};
+  final Map<String, ({Uint8List bytes, int lastSeen})> appliedUnconfirmed = {};
   SignatureCheck signatures = SignatureCheck.valid;
   SyncFailure? refusal;
   Exception? persistFailure;
+  bool failAfterPersist = false;
+  Set<Outpoint> durableLocks = {};
   bool persistWrites = false;
   bool paysAsRequested = true;
   bool ignoreExclusions = false;
@@ -268,9 +316,11 @@ final class _Natives implements NativeSpendSessions {
 final class _Reservations implements InputReservationPort {
   List<InputReservation> held = [];
   SyncFailure? failure;
+  int reads = 0;
 
   @override
   Future<Result<List<InputReservation>, SyncFailure>> reservations() async {
+    reads++;
     final failure = this.failure;
     return failure == null ? Ok(held) : Err(failure);
   }
@@ -366,8 +416,9 @@ void main() {
     exclude: exclude,
   );
 
-  int generation(WalletKey key) =>
-      revisions.record(key)?.state.stamp.generation ?? -1;
+  WalletRevision revision(WalletKey key) =>
+      revisions.record(key)?.state.stamp ??
+      internalWalletRevision(key: key, generation: 0, revision: 0);
 
   T ok<T>(Result<T, SyncFailure> result) => switch (result) {
     Ok(:final value) => value,
@@ -414,16 +465,48 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
+  for (final freezeCommand in [true, false]) {
+    test(
+      '${freezeCommand ? 'freeze lease' : 'spend command'} retains intent when persist commits then throws',
+      () async {
+        final key = bitcoin.key;
+        final before = revisions.record(key)?.state.stamp;
+        expect(before, isNotNull);
+        final row = FrozenOutpoint(_a, origin: key.id);
+        natives.failAfterPersist = true;
+        if (freezeCommand) {
+          expect(
+            err(await stores.freezes.freeze([row])),
+            isA<SyncStorageFailure>(),
+          );
+        } else {
+          ok(await freezes.freeze([row]));
+          expect(
+            err(await stores.spend.build(key, revision(key), pay())),
+            isA<SyncStorageFailure>(),
+          );
+        }
+        expect(natives.persisted, 1);
+        expect(natives.durableLocks, {_a});
+        final after = revisions.record(key);
+        expect(
+          after?.intent,
+          WriteIntent.load,
+          reason: 'Persist threw after the native lock was durable; the old stamp must not be admitted cleanly.',
+        );
+      },
+    );
+  }
+
   test(
     'sender and receiver cannot reserve the same input concurrently',
     () async {
       final entering = Completer<void>();
       final release = Completer<void>();
-      final current = generation(bitcoin.key);
+      final current = revision(bitcoin.key);
       var receiverWrites = 0;
       final sender = stores.spend.reservePayjoinInputs(
         bitcoin.key,
-        current,
         {_a},
         owner.session,
         () async {
@@ -431,16 +514,17 @@ void main() {
           await release.future;
           reservations.held = [reservation(_a, owner)];
         },
+        expectedLifecycle: current,
       );
       await entering.future;
       final receiver = stores.spend.reservePayjoinInputs(
         bitcoin.key,
-        current,
         {_a},
         other.session,
         () async {
           receiverWrites++;
         },
+        expectedLifecycle: current,
       );
       try {
         expect(
@@ -459,16 +543,20 @@ void main() {
   );
 
   test('stale and frozen Payjoin inputs never reach session storage', () async {
-    final current = generation(bitcoin.key);
+    final current = revision(bitcoin.key);
     Future<void> unexpected() async => fail('Reservation must not be stored');
     expect(
       err(
         await stores.spend.reservePayjoinInputs(
           bitcoin.key,
-          current + 1,
           {_a},
           owner.session,
           unexpected,
+          expectedLifecycle: internalWalletRevision(
+            key: bitcoin.key,
+            generation: internalWalletRevisionNumbers(current).generation + 1,
+            revision: 0,
+          ),
         ),
       ),
       isA<SyncNotFoundFailure>(),
@@ -478,28 +566,75 @@ void main() {
       err(
         await stores.spend.reservePayjoinInputs(
           bitcoin.key,
-          current,
           {_a},
           owner.session,
           unexpected,
+          expectedLifecycle: current,
         ),
       ),
       isA<SyncProtectedInputsFailure>(),
     );
   });
 
+  for (final advancesRevision in [false, true]) {
+    test(
+      advancesRevision
+          ? 'Payjoin sender still reserves after lock reconciliation advances the revision'
+          : 'Payjoin reserves at the same revision after reconciling locks',
+      () async {
+        final key = bitcoin.key;
+        final record = revisions.record(key);
+        if (record == null) fail('Expected an active revision');
+        final captured = record.state.stamp;
+        // A missing native lock for B is reconciled, but A remains unfrozen.
+        // In the unchanged case there is no lock change to persist.
+        ok(await freezes.freeze([FrozenOutpoint(_b, origin: key.id)]));
+        if (!advancesRevision) natives.locked.add(_b);
+        natives.persistWrites = advancesRevision;
+        var callbacks = 0;
+        final result = await stores.spend.reservePayjoinInputs(
+          key,
+          {_a},
+          owner.session,
+          () async {
+            callbacks++;
+            reservations.held = [reservation(_a, owner)];
+          },
+          expectedLifecycle: captured,
+        );
+
+        expect(natives.locked, {_b});
+        expect(natives.persisted, 1);
+        expect(transport.sent, isEmpty);
+        final current = revisions.record(key)?.state.stamp;
+        if (advancesRevision) {
+          if (current == null) fail('Expected committed revision');
+          expect(
+            internalWalletRevisionNumbers(current).revision,
+            internalWalletRevisionNumbers(captured).revision + 1,
+          );
+        } else {
+          expect(current, captured);
+        }
+        expect(callbacks, 1);
+        expect(reservations.held.single.outpoint, _a);
+        ok(result);
+      },
+    );
+  }
+
   test(
     'an acknowledged write must expose the expected owner and outpoints',
     () async {
-      final current = generation(bitcoin.key);
+      final current = revision(bitcoin.key);
       final result = await stores.spend.reservePayjoinInputs(
         bitcoin.key,
-        current,
         {_a, _b},
         owner.session,
         () async {
           reservations.held = [reservation(_a, owner), reservation(_b, other)];
         },
+        expectedLifecycle: current,
       );
       expect(err(result), isA<SyncProtectedInputsFailure>());
     },
@@ -512,11 +647,11 @@ void main() {
     Future<Result<UnsignedSpend, SyncFailure>> prepare({
       SpendOwner? by,
       List<Outpoint>? selected,
-      int? gen,
+      WalletRevision? rev,
       String metadata = context,
     }) => stores.spend.prepareFunding(
       bitcoin.key,
-      gen ?? generation(bitcoin.key),
+      rev ?? revision(bitcoin.key),
       pay(by: by ?? arkOwner, selected: selected),
       context: metadata,
     );
@@ -533,7 +668,9 @@ void main() {
           // The lock reconcile, before the queue, is a command of its own.
           expect((natives.persisted, natives.closed), (2, 2));
           expect(revisions.record(bitcoin.key)?.intent, isNull);
-          expect(revisions.record(bitcoin.key)?.state.stamp.revision, 3);
+          final stamp = revisions.record(bitcoin.key)?.state.stamp;
+          if (stamp == null) fail('Expected revision stamp');
+          expect(internalWalletRevisionNumbers(stamp).revision, 3);
           expect(
             WriterLock.acquire(dir.path, bitcoin.key),
             isA<Err<WriterLock, SyncFailure>>(),
@@ -550,7 +687,7 @@ void main() {
     );
 
     test('public wallet refuses an absent configured funding port', () async {
-      final sync = Sync.foreground(
+      final sync = openForegroundSyncForTesting(
         documentsDirectory: dir.path,
         catalog: _Catalog([bitcoin]),
         reservedAddresses: _Reserved(),
@@ -613,9 +750,8 @@ void main() {
           expect(
             err(
               await stores.spend.broadcast(
-                signedForGenerationForTest(
-                  bitcoin.key,
-                  generation(bitcoin.key),
+                signedForRevisionForTest(
+                  revision(bitcoin.key),
                   _transaction([_a]),
                   by,
                 ),
@@ -650,74 +786,59 @@ void main() {
     );
 
     test(
-      'pending broadcasts block preparation before native or reservation work',
+      'needsSync blocks preparation before native or reservation work',
       () async {
-        ok(
+        transport.during = () async {
+          transport.during = null;
+          natives.persistFailure = const FormatException('disk full');
+        };
+        final receipt = ok(
           await stores.spend.broadcast(
-            signedForGenerationForTest(
-              bitcoin.key,
-              generation(bitcoin.key),
+            signedForRevisionForTest(
+              revision(bitcoin.key),
               _transaction([_a]),
               null,
             ),
           ),
         );
+        expect(receipt.durable, isFalse);
+        natives.persistFailure = null;
         final opensAfterBroadcast = natives.opened;
         final failure = err(await prepare()) as SyncSpendBlockedFailure;
-        expect(failure.status, BitcoinSpendStatus.pending);
+        expect(failure.needsSync, isTrue);
         expect(natives.opened, opensAfterBroadcast);
         expect(funding.calls, 0);
       },
     );
 
-    for (final expected in [
-      BitcoinSpendStatus.ready,
-      BitcoinSpendStatus.pending,
-    ]) {
-      test(
-        'rechecks readiness after slow funding releases its lease: $expected',
-        () async {
-          final key = bitcoin.key;
-          final readiness = stores.spend.readiness(key);
-          Future<void> published(BitcoinSpendStatus status) => readiness
-              .watch()
-              .firstWhere((value) => value.data == status)
-              .timeout(const Duration(seconds: 3))
-              .then((_) {});
-          await published(BitcoinSpendStatus.ready);
-          natives.persistWrites = true;
-          final entered = Completer<void>();
-          final release = Completer<void>();
-          funding.beforeReserve = () async {
-            entered.complete();
-            await release.future;
-          };
-          final pending = prepare();
-          await entered.future;
-          try {
-            // Revision publication asks the guard while funding still owns the lease. Let that real acquisition budget expire before releasing it.
-            await published(BitcoinSpendStatus.busy);
-            if (expected == BitcoinSpendStatus.pending) {
-              final gate = SpendGateStoreDatasource.openExisting(
-                spendGateStorePath(dir.path),
-              );
-              try {
-                gate.accepted(bitcoin, generation(key), 'd' * 64);
-              } finally {
-                gate.close();
-              }
-            }
-            release.complete();
-            ok(await pending);
-            // No explicit check(), native revision or other event should be needed. The fresh guard verdict may still refuse a spend.
-            await published(expected);
-          } finally {
-            if (!release.isCompleted) release.complete();
-            await pending;
-          }
-        },
-      );
-    }
+    test(
+      'check contends while slow funding holds lock, then returns ready',
+      () async {
+        final key = bitcoin.key;
+        ok(await stores.spend.check(key, revision(key)));
+        natives.persistWrites = true;
+        final entered = Completer<void>();
+        final release = Completer<void>();
+        funding.beforeReserve = () async {
+          entered.complete();
+          await release.future;
+        };
+        final pending = prepare();
+        await entered.future;
+        try {
+          expect(
+            err(await stores.spend.check(key, revision(key))),
+            isA<SyncBusyFailure>(),
+          );
+          release.complete();
+          ok(await pending);
+          ok(await stores.spend.check(key, revision(key)));
+        } finally {
+          if (!release.isCompleted) release.complete();
+          await pending;
+        }
+      },
+    );
 
     test('holds admission beyond wait budget and serializes freezes', () async {
       final entered = Completer<void>();
@@ -731,9 +852,8 @@ void main() {
       try {
         for (final by in <SpendOwner?>[null, owner]) {
           final rejected = await stores.spend.broadcast(
-            signedForGenerationForTest(
-              bitcoin.key,
-              generation(bitcoin.key),
+            signedForRevisionForTest(
+              revision(bitcoin.key),
               _transaction([_a]),
               by,
             ),
@@ -773,9 +893,8 @@ void main() {
         };
         transport.reply = const Err(SyncConnectionFailure());
         final sending = stores.spend.broadcast(
-          signedForGenerationForTest(
-            bitcoin.key,
-            generation(bitcoin.key),
+          signedForRevisionForTest(
+            revision(bitcoin.key),
             _transaction([_a]),
             by,
           ),
@@ -806,7 +925,7 @@ void main() {
           err(
             await stores.spend.build(
               bitcoin.key,
-              generation(bitcoin.key),
+              revision(bitcoin.key),
               pay(selected: [_a]),
             ),
           ),
@@ -815,9 +934,8 @@ void main() {
         expect(
           err(
             await stores.spend.broadcast(
-              signedForGenerationForTest(
-                bitcoin.key,
-                generation(bitcoin.key),
+              signedForRevisionForTest(
+                revision(bitcoin.key),
                 _transaction([_a]),
                 owner,
               ),
@@ -844,9 +962,8 @@ void main() {
         expect(
           err(
             await stores.spend.broadcast(
-              signedForGenerationForTest(
-                bitcoin.key,
-                generation(bitcoin.key),
+              signedForRevisionForTest(
+                revision(bitcoin.key),
                 _transaction([_a]),
                 owner,
               ),
@@ -919,48 +1036,43 @@ void main() {
       },
     );
 
-    test(
-      'native persistence and policy read failures never reach reserve',
-      () async {
-        natives.persistFailure = const FormatException('fixture persist');
-        expect(err(await prepare()), isA<SyncStorageFailure>());
-        expect(funding.calls, 0);
-        natives.persistFailure = null;
-        funding.readFailure = const SyncStorageFailure();
-        expect(err(await prepare()), isA<SyncStorageFailure>());
-        expect(funding.calls, 0);
-        expect(
-          err(
-            await stores.spend.build(
-              bitcoin.key,
-              generation(bitcoin.key),
-              pay(),
+    test('native persistence failure never reaches reserve', () async {
+      natives.persistFailure = const FormatException('fixture persist');
+      expect(err(await prepare()), isA<SyncStorageFailure>());
+      expect(funding.calls, 0);
+      expect(revisions.record(bitcoin.key)?.intent, WriteIntent.load);
+    });
+
+    test('policy read failures never reach reserve', () async {
+      funding.readFailure = const SyncStorageFailure();
+      expect(err(await prepare()), isA<SyncStorageFailure>());
+      expect(funding.calls, 0);
+      expect(
+        err(
+          await stores.spend.build(bitcoin.key, revision(bitcoin.key), pay()),
+        ),
+        isA<SyncStorageFailure>(),
+      );
+      expect(
+        err(
+          await stores.spend.broadcast(
+            signedForRevisionForTest(
+              revision(bitcoin.key),
+              _transaction([_a]),
+              null,
             ),
           ),
-          isA<SyncStorageFailure>(),
-        );
-        expect(
-          err(
-            await stores.spend.broadcast(
-              signedForGenerationForTest(
-                bitcoin.key,
-                generation(bitcoin.key),
-                _transaction([_a]),
-                null,
-              ),
-            ),
-          ),
-          isA<SyncStorageFailure>(),
-        );
-        expect(transport.sent, isEmpty);
-        funding.readFailure = null;
-        funding.beforeReserve = () async {
-          throw const FormatException('fixture reserve');
-        };
-        expect(err(await prepare()), isA<SyncStorageFailure>());
-        expect(ok(await funding.reservations()), isEmpty);
-      },
-    );
+        ),
+        isA<SyncStorageFailure>(),
+      );
+      expect(transport.sent, isEmpty);
+      funding.readFailure = null;
+      funding.beforeReserve = () async {
+        throw const FormatException('fixture reserve');
+      };
+      expect(err(await prepare()), isA<SyncStorageFailure>());
+      expect(ok(await funding.reservations()), isEmpty);
+    });
 
     test(
       'effective inputs, owner scope and freezes remain authoritative',
@@ -1007,7 +1119,7 @@ void main() {
           err(
             await stores.spend.prepareFunding(
               bitcoin.key,
-              generation(bitcoin.key),
+              revision(bitcoin.key),
               pay(),
               context: context,
             ),
@@ -1015,7 +1127,18 @@ void main() {
           isA<SyncSpendRefusedFailure>(),
         );
         expect(
-          err(await prepare(gen: generation(bitcoin.key) + 1)),
+          err(
+            await prepare(
+              rev: internalWalletRevision(
+                key: bitcoin.key,
+                generation:
+                    internalWalletRevisionNumbers(revision(bitcoin.key))
+                        .generation +
+                    1,
+                revision: 0,
+              ),
+            ),
+          ),
           isA<SyncNotFoundFailure>(),
         );
         for (final metadata in ['', 'x' * 4097, 'é' * 2049]) {
@@ -1040,9 +1163,7 @@ void main() {
   group('build', () {
     test('hands out the transaction with the committed revision', () async {
       final key = bitcoin.key;
-      final unsigned = ok(
-        await stores.spend.build(key, generation(key), pay()),
-      );
+      final unsigned = ok(await stores.spend.build(key, revision(key), pay()));
       expect(unsigned.inputs, [_a]);
       expect(unsigned.revision, revisions.record(key)?.state.stamp);
       expect(revisions.record(key)?.intent, isNull);
@@ -1051,21 +1172,23 @@ void main() {
 
     test('a persisted change commits a new revision before hand-out', () async {
       final key = bitcoin.key;
-      final before = revisions.record(key)?.state.stamp.revision ?? -1;
+      final beforeStamp = revisions.record(key)?.state.stamp;
+      final before = beforeStamp == null
+          ? -1
+          : internalWalletRevisionNumbers(beforeStamp).revision;
       natives.persistWrites = true;
-      final unsigned = ok(
-        await stores.spend.build(key, generation(key), pay()),
+      final unsigned = ok(await stores.spend.build(key, revision(key), pay()));
+      expect(
+        internalWalletRevisionNumbers(unsigned.revision).revision,
+        before + 1,
       );
-      expect(unsigned.revision.revision, before + 1);
       expect(revisions.record(key)?.state.stamp, unsigned.revision);
     });
 
     test('a persistence failure hands nothing out', () async {
       final key = bitcoin.key;
       natives.persistFailure = Exception('disk full');
-      final failure = err(
-        await stores.spend.build(key, generation(key), pay()),
-      );
+      final failure = err(await stores.spend.build(key, revision(key), pay()));
       expect(failure, isA<SyncStorageFailure>());
       expect(natives.closed, 1);
     });
@@ -1073,11 +1196,11 @@ void main() {
     test('a frozen coin is avoided, and refused when selected', () async {
       final key = bitcoin.key;
       ok(await stores.freezes.freeze([FrozenOutpoint(_a, origin: 'x')]));
-      expect(ok(await stores.spend.build(key, generation(key), pay())).inputs, [
+      expect(ok(await stores.spend.build(key, revision(key), pay())).inputs, [
         _b,
       ]);
       final failure = err(
-        await stores.spend.build(key, generation(key), pay(selected: [_a])),
+        await stores.spend.build(key, revision(key), pay(selected: [_a])),
       );
       expect((failure as SyncProtectedInputsFailure).frozen, {_a});
       expect(natives.builds, 1);
@@ -1089,9 +1212,7 @@ void main() {
       ok(await stores.freezes.freeze([FrozenOutpoint(_a, origin: 'x')]));
       natives.ignoreExclusions = true;
       final before = (natives.persisted, natives.closed);
-      final failure = err(
-        await stores.spend.build(key, generation(key), pay()),
-      );
+      final failure = err(await stores.spend.build(key, revision(key), pay()));
       expect((failure as SyncProtectedInputsFailure).frozen, {_a});
       expect(
         (natives.persisted, natives.closed),
@@ -1103,12 +1224,12 @@ void main() {
         'alone may spend it', () async {
       final key = bitcoin.key;
       reservations.held = [reservation(_a, owner)];
-      expect(ok(await stores.spend.build(key, generation(key), pay())).inputs, [
+      expect(ok(await stores.spend.build(key, revision(key), pay())).inputs, [
         _b,
       ]);
       expect(
         (err(
-          await stores.spend.build(key, generation(key), pay(selected: [_a])),
+          await stores.spend.build(key, revision(key), pay(selected: [_a])),
         ) as SyncProtectedInputsFailure).reserved,
         {_a},
       );
@@ -1116,7 +1237,7 @@ void main() {
         err(
           await stores.spend.build(
             key,
-            generation(key),
+            revision(key),
             pay(selected: [_a], by: other),
           ),
         ),
@@ -1125,7 +1246,7 @@ void main() {
       final mine = ok(
         await stores.spend.build(
           key,
-          generation(key),
+          revision(key),
           pay(selected: [_a], by: owner),
         ),
       );
@@ -1140,7 +1261,7 @@ void main() {
         err(
           await stores.spend.build(
             key,
-            generation(key),
+            revision(key),
             pay(selected: [_a], by: owner),
           ),
         ),
@@ -1155,7 +1276,7 @@ void main() {
       final failure = err(
         await stores.spend.build(
           key,
-          generation(key),
+          revision(key),
           pay(selected: [_a], by: owner),
         ),
       );
@@ -1168,13 +1289,13 @@ void main() {
         final key = bitcoin.key;
         reservations.failure = const SyncStorageFailure();
         expect(
-          err(await stores.spend.build(key, generation(key), pay())),
+          err(await stores.spend.build(key, revision(key), pay())),
           isA<SyncStorageFailure>(),
         );
         reservations.failure = null;
         freezes.failure = const SyncStorageFailure();
         expect(
-          err(await stores.spend.build(key, generation(key), pay())),
+          err(await stores.spend.build(key, revision(key), pay())),
           isA<SyncStorageFailure>(),
         );
         expect(natives.opened, 0);
@@ -1185,7 +1306,7 @@ void main() {
       final key = bitcoin.key;
       natives.paysAsRequested = false;
       expect(
-        err(await stores.spend.build(key, generation(key), pay())),
+        err(await stores.spend.build(key, revision(key), pay())),
         isA<SyncSpendRefusedFailure>(),
       );
     });
@@ -1193,33 +1314,49 @@ void main() {
     test('a stale generation is refused before any native open', () async {
       final key = bitcoin.key;
       expect(
-        err(await stores.spend.build(key, generation(key) + 1, pay())),
+        err(
+          await stores.spend.build(
+            key,
+            internalWalletRevision(
+              key: key,
+              generation:
+                  internalWalletRevisionNumbers(revision(key)).generation + 1,
+              revision: 0,
+            ),
+            pay(),
+          ),
+        ),
         isA<SyncNotFoundFailure>(),
       );
       expect(natives.opened, 0);
     });
 
-    test('a pending broadcast blocks the next build', () async {
-      final key = bitcoin.key;
-      final unsigned = ok(
-        await stores.spend.build(key, generation(key), pay()),
-      );
-      ok(
-        await stores.spend.broadcast(
-          unsigned.signed(
-            SignedBitcoinTransaction(_transaction(unsigned.inputs)),
+    test(
+      'post-broadcast persistence failure blocks the next build until sync',
+      () async {
+        final key = bitcoin.key;
+        final unsigned = ok(
+          await stores.spend.build(key, revision(key), pay()),
+        );
+        transport.during = () async {
+          transport.during = null;
+          natives.persistFailure = const FormatException('disk full');
+        };
+        final receipt = ok(
+          await stores.spend.broadcast(
+            unsigned.signed(
+              SignedBitcoinTransaction(_transaction(unsigned.inputs)),
+            ),
           ),
-        ),
-      );
-      final failure = err(
-        await stores.spend.build(key, generation(key), pay()),
-      );
-      expect(
-        (failure as SyncSpendBlockedFailure).status,
-        BitcoinSpendStatus.pending,
-      );
-      expect(stores.spend.readiness(key).now.data, BitcoinSpendStatus.pending);
-    });
+        );
+        expect(receipt.durable, isFalse);
+        natives.persistFailure = null;
+        final failure = err(
+          await stores.spend.build(key, revision(key), pay()),
+        );
+        expect((failure as SyncSpendBlockedFailure).needsSync, isTrue);
+      },
+    );
   });
 
   group('bump', () {
@@ -1234,7 +1371,7 @@ void main() {
       final failure = err(
         await stores.spend.bump(
           key,
-          generation(key),
+          revision(key),
           BumpFeeRequest(txid: txid, fee: SpendFeeRate(2000)),
         ),
       );
@@ -1255,7 +1392,7 @@ void main() {
       final failure = err(
         await stores.spend.bump(
           key,
-          generation(key),
+          revision(key),
           BumpFeeRequest(txid: txid, fee: SpendFeeRate(2000), owner: owner),
         ),
       );
@@ -1271,7 +1408,7 @@ void main() {
       Future<Result<UnsignedSpend, SyncFailure>> bump({SpendOwner? by}) =>
           stores.spend.bump(
             key,
-            generation(key),
+            revision(key),
             BumpFeeRequest(txid: txid, fee: SpendFeeRate(2000), owner: by),
           );
       expect(err(await bump()), isA<SyncProtectedInputsFailure>());
@@ -1296,7 +1433,7 @@ void main() {
         ok(
           await stores.spend.consolidate(
             key,
-            generation(key),
+            revision(key),
             ConsolidationRequest(
               fee: SpendFeeRate(100),
               highUtxoThreshold: 1,
@@ -1314,7 +1451,7 @@ void main() {
       final batches = ok(
         await stores.spend.consolidate(
           key,
-          generation(key),
+          revision(key),
           ConsolidationRequest(
             fee: SpendFeeRate(100),
             highUtxoThreshold: 1,
@@ -1340,7 +1477,7 @@ void main() {
       final failure = err(
         await stores.spend.consolidate(
           key,
-          generation(key),
+          revision(key),
           ConsolidationRequest(
             fee: SpendFeeRate(100),
             highUtxoThreshold: 0,
@@ -1354,78 +1491,94 @@ void main() {
 
   group('broadcast', () {
     for (final asPsbt in [false, true]) {
-      test('acceptance persists the actual broadcast inputs before observation '
+      test('acceptance applies unconfirmed tx, records local_broadcasts and advances revision '
           '(PSBT=$asPsbt)', () async {
-        // Saved/signed bytes may contain inputs that differ from an earlier
-        // build. The obligation must describe the bytes actually sent.
+        final accepted = <WalletKey>[];
+        stores.spend.onBroadcastAccepted = accepted.add;
+        final raw = _transaction([_b, _c]);
+        final txid = decodeBitcoinTransaction(raw).txid;
+        transport.reply = Ok(txid);
+        final beforeRecord = revisions.record(bitcoin.key);
+        if (beforeRecord == null) fail('Expected revision record');
+        final beforeRevision = internalWalletRevisionNumbers(
+          beforeRecord.state.stamp,
+        ).revision;
         final transaction = asPsbt
             ? SignedPsbt(_fundingPsbt([_b, _c], finalised: true))
-            : SignedBitcoinTransaction(_transaction([_b, _c]));
+            : SignedBitcoinTransaction(raw);
         final receipt = ok(
           await stores.spend.broadcast(
-            signedForGeneration(
-              key: bitcoin.key,
-              generation: generation(bitcoin.key),
+            signedForRevision(
+              revision: revision(bitcoin.key),
               transaction: transaction,
             ),
           ),
         );
-        expect(receipt.durable, isTrue);
-        final gate = SpendGateStoreDatasource.openExisting(
-          spendGateStorePath(dir.path),
+        expect((receipt.txid, receipt.durable), (txid, true));
+        expect(natives.appliedUnconfirmed.containsKey(txid), isTrue);
+        final after = revisions.record(bitcoin.key);
+        if (after == null) fail('Expected revision record after broadcast');
+        expect(after.intent, isNull);
+        expect(after.needsSync, isFalse);
+        expect(
+          internalWalletRevisionNumbers(after.state.stamp).revision,
+          beforeRevision + 1,
         );
-        try {
-          expect(gate.trackedInputs(bitcoin)[receipt.txid], {
-            '${_b.txId}:${_b.vout}',
-            '${_c.txId}:${_c.vout}',
-          });
-          expect(gate.isObserved(bitcoin.key, receipt.txid), isFalse);
-        } finally {
-          gate.close();
-        }
+        expect(
+          revisions.protectedLocalBroadcasts(
+            bitcoin.key,
+            cutoffEpochSeconds: 0,
+          ),
+          {txid},
+        );
+        expect(accepted, [bitcoin.key]);
       });
     }
 
-    test(
-      'storage retry retains the actual accepted broadcast inputs',
-      () async {
-        final db = sqlite3.open(spendGateStorePath(dir.path));
-        addTearDown(db.close);
-        db.execute(
-          "CREATE TRIGGER fail_record BEFORE INSERT ON broadcasts BEGIN SELECT RAISE(FAIL, 'storage unavailable'); END",
-        );
-        final receipt = ok(
-          await stores.spend.broadcast(
-            signedForGeneration(
-              key: bitcoin.key,
-              generation: generation(bitcoin.key),
-              transaction: SignedBitcoinTransaction(_transaction([_b, _c])),
-            ),
+    test('post-broadcast markNeedsSync failure falls back to in-memory block until sync settles', () async {
+      final db = sqlite3.open(revisionStorePath(dir.path));
+      addTearDown(db.close);
+      transport.during = () async {
+        transport.during = null;
+        natives.persistFailure = const FormatException('disk full');
+      };
+      db.execute(
+        'CREATE TRIGGER fail_needs_sync BEFORE UPDATE OF needs_sync ON revisions '
+        "WHEN NEW.needs_sync = 1 BEGIN SELECT RAISE(ABORT, 'needs_sync failed'); END",
+      );
+      final receipt = ok(
+        await stores.spend.broadcast(
+          signedForRevision(
+            revision: revision(bitcoin.key),
+            transaction: SignedBitcoinTransaction(_transaction([_b, _c])),
           ),
-        );
-        expect(receipt.durable, isFalse);
-        expect(
-          await stores.spendGate.check(bitcoin.key),
-          BitcoinSpendStatus.unavailable,
-        );
-        db.execute('DROP TRIGGER fail_record');
-        expect(
-          await stores.spendGate.check(bitcoin.key),
-          BitcoinSpendStatus.pending,
-        );
-        final gate = SpendGateStoreDatasource.openExisting(
-          spendGateStorePath(dir.path),
-        );
-        try {
-          expect(gate.trackedInputs(bitcoin)[receipt.txid], {
-            '${_b.txId}:${_b.vout}',
-            '${_c.txId}:${_c.vout}',
-          });
-        } finally {
-          gate.close();
-        }
-      },
-    );
+        ),
+      );
+      expect(receipt.durable, isFalse);
+      expect(revisions.record(bitcoin.key)?.intent, WriteIntent.broadcast);
+      expect(revisions.record(bitcoin.key)?.needsSync, isFalse);
+      natives.persistFailure = null;
+      db.execute('DROP TRIGGER fail_needs_sync');
+
+      final failure = err(
+        await stores.spend.check(bitcoin.key, revision(bitcoin.key)),
+      );
+      expect((failure as SyncSpendBlockedFailure).needsSync, isTrue);
+
+      // Settle via WriterSession.sync (no-op unchanged sync) -> clears block.
+      final reader = SqliteWalletRevisionReader(revisions);
+      addTearDown(reader.close);
+      final session = WriterSession.app(
+        documentsDirectory: dir.path,
+        revisions: revisions,
+        reader: reader,
+        sessions: _NoopWriteSessions(),
+        catalog: _Catalog([bitcoin, liquid]),
+        onSyncSettled: stores.spend.clearUnpersistedBroadcast,
+      );
+      ok(await session.sync(bitcoin.key, operation: _NoopSyncOperation()));
+      ok(await stores.spend.check(bitcoin.key, revision(bitcoin.key)));
+    });
 
     Future<UnsignedSpend> built({
       SpendOwner? by,
@@ -1435,7 +1588,7 @@ void main() {
       return ok(
         await stores.spend.build(
           key,
-          generation(key),
+          revision(key),
           pay(by: by, selected: selected),
         ),
       );
@@ -1449,10 +1602,7 @@ void main() {
       'sends once, records the spend and returns a durable receipt',
       () async {
         final receipt = ok(await stores.spend.broadcast(signed(await built())));
-        expect(
-          (receipt.txid, receipt.durable, receipt.guarded),
-          ('d' * 64, true, true),
-        );
+        expect((receipt.txid, receipt.durable), ('d' * 64, true));
         expect(transport.sent, hasLength(1));
       },
     );
@@ -1487,7 +1637,12 @@ void main() {
       revisions.finish(key);
       revisions.begin(key, WriteIntent.create);
       revisions.finish(key, initializedDescriptor: bitcoin);
-      expect(generation(key), greaterThan(unsigned.revision.generation));
+      expect(
+        internalWalletRevisionNumbers(revision(key)).generation,
+        greaterThan(
+          internalWalletRevisionNumbers(unsigned.revision).generation,
+        ),
+      );
       expect(
         err(await stores.spend.broadcast(signed(unsigned))),
         isA<SyncNotFoundFailure>(),
@@ -1495,10 +1650,10 @@ void main() {
       expect(transport.sent, isEmpty);
     });
 
-    test('a receipt the guard could not record is visible', () async {
+    test('a receipt the store could not record is not durable', () async {
       transport.reply = const Ok('not-a-txid');
       final receipt = ok(await stores.spend.broadcast(signed(await built())));
-      expect((receipt.durable, receipt.guarded), (false, true));
+      expect(receipt.durable, isFalse);
     });
 
     test('a chain failure stays a chain failure, never a refusal', () async {
@@ -1524,53 +1679,41 @@ void main() {
       expect(freezes.rows, hasLength(1));
     });
 
-    test(
-      'Liquid: freezes are checked, nothing is guarded or recorded',
-      () async {
-        final key = liquid.key;
-        final unsigned = ok(
-          await stores.spend.build(
-            key,
-            generation(key),
-            LiquidSpendRequest(
-              address: 'tlq1recipient',
-              amountSat: 1000,
-              fee: SpendFeeRate(100),
-            ),
+    test('Liquid: freezes are checked, nothing is recorded', () async {
+      final key = liquid.key;
+      final unsigned = ok(
+        await stores.spend.build(
+          key,
+          revision(key),
+          LiquidSpendRequest(
+            address: 'tlq1recipient',
+            amountSat: 1000,
+            fee: SpendFeeRate(100),
           ),
-        );
-        final receipt = ok(
+        ),
+      );
+      final receipt = ok(
+        await stores.spend.broadcast(
+          unsigned.signed(SignedPset(unsigned.encoded)),
+        ),
+      );
+      expect(receipt.durable, isFalse);
+
+      ok(await stores.freezes.freeze([FrozenOutpoint(_b, origin: 'x')]));
+      expect(
+        err(
           await stores.spend.broadcast(
             unsigned.signed(SignedPset(unsigned.encoded)),
           ),
-        );
-        expect((receipt.durable, receipt.guarded), (false, false));
-
-        ok(await stores.freezes.freeze([FrozenOutpoint(_b, origin: 'x')]));
-        expect(
-          err(
-            await stores.spend.broadcast(
-              unsigned.signed(SignedPset(unsigned.encoded)),
-            ),
-          ),
-          isA<SyncProtectedInputsFailure>(),
-        );
-        expect(transport.sent, hasLength(1));
-      },
-    );
+        ),
+        isA<SyncProtectedInputsFailure>(),
+      );
+      expect(transport.sent, hasLength(1));
+    });
   });
 
-  group('readiness', () {
-    Future<WalletValue<BitcoinSpendStatus>> published(
-      WalletKey key,
-      BitcoinSpendStatus status,
-    ) => stores.spend
-        .readiness(key)
-        .watch()
-        .firstWhere((value) => value.data == status)
-        .timeout(const Duration(seconds: 5));
-
-    test('closing while the guard is asked raises nothing', () async {
+  group('check', () {
+    test('closing while check waits raises nothing', () async {
       final other = Directory.systemTemp.createTempSync('spend-close-');
       final closing = openForeground(
         documentsDirectory: other.path,
@@ -1588,33 +1731,57 @@ void main() {
       try {
         metadata.begin(bitcoin.key, WriteIntent.create);
         metadata.finish(bitcoin.key, initializedDescriptor: bitcoin);
-        // Another writer holds the wallet: the guard's request waits.
         final held = WriterLock.acquire(other.path, bitcoin.key);
-        final readiness = closing.spend.readiness(bitcoin.key);
+        final checking = closing.spend.check(
+          bitcoin.key,
+          internalWalletRevision(key: bitcoin.key, generation: 1, revision: 0),
+        );
         await Future<void>.delayed(const Duration(milliseconds: 50));
-        await closing.close();
+        final closeFuture = closing.close();
         if (held case Ok(:final value)) value.release();
-        await Future<void>.delayed(WriterLock.writerWaitLimit);
-        expect(readiness.now.status, ValueStatus.closed);
+        await closeFuture;
+        final result = await checking;
+        expect(
+          result,
+          anyOf(
+            isA<Ok<void, SyncFailure>>(),
+            isA<Err<void, SyncFailure>>().having(
+              (e) => e.failure,
+              'failure',
+              anyOf(isA<SyncBusyFailure>(), isA<SyncClosedFailure>()),
+            ),
+          ),
+        );
       } finally {
         metadata.close();
         other.deleteSync(recursive: true);
       }
     });
 
-    test('is published on first demand, without a check', () async {
-      final key = bitcoin.key;
-      final value = await published(key, BitcoinSpendStatus.ready);
-      expect(value.revision, revisions.record(key)?.state.stamp);
-      expect(stores.spend.readiness(key).now.data, BitcoinSpendStatus.ready);
+    test('wallet.tx.check() returns Ok when healthy', () async {
+      final sync = openForegroundSyncForTesting(
+        documentsDirectory: dir.path,
+        catalog: _Catalog([bitcoin, liquid]),
+        reservedAddresses: _Reserved(),
+        freezes: freezes,
+        inputReservations: reservations,
+        connections: FixtureConnections(const []),
+      );
+      try {
+        final wallet = ok(await sync.wallet(bitcoin.key));
+        ok(await wallet.tx.check());
+      } finally {
+        await sync.close();
+      }
     });
 
-    test('a sync that observes the pending spend republishes it ready, '
-        'without a check', () async {
+    test('non-durable broadcast blocks check until sync settles', () async {
       final key = bitcoin.key;
-      final unsigned = ok(
-        await stores.spend.build(key, generation(key), pay()),
-      );
+      final unsigned = ok(await stores.spend.build(key, revision(key), pay()));
+      transport.during = () async {
+        transport.during = null;
+        natives.persistFailure = const FormatException('disk full');
+      };
       final receipt = ok(
         await stores.spend.broadcast(
           unsigned.signed(
@@ -1622,24 +1789,74 @@ void main() {
           ),
         ),
       );
-      expect(stores.spend.readiness(key).now.data, BitcoinSpendStatus.pending);
+      expect(receipt.durable, isFalse);
+      natives.persistFailure = null;
+      final failure = err(await stores.spend.check(key, revision(key)));
+      expect((failure as SyncSpendBlockedFailure).needsSync, isTrue);
 
-      // A worker pass observes the spend and commits a revision; the
-      // foreground reads it on the worker's return.
-      final gate = SpendGateStoreDatasource.openExisting(
-        spendGateStorePath(dir.path),
-      );
-      try {
-        gate.observed(bitcoin, generation(key), {receipt.txid});
-      } finally {
-        gate.close();
-      }
       revisions.begin(key, WriteIntent.sync);
-      revisions.finish(key);
-      final ready = published(key, BitcoinSpendStatus.ready);
-      ok(await stores.revisions.read(key));
-      expect((await ready).revision, revisions.record(key)?.state.stamp);
-      expect(stores.spend.readiness(key).now.data, BitcoinSpendStatus.ready);
+      revisions.finish(key, needsSync: false);
+      ok(await stores.spend.check(key, revision(key)));
+    });
+
+    test('checkBitcoinSelection short-circuits on label freezes without reading reservations', () async {
+      final key = bitcoin.key;
+      final coin = (txId: 'f' * 64, vout: 0);
+      natives.coins = [coin];
+      await freezes.freeze([FrozenOutpoint(coin, origin: 'other')]);
+
+      final blocked = err(
+        await stores.spend.checkBitcoinSelection(key, {coin}),
+      );
+      expect(
+        blocked,
+        isA<SyncProtectedInputsFailure>().having(
+          (failure) => failure.frozen,
+          'frozen',
+          {coin},
+        ),
+      );
+      expect(reservations.reads, 0);
+
+      await freezes.unfreeze([coin]);
+      ok(await stores.spend.checkBitcoinSelection(key, {coin}));
+      expect(reservations.reads, 1);
     });
   });
+}
+
+final class _NoopWriteSessions implements NativeWriteSessions {
+  @override
+  Future<void> delete(WalletKey key) async {}
+
+  @override
+  Future<NativeWriteSession> open(
+    PublicWalletDescriptor descriptor, {
+    required bool create,
+  }) async => _NoopWriteSession();
+}
+
+final class _NoopWriteSession implements NativeWriteSession {
+  @override
+  Future<int> firstUnusedIndex() async => 0;
+  @override
+  Future<String> address(int index) async => '';
+  @override
+  Future<bool> isUsed(int index, String address) async => false;
+  @override
+  Future<void> revealAndPersist(int index) async {}
+  @override
+  void close() {}
+}
+
+final class _NoopSyncOperation
+    implements WriterSyncOperation, WriterSyncChanges {
+  @override
+  bool get hasChanges => false;
+
+  @override
+  Future<Result<void, SyncFailure>> execute(
+    PublicWalletDescriptor descriptor, {
+    required int? issuedReceiveIndex,
+  }) async => const Ok(null);
 }

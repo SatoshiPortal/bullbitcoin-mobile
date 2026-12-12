@@ -8,8 +8,8 @@ import 'dart:async';
 import 'package:preferences/preferences.dart';
 import 'package:swaps/swaps.dart' show Swap, SwapStore, SwapsFailure;
 import 'package:transactions/testing.dart';
-import 'package:sync/sync.dart'
-    show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
+import 'package:sync/sync.dart' show WalletKey, WalletRevision;
+import 'package:sync/testing.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -63,7 +63,7 @@ class _History extends Fake implements WalletTransactionRepository {
 class _Harness {
   final history = _History();
   final finishes = StreamController<String>.broadcast();
-  final revisions = StreamController<WalletRevisionState>.broadcast();
+  final revisions = StreamController<WalletRevision>.broadcast();
   late final TransactionsCubit cubit;
 
   _Harness({bool global = false}) {
@@ -101,13 +101,10 @@ class _Harness {
   }
 
   void revision(int number) => revisions.add(
-    WalletRevisionState(
-      stamp: WalletRevision(
-        key: WalletKey(id: 'wallet-a', network: BitcoinNetwork.regtest),
-        generation: 0,
-        revision: number,
-      ),
-      lifecycle: WalletLifecycle.active,
+    testRevision(
+      key: WalletKey(id: 'wallet-a', network: BitcoinNetwork.regtest),
+      generation: 0,
+      revision: number,
     ),
   );
 

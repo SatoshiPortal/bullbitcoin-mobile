@@ -5,9 +5,9 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
+import 'package:sync/setup.dart' show nativeWalletStoragePath;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart' show nativeWalletStoragePath;
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
 

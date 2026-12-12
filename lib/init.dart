@@ -33,7 +33,7 @@ import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart'
     show arkBoardFundingBinding, SqliteArkFundingReservations;
-import 'package:sync/sync.dart' show SyncReason, WalletCatalogPort;
+import 'package:sync/sync.dart' show Sync, SyncReason;
 import 'package:overview/overview.dart' show OverviewHomeController;
 import 'package:overview/routes.dart' show WalletRoute;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart' show Assets;
@@ -41,8 +41,8 @@ import 'package:go_router/go_router.dart' show GoRouterHelper;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:material_ui/material_ui.dart' show BoxFit, Image;
 import 'package:fees/fees.dart';
-import 'package:sync/write.dart'
-    show ForegroundWalletSynchronization, WalletNativeRuntime;
+import 'package:sync/setup.dart'
+    show ForegroundWalletSynchronization, WalletCatalogPort;
 import 'package:background_tasks/background_tasks.dart' show BackgroundSchedule;
 import 'package:bb_mobile/background_entrypoint.dart';
 import 'package:preferences/preferences.dart' show Environment, Preferences;
@@ -477,7 +477,7 @@ Future<void> _setupArkRegtestProfile() async {
     inventory: locator<SecretsInventory>(),
     boardFunding: () => arkBoardFundingBinding(
       authority: locator<SqliteArkFundingReservations>(),
-      runtime: locator<WalletNativeRuntime>(),
+      runtime: locator<Sync>(),
       inventory: locator<SecretsInventory>(),
       synchronize: (key) =>
           locator<ForegroundWalletSynchronization>().executeKey(

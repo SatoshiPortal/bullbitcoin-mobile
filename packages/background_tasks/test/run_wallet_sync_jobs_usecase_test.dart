@@ -10,7 +10,9 @@ import 'package:background_tasks/background_tasks.dart';
 import 'package:background_tasks/src/data/sqlite_wallet_sync_job_queue_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +25,7 @@ void main() {
   final key = WalletKey(id: 'wallet', network: BitcoinNetwork.testnet);
   final second = WalletKey(id: 'second', network: BitcoinNetwork.testnet);
   WalletRevision stamp(int revision) =>
-      WalletRevision(key: key, generation: 1, revision: revision);
+      testRevision(key: key, generation: 1, revision: revision);
   BackgroundSyncOutcome outcome({
     List<String>? incoming = const ['old', 'new'],
   }) => BackgroundSyncOutcome(
@@ -94,7 +96,7 @@ void main() {
         await release.future;
         return Ok(
           BackgroundSyncOutcome(
-            revision: WalletRevision(
+            revision: testRevision(
               key: writer.allowInitialScan.length == 1 ? key : second,
               generation: 1,
               revision: 2,
@@ -146,7 +148,7 @@ void main() {
         revisions.pending = pending;
         writer.operation = () async => Ok(
           BackgroundSyncOutcome(
-            revision: WalletRevision(key: second, generation: 1, revision: 2),
+            revision: testRevision(key: second, generation: 1, revision: 2),
             incomingTxids: null,
             completedAt: DateTime.utc(2026),
           ),
@@ -168,7 +170,7 @@ void main() {
   test(
     'unavailable unseen wallet cannot block a previously synced wallet',
     () async {
-      final healthy = WalletRevision(key: second, generation: 1, revision: 1);
+      final healthy = testRevision(key: second, generation: 1, revision: 1);
       final claims = _ok(
         await queue.reconcileAndClaim([
           stamp(1),
@@ -276,7 +278,7 @@ void main() {
       if (writer.allowInitialScan.length > 1) {
         return Ok(
           BackgroundSyncOutcome(
-            revision: WalletRevision(key: liquid, generation: 1, revision: 2),
+            revision: testRevision(key: liquid, generation: 1, revision: 2),
             incomingTxids: const [],
             completedAt: DateTime.utc(2026),
           ),
@@ -527,7 +529,7 @@ final class _Revisions implements WalletRevisionReaderPort {
       ? const Err(SyncNotFoundFailure())
       : Ok(
           WalletRevisionState(
-            stamp: WalletRevision(key: key, generation: 1, revision: revision),
+            stamp: testRevision(key: key, generation: 1, revision: revision),
             lifecycle: key == unavailable
                 ? WalletLifecycle.pendingWrite
                 : WalletLifecycle.active,

@@ -7,6 +7,7 @@ import 'package:fees/fees.dart';
 import 'package:mempool/mempool.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart' show WalletConnection, WalletConnectionPort;
 import 'package:sync/sync.dart';
 import 'package:flutter_test/flutter_test.dart';
 

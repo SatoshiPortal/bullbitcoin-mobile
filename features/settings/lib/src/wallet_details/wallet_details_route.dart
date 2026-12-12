@@ -8,7 +8,7 @@ import 'package:secrets/storage.dart';
 import 'package:signers/storage.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show WalletLifecycleCapability;
 
 import 'domain/delete_wallet_usecase.dart';
 import 'domain/discover_wallet_usecase.dart';
@@ -24,7 +24,7 @@ const walletDetailsRoutePath = 'wallet-details/:walletId';
 GoRoute walletDetailsRoute({
   required SecretsInventory inventory,
   required SignerDevices devices,
-  required WalletNativeLifecycle native,
+  required WalletLifecycleCapability native,
   required SwapStore swaps,
   required OrderSwaps orders,
   required SeedReferences references,

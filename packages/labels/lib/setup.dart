@@ -5,7 +5,7 @@ import 'package:labels/labels.dart';
 import 'package:labels/src/public/labels.dart' show LabelsSetup;
 import 'package:labels/src/data/payjoin_labels_adapter.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart';
+import 'package:sync/setup.dart';
 
 export 'src/public/labels.dart' show LabelsSetup;
 

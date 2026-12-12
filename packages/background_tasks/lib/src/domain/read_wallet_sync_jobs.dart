@@ -1,4 +1,5 @@
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 /// Catalog membership is independent of whether a wallet is ready to sync.

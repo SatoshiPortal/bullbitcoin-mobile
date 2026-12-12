@@ -1,10 +1,9 @@
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 class VerifyTransferLockupUsecase {
-  final WalletNativeRuntime _sync;
+  final Sync _sync;
 
   const VerifyTransferLockupUsecase(this._sync);
 

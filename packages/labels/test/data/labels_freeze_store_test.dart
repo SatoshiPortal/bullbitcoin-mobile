@@ -83,7 +83,7 @@ void main() {
     await insert('', b, 1);
     final sync = freezesOnlySync(dir.path, freezes: store);
     try {
-      final listed = switch (await sync.coins.listFrozen()) {
+      final listed = switch (await sync.coins.attributions()) {
         Ok(:final value) => value.toSet(),
         Err(:final failure) => fail(failure.logCode),
       };
@@ -199,7 +199,7 @@ void main() {
     ok(await store.freeze([row(a, 0, 'one')]));
     final sync = freezesOnlySync(dir.path, freezes: store);
     try {
-      final listed = switch (await sync.coins.listFrozen()) {
+      final listed = switch (await sync.coins.attributions()) {
         Ok(:final value) => value,
         Err(:final failure) => fail(failure.logCode),
       };

@@ -10,7 +10,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -83,8 +85,7 @@ void main() {
 }
 
 final key = WalletKey(id: 'test', network: BitcoinNetwork.testnet);
-WalletRevision get stamp =>
-    WalletRevision(key: key, generation: 1, revision: 1);
+WalletRevision get stamp => testRevision(key: key, generation: 1, revision: 1);
 
 class _Android extends AndroidFlutterLocalNotificationsPlugin {
   @override

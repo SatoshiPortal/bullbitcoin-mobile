@@ -1,6 +1,7 @@
 import '../../bull_payjoin.dart';
 
 import 'package:primitives/primitives.dart';
+import 'package:sync/protocol.dart';
 import 'package:sync/sync.dart';
 
 /// Serves Payjoin's input reservations to sync, from the Payjoin owner. Reads

@@ -14,6 +14,7 @@ GoRoute mountPay(ExchangePayinHost host) => GoRoute(
   builder: (context, state) => BlocProvider(
     create: (_) {
       final exchange = host.exchange();
+      final native = host.native();
       final wallets = (
         spend: host.spend(),
         fees: host.fees(),
@@ -21,7 +22,11 @@ GoRoute mountPay(ExchangePayinHost host) => GoRoute(
         payjoinSender: host.payjoinSender(),
         payjoinSessions: host.payjoinSessions(),
         labels: host.labels(),
-        coins: walletCoinsOf(host.inventory(), host.native()),
+        coins: walletCoinsOf(
+          host.inventory(),
+          openWallet: native.wallet,
+          loadWallet: native.loadWallet,
+        ),
       );
       return PayFlowBloc(
         calls: (session) => payFlowCallsOf(exchange, session, wallets),

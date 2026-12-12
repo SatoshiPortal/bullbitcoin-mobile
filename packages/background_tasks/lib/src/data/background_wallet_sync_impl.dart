@@ -1,6 +1,6 @@
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import '../domain/ports/background_wallet_sync_port.dart';
 
