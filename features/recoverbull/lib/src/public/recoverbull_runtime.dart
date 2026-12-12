@@ -46,6 +46,7 @@ import '../domain/usecases/read_backup_status_usecase.dart';
 import '../domain/usecases/recover_server_vault_usecase.dart';
 import '../domain/usecases/parse_vault_usecase.dart';
 import '../domain/usecases/restore_vault_usecase.dart';
+import '../domain/usecases/restore_drive_vault_data_usecase.dart';
 import '../domain/usecases/save_vault_usecase.dart';
 import '../domain/usecases/start_backup_monitoring_usecase.dart';
 import '../domain/usecases/start_vault_flow_usecase.dart';
@@ -70,6 +71,7 @@ final class RecoverBullRuntime {
   final RecoverBullFailure unavailable;
   final StartBackupMonitoringUsecase? coldStart;
   final BackUpDriveVaultDataUsecase? _dataBackup;
+  final RestoreDriveVaultDataUsecase? _dataRestore;
 
   RecoverBullRuntime._(
     this._storage,
@@ -85,6 +87,7 @@ final class RecoverBullRuntime {
     this.unavailable,
     this.coldStart,
     this._dataBackup,
+    this._dataRestore,
   );
 
   Future<Result<SecretBackupProjection, RecoverBullFailure>> backupProjection(
@@ -188,6 +191,9 @@ final class RecoverBullRuntime {
       dataBackup == null
           ? null
           : BackUpDriveVaultDataUsecase.using(drive.connect, dataBackup),
+      dataBackup == null
+          ? null
+          : RestoreDriveVaultDataUsecase(dataBackup.restoreFromDrive),
     );
   }
 
@@ -277,6 +283,7 @@ final class RecoverBullRuntime {
         unavailable: unavailable,
         vault: vault,
         driveDataBackup: _dataBackup,
+        driveDataRestore: _dataRestore,
         tor: _routes.watch(),
         snowflakeAvailable: () => _routes.snowflakeAvailable,
       ),

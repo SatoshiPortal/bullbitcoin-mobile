@@ -320,5 +320,18 @@
   "recoverbullDriveBackupRetryDetail": "第一个副本尚未保存。 BULL 下次打开应用程序或您的数据发生更改时会再次尝试。你的金库很安全。",
   "recoverbullDriveBackupNotOn": "该帐户未启用数据备份",
   "recoverbullDriveBackupUnknown": "数据备份状态未知",
-  "recoverbullDriveBackupTurnOn": "打开"
+  "recoverbullDriveBackupTurnOn": "打开",
+  "recoverbullDriveRestoreSwitch": "还恢复我的数据",
+  "recoverbullDriveRestoreSwitchDetail": "最新数据备份在此 Google Drive",
+  "recoverbullDriveRestorePending": "正在从 Google Drive 恢复数据...",
+  "recoverbullDriveRestoreDone": "数据恢复",
+  "recoverbullDriveRestoreAbsent": "未找到数据备份",
+  "recoverbullDriveRestoreAbsentDetail": "此 Google Drive 中没有数据备份。您的钱包和资金已完全恢复。",
+  "recoverbullDriveRestorePartial": "部分数据还无法恢复",
+  "recoverbullDriveRestorePartialDetail": "您的帐户完成同步后，再次从数据备份中恢复。",
+  "recoverbullDriveRestoreFailed": "数据未恢复",
+  "recoverbullDriveRestoreAction": "从数据备份恢复",
+  "recoverbullDriveRestoreSkipped": "打开数据备份并选择恢复以查找匹配的副本。",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} 个标签} other{{labels} 个标签}} 和 {walletNames, plural, one{{walletNames}个钱包名称} other{{walletNames}个钱包名称}}，来自 Google Drive 中的最新副本。",
+  "recoverbullDriveRestoreWalletDetail": "你的钱包已从加密保险库恢复。"
 }

@@ -215,5 +215,18 @@
   "recoverbullDriveBackupRetryDetail": "Bản sao đầu tiên chưa được lưu. BULL thử lại vào lần tiếp theo khi ứng dụng mở ra hoặc dữ liệu của bạn thay đổi. Kho tiền của bạn được an toàn.",
   "recoverbullDriveBackupNotOn": "Sao lưu dữ liệu không được bật cho tài khoản này",
   "recoverbullDriveBackupUnknown": "Trạng thái sao lưu dữ liệu không xác định",
-  "recoverbullDriveBackupTurnOn": "Bật"
+  "recoverbullDriveBackupTurnOn": "Bật",
+  "recoverbullDriveRestoreSwitch": "Đồng thời khôi phục dữ liệu của tôi",
+  "recoverbullDriveRestoreSwitchDetail": "Sao lưu dữ liệu mới nhất trong Google Drive này",
+  "recoverbullDriveRestorePending": "Đang khôi phục dữ liệu từ Google Drive…",
+  "recoverbullDriveRestoreDone": "Đã khôi phục dữ liệu",
+  "recoverbullDriveRestoreAbsent": "Không tìm thấy bản sao lưu dữ liệu",
+  "recoverbullDriveRestoreAbsentDetail": "Không có bản sao lưu dữ liệu nào trong Google Drive này. Ví và tiền của bạn được khôi phục hoàn toàn.",
+  "recoverbullDriveRestorePartial": "Chưa thể khôi phục một số dữ liệu",
+  "recoverbullDriveRestorePartialDetail": "Khôi phục lại từ bản sao lưu dữ liệu sau khi tài khoản của bạn đồng bộ hóa xong.",
+  "recoverbullDriveRestoreFailed": "Dữ liệu chưa được khôi phục",
+  "recoverbullDriveRestoreAction": "Khôi phục từ bản sao lưu dữ liệu",
+  "recoverbullDriveRestoreSkipped": "Mở Sao lưu dữ liệu và chọn Khôi phục để tìm bản sao phù hợp.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} nhãn} other{{labels} nhãn}} và {walletNames, plural, one{{walletNames} tên ví} other{{walletNames} tên ví}}, từ bản sao mới nhất trong Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "Ví của bạn đã được khôi phục từ két mã hóa."
 }
