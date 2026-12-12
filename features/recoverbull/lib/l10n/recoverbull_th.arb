@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "คีย์ Vault ถอดรหัส Vault ของคุณ ซึ่งก็คือวลีกู้คืนของคุณ",
   "recoverbullStepWalletRecoveredDescription": "กระเป๋าของคุณถูกกู้คืนจากวลีกู้คืนของคุณ",
   "recoverbullStepBackupVerifiedDescription": "กำลังตรวจสอบว่าวลีกู้คืนนี้เป็นของกระเป๋าของคุณ ไม่มีการนำเข้าสิ่งใด",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "การสำรองข้อมูล",
+  "recoverbullDriveBackupSwitch": "สำรองข้อมูลของฉันด้วย",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive: ป้ายกำกับ ชื่อกระเป๋าเงิน และบัญชีจะอยู่ที่เดียวกัน BULL เก็บ 3 สำเนาล่าสุด",
+  "recoverbullDriveBackupElsewhere": "การสำรองข้อมูลบันทึกไว้ที่อื่นแล้ว",
+  "recoverbullDriveBackupMove": "เปิดสิ่งนี้เพื่อย้ายข้อมูลสำรองของคุณไปที่ Google Drive นี้",
+  "recoverbullDriveBackupPending": "กำลังบันทึกการสำรองข้อมูลครั้งแรก...",
+  "recoverbullDriveBackupOn": "การสำรองข้อมูลเปิดอยู่",
+  "recoverbullDriveBackupVerified": "สำเนาแรกบันทึกไว้ใน Google Drive BULL เก็บ 3 สำเนาล่าสุด",
+  "recoverbullDriveBackupRetry": "การสำรองข้อมูลจะลองอีกครั้ง",
+  "recoverbullDriveBackupRetryDetail": "สำเนาแรกยังไม่ได้บันทึก BULL ลองอีกครั้งในครั้งถัดไปที่เปิดแอปหรือข้อมูลของคุณเปลี่ยนแปลง ห้องนิรภัยของคุณปลอดภัย",
+  "recoverbullDriveBackupNotOn": "ไม่ได้เปิดการสำรองข้อมูลสำหรับบัญชีนี้",
+  "recoverbullDriveBackupUnknown": "ไม่ทราบสถานะการสำรองข้อมูล",
+  "recoverbullDriveBackupTurnOn": "เปิดเครื่อง"
 }

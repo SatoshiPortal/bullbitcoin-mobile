@@ -307,5 +307,18 @@
   "recoverbullStepVaultDecryptedDescription": "Vault 密钥会解密你的 Vault，得到你的恢复短语。",
   "recoverbullStepWalletRecoveredDescription": "你的钱包会通过恢复短语恢复。",
   "recoverbullStepBackupVerifiedDescription": "正在检查此恢复短语是否属于你的钱包，不会导入任何内容。",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "数据备份",
+  "recoverbullDriveBackupSwitch": "同时备份我的数据",
+  "recoverbullDriveBackupSwitchDetail": "使用 Google Drive：标签、钱包名称和帐户位于同一位置。 BULL 保留 3 份最新副本。",
+  "recoverbullDriveBackupElsewhere": "数据备份已经保存在其他地方",
+  "recoverbullDriveBackupMove": "打开此选项可将您的数据备份移至此 Google Drive。",
+  "recoverbullDriveBackupPending": "保存第一个数据备份...",
+  "recoverbullDriveBackupOn": "数据备份已开启",
+  "recoverbullDriveBackupVerified": "第一个副本保存在 Google Drive 中。 BULL 保留 3 份最新副本。",
+  "recoverbullDriveBackupRetry": "数据备份将重试",
+  "recoverbullDriveBackupRetryDetail": "第一个副本尚未保存。 BULL 下次打开应用程序或您的数据发生更改时会再次尝试。你的金库很安全。",
+  "recoverbullDriveBackupNotOn": "该帐户未启用数据备份",
+  "recoverbullDriveBackupUnknown": "数据备份状态未知",
+  "recoverbullDriveBackupTurnOn": "打开"
 }

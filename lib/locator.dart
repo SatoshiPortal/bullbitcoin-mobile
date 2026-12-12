@@ -218,6 +218,7 @@ class AppLocator {
       inventory: locator<SecretsInventory>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       backups: locator<RecoverBullWalletBackups>(),
+      dataBackup: locator<BackupMetadataFeature>().capability,
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,

@@ -429,7 +429,6 @@ class Bull {
             value.screenCaptureProtectionEnabled;
       }
       await locator<ShortcutsFeature>().preload();
-      await AppLocator.setupRecoverBull(locator);
       AppLocator.setupDataBackup(
         locator,
         journalPath: p.join(
@@ -438,6 +437,7 @@ class Bull {
           'backup_metadata.sqlite',
         ),
       );
+      await AppLocator.setupRecoverBull(locator);
       if (!pinProtected) {
         locator<OverviewHomeController>().startBackupChecks();
         unawaited(locator<RecoverBullFacade>().checkAtColdStart());

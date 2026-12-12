@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "يفك مفتاح القبو تشفير قبوك: عبارة الاسترداد الخاصة بك.",
   "recoverbullStepWalletRecoveredDescription": "تتم استعادة محفظتك من عبارة الاسترداد الخاصة بك.",
   "recoverbullStepBackupVerifiedDescription": "يجري التحقق من أن عبارة الاسترداد هذه تخص محفظتك. لا يتم استيراد أي شيء.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "النسخ الاحتياطي للبيانات",
+  "recoverbullDriveBackupSwitch": "قم أيضًا بعمل نسخة احتياطية من بياناتي",
+  "recoverbullDriveBackupSwitchDetail": "مع Google Drive: تذهب التصنيفات وأسماء المحفظة والحسابات إلى نفس المكان. تحتفظ BULL بأحدث 3 نسخ.",
+  "recoverbullDriveBackupElsewhere": "يتم حفظ النسخ الاحتياطي للبيانات بالفعل في مكان آخر",
+  "recoverbullDriveBackupMove": "قم بتشغيل هذا لنقل النسخة الاحتياطية لبياناتك إلى Google Drive.",
+  "recoverbullDriveBackupPending": "جارٍ حفظ النسخة الاحتياطية الأولى للبيانات...",
+  "recoverbullDriveBackupOn": "النسخ الاحتياطي للبيانات قيد التشغيل",
+  "recoverbullDriveBackupVerified": "تم حفظ النسخة الأولى في Google Drive. تحتفظ BULL بأحدث 3 نسخ.",
+  "recoverbullDriveBackupRetry": "ستتم إعادة محاولة النسخ الاحتياطي للبيانات",
+  "recoverbullDriveBackupRetryDetail": "لم يتم حفظ النسخة الأولى بعد. يحاول BULL مرة أخرى في المرة التالية التي يفتح فيها التطبيق أو تتغير بياناتك. قبو الخاص بك آمن.",
+  "recoverbullDriveBackupNotOn": "النسخ الاحتياطي للبيانات غير قيد التشغيل لهذا الحساب",
+  "recoverbullDriveBackupUnknown": "حالة النسخ الاحتياطي للبيانات غير معروفة",
+  "recoverbullDriveBackupTurnOn": "تشغيل"
 }
