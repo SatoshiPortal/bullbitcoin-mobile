@@ -307,5 +307,18 @@
   "recoverbullStepVaultDecryptedDescription": "Holviavain purkaa holvisi salauksen: palautuslauseesi.",
   "recoverbullStepWalletRecoveredDescription": "Lompakkosi palautetaan palautuslauseestasi.",
   "recoverbullStepBackupVerifiedDescription": "Tarkistetaan, että tämä palautuslause kuuluu lompakkoosi. Mitään ei tuoda.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Tietojen varmuuskopiointi",
+  "recoverbullDriveBackupSwitch": "Varmuuskopioi myös tietoni",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive:lla: tarrat, lompakon nimet ja tilit menevät samaan paikkaan. BULL säilyttää 3 viimeisintä kopiota.",
+  "recoverbullDriveBackupElsewhere": "Tietojen varmuuskopiointi tallentaa jo muualle",
+  "recoverbullDriveBackupMove": "Ota tämä käyttöön siirtääksesi tietosi varmuuskopion tähän Google Driveiin.",
+  "recoverbullDriveBackupPending": "Tallennetaan ensimmäistä tietojen varmuuskopiota…",
+  "recoverbullDriveBackupOn": "Tietojen varmuuskopiointi on päällä",
+  "recoverbullDriveBackupVerified": "Ensimmäinen kopio tallennettu Google Driveiin. BULL säilyttää 3 viimeisintä kopiota.",
+  "recoverbullDriveBackupRetry": "Tietojen varmuuskopiointi yrittää uudelleen",
+  "recoverbullDriveBackupRetryDetail": "Ensimmäistä kopiota ei ole vielä tallennettu. BULL yrittää uudelleen seuraavan kerran, kun sovellus avautuu tai tietosi muuttuvat. Holvisi on turvassa.",
+  "recoverbullDriveBackupNotOn": "Tietojen varmuuskopiointi ei ole käytössä tällä tilillä",
+  "recoverbullDriveBackupUnknown": "Tietojen varmuuskopioinnin tila tuntematon",
+  "recoverbullDriveBackupTurnOn": "Kytke päälle"
 }

@@ -79,7 +79,7 @@ final class BackupsFeature {
             onExportTransactions: () => onExportTransactions(context),
             onOpenAutomaticBackup: dataBackup == null
                 ? null
-                : () => context.pushNamed(_dataBackupRoute),
+                : () => BackupsNavigation.openDataBackup(context),
             automaticBackupStatus: dataBackupStatus,
             automaticBackupChanges: dataBackupChanges,
           ),
@@ -159,6 +159,9 @@ GoRoute backupOptionsRoute({
 );
 
 abstract final class BackupsNavigation {
+  static Future<void> openDataBackup(BuildContext context) =>
+      context.pushNamed<void>(_dataBackupRoute);
+
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(_statusRoute);
 

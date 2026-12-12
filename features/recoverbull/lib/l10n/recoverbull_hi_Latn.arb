@@ -624,5 +624,18 @@
   "recoverbullStepVaultDecryptedDescription": "Vault Key aapke vault ko decrypt karti hai: aapka recovery phrase.",
   "recoverbullStepWalletRecoveredDescription": "Aapka wallet aapke recovery phrase se restore hota hai.",
   "recoverbullStepBackupVerifiedDescription": "Check kiya ja raha hai ki yeh recovery phrase aapke wallet ka hai. Kuch import nahin hota.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Data backup",
+  "recoverbullDriveBackupSwitch": "Mera data bhi backup karein",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive par labels, wallet ke naam aur accounts ek hi jagah save honge. BULL sabse nayi 3 copies rakhta hai.",
+  "recoverbullDriveBackupElsewhere": "Data backup pehle se kisi aur jagah save hota hai",
+  "recoverbullDriveBackupMove": "Apna data backup is Google Drive par lane ke liye ise on karein.",
+  "recoverbullDriveBackupPending": "Pehla data backup save ho raha hai…",
+  "recoverbullDriveBackupOn": "Data backup on hai",
+  "recoverbullDriveBackupVerified": "Pehli copy Google Drive par save ho gayi. BULL sabse nayi 3 copies rakhta hai.",
+  "recoverbullDriveBackupRetry": "Data backup phir koshish karega",
+  "recoverbullDriveBackupRetryDetail": "Pehli copy abhi save nahi hui hai. BULL agli baar app khulne par ya aapka data badalne par phir koshish karega. Aapka vault surakshit hai.",
+  "recoverbullDriveBackupNotOn": "Is account ke liye data backup on nahi hai",
+  "recoverbullDriveBackupUnknown": "Data backup ka status pata nahi hai",
+  "recoverbullDriveBackupTurnOn": "On karein"
 }

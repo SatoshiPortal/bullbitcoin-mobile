@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "A chave do cofre descriptografa o seu cofre: sua frase de recuperação.",
   "recoverbullStepWalletRecoveredDescription": "Sua carteira é restaurada a partir da sua frase de recuperação.",
   "recoverbullStepBackupVerifiedDescription": "Verificamos se esta frase de recuperação corresponde à sua carteira. Nada é importado.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Backup de dados",
+  "recoverbullDriveBackupSwitch": "Também faça backup dos meus dados",
+  "recoverbullDriveBackupSwitchDetail": "Com Google Drive: etiquetas, nomes de carteiras e contas vão para o mesmo lugar. BULL mantém as 3 últimas cópias.",
+  "recoverbullDriveBackupElsewhere": "Backup de dados já salva em outro lugar",
+  "recoverbullDriveBackupMove": "Ative esta opção para mover seu backup de dados para este Google Drive.",
+  "recoverbullDriveBackupPending": "Salvando o primeiro backup de dados…",
+  "recoverbullDriveBackupOn": "O backup de dados está ativado",
+  "recoverbullDriveBackupVerified": "Primeira cópia salva no Google Drive. BULL mantém as 3 últimas cópias.",
+  "recoverbullDriveBackupRetry": "O backup de dados tentará novamente",
+  "recoverbullDriveBackupRetryDetail": "A primeira cópia ainda não foi salva. BULL tenta novamente na próxima vez que o aplicativo for aberto ou seus dados forem alterados. Seu cofre está seguro.",
+  "recoverbullDriveBackupNotOn": "O backup de dados não está ativado para esta conta",
+  "recoverbullDriveBackupUnknown": "Status do backup de dados desconhecido",
+  "recoverbullDriveBackupTurnOn": "Ligar"
 }

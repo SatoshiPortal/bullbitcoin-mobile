@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/domain/entities/drive_file_metadata.dart';
@@ -186,7 +188,8 @@ final class _Drive extends Fake implements GoogleDriveRepository {
   final answer =
       Completer<Result<List<DriveFileMetadata>, RecoverBullFailure>>();
   @override
-  Future<Result<Null, RecoverBullFailure>> connect() async => const Ok(null);
+  Future<Result<StorageAccount, RecoverBullFailure>> connect() async =>
+      const Ok(StorageAccount(id: 'drive'));
   @override
   Future<Result<List<DriveFileMetadata>, RecoverBullFailure>>
   fetchAllMetadata() {

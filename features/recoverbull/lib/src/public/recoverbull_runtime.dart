@@ -1,3 +1,4 @@
+import 'package:backup_metadata/backup_metadata.dart' show BackupMetadata;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_tor/tor.dart';
 
@@ -25,6 +26,7 @@ import '../domain/recoverbull_route_port.dart';
 import '../domain/recoverbull_wallet_port.dart';
 import '../domain/wallet_backup_usage.dart';
 import '../domain/usecases/acknowledge_backup_alerts_usecase.dart';
+import '../domain/usecases/back_up_drive_vault_data_usecase.dart';
 import '../domain/usecases/check_backup_monitoring_usecase.dart';
 import '../domain/usecases/check_backup_server_usecase.dart';
 import '../domain/usecases/complete_vault_usecase.dart';
@@ -67,6 +69,7 @@ final class RecoverBullRuntime {
   final AttemptMonitoringRepositoryImpl? _monitoring;
   final RecoverBullFailure unavailable;
   final StartBackupMonitoringUsecase? coldStart;
+  final BackUpDriveVaultDataUsecase? _dataBackup;
 
   RecoverBullRuntime._(
     this._storage,
@@ -81,6 +84,7 @@ final class RecoverBullRuntime {
     this._monitoring,
     this.unavailable,
     this.coldStart,
+    this._dataBackup,
   );
 
   Future<Result<SecretBackupProjection, RecoverBullFailure>> backupProjection(
@@ -103,6 +107,7 @@ final class RecoverBullRuntime {
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
     required RecoverBullWalletBackups backups,
+    BackupMetadata? dataBackup,
   }) => openWithStorage(
     storage: RecoverBullStorage.borrowing(backups),
     secrets: secrets,
@@ -112,6 +117,7 @@ final class RecoverBullRuntime {
     routes: routes,
     clients: clients,
     permission: permission,
+    dataBackup: dataBackup,
   );
 
   static Future<RecoverBullRuntime> openWithStorage({
@@ -123,6 +129,7 @@ final class RecoverBullRuntime {
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
     required RecoverBullPermissionPort permission,
+    BackupMetadata? dataBackup,
   }) async {
     final vaults = SecretsVaultRepository(secrets, inventory);
     final drive = GoogleDriveRepositoryImpl(
@@ -178,6 +185,9 @@ final class RecoverBullRuntime {
       monitoring,
       unavailable,
       coldStart,
+      dataBackup == null
+          ? null
+          : BackUpDriveVaultDataUsecase.using(drive.connect, dataBackup),
     );
   }
 
@@ -266,6 +276,7 @@ final class RecoverBullRuntime {
         operations.complete,
         unavailable: unavailable,
         vault: vault,
+        driveDataBackup: _dataBackup,
         tor: _routes.watch(),
         snowflakeAvailable: () => _routes.snowflakeAvailable,
       ),

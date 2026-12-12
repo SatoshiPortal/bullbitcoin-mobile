@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "Kasa anahtarı kasanızın şifresini çözer: kurtarma ifadenizi.",
   "recoverbullStepWalletRecoveredDescription": "Cüzdanınız kurtarma ifadenizden geri yüklenir.",
   "recoverbullStepBackupVerifiedDescription": "Bu kurtarma ifadesinin cüzdanınıza ait olduğu kontrol ediliyor. Hiçbir şey içe aktarılmaz.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Veri yedekleme",
+  "recoverbullDriveBackupSwitch": "Ayrıca verilerimi yedekle",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive ile: etiketler, cüzdan adları ve hesaplar aynı yere gider. BULL en son 3 kopyayı saklar.",
+  "recoverbullDriveBackupElsewhere": "Veri yedekleme zaten başka bir yere kaydediliyor",
+  "recoverbullDriveBackupMove": "Veri yedeklemenizi bu Google Drive'e taşımak için bunu açın.",
+  "recoverbullDriveBackupPending": "İlk veri yedeklemesi kaydediliyor…",
+  "recoverbullDriveBackupOn": "Veri yedekleme açık",
+  "recoverbullDriveBackupVerified": "İlk kopya Google Drive'e kaydedildi. BULL en son 3 kopyayı saklar.",
+  "recoverbullDriveBackupRetry": "Veri yedekleme yeniden denenecek",
+  "recoverbullDriveBackupRetryDetail": "İlk kopya henüz kaydedilmedi. BULL, uygulamanın bir sonraki açılışında veya verileriniz değiştiğinde tekrar dener. Kasanız güvende.",
+  "recoverbullDriveBackupNotOn": "Bu hesap için veri yedekleme açık değil",
+  "recoverbullDriveBackupUnknown": "Veri yedekleme durumu bilinmiyor",
+  "recoverbullDriveBackupTurnOn": "Aç"
 }

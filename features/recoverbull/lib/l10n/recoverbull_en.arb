@@ -1063,5 +1063,31 @@
   "recoverbullTitle": "RecoverBull",
   "@recoverbullTitle": {
     "description": "Title of the RecoverBull connection and vault animation pages; brand name, not translated"
-  }
+  },
+  "recoverbullDriveBackupSection": "Data backup",
+  "@recoverbullDriveBackupSection": {},
+  "recoverbullDriveBackupSwitch": "Also back up my data",
+  "@recoverbullDriveBackupSwitch": {},
+  "recoverbullDriveBackupSwitchDetail": "With Google Drive: labels, wallet names and accounts go to the same place. BULL keeps the 3 latest copies.",
+  "@recoverbullDriveBackupSwitchDetail": {},
+  "recoverbullDriveBackupElsewhere": "Data backup already saves elsewhere",
+  "@recoverbullDriveBackupElsewhere": {},
+  "recoverbullDriveBackupMove": "Turn this on to move your data backup to this Google Drive.",
+  "@recoverbullDriveBackupMove": {},
+  "recoverbullDriveBackupPending": "Saving the first data backup…",
+  "@recoverbullDriveBackupPending": {},
+  "recoverbullDriveBackupOn": "Data backup is on",
+  "@recoverbullDriveBackupOn": {},
+  "recoverbullDriveBackupVerified": "First copy saved in Google Drive. BULL keeps the 3 latest copies.",
+  "@recoverbullDriveBackupVerified": {},
+  "recoverbullDriveBackupRetry": "Data backup will retry",
+  "@recoverbullDriveBackupRetry": {},
+  "recoverbullDriveBackupRetryDetail": "The first copy is not saved yet. BULL tries again next time the app opens or your data changes. Your vault is safe.",
+  "@recoverbullDriveBackupRetryDetail": {},
+  "recoverbullDriveBackupNotOn": "Data backup is not on for this account",
+  "@recoverbullDriveBackupNotOn": {},
+  "recoverbullDriveBackupUnknown": "Data backup status unknown",
+  "@recoverbullDriveBackupUnknown": {},
+  "recoverbullDriveBackupTurnOn": "Turn on",
+  "@recoverbullDriveBackupTurnOn": {}
 }

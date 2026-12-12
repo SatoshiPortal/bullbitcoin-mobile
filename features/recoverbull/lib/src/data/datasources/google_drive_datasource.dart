@@ -18,13 +18,14 @@ class GoogleDriveAppDatasource {
   GoogleDriveAppDatasource({BackupStorage? storage})
     : _storage = storage ?? GoogleDriveBackupStorage();
 
-  Future<void> connect() async {
-    await _connect(interactive: true);
-  }
+  Future<StorageAccount> connect() async =>
+      await _connect(interactive: true) ??
+      (throw const _DriveOperationException());
 
-  Future<String?> connectSilently() => _connect(interactive: false);
+  Future<String?> connectSilently() async =>
+      (await _connect(interactive: false))?.id;
 
-  Future<String?> _connect({required bool interactive}) async {
+  Future<StorageAccount?> _connect({required bool interactive}) async {
     _checkNotDisposed();
     final generation = ++_requestGeneration;
     final result = await _storage.authorize(interactive: interactive);
@@ -37,7 +38,7 @@ class GoogleDriveAppDatasource {
     switch (result) {
       case Ok(:final value):
         _replaceSession(value);
-        return value.account.id;
+        return value.account;
       case Err():
         // A failed discovery probe leaves the foreground capability available
         // for the same account. Storage itself fences any account change.
@@ -99,17 +100,27 @@ class GoogleDriveAppDatasource {
     _value(await _connectedSession.delete(_objectReference(fileId)));
   }
 
-  Future<void> store(String content) async {
+  Future<StorageAccount> store(
+    String content, {
+    StorageAccount? expectedAccount,
+  }) async {
     final session = _connectedSession;
+    if (expectedAccount != null && session.account.id != expectedAccount.id) {
+      throw const _DriveOperationException();
+    }
     final vault = EncryptedVaultMapper.parse(content);
     final jsonVault = EncryptedVaultMapper.fromEntity(vault).toFile();
-    _value(
+    final stored = _value(
       await session.create(
         name: vault.filename,
         mimeType: _mimeType,
         bytes: utf8.encode(jsonVault),
       ),
     );
+    if (stored.durability != Durability.durable) {
+      throw const _DriveOperationException();
+    }
+    return session.account;
   }
 
   StorageSession get _connectedSession {

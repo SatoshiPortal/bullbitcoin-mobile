@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:bull_tor/tor.dart'
     show
         TorConnecting,
@@ -18,6 +20,7 @@ import '../domain/entities/vault_completion.dart';
 import '../domain/entities/vault_provider.dart';
 import '../domain/recoverbull_failure.dart';
 import '../domain/usecases/complete_vault_usecase.dart';
+import '../domain/usecases/back_up_drive_vault_data_usecase.dart';
 import '../domain/usecases/manage_backup_settings_usecase.dart';
 import '../domain/usecases/pick_vault_usecase.dart';
 import '../domain/usecases/list_drive_vaults_usecase.dart';
@@ -44,6 +47,9 @@ final class VaultFlowState {
   final List<DriveFileMetadata>? files;
   final VaultCompletion? completion;
   final RecoverBullFailure? failure;
+  final DriveVaultDataOffer? driveOffer;
+  final bool backUpDriveData;
+  final DriveVaultDataBackup? driveBackup;
 
   const VaultFlowState({
     this.busy = false,
@@ -57,6 +63,9 @@ final class VaultFlowState {
     this.files,
     this.completion,
     this.failure,
+    this.driveOffer,
+    this.backUpDriveData = false,
+    this.driveBackup,
   });
 }
 
@@ -74,6 +83,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   _files;
   final ManageVaultSessionUsecase? _session;
   final CompleteVaultUsecase _complete;
+  final BackUpDriveVaultDataUsecase? _driveDataBackup;
   final RecoverBullFailure unavailable;
   StreamSubscription<TorConnectionState>? _torSubscription;
   final bool Function() _snowflakeAvailable;
@@ -93,6 +103,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     EncryptedVault? vault,
     Stream<TorConnectionState>? tor,
     bool Function()? snowflakeAvailable,
+    this._driveDataBackup,
   }) : _snowflakeAvailable = snowflakeAvailable ?? (() => false),
        super(VaultFlowState(vault: vault)) {
     _torSubscription = tor?.listen((value) {
@@ -118,6 +129,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     bool? hasPendingProviderSave,
     RecoverBullFailure? Function()? failure,
     DateTime? Function()? keyServerDeadline,
+    DriveVaultDataOffer? Function()? driveOffer,
+    bool? backUpDriveData,
+    DriveVaultDataBackup? driveBackup,
   }) => VaultFlowState(
     busy: state.busy,
     keyServer: keyServer ?? state.keyServer,
@@ -133,6 +147,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     files: state.files,
     completion: state.completion,
     failure: failure == null ? state.failure : failure(),
+    driveOffer: driveOffer == null ? state.driveOffer : driveOffer(),
+    backUpDriveData: backUpDriveData ?? state.backUpDriveData,
+    driveBackup: driveBackup ?? state.driveBackup,
   );
 
   void _publish({
@@ -157,6 +174,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         files: files,
         completion: completion,
         failure: failure,
+        driveOffer: state.driveOffer,
+        backUpDriveData: state.backUpDriveData,
+        driveBackup: state.driveBackup,
       ),
     );
   }
@@ -294,31 +314,94 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     _publish(files: state.files);
   }
 
+  bool get offersDriveData => _driveDataBackup != null;
+
+  Future<bool> prepareDriveSave() async {
+    final data = _driveDataBackup;
+    if (data == null || state.busy || _closing || isClosed) return false;
+    final offer = await _run(data.prepare);
+    if (offer == null || _closing || isClosed) return false;
+    emit(
+      _copy(
+        driveOffer: () => offer,
+        backUpDriveData: switch (offer.choice?.state) {
+          DriveBackupState.off || DriveBackupState.sameAccount => true,
+          _ => false,
+        },
+      ),
+    );
+    return true;
+  }
+
+  void setBackUpDriveData(bool enabled) {
+    if (_closing ||
+        isClosed ||
+        state.busy ||
+        state.driveOffer?.choice == null) {
+      return;
+    }
+    emit(_copy(backUpDriveData: enabled));
+  }
+
   Future<void> create(
     VaultProvider provider,
     String password, {
     bool passphraseWarningAccepted = false,
   }) async {
+    final offer = provider == VaultProvider.googleDrive
+        ? state.driveOffer
+        : null;
+    final choice = state.backUpDriveData ? offer?.choice : null;
     final value = await _run(
       () =>
           _session?.create(
             provider: provider,
             password: password,
             passphraseWarningAccepted: passphraseWarningAccepted,
+            preparedDriveAccount: offer?.account,
           ) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
-    if (value != null) _publish(vault: value.vault, completion: value);
+    if (value != null) _created(value, choice);
   }
 
   /// Without [provider], the vault goes where the user first chose.
   Future<void> retryProviderSave([VaultProvider? provider]) async {
+    final choice = state.backUpDriveData ? state.driveOffer?.choice : null;
     final value = await _run(
       () =>
           _session?.retryProviderSave(provider) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
-    if (value != null) _publish(vault: value.vault, completion: value);
+    if (value != null) _created(value, choice);
+  }
+
+  void _created(VaultCompletion completion, DriveVaultDataChoice? choice) {
+    _publish(vault: completion.vault, completion: completion);
+    final account = completion.writtenDriveAccount;
+    final data = _driveDataBackup;
+    if (choice == null ||
+        account == null ||
+        data == null ||
+        _closing ||
+        isClosed) {
+      return;
+    }
+    emit(_copy(driveBackup: DriveVaultDataBackup.pending));
+    unawaited(_backUpData(completion, data, choice, account));
+  }
+
+  Future<void> _backUpData(
+    VaultCompletion completion,
+    BackUpDriveVaultDataUsecase data,
+    DriveVaultDataChoice choice,
+    StorageAccount account,
+  ) async {
+    final outcome = await data.execute(choice, account);
+    if (_closing || isClosed || !identical(state.completion, completion)) {
+      return;
+    }
+    emit(_copy(driveBackup: outcome));
   }
 
   /// Retries creating the wallets of a recovery whose import committed without them.

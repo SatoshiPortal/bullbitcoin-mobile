@@ -385,5 +385,18 @@
   "recoverbullStepVaultDecryptedDescription": "La clé de coffre-fort déchiffre votre coffre-fort : votre phrase de récupération.",
   "recoverbullStepWalletRecoveredDescription": "Votre portefeuille est restauré à partir de votre phrase de récupération.",
   "recoverbullStepBackupVerifiedDescription": "Vérification que cette phrase de récupération correspond à votre portefeuille. Rien n'est importé.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Sauvegarde des données",
+  "recoverbullDriveBackupSwitch": "Sauvegarde également mes données",
+  "recoverbullDriveBackupSwitchDetail": "Avec Google Drive : les étiquettes, les noms de portefeuille et les comptes vont au même endroit. BULL conserve les 3 dernières copies.",
+  "recoverbullDriveBackupElsewhere": "La sauvegarde des données est déjà enregistrée ailleurs",
+  "recoverbullDriveBackupMove": "Activez cette option pour déplacer votre sauvegarde de données vers ce Google Drive.",
+  "recoverbullDriveBackupPending": "Sauvegarde de la première sauvegarde de données…",
+  "recoverbullDriveBackupOn": "La sauvegarde des données est activée",
+  "recoverbullDriveBackupVerified": "Première copie enregistrée dans Google Drive. BULL conserve les 3 dernières copies.",
+  "recoverbullDriveBackupRetry": "La sauvegarde des données va réessayer",
+  "recoverbullDriveBackupRetryDetail": "La première copie n'est pas encore enregistrée. BULL réessaiera la prochaine fois que l'application s'ouvrira ou que vos données seront modifiées. Votre coffre-fort est en sécurité.",
+  "recoverbullDriveBackupNotOn": "La sauvegarde des données n'est pas activée pour ce compte",
+  "recoverbullDriveBackupUnknown": "État de sauvegarde des données inconnu",
+  "recoverbullDriveBackupTurnOn": "Allumer"
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,7 @@ import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
 import '../widgets/vault_animation.dart';
 import 'vault_completed_pages.dart';
+import 'vault_data_backup_notice.dart';
 import 'vault_selected_view.dart';
 
 /// The password a new vault is sealed with, held only until it is sealed.
@@ -65,6 +67,7 @@ class _VaultProviderSelectionViewState
   /// Set while this page creates the vault, so a key-server probe started
   /// elsewhere is not shown as vault creation.
   bool _creating = false;
+  bool _connectingDrive = false;
 
   /// Set while the creation animation covers the page, until it has led on.
   bool _animating = false;
@@ -90,7 +93,12 @@ class _VaultProviderSelectionViewState
           return;
         }
         final password = widget.password;
-        if (_creating || password == null || password.value == null) return;
+        if (_creating ||
+            _connectingDrive ||
+            password == null ||
+            password.value == null) {
+          return;
+        }
         password.forget();
         if (mounted && ModalRoute.of(context)?.isCurrent == true) {
           Navigator.of(context).pop();
@@ -116,15 +124,25 @@ class _VaultProviderSelectionViewState
     final flow = RecoverBullFlowScope.of(context).flow;
     if (flow == RecoverBullFlow.secureVault) {
       setState(() => _provider = provider);
-      final password = widget.password?.value;
-      if (password == null) return;
-      await _animateCreation(
-        () => cubit.create(
-          provider,
-          password,
-          passphraseWarningAccepted: widget.passphraseWarningAccepted,
-        ),
-      );
+      if (provider == VaultProvider.googleDrive && cubit.offersDriveData) {
+        _connectingDrive = true;
+        try {
+          if (!await cubit.prepareDriveSave() && mounted) {
+            if (cubit.state.failure case final failure?) {
+              BullSnackBar.show(
+                context,
+                message: failure.toTranslated(context),
+              );
+              cubit.clearFailure();
+            }
+            setState(() => _provider = null);
+          }
+        } finally {
+          _connectingDrive = false;
+        }
+      } else {
+        await _save(provider);
+      }
       return;
     }
     final attempt = ++_attempt;
@@ -190,6 +208,19 @@ class _VaultProviderSelectionViewState
     }
   }
 
+  Future<void> _save(VaultProvider provider) async {
+    final password = widget.password?.value;
+    if (password == null) return;
+    final cubit = context.read<VaultFlowCubit>();
+    await _animateCreation(
+      () => cubit.create(
+        provider,
+        password,
+        passphraseWarningAccepted: widget.passphraseWarningAccepted,
+      ),
+    );
+  }
+
   void _acceptOpening(
     int attempt,
     Result<EncryptedVault, RecoverBullFailure> result,
@@ -243,6 +274,7 @@ class _VaultProviderSelectionViewState
         );
         _actions = [
           ...vaultCompletionNotices(context, completion),
+          const VaultDataBackupNotice(),
           const Gap(16),
           BullButton.secondary(
             label: loc.recoverbullTestRecovery,
@@ -307,68 +339,120 @@ class _VaultProviderSelectionViewState
         builder: (context, state) {
           return ScreenAwakeScope(
             enabled: flow == RecoverBullFlow.secureVault && _creating,
-            child: Column(
-              children: [
-                BullFadingLinearProgress(
-                  trigger: state.busy,
-                  backgroundColor: context.bull.surface,
-                  foregroundColor: context.bull.primary,
-                  height: 2,
-                ),
-                if (state.hasPendingProviderSave)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        BullText(
-                          context.loc.recoverbullPendingProviderSave,
-                          style: context.bullType.body,
-                          maxLines: 5,
-                        ),
-                        const Gap(16),
-                        BullButton.secondary(
-                          label: context.loc.recoverbullRetryProviderSave,
-                          onPressed: (state.busy)
-                              ? null
-                              : () => _animateCreation(
-                                  () => context
-                                      .read<VaultFlowCubit>()
-                                      .retryProviderSave(_provider),
-                                  resume: true,
-                                ),
-                        ),
-                      ],
-                    ),
-                  )
-                else ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: IgnorePointer(
-                      ignoring: state.busy,
-                      child: VaultProviderSelector(onProviderSelected: _select),
-                    ),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  BullFadingLinearProgress(
+                    trigger: state.busy,
+                    backgroundColor: context.bull.surface,
+                    foregroundColor: context.bull.primary,
+                    height: 2,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: GestureDetector(
-                        onTap: () => BullBottomSheet.show<void>(
-                          context: context,
-                          child: const HowToDecideVaultLocation(),
-                        ),
-                        child: BullText(
-                          context.loc.backupWalletHowToDecide,
-                          style: context.bullType.subtitle
-                              .copyWith(fontWeight: FontWeight.w700)
-                              .copyWith(color: context.bull.primary),
+                  if (state.hasPendingProviderSave)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          BullText(
+                            context.loc.recoverbullPendingProviderSave,
+                            style: context.bullType.body,
+                            maxLines: 5,
+                          ),
+                          const Gap(16),
+                          BullButton.secondary(
+                            label: context.loc.recoverbullRetryProviderSave,
+                            onPressed: (state.busy)
+                                ? null
+                                : () => _animateCreation(
+                                    () => context
+                                        .read<VaultFlowCubit>()
+                                        .retryProviderSave(_provider),
+                                    resume: true,
+                                  ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: IgnorePointer(
+                        ignoring: state.busy,
+                        child: VaultProviderSelector(
+                          onProviderSelected: _select,
                         ),
                       ),
                     ),
-                  ),
+                    if (flow == RecoverBullFlow.secureVault &&
+                        _provider == VaultProvider.googleDrive &&
+                        state.driveOffer != null &&
+                        !state.busy)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: BullSpacing.page,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            if (state.driveOffer?.choice
+                                case final choice?) ...[
+                              BullSectionHeader(
+                                title:
+                                    context.loc.recoverbullDriveBackupSection,
+                              ),
+                              BullListRow(
+                                title: context.loc.recoverbullDriveBackupSwitch,
+                                subtitle: context
+                                    .loc
+                                    .recoverbullDriveBackupSwitchDetail,
+                                trailing: BullSwitch(
+                                  value: state.backUpDriveData,
+                                  semanticLabel:
+                                      context.loc.recoverbullDriveBackupSwitch,
+                                  onChanged: context
+                                      .read<VaultFlowCubit>()
+                                      .setBackUpDriveData,
+                                ),
+                              ),
+                              if (choice.state == DriveBackupState.elsewhere)
+                                BullNotice(
+                                  title: context
+                                      .loc
+                                      .recoverbullDriveBackupElsewhere,
+                                  body: context.loc.recoverbullDriveBackupMove,
+                                  tone: BullNoticeTone.warning,
+                                ),
+                            ],
+                            BullButton.primary(
+                              label: context.loc.recoverbullContinue,
+                              onPressed: () => _save(VaultProvider.googleDrive),
+                            ),
+                            const Gap(BullSpacing.sm),
+                          ],
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: GestureDetector(
+                          onTap: () => BullBottomSheet.show<void>(
+                            context: context,
+                            child: const HowToDecideVaultLocation(),
+                          ),
+                          child: BullText(
+                            context.loc.backupWalletHowToDecide,
+                            style: context.bullType.subtitle
+                                .copyWith(fontWeight: FontWeight.w700)
+                                .copyWith(color: context.bull.primary),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           );
         },

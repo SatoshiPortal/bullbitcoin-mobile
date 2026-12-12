@@ -309,5 +309,18 @@
   "recoverbullStepVaultDecryptedDescription": "Der Tresor-Schlüssel entschlüsselt deinen Tresor: deine Wiederherstellungsphrase.",
   "recoverbullStepWalletRecoveredDescription": "Deine Wallet wird aus deiner Wiederherstellungsphrase wiederhergestellt.",
   "recoverbullStepBackupVerifiedDescription": "Es wird geprüft, ob diese Wiederherstellungsphrase zu deiner Wallet gehört. Es wird nichts importiert.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Datensicherung",
+  "recoverbullDriveBackupSwitch": "Auch meine Daten sichern",
+  "recoverbullDriveBackupSwitchDetail": "Mit Google Drive landen Labels, Wallet-Namen und Konten am selben Ort. BULL behält die 3 neuesten Kopien.",
+  "recoverbullDriveBackupElsewhere": "Deine Datensicherung nutzt bereits einen anderen Speicherort",
+  "recoverbullDriveBackupMove": "Schalte das ein, um deine Datensicherung hierher zu Google Drive zu verschieben.",
+  "recoverbullDriveBackupPending": "Erste Datensicherung wird gespeichert…",
+  "recoverbullDriveBackupOn": "Datensicherung ist aktiv",
+  "recoverbullDriveBackupVerified": "Die erste Kopie ist in Google Drive gespeichert. BULL behält die 3 neuesten Kopien.",
+  "recoverbullDriveBackupRetry": "Datensicherung wird erneut versucht",
+  "recoverbullDriveBackupRetryDetail": "Die erste Kopie ist noch nicht gespeichert. BULL versucht es erneut, wenn du die App das nächste Mal öffnest oder sich deine Daten ändern. Dein Tresor ist sicher.",
+  "recoverbullDriveBackupNotOn": "Die Datensicherung ist für dieses Konto nicht aktiv",
+  "recoverbullDriveBackupUnknown": "Status der Datensicherung unbekannt",
+  "recoverbullDriveBackupTurnOn": "Einschalten"
 }

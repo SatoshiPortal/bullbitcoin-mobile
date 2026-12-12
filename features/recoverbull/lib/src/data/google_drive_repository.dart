@@ -8,6 +8,7 @@ import '../domain/entities/encrypted_vault.dart';
 import '../domain/recoverbull_failure.dart';
 import '../domain/repositories/google_drive_repository.dart';
 
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 
@@ -24,12 +25,11 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
     : _dataSource = datasource;
 
   @override
-  Future<Result<Null, RecoverBullFailure>> connect() async {
+  Future<Result<StorageAccount, RecoverBullFailure>> connect() async {
     return _serialized(() async {
       _accountGeneration++;
       try {
-        await _dataSource.connect();
-        return const Ok(null);
+        return Ok(await _dataSource.connect());
       } on Exception {
         log.warning('recoverbull.drive.operation.failed');
         return const Err(RecoverBullUnexpectedFailure());
@@ -132,12 +132,16 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
   }
 
   @override
-  Future<Result<Null, RecoverBullFailure>> store(EncryptedVault vault) async {
+  Future<Result<StorageAccount, RecoverBullFailure>> store(
+    EncryptedVault vault, {
+    StorageAccount? expectedAccount,
+  }) async {
     final content = EncryptedVaultMapper.fromEntity(vault).toFile();
     return _serialized(() async {
       try {
-        await _dataSource.store(content);
-        return const Ok(null);
+        return Ok(
+          await _dataSource.store(content, expectedAccount: expectedAccount),
+        );
       } on Exception {
         log.warning('recoverbull.drive.operation.failed');
         return const Err(RecoverBullUnexpectedFailure());
