@@ -71,5 +71,6 @@
   "backupWarningLoseReasonKeystore": "Ձեր սարքը չեղարկի բանալիների պահոցը (keystore)՝ էկրանի կողպման/սարքի նույնականացման փոփոխման ժամանակ",
   "backupWarningLoseReasonLostPhone": "Կորցնեք ձեր հեռախոսը",
   "backupWarningNoRecovery": "Առանց պահուստային պատճենի ձեր դրամապանակը վերականգնելու որևէ միջոց չկա։",
-  "backupWarningTitle": "ՀԻՄԱ ՊԱՀՈՒՍՏԱՎՈՐԵՔ ՁԵՐ ԴՐԱՄԱՊԱՆԱԿԸ"
+  "backupWarningTitle": "ՀԻՄԱ ՊԱՀՈՒՍՏԱՎՈՐԵՔ ՁԵՐ ԴՐԱՄԱՊԱՆԱԿԸ",
+  "backupSettingsAutomaticBackup": "Տվյալների կրկնօրինակում"
 }

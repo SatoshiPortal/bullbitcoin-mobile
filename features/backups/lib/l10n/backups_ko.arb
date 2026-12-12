@@ -242,5 +242,6 @@
   "backupWarningLoseReasonKeystore": "잠금화면/기기 인증 방식을 변경하면 기기가 키스토어를 무효화합니다",
   "backupWarningLoseReasonLostPhone": "휴대폰을 분실한 경우",
   "backupWarningNoRecovery": "백업이 없으면 지갑을 복구할 방법이 없습니다.",
-  "backupWarningTitle": "지금 바로 지갑을 백업하세요"
+  "backupWarningTitle": "지금 바로 지갑을 백업하세요",
+  "backupSettingsAutomaticBackup": "데이터 백업"
 }

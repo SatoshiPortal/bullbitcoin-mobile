@@ -239,5 +239,6 @@
   "backupWarningLoseReasonKeystore": "Устройството анулира keystore при смяна на заключения екран или удостоверяването на устройството",
   "backupWarningLoseReasonLostPhone": "Загубите телефона си",
   "backupWarningNoRecovery": "Без резервно копие няма начин да възстановите портфейла си.",
-  "backupWarningTitle": "АРХИВИРАЙТЕ ПОРТФЕЙЛА СИ СЕГА"
+  "backupWarningTitle": "АРХИВИРАЙТЕ ПОРТФЕЙЛА СИ СЕГА",
+  "backupSettingsAutomaticBackup": "Архивиране на данни"
 }
