@@ -1,15 +1,4 @@
-import 'package:backup_storage/backup_storage.dart'
-    show BackupDestination, StorageAccount;
-import 'package:meta/meta.dart';
-import 'package:primitives/primitives.dart';
-import 'package:secrets/metadata_backup.dart' show BackupSession;
-
-import 'domain/backup_metadata_failure.dart';
-import 'domain/entities/drive_backup_creation.dart';
-import 'domain/entities/drive_backup_restore.dart';
-import 'domain/repositories/drive_backup_repository.dart';
-import 'domain/usecases/back_up_to_drive_usecase.dart';
-import 'domain/usecases/restore_from_drive_usecase.dart';
+part of 'backup_metadata_feature.dart';
 
 /// A snapshot for consent, not a reservation or a storage grant.
 final class DriveBackupOffer {
@@ -26,21 +15,13 @@ final class BackupMetadata {
   final RestoreFromDriveUsecase _restore;
   final Future<void> Function() _refreshSummary;
 
-  @internal
-  const BackupMetadata(this._drive, this._restore, this._refreshSummary);
+  const BackupMetadata._(this._drive, this._restore, this._refreshSummary);
 
   Future<Result<DriveBackupOffer, BackupMetadataFailure>> inspectDriveBackup(
     StorageAccount account,
-  ) async => (await _drive.inspect(account.id)).map((plan) {
-    final selection = plan.revision;
-    final state = switch (selection.destination) {
-      null => DriveBackupState.off,
-      BackupDestination.googleDrive when selection.account == plan.account =>
-        DriveBackupState.sameAccount,
-      _ => DriveBackupState.elsewhere,
-    };
-    return DriveBackupOffer._(state, plan, this);
-  });
+  ) async =>
+      (await _drive.inspect(account.id))
+          .map((plan) => DriveBackupOffer._(plan.state, plan, this));
 
   Future<Result<DriveBackupCreation, BackupMetadataFailure>> backUpToDrive(
     DriveBackupOffer offer, {
