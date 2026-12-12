@@ -15,8 +15,13 @@ import 'swap_view.dart';
 
 class InternalTransferView extends StatefulWidget {
   final InternalArkTransferCubit Function() createArkCubit;
+  final bool hasPresets;
 
-  const InternalTransferView({super.key, required this.createArkCubit});
+  const InternalTransferView({
+    super.key,
+    required this.createArkCubit,
+    this.hasPresets = false,
+  });
   @override
   State<InternalTransferView> createState() => _InternalTransferViewState();
 }
@@ -63,9 +68,13 @@ class _InternalTransferViewState extends State<InternalTransferView> {
       }
       return BlocBuilder<TransferBloc, TransferState>(
         builder: (context, state) {
-          if (state.isStarting) {
+          if (state.isStarting ||
+              (widget.hasPresets &&
+                  state.wallets.isEmpty &&
+                  state.startError == null)) {
             return const BullScaffold(body: Center(child: BullShimmerLine()));
           }
+          if (state.presetsApplied) return const SwapView();
           return InternalTransferForm(
             wallets: [
               for (final wallet in state.wallets)
@@ -78,6 +87,7 @@ class _InternalTransferViewState extends State<InternalTransferView> {
                   network: _network(wallet.network),
                   balance: wallet.balanceSat,
                   canSend: wallet.signsLocally,
+                  isDestination: wallet.isDestination,
                 ),
             ],
             ark: ark,

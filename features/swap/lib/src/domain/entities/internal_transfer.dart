@@ -13,6 +13,7 @@ final class TransferWallet {
   final BitcoinNetwork network;
   final BigInt? balance;
   final bool canSend;
+  final bool isDestination;
   const TransferWallet({
     required this.id,
     required this.label,
@@ -20,6 +21,7 @@ final class TransferWallet {
     required this.network,
     required this.balance,
     required this.canSend,
+    this.isDestination = false,
   });
 }
 
@@ -49,7 +51,9 @@ final class InternalTransfer {
   SwapFailure? get failure {
     if (from.id == to.id ||
         !from.canSend ||
+        from.isDestination ||
         from.network != to.network ||
+        (to.isDestination && from.kind != TransferWalletKind.bitcoin) ||
         (from.kind == TransferWalletKind.liquid &&
             to.kind == TransferWalletKind.liquid)) {
       return const SwapUnsupportedNetworkFailure();
@@ -59,6 +63,7 @@ final class InternalTransfer {
           from.network != ark.config.id.network ||
           from.kind == TransferWalletKind.liquid ||
           to.kind == TransferWalletKind.liquid ||
+          to.isDestination ||
           (isBoard && from.id != ark.boardSourceWalletId)) {
         return const SwapUnsupportedNetworkFailure();
       }

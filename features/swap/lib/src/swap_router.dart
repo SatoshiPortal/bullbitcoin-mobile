@@ -40,7 +40,18 @@ bool shouldNavigateOnTransferBroadcast(
   return (txId: state.txId, walletId: walletId);
 }
 
+typedef TransferPresets = ({String fromWalletId, String toWalletId, bool max});
+
 class SwapRouter {
+  static TransferStarted _started(Object? extra) => switch (extra) {
+    final TransferPresets p => TransferStarted(
+      fromWalletId: p.fromWalletId,
+      toWalletId: p.toWalletId,
+      max: p.max,
+    ),
+    _ => const TransferStarted(),
+  };
+
   static GoRoute route({
     required TransferBloc Function() createTransfer,
     required InternalArkTransferCubit Function() createArk,
@@ -48,7 +59,7 @@ class SwapRouter {
     name: TransferRoute.swap.name,
     path: TransferRoute.swap.path,
     builder: (context, state) => BlocProvider(
-      create: (_) => createTransfer()..add(const TransferStarted()),
+      create: (_) => createTransfer()..add(_started(state.extra)),
       child: BlocListener<TransferBloc, TransferState>(
         listenWhen: (previous, current) =>
             previous.signedPsbt.isEmpty &&
@@ -62,7 +73,10 @@ class SwapRouter {
             bloc.add(const TransferEvent.amountEditingResumed());
           }
         },
-        child: InternalTransferView(createArkCubit: createArk),
+        child: InternalTransferView(
+          createArkCubit: createArk,
+          hasPresets: state.extra is TransferPresets,
+        ),
       ),
     ),
     routes: [

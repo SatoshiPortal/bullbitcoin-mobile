@@ -8,6 +8,7 @@ import 'package:spend/fee_preview.dart';
 import 'package:spend/spend.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
+import '../domain/transfer_destination.dart';
 import '../domain/swap_amount_conversion.dart';
 import '../domain/usecases/get_swap_amount_quotes_usecase.dart';
 
@@ -85,6 +86,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     required this._watchSwapUsecase,
     required this._watchSettlement,
     ReadTransferPaymentAnimationsUsecase? readPaymentAnimationsUsecase,
+    this._destinations,
   }) : _readPaymentAnimationsUsecase = readPaymentAnimationsUsecase,
        super(
          TransferState(
@@ -212,6 +214,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   StreamSubscription<Result<Swap, SwapsFailure>>? _boltzSwapSubscription;
   final WatchTransferSettlementUsecase _watchSettlement;
   final ReadTransferPaymentAnimationsUsecase? _readPaymentAnimationsUsecase;
+  final List<TransferDestination> Function()? _destinations;
   StreamSubscription<WalletTransaction>? _receiveSubscription;
   String? _watchedReceiveTxId;
   int _transactionGeneration = 0;
@@ -292,7 +295,12 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             );
             return;
           }
-          wallets = value;
+          wallets = [
+            ...value,
+            for (final d in _destinations?.call() ?? const [])
+              if (d.network.env == settings.activeNetwork)
+                SwapWallet.destination(d, balanceSat: await d.balanceSat()),
+          ];
         // Reported the same way as every other start failure in this handler,
         // with the failure type only; `finally` still clears isStarting.
         case Err(:final failure):
@@ -344,6 +352,16 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
               .firstOrNull;
         }
       }
+      final pFrom = wallets
+          .where((w) => w.id == event.fromWalletId)
+          .firstOrNull;
+      final pTo = wallets.where((w) => w.id == event.toWalletId).firstOrNull;
+      final presetsApplied =
+          pFrom != null && pTo != null && _isAllowedPair(pFrom, pTo);
+      if (presetsApplied) {
+        fromWallet = pFrom;
+        toWallet = pTo;
+      }
       // Set the bitcoin network fees and liquid network fees already here,
       //  since they are needed for the rest of the initialization steps, like
       //  calculating the max amount.
@@ -353,6 +371,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           wallets: wallets,
           fromWallet: fromWallet,
           toWallet: toWallet,
+          presetsApplied: presetsApplied,
           bitcoinNetworkFees: fees.bitcoin,
           liquidNetworkFees: fees.liquid,
           fiatCurrencyCode: settings.currencyCode,
@@ -365,8 +384,11 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           : null;
 
       emit(state.copyWith(maxAmountSat: maxAmountSat));
+      if (presetsApplied && event.max) {
+        _onMaxSelected(const TransferMaxSelected(), emit);
+      }
       await _loadSwapRoute(emit);
-      await _resumePendingTransfer(emit);
+      if (!presetsApplied) await _resumePendingTransfer(emit);
     } catch (e) {
       emit(state.copyWith(startError: SwapUnexpectedFailure(e.toString())));
     } finally {
@@ -540,6 +562,16 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           return;
         }
       }
+    }
+    if (newToWallet.isDestination &&
+        (!newFromWallet.isBitcoin ||
+            newFromWallet.network != newToWallet.network)) {
+      if (!isFromWalletChanged || newToWallet != state.toWallet) return;
+      final fallback = state.wallets
+          .where((w) => !w.isDestination && _isAllowedPair(newFromWallet, w))
+          .firstOrNull;
+      if (fallback == null) return;
+      newToWallet = fallback;
     }
     final wasFromWalletChanged = newFromWallet != state.fromWallet;
     final wasToWalletChanged = newToWallet != state.toWallet;
@@ -809,15 +841,13 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           );
           return;
         }
-        final String receiveAddress;
-        final result = await _getReceiveAddressUsecase.receiveAddress(
-          walletId: toWallet.id,
-        );
+        final address = await _toReceiveAddress(toWallet);
         if (generation != _transactionGeneration) return;
-        switch (result) {
-          case Ok(:final value):
-            receiveAddress = value.address;
-          case Err():
+        final String receiveAddress;
+        switch (address) {
+          case final String value:
+            receiveAddress = value;
+          case null:
             emit(
               state.copyWith(
                 swapCreationException: SwapCreationException(
@@ -1049,6 +1079,9 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     if (externalRecipient != null) {
       destination = ToAddress(externalRecipient);
     } else if (destinationWallet != null) {
+      if (destinationWallet.isDestination) {
+        throw SwapCreationException('destination_wallet_unsupported');
+      }
       destination = ToWallet(destinationWallet.id);
     } else {
       throw SwapCreationException('destination_wallet_required');
@@ -1265,14 +1298,12 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         : OrderSwapNetwork.liquid;
     final String destinationAddress;
     if (destinationWallet != null) {
-      final result = await _getReceiveAddressUsecase.receiveAddress(
-        walletId: destinationWallet.id,
-      );
+      final address = await _toReceiveAddress(destinationWallet);
       if (generation != _transactionGeneration) return;
-      switch (result) {
-        case Ok(:final value):
-          destinationAddress = value.address;
-        case Err():
+      switch (address) {
+        case final String value:
+          destinationAddress = value;
+        case null:
           emit(state.copyWith(swapFailure: const SwapUnexpectedFailure()));
           return;
       }
@@ -2781,6 +2812,10 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         .firstOrNull;
     if (wallet == null) return;
     try {
+      if (wallet.destination case final destination?) {
+        await destination.synchronize();
+        return;
+      }
       if (await _synchronizeWallet(wallet.key) case Err()) {
         log.warning('Failed to sync wallet after transfer broadcast');
       }
@@ -2793,6 +2828,22 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     for (final walletId in walletIds) {
       await _syncWalletAfterBroadcast(walletId);
     }
+  }
+
+  bool _isAllowedPair(SwapWallet from, SwapWallet to) =>
+      from.signsLocally &&
+      from.id != to.id &&
+      !(from.isLiquid && to.isLiquid) &&
+      (!to.isDestination || (from.isBitcoin && from.network == to.network));
+
+  Future<String?> _toReceiveAddress(SwapWallet wallet) async {
+    if (wallet.destination case final d?) return d.nextReceiveAddress();
+    return switch (await _getReceiveAddressUsecase.receiveAddress(
+      walletId: wallet.id,
+    )) {
+      Ok(:final value) => value.address,
+      Err() => null,
+    };
   }
 
   SwapFailure _swapFailureFromException(Object exception) {

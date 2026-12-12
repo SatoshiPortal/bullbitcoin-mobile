@@ -2,7 +2,11 @@ part of 'transfer_bloc.dart';
 
 @freezed
 sealed class TransferEvent with _$TransferEvent {
-  const factory TransferEvent.started() = TransferStarted;
+  const factory TransferEvent.started({
+    String? fromWalletId,
+    String? toWalletId,
+    @Default(false) bool max,
+  }) = TransferStarted;
   const factory TransferEvent.walletsChanged({
     required SwapWallet fromWallet,
     required SwapWallet toWallet,

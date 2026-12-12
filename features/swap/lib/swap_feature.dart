@@ -1,4 +1,5 @@
 export 'src/swap_feature.dart' show SwapActivity, SwapFeature, SwapNavigation;
+export 'src/domain/transfer_destination.dart' show TransferDestination;
 export 'src/domain/swap_sync_port.dart' show SwapSyncPort;
 export 'src/presentation/swap_failure_l10n.dart';
 export 'src/public/home_ongoing_swaps.dart' show HomeSwapNotice;

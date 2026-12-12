@@ -12,7 +12,13 @@ class SwapToWalletDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wallets = context.select((TransferBloc bloc) => bloc.state.wallets);
+    final from = context.select((TransferBloc b) => b.state.fromWallet);
     final selected = context.select((TransferBloc bloc) => bloc.state.toWallet);
+    final visible = wallets.where(
+      (w) =>
+          !w.isDestination ||
+          (from?.isBitcoin == true && from?.network == w.network),
+    );
     return Column(
       crossAxisAlignment: .start,
       children: [
@@ -26,7 +32,7 @@ class SwapToWalletDropdown extends StatelessWidget {
         else
           BullDropdown<SwapWallet>(
             items: [
-              for (final wallet in wallets)
+              for (final wallet in visible)
                 BullPickerItem(
                   value: wallet,
                   label: wallet.swapWalletLabel(context),

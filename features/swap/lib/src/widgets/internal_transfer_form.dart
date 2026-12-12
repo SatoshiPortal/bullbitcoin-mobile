@@ -65,17 +65,25 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         if (_to == id) _to = previous;
       } else {
         _to = id;
-        if (_from == id) _from = previous;
+        if (_from == id) {
+          _from = _wallets.any((w) => w.id == previous && !w.isDestination)
+              ? previous
+              : null;
+        }
       }
     });
   }
 
-  Widget _picker(TransferWallet selected, bool from) => BullDropdown<String>(
+  Widget _picker(
+    TransferWallet selected,
+    List<TransferWallet> choices,
+    bool from,
+  ) => BullDropdown<String>(
     key: ValueKey(from ? 'transfer-from' : 'transfer-to'),
     value: selected.id,
     onChanged: widget.busy ? null : (id) => _pick(id, from: from),
     items: [
-      for (final wallet in _wallets)
+      for (final wallet in choices)
         BullPickerItem(
           value: wallet.id,
           label: wallet.label,
@@ -98,16 +106,25 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
   @override
   Widget build(BuildContext context) {
     final wallets = _wallets;
-    final defaultFrom = wallets
+    final sources = wallets.where((w) => !w.isDestination).toList();
+    final defaultFrom = sources
         .where((w) => w.id == widget.ark.boardSourceWalletId)
         .firstOrNull;
     final from =
-        wallets.where((w) => w.id == _from).firstOrNull ??
+        sources.where((w) => w.id == _from).firstOrNull ??
         defaultFrom ??
-        wallets
+        sources
             .where((w) => w.canSend && w.kind != TransferWalletKind.ark)
             .firstOrNull;
-    final to = wallets.where((w) => w.id == _to).firstOrNull ?? wallets.last;
+    final targets = wallets
+        .where(
+          (w) =>
+              !w.isDestination ||
+              (from?.kind == TransferWalletKind.bitcoin &&
+                  from?.network == w.network),
+        )
+        .toList();
+    final to = targets.where((w) => w.id == _to).firstOrNull ?? targets.last;
     _from = from?.id;
     _to = to.id;
     final transfer = from == null
@@ -130,13 +147,14 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
       transferModeLabel: copy.swapInternalTransferTitle,
       onExternal: widget.busy ? null : (_) => widget.onExternal(),
       fromLabel: copy.swapFromLabel,
-      from: from == null ? null : _picker(from, true),
+      from: from == null ? null : _picker(from, sources, true),
       direction: Semantics(
         label: copy.swapTransferDirection,
         button: true,
-        enabled: !widget.busy && from != null && to.canSend,
+        enabled:
+            !widget.busy && from != null && to.canSend && !to.isDestination,
         child: GestureDetector(
-          onTap: widget.busy || from == null || !to.canSend
+          onTap: widget.busy || from == null || !to.canSend || to.isDestination
               ? null
               : () {
                   widget.onEdit?.call();
@@ -153,7 +171,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         ),
       ),
       toLabel: copy.swapToLabel,
-      to: _picker(to, false),
+      to: _picker(to, targets, false),
       amountLabel: copy.swapAmountLabel,
       amount: BullInputText(
         uiKey: const ValueKey('transfer-amount'),

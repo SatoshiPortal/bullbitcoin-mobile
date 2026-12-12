@@ -31,6 +31,7 @@ import 'autoswap/domain/usecases/save_autoswap_settings_usecase.dart';
 import 'autoswap/presentation/autoswap_settings_cubit.dart';
 import 'autoswap/autoswap_settings_view.dart';
 import 'domain/swap_sync_port.dart';
+import 'domain/transfer_destination.dart';
 import 'domain/usecases/apply_completed_order_swap_labels_usecase.dart';
 import 'domain/usecases/check_swap_spend_admission_usecase.dart';
 import 'domain/usecases/create_receive_order_swap_usecase.dart';
@@ -120,6 +121,7 @@ abstract interface class SwapFeature implements SwapActivity {
     required Transactions transactions,
     required SwapSyncPort Function() scheduler,
     required ArkTransferFacade? Function() ark,
+    List<TransferDestination> Function()? destinations,
   }) {
     final wallets = LoadSwapWalletsUsecase(inventory, sync, signerDevices);
     final limits = GetSwapLimitsAndFeesUsecase(swaps.boltz);
@@ -203,6 +205,7 @@ abstract interface class SwapFeature implements SwapActivity {
           readPaymentAnimationsUsecase: ReadTransferPaymentAnimationsUsecase(
             preferences,
           ),
+          destinations: destinations,
         ),
         createArk: () => InternalArkTransferCubit(
           loadArk,
@@ -372,6 +375,16 @@ abstract final class SwapNavigation {
 
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(TransferRoute.swap.name);
+
+  static Future<void> openTransfer(
+    BuildContext context, {
+    required String fromWalletId,
+    required String toWalletId,
+    bool max = false,
+  }) => context.pushNamed<void>(
+    TransferRoute.swap.name,
+    extra: (fromWalletId: fromWalletId, toWalletId: toWalletId, max: max),
+  );
 
   static Future<void> openAutoswapSettings(BuildContext context) =>
       context.pushNamed<void>(_autoswapRoute);

@@ -18,6 +18,7 @@ import 'package:secrets/testing.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:primitives/primitives.dart'
     show Network, BitcoinNetwork, LiquidNetwork, NetworkEnv, Result;
+import 'package:swap_feature/swap_feature.dart' show TransferDestination;
 import 'package:swap_feature/testing.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
@@ -173,6 +174,25 @@ class _DelayedAnimations implements PaymentAnimationPreferencesReader {
       _read.future;
 }
 
+class _FakeTransferDestination implements TransferDestination {
+  @override
+  final String id, label = 'Post-Apocalypse';
+  @override
+  final BitcoinNetwork network;
+  String? nextAddress = 'tb1pdest';
+  int nextCalls = 0, syncCalls = 0;
+
+  _FakeTransferDestination([this.id = 'pa:testnet', this.network = .testnet]);
+
+  @override
+  Future<BigInt?> balanceSat() async => BigInt.from(500);
+  @override
+  Future<String?> nextReceiveAddress() async =>
+      (++nextCalls > 0) ? nextAddress : null;
+  @override
+  Future<void> synchronize() async => syncCalls++;
+}
+
 void main() {
   late _MockOrders orders;
   final synchronizedWallets = <native.WalletKey>[];
@@ -241,6 +261,7 @@ void main() {
     BroadcastBitcoinTransactionUsecase? bitcoinBroadcast,
     GetSwapAmountQuotesUsecase? amountQuotes,
     ReadTransferPaymentAnimationsUsecase? readPaymentAnimations,
+    List<TransferDestination> Function()? destinations,
   }) {
     late final TransferBloc flow;
     flow = TransferBloc(
@@ -285,6 +306,7 @@ void main() {
       dropPendingSwapLockupUsecase: dropPendingLockup,
       watchSwapUsecase: watchSwap,
       readPaymentAnimationsUsecase: readPaymentAnimations,
+      destinations: destinations,
     );
     return flow;
   }
@@ -3700,6 +3722,163 @@ void main() {
       },
     );
   }
+
+  group('destination wallets', () {
+    void stubStart(List<SwapWallet> wallets) {
+      when(getSettings.fetch).thenAnswer(
+        (_) async => const Ok(
+          SettingsEntity(
+            environment: .testnet,
+            bitcoinUnit: .sats,
+            currencyCode: 'USD',
+          ),
+        ),
+      );
+      when(orders.getPendingOrders).thenAnswer((_) async => const Ok([]));
+      when(() => getWallets.execute(any()))
+          .thenAnswer((_) async => Ok(wallets));
+      when(() => getNetworkFees.estimate(any()))
+          .thenAnswer((_) async => Ok(_feeOptions()));
+      when(() => getExchangeRate.execute(currencyCode: 'USD'))
+          .thenAnswer((_) async => const Ok(1.0));
+    }
+
+    void stubPrepareMax(String id) {
+      when(
+        () => prepareBitcoin.execute(
+          walletId: id,
+          recipients: any(named: 'recipients'),
+          networkFee: any(named: 'networkFee'),
+          selectedInputs: any(named: 'selectedInputs'),
+          replaceByFee: true,
+        ),
+      ).thenAnswer(
+        (_) async => Ok((
+          unsignedPsbt: 'u',
+          txSize: 100,
+          isToSelf: true,
+          recipientAmountsSat: [Sats.fromInt(9800)],
+        )),
+      );
+    }
+
+    test('no destinations matches inventory; active-network destination is To-only', () async {
+      final liq = _liquidWallet(id: 'liquid-1', isDefault: true),
+          btc = _wallet(balanceSat: BigInt.from(10000)),
+          btcMain = btc.copyWith(network: BitcoinNetwork.mainnet);
+      final dest = _FakeTransferDestination(),
+          destMain = _FakeTransferDestination('pa:main', .mainnet);
+      stubStart([liq, btc, btcMain]);
+      bloc.add(const TransferEvent.started());
+      await bloc.stream.firstWhere((s) => !s.isStarting);
+      expect(bloc.state.wallets, [liq, btc, btcMain]);
+
+      final flow = buildBloc(destinations: () => [dest, destMain]);
+      addTearDown(flow.close);
+      flow.add(const TransferEvent.started());
+      await flow.stream.firstWhere((s) => !s.isStarting);
+      final destW = SwapWallet.destination(dest, balanceSat: BigInt.from(500));
+      expect(flow.state.wallets, [liq, btc, btcMain, destW]);
+      expect(destW.signsLocally, isFalse);
+      flow
+        ..add(TransferWalletsChanged(fromWallet: liq, toWallet: destW))
+        ..add(TransferWalletsChanged(fromWallet: destW, toWallet: liq))
+        ..add(TransferWalletsChanged(fromWallet: btcMain, toWallet: destW));
+      await pumpEventQueue();
+      expect((flow.state.fromWallet, flow.state.toWallet), (liq, btc));
+
+      flow.add(TransferWalletsChanged(fromWallet: btc, toWallet: destW));
+      await pumpEventQueue();
+      expect((flow.state.fromWallet, flow.state.toWallet), (btc, destW));
+    });
+
+    test('MAX same-chain transfer uses nextReceiveAddress, skips AddressView, and syncs destination', () async {
+      final btc = _wallet(balanceSat: BigInt.from(10000)),
+          dest = _FakeTransferDestination();
+      stubPrepareMax(btc.id);
+      when(() => signBitcoin.execute(walletId: btc.id, psbt: 'u'))
+          .thenAnswer((_) async => (signedPsbt: 'signed', txSize: 100));
+      when(
+        () => broadcastBitcoin.execute(
+          'signed',
+          network: BitcoinNetwork.testnet,
+          isPsbt: true,
+          walletId: btc.id,
+        ),
+      ).thenAnswer((_) async => 'txid-1');
+      bloc.emit(
+        TransferState(
+          fromWallet: btc,
+          toWallet: SwapWallet.destination(dest),
+          bitcoinUnit: .sats,
+          bitcoinNetworkFees: _feeOptions(),
+          maxAmountSat: 9800,
+          maxSelected: true,
+          amount: '9800',
+        ),
+      );
+      dest.nextAddress = null;
+      bloc.add(const TransferSwapCreated('9800'));
+      await pumpEventQueue();
+      expect(
+        bloc.state.swapCreationException?.message,
+        'receive_address_lookup_failed',
+      );
+
+      dest.nextAddress = 'tb1pdest';
+      bloc
+        ..add(const TransferAmountEditingResumed())
+        ..add(const TransferSwapCreated('9800'));
+      await bloc.stream.firstWhere((s) => s.signedPsbt == 'signed');
+      verify(
+        () => prepareBitcoin.execute(
+          walletId: btc.id,
+          recipients: any(named: 'recipients', that: _paysTo('tb1pdest')),
+          networkFee: any(named: 'networkFee'),
+          selectedInputs: any(named: 'selectedInputs'),
+          replaceByFee: true,
+        ),
+      ).called(1);
+      expect(dest.nextCalls, 2);
+      verifyNever(() => getReceiveAddress.receiveAddress(walletId: dest.id));
+
+      bloc.add(const TransferConfirmed());
+      await bloc.stream.firstWhere((s) => s.txId == 'txid-1');
+      await pumpEventQueue();
+      expect(dest.syncCalls, 1);
+      expect(synchronizedWallets, [btc.key]);
+    });
+
+    test('preset start selects From, To, and MAX, and keeps defaults on missing or forbidden pair', () async {
+      final liq = _liquidWallet(id: 'liquid-1', isDefault: true);
+      final btc = _wallet(balanceSat: BigInt.from(10000));
+      final dest = _FakeTransferDestination();
+      stubStart([liq, btc]);
+      stubPrepareMax(btc.id);
+
+      Future<TransferState> runPreset(String f, String t) async {
+        final fb = buildBloc(destinations: () => [dest]);
+        addTearDown(fb.close);
+        fb.add(TransferStarted(fromWalletId: f, toWalletId: t, max: true));
+        return fb.stream.firstWhere((s) => !s.isStarting);
+      }
+
+      final ok = await runPreset(btc.id, dest.id);
+      expect((ok.fromWallet, ok.toWallet?.id), (btc, dest.id));
+      expect(ok.maxSelected, isTrue);
+      expect((ok.amount, ok.presetsApplied), ('9800', true));
+
+      for (final p in [
+        ('missing', dest.id),
+        (liq.id, dest.id),
+        (dest.id, btc.id),
+      ]) {
+        final s = await runPreset(p.$1, p.$2);
+        expect((s.fromWallet, s.toWallet), (liq, btc));
+        expect((s.maxSelected, s.presetsApplied), (false, false));
+      }
+    });
+  });
 }
 
 OrderSwapRecord _prepared({
@@ -4106,6 +4285,10 @@ extension on SwapWallet {
   SwapWallet copyWith({Network? network, BigInt? balanceSat, String? origin}) {
     final target = network ?? this.network;
     final baseId = origin ?? id.replaceFirst(RegExp(r':regtest$'), '');
+    final registration = this.registration;
+    if (registration == null) {
+      throw StateError('copyWith needs a wallet-backed SwapWallet');
+    }
     return SwapWallet(
       walletRegistrationForTesting(
         id: target.env == NetworkEnv.regtest ? '$baseId:regtest' : baseId,
