@@ -54,7 +54,7 @@ class BullLaunchShell extends StatelessWidget {
             const Gap(BullSpacing.lg),
           ],
         ),
-        footer: footer,
+        footer: Semantics(container: true, child: footer),
       ),
     );
   }
@@ -82,6 +82,7 @@ class _LaunchHeadline extends StatelessWidget {
       fit: BoxFit.scaleDown,
       alignment: AlignmentDirectional.bottomStart,
       child: Semantics(
+        container: true,
         header: true,
         label: text,
         child: ExcludeSemantics(
