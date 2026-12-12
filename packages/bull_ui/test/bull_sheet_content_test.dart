@@ -65,6 +65,45 @@ void main() {
     expect(find.byType(BullSheetContent), findsOneWidget);
   });
 
+  testWidgets('inset animation moves the footer without rebuilding the body', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 600);
+    addTearDown(tester.view.reset);
+
+    var builds = 0;
+    await openSheet(
+      tester,
+      BullSheetContent(
+        title: 'Edit server',
+        body: Builder(
+          builder: (context) {
+            builds++;
+            final media = MediaQuery.of(context);
+            return Text('${media.size.width}', textScaler: media.textScaler);
+          },
+        ),
+        footer: const SizedBox(key: Key('footer'), height: 48),
+      ),
+    );
+    final footer = find.byKey(const Key('footer'));
+    final initialBottom = tester.getBottomLeft(footer).dy;
+    final initialBuilds = builds;
+
+    for (final inset in [40.0, 120.0, 220.0, 120.0, 40.0, 0.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pump();
+      expect(tester.getBottomLeft(footer).dy, initialBottom - inset);
+    }
+    expect(builds - initialBuilds, 0, reason: 'IME-only ticks');
+
+    tester.view.physicalSize = const Size(420, 600);
+    await tester.pump();
+    expect(find.text('420.0'), findsOneWidget);
+    expect(builds - initialBuilds, 1, reason: 'real viewport width changed');
+  });
+
   testWidgets('scrolls the body and pins the footer above viewInsets', (
     tester,
   ) async {
