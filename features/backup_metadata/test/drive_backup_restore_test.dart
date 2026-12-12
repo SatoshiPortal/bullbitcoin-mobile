@@ -4,9 +4,7 @@ import 'dart:typed_data';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
-import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
-import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_storage/backup_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labels/backup.dart';
@@ -98,7 +96,10 @@ void main() {
     );
   }
 
-  BackupMetadata capability(Engine engine, {BackupSecretsPort? secrets}) {
+  RestoreFromDriveUsecase restoreUsecase(
+    Engine engine, {
+    BackupSecretsPort? secrets,
+  }) {
     final port = secrets ?? engine.secretsPort;
     final repository = secrets == null
         ? engine.repository
@@ -110,11 +111,7 @@ void main() {
             codec: const SeedBackupMetadataCodec(),
             storages: [storage],
           );
-    return BackupMetadata(
-      BackUpToDriveUsecase(repository, RunBackupUsecase(repository, port)),
-      RestoreFromDriveUsecase(repository, engine.labelsPort, port),
-      () async {},
-    );
+    return RestoreFromDriveUsecase(repository, engine.labelsPort, port);
   }
 
   Future<Result<DriveBackupRestore, BackupMetadataFailure>> restore(
@@ -124,8 +121,8 @@ void main() {
     StorageAccount expected = account,
     BackupSecretsPort? secrets,
     BackupSession? provisioningSession,
-  }) async => capability(engine, secrets: secrets).restoreFromDrive(
-    readVaultAccount: expected,
+  }) async => restoreUsecase(engine, secrets: secrets).execute(
+    account: expected.id,
     recoveredParent: parent,
     network: chain,
     provisioningSession:
