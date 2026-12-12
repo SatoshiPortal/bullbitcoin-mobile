@@ -45,8 +45,8 @@
   "backUpNow": "Sauvegarder maintenant",
   "turnOff": "Désactiver",
   "restoreFromBackup": "Restaurer une sauvegarde",
-  "metadataBackup": "Sauvegarde des métadonnées",
-  "metadataBackupBar": "Métadonnées",
+  "metadataBackup": "Sauvegarde des données",
+  "metadataBackupBar": "Sauvegarde des données",
   "whatIsSaved": "Ce qui est sauvegardé",
   "labels": "Étiquettes",
   "labelsDescription": "Notes sur les transactions, les adresses et les pièces, et pièces gelées",
@@ -62,7 +62,7 @@
   "restoreBackup": "Restaurer une sauvegarde",
   "whereToSave": "Où sauvegarder",
   "restoreFromTitle": "Restaurer depuis",
-  "driveDescription": "Enregistré dans votre compte Google.",
+  "driveDescription": "Enregistré dans votre compte Google. Les 3 dernières copies sont conservées.",
   "folderDescription": "Un dossier de votre choix : téléphone, carte SD, clé USB ou autre app.",
   "folderExplorerNow": "Continuer ouvre l’explorateur de fichiers du système pour choisir le dossier.",
   "howToDecide": "Comment choisir ?",
@@ -138,7 +138,7 @@
   },
   "retry": "Réessayer",
   "changeLocation": "Changer d’emplacement",
-  "successTitle": "La sauvegarde des métadonnées est activée",
+  "successTitle": "La sauvegarde des données est activée",
   "successText": "Première copie vérifiée dans {place} à {when}.",
   "@successText": {
     "placeholders": {
@@ -214,7 +214,7 @@
   "learnMore": "En savoir plus",
   "sharedKeyTitle": "Compte ambigu",
   "sharedKeyBody": "Plusieurs portefeuilles ont les mêmes descripteurs de compte. Vérifiez les portefeuilles sélectionnés pour la sauvegarde.",
-  "turnOffTitle": "Désactiver la sauvegarde des métadonnées ?",
+  "turnOffTitle": "Désactiver la sauvegarde des données ?",
   "turnOffKept": "BULL arrête d’enregistrer les changements. Vos fichiers de sauvegarde restent dans {place}.",
   "@turnOffKept": {
     "placeholders": {
@@ -309,7 +309,7 @@
   },
   "useBackupNote": "L’étiquette de la sauvegarde",
   "nothingDeleted": "Rien n’est supprimé sur ce téléphone. Votre phrase de récupération n’est pas dans ce fichier.",
-  "restoredTitle": "Métadonnées restaurées",
+  "restoredTitle": "Données restaurées",
   "restoredPartialTitle": "Restauré, avec éléments en attente",
   "differencesKept": "{count, plural, one{1 étiquette gardée comme sur ce téléphone.} other{{count} étiquettes gardées comme sur ce téléphone.}}",
   "@differencesKept": {
@@ -373,6 +373,6 @@
   "restoreEmptyBackup": "Cette sauvegarde ne contient aucune étiquette à restaurer. La restauration rétablit tout de même les noms des portefeuilles et les comptes dérivés qu’elle contient.",
   "failurePickBusy": "Une autre fenêtre BULL est en train de choisir un emplacement. Réessayez dans un instant.",
   "failureBusy": "Une autre fenêtre BULL sauvegarde les données. Réessayez dans un instant.",
-  "metadataBackupAlertTitle": "La sauvegarde des métadonnées demande votre attention",
+  "metadataBackupAlertTitle": "La sauvegarde des données demande votre attention",
   "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde."
 }

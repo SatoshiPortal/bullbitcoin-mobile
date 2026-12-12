@@ -1,6 +1,7 @@
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/views/backup_settings_view.dart';
 import 'package:backups/backups.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,10 @@ class _BackupCubit extends Fake implements BackupSettingsCubit {
 }
 
 void main() {
+  Finder entryWithTitle(String title) => find.byWidgetPredicate(
+    (widget) => widget is BullSettingsEntryItem && widget.title == title,
+  );
+
   Future<void> pumpScreen(
     WidgetTester tester, {
     VoidCallback? open,
@@ -22,8 +27,12 @@ void main() {
   }) => tester.pumpWidget(
     MaterialApp(
       locale: locale,
+      supportedLocales: const [Locale('en'), Locale('es'), Locale('de')],
       theme: ThemeData(extensions: testBullExtensions),
-      localizationsDelegates: const [BackupsFeature.localizationsDelegate],
+      localizationsDelegates: const [
+        BackupsFeature.localizationsDelegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       home: BlocProvider<BackupSettingsCubit>.value(
         value: _BackupCubit(),
         child: BackupSettingsView(
@@ -34,21 +43,21 @@ void main() {
     ),
   );
 
-  testWidgets('metadata backup stays hidden before host setup', (tester) async {
+  testWidgets('data backup stays hidden before host setup', (tester) async {
     await pumpScreen(tester);
 
-    expect(find.text('Metadata backup'), findsNothing);
+    expect(entryWithTitle('Data backup'), findsNothing);
     expect(find.text('Money backup'), findsOneWidget);
     expect(find.text('Data backup'), findsOneWidget);
     expect(find.text('Labels'), findsOneWidget);
     expect(find.text('Transaction History'), findsOneWidget);
   });
 
-  testWidgets('opens the supplied metadata backup action', (tester) async {
+  testWidgets('opens the supplied data backup action', (tester) async {
     var opens = 0;
     await pumpScreen(tester, open: () => opens++);
 
-    final entry = find.text('Metadata backup');
+    final entry = entryWithTitle('Data backup');
     expect(find.text('Unknown'), findsOneWidget);
     await tester.ensureVisible(entry);
     await tester.tap(entry);
@@ -56,12 +65,17 @@ void main() {
     expect(opens, 1);
   });
 
-  testWidgets('the entry falls back to the English name in other locales', (
-    tester,
-  ) async {
-    await pumpScreen(tester, open: () {}, locale: const Locale('es'));
+  for (final (locale, title) in [
+    (const Locale('es'), 'Copia de seguridad de datos'),
+    (const Locale('de'), 'Datensicherung'),
+  ]) {
+    testWidgets('the entry uses the data backup name in $locale', (
+      tester,
+    ) async {
+      await pumpScreen(tester, open: () {}, locale: locale);
 
-    expect(find.text('Metadata backup'), findsOneWidget);
-    expect(find.text('Copia de seguridad automática'), findsNothing);
-  });
+      expect(entryWithTitle(title), findsOneWidget);
+      expect(entryWithTitle('Data backup'), findsNothing);
+    });
+  }
 }

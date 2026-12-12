@@ -700,9 +700,9 @@ void main() {
       await tester.tap(find.text('Continue'));
       await settleUntil(find.text('Restore'));
       await tester.tap(find.text('Restore').last);
-      await settleUntil(find.text('Metadata restored'));
+      await settleUntil(find.text('Data restored'));
 
-      expect(find.text('Metadata restored'), findsOneWidget);
+      expect(find.text('Data restored'), findsOneWidget);
       await tester.runAsync(() async {
         // Nothing twice: Secrets did not add its children again, Labels wrote
         // once.

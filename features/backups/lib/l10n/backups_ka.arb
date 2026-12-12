@@ -71,5 +71,6 @@
   "backupWarningLoseReasonKeystore": "თქვენი მოწყობილობა გააუქმებს გასაღებების საცავს (keystore) ეკრანის დაბლოკვის/მოწყობილობის ავთენტიფიკაციის შეცვლისას",
   "backupWarningLoseReasonLostPhone": "დაკარგავთ თქვენს ტელეფონს",
   "backupWarningNoRecovery": "სარეზერვო ასლის გარეშე საფულის აღდგენა შეუძლებელია.",
-  "backupWarningTitle": "დაცავით თქვენი საფულე ახლავე"
+  "backupWarningTitle": "დაცავით თქვენი საფულე ახლავე",
+  "backupSettingsAutomaticBackup": "მონაცემთა სარეზერვო ასლი"
 }
