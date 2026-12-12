@@ -168,6 +168,7 @@ void main() {
           required readVaultAccount,
           required recoveredParent,
           required network,
+          required provisioningSession,
         }) async {
           calls++;
           return const Ok(data.DriveBackupNotFound());
@@ -240,6 +241,7 @@ void main() {
           required readVaultAccount,
           required recoveredParent,
           required network,
+          required provisioningSession,
         }) async {
           calls.add((readVaultAccount, recoveredParent, network));
           return const Ok(data.DriveBackupNotFound());
@@ -280,6 +282,7 @@ void main() {
             required readVaultAccount,
             required recoveredParent,
             required network,
+            required provisioningSession,
           }) => answer.future,
         ),
       );
@@ -341,6 +344,7 @@ void main() {
           required readVaultAccount,
           required recoveredParent,
           required network,
+          required provisioningSession,
         }) async => fail('Unverified recovery must not auto-restore data'),
       ),
     );
