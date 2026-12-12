@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "نشانی",
   "wizardServerUrlEmpty": "نشانی سرور را وارد کنید.",
   "wizardServerUrlInvalid": "به نظر می‌رسد این نشانی درست نیست.",
-  "wizardServerProbeNotice": "Bull پس از پایان راه‌اندازی اتصال را آزمایش می‌کند. اگر آزمایش ناموفق باشد، نشانی تا زمانی که آن را تغییر دهید ذخیره می‌ماند.",
   "wizardSaveButton": "ذخیره",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "در حال بررسی اتصال…",
+  "wizardServerUnreachable": "دسترسی به سرور ممکن نبود. نشانی را بررسی کنید و دوباره تلاش کنید.",
+  "wizardServerTlsFailed": "برقراری اتصال امن به این سرور ممکن نبود.",
+  "wizardServerWrongNetwork": "این سرور در شبکهٔ دیگری از بیت‌کوین است.",
+  "wizardServerNotElectrum": "به نظر نمی‌رسد این سرور Electrum باشد.",
+  "wizardServerNotMempool": "به نظر نمی‌رسد این سرور Mempool باشد.",
+  "wizardServerTimedOut": "سرور به‌موقع پاسخ نداد. دوباره تلاش کنید."
 }

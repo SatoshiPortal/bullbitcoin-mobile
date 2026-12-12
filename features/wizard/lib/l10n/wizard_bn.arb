@@ -38,8 +38,14 @@
   "wizardServerSheetHint": "ঠিকানা",
   "wizardServerUrlEmpty": "সার্ভারের ঠিকানা লিখুন।",
   "wizardServerUrlInvalid": "এই ঠিকানাটি সঠিক মনে হচ্ছে না।",
-  "wizardServerProbeNotice": "সেটআপ শেষ হলে Bull সংযোগটি পরীক্ষা করে। পরীক্ষা ব্যর্থ হলেও আপনি না বদলানো পর্যন্ত ঠিকানাটি সংরক্ষিত থাকে।",
   "wizardSaveButton": "সংরক্ষণ করুন",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "সংযোগ পরীক্ষা করা হচ্ছে…",
+  "wizardServerUnreachable": "সার্ভারের সঙ্গে যোগাযোগ করা যায়নি। ঠিকানাটি পরীক্ষা করে আবার চেষ্টা করুন।",
+  "wizardServerTlsFailed": "এই সার্ভারের সঙ্গে নিরাপদ সংযোগ স্থাপন করা যায়নি।",
+  "wizardServerWrongNetwork": "এই সার্ভারটি অন্য একটি বিটকয়েন নেটওয়ার্কে আছে।",
+  "wizardServerNotElectrum": "এটি Electrum সার্ভার বলে মনে হচ্ছে না।",
+  "wizardServerNotMempool": "এটি Mempool সার্ভার বলে মনে হচ্ছে না।",
+  "wizardServerTimedOut": "সার্ভার সময়মতো সাড়া দেয়নি। আবার চেষ্টা করুন।"
 }

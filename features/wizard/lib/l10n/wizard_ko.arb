@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "주소",
   "wizardServerUrlEmpty": "서버 주소를 입력하세요.",
   "wizardServerUrlInvalid": "올바른 주소가 아닌 것 같습니다.",
-  "wizardServerProbeNotice": "설정을 마치면 Bull이 연결을 테스트합니다. 테스트에 실패해도 주소는 변경할 때까지 저장됩니다.",
   "wizardSaveButton": "저장",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "연결 확인 중…",
+  "wizardServerUnreachable": "서버에 연결할 수 없습니다. 주소를 확인한 후 다시 시도하세요.",
+  "wizardServerTlsFailed": "이 서버에 보안 연결을 설정할 수 없습니다.",
+  "wizardServerWrongNetwork": "이 서버는 다른 비트코인 네트워크에 있습니다.",
+  "wizardServerNotElectrum": "Electrum 서버가 아닌 것 같습니다.",
+  "wizardServerNotMempool": "Mempool 서버가 아닌 것 같습니다.",
+  "wizardServerTimedOut": "서버가 제시간에 응답하지 않았습니다. 다시 시도하세요."
 }

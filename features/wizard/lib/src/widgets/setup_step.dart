@@ -2,12 +2,14 @@ import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:settings/settings.dart'
     show
         ErrorReportingConsentTile,
         StatisticsConsentSwitch,
         TranslationWarningBottomSheet;
 import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
+import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
 import 'package:wizard/src/widgets/wizard_server_sheet.dart';
 import 'package:wizard/src/wizard_localizations_context.dart';
 
@@ -32,6 +34,9 @@ class SetupStep extends StatefulWidget {
     required this.onContinue,
     required this.electrumServer,
     required this.mempoolServer,
+    required this.network,
+    required this.electrumProbe,
+    required this.mempoolProbe,
     required this.onElectrumServerPicked,
     required this.onMempoolServerPicked,
     this.superuserOptions,
@@ -51,6 +56,9 @@ class SetupStep extends StatefulWidget {
   /// initialised and then applied by the network feature.
   final WizardServerChoice? electrumServer;
   final WizardServerChoice? mempoolServer;
+  final BitcoinNetwork network;
+  final WizardServerProbe electrumProbe;
+  final WizardServerProbe mempoolProbe;
   final ValueChanged<({String url, bool enableSsl})> onElectrumServerPicked;
   final ValueChanged<({String url, bool enableSsl})> onMempoolServerPicked;
 
@@ -83,6 +91,7 @@ class _SetupStepState extends State<SetupStep> {
   }
 
   Future<void> _pickServer({required bool electrum}) async {
+    final network = widget.network;
     final picked = await BullBottomSheet.show<({String url, bool enableSsl})>(
       context: context,
       child: WizardServerSheet(
@@ -93,13 +102,15 @@ class _SetupStepState extends State<SetupStep> {
             ? context.loc.wizardElectrumHint
             : context.loc.wizardMempoolHint,
         electrum: electrum,
+        network: network,
+        probe: electrum ? widget.electrumProbe : widget.mempoolProbe,
         initial: (electrum ? widget.electrumServer : widget.mempoolServer)?.url,
         initialEnableSsl:
             (electrum ? widget.electrumServer : widget.mempoolServer)
                 ?.enableSsl,
       ),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted || widget.network != network) return;
     if (electrum) {
       widget.onElectrumServerPicked(picked);
     } else {

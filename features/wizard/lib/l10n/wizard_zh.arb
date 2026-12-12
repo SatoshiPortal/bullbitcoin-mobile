@@ -31,8 +31,14 @@
   "wizardServerSheetHint": "地址",
   "wizardServerUrlEmpty": "请输入服务器地址。",
   "wizardServerUrlInvalid": "此地址似乎不正确。",
-  "wizardServerProbeNotice": "设置完成后，Bull 会测试连接。如果测试失败，地址会一直保留，直到你更改它。",
   "wizardSaveButton": "保存",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "正在检查连接…",
+  "wizardServerUnreachable": "无法连接到服务器。请检查地址后重试。",
+  "wizardServerTlsFailed": "无法与此服务器建立安全连接。",
+  "wizardServerWrongNetwork": "此服务器位于另一个比特币网络。",
+  "wizardServerNotElectrum": "这看起来不是 Electrum 服务器。",
+  "wizardServerNotMempool": "这看起来不是 Mempool 服务器。",
+  "wizardServerTimedOut": "服务器未及时响应。请重试。"
 }

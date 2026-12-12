@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "Adresa",
   "wizardServerUrlEmpty": "Zadejte adresu serveru.",
   "wizardServerUrlInvalid": "Tato adresa nevypadá správně.",
-  "wizardServerProbeNotice": "Bull po dokončení nastavení otestuje připojení. Pokud test selže, adresa zůstane uložená, dokud ji nezměníte.",
   "wizardSaveButton": "Uložit",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Kontrola připojení…",
+  "wizardServerUnreachable": "K serveru se nepodařilo připojit. Zkontrolujte adresu a zkuste to znovu.",
+  "wizardServerTlsFailed": "S tímto serverem se nepodařilo navázat zabezpečené spojení.",
+  "wizardServerWrongNetwork": "Tento server je v jiné bitcoinové síti.",
+  "wizardServerNotElectrum": "Toto zřejmě není server Electrum.",
+  "wizardServerNotMempool": "Toto zřejmě není server Mempool.",
+  "wizardServerTimedOut": "Server neodpověděl včas. Zkuste to znovu."
 }

@@ -31,8 +31,14 @@
   "wizardServerSheetHint": "მისამართი",
   "wizardServerUrlEmpty": "შეიყვანეთ სერვერის მისამართი.",
   "wizardServerUrlInvalid": "ეს მისამართი არასწორი ჩანს.",
-  "wizardServerProbeNotice": "დაყენების დასრულების შემდეგ Bull შეამოწმებს კავშირს. თუ შემოწმება ვერ მოხერხდა, მისამართი შენახული დარჩება, სანამ არ შეცვლით.",
   "wizardSaveButton": "შენახვა",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "კავშირი მოწმდება…",
+  "wizardServerUnreachable": "სერვერთან დაკავშირება ვერ მოხერხდა. შეამოწმეთ მისამართი და სცადეთ ხელახლა.",
+  "wizardServerTlsFailed": "ამ სერვერთან უსაფრთხო კავშირის დამყარება ვერ მოხერხდა.",
+  "wizardServerWrongNetwork": "ეს სერვერი Bitcoin-ის სხვა ქსელშია.",
+  "wizardServerNotElectrum": "როგორც ჩანს, ეს Electrum-ის სერვერი არ არის.",
+  "wizardServerNotMempool": "როგორც ჩანს, ეს Mempool-ის სერვერი არ არის.",
+  "wizardServerTimedOut": "სერვერმა დროულად არ უპასუხა. სცადეთ ხელახლა."
 }

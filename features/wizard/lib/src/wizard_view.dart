@@ -1,5 +1,6 @@
 import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:preferences/preferences.dart';
+import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
 import 'package:wizard/src/wizard_localizations_context.dart';
 import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
 import 'package:wizard/src/wizard_page.dart';
@@ -26,12 +27,16 @@ class WizardView extends StatefulWidget {
     required this.backgroundTasksAvailable,
     required this.branding,
     this.allowDeveloperNetwork = false,
+    this.electrumProbe = ProbeWizardServerUsecase.electrum,
+    this.mempoolProbe = ProbeWizardServerUsecase.mempool,
     super.key,
   });
   final bool exchangeAllowed;
   final bool backgroundTasksAvailable;
   final WizardBranding branding;
   final bool allowDeveloperNetwork;
+  final WizardServerProbe electrumProbe;
+  final WizardServerProbe mempoolProbe;
 
   @override
   State<WizardView> createState() => _WizardViewState();
@@ -190,6 +195,9 @@ class _WizardViewState extends State<WizardView> {
                       bloc.add(WizardEvent.consentPicked(value)),
                   electrumServer: c.electrumServer,
                   mempoolServer: c.mempoolServer,
+                  network: (c.network ?? Environment.mainnet).bitcoinNetwork,
+                  electrumProbe: widget.electrumProbe,
+                  mempoolProbe: widget.mempoolProbe,
                   onElectrumServerPicked: (server) => bloc.add(
                     WizardEvent.electrumServerPicked(
                       server.url,

@@ -74,8 +74,7 @@ class WizardChoices {
   final Environment? network;
   final bool screenPrivacy;
 
-  /// Custom servers typed in the wizard. They are probed after the app is
-  /// initialised; a failed probe keeps the address pending for the next launch.
+  /// Custom servers staged in the wizard and applied after initialization.
   final WizardServerChoice? electrumServer;
   final WizardServerChoice? mempoolServer;
 
@@ -103,6 +102,7 @@ class WizardChoices {
     bool clearScreenPrivacy = false,
     WizardServerChoice? electrumServer,
     WizardServerChoice? mempoolServer,
+    bool clearServers = false,
   }) {
     final t = Set<WizardField>.from(touched);
     if (language != null) t.add(WizardField.language);
@@ -119,6 +119,9 @@ class WizardChoices {
     if (clearScreenPrivacy) t.remove(WizardField.screenPrivacy);
     if (electrumServer != null) t.add(WizardField.electrumServer);
     if (mempoolServer != null) t.add(WizardField.mempoolServer);
+    if (clearServers) {
+      t.removeAll({WizardField.electrumServer, WizardField.mempoolServer});
+    }
     return WizardChoices(
       exchangeAccess: exchangeAccess,
       backgroundTasks: backgroundTasks ?? this.backgroundTasks,
@@ -126,8 +129,10 @@ class WizardChoices {
       screenPrivacy: clearScreenPrivacy
           ? true
           : screenPrivacy ?? this.screenPrivacy,
-      electrumServer: electrumServer ?? this.electrumServer,
-      mempoolServer: mempoolServer ?? this.mempoolServer,
+      electrumServer: clearServers
+          ? null
+          : electrumServer ?? this.electrumServer,
+      mempoolServer: clearServers ? null : mempoolServer ?? this.mempoolServer,
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency ?? this.defaultCurrency,

@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "Διεύθυνση",
   "wizardServerUrlEmpty": "Εισαγάγετε τη διεύθυνση του διακομιστή.",
   "wizardServerUrlInvalid": "Αυτή η διεύθυνση δεν φαίνεται σωστή.",
-  "wizardServerProbeNotice": "Το Bull ελέγχει τη σύνδεση όταν ολοκληρωθεί η ρύθμιση. Αν ο έλεγχος αποτύχει, η διεύθυνση παραμένει αποθηκευμένη μέχρι να την αλλάξετε.",
   "wizardSaveButton": "Αποθήκευση",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Έλεγχος σύνδεσης…",
+  "wizardServerUnreachable": "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή. Ελέγξτε τη διεύθυνση και δοκιμάστε ξανά.",
+  "wizardServerTlsFailed": "Δεν ήταν δυνατή η δημιουργία ασφαλούς σύνδεσης με αυτόν τον διακομιστή.",
+  "wizardServerWrongNetwork": "Αυτός ο διακομιστής βρίσκεται σε διαφορετικό δίκτυο Bitcoin.",
+  "wizardServerNotElectrum": "Αυτός δεν φαίνεται να είναι διακομιστής Electrum.",
+  "wizardServerNotMempool": "Αυτός δεν φαίνεται να είναι διακομιστής Mempool.",
+  "wizardServerTimedOut": "Ο διακομιστής δεν απάντησε εγκαίρως. Δοκιμάστε ξανά."
 }

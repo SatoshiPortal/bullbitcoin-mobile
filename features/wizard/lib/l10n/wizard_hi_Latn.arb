@@ -53,8 +53,14 @@
   "wizardServerSheetHint": "Pata",
   "wizardServerUrlEmpty": "Server ka pata daalein.",
   "wizardServerUrlInvalid": "Yeh pata sahi nahi lagta.",
-  "wizardServerProbeNotice": "Setup poora hone par Bull connection ki jaanch karta hai. Agar jaanch fail ho jaye, to pata tab tak save rehta hai jab tak aap use badalte nahi hain.",
   "wizardSaveButton": "Sahejein",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Connection check ho raha hai…",
+  "wizardServerUnreachable": "Server se contact nahi ho saka. Address check karein aur phir koshish karein.",
+  "wizardServerTlsFailed": "Is server se secure connection nahi ban saka.",
+  "wizardServerWrongNetwork": "Yeh server kisi doosre Bitcoin network par hai.",
+  "wizardServerNotElectrum": "Yeh Electrum server nahi lagta.",
+  "wizardServerNotMempool": "Yeh Mempool server nahi lagta.",
+  "wizardServerTimedOut": "Server ne samay par jawab nahi diya. Phir koshish karein."
 }

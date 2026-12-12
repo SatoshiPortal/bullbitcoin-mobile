@@ -31,8 +31,14 @@
   "wizardServerSheetHint": "ঠিকনা",
   "wizardServerUrlEmpty": "ছাৰ্ভাৰৰ ঠিকনা লিখক।",
   "wizardServerUrlInvalid": "এই ঠিকনাটো সঠিক যেন নালাগে।",
-  "wizardServerProbeNotice": "ছেটআপ সম্পূৰ্ণ হ’লে Bull-এ সংযোগ পৰীক্ষা কৰে। পৰীক্ষা বিফল হ’লেও আপুনি সলনি নকৰালৈকে ঠিকনাটো সংৰক্ষিত থাকে।",
   "wizardSaveButton": "সংৰক্ষণ কৰক",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "সংযোগ পৰীক্ষা কৰি থকা হৈছে…",
+  "wizardServerUnreachable": "ছাৰ্ভাৰত সংযোগ কৰিব পৰা নগ’ল। ঠিকনাটো পৰীক্ষা কৰি আকৌ চেষ্টা কৰক।",
+  "wizardServerTlsFailed": "এই ছাৰ্ভাৰৰ সৈতে সুৰক্ষিত সংযোগ স্থাপন কৰিব পৰা নগ’ল।",
+  "wizardServerWrongNetwork": "এই ছাৰ্ভাৰটো বেলেগ এটা বিটকইন নেটৱৰ্কত আছে।",
+  "wizardServerNotElectrum": "এইটো Electrum ছাৰ্ভাৰ যেন নালাগে।",
+  "wizardServerNotMempool": "এইটো Mempool ছাৰ্ভাৰ যেন নালাগে।",
+  "wizardServerTimedOut": "ছাৰ্ভাৰে সময়মতে সঁহাৰি নিদিলে। আকৌ চেষ্টা কৰক।"
 }

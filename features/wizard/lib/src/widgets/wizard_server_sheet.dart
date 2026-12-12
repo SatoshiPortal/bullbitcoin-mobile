@@ -1,7 +1,12 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:electrum/electrum.dart' show ElectrumUrlParser;
-import 'package:mempool/mempool.dart'
-    show MempoolUrlParser, MempoolUrlValidationError;
+import 'package:material_ui/material_ui.dart' show FocusScope, ModalRoute;
+import 'package:electrum/electrum.dart'
+    show ElectrumServerUrl, ElectrumUrlParser;
+import 'package:mempool/mempool.dart' show MempoolUrlParser;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, Err;
+import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
+import 'package:wizard/src/domain/wizard_failure.dart';
+import 'package:wizard/src/presentation/wizard_server_probe_failure_l10n.dart';
 import 'package:wizard/src/wizard_localizations_context.dart';
 
 /// What the user typed, or why it was refused.
@@ -10,9 +15,10 @@ sealed class _Parsed {
 }
 
 final class _Accepted extends _Parsed {
-  const _Accepted(this.address, this.enableSsl);
+  const _Accepted(this.address, this.enableSsl, this.onion);
   final String address;
   final bool enableSsl;
+  final bool onion;
 }
 
 final class _Rejected extends _Parsed {
@@ -23,16 +29,16 @@ final class _Rejected extends _Parsed {
 /// `w-privacy-net` → custom server: collects the address of an Electrum or
 /// mempool server while the app has no database yet.
 ///
-/// The address is validated with the same parser the runtime uses, but never
-/// probed here: the request needs Tor, DNS and the network services that only
-/// start after the app is initialised. The sheet therefore says so, and the
-/// address is probed once setup finishes; a failed probe keeps it pending.
+/// Clearnet addresses are checked before staging. Onion addresses are checked
+/// only for syntax because the wizard does not start Tor.
 class WizardServerSheet extends StatefulWidget {
   const WizardServerSheet({
     super.key,
     required this.title,
     required this.hint,
     required this.electrum,
+    required this.network,
+    required this.probe,
     this.initial,
     this.initialEnableSsl,
   });
@@ -43,6 +49,8 @@ class WizardServerSheet extends StatefulWidget {
   /// Electrum addresses carry a `:port` and an SSL suffix convention, mempool
   /// addresses carry a scheme; each is parsed by its own runtime parser.
   final bool electrum;
+  final BitcoinNetwork network;
+  final WizardServerProbe probe;
 
   /// Address already chosen, shown when the sheet is reopened.
   ///
@@ -64,41 +72,86 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
   /// A pristine empty field is not an error yet: the message only appears
   /// once the user has typed, or tried to save.
   bool _edited = false;
+  bool _checking = false;
+  WizardServerProbeFailure? _failure;
+
+  // Base32 of a 32-byte key, a 2-byte checksum and the version byte 0x03.
+  // Check only the spelling and encoded version; Tor verifies the address.
+  static final _v3Onion = RegExp(r'^[a-z2-7]{54}[aiqy]d\.onion$');
 
   /// Re-parsing the stored address would re-derive TLS from a normalized form
   /// that no longer carries it, so an unchanged address keeps the flag it was
   /// saved with.
   _Parsed _parseInput(String input) {
     final initial = widget.initial;
-    if (initial != null && input.trim() == initial.trim()) {
-      return _Accepted(initial, widget.initialEnableSsl ?? true);
-    }
-    return _parse(input, electrum: widget.electrum);
-  }
-
-  static _Parsed _parse(String input, {required bool electrum}) {
     if (input.trim().isEmpty) return const _Rejected(true);
-    if (electrum) {
-      final parsed = ElectrumUrlParser.tryParse(input);
-      if (parsed == null) return const _Rejected(false);
-      return _Accepted(parsed.cleanUrl, parsed.enableSsl);
-    }
-    try {
-      final parsed = MempoolUrlParser.parse(input);
-      return _Accepted(parsed.cleanUrl, parsed.enableSsl);
-    } on MempoolUrlValidationError {
+    final parsed = widget.electrum
+        ? switch (ElectrumUrlParser.tryParse(input)) {
+            (:final cleanUrl, :final enableSsl, sslExplicit: _) => (
+              cleanUrl: cleanUrl,
+              enableSsl: enableSsl,
+            ),
+            null => null,
+          }
+        : MempoolUrlParser.tryParse(input);
+    if (parsed == null) return const _Rejected(false);
+    final uri = Uri.tryParse('tcp://${parsed.cleanUrl}');
+    if (uri == null ||
+        (widget.electrum && !uri.hasPort) ||
+        (uri.hasPort && (uri.port < 1 || uri.port > 65535))) {
       return const _Rejected(false);
     }
+    final host = uri.host.replaceFirst(RegExp(r'\.$'), '');
+    final onion = ElectrumServerUrl.isOnionHost(host);
+    if (onion && !_v3Onion.hasMatch(host)) return const _Rejected(false);
+    final previousSsl = initial != null && input.trim() == initial.trim()
+        ? widget.initialEnableSsl
+        : null;
+    // Keep the entered TLS choice, but normalize a trailing root dot on an
+    // onion host so the owners agree on its transport after initialization.
+    final address = onion
+        ? (uri.hasPort ? '$host:${uri.port}' : host)
+        : parsed.cleanUrl;
+    return _Accepted(address, previousSsl ?? parsed.enableSsl, onion);
   }
 
   void _changed(String value) => setState(() {
     _value = value;
     _edited = true;
     _parsed = _parseInput(value);
+    _failure = null;
   });
 
-  void _save() {
-    if (_parsed case _Accepted(:final address, :final enableSsl)) {
+  Future<void> _save() async {
+    if (_checking) return;
+    if (_parsed case _Accepted(
+      :final address,
+      :final enableSsl,
+      :final onion,
+    )) {
+      if (!onion) {
+        final route = ModalRoute.of(context);
+        FocusScope.of(context).unfocus();
+        setState(() {
+          _checking = true;
+          _failure = null;
+        });
+        final result = await widget.probe(
+          address: address,
+          enableSsl: enableSsl,
+          network: widget.network,
+        );
+        // A route is no longer current as soon as it is popped, even while
+        // the reverse animation leaves its widget mounted.
+        if (!mounted || route?.isCurrent != true) return;
+        if (result case Err(:final failure)) {
+          setState(() {
+            _checking = false;
+            _failure = failure;
+          });
+          return;
+        }
+      }
       Navigator.of(context).pop((url: address, enableSsl: enableSsl));
     }
   }
@@ -108,14 +161,13 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
     final loc = context.loc;
     final colors = context.bull;
     final error = switch (_parsed) {
-      _Accepted() => null,
+      _Accepted() => _failure?.toTranslated(context, electrum: widget.electrum),
       _Rejected() when !_edited => null,
       _Rejected(:final empty) =>
         empty ? loc.wizardServerUrlEmpty : loc.wizardServerUrlInvalid,
     };
     return BullSheetContent(
       title: widget.title,
-      respectBottomSafeArea: false,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -126,6 +178,7 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
             hint: widget.hint,
             value: _value,
             onChanged: _changed,
+            disabled: _checking,
             autocorrect: false,
             enableSuggestions: false,
           ),
@@ -141,20 +194,29 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
               ),
             ),
           ],
-          const Gap(BullSpacing.sm),
-          BullText(
-            loc.wizardServerProbeNotice,
-            role: BullTextRole.caption,
-            color: colors.textMuted,
-          ),
         ],
       ),
       footer: Padding(
         padding: const EdgeInsets.only(top: BullSpacing.lg),
-        child: BullButton.primary(
-          label: loc.wizardSaveButton,
-          uppercase: true,
-          onPressed: _parsed is _Accepted ? _save : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_checking) ...[
+              const BullFadingLinearProgress(trigger: true),
+              const Gap(BullSpacing.xs),
+            ],
+            Semantics(
+              liveRegion: _checking,
+              child: BullButton.primary(
+                label: _checking
+                    ? loc.wizardServerChecking
+                    : loc.wizardSaveButton,
+                uppercase: true,
+                onPressed: _parsed is _Accepted && !_checking ? _save : null,
+              ),
+            ),
+          ],
         ),
       ),
     );

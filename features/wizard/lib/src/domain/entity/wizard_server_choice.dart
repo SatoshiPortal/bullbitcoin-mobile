@@ -1,10 +1,8 @@
 /// A server address the user typed before the app owned a database.
 ///
-/// The wizard never reaches the network: the address is normalised here and
-/// then probed by the network feature once the app is initialised. Validation
-/// of the shape happens where the address is entered, against the same
-/// parsers the runtime uses, so an obviously wrong address is refused before
-/// it is staged.
+/// The wizard validates the address and checks clearnet connections before
+/// staging. The owning capabilities validate again when applying the choice
+/// after initialization, when onion services can also be reached.
 final class WizardServerChoice {
   final String url;
 

@@ -56,6 +56,9 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
           choices: state.choices.copyWith(
             network: event.network,
             clearNetwork: event.network == null,
+            clearServers:
+                (event.network ?? Environment.mainnet) !=
+                (state.choices.network ?? Environment.mainnet),
             screenPrivacy: !_manualPrivacy && event.network != null
                 ? false
                 : null,

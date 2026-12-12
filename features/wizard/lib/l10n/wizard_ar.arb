@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "العنوان",
   "wizardServerUrlEmpty": "أدخل عنوان الخادم.",
   "wizardServerUrlInvalid": "يبدو أن هذا العنوان غير صحيح.",
-  "wizardServerProbeNotice": "يختبر Bull الاتصال بعد انتهاء الإعداد. إذا فشل الاختبار، يظل العنوان محفوظاً حتى تغيّره.",
   "wizardSaveButton": "حفظ",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "جارٍ التحقق من الاتصال…",
+  "wizardServerUnreachable": "تعذّر الوصول إلى الخادم. تحقّق من العنوان وحاول مجددًا.",
+  "wizardServerTlsFailed": "تعذّر إنشاء اتصال آمن بهذا الخادم.",
+  "wizardServerWrongNetwork": "هذا الخادم على شبكة بيتكوين مختلفة.",
+  "wizardServerNotElectrum": "لا يبدو أن هذا خادم Electrum.",
+  "wizardServerNotMempool": "لا يبدو أن هذا خادم Mempool.",
+  "wizardServerTimedOut": "لم يرد الخادم في الوقت المحدد. حاول مجددًا."
 }

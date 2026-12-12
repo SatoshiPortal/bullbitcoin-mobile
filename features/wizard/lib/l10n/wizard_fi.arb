@@ -32,8 +32,14 @@
   "wizardServerSheetHint": "Osoite",
   "wizardServerUrlEmpty": "Anna palvelimen osoite.",
   "wizardServerUrlInvalid": "Osoite ei vaikuta kelvolliselta.",
-  "wizardServerProbeNotice": "Bull testaa yhteyden, kun käyttöönotto on valmis. Jos testi epäonnistuu, osoite pysyy tallessa, kunnes muutat sitä.",
   "wizardSaveButton": "Tallenna",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Tarkistetaan yhteyttä…",
+  "wizardServerUnreachable": "Palvelimeen ei saatu yhteyttä. Tarkista osoite ja yritä uudelleen.",
+  "wizardServerTlsFailed": "Tähän palvelimeen ei voitu muodostaa suojattua yhteyttä.",
+  "wizardServerWrongNetwork": "Tämä palvelin on toisessa Bitcoin-verkossa.",
+  "wizardServerNotElectrum": "Tämä ei vaikuta olevan Electrum-palvelin.",
+  "wizardServerNotMempool": "Tämä ei vaikuta olevan Mempool-palvelin.",
+  "wizardServerTimedOut": "Palvelin ei vastannut ajoissa. Yritä uudelleen."
 }

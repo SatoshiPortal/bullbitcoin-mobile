@@ -31,8 +31,14 @@
   "wizardServerSheetHint": "Адреса",
   "wizardServerUrlEmpty": "Введіть адресу сервера.",
   "wizardServerUrlInvalid": "Схоже, ця адреса неправильна.",
-  "wizardServerProbeNotice": "Bull перевіряє з’єднання після завершення налаштування. Якщо перевірка не вдасться, адреса залишиться збереженою, доки ви її не зміните.",
   "wizardSaveButton": "Зберегти",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Перевірка з’єднання…",
+  "wizardServerUnreachable": "Не вдалося зв’язатися із сервером. Перевірте адресу й спробуйте ще раз.",
+  "wizardServerTlsFailed": "Не вдалося встановити захищене з’єднання із цим сервером.",
+  "wizardServerWrongNetwork": "Цей сервер перебуває в іншій мережі Біткоїна.",
+  "wizardServerNotElectrum": "Схоже, це не сервер Electrum.",
+  "wizardServerNotMempool": "Схоже, це не сервер Mempool.",
+  "wizardServerTimedOut": "Сервер не відповів вчасно. Спробуйте ще раз."
 }

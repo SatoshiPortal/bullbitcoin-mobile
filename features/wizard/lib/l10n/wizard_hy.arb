@@ -31,8 +31,14 @@
   "wizardServerSheetHint": "Հասցե",
   "wizardServerUrlEmpty": "Մուտքագրեք սերվերի հասցեն։",
   "wizardServerUrlInvalid": "Այս հասցեն կարծես սխալ է։",
-  "wizardServerProbeNotice": "Կարգավորումն ավարտվելուց հետո Bull-ը ստուգում է կապը։ Եթե ստուգումը ձախողվի, հասցեն պահպանվում է, մինչև այն փոխեք։",
   "wizardSaveButton": "Պահպանել",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Կապը ստուգվում է…",
+  "wizardServerUnreachable": "Չհաջողվեց կապվել սերվերի հետ։ Ստուգեք հասցեն և նորից փորձեք։",
+  "wizardServerTlsFailed": "Չհաջողվեց անվտանգ կապ հաստատել այս սերվերի հետ։",
+  "wizardServerWrongNetwork": "Այս սերվերը Bitcoin-ի այլ ցանցում է։",
+  "wizardServerNotElectrum": "Կարծես սա Electrum սերվեր չէ։",
+  "wizardServerNotMempool": "Կարծես սա Mempool սերվեր չէ։",
+  "wizardServerTimedOut": "Սերվերը ժամանակին չպատասխանեց։ Նորից փորձեք։"
 }

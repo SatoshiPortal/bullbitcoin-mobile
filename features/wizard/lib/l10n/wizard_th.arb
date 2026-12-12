@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "ที่อยู่",
   "wizardServerUrlEmpty": "ป้อนที่อยู่เซิร์ฟเวอร์",
   "wizardServerUrlInvalid": "ที่อยู่นี้ดูเหมือนจะไม่ถูกต้อง",
-  "wizardServerProbeNotice": "Bull จะทดสอบการเชื่อมต่อเมื่อตั้งค่าเสร็จ หากทดสอบไม่สำเร็จ ระบบจะเก็บที่อยู่นี้ไว้จนกว่าคุณจะเปลี่ยน",
   "wizardSaveButton": "บันทึก",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "กำลังตรวจสอบการเชื่อมต่อ…",
+  "wizardServerUnreachable": "ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ ตรวจสอบที่อยู่แล้วลองอีกครั้ง",
+  "wizardServerTlsFailed": "ไม่สามารถสร้างการเชื่อมต่อที่ปลอดภัยกับเซิร์ฟเวอร์นี้ได้",
+  "wizardServerWrongNetwork": "เซิร์ฟเวอร์นี้อยู่บนเครือข่ายบิตคอยน์อื่น",
+  "wizardServerNotElectrum": "ดูเหมือนว่านี่ไม่ใช่เซิร์ฟเวอร์ Electrum",
+  "wizardServerNotMempool": "ดูเหมือนว่านี่ไม่ใช่เซิร์ฟเวอร์ Mempool",
+  "wizardServerTimedOut": "เซิร์ฟเวอร์ไม่ตอบกลับภายในเวลาที่กำหนด ลองอีกครั้ง"
 }

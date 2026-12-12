@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "Адрес",
   "wizardServerUrlEmpty": "Въведете адрес на сървър.",
   "wizardServerUrlInvalid": "Този адрес изглежда неправилен.",
-  "wizardServerProbeNotice": "Bull проверява връзката след приключване на настройката. Ако проверката е неуспешна, адресът остава запазен, докато не го промените.",
   "wizardSaveButton": "Запази",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Проверка на връзката…",
+  "wizardServerUnreachable": "Неуспешно свързване със сървъра. Проверете адреса и опитайте отново.",
+  "wizardServerTlsFailed": "Не можа да се установи защитена връзка с този сървър.",
+  "wizardServerWrongNetwork": "Този сървър е в друга биткойн мрежа.",
+  "wizardServerNotElectrum": "Изглежда, че това не е Electrum сървър.",
+  "wizardServerNotMempool": "Изглежда, че това не е Mempool сървър.",
+  "wizardServerTimedOut": "Сървърът не отговори навреме. Опитайте отново."
 }

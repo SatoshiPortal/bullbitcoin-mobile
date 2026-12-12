@@ -34,8 +34,14 @@
   "wizardServerSheetHint": "Anwani",
   "wizardServerUrlEmpty": "Weka anwani ya seva.",
   "wizardServerUrlInvalid": "Anwani hii inaonekana si sahihi.",
-  "wizardServerProbeNotice": "Bull hujaribu muunganisho baada ya usanidi kukamilika. Jaribio likishindwa, anwani hubaki imehifadhiwa hadi utakapoibadilisha.",
   "wizardSaveButton": "Hifadhi",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Inakagua muunganisho…",
+  "wizardServerUnreachable": "Haikuwezekana kufikia seva. Angalia anwani kisha ujaribu tena.",
+  "wizardServerTlsFailed": "Haikuwezekana kuanzisha muunganisho salama na seva hii.",
+  "wizardServerWrongNetwork": "Seva hii iko kwenye mtandao mwingine wa Bitcoin.",
+  "wizardServerNotElectrum": "Hii haionekani kuwa seva ya Electrum.",
+  "wizardServerNotMempool": "Hii haionekani kuwa seva ya Mempool.",
+  "wizardServerTimedOut": "Seva haikujibu kwa wakati. Jaribu tena."
 }

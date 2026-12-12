@@ -122,12 +122,36 @@
   "@wizardServerUrlInvalid": {
     "description": "Validation error when the address cannot be parsed"
   },
-  "wizardServerProbeNotice": "Bull tests the connection once setup finishes. If it fails, the address stays saved until you change it.",
-  "@wizardServerProbeNotice": {
-    "description": "Notice explaining that the server is probed after initialization"
-  },
   "wizardSaveButton": "Save",
   "@wizardSaveButton": {
     "description": "Primary action of the wizard's server sheet"
+  },
+  "wizardServerChecking": "Checking connection…",
+  "@wizardServerChecking": {
+    "description": "Disabled save action while checking a custom server connection"
+  },
+  "wizardServerUnreachable": "Couldn’t reach the server. Check the address and try again.",
+  "@wizardServerUnreachable": {
+    "description": "Could not connect to the server entered in the wizard"
+  },
+  "wizardServerTlsFailed": "Couldn’t establish a secure connection to this server.",
+  "@wizardServerTlsFailed": {
+    "description": "The entered server did not establish a secure TLS connection"
+  },
+  "wizardServerWrongNetwork": "This server is on a different Bitcoin network.",
+  "@wizardServerWrongNetwork": {
+    "description": "The server does not serve the selected Bitcoin network"
+  },
+  "wizardServerNotElectrum": "This doesn’t look like an Electrum server.",
+  "@wizardServerNotElectrum": {
+    "description": "The server did not respond like an Electrum server"
+  },
+  "wizardServerNotMempool": "This doesn’t look like a Mempool server.",
+  "@wizardServerNotMempool": {
+    "description": "The server did not respond like a Mempool server"
+  },
+  "wizardServerTimedOut": "The server didn’t respond in time. Try again.",
+  "@wizardServerTimedOut": {
+    "description": "The server check exceeded its time limit"
   }
 }

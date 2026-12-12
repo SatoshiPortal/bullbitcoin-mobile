@@ -38,8 +38,14 @@
   "wizardServerSheetHint": "पता",
   "wizardServerUrlEmpty": "सर्वर का पता डालें।",
   "wizardServerUrlInvalid": "यह पता सही नहीं लगता।",
-  "wizardServerProbeNotice": "सेटअप पूरा होने पर Bull कनेक्शन की जाँच करता है। अगर जाँच विफल हो जाए, तो पता तब तक सेव रहता है जब तक आप उसे बदलते नहीं हैं।",
   "wizardSaveButton": "सहेजें",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "कनेक्शन जाँचा जा रहा है…",
+  "wizardServerUnreachable": "सर्वर से संपर्क नहीं हो सका। पता जाँचें और फिर कोशिश करें।",
+  "wizardServerTlsFailed": "इस सर्वर से सुरक्षित कनेक्शन नहीं बन सका।",
+  "wizardServerWrongNetwork": "यह सर्वर किसी दूसरे बिटकॉइन नेटवर्क पर है।",
+  "wizardServerNotElectrum": "यह Electrum सर्वर नहीं लगता।",
+  "wizardServerNotMempool": "यह Mempool सर्वर नहीं लगता।",
+  "wizardServerTimedOut": "सर्वर ने समय पर जवाब नहीं दिया। फिर कोशिश करें।"
 }

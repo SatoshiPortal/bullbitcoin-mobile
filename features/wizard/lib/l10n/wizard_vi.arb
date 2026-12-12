@@ -31,8 +31,14 @@
   "wizardServerSheetHint": "Địa chỉ",
   "wizardServerUrlEmpty": "Nhập địa chỉ máy chủ.",
   "wizardServerUrlInvalid": "Địa chỉ này có vẻ không đúng.",
-  "wizardServerProbeNotice": "Bull kiểm tra kết nối sau khi thiết lập xong. Nếu kiểm tra không thành công, địa chỉ vẫn được lưu cho đến khi bạn thay đổi.",
   "wizardSaveButton": "Lưu",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Đang kiểm tra kết nối…",
+  "wizardServerUnreachable": "Không thể kết nối với máy chủ. Hãy kiểm tra địa chỉ rồi thử lại.",
+  "wizardServerTlsFailed": "Không thể thiết lập kết nối an toàn với máy chủ này.",
+  "wizardServerWrongNetwork": "Máy chủ này nằm trên một mạng Bitcoin khác.",
+  "wizardServerNotElectrum": "Đây có vẻ không phải là máy chủ Electrum.",
+  "wizardServerNotMempool": "Đây có vẻ không phải là máy chủ Mempool.",
+  "wizardServerTimedOut": "Máy chủ không phản hồi kịp thời. Hãy thử lại."
 }

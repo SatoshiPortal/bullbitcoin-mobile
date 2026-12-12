@@ -32,8 +32,14 @@
   "wizardServerSheetHint": "Adresse",
   "wizardServerUrlEmpty": "Saisissez l’adresse du serveur.",
   "wizardServerUrlInvalid": "Cette adresse ne semble pas valide.",
-  "wizardServerProbeNotice": "Bull teste la connexion à la fin de la configuration. Si le test échoue, l’adresse reste enregistrée jusqu’à ce que vous la changiez.",
   "wizardSaveButton": "Enregistrer",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Vérification de la connexion…",
+  "wizardServerUnreachable": "Impossible de joindre le serveur. Vérifiez l’adresse et réessayez.",
+  "wizardServerTlsFailed": "Impossible d’établir une connexion sécurisée avec ce serveur.",
+  "wizardServerWrongNetwork": "Ce serveur est sur un autre réseau Bitcoin.",
+  "wizardServerNotElectrum": "Ce serveur ne semble pas être un serveur Electrum.",
+  "wizardServerNotMempool": "Ce serveur ne semble pas être un serveur Mempool.",
+  "wizardServerTimedOut": "Le serveur n’a pas répondu à temps. Réessayez."
 }

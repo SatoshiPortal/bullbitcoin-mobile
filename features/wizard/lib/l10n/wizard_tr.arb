@@ -37,8 +37,14 @@
   "wizardServerSheetHint": "Adres",
   "wizardServerUrlEmpty": "Sunucu adresini gir.",
   "wizardServerUrlInvalid": "Bu adres doğru görünmüyor.",
-  "wizardServerProbeNotice": "Kurulum tamamlandığında Bull bağlantıyı test eder. Test başarısız olursa adres, sen değiştirene kadar kayıtlı kalır.",
   "wizardSaveButton": "Kaydet",
   "wizardElectrumHint": "server.example.com:50002",
-  "wizardMempoolHint": "mempool.example.com"
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Bağlantı kontrol ediliyor…",
+  "wizardServerUnreachable": "Sunucuya ulaşılamadı. Adresi kontrol et ve tekrar dene.",
+  "wizardServerTlsFailed": "Bu sunucuyla güvenli bağlantı kurulamadı.",
+  "wizardServerWrongNetwork": "Bu sunucu farklı bir Bitcoin ağında.",
+  "wizardServerNotElectrum": "Bu bir Electrum sunucusu gibi görünmüyor.",
+  "wizardServerNotMempool": "Bu bir Mempool sunucusu gibi görünmüyor.",
+  "wizardServerTimedOut": "Sunucu zamanında yanıt vermedi. Tekrar dene."
 }
