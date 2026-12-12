@@ -651,5 +651,6 @@
   "recoverbullDriveRestoreAction": "استعادة من النسخة الاحتياطية للبيانات",
   "recoverbullDriveRestoreSkipped": "افتح النسخة الاحتياطية للبيانات واختر استعادة للبحث عن نسخة مطابقة.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} تسمية} other{{labels} علامة}} و{walletNames, plural, one{{walletNames} اسم المحفظة} other{{walletNames} اسم المحفظة}}، من أحدث نسخة في Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "تمت استعادة محفظتك من خزنتك المشفّرة."
+  "recoverbullDriveRestoreWalletDetail": "تمت استعادة محفظتك من خزنتك المشفّرة.",
+  "recoverbullDriveBackupChangeNotApplied": "لم يُطبَّق تغيير النسخ الاحتياطي للبيانات"
 }

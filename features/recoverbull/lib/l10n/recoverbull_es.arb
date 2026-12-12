@@ -408,5 +408,6 @@
   "recoverbullDriveRestoreAction": "Restaurar desde copia de seguridad de datos",
   "recoverbullDriveRestoreSkipped": "Abra Copia de seguridad de datos y elija Restaurar para buscar una copia coincidente.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} etiquetas}} y {walletNames, plural, one{{walletNames} nombre de billetera} other{{walletNames} nombres de billetera}}, de la última copia en Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Tu cartera se ha restaurado desde tu bóveda cifrada."
+  "recoverbullDriveRestoreWalletDetail": "Tu cartera se ha restaurado desde tu bóveda cifrada.",
+  "recoverbullDriveBackupChangeNotApplied": "No se aplicó el cambio en la copia de seguridad de datos"
 }

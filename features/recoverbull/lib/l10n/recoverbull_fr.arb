@@ -411,5 +411,6 @@
   "recoverbullDriveRestoreAction": "Restaurer à partir d'une sauvegarde de données",
   "recoverbullDriveRestoreSkipped": "Ouvrez la sauvegarde des données et choisissez Restaurer pour rechercher une copie correspondante.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Ton portefeuille a été restauré depuis ton coffre chiffré."
+  "recoverbullDriveRestoreWalletDetail": "Ton portefeuille a été restauré depuis ton coffre chiffré.",
+  "recoverbullDriveBackupChangeNotApplied": "La modification de la sauvegarde des données n’a pas été appliquée"
 }
