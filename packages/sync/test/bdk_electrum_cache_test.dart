@@ -4489,6 +4489,34 @@ void main() {
       );
     });
 
+    test('a contended healthy sidecar is preserved instead of deleted', () {
+      final seeded = ElectrumCacheDatasource.open(path)!;
+      seeded.storeParents({
+        'a' * 64: Uint8List.fromList([1, 2, 3, 4]),
+      });
+      seeded.close();
+
+      final holder = sqlite3.open(ElectrumCacheDatasource.pathFor(path));
+      addTearDown(holder.close);
+      holder.execute('BEGIN EXCLUSIVE');
+      try {
+        final contended = ElectrumCacheDatasource.open(path, busyTimeoutMs: 50);
+        expect(contended, isNull);
+        expect(
+          File(ElectrumCacheDatasource.pathFor(path)).existsSync(),
+          isTrue,
+        );
+      } finally {
+        holder.execute('ROLLBACK');
+      }
+
+      final reopened = ElectrumCacheDatasource.open(path);
+      addTearDown(() => reopened?.close());
+      expect(reopened, isNotNull);
+      expect(reopened?.rebuilt, isFalse);
+      expect(reopened?.knownParents(), {'a' * 64});
+    });
+
     test('delete removes the sidecar', () async {
       await fixture.load('S10-no-change', 0);
       _scan(fixture, path, cached: true);

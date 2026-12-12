@@ -29,22 +29,34 @@ final class ElectrumCacheDatasource {
   static String pathFor(String walletDatabasePath) =>
       '$walletDatabasePath.parents.sqlite';
 
-  /// Opens the sidecar of [walletDatabasePath], rebuilding it when it is
-  /// unreadable. Returns null when it cannot be used at all.
-  static ElectrumCacheDatasource? open(String walletDatabasePath) {
+  static const _sqliteCorrupt = 11;
+  static const _sqliteNotADb = 26;
+
+  static bool _isCorruption(Object error) =>
+      error is SqliteException &&
+      (error.resultCode == _sqliteCorrupt || error.resultCode == _sqliteNotADb);
+
+  /// Opens the sidecar of [walletDatabasePath], rebuilding it only when the
+  /// file itself is corrupt or not a database. Transient lock contention and
+  /// other errors leave the existing file intact and return null.
+  static ElectrumCacheDatasource? open(
+    String walletDatabasePath, {
+    int busyTimeoutMs = 5000,
+  }) {
     final path = pathFor(walletDatabasePath);
     for (var attempt = 0; attempt < 2; attempt++) {
       Database? db;
       try {
         db = sqlite3.open(path);
-        db.execute('PRAGMA busy_timeout = 5000');
+        db.execute('PRAGMA busy_timeout = $busyTimeoutMs');
         db.execute(
           'CREATE TABLE IF NOT EXISTS parent_transaction '
           '(txid TEXT PRIMARY KEY NOT NULL, raw BLOB NOT NULL) WITHOUT ROWID',
         );
         return ElectrumCacheDatasource._(db, rebuilt: attempt > 0);
-      } catch (_) {
+      } catch (error) {
         db?.close();
+        if (attempt > 0 || !_isCorruption(error)) return null;
         _deleteFiles(path);
       }
     }
