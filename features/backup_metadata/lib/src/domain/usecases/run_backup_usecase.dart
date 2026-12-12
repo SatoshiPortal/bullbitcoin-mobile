@@ -5,8 +5,10 @@ import 'package:primitives/primitives.dart';
 
 import '../backup_metadata_failure.dart';
 import '../entities/backup_status.dart';
+import '../entities/drive_backup_creation.dart';
 import '../ports/backup_secrets_port.dart';
 import '../repositories/backup_metadata_repository.dart';
+import '../repositories/drive_backup_repository.dart';
 
 typedef _RunResult = Result<BackupRunStatus, BackupMetadataFailure>;
 
@@ -25,7 +27,8 @@ final class _PendingRun {
 final class RunBackupUsecase {
   final BackupMetadataRepository _repository;
   final BackupSecretsPort _secrets;
-  final Queue<_PendingRun> _pending = Queue();
+  final Queue<({Future<void> Function() start, _PendingRun? ordinary})>
+  _pending = Queue();
   bool _running = false;
 
   RunBackupUsecase(this._repository, this._secrets);
@@ -41,47 +44,65 @@ final class RunBackupUsecase {
     if (!session.isCurrent) {
       return const Err(BackupMetadataScopeChangedFailure());
     }
-    if (_running) {
-      // Two current references belong to the same live generation. A revoked
-      // reference cannot coalesce with a later reopening, even of the same view.
-      if (_pending.isNotEmpty && _pending.last.session.isCurrent) {
-        final pending = _pending.last;
-        pending.afterRun ??= afterRun;
-        // Either join order keeps the automatic intent: a manual run that
-        // absorbs an automatic one must not silence a failure it reports.
-        pending.automatic = pending.automatic || automatic;
-        return pending.result.future;
+    if (_pending.isNotEmpty) {
+      // A revoked session cannot coalesce with a later reopening. A bound
+      // Drive run cannot satisfy an ordinary run (or vice versa).
+      final trailing = _pending.last.ordinary;
+      if (trailing != null && trailing.session.isCurrent) {
+        trailing.afterRun ??= afterRun;
+        trailing.automatic = trailing.automatic || automatic;
+        return trailing.result.future;
       }
-      final pending = _PendingRun(session, afterRun, automatic: automatic);
-      _pending.add(pending);
-      return pending.result.future;
     }
     final pending = _PendingRun(session, afterRun, automatic: automatic);
-    _running = true;
-    unawaited(_start(pending));
-    return pending.result.future;
+    return _enqueue(pending.result, () async {
+      if (!session.isCurrent) {
+        return const Err(BackupMetadataScopeChangedFailure());
+      }
+      final result = await _repository.run(
+        session: session,
+        automatic: pending.automatic,
+      );
+      await pending.afterRun?.call();
+      return result;
+    }, ordinary: pending);
   }
 
-  Future<void> _start(_PendingRun pending) async {
-    try {
-      if (!pending.session.isCurrent) {
-        pending.result.complete(const Err(BackupMetadataScopeChangedFailure()));
-      } else {
-        final result = await _repository.run(
-          session: pending.session,
-          automatic: pending.automatic,
-        );
-        await pending.afterRun?.call();
-        pending.result.complete(result);
-      }
-    } catch (error, stack) {
-      pending.result.completeError(error, stack);
-    } finally {
-      if (_pending.isEmpty) {
-        _running = false;
-      } else {
-        unawaited(_start(_pending.removeFirst()));
+  Future<Result<DriveBackupCreation, BackupMetadataFailure>> executeForDrive(
+    DriveBackupRepository repository,
+    DriveBackupPlan configured, {
+    required Future<void> Function() afterRun,
+  }) => _enqueue(Completer(), () async {
+    final result = await repository.runForDrive(configured);
+    await afterRun();
+    return result;
+  });
+
+  Future<T> _enqueue<T>(
+    Completer<T> completer,
+    Future<T> Function() action, {
+    _PendingRun? ordinary,
+  }) {
+    Future<void> start() async {
+      try {
+        completer.complete(await action());
+      } catch (error, stack) {
+        completer.completeError(error, stack);
+      } finally {
+        if (_pending.isEmpty) {
+          _running = false;
+        } else {
+          unawaited(_pending.removeFirst().start());
+        }
       }
     }
+
+    if (_running) {
+      _pending.add((start: start, ordinary: ordinary));
+    } else {
+      _running = true;
+      unawaited(start());
+    }
+    return completer.future;
   }
 }
