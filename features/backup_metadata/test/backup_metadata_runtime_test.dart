@@ -11,6 +11,7 @@ import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/data/backup_metadata_store.dart'
     show BackupMetadataGuardBusy, BackupMetadataStore;
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
@@ -81,6 +82,293 @@ void main() {
   });
 
   tearDown(() async => directory.delete(recursive: true));
+
+  group('confirmed Drive backup', () {
+    const account = StorageAccount(id: 'a');
+    const other = StorageAccount(id: 'b');
+    late BackupMetadataRepositoryImpl engine;
+    late BackupMetadata capability;
+    late BackupMetadataTrigger trigger;
+    late BackupMetadataStore store;
+
+    ({BackupMetadata capability, BackupMetadataTrigger trigger}) open(
+      BackupMetadataRepositoryImpl repo, {
+      Future<void> Function()? afterAutomatic,
+    }) {
+      final run = RunBackupUsecase(repo, secrets);
+      return (
+        capability: BackupMetadata(
+          BackUpToDriveUsecase(repo, run),
+          () async {},
+        ),
+        trigger: BackupMetadataTrigger(
+          run: run,
+          changes: const [],
+          hasJournal: () => File(path).existsSync(),
+          afterRun: afterAutomatic ?? () async {},
+        ),
+      );
+    }
+
+    setUp(() {
+      engine = repository();
+      (:capability, :trigger) = open(engine);
+      store = BackupMetadataStore(path: path, key: testJournalKey);
+      addTearDown(trigger.dispose);
+    });
+
+    T value<T>(Result<T, BackupMetadataFailure> result) => result.fold(
+      (value) => value,
+      (failure) => throw StateError(failure.runtimeType.toString()),
+    );
+
+    Future<DriveBackupOffer> inspect([
+      StorageAccount expected = account,
+    ]) async => value(await capability.inspectDriveBackup(expected));
+
+    Future<Result<DriveBackupCreation, BackupMetadataFailure>> confirm(
+      DriveBackupOffer offer, {
+      StorageAccount written = account,
+    }) => capability.backUpToDrive(offer, writtenVaultAccount: written);
+
+    Future<void> select(
+      BackupDestination destination,
+      StorageAccount selected,
+    ) => store.locked((state) async {
+      state.configure(
+        destination: destination,
+        account: selected.id,
+        groups: {'group'},
+      );
+    }, view: 'scope');
+
+    test(
+      'off enables Drive and verifies every eligible copy without a picker',
+      () async {
+        inventory.extraParents = 1;
+        final offer = await inspect();
+        expect(offer.state, DriveBackupState.off);
+        expect(storage.scopes, isEmpty, reason: 'inspection never authorizes');
+        expect(value(await confirm(offer)), isA<DriveBackupCopiesVerified>());
+        final status = value(await engine.status());
+        expect(status.destination, BackupDestination.googleDrive);
+        expect(status.account, account.id);
+        expect(status.groups.where((g) => g.included), hasLength(2));
+        expect(storage.created, 2);
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    test(
+      'same account expands a configured subset to all eligible groups',
+      () async {
+        await select(BackupDestination.googleDrive, account);
+        inventory.extraParents = 2;
+        inventory.ambiguous = true;
+        final offer = await inspect();
+        expect(offer.state, DriveBackupState.sameAccount);
+        expect(value(await confirm(offer)), isA<DriveBackupCopiesVerified>());
+        final status = value(await engine.status());
+        expect(
+          status.groups.where((g) => g.included).map((g) => g.group.id),
+          unorderedEquals(['extra-0', 'extra-1']),
+        );
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    test(
+      'a folder and a different Drive account both count as elsewhere',
+      () async {
+        await select(BackupDestination.folder, account);
+        expect((await inspect()).state, DriveBackupState.elsewhere);
+        await select(BackupDestination.googleDrive, other);
+        final offer = await inspect();
+        expect(offer.state, DriveBackupState.elsewhere);
+        expect(value(await confirm(offer)), isA<DriveBackupCopiesVerified>());
+        expect(storage.accounts[other.id], isNull);
+        expect(storage.created, 1);
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    for (final change in [
+      'view',
+      'generation',
+      'groups',
+      'vault account',
+      'Drive account',
+    ]) {
+      test(
+        'a changed $change makes consent stale before any storage access',
+        () async {
+          final offer = await inspect();
+          switch (change) {
+            case 'view':
+              secrets.reopen();
+            case 'generation':
+              await select(BackupDestination.folder, account);
+            case 'groups':
+              inventory.extraParents++;
+            case 'Drive account':
+              storage.accountId = other.id;
+          }
+          expect(
+            await confirm(
+              offer,
+              written: change == 'vault account' ? other : account,
+            ),
+            isA<Err<DriveBackupCreation, BackupMetadataFailure>>().having(
+              (result) => result.failure,
+              'failure',
+              isA<BackupMetadataStalePlanFailure>(),
+            ),
+          );
+          expect(storage.interactiveAuthorizations, 0);
+          expect(storage.created, 0);
+        },
+      );
+    }
+
+    for (final afterCommit in [false, true]) {
+      test(
+        'settlement failure ${afterCommit ? 'after' : 'before'} configure is classified from the journal',
+        () async {
+          final offer = await inspect();
+          storage.failReconcile = (selected) =>
+              (selected == account.id) == afterCommit
+              ? const BackupStorageUnavailableFailure()
+              : null;
+          expect(
+            value(await confirm(offer)),
+            afterCommit
+                ? isA<DriveBackupConfiguredForRetry>()
+                : isA<DriveBackupNotConfiguredForAccount>(),
+          );
+          expect(
+            (await inspect()).state,
+            afterCommit ? DriveBackupState.sameAccount : DriveBackupState.off,
+          );
+          expect(storage.created, 0);
+        },
+      );
+    }
+
+    test('first upload failure retries through the trigger after reopening the journal', () async {
+      storage.failCreate = true;
+      expect(
+        value(await confirm(await inspect())),
+        isA<DriveBackupConfiguredForRetry>(),
+      );
+      expect(storage.created, 0);
+      storage.failCreate = false;
+      final reopened = repository();
+      final retry = open(reopened).trigger;
+      addTearDown(retry.dispose);
+      await retry.onResumed();
+      final status = value(await reopened.status()).groups.single;
+      expect(status.pendingChanges, isFalse);
+      expect(status.failure, isNull);
+      expect(status.lastDurableBackup, isNotNull);
+      expect(storage.created, 1);
+      expect(storage.interactiveAuthorizations, 0);
+    });
+
+    test(
+      'an old verified copy does not prove a changed snapshot was backed up',
+      () async {
+        expect(
+          value(await confirm(await inspect())),
+          isA<DriveBackupCopiesVerified>(),
+        );
+        labels.revision++;
+        storage.failCreate = true;
+        expect(
+          value(await confirm(await inspect())),
+          isA<DriveBackupConfiguredForRetry>(),
+        );
+        expect(
+          value(await engine.status()).groups.single.lastDurableBackup,
+          isNotNull,
+        );
+        expect(storage.created, 1);
+      },
+    );
+
+    test('an unreadable journal is indeterminate', () async {
+      final offer = await inspect();
+      await File(path).writeAsString('not a database', flush: true);
+      expect(
+        await confirm(offer),
+        isA<Err<DriveBackupCreation, BackupMetadataFailure>>(),
+      );
+      expect(storage.scopes, isEmpty);
+    });
+
+    test(
+      'a concurrent trigger and confirmed Drive run do not duplicate a copy',
+      () async {
+        await select(BackupDestination.googleDrive, account);
+        final offer = await inspect();
+        final listing = Completer<void>();
+        final release = Completer<void>();
+        storage.onList = () async {
+          if (listing.isCompleted) return;
+          listing.complete();
+          await release.future;
+        };
+        final automatic = trigger.onResumed();
+        await listing.future;
+        final confirmed = confirm(offer);
+        release.complete();
+        await automatic;
+        expect(value(await confirmed), isA<DriveBackupCopiesVerified>());
+        expect(storage.created, 1);
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    test('a queued Drive run cannot verify a superseding selection', () async {
+      await select(BackupDestination.googleDrive, account);
+      final automaticFinished = Completer<void>();
+      final release = Completer<void>();
+      final shared = open(
+        engine,
+        afterAutomatic: () async {
+          automaticFinished.complete();
+          await release.future;
+        },
+      );
+      capability = shared.capability;
+      addTearDown(shared.trigger.dispose);
+      final automatic = shared.trigger.onResumed();
+      await automaticFinished.future;
+      final offer = await inspect();
+      final configured = Completer<void>();
+      storage.failReconcile = (_) {
+        if (storage.reconciles == 3) configured.complete();
+        return null;
+      };
+      final confirmed = confirm(offer);
+      await configured.future;
+      await select(BackupDestination.folder, other);
+      release.complete();
+      await automatic;
+      expect(
+        await confirmed,
+        isA<Err<DriveBackupCreation, BackupMetadataFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<BackupMetadataStalePlanFailure>(),
+        ),
+      );
+      expect(
+        storage.created,
+        1,
+        reason: 'only the earlier automatic run wrote',
+      );
+    });
+  });
 
   test('skips a matching digest only while its object is listed', () async {
     await enable();
