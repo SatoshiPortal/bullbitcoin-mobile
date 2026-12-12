@@ -15,7 +15,7 @@ final class BackupMetadataBusyFailure extends BackupMetadataFailure {
   const BackupMetadataBusyFailure();
 }
 
-/// The merge plan was built from labels that changed since the preview.
+/// The backup selection or restore preview no longer matches its consent.
 final class BackupMetadataStalePlanFailure extends BackupMetadataFailure {
   const BackupMetadataStalePlanFailure();
 }

@@ -62,6 +62,7 @@ final class MemoryBackupStorage implements BackupStorage {
   Future<void> Function()? onAuthorize;
   Future<void> Function()? onCommit;
   Future<void> Function()? onDiscover;
+  BackupStorageFailure? Function(String? selectedAccount)? failReconcile;
 
   /// Fails every noninteractive authorization, as a storage that is down.
   BackupStorageFailure? failAuthorize;
@@ -171,6 +172,8 @@ final class MemoryBackupStorage implements BackupStorage {
     Set<String> keepPicks = const {},
   }) async {
     reconciles++;
+    final failure = failReconcile?.call(selectedAccount);
+    if (failure != null) return Err(failure);
     final pending = _pending[scope];
     if (pending != null && !keepPicks.contains(pending.pick)) {
       _pending.remove(scope);
