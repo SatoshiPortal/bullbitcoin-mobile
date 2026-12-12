@@ -215,6 +215,43 @@ void main() {
       expect(find.text('Done'), findsNothing);
     });
 
+    testWidgets('a passive page does not rebuild its body for IME ticks', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 800);
+      addTearDown(tester.view.reset);
+      var builds = 0;
+      await tester.pumpWidget(
+        wrap(
+          BullPageShell(
+            resizeToAvoidBottomInset: false,
+            body: Builder(
+              builder: (context) {
+                builds++;
+                final media = MediaQuery.of(context);
+                return Text('${media.size.width}');
+              },
+            ),
+          ),
+        ),
+      );
+      final initialBuilds = builds;
+      final scrollView = find.byType(SingleChildScrollView);
+      final viewport = tester.getRect(scrollView);
+      for (final inset in [80.0, 160.0, 240.0, 160.0, 80.0, 0.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: inset);
+        await tester.pump();
+        expect(tester.getRect(scrollView), viewport);
+      }
+      expect(builds - initialBuilds, 0, reason: 'IME-only ticks');
+
+      tester.view.physicalSize = const Size(450, 800);
+      await tester.pump();
+      expect(find.text('450.0'), findsOneWidget);
+      expect(tester.getSize(scrollView).width, 450);
+    });
+
     testWidgets('supports full-bleed BullPatternBackground behind content', (
       tester,
     ) async {

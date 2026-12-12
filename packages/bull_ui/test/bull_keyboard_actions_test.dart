@@ -65,6 +65,8 @@ void main() {
   testWidgets('forwards scroll policy and uses the design-system palette', (
     tester,
   ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await tester.pumpWidget(
       wrapWithTheme(
         const BullKeyboardActions(
@@ -106,11 +108,12 @@ void main() {
     await tester.showKeyboard(find.byType(TextField));
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isTrue);
+    expect(find.byType(KeyboardActions), findsNothing);
     expect(find.text(_done), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('iOS Done runs onDone before the keyboard closes', (
+  testWidgets('iOS Done in a sheet runs onDone before the keyboard closes', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -129,14 +132,27 @@ void main() {
           child: child ?? const SizedBox.shrink(),
         ),
         home: Scaffold(
-          body: BullKeyboardActions(
-            doneText: _done,
-            onDone: () => done++,
-            child: TextField(key: const Key('fee'), focusNode: field),
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => BullBottomSheet.show<void>(
+                context: context,
+                child: BullSheetContent(
+                  title: 'Fee',
+                  body: BullKeyboardActions(
+                    doneText: _done,
+                    onDone: () => done++,
+                    child: TextField(key: const Key('fee'), focusNode: field),
+                  ),
+                ),
+              ),
+              child: const Text('Edit fee'),
+            ),
           ),
         ),
       ),
     );
+    await tester.tap(find.text('Edit fee'));
+    await tester.pumpAndSettle();
     await tester.showKeyboard(find.byKey(const Key('fee')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(_done));
