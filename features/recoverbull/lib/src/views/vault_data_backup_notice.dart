@@ -19,41 +19,48 @@ class VaultDataBackupNotice extends StatelessWidget {
             label: loc.recoverbullDriveBackupTurnOn,
             onPressed: open,
           );
-    return BlocSelector<VaultFlowCubit, VaultFlowState, DriveVaultDataBackup?>(
-      selector: (state) => state.driveBackup,
-      builder: (context, state) => switch (state) {
-        null => const SizedBox.shrink(),
-        DriveVaultDataBackup.pending => BullNotice(
-          body: loc.recoverbullDriveBackupPending,
-        ),
-        DriveVaultDataBackup.verified => BullNotice(
-          title: loc.recoverbullDriveBackupOn,
-          body: loc.recoverbullDriveBackupVerified,
-          tone: BullNoticeTone.success,
-        ),
-        DriveVaultDataBackup.willRetry => BullNotice(
-          title: loc.recoverbullDriveBackupRetry,
-          body: loc.recoverbullDriveBackupRetryDetail,
-          tone: BullNoticeTone.warning,
-        ),
-        DriveVaultDataBackup.notConfigured => BullNotice(
-          body: loc.recoverbullDriveBackupNotOn,
-          action: action,
-        ),
-        DriveVaultDataBackup.changeNotApplied => BullNotice(
-          body: loc.recoverbullDriveBackupChangeNotApplied,
-          action: open == null
-              ? null
-              : BullButton.ghost(
-                  label: loc.recoverbullDriveBackupSection,
-                  onPressed: open,
+    // Keep one stable live node when the kit's warning adds its own region.
+    return MergeSemantics(
+      child: Semantics(
+        liveRegion: true,
+        child:
+            BlocSelector<VaultFlowCubit, VaultFlowState, DriveVaultDataBackup?>(
+              selector: (state) => state.driveBackup,
+              builder: (context, state) => switch (state) {
+                null => const SizedBox.shrink(),
+                DriveVaultDataBackup.pending => BullNotice(
+                  body: loc.recoverbullDriveBackupPending,
                 ),
-        ),
-        DriveVaultDataBackup.unknown => BullNotice(
-          body: loc.recoverbullDriveBackupUnknown,
-          action: action,
-        ),
-      },
+                DriveVaultDataBackup.verified => BullNotice(
+                  title: loc.recoverbullDriveBackupOn,
+                  body: loc.recoverbullDriveBackupVerified,
+                  tone: BullNoticeTone.success,
+                ),
+                DriveVaultDataBackup.willRetry => BullNotice(
+                  title: loc.recoverbullDriveBackupRetry,
+                  body: loc.recoverbullDriveBackupRetryDetail,
+                  tone: BullNoticeTone.warning,
+                ),
+                DriveVaultDataBackup.notConfigured => BullNotice(
+                  body: loc.recoverbullDriveBackupNotOn,
+                  action: action,
+                ),
+                DriveVaultDataBackup.changeNotApplied => BullNotice(
+                  body: loc.recoverbullDriveBackupChangeNotApplied,
+                  action: open == null
+                      ? null
+                      : BullButton.ghost(
+                          label: loc.recoverbullDriveBackupSection,
+                          onPressed: open,
+                        ),
+                ),
+                DriveVaultDataBackup.unknown => BullNotice(
+                  body: loc.recoverbullDriveBackupUnknown,
+                  action: action,
+                ),
+              },
+            ),
+      ),
     );
   }
 }

@@ -48,6 +48,7 @@ import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
 import 'support/inventory.dart';
+import 'support/live_notice.dart';
 
 void main() {
   final context = VaultContext(
@@ -261,6 +262,7 @@ void main() {
       ], reason: 'the write receipt, not the offer account');
       await _pumpUntilFound(tester, find.text('Test Recovery'));
       expect(find.text('Saving data backup…'), findsOneWidget);
+      final pendingNotice = liveNoticeId('Saving data backup…');
       await tester.runAsync(() async {
         final presented = cubit.stream.firstWhere(
           (state) => state.driveBackup == entry.key,
@@ -270,6 +272,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.text(entry.value), findsOneWidget);
+      expect(liveNoticeId(entry.value), pendingNotice);
       expect(find.text('Test Recovery'), findsOneWidget);
       if (entry.key == DriveVaultDataBackup.verified) {
         expect(
