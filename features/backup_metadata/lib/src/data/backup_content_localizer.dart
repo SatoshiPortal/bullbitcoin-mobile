@@ -10,9 +10,22 @@ import '../domain/entities/backup_inventory.dart';
 /// public descriptors are the identity. Each archived account is paired with
 /// the local account of [group] whose two descriptors are equal (checksums
 /// aside), and every record attributed to the archived identifier is moved to
-/// the local one. A record whose account has no local counterpart keeps the
-/// identifier it came with: the Labels owner then refuses it as not owned.
-BackupContent localizeContent(BackupGroup group, BackupContent content) {
+/// the local one. Never hand Labels an unmatched Bitcoin account id: it may
+/// name an unrelated local wallet. The interactive path retains the legacy
+/// Liquid attribution contract; Drive restore requires descriptor evidence.
+BackupContent localizeContent(BackupGroup group, BackupContent content) =>
+    _localize(group, content, requireDescriptors: false).content;
+
+({BackupContent content, int unmatchedAccounts}) localizeDriveContent(
+  BackupGroup group,
+  BackupContent content,
+) => _localize(group, content, requireDescriptors: true);
+
+({BackupContent content, int unmatchedAccounts}) _localize(
+  BackupGroup group,
+  BackupContent content, {
+  required bool requireDescriptors,
+}) {
   (String, String) key(BackupWallet wallet) => (
     canonicalDescriptor(wallet.externalDescriptor),
     canonicalDescriptor(wallet.internalDescriptor),
@@ -20,10 +33,11 @@ BackupContent localizeContent(BackupGroup group, BackupContent content) {
   final local = {for (final wallet in group.wallets) key(wallet): wallet};
   final renamed = <String, String>{};
   final wallets = <BackupWallet>[];
+  final unmatched = <(BackupLabelChain, String)>{};
   for (final archived in content.wallets) {
     final match = local[key(archived)];
     if (match == null) {
-      wallets.add(archived);
+      unmatched.add((BackupLabelChain.bitcoin, archived.walletId));
       continue;
     }
     renamed[archived.walletId] = match.walletId;
@@ -40,9 +54,23 @@ BackupContent localizeContent(BackupGroup group, BackupContent content) {
       ),
     );
   }
-  final records = [
-    for (final record in content.labels.records)
-      if (renamed[record.walletId] case final id?)
+  final records = <BackupLabelRecord>[];
+  var skipped = content.labels.skippedCount;
+  for (final record in content.labels.records) {
+    final remote = record.walletId;
+    if (remote == null) {
+      if (requireDescriptors) {
+        skipped++;
+      } else {
+        records.add(record);
+      }
+    } else if (!requireDescriptors && record.chain == BackupLabelChain.liquid) {
+      records.add(record);
+    } else if ((record.chain == BackupLabelChain.bitcoin
+            ? renamed[remote]
+            : null)
+        case final id?) {
+      records.add(
         BackupLabelRecord(
           chain: record.chain,
           type: record.type,
@@ -51,19 +79,24 @@ BackupContent localizeContent(BackupGroup group, BackupContent content) {
           origin: record.origin,
           spendable: record.spendable,
           walletId: id,
-        )
-      else
-        record,
-  ];
-  return BackupContent(
-    labels: LabelsSnapshot(
-      records: records,
-      unattributedCount: content.labels.unattributedCount,
-      skippedCount: content.labels.skippedCount,
+        ),
+      );
+    } else {
+      unmatched.add((record.chain, remote));
+    }
+  }
+  return (
+    unmatchedAccounts: unmatched.length,
+    content: BackupContent(
+      labels: LabelsSnapshot(
+        records: records,
+        unattributedCount: content.labels.unattributedCount,
+        skippedCount: skipped,
+      ),
+      wallets: wallets,
+      derivations: content.derivations,
+      silentAccount: content.silentAccount,
+      excluded: content.excluded,
     ),
-    wallets: wallets,
-    derivations: content.derivations,
-    silentAccount: content.silentAccount,
-    excluded: content.excluded,
   );
 }

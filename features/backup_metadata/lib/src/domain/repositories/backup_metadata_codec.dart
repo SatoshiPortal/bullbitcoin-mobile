@@ -26,6 +26,7 @@ abstract interface class BackupMetadataCodec {
   @useResult
   Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
-    Uint8List plaintext,
-  );
+    Uint8List plaintext, {
+    bool allowUnmatchedAccounts = false,
+  });
 }

@@ -13,6 +13,7 @@ import 'package:backup_metadata/src/data/backup_metadata_store.dart'
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/get_backup_status_usecase.dart';
@@ -99,6 +100,7 @@ void main() {
       return (
         capability: BackupMetadata(
           BackUpToDriveUsecase(repo, run),
+          RestoreFromDriveUsecase(repo, labels, secrets),
           () async {},
         ),
         trigger: BackupMetadataTrigger(
@@ -3560,8 +3562,9 @@ final class _Codec implements BackupMetadataCodec {
   @override
   Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
-    Uint8List envelope,
-  ) {
+    Uint8List envelope, {
+    bool allowUnmatchedAccounts = false,
+  }) {
     final data = jsonDecode(utf8.decode(envelope));
     if (data case [final String descriptor, final String revision]
         when group.bitcoinPublicDescriptors.contains(descriptor)) {
@@ -3601,8 +3604,9 @@ final class _BrokenCodec implements BackupMetadataCodec {
   @override
   Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
-    Uint8List envelope,
-  ) {
+    Uint8List envelope, {
+    bool allowUnmatchedAccounts = false,
+  }) {
     final data = utf8.decode(envelope, allowMalformed: true);
     if (data == 'broken') {
       return const Err(BackupMetadataUnexpectedFailure());
