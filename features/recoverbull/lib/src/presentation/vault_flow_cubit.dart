@@ -513,6 +513,18 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     emit(_copy(driveRestore: () => result));
   }
 
+  Future<void> dismissDriveRestoreAfter(Future<bool?> Function() open) async {
+    final completion = state.completion;
+    final notice = state.driveRestore;
+    if (await open() != true || _closing || isClosed) return;
+    if (identical(state.completion, completion) &&
+        state.driveRestore == notice) {
+      // A standalone restore may add or keep different records. Clear the
+      // obsolete warning rather than reusing the automatic restore totals.
+      emit(_copy(driveRestore: () => null));
+    }
+  }
+
   /// Forgets a backup whose save did not complete, so the user can start over.
   void abandonPendingProviderSave() {
     if (state.busy || _closing || isClosed) return;

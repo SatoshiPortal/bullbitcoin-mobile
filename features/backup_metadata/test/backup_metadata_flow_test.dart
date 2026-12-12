@@ -397,6 +397,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = const Locale('en'),
     bool startInRestore = false,
+    VoidCallback? onRestoreCompleted,
     List<BackupDestination> destinations = const [
       BackupDestination.googleDrive,
     ],
@@ -439,6 +440,7 @@ void main() {
           destinations: destinations,
           onClose: () => closed++,
           startInRestore: startInRestore,
+          onRestoreCompleted: onRestoreCompleted,
         ),
       ),
     );
@@ -1691,10 +1693,17 @@ void main() {
     });
 
     /// Drives the UI to the restore preview of the found backup.
-    Future<void> toPreview(WidgetTester tester) async {
+    Future<void> toPreview(
+      WidgetTester tester, {
+      VoidCallback? onRestoreCompleted,
+    }) async {
       repository.found = [backup()];
-      await pump(tester);
-      await tapText(tester, l10n.restoreBackup);
+      await pump(
+        tester,
+        startInRestore: onRestoreCompleted != null,
+        onRestoreCompleted: onRestoreCompleted,
+      );
+      if (onRestoreCompleted == null) await tapText(tester, l10n.restoreBackup);
       await tapText(tester, l10n.googleDrive);
       await continueLocation(tester);
       expect(findHeader(l10n.backupsFound), findsOneWidget);
@@ -2068,6 +2077,22 @@ void main() {
       await tapText(tester, l10n.done);
       expect(closed, 1, reason: 'not configured: back to the settings');
     });
+
+    for (final partial in [false, true]) {
+      testWidgets(
+        'direct restore Done returns completion only on success ($partial)',
+        (tester) async {
+          labels.failApply = partial;
+          var completed = 0;
+          await toPreview(tester, onRestoreCompleted: () => completed++);
+          await tapText(tester, l10n.restore);
+          expect(completed, 0);
+          await tapText(tester, l10n.done);
+          expect(completed, partial ? 0 : 1);
+          expect(closed, partial ? 1 : 0);
+        },
+      );
+    }
   });
 
   testWidgets('the journey is translated in French', (tester) async {

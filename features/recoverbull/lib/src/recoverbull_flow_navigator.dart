@@ -25,7 +25,7 @@ class RecoverBullFlowScope extends InheritedWidget {
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
   final VoidCallback? onOpenDataBackup;
-  final VoidCallback? onOpenDataRestore;
+  final Future<bool?> Function()? onOpenDataRestore;
   final bool routeIsCurrent;
 
   const RecoverBullFlowScope({
@@ -78,7 +78,7 @@ class RecoverBullFlowNavigator extends StatefulWidget {
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
   final VoidCallback? onOpenDataBackup;
-  final VoidCallback? onOpenDataRestore;
+  final Future<bool?> Function()? onOpenDataRestore;
 
   const RecoverBullFlowNavigator({
     super.key,
@@ -166,7 +166,7 @@ class RecoverBullFlowHost extends StatefulWidget {
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
   final VoidCallback? onOpenDataBackup;
-  final VoidCallback? onOpenDataRestore;
+  final Future<bool?> Function()? onOpenDataRestore;
   final bool routeIsCurrent;
 
   const RecoverBullFlowHost({

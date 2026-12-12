@@ -172,10 +172,10 @@ GoRoute backupOptionsRoute({
 );
 
 abstract final class BackupsNavigation {
-  static Future<void> openDataBackup(
+  static Future<bool?> openDataBackup(
     BuildContext context, {
     bool restore = false,
-  }) => context.pushNamed<void>(
+  }) => context.pushNamed<bool>(
     _dataBackupRoute,
     extra: restore ? _DataBackupIntent.restore : null,
   );
