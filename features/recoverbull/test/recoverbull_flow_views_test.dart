@@ -274,6 +274,12 @@ void main() {
             Result<data.DriveBackupRestore, data.BackupMetadataFailure>
           >();
       var opened = 0;
+      final standalone = Completer<bool?>();
+      Future<bool?> openStandalone() {
+        opened++;
+        return standalone.future;
+      }
+
       final presentation = flow(
         vaults: _PlainVaults(),
         wallets: _RecoveryWallets(),
@@ -304,7 +310,7 @@ void main() {
             copiedMessage: 'Copied',
             onTestVault: () {},
             onFinished: () {},
-            onOpenDataRestore: () => opened++,
+            onOpenDataRestore: openStandalone,
           ),
         ),
       );
@@ -354,6 +360,11 @@ void main() {
           ),
         );
         expect(opened, 1);
+        final restored = entry.value is Ok;
+        standalone.complete(restored ? true : null);
+        await tester.pumpAndSettle();
+        expect(find.text(entry.key), restored ? findsNothing : findsOneWidget);
+        expect(find.text('Got it'), findsOneWidget);
       }
       await tester.pumpWidget(const SizedBox.shrink());
       await presentation.close();
