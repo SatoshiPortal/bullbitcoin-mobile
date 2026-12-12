@@ -5,6 +5,7 @@ final class LabelBackupScope {
   final String groupId;
   final Map<String, BackupLabelChain> wallets;
   final Set<String> allWallets;
+  final bool walletScopedConflicts;
 
   /// Whether the caller still authorizes this operation. Labels owns no
   /// notion of session: the caller hands in a check, asked at the start of an
@@ -19,6 +20,7 @@ final class LabelBackupScope {
     required Iterable<String> liquidWalletIds,
     required Iterable<String> allWalletIds,
     this.authority = _always,
+    this.walletScopedConflicts = false,
   }) : wallets = Map.unmodifiable({
          for (final id in bitcoinWalletIds) id: BackupLabelChain.bitcoin,
          for (final id in liquidWalletIds) id: BackupLabelChain.liquid,
