@@ -137,6 +137,12 @@ abstract interface class StorageSession implements StorageReadSession {
   void dispose();
 }
 
+/// A live account binding, suitable for admitting a local effect without
+/// starting another provider request or choosing an account.
+abstract interface class AccountBoundStorageSession implements StorageSession {
+  bool get isAccountCurrent;
+}
+
 final class StorageAccount {
   final String id;
   final String? displayName;

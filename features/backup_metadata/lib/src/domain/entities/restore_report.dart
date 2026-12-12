@@ -28,5 +28,7 @@ final class RestoreReport {
   bool get isPartial =>
       labelsFailure != null ||
       secretsFailure != null ||
-      (secrets?.derivationsRefused ?? false);
+      (secrets?.derivationsRefused ?? false) ||
+      (secrets?.walletsUnmatched ?? 0) > 0 ||
+      secrets?.interruption != null;
 }

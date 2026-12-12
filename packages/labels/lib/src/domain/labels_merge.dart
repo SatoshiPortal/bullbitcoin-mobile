@@ -79,8 +79,14 @@ enum ConflictResolution { keepLocal, useBackup }
 final class MergeChoices {
   final Map<LabelConflict, ConflictResolution> resolutions;
 
-  MergeChoices(Map<LabelConflict, ConflictResolution> resolutions)
-    : resolutions = Map.unmodifiable(resolutions);
+  /// Replace the exact conflicting local label on a use-backup choice. The
+  /// standalone journey keeps its additive behavior by default.
+  final bool replaceConflictingLabels;
+
+  MergeChoices(
+    Map<LabelConflict, ConflictResolution> resolutions, {
+    this.replaceConflictingLabels = false,
+  }) : resolutions = Map.unmodifiable(resolutions);
 }
 
 enum LabelRejection { reservedLabel, notOwned, invalid }
