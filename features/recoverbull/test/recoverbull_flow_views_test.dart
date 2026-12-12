@@ -140,8 +140,8 @@ void main() {
   final backupOutcomes =
       <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
         'Data restored': const Ok(data.DriveBackupRestored(counts)),
-        'No data backup found': const Ok(data.DriveBackupNotFound()),
-        'Some data could not be restored yet': const Ok(
+        'No data backup for this wallet': const Ok(data.DriveBackupNotFound()),
+        'Some data could not be restored': const Ok(
           data.DriveBackupPartiallyRestored(counts, 1),
         ),
         'Data not restored': const Err(
@@ -313,6 +313,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(entry.key), findsOneWidget);
       expect(find.text('Got it'), findsOneWidget);
+      if (entry.value case Ok(value: data.DriveBackupNotFound())) {
+        expect(
+          find.text(
+            'No data backup for this wallet was found in this Google Drive. Your wallet is restored.',
+          ),
+          findsOneWidget,
+        );
+      }
+      if (entry.value case Ok(value: data.DriveBackupPartiallyRestored())) {
+        expect(
+          find.text('You can try again from Data backup.'),
+          findsOneWidget,
+        );
+      }
       if (entry.value case Ok(value: data.DriveBackupRestored())) {
         expect(
           find.text(
