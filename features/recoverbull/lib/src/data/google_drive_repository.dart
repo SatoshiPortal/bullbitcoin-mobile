@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'datasources/google_drive_datasource.dart';
 import '../domain/entities/drive_file_metadata.dart';
+import '../domain/entities/drive_vault_read_receipt.dart';
 import '../domain/entities/encrypted_vault.dart';
 import '../domain/recoverbull_failure.dart';
 import '../domain/repositories/google_drive_repository.dart';
@@ -77,13 +78,17 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
   }
 
   @override
-  Future<Result<EncryptedVault, RecoverBullFailure>> fetchVault(
+  Future<Result<DriveVaultReadReceipt, RecoverBullFailure>> fetchVault(
     DriveFileMetadata file,
   ) async {
     return _serialized(() async {
       try {
         await _checkSelection(file);
-        return Ok(EncryptedVaultMapper.parse(await _fetchContent(file.id)));
+        final read = await _dataSource.readVaultFile(file.id);
+        return Ok((
+          vault: EncryptedVaultMapper.parse(utf8.decode(read.bytes)),
+          account: read.account,
+        ));
       } on Exception {
         log.warning('recoverbull.drive.operation.failed');
         return const Err(RecoverBullUnexpectedFailure());

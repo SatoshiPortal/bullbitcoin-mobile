@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:backup_metadata/backup_metadata.dart' as data;
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/domain/repositories/google_drive_repository.dart';
@@ -26,12 +28,14 @@ import 'package:bull_recoverbull/src/domain/usecases/read_drive_vault_usecase.da
 import 'package:bull_recoverbull/src/domain/usecases/delete_drive_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/export_drive_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/restore_drive_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/views/password_input_view.dart';
 import 'package:bull_recoverbull/src/views/fetch_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
+import 'package:bull_recoverbull/src/views/vault_completed_pages.dart';
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -87,6 +91,7 @@ VaultFlowPresentation flow({
   BackupMetadataRepository? metadata,
   AttemptMonitoringRepository? monitoring,
   ManageVaultSessionUsecase? session,
+  RestoreDriveVaultDataUsecase? driveRestore,
 }) => VaultFlowPresentation(
   VaultFlowCubit(
     const ManageBackupSettingsUsecase(null, RecoverBullStorageFullFailure()),
@@ -105,6 +110,7 @@ VaultFlowPresentation flow({
       monitoring,
     ),
     unavailable: const RecoverBullStorageFullFailure(),
+    driveDataRestore: driveRestore,
     vault: EncryptedVault(
       id: '11' * 32,
       salt: '22' * 16,
@@ -122,6 +128,234 @@ void main() {
     () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null),
   );
+
+  const drive = StorageAccount(id: 'reading-session');
+  const network = BitcoinNetwork.testnet;
+  const counts = data.DriveRestoreCounts(
+    labels: 1,
+    walletNames: 2,
+    walletBirthdays: 0,
+    derivations: 0,
+  );
+  final backupOutcomes =
+      <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
+        'Data restored': const Ok(data.DriveBackupRestored(counts)),
+        'No data backup found': const Ok(data.DriveBackupNotFound()),
+        'Some data could not be restored yet': const Ok(
+          data.DriveBackupPartiallyRestored(counts, 1),
+        ),
+        'Data not restored': const Err(
+          data.BackupMetadataScanIncompleteFailure(),
+        ),
+      };
+
+  for (final scenario in ['drive', 'file', 'test']) {
+    testWidgets('data restore switch and consent for $scenario', (
+      tester,
+    ) async {
+      usePhoneScreen(tester);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        _channel,
+        (_) async => true,
+      );
+      var calls = 0;
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: _RecoveryWallets(),
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        driveRestore: RestoreDriveVaultDataUsecase(({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+        }) async {
+          calls++;
+          return const Ok(data.DriveBackupNotFound());
+        }),
+      );
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(
+        vault,
+        driveAccount: scenario == 'file' ? null : drive,
+      );
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: scenario == 'test'
+                ? RecoverBullFlow.testVault
+                : RecoverBullFlow.recoverVault,
+            presentation: presentation,
+            page: const PasswordInputView(),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final toggle = find.descendant(
+        of: find.byType(BullSwitch),
+        matching: find.bySemanticsLabel('Also restore my data'),
+      );
+      expect(toggle, scenario == 'drive' ? findsOneWidget : findsNothing);
+      if (scenario == 'drive') {
+        expect(
+          tester.getSemantics(toggle).flagsCollection.isToggled.toBoolOrNull(),
+          isTrue,
+        );
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(toggle).flagsCollection.isToggled.toBoolOrNull(),
+          isFalse,
+        );
+      }
+      await cubit.manual(
+        VaultKey('ab' * 32),
+        scenario == 'test' ? null : network,
+      );
+      expect(cubit.state.completion, isNotNull);
+      expect(cubit.state.driveRestore, isNull);
+      expect(calls, 0);
+      handle.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    });
+  }
+
+  test(
+    'retry keeps Drive consent and calls once only after provisioning',
+    () async {
+      final wallets = _RecoveryWallets()..failProvisioning = true;
+      final calls = <(StorageAccount, Fingerprint, BitcoinNetwork)>[];
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: wallets,
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        driveRestore: RestoreDriveVaultDataUsecase(({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+        }) async {
+          calls.add((readVaultAccount, recoveredParent, network));
+          return const Ok(data.DriveBackupNotFound());
+        }),
+      );
+      addTearDown(presentation.close);
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(vault, driveAccount: drive);
+      await cubit.manual(VaultKey('ab' * 32), network);
+      final awaiting = cubit.state.completion;
+      if (awaiting == null) fail('Expected recovery awaiting wallets');
+      expect(calls, isEmpty);
+      expect(cubit.state.restoreDriveData, isTrue);
+      wallets.failProvisioning = false;
+      await cubit.retryWallets(awaiting);
+      await cubit.retryWallets(awaiting);
+      expect(calls, [(drive, Fingerprint('73c5da0a'), network)]);
+    },
+  );
+
+  for (final entry in backupOutcomes.entries) {
+    testWidgets('wallet success displays ${entry.key}', (tester) async {
+      usePhoneScreen(tester);
+      final answer =
+          Completer<
+            Result<data.DriveBackupRestore, data.BackupMetadataFailure>
+          >();
+      var opened = 0;
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: _RecoveryWallets(),
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        driveRestore: RestoreDriveVaultDataUsecase(
+          ({
+            required readVaultAccount,
+            required recoveredParent,
+            required network,
+          }) => answer.future,
+        ),
+      );
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(vault, driveAccount: drive);
+      await cubit.manual(VaultKey('ab' * 32), network);
+      final completion = cubit.state.completion;
+      if (completion == null) fail('Expected wallet recovery');
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: RecoverBullFlow.recoverVault,
+            presentation: presentation,
+            page: VaultVerifiedView(completion: completion),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+            onOpenDataRestore: () => opened++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Got it'), findsOneWidget);
+      expect(find.text('Restoring data from Google Drive…'), findsOneWidget);
+      answer.complete(entry.value);
+      await tester.pumpAndSettle();
+      expect(find.text(entry.key), findsOneWidget);
+      expect(find.text('Got it'), findsOneWidget);
+      if (entry.value case Ok(value: data.DriveBackupRestored())) {
+        expect(
+          find.text(
+            '1 label and 2 wallet names, from the latest copy in Google Drive.',
+          ),
+          findsOneWidget,
+        );
+      }
+      if (entry.value
+          case Err() || Ok(value: data.DriveBackupPartiallyRestored())) {
+        final action = find.text('Restore from Data backup');
+        await tester.ensureVisible(action);
+        await tester.tap(action);
+        expect(opened, 1);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    });
+  }
+
+  test('unverified recovery never asks for Drive data', () async {
+    final presentation = flow(
+      vaults: _PlainVaults(),
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+      driveRestore: RestoreDriveVaultDataUsecase(
+        ({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+        }) async => fail('Unverified recovery must not auto-restore data'),
+      ),
+    );
+    addTearDown(presentation.close);
+    final cubit = presentation.cubit;
+    final vault = cubit.state.vault;
+    if (vault == null) fail('Expected fixture vault');
+    cubit.adoptSelectedVault(vault, driveAccount: drive);
+    await cubit.manual(VaultKey('ab' * 32), network, allowUnverified: true);
+    expect(
+      cubit.state.driveRestore?.status,
+      DriveVaultDataRestoreStatus.skipped,
+    );
+    expect(cubit.state.completion, isNotNull);
+  });
 
   testWidgets('replacement route builder works after fetch page disposal', (
     tester,
@@ -766,6 +1000,13 @@ final class _PlainVaults extends Fake implements VaultRepository {
   int imported = 0;
 
   @override
+  Future<Result<Fingerprint, RecoverBullFailure>> fingerprint(
+    EncryptedVault vault,
+    VaultKey key, {
+    String passphrase = '',
+  }) async => Ok(Fingerprint('73c5da0a'));
+
+  @override
   Future<Result<Fingerprint, RecoverBullFailure>> restore(
     EncryptedVault vault,
     VaultKey key, {
@@ -779,11 +1020,22 @@ final class _PlainVaults extends Fake implements VaultRepository {
 
 final class _RecoveryWallets extends Fake implements RecoverBullWalletPort {
   int restores = 0;
+  bool failProvisioning = false;
+
+  @override
+  Future<Result<VaultContext?, RecoverBullFailure>> currentDefault() async =>
+      Ok(
+        VaultContext(
+          fingerprint: Fingerprint('73c5da0a'),
+          network: BitcoinNetwork.testnet,
+        ),
+      );
   @override
   Future<Result<VaultContext, RecoverBullFailure>> restoreDefaults(
     VaultContext requested,
   ) async {
     restores++;
+    if (failProvisioning) return const Err(VaultStorageFailure());
     return Ok(requested);
   }
 }

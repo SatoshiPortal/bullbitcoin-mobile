@@ -638,5 +638,18 @@
   "recoverbullDriveBackupRetryDetail": "İlk kopya henüz kaydedilmedi. BULL, uygulamanın bir sonraki açılışında veya verileriniz değiştiğinde tekrar dener. Kasanız güvende.",
   "recoverbullDriveBackupNotOn": "Bu hesap için veri yedekleme açık değil",
   "recoverbullDriveBackupUnknown": "Veri yedekleme durumu bilinmiyor",
-  "recoverbullDriveBackupTurnOn": "Aç"
+  "recoverbullDriveBackupTurnOn": "Aç",
+  "recoverbullDriveRestoreSwitch": "Ayrıca verilerimi geri yükle",
+  "recoverbullDriveRestoreSwitchDetail": "Bu Google Drive'teki en son veri yedeklemesi",
+  "recoverbullDriveRestorePending": "Google Drive'ten veriler geri yükleniyor…",
+  "recoverbullDriveRestoreDone": "Veriler geri yüklendi",
+  "recoverbullDriveRestoreAbsent": "Veri yedekleme bulunamadı",
+  "recoverbullDriveRestoreAbsentDetail": "Bu Google Drive'te veri yedeklemesi yoktu. Cüzdanınız ve paranız tamamen geri yüklendi.",
+  "recoverbullDriveRestorePartial": "Bazı veriler henüz geri yüklenemedi",
+  "recoverbullDriveRestorePartialDetail": "Hesaplarınızın senkronizasyonu bittiğinde Veri yedeklemeden tekrar geri yükleyin.",
+  "recoverbullDriveRestoreFailed": "Veriler geri yüklenmedi",
+  "recoverbullDriveRestoreAction": "Veri yedeklemesinden geri yükleme",
+  "recoverbullDriveRestoreSkipped": "Veri yedeklemeyi açın ve eşleşen bir kopya aramak için Geri Yükle'yi seçin.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiket} other{{labels} etiket}} ve {walletNames, plural, one{{walletNames} cüzdan adı} other{{walletNames} cüzdan adı}}, Google Drive'teki en son kopyadan.",
+  "recoverbullDriveRestoreWalletDetail": "Cüzdanın şifreli kasandan geri yüklendi."
 }

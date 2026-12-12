@@ -85,15 +85,21 @@ class GoogleDriveAppDatasource {
     return objects.map(DriveFileMetadataModel.fromStoredObject).toList();
   }
 
-  Future<List<int>> fetchFileContent(String fileId) async {
-    final result = await _connectedSession.read(
+  Future<List<int>> fetchFileContent(String fileId) async =>
+      (await readVaultFile(fileId)).bytes;
+
+  Future<({List<int> bytes, StorageAccount account})> readVaultFile(
+    String fileId,
+  ) async {
+    final session = _connectedSession;
+    final result = await session.read(
       _objectReference(fileId),
       maxBytes: _maxVaultBytes,
     );
     if (result case Err(failure: BackupStorageTooLargeFailure())) {
       throw const FormatException('Drive vault exceeds size limit');
     }
-    return _value(result);
+    return (bytes: _value(result), account: session.account);
   }
 
   Future<void> trash(String fileId) async {

@@ -215,5 +215,18 @@
   "recoverbullDriveBackupRetryDetail": "Առաջին օրինակը դեռ պահպանված չէ։ BULL-ը կրկին փորձում է հաջորդ անգամ, երբ հավելվածը բացվի կամ ձեր տվյալները փոխվեն: Ձեր պահոցն ապահով է:",
   "recoverbullDriveBackupNotOn": "Տվյալների պահուստավորումը միացված չէ այս հաշվի համար",
   "recoverbullDriveBackupUnknown": "Տվյալների պահուստավորման կարգավիճակն անհայտ է",
-  "recoverbullDriveBackupTurnOn": "Միացնել"
+  "recoverbullDriveBackupTurnOn": "Միացնել",
+  "recoverbullDriveRestoreSwitch": "Նաև վերականգնել իմ տվյալները",
+  "recoverbullDriveRestoreSwitchDetail": "Վերջին տվյալների կրկնօրինակում այս Google Drive-ում",
+  "recoverbullDriveRestorePending": "Google Drive-ից տվյալների վերականգնում…",
+  "recoverbullDriveRestoreDone": "Տվյալները վերականգնվել են",
+  "recoverbullDriveRestoreAbsent": "Տվյալների կրկնօրինակում չի գտնվել",
+  "recoverbullDriveRestoreAbsentDetail": "Այս Google Drive-ում տվյալների կրկնօրինակում չկար: Ձեր դրամապանակը և դրամական միջոցները լիովին վերականգնված են:",
+  "recoverbullDriveRestorePartial": "Որոշ տվյալներ դեռ հնարավոր չէ վերականգնել",
+  "recoverbullDriveRestorePartialDetail": "Վերականգնեք նորից տվյալների պահուստավորումից, երբ ձեր հաշիվներն ավարտեն համաժամացումը:",
+  "recoverbullDriveRestoreFailed": "Տվյալները չեն վերականգնվել",
+  "recoverbullDriveRestoreAction": "Վերականգնել տվյալների կրկնօրինակումից",
+  "recoverbullDriveRestoreSkipped": "Բացեք տվյալների կրկնօրինակը և ընտրեք Վերականգնել՝ համապատասխան պատճեն փնտրելու համար:",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} պիտակ} other{{labels} պիտակ}} և {walletNames, plural, one{{walletNames} դրամապանակի անուն} other{{walletNames} դրամապանակի անուն}}՝ Google Drive-ի վերջին օրինակից:",
+  "recoverbullDriveRestoreWalletDetail": "Ձեր դրամապանակը վերականգնվել է ձեր գաղտնագրված պահոցից։"
 }

@@ -320,5 +320,18 @@
   "recoverbullDriveBackupRetryDetail": "Перша копія ще не збережена. BULL повторить спробу наступного разу, коли відкриється програма або зміниться ваші дані. Ваше сховище в безпеці.",
   "recoverbullDriveBackupNotOn": "Для цього облікового запису не ввімкнено резервне копіювання даних",
   "recoverbullDriveBackupUnknown": "Статус резервного копіювання даних невідомий",
-  "recoverbullDriveBackupTurnOn": "Увімкніть"
+  "recoverbullDriveBackupTurnOn": "Увімкніть",
+  "recoverbullDriveRestoreSwitch": "Також відновити мої дані",
+  "recoverbullDriveRestoreSwitchDetail": "Остання резервна копія даних у цьому Google Drive",
+  "recoverbullDriveRestorePending": "Відновлення даних із Google Drive…",
+  "recoverbullDriveRestoreDone": "Дані відновлено",
+  "recoverbullDriveRestoreAbsent": "Резервна копія даних не знайдена",
+  "recoverbullDriveRestoreAbsentDetail": "У цьому Google Drive не було резервної копії даних. Ваш гаманець і кошти повністю відновлені.",
+  "recoverbullDriveRestorePartial": "Деякі дані ще не вдалося відновити",
+  "recoverbullDriveRestorePartialDetail": "Відновіть знову з резервної копії даних, коли ваші облікові записи завершать синхронізацію.",
+  "recoverbullDriveRestoreFailed": "Дані не відновлено",
+  "recoverbullDriveRestoreAction": "Відновити з резервної копії даних",
+  "recoverbullDriveRestoreSkipped": "Відкрийте Резервне копіювання даних і виберіть Відновити, щоб знайти відповідну копію.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} етикетка} other{{labels} етикетки}} і {walletNames, plural, one{{walletNames} назва гаманця} other{{walletNames} назви гаманців}}, з останньої копії в Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "Твій гаманець відновлено із зашифрованого сховища."
 }

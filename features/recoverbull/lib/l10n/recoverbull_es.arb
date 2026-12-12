@@ -395,5 +395,18 @@
   "recoverbullDriveBackupRetryDetail": "La primera copia aún no se ha guardado. BULL vuelve a intentarlo la próxima vez que se abra la aplicación o cambien sus datos. Tu bóveda está a salvo.",
   "recoverbullDriveBackupNotOn": "La copia de seguridad de datos no está activada para esta cuenta",
   "recoverbullDriveBackupUnknown": "Estado de la copia de seguridad de datos desconocido",
-  "recoverbullDriveBackupTurnOn": "encender"
+  "recoverbullDriveBackupTurnOn": "encender",
+  "recoverbullDriveRestoreSwitch": "También restaurar mis datos",
+  "recoverbullDriveRestoreSwitchDetail": "Última copia de seguridad de datos en este Google Drive",
+  "recoverbullDriveRestorePending": "Restaurando datos de Google Drive…",
+  "recoverbullDriveRestoreDone": "Datos restaurados",
+  "recoverbullDriveRestoreAbsent": "No se encontró ninguna copia de seguridad de datos",
+  "recoverbullDriveRestoreAbsentDetail": "No hubo ninguna copia de seguridad de datos en este Google Drive. Su billetera y sus fondos están completamente restaurados.",
+  "recoverbullDriveRestorePartial": "Algunos datos aún no se han podido restaurar",
+  "recoverbullDriveRestorePartialDetail": "Restaure nuevamente desde la copia de seguridad de datos una vez que sus cuentas terminen de sincronizarse.",
+  "recoverbullDriveRestoreFailed": "Datos no restaurados",
+  "recoverbullDriveRestoreAction": "Restaurar desde copia de seguridad de datos",
+  "recoverbullDriveRestoreSkipped": "Abra Copia de seguridad de datos y elija Restaurar para buscar una copia coincidente.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} etiquetas}} y {walletNames, plural, one{{walletNames} nombre de billetera} other{{walletNames} nombres de billetera}}, de la última copia en Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "Tu cartera se ha restaurado desde tu bóveda cifrada."
 }
