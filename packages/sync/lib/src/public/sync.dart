@@ -30,7 +30,7 @@ import '../domain/ports/reserved_address_port.dart';
 import '../domain/ports/wallet_catalog_port.dart';
 import '../domain/ports/wallet_connection_port.dart';
 import '../domain/public_wallet_descriptor.dart';
-import '../domain/repositories/wallet_writer_repository.dart';
+import '../writer/native_wallet_writer_repository.dart';
 import '../domain/spend.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
@@ -1062,7 +1062,7 @@ final class _MountedSync {
 
   _MountedSync(this.stores, this.snapshots, this.changes);
 
-  WalletWriterRepository get writer => stores.writer;
+  NativeWalletWriterRepository get writer => stores.writer;
 
   Future<void> close() async {
     try {

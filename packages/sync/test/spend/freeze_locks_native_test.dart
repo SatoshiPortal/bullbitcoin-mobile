@@ -8,7 +8,6 @@ import 'package:sync/setup.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/writer/native_store_paths.dart' show writerLockPath;
 import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
-import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/writer/writer_lock.dart';
 import 'package:sync/src/domain/wallet_revision.dart'
     show internalWalletRevisionNumbers;
@@ -294,8 +293,7 @@ void main() {
     () async {
       await open();
       ok(await stores.freezes.freeze([frozen(big, first)]));
-      final revisions =
-          (stores.writer as NativeWalletWriterRepository).revisions;
+      final revisions = stores.writer.revisions;
       final lease = ok(WriterLock.acquire(dir.path, first.key));
       try {
         // The durable intent and writer lease a sync holds during native work.
@@ -482,11 +480,10 @@ void main() {
     ok(await stores.freezes.freeze([frozen(big, first)]));
     ok(await labels.inner.unfreeze([big]));
     final released = <WalletKey>[];
-    (stores.writer as NativeWalletWriterRepository).revisions.onWriteReleased =
-        (key) {
-          ok(WriterLock.acquire(dir.path, key)).release();
-          released.add(key);
-        };
+    stores.writer.revisions.onWriteReleased = (key) {
+      ok(WriterLock.acquire(dir.path, key)).release();
+      released.add(key);
+    };
     final entered = Completer<void>();
     final release = Completer<void>();
     final guarded = stores.guardRawBitcoinRelay(BitcoinNetwork.regtest, (
@@ -550,11 +547,10 @@ void main() {
       );
     final later = ok(WriterLock.acquire(dir.path, ordered.last.key));
     final released = <WalletKey>[];
-    (stores.writer as NativeWalletWriterRepository).revisions.onWriteReleased =
-        (key) {
-          ok(WriterLock.acquire(dir.path, key)).release();
-          released.add(key);
-        };
+    stores.writer.revisions.onWriteReleased = (key) {
+      ok(WriterLock.acquire(dir.path, key)).release();
+      released.add(key);
+    };
     try {
       expect(
         err(

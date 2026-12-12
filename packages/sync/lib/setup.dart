@@ -32,8 +32,6 @@ export 'src/domain/wallet_revision.dart'
         WriterCommitted,
         WriterOutcome,
         WriterUnchanged;
-export 'src/domain/repositories/wallet_writer_repository.dart'
-    show WalletWriterRepository;
 export 'src/domain/ports/freeze_store_port.dart';
 export 'src/domain/ports/funding_reservation_port.dart';
 export 'src/domain/ports/input_reservation_port.dart';

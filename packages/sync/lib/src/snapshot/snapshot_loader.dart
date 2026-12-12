@@ -86,15 +86,6 @@ abstract interface class SnapshotSource {
   );
 }
 
-/// A source whose snapshot mapping can be performed against an exact catalogue.
-abstract interface class CatalogueSnapshotSource implements SnapshotSource {
-  Future<Result<LoadedSnapshot, SyncFailure>> loadFrom(
-    WalletKey key,
-    MappedWalletSnapshot? current,
-    WalletCatalogPort catalog,
-  );
-}
-
 /// Retains the descriptor witness from hydration through the final lease.
 typedef SnapshotPublicationFence = Future<SnapshotLoadResult> Function(
   SnapshotLoadResult Function(WalletRevisionState) publish,
@@ -125,22 +116,12 @@ bool sameCatalogue(WalletCatalogueStamp? a, WalletCatalogueStamp? b) =>
     ? a == b
     : identical(a.grant, b.grant) && a.generation == b.generation;
 
-/// Hydrates a snapshot from [source] using a bound catalogue when available.
-Future<Result<LoadedSnapshot, SyncFailure>> loadSnapshotFromSource(
-  SnapshotSource source,
-  WalletKey key,
-  MappedWalletSnapshot? current,
-  WalletCatalogPort? bound,
-) => bound != null && source is CatalogueSnapshotSource
-    ? source.loadFrom(key, current, bound)
-    : source.load(key, current);
-
 /// Evaluates frame freshness, loads candidates from [SnapshotSource], and
 /// installs fenced or direct [SnapshotPublication] values.
 final class SnapshotLoader {
   final WalletRevisionReaderPort revisions;
   final SnapshotSource _source;
-  final FreezePolicy _freezes;
+  final FreezeAuthority _freezes;
   final WalletCatalogueSignal? catalogueSignal;
   final bool Function(WalletRevision)? admitSyncFrame;
   final bool Function() isClosed;
@@ -216,7 +197,7 @@ final class SnapshotLoader {
         return v.loaded;
       });
     } else {
-      loaded = await loadSnapshotFromSource(source, key, current, pass.bound);
+      loaded = await source.load(key, current);
     }
     if (!pass.currentCatalogue()) {
       return complete(const Err(SyncClosedFailure()));

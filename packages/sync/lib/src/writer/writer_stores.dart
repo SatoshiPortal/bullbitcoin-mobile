@@ -14,7 +14,6 @@ import '../domain/ports/reserved_address_port.dart';
 import '../domain/ports/wallet_catalog_port.dart';
 import '../domain/ports/wallet_connection_port.dart';
 import '../domain/ports/wallet_revision_reader_port.dart';
-import '../domain/repositories/wallet_writer_repository.dart';
 import '../domain/sync_failure.dart';
 import '../domain/wallet_key.dart';
 import '../domain/wallet_revision.dart';
@@ -71,7 +70,7 @@ final class ForegroundStores {
   );
 
   WalletRevisionReaderPort get revisions => _revisions;
-  WalletWriterRepository get writer => _writer;
+  NativeWalletWriterRepository get writer => _writer;
 
   @internal
   Future<Result<T, SyncFailure>> guardRawBitcoinRelay<T>(

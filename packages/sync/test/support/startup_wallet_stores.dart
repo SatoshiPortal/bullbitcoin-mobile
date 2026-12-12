@@ -4,7 +4,6 @@ import 'package:primitives/primitives.dart';
 import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/src/writer/native_store_paths.dart';
 import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
-import 'package:sync/src/writer/native_wallet_writer_repository.dart';
 import 'package:sync/src/writer/native_write_session.dart';
 import 'package:sync/src/writer/writer_session.dart';
 import 'package:sync/protocol.dart';
@@ -58,7 +57,7 @@ final class HeldStartupWriter {
   ) =>
       WriterSession.app(
         documentsDirectory: stores.documentsDirectory,
-        revisions: (stores.writer as NativeWalletWriterRepository).revisions,
+        revisions: stores.writer.revisions,
         reader: stores.revisions as SqliteWalletRevisionReader,
         sessions: SdkWriteSessions(stores.documentsDirectory),
         catalog: catalogue,
