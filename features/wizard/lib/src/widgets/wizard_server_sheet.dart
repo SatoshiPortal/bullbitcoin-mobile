@@ -112,7 +112,12 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
     final address = onion
         ? (uri.hasPort ? '$host:${uri.port}' : host)
         : parsed.cleanUrl;
-    return _Accepted(address, previousSsl ?? parsed.enableSsl, onion);
+    // The wizard recognizes case-insensitive onion hosts after URI
+    // normalization. For Electrum, only an explicit :s opts those into TLS.
+    final enableSsl = widget.electrum && onion
+        ? input.trim().endsWith(':s')
+        : parsed.enableSsl;
+    return _Accepted(address, previousSsl ?? enableSsl, onion);
   }
 
   void _changed(String value) => setState(() {

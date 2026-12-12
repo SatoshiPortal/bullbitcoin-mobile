@@ -514,6 +514,18 @@ void main() {
       false,
     ),
     (
+      WizardField.electrumServer,
+      '${_onionHost.toUpperCase()}.:50001',
+      '$_onionHost:50001',
+      false,
+    ),
+    (
+      WizardField.electrumServer,
+      '${_onionHost.toUpperCase()}:50002:s',
+      '$_onionHost:50002',
+      true,
+    ),
+    (
       WizardField.mempoolServer,
       '  https://MEMPOOL.example/  ',
       'mempool.example',

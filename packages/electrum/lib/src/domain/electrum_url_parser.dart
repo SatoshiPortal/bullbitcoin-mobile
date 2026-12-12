@@ -1,5 +1,3 @@
-import 'package:electrum/src/domain/value_objects/electrum_server_url.dart';
-
 enum ElectrumUrlValidationError { empty, hasProtocol, invalidFormat }
 
 class ElectrumUrlParser {
@@ -38,7 +36,7 @@ class ElectrumUrlParser {
       final String host,
       final suffix,
     )) {
-      final isOnion = ElectrumServerUrl.isOnionHost(host.toLowerCase());
+      final isOnion = host.endsWith('.onion');
       return (
         cleanUrl: cleanUrl,
         enableSsl: suffix == null ? !isOnion : suffix == 's',
