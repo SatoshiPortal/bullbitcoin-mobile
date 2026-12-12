@@ -139,7 +139,8 @@ final class BullPageShell extends StatefulWidget {
   /// Scaffold background colour. Defaults to [BullTheme.background].
   final Color? backgroundColor;
 
-  /// Forwarded to [BullScaffold.resizeToAvoidBottomInset].
+  /// When false, the page ignores the keyboard's bottom inset. Use for a
+  /// passive page whose text fields live in a separate modal route.
   final bool resizeToAvoidBottomInset;
 
   @override
@@ -211,12 +212,13 @@ final class _BullPageShellState extends State<BullPageShell> {
       :resizeToAvoidBottomInset,
     ) = widget;
     final colors = context.bull;
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final actions = footerActions ?? const <Widget>[];
     final hasFooter = footer != null || actions.isNotEmpty;
     final hasTopBar = topBar != null || _hasDefaultTopBar;
     final showFooter =
-        hasFooter && !(hideFooterWhenKeyboardVisible && keyboardOpen);
+        hasFooter &&
+        (!hideFooterWhenKeyboardVisible ||
+            MediaQuery.viewInsetsOf(context).bottom == 0);
 
     final PreferredSizeWidget? resolvedAppBar =
         topBar ??
@@ -338,11 +340,27 @@ final class _BullPageShellState extends State<BullPageShell> {
       column = Stack(fit: StackFit.expand, children: [bg, column]);
     }
 
-    return BullScaffold(
+    final scaffold = BullScaffold(
       backgroundColor: backgroundColor ?? colors.background,
       appBar: resolvedAppBar,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: column,
+    );
+    if (resizeToAvoidBottomInset) return scaffold;
+
+    // Scaffold reads the whole MediaQuery, even when it doesn't resize.
+    // Keep the inset out of this page without masking other viewport changes
+    // or affecting the Navigator's sibling modal routes.
+    return Builder(
+      builder: (context) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            viewInsets: media.viewInsets.copyWith(bottom: 0),
+          ),
+          child: scaffold,
+        );
+      },
     );
   }
 }

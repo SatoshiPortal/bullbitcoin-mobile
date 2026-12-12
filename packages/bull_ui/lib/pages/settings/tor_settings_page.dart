@@ -16,6 +16,7 @@ final class TorSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => BullPageShell(
     collapsingTitle: title,
     onBack: onBack ?? () => Navigator.maybePop(context),
+    resizeToAvoidBottomInset: false,
     body: panel,
   );
 }
