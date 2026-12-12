@@ -11,8 +11,9 @@ import '../domain/entities/backup_inventory.dart';
 /// the local account of [group] whose two descriptors are equal (checksums
 /// aside), and every record attributed to the archived identifier is moved to
 /// the local one. Never hand Labels an unmatched Bitcoin account id: it may
-/// name an unrelated local wallet. The interactive path retains the legacy
-/// Liquid attribution contract; Drive restore requires descriptor evidence.
+/// name an unrelated local wallet. Liquid identifiers in the authenticated
+/// vendor section can be reused only within the recovered seed/network group:
+/// the app's provisioned Liquid IDs are stable across installations.
 BackupContent localizeContent(BackupGroup group, BackupContent content) =>
     _localize(group, content, requireDescriptors: false).content;
 
@@ -66,9 +67,11 @@ BackupContent localizeContent(BackupGroup group, BackupContent content) =>
       }
     } else if (!requireDescriptors && record.chain == BackupLabelChain.liquid) {
       records.add(record);
-    } else if ((record.chain == BackupLabelChain.bitcoin
-            ? renamed[remote]
-            : null)
+    } else if ((switch (record.chain) {
+          BackupLabelChain.bitcoin => renamed[remote],
+          BackupLabelChain.liquid =>
+            group.liquidWalletIds.contains(remote) ? remote : null,
+        })
         case final id?) {
       records.add(
         BackupLabelRecord(
