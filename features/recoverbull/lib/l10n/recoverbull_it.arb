@@ -334,5 +334,6 @@
   "recoverbullDriveRestoreAction": "Ripristina dal backup dei dati",
   "recoverbullDriveRestoreSkipped": "Apri Backup dati e scegli Ripristina per cercare una copia corrispondente.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etichetta} other{{labels} etichette}} e {walletNames, plural, one{{walletNames} nome del portafoglio} other{{walletNames} nomi di portafogli}}, dall'ultima copia in Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Il tuo portafoglio è stato ripristinato dal tuo vault crittografato."
+  "recoverbullDriveRestoreWalletDetail": "Il tuo portafoglio è stato ripristinato dal tuo vault crittografato.",
+  "recoverbullDriveBackupChangeNotApplied": "La modifica al backup dei dati non è stata applicata"
 }

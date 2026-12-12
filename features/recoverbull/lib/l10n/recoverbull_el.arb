@@ -651,5 +651,6 @@
   "recoverbullDriveRestoreAction": "Επαναφορά από αντίγραφο ασφαλείας δεδομένων",
   "recoverbullDriveRestoreSkipped": "Ανοίξτε το αντίγραφο ασφαλείας δεδομένων και επιλέξτε Επαναφορά για να αναζητήσετε ένα αντίστοιχο αντίγραφο.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ετικέτα} other{{labels} ετικέτες}} και {walletNames, plural, one{{walletNames} όνομα πορτοφολιού} other{{walletNames} ονόματα πορτοφολιών}}, από το πιο πρόσφατο αντίγραφο στο Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Το πορτοφόλι σου επαναφέρθηκε από την κρυπτογραφημένη θυρίδα σου."
+  "recoverbullDriveRestoreWalletDetail": "Το πορτοφόλι σου επαναφέρθηκε από την κρυπτογραφημένη θυρίδα σου.",
+  "recoverbullDriveBackupChangeNotApplied": "Η αλλαγή στο αντίγραφο ασφαλείας δεδομένων δεν εφαρμόστηκε"
 }

@@ -645,5 +645,6 @@
   "recoverbullDriveRestoreAction": "ডাটা বেকআপৰ পৰা পুনৰুদ্ধাৰ কৰক",
   "recoverbullDriveRestoreSkipped": "তথ্য বেকআপ খোলক আৰু এটা মিল থকা কপি বিচাৰিবলৈ পুনৰুদ্ধাৰ কৰক নিৰ্ব্বাচন কৰক।",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} লেবেল} other{{labels} টা লেবেল}} আৰু {walletNames, plural, one{{walletNames}টা মানিবেগৰ নাম} other{{walletNames} টা ৱালেটৰ নাম}}, Google Drive ৰ শেহতীয়া কপিৰ পৰা।",
-  "recoverbullDriveRestoreWalletDetail": "আপোনাৰ এনক্ৰিপ্ট কৰা ভল্টৰ পৰা আপোনাৰ ৱালেট পুনৰুদ্ধাৰ কৰা হৈছে।"
+  "recoverbullDriveRestoreWalletDetail": "আপোনাৰ এনক্ৰিপ্ট কৰা ভল্টৰ পৰা আপোনাৰ ৱালেট পুনৰুদ্ধাৰ কৰা হৈছে।",
+  "recoverbullDriveBackupChangeNotApplied": "ডাটা বেকআপৰ পৰিৱৰ্তন প্ৰয়োগ কৰা নহ’ল"
 }

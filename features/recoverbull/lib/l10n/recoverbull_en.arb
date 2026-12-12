@@ -1124,5 +1124,7 @@
     }
   },
   "recoverbullDriveRestoreWalletDetail": "Your wallet is restored from your encrypted vault.",
-  "@recoverbullDriveRestoreWalletDetail": {}
+  "@recoverbullDriveRestoreWalletDetail": {},
+  "recoverbullDriveBackupChangeNotApplied": "Data backup change not applied",
+  "@recoverbullDriveBackupChangeNotApplied": {}
 }

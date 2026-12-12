@@ -651,5 +651,6 @@
   "recoverbullDriveRestoreAction": "Obnovit ze zálohy dat",
   "recoverbullDriveRestoreSkipped": "Otevřete Zálohování dat a zvolte Obnovit a vyhledejte odpovídající kopii.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} štítek} other{{labels} štítků}} a {walletNames, plural, one{{walletNames} název peněženky} other{{walletNames} jmen peněženek}}, z nejnovější kopie v Google Drive.",
-  "recoverbullDriveRestoreWalletDetail": "Tvoje peněženka byla obnovena ze zašifrovaného trezoru."
+  "recoverbullDriveRestoreWalletDetail": "Tvoje peněženka byla obnovena ze zašifrovaného trezoru.",
+  "recoverbullDriveBackupChangeNotApplied": "Změna zálohování dat se neprovedla"
 }

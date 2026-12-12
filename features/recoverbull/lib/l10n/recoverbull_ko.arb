@@ -651,5 +651,6 @@
   "recoverbullDriveRestoreAction": "데이터 백업에서 복원",
   "recoverbullDriveRestoreSkipped": "데이터 백업을 열고 복원을 선택하여 일치하는 복사본을 찾습니다.",
   "recoverbullDriveRestoreCounts": "Google Drive의 최신 사본에서 가져온 {labels, plural, one{라벨 {labels}개} other{라벨 {labels}개}} 및 {walletNames, plural, one{지갑 이름 {walletNames}개} other{{walletNames}개의 지갑 이름}}",
-  "recoverbullDriveRestoreWalletDetail": "암호화된 금고에서 지갑이 복원되었습니다."
+  "recoverbullDriveRestoreWalletDetail": "암호화된 금고에서 지갑이 복원되었습니다.",
+  "recoverbullDriveBackupChangeNotApplied": "데이터 백업 변경 사항이 적용되지 않았습니다"
 }

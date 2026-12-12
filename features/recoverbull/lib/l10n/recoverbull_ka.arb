@@ -228,5 +228,6 @@
   "recoverbullDriveRestoreAction": "აღდგენა მონაცემთა სარეზერვოდან",
   "recoverbullDriveRestoreSkipped": "გახსენით მონაცემთა სარეზერვო ასლი და აირჩიეთ აღდგენა შესაბამისი ასლის მოსაძებნად.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ეტიკეტი} other{{labels} ეტიკეტი}} და {walletNames, plural, one{{walletNames} საფულის სახელი} other{{walletNames} საფულის სახელი}}, Google Drive-ის უახლესი ასლიდან.",
-  "recoverbullDriveRestoreWalletDetail": "თქვენი საფულე დაშიფრული საცავიდან აღდგა."
+  "recoverbullDriveRestoreWalletDetail": "თქვენი საფულე დაშიფრული საცავიდან აღდგა.",
+  "recoverbullDriveBackupChangeNotApplied": "მონაცემთა სარეზერვო ასლის პარამეტრების ცვლილება არ გამოყენებულა"
 }

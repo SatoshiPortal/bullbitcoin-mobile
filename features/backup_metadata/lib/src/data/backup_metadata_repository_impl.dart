@@ -1066,6 +1066,7 @@ final class BackupMetadataRepositoryImpl
           return (
             configured: null,
             cause: const BackupMetadataIncompatibleFailure(),
+            accountConfigured: _selected(state, destination) == plan.account,
           );
         }
         final selection = state.selection;
@@ -1141,6 +1142,7 @@ final class BackupMetadataRepositoryImpl
         return (
           configured: null,
           cause: cause ?? const BackupMetadataUnexpectedFailure(),
+          accountConfigured: _selected(state, destination) == plan.account,
         );
       }
       return (
@@ -1151,6 +1153,7 @@ final class BackupMetadataRepositoryImpl
           revision: expected,
         ),
         cause: cause,
+        accountConfigured: true,
       );
     }, opened: plan.session),
   );

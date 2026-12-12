@@ -26,6 +26,7 @@ typedef DriveBackupPlan = ({
 typedef DriveBackupConfiguration = ({
   DriveBackupPlan? configured,
   BackupMetadataFailure? cause,
+  bool accountConfigured,
 });
 
 /// The journal's account-bound path, separate from interactive selection.
