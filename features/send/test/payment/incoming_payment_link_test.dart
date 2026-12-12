@@ -56,6 +56,7 @@ void main() {
 
   const sp = 'sp1qqexample';
   const tsp = 'tsp1qqexample';
+  const sprt = 'sprt1qqexample';
 
   test('accepts optional Bitcoin body and case-insensitive SP keys', () {
     expect(IncomingPaymentLink.parse('BiTcOiN:?SP=$sp'), isNotNull);
@@ -66,11 +67,35 @@ void main() {
     expect(IncomingPaymentLink.parse('bitcoin:?sp=$tsp'), isNotNull);
   });
 
+  for (final (parameter, address, network) in [
+    ('sp', sp, NetworkEnv.mainnet),
+    ('sp', tsp, NetworkEnv.testnet),
+    ('tsp', tsp, NetworkEnv.testnet),
+    ('sp', sprt, NetworkEnv.regtest),
+    ('SP', sprt.toUpperCase(), NetworkEnv.regtest),
+  ]) {
+    test(
+      'SP envelope $parameter with ${network.name} supports only its network',
+      () {
+        final link = IncomingPaymentLink.parse('bitcoin:?$parameter=$address');
+        expect(link?.silentPayment?.address, address);
+        expect(link?.silentPayment?.network, network);
+        for (final environment in NetworkEnv.values) {
+          expect(link?.supports(environment), environment == network);
+        }
+      },
+    );
+  }
+
   test('rejects ambiguous or unsupported SP envelopes', () {
     for (final query in [
       'tsp=$sp',
-      'sp=sprt1example',
-      'sprt=sprt1example',
+      'tsp=$sprt',
+      'sprt=$sprt',
+      '%53PRT=$sprt&sp=$sprt',
+      'sp=$sprt&tsp=$tsp',
+      'sp=$sprt&SP=$sprt',
+      'sp=$sprt&lightning=',
       'sp=$tsp&tsp=$tsp',
       'sp=$tsp&SP=$tsp',
       'sp=$tsp&lightning=',

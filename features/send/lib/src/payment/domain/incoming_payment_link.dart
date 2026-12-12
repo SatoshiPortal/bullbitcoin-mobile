@@ -202,6 +202,10 @@ final class SilentPaymentLink {
     r'^(?:bc1|tb1|bcrt1)',
     caseSensitive: false,
   );
+  static final _silentAddress = RegExp(
+    r'^(sp|tsp|sprt)1[a-z0-9]+$',
+    caseSensitive: false,
+  );
 
   String get identity => jsonEncode([
     'sp',
@@ -239,15 +243,19 @@ final class SilentPaymentLink {
     final alias = controls['tsp'];
     if (primary != null && alias != null) return null;
     final address = primary ?? alias;
-    if (address == null ||
-        !RegExp(
-          r'^(?:sp|tsp)1[a-z0-9]+$',
-          caseSensitive: false,
-        ).hasMatch(address)) {
+    if (address == null) return null;
+    final network = switch (_silentAddress
+        .firstMatch(address)
+        ?.group(1)
+        ?.toLowerCase()) {
+      'sp' => NetworkEnv.mainnet,
+      'tsp' => NetworkEnv.testnet,
+      'sprt' => NetworkEnv.regtest,
+      _ => null,
+    };
+    if (network == null || (alias != null && network != NetworkEnv.testnet)) {
       return null;
     }
-    final testnet = address.toLowerCase().startsWith('tsp1');
-    if (alias != null && !testnet) return null;
     final amount = controls['amount'];
     final sats = amount == null
         ? null
@@ -257,7 +265,7 @@ final class SilentPaymentLink {
     }
     return SilentPaymentLink._(
       address,
-      testnet ? NetworkEnv.testnet : NetworkEnv.mainnet,
+      network,
       destination.isEmpty ? null : destination,
       sats?.value.toInt(),
       controls['label'] ?? '',

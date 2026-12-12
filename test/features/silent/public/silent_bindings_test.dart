@@ -45,14 +45,14 @@ void main() {
         ),
       );
       expect(
-        await lookup(BitcoinNetwork.regtest),
+        await lookup(BitcoinNetwork.signet),
         isA<Ok<Fingerprint?, Failure>>().having(
           (result) => result.value,
           'fingerprint',
           isNull,
         ),
       );
-      verifyNever(() => inventory.walletsForNetwork(BitcoinNetwork.regtest));
+      verifyNever(() => inventory.walletsForNetwork(BitcoinNetwork.signet));
     },
   );
 

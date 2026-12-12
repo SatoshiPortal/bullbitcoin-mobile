@@ -104,43 +104,58 @@ void main() {
   );
 
   group('CreateSpWalletUsecase gates', () {
-    test(
-      'regtest active refuses creation before custody or backend access',
-      () async {
-        when(() => settingsRepo.fetch()).thenAnswer(
-          (_) async =>
-              Ok(_settings().copyWith(environment: Environment.regtest)),
-        );
-        final result = await run();
-        expect((result as Err).failure, isA<SilentUnsupportedNetwork>());
-        verifyZeroInteractions(secretUsecase);
-        expect(accountRepo.createCount, 0);
-      },
-    );
+    test('Refuses Testnet creation while Regtest is active', () async {
+      when(() => settingsRepo.fetch()).thenAnswer(
+        (_) async => Ok(_settings().copyWith(environment: Environment.regtest)),
+      );
+      final result = await run();
+      expect((result as Err).failure, isA<SilentUnsupportedNetwork>());
+      verifyZeroInteractions(secretUsecase);
+      expect(accountRepo.createCount, 0);
+    });
 
-    test(
-      'regtest requested refuses creation before custody or backend access',
-      () async {
-        final directory = await Directory.systemTemp.createTemp('sp-refusal-');
-        log = Logger.replace(directory: directory);
-        addTearDown(() async {
-          await log.flush();
-          await directory.delete(recursive: true);
-        });
-        final result = await usecase.execute(
-          network: BitcoinNetwork.regtest,
-          blindbitUrl: 'http://blindbit.example',
-          electrumUrl: 'tcp://electrum.example:50001',
-          scanFromNow: false,
-        );
-        expect((result as Err).failure, isA<SilentUnsupportedNetwork>());
-        verifyZeroInteractions(secretUsecase);
-        expect(accountRepo.createCount, 0);
-        expect((await log.readLogs()).map((row) => row.split('\t')[2]), [
-          'Capability refused feature=sp reason=unsupported',
-        ]);
-      },
-    );
+    test('Refuses Regtest creation while Testnet is active', () async {
+      final directory = await Directory.systemTemp.createTemp('sp-refusal-');
+      log = Logger.replace(directory: directory);
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      final result = await usecase.execute(
+        network: BitcoinNetwork.regtest,
+        blindbitUrl: 'http://blindbit.example',
+        electrumUrl: 'tcp://electrum.example:50001',
+        scanFromNow: false,
+      );
+      expect((result as Err).failure, isA<SilentUnsupportedNetwork>());
+      verifyZeroInteractions(secretUsecase);
+      expect(accountRepo.createCount, 0);
+      expect((await log.readLogs()).map((row) => row.split('\t')[2]), [
+        'Capability refused feature=sp reason=unsupported',
+      ]);
+    });
+
+    test('Regtest active permits matching Regtest creation', () async {
+      when(() => settingsRepo.fetch()).thenAnswer(
+        (_) async => Ok(_settings().copyWith(environment: Environment.regtest)),
+      );
+      final result = await usecase.execute(
+        network: BitcoinNetwork.regtest,
+        blindbitUrl: 'http://blindbit.example',
+        electrumUrl: 'tcp://electrum.example:50001',
+        scanFromNow: false,
+      );
+      expect(result, isA<Ok<void, SilentFailure>>());
+      verify(() => secretUsecase.execute(BitcoinNetwork.regtest)).called(1);
+      expect(accountRepo.createCount, 1);
+      expect(
+        (await configRepo.fetch()).fold(
+          (config) => config?.network,
+          (_) => null,
+        ),
+        BitcoinNetwork.regtest,
+      );
+    });
 
     test(
       'refuses with SilentRequiresSuperuser when superuser is off',

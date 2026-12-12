@@ -121,7 +121,7 @@ void main() {
 
   group('SP scan policy (real Silent graph)', () {
     test(
-      'regtest denies load and scan with an already stored SP account',
+      'Regtest denies load and scan with a stored Mainnet SP account',
       () async {
         await cubit.load();
         when(() => settingsRepo.fetch()).thenAnswer(

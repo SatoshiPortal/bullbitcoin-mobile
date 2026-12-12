@@ -361,9 +361,9 @@ final class SendPaymentLinks {
   ) async {
     final silent = _silent;
     final environment = link.network;
-    final network = environment == NetworkEnv.mainnet
-        ? BitcoinNetwork.mainnet
-        : BitcoinNetwork.testnet;
+    final network = BitcoinNetwork.values.firstWhere(
+      (network) => network.env == environment,
+    );
     bool current() =>
         _current(claim, generation, environment) &&
         _readHostState?.call().homeVisible == true;

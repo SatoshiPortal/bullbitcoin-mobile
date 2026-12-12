@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -184,6 +185,54 @@ void main() {
   }
 
   checksumTests(mount: mount, attach: attach);
+
+  testWidgets('SP Regtest uses the exact network for selection and recheck', (
+    tester,
+  ) async {
+    await mount(tester);
+    network = NetworkEnv.regtest;
+    final address = await tester.runAsync(() async {
+      final address = await bwk.deriveSpAddressFromSeed(
+        seed: Uint8List(64),
+        network: bwk.SpNetwork.regtest,
+      );
+      expect(address, startsWith('sprt1'));
+      expect(
+        await bwk.validateRecipientAddress(
+          address: address,
+          network: bwk.SpNetwork.regtest,
+        ),
+        bwk.SpRecipientAddressKind.sp,
+      );
+      return address;
+    });
+    if (address == null) fail('BWK did not return the Regtest fixture');
+
+    registerFallbackValue(BitcoinNetwork.regtest);
+    when(() => silent.validateSendLink(address, any()))
+        .thenAnswer((_) async => const Ok(null));
+    when(() => silent.canReceiveSendLink(BitcoinNetwork.regtest))
+        .thenAnswer((_) async => const Ok(_available));
+    attach();
+    links.walletsReady();
+    source.add('bitcoin:?sp=$address&amount=0.00012345');
+    await tester.pumpAndSettle();
+
+    expect(sends, hasLength(1));
+    final args = sends.single;
+    expect(args?.isSpMode, isTrue);
+    final token = args?.claimRecipient?.call();
+    expect(token?.selectedRequest?.address, address);
+    verify(() => silent.validateSendLink(address, BitcoinNetwork.regtest))
+        .called(1);
+    verify(() => silent.canReceiveSendLink(BitcoinNetwork.regtest)).called(1);
+    expect(token?.selectedRequest?.network, BitcoinNetwork.regtest);
+    expect(token?.selectedRequest?.amountSat, 12345);
+    expect(await token?.recheckRail?.call(), isTrue);
+    verify(() => silent.canReceiveSendLink(BitcoinNetwork.regtest)).called(1);
+    verifyNever(() => silent.canReceiveSendLink(BitcoinNetwork.testnet));
+    expect(token?.admitPublication(), isTrue);
+  });
 
   testWidgets(
     'SP deduplicates scheme, body case and alias without changing the BWK input',

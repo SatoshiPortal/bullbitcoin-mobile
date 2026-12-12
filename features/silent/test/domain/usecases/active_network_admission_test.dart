@@ -226,11 +226,12 @@ void main() {
   );
 
   test(
-    'storage failure and unsupported active network close availability',
+    'storage failure and a config for another network close availability',
     () async {
       config.readShouldFail = true;
       expect(await admit(allowUnconfigured: true), isFalse);
       config.readShouldFail = false;
+      await config.save(spBackendConfig(network: BitcoinNetwork.mainnet));
       active = Environment.regtest;
       expect(await admit(allowUnconfigured: true), isFalse);
     },

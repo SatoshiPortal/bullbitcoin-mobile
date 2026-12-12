@@ -61,10 +61,8 @@ void main() {
     },
   );
 
-  test('regtest unsupported SP logs once without warning or report', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'overview-regtest-',
-    );
+  test('Signet unsupported SP logs once without warning or report', () async {
+    final directory = await Directory.systemTemp.createTemp('overview-signet-');
     final previous = log;
     final reporter = _Reporter();
     log = Logger.replace(directory: directory, reporter: reporter);
@@ -78,7 +76,7 @@ void main() {
       walletKey: (key) => key,
       classifyFailure: (failure) =>
           (empty: failure is SyncNotFoundFailure, code: failure.logCode),
-      readNetwork: () async => NetworkEnv.regtest,
+      readNetwork: () async => NetworkEnv.signet,
       getWallets: ({onlyBitcoin, onlyLiquid}) async => Ok(WalletRead([])),
       syncWallet: (
         _, {
