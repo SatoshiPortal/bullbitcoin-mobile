@@ -25,6 +25,15 @@ void main() {
     final finishes = StreamController<String>.broadcast();
     final facade = walletHistoryEvents(revisions.stream);
     var reads = 0;
+    when(() => read.execute(walletId: 'a', includeExchangeOrders: false))
+        .thenAnswer(
+          (_) async => const Ok(
+            TransactionHistory(
+              transactions: [],
+              exchangeOrders: ExchangeOrdersPending(),
+            ),
+          ),
+        );
     when(() => read.execute(walletId: 'a')).thenAnswer((_) async {
       reads++;
       return const Ok(
@@ -102,6 +111,19 @@ void main() {
     );
     addTearDown(legacyFinishes.close);
     var reads = 0;
+    when(
+      () => read.execute(
+        walletId: any(named: 'walletId'),
+        includeExchangeOrders: false,
+      ),
+    ).thenAnswer(
+      (_) async => const Ok(
+        TransactionHistory(
+          transactions: [],
+          exchangeOrders: ExchangeOrdersPending(),
+        ),
+      ),
+    );
     when(() => read.execute(walletId: any(named: 'walletId')))
         .thenAnswer((_) async {
           reads++;

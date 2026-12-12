@@ -26,6 +26,11 @@ sealed class ExchangeOrdersInHistory {
       };
 }
 
+/// Orders are being read; the list holds local activity only.
+final class ExchangeOrdersPending extends ExchangeOrdersInHistory {
+  const ExchangeOrdersPending();
+}
+
 /// The orders were read and merged into the list.
 final class ExchangeOrdersMerged extends ExchangeOrdersInHistory {
   const ExchangeOrdersMerged();

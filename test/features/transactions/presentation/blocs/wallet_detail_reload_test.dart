@@ -179,18 +179,18 @@ void main() {
     h.finishes.add('wallet-a');
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
-    expect(h.history.reads, 1);
+    expect(h.history.reads, 2);
     expect(h.cubit.state.failure, isNotNull);
     h.history.fail = false;
     h.finishes.add('wallet-a');
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
-    expect(h.history.reads, 2);
+    expect(h.history.reads, 3);
     expect(h.cubit.state.failure, isNull);
     h.revision(3);
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
-    expect(h.history.reads, 3);
+    expect(h.history.reads, 4);
   });
   testWidgets(
     'pull defers early finish and revision until the full sync settles',
