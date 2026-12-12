@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart'
     show BullUiLocalizations, bullUiLocalizationsDelegates;
 import 'package:bull_ui_catalogue/catalogue_theme.dart';
 import 'package:bull_ui_catalogue/receive_use_cases.dart';
+import 'package:bull_ui_catalogue/status_block_use_cases.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -27,6 +28,15 @@ class BullUiCatalogue extends StatelessWidget {
     return Widgetbook.material(
       directories: [
         ...directories,
+        WidgetbookComponent(
+          name: 'BullStatusBlock',
+          useCases: [
+            WidgetbookUseCase(
+              name: 'Connection states',
+              builder: connectionStatus,
+            ),
+          ],
+        ),
         WidgetbookFolder(
           name: 'Pages',
           children: [
