@@ -32,6 +32,8 @@ final class BackupGroup {
   /// view. The group is backed up; a restore is neither offered nor applied.
   final bool ambiguous;
 
+  bool get eligibleForDefaultBackup => !ambiguous && !isWatchOnly;
+
   BackupGroup({
     required this.id,
     required this.displayName,

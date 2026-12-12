@@ -1,0 +1,44 @@
+import 'package:backup_storage/backup_storage.dart' show BackupDestination;
+import 'package:meta/meta.dart';
+import 'package:primitives/primitives.dart';
+
+import '../backup_metadata_failure.dart';
+import '../entities/drive_backup_creation.dart';
+import '../ports/backup_secrets_port.dart';
+
+typedef DriveBackupRevision = ({
+  BackupDestination? destination,
+  String? account,
+  String lineage,
+  int generation,
+  Set<String> groups,
+});
+
+typedef DriveBackupPlan = ({
+  BackupSessionRef session,
+  String account,
+  Set<String> eligible,
+  DriveBackupRevision revision,
+});
+
+typedef DriveBackupConfiguration = ({
+  DriveBackupPlan? configured,
+  BackupMetadataFailure? cause,
+});
+
+/// The journal's account-bound path, separate from interactive selection.
+abstract interface class DriveBackupRepository {
+  @useResult
+  Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
+    String account,
+  );
+
+  @useResult
+  Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
+  configureDriveBackup(DriveBackupPlan plan);
+
+  @useResult
+  Future<Result<DriveBackupCreation, BackupMetadataFailure>> runForDrive(
+    DriveBackupPlan configured,
+  );
+}
