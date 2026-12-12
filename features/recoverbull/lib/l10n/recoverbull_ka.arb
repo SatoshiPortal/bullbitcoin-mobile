@@ -202,5 +202,18 @@
   "recoverbullStepVaultDecryptedDescription": "საცავის გასაღები შლის თქვენი საცავის დაშიფვრას: ეს არის თქვენი აღდგენის ფრაზა.",
   "recoverbullStepWalletRecoveredDescription": "თქვენი საფულე აღდგება თქვენი აღდგენის ფრაზიდან.",
   "recoverbullStepBackupVerifiedDescription": "მოწმდება, რომ ეს აღდგენის ფრაზა თქვენს საფულეს ეკუთვნის. არაფერი შემოდის.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "მონაცემთა სარეზერვო",
+  "recoverbullDriveBackupSwitch": "ასევე შექმენით ჩემი მონაცემების სარეზერვო ასლი",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive-ით: ლეიბლები, საფულის სახელები და ანგარიშები მიდის იმავე ადგილას. BULL ინახავს 3 უახლეს ეგზემპლარს.",
+  "recoverbullDriveBackupElsewhere": "მონაცემთა სარეზერვო ასლი უკვე ინახავს სხვაგან",
+  "recoverbullDriveBackupMove": "ჩართეთ ეს თქვენი მონაცემების სარეზერვო ასლის ამ Google Drive-ზე გადასატანად.",
+  "recoverbullDriveBackupPending": "მიმდინარეობს მონაცემთა პირველი სარეზერვო ასლის შენახვა…",
+  "recoverbullDriveBackupOn": "მონაცემთა სარეზერვო ასლი ჩართულია",
+  "recoverbullDriveBackupVerified": "პირველი ასლი შენახულია Google Drive-ში. BULL ინახავს 3 უახლეს ეგზემპლარს.",
+  "recoverbullDriveBackupRetry": "მონაცემთა სარეზერვო ასლი ხელახლა ეცდება",
+  "recoverbullDriveBackupRetryDetail": "პირველი ასლი ჯერ არ არის შენახული. BULL ისევ ცდის შემდეგს, როცა აპი გაიხსნება ან თქვენი მონაცემები შეიცვლება. თქვენი სარდაფი უსაფრთხოა.",
+  "recoverbullDriveBackupNotOn": "მონაცემთა სარეზერვო ასლი არ არის ჩართული ამ ანგარიშისთვის",
+  "recoverbullDriveBackupUnknown": "მონაცემთა სარეზერვო სტატუსი უცნობია",
+  "recoverbullDriveBackupTurnOn": "ჩართეთ"
 }

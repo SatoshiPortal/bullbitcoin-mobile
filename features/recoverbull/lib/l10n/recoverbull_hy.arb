@@ -202,5 +202,18 @@
   "recoverbullStepVaultDecryptedDescription": "Պահոցի բանալին վերծանում է ձեր պահոցը՝ ձեր վերականգնման արտահայտությունը։",
   "recoverbullStepWalletRecoveredDescription": "Ձեր դրամապանակը վերականգնվում է ձեր վերականգնման արտահայտությունից։",
   "recoverbullStepBackupVerifiedDescription": "Ստուգվում է, որ այս վերականգնման արտահայտությունը պատկանում է ձեր դրամապանակին։ Ոչինչ չի ներմուծվում։",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Տվյալների կրկնօրինակում",
+  "recoverbullDriveBackupSwitch": "Նաև կրկնօրինակեք իմ տվյալները",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive-ով. պիտակները, դրամապանակների անունները և հաշիվները գնում են նույն տեղում: BULL-ը պահպանում է վերջին 3 օրինակները:",
+  "recoverbullDriveBackupElsewhere": "Տվյալների կրկնօրինակումն արդեն պահպանվում է այլուր",
+  "recoverbullDriveBackupMove": "Միացրեք սա՝ ձեր տվյալների կրկնօրինակն այս Google Drive տեղափոխելու համար:",
+  "recoverbullDriveBackupPending": "Տվյալների առաջին պահուստավորումը պահվում է…",
+  "recoverbullDriveBackupOn": "Տվյալների պահուստավորումը միացված է",
+  "recoverbullDriveBackupVerified": "Առաջին պատճենը պահվել է Google Drive-ում: BULL-ը պահպանում է վերջին 3 օրինակները:",
+  "recoverbullDriveBackupRetry": "Տվյալների պահուստավորումը նորից կփորձի",
+  "recoverbullDriveBackupRetryDetail": "Առաջին օրինակը դեռ պահպանված չէ։ BULL-ը կրկին փորձում է հաջորդ անգամ, երբ հավելվածը բացվի կամ ձեր տվյալները փոխվեն: Ձեր պահոցն ապահով է:",
+  "recoverbullDriveBackupNotOn": "Տվյալների պահուստավորումը միացված չէ այս հաշվի համար",
+  "recoverbullDriveBackupUnknown": "Տվյալների պահուստավորման կարգավիճակն անհայտ է",
+  "recoverbullDriveBackupTurnOn": "Միացնել"
 }

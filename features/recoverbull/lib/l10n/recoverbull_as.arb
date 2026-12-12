@@ -619,5 +619,18 @@
   "recoverbullStepVaultDecryptedDescription": "Vault Key এ আপোনাৰ Vault ডিক্ৰিপ্ট কৰে: আপোনাৰ ৰিকভাৰী ফ্ৰেজ।",
   "recoverbullStepWalletRecoveredDescription": "আপোনাৰ ৰিকভাৰী ফ্ৰেজৰ পৰা আপোনাৰ ৱালেট পুনৰুদ্ধাৰ কৰা হয়।",
   "recoverbullStepBackupVerifiedDescription": "এই ৰিকভাৰী ফ্ৰেজ আপোনাৰ ৱালেটৰ নেকি পৰীক্ষা কৰা হৈছে। একো ইম্প'ৰ্ট নহয়।",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "ডাটা বেকআপ",
+  "recoverbullDriveBackupSwitch": "লগতে মোৰ ডাটা বেকআপ লওক",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive ৰ সৈতে: লেবেল, ৱালেটৰ নাম আৰু একাউণ্ট একে ঠাইলৈ যায়। BULL এ ৩ টা শেহতীয়া কপি ৰাখে।",
+  "recoverbullDriveBackupElsewhere": "ডাটা বেকআপ ইতিমধ্যে অন্য ঠাইত সংৰক্ষণ কৰা হয়",
+  "recoverbullDriveBackupMove": "আপোনাৰ ডাটা বেকআপ এই Google Drive লৈ স্থানান্তৰ কৰিবলে এইটো অন কৰক।",
+  "recoverbullDriveBackupPending": "প্ৰথম ডাটা বেকআপ সংৰক্ষণ কৰা হৈছে...",
+  "recoverbullDriveBackupOn": "ডাটা বেকআপ অন হৈ আছে",
+  "recoverbullDriveBackupVerified": "প্ৰথম কপি Google Drive ত সংৰক্ষণ কৰা হৈছে। BULL এ ৩ টা শেহতীয়া কপি ৰাখে।",
+  "recoverbullDriveBackupRetry": "ডাটা বেকআপ পুনৰ চেষ্টা কৰিব",
+  "recoverbullDriveBackupRetryDetail": "প্ৰথম কপিটো এতিয়াও সংৰক্ষণ কৰা হোৱা নাই। BULL এ পৰৱৰ্তী সময়ত এপটো খোলাৰ সময়ত বা আপোনাৰ ডাটা সলনি হ'লে পুনৰ চেষ্টা কৰে। আপোনাৰ ভল্টটো নিৰাপদ।",
+  "recoverbullDriveBackupNotOn": "এই একাউণ্টৰ বাবে ডাটা বেকআপ অন নহয়",
+  "recoverbullDriveBackupUnknown": "ডাটা বেকআপৰ অৱস্থা অজ্ঞাত",
+  "recoverbullDriveBackupTurnOn": "অন কৰক"
 }

@@ -1,3 +1,4 @@
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:primitives/primitives.dart';
 
 import '../entities/drive_file_metadata.dart';
@@ -8,7 +9,7 @@ abstract interface class GoogleDriveRepository {
   Future<T> withDiscoverySession<T>(
     Future<T> Function(GoogleDriveDiscoverySession? session) action,
   );
-  Future<Result<Null, RecoverBullFailure>> connect();
+  Future<Result<StorageAccount, RecoverBullFailure>> connect();
   Future<String?> connectSilently();
   Future<void> disconnect();
   Future<Result<List<DriveFileMetadata>, RecoverBullFailure>>
@@ -20,7 +21,10 @@ abstract interface class GoogleDriveRepository {
     DriveFileMetadata file,
   );
   Future<Result<EncryptedVault, RecoverBullFailure>> fetchLatestVault();
-  Future<Result<Null, RecoverBullFailure>> store(EncryptedVault vault);
+  Future<Result<StorageAccount, RecoverBullFailure>> store(
+    EncryptedVault vault, {
+    StorageAccount? expectedAccount,
+  });
   Future<Result<Null, RecoverBullFailure>> trash(DriveFileMetadata file);
 }
 

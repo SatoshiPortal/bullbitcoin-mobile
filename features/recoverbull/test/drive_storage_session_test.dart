@@ -95,7 +95,11 @@ void main() {
       await repository.connect();
       expect(
         await repository.store(vault),
-        isA<Ok<Null, RecoverBullFailure>>(),
+        isA<Ok<StorageAccount, RecoverBullFailure>>().having(
+          (receipt) => receipt.value,
+          'the writing session account',
+          same(session.account),
+        ),
       );
       expect(session.writes.single.name, '2026-11-20_encrypted_vault.json');
       expect(session.writes.single.mimeType, 'application/json');
@@ -128,6 +132,31 @@ void main() {
       final restored = (latest as Ok<EncryptedVault, RecoverBullFailure>).value;
       expect(restored.ciphertext, vault.ciphertext);
       expect(session.reads.single, (id: 'latest', maxBytes: 2 * 1024 * 1024));
+    },
+  );
+
+  test(
+    'a changed session cannot save under a previously offered account',
+    () async {
+      final selected = _Session('selected');
+      final other = _Session('other');
+      storage.authorizeNext = () async => Ok(selected);
+      final repository = GoogleDriveRepositoryImpl(datasource: datasource);
+      addTearDown(repository.dispose);
+      await repository.connect();
+      storage.authorizeNext = () async => Ok(other);
+      await repository.connectSilently();
+      final vault = EncryptedVault(
+        id: 'aa' * 32,
+        salt: 'bb' * 16,
+        ciphertext: List.filled(64, 0xcc),
+        createdAt: DateTime(2026, 11, 20, 12),
+      );
+      expect(
+        await repository.store(vault, expectedAccount: selected.account),
+        isA<Err<StorageAccount, RecoverBullFailure>>(),
+      );
+      expect(other.writes, isEmpty);
     },
   );
 

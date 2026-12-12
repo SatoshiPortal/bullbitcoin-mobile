@@ -1,3 +1,4 @@
+import 'package:backup_metadata/backup_metadata.dart' show BackupMetadata;
 import 'package:material_ui/material_ui.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart' show SecretsInventory;
@@ -48,6 +49,7 @@ final class RecoverBullFeature {
     required SecretsInventory inventory,
     required ActiveEnvironmentReader activeEnvironment,
     required RecoverBullWalletBackups backups,
+    BackupMetadata? dataBackup,
   }) async {
     final runtime = await RecoverBullRuntime.open(
       secrets: secrets,
@@ -58,6 +60,7 @@ final class RecoverBullFeature {
       clients: clients,
       backups: backups,
       inventory: inventory,
+      dataBackup: dataBackup,
     );
     final vaults = SecretsVaultRepository(secrets, inventory);
     return RecoverBullFeature._(
@@ -88,6 +91,7 @@ final class RecoverBullFeature {
     required void Function(BuildContext) onRecovered,
     required void Function(BuildContext) onTested,
     void Function(BuildContext)? onOpenTorSettings,
+    void Function(BuildContext)? onOpenDataBackup,
   }) => GoRoute(
     path: '/recoverbull-flows',
     name: 'recoverbullFlows',
@@ -110,6 +114,9 @@ final class RecoverBullFeature {
         onOpenTorSettings: onOpenTorSettings == null
             ? null
             : () => onOpenTorSettings(context),
+        onOpenDataBackup: onOpenDataBackup == null
+            ? null
+            : () => onOpenDataBackup(context),
         onTestVault: () => context.pushReplacementNamed(
           'recoverbullFlows',
           extra: const RecoverBullFlowRequest(RecoverBullFlow.testVault),

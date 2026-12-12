@@ -667,5 +667,18 @@
   "recoverbullStepVaultDecryptedDescription": "वॉल्ट कुंजी आपके वॉल्ट को डिक्रिप्ट करती है: आपका रिकवरी फ़्रेज़।",
   "recoverbullStepWalletRecoveredDescription": "आपका वॉलेट आपके रिकवरी फ़्रेज़ से रिस्टोर होता है।",
   "recoverbullStepBackupVerifiedDescription": "जाँचा जा रहा है कि यह रिकवरी फ़्रेज़ आपके वॉलेट का है। कुछ भी इम्पोर्ट नहीं होता।",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "डेटा बैकअप",
+  "recoverbullDriveBackupSwitch": "मेरे डेटा का बैकअप भी लें",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive के साथ: लेबल, वॉलेट नाम और खाते एक ही स्थान पर जाते हैं। BULL 3 नवीनतम प्रतियां रखता है।",
+  "recoverbullDriveBackupElsewhere": "डेटा बैकअप पहले से ही कहीं और सेव होता है",
+  "recoverbullDriveBackupMove": "अपने डेटा बैकअप को इस Google Drive पर ले जाने के लिए इसे चालू करें।",
+  "recoverbullDriveBackupPending": "पहला डेटा बैकअप सहेजा जा रहा है…",
+  "recoverbullDriveBackupOn": "डेटा बैकअप चालू है",
+  "recoverbullDriveBackupVerified": "पहली प्रति Google Drive में सहेजी गई। BULL 3 नवीनतम प्रतियां रखता है।",
+  "recoverbullDriveBackupRetry": "डेटा बैकअप पुनः प्रयास किया जाएगा",
+  "recoverbullDriveBackupRetryDetail": "पहली प्रति अभी तक सहेजी नहीं गई है. अगली बार ऐप खुलने या आपका डेटा बदलने पर BULL फिर से प्रयास करता है। आपकी तिजोरी सुरक्षित है.",
+  "recoverbullDriveBackupNotOn": "इस खाते के लिए डेटा बैकअप चालू नहीं है",
+  "recoverbullDriveBackupUnknown": "डेटा बैकअप स्थिति अज्ञात",
+  "recoverbullDriveBackupTurnOn": "चालू करो"
 }

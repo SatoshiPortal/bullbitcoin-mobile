@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "Vault 키가 Vault를 복호화합니다: 바로 복구 문구입니다.",
   "recoverbullStepWalletRecoveredDescription": "복구 문구로 지갑이 복원됩니다.",
   "recoverbullStepBackupVerifiedDescription": "이 복구 문구가 내 지갑의 것인지 확인합니다. 아무것도 가져오지 않습니다.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "데이터 백업",
+  "recoverbullDriveBackupSwitch": "내 데이터도 백업하세요",
+  "recoverbullDriveBackupSwitchDetail": "Google Drive를 사용하면 라벨, 지갑 이름 및 계정이 같은 위치에 이동됩니다. BULL는 최신 사본 3개를 보관합니다.",
+  "recoverbullDriveBackupElsewhere": "데이터 백업은 이미 다른 곳에 저장되어 있습니다.",
+  "recoverbullDriveBackupMove": "데이터 백업을 이 Google Drive로 이동하려면 이 기능을 켜세요.",
+  "recoverbullDriveBackupPending": "첫 번째 데이터 백업을 저장하는 중…",
+  "recoverbullDriveBackupOn": "데이터 백업이 켜져 있습니다",
+  "recoverbullDriveBackupVerified": "Google Drive에 첫 번째 사본이 저장되었습니다. BULL는 최신 사본 3개를 보관합니다.",
+  "recoverbullDriveBackupRetry": "데이터 백업이 다시 시도됩니다",
+  "recoverbullDriveBackupRetryDetail": "첫 번째 사본은 아직 저장되지 않았습니다. BULL는 다음에 앱이 열리거나 데이터가 변경되면 다시 시도합니다. 당신의 금고는 안전합니다.",
+  "recoverbullDriveBackupNotOn": "이 계정에는 데이터 백업이 설정되어 있지 않습니다.",
+  "recoverbullDriveBackupUnknown": "데이터 백업 상태를 알 수 없음",
+  "recoverbullDriveBackupTurnOn": "켜다"
 }

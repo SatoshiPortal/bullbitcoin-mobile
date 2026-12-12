@@ -1,3 +1,5 @@
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+
 import 'encrypted_vault.dart';
 import 'vault_context.dart';
 import 'vault_recovery.dart';
@@ -13,6 +15,7 @@ final class VaultCompletion {
   final VaultContext? pendingVerificationContext;
   final VaultRecovery? recovery;
   final RecoverBullFailure? warning;
+  final StorageAccount? writtenDriveAccount;
 
   const VaultCompletion({
     required this.vault,
@@ -20,5 +23,6 @@ final class VaultCompletion {
     this.pendingVerificationContext,
     this.recovery,
     this.warning,
+    this.writtenDriveAccount,
   });
 }

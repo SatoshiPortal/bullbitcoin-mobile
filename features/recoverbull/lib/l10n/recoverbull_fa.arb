@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "کلید خزانه، رمز خزانه شما را می‌گشاید: عبارت بازیابی شما.",
   "recoverbullStepWalletRecoveredDescription": "کیف پول شما از عبارت بازیابی شما بازیابی می‌شود.",
   "recoverbullStepBackupVerifiedDescription": "بررسی می‌شود که این عبارت بازیابی متعلق به کیف پول شماست. چیزی وارد نمی‌شود.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "پشتیبان گیری از داده ها",
+  "recoverbullDriveBackupSwitch": "همچنین از اطلاعات من نسخه پشتیبان تهیه کنید",
+  "recoverbullDriveBackupSwitchDetail": "با Google Drive: برچسب ها، نام کیف پول و حساب ها به یک مکان می روند. BULL 3 نسخه جدید را نگه می دارد.",
+  "recoverbullDriveBackupElsewhere": "پشتیبان‌گیری داده‌ها قبلاً در جای دیگری ذخیره می‌شود",
+  "recoverbullDriveBackupMove": "برای انتقال نسخه پشتیبان از اطلاعات خود به این Google Drive، این را روشن کنید.",
+  "recoverbullDriveBackupPending": "در حال ذخیره اولین نسخه پشتیبان از اطلاعات…",
+  "recoverbullDriveBackupOn": "پشتیبان‌گیری داده‌ها روشن است",
+  "recoverbullDriveBackupVerified": "اولین نسخه در Google Drive ذخیره شد. BULL 3 نسخه جدید را نگه می دارد.",
+  "recoverbullDriveBackupRetry": "پشتیبان‌گیری از داده‌ها دوباره امتحان می‌شود",
+  "recoverbullDriveBackupRetryDetail": "نسخه اول هنوز ذخیره نشده است. دفعه بعد که برنامه باز می شود یا داده های شما تغییر می کند، BULL دوباره تلاش می کند. طاق شما امن است",
+  "recoverbullDriveBackupNotOn": "پشتیبان‌گیری داده‌ها برای این حساب فعال نیست",
+  "recoverbullDriveBackupUnknown": "وضعیت پشتیبان گیری اطلاعات نامشخص است",
+  "recoverbullDriveBackupTurnOn": "روشن کنید"
 }

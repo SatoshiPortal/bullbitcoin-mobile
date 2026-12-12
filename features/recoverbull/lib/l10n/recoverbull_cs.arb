@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "Klíč trezoru dešifruje váš trezor: vaši obnovovací frázi.",
   "recoverbullStepWalletRecoveredDescription": "Vaše peněženka se obnoví z vaší obnovovací fráze.",
   "recoverbullStepBackupVerifiedDescription": "Ověřuje se, že tato obnovovací fráze patří vaší peněžence. Nic se neimportuje.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Zálohování dat",
+  "recoverbullDriveBackupSwitch": "Také zálohujte moje data",
+  "recoverbullDriveBackupSwitchDetail": "S Google Drive: štítky, názvy peněženek a účty jsou na stejném místě. BULL uchovává 3 nejnovější kopie.",
+  "recoverbullDriveBackupElsewhere": "Zálohování dat už šetří jinde",
+  "recoverbullDriveBackupMove": "Zapnutím této možnosti přesunete zálohu dat do tohoto Google Drive.",
+  "recoverbullDriveBackupPending": "Ukládání první zálohy dat…",
+  "recoverbullDriveBackupOn": "Zálohování dat je zapnuté",
+  "recoverbullDriveBackupVerified": "První kopie uložena ve službě Google Drive. BULL uchovává 3 nejnovější kopie.",
+  "recoverbullDriveBackupRetry": "Zálohování dat se zopakuje",
+  "recoverbullDriveBackupRetryDetail": "První kopie ještě není uložena. BULL to zkusí znovu, až se aplikace otevře nebo se změní vaše data. Váš trezor je v bezpečí.",
+  "recoverbullDriveBackupNotOn": "Zálohování dat není pro tento účet zapnuto",
+  "recoverbullDriveBackupUnknown": "Stav zálohování dat neznámý",
+  "recoverbullDriveBackupTurnOn": "Zapnout"
 }
