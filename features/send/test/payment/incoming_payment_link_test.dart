@@ -157,7 +157,7 @@ void main() {
     },
   );
 
-  test('normalizes only the scheme and Lightning address separator', () {
+  test('normalizes the scheme and Lightning address separator', () {
     const payload = 'TB1QABC?label=Coffee%20%26%20Tea&amount=0.001';
     expect(
       IncomingPaymentLink.parse('BITCOIN:$payload')?.input,
@@ -174,6 +174,23 @@ void main() {
     expect(
       IncomingPaymentLink.parse('lightning:LNURL1QABC')?.input,
       'lightning:LNURL1QABC',
+    );
+  });
+
+  test('ordinary query canonicalizes only recognized key names', () {
+    const raw = 'bitcoin:TB1QABC?%4CABEL=A+B%2B%20%3F=Z&&MESSAGE=&PJOS&X%2DTag';
+    const canonical =
+        'bitcoin:TB1QABC?label=A+B%2B%20%3F=Z&&message=&pjos&X%2DTag';
+    final link = IncomingPaymentLink.parse(raw);
+    expect(link?.input, canonical);
+    expect(link?.identity, IncomingPaymentLink.parse(canonical)?.identity);
+    expect(
+      IncomingPaymentLink.parse(raw.replaceFirst('A+B', 'A%20B'))?.identity,
+      isNot(link?.identity),
+    );
+    expect(
+      IncomingPaymentLink.parse('bitcoin:TB1QABC')?.input,
+      'bitcoin:TB1QABC',
     );
   });
 
@@ -261,6 +278,77 @@ void main() {
     setUpAll(BullSdk.init);
     final detector = DetectBitcoinStringUsecase();
 
+    test('preserves an uppercase BIP21 amount on regtest', () async {
+      const address = 'bcrt1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3lgth6c';
+      final link = IncomingPaymentLink.parse(
+        'bitcoin:$address?AMOUNT=0.00012345',
+      );
+      if (link == null) fail('Expected an admissible Bitcoin URI');
+      expect(link.supports(NetworkEnv.regtest), isTrue);
+
+      final result = await detector.execute(
+        data: link.input,
+        environment: NetworkEnv.regtest,
+      );
+      expect(
+        result,
+        isA<Bip21PaymentRequest>()
+            .having((request) => request.address, 'address', address)
+            .having((request) => request.amountSat, 'amountSat', 12345),
+      );
+    });
+
+    test(
+      'regtest still rejects unsupported and imprecise parameters',
+      () async {
+        const address = 'bcrt1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3lgth6c';
+        for (final query in [
+          'PJOS=0',
+          'LIGHTNING=lnbcrt1qabc',
+          'AMOUNT=0.000000001',
+        ]) {
+          final link = IncomingPaymentLink.parse('bitcoin:$address?$query');
+          if (link == null) fail('Expected an admissible Bitcoin URI');
+          expect(link.supports(NetworkEnv.regtest), isTrue);
+          await expectLater(
+            detector.execute(data: link.input, environment: NetworkEnv.regtest),
+            throwsFormatException,
+          );
+        }
+      },
+    );
+
+    test(
+      'ordinary Bitcoin metadata reaches the detector for key aliases',
+      () async {
+        const address = 'tb1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3apj6d3';
+        const base = 'bitcoin:$address?amount=0.0001';
+        const mixed =
+            '$base&LABEL=Coffee%2BTea&%4dESSAGE=A+B&LIGHTNING=lntb1qabc'
+            '&PJ=https%3A%2F%2Fexample.invalid%2FPay&PJOS=0';
+        final link = IncomingPaymentLink.parse(mixed);
+        if (link == null) fail('Expected an admissible Bitcoin URI');
+        expect(link.supports(NetworkEnv.testnet), isTrue);
+        expect(
+          await detector.execute(
+            data: link.input,
+            environment: NetworkEnv.testnet,
+          ),
+          isA<Bip21PaymentRequest>()
+              .having((request) => request.amountSat, 'amountSat', 10000)
+              .having((request) => request.label, 'label', 'Coffee+Tea')
+              .having((request) => request.message, 'message', 'A B')
+              .having((request) => request.lightning, 'lightning', 'lntb1qabc')
+              .having(
+                (request) => request.pj,
+                'pj',
+                'https://example.invalid/Pay',
+              )
+              .having((request) => request.pjos, 'pjos', '0'),
+        );
+      },
+    );
+
     test('link intake refuses an ambiguous Liquid query before it becomes L-BTC', () async {
       const address = 'tex1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg38gxc8f';
       final ambiguous =
@@ -317,9 +405,10 @@ void main() {
         'accepts the $scheme L-BTC fixture and preserves its amount',
         () async {
           final link = IncomingPaymentLink.parse(
-            '$scheme:$address?amount=0.0001&assetid=$asset',
+            '$scheme:$address?AMOUNT=0.0001&ASSETID=$asset',
           );
           if (link == null) fail('Expected an admissible Liquid URI');
+          expect(link.assetId, asset);
           expect(link.supports(network.env), isTrue);
           final result = await detector.execute(
             data: link.input,

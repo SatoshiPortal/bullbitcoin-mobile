@@ -133,7 +133,7 @@ final class IncomingPaymentLink {
       final invoice = parameters['lightning'];
       if (invoice != null && !_invoice.hasMatch(invoice)) return null;
       return IncomingPaymentLink._(
-        input,
+        _canonicalizeOrdinaryQueryKeys(input),
         scheme,
         invoice,
         parameters['assetid'],
@@ -141,6 +141,32 @@ final class IncomingPaymentLink {
     } on FormatException {
       return null;
     }
+  }
+
+  // The ordinary detector looks up literal lowercase names. Keep the
+  // original query values and unknown fields byte-for-byte.
+  static String _canonicalizeOrdinaryQueryKeys(String input) {
+    final queryStart = input.indexOf('?') + 1;
+    if (queryStart == 0) return input;
+    final fields = input.substring(queryStart).split('&');
+    for (var i = 0; i < fields.length; i++) {
+      final field = fields[i];
+      final separator = field.indexOf('=');
+      final rawName = separator < 0 ? field : field.substring(0, separator);
+      final name = Uri.decodeQueryComponent(rawName).toLowerCase();
+      if (const {
+        'amount',
+        'label',
+        'message',
+        'lightning',
+        'pj',
+        'pjos',
+        'assetid',
+      }.contains(name)) {
+        fields[i] = separator < 0 ? name : '$name${field.substring(separator)}';
+      }
+    }
+    return '${input.substring(0, queryStart)}${fields.join('&')}';
   }
 
   // BIP321 uses RFC3986, not form encoding: literal '+' is data.
