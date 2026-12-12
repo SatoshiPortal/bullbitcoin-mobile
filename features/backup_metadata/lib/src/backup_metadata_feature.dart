@@ -9,12 +9,12 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:labels/labels.dart' show Labels;
 import 'package:primitives/primitives.dart';
-import 'package:secrets/metadata_backup.dart' show MetadataBackupInventory;
+import 'package:secrets/metadata_backup.dart'
+    show BackupSession, MetadataBackupInventory;
 import 'package:secrets/secrets.dart' show Secrets;
 import 'package:secrets/storage.dart' show SecretsInventory;
 
 import '../generated/l10n/backup_metadata_localizations.dart';
-import 'backup_metadata.dart';
 import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
@@ -23,13 +23,21 @@ import 'data/seed_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
 import 'data/metadata_backup_labels.dart';
 import 'data/metadata_backup_secrets.dart';
+import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_summary.dart';
+import 'domain/entities/drive_backup_creation.dart';
+import 'domain/entities/drive_backup_restore.dart';
+import 'domain/repositories/drive_backup_repository.dart';
+import 'domain/usecases/back_up_to_drive_usecase.dart';
 import 'domain/usecases/get_backup_summary_usecase.dart';
+import 'domain/usecases/restore_from_drive_usecase.dart';
 import 'domain/usecases/run_backup_usecase.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
 import 'presentation/backup_metadata_settings_cubit.dart';
 import 'backup_metadata_flow.dart';
 import 'backup_metadata_summary.dart';
+
+part 'backup_metadata.dart';
 
 /// Runs a backup in the foreground when the user has turned the feature on.
 ///
@@ -203,7 +211,7 @@ final class BackupMetadataFeature {
         hasJournal: journal.existsSync,
         afterRun: () => feature.refreshSummary(),
       ),
-      BackupMetadata(locator(), locator(), () => feature.refreshSummary()),
+      BackupMetadata._(locator(), locator(), () => feature.refreshSummary()),
       summary,
     );
     if (journal.existsSync()) unawaited(feature.refreshSummary());
