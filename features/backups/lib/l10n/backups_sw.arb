@@ -71,5 +71,6 @@
   "backupWarningLoseReasonKeystore": "Kifaa chako kitabatilisha hifadhi ya funguo (keystore) unapobadilisha njia ya kufungua skrini/uthibitishaji wa kifaa",
   "backupWarningLoseReasonLostPhone": "Utapoteza simu yako",
   "backupWarningNoRecovery": "Hakuna njia ya kurejesha pochi yako bila nakala rudufu.",
-  "backupWarningTitle": "HIFADHI NAKALA YA POCHI YAKO SASA"
+  "backupWarningTitle": "HIFADHI NAKALA YA POCHI YAKO SASA",
+  "backupSettingsAutomaticBackup": "Hifadhi nakala ya data"
 }

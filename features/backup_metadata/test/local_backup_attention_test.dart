@@ -95,13 +95,13 @@ void main() {
 
     expect(channels.single, (
       channelId: 'bull_backup_metadata',
-      channelName: 'Metadata backup',
+      channelName: 'Data backup',
     ));
     expect(gateway.initializations, 1);
     expect(gateway.permissionRequests, 0);
     final (notification, platformId) = gateway.shown.single;
     expect(platformId, 0);
-    expect(notification.title, 'Metadata backup needs attention');
+    expect(notification.title, 'Data backup needs attention');
     expect(
       notification.body,
       'BULL could not save your latest wallet data. Open BULL to review your '
@@ -113,11 +113,11 @@ void main() {
   test('it shows the approved French copy', () async {
     await attention(locale: const Locale('fr')).announce(session);
 
-    expect(channels.single.channelName, 'Métadonnées');
+    expect(channels.single.channelName, 'Sauvegarde des données');
     final (notification, _) = gateway.shown.single;
     expect(
       notification.title,
-      'La sauvegarde des métadonnées demande votre attention',
+      'La sauvegarde des données demande votre attention',
     );
     expect(
       notification.body,
@@ -128,7 +128,7 @@ void main() {
 
   test('a language without a translation falls back to English', () async {
     await attention(locale: null).announce(session);
-    expect(channels.single.channelName, 'Metadata backup');
+    expect(channels.single.channelName, 'Data backup');
   });
 
   test('an unsupported app language shows the approved English copy', () async {
@@ -136,11 +136,11 @@ void main() {
 
     expect(channels.single, (
       channelId: 'bull_backup_metadata',
-      channelName: 'Metadata backup',
+      channelName: 'Data backup',
     ));
     final (notification, platformId) = gateway.shown.single;
     expect(platformId, 0);
-    expect(notification.title, 'Metadata backup needs attention');
+    expect(notification.title, 'Data backup needs attention');
     expect(
       notification.body,
       'BULL could not save your latest wallet data. Open BULL to review your '
