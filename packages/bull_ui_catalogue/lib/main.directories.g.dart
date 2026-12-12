@@ -268,6 +268,16 @@ final directories = <_widgetbook.WidgetbookNode>[
     name: 'chrome',
     children: [
       _widgetbook.WidgetbookComponent(
+        name: 'BullPageShell',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Collapsing title',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullPageShellUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'BullScaffold',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -554,6 +564,16 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'BullGuidanceBlock',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullGuidanceBlockUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'BullLoader',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -829,18 +849,33 @@ final directories = <_widgetbook.WidgetbookNode>[
           ),
         ],
       ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullSheetContent',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Scrolling form',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullSheetContentUseCase,
+          ),
+        ],
+      ),
     ],
   ),
   _widgetbook.WidgetbookFolder(
-    name: 'overview',
+    name: 'pages',
     children: [
-      _widgetbook.WidgetbookComponent(
-        name: 'WalletHomePage',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Wallet home',
-            builder: _bull_ui_catalogue_use_cases_wallet_home_use_case
-                .walletHomeUseCase,
+      _widgetbook.WidgetbookFolder(
+        name: 'overview',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'WalletHomePage',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Wallet home',
+                builder: _bull_ui_catalogue_use_cases_wallet_home_use_case
+                    .walletHomeUseCase,
+              ),
+            ],
           ),
         ],
       ),
