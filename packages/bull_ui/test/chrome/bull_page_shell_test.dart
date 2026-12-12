@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,61 @@ void main() {
   );
 
   group('BullPageShell', () {
+    testWidgets('moves the only heading at the actual scroll boundary', (
+      tester,
+    ) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      const title = 'Before you start';
+      final large = find.text(title);
+      final small = find.text(title.toUpperCase());
+
+      void expectOnlyHeading() {
+        final headings = tester.semantics
+            .simulatedAccessibilityTraversal()
+            .where((node) => node.label == title);
+        expect(headings, hasLength(1));
+        expect(headings.single, matchesSemantics(label: title, isHeader: true));
+      }
+
+      await tester.pumpWidget(
+        wrap(
+          MediaQuery.withClampedTextScaling(
+            minScaleFactor: 2,
+            child: BullPageShell(
+              collapsingTitle: title,
+              scrollController: scroll,
+              bodyPadding: const EdgeInsets.only(top: 17, left: 12, right: 12),
+              body: const SizedBox(height: 1000),
+            ),
+          ),
+        ),
+      );
+      final viewportTop = tester
+          .getTopLeft(find.byType(SingleChildScrollView))
+          .dy;
+      final threshold = tester.getBottomLeft(large).dy - viewportTop;
+      expect(small, findsNothing);
+      expectOnlyHeading();
+
+      scroll.jumpTo(threshold - 1);
+      await tester.pump();
+      expect(tester.getBottomLeft(large).dy, viewportTop + 1);
+      expect(small, findsNothing);
+      expectOnlyHeading();
+
+      scroll.jumpTo(threshold);
+      await tester.pump();
+      expect(tester.getBottomLeft(large).dy, viewportTop);
+      expect(small, findsOneWidget);
+      expectOnlyHeading();
+
+      scroll.jumpTo(threshold - 1);
+      await tester.pump();
+      expect(small, findsNothing);
+      expectOnlyHeading();
+    });
+
     testWidgets(
       'renders top bar with trailing widget, scrollable body, and pinned footer actions',
       (tester) async {
@@ -60,7 +117,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Before you start'), findsOneWidget);
+        expect(find.text('BEFORE YOU START'), findsOneWidget);
         expect(find.byType(SingleChildScrollView), findsOneWidget);
         expect(find.bySemanticsLabel('Continue'), findsOneWidget);
         expect(find.bySemanticsLabel('Import wallet'), findsOneWidget);
@@ -78,6 +135,43 @@ void main() {
         handle.dispose();
       },
     );
+
+    for (final bottomInset in [34.0, 0.0]) {
+      testWidgets('uses the larger footer gap with a $bottomInset dp inset', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = const Size(804, 1748);
+        final padding = FakeViewPadding(bottom: bottomInset * 2);
+        tester.view.padding = padding;
+        tester.view.viewPadding = padding;
+        addTearDown(tester.view.reset);
+
+        const bodyKey = Key('body');
+        const footerKey = Key('footer');
+        await tester.pumpWidget(
+          wrap(
+            const BullPageShell(
+              scrollable: false,
+              applyHorizontalPadding: false,
+              body: SizedBox.expand(key: bodyKey),
+              footer: SizedBox(key: footerKey, height: 52),
+            ),
+          ),
+        );
+
+        final screen = tester.getRect(find.byType(BullPageShell));
+        final body = tester.getRect(find.byKey(bodyKey));
+        final footer = tester.getRect(find.byKey(footerKey));
+        expect(
+          screen.bottom - footer.bottom,
+          math.max(bottomInset, BullSpacing.md),
+        );
+        expect(footer.top - body.bottom, BullSpacing.sm);
+        expect(footer.left - screen.left, BullSpacing.page);
+        expect(screen.right - footer.right, BullSpacing.page);
+      });
+    }
 
     testWidgets(
       'does not double-wrap scroll when caller owns ListView (scrollable: false)',

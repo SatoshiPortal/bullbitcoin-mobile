@@ -16,14 +16,44 @@ void main() {
               title: 'Help improve Bull',
               actionLabel: 'Why we ask',
               onAction: () => actionTaps++,
+              showDivider: true,
             ),
           ),
         );
         expect(find.text('HELP IMPROVE BULL'), findsOneWidget);
-        expect(find.bySemanticsLabel('Help improve Bull'), findsOneWidget);
-        await tester.tap(find.text('Why we ask'));
+        final heading = find.bySemanticsLabel('Help improve Bull');
+        expect(
+          tester.getSemantics(heading),
+          matchesSemantics(label: 'Help improve Bull', isHeader: true),
+        );
+        final section = find.byType(BullSectionHeader);
+        final context = tester.element(section);
+        final divider = tester.widget<DecoratedBox>(
+          find
+              .descendant(of: section, matching: find.byType(DecoratedBox))
+              .first,
+        );
+        expect(
+          divider.decoration,
+          BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: context.bull.outlineVariant,
+                width: BullSizes.borderHairline,
+              ),
+            ),
+          ),
+        );
+        final actionStyle = DefaultTextStyle.of(
+          tester.element(find.text('Why we ask')),
+        ).style;
+        expect(actionStyle.color, context.bull.primaryText);
+        expect(actionStyle.decoration, TextDecoration.underline);
+        expect(actionStyle.decorationColor, context.bull.primaryText);
+        await tester.tap(find.bySemanticsLabel('Why we ask'));
         expect(actionTaps, 1);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         handle.dispose();
       },
     );
@@ -45,6 +75,26 @@ void main() {
         ),
       );
       expect(find.byType(Divider), findsNWidgets(2));
+      final context = tester.element(find.byType(BullListGroup));
+      for (final divider in tester.widgetList<Divider>(find.byType(Divider))) {
+        expect(divider.color, context.bull.outlineVariant);
+        expect(divider.thickness, BullSizes.borderHairline);
+      }
+      expect(find.byType(BullGlyph), findsNWidgets(3));
+      for (final glyph in tester.widgetList<BullGlyph>(
+        find.byType(BullGlyph),
+      )) {
+        expect(glyph.shape, BullGlyphShape.chevronRight);
+        expect(glyph.color, context.bull.textMuted);
+        expect(glyph.size, 20);
+      }
+      expect(
+        tester.widget<Text>(find.text('First')).style,
+        context.bullType.body.copyWith(
+          color: context.bull.text,
+          fontWeight: FontWeight.w600,
+        ),
+      );
     });
 
     testWidgets(
@@ -64,12 +114,14 @@ void main() {
                 trailing: BullSwitch(
                   value: switchVal,
                   onChanged: (v) => setState(() => switchVal = v),
+                  semanticLabel: 'Enable notifications',
                 ),
               ),
             ),
           ),
         );
-        await tester.tap(find.byType(BullSwitch));
+        expect(find.byType(BullGlyph), findsNothing);
+        await tester.tap(find.bySemanticsLabel('Enable notifications'));
         await tester.pump();
         expect(switchVal, isTrue);
         expect(rowTaps, 0);
@@ -115,7 +167,9 @@ void main() {
   });
 
   group('BullNotice', () {
-    testWidgets('renders all semantic tones without errors', (tester) async {
+    testWidgets('semantic tones use a bare accent or an inverted ink block', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrapWithTheme(
           SingleChildScrollView(
@@ -136,8 +190,49 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+      final colors = tester.element(find.byType(BullNotice).first).bull;
       for (final tone in BullNoticeTone.values) {
-        expect(find.text('Title ${tone.name}'), findsOneWidget);
+        final title = find.text('Title ${tone.name}');
+        final notice = find.widgetWithText(BullNotice, 'Title ${tone.name}');
+        final container = tester.widget<Container>(
+          find.descendant(of: notice, matching: find.byType(Container)),
+        );
+        final titleStyle = tester.widget<Text>(title).style;
+        final bodyStyle = tester
+            .widget<Text>(find.text('Body for ${tone.name}'))
+            .style;
+        if (tone == BullNoticeTone.ink) {
+          expect(
+            container.decoration,
+            BoxDecoration(
+              color: colors.text,
+              borderRadius: BorderRadius.circular(BullShapes.standard.card),
+            ),
+          );
+          expect(titleStyle?.color, colors.background);
+          expect(bodyStyle?.color, colors.background.withValues(alpha: 0.82));
+        } else {
+          expect(
+            container.decoration,
+            BoxDecoration(
+              border: BorderDirectional(
+                start: BorderSide(
+                  color: switch (tone) {
+                    BullNoticeTone.neutral => colors.outline,
+                    BullNoticeTone.info => colors.info,
+                    BullNoticeTone.warning => colors.warning,
+                    BullNoticeTone.error => colors.primaryText,
+                    BullNoticeTone.success => colors.success,
+                    BullNoticeTone.ink => throw StateError('No ink accent'),
+                  },
+                  width: BullSizes.noticeAccent,
+                ),
+              ),
+            ),
+          );
+          expect(titleStyle?.color, colors.text);
+          expect(bodyStyle?.color, colors.text);
+        }
       }
     });
 

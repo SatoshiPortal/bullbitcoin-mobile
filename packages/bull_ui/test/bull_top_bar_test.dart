@@ -12,7 +12,7 @@ void main() {
         wrapWithTheme(const BullTopBar(title: 'Import', color: background)),
       );
 
-      expect(find.text('Import'), findsOneWidget);
+      expect(find.text('IMPORT'), findsOneWidget);
       expect(
         find.byWidgetPredicate((w) => w is Container && w.color == background),
         findsOneWidget,
@@ -29,7 +29,7 @@ void main() {
       );
 
       expect(find.text('Logo'), findsOneWidget);
-      expect(find.text('Import'), findsNothing);
+      expect(find.text('IMPORT'), findsNothing);
     });
 
     testWidgets('names its back and close buttons', (tester) async {
@@ -55,7 +55,7 @@ void main() {
         final node = tester.getSemantics(find.byTooltip(tooltip));
         expect(
           node.rect.size,
-          const Size(48, 48),
+          const Size.square(BullSizes.touchTarget),
           reason: '$tooltip is a frequent action, below 48dp it is a miss',
         );
         expect(node.getSemanticsData().tooltip, tooltip);
@@ -93,13 +93,20 @@ void main() {
         wrapWithTheme(BullTopBar(title: title, onBack: () {})),
       );
 
-      final text = tester.widget<Text>(find.text(title));
+      final visibleTitle = find.text(title.toUpperCase());
+      final text = tester.widget<Text>(visibleTitle);
+      final context = tester.element(visibleTitle);
       expect(text.maxLines, 1);
       expect(text.overflow, TextOverflow.ellipsis);
+      expect(text.style?.fontSize, context.bullType.caption.fontSize);
+      expect(text.style?.fontWeight, FontWeight.w700);
+      expect(text.style?.letterSpacing, 1.4);
+      expect(text.style?.color, context.bull.text);
       expect(
-        tester.getSemantics(find.text(title)),
+        tester.getSemantics(find.bySemanticsLabel(title)),
         matchesSemantics(label: title, isHeader: true),
       );
+      expect(find.bySemanticsLabel(title.toUpperCase()), findsNothing);
       semantics.dispose();
     });
 
