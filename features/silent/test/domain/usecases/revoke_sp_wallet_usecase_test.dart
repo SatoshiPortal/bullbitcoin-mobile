@@ -42,6 +42,7 @@ void main() {
         .thenAnswer((_) async => const Ok(null));
     when(() => configRepo.setIsSetUpNow(isSetUp: false)).thenReturn(null);
     when(() => configRepo.delete()).thenAnswer((_) async => const Ok(null));
+    when(configRepo.fetch).thenAnswer((_) async => const Ok(null));
     usecase = RevokeSpWalletUsecase(
       repository: accountRepo,
       files: accountRepo,
@@ -90,10 +91,12 @@ void main() {
       () async {
         when(() => accountRepo.accountDirExists())
             .thenAnswer((_) async => const Ok(false));
+        when(() => accountRepo.hasSession).thenReturn(false);
 
         expect(await usecase.execute(), isA<Ok<void, SilentFailure>>());
 
         verifyNever(() => accountRepo.writeRevokedSentinel());
+        verifyNever(accountRepo.preserveRevocation);
       },
     );
 

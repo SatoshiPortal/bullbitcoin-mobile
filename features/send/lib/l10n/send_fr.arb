@@ -299,5 +299,6 @@
   "sendHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude.",
   "sendClearAmountRequest": "Effacer cette demande de paiement ?",
   "sendClearAmountRequestMessage": "Plusieurs destinataires ne peuvent pas garder un montant fixé par la demande. L'adresse et le montant seront effacés.",
-  "sendPayjoinPublicationUnknown": "Le paiement peut encore aboutir. Vérifiez Transactions avant de repayer."
+  "sendPayjoinPublicationUnknown": "Le paiement peut encore aboutir. Vérifiez Transactions avant de repayer.",
+  "destinationAmountFromLink": "{type} · {amount} sats"
 }

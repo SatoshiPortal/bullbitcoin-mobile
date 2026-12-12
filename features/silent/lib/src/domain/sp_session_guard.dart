@@ -13,6 +13,26 @@ import 'dart:async';
 /// and a per-instance field would exclude nothing.
 class SpSessionGuard {
   Future<void> _tail = Future.value();
+  int _revokes = 0;
+  final _revocations = StreamController<void>.broadcast(sync: true);
+
+  bool get isRevoking => _revokes != 0;
+  Stream<void> get revocations => _revocations.stream;
+
+  Future<void> close() => _revocations.close();
+
+  Future<T> revoke<T>(Future<T> Function() body) {
+    _revokes++;
+    _notifyRevocation();
+    return exclusive(body).whenComplete(() {
+      --_revokes;
+      _notifyRevocation();
+    });
+  }
+
+  void _notifyRevocation() {
+    if (!_revocations.isClosed) _revocations.add(null);
+  }
 
   /// Run [body] once every earlier caller has finished. A failing body is
   /// swallowed for the queue only, so one failure does not poison the rest;

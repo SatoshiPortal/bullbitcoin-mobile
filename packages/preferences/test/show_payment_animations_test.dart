@@ -37,6 +37,30 @@ void main() {
     expect(settings.showPaymentAnimations, isTrue);
   });
 
+  test(
+    'withdrawing superuser stores Mainnet without a repairing read',
+    () async {
+      await database.customStatement(
+        "UPDATE settings SET is_superuser = 1, is_dev_mode_enabled = 1, environment = 'testnet' WHERE id = 1",
+      );
+      final transitions = <bool>[];
+      addTearDown(
+        preferences.environmentTransitions.listen(transitions.add).cancel,
+      );
+      expect(await preferences.setIsSuperuser(true), isA<Ok>());
+      expect(transitions, isEmpty);
+      expect(await preferences.setIsSuperuser(false), isA<Ok>());
+      final row = await database
+          .customSelect(
+            'SELECT is_superuser, environment FROM settings WHERE id = 1',
+          )
+          .getSingle();
+      expect(row.read<int>('is_superuser'), 0);
+      expect(row.read<String>('environment'), 'mainnet');
+      expect(transitions, [true, false]);
+    },
+  );
+
   test('the preference round-trips through storage', () async {
     expect(await preferences.setShowPaymentAnimations(false), isA<Ok>());
     expect(valueOf(await preferences.readShowPaymentAnimations()), isFalse);

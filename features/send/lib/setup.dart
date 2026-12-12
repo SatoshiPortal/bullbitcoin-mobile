@@ -18,6 +18,8 @@ import 'src/consolidation/consolidation_router.dart';
 export 'generated/l10n/send_localizations.dart' show SendLocalizations;
 export 'src/payment/send_payment_dependencies.dart'
     show SendPaymentDependencies;
+export 'src/payment/send_payment_links.dart'
+    show PaymentLinkHostState, SendPaymentLinks;
 
 typedef SendRoutes = ({
   RouteBase payment,

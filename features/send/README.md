@@ -6,6 +6,7 @@ The app composes navigation to wallet home and coin management. Consolidation st
 
 ## Dependencies
 
+- `app_links` supplies a single Android/iOS stream of payment URIs, including links received while Flutter starts. Send admits these events in memory and claims them once after the wallet and session are ready; the URI is never a router location. The existing recipient step still requires the user to continue.
 - `satoshifier` parses payment requests and assembles BBQR from signed-transaction scans. `scanning` provides QR and NFC acquisition, and `address_view` renders addresses for review.
 - `rust_bindings` reads a Lightning recipient's LNURL-pay bounds before Send asks `satoshifier` for an invoice of the chosen amount.
 - `secrets` resolves account identity, `sync` publishes balances, revisions and chain operations, and `electrum` selects the connection for chain access.

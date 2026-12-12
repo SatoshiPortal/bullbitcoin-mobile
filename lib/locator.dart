@@ -62,7 +62,7 @@ import 'package:network/network.dart'
         ExternalTorProxyStatusAttention,
         NetworkFeature;
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:primitives/primitives.dart' show Err, Failure, Ok;
+import 'package:primitives/primitives.dart' show Err, Failure, NetworkEnv, Ok;
 import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
@@ -102,6 +102,7 @@ import 'package:onboarding/setup.dart';
 import 'package:receive/receive.dart' show Receive;
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
+import 'package:send/setup.dart' show SendPaymentLinks;
 import 'package:bull_quick_actions/setup.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
@@ -128,6 +129,24 @@ Future<void> refreshMountedWallets({bool user = false}) async {
   }
   home.refreshVisible();
   await home.waitForRefresh();
+}
+
+Future<NetworkEnv?> refreshPersistedWalletNetwork() async {
+  final network = (await locator<Preferences>().readActiveEnvironment()).fold(
+    (environment) => environment.networkEnv,
+    (_) => null,
+  );
+  await refreshMountedWallets();
+  return network;
+}
+
+Future<void> applyMountedWalletNetwork() async {
+  final links = locator.maybeGet<SendPaymentLinks>();
+  if (links == null) return refreshMountedWallets();
+  await links.applyWalletNetwork(
+    refreshPersistedWalletNetwork,
+    changingNetwork: false,
+  );
 }
 
 class AppLocator {
@@ -453,7 +472,7 @@ class AppLocator {
         records: (_) => locator<RecoverBullWalletBackups>(),
         walletImport: locator<ImportFeature>(),
         onWalletReady: (context) {
-          unawaited(refreshMountedWallets());
+          unawaited(applyMountedWalletNetwork());
           context.goNamed(WalletRoute.walletHome.name);
         },
         languageOf: (context) =>

@@ -1,28 +1,66 @@
 import 'package:primitives/primitives.dart' show Outpoint;
 import 'package:sync/sync.dart' show WalletKey;
 
+import '../domain/incoming_payment_link.dart';
+
 final class SendRouteArgs {
   final WalletKey? wallet;
   final bool isSpMode;
+  final bool isSilentPaymentLink;
   final Set<Outpoint> selectedOutpoints;
   final bool isSweep;
+  final IncomingRecipientClaim? Function()? claimRecipient;
+  final void Function()? abandonRecipient;
+  final bool Function()? admitEntry;
+  final bool Function()? admitView;
+  final bool Function()? admitMount;
 
   const SendRouteArgs({this.wallet, this.isSpMode = false})
-    : selectedOutpoints = const {},
+    : isSilentPaymentLink = false,
+      admitEntry = null,
+      admitView = null,
+      admitMount = null,
+      claimRecipient = null,
+      abandonRecipient = null,
+      selectedOutpoints = const {},
       isSweep = false;
+
+  const SendRouteArgs.incoming({
+    this.isSpMode = false,
+    this.isSilentPaymentLink = false,
+    this.admitEntry,
+    this.admitView,
+    this.admitMount,
+    required IncomingRecipientClaim? Function() this.claimRecipient,
+    required void Function() this.abandonRecipient,
+  }) : wallet = null,
+       selectedOutpoints = const {},
+       isSweep = false;
 
   const SendRouteArgs.sp()
     : wallet = null,
+      admitEntry = null,
+      admitView = null,
+      admitMount = null,
       isSpMode = true,
+      isSilentPaymentLink = false,
       selectedOutpoints = const {},
-      isSweep = false;
+      isSweep = false,
+      claimRecipient = null,
+      abandonRecipient = null;
 
   SendRouteArgs.selected({
     required WalletKey this.wallet,
     required Set<Outpoint> outpoints,
   }) : isSpMode = false,
+       admitEntry = null,
+       admitView = null,
+       admitMount = null,
+       isSilentPaymentLink = false,
        selectedOutpoints = Set.unmodifiable(outpoints),
-       isSweep = false {
+       isSweep = false,
+       claimRecipient = null,
+       abandonRecipient = null {
     _validate();
   }
 
@@ -30,8 +68,14 @@ final class SendRouteArgs {
     required WalletKey this.wallet,
     required Set<Outpoint> outpoints,
   }) : isSpMode = false,
+       admitEntry = null,
+       admitView = null,
+       admitMount = null,
+       isSilentPaymentLink = false,
        selectedOutpoints = Set.unmodifiable(outpoints),
-       isSweep = true {
+       isSweep = true,
+       claimRecipient = null,
+       abandonRecipient = null {
     _validate();
   }
 

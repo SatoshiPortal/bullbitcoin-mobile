@@ -25,17 +25,37 @@ void main() {
     gateClosedRedirectPath: walletHome,
   );
 
-  test(
-    'regtest gates established and setup routes without deleting the account',
-    () {
-      for (final path in [
-        ...SpRoute.values.map((r) => r.path),
-        SpSetupRoute.spSetup.path,
-      ]) {
-        expect(redirect(path, environment: NetworkEnv.regtest), walletHome);
-      }
-    },
-  );
+  test('Signet gates established and setup routes', () {
+    for (final path in [
+      ...SpRoute.values.map((r) => r.path),
+      SpSetupRoute.spSetup.path,
+    ]) {
+      expect(redirect(path, environment: NetworkEnv.signet), walletHome);
+    }
+  });
+
+  test('Regtest routes still depend on setup and both flags', () {
+    const environment = NetworkEnv.regtest;
+    const walletDetail = SpRoute.spWalletDetail;
+    expect(redirect(walletDetail.path, environment: environment), isNull);
+    expect(
+      redirect(
+        walletDetail.path,
+        environment: environment,
+        isSpWalletSetup: false,
+      ),
+      spSetup,
+    );
+    expect(redirect(spSetup, environment: environment), isNull);
+    expect(
+      redirect(walletDetail.path, environment: environment, isSuperuser: false),
+      walletHome,
+    );
+    expect(
+      redirect(spSetup, environment: environment, isDevModeEnabled: false),
+      walletHome,
+    );
+  });
 
   group('non-SP paths are always allowed', () {
     test('a wallet-home path is never redirected, even with the gate off', () {

@@ -1,0 +1,13 @@
+host = "0.0.0.0:8000"
+chain = "regtest"
+rpc_endpoint = "http://bitcoin:18443"
+cookie_path = "/rpc/regtest/.cookie"
+sync_start_height = 1
+max_parallel_tweak_computations = 2
+max_parallel_requests = 2
+
+# BWK requests dustLimit=1000 and needs both scan filters.
+tweaks_only = 0
+tweaks_full_basic = 0
+tweaks_full_with_dust_filter = 1
+tweaks_cut_through_with_dust_filter = 0

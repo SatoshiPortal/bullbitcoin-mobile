@@ -204,6 +204,7 @@ class BwkSpAccountRepository
     int fetchConcurrencyFactor = SpConfig.defaultFetchConcurrencyFactor,
     int matchConcurrencyFactor = SpConfig.defaultMatchConcurrencyFactor,
     int minScanAmountSat = SpConfig.defaultMinScanAmountSat,
+    bool notifySetup = true,
   }) async {
     // Single-owner guard: the adapter holds exactly one live SpAccount, so a
     // create over an existing session would leak the old Rust notif thread,
@@ -226,6 +227,7 @@ class BwkSpAccountRepository
       fetchConcurrencyFactor: fetchConcurrencyFactor,
       matchConcurrencyFactor: matchConcurrencyFactor,
       minScanAmountSat: minScanAmountSat,
+      notifySetup: notifySetup,
     );
     _pendingOpen = pending;
     try {
@@ -243,6 +245,7 @@ class BwkSpAccountRepository
     required int fetchConcurrencyFactor,
     required int matchConcurrencyFactor,
     required int minScanAmountSat,
+    required bool notifySetup,
   }) async {
     // The account is opened inside package:secrets, which hands the words to
     // bwk; this layer never holds them. Failures still return fixed text.
@@ -260,15 +263,15 @@ class BwkSpAccountRepository
     _retryAutomaticScan = false;
     _sessionDataDir = null;
     _clearReadCaches();
-    // Clear any lingering advisory locks. On mobile (single process) a present
-    // lock is a disposed session whose Rust handle is not GC'd yet, so it can
-    // never be a real second owner; the in-app single-establishment guard
-    // (EnsureSpSessionUsecase) keeps two live sessions from ever racing. The
-    // header store locks its own sentinel, so missing it fails the create with
-    // "already opened by another instance".
-    await _files.clearStaleLocks();
     final checkpoint = SpConfig.headerCheckpoint(network);
     try {
+      // Clear any lingering advisory locks. On mobile (single process) a
+      // present lock is a disposed session whose Rust handle is not GC'd yet,
+      // so it can never be a real second owner; the in-app single-establishment
+      // guard (EnsureSpSessionUsecase) keeps two live sessions from ever
+      // racing. The header store locks its own sentinel, so missing it fails
+      // the create with "already opened by another instance".
+      await _files.clearStaleLocks();
       final opened = await _ffi.createFromSecret(
         network: SpNetworkMapper.toFfi(network),
         secret: secret,
@@ -318,7 +321,7 @@ class BwkSpAccountRepository
     // of whether the UI has subscribed yet.
     _ensureNotifications();
     // Setup just completed; observers (the wallet) must re-evaluate and load.
-    _emit(const SilentSetupChanged());
+    if (notifySetup) notifySetupChanged();
     return const Ok(null);
   }
 

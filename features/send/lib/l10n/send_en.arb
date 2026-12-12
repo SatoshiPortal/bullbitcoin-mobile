@@ -1097,5 +1097,18 @@
   "sendPayjoinPublicationUnknown": "Payment may still complete. Check Transactions before paying again.",
   "@sendPayjoinPublicationUnknown": {
     "description": "Shown on the confirm step when a Payjoin original was persisted but the directory answer is unknown, so the original may still settle."
+  },
+  "destinationAmountFromLink": "{type} · {amount} sats",
+  "@destinationAmountFromLink": {
+    "description": "Recipient type and exact amount for an incoming payment link.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

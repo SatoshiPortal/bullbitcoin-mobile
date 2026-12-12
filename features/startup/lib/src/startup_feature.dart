@@ -114,6 +114,13 @@ final class StartupFeature {
 
   static final _walletsReady = Expando<bool>('walletsReady');
 
+  /// Whether the startup gate is showing its PIN challenge in this scope.
+  static bool pinGateVisibleOf(BuildContext context) =>
+      context.select((AppStartupBloc bloc) {
+        final state = bloc.state;
+        return state is AppStartupSuccess && state.isPinCodeSet;
+      });
+
   Widget gate({
     required Widget app,
     required Widget splash,

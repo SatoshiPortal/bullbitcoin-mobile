@@ -13,7 +13,7 @@ import 'package:secrets/secrets.dart' show Secret;
 /// from the persisted backend config (the FFI create path never writes a
 /// reloadable config file, so `SpAccount.load` cannot be used).
 ///
-/// Returns null when the wallet is not set up: a `.revoked` sentinel is present
+/// Returns null when the wallet is not set up: a revocation is present
 /// or no backend config is stored. Reconstruction reuses the on-disk sqlite
 /// stores, so balance and history survive.
 ///
@@ -65,7 +65,7 @@ class EnsureSpSessionUsecase {
       return const Ok(null);
     }
     if (_repository.hasSession) {
-      switch (await _files.hasRevokedSentinel()) {
+      switch (await _files.hasRevocation()) {
         case Err(:final failure):
           return Err(failure);
         case Ok(value: true):
@@ -139,19 +139,28 @@ class EnsureSpSessionUsecase {
     if (!allowDuringTeardown && _repository.teardownInProgress) {
       return const Ok(null);
     }
-    // A recreate that crashed between the backup and the create left no account
-    // dir and a backup beside it; put it back before anything reads the dir, so
-    // the wallet is recovered instead of re-created empty.
-    if (await _files.adoptNewestBackup() case Err(:final failure)) {
-      return Err(failure);
-    }
-    // A `.revoked` sentinel means a prior revoke deleted (or tried to) this
-    // wallet; never reload it.
-    switch (await _files.hasRevokedSentinel()) {
+    switch (await _files.hasRevocation()) {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: true):
         return const Ok(null);
+      case Ok():
+        break;
+    }
+    // A recreate that crashed between the backup and the create left no account
+    // dir. Recover it only when there is no revocation.
+    switch (await _files.adoptNewestBackup()) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: true):
+        switch (await _files.hasRevocation()) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(value: true):
+            return const Ok(null);
+          case Ok():
+            break;
+        }
       case Ok():
         break;
     }

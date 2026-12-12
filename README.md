@@ -102,7 +102,7 @@ Start the local Bitcoin, Liquid and Boltz core with `make regtest-up`. See the [
 fvm flutter run --dart-define=BULL_REGTEST_HOST=stack.example
 ```
 
-Use `BULL_REGTEST_HOST=127.0.0.1` explicitly when the fixture is forwarded to loopback. Use a bare host (a bracketed IPv6 address is also accepted), without a scheme, port, path or credentials. Fixture defaults are TCP Electrum on 50000/50001, HTTP Esplora on 3000/3001, Boltz HTTP on 9001 (`/v2`) and WebSocket on 9004, and the RecoverBull fixture onion through the host's SOCKS proxy on 59051. The Silent Payments profile expects Blindbit at port 8000 of the same host; the core stack does not serve it yet. Configure access and forwarding separately.
+Use `BULL_REGTEST_HOST=127.0.0.1` explicitly when the fixture is forwarded to loopback. Use a bare host (a bracketed IPv6 address is also accepted), without a scheme, port, path or credentials. Fixture defaults are TCP Electrum on 50000/50001, HTTP Esplora on 3000/3001, Boltz HTTP on 9001 (`/v2`) and WebSocket on 9004, and the RecoverBull fixture onion through the host's SOCKS proxy on 59051. The Silent Payments profile expects BlindBit at port 8000 of the same host; use `REGTEST_BLINDBIT=1` to add it to the local core stack. Configure access and forwarding separately.
 
 The old keys are silently ignored on rebuild. To migrate, replace each old key (`BULL_REGTEST` + `_HOSTED_` + the suffix shown below) with its new name:
 

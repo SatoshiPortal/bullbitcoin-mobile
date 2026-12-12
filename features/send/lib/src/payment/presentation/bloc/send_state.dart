@@ -80,6 +80,8 @@ enum SendType {
 
 enum SendStep { address, amount, confirm, sending, success }
 
+enum IncomingSilentLinkDraft { none, waiting, published }
+
 SendStep sendStepForOrderSwapStatus(OrderSwapLocalStatus status) =>
     switch (status) {
       OrderSwapLocalStatus.awaitingUserConfirmation ||
@@ -121,6 +123,8 @@ abstract class SendState with _$SendState {
     @Default('') String scannedRawPaymentRequest,
     @Default('') String copiedRawPaymentRequest,
     PaymentRequest? paymentRequest,
+    @Default(IncomingSilentLinkDraft.none)
+    IncomingSilentLinkDraft incomingSilentLinkDraft,
     ({String recipient, LnurlPayLimits limits})? lnurlPay,
     Bolt11PaymentRequest? lightningInvoice,
     @Default([]) List<SendSource> wallets,

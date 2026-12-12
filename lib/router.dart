@@ -454,22 +454,38 @@ class AppRouter {
     orderUnderReview: (order) => OrderSwapUnderReviewCard(orderSwap: order),
   );
 
+  static final _exchangeRouteGuard = ExchangeRouteGuard(
+    navigatorKey: rootNavigatorKey,
+    checkAvailability: locator<Exchange>().guardTradingEntry,
+    resolveAccess: locator<Exchange>().resolveAccess,
+    // The exchange settings routes are nested under the settings hub below.
+    paths:
+        ExchangeGuardedPaths.mounted +
+        ExchangeGuardedPaths.settingsUnder(SettingsNavigation.homePath),
+  );
+
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    onEnter: ExchangeRouteGuard(
-      navigatorKey: rootNavigatorKey,
-      checkAvailability: locator<Exchange>().guardTradingEntry,
-      resolveAccess: locator<Exchange>().resolveAccess,
-      // The exchange settings routes are nested under the settings hub below.
-      paths:
-          ExchangeGuardedPaths.mounted +
-          ExchangeGuardedPaths.settingsUnder(SettingsNavigation.homePath),
-    ).onEnter,
+    onEnter: (context, current, next, router) async {
+      final exchange = await _exchangeRouteGuard.onEnter(
+        context,
+        current,
+        next,
+        router,
+      );
+      if (exchange is Block) return exchange;
+      final link = SendPaymentLinks.guardEntry(next);
+      return link is Block ? link : exchange;
+    },
     initialLocation: WalletRoute.walletHome.path,
     // Breadcrumbs only — `enableAutoTransactions: false` skips the
     // performance/TTID instrumentation so we stay within the
     // error-reporting scope (consent-gated) rather than perf tracing.
-    observers: [SentryNavigatorObserver(enableAutoTransactions: false)],
+    observers: [
+      SentryNavigatorObserver(enableAutoTransactions: false),
+      if (locator.maybeGet<SendPaymentLinks>() case final links?)
+        links.observeNavigator(),
+    ],
     redirect: (context, state) =>
         locator<SilentFeature>().redirect(context, state.uri.path),
     routes: [
@@ -479,6 +495,10 @@ class AppRouter {
           : createArkUnavailableRoutes()),
       ShellRoute(
         notifyRootObserver: true,
+        observers: [
+          if (locator.maybeGet<SendPaymentLinks>() case final links?)
+            links.observeNavigator(),
+        ],
         builder: (context, state, child) {
           final location = state.uri.toString();
           final tabIndex =

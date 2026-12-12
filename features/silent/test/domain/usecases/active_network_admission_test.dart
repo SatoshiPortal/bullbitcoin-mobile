@@ -35,6 +35,7 @@ class _Account extends FakeSpAccountRepository {
     int fetchConcurrencyFactor = 12,
     int matchConcurrencyFactor = 1,
     int minScanAmountSat = 1000,
+    bool notifySetup = true,
   }) async {
     final result = await super.createFromSecret(
       network: network,
@@ -44,6 +45,7 @@ class _Account extends FakeSpAccountRepository {
       fetchConcurrencyFactor: fetchConcurrencyFactor,
       matchConcurrencyFactor: matchConcurrencyFactor,
       minScanAmountSat: minScanAmountSat,
+      notifySetup: notifySetup,
     );
     onCreated?.call();
     return nativeFailure
@@ -224,11 +226,12 @@ void main() {
   );
 
   test(
-    'storage failure and unsupported active network close availability',
+    'storage failure and a config for another network close availability',
     () async {
       config.readShouldFail = true;
       expect(await admit(allowUnconfigured: true), isFalse);
       config.readShouldFail = false;
+      await config.save(spBackendConfig(network: BitcoinNetwork.mainnet));
       active = Environment.regtest;
       expect(await admit(allowUnconfigured: true), isFalse);
     },
