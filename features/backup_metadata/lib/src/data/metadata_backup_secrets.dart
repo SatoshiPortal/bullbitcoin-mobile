@@ -240,11 +240,10 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
     var matched = 0;
     var labels = 0;
     var birthdays = 0;
-    var attempted = 0;
+    var unmatched = 0;
     BackupMetadataFailure? writeFailure;
     for (final wallet in candidates) {
       if (interrupted() != null) break;
-      attempted++;
       final applied = await _inventory.restorePublicWalletProperties(
         session: handle,
         network: wallet.network,
@@ -263,9 +262,8 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
           if (value.label) labels++;
           if (value.birthday) birthdays++;
         case Err(failure: WalletRegistrationNotFoundFailure()):
-          break;
+          unmatched++;
         case Err() when interrupted() != null:
-          attempted--;
           break;
         case Err():
           writeFailure = const BackupMetadataUnexpectedFailure();
@@ -321,7 +319,7 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
     return Ok(
       SecretsRestoreReport(
         walletsMatched: matched,
-        walletsUnmatched: attempted - matched,
+        walletsUnmatched: unmatched,
         walletLabelsApplied: labels,
         walletBirthdaysApplied: birthdays,
         derivationsAdded: added,

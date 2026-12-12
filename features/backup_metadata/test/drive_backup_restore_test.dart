@@ -507,6 +507,7 @@ void main() {
           'committed effect',
           isA<DriveBackupPartiallyRestored>()
               .having((report) => report.counts.walletNames, 'wallet names', 1)
+              .having((report) => report.unmatchedCount, 'unmatched wallets', 0)
               .having(
                 (report) => report.cause,
                 'interruption',
