@@ -345,8 +345,9 @@ class _VaultProviderSelectionViewState
       );
     }
     return Scaffold(
-      appBar: RecoverBullAppBar(
-        title: context.loc.recoverbullSelectVaultProvider,
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        leading: const RecoverBullBackButton(),
       ),
       body: BlocBuilder<VaultFlowCubit, VaultFlowState>(
         builder: (context, state) {
@@ -360,6 +361,35 @@ class _VaultProviderSelectionViewState
                     backgroundColor: context.bull.surface,
                     foregroundColor: context.bull.primary,
                     height: 2,
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: BullSpacing.page,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Semantics(
+                        header: true,
+                        child: BullText(
+                          context.loc.recoverbullSelectVaultProvider,
+                          style: context.bullType.title,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: BullSpacing.page,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: BullSizes.touchTarget,
+                        ),
+                        child: const KeyServerStatusWidget(),
+                      ),
+                    ),
                   ),
                   if (state.hasPendingProviderSave)
                     Padding(
