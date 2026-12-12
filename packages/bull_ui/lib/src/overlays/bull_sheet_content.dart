@@ -17,8 +17,8 @@ final class BullSheetCloseAction {
 /// Content for a `BullBottomSheet.show` route: heading, scrolling body, and
 /// optional pinned footer. Pass non-scrollable content to [body].
 ///
-/// This widget consumes the bottom IME inset; leave the route's
-/// `avoidKeyboard` option off.
+/// This widget applies the bottom IME inset and consumes it from the body and
+/// footer's [MediaQuery]. Leave the route's `avoidKeyboard` option off.
 final class BullSheetContent extends StatelessWidget {
   final String title;
   final Widget body;
@@ -42,15 +42,9 @@ final class BullSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inset = MediaQuery.viewInsetsOf(context).bottom;
-    final safeArea = respectBottomSafeArea
-        ? MediaQuery.paddingOf(context).bottom
-        : 0.0;
     final closeAction = close;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: inset + math.max(BullSpacing.lg, safeArea),
-      ),
+    return _SheetInsets(
+      respectBottomSafeArea: respectBottomSafeArea,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,6 +93,34 @@ final class BullSheetContent extends StatelessWidget {
               child: action,
             ),
         ],
+      ),
+    );
+  }
+}
+
+final class _SheetInsets extends StatelessWidget {
+  final bool respectBottomSafeArea;
+  final Widget child;
+
+  const _SheetInsets({
+    required this.respectBottomSafeArea,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Re-publish the other media data unchanged. The inset is already
+    // accounted for by the outer layout, so descendants need not rebuild
+    // for each intermediate keyboard height.
+    final media = MediaQuery.of(context);
+    final safeArea = respectBottomSafeArea ? media.padding.bottom : 0.0;
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: media.viewInsets.bottom + math.max(BullSpacing.lg, safeArea),
+      ),
+      child: MediaQuery(
+        data: media.copyWith(viewInsets: media.viewInsets.copyWith(bottom: 0)),
+        child: child,
       ),
     );
   }

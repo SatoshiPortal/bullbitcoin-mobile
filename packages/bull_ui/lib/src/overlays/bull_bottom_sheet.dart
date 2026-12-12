@@ -31,6 +31,18 @@ class BullBottomSheet extends StatelessWidget {
       radius: context.bullShapes.sheet,
       edge: colors.sheetEdge,
     );
+    final sheet = BullBottomSheet(child: child);
+    final topPadding = EdgeInsets.only(top: shape.side.width);
+    final content = avoidKeyboard
+        ? Builder(
+            builder: (context) => Padding(
+              padding: topPadding.copyWith(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: sheet,
+            ),
+          )
+        : Padding(padding: topPadding, child: sheet);
     return navigator.push(
       _BullSheetRoute<T>(
         isScrollControlled: isScrollControlled,
@@ -51,15 +63,7 @@ class BullBottomSheet extends StatelessWidget {
         // Clip to the same outline that paints the edge.
         clipBehavior: Clip.antiAlias,
         shape: shape,
-        builder: (sheetContext) => Padding(
-          padding: EdgeInsets.only(
-            top: shape.side.width,
-            bottom: avoidKeyboard
-                ? MediaQuery.viewInsetsOf(sheetContext).bottom
-                : 0,
-          ),
-          child: BullBottomSheet(child: child),
-        ),
+        builder: (_) => content,
       ),
     );
   }
