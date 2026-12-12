@@ -260,7 +260,7 @@ void main() {
         drive.written,
       ], reason: 'the write receipt, not the offer account');
       await _pumpUntilFound(tester, find.text('Test Recovery'));
-      expect(find.text('Saving the first data backup…'), findsOneWidget);
+      expect(find.text('Saving data backup…'), findsOneWidget);
       await tester.runAsync(() async {
         final presented = cubit.stream.firstWhere(
           (state) => state.driveBackup == entry.key,
@@ -271,6 +271,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(entry.value), findsOneWidget);
       expect(find.text('Test Recovery'), findsOneWidget);
+      if (entry.key == DriveVaultDataBackup.verified) {
+        expect(
+          find.text(
+            'Latest copy saved in Google Drive. BULL keeps the 3 latest copies.',
+          ),
+          findsOneWidget,
+        );
+      }
+      if (entry.key == DriveVaultDataBackup.willRetry) {
+        expect(
+          find.text(
+            'BULL could not verify all copies and will try again. Your vault is safe.',
+          ),
+          findsOneWidget,
+        );
+      }
       if (entry.key == DriveVaultDataBackup.notConfigured || elsewhere) {
         await tester.ensureVisible(find.text('Turn on'));
         await tester.tap(find.text('Turn on'));
