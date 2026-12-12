@@ -13,3 +13,4 @@ export 'src/domain/value_objects/electrum_server_url.dart';
 export 'src/domain/value_objects/electrum_sync_result.dart';
 export 'src/electrum.dart'
     show Electrum, ElectrumServers, ElectrumServerOptions, ElectrumTransactions;
+export 'src/electrum_server_probe.dart' show ElectrumServerProbe;

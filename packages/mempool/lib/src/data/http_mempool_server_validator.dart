@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:meta/meta.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/ports/mempool_server_validator_port.dart';
 import 'package:mempool/src/domain/ports/mempool_tor_session_port.dart';
+import 'package:mempool/src/domain/services/mempool_url_parser.dart';
 import 'package:mempool/src/domain/value_objects/normalized_mempool_url.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
@@ -11,7 +13,7 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:bull_tor/tor.dart';
 
-class HttpMempoolServerValidator implements MempoolServerValidatorPort {
+final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
   final MempoolTorSessionPort _torSessionPort;
   final TorHttpClientFactory _torHttpClientFactory;
 
@@ -39,6 +41,60 @@ class HttpMempoolServerValidator implements MempoolServerValidatorPort {
         '000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943',
   };
 
+  static Future<Result<void, MempoolFailure>> probeClearnet({
+    required String address,
+    required bool enableSsl,
+    required BitcoinNetwork network,
+    required Duration timeout,
+  }) async {
+    final parsed = MempoolUrlParser.tryParse(address);
+    if (parsed == null) return const Err(MempoolInvalidUrlFailure());
+    final uri = Uri.parse(
+      NormalizedMempoolUrl.fromNormalized(
+        parsed.cleanUrl,
+        enableSsl: enableSsl,
+      ).fullUrl,
+    );
+    if (uri.host.endsWith('.onion')) {
+      return const Err(MempoolValidationTorNotRunningFailure());
+    }
+    if (!NetworkCapabilities.supports(
+      network,
+      NetworkCapability.publicExplorer,
+    )) {
+      return Err(MempoolUnsupportedNetworkFailure(network));
+    }
+
+    final dio = _client(uri.toString(), timeout, followRedirects: false);
+    (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () =>
+        HttpClient()..findProxy = (_) => 'DIRECT';
+    final cancel = CancelToken();
+    try {
+      return await _check(dio, network, cancel: cancel).timeout(timeout);
+    } on TimeoutException {
+      return const Err(MempoolValidationTimeoutFailure());
+    } on DioException catch (error) {
+      return Err(_dioFailure(error, uri.host));
+    } finally {
+      cancel.cancel();
+      dio.close(force: true);
+    }
+  }
+
+  static Dio _client(
+    String url,
+    Duration timeout, {
+    required bool followRedirects,
+  }) => Dio(
+    BaseOptions(
+      baseUrl: url,
+      connectTimeout: timeout,
+      receiveTimeout: timeout,
+      sendTimeout: timeout,
+      followRedirects: followRedirects,
+    ),
+  );
+
   @override
   Future<Result<void, MempoolFailure>> validateServer({
     required String url,
@@ -55,6 +111,7 @@ class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     }
     MempoolTorRoute? route;
     HttpClient? torClient;
+    Dio? client;
     try {
       final normalizedUrl = NormalizedMempoolUrl(url, enableSsl: enableSsl);
       final fullUrl = normalizedUrl.fullUrl;
@@ -78,75 +135,18 @@ class HttpMempoolServerValidator implements MempoolServerValidatorPort {
       }
 
       final timeout = timeoutFor(uri);
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: fullUrl,
-          connectTimeout: timeout,
-          receiveTimeout: timeout,
-          sendTimeout: timeout,
-        ),
-      );
+      final dio = client = _client(fullUrl, timeout, followRedirects: true);
       if (torClient != null) {
         (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () =>
             torClient!;
       }
 
-      // Use a simple endpoint to verify the server is a valid mempool instance.
-      // This endpoint returns the current block height and works for both
-      // Bitcoin and Liquid networks.
-      const path = '/api/v1/blocks/tip/height';
-
       log.fine('Validating mempool server');
-
-      final response = await dio.get(path);
-
-      final statusCode = response.statusCode;
-      if (statusCode == null || statusCode < 200 || statusCode >= 300) {
-        log.warning('Validation failed: Invalid status code $statusCode');
-        return const Err(MempoolValidationNotMempoolServerFailure());
+      final result = await _check(dio, network);
+      if (result is Ok<void, MempoolFailure>) {
+        log.fine('Mempool server validation successful');
       }
-
-      // response will be a number
-      if (response.data == null) {
-        log.warning('Validation failed: Response data is null');
-        return const Err(MempoolValidationInvalidResponseFailure());
-      }
-
-      // verify it's a valid number (block height should be > 0)
-      final data = response.data;
-      final blockHeight = data is int ? data : int.tryParse(data.toString());
-
-      if (blockHeight == null || blockHeight <= 0) {
-        log.warning('Validation failed: Invalid block height response');
-        return const Err(MempoolValidationInvalidResponseFailure());
-      }
-
-      final expected = _knownGenesisHashes[network];
-      if (expected != null) {
-        // Ask for the expected genesis block itself: every Esplora backend
-        // serves it, unlike `/api/block-height/0`, and another chain answers 404.
-        final genesis = await dio.get<Object?>(
-          '/api/block/$expected',
-          options: Options(validateStatus: (s) => s == 200 || s == 404),
-        );
-        final body = genesis.data;
-        if (body is! Map || body['id'] != expected) {
-          return const Err(MempoolValidationNetworkMismatchFailure());
-        }
-      } else {
-        // No genesis hash is pinned for Liquid yet. Accepting anything would
-        // let a Bitcoin server pose as a Liquid one, so refuse a chain we can
-        // identify as a different one, and an unusable empty answer.
-        // TODO(mempool): pin the Liquid mainnet/testnet genesis hashes.
-        final genesis = await dio.get<String>('/api/block-height/0');
-        final reported = genesis.data?.trim();
-        if (reported == null || _knownGenesisHashes.values.contains(reported)) {
-          return const Err(MempoolValidationNetworkMismatchFailure());
-        }
-      }
-
-      log.fine('Mempool server validation successful');
-      return const Ok(null);
+      return result;
     } on DioException catch (e) {
       // An unreachable or non-mempool server is an expected answer, not an
       // app error: keep it in the support log without reporting it, and
@@ -167,6 +167,7 @@ class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     } finally {
       // The validator owns both resources for an onion attempt. Clearnet
       // validation leaves both null and never opens a Tor session.
+      client?.close(force: true);
       try {
         torClient?.close(force: true);
       } catch (_) {}
@@ -176,28 +177,86 @@ class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     }
   }
 
-  MempoolFailure _dioFailure(DioException e, String url) => switch (e.type) {
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout => MempoolValidationTimeoutFailure(
-      'Validation timed out',
-    ),
-    DioExceptionType.connectionError => switch (e.message?.contains(
-      'Failed host lookup',
-    )) {
-      true when url.contains('.onion') => MempoolValidationTorNotRunningFailure(
-        'Tor is not running',
-      ),
-      true => const MempoolValidationHostNotFoundFailure(),
-      _ => const MempoolValidationConnectionErrorFailure(),
-    },
-    _ => switch (e.response?.statusCode) {
-      404 => const MempoolValidationNotMempoolServerFailure(),
-      500 => const MempoolValidationServerErrorFailure(),
-      502 || 503 => const MempoolValidationServerUnavailableFailure(),
-      final int s when s >= 400 && s < 500 =>
-        const MempoolValidationNotMempoolServerFailure(),
-      _ => const MempoolValidationConnectionErrorFailure(),
-    },
-  };
+  static Future<Result<void, MempoolFailure>> _check(
+    Dio dio,
+    Network network, {
+    CancelToken? cancel,
+  }) async {
+    final response = await dio.get<Object?>(
+      '/api/v1/blocks/tip/height',
+      cancelToken: cancel,
+    );
+    final data = response.data;
+    final blockHeight = data is int ? data : int.tryParse(data.toString());
+    if (blockHeight == null || blockHeight <= 0) {
+      return const Err(MempoolValidationInvalidResponseFailure());
+    }
+
+    final expected = _knownGenesisHashes[network];
+    if (expected != null) {
+      // Esplora serves the expected genesis block on the selected chain;
+      // another chain answers 404.
+      final genesis = await dio.get<Object?>(
+        '/api/block/$expected',
+        options: Options(validateStatus: (s) => s == 200 || s == 404),
+        cancelToken: cancel,
+      );
+      final body = genesis.data;
+      if (genesis.statusCode == 404) {
+        return const Err(MempoolValidationNetworkMismatchFailure());
+      }
+      if (body is! Map || body['id'] is! String) {
+        return const Err(MempoolValidationInvalidResponseFailure());
+      }
+      if (body['id'] != expected) {
+        return const Err(MempoolValidationNetworkMismatchFailure());
+      }
+    } else {
+      // TODO(mempool): pin the Liquid mainnet/testnet genesis hashes.
+      final genesis = await dio.get<String>(
+        '/api/block-height/0',
+        cancelToken: cancel,
+      );
+      final reported = genesis.data?.trim();
+      if (reported == null ||
+          reported.isEmpty ||
+          _knownGenesisHashes.values.contains(reported)) {
+        return const Err(MempoolValidationNetworkMismatchFailure());
+      }
+    }
+    return const Ok(null);
+  }
+
+  static MempoolFailure _dioFailure(DioException e, String url) =>
+      switch (e.type) {
+        DioExceptionType.badCertificate =>
+          const MempoolValidationConnectionErrorFailure.tls(),
+        _ when e.error is TlsException =>
+          const MempoolValidationConnectionErrorFailure.tls(),
+        _ when e.error is FormatException =>
+          const MempoolValidationInvalidResponseFailure(),
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.sendTimeout ||
+        DioExceptionType.receiveTimeout => MempoolValidationTimeoutFailure(
+          'Validation timed out',
+        ),
+        DioExceptionType.connectionError => switch (e.message?.contains(
+          'Failed host lookup',
+        )) {
+          true when url.contains('.onion') =>
+            MempoolValidationTorNotRunningFailure('Tor is not running'),
+          true => const MempoolValidationHostNotFoundFailure(),
+          _ => const MempoolValidationConnectionErrorFailure(),
+        },
+        _ => switch (e.response?.statusCode) {
+          404 => const MempoolValidationNotMempoolServerFailure(),
+          500 => const MempoolValidationServerErrorFailure(),
+          502 || 503 => const MempoolValidationServerUnavailableFailure(),
+          final int s when s >= 400 && s < 500 =>
+            const MempoolValidationNotMempoolServerFailure(),
+          final int s when s >= 300 && s < 400 =>
+            const MempoolValidationNotMempoolServerFailure(),
+          _ => const MempoolValidationConnectionErrorFailure(),
+        },
+      };
 }
