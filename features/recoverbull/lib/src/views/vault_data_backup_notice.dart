@@ -1,0 +1,50 @@
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../domain/usecases/back_up_drive_vault_data_usecase.dart';
+import '../l10n/context_localizations.dart';
+import '../presentation/vault_flow_cubit.dart';
+import '../recoverbull_flow_navigator.dart';
+
+class VaultDataBackupNotice extends StatelessWidget {
+  const VaultDataBackupNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = context.loc;
+    final open = RecoverBullFlowScope.of(context).onOpenDataBackup;
+    final action = open == null
+        ? null
+        : BullButton.ghost(
+            label: loc.recoverbullDriveBackupTurnOn,
+            onPressed: open,
+          );
+    return BlocSelector<VaultFlowCubit, VaultFlowState, DriveVaultDataBackup?>(
+      selector: (state) => state.driveBackup,
+      builder: (context, state) => switch (state) {
+        null => const SizedBox.shrink(),
+        DriveVaultDataBackup.pending => BullNotice(
+          body: loc.recoverbullDriveBackupPending,
+        ),
+        DriveVaultDataBackup.verified => BullNotice(
+          title: loc.recoverbullDriveBackupOn,
+          body: loc.recoverbullDriveBackupVerified,
+          tone: BullNoticeTone.success,
+        ),
+        DriveVaultDataBackup.willRetry => BullNotice(
+          title: loc.recoverbullDriveBackupRetry,
+          body: loc.recoverbullDriveBackupRetryDetail,
+          tone: BullNoticeTone.warning,
+        ),
+        DriveVaultDataBackup.notConfigured => BullNotice(
+          body: loc.recoverbullDriveBackupNotOn,
+          action: action,
+        ),
+        DriveVaultDataBackup.unknown => BullNotice(
+          body: loc.recoverbullDriveBackupUnknown,
+          action: action,
+        ),
+      },
+    );
+  }
+}

@@ -613,5 +613,18 @@
   "recoverbullStepVaultDecryptedDescription": "Ключът на сейфа декриптира вашия сейф: вашата фраза за възстановяване.",
   "recoverbullStepWalletRecoveredDescription": "Вашият портфейл се възстановява от вашата фраза за възстановяване.",
   "recoverbullStepBackupVerifiedDescription": "Проверява се дали тази фраза за възстановяване принадлежи на вашия портфейл. Нищо не се импортира.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Архивиране на данни",
+  "recoverbullDriveBackupSwitch": "Също така архивирайте моите данни",
+  "recoverbullDriveBackupSwitchDetail": "С Google Drive: етикетите, имената на портфейлите и акаунтите отиват на едно и също място. BULL пази последните 3 копия.",
+  "recoverbullDriveBackupElsewhere": "Архивирането на данни вече се записва другаде",
+  "recoverbullDriveBackupMove": "Включете това, за да преместите резервното си копие на данните в този Google Drive.",
+  "recoverbullDriveBackupPending": "Записва се първото архивиране на данните...",
+  "recoverbullDriveBackupOn": "Архивирането на данни е включено",
+  "recoverbullDriveBackupVerified": "Първото копие е запазено в Google Drive. BULL пази последните 3 копия.",
+  "recoverbullDriveBackupRetry": "Архивирането на данни ще се опита отново",
+  "recoverbullDriveBackupRetryDetail": "Първото копие все още не е запазено. BULL опитва отново следващия път, когато приложението се отвори или данните ви се променят. Вашият трезор е в безопасност.",
+  "recoverbullDriveBackupNotOn": "Архивирането на данни не е включено за този акаунт",
+  "recoverbullDriveBackupUnknown": "Неизвестно състояние на архивиране на данни",
+  "recoverbullDriveBackupTurnOn": "Включете"
 }

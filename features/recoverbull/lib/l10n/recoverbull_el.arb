@@ -625,5 +625,18 @@
   "recoverbullStepVaultDecryptedDescription": "Το κλειδί θησαυροφυλακίου αποκρυπτογραφεί το θησαυροφυλάκιό σας: τη φράση ανάκτησής σας.",
   "recoverbullStepWalletRecoveredDescription": "Το πορτοφόλι σας επαναφέρεται από τη φράση ανάκτησής σας.",
   "recoverbullStepBackupVerifiedDescription": "Ελέγχεται ότι αυτή η φράση ανάκτησης ανήκει στο πορτοφόλι σας. Τίποτα δεν εισάγεται.",
-  "recoverbullTitle": "RecoverBull"
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Δημιουργία αντιγράφων ασφαλείας δεδομένων",
+  "recoverbullDriveBackupSwitch": "Επίσης, δημιουργήστε αντίγραφα ασφαλείας των δεδομένων μου",
+  "recoverbullDriveBackupSwitchDetail": "Με το Google Drive: οι ετικέτες, τα ονόματα πορτοφολιών και οι λογαριασμοί πηγαίνουν στο ίδιο μέρος. Το BULL διατηρεί τα 3 τελευταία αντίγραφα.",
+  "recoverbullDriveBackupElsewhere": "Η δημιουργία αντιγράφων ασφαλείας δεδομένων αποθηκεύεται ήδη αλλού",
+  "recoverbullDriveBackupMove": "Ενεργοποιήστε το για να μετακινήσετε το αντίγραφο ασφαλείας των δεδομένων σας σε αυτό το Google Drive.",
+  "recoverbullDriveBackupPending": "Αποθήκευση του πρώτου αντιγράφου ασφαλείας δεδομένων…",
+  "recoverbullDriveBackupOn": "Η δημιουργία αντιγράφων ασφαλείας δεδομένων είναι ενεργοποιημένη",
+  "recoverbullDriveBackupVerified": "Το πρώτο αντίγραφο αποθηκεύτηκε στο Google Drive. Το BULL διατηρεί τα 3 τελευταία αντίγραφα.",
+  "recoverbullDriveBackupRetry": "Η δημιουργία αντιγράφων ασφαλείας δεδομένων θα προσπαθήσει ξανά",
+  "recoverbullDriveBackupRetryDetail": "Το πρώτο αντίγραφο δεν έχει αποθηκευτεί ακόμα. Το BULL προσπαθεί ξανά την επόμενη φορά που θα ανοίξει η εφαρμογή ή θα αλλάξουν τα δεδομένα σας. Το θησαυροφυλάκιό σας είναι ασφαλές.",
+  "recoverbullDriveBackupNotOn": "Η δημιουργία αντιγράφων ασφαλείας δεδομένων δεν είναι ενεργοποιημένη για αυτόν τον λογαριασμό",
+  "recoverbullDriveBackupUnknown": "Άγνωστη κατάσταση δημιουργίας αντιγράφων ασφαλείας δεδομένων",
+  "recoverbullDriveBackupTurnOn": "Ενεργοποιήστε"
 }

@@ -598,6 +598,7 @@ class AppRouter {
         onTested: _onBackupTestSucceeded,
         onOpenTorSettings: (context) =>
             NetworkNavigation.open(context, section: NetworkSection.tor),
+        onOpenDataBackup: BackupsNavigation.openDataBackup,
       ),
       ...LabelEditorFeature.mount(labels: () => locator<Labels>()).routes,
       BtcMapFeature.route,
