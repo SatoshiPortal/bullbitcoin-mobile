@@ -10,10 +10,10 @@ import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/data/backup_metadata_store.dart'
     show BackupMetadataGuardBusy, BackupMetadataStore;
+import 'package:backup_metadata/src/domain/repositories/drive_backup_repository.dart';
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
-import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/get_backup_status_usecase.dart';
@@ -88,21 +88,17 @@ void main() {
     const account = StorageAccount(id: 'a');
     const other = StorageAccount(id: 'b');
     late BackupMetadataRepositoryImpl engine;
-    late BackupMetadata capability;
+    late BackUpToDriveUsecase driveBackup;
     late BackupMetadataTrigger trigger;
     late BackupMetadataStore store;
 
-    ({BackupMetadata capability, BackupMetadataTrigger trigger}) open(
+    ({BackUpToDriveUsecase driveBackup, BackupMetadataTrigger trigger}) open(
       BackupMetadataRepositoryImpl repo, {
       Future<void> Function()? afterAutomatic,
     }) {
       final run = RunBackupUsecase(repo, secrets);
       return (
-        capability: BackupMetadata(
-          BackUpToDriveUsecase(repo, run),
-          RestoreFromDriveUsecase(repo, labels, secrets),
-          () async {},
-        ),
+        driveBackup: BackUpToDriveUsecase(repo, run),
         trigger: BackupMetadataTrigger(
           run: run,
           changes: const [],
@@ -114,7 +110,7 @@ void main() {
 
     setUp(() {
       engine = repository();
-      (:capability, :trigger) = open(engine);
+      (:driveBackup, :trigger) = open(engine);
       store = BackupMetadataStore(path: path, key: testJournalKey);
       addTearDown(trigger.dispose);
     });
@@ -124,14 +120,18 @@ void main() {
       (failure) => throw StateError(failure.runtimeType.toString()),
     );
 
-    Future<DriveBackupOffer> inspect([
+    Future<DriveBackupPlan> inspect([
       StorageAccount expected = account,
-    ]) async => value(await capability.inspectDriveBackup(expected));
+    ]) async => value(await driveBackup.inspect(expected.id));
 
     Future<Result<DriveBackupCreation, BackupMetadataFailure>> confirm(
-      DriveBackupOffer offer, {
+      DriveBackupPlan offer, {
       StorageAccount written = account,
-    }) => capability.backUpToDrive(offer, writtenVaultAccount: written);
+    }) => driveBackup.execute(
+      offer,
+      writtenVaultAccount: written.id,
+      afterRun: () async {},
+    );
 
     Future<void> select(
       BackupDestination destination,
@@ -403,7 +403,7 @@ void main() {
           await release.future;
         },
       );
-      capability = shared.capability;
+      driveBackup = shared.driveBackup;
       addTearDown(shared.trigger.dispose);
       final automatic = shared.trigger.onResumed();
       await automaticFinished.future;

@@ -23,6 +23,15 @@ typedef DriveBackupPlan = ({
   DriveBackupRevision revision,
 });
 
+extension DriveBackupPlanState on DriveBackupPlan {
+  DriveBackupState get state => switch (revision.destination) {
+    null => DriveBackupState.off,
+    BackupDestination.googleDrive when revision.account == account =>
+      DriveBackupState.sameAccount,
+    _ => DriveBackupState.elsewhere,
+  };
+}
+
 typedef DriveBackupConfiguration = ({
   DriveBackupPlan? configured,
   BackupMetadataFailure? cause,
