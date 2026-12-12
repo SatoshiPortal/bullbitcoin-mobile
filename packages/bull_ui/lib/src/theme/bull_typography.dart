@@ -80,8 +80,8 @@ class BullTypography extends ThemeExtension<BullTypography> {
     ),
     body: TextStyle(
       fontFamily: fontFamily,
-      fontSize: 16,
-      height: 24 / 16,
+      fontSize: 15,
+      height: 21 / 15,
       fontWeight: FontWeight.w400,
     ),
     label: TextStyle(
@@ -101,6 +101,18 @@ class BullTypography extends ThemeExtension<BullTypography> {
   /// Section eyebrow style: bold tracked caption derived from [caption].
   TextStyle get eyebrow =>
       caption.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.0);
+
+  /// Field Manual page title (prototype `.title`): [display] at 40 with a
+  /// tight 0.95 line height.
+  TextStyle get pageTitle => display.copyWith(fontSize: 40, height: 0.95);
+
+  /// Field Manual sheet, dialog and section heading (prototype `.h2`):
+  /// [display] at 30 on a single-line height.
+  TextStyle get sheetTitle => display.copyWith(fontSize: 30, height: 1);
+
+  /// Compact Field Manual heading (prototype `.h2` at 20): [display] on a
+  /// single-line height, for a screen title that carries no bar.
+  TextStyle get compactHeading => display.copyWith(fontSize: 20, height: 1);
 
   /// Tabular numeric / identifier style derived from [label].
   TextStyle get mono =>

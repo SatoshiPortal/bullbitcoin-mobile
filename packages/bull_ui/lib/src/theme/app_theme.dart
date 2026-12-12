@@ -5,6 +5,7 @@ import '../controls/bull_switch.dart';
 import 'app_colors.dart';
 import 'bull_header_style.dart';
 import 'bull_shapes.dart';
+import 'bull_sheet_border.dart';
 import 'bull_theme.dart';
 import 'bull_typography.dart';
 import 'bull_ui_extensions.dart';
@@ -60,6 +61,9 @@ BullTheme _bullThemeFrom(AppColors colors) {
     info: colors.info,
     scrim: colors.scrim,
     overlay: colors.overlay,
+    sheetBackground: colors.sheetBackground,
+    sheetEdge: colors.sheetEdge,
+    sheetScrim: colors.sheetScrim,
     transparent: colors.transparent,
     surfaceFixed: colors.surfaceFixed,
     onSurfaceFixed: colors.onSurfaceFixed,
@@ -93,21 +97,11 @@ class AppTheme {
       ),
       brightness: brightness,
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: brightness == Brightness.light
-            ? colors.background
-            : colors.surface,
-        modalBackgroundColor: brightness == Brightness.light
-            ? colors.background
-            : colors.surface,
-        modalBarrierColor: colors.scrim.withValues(
-          alpha: brightness == Brightness.light ? 0.45 : 0.60,
-        ),
+        backgroundColor: bullTheme.sheetBackground,
+        modalBackgroundColor: bullTheme.sheetBackground,
+        modalBarrierColor: bullTheme.sheetScrim,
         constraints: const BoxConstraints(minWidth: double.infinity),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(shapes.sheet),
-          ),
-        ),
+        shape: BullSheetBorder(radius: shapes.sheet, edge: bullTheme.sheetEdge),
         clipBehavior: Clip.antiAlias,
         elevation: 0,
         modalElevation: 0,

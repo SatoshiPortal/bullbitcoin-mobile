@@ -61,6 +61,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.info,
     required this.scrim,
     required this.overlay,
+    required this.sheetBackground,
+    required this.sheetEdge,
+    required this.sheetScrim,
     required this.transparent,
     required this.surfaceFixed,
     required this.onSurfaceFixed,
@@ -143,6 +146,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
   // Overlay colours.
   final Color scrim;
   final Color overlay;
+  final Color sheetBackground;
+  final Color sheetEdge;
+  final Color sheetScrim;
 
   // Fixed colours (same in both themes).
   final Color transparent;
@@ -201,6 +207,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? info,
     Color? scrim,
     Color? overlay,
+    Color? sheetBackground,
+    Color? sheetEdge,
+    Color? sheetScrim,
     Color? transparent,
     Color? surfaceFixed,
     Color? onSurfaceFixed,
@@ -255,6 +264,9 @@ class BullTheme extends ThemeExtension<BullTheme> {
       info: info ?? this.info,
       scrim: scrim ?? this.scrim,
       overlay: overlay ?? this.overlay,
+      sheetBackground: sheetBackground ?? this.sheetBackground,
+      sheetEdge: sheetEdge ?? this.sheetEdge,
+      sheetScrim: sheetScrim ?? this.sheetScrim,
       transparent: transparent ?? this.transparent,
       surfaceFixed: surfaceFixed ?? this.surfaceFixed,
       onSurfaceFixed: onSurfaceFixed ?? this.onSurfaceFixed,
@@ -349,6 +361,11 @@ class BullTheme extends ThemeExtension<BullTheme> {
       info: Color.lerp(info, other.info, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
       overlay: Color.lerp(overlay, other.overlay, t)!,
+      sheetBackground:
+          Color.lerp(sheetBackground, other.sheetBackground, t) ??
+          sheetBackground,
+      sheetEdge: Color.lerp(sheetEdge, other.sheetEdge, t) ?? sheetEdge,
+      sheetScrim: Color.lerp(sheetScrim, other.sheetScrim, t) ?? sheetScrim,
       transparent: Color.lerp(transparent, other.transparent, t)!,
       surfaceFixed: Color.lerp(surfaceFixed, other.surfaceFixed, t)!,
       onSurfaceFixed: Color.lerp(onSurfaceFixed, other.onSurfaceFixed, t)!,

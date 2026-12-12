@@ -84,6 +84,9 @@ class AppColors {
   // Overlay colors
   final Color scrim;
   final Color overlay;
+  final Color sheetBackground;
+  final Color sheetEdge;
+  final Color sheetScrim;
 
   // Fixed colors (same in both themes)
   final Color transparent;
@@ -147,6 +150,9 @@ class AppColors {
     required this.info,
     required this.scrim,
     required this.overlay,
+    required this.sheetBackground,
+    required this.sheetEdge,
+    required this.sheetScrim,
     required this.transparent,
     required this.surfaceFixed,
     required this.onSurfaceFixed,
@@ -209,6 +215,9 @@ class AppColors {
     info: Color(0xFF1F4FB8),
     scrim: Color(0x26000000),
     overlay: Color(0x80000000),
+    sheetBackground: Color(0xFFF5F4F0),
+    sheetEdge: Color(0x00000000),
+    sheetScrim: Color.from(alpha: 0.45, red: 0, green: 0, blue: 0),
     transparent: Color(0x00000000),
     surfaceFixed: Color(0xFFF5F4F0),
     onSurfaceFixed: Color(0xFF15171C),
@@ -271,6 +280,10 @@ class AppColors {
     info: Color(0xFF5C8AE6),
     scrim: Color(0x26000000),
     overlay: Color(0x80000000),
+    sheetBackground: Color(0xFF000000),
+    sheetEdge: Color(0xFF373738),
+    // Dark card tone at 85%, rounded to the nearest 8-bit alpha.
+    sheetScrim: Color(0xD914161B),
     transparent: Color(0x00000000),
     surfaceFixed: Color(0xFFF5F4F0),
     onSurfaceFixed: Color(0xFF15171C),

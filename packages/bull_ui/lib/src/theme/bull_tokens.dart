@@ -11,8 +11,11 @@ abstract final class BullSizes {
   /// Minimum interactive tap target across the design system (accessibility floor).
   static const double touchTarget = 48;
 
+  /// Minimum height for compact inline actions on launch screens.
+  static const double compactTouchTarget = 44;
+
   /// Standard action button height.
-  static const double button = 52;
+  static const double button = 54;
 
   /// Compact button visual height (keeps [touchTarget] hit box when permitted).
   static const double buttonCompact = 40;
@@ -25,6 +28,10 @@ abstract final class BullSizes {
 
   /// Standard single-line text input height.
   static const double input = 52;
+
+  /// Box and glyph for a guidance heading.
+  static const double guidanceIconBox = 52;
+  static const double guidanceIcon = 22;
 
   /// Minimum height of a compact list row.
   static const double rowCompact = 48;

@@ -43,8 +43,8 @@ class BullButton extends StatelessWidget {
        outlined = false,
        borderColor = null;
 
-  /// Outlined secondary action button: card fill, hairline [BullTheme.outline]
-  /// border and ink foreground so one primary filled CTA stays dominant.
+  /// Outlined secondary action button: transparent fill, a 1.5 px ink border
+  /// and ink foreground so one primary filled CTA stays dominant.
   const BullButton.secondary({
     super.key,
     required this.label,
@@ -217,25 +217,30 @@ class BullButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    // A disabled primary reads as unavailable (prototype `.btn.off`): paper-2
+    // fill and a muted label instead of a faded red.
+    final off = disabled && _role == _BullButtonRole.primary;
     final fill = switch (_role) {
-      _BullButtonRole.primary => colors.primary,
-      _BullButtonRole.secondary => colors.cardBackground,
+      _BullButtonRole.primary => off ? colors.surface : colors.primary,
+      _BullButtonRole.secondary => colors.transparent,
       _BullButtonRole.ghost => colors.transparent,
       _BullButtonRole.onDark => colors.transparent,
       null => bgColor,
     };
     final foreground = switch (_role) {
-      _BullButtonRole.primary => colors.onPrimary,
+      _BullButtonRole.primary => off ? colors.textMuted : colors.onPrimary,
       _BullButtonRole.secondary => colors.text,
       _BullButtonRole.ghost => colors.text,
       _BullButtonRole.onDark => colors.onPrimaryFixed,
       null => textColor,
     };
+    // Field Manual line buttons (prototype `.btn.line`): a 1.5 px ink ring.
     final resolvedBorderColor = switch (_role) {
-      _BullButtonRole.secondary => colors.outline,
+      _BullButtonRole.secondary => colors.text,
       _BullButtonRole.onDark => colors.onPrimaryFixed.withValues(alpha: 0.85),
       _ => borderColor ?? foreground ?? colors.text,
     };
+    final borderWidth = _role == null ? BullSizes.borderHairline : 1.5;
     final radius = BorderRadius.circular(context.bullShapes.button);
 
     final image = iconData != null
@@ -276,7 +281,7 @@ class BullButton extends StatelessWidget {
 
     final button = AnimatedOpacity(
       duration: const Duration(milliseconds: 200),
-      opacity: disabled ? 0.5 : 1,
+      opacity: disabled && !off ? 0.5 : 1,
       child: IgnorePointer(
         ignoring: disabled,
         // Its own ink surface, so the button also works above the navigator.
@@ -319,10 +324,7 @@ class BullButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: fill,
                 border: outlined
-                    ? Border.all(
-                        color: resolvedBorderColor,
-                        width: BullSizes.borderHairline,
-                      )
+                    ? Border.all(color: resolvedBorderColor, width: borderWidth)
                     : null,
                 borderRadius: radius,
               ),

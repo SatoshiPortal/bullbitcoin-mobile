@@ -250,12 +250,13 @@ class _ShellFooter extends StatelessWidget {
           : const BoxDecoration(),
       child: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: BullSpacing.md),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
             BullSpacing.page,
             BullSpacing.sm,
             BullSpacing.page,
-            BullSpacing.md,
+            0,
           ),
           child: child,
         ),

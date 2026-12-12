@@ -51,6 +51,9 @@ const testBullTheme = BullTheme(
   info: Color(0xFF1F4FB8),
   scrim: Color(0x26000000),
   overlay: Color(0x80000000),
+  sheetBackground: Color(0xFFF5F4F0),
+  sheetEdge: Color(0x00000000),
+  sheetScrim: Color.from(alpha: 0.45, red: 0, green: 0, blue: 0),
   transparent: Color(0x00000000),
   surfaceFixed: Color(0xFFF5F4F0),
   onSurfaceFixed: Color(0xFF15171C),
@@ -79,9 +82,9 @@ Widget wrapWithTheme(Widget child) {
         selectionColor: testBullTheme.primary.withValues(alpha: 0.3),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: testBullTheme.background,
-        modalBackgroundColor: testBullTheme.background,
-        modalBarrierColor: testBullTheme.scrim.withValues(alpha: 0.45),
+        backgroundColor: testBullTheme.sheetBackground,
+        modalBackgroundColor: testBullTheme.sheetBackground,
+        modalBarrierColor: testBullTheme.sheetScrim,
         constraints: const BoxConstraints(minWidth: double.infinity),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
