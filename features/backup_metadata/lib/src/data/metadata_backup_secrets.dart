@@ -241,6 +241,7 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
     var labels = 0;
     var birthdays = 0;
     var attempted = 0;
+    BackupMetadataFailure? writeFailure;
     for (final wallet in candidates) {
       if (interrupted() != null) break;
       attempted++;
@@ -267,52 +268,55 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
           attempted--;
           break;
         case Err():
-          return const Err(BackupMetadataUnexpectedFailure());
+          writeFailure = const BackupMetadataUnexpectedFailure();
       }
+      if (writeFailure != null) break;
     }
 
     var added = 0;
     var updated = 0;
     var refused = false;
     final parent = group.secretReference;
-    if (interrupted() == null &&
+    if (writeFailure == null &&
+        interrupted() == null &&
         parent != null &&
         content.derivations.isNotEmpty) {
       final fingerprint = Fingerprint.tryParse(parent);
       if (fingerprint == null) {
-        return const Err(BackupMetadataUnexpectedFailure());
-      }
-      final merged = await _inventory.mergeDerivationArchive(
-        session: handle,
-        parent: fingerprint,
-        admission: session is DriveRestoreScope
-            ? () => session.isCurrent
-            : null,
-        records: [
-          for (final record in content.derivations)
-            RecordedDerivation(
-              path: record.path,
-              parentFingerprint: fingerprint.hex,
-              application: record.application,
-              status: record.status,
-              alias: record.alias,
-            ),
-        ],
-      );
-      switch (merged) {
-        case Ok(:final value):
-          added = value.added;
-          updated = value.updated;
-          completed = true;
-        case Err(failure: UseSecretFailure()):
-          refused = true;
-        case Err() when interrupted() != null:
-          break;
-        case Err():
-          return const Err(BackupMetadataUnexpectedFailure());
+        writeFailure = const BackupMetadataUnexpectedFailure();
+      } else {
+        final merged = await _inventory.mergeDerivationArchive(
+          session: handle,
+          parent: fingerprint,
+          admission: session is DriveRestoreScope
+              ? () => session.isCurrent
+              : null,
+          records: [
+            for (final record in content.derivations)
+              RecordedDerivation(
+                path: record.path,
+                parentFingerprint: fingerprint.hex,
+                application: record.application,
+                status: record.status,
+                alias: record.alias,
+              ),
+          ],
+        );
+        switch (merged) {
+          case Ok(:final value):
+            added = value.added;
+            updated = value.updated;
+            completed = true;
+          case Err(failure: UseSecretFailure()):
+            refused = true;
+          case Err() when interrupted() != null:
+            break;
+          case Err():
+            writeFailure = const BackupMetadataUnexpectedFailure();
+        }
       }
     }
-    final interruption = interrupted();
+    final interruption = interrupted() ?? writeFailure;
     if (interruption != null && !completed) return Err(interruption);
     return Ok(
       SecretsRestoreReport(

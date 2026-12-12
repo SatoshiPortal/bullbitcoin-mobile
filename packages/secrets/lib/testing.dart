@@ -16,3 +16,5 @@ export 'src/testing/testing.dart'
         paintedTextOf,
         unlockedSessionAuthority;
 export 'src/testing/wallet_inventory_fixtures.dart';
+export 'src/testing/metadata_restore_faults.dart'
+    show failWalletNamesAfterFirstForTesting;

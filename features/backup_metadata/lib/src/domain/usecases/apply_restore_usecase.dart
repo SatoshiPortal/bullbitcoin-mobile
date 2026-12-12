@@ -56,10 +56,10 @@ final class ApplyRestoreUsecase {
         secrets: secrets is Ok<SecretsRestoreReport, BackupMetadataFailure>
             ? secrets.value
             : null,
-        secretsFailure:
-            secrets is Err<SecretsRestoreReport, BackupMetadataFailure>
-            ? secrets.failure
-            : null,
+        secretsFailure: secrets.fold(
+          (report) => report.interruption,
+          (failure) => failure,
+        ),
       ),
     );
   }

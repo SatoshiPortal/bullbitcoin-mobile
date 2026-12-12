@@ -17,6 +17,7 @@ import 'package:secrets/metadata_backup.dart'
     show BackupSession, MetadataBackupRestore;
 import 'package:secrets/secrets.dart' show Language;
 import 'package:secrets/storage.dart' show multiViewSupported;
+import 'package:secrets/testing.dart' show failWalletNamesAfterFirstForTesting;
 
 import 'support/memory_backup_storage.dart';
 import 'support/open_inventory.dart';
@@ -362,6 +363,62 @@ void main() {
     );
     expect(target.engine.labels.appliedRuns, 0);
   });
+
+  test(
+    'a late name write failure preserves the first committed name',
+    () async {
+      final source = await phone();
+      final parent = await seed(source);
+      await wallet(source, parent, 'a', label: 'Name A');
+      await wallet(
+        source,
+        parent,
+        'b',
+        script: ScriptType.bip49,
+        label: 'Name B',
+      );
+      await Engine(source, storage).backUpEverything();
+
+      final target = await phone();
+      expect(await seed(target), parent);
+      await wallet(target, parent, 'a');
+      await wallet(target, parent, 'b', script: ScriptType.bip49);
+      final session = valueOf(await target.inventory.backupSession());
+      await failWalletNamesAfterFirstForTesting(
+        File('${target.directory.path}/secrets.sqlite'),
+        target.admission,
+      );
+      final engine = Engine(target, storage);
+      final result = await restore(
+        engine,
+        parent,
+        provisioningSession: session,
+      );
+
+      expect(session.isCurrent, isTrue);
+      expect(storage.accountId, account.id);
+      final committedNames = [
+        for (final id in ['a', 'b'])
+          valueOf(await target.inventory.readWallet(walletId(id))).label,
+      ].whereType<String>();
+      expect(committedNames, hasLength(1));
+      expect(
+        result,
+        isA<Ok<DriveBackupRestore, BackupMetadataFailure>>().having(
+          (result) => result.value,
+          'committed effect',
+          isA<DriveBackupPartiallyRestored>()
+              .having((report) => report.counts.walletNames, 'wallet names', 1)
+              .having(
+                (report) => report.cause,
+                'interruption',
+                isA<BackupMetadataUnexpectedFailure>(),
+              ),
+        ),
+      );
+      expect(engine.labels.appliedRuns, 0);
+    },
+  );
 
   test('listing truncation with a valid copy is indeterminate', () async {
     await writeCopy();
