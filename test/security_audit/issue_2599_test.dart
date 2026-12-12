@@ -19,7 +19,7 @@ void main() {
         final walletComposition = File('lib/native_runtime_setup.dart')
             .readAsStringSync();
         final writer = File(
-          'packages/sync/lib/src/data/write/native_write_session.dart',
+          'packages/sync/lib/src/writer/native_write_session.dart',
         ).readAsStringSync();
         expect(sqlite, contains('getApplicationDocumentsDirectory'));
         expect(initialization, contains('getApplicationDocumentsDirectory'));

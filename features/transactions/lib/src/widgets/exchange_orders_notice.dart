@@ -16,6 +16,7 @@ class ExchangeOrdersNotice extends StatelessWidget {
   static bool shows(ExchangeOrdersInHistory? read) => switch (read) {
     ExchangeOrdersUnavailable() => true,
     null ||
+    ExchangeOrdersPending() ||
     ExchangeOrdersMerged() ||
     ExchangeOrdersNoAccount() ||
     ExchangeOrdersNotOffered() => false,

@@ -1010,6 +1010,32 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     emit(state.copyWith(transaction: Transaction(order: order)));
   }
 
+  /// Shows [transaction] as the caller already holds it, a history row for
+  /// instance, so the details render before any load. A load replaces it with
+  /// what it resolves; one that fails leaves it on screen.
+  ///
+  /// [walletId] names the wallet the load will resolve. It is read at once, a
+  /// local read, so the wallet row and the actions that need the wallet do not
+  /// wait for the slower load and shift the rows when they arrive.
+  ///
+  /// A recovered swap is never shown this way: what it paid out is on its
+  /// counterpart leg, which only the load resolves, and until then the amount
+  /// sent would headline as the amount received.
+  void showTransaction(Transaction transaction, {String? walletId}) {
+    if (state.transaction != null) return;
+    if (transaction.swap?.recovered == true) return;
+    emit(state.copyWith(transaction: transaction));
+    if (walletId != null) unawaited(_showWallet(walletId));
+  }
+
+  /// Best effort: the load resolves the wallet anyway, and wins when it got
+  /// there first.
+  Future<void> _showWallet(String walletId) async {
+    final wallet = await _walletOrNull(walletId);
+    if (isClosed || wallet == null || state.wallet != null) return;
+    emit(state.copyWith(wallet: wallet));
+  }
+
   Future<void> initByOrderId(String orderId) async {
     await _loadDetailsByOrderId(orderId);
 

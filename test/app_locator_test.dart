@@ -10,13 +10,15 @@ import 'package:bull_ark/ark_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:fees/fees.dart';
-import 'package:sync/write.dart'
-    show ForegroundWalletSynchronization, WalletNativeRuntime;
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart'
+    show ForegroundWalletSynchronization, WalletCatalogPort;
 import 'package:secrets/custody.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:spend/spend.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 
@@ -67,7 +69,7 @@ WalletKey get fundingKey => WalletKey(
   network: BitcoinNetwork.regtest,
 );
 WalletRevision get fundingStamp =>
-    WalletRevision(key: fundingKey, generation: 1, revision: 1);
+    testRevision(key: fundingKey, generation: 1, revision: 1);
 T sourceOk<T>(Result<T, SyncFailure> result) => switch (result) {
   Ok(:final value) => value,
   Err(:final failure) => throw StateError('Unexpected ${failure.runtimeType}'),
@@ -359,7 +361,7 @@ void main() {
         inventory: locator<SecretsInventory>(),
         boardFunding: () => arkBoardFundingBinding(
           authority: locator<SqliteArkFundingReservations>(),
-          runtime: locator<WalletNativeRuntime>(),
+          runtime: locator<Sync>(),
           inventory: locator<SecretsInventory>(),
           synchronize: (key) =>
               locator<ForegroundWalletSynchronization>().executeKey(
@@ -423,7 +425,7 @@ void main() {
                   accountIdentity: 'account',
                   sourceParent: parent,
                   key: fundingKey,
-                  generation: 1,
+                  lifecycle: fundingStamp.lifecycle,
                   context: 'context',
                 ),
               );
@@ -440,32 +442,25 @@ void main() {
                 ),
               );
               final tx = decodeBitcoinPsbt(publicFundingPsbt);
-              final revision = WalletRevision(
+              final revision = testRevision(
                 key: fundingKey,
                 generation: 1,
                 revision: 2,
               );
               sourceOk(
-                await funding.observe(
-                  fundingKey,
-                  WalletTransactions.ready(
-                    ChainTransactionList([
-                      BitcoinTransaction(
-                        txid: tx.txid,
-                        feeSat: 200,
-                        vsize: tx.vsize,
-                        confirmationTime: 1700000000,
-                        inputs: [],
-                        outputs: [],
-                        sentSat: 100200,
-                        receivedSat: 0,
-                        isExplicitlyRbf: false,
-                      ),
-                    ]),
-                    revision,
+                await funding.observe(fundingKey, [
+                  BitcoinTransaction(
+                    txid: tx.txid,
+                    feeSat: 200,
+                    vsize: tx.vsize,
+                    confirmationTime: 1700000000,
+                    inputs: [],
+                    outputs: [],
+                    sentSat: 100200,
+                    receivedSat: 0,
+                    isExplicitlyRbf: false,
                   ),
-                  admittedRevision: revision,
-                ),
+                ], admittedRevision: revision),
               );
             }
             final custody = await funding.getCustodyFingerprints();
@@ -714,7 +709,7 @@ void main() {
           withProfile ? isA<ElectrumSaveFailure>() : isA<ElectrumLoadFailure>(),
         );
         expect(locator.isRegistered<WalletCatalogPort>(), isFalse);
-        expect(locator.isRegistered<WalletNativeRuntime>(), isFalse);
+        expect(locator.isRegistered<Sync>(), isFalse);
         expect(locator.isRegistered<OverviewHomeController>(), isFalse);
         expect(locator.isRegistered<OverviewSynchronization>(), isFalse);
         expect(locator.isRegistered<SilentFeature>(), isFalse);

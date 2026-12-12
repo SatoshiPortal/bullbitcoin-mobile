@@ -126,10 +126,25 @@ final class ForegroundSession {
 final class SessionScope {
   final SessionAuthority _authority;
   final SessionToken token;
+  final bool Function()? _additionalAuthorization;
 
   @internal
-  const SessionScope(this._authority, this.token);
+  const SessionScope(
+    this._authority,
+    this.token, [
+    this._additionalAuthorization,
+  ]);
+
+  /// Narrows this scope with a synchronous, non-I/O caller-side guard.
+  SessionScope restrict(bool Function() remainsAuthorized) => SessionScope(
+    _authority,
+    token,
+    () {
+      return (_additionalAuthorization?.call() ?? true) && remainsAuthorized();
+    },
+  );
 
   /// Whether the session this scope was taken in is still the live one.
-  bool get isCurrent => _authority.isCurrent(token);
+  bool get isCurrent =>
+      _authority.isCurrent(token) && (_additionalAuthorization?.call() ?? true);
 }

@@ -28,7 +28,7 @@ final class CoinsFeature {
     required WalletInventory inventory,
     required Future<Result<Wallet, SyncFailure>> Function(WalletKey) loadWallet,
     required Future<Result<Set<Outpoint>, SyncFailure>> Function()
-    readFrozenOutpoints,
+    labelFrozenOutpoints,
     required Future<Result<void, SyncFailure>> Function(
       WalletKey,
       List<Outpoint>,
@@ -50,7 +50,7 @@ final class CoinsFeature {
     final repository = WalletUtxoRepositoryImpl(
       inventory: inventory,
       loadWallet: loadWallet,
-      readFrozenOutpoints: readFrozenOutpoints,
+      labelFrozenOutpoints: labelFrozenOutpoints,
       freezeWalletOutpoints: freezeWalletOutpoints,
       unfreezeOutpoints: unfreezeOutpoints,
       labelsFacade: labels,

@@ -1,7 +1,7 @@
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
 import 'package:sync/sync.dart';
 
-export 'package:sync/src/data/datasources/revision_store_datasource.dart'
+export 'package:sync/src/revision/revision_store_datasource.dart'
     show WriteIntent;
 
 /// Drives durable transitions from outside the foreground runtime in tests.

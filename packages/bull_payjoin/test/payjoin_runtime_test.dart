@@ -27,6 +27,7 @@ base class _WalletPort implements PayjoinWalletPort {
     required String walletId,
     required BitcoinNetwork network,
   }) async => PayjoinWalletOwnership(
+    witness: 'test wallet state',
     ownsScript: (_) => false,
     ownsOutpoint: (_) => false,
   );
@@ -36,13 +37,14 @@ base class _WalletPort implements PayjoinWalletPort {
     required String walletId,
     required BitcoinNetwork network,
     required String psbt,
+    Object? witness,
   }) async => psbt;
 
   @override
-  Future<List<PayjoinUtxo>> spendableUtxos({
+  Future<PayjoinWalletCandidates> spendableUtxos({
     required String walletId,
     required BitcoinNetwork network,
-  }) async => const [];
+  }) async => const (coins: <PayjoinUtxo>[], witness: 'test wallet state');
 }
 
 final class _BlockchainPort implements PayjoinBlockchainPort {
@@ -121,6 +123,7 @@ final class _BusyWalletPort extends _WalletPort {
     required String walletId,
     required BitcoinNetwork network,
     required String psbt,
+    Object? witness,
   }) async => throw const PayjoinSpendBlockedException(busy: true);
 }
 
@@ -154,6 +157,7 @@ final class _SigningWallet extends _WalletPort {
     required String walletId,
     required BitcoinNetwork network,
     required String psbt,
+    Object? witness,
   }) async {
     signs++;
     if (!entered.isCompleted) entered.complete();

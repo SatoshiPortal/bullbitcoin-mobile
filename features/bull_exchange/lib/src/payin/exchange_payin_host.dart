@@ -5,7 +5,7 @@ import 'package:labels/labels.dart';
 import 'package:preferences/preferences.dart';
 import 'package:secrets/secrets.dart';
 import 'package:spend/spend.dart';
-import 'package:sync/write.dart' show WalletNativeRuntime;
+import 'package:sync/sync.dart' show Sync;
 
 import 'exchange_payin_ui.dart';
 
@@ -13,7 +13,7 @@ typedef ExchangePayinHost = ({
   Exchange Function() exchange,
   Preferences Function() preferences,
   WalletInventory Function() inventory,
-  WalletNativeRuntime Function() native,
+  Sync Function() native,
   Spend Function() spend,
   Fees Function() fees,
   PayjoinPolicyAccess Function() payjoinPolicy,

@@ -61,6 +61,20 @@ void main() {
     expect(spend.submitted, isEmpty);
   });
 
+  test(
+    'unknown candidates refuse a preview even with a known raw count',
+    () async {
+      spend.count = const Ok(251);
+      spend.candidates = const Err(SpendUnavailableFailure());
+      expect(
+        await usecase.prepare(walletId: walletId),
+        isA<Err<ConsolidationPreview, ConsolidationFailure>>(),
+      );
+      expect(spend.prepared, isEmpty);
+      expect(spend.submitted, isEmpty);
+    },
+  );
+
   test('keeps the accepted batches and an uncertain outcome', () async {
     final result = await usecase.prepare(walletId: walletId);
     final preview =

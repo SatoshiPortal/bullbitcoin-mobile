@@ -709,7 +709,6 @@
   "sellPriceWillRefreshIn": "Preço irá refrescar-se ",
   "sellArsBalance": "Saldo ARS",
   "sellPayFromWallet": "Pagar da carteira",
-  "sellBitcoinAmount": "Quantidade de Bitcoin",
   "sellBalanceWillBeCredited": "O saldo da sua conta será creditado após a sua transação receber 1 confirmação de compra.",
   "copyDialogButton": "Entendido",
   "payQrCode": "Código QR",
@@ -947,5 +946,8 @@
   "recipientsValidationDebitCard": "Um número de cartão de débito tem 16 dígitos",
   "recipientsErrorFieldRefused": "A exchange não aceitou este valor",
   "recipientsErrorCheckFields": "Alguns dados não foram aceites. Verifique os campos assinalados acima.",
-  "recipientsErrorFieldsRefused": "Alguns dados não foram aceites: {fields}"
+  "recipientsErrorFieldsRefused": "Alguns dados não foram aceites: {fields}",
+  "exchangeAmountSwitchUnit": "Introduza o montante em {unit}",
+  "sellFromExternalWallet": "{network} (outra carteira)",
+  "sellMaxUnavailable": "Não foi possível calcular o máximo desta carteira. Introduza um montante."
 }

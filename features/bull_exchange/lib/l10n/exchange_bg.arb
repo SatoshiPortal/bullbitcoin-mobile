@@ -885,10 +885,6 @@
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellBitcoinAmount": "Сума в биткойни",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellBalanceWillBeCredited": "Балансът ви ще бъде кредитиран, след като вашата транзакция получи 1 потвърждение в блокчейн.",
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
@@ -1276,5 +1272,8 @@
   "recipientsValidationDebitCard": "Номерът на дебитната карта се състои от 16 цифри",
   "recipientsErrorFieldRefused": "Борсата не прие тази стойност",
   "recipientsErrorCheckFields": "Някои данни не бяха приети. Проверете отбелязаните по-горе полета.",
-  "recipientsErrorFieldsRefused": "Някои данни не бяха приети: {fields}"
+  "recipientsErrorFieldsRefused": "Някои данни не бяха приети: {fields}",
+  "exchangeAmountSwitchUnit": "Въведи сумата в {unit}",
+  "sellFromExternalWallet": "{network} (друг портфейл)",
+  "sellMaxUnavailable": "Не успяхме да изчислим максимума на този портфейл. Въведи сума."
 }

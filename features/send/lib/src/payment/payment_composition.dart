@@ -97,7 +97,9 @@ SendCubit createPaymentCubit({
     readPaymentAnimationsUsecase: ReadSendPaymentAnimationsUsecase(
       d.preferences,
     ),
-    watchWalletRevisionsUsecase: WatchWalletRevisionsUsecase(d.native.changes),
+    watchWalletRevisionsUsecase: WatchWalletRevisionsUsecase(
+      d.native.changes.stream,
+    ),
     loadSendLabelSuggestions: LoadSendLabelSuggestionsUsecase(d.labels),
     storeSendTransactionLabel: StoreSendTransactionLabelUsecase(d.labels),
     bestWalletUsecase: SelectBestWalletUsecase(),

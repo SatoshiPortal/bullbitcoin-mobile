@@ -47,10 +47,9 @@ sealed class WatchOnlyInput {
             !_allowsRegtestProvenance(signerDevice, origin))) {
       return const Err(InvalidWatchOnlyInputFailure());
     }
-    final normalized = trimmed.substring(origin?.length ?? 0);
     final sat.Satoshifier parsed;
     try {
-      parsed = await sat.Satoshifier.parse(normalized);
+      parsed = await sat.Satoshifier.parse(trimmed);
     } catch (error) {
       if (error is Error) rethrow;
       log.warning('Failed to parse watch-only input');

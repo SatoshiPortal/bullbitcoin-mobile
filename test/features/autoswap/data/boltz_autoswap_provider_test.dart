@@ -207,9 +207,8 @@ void main() {
     ).thenAnswer((_) async => Ok(createdSwap()));
     when(() => spend.signLiquid(prepared: prepared))
         .thenAnswer((_) async => Ok(signed));
-    when(() => spend.broadcastLiquid(signed)).thenAnswer(
-      (_) async => const Ok((txid: 'txid', guarded: false, durable: false)),
-    );
+    when(() => spend.broadcastLiquid(signed))
+        .thenAnswer((_) async => const Ok((txid: 'txid', durable: false)));
     when(
       () => recordLockup.execute(
         swapId: 'swap-id',

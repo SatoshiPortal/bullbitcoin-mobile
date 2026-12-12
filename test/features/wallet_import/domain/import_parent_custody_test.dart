@@ -11,8 +11,8 @@ import 'package:secrets/custody.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:secrets/testing.dart';
-import 'package:sync/sync.dart' show SyncFailure, WalletKey;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart'
+    show SyncFailure, WalletKey, WalletLifecycleCapability;
 import 'package:wallet_import/testing.dart';
 import 'package:wallet_import/wallet_import.dart';
 
@@ -30,7 +30,7 @@ final class _Settings extends Fake implements Preferences {
   );
 }
 
-final class _Native extends Fake implements WalletNativeLifecycle {
+final class _Native extends Fake implements WalletLifecycleCapability {
   Future<void> Function()? beforeCreate;
   int creates = 0;
 

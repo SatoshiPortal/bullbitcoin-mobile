@@ -1,4 +1,5 @@
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart' show WalletConnectionPort;
 import 'package:sync/sync.dart';
 
 import '../domain/fees_entity.dart';

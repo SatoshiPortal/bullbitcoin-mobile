@@ -18,9 +18,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart' show BackgroundWalletDescriptors;
-import 'package:sync/inventory.dart';
-import 'package:sync/sync.dart' show WalletConnectionPort, WalletKey;
-import 'package:sync/write.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/sync.dart' show WalletKey;
 import 'package:electrum/electrum.dart';
 import 'package:electrum/setup.dart';
 

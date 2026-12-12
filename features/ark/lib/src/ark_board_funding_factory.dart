@@ -17,14 +17,13 @@ import 'package:fees/fees.dart';
 
 import 'data/ark_board_funding.dart';
 
-import 'package:sync/sync.dart' show WalletKey, SyncFailure;
-
-import 'package:sync/write.dart' show WalletNativeRuntime;
+import 'package:sync/protocol.dart';
+import 'package:sync/sync.dart' show Sync, SyncFailure, WalletKey;
 
 /// Construct before ArkClient, bind once after the SAME real client exists.
 final class WalletArkFundingFactory {
   final SqliteArkFundingReservations _authority;
-  final WalletNativeRuntime _runtime;
+  final Sync _runtime;
   final WalletInventory _inventory;
   final Future<Result<void, SyncFailure>> Function(WalletKey) _sourceSync;
   final Secrets _secrets;
@@ -89,7 +88,7 @@ final class WalletArkFundingFactory {
 /// Constructs one Bitcoin funding actor per Ark runtime.
 ArkBoardFundingBinding arkBoardFundingBinding({
   required SqliteArkFundingReservations authority,
-  required WalletNativeRuntime runtime,
+  required Sync runtime,
   required WalletInventory inventory,
   required Future<Result<void, SyncFailure>> Function(WalletKey) synchronize,
   required Secrets secrets,

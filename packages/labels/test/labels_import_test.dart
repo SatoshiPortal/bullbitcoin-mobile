@@ -17,6 +17,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 void main() {

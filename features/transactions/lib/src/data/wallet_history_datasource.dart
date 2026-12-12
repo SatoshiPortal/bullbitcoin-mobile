@@ -4,7 +4,6 @@ import 'package:transactions/src/data/models/transaction_input_model.dart';
 import 'package:transactions/src/data/models/transaction_output_model.dart';
 import 'package:transactions/src/data/models/wallet_transaction_model.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show WalletSnapshotException;
 import 'package:sync/sync.dart' as sync;
 
 class WalletHistoryDatasource {
@@ -15,48 +14,42 @@ class WalletHistoryDatasource {
 
   Future<Result<List<WalletTransactionModel>, sync.SyncFailure>>
   getTransactions({required sync.WalletKey key, String? toAddress}) async {
-    final loaded = await _load(key);
-    if (loaded case Err(:final failure)) return Err(failure);
-    if (loaded case Ok(value: final handle)) {
-      // Both values come from one frame: no await between the two reads.
-      final history = handle.history.now.latest;
-      final addresses = handle.addresses.book.now.latest;
-      if (history case Err(:final failure)) return Err(failure);
-      if (addresses case Err(:final failure)) return Err(failure);
-      if ((history, addresses) case (
-        Ok(value: final transactions),
-        Ok(value: final book),
-      )) {
-        final filter = toAddress != null && toAddress.isNotEmpty
-            ? toAddress
-            : null;
-        try {
-          return Ok(switch (key.network) {
-            BitcoinNetwork() => _bitcoinHistory(
-              transactions.whereType<sync.BitcoinTransaction>().toList(),
-              network: key.network,
-              toAddress: filter,
-            ),
-            LiquidNetwork() => _liquidHistory(
-              transactions.whereType<sync.LiquidTransaction>().toList(),
-              book,
-              network: key.network,
-              toAddress: filter,
-            ),
-          });
-        } on WalletSnapshotException catch (error) {
-          return Err(error.failure);
-        }
-      }
+    final sync.Wallet handle;
+    switch (await _load(key)) {
+      case Ok(:final value):
+        handle = value;
+      case Err(:final failure):
+        return Err(failure);
     }
-    return const Err(sync.SyncStorageFailure());
+    if (handle.key != key) return const Err(sync.SyncInvalidCatalogFailure());
+    final snapshot = handle.snapshot;
+    if (snapshot == null) return const Err(sync.SyncBusyFailure());
+    final transactions = snapshot.history;
+    final filter = toAddress != null && toAddress.isNotEmpty ? toAddress : null;
+    try {
+      return Ok(switch (key.network) {
+        BitcoinNetwork() => _bitcoinHistory(
+          transactions.whereType<sync.BitcoinTransaction>().toList(),
+          network: key.network,
+          toAddress: filter,
+        ),
+        LiquidNetwork() => _liquidHistory(
+          transactions.whereType<sync.LiquidTransaction>().toList(),
+          snapshot.addresses,
+          network: key.network,
+          toAddress: filter,
+        ),
+      });
+    } on _HistoryFailureException catch (error) {
+      return Err(error.failure);
+    }
   }
 
   /// The wallet cannot price a transaction whose previous outputs it does not
   /// know; its history fails as a whole, as it did before sync published it.
   static int _feeOf(sync.ChainTransaction tx) =>
       tx.feeSat ??
-      (throw const WalletSnapshotException(sync.SyncNeedsRepairFailure()));
+      (throw const _HistoryFailureException(sync.SyncNeedsRepairFailure()));
 
   static List<WalletTransactionModel> _bitcoinHistory(
     List<sync.BitcoinTransaction> transactions, {
@@ -255,4 +248,9 @@ class WalletHistoryDatasource {
     }
     return result;
   }
+}
+
+final class _HistoryFailureException implements Exception {
+  final sync.SyncFailure failure;
+  const _HistoryFailureException(this.failure);
 }

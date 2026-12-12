@@ -715,7 +715,6 @@
   "sellPriceWillRefreshIn": "Der Preis wird aktualisiert in ",
   "sellArsBalance": "ARS-Guthaben",
   "sellPayFromWallet": "Aus Wallet bezahlen",
-  "sellBitcoinAmount": "Bitcoin-Betrag",
   "sellBalanceWillBeCredited": "Dein Guthaben wird gutgeschrieben, sobald deine Transaktion eine Bestätigung in der Blockchain erhalten hat.",
   "copyDialogButton": "Kopieren",
   "payQrCode": "QR-Code",
@@ -969,5 +968,8 @@
   "recipientsValidationDebitCard": "Eine Debitkartennummer hat 16 Ziffern",
   "recipientsErrorFieldRefused": "Die Börse hat diesen Wert nicht akzeptiert",
   "recipientsErrorCheckFields": "Einige Angaben wurden nicht akzeptiert. Bitte prüfe die oben markierten Felder.",
-  "recipientsErrorFieldsRefused": "Einige Angaben wurden nicht akzeptiert: {fields}"
+  "recipientsErrorFieldsRefused": "Einige Angaben wurden nicht akzeptiert: {fields}",
+  "exchangeAmountSwitchUnit": "Gib den Betrag in {unit} ein",
+  "sellFromExternalWallet": "{network} (andere Wallet)",
+  "sellMaxUnavailable": "Das Maximum dieser Wallet konnte nicht ermittelt werden. Gib stattdessen einen Betrag ein."
 }

@@ -589,6 +589,10 @@ final class Exchange {
           ExchangeLimitOrderProblem.load,
           (repository) => repository.getRate(currency),
         ),
+        sellRate: (currency) => limitOrder(
+          ExchangeLimitOrderProblem.load,
+          (repository) => repository.getSellRate(currency),
+        ),
       ),
       ExchangeFundingImpl(
         account: (session) => fundRead(session, (rails) => rails.account()),
@@ -1237,6 +1241,7 @@ Exchange exchangeForTesting({
         cancel: (_) => throw StateError('Unexpected limit order cancel'),
         cancelAll: () => throw StateError('Unexpected limit order bulk cancel'),
         rate: (_) => throw StateError('Unexpected limit order rate'),
+        sellRate: (_) => throw StateError('Unexpected sell rate'),
       ),
   funding ??
       ExchangeFundingImpl(

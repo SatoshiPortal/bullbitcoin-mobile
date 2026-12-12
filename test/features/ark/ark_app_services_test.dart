@@ -18,8 +18,8 @@ import 'package:secrets/testing.dart';
 import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 class _AddressView extends Mock implements AddressView {}
 
@@ -100,7 +100,7 @@ final class _Spend extends FakeSpend {
     expect(signed, same(this.signed));
     return switch (broadcastFailure) {
       final failure? => Err(failure),
-      null => const Ok((txid: 'published', guarded: true, durable: true)),
+      null => const Ok((txid: 'published', durable: true)),
     };
   }
 }
@@ -388,12 +388,12 @@ void main() {
         } else {
           waitForFee = pause;
         }
-        final runtime = WalletNativeRuntime.open(
+        final runtime = openSync(
           catalog: catalog,
           reserved: _Reserved(),
           inputReservations: _InputReservations(),
           deleteCatalogEntry: (_) => throw StateError('No delete expected'),
-          sync: electrum,
+          electrum: electrum,
           documentsDirectory: () => throw StateError('No wallet may be opened'),
           freezes: _Freezes(),
           connections: connections,

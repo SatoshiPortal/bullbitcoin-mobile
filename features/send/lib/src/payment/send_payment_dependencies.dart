@@ -10,14 +10,13 @@ import 'package:signers/signers.dart' show SignerDevice;
 import 'package:silent/silent.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
-import 'package:sync/sync.dart' show WalletKey, SyncFailure;
-import 'package:sync/write.dart' show WalletNativeRuntime;
+import 'package:sync/sync.dart' show Sync, SyncFailure, WalletKey;
 import 'package:transactions/transactions.dart';
 
 /// Capabilities shared with the rest of the foreground app.
 typedef SendPaymentDependencies = ({
   WalletInventory inventory,
-  WalletNativeRuntime native,
+  Sync native,
   Future<Result<void, SyncFailure>> Function(WalletKey) synchronize,
   Stream<WalletKey> finishedSyncs,
   Future<Result<SignerDevice?, Failure>> Function(String) readSignerDevice,

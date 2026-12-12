@@ -33,8 +33,11 @@ final sellSummary = UserSummary(
   ),
 );
 
-final sellContext = SellContext(sellSummary);
+const sellWallet = SellWallet(walletId: 'w-1', rail: BtcNetwork.bitcoin);
 
+final sellContext = SellContext(sellSummary, wallets: const [sellWallet]);
+
+/// The fixture's one wallet, preselected when the amount step opens.
 const sellAppWallet = PayinFromAppWallet('w-1', BtcNetwork.bitcoin);
 
 SellOrder sellOrder({
@@ -92,12 +95,9 @@ final sellAmountState = applySell(sellLoadingState, [
     AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
   ),
 ]);
-final sellSourceState = applySell(sellAmountState, const [
+final sellPayoutState = applySell(sellAmountState, const [
   SellAmountChanged(AmountTyped('10')),
   SellAmountChanged(AmountContinuePressed()),
-]);
-final sellPayoutState = applySell(sellSourceState, const [
-  SellSourcePicked(sellAppWallet),
 ]);
 final sellRecipientState = applySell(sellPayoutState, const [
   SellPayoutPicked(SellPayoutChoice.recipient),

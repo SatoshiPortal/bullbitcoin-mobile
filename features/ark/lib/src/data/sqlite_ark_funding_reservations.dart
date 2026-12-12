@@ -7,6 +7,7 @@ import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show SeedReferencePort;
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/protocol.dart';
 import 'package:sync/sync.dart';
 
 /// Immutable journal data, not a caller-created signing capability.
@@ -128,14 +129,14 @@ final class SqliteArkFundingReservations
     required String accountIdentity,
     required Fingerprint sourceParent,
     required WalletKey key,
-    required int generation,
+    required WalletLifecycleToken lifecycle,
     required String context,
   }) => _beginRequest(
     operationId: operationId,
     accountIdentity: accountIdentity,
     sourceParent: sourceParent,
     key: key,
-    generation: generation,
+    lifecycle: lifecycle,
     context: context,
     exclusiveAccount: false,
   );
@@ -146,14 +147,14 @@ final class SqliteArkFundingReservations
     required String accountIdentity,
     required Fingerprint sourceParent,
     required WalletKey key,
-    required int generation,
+    required WalletLifecycleToken lifecycle,
     required String context,
   }) => _beginRequest(
     operationId: operationId,
     accountIdentity: accountIdentity,
     sourceParent: sourceParent,
     key: key,
-    generation: generation,
+    lifecycle: lifecycle,
     context: context,
     exclusiveAccount: true,
   );
@@ -166,14 +167,16 @@ final class SqliteArkFundingReservations
     required String accountIdentity,
     required Fingerprint sourceParent,
     required WalletKey key,
-    required int generation,
+    required WalletLifecycleToken lifecycle,
     required String context,
   }) async {
+    final generation = WalletRevisionStorageV1.encodeLifecycle(lifecycle);
     if (operationId.isEmpty ||
         operationId.length > 512 ||
         accountIdentity.isEmpty ||
         key.id.isEmpty ||
         key.network != BitcoinNetwork.regtest ||
+        lifecycle.key != key ||
         generation < 0 ||
         utf8.encode(context).length > 4096 ||
         !_isExitReserveContext(context, account: accountIdentity)) {
@@ -267,16 +270,18 @@ final class SqliteArkFundingReservations
     required String accountIdentity,
     required Fingerprint sourceParent,
     required WalletKey key,
-    required int generation,
+    required WalletLifecycleToken lifecycle,
     required String context,
     required bool exclusiveAccount,
   }) async {
     if (_closed) return const Err(SyncClosedFailure());
     final network = key.network;
+    final generation = WalletRevisionStorageV1.encodeLifecycle(lifecycle);
     if (operationId.isEmpty ||
         operationId.length > 512 ||
         accountIdentity.isEmpty ||
         network is! BitcoinNetwork ||
+        lifecycle.key != key ||
         generation < 0 ||
         context.isEmpty ||
         utf8.encode(context).length > 4096) {
@@ -453,10 +458,11 @@ final class SqliteArkFundingReservations
         return const Err(SyncSpendRefusedFailure());
       }
       final row = rows.single;
+      final encodedSpend = WalletRevisionStorageV1.encode(spend.revision);
       final sameScope =
           row['wallet'] == key.id &&
           row['network'] == network.name &&
-          row['generation'] == spend.revision.generation &&
+          row['generation'] == encodedSpend.generation &&
           row['context'] == context;
       if (!sameScope) {
         _db.execute('ROLLBACK');
@@ -496,7 +502,7 @@ final class SqliteArkFundingReservations
       }
       _db.execute(
         "UPDATE ark_funding_operations SET psbt=?,txid=?,revision=?,state='reserved' WHERE operation=?",
-        [spend.encoded, decoded.txid, spend.revision.revision, owner.session],
+        [spend.encoded, decoded.txid, encodedSpend.revision, owner.session],
       );
       for (final input in spend.inputs) {
         _db.execute(
@@ -784,22 +790,15 @@ final class SqliteArkFundingReservations
         return parents;
       });
 
-  /// The actor supplies fresh native history after obtaining the SAME source
-  /// admission stamp. Value equality alone does not establish native origin.
+  /// The actor supplies fresh native confirmed transactions after obtaining
+  /// admission under the source lock.
   @useResult
   Future<Result<void, SyncFailure>> observe(
     WalletKey key,
-    WalletTransactions history, {
+    List<BitcoinTransaction> confirmed, {
     required WalletRevision admittedRevision,
   }) async {
-    final stamp = history.revision;
-    final data = history.data;
-    if (key.network is! BitcoinNetwork ||
-        history.status != ValueStatus.ready ||
-        stamp == null ||
-        data == null ||
-        stamp.key != key ||
-        stamp != admittedRevision) {
+    if (key.network is! BitcoinNetwork || admittedRevision.key != key) {
       return const Err(SyncStorageFailure());
     }
     return _run(() {
@@ -815,11 +814,10 @@ final class SqliteArkFundingReservations
         }
         final binding = _binding(row);
         if (binding.key != key ||
-            binding.revision.generation != stamp.generation ||
-            stamp.revision < binding.revision.revision) {
+            !admittedRevision.isAtOrAfter(binding.revision)) {
           continue;
         }
-        for (final tx in data.whereType<BitcoinTransaction>()) {
+        for (final tx in confirmed) {
           final time = tx.confirmationTime;
           if (time == null || time <= 0) continue;
           final matches = tx.txid == binding.unsignedTxid;
@@ -842,7 +840,7 @@ final class SqliteArkFundingReservations
           _closeSource(
             row,
             binding,
-            stamp,
+            admittedRevision,
             matches ? 'confirmedFunding' : 'confirmedConflict',
             tx: tx,
             matched: matches ? null : matched,
@@ -879,11 +877,10 @@ final class SqliteArkFundingReservations
         _authority(row)?['signing'] != 'never_started' ||
         _authority(row)?['settlement'] != null ||
         _requestFacts(row) != expected ||
-        admittedRevision.key != expected.key ||
-        admittedRevision.generation != expected.generation ||
-        admittedRevision.revision < 0) {
+        admittedRevision.lifecycle != expected.lifecycle) {
       _refuse();
     }
+    final encodedAdmitted = WalletRevisionStorageV1.encode(admittedRevision);
     final receipt = jsonEncode({
       'version': 1,
       'kind': 'neverPrepared',
@@ -893,8 +890,8 @@ final class SqliteArkFundingReservations
       'admitted': {
         'wallet': admittedRevision.key.id,
         'network': _networkName(admittedRevision.key),
-        'generation': admittedRevision.generation,
-        'revision': admittedRevision.revision,
+        'generation': encodedAdmitted.generation,
+        'revision': encodedAdmitted.revision,
       },
     });
     _db.execute(
@@ -946,12 +943,16 @@ final class SqliteArkFundingReservations
         ]).isNotEmpty) {
       _storage();
     }
+    final key = WalletKey(id: wallet, network: network);
     return (
       operationId: operation,
       accountIdentity: account,
       sourceParent: parsedParent,
-      key: WalletKey(id: wallet, network: network),
-      generation: generation,
+      key: key,
+      lifecycle: WalletRevisionStorageV1.decodeLifecycle(
+        key: key,
+        generation: generation,
+      ),
       context: context,
     );
   }
@@ -962,7 +963,7 @@ final class SqliteArkFundingReservations
     'parent': request.sourceParent.hex,
     'wallet': request.key.id,
     'network': _networkName(request.key),
-    'generation': request.generation,
+    'generation': WalletRevisionStorageV1.encodeLifecycle(request.lifecycle),
     'context': request.context,
   };
 
@@ -1049,7 +1050,7 @@ final class SqliteArkFundingReservations
     );
   }, write: true);
 
-  /// A single signer admission under the source spend gate. Once sealed, a
+  /// A single signer admission under the source revision admission. Once sealed, a
   /// crash is ambiguous and may only be recovered using existing signed bytes.
   @useResult
   Future<Result<void, SyncFailure>> admitExitReserveSigning({
@@ -1404,8 +1405,7 @@ final class SqliteArkFundingReservations
     final row = _operation(operationId),
         binding = _binding(_operation(operationId));
     final phase = _boardReview(operationId)['phase'];
-    if (!receipt.guarded ||
-        !receipt.durable ||
+    if (!receipt.durable ||
         receipt.txid != binding.unsignedTxid ||
         _state(row) != 'signed' ||
         row['signed_psbt'] is! String ||
@@ -1488,9 +1488,7 @@ final class SqliteArkFundingReservations
     final actual = _binding(row);
     if (jsonEncode(_bindingJson(actual)) !=
             jsonEncode(_bindingJson(expected)) ||
-        admitted.key != actual.key ||
-        admitted.generation != actual.revision.generation ||
-        admitted.revision < actual.revision.revision) {
+        !admitted.isAtOrAfter(actual.revision)) {
       _refuse();
     }
     return row;
@@ -1623,7 +1621,7 @@ final class SqliteArkFundingReservations
         accountIdentity: account,
         sourceParent: parsedParent,
         key: key,
-        revision: WalletRevision(
+        revision: WalletRevisionStorageV1.decode(
           key: key,
           generation: generation,
           revision: revision,
@@ -1638,22 +1636,25 @@ final class SqliteArkFundingReservations
     }
   }
 
-  Map<String, Object?> _bindingJson(ArkFundingBinding b) => {
-    'operationId': b.operationId,
-    'accountIdentity': b.accountIdentity,
-    'sourceParent': b.sourceParent.hex,
-    'key': {'id': b.key.id, 'network': _networkName(b.key)},
-    'revision': {
-      'generation': b.revision.generation,
-      'revision': b.revision.revision,
-    },
-    'context': b.context,
-    'unsignedPsbt': b.unsignedPsbt,
-    'unsignedTxid': b.unsignedTxid,
-    'inputs': [
-      for (final i in b.inputs) [i.txId, i.vout],
-    ],
-  };
+  Map<String, Object?> _bindingJson(ArkFundingBinding b) {
+    final encodedRevision = WalletRevisionStorageV1.encode(b.revision);
+    return {
+      'operationId': b.operationId,
+      'accountIdentity': b.accountIdentity,
+      'sourceParent': b.sourceParent.hex,
+      'key': {'id': b.key.id, 'network': _networkName(b.key)},
+      'revision': {
+        'generation': encodedRevision.generation,
+        'revision': encodedRevision.revision,
+      },
+      'context': b.context,
+      'unsignedPsbt': b.unsignedPsbt,
+      'unsignedTxid': b.unsignedTxid,
+      'inputs': [
+        for (final i in b.inputs) [i.txId, i.vout],
+      ],
+    };
+  }
 
   void _closeSource(
     Row row,
@@ -1663,6 +1664,7 @@ final class SqliteArkFundingReservations
     BitcoinTransaction? tx,
     Outpoint? matched,
   }) {
+    final encodedAdmitted = WalletRevisionStorageV1.encode(admitted);
     final receipt = jsonEncode({
       'version': 1,
       'kind': kind,
@@ -1671,8 +1673,8 @@ final class SqliteArkFundingReservations
       'admitted': {
         'wallet': admitted.key.id,
         'network': _networkName(admitted.key),
-        'generation': admitted.generation,
-        'revision': admitted.revision,
+        'generation': encodedAdmitted.generation,
+        'revision': encodedAdmitted.revision,
       },
       'observedTxid': tx?.txid,
       'confirmationTime': tx?.confirmationTime,
@@ -1705,14 +1707,15 @@ final class SqliteArkFundingReservations
         _storage();
       }
       final admitted = value['admitted'];
+      final expectedRevision = WalletRevisionStorageV1.encode(b.revision);
       if (admitted is! Map<String, dynamic> ||
           admitted.length != 4 ||
           admitted['wallet'] != b.key.id ||
           admitted['network'] != _networkName(b.key) ||
-          admitted['generation'] != b.revision.generation ||
+          admitted['generation'] != expectedRevision.generation ||
           admitted['generation'] is! int ||
           admitted['revision'] is! int ||
-          (admitted['revision'] as int) < b.revision.revision ||
+          (admitted['revision'] as int) < expectedRevision.revision ||
           _db.select('SELECT 1 FROM ark_funding_inputs WHERE operation=?', [
             b.operationId,
           ]).isNotEmpty) {
@@ -1782,7 +1785,8 @@ final class SqliteArkFundingReservations
         admitted['wallet'] != request.key.id ||
         admitted['network'] != _networkName(request.key) ||
         admitted['generation'] is! int ||
-        admitted['generation'] != request.generation ||
+        admitted['generation'] !=
+            WalletRevisionStorageV1.encodeLifecycle(request.lifecycle) ||
         admitted['revision'] is! int ||
         (admitted['revision'] as int) < 0) {
       _storage();
@@ -1936,7 +1940,7 @@ typedef ArkFundingRequest = ({
   String accountIdentity,
   Fingerprint sourceParent,
   WalletKey key,
-  int generation,
+  WalletLifecycleToken lifecycle,
   String context,
 });
 

@@ -46,7 +46,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -64968949;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1741221327;
 
 // Section: executor
 
@@ -131,6 +131,54 @@ fn wire__bbqr__continuous_join__ContinuousJoiner_new_impl(
                     let output_ok = Ok::<_, ()>(bbqr::continuous_join::ContinuousJoiner::new())?;
                     std::result::Result::Ok(output_ok)
                 })())
+            }
+        },
+    )
+}
+fn wire__lwk__api__wallet__LiquidScanState_fetch_update_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>,
+    >,
+    electrum_url: impl CstDecode<String>,
+    stop_at_index: impl CstDecode<Option<u32>>,
+    timeout: impl CstDecode<Option<u8>>,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LiquidScanState_fetch_update",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            let api_electrum_url = electrum_url.cst_decode();
+            let api_stop_at_index = stop_at_index.cst_decode();
+            let api_timeout = timeout.cst_decode();
+            move |context| {
+                transform_result_dco::<_, _, FrbWrapper<lwk::api::error::LwkError>>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = lwk::api::wallet::LiquidScanState::fetch_update(
+                        &*api_that_guard,
+                        api_electrum_url,
+                        api_stop_at_index,
+                        api_timeout,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })().map_err(FrbWrapper))
             }
         },
     )
@@ -2863,6 +2911,57 @@ fn wire__lwk__api__wallet__Wallet_address_last_unused_impl(
         },
     )
 }
+fn wire__lwk__api__wallet__Wallet_apply_scan_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>>>,
+    state: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>,
+    >,
+    encrypted_update: impl CstDecode<Option<Vec<u8>>>,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Wallet_apply_scan",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            let api_state = state.cst_decode();
+            let api_encrypted_update = encrypted_update.cst_decode();
+            move |context| {
+                transform_result_dco::<_, _, FrbWrapper<lwk::api::error::LwkError>>((move || {
+                    let mut api_that_guard = None;
+                    let mut api_state_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_state, 1, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            1 => api_state_guard = Some(api_state.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let api_state_guard = api_state_guard.unwrap();
+                    let output_ok = lwk::api::wallet::Wallet::apply_scan(
+                        &*api_that_guard,
+                        &*api_state_guard,
+                        api_encrypted_update,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })().map_err(FrbWrapper))
+            }
+        },
+    )
+}
 fn wire__lwk__api__wallet__Wallet_balances_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>>>,
@@ -3231,6 +3330,38 @@ fn wire__lwk__api__wallet__Wallet_init_impl(
         },
     )
 }
+fn wire__lwk__api__wallet__Wallet_open_existing_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    network: impl CstDecode<lwk::api::types::LiquidNetwork>,
+    dbpath: impl CstDecode<String>,
+    descriptor: impl CstDecode<lwk::api::descriptor::Descriptor>,
+    policy_asset: impl CstDecode<Option<String>>,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Wallet_open_existing",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_network = network.cst_decode();
+            let api_dbpath = dbpath.cst_decode();
+            let api_descriptor = descriptor.cst_decode();
+            let api_policy_asset = policy_asset.cst_decode();
+            move |context| {
+                transform_result_dco::<_, _, FrbWrapper<lwk::api::error::LwkError>>((move || {
+                    let output_ok = lwk::api::wallet::Wallet::open_existing(
+                        api_network,
+                        api_dbpath,
+                        api_descriptor,
+                        api_policy_asset,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })().map_err(FrbWrapper))
+            }
+        },
+    )
+}
 fn wire__lwk__api__wallet__Wallet_policy_asset_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>>>,
@@ -3260,6 +3391,41 @@ fn wire__lwk__api__wallet__Wallet_policy_asset_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = lwk::api::wallet::Wallet::policy_asset(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })().map_err(FrbWrapper))
+            }
+        },
+    )
+}
+fn wire__lwk__api__wallet__Wallet_prepare_scan_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>>>,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Wallet_prepare_scan",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            move |context| {
+                transform_result_dco::<_, _, FrbWrapper<lwk::api::error::LwkError>>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = lwk::api::wallet::Wallet::prepare_scan(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })().map_err(FrbWrapper))
             }
@@ -7872,6 +8038,17 @@ impl CstDecode<lwk::api::types::LiquidNetwork> for i32 {
         }
     }
 }
+impl CstDecode<lwk::api::wallet::LiquidScanApply> for i32 {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    fn cst_decode(self) -> lwk::api::wallet::LiquidScanApply {
+        match self {
+            0 => lwk::api::wallet::LiquidScanApply::Applied,
+            1 => lwk::api::wallet::LiquidScanApply::Unchanged,
+            2 => lwk::api::wallet::LiquidScanApply::Stale,
+            _ => unreachable!("Invalid variant for LiquidScanApply: {}", self),
+        }
+    }
+}
 impl CstDecode<boltz::api::types::Network> for i32 {
     // Codec=Cst (C-struct based), see doc to use other codecs
     fn cst_decode(self) -> boltz::api::types::Network {
@@ -8099,6 +8276,16 @@ impl SseDecode for ContinuousJoiner {
     }
 }
 
+impl SseDecode for LiquidScanState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueNom<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
 impl SseDecode for LiquidTransaction {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -8153,6 +8340,16 @@ impl SseDecode
 
 impl SseDecode
     for RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ContinuousJoiner>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return unsafe { decode_rust_opaque_nom(inner) };
+    }
+}
+
+impl SseDecode
+    for RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -8712,6 +8909,19 @@ impl SseDecode for lwk::api::types::LiquidNetwork {
     }
 }
 
+impl SseDecode for lwk::api::wallet::LiquidScanApply {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => lwk::api::wallet::LiquidScanApply::Applied,
+            1 => lwk::api::wallet::LiquidScanApply::Unchanged,
+            2 => lwk::api::wallet::LiquidScanApply::Stale,
+            _ => unreachable!("Invalid variant for LiquidScanApply: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for Vec<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -9076,6 +9286,17 @@ impl SseDecode for Option<String> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Wallet> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Wallet>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -10407,6 +10628,21 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<ContinuousJoiner>> for Continu
 }
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<LiquidScanState> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, StdArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<LiquidScanState> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<LiquidScanState>> for LiquidScanState {
+    fn into_into_dart(self) -> FrbWrapper<LiquidScanState> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<LiquidTransaction> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, StdArc<_>>(self.0)
@@ -11084,6 +11320,28 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<lwk::api::types::LiquidNetwork
     for lwk::api::types::LiquidNetwork
 {
     fn into_into_dart(self) -> FrbWrapper<lwk::api::types::LiquidNetwork> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<lwk::api::wallet::LiquidScanApply> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            lwk::api::wallet::LiquidScanApply::Applied => 0.into_dart(),
+            lwk::api::wallet::LiquidScanApply::Unchanged => 1.into_dart(),
+            lwk::api::wallet::LiquidScanApply::Stale => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<lwk::api::wallet::LiquidScanApply>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<lwk::api::wallet::LiquidScanApply>>
+    for lwk::api::wallet::LiquidScanApply
+{
+    fn into_into_dart(self) -> FrbWrapper<lwk::api::wallet::LiquidScanApply> {
         self.into()
     }
 }
@@ -12623,6 +12881,13 @@ impl SseEncode for ContinuousJoiner {
     }
 }
 
+impl SseEncode for LiquidScanState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, StdArc<_>>(self), serializer);
+    }
+}
+
 impl SseEncode for LiquidTransaction {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -12671,6 +12936,17 @@ impl SseEncode
 
 impl SseEncode
     for RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ContinuousJoiner>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -13126,6 +13402,23 @@ impl SseEncode for lwk::api::types::LiquidNetwork {
     }
 }
 
+impl SseEncode for lwk::api::wallet::LiquidScanApply {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                lwk::api::wallet::LiquidScanApply::Applied => 0,
+                lwk::api::wallet::LiquidScanApply::Unchanged => 1,
+                lwk::api::wallet::LiquidScanApply::Stale => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for Vec<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -13420,6 +13713,16 @@ impl SseEncode for Option<String> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<Wallet> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Wallet>::sse_encode(value, serializer);
         }
     }
 }
@@ -14495,6 +14798,18 @@ mod io {
             ))
         }
     }
+    impl CstDecode<LiquidScanState> for usize {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> LiquidScanState {
+            flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(CstDecode::<
+                RustOpaqueNom<
+                    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>,
+                >,
+            >::cst_decode(
+                self
+            ))
+        }
+    }
     impl CstDecode<LiquidTransaction> for usize {
         // Codec=Cst (C-struct based), see doc to use other codecs
         fn cst_decode(self) -> LiquidTransaction {
@@ -14568,6 +14883,19 @@ mod io {
         fn cst_decode(
             self,
         ) -> RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ContinuousJoiner>>
+        {
+            unsafe { decode_rust_opaque_nom(self as _) }
+        }
+    }
+    impl
+        CstDecode<
+            RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>,
+        > for usize
+    {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(
+            self,
+        ) -> RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>
         {
             unsafe { decode_rust_opaque_nom(self as _) }
         }
@@ -14689,6 +15017,13 @@ mod io {
                 kind: self.kind.cst_decode(),
                 message: self.message.cst_decode(),
             }
+        }
+    }
+    impl CstDecode<Wallet> for *mut usize {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> Wallet {
+            let wrap = unsafe { flutter_rust_bridge::for_generated::box_from_leak_ptr(self) };
+            CstDecode::<Wallet>::cst_decode(*wrap).into()
         }
     }
     impl CstDecode<lwk::api::blockchain::Blockchain> for *mut wire_cst_blockchain {
@@ -17039,6 +17374,23 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_wire__lwk__api__wallet__LiquidScanState_fetch_update(
+        port_: i64,
+        that: usize,
+        electrum_url: *mut wire_cst_list_prim_u_8_strict,
+        stop_at_index: *mut u32,
+        timeout: *mut u8,
+    ) {
+        wire__lwk__api__wallet__LiquidScanState_fetch_update_impl(
+            port_,
+            that,
+            electrum_url,
+            stop_at_index,
+            timeout,
+        )
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_rust_bindings_wire__lwk__api__transaction__LiquidTransaction_fee(
         that: usize,
     ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartDco {
@@ -17710,6 +18062,16 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_apply_scan(
+        port_: i64,
+        that: usize,
+        state: usize,
+        encrypted_update: *mut wire_cst_list_prim_u_8_strict,
+    ) {
+        wire__lwk__api__wallet__Wallet_apply_scan_impl(port_, that, state, encrypted_update)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_balances(
         port_: i64,
         that: usize,
@@ -17823,11 +18185,36 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_open_existing(
+        port_: i64,
+        network: i32,
+        dbpath: *mut wire_cst_list_prim_u_8_strict,
+        descriptor: *mut wire_cst_descriptor,
+        policy_asset: *mut wire_cst_list_prim_u_8_strict,
+    ) {
+        wire__lwk__api__wallet__Wallet_open_existing_impl(
+            port_,
+            network,
+            dbpath,
+            descriptor,
+            policy_asset,
+        )
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_policy_asset(
         port_: i64,
         that: usize,
     ) {
         wire__lwk__api__wallet__Wallet_policy_asset_impl(port_, that)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_wire__lwk__api__wallet__Wallet_prepare_scan(
+        port_: i64,
+        that: usize,
+    ) {
+        wire__lwk__api__wallet__Wallet_prepare_scan_impl(port_, that)
     }
 
     #[unsafe(no_mangle)]
@@ -19496,6 +19883,24 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+        ptr: *const std::ffi::c_void,
+    ) {
+        unsafe {
+            StdArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>::increment_strong_count(ptr as _);
+        }
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+        ptr: *const std::ffi::c_void,
+    ) {
+        unsafe {
+            StdArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>::decrement_strong_count(ptr as _);
+        }
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_rust_bindings_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
         ptr: *const std::ffi::c_void,
     ) {
@@ -19573,6 +19978,13 @@ mod io {
         unsafe {
             StdArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>>::decrement_strong_count(ptr as _);
         }
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+        value: usize,
+    ) -> *mut usize {
+        flutter_rust_bridge::for_generated::new_leak_box_ptr(value)
     }
 
     #[unsafe(no_mangle)]

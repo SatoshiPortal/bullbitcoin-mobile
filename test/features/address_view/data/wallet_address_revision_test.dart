@@ -5,15 +5,19 @@ import 'package:primitives/primitives.dart';
 import 'package:labels/labels.dart';
 import 'package:secrets/testing.dart' show FakeSecureStoragePlatform;
 import 'package:sync/sync.dart'
-    show AddressBook, Keychain, DerivedAddress, WalletKey;
+    show
+        AddressBook,
+        Keychain,
+        DerivedAddress,
+        WalletKey,
+        WalletLifecycleCapability;
 import 'package:sync/testing.dart' show testWallet;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../support/inventory_fixture.dart';
 
-class _Native extends Mock implements WalletNativeLifecycle {}
+class _Native extends Mock implements WalletLifecycleCapability {}
 
 class _Labels extends Mock implements Labels {}
 

@@ -5,7 +5,7 @@ repository: https://github.com/SatoshiPortal/bullbitcoin-mobile
 publish_to: none
 
 environment:
-  sdk: "3.14.2"
+  sdk: "3.14.3"
 
 resolution: workspace
 

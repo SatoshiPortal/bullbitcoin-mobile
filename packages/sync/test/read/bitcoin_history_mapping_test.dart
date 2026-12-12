@@ -3,7 +3,9 @@ import 'dart:typed_data';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/read/wallet_frame_mapper.dart';
+import 'package:sync/src/snapshot/wallet_snapshot_mapper.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
 import 'package:sync/sync.dart';
 
 class _Txid extends Fake implements bdk.Txid {
@@ -114,10 +116,14 @@ class _History extends Fake implements bdk.Wallet {
 
   @override
   bdk.SentAndReceivedValues sentAndReceived({required bdk.Transaction tx}) =>
-      bdk.SentAndReceivedValues(sent: sent, received: received);
+      bdk.SentAndReceivedValues(
+        sent: bdk.Amount.fromSat(satoshi: 1000),
+        received: bdk.Amount.fromSat(satoshi: 400),
+      );
 
   @override
-  bdk.Amount calculateFee({required bdk.Transaction tx}) => fee;
+  bdk.Amount calculateFee({required bdk.Transaction tx}) =>
+      bdk.Amount.fromSat(satoshi: 100);
 
   @override
   bdk.Network network() => bdk.Network.testnet;
@@ -168,7 +174,7 @@ void main() {
     id: 'synthetic-history',
     network: BitcoinNetwork.testnet,
   );
-  final revision = WalletRevision(key: key, generation: 0, revision: 1);
+  final revision = internalWalletRevision(key: key, generation: 0, revision: 1);
 
   for (final failConversion in [false, true]) {
     test(
@@ -209,13 +215,16 @@ void main() {
         });
         history.failConversion = failConversion;
         if (failConversion) {
-          expect(() => bitcoinFrameData(history, revision), throwsStateError);
+          expect(
+            () => bitcoinSnapshotData(history, revision),
+            throwsStateError,
+          );
           expect(history.ownedIds.every((id) => id.disposals == 1), isTrue);
           expect(history.disposals, 0);
           return;
         }
-        final frame = bitcoinFrameData(history, revision);
-        final result = frame.transactions
+        final snapshot = bitcoinSnapshotData(history, revision);
+        final result = snapshot.transactions
             .whereType<BitcoinTransaction>()
             .toList();
         expect(result, hasLength(200));
@@ -248,7 +257,10 @@ void main() {
           );
         }
         // Every output the wallet held, spent included, is owned.
-        expect(frame.ownership?.ownsOutpoint((txId: 'tx-7', vout: 0)), isTrue);
+        expect(
+          snapshot.ownership?.ownsOutpoint((txId: 'tx-7', vout: 0)),
+          isTrue,
+        );
         // 200 transaction ids + 200 previous ids + 200 wallet outputs.
         expect(history.conversions, 600);
         expect(history.computations, 200);

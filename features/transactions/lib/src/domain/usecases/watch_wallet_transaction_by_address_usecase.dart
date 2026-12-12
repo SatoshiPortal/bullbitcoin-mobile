@@ -8,7 +8,7 @@ import 'package:transactions/src/domain/repositories/wallet_transaction_reposito
 
 import 'wallet_history_events.dart';
 
-import 'package:sync/sync.dart' show WalletRevisionState;
+import 'package:sync/sync.dart' show WalletRevision;
 
 class WatchWalletTransactionByAddressUsecase {
   final WalletTransactionRepository _walletTransactionRepository;
@@ -24,7 +24,7 @@ class WatchWalletTransactionByAddressUsecase {
     required String toAddress,
   }) {
     late final StreamController<WalletTransaction> controller;
-    StreamSubscription<WalletRevisionState>? revisions;
+    StreamSubscription<WalletRevision>? revisions;
     var cancelled = false;
     var reading = false;
     var dirty = false;

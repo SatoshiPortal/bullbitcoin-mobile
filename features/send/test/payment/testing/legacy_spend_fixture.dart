@@ -1,6 +1,5 @@
 import 'package:primitives/legacy_exceptions.dart';
 import 'package:spend/legacy_exceptions.dart';
-import 'package:sync/sync.dart' show BitcoinSpendStatus;
 
 class InsufficientFundsException extends BullException {
   InsufficientFundsException(super.message);
@@ -11,9 +10,9 @@ class NoSpendableUtxoException extends BullException {
 }
 
 final class WalletSpendBlockedException implements Exception {
-  final BitcoinSpendStatus status;
+  final bool busy;
 
-  const WalletSpendBlockedException(this.status);
+  const WalletSpendBlockedException({this.busy = false});
 }
 
 enum BroadcastFailureCategory {

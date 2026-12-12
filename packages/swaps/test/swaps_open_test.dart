@@ -9,7 +9,7 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:swaps/swaps.dart';
-import 'package:sync/sync.dart';
+import 'package:sync/setup.dart';
 
 class _Preferences extends Mock implements settings.Preferences {}
 

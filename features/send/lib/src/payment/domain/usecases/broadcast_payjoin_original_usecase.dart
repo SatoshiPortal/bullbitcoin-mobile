@@ -8,7 +8,7 @@ import 'package:primitives/primitives.dart';
 /// likely never received the original, the stored row cannot pick up a
 /// proposal, and left alone the engine would only send the original at the
 /// session deadline. The engine keeps its own guards (a visible competing
-/// transaction, the spend gate), so a refusal is not an error here: the
+/// transaction, spend admission), so a refusal is not an error here: the
 /// session stays armed and settles at the deadline as before. A wallet that
 /// is only busy with a sync is asked again a few times before giving up.
 /// Returns the settled session, or null when the broadcast was refused: the

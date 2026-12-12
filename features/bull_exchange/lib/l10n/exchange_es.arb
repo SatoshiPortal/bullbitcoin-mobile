@@ -753,7 +753,6 @@
   "sellReplaceByFeeActivated": "Replace-by-fee activado",
   "sellSelectCoinsManually": "Seleccionar monedas manualmente",
   "sellDone": "Hecho",
-  "sellBitcoinAmount": "Monto de Bitcoin",
   "sellCopyInvoice": "Copiar factura",
   "sellShowQrCode": "Mostrar código QR",
   "sellQrCode": "Código QR",
@@ -977,5 +976,8 @@
   "recipientsValidationDebitCard": "El número de una tarjeta de débito tiene 16 dígitos",
   "recipientsErrorFieldRefused": "El exchange no aceptó este valor",
   "recipientsErrorCheckFields": "Algunos datos no fueron aceptados. Revisa los campos marcados arriba.",
-  "recipientsErrorFieldsRefused": "Algunos datos no fueron aceptados: {fields}"
+  "recipientsErrorFieldsRefused": "Algunos datos no fueron aceptados: {fields}",
+  "exchangeAmountSwitchUnit": "Introduce el monto en {unit}",
+  "sellFromExternalWallet": "{network} (otra billetera)",
+  "sellMaxUnavailable": "No se pudo calcular el máximo de esta billetera. Introduce un monto."
 }

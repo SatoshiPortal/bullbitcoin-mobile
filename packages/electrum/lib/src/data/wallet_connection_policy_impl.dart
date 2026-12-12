@@ -4,6 +4,7 @@ import 'package:electrum/src/domain/errors/electrum_fallback_exception.dart';
 import 'package:electrum/src/domain/ports/electrum_servers_port.dart';
 import 'package:electrum/src/domain/electrum_server_network.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 /// Reuses the existing privacy policy, fallback loop and scoped Tor lifetime.

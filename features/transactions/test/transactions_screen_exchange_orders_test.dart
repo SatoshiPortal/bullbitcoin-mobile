@@ -24,6 +24,19 @@ void main() {
     when(
       () => read.execute(
         walletId: any(named: 'walletId'),
+        includeExchangeOrders: false,
+      ),
+    ).thenAnswer(
+      (_) async => const Ok(
+        TransactionHistory(
+          transactions: [],
+          exchangeOrders: ExchangeOrdersPending(),
+        ),
+      ),
+    );
+    when(
+      () => read.execute(
+        walletId: any(named: 'walletId'),
         sync: any(named: 'sync'),
       ),
     ).thenAnswer((_) async {
@@ -82,6 +95,7 @@ void main() {
   });
 
   for (final quiet in const <ExchangeOrdersInHistory>[
+    ExchangeOrdersPending(),
     ExchangeOrdersMerged(),
     ExchangeOrdersNoAccount(),
     ExchangeOrdersNotOffered(),

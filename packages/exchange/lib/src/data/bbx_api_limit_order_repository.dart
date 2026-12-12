@@ -84,6 +84,18 @@ final class BbxApiLimitOrderRepository {
     _toRate,
   );
 
+  /// The rate bitcoin is sold at: the server quotes it from bitcoin, so the
+  /// fiat it is quoted in is [currencyCode], not the answer's source.
+  Future<Result<LimitOrderRate, ExchangeFailure>> getSellRate(
+    String currencyCode,
+  ) => _guard(
+    'read the sell rate',
+    ExchangeLimitOrderProblem.load,
+    (api) =>
+        api.prices.getUserRate(fromCurrency: 'BTC', toCurrency: currencyCode),
+    (rate) => _toRate(rate, currencyCode: currencyCode),
+  );
+
   static LimitOrder _toLimitOrder(bbx.LimitOrder order) => LimitOrder(
     id: order.limitOrderId,
     number: order.limitOrderNumber ?? '',
@@ -111,8 +123,8 @@ final class BbxApiLimitOrderRepository {
   /// price that is not positive is a typed load failure, not an
   /// [ArgumentError] out of the constructor that left the wizard stuck
   /// (LIM-8).
-  static LimitOrderRate _toRate(bbx.UserRate rate) {
-    final currencyCode = rate.fromCurrency ?? '';
+  static LimitOrderRate _toRate(bbx.UserRate rate, {String? currencyCode}) {
+    currencyCode ??= rate.fromCurrency ?? '';
     final precision = rate.precision ?? 2;
     if (currencyCode.isEmpty) {
       throw const _UnreadableRate('no currency');

@@ -6,7 +6,7 @@ Unselected Bitcoin preflight and Bitcoin/Liquid signing read Sync's fresh set of
 
 Keep the prepared value from review through signing. For hardware and air-gap signing, send its PSBT through the feature's Signers navigation, then verify the returned PSBT or raw transaction against the same prepared value. Imported Bitcoin broadcast is separate: it requires a captured network and checks the global freezes, without claiming a wallet generation.
 
-A receipt with `guarded: true, durable: false` is successful; Sync is still guarding the inputs and observing the broadcast. An unknown broadcast outcome is never a rejection or permission to replace the payment. A partial Liquid consolidation reports the accepted transaction IDs and the cause of the interruption.
+A receipt with `durable: false` on Bitcoin is successful; Sync marks the wallet for sync reconciliation before admitting further Bitcoin spends. An unknown broadcast outcome is never a rejection or permission to replace the payment. A partial Liquid consolidation reports the accepted transaction IDs and the cause of the interruption.
 
 If a swap already persisted its signed payin, recovery submits those same bytes only. It verifies the recorded source wallet, concrete network, pinned destination and amount before re-entering the current Sync writer. It never asks Spend to build or sign another transaction.
 

@@ -13,7 +13,8 @@ import 'package:bull_tor/tor.dart';
 import 'package:drift/drift.dart' show GeneratedDatabase, Variable;
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show BitcoinTx, WalletConnectionPort;
+import 'package:sync/setup.dart' show WalletConnectionPort;
+import 'package:sync/sync.dart' show BitcoinTx;
 
 import 'data/datasources/electrum_remote_datasource.dart';
 import 'data/drift_electrum_server_repository.dart';

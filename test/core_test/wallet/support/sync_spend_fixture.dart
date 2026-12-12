@@ -2,18 +2,21 @@ import 'wallet_model.dart';
 
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:primitives/primitives.dart' as p;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
 
 import 'package:sync/testing.dart'
-    show NoConnections, NoInputReservations, NoReservedAddresses;
+    show
+        MemoryFreezeStore,
+        NoConnections,
+        NoInputReservations,
+        NoReservedAddresses;
 
 /// A foreground runtime over [documentsDirectory] holding one real BDK store
 /// for [model], so spends run through sync's writer exactly as in the app.
 /// Native fixture writes stay here, in tests.
 final class SyncSpendFixture {
-  final WalletNativeRuntime runtime;
+  final Sync runtime;
   final WalletKey key;
   final String documentsDirectory;
   final BitcoinWalletDescriptor descriptor;
@@ -42,7 +45,7 @@ final class SyncSpendFixture {
     );
     final freezes = MemoryFreezeStore();
     const connections = NoConnections();
-    final runtime = WalletNativeRuntime.open(
+    final runtime = openSync(
       documentsDirectory: () async => documentsDirectory,
       catalog: _Catalog(descriptor),
       reserved: const NoReservedAddresses(),
@@ -50,7 +53,7 @@ final class SyncSpendFixture {
       inputReservations: reservations ?? NoInputReservations(),
       connections: connections,
       deleteCatalogEntry: (_) async => throw StateError('Unexpected deletion'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => documentsDirectory,
         readRevision: (_) async => throw StateError('Unexpected sync'),

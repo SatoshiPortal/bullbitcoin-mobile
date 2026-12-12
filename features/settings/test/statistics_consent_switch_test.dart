@@ -51,10 +51,7 @@ void main() {
       await file.delete();
       await Directory(file.path).create();
     });
-    await tester.runAsync(() async {
-      await tester.tap(find.byType(BullSwitch));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    await tapAndAwaitConsentWrite(tester, find.byType(BullSwitch));
     await tester.pumpAndSettle();
     expect(Statistics.instance.enabled, isFalse);
     expect(find.textContaining('previous choice may return'), findsOneWidget);
@@ -63,10 +60,7 @@ void main() {
     expect(find.text(notice), findsNothing);
 
     await tester.runAsync(() => Directory(file.path).delete());
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Retry'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    await tapAndAwaitConsentWrite(tester, find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.text('Retry'), findsNothing);
     expect(Statistics.instance.enabled, isFalse);
@@ -89,10 +83,7 @@ void main() {
     BullSnackBar.dismiss();
     await tester.pumpAndSettle();
 
-    await tester.runAsync(() async {
-      await tester.tap(find.byType(BullSwitch));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    await tapAndAwaitConsentWrite(tester, find.byType(BullSwitch));
     await tester.pumpAndSettle();
     expect(Statistics.instance.enabled, isFalse);
     expect(find.text(notice), findsOneWidget);
@@ -118,3 +109,13 @@ void main() {
     expect(find.text(notice), findsNothing);
   });
 }
+
+/// Waits for the consent write the tap started instead of a fixed delay, which
+/// lost the race against the file system on slow CI runners. The tap clears
+/// any failed choice first, so this awaits that write without retrying it.
+Future<void> tapAndAwaitConsentWrite(WidgetTester tester, Finder target) =>
+    tester.runAsync(() async {
+      await tester.tap(target);
+      await Statistics.instance.finishConsentWrite();
+      await Future<void>.delayed(Duration.zero);
+    });

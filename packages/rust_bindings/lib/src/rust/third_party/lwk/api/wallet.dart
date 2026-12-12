@@ -11,6 +11,19 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'types.dart';
 
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `eq`, `fmt`
+
+// Rust type: RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LiquidScanState>>
+abstract class LiquidScanState implements RustOpaqueInterface {
+  /// Fetch through the issued index on both chains, without opening a wallet.
+  /// The update crosses the bridge encrypted with the wallet descriptor.
+  Future<Uint8List?> fetchUpdate({
+    required String electrumUrl,
+    int? stopAtIndex,
+    int? timeout,
+  });
+}
+
 // Rust type: RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>>
 abstract class Wallet implements RustOpaqueInterface {
   /// Get an address from a specific index
@@ -18,6 +31,13 @@ abstract class Wallet implements RustOpaqueInterface {
 
   /// Get the last unused address from the wallet
   Future<Address> addressLastUnused();
+
+  /// Validate the original base even for a scan without an update. Only a
+  /// live status mismatch is stale; open/replay and other failures are errors.
+  Future<LiquidScanApply> applyScan({
+    required LiquidScanState state,
+    Uint8List? encryptedUpdate,
+  });
 
   /// Get balances for a wallet.
   Future<List<WalletBalance>> balances();
@@ -88,8 +108,24 @@ abstract class Wallet implements RustOpaqueInterface {
     policyAsset: policyAsset,
   );
 
+  /// Reopen an existing wallet under writer admission, without creating its store.
+  static Future<Wallet?> openExisting({
+    required LiquidNetwork network,
+    required String dbpath,
+    required Descriptor descriptor,
+    String? policyAsset,
+  }) => BullSdk.instance.api.lwkApiWalletWalletOpenExisting(
+    network: network,
+    dbpath: dbpath,
+    descriptor: descriptor,
+    policyAsset: policyAsset,
+  );
+
   /// Get the policy asset (L-BTC) id of the wallet's network
   Future<String> policyAsset();
+
+  /// Capture the SDK's concise state; the caller can close this wallet before fetch.
+  Future<LiquidScanState> prepareScan();
 
   /// Sign a wallet transaction, returns (pset, signed_bytes)
   Future<String> signTx({
@@ -142,3 +178,5 @@ abstract class Wallet implements RustOpaqueInterface {
   /// Get utxos of the wallet
   Future<List<TxOut>> utxos();
 }
+
+enum LiquidScanApply { applied, unchanged, stale }

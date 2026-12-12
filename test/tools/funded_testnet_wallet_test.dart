@@ -6,13 +6,12 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok;
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
-import 'package:sync/sync.dart' show WalletKey;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show WalletKey, WalletLifecycleCapability;
 
 import '../../integration_test/funded_testnet_wallet.dart';
 import '../support/inventory_fixture.dart';
 
-class _MockWalletNative extends Mock implements WalletNativeLifecycle {}
+class _MockWalletNative extends Mock implements WalletLifecycleCapability {}
 
 void main() {
   test(

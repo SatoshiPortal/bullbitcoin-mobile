@@ -11,7 +11,7 @@ import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show WalletInventory;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show WalletLifecycleCapability;
 import 'package:transactions/routes.dart';
 import 'package:transactions/transactions.dart';
 
@@ -50,7 +50,7 @@ import 'withdraw/withdraw_router.dart';
 typedef ExchangePurchaseServices = ({
   AmountDisplayPreferencesReader Function() displayPreferences,
   WalletInventory Function() inventory,
-  WalletNativeLifecycle Function() native,
+  WalletLifecycleCapability Function() native,
   Fees Function() fees,
   PayjoinSessions Function() payjoinSessions,
   PayjoinReceiver Function() payjoinReceiver,
