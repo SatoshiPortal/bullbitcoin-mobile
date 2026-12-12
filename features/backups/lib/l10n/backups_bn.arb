@@ -243,5 +243,6 @@
   "backupWarningLoseReasonKeystore": "আপনি লকস্ক্রিন বা ডিভাইস অথেন্টিকেশন পরিবর্তন করলে আপনার ডিভাইস কীস্টোর (keystore) বাতিল করে দেয়",
   "backupWarningLoseReasonLostPhone": "আপনি আপনার ফোন হারালে",
   "backupWarningNoRecovery": "ব্যাকআপ ছাড়া আপনার ওয়ালেট পুনরুদ্ধার করার কোনো উপায় নেই।",
-  "backupWarningTitle": "এখনই আপনার ওয়ালেট ব্যাকআপ করুন"
+  "backupWarningTitle": "এখনই আপনার ওয়ালেট ব্যাকআপ করুন",
+  "backupSettingsAutomaticBackup": "ডেটা ব্যাকআপ"
 }

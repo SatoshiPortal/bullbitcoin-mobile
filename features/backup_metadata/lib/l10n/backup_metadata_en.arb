@@ -128,8 +128,8 @@
   "backUpNow": "Back up now",
   "turnOff": "Turn off",
   "restoreFromBackup": "Restore from backup",
-  "metadataBackup": "Metadata backup",
-  "metadataBackupBar": "Metadata backup",
+  "metadataBackup": "Data backup",
+  "metadataBackupBar": "Data backup",
   "whatIsSaved": "What is saved",
   "labels": "Labels",
   "labelsDescription": "Notes on transactions, addresses and coins, and which coins are frozen",
@@ -145,7 +145,7 @@
   "restoreBackup": "Restore a backup",
   "whereToSave": "Where to save",
   "restoreFromTitle": "Restore from",
-  "driveDescription": "Saved in your Google account.",
+  "driveDescription": "Saved in your Google account. Keeps the 3 latest copies.",
   "folderDescription": "A folder you choose: phone, SD card, USB drive or another app.",
   "folderExplorerNow": "Continue opens the system file explorer so you can pick the folder.",
   "howToDecide": "How to decide?",
@@ -221,7 +221,7 @@
   },
   "retry": "Retry",
   "changeLocation": "Change location",
-  "successTitle": "Metadata backup is on",
+  "successTitle": "Data backup is on",
   "successText": "First copy verified in {place} at {when}.",
   "@successText": {
     "placeholders": {
@@ -297,7 +297,7 @@
   "learnMore": "Learn more",
   "sharedKeyTitle": "Ambiguous account",
   "sharedKeyBody": "Multiple wallets have the same account descriptors. Review the wallets selected for backup.",
-  "turnOffTitle": "Turn off metadata backup?",
+  "turnOffTitle": "Turn off data backup?",
   "turnOffKept": "BULL stops saving changes. Your backup files stay in {place}.",
   "@turnOffKept": {
     "placeholders": {
@@ -392,7 +392,7 @@
   },
   "useBackupNote": "The label in the backup",
   "nothingDeleted": "Nothing is deleted from this phone. Your recovery phrase is not in this file.",
-  "restoredTitle": "Metadata restored",
+  "restoredTitle": "Data restored",
   "restoredPartialTitle": "Restored, with items waiting",
   "differencesKept": "{count, plural, one{1 label kept as on this phone.} other{{count} labels kept as on this phone.}}",
   "@differencesKept": {
@@ -456,6 +456,6 @@
   "restoreEmptyBackup": "This backup has no labels to restore. Restore still brings back the wallet names and derived accounts it holds.",
   "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment.",
   "failureBusy": "Another BULL window is backing up data. Try again in a moment.",
-  "metadataBackupAlertTitle": "Metadata backup needs attention",
+  "metadataBackupAlertTitle": "Data backup needs attention",
   "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup."
 }

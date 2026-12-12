@@ -1,7 +1,7 @@
 {
   "backupSettingsMoneySection": "Money backup",
   "backupSettingsDataSection": "Data backup",
-  "backupSettingsAutomaticBackup": "Metadata backup",
+  "backupSettingsAutomaticBackup": "Data backup",
   "@@locale": "en",
   "walletDetailsUnnamedWalletFallback": "Unnamed Wallet",
   "@walletDetailsUnnamedWalletFallback": {

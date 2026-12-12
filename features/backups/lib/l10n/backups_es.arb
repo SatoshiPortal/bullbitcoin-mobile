@@ -106,5 +106,6 @@
   "backupWarningLoseReasonKeystore": "Tu dispositivo invalida el keystore al cambiar la autenticación del dispositivo o de la pantalla de bloqueo",
   "backupWarningLoseReasonLostPhone": "Pierdes tu teléfono",
   "backupWarningNoRecovery": "No hay forma de recuperar tu billetera sin una copia de seguridad.",
-  "backupWarningTitle": "RESPALDA TU BILLETERA AHORA"
+  "backupWarningTitle": "RESPALDA TU BILLETERA AHORA",
+  "backupSettingsAutomaticBackup": "Copia de seguridad de datos"
 }

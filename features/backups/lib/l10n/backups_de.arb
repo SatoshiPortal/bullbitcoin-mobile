@@ -99,5 +99,6 @@
   "backupWarningLoseReasonKeystore": "Dein Gerät den Keystore ungültig macht, wenn du die Sperrbildschirm- oder Geräteauthentifizierung änderst",
   "backupWarningLoseReasonLostPhone": "Du dein Handy verlierst",
   "backupWarningNoRecovery": "Ohne Sicherung gibt es keine Möglichkeit, deine Wallet wiederherzustellen.",
-  "backupWarningTitle": "SICHERE DEINE WALLET JETZT"
+  "backupWarningTitle": "SICHERE DEINE WALLET JETZT",
+  "backupSettingsAutomaticBackup": "Datensicherung"
 }

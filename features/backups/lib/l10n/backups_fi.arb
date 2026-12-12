@@ -96,5 +96,6 @@
   "backupWarningLoseReasonKeystore": "laitteesi mitätöi keystoren, kun vaihdat lukitusnäytön tai laitteen tunnistautumistavan",
   "backupWarningLoseReasonLostPhone": "kadotat puhelimesi",
   "backupWarningNoRecovery": "Lompakkoasi ei voi palauttaa ilman varmuuskopiota.",
-  "backupWarningTitle": "VARMUUSKOPIOI LOMPAKKOSI NYT"
+  "backupWarningTitle": "VARMUUSKOPIOI LOMPAKKOSI NYT",
+  "backupSettingsAutomaticBackup": "Tietojen varmuuskopiointi"
 }

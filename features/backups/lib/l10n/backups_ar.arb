@@ -242,5 +242,6 @@
   "backupWarningLoseReasonKeystore": "يقوم جهازك بإبطال مخزن المفاتيح (keystore) عند تغيير طريقة قفل الشاشة أو مصادقة الجهاز",
   "backupWarningLoseReasonLostPhone": "فقدان هاتفك",
   "backupWarningNoRecovery": "لا توجد طريقة لاستعادة محفظتك بدون نسخة احتياطية.",
-  "backupWarningTitle": "انسخ محفظتك احتياطيًا الآن"
+  "backupWarningTitle": "انسخ محفظتك احتياطيًا الآن",
+  "backupSettingsAutomaticBackup": "النسخ الاحتياطي للبيانات"
 }
