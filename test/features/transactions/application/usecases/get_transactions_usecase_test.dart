@@ -156,6 +156,59 @@ void main() {
     );
   });
 
+  test('local history skips exchange orders and labels', () async {
+    final walletTx = _walletTransaction(
+      txId: 'local-tx',
+      walletId: 'wallet',
+      isIncoming: true,
+      amountSat: 50000,
+    );
+    when(
+      () => walletTransactionRepository.getWalletTransactions(
+        walletId: any(named: 'walletId'),
+        sync: any(named: 'sync'),
+        environment: any(named: 'environment'),
+      ),
+    ).thenAnswer((_) async => Ok([walletTx]));
+    when(() => payjoinSessions.list(any()))
+        .thenAnswer((_) async => const Ok([]));
+    final history = historyOf(
+      await usecase.execute(includeExchangeOrders: false),
+    );
+    expect(history.exchangeOrders, isA<ExchangeOrdersPending>());
+    expect(history.transactions.single.walletTransaction, walletTx);
+    expect(exchangeOrdersRequests, isEmpty);
+    verifyNever(() => mainnetOrderRepository.getOrders());
+    verifyNever(
+      () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
+    );
+    verify(() => getOrderSwaps.execute(walletId: any(named: 'walletId')))
+        .called(1);
+  });
+
+  test('local regtest history reports exchange is not offered', () async {
+    when(settingsRepository.fetch).thenAnswer(
+      (_) async => const Ok(
+        SettingsEntity(
+          environment: Environment.regtest,
+          bitcoinUnit: BitcoinUnit.sats,
+          currencyCode: 'USD',
+        ),
+      ),
+    );
+    when(() => payjoinSessions.list(any()))
+        .thenAnswer((_) async => const Ok([]));
+    final history = historyOf(
+      await usecase.execute(includeExchangeOrders: false),
+    );
+    expect(history.exchangeOrders, isA<ExchangeOrdersNotOffered>());
+    expect(exchangeOrdersRequests, isEmpty);
+    verifyNever(() => mainnetOrderRepository.getOrders());
+    verifyNever(
+      () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
+    );
+  });
+
   test(
     'regtest history keeps wallet swaps without reading Exchange order swaps',
     () async {
