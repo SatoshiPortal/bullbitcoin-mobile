@@ -497,7 +497,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
             (status: DriveVaultDataRestoreStatus.pending, counts: null),
       ),
     );
-    unawaited(_restoreDriveData(restore, account, verified, completion.vault));
+    unawaited(
+      _restoreDriveData(restore, account, recovery.context, completion.vault),
+    );
   }
 
   Future<void> _restoreDriveData(

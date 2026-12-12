@@ -1,6 +1,7 @@
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import '../entities/vault_context.dart';
 
@@ -23,6 +24,7 @@ final class RestoreDriveVaultDataUsecase {
     required StorageAccount readVaultAccount,
     required Fingerprint recoveredParent,
     required BitcoinNetwork network,
+    required BackupSession? provisioningSession,
   })
   _restore;
 
@@ -35,6 +37,7 @@ final class RestoreDriveVaultDataUsecase {
     readVaultAccount: account,
     recoveredParent: recovered.fingerprint,
     network: recovered.network,
+    provisioningSession: recovered.provisioningSession,
   )) {
     Ok(value: DriveBackupRestored(:final counts)) => (
       status: DriveVaultDataRestoreStatus.restored,

@@ -8,6 +8,7 @@ import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../domain/backup_metadata_failure.dart';
@@ -835,8 +836,9 @@ final class BackupMetadataRepositoryImpl
     required String account,
     required Fingerprint recoveredParent,
     required BitcoinNetwork network,
+    required BackupSession provisioningSession,
   }) async {
-    final opened = await _secrets.session();
+    final opened = await _secrets.session(expected: provisioningSession);
     if (opened case Err(:final failure)) return Err(failure);
     final live = (opened as Ok<BackupSessionRef, BackupMetadataFailure>).value;
     const destination = BackupDestination.googleDrive;

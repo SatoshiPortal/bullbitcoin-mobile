@@ -810,12 +810,18 @@ final class BackupSession {
   final String view;
   final SecretsInventory _inventory;
   final int _generation;
+  final SessionToken _token;
 
-  BackupSession._(this.view, this._inventory, this._generation);
+  BackupSession._(this.view, this._inventory, this._generation, this._token);
 
   /// False as soon as the session ended, including when the view was reopened.
   bool get isCurrent =>
-      _inventory._unlocked && _inventory._session == _generation;
+      _inventory._authority.isCurrent(_token) &&
+      _inventory._session == _generation;
+
+  /// The exact issuing inventory must still own this live session.
+  bool isCurrentFor(SecretsInventory inventory) =>
+      identical(inventory, _inventory) && isCurrent;
 }
 
 /// Authenticated metadata bytes and the seed that authenticated them.
@@ -848,9 +854,15 @@ extension MetadataBackupRestore on SecretsInventory {
   /// and every effect re-checks [BackupSession.isCurrent] immediately before
   /// it starts.
   @useResult
-  Future<Result<BackupSession, SecretFailure>> backupSession() => _inSession(
-    (generation, view) async => Ok(BackupSession._(view, this, generation)),
-  );
+  Future<Result<BackupSession, SecretFailure>> backupSession() async {
+    final token = _authority.current;
+    if (token == null) return const Err(inventoryLockedFailure);
+    return _inSession(
+      (generation, view) async =>
+          Ok(BackupSession._(view, this, generation, token)),
+      expect: token,
+    );
+  }
 
   /// Encrypts once for a seed held by this exact live view, under the
   /// [reservation] the caller serialized in [plaintext].
@@ -1079,9 +1091,7 @@ extension MetadataBackupRestore on SecretsInventory {
     bool isWrite = false,
     bool Function()? admission,
   }) async {
-    if (!identical(session._inventory, this) ||
-        !session.isCurrent ||
-        !(admission?.call() ?? true)) {
+    if (!session.isCurrentFor(this) || !(admission?.call() ?? true)) {
       return const Err(inventorySessionChangedFailure);
     }
     // A write whose transaction committed before the lock reports what
@@ -1090,7 +1100,8 @@ extension MetadataBackupRestore on SecretsInventory {
     return _inSession(
       (_, _) => run(session.view),
       preserveCommittedCommand: isWrite,
-      admission: admission,
+      expect: session._token,
+      admission: () => session.isCurrent && (admission?.call() ?? true),
     );
   }
 }

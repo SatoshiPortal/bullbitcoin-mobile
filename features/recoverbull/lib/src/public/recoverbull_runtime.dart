@@ -1,4 +1,5 @@
-import 'package:backup_metadata/backup_metadata.dart' show BackupMetadata;
+import 'package:backup_metadata/backup_metadata.dart'
+    show BackupMetadata, BackupMetadataScopeChangedFailure;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_tor/tor.dart';
 
@@ -193,7 +194,22 @@ final class RecoverBullRuntime {
           : BackUpDriveVaultDataUsecase.using(drive.connect, dataBackup),
       dataBackup == null
           ? null
-          : RestoreDriveVaultDataUsecase(dataBackup.restoreFromDrive),
+          : RestoreDriveVaultDataUsecase(({
+              required readVaultAccount,
+              required recoveredParent,
+              required network,
+              required provisioningSession,
+            }) async {
+              if (provisioningSession == null) {
+                return const Err(BackupMetadataScopeChangedFailure());
+              }
+              return dataBackup.restoreFromDrive(
+                readVaultAccount: readVaultAccount,
+                recoveredParent: recoveredParent,
+                network: network,
+                provisioningSession: provisioningSession,
+              );
+            }),
     );
   }
 
