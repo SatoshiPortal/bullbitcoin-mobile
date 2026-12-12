@@ -320,5 +320,18 @@
   "recoverbullDriveBackupRetryDetail": "Первая копия еще не сохранена. BULL повторит попытку в следующий раз, когда откроется приложение или изменятся ваши данные. Ваше хранилище в безопасности.",
   "recoverbullDriveBackupNotOn": "Резервное копирование данных для этого аккаунта не включено",
   "recoverbullDriveBackupUnknown": "Статус резервного копирования данных неизвестен",
-  "recoverbullDriveBackupTurnOn": "Включи"
+  "recoverbullDriveBackupTurnOn": "Включи",
+  "recoverbullDriveRestoreSwitch": "Также восстановите мои данные",
+  "recoverbullDriveRestoreSwitchDetail": "Последняя резервная копия данных в этом Google Drive.",
+  "recoverbullDriveRestorePending": "Восстановление данных из Google Drive…",
+  "recoverbullDriveRestoreDone": "Данные восстановлены",
+  "recoverbullDriveRestoreAbsent": "Резервная копия данных не найдена",
+  "recoverbullDriveRestoreAbsentDetail": "В этом Google Drive не было резервной копии данных. Ваш кошелек и средства полностью восстановлены.",
+  "recoverbullDriveRestorePartial": "Некоторые данные пока не удалось восстановить.",
+  "recoverbullDriveRestorePartialDetail": "Выполните восстановление из резервной копии данных после завершения синхронизации ваших учетных записей.",
+  "recoverbullDriveRestoreFailed": "Данные не восстановлены",
+  "recoverbullDriveRestoreAction": "Восстановление из резервной копии данных",
+  "recoverbullDriveRestoreSkipped": "Откройте резервную копию данных и выберите «Восстановить», чтобы найти соответствующую копию.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} этикетка} other{{labels} этикетки}} и {walletNames, plural, one{{walletNames} имя кошелька} other{{walletNames} имени кошелька}} из последней копии в Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "Ваш кошелёк восстановлен из зашифрованного хранилища."
 }

@@ -637,5 +637,18 @@
   "recoverbullDriveBackupRetryDetail": "Pehli copy abhi save nahi hui hai. BULL agli baar app khulne par ya aapka data badalne par phir koshish karega. Aapka vault surakshit hai.",
   "recoverbullDriveBackupNotOn": "Is account ke liye data backup on nahi hai",
   "recoverbullDriveBackupUnknown": "Data backup ka status pata nahi hai",
-  "recoverbullDriveBackupTurnOn": "On karein"
+  "recoverbullDriveBackupTurnOn": "On karein",
+  "recoverbullDriveRestoreSwitch": "Mera data bhi restore karein",
+  "recoverbullDriveRestoreSwitchDetail": "Is Google Drive ka sabse naya data backup",
+  "recoverbullDriveRestorePending": "Google Drive se data restore ho raha hai…",
+  "recoverbullDriveRestoreDone": "Data restore ho gaya",
+  "recoverbullDriveRestoreAbsent": "Koi data backup nahi mila",
+  "recoverbullDriveRestoreAbsentDetail": "Is Google Drive mein koi data backup nahi tha. Aapka wallet aur funds poori tarah restore ho gaye hain.",
+  "recoverbullDriveRestorePartial": "Kuch data abhi restore nahi ho paya",
+  "recoverbullDriveRestorePartialDetail": "Accounts sync hone ke baad Data backup se phir restore karein.",
+  "recoverbullDriveRestoreFailed": "Data restore nahi hua",
+  "recoverbullDriveRestoreAction": "Data backup se restore karein",
+  "recoverbullDriveRestoreSkipped": "Matching copy dhoondhne ke liye Data backup kholein aur Restore chunein.",
+  "recoverbullDriveRestoreCounts": "Google Drive ki sabse nayi copy se {labels, plural, one{{labels} label} other{{labels} labels}} aur {walletNames, plural, one{{walletNames} wallet ka naam} other{{walletNames} wallets ke naam}}.",
+  "recoverbullDriveRestoreWalletDetail": "Aapka wallet aapke encrypted vault se restore ho gaya hai."
 }

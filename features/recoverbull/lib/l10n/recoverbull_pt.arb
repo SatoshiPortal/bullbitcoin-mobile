@@ -320,5 +320,18 @@
   "recoverbullDriveBackupRetryDetail": "A primeira cópia ainda não foi salva. BULL tenta novamente na próxima vez que o aplicativo for aberto ou seus dados forem alterados. Seu cofre está seguro.",
   "recoverbullDriveBackupNotOn": "O backup de dados não está ativado para esta conta",
   "recoverbullDriveBackupUnknown": "Status do backup de dados desconhecido",
-  "recoverbullDriveBackupTurnOn": "Ligar"
+  "recoverbullDriveBackupTurnOn": "Ligar",
+  "recoverbullDriveRestoreSwitch": "Também restaure meus dados",
+  "recoverbullDriveRestoreSwitchDetail": "Último backup de dados neste Google Drive",
+  "recoverbullDriveRestorePending": "Restaurando dados do Google Drive…",
+  "recoverbullDriveRestoreDone": "Dados restaurados",
+  "recoverbullDriveRestoreAbsent": "Nenhum backup de dados encontrado",
+  "recoverbullDriveRestoreAbsentDetail": "Não houve backup de dados neste Google Drive. Sua carteira e fundos foram totalmente restaurados.",
+  "recoverbullDriveRestorePartial": "Alguns dados ainda não puderam ser restaurados",
+  "recoverbullDriveRestorePartialDetail": "Restaure novamente a partir do backup de dados assim que a sincronização de suas contas for concluída.",
+  "recoverbullDriveRestoreFailed": "Dados não restaurados",
+  "recoverbullDriveRestoreAction": "Restaurar do backup de dados",
+  "recoverbullDriveRestoreSkipped": "Abra o backup de dados e escolha Restaurar para procurar uma cópia correspondente.",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia no Google Drive.",
+  "recoverbullDriveRestoreWalletDetail": "A tua carteira foi restaurada a partir do teu cofre encriptado."
 }

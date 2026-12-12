@@ -228,6 +228,28 @@ class _PasswordInputViewState extends State<PasswordInputView>
                           child: Column(
                             crossAxisAlignment: .stretch,
                             children: [
+                              if (flow == RecoverBullFlow.recoverVault &&
+                                  context
+                                      .read<VaultFlowCubit>()
+                                      .offersDriveRestore)
+                                BullListRow(
+                                  title:
+                                      context.loc.recoverbullDriveRestoreSwitch,
+                                  subtitle: context
+                                      .loc
+                                      .recoverbullDriveRestoreSwitchDetail,
+                                  trailing: BullSwitch(
+                                    value: state.restoreDriveData,
+                                    semanticLabel: context
+                                        .loc
+                                        .recoverbullDriveRestoreSwitch,
+                                    onChanged: state.busy
+                                        ? null
+                                        : context
+                                              .read<VaultFlowCubit>()
+                                              .setRestoreDriveData,
+                                  ),
+                                ),
                               SizedBox(
                                 height: 50,
                                 child: Center(

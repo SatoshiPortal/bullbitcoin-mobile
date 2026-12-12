@@ -638,5 +638,18 @@
   "recoverbullDriveBackupRetryDetail": "สำเนาแรกยังไม่ได้บันทึก BULL ลองอีกครั้งในครั้งถัดไปที่เปิดแอปหรือข้อมูลของคุณเปลี่ยนแปลง ห้องนิรภัยของคุณปลอดภัย",
   "recoverbullDriveBackupNotOn": "ไม่ได้เปิดการสำรองข้อมูลสำหรับบัญชีนี้",
   "recoverbullDriveBackupUnknown": "ไม่ทราบสถานะการสำรองข้อมูล",
-  "recoverbullDriveBackupTurnOn": "เปิดเครื่อง"
+  "recoverbullDriveBackupTurnOn": "เปิดเครื่อง",
+  "recoverbullDriveRestoreSwitch": "กู้คืนข้อมูลของฉันด้วย",
+  "recoverbullDriveRestoreSwitchDetail": "การสำรองข้อมูลล่าสุดใน Google Drive นี้",
+  "recoverbullDriveRestorePending": "กำลังกู้คืนข้อมูลจาก Google Drive...",
+  "recoverbullDriveRestoreDone": "กู้คืนข้อมูลแล้ว",
+  "recoverbullDriveRestoreAbsent": "ไม่พบข้อมูลสำรอง",
+  "recoverbullDriveRestoreAbsentDetail": "ไม่มีการสำรองข้อมูลใน Google Drive นี้ กระเป๋าเงินและเงินของคุณได้รับการกู้คืนเต็มแล้ว",
+  "recoverbullDriveRestorePartial": "ข้อมูลบางส่วนไม่สามารถกู้คืนได้",
+  "recoverbullDriveRestorePartialDetail": "กู้คืนอีกครั้งจากการสำรองข้อมูลเมื่อบัญชีของคุณซิงค์เสร็จแล้ว",
+  "recoverbullDriveRestoreFailed": "ข้อมูลไม่ถูกกู้คืน",
+  "recoverbullDriveRestoreAction": "กู้คืนจากการสำรองข้อมูล",
+  "recoverbullDriveRestoreSkipped": "เปิดการสำรองข้อมูลและเลือกคืนค่าเพื่อค้นหาสำเนาที่ตรงกัน",
+  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน Google Drive",
+  "recoverbullDriveRestoreWalletDetail": "กู้คืนกระเป๋าเงินจากห้องนิรภัยที่เข้ารหัสแล้ว"
 }
