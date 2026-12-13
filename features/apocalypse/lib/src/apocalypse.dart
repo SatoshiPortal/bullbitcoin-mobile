@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bull_logger/bull_logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,11 +48,13 @@ abstract interface class Apocalypse {
     String url = apocalypseCanaryUrl,
     Duration timeout = const Duration(seconds: 10),
     SharedPreferencesAsync? preferences,
+    @visibleForTesting Future<void> Function(Duration)? delay,
   }) => _Apocalypse(
     applies,
     url,
     timeout,
     preferences ?? SharedPreferencesAsync(),
+    delay ?? Future.delayed,
   );
 
   ValueListenable<ApocalypseState> get state;
@@ -73,6 +76,7 @@ final class _Apocalypse implements Apocalypse {
   final String _url;
   final Duration _timeout;
   final SharedPreferencesAsync _preferences;
+  final Future<void> Function(Duration) _delay;
   final ValueNotifier<ApocalypseState> _state = ValueNotifier(
     const ApocalypseState.initial(),
   );
@@ -81,8 +85,15 @@ final class _Apocalypse implements Apocalypse {
 
   Future<ApocalypseServerStatus>? _inFlight;
   Future<void> _storageChain = Future<void>.value();
+  int _openEpoch = 0;
 
-  _Apocalypse(this._applies, this._url, this._timeout, this._preferences) {
+  _Apocalypse(
+    this._applies,
+    this._url,
+    this._timeout,
+    this._preferences,
+    this._delay,
+  ) {
     _state.addListener(() => _sendingOff.value = _state.value.active);
   }
 
@@ -99,9 +110,25 @@ final class _Apocalypse implements Apocalypse {
   void dismissWarning() => _warningDismissed.value = true;
 
   @override
-  Future<ApocalypseState> opened() {
+  Future<ApocalypseState> opened() async {
     _warningDismissed.value = false;
-    return refresh();
+    final epoch = ++_openEpoch;
+    if (await _read() != ApocalypseServerStatus.online && epoch == _openEpoch) {
+      unawaited(_retryOpened(epoch));
+    }
+    return _state.value;
+  }
+
+  Future<void> _retryOpened(int epoch) async {
+    var attempt = 2;
+    for (final seconds in const [15, 30, 60]) {
+      await _delay(Duration(seconds: seconds));
+      if (epoch != _openEpoch) return;
+      final status = await _read(attempt: attempt++);
+      if (status == ApocalypseServerStatus.online || epoch != _openEpoch) {
+        return;
+      }
+    }
   }
 
   @override
@@ -119,7 +146,13 @@ final class _Apocalypse implements Apocalypse {
   @override
   Future<ApocalypseServerStatus> checkServerStatus() => _read();
 
-  Future<ApocalypseServerStatus> _read() async {
+  Future<ApocalypseServerStatus> _read({int attempt = 1}) async {
+    final status = await _readStatus();
+    log.fine('Apocalypse read ${status.name} (attempt $attempt)');
+    return status;
+  }
+
+  Future<ApocalypseServerStatus> _readStatus() async {
     if (!await _applies()) {
       final s = _state.value;
       _state.value = ApocalypseState(

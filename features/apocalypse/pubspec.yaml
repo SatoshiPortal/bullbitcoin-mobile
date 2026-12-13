@@ -9,6 +9,7 @@ environment:
   flutter: "3.50.2"
 
 dependencies:
+  bull_logger:
   bull_ui:
   dio: ^5.9.0
   flutter:
