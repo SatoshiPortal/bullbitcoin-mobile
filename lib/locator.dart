@@ -601,6 +601,7 @@ class AppLocator {
           ? locator<BackupMetadataFeature>().summary.value.enabled
           : null,
       openDataBackup: BackupsNavigation.openDataBackup,
+      statefulSigning: () => locator<PostApocalypseStatefulSigning>(),
     );
     final activeEnvironment = locator<ActiveEnvironmentReader>();
     Future<void> claimOnActivate() async {

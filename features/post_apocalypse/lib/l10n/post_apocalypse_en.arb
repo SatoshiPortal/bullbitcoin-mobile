@@ -44,5 +44,11 @@
   "dataBackupSheetTitle": "Lower fees with Data backup",
   "dataBackupSheetBody": "Turn on Data backup and post-quantum payments from this wallet cost about 5 times less. Without it they still work, at the normal post-quantum fee.",
   "dataBackupSheetConfirm": "Turn on Data backup",
-  "dataBackupSheetDismiss": "Not now"
+  "dataBackupSheetDismiss": "Not now",
+  "feeChangedNotice": "The network fee changed. Check it and send again.",
+  "useThisPhoneTitle": "Use this phone for lower fees",
+  "useThisPhoneConfirmTitle": "Use this phone for lower fees?",
+  "useThisPhoneConfirmBody": "Only one phone at a time can make lower-fee post-quantum payments from this wallet. If another phone uses it, that phone goes back to the normal post-quantum fee.",
+  "useThisPhoneConfirmButton": "Use this phone",
+  "cancelButton": "Cancel"
 }

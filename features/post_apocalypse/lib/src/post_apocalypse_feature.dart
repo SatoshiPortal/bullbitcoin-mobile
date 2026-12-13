@@ -13,6 +13,7 @@ import 'post_apocalypse.dart';
 import 'post_apocalypse_backup_source.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_scaffold.dart';
+import 'post_apocalypse_stateful_signing.dart';
 import 'receive_view.dart';
 import 'send_view.dart';
 import 'wallet_view.dart';
@@ -50,6 +51,8 @@ List<GoRoute> postApocalypseRoutes({
   required String homePath,
   bool? Function()? dataBackupEnabled,
   Future<void> Function(BuildContext context)? openDataBackup,
+  PostApocalypseBackupSource? backupSource,
+  ActiveEnvironmentReader? activeEnvironment,
 }) {
   Widget localize(BuildContext context, Widget child) => Localizations.override(
     context: context,
@@ -109,7 +112,12 @@ List<GoRoute> postApocalypseRoutes({
         context,
         PostApocalypseScaffold(
           title: context.paLoc.walletSettingsTitle,
-          body: PostApocalypseSettingsBody(apocalypse: apocalypse),
+          body: PostApocalypseSettingsBody(
+            apocalypse: apocalypse,
+            facade: facade,
+            backupSource: backupSource,
+            activeEnvironment: activeEnvironment,
+          ),
         ),
       ),
     ),
@@ -125,6 +133,7 @@ GoRoute postApocalypseSendRoute({
   required ActiveEnvironmentReader activeEnvironment,
   required String homePath,
   Fees? fees,
+  PostApocalypseStatefulSigning Function()? statefulSigning,
 }) => GoRoute(
   name: PostApocalypseNavigation.sendName,
   path: PostApocalypseNavigation.sendPath,
@@ -139,6 +148,7 @@ GoRoute postApocalypseSendRoute({
       activeEnvironment: activeEnvironment,
       homePath: homePath,
       fees: fees,
+      statefulSigning: statefulSigning,
     ),
   ),
 );
@@ -162,6 +172,7 @@ final class PostApocalypseFeature {
     Fees? fees,
     bool? Function()? dataBackupEnabled,
     Future<void> Function(BuildContext context)? openDataBackup,
+    PostApocalypseStatefulSigning Function()? statefulSigning,
   }) {
     final wallets = HashcoverWalletRepository(secrets: secrets);
     final prefs = PostApocalypsePreferencesRepository();
@@ -184,6 +195,8 @@ final class PostApocalypseFeature {
           homePath: homePath,
           dataBackupEnabled: dataBackupEnabled,
           openDataBackup: openDataBackup,
+          backupSource: backup,
+          activeEnvironment: activeEnvironment,
         ),
         postApocalypseSendRoute(
           facade: cap,
@@ -193,6 +206,7 @@ final class PostApocalypseFeature {
           activeEnvironment: activeEnvironment,
           homePath: homePath,
           fees: fees,
+          statefulSigning: statefulSigning,
         ),
       ]),
     );

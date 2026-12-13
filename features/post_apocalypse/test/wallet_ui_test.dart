@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:apocalypse/apocalypse.dart';
+import 'package:backup_metadata/backup_metadata.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
@@ -11,14 +12,25 @@ import 'package:go_router/go_router.dart';
 import 'package:hashcover/hashcover.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
+import 'package:post_apocalypse/src/data/post_apocalypse_storage.dart';
 import 'package:post_apocalypse/src/post_apocalypse_feature.dart';
 import 'package:post_apocalypse/src/post_apocalypse_l10n.dart';
 import 'package:post_apocalypse/src/send_view.dart';
 import 'package:post_apocalypse/src/wallet_view.dart';
-import 'package:preferences/preferences.dart';
+import 'package:preferences/preferences.dart' hide Language;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+const _k1 =
+    '0123456789abcdef0123456789abcdef0123456789abcdef'
+    '0123456789abcdef0123456789abcdef0123456789abcdef';
+const _k2 =
+    'fedcba9876543210fedcba9876543210fedcba9876543210'
+    'fedcba9876543210fedcba9876543210fedcba9876543210';
+const _otherHolder = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
 class _FakeWallet extends Fake implements HashcoverWallet {
   HashcoverBalance currentBalance = HashcoverBalance(
@@ -28,6 +40,13 @@ class _FakeWallet extends Fake implements HashcoverWallet {
   List<HashcoverTx> txs = const [];
   String address = 'bcrt1qpostapocalypse00000000000000000000';
   int nextAddressCalls = 0;
+
+  @override
+  Future<String> shrincsPublicKeyHex() async => _k1;
+  @override
+  Future<CounterState> counterState() async => const CounterState.unknown();
+  @override
+  Future<BigInt> statefulCapacity() async => BigInt.from(256);
 
   @override
   Future<HashcoverBalance> balance() async => currentBalance;
@@ -104,7 +123,11 @@ class _FakeApocalypse extends Fake implements Apocalypse {
   }
 }
 
-class _FakeEnv extends Fake implements ActiveEnvironmentReader {}
+class _FakeEnv extends Fake implements ActiveEnvironmentReader {
+  @override
+  Future<Result<Environment, PreferencesFailure>>
+  readActiveEnvironment() async => const Ok(Environment.regtest);
+}
 
 Widget _wrapApp({GoRouter? router, Widget? home}) {
   final theme = ThemeData(
@@ -137,6 +160,8 @@ GoRouter _buildRouter(
   _FakeApocalypse apocalypse, {
   WidgetBuilder? homeBuilder,
   List<GoRoute> extraRoutes = const [],
+  PostApocalypseBackupSource? backupSource,
+  ActiveEnvironmentReader? activeEnvironment,
 }) => GoRouter(
   initialLocation: '/home',
   routes: [
@@ -156,6 +181,8 @@ GoRouter _buildRouter(
       apocalypse: apocalypse,
       refreshActivated: () async {},
       homePath: '/home',
+      backupSource: backupSource,
+      activeEnvironment: activeEnvironment,
     ),
     ...extraRoutes,
   ],
@@ -410,5 +437,101 @@ void main() {
 
     expect(find.byType(SendView), findsOneWidget);
     expect(find.text('Review'), findsOneWidget);
+  });
+
+  testWidgets('takeover row visibility and confirmation sheet takeOver flow', (
+    t,
+  ) async {
+    final prev = SharedPreferencesAsyncPlatform.instance;
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final root = Directory.systemTemp.createTempSync('pa_ui_takeover_');
+    FakeSecureStoragePlatform().install();
+    final secrets = Secrets(
+      authority: unlockedSessionAuthority(),
+      scratchDirectory: () async => root.path,
+    );
+    final wallet = _FakeWallet();
+    final prefs = PostApocalypsePreferencesRepository();
+    final wallets = HashcoverWalletRepository(
+      secrets: secrets,
+      supportDir: () async => root,
+      opener: (_, _, _, _) async => Ok(wallet),
+    );
+    final source = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
+    final myId = await source.phoneId();
+    final facade = _FakePostApocalypse(wallet)..activated.value = true;
+    final apocalypse = _FakeApocalypse();
+    final router = _buildRouter(
+      facade,
+      apocalypse,
+      backupSource: source,
+      activeEnvironment: _FakeEnv(),
+    );
+    addTearDown(() {
+      for (final d in [
+        facade.dispose,
+        apocalypse.dispose,
+        router.dispose,
+        wallets.dispose,
+        source.dispose,
+      ]) {
+        d();
+      }
+      SharedPreferencesAsyncPlatform.instance = prev;
+      root.deleteSync(recursive: true);
+    });
+
+    await t.pumpWidget(_wrapApp(router: router));
+    await t.tap(find.text('Wallet'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Wallet settings'));
+    await t.pumpAndSettle();
+    final row = find.text('Use this phone for lower fees');
+    expect(row, findsNothing);
+
+    Future<void> setStored(String key, String holder) async {
+      await prefs.saveBackupState(
+        BitcoinNetwork.regtest,
+        BackupHashcoverState(key: key, nextCounter: 4, holder: holder),
+      );
+      source.notifyChanged();
+      await t.pumpAndSettle();
+    }
+
+    await setStored(_k1, myId);
+    expect(row, findsNothing);
+
+    await setStored(_k2, _otherHolder);
+    expect(row, findsNothing);
+
+    await setStored(_k1, _otherHolder);
+    expect(row, findsOneWidget);
+
+    await t.tap(row);
+    await t.pumpAndSettle();
+    for (final s in [
+      'Use this phone for lower fees?',
+      'Only one phone at a time can make lower-fee post-quantum payments from this wallet. If another phone uses it, that phone goes back to the normal post-quantum fee.',
+      'Use this phone',
+      'Cancel',
+    ]) {
+      expect(find.text(s), findsOneWidget);
+    }
+
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect((await source.stored(BitcoinNetwork.regtest))?.holder, _otherHolder);
+    expect(row, findsOneWidget);
+
+    await t.tap(row);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Use this phone'));
+    await t.pumpAndSettle();
+    expect(
+      await source.stored(BitcoinNetwork.regtest),
+      BackupHashcoverState(key: _k1, nextCounter: 4, holder: myId),
+    );
+    expect(row, findsNothing);
   });
 }

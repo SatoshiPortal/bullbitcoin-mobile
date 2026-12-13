@@ -11,8 +11,10 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 
+import '../generated/l10n/post_apocalypse_localizations.dart';
 import 'post_apocalypse.dart';
 import 'post_apocalypse_l10n.dart';
+import 'post_apocalypse_stateful_signing.dart';
 
 /// Send screen for the Post-Apocalypse wallet.
 class SendView extends StatefulWidget {
@@ -25,6 +27,7 @@ class SendView extends StatefulWidget {
     required this.activeEnvironment,
     required this.homePath,
     this.fees,
+    this.statefulSigning,
   });
 
   final PostApocalypse facade;
@@ -34,6 +37,7 @@ class SendView extends StatefulWidget {
   final ActiveEnvironmentReader activeEnvironment;
   final String homePath;
   final Fees? fees;
+  final PostApocalypseStatefulSigning Function()? statefulSigning;
 
   @override
   State<SendView> createState() => _SendViewState();
@@ -43,14 +47,20 @@ final class _PreparedPayment {
   const _PreparedPayment({
     required this.wallet,
     required this.prepared,
+    this.reservation,
     required this.address,
+    required this.amountSat,
     required this.feeRate,
+    required this.apocalypseActive,
   });
 
   final HashcoverWallet wallet;
   final PreparedSend prepared;
+  final CounterReservation? reservation;
   final String address;
+  final BigInt? amountSat;
   final BigInt feeRate;
+  final bool apocalypseActive;
 }
 
 class _SendViewState extends State<SendView> {
@@ -128,6 +138,70 @@ class _SendViewState extends State<SendView> {
     });
   }
 
+  Future<_PreparedPayment?> _preparePayment({
+    required HashcoverWallet wallet,
+    required String address,
+    required BigInt? amountSat,
+    required BigInt feeRate,
+    required bool apocalypseActive,
+    required PostApocalypseLocalizations l10n,
+  }) async {
+    try {
+      final PreparedSend prepared;
+      CounterReservation? reservation;
+      final signing = apocalypseActive ? widget.statefulSigning?.call() : null;
+      if (signing == null) {
+        prepared = await wallet.prepareSend(
+          address: address,
+          amountSat: amountSat,
+          feeRateSatPerVb: feeRate,
+          path: apocalypseActive ? SpendPath.stateless : SpendPath.ecc,
+        );
+      } else {
+        final env = await widget.activeEnvironment.readActiveEnvironment();
+        if (!mounted) return null;
+        if (env case Err()) {
+          _fail(l10n.sendFailedError);
+          return null;
+        }
+        final net =
+            (env as Ok<Environment, PreferencesFailure>).value.bitcoinNetwork;
+        switch (await signing.prepare(
+          network: net,
+          wallet: wallet,
+          address: address,
+          amountSat: amountSat,
+          feeRateSatPerVb: feeRate,
+        )) {
+          case Ok(:final value):
+            prepared = value.prepared;
+            reservation = value.reservation;
+          case Err(:final failure):
+            _fail(
+              failure.cause is HashcoverError_InsufficientFunds
+                  ? l10n.insufficientFundsError
+                  : l10n.sendFailedError,
+            );
+            return null;
+        }
+      }
+      return _PreparedPayment(
+        wallet: wallet,
+        prepared: prepared,
+        reservation: reservation,
+        address: address,
+        amountSat: amountSat,
+        feeRate: feeRate,
+        apocalypseActive: apocalypseActive,
+      );
+    } on HashcoverError_InsufficientFunds {
+      _fail(l10n.insufficientFundsError);
+    } on Exception {
+      _fail(l10n.sendFailedError);
+    }
+    return null;
+  }
+
   Future<void> _onReview() async {
     final address = _address.trim();
     final feeRate = _parsedFeeRate;
@@ -142,38 +216,29 @@ class _SendViewState extends State<SendView> {
     });
 
     await widget.apocalypse.refresh();
-    final path = widget.apocalypse.state.value.active
-        ? SpendPath.stateless
-        : SpendPath.ecc;
+    if (!mounted) return;
+    final active = widget.apocalypse.state.value.active;
 
     final wallet = switch (await widget.facade.syncedWallet()) {
       Ok(:final value) => value,
       Err() => null,
     };
+    if (!mounted) return;
     if (wallet == null) return _fail(l10n.sendFailedError);
 
-    try {
-      final prepared = await wallet.prepareSend(
-        address: address,
-        amountSat: amountSat,
-        feeRateSatPerVb: feeRate,
-        path: path,
-      );
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _prepared = _PreparedPayment(
-          wallet: wallet,
-          prepared: prepared,
-          address: address,
-          feeRate: feeRate,
-        );
-      });
-    } on HashcoverError_InsufficientFunds {
-      _fail(l10n.insufficientFundsError);
-    } on Exception {
-      _fail(l10n.sendFailedError);
-    }
+    final prepared = await _preparePayment(
+      wallet: wallet,
+      address: address,
+      amountSat: amountSat,
+      feeRate: feeRate,
+      apocalypseActive: active,
+      l10n: l10n,
+    );
+    if (!mounted || prepared == null) return;
+    setState(() {
+      _busy = false;
+      _prepared = prepared;
+    });
   }
 
   Future<void> _onSend() async {
@@ -185,13 +250,36 @@ class _SendViewState extends State<SendView> {
       _errorMessage = null;
     });
 
+    await widget.apocalypse.refresh();
+    if (!mounted) return;
+    final active = widget.apocalypse.state.value.active;
+    if (active != draft.apocalypseActive) {
+      final refreshed = await _preparePayment(
+        wallet: draft.wallet,
+        address: draft.address,
+        amountSat: draft.amountSat,
+        feeRate: draft.feeRate,
+        apocalypseActive: active,
+        l10n: l10n,
+      );
+      if (!mounted || refreshed == null) return;
+      setState(() {
+        _busy = false;
+        _prepared = refreshed;
+        _errorMessage = l10n.feeChangedNotice;
+      });
+      return;
+    }
+
     final fp = await widget.facade.activatedFingerprint();
+    if (!mounted) return;
     if (fp == null) return _fail(l10n.sendFailedError);
 
     final secret = switch (await widget.secrets.fetch(fp)) {
       Ok(:final value) => value,
       Err() => null,
     };
+    if (!mounted) return;
     if (secret == null) return _fail(l10n.sendFailedError);
 
     final String? url;
@@ -200,12 +288,13 @@ class _SendViewState extends State<SendView> {
     } on Exception {
       return _fail(l10n.sendFailedError);
     }
+    if (!mounted) return;
     if (url == null || url.trim().isEmpty) return _fail(l10n.sendFailedError);
 
     final res = await secret.hashcover.signAndBroadcast(
       wallet: draft.wallet,
       prepared: draft.prepared,
-      reservation: null,
+      reservation: draft.reservation,
       electrumUrl: url.trim(),
     );
     if (!mounted) return;

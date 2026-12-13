@@ -1,6 +1,11 @@
 import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:preferences/preferences.dart';
+
+import 'post_apocalypse.dart';
+import 'post_apocalypse_backup_source.dart';
+import 'takeover_fees_sheet.dart';
 
 /// Shared page frame with top bar, semantic heading, and optional footer bar.
 class PostApocalypseScaffold extends StatelessWidget {
@@ -54,8 +59,18 @@ class PostApocalypseScaffold extends StatelessWidget {
 
 /// Wraps [apocalypseLocalizationsDelegate] around [ApocalypseModeSwitch].
 class PostApocalypseSettingsBody extends StatelessWidget {
-  const PostApocalypseSettingsBody({super.key, required this.apocalypse});
+  const PostApocalypseSettingsBody({
+    super.key,
+    required this.apocalypse,
+    this.facade,
+    this.backupSource,
+    this.activeEnvironment,
+  });
+
   final Apocalypse apocalypse;
+  final PostApocalypse? facade;
+  final PostApocalypseBackupSource? backupSource;
+  final ActiveEnvironmentReader? activeEnvironment;
 
   @override
   Widget build(BuildContext context) => Localizations.override(
@@ -63,7 +78,23 @@ class PostApocalypseSettingsBody extends StatelessWidget {
     delegates: const [apocalypseLocalizationsDelegate],
     child: SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: ApocalypseModeSwitch(apocalypse: apocalypse),
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          ApocalypseModeSwitch(apocalypse: apocalypse),
+          if ((facade, backupSource, activeEnvironment) case (
+            final pa?,
+            final source?,
+            final env?,
+          ))
+            LowerFeesTakeoverRow(
+              facade: pa,
+              source: source,
+              activeEnvironment: env,
+            ),
+        ],
+      ),
     ),
   );
 }

@@ -289,6 +289,27 @@ void main() {
     expect(wallet.paths, [SpendPath.stateful, SpendPath.stateless]);
   });
 
+  test(
+    'confirm Err falls back to stateless even when second read would pass',
+    () async {
+      wallet.state = CounterState.next(BigInt.from(5));
+      final spend = await okPrepare(
+        read: (n) => Ok(hc(n == 1 ? 5 : 6)),
+        confirm: (_) => const Err(BackupMetadataUnexpectedFailure()),
+      );
+      expectStateless(spend);
+      expect(wallet.paths, [SpendPath.stateful, SpendPath.stateless]);
+      expect(calls, [
+        'read',
+        'resume',
+        'prepare:stateful',
+        'reserve',
+        'confirm',
+        'prepare:stateless',
+      ]);
+    },
+  );
+
   test('second read with another holder, lower counter, wrong key, null, or Err goes stateless', () async {
     for (final second in [
       Ok<BackupHashcoverState?, BackupMetadataFailure>(hc(10, holder: _other)),
