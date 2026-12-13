@@ -1,7 +1,7 @@
 name: Documentation Site
 
-# Check the exact checkout, including changes to tracked link targets that
-# leave Markdown unchanged. Publish only a build of the current develop head.
+# Check PR revisions, including changes to tracked link targets. Production
+# builds the current develop head after acquiring the workflow concurrency slot.
 on:
   push:
     branches:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 # Finish the active production run and keep only the most recently queued run.
-# Stale runs are checked again before deployment. Cancel superseded PR builds.
+# The workflow-level lock covers both build and deploy. Cancel superseded PRs.
 concurrency:
   group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/develop' && 'docs-site-pages' || format('docs-site-pages-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -29,14 +29,19 @@ jobs:
     outputs:
       # A full rerun uploads a new artifact; a deploy-only rerun reuses this output.
       artifact-name: ${{ steps.pages-artifact.outputs.name }}
+      built-sha: ${{ steps.revision.outputs.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/develop' }}
           # ls-tree and cat-file need only this commit and its trees and blobs.
           fetch-depth: 1
           persist-credentials: false
+
+      - name: Record the checked-out revision
+        id: revision
+        run: printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
@@ -71,9 +76,11 @@ jobs:
         run: make docs-site-check DOCS_SITE_DART=dart
 
       - name: Build the site
+        env:
+          BUILT_SHA: ${{ steps.revision.outputs.sha }}
         run: |
           dart --packages=tools/docs_site/.dart_tool/package_config.json tools/docs_site/bin/docs_site.dart \
-            --sha "$GITHUB_SHA" --base-path /bullbitcoin-mobile/ \
+            --sha "$BUILT_SHA" --base-path /bullbitcoin-mobile/ \
             --out "$RUNNER_TEMP/bull-docs-site"
 
       - name: Save pub cache on develop
@@ -125,6 +132,7 @@ jobs:
         shell: bash
         env:
           GIT_TERMINAL_PROMPT: '0'
+          BUILT_SHA: ${{ needs.build.outputs.built-sha }}
         run: |
           tip=$(git ls-remote --exit-code https://github.com/SatoshiPortal/bullbitcoin-mobile.git refs/heads/develop)
           read -r head ref <<< "$tip"
@@ -132,8 +140,8 @@ jobs:
             echo "::error::Could not determine the current develop SHA."
             exit 1
           fi
-          if [[ "$head" != "$GITHUB_SHA" ]]; then
-            echo "::notice::Skipping stale Pages build $GITHUB_SHA; develop is now $head."
+          if [[ "$head" != "$BUILT_SHA" ]]; then
+            echo "::notice::Skipping stale Pages build $BUILT_SHA; develop is now $head."
             exit 0
           fi
           printf 'current=true\n' >> "$GITHUB_OUTPUT"
