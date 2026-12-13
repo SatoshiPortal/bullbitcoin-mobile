@@ -94,8 +94,9 @@ abstract interface class Spend {
     required WalletNativeRuntime sync,
     required Secrets secrets,
     required ArkFundingSigningGuard arkFunding,
+    required SigningPolicy signingPolicy,
     required SpendCatalog catalog,
-  }) => _Spend(sync, secrets, arkFunding, catalog);
+  }) => _Spend(sync, secrets, arkFunding, signingPolicy, catalog);
 
   @useResult
   Future<Result<PreparedBitcoinSpend, SpendFailure>> prepareBitcoin({

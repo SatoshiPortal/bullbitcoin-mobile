@@ -24,6 +24,7 @@ void main() {
         (_) async => status(++checks),
         metadata,
         const ArkFundingSigningGuard(authority: null),
+        const UnrestrictedSigningPolicy(),
       );
 
   Future<void> utxos(PayjoinWalletAdapter adapter) => adapter.spendableUtxos(

@@ -4,10 +4,17 @@ final class _Spend extends _SpendPreviews {
   final WalletNativeRuntime _sync;
   final Secrets _secrets;
   final ArkFundingSigningGuard _arkFunding;
+  final SigningPolicy _signingPolicy;
   final SpendCatalog _catalog;
   final _submittedConsolidations = Expando<bool>();
 
-  _Spend(this._sync, this._secrets, this._arkFunding, this._catalog);
+  _Spend(
+    this._sync,
+    this._secrets,
+    this._arkFunding,
+    this._signingPolicy,
+    this._catalog,
+  );
 
   Future<Result<SpendWallet, SpendFailure>> _resolve(String id) async {
     try {
@@ -304,6 +311,13 @@ final class _Spend extends _SpendPreviews {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: final signer):
+        if (!await _signingPolicy.allows(
+          walletId: built.key.id,
+          network: network,
+          outputAddresses: _bitcoinOutputAddresses(built.encoded, network),
+        )) {
+          return const Err(SpendSigningRefusedFailure());
+        }
         if (await _arkFunding.admit(
               walletId: built.key.id,
               network: network,
@@ -350,6 +364,13 @@ final class _Spend extends _SpendPreviews {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: final signer):
+        if (!await _signingPolicy.allows(
+          walletId: built.key.id,
+          network: network,
+          outputAddresses: const <String>[],
+        )) {
+          return const Err(SpendSigningRefusedFailure());
+        }
         return switch (await _secrets.fetch(signer.fingerprint)) {
           Err() => const Err(SpendSigningRefusedFailure()),
           Ok(:final value) =>
@@ -820,6 +841,26 @@ final class _PayjoinSpendHandoff implements PayjoinSpendHandoff {
 
   _PayjoinSpendHandoff(this.unsignedPsbt, this.wallet, Set<Outpoint> inputs)
     : inputs = Set.unmodifiable(inputs);
+}
+
+List<String> _bitcoinOutputAddresses(String psbt, BitcoinNetwork network) {
+  final DecodedBitcoinTransaction tx;
+  switch (bitcoinPsbtSkeleton(psbt)) {
+    case Ok(:final value):
+      tx = value;
+    case Err():
+      return const <String>[];
+  }
+  final addresses = <String>[];
+  for (final output in tx.outputs) {
+    switch (bitcoinScriptAddress(output.scriptPubkey, network)) {
+      case Ok(:final value):
+        addresses.add(value);
+      case Err():
+        return const <String>[];
+    }
+  }
+  return List.unmodifiable(addresses);
 }
 
 Result<DecodedBitcoinTransaction, SpendFailure> _bitcoinEvidence(

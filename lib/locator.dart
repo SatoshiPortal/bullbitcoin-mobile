@@ -59,7 +59,14 @@ import 'package:network/network.dart'
         NetworkFeature;
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:primitives/primitives.dart'
-    show Err, Failure, NetworkCapabilities, NetworkCapability, Ok;
+    show
+        Err,
+        Failure,
+        NetworkCapabilities,
+        NetworkCapability,
+        Ok,
+        SigningPolicy,
+        UnrestrictedSigningPolicy;
 import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
@@ -317,6 +324,7 @@ class AppLocator {
         dispose: (authority) => authority.close(),
       );
     }
+    locator.registerSingleton<SigningPolicy>(const UnrestrictedSigningPolicy());
 
     // Register core dependencies first
     await CoreLocator.registerDatasources(locator);
@@ -414,6 +422,7 @@ class AppLocator {
         sync: locator<WalletNativeRuntime>(),
         secrets: locator<Secrets>(),
         arkFunding: locator<ArkFundingSigningGuard>(),
+        signingPolicy: locator<SigningPolicy>(),
         catalog: SpendCatalog.fromInventory(inventory),
       ),
     );

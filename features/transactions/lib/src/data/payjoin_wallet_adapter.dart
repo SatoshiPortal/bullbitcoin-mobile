@@ -8,6 +8,7 @@ import 'package:sync/sync.dart' as sync;
 final class PayjoinWalletAdapter implements PayjoinWalletPort {
   final Secrets _secrets;
   final ArkFundingSigningGuard _arkFundingGuard;
+  final SigningPolicy _signingPolicy;
   final Future<Result<sync.Wallet, sync.SyncFailure>> Function(WalletKey)
   _wallet;
   final Future<BitcoinSpendStatus> Function(WalletKey key) _spendStatus;
@@ -20,6 +21,7 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     this._spendStatus,
     this._inventory,
     this._arkFundingGuard,
+    this._signingPolicy,
   );
 
   /// Contention is transient and each check already waits for the wallet:
@@ -48,6 +50,13 @@ final class PayjoinWalletAdapter implements PayjoinWalletPort {
     final fingerprint = metadata.secretFingerprint;
     if (metadata.signer != WalletSigner.local || fingerprint == null) {
       throw Exception('Payjoin requires a local mnemonic wallet');
+    }
+    if (!await _signingPolicy.allows(
+      walletId: walletId,
+      network: network,
+      outputAddresses: const <String>[],
+    )) {
+      throw const PayjoinSpendBlockedException(busy: false);
     }
     if (await _arkFundingGuard.admit(
           walletId: walletId,

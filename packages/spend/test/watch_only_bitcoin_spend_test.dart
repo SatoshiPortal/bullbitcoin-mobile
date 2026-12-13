@@ -69,6 +69,7 @@ void main() {
         scratchDirectory: () async => directory.path,
       ),
       arkFunding: const ArkFundingSigningGuard(authority: null),
+      signingPolicy: const UnrestrictedSigningPolicy(),
       catalog: _WatchOnlyCatalog(),
     );
   });

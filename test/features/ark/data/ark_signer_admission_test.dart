@@ -35,6 +35,7 @@ void main() {
     (_) async => BitcoinSpendStatus.ready,
     inventory,
     guard,
+    const UnrestrictedSigningPolicy(),
   );
   setUp(() {
     fixture = FundingFixture();
@@ -197,6 +198,7 @@ void main() {
       (_) async => BitcoinSpendStatus.ready,
       inventory,
       guard,
+      const UnrestrictedSigningPolicy(),
     );
     await expectLater(
       adapter.signPsbt(

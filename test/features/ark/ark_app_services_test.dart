@@ -409,6 +409,7 @@ void main() {
             sync: runtime,
             secrets: secrets,
             arkFunding: const ArkFundingSigningGuard(authority: null),
+            signingPolicy: const UnrestrictedSigningPolicy(),
             catalog: SpendCatalog.fromInventory(inventory),
           ),
         );

@@ -64,6 +64,7 @@ void mountPayjoin(
                 .fold((value) => value, (_) => BitcoinSpendStatus.unavailable),
         locator<SecretsInventory>(),
         locator<ArkFundingSigningGuard>(),
+        locator<SigningPolicy>(),
       ),
       blockchain: AppPayjoinBlockchainAdapter(
         locator<WalletConnectionPort>(),

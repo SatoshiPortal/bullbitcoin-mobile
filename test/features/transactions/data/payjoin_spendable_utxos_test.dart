@@ -50,6 +50,7 @@ void main() {
         (_) async => BitcoinSpendStatus.ready,
         inventory,
         const ArkFundingSigningGuard(authority: null),
+        const UnrestrictedSigningPolicy(),
       );
 
   Future<List<Outpoint>> candidates(Set<Outpoint> frozenOutpoints) async => [

@@ -52,6 +52,7 @@ void main() {
         scratchDirectory: () async => directory.path,
       ),
       arkFunding: const ArkFundingSigningGuard(authority: null),
+      signingPolicy: const UnrestrictedSigningPolicy(),
       catalog: _NoSpendCatalog(),
     );
     final decoded = bitcoinPsbtSkeleton(publicBitcoinPsbt).fold(
@@ -100,6 +101,7 @@ void main() {
           scratchDirectory: () async => directory.path,
         ),
         arkFunding: const ArkFundingSigningGuard(authority: null),
+        signingPolicy: const UnrestrictedSigningPolicy(),
         catalog: _UnavailableSpendCatalog(),
       );
       expect(

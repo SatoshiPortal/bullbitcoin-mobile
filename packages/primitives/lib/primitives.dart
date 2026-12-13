@@ -22,6 +22,7 @@ export 'src/regtest_profile.dart';
 export 'src/result.dart';
 export 'src/script_type.dart';
 export 'src/signer_entity.dart';
+export 'src/signing_policy.dart';
 export 'src/percentage.dart';
 export 'src/string_formatting.dart';
 export 'src/xpub_type.dart';

@@ -63,6 +63,7 @@ void main() {
         sync: runtime,
         secrets: secrets,
         arkFunding: const ArkFundingSigningGuard(authority: null),
+        signingPolicy: const UnrestrictedSigningPolicy(),
         catalog: catalog,
       );
       final key = descriptor.key;
