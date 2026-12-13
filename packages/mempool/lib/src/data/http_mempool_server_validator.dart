@@ -215,12 +215,8 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     Network network, {
     CancelToken? cancel,
   }) async {
-    final tip = await _boundedText(
-      dio,
-      '/api/v1/blocks/tip/height',
-      _maxTipBytes,
-      cancel: cancel,
-    );
+    const path = '/api/v1/blocks/tip/height';
+    final tip = await _boundedText(dio, path, _maxTipBytes, cancel: cancel);
     final blockHeight = int.tryParse(tip?.trim() ?? '');
     if (blockHeight == null || blockHeight <= 0) {
       return const Err(MempoolValidationInvalidResponseFailure());
