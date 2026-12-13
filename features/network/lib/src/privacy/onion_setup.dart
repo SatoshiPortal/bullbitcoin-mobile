@@ -187,17 +187,24 @@ final class OnionSetup {
       _checks[entry.key] = OnionCheck.pending;
     }
     _publish();
-    final results = await Future.wait(
-      targets.map((entry) => entry.value.verify()),
+    var settlements = Future<void>.value();
+    await Future.wait(
+      targets.map((entry) async {
+        final check = await entry.value.verify();
+        // Probes complete independently; receipt updates stay serialized.
+        final settlement = settlements.then((_) async {
+          if (_closed) return;
+          _checks[entry.key] =
+              check == OnionCheck.verified &&
+                  !await _savePending(entry.key, null)
+              ? OnionCheck.notSaved
+              : check;
+          _publish();
+        });
+        settlements = settlement;
+        await settlement;
+      }),
     );
-    for (var index = 0; index < targets.length && !_closed; index++) {
-      final service = targets[index].key;
-      final check = results[index];
-      _checks[service] =
-          check == OnionCheck.verified && !await _savePending(service, null)
-          ? OnionCheck.notSaved
-          : check;
-    }
   }
 
   Future<void> _run(Future<void> Function() task) async {

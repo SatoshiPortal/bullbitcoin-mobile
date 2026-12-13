@@ -120,41 +120,59 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     MempoolTorRoute? route;
     HttpClient? torClient;
     Dio? client;
-    try {
-      final normalizedUrl = NormalizedMempoolUrl(url, enableSsl: enableSsl);
-      final fullUrl = normalizedUrl.fullUrl;
+    final cancel = CancelToken();
+    var expired = false;
 
-      final uri = Uri.parse(fullUrl);
-      if (uri.host.toLowerCase().endsWith('.onion')) {
+    Future<Result<void, MempoolFailure>> check(Uri uri, bool onion) async {
+      if (onion) {
+        final MempoolTorRoute? opened;
         try {
-          route = await _torSessionPort.open(serverUrl: fullUrl);
-          if (route == null) {
-            return const Err(MempoolValidationTorNotRunningFailure());
-          }
-          torClient = _torHttpClientFactory.create(route.endpoint);
-        } on Exception catch (error, stackTrace) {
-          log.severe(
-            message: 'Tor route setup failed',
-            error: error,
-            trace: stackTrace,
-          );
+          opened = await _torSessionPort.open(serverUrl: uri.toString());
+        } on Exception {
+          log.warning('Mempool Tor route unavailable');
           return const Err(MempoolValidationTorNotRunningFailure());
         }
+        if (expired) {
+          // Route allocation may finish after the deadline. Do not start an
+          // HTTP request, but still release the newly opened Tor session.
+          await opened?.close();
+          return const Err(MempoolValidationTimeoutFailure());
+        }
+        if (opened == null) {
+          return const Err(MempoolValidationTorNotRunningFailure());
+        }
+        route = opened;
+        torClient = _torHttpClientFactory.create(opened.endpoint);
       }
 
-      final timeout = timeoutFor(uri);
       final dio = client = _client(
-        fullUrl,
-        timeout,
-        followRedirects: route == null,
+        uri.toString(),
+        timeoutFor(uri),
+        followRedirects: !onion,
       );
-      if (torClient != null) {
+      if (torClient case final proxied?) {
         (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () =>
-            torClient!;
+            proxied;
       }
+      return _check(dio, network, cancel: cancel);
+    }
 
+    try {
+      final normalized = NormalizedMempoolUrl(url, enableSsl: enableSsl);
+      final uri = Uri.parse(normalized.fullUrl);
+      final onion = uri.host.toLowerCase().endsWith('.onion');
       log.fine('Validating mempool server');
-      final result = await _check(dio, network);
+      final operation = check(uri, onion);
+      final result = onion
+          ? await operation.timeout(
+              timeoutFor(uri),
+              onTimeout: () {
+                expired = true;
+                cancel.cancel();
+                return const Err(MempoolValidationTimeoutFailure());
+              },
+            )
+          : await operation;
       if (result is Ok<void, MempoolFailure>) {
         log.fine('Mempool server validation successful');
       }
@@ -181,6 +199,7 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     } finally {
       // The validator owns both resources for an onion attempt. Clearnet
       // validation leaves both null and never opens a Tor session.
+      if (!cancel.isCancelled) cancel.cancel();
       client?.close(force: true);
       try {
         torClient?.close(force: true);

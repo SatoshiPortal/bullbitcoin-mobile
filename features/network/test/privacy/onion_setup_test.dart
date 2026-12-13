@@ -31,6 +31,45 @@ void main() {
     addTearDown(connection.close);
   });
 
+  test('Electrum completes while Mempool is still being checked', () async {
+    when(tor.ensureReady).thenAnswer((_) async => _ready);
+    final mempool = Completer<OnionCheck>();
+    final electrum = Completer<OnionCheck>();
+    final setup = OnionSetup(
+      tor,
+      {
+        OnionService.electrum: StagedOnion(
+          _address,
+          'electrum',
+          () => electrum.future,
+          () async => true,
+        ),
+        OnionService.mempool: StagedOnion(
+          _address,
+          'mempool',
+          () => mempool.future,
+          () async => true,
+        ),
+      },
+      (_, _) async => true,
+      (_, _, _) async => null,
+    );
+    addTearDown(setup.close);
+    final running = setup.start(after: Future.value());
+    try {
+      electrum.complete(OnionCheck.verified);
+      await Future<void>.delayed(Duration.zero);
+      expect(setup.current.servers.map((server) => server.check), [
+        OnionCheck.verified,
+        OnionCheck.pending,
+      ]);
+    } finally {
+      mempool.complete(OnionCheck.unreachable);
+      await running;
+    }
+    expect(setup.current.phase, OnionSetupPhase.serverFailed);
+  });
+
   test(
     'Tor failure blocks both actions and skips owner checks; retry verifies',
     () async {
