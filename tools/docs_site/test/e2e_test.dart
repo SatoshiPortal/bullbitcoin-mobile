@@ -1,0 +1,220 @@
+@Tags(['e2e'])
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bull_docs_site/bull_docs_site.dart';
+import 'package:bull_docs_site/src/site_html.dart';
+import 'package:html/parser.dart' as html;
+import 'package:path/path.dart' as p;
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+const _prefix = '/bullbitcoin-mobile/';
+
+void main() {
+  final source = Directory(
+    p.normalize(p.join(Directory.current.path, '../..')),
+  );
+  late Directory temp;
+  setUp(() {
+    temp = Directory.systemTemp.createTempSync('bull_docs_e2e-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+  });
+
+  test('builds and indexes the selected Bull Bitcoin repository commit', () async {
+    final out = p.join(temp.path, 'full');
+    final stats = await buildDocsSite(
+      repoRoot: source.path,
+      outDir: out,
+      sha: Platform.environment['DOCS_SITE_SHA'],
+    );
+    final index = jsonDecode(
+      File(p.join(out, 'pagefind/pagefind-entry.json')).readAsStringSync(),
+    );
+    expect(index['languages']['en']['page_count'], stats.markdownFiles + 1);
+    expect(stats.markdownFiles, greaterThan(50));
+    expect(stats.htmlPages, stats.markdownFiles + 4);
+    expect(File(p.join(out, 'docs/print.html')).existsSync(), isFalse);
+    final workspace = File(p.join(out, 'docs/WORKSPACE.html'))
+        .readAsStringSync();
+    expect(workspace, contains('bull-mermaid-code'));
+    expect(
+      workspace,
+      matches(r'<script src="theme/js/mermaid-[^"]+\.min\.js"'),
+    );
+    expect(
+      workspace,
+      matches(r'<script src="theme/js/bull-mermaid-[^"]+\.js"'),
+    );
+    expect((HtmlSite(Directory(out), _prefix)..check()).errors, isEmpty);
+    // ignore: avoid_print
+    print(
+      '${stats.sha}: ${stats.markdownFiles} chapters, ${stats.htmlPages} HTML pages, '
+      '${stats.stagedImages} images, ${stats.rewrittenGithubLinks} GitHub links, '
+      '${index['languages']['en']['page_count']} indexed, 0 broken local links.',
+    );
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('disables includes and serves fixture links under the Pages prefix', () async {
+    final repo = TestRepo(Directory(p.join(temp.path, 'repo')));
+    // The source commit, not the test runner's checkout, supplies these bytes.
+    final sourceRevision = Platform.environment['DOCS_SITE_SHA'] ?? 'HEAD';
+    for (final path in [
+      for (final name in [
+        'bull.css',
+        'nav.js',
+        'bull-mermaid.js',
+        'NOTICE.txt',
+      ])
+        'tools/docs_site/assets/$name',
+      for (final name in ['BebasNeue-Regular.ttf', 'GolosText.ttf'])
+        'assets/fonts/$name',
+    ]) {
+      final result = Process.runSync(
+        'git',
+        ['show', '$sourceRevision:$path'],
+        workingDirectory: source.path,
+        stdoutEncoding: null,
+      );
+      expect(result.exitCode, 0, reason: result.stderr.toString());
+      repo.file(path, '').writeAsBytesSync(result.stdout as List<int>);
+    }
+    repo.file('README.md', '''
+# Fixture
+
+{{#include included.md}}
+
+```
+{{#include included.md}}
+```
+
+[Nested](/nested/Guide%20with%20space.html?mode=test#target)
+''');
+    repo.file(
+      'included.md',
+      '# Include witness must not appear on the home page',
+    );
+    repo.file('nested/Guide with space.md', '''
+# Target
+
+[Back](../README.md#fixture)
+
+![Allowlisted](a%20b.png)
+
+![Code](example.dart)
+
+```mermaid
+graph TD
+  A --> B
+```
+''');
+    final image = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF1sAAAAASUVORK5CYII=',
+    );
+    repo.file('nested/a b.png', '').writeAsBytesSync(image);
+    repo.file('nested/example.dart', 'void main() {}');
+    Link(p.join(repo.directory.path, 'alias.png')).createSync('nested/a b.png');
+    final selected = repo.commit();
+    repo.file('README.md', '# Working tree must not leak');
+    repo.file('nested/private.png', 'untracked');
+    final out = p.join(temp.path, 'fixture');
+    final stats = await buildDocsSite(
+      repoRoot: repo.directory.path,
+      outDir: out,
+      sha: selected,
+    );
+    expect(stats.stagedImages, 1);
+    expect(stats.markdownFiles, 3);
+    expect(File(p.join(out, 'docs/nested/example.dart')).existsSync(), isFalse);
+    expect(File(p.join(out, 'docs/nested/private.png')).existsSync(), isFalse);
+    expect(File(p.join(out, 'docs/alias.png')).existsSync(), isFalse);
+
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      final url = request.uri.path;
+      if (url.startsWith(_prefix)) {
+        final relative = Uri.decodeComponent(url.substring(_prefix.length));
+        final file = File(
+          p.join(
+            out,
+            relative.endsWith('/') ? '${relative}index.html' : relative,
+          ),
+        );
+        if (p.isWithin(out, p.normalize(file.path)) && await file.exists()) {
+          await request.response.addStream(file.openRead());
+          await request.response.close();
+          return;
+        }
+      }
+      request.response.statusCode = HttpStatus.notFound;
+      await request.response.close();
+    });
+    final client = HttpClient();
+    addTearDown(() => client.close(force: true));
+    final origin = Uri(
+      scheme: 'http',
+      host: server.address.address,
+      port: server.port,
+    );
+    Future<List<int>> get(Uri url) async {
+      final response = await (await client.getUrl(url)).close();
+      expect(response.statusCode, HttpStatus.ok, reason: '$url');
+      return response.expand((chunk) => chunk).toList();
+    }
+
+    final homeUrl = origin.resolve('${_prefix}docs/');
+    final homeBytes = await get(homeUrl);
+    final home = html.parse(utf8.decode(homeBytes));
+    final main = home.querySelector('main');
+    expect(main?.querySelector('p')?.text, '{{#include included.md}}');
+    expect(
+      main?.querySelector('pre code')?.text.trim(),
+      '{{#include included.md}}',
+    );
+    expect(main?.text, isNot(contains('Include witness')));
+    expect(main?.text, isNot(contains('Working tree')));
+    final nestedUrl = homeUrl.resolve(
+      main?.querySelector('a[href*="mode"]')?.attributes['href'] ?? '',
+    );
+    expect(
+      nestedUrl.toString(),
+      '${origin.toString()}${_prefix}docs/nested/Guide%20with%20space.html?mode=test#target',
+    );
+    final nested = html.parse(utf8.decode(await get(nestedUrl)));
+    expect(nested.querySelector('main h1')?.id, 'target');
+    final imageUrl = nestedUrl.resolve(
+      nested.querySelector('main img')?.attributes['src'] ?? '',
+    );
+    expect(await get(imageUrl), image);
+    expect(
+      nested.querySelector('a[href*="example.dart"]')?.attributes['href'],
+      'https://github.com/SatoshiPortal/bullbitcoin-mobile/blob/$selected/nested/example.dart',
+    );
+    final back = nestedUrl.resolve(
+      nested.querySelector('main a[href*="fixture"]')?.attributes['href'] ?? '',
+    );
+    expect(back.path, '${_prefix}docs/index.html');
+    expect((HtmlSite(Directory(out), _prefix)..check()).errors, isEmpty);
+
+    repo.file('README.md', '[Missing](not-committed.png)');
+    await expectLater(
+      buildDocsSite(
+        repoRoot: repo.directory.path,
+        outDir: out,
+        sha: repo.commit(),
+      ),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          contains('not-committed.png'),
+        ),
+      ),
+    );
+    expect(await get(homeUrl), homeBytes);
+  }, timeout: const Timeout(Duration(minutes: 5)));
+}
