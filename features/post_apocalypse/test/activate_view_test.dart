@@ -49,6 +49,8 @@ class _Apocalypse extends Fake implements Apocalypse {
 class _Fake implements PostApocalypse {
   @override
   final ValueNotifier<bool> activated = ValueNotifier<bool>(false);
+  @override
+  final ValueNotifier<int?> balanceSat = ValueNotifier<int?>(null);
   final HashcoverWallet _wallet = _Wallet();
   Future<Result<void, PostApocalypseFailure>> Function()? onAct;
   @override
@@ -73,7 +75,10 @@ class _Fake implements PostApocalypse {
   @override
   Future<Fingerprint?> activatedFingerprint() async => null;
 
-  void dispose() => activated.dispose();
+  void dispose() {
+    activated.dispose();
+    balanceSat.dispose();
+  }
 }
 
 class _Env extends Fake implements ActiveEnvironmentReader {

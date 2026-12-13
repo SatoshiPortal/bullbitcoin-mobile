@@ -833,6 +833,87 @@ void main() {
       expect(await AppLocator.apocalypseApplies(loc), isTrue);
     },
   );
+
+  test('host wiring tracks PostApocalypse activation', () async {
+    final dir = await Directory.systemTemp.createTemp('app_loc_total_');
+    final prevPaths = PathProviderPlatform.instance,
+        prevPrefs = SharedPreferencesAsyncPlatform.instance;
+    PathProviderPlatform.instance = _Paths(dir.path);
+    FakeSecureStoragePlatform().install();
+    SharedPreferences.setMockInitialValues({});
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final db = SqliteDatabase(NativeDatabase.memory()),
+        edb = ElectrumTestDatabase(NativeDatabase.memory());
+    final loc = GetIt.asNewInstance();
+    registerTestOwnerDatabases(loc);
+    final inv = await InventoryFixture.compose(dir, loc);
+    loc.registerSingleton<TorNativeInitializer>(_NativeTor());
+    addTearDown(() async {
+      await inv.close();
+      await edb.close();
+      await db.close();
+      PathProviderPlatform.instance = prevPaths;
+      SharedPreferencesAsyncPlatform.instance = prevPrefs;
+      await dir.delete(recursive: true);
+    });
+    expect(
+      await AppLocator.setup(
+        loc,
+        openLabels: (l, f, o) async => Ok(
+          createLabelsForTesting(
+            database: db,
+            listAttributedFreezes: l,
+            freezeAttributedOutpoints: f,
+            openWallet: o,
+          ),
+        ),
+        openElectrum: (r, t) async => Ok(
+          createElectrumForTesting(database: edb, readPreferences: r, tor: t),
+        ),
+        openPreferences: () => _openTestPreferences(db),
+        openMempool: (t, h) async =>
+            Ok(createMempoolForTesting(database: db, tor: t, torHttp: h)),
+        startPayjoinRecovery: false,
+        startOrderSwapWatcher: false,
+        startAutoswapWatcher: false,
+      ),
+      isA<Ok>(),
+    );
+    addTearDown(loc.reset);
+    expect(loc<OverviewHomeController>().value.totalSat, 0);
+    final prefs = loc<Preferences>();
+    expect(await prefs.setIsSuperuser(true), isA<Ok>());
+    expect(await prefs.setIsDevMode(true), isA<Ok>());
+    expect(await prefs.setEnvironment(Environment.regtest), isA<Ok>());
+    await loc<PostApocalypseFeature>().refresh();
+    final fp = (await loc<Secrets>().import(
+      words: '${'abandon ' * 11}about'.split(' '),
+      language: Language.english,
+    ) as Ok<Secret, SecretFailure>).value.id.hex;
+    final reg = await inv.inventory.registerWallet(
+      RegisteredWallet(
+        id: 'wpkh([$fp/84h/1h/0h]):regtest',
+        secretFingerprint: fp,
+        masterFingerprint: fp,
+        signer: 'local',
+        network: 'bitcoinRegtest',
+        xpub: 'tpub',
+        externalDescriptor: 'wpkh([$fp/84h/1h/0h]tpub/0/*)',
+        internalDescriptor: 'wpkh([$fp/84h/1h/0h]tpub/1/*)',
+        label: null,
+        birthday: null,
+        isDefault: true,
+      ),
+    );
+    expect(reg, isA<Ok>());
+    expect(await loc<PostApocalypse>().activate(), isA<Ok>());
+    expect(loc<OverviewHomeController>().value.totalSat, isNull);
+    expect(await prefs.setEnvironment(Environment.mainnet), isA<Ok>());
+    await Future<void>.delayed(Duration.zero);
+    await loc<PostApocalypseFeature>().refresh();
+    expect(loc<OverviewHomeController>().value.totalSat, 0);
+  });
 }
 
 void dispatcher() {}

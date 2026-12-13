@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hashcover/hashcover.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:post_apocalypse/src/data/post_apocalypse_storage.dart';
+import 'package:post_apocalypse/src/home_card.dart';
 import 'package:post_apocalypse/src/post_apocalypse.dart';
 import 'package:preferences/preferences.dart' hide Language;
 import 'package:primitives/primitives.dart';
@@ -276,5 +277,20 @@ void main() {
 
     env.env = Environment.mainnet;
     expect(await facade.activatedFingerprint(), isNull);
+  });
+
+  test('balanceSat reads null before activation and clears on reset', () async {
+    expect(facade.balanceSat.value, isNull);
+    rememberPostApocalypseBalance(facade, 900);
+    expect(facade.balanceSat.value, isNull);
+    final res = await secrets.import(words: words, language: Language.english);
+    inv.list = [reg((res as Ok<Secret, SecretFailure>).value.id)];
+    expect(await facade.activate(), isA<Ok<void, PostApocalypseFailure>>());
+    expect(facade.balanceSat.value, isNull);
+    rememberPostApocalypseBalance(facade, 99986);
+    expect(facade.balanceSat.value, 99986);
+    env.env = Environment.mainnet;
+    expect(await facade.refresh(), isFalse);
+    expect(facade.balanceSat.value, isNull);
   });
 }

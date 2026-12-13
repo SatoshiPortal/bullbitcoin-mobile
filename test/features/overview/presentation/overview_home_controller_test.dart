@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
@@ -1364,4 +1365,34 @@ void main() {
       expect(scope, isNot(contains('11223344')));
     },
   );
+
+  test('extraBalanceSat updates total when active and republishes', () async {
+    final extra = ValueNotifier<int?>(null), active = ValueNotifier(false);
+    final h2 = OverviewHomeHarness(
+      extraBalanceSat: extra,
+      extraBalanceActive: active,
+    );
+    addTearDown(extra.dispose);
+    addTearDown(active.dispose);
+    addTearDown(h2.close);
+    await h2.mount();
+    h2.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('b', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    expect(h2.controller.current.totalSat, 100);
+    final totals = <int?>[];
+    h2.controller.addListener(() => totals.add(h2.controller.current.totalSat));
+    active.value = true;
+    await flushEvents();
+    extra.value = 99986;
+    await flushEvents();
+    extra.value = 50000;
+    await flushEvents();
+    active.value = false;
+    await flushEvents();
+    expect(totals, [null, 100086, 50100, 100]);
+  });
 }

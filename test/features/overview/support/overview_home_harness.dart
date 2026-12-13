@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:preferences/preferences.dart';
@@ -220,6 +221,9 @@ SilentWallet silentWallet(
 /// One controller wired to fakes only: no native wallet, no descriptor and no
 /// Secrets or Sync session is needed to exercise Home.
 final class OverviewHomeHarness {
+  final ValueListenable<int?>? extraBalanceSat;
+  final ValueListenable<bool>? extraBalanceActive;
+
   final source = FakeOverviewSource();
   final sync = FakeHomeSync();
   final amountPreferences = FakeAmountDisplayPreferences();
@@ -281,9 +285,11 @@ final class OverviewHomeHarness {
     syncFinished: finished.stream,
     electrumResults: electrum.stream,
     swapActivity: swapActivity,
+    extraBalanceSat: extraBalanceSat,
+    extraBalanceActive: extraBalanceActive,
   );
 
-  OverviewHomeHarness() {
+  OverviewHomeHarness({this.extraBalanceSat, this.extraBalanceActive}) {
     source.onPublish = () {
       if (controller.isClosed) throw StateError('Controller is closed');
       if (automaticBackupStart) controller.startBackupChecks();

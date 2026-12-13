@@ -14,10 +14,18 @@ final Expando<int> _balanceCache = Expando<int>();
 
 /// Reads or updates the last known balance (in sats) for [facade].
 int? rememberedPostApocalypseBalance(PostApocalypse facade) =>
-    _balanceCache[facade];
+    facade.balanceSat.value ?? _balanceCache[facade];
 
-void rememberPostApocalypseBalance(PostApocalypse facade, int? balanceSat) =>
-    _balanceCache[facade] = balanceSat;
+void rememberPostApocalypseBalance(PostApocalypse facade, int? balanceSat) {
+  if (facade case final PostApocalypseCapability cap) {
+    cap.rememberBalance(balanceSat);
+    return;
+  }
+  _balanceCache[facade] = balanceSat;
+  if (facade.balanceSat case final ValueNotifier<int?> notifier) {
+    notifier.value = facade.activated.value ? balanceSat : null;
+  }
+}
 
 /// Home summary card for the Post-Apocalypse wallet, shown only while activated.
 class PostApocalypseHomeCard extends StatefulWidget {
@@ -37,15 +45,14 @@ class PostApocalypseHomeCard extends StatefulWidget {
 }
 
 class _PostApocalypseHomeCardState extends State<PostApocalypseHomeCard> {
-  int? _balanceSat;
   bool _syncing = false;
   int _syncToken = 0;
 
   @override
   void initState() {
     super.initState();
-    _balanceSat = _balanceCache[widget.facade];
     widget.facade.activated.addListener(_onActivatedChanged);
+    widget.facade.balanceSat.addListener(_onBalanceChanged);
     if (widget.facade.activated.value) _startSync(initial: true);
   }
 
@@ -54,9 +61,10 @@ class _PostApocalypseHomeCardState extends State<PostApocalypseHomeCard> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.facade != widget.facade) {
       oldWidget.facade.activated.removeListener(_onActivatedChanged);
+      oldWidget.facade.balanceSat.removeListener(_onBalanceChanged);
       widget.facade.activated.addListener(_onActivatedChanged);
+      widget.facade.balanceSat.addListener(_onBalanceChanged);
       _syncToken++;
-      _balanceSat = _balanceCache[widget.facade];
       _syncing = false;
       if (widget.facade.activated.value) _startSync();
     } else if (widget.facade.activated.value &&
@@ -68,19 +76,19 @@ class _PostApocalypseHomeCardState extends State<PostApocalypseHomeCard> {
   @override
   void dispose() {
     widget.facade.activated.removeListener(_onActivatedChanged);
+    widget.facade.balanceSat.removeListener(_onBalanceChanged);
     super.dispose();
+  }
+
+  void _onBalanceChanged() {
+    if (mounted) setState(() {});
   }
 
   void _onActivatedChanged() {
     if (!widget.facade.activated.value) {
       _syncToken++;
-      _balanceCache[widget.facade] = null;
-      if (mounted) {
-        setState(() {
-          _balanceSat = null;
-          _syncing = false;
-        });
-      }
+      rememberPostApocalypseBalance(widget.facade, null);
+      if (mounted) setState(() => _syncing = false);
       return;
     }
     _startSync();
@@ -111,16 +119,14 @@ class _PostApocalypseHomeCardState extends State<PostApocalypseHomeCard> {
       }
     }
     if (!mounted || token != _syncToken || !facade.activated.value) return;
-    setState(() {
-      _syncing = false;
-      if (next != null) _balanceSat = _balanceCache[facade] = next;
-    });
+    if (next != null) rememberPostApocalypseBalance(facade, next);
+    setState(() => _syncing = false);
   }
 
   @override
   Widget build(BuildContext context) {
     if (!widget.facade.activated.value) return const SizedBox.shrink();
-    final balanceSat = _balanceSat ?? 0;
+    final balanceSat = rememberedPostApocalypseBalance(widget.facade) ?? 0;
     return Localizations.override(
       context: context,
       delegates: const [postApocalypseLocalizationsDelegate],

@@ -68,6 +68,8 @@ class _FakeWallet extends Fake implements HashcoverWallet {
 class _FakePostApocalypse implements PostApocalypse {
   @override
   final ValueNotifier<bool> activated = ValueNotifier<bool>(false);
+  @override
+  final ValueNotifier<int?> balanceSat = ValueNotifier<int?>(null);
   final _FakeWallet fakeWallet;
   Future<Result<HashcoverWallet, PostApocalypseFailure>> Function()? onWallet;
   Future<Result<HashcoverWallet, PostApocalypseFailure>> Function()? onSynced;
@@ -94,7 +96,10 @@ class _FakePostApocalypse implements PostApocalypse {
   @override
   Future<Fingerprint?> activatedFingerprint() async => null;
 
-  void dispose() => activated.dispose();
+  void dispose() {
+    activated.dispose();
+    balanceSat.dispose();
+  }
 }
 
 class _FakeApocalypse extends Fake implements Apocalypse {
@@ -785,4 +790,29 @@ void main() {
       expect(slot.bottom - card.bottom, 0);
     },
   );
+  testWidgets('balanceSat tracks home card and wallet view', (t) async {
+    final f = _FakePostApocalypse(_FakeWallet()), a = _FakeApocalypse();
+    final r = _buildRouter(
+      f,
+      defaultReceive,
+      a,
+      homeBuilder: (_) => PostApocalypseHomeCard(facade: f, refresh: 0),
+    );
+    addTearDown(f.dispose);
+    addTearDown(a.dispose);
+    addTearDown(r.dispose);
+    await t.pumpWidget(_wrapApp(router: r));
+    await t.pumpAndSettle();
+    expect(f.balanceSat.value, isNull);
+    f.activated.value = true;
+    await t.pumpAndSettle();
+    expect(f.balanceSat.value, 1500);
+    setBal(f.fakeWallet, 99986);
+    await t.tap(find.text('Post-Apocalypse'));
+    await t.pumpAndSettle();
+    expect(f.balanceSat.value, 99986);
+    f.activated.value = false;
+    await t.pumpAndSettle();
+    expect(f.balanceSat.value, isNull);
+  });
 }

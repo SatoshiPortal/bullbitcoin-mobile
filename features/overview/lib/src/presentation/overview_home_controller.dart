@@ -44,6 +44,8 @@ final class OverviewHomeController
   final Future<bool?> Function(WalletKey) _readPhysicalBackup;
   final Future<bool> Function() _proxyNeedsAttention;
   final SilentHomeObservation _silentHome;
+  final ValueListenable<int?>? _extraBalanceSat;
+  final ValueListenable<bool>? _extraBalanceActive;
 
   final ValueNotifier<OverviewHomeState> _state = ValueNotifier(
     const OverviewHomeState.initial(),
@@ -107,6 +109,8 @@ final class OverviewHomeController
     required Stream<WalletKey> syncFinished,
     required Stream<HomeElectrumOutcome> electrumResults,
     this._swapActivity,
+    this._extraBalanceSat,
+    this._extraBalanceActive,
   }) {
     _catalogueSubscription = _catalogue.changes.listen(
       (_) => _onCatalogueChanged(),
@@ -119,6 +123,8 @@ final class OverviewHomeController
       _onAmountDisplay,
     );
     _silentHome.observe(_refreshSilent);
+    _extraBalanceSat?.addListener(_onExtraBalanceChanged);
+    _extraBalanceActive?.addListener(_publish);
     // The activity stream does not replay: a pass already draining when Home
     // mounts must still show its progress.
     _isSyncPassActive = _sync.isSyncPassActive;
@@ -231,6 +237,8 @@ final class OverviewHomeController
     _closed = true;
     _refreshGeneration++;
     _networkWarnings.close();
+    _extraBalanceSat?.removeListener(_onExtraBalanceChanged);
+    _extraBalanceActive?.removeListener(_publish);
     await _catalogueSubscription.cancel();
     await _startedSubscription.cancel();
     await _finishedSubscription.cancel();
@@ -467,6 +475,11 @@ final class OverviewHomeController
     _publish();
   }
 
+  void _onExtraBalanceChanged() {
+    if (_closed || _extraBalanceActive?.value == false) return;
+    _publish();
+  }
+
   void _updateSilent(OverviewHomeSnapshot snapshot) {
     switch (snapshot.status) {
       case OverviewCatalogueStatus.replacing ||
@@ -558,7 +571,11 @@ final class OverviewHomeController
       if (balance == null) return null;
       total += balance;
     }
-    return total;
+    final active = _extraBalanceActive;
+    final extra = _extraBalanceSat?.value;
+    if (active == null) return extra == null ? total : total + extra;
+    if (!active.value) return total;
+    return extra == null ? null : total + extra;
   }
 
   String _arkScope() => [

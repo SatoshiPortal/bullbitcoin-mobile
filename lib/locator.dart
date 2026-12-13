@@ -1047,6 +1047,8 @@ class AppLocator {
             success: result.success,
           ),
         ),
+        extraBalanceSat: locator<PostApocalypse>().balanceSat,
+        extraBalanceActive: locator<PostApocalypse>().activated,
       ),
       dispose: (controller) => controller.close(),
     );

@@ -11,6 +11,9 @@ import 'domain/post_apocalypse_failure.dart';
 /// Public Post-Apocalypse facade registered in the app service locator.
 abstract interface class PostApocalypse {
   ValueListenable<bool> get activated;
+
+  /// Last known balance in satoshis, or null while inactive or unknown.
+  ValueListenable<int?> get balanceSat;
   Future<Result<void, PostApocalypseFailure>> activate();
   Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet();
 
@@ -30,7 +33,9 @@ final class PostApocalypseCapability implements PostApocalypse {
   final PostApocalypsePreferencesRepository _prefs;
   final Future<String?> Function() _electrumUrl;
   final ValueNotifier<bool> _activated = ValueNotifier<bool>(false);
+  final ValueNotifier<int?> _balanceSat = ValueNotifier<int?>(null);
   final Set<String> _handedOut = <String>{};
+  BitcoinNetwork? _balanceNetwork;
   Future<Result<HashcoverWallet, PostApocalypseFailure>>? _syncInFlight;
 
   PostApocalypseCapability({
@@ -43,6 +48,13 @@ final class PostApocalypseCapability implements PostApocalypse {
 
   @override
   ValueListenable<bool> get activated => _activated;
+
+  @override
+  ValueListenable<int?> get balanceSat => _balanceSat;
+
+  @internal
+  void rememberBalance(int? balanceSat) =>
+      _balanceSat.value = _activated.value ? balanceSat : null;
 
   static (BitcoinNetwork, HashcoverNetwork)? _networksFor(BitcoinNetwork btc) =>
       switch (hashcoverNetworkFor(btc)) {
@@ -60,14 +72,24 @@ final class PostApocalypseCapability implements PostApocalypse {
   };
 
   Future<bool> refresh() async {
-    final active = switch (await _gate()) {
-      Ok(value: (final btc, _)) => switch (await _prefs.readFingerprint(btc)) {
-        Ok(:final value) => value != null,
-        Err() => false,
+    final btc = switch (await _gate()) {
+      Ok(value: (final net, _)) => switch (await _prefs.readFingerprint(net)) {
+        Ok(:final value) when value != null => net,
+        _ => null,
       },
-      Err() => false,
+      Err() => null,
     };
-    return _activated.value = active;
+    if (btc == null) {
+      _balanceNetwork = null;
+      _activated.value = false;
+      _balanceSat.value = null;
+      return false;
+    }
+    if (_balanceNetwork != btc) {
+      _balanceNetwork = btc;
+      _balanceSat.value = null;
+    }
+    return _activated.value = true;
   }
 
   Future<Result<HashcoverWallet, PostApocalypseFailure>> _open(
@@ -97,7 +119,11 @@ final class PostApocalypseCapability implements PostApocalypse {
     if (fp == null) return const Err(PostApocalypseNoDefaultWallet());
     if (await _open(btc, hc, fp) case Err(:final failure)) return Err(failure);
     final saved = await _prefs.saveFingerprint(btc, fp);
-    if (saved is Ok<void, PostApocalypseFailure>) _activated.value = true;
+    if (saved is Ok<void, PostApocalypseFailure>) {
+      _balanceNetwork = btc;
+      _balanceSat.value = null;
+      _activated.value = true;
+    }
     return saved;
   }
 
@@ -180,6 +206,7 @@ final class PostApocalypseCapability implements PostApocalypse {
   void dispose() {
     _wallets.dispose();
     _activated.dispose();
+    _balanceSat.dispose();
   }
 }
 
