@@ -250,7 +250,7 @@ List<Page<void>> payPagesFor(
       _sourceKey,
       Builder(
         builder: (context) => PayinSourcePage(
-          title: context.loc.payTitle,
+          flow: PayinFlowKind.pay,
           ui: ui,
           onPicked: (source) => onEvent(PaySourcePicked(source)),
           onBack: () => onEvent(const PayBackPressed()),

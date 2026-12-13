@@ -116,6 +116,10 @@ void main() {
   testWidgets('an external rail is a payin source', (tester) async {
     final events = <SellFlowEvent>[];
     final labels = await _pump(tester, sellSourceState, events: events);
+    expect(find.text(labels.sellWhichWalletQuestion), findsOneWidget);
+    expect(find.text(labels.sellFromAnotherWallet), findsOneWidget);
+    expect(find.text(labels.payWhichWalletQuestion), findsNothing);
+    expect(find.text(labels.payFromAnotherWallet), findsNothing);
     await tester.tap(find.text(labels.sellLiquidNetwork));
     expect(
       (events.single as SellSourcePicked).source,

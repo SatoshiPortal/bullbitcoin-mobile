@@ -3096,6 +3096,14 @@
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
+  "payWhichWalletQuestion": "Which wallet do you want to pay from?",
+  "@payWhichWalletQuestion": {
+    "description": "Question prompting user to select wallet to pay from"
+  },
+  "payFromAnotherWallet": "Pay from another Bitcoin wallet",
+  "@payFromAnotherWallet": {
+    "description": "Subtitle for external wallet option when paying"
+  },
   "payPaymentDescription": "Payment description",
   "@payPaymentDescription": {
     "description": "Label for the payment description on the pay confirmation screen"

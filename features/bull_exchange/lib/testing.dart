@@ -28,7 +28,8 @@ export 'src/pay/domain/pay_effect.dart';
 export 'src/pay/presentation/pay_flow_bloc.dart';
 export 'src/pay/ui/pay_flow_shell.dart' show payPagesFor;
 export 'src/payin/exchange_payin_ui.dart' show ExchangePayinUi;
-export 'src/payin/ui/payin_source_page.dart' show PayinSourcePage;
+export 'src/payin/ui/payin_source_page.dart'
+    show PayinFlowKind, PayinSourcePage;
 export 'src/sell/domain/sell_state.dart';
 export 'src/sell/domain/sell_event.dart';
 export 'src/sell/domain/sell_effect.dart';
@@ -67,9 +68,8 @@ export 'src/support_chat/domain/support_unread_event.dart'
 Future<Result<AutoBuyContext, ExchangeReadFailure>> autoBuyContextForTesting(
   Exchange exchange,
   ExchangeSession session,
-) => LoadAutoBuyContextUsecase(
-  GetUserSummaryUsecase(exchange),
-).execute(session);
+) =>
+    LoadAutoBuyContextUsecase(GetUserSummaryUsecase(exchange)).execute(session);
 
 Future<DefaultWalletsEvent> defaultWalletsEffectForTesting(
   DefaultWalletsEffect effect, {

@@ -238,7 +238,7 @@ List<Page<void>> sellPagesFor(
       _sourceKey,
       Builder(
         builder: (context) => PayinSourcePage(
-          title: context.loc.sellTitle,
+          flow: PayinFlowKind.sell,
           ui: ui,
           onPicked: (source) => onEvent(SellSourcePicked(source)),
           onBack: () => onEvent(const SellBackPressed()),

@@ -129,6 +129,15 @@ void main() {
     expect(find.byType(PayinView), findsOneWidget);
   });
 
+  testWidgets('the source picker uses pay copy', (tester) async {
+    final labels = await _pump(tester, paySourceState);
+    expect(find.text(labels.payTitle), findsOneWidget);
+    expect(find.text(labels.payWhichWalletQuestion), findsOneWidget);
+    expect(find.text(labels.payFromAnotherWallet), findsOneWidget);
+    expect(find.text(labels.sellWhichWalletQuestion), findsNothing);
+    expect(find.text(labels.sellFromAnotherWallet), findsNothing);
+  });
+
   testWidgets('the recipient comes first', (tester) async {
     await _pump(tester, payRecipientState);
     expect(find.byType(RecipientPickScreen), findsOneWidget);

@@ -7,28 +7,32 @@ import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 
+/// Exchange flow picking a Bitcoin payin source.
+enum PayinFlowKind { sell, pay }
+
 /// Where a sell or pay payin comes from: one of the app's wallets (the
 /// host's wallet cards) or another wallet on a rail that can be paid from
 /// outside.
 class PayinSourcePage extends StatelessWidget {
   const PayinSourcePage({
     super.key,
-    required this.title,
+    required this.flow,
     required this.ui,
     required this.onPicked,
     required this.onBack,
   });
 
-  final String title;
+  final PayinFlowKind flow;
   final ExchangePayinUi ui;
   final void Function(PayinSource source) onPicked;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
+    final copy = _copyFor(context, flow);
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(copy.title),
         leading: BackButton(onPressed: onBack),
       ),
       body: SafeArea(
@@ -36,10 +40,7 @@ class PayinSourcePage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.loc.sellWhichWalletQuestion,
-              style: context.bullType.subtitle,
-            ),
+            Text(copy.whichWalletQuestion, style: context.bullType.subtitle),
             const Gap(16),
             ui.walletCards(
               context,
@@ -55,10 +56,7 @@ class PayinSourcePage extends StatelessWidget {
               ),
             ),
             const Gap(24),
-            Text(
-              context.loc.sellFromAnotherWallet,
-              style: context.bullType.subtitle,
-            ),
+            Text(copy.fromAnotherWallet, style: context.bullType.subtitle),
             const Gap(8),
             for (final rail in BitcoinRails.all)
               if (rail.canBeExternalPayin)
@@ -78,4 +76,20 @@ String _railName(BuildContext context, BtcNetwork network) => switch (network) {
   BtcNetwork.bitcoin => context.loc.sellBitcoinOnChain,
   BtcNetwork.liquid => context.loc.sellLiquidNetwork,
   BtcNetwork.lightning => context.loc.sellLightningNetwork,
+};
+
+({String title, String whichWalletQuestion, String fromAnotherWallet}) _copyFor(
+  BuildContext context,
+  PayinFlowKind flow,
+) => switch (flow) {
+  PayinFlowKind.sell => (
+    title: context.loc.sellTitle,
+    whichWalletQuestion: context.loc.sellWhichWalletQuestion,
+    fromAnotherWallet: context.loc.sellFromAnotherWallet,
+  ),
+  PayinFlowKind.pay => (
+    title: context.loc.payTitle,
+    whichWalletQuestion: context.loc.payWhichWalletQuestion,
+    fromAnotherWallet: context.loc.payFromAnotherWallet,
+  ),
 };
