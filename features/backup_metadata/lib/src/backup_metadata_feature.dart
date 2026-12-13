@@ -35,6 +35,7 @@ import 'domain/entities/drive_backup_creation.dart';
 import 'domain/entities/drive_backup_restore.dart';
 import 'domain/repositories/drive_backup_repository.dart';
 import 'domain/usecases/back_up_to_drive_usecase.dart';
+import 'domain/usecases/back_up_to_folder_usecase.dart';
 import 'domain/usecases/get_backup_summary_usecase.dart';
 import 'domain/usecases/restore_from_drive_usecase.dart';
 import 'domain/usecases/run_backup_usecase.dart';
@@ -254,6 +255,8 @@ final class BackupMetadataFeature {
       BackupMetadata._(
         locator(),
         locator(),
+        locator(),
+        all.whereType<FolderBackupStorage>().firstOrNull,
         summary,
         () => feature.refreshSummary(),
       ),

@@ -13,16 +13,47 @@ final class DriveBackupOffer {
       _plan.revision.destination == BackupDestination.googleDrive;
 }
 
+enum FolderBackupState { off, sameFolder, elsewhere }
+
+enum FolderBackupOutcome {
+  verified,
+  willRetry,
+  notConfigured,
+  changeNotApplied,
+}
+
+/// Consent for an exact instance of a folder selection and a journal revision.
+final class FolderBackupOffer {
+  final FolderSelection _folder;
+  final DriveBackupPlan _plan;
+  final BackupMetadata _owner;
+
+  const FolderBackupOffer._(this._folder, this._plan, this._owner);
+
+  BackupDestination? get previousDestination => _plan.revision.destination;
+
+  FolderBackupState get state => switch (previousDestination) {
+    null => FolderBackupState.off,
+    BackupDestination.folder when _plan.revision.account == _plan.account =>
+      FolderBackupState.sameFolder,
+    _ => FolderBackupState.elsewhere,
+  };
+}
+
 /// Account-bound data backup for an independently confirmed Drive vault.
 final class BackupMetadata {
   final BackUpToDriveUsecase _drive;
   final RestoreFromDriveUsecase _restore;
+  final BackUpToFolderUsecase _folderBackup;
+  final FolderBackupStorage? _folderStorage;
   final GetBackupSummaryUsecase _summary;
   final Future<void> Function() _refreshSummary;
 
   const BackupMetadata._(
     this._drive,
     this._restore,
+    this._folderBackup,
+    this._folderStorage,
     this._summary,
     this._refreshSummary,
   );
@@ -30,6 +61,47 @@ final class BackupMetadata {
   /// Reads the current view's journal without connecting to a provider.
   Future<Result<BackupSummary, BackupMetadataFailure>> localSummary() =>
       _summary.execute();
+
+  bool get offersFolderBackup => _folderStorage != null;
+
+  Future<Result<FolderSelection, BackupStorageFailure>> selectVaultFolder({
+    required bool writable,
+  }) =>
+      _folderStorage?.selectVaultFolder(writable: writable) ??
+      Future.value(
+        const Err(BackupStorageUnavailableFailure(retryable: false)),
+      );
+
+  Future<Result<FolderBackupOffer, BackupMetadataFailure>> inspectFolderBackup(
+    FolderSelection folder,
+  ) async {
+    if (!folder.isCurrent) return const Err(BackupMetadataStalePlanFailure());
+    final result = await _folderBackup.inspect(folder);
+    if (!folder.isCurrent) return const Err(BackupMetadataStalePlanFailure());
+    return result.map((plan) => FolderBackupOffer._(folder, plan, this));
+  }
+
+  Future<Result<FolderBackupOutcome, BackupMetadataFailure>> backUpToFolder(
+    FolderBackupOffer offer,
+  ) async {
+    if (!identical(offer._owner, this) ||
+        !offer._folder.hasVerifiedVaultWrite) {
+      return const Err(BackupMetadataStalePlanFailure());
+    }
+    return (await _folderBackup.execute(
+      offer._plan,
+      offer._folder,
+      afterRun: _refreshSummary,
+    )).map(
+      (outcome) => switch (outcome) {
+        DriveBackupCopiesVerified() => FolderBackupOutcome.verified,
+        DriveBackupConfiguredForRetry() => FolderBackupOutcome.willRetry,
+        DriveBackupNotConfiguredForAccount() =>
+          FolderBackupOutcome.notConfigured,
+        DriveBackupChangeNotApplied() => FolderBackupOutcome.changeNotApplied,
+      },
+    );
+  }
 
   /// With [provisioningSession], the plan belongs to that restore: it keeps a
   /// narrower selection of the same account and fails once the session ends.
