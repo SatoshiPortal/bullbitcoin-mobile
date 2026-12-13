@@ -8,8 +8,6 @@ import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 
-import '../electrum_settings/domain/add_electrum_server_usecase.dart';
-import '../electrum_settings/domain/update_electrum_settings_usecase.dart';
 import '../mempool_settings/domain/usecases/set_custom_mempool_server_usecase.dart';
 import '../mempool_settings/domain/mempool_settings_network.dart';
 import '../tor_settings/presentation/tor_settings_cubit.dart';
@@ -22,7 +20,6 @@ final class NetworkPrivacy {
   final Preferences _preferences;
   final EmbeddedTor _tor;
   final ElectrumServers _electrum;
-  final AddElectrumServerUsecase _addElectrum;
   final SetCustomMempoolServerUsecase _setMempool;
   final Mempool _mempool;
   final TorSettingsCubit Function() _createTorSettings;
@@ -33,11 +30,7 @@ final class NetworkPrivacy {
     this._electrum,
     this._mempool,
     this._createTorSettings,
-  ) : _addElectrum = AddElectrumServerUsecase(
-        _electrum,
-        UpdateElectrumSettingsUsecase(_electrum.options),
-      ),
-      _setMempool = SetCustomMempoolServerUsecase(_mempool, _preferences);
+  ) : _setMempool = SetCustomMempoolServerUsecase(_mempool, _preferences);
 
   Future<void> showTorSettings(BuildContext context) async {
     final cubit = _createTorSettings();
@@ -219,19 +212,14 @@ final class NetworkPrivacy {
       case Err():
         return const NetworkPrivacyElectrumFailure();
     }
-    final ElectrumOptions options;
-    switch (await _electrum.options.fetch(network: network)) {
-      case Ok(:final value):
-        options = value;
-      case Err():
-        return const NetworkPrivacyElectrumFailure();
-    }
-    return switch (await _addElectrum.execute(
-      url: url,
+    // The wizard's strict probe does not grant permission to relax TLS for
+    // this network. The owner checks and stores the endpoint without changing
+    // the policy that will also apply to later connections.
+    return switch (await _electrum.store(
+      url,
       enableSsl: enableSsl,
       network: network,
-      lastPriority: lastPriority,
-      currentOptions: () => options,
+      priority: (lastPriority ?? -1) + 1,
     )) {
       Ok() => null,
       Err() => const NetworkPrivacyElectrumFailure(),

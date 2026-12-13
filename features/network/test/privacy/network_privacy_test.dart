@@ -200,7 +200,7 @@ void main() {
     (Environment.testnet, ElectrumServerNetwork.bitcoinTestnet),
     (Environment.regtest, ElectrumServerNetwork.bitcoinRegtest),
   ]) {
-    test('probes and adds an Electrum server on $environment', () async {
+    test('wizard adds Electrum without relaxing TLS on $environment', () async {
       when(preferences.readActiveEnvironment)
           .thenAnswer((_) async => Ok(environment));
       electrumSettings(network);
@@ -221,11 +221,12 @@ void main() {
           ),
         ),
       );
-      final optionsMatcher = isA<ElectrumOptions>()
-          .having((options) => options.network, 'network', network)
-          .having((options) => options.validateDomain, 'validateDomain', false);
-      when(() => electrumOptions.store(any(that: optionsMatcher)))
-          .thenAnswer((_) async => const Ok(null));
+      when(() => electrumOptions.store(any())).thenAnswer((invocation) async {
+        final saved = invocation.positionalArguments.single as ElectrumOptions;
+        when(() => electrumOptions.fetch(network: network))
+            .thenAnswer((_) async => Ok(saved));
+        return const Ok(null);
+      });
       when(() => electrumServers.hasCustomOnionServer(network: network))
           .thenAnswer((_) async => const Ok(false));
 
@@ -233,15 +234,19 @@ void main() {
         await privacy.addElectrumServer(url: _electrumUrl, enableSsl: true),
         isA<Ok>(),
       );
-      verifyInOrder([
+      verify(
         () => electrumServers.store(
           _electrumUrl,
           network: network,
           priority: 5,
           enableSsl: true,
         ),
-        () => electrumOptions.store(any(that: optionsMatcher)),
-      ]);
+      ).called(1);
+      final connectionPolicy = await electrumOptions.fetch(network: network);
+      expect(
+        connectionPolicy.fold((value) => value.validateDomain, (_) => null),
+        isTrue,
+      );
     });
   }
 
