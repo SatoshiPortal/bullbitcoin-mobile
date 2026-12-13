@@ -141,6 +141,10 @@ jobs:
             exit 1
           fi
           if [[ "$head" != "$BUILT_SHA" ]]; then
+            if (( GITHUB_RUN_ATTEMPT > 1 )); then
+              echo "::error::Stale Pages build $BUILT_SHA; develop is now $head. Start a workflow_dispatch on develop."
+              exit 1
+            fi
             echo "::notice::Skipping stale Pages build $BUILT_SHA; develop is now $head."
             exit 0
           fi
