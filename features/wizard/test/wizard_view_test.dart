@@ -85,6 +85,24 @@ Future<void> _showNetworkPrivacy(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the locale links fit a narrow screen with large text', (
+    tester,
+  ) async {
+    await _pumpView(tester, FakeWizardRepository());
+    tester.view.physicalSize = const Size(320, 800);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester
+        .element(find.byType(WizardView))
+        .read<WizardBloc>()
+        .add(const WizardEvent.languagePicked(Language.brazilianPortuguese));
+    await tester.pumpAndSettle();
+    await openSetup(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('PORTUGUÊS (BRASIL)').hitTestable(), findsOneWidget);
+    expect(find.text('USD').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('the welcome button has its own tappable bounds', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpView(tester, FakeWizardRepository());

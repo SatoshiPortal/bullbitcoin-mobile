@@ -304,7 +304,10 @@ class _LocaleLinks extends StatelessWidget {
                   constraints: const BoxConstraints(
                     minHeight: BullSizes.compactTouchTarget,
                   ),
-                  child: Center(child: Text(label.toUpperCase(), style: style)),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(label.toUpperCase(), style: style),
+                  ),
                 ),
               ),
             ),
@@ -312,8 +315,9 @@ class _LocaleLinks extends StatelessWidget {
         );
     return Padding(
       padding: const EdgeInsets.only(top: BullSpacing.xs - hitSlop),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Padding(
             padding: const EdgeInsets.only(top: hitSlop),
