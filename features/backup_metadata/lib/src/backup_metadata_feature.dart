@@ -211,7 +211,12 @@ final class BackupMetadataFeature {
         hasJournal: journal.existsSync,
         afterRun: () => feature.refreshSummary(),
       ),
-      BackupMetadata._(locator(), locator(), () => feature.refreshSummary()),
+      BackupMetadata._(
+        locator(),
+        locator(),
+        summary,
+        () => feature.refreshSummary(),
+      ),
       summary,
     );
     if (journal.existsSync()) unawaited(feature.refreshSummary());

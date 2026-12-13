@@ -84,6 +84,23 @@ void main() {
 
   tearDown(() async => directory.delete(recursive: true));
 
+  test(
+    'local summary reports off without creating a journal or connecting',
+    () async {
+      final result = await repository().summary();
+      expect(
+        result,
+        isA<Ok<BackupSummary, BackupMetadataFailure>>().having(
+          (summary) => summary.value.enabled,
+          'enabled',
+          isFalse,
+        ),
+      );
+      expect(File(path).existsSync(), isFalse);
+      expect(storage.scopes, isEmpty);
+    },
+  );
+
   group('confirmed Drive backup', () {
     const account = StorageAccount(id: 'a');
     const other = StorageAccount(id: 'b');

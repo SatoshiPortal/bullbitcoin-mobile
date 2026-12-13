@@ -1,5 +1,6 @@
 import 'package:backup_metadata/backup_metadata.dart';
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:backup_storage/backup_storage.dart'
+    show BackupDestination, StorageAccount;
 import 'package:primitives/primitives.dart';
 
 import '../recoverbull_failure.dart';
@@ -15,6 +16,7 @@ enum DriveVaultDataBackup {
 
 typedef DriveVaultDataChoice = ({
   DriveBackupState state,
+  bool differentDriveAccount,
   Future<DriveVaultDataBackup> Function(StorageAccount) save,
 });
 
@@ -23,27 +25,46 @@ typedef DriveVaultDataOffer = ({
   DriveVaultDataChoice? choice,
 });
 
-/// Offers data backup only after the account for the vault is known. A data
-/// failure is never a vault failure or a reason to roll back its receipt.
+/// Reads the provisional choice locally and binds consent to the actual
+/// account before any vault or data is saved.
 final class BackUpDriveVaultDataUsecase {
   final Future<Result<StorageAccount, RecoverBullFailure>> Function() _connect;
   final Future<DriveVaultDataChoice?> Function(StorageAccount) _inspect;
+  final Future<DriveBackupState?> Function() _readLocalDefault;
 
-  const BackUpDriveVaultDataUsecase(this._connect, this._inspect);
+  const BackUpDriveVaultDataUsecase(
+    this._connect,
+    this._inspect, {
+    required this._readLocalDefault,
+  });
 
   factory BackUpDriveVaultDataUsecase.using(
     Future<Result<StorageAccount, RecoverBullFailure>> Function() connect,
     BackupMetadata dataBackup,
-  ) => BackUpDriveVaultDataUsecase(connect, (account) async {
-    final inspected = await dataBackup.inspectDriveBackup(account);
-    return inspected.fold(
-      (offer) => (
-        state: offer.state,
-        save: (account) => _save(dataBackup, offer, account),
-      ),
+  ) => BackUpDriveVaultDataUsecase(
+    connect,
+    (account) async {
+      final inspected = await dataBackup.inspectDriveBackup(account);
+      return inspected.fold(
+        (offer) => (
+          state: offer.state,
+          differentDriveAccount: offer.isDifferentDriveAccount,
+          save: (account) => _save(dataBackup, offer, account),
+        ),
+        (_) => null,
+      );
+    },
+    readLocalDefault: () async => (await dataBackup.localSummary()).fold(
+      (summary) => !summary.enabled
+          ? DriveBackupState.off
+          : summary.destination == BackupDestination.googleDrive
+          ? DriveBackupState.sameAccount
+          : DriveBackupState.elsewhere,
       (_) => null,
-    );
-  });
+    ),
+  );
+
+  Future<DriveBackupState?> localDefault() => _readLocalDefault();
 
   Future<Result<DriveVaultDataOffer, RecoverBullFailure>> prepare() async {
     final connected = await _connect();
