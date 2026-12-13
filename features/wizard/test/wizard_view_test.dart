@@ -544,6 +544,12 @@ void main() {
       true,
     ),
     (
+      WizardField.electrumServer,
+      '$_onionHost:50002:S',
+      '$_onionHost:50002',
+      true,
+    ),
+    (
       WizardField.mempoolServer,
       '  https://MEMPOOL.example/  ',
       'mempool.example',

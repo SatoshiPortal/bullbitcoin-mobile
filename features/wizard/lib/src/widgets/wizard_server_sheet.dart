@@ -86,7 +86,7 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
     final initial = widget.initial;
     if (input.trim().isEmpty) return const _Rejected(true);
     final parsed = widget.electrum
-        ? switch (ElectrumUrlParser.tryParse(input)) {
+        ? switch (ElectrumUrlParser.tryParse(input.trim().toLowerCase())) {
             (:final cleanUrl, :final enableSsl, sslExplicit: _) => (
               cleanUrl: cleanUrl,
               enableSsl: enableSsl,
@@ -115,7 +115,7 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
     // The wizard recognizes case-insensitive onion hosts after URI
     // normalization. For Electrum, only an explicit :s opts those into TLS.
     final enableSsl = widget.electrum && onion
-        ? input.trim().endsWith(':s')
+        ? input.trim().toLowerCase().endsWith(':s')
         : parsed.enableSsl;
     return _Accepted(address, previousSsl ?? enableSsl, onion);
   }
