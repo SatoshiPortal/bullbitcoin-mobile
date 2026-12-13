@@ -149,6 +149,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   final GetSwapAmountQuotesUsecase? _getSwapAmountQuotesUsecase;
   Timer? _amountQuoteTimer;
   int? _preparingAmountGeneration;
+  SpendFailure? _lastMaxFailure;
   final LoadTransferPreferencesUsecase _loadPreferencesUsecase;
   final LoadSwapWalletsUsecase _getWalletsUsecase;
   final LoadTransferNetworkFeesUsecase _loadNetworkFeesUsecase;
@@ -240,7 +241,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     TransferStarted event,
     Emitter<TransferState> emit,
   ) async {
-    emit(state.copyWith(isStarting: true));
+    emit(state.copyWith(isStarting: true, autoReview: event.review));
     try {
       final TransferPreferences settings;
       switch (await _loadPreferencesUsecase.execute()) {
@@ -372,6 +373,9 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           fromWallet: fromWallet,
           toWallet: toWallet,
           presetsApplied: presetsApplied,
+          selectedFeeOption: event.review && presetsApplied
+              ? FeeSelection.fastest
+              : state.selectedFeeOption,
           bitcoinNetworkFees: fees.bitcoin,
           liquidNetworkFees: fees.liquid,
           fiatCurrencyCode: settings.currencyCode,
@@ -389,10 +393,60 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       }
       await _loadSwapRoute(emit);
       if (!presetsApplied) await _resumePendingTransfer(emit);
+      if (event.review && presetsApplied && event.max) {
+        await _reviewMaxPresets(
+          emit,
+          fromWallet: fromWallet,
+          maxAmountSat: maxAmountSat,
+        );
+      }
     } catch (e) {
       emit(state.copyWith(startError: SwapUnexpectedFailure(e.toString())));
     } finally {
-      emit(state.copyWith(isStarting: false));
+      emit(
+        state.copyWith(
+          isStarting: false,
+          autoReview: state.autoReview && state.signedPsbt.isNotEmpty,
+        ),
+      );
+    }
+  }
+
+  Future<void> _reviewMaxPresets(
+    Emitter<TransferState> emit, {
+    required SwapWallet? fromWallet,
+    required int? maxAmountSat,
+  }) async {
+    if (maxAmountSat != null && maxAmountSat > 0) {
+      await _onSwapCreated(TransferSwapCreated(state.amount), emit);
+      return;
+    }
+    switch (_lastMaxFailure) {
+      case final SpendUnavailableFailure failure:
+        emit(state.copyWith(swapFailure: _spendFailure(failure)));
+      case SpendConsolidationRequiredFailure():
+        emit(state.copyWith(consolidationRequired: true));
+      case final failure? when !_insufficientSpend(failure):
+        emit(
+          state.copyWith(
+            swapCreationException: SwapCreationException(
+              fromWallet?.isLiquid == true
+                  ? 'liquid_transaction_build_failed'
+                  : 'bitcoin_transaction_build_failed',
+            ),
+          ),
+        );
+      default:
+        emit(
+          state.copyWith(
+            swapFailure: fromWallet?.balanceSat == null
+                ? const SwapUnexpectedFailure('wallet balance unavailable')
+                : null,
+            swapCreationException: fromWallet?.balanceSat == null
+                ? null
+                : InsufficientFundsSwapException(),
+          ),
+        );
     }
   }
 
@@ -2859,6 +2913,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   }
 
   Future<int?> getMaxAmountSat(SwapWallet fromWallet) async {
+    _lastMaxFailure = null;
     try {
       final knownBalance = fromWallet.balanceSat;
       if (knownBalance == null) return null;
@@ -2935,6 +2990,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     required String address,
     required NetworkFee networkFee,
   }) async {
+    _lastMaxFailure = null;
     final knownBalance = fromWallet.balanceSat;
     if (knownBalance == null) return null;
     int absoluteFees;
@@ -2952,7 +3008,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       switch (preparation) {
         case Ok(:final value):
           dummyDrainTxInfo = value;
-        case Err():
+        case Err(:final failure):
+          _lastMaxFailure = failure;
           return null;
       }
       absoluteFees = dummyDrainTxInfo.fee.value.toInt();
@@ -2973,7 +3030,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       switch (dummyResult) {
         case Ok(:final value):
           dummyPset = value;
-        case Err():
+        case Err(:final failure):
+          _lastMaxFailure = failure;
           return null;
       }
       absoluteFees = dummyPset.fee.value.toInt();

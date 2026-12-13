@@ -3878,6 +3878,84 @@ void main() {
         expect((s.maxSelected, s.presetsApplied), (false, false));
       }
     });
+
+    test(
+      'review: true builds MAX at fastest fee and clears autoReview on failure',
+      () async {
+        final dest = _FakeTransferDestination();
+        const low = RelativeFee(100);
+        const fees = FeeOptions(
+          fastest: RelativeFee(500),
+          economic: low,
+          slow: low,
+          minRelay: RelativeFee(25),
+        );
+        Future<TransferState> run(
+          BigInt bal, {
+          bool feeErr = false,
+          bool prepErr = false,
+        }) async {
+          stubStart([_wallet(balanceSat: bal)]);
+          stubPrepareMax('wallet-1');
+          if (prepErr) {
+            when(
+              () => prepareBitcoin.execute(
+                walletId: 'wallet-1',
+                recipients: any(named: 'recipients'),
+                networkFee: any(named: 'networkFee'),
+                selectedInputs: any(named: 'selectedInputs'),
+                replaceByFee: true,
+              ),
+            ).thenAnswer(
+              (_) async => const Err(SendInsufficientBalanceFailure()),
+            );
+          }
+          when(() => getNetworkFees.estimate(any())).thenAnswer(
+            (_) async => feeErr
+                ? const Err(FeeEstimateUnavailableFailure())
+                : const Ok(fees),
+          );
+          when(() => signBitcoin.execute(walletId: 'wallet-1', psbt: 'u'))
+              .thenAnswer((_) async => (signedPsbt: 'signed', txSize: 100));
+          final b = buildBloc(destinations: () => [dest]);
+          addTearDown(b.close);
+          b.add(
+            TransferStarted(
+              fromWalletId: 'wallet-1',
+              toWalletId: dest.id,
+              max: true,
+              review: true,
+            ),
+          );
+          return b.stream.firstWhere((s) => !s.isStarting);
+        }
+
+        final tenK = BigInt.from(10000);
+        final ok = await run(tenK);
+        expect(
+          (ok.signedPsbt, ok.autoReview, ok.selectedFeeOption),
+          ('signed', true, FeeSelection.fastest),
+        );
+        verify(
+          () => prepareBitcoin.execute(
+            walletId: 'wallet-1',
+            recipients: any(named: 'recipients', that: _paysTo('tb1pdest')),
+            networkFee: const RelativeFee(500),
+            selectedInputs: any(named: 'selectedInputs'),
+            replaceByFee: true,
+          ),
+        ).called(1);
+        void fail(TransferState s, [Type? ex, Type? se]) {
+          expect((s.signedPsbt, s.autoReview), ('', false));
+          expect(s.swapCreationException?.runtimeType, ex);
+          expect(s.startError?.runtimeType, se);
+        }
+
+        fail(await run(BigInt.zero), InsufficientFundsSwapException);
+        fail(await run(tenK, prepErr: true), InsufficientFundsSwapException);
+        fail(await run(tenK, feeErr: true), null, SwapUnexpectedFailure);
+      },
+    );
   });
 }
 

@@ -16,11 +16,13 @@ import 'swap_view.dart';
 class InternalTransferView extends StatefulWidget {
   final InternalArkTransferCubit Function() createArkCubit;
   final bool hasPresets;
+  final bool review;
 
   const InternalTransferView({
     super.key,
     required this.createArkCubit,
     this.hasPresets = false,
+    this.review = false,
   });
   @override
   State<InternalTransferView> createState() => _InternalTransferViewState();
@@ -49,6 +51,19 @@ class _InternalTransferViewState extends State<InternalTransferView> {
     NetworkEnv.signet => BitcoinNetwork.signet,
   };
 
+  Widget _reviewBody() => BlocBuilder<TransferBloc, TransferState>(
+    builder: (context, state) =>
+        (state.isStarting ||
+            state.isCreatingSwap ||
+            state.autoReview ||
+            (state.wallets.isEmpty &&
+                state.startError == null &&
+                state.swapFailure == null &&
+                state.swapCreationException == null))
+        ? const BullScaffold(body: Center(child: BullShimmerLine()))
+        : const SwapView(),
+  );
+
   @override
   Widget build(
     BuildContext context,
@@ -61,6 +76,7 @@ class _InternalTransferViewState extends State<InternalTransferView> {
       if (mounted) _ark.returned();
     },
     builder: (context, arkState) {
+      if (widget.review) return _reviewBody();
       final ark = arkState.context;
       if (_legacy || (ark == null && !arkState.busy)) return const SwapView();
       if (ark == null) {

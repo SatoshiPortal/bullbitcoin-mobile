@@ -189,6 +189,7 @@ void main() {
         fromWalletId: defaultBtcId,
         toWalletId: 'post_apocalypse',
         max: true,
+        review: true,
       ));
       await t.pumpWidget(const SizedBox.shrink());
     },

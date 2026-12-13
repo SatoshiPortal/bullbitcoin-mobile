@@ -384,9 +384,15 @@ abstract final class SwapNavigation {
     required String fromWalletId,
     required String toWalletId,
     bool max = false,
+    bool review = false,
   }) => context.pushNamed<void>(
     TransferRoute.swap.name,
-    extra: (fromWalletId: fromWalletId, toWalletId: toWalletId, max: max),
+    extra: (
+      fromWalletId: fromWalletId,
+      toWalletId: toWalletId,
+      max: max,
+      review: review,
+    ),
   );
 
   static Future<void> openAutoswapSettings(BuildContext context) =>

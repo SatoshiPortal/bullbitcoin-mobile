@@ -66,6 +66,7 @@ void openPostApocalypseMigration(BuildContext context, String sourceWalletId) {
     fromWalletId: sourceWalletId,
     toWalletId: postApocalypseDestinationId,
     max: true,
+    review: true,
   );
 }
 

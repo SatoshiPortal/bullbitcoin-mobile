@@ -6,6 +6,7 @@ sealed class TransferEvent with _$TransferEvent {
     String? fromWalletId,
     String? toWalletId,
     @Default(false) bool max,
+    @Default(false) bool review,
   }) = TransferStarted;
   const factory TransferEvent.walletsChanged({
     required SwapWallet fromWallet,

@@ -40,7 +40,12 @@ bool shouldNavigateOnTransferBroadcast(
   return (txId: state.txId, walletId: walletId);
 }
 
-typedef TransferPresets = ({String fromWalletId, String toWalletId, bool max});
+typedef TransferPresets = ({
+  String fromWalletId,
+  String toWalletId,
+  bool max,
+  bool review,
+});
 
 class SwapRouter {
   static TransferStarted _started(Object? extra) => switch (extra) {
@@ -48,6 +53,7 @@ class SwapRouter {
       fromWalletId: p.fromWalletId,
       toWalletId: p.toWalletId,
       max: p.max,
+      review: p.review,
     ),
     _ => const TransferStarted(),
   };
@@ -70,12 +76,20 @@ class SwapRouter {
           final bloc = context.read<TransferBloc>();
           await context.pushNamed(TransferRoute.confirmSwap.name, extra: bloc);
           if (!bloc.isClosed && bloc.state.txId.isEmpty) {
+            if (bloc.state.autoReview) {
+              if (context.mounted && context.canPop()) context.pop();
+              return;
+            }
             bloc.add(const TransferEvent.amountEditingResumed());
           }
         },
         child: InternalTransferView(
           createArkCubit: createArk,
           hasPresets: state.extra is TransferPresets,
+          review: switch (state.extra) {
+            final TransferPresets p => p.review,
+            _ => false,
+          },
         ),
       ),
     ),

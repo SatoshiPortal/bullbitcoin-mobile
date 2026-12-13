@@ -170,6 +170,7 @@ void main() {
       fromWalletId: _btc,
       toWalletId: 'post_apocalypse',
       max: true,
+      review: true,
     ));
     await t.pumpWidget(const SizedBox.shrink());
   });
@@ -241,6 +242,7 @@ void main() {
         fromWalletId: _btc,
         toWalletId: 'post_apocalypse',
         max: true,
+        review: true,
       ));
     },
   );

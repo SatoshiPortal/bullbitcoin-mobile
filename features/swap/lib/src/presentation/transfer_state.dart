@@ -20,6 +20,7 @@ sealed class TransferState with _$TransferState {
     SignedLiquidSpend? liquidSignature,
     @Default(false) bool isStarting,
     @Default(false) bool presetsApplied,
+    @Default(false) bool autoReview,
     SwapFailure? startError,
     @Default([]) List<SwapWallet> wallets,
     @Default(BitcoinUnit.sats) BitcoinUnit bitcoinUnit,

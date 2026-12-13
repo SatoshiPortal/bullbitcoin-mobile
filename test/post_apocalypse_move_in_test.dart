@@ -8,7 +8,8 @@ import 'package:bitcoin_price/testing.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_quick_actions/setup.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart'
+    show BullShimmerLine, bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -260,10 +261,12 @@ void main() {
             fromWalletId: 'btc-1',
             toWalletId: 'post_apocalypse',
             max: true,
+            review: true,
           ),
         ),
       );
-      expect(find.byType(SwapView), findsOneWidget);
+      expect(find.byType(BullShimmerLine), findsOneWidget);
+      expect(find.byType(SwapView), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.runAsync(home.close);

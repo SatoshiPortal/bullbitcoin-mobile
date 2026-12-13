@@ -588,11 +588,26 @@ void main() {
     expect(row, findsNothing);
   });
   testWidgets(
-    'Apocalypse button, pop-up, settings switch, and Other ways to receive link',
+    'Apocalypse button calls onMoveIn once without changing default receive, and sheet keys are gone',
     (t) async {
       Future<void> tapSettle(Finder f) async {
         await t.tap(f);
         await t.pumpAndSettle();
+      }
+
+      final arbPath =
+          File('features/post_apocalypse/lib/l10n/post_apocalypse_en.arb')
+              .existsSync()
+          ? 'features/post_apocalypse/lib/l10n/post_apocalypse_en.arb'
+          : 'lib/l10n/post_apocalypse_en.arb';
+      final arb = File(arbPath).readAsStringSync();
+      for (final key in [
+        'moveInTitle',
+        'moveInBody',
+        'moveInContinue',
+        'moveInNotNow',
+      ]) {
+        expect(arb, isNot(contains('"$key"')));
       }
 
       final facade = _FakePostApocalypse(_FakeWallet())..activated.value = true;
@@ -627,22 +642,14 @@ void main() {
       await t.pumpAndSettle();
 
       await tapSettle(find.text('Apocalypse'));
-      expect(find.text('Move in now'), findsOneWidget);
-      expect(
-        find.text(
-          "This sends your whole Secure Bitcoin balance to this wallet in one payment, and new Bitcoin you receive arrives here. Do it before it's needed: once keys can be broken, a payment from Secure Bitcoin can be raced.",
-        ),
-        findsOneWidget,
-      );
-      await tapSettle(find.text('Not now'));
-      expect(defaultReceive.enabled.value, isFalse);
-      expect(moveInCalls, 0);
-
-      await tapSettle(find.text('Apocalypse'));
-      await tapSettle(find.text('Continue'));
       expect(find.text('Move in now'), findsNothing);
-      expect(defaultReceive.enabled.value, isTrue);
+      expect(defaultReceive.enabled.value, isFalse);
       expect(moveInCalls, 1);
+
+      await defaultReceive.setEnabled(true);
+      await tapSettle(find.text('Apocalypse'));
+      expect(defaultReceive.enabled.value, isTrue);
+      expect(moveInCalls, 2);
 
       await tapSettle(find.text('Receive'));
       final otherTile = find.widgetWithText(
