@@ -227,7 +227,7 @@
   "recoverbullDriveRestoreFailed": "Dữ liệu chưa được khôi phục",
   "recoverbullDriveRestoreAction": "Khôi phục từ bản sao lưu dữ liệu",
   "recoverbullDriveRestoreSkipped": "Mở Sao lưu dữ liệu và chọn Khôi phục để tìm bản sao phù hợp.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} nhãn} other{{labels} nhãn}} và {walletNames, plural, one{{walletNames} tên ví} other{{walletNames} tên ví}}, từ bản sao mới nhất trong Google Drive.",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} nhãn} other{{labels} nhãn}} và {walletNames, plural, one{{walletNames} tên ví} other{{walletNames} tên ví}}, từ bản sao mới nhất trong {location}.",
   "recoverbullDriveRestoreWalletDetail": "Ví của bạn đã được khôi phục từ két mã hóa.",
   "recoverbullDriveBackupChangeNotApplied": "Thay đổi sao lưu dữ liệu chưa được áp dụng",
   "recoverbullAttemptMonitoringServicePressureTitle": "Dịch vụ sao lưu đang quá tải",
