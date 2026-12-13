@@ -130,17 +130,35 @@ class AppRouter {
     ],
   );
 
-  static Widget withBackupWarning(Widget child) =>
-      ValueListenableBuilder<OverviewHomeState>(
-        valueListenable: locator<OverviewHomeController>(),
-        builder: (context, state, _) => BackupWarningOverlay(
-          showWarning: state.backupWarning,
-          onWarningShown: () =>
-              unawaited(locator<OverviewHomeController>().verifyBackup()),
-          onDismiss: locator<OverviewHomeController>().dismissBackupWarning,
+  static Widget withBackupWarning(Widget child) {
+    final overview = locator<OverviewHomeController>();
+    final apocalypse = locator.isRegistered<Apocalypse>()
+        ? locator<Apocalypse>()
+        : null;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        overview,
+        ?apocalypse?.state,
+        ?apocalypse?.warningDismissed,
+      ]),
+      builder: (context, _) {
+        final state = overview.value;
+        final apocalypseShowing =
+            apocalypse != null &&
+            ApocalypseWarningOverlay.shows(
+              active: apocalypse.state.value.active,
+              hasOtherCoins: state.knownBalanceSat > 0,
+              dismissed: apocalypse.warningDismissed.value,
+            );
+        return BackupWarningOverlay(
+          showWarning: state.backupWarning && !apocalypseShowing,
+          onWarningShown: () => unawaited(overview.verifyBackup()),
+          onDismiss: overview.dismissBackupWarning,
           child: child,
-        ),
-      );
+        );
+      },
+    );
+  }
 
   static Widget withApocalypseWarning(Widget child) {
     if (!locator.isRegistered<Apocalypse>() ||

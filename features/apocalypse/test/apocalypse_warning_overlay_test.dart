@@ -91,6 +91,23 @@ void main() {
     expect(find.text(migrateCaption), findsNothing);
   });
 
+  test('shows only when active with other coins and not dismissed', () {
+    for (final active in [false, true]) {
+      for (final hasOtherCoins in [false, true]) {
+        for (final dismissed in [false, true]) {
+          expect(
+            ApocalypseWarningOverlay.shows(
+              active: active,
+              hasOtherCoins: hasOtherCoins,
+              dismissed: dismissed,
+            ),
+            active && hasOtherCoins && !dismissed,
+          );
+        }
+      }
+    }
+  });
+
   testWidgets('hides while dismissed and calls onDismiss on Not now', (
     t,
   ) async {

@@ -82,9 +82,20 @@ class ApocalypseWarningOverlay extends StatelessWidget {
     required this.child,
   });
 
+  /// Whether the warning overlay displays for the given mode, balance, and dismissal state.
+  static bool shows({
+    required bool active,
+    required bool hasOtherCoins,
+    required bool dismissed,
+  }) => active && hasOtherCoins && !dismissed;
+
   @override
   Widget build(BuildContext context) {
-    final show = active && hasOtherCoins && !dismissed;
+    final show = shows(
+      active: active,
+      hasOtherCoins: hasOtherCoins,
+      dismissed: dismissed,
+    );
     final loc = ApocalypseLocalizations.of(context);
     final colors = context.bull;
     return Stack(
