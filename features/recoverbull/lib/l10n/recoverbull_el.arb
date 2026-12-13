@@ -744,5 +744,12 @@
   "recoverbullFolderBackupNotOn": "Η δημιουργία αντιγράφων δεδομένων δεν είναι ενεργή για αυτόν τον φάκελο",
   "recoverbullSaveVaultFile": "Αποθήκευση ως αρχείο",
   "recoverbullFolderBackupDetail": "Το αντίγραφο ασφαλείας δεδομένων αποθηκεύεται στον ίδιο φάκελο. Το BULL κρατά τα 3 πιο πρόσφατα αντίγραφα.",
-  "recoverbullFolderBackupMove": "Ενεργοποίησέ το για να μεταφέρεις τη δημιουργία αντιγράφων δεδομένων σε αυτόν τον φάκελο."
+  "recoverbullFolderBackupMove": "Ενεργοποίησέ το για να μεταφέρεις τη δημιουργία αντιγράφων δεδομένων σε αυτόν τον φάκελο.",
+  "recoverbullFolderVaultFound": "Βρέθηκε θησαυροφυλάκιο",
+  "recoverbullOpenVaultFile": "Άνοιγμα αρχείου θησαυροφυλακίου",
+  "recoverbullFolderNoVault": "Δεν βρέθηκε θησαυροφυλάκιο σε αυτόν τον φάκελο",
+  "recoverbullOtherLocation": "Άλλη τοποθεσία",
+  "recoverbullChooseAnotherFolderCopy": "Επιλογή άλλου αντιγράφου",
+  "recoverbullFolderRestoringData": "Επαναφορά δεδομένων από αυτόν τον φάκελο…",
+  "recoverbullChangeFolderVault": "Αλλαγή"
 }

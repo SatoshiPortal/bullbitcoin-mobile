@@ -783,5 +783,12 @@
   "recoverbullFolderBackupNotOn": "এই ফোল্ডারের জন্য ডেটা ব্যাকআপ চালু নেই",
   "recoverbullSaveVaultFile": "পরিবর্তে ফাইল হিসেবে সংরক্ষণ করুন",
   "recoverbullFolderBackupDetail": "ডেটা ব্যাকআপ একই ফোল্ডারে থাকে। BULL সর্বশেষ ৩টি কপি রাখে।",
-  "recoverbullFolderBackupMove": "ডেটা ব্যাকআপ এই ফোল্ডারে সরাতে এটি চালু করুন।"
+  "recoverbullFolderBackupMove": "ডেটা ব্যাকআপ এই ফোল্ডারে সরাতে এটি চালু করুন।",
+  "recoverbullFolderVaultFound": "ভল্ট পাওয়া গেছে",
+  "recoverbullOpenVaultFile": "একটি ভল্ট ফাইল খুলুন",
+  "recoverbullFolderNoVault": "এই ফোল্ডারে কোনো ভল্ট পাওয়া যায়নি",
+  "recoverbullOtherLocation": "অন্য অবস্থান",
+  "recoverbullChooseAnotherFolderCopy": "অন্য একটি কপি বেছে নিন",
+  "recoverbullFolderRestoringData": "এই ফোল্ডার থেকে ডেটা পুনরুদ্ধার হচ্ছে…",
+  "recoverbullChangeFolderVault": "বদলান"
 }

@@ -1172,5 +1172,19 @@
   "@recoverbullFolderBackupMove": {},
   "recoverbullFolderBackupMove": "Turn this on to move your data backup to this folder.",
   "@recoverbullFolderGuide": {},
-  "@recoverbullSaveVaultFile": {}
+  "@recoverbullSaveVaultFile": {},
+  "@recoverbullFolderRestoringData": {},
+  "recoverbullFolderVaultFound": "Vault found",
+  "@recoverbullChooseAnotherFolderCopy": {},
+  "@recoverbullFolderNoVault": {},
+  "recoverbullOpenVaultFile": "Open a vault file",
+  "@recoverbullFolderVaultFound": {},
+  "recoverbullFolderNoVault": "No vault found in this folder",
+  "recoverbullOtherLocation": "Other location",
+  "@recoverbullChangeFolderVault": {},
+  "@recoverbullOtherLocation": {},
+  "recoverbullChooseAnotherFolderCopy": "Choose another copy",
+  "recoverbullFolderRestoringData": "Restoring data from this folder…",
+  "recoverbullChangeFolderVault": "Change",
+  "@recoverbullOpenVaultFile": {}
 }

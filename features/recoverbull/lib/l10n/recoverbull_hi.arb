@@ -786,5 +786,12 @@
   "recoverbullFolderBackupNotOn": "इस फ़ोल्डर के लिए डेटा बैकअप चालू नहीं है",
   "recoverbullSaveVaultFile": "इसके बजाय फ़ाइल के रूप में सहेजें",
   "recoverbullFolderBackupDetail": "डेटा बैकअप उसी फ़ोल्डर में रखा जाता है। BULL नवीनतम 3 प्रतियाँ रखता है।",
-  "recoverbullFolderBackupMove": "डेटा बैकअप इस फ़ोल्डर में ले जाने के लिए इसे चालू करें।"
+  "recoverbullFolderBackupMove": "डेटा बैकअप इस फ़ोल्डर में ले जाने के लिए इसे चालू करें।",
+  "recoverbullFolderVaultFound": "वॉल्ट मिला",
+  "recoverbullOpenVaultFile": "वॉल्ट फ़ाइल खोलें",
+  "recoverbullFolderNoVault": "इस फ़ोल्डर में कोई वॉल्ट नहीं मिला",
+  "recoverbullOtherLocation": "अन्य स्थान",
+  "recoverbullChooseAnotherFolderCopy": "दूसरी प्रति चुनें",
+  "recoverbullFolderRestoringData": "इस फ़ोल्डर से डेटा बहाल हो रहा है…",
+  "recoverbullChangeFolderVault": "बदलें"
 }
