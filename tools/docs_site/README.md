@@ -18,9 +18,11 @@ make docs-site-e2e
 
 The documentation site URL is <https://satoshiportal.github.io/bullbitcoin-mobile/>. The [Documentation Site workflow](../../.github/workflows/docs-site.yml) builds all pull requests to `develop` without deploying, so it catches broken links when a tracked file moves even if its referring Markdown did not change.
 
-Every push to `develop` requests a build, but production does not publish every intermediate revision. The running workflow is not canceled; a new run replaces the pending run. Before publishing, the deploy job checks that the artifact's SHA is still the head of `develop` and skips stale builds, including reruns.
+Every push to `develop` requests a build, but production does not publish every intermediate revision. The running workflow is not canceled; a new run replaces the pending run. Each production build checks out the current `develop` head after acquiring the workflow slot, and its links point to that checked-out SHA. Before publishing, the deploy job checks that the artifact's SHA is still the head of `develop`. A stale first attempt is skipped; a stale rerun fails and instructs the maintainer to start a manual dispatch on `develop`.
 
 A deploy-only rerun uses the artifact named by the successful build; a full rerun uploads a new artifact for its attempt. Once the artifact expires (one day by default), start a new manual dispatch on `develop` instead. Manual dispatch is available only once the workflow exists on the default branch.
+
+Do not rerun only the deploy job while a production run is pending: it can replace that pending run without rebuilding the current head. Start a full rerun or a new manual dispatch instead. The stale-rerun failure also applies to a full rerun if `develop` advances during its build.
 
 ### Maintainer cutover
 
