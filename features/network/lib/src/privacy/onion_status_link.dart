@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart'
         Icons,
         InkWell,
         LinearProgressIndicator,
+        ModalRoute,
         Size,
         TextButton;
 import 'package:mempool/mempool.dart' show MempoolServer;
@@ -120,6 +121,17 @@ final class _OnionStatusSheet extends StatelessWidget {
 
   const _OnionStatusSheet({required this.setup, required this.showTorSettings});
 
+  Future<void> _useDefault(BuildContext context, OnionService service) async {
+    final route = ModalRoute.of(context);
+    final applied = await setup.useDefault(service);
+    if (applied &&
+        setup.current.phase == OnionSetupPhase.inactive &&
+        context.mounted &&
+        route?.isCurrent == true) {
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => BullStreamValueBuilder(
     stream: setup.states,
@@ -127,7 +139,13 @@ final class _OnionStatusSheet extends StatelessWidget {
     builder: (context, status) {
       final loc = context.loc;
       final (title, description, icon, tone) = switch (status.phase) {
-        OnionSetupPhase.inactive || OnionSetupPhase.connected => (
+        OnionSetupPhase.inactive => (
+          loc.mempoolSettingsDefaultServer,
+          null,
+          Icons.dns_outlined,
+          BullStatusTone.neutral,
+        ),
+        OnionSetupPhase.connected => (
           loc.onionVerified,
           loc.onionVerifiedDescription,
           Icons.check_circle_outline,
@@ -193,6 +211,8 @@ final class _OnionStatusSheet extends StatelessWidget {
                     server: server,
                     setup: setup,
                     actions: serverFailed,
+                    onUseDefault: () =>
+                        unawaited(_useDefault(context, server.service)),
                   ),
             if (torFailed || serverFailed) ...[
               const Gap(BullSpacing.md),
@@ -222,11 +242,13 @@ final class _ServerRow extends StatelessWidget {
   final OnionServerStatus server;
   final OnionSetup setup;
   final bool actions;
+  final VoidCallback onUseDefault;
 
   const _ServerRow({
     required this.server,
     required this.setup,
     required this.actions,
+    required this.onUseDefault,
   });
 
   @override
@@ -284,14 +306,7 @@ final class _ServerRow extends StatelessWidget {
                     ),
                     _SheetTextAction(
                       label: loc.onionUseDefault,
-                      onPressed: () async {
-                        final applied = await setup.useDefault(server.service);
-                        if (!context.mounted) return;
-                        if (applied &&
-                            setup.current.phase == OnionSetupPhase.inactive) {
-                          Navigator.pop(context);
-                        }
-                      },
+                      onPressed: onUseDefault,
                     ),
                   ],
                 ),
@@ -355,7 +370,11 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
   }
 
   Future<void> _save() async {
-    setState(() => _saving = true);
+    final route = ModalRoute.of(context);
+    setState(() {
+      _saving = true;
+      _failed = false;
+    });
     final input = _address.trim().toLowerCase();
     final parsed = switch (widget.service) {
       OnionService.electrum => switch (ElectrumUrlParser.tryParse(input)) {
@@ -369,7 +388,7 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
     };
     final applied =
         parsed != null && await widget.setup.edit(widget.service, parsed);
-    if (!mounted) return;
+    if (!mounted || route?.isCurrent != true) return;
     if (applied) {
       Navigator.pop(context);
     } else {
@@ -391,11 +410,24 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
           value: _address,
           onChanged: _saving
               ? null
-              : (value) => setState(() => _address = value),
+              : (value) => setState(() {
+                  _address = value;
+                  _failed = false;
+                }),
           autocorrect: false,
           enableSuggestions: false,
         ),
-        if (_failed) Text(context.loc.onionEditFailed),
+        if (_failed) ...[
+          const Gap(BullSpacing.xs),
+          Semantics(
+            liveRegion: true,
+            child: BullText(
+              context.loc.onionEditFailed,
+              role: BullTextRole.caption,
+              color: context.bull.primaryText,
+            ),
+          ),
+        ],
         const Gap(BullSpacing.md),
         BullButton.primary(
           label: context.loc.save,
