@@ -3,13 +3,16 @@ import 'dart:typed_data';
 
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
+import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/domain/entities/drive_restore_scope.dart';
 import 'package:backup_metadata/src/domain/repositories/drive_backup_repository.dart';
 import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/restore_from_folder_usecase.dart';
 import 'package:backup_storage/backup_storage.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labels/backup.dart';
 import 'package:labels/testing.dart';
@@ -22,6 +25,7 @@ import 'package:secrets/storage.dart' show multiViewSupported;
 import 'package:secrets/testing.dart' show failWalletNamesAfterFirstForTesting;
 
 import 'support/memory_backup_storage.dart';
+import 'support/fake_folder_platform.dart';
 import 'support/open_inventory.dart';
 import 'support/round_trip_support.dart';
 
@@ -369,6 +373,50 @@ void main() {
         [target.groups.first],
       );
     });
+  });
+
+  test('folder copies with no provable newest require a choice in the same recovery scope', () async {
+    final one = await writeCopy(label: 'First copy');
+    final two = await writeCopy(label: 'Second copy');
+    final target = await recovered();
+    final platform = FakeFolderPlatform();
+    final files = platform.files(platform.tree);
+    for (final (index, object) in [one, two].indexed) {
+      final bytes = storage.objects[object];
+      if (bytes == null) fail('Expected a test copy');
+      files['bull-data-$index.bullmeta'] = bytes;
+    }
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+    messenger.setMockMethodCallHandler(channel, platform.invoke);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final backend = FolderBackupStorage(
+      BackupFolderGrantStore(target.engine.store),
+    );
+    final folder = valueOf(await backend.selectVaultFolder(writable: false));
+    addTearDown(folder.close);
+    final restoreFolder = RestoreFromFolderUsecase(
+      target.engine.repository,
+      restoreUsecase(target.engine),
+    );
+    final provisioningSession = valueOf(
+      await target.engine.phone.inventory.backupSession(),
+    );
+    final found = valueOf(
+      await restoreFolder.execute(
+        folder: folder,
+        recoveredParent: target.parent,
+        network: network,
+        provisioningSession: provisioningSession,
+      ),
+    );
+    expect(found.copies, hasLength(2));
+    expect(found.outcome, isNull);
+    expect(target.engine.labels.entries, isEmpty);
+    await folder.close();
+    expect(found.copies.every((copy) => !copy.scope.isCurrent), isTrue);
+    expect(platform.persisted, isEmpty);
   });
 
   for (final belongsToRecoveredParent in [true, false]) {

@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:labels/labels.dart' show Labels;
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/metadata_backup.dart'
     show BackupSession, MetadataBackupInventory;
@@ -31,6 +32,7 @@ import 'data/metadata_backup_labels.dart';
 import 'data/metadata_backup_secrets.dart';
 import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_summary.dart';
+import 'domain/entities/discovered_backup.dart';
 import 'domain/entities/drive_backup_creation.dart';
 import 'domain/entities/drive_backup_restore.dart';
 import 'domain/repositories/drive_backup_repository.dart';
@@ -38,6 +40,7 @@ import 'domain/usecases/back_up_to_drive_usecase.dart';
 import 'domain/usecases/back_up_to_folder_usecase.dart';
 import 'domain/usecases/get_backup_summary_usecase.dart';
 import 'domain/usecases/restore_from_drive_usecase.dart';
+import 'domain/usecases/restore_from_folder_usecase.dart';
 import 'domain/usecases/run_backup_usecase.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
 import 'presentation/backup_metadata_settings_cubit.dart';
@@ -45,6 +48,7 @@ import 'backup_metadata_flow.dart';
 import 'backup_metadata_summary.dart';
 
 part 'backup_metadata.dart';
+part 'folder_restore_navigation.dart';
 
 /// Runs a backup in the foreground when the user has turned the feature on.
 ///
@@ -256,7 +260,18 @@ final class BackupMetadataFeature {
         locator(),
         locator(),
         locator(),
+        locator(),
         all.whereType<FolderBackupStorage>().firstOrNull,
+        (copies, onClose, onApplied) => _BackupMetadataView(
+          onChanged: () async {},
+          settings: () => locator<BackupMetadataSettingsCubit>(),
+          restore: () => locator<BackupMetadataRestoreCubit>(),
+          destinations: const [BackupDestination.folder],
+          onClose: onClose,
+          startInRestore: true,
+          folderCopies: copies,
+          onFolderRestoreCompleted: onApplied,
+        ),
         summary,
         () => feature.refreshSummary(),
       ),
@@ -292,6 +307,8 @@ class _BackupMetadataView extends StatefulWidget {
   final VoidCallback onClose;
   final bool startInRestore;
   final VoidCallback? onRestoreCompleted;
+  final List<DiscoveredBackup>? folderCopies;
+  final ValueChanged<bool>? onFolderRestoreCompleted;
 
   const _BackupMetadataView({
     required this.onChanged,
@@ -301,6 +318,8 @@ class _BackupMetadataView extends StatefulWidget {
     required this.onClose,
     required this.startInRestore,
     this.onRestoreCompleted,
+    this.folderCopies,
+    this.onFolderRestoreCompleted,
   });
 
   @override
@@ -336,5 +355,7 @@ class _BackupMetadataViewState extends State<_BackupMetadataView> {
     onClose: widget.onClose,
     startInRestore: widget.startInRestore,
     onRestoreCompleted: widget.onRestoreCompleted,
+    folderCopies: widget.folderCopies,
+    onFolderRestoreCompleted: widget.onFolderRestoreCompleted,
   );
 }
