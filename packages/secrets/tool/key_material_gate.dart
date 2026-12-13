@@ -130,7 +130,7 @@ bool _isGeneratedBridge(String root, File file) =>
 /// seal-ignore exemption of their generated bridge holds only if none of them
 /// can reach package:secrets, whatever the import spelling or header.
 List<String> bindingsDartFiles(String root) => [
-  for (final package in ['rust_bindings', 'onion', 'ark'])
+  for (final package in ['rust_bindings', 'onion', 'ark', 'hashcover'])
     if (Directory('$root/packages/$package').existsSync())
       for (final file in Directory(
         '$root/packages/$package',
@@ -379,6 +379,9 @@ const _unresolvedSensitiveMembers = {
   'signPsbt',
   'signPset',
   'silentPaymentsAccount',
+  'hashcoverWallet',
+  'hashcoverSignAndBroadcast',
+  'signAndBroadcast',
   'backupRecoverbull',
   'restoreRecoverbull',
 };
@@ -468,6 +471,11 @@ String? materialSymbol(Element element) {
     _ when uri.startsWith('package:recoverbull/') =>
       symbol == 'RecoverBull.restoreBackup' ||
           symbol == 'EncryptionService.decrypt',
+    'package:hashcover/src/rust/api/wallet.dart' =>
+      symbol == 'HashcoverWallet.open' ||
+          symbol == 'HashcoverWallet.signAndBroadcast',
+    'package:hashcover/src/rust/frb_generated.dart' =>
+      symbol == 'HashcoverWalletImpl.signAndBroadcast',
     _ => false,
   };
   return forbidden ? '$uri#$symbol' : null;

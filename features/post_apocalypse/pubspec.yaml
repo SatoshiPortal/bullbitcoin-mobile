@@ -1,0 +1,31 @@
+name: post_apocalypse
+description: Post-Apocalypse P2MR and SHRINCS wallet activation.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: "3.14.2"
+  flutter: "3.50.2"
+dependencies:
+  bull_ui:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  go_router: ^18.1.4
+  hashcover:
+  intl: any
+  material_ui: ^1.11.0
+  meta: ^1.17.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  preferences:
+  primitives:
+  secrets:
+  shared_preferences: ^2.3.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  shared_preferences_platform_interface: ^2.4.2
+flutter:
+  uses-material-design: true
+  generate: true

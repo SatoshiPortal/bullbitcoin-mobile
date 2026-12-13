@@ -33,6 +33,7 @@ workspace:
   - features/bip85
   - features/silent
   - features/apocalypse
+  - features/post_apocalypse
   - features/transactions
   - features/ark
   - features/fees
@@ -116,6 +117,7 @@ dependencies:
   signers:
   silent:
   apocalypse:
+  post_apocalypse:
   ark:
   bull_ark:
   fees:

@@ -34,6 +34,7 @@ flowchart TD
   pkg_onboarding["onboarding"]
   pkg_overview["overview"]
   pkg_physical_backup_verification["physical_backup_verification"]
+  pkg_post_apocalypse["post_apocalypse"]
   pkg_receive["receive"]
   pkg_scanning["scanning"]
   pkg_send["send"]
@@ -104,6 +105,7 @@ flowchart TD
   pkg_settings --> pkg_fees_feature
   pkg_settings --> pkg_label_editor
   pkg_settings --> pkg_network
+  pkg_settings --> pkg_post_apocalypse
   pkg_settings --> pkg_receive
   pkg_settings --> pkg_send
   pkg_settings --> pkg_signers
@@ -258,6 +260,7 @@ flowchart TD
   pkg_satoshifier --> pkg_sync
   pkg_screen_awake --> pkg_bull_logger
   pkg_secrets --> pkg_bull_logger
+  pkg_secrets --> pkg_hashcover
   pkg_secrets --> pkg_legacy_storage
   pkg_secrets --> pkg_primitives
   pkg_secrets --> pkg_recoverbull
@@ -313,6 +316,7 @@ flowchart TD
 | [`onboarding`](features/onboarding/pubspec.yaml) | `bull_logger`, `bull_ui`, `novlang`, `preferences`, `primitives`, `provisioning`, `screen_privacy`, `secrets` | — |
 | [`overview`](features/overview/pubspec.yaml) | `bull_logger`, `bull_ui`, `preferences`, `primitives`, `secrets`, `swaps`, `sync` | — |
 | [`physical_backup_verification`](features/physical_backup_verification/pubspec.yaml) | `bull_ui`, `primitives`, `screen_privacy`, `secrets` | — |
+| [`post_apocalypse`](features/post_apocalypse/pubspec.yaml) | `bull_ui`, `hashcover`, `preferences`, `primitives`, `secrets` | — |
 | [`receive`](features/receive/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_ui`, `labels`, `preferences`, `primitives`, `secrets`, `swaps`, `sync` | — |
 | [`scanning`](features/scanning/pubspec.yaml) | `bull_logger`, `bull_ui` | — |
 | [`send`](features/send/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_ui`, `electrum`, `fees`, `labels`, `preferences`, `primitives`, `rust_bindings`, `satoshifier`, `secrets`, `spend`, `swaps`, `sync` | `ark` |

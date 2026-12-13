@@ -235,7 +235,7 @@ class ExtendedPubkey {
     },
   );
 
-  test('the bindings boundary covers rust_bindings, onion and ark', () {
+  test('bindings boundary covers rust_bindings, onion, ark, hashcover', () {
     final root = Directory.systemTemp.createTempSync('key_material_bindings_');
     addTearDown(() => root.deleteSync(recursive: true));
     for (final path in [
@@ -243,6 +243,7 @@ class ExtendedPubkey {
       'packages/onion/lib/b.dart',
       'packages/ark/lib/src/rust/frb_generated.dart',
       'packages/ark/build/generated.dart',
+      'packages/hashcover/lib/d.dart',
       'packages/sync/lib/c.dart',
     ]) {
       File('${root.path}/$path').createSync(recursive: true);
@@ -254,6 +255,7 @@ class ExtendedPubkey {
         'packages/rust_bindings/lib/a.dart',
         'packages/onion/lib/b.dart',
         'packages/ark/lib/src/rust/frb_generated.dart',
+        'packages/hashcover/lib/d.dart',
       ]),
     );
   });
@@ -851,5 +853,40 @@ Future<void> plain() => BullSdk.init();
 import 'dart:core' if (dart.library.html) '../../secrets/lib/testing.dart';
 ''');
     expect(violations, isNotEmpty);
+  });
+
+  test('hashcover open and signAndBroadcast are confined to secrets', () async {
+    const src =
+        "import 'package:hashcover/hashcover.dart';\n"
+        "import 'package:hashcover/src/rust/frb_generated.dart' "
+        "show HashcoverWalletImpl;\n"
+        "Object r(HashcoverWallet w, HashcoverWalletImpl i, dynamic d) => "
+        "[HashcoverWallet.open, w.signAndBroadcast, i.signAndBroadcast, "
+        "() => d.signAndBroadcast()];";
+    final root = Directory('${fixture.path}/hc_boundary')..createSync();
+    for (final p in [
+      'packages/secrets/lib/src/public/secret.dart',
+      'features/app/lib/a.dart',
+    ]) {
+      File('${root.path}/$p')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(src);
+    }
+    final report = await checkKeyMaterial(root.path);
+    expect(report.fileCount, 1);
+    expect(report.violations, hasLength(4));
+    expect(
+      report.violations.every((v) => v.startsWith('features/app/')),
+      isTrue,
+    );
+    expect(
+      report.violations.join(),
+      allOf(
+        contains('HashcoverWallet.open'),
+        contains('HashcoverWallet.signAndBroadcast'),
+        contains('HashcoverWalletImpl.signAndBroadcast'),
+        contains('unresolved sensitive member signAndBroadcast'),
+      ),
+    );
   });
 }

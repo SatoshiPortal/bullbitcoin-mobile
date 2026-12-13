@@ -252,6 +252,7 @@ translations:
 	@(cd features/all_seed_view && $(gen-l10n))
 	@(cd features/silent && $(gen-l10n))
 	@(cd features/apocalypse && $(gen-l10n))
+	@(cd features/post_apocalypse && $(gen-l10n))
 	@(cd features/swap && $(gen-l10n))
 	@(cd features/wallet_import && $(gen-l10n))
 	@(cd features/transactions && $(gen-l10n))

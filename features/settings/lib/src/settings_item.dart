@@ -16,6 +16,7 @@ import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/settings_route.dart';
 import 'package:settings/src/widgets/exchange_testnet_basic_auth_dialog.dart';
+import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/localizations.dart';
 import 'package:swap_feature/swap_feature.dart' show SwapNavigation;
@@ -59,6 +60,7 @@ enum SettingsItemId {
   seedViewer,
   bip85,
   sp,
+  postApocalypse,
   language,
   theme,
   currency,
@@ -223,6 +225,9 @@ List<SettingsItem> buildSettingsItems({
 }) {
   final english = SettingsLocalizationsEn();
   final silent = silentCopy(localization.localeName);
+  final postApocalypseTitle = PostApocalypseNavigation.settingsTitle(
+    localization.localeName,
+  );
   final feeSourceTitle = FeesNavigation.settingsTitle(localization.localeName);
   final arkTitle = arkLocalizationsForLanguage(localization.localeName).title;
   final rootSection = localization.settingsScreenTitle;
@@ -656,6 +661,22 @@ List<SettingsItem> buildSettingsItems({
             SilentNavigation.openSettings(context, isSetUp: isSpWalletSetup),
         isSuperuser: true,
       ),
+    if (isSuperuser && isDevModeEnabled)
+      SettingsItem(
+        id: SettingsItemId.postApocalypse,
+        section: SettingsItemSection.wallet,
+        title: postApocalypseTitle,
+        path: path(SettingsItemSection.wallet, postApocalypseTitle),
+        icon: Icons.science,
+        open: PostApocalypseNavigation.open,
+        keywords: [
+          postApocalypseTitle,
+          if (localization.localeName != 'en')
+            PostApocalypseNavigation.settingsTitle('en'),
+          'Post-Apocalypse',
+        ],
+        isSuperuser: true,
+      ),
     SettingsItem(
       id: SettingsItemId.language,
       section: SettingsItemSection.app,
@@ -875,6 +896,7 @@ List<SettingsItem> buildSettingsItems({
       SettingsItemId.payjoin => NetworkCapability.payjoin,
       SettingsItemId.ark => NetworkCapability.ark,
       SettingsItemId.sp => NetworkCapability.silentPayments,
+      SettingsItemId.postApocalypse => NetworkCapability.p2mr,
       SettingsItemId.mempool ||
       SettingsItemId.feeSource ||
       SettingsItemId.servicesStatus => NetworkCapability.publicFeeEstimates,

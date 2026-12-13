@@ -21,6 +21,7 @@ export 'src/public/extensions.dart'
         SecretExtension,
         SecretSigning,
         SecretSilentPayments,
+        SecretHashcover,
         SecretVerification;
 export 'src/public/secret.dart' show Secret, SecretEntry, UnreadableSecret;
 export 'src/public/secrets.dart'

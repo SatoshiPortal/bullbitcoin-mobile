@@ -1,5 +1,6 @@
 import 'package:bip39_mnemonic/bip39_mnemonic.dart'
     show Language, MnemonicLength;
+import 'package:hashcover/hashcover.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/src/public/secret.dart';
@@ -41,6 +42,9 @@ extension SecretExtension on Secret {
   ///
   /// The full BIP39 seed reaches bwk inside the package. See [Secret.silentPaymentsAccount].
   SecretSilentPayments get silentPayments => SecretSilentPayments._(this);
+
+  /// Hashcover P2MR and OP_CHECKSHRINCS wallet operations. See [Secret.hashcoverWallet].
+  SecretHashcover get hashcover => SecretHashcover._(this);
 
   /// The sealed widgets: the words on screen, never in the caller's hands.
   SecretWidgets get widgets => SecretWidgets(this);
@@ -200,5 +204,34 @@ extension type const SecretSilentPayments._(Secret _secret) {
     fetchConcurrencyFactor: fetchConcurrencyFactor,
     matchConcurrencyFactor: matchConcurrencyFactor,
     headerCheckpoint: headerCheckpoint,
+  );
+}
+
+/// Hashcover wallet operations bound to a stored [Secret] inside the package.
+extension type const SecretHashcover._(Secret _secret) {
+  /// Opens the hashcover wallet for this secret. See [Secret.hashcoverWallet].
+  @useResult
+  Future<Result<HashcoverWallet, SecretFailure>> wallet({
+    required HashcoverNetwork network,
+    required String dataDir,
+    required String stateDir,
+  }) => _secret.hashcoverWallet(
+    network: network,
+    dataDir: dataDir,
+    stateDir: stateDir,
+  );
+
+  /// Signs and broadcasts a prepared hashcover transaction. See [Secret.hashcoverSignAndBroadcast].
+  @useResult
+  Future<Result<String, SecretFailure>> signAndBroadcast({
+    required HashcoverWallet wallet,
+    required PreparedSend prepared,
+    CounterReservation? reservation,
+    required String electrumUrl,
+  }) => _secret.hashcoverSignAndBroadcast(
+    wallet: wallet,
+    prepared: prepared,
+    reservation: reservation,
+    electrumUrl: electrumUrl,
   );
 }

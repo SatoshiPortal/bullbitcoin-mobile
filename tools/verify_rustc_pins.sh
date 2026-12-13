@@ -55,7 +55,7 @@ for abi_dir in "${abi_dirs[@]}"; do
   if [ "$expected_abi" = false ]; then
     for so in "$abi_dir"/*.so; do
       case "${so##*/}" in
-        librust_lib_onion.so|librust_lib_bull_sdk.so|libbdk_dart_ffi.so|libpayjoin_ffi_wrapper.so|librust_lib_scuttle.so)
+        librust_lib_onion.so|librust_lib_bull_sdk.so|libbdk_dart_ffi.so|libpayjoin_ffi_wrapper.so|librust_lib_scuttle.so|librust_lib_hashcover.so)
           echo "Tracked Rust library in unexpected ABI: $abi/${so##*/}" >&2
           exit 1
           ;;
@@ -71,7 +71,7 @@ for abi_dir in "${abi_dirs[@]}"; do
     done
     continue
   fi
-  libraries=(librust_lib_onion.so librust_lib_bull_sdk.so libbdk_dart_ffi.so libpayjoin_ffi_wrapper.so)
+  libraries=(librust_lib_onion.so librust_lib_bull_sdk.so libbdk_dart_ffi.so libpayjoin_ffi_wrapper.so librust_lib_hashcover.so)
   if [ "$require_scuttle" = true ] || [ -f "$abi_dir/librust_lib_scuttle.so" ]; then
     libraries+=(librust_lib_scuttle.so)
   fi
@@ -82,7 +82,7 @@ for abi_dir in "${abi_dirs[@]}"; do
       exit 1
     fi
     case "$name" in
-      librust_lib_onion.so|librust_lib_bull_sdk.so|libbdk_dart_ffi.so|librust_lib_scuttle.so) expected=$sdk_rust ;;
+      librust_lib_onion.so|librust_lib_bull_sdk.so|libbdk_dart_ffi.so|librust_lib_scuttle.so|librust_lib_hashcover.so) expected=$sdk_rust ;;
       libpayjoin_ffi_wrapper.so) expected=$payjoin_rust ;;
     esac
     if ! strings "$so" > "$tmpdir/strings"; then
@@ -103,7 +103,7 @@ for abi_dir in "${abi_dirs[@]}"; do
   done
   for so in "$abi_dir"/*.so; do
     case "${so##*/}" in
-      librust_lib_onion.so|librust_lib_bull_sdk.so|libbdk_dart_ffi.so|libpayjoin_ffi_wrapper.so|librust_lib_scuttle.so) continue ;;
+      librust_lib_onion.so|librust_lib_bull_sdk.so|libbdk_dart_ffi.so|libpayjoin_ffi_wrapper.so|librust_lib_scuttle.so|librust_lib_hashcover.so) continue ;;
     esac
     if ! strings "$so" > "$tmpdir/strings"; then
       echo "Cannot inspect library: $abi/${so##*/}" >&2

@@ -80,6 +80,7 @@ import 'package:overview/overview.dart'
         WalletPicker,
         WalletPickerCopy;
 import 'package:silent/setup.dart';
+import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:transactions/routes.dart';
 import 'package:overview/setup.dart' show OverviewSynchronization;
 import 'package:bull_payjoin/bull_payjoin.dart'
@@ -663,6 +664,7 @@ class AppRouter {
       ...locator<NetworkFeature>().routes.root,
       ...locator<FeesFeature>().routes,
       ...locator<SilentFeature>().routes,
+      ...locator<PostApocalypseFeature>().routes,
       ...locator<ImportFeature>().routes,
       locator<RecoverBullFeature>().route(
         copiedMessage: (context) => context.loc.copiedToClipboard,

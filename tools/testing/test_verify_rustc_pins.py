@@ -16,6 +16,7 @@ LIBRARIES = {
     "librust_lib_bull_sdk.so": SDK_RUST,
     "libbdk_dart_ffi.so": SDK_RUST,
     "libpayjoin_ffi_wrapper.so": PAYJOIN_RUST,
+    "librust_lib_hashcover.so": SDK_RUST,
 }
 
 

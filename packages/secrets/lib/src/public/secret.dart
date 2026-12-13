@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart'
     show Language, MnemonicLength;
 import 'package:bull_logger/bull_logger.dart';
+import 'package:hashcover/hashcover.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/src/data/data.dart';
@@ -270,6 +271,59 @@ final class Secret extends SecretEntry {
       await account.dispose();
       await account.release();
     },
+  );
+
+  // --------------------------------------------------------------- hashcover
+
+  static Future<void>? _hashcoverInit;
+
+  static Future<String> _englishWords(Mnemonic m) async {
+    if (m.language != Language.english) {
+      throw const FormatException('hashcover requires an English mnemonic');
+    }
+    try {
+      await (_hashcoverInit ??= HashcoverCore.init());
+    } catch (_) {
+      _hashcoverInit = null;
+      rethrow;
+    }
+    return m.words.join(' ');
+  }
+
+  /// Opens this secret's hashcover wallet inside this package.
+  @internal
+  Future<Result<HashcoverWallet, SecretFailure>> hashcoverWallet({
+    required HashcoverNetwork network,
+    required String dataDir,
+    required String stateDir,
+  }) => _repository.useMnemonic(
+    info,
+    (m) async => HashcoverWallet.open(
+      mnemonic: await _englishWords(m),
+      passphrase: m.passphrase.isEmpty ? null : m.passphrase,
+      network: network,
+      dataDir: dataDir,
+      stateDir: stateDir,
+    ),
+    discard: (w) async => w.dispose(),
+  );
+
+  /// Signs and broadcasts a prepared hashcover spend inside this package.
+  @internal
+  Future<Result<String, SecretFailure>> hashcoverSignAndBroadcast({
+    required HashcoverWallet wallet,
+    required PreparedSend prepared,
+    CounterReservation? reservation,
+    required String electrumUrl,
+  }) => _repository.useMnemonic(
+    info,
+    (m) async => wallet.signAndBroadcast(
+      prepared: prepared,
+      reservation: reservation,
+      mnemonic: await _englishWords(m),
+      passphrase: m.passphrase.isEmpty ? null : m.passphrase,
+      electrumUrl: electrumUrl,
+    ),
   );
 
   // ---------------------------------------------------------------- backup

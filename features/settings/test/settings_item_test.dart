@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:wallet_import/wallet_import.dart' show ImportNavigation;
+import 'package:post_apocalypse/post_apocalypse.dart'
+    show PostApocalypseNavigation;
 import 'package:settings/generated/l10n/settings_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,5 +97,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Import wallet destination'), findsOneWidget);
+  });
+
+  testWidgets('postApocalypse gates on regtest superuser devMode', (t) async {
+    final l = SettingsLocalizationsEn();
+    List<SettingsItem> b(bool s, bool d, NetworkEnv? e) => buildSettingsItems(
+      localization: l,
+      isSuperuser: s,
+      isDevModeEnabled: d,
+      environment: e,
+    );
+    bool has(bool s, bool d, NetworkEnv? e) =>
+        b(s, d, e).any((i) => i.id == SettingsItemId.postApocalypse);
+    final reg = b(true, true, NetworkEnv.regtest);
+    final idx = reg.indexWhere((i) => i.id == SettingsItemId.postApocalypse);
+    final item = reg[idx];
+    expect(idx, reg.indexWhere((i) => i.id == SettingsItemId.bip85) + 1);
+    expect(item.title, 'Post Quantum');
+    expect(item.icon, Icons.science);
+    expect(item.isSuperuser, isTrue);
+    expect(
+      [
+        for (final e in NetworkEnv.values)
+          if (e != NetworkEnv.regtest) has(true, true, e),
+        has(true, true, null),
+        has(false, true, NetworkEnv.regtest),
+        has(true, false, NetworkEnv.regtest),
+      ].any((v) => v),
+      isFalse,
+    );
+    final r = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (c, _) => Scaffold(body: item.buildTile(c)),
+        ),
+        GoRoute(
+          name: PostApocalypseNavigation.activateName,
+          path: PostApocalypseNavigation.activatePath,
+          builder: (_, _) => const Text('PA target'),
+        ),
+      ],
+    );
+    addTearDown(r.dispose);
+    await t.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.themeData(AppThemeType.light),
+        routerConfig: r,
+        localizationsDelegates: settingsTestLocalizationsDelegates,
+        supportedLocales: SettingsLocalizations.supportedLocales,
+      ),
+    );
+    await t.tap(find.text('Post Quantum'));
+    await t.pumpAndSettle();
+    expect(find.text('PA target'), findsOneWidget);
   });
 }

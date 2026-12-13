@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "settingsTitle": "Post Quantum",
+  "activateTitle": "Post Quantum",
+  "activatePrompt": "Creates the Post-Apocalypse wallet from your default wallet's recovery phrase. It pays with your usual ECC key until a quantum apocalypse is detected, then with post-quantum signatures.",
+  "activateButton": "Activate",
+  "activeMessage": "The Post-Apocalypse wallet is active.",
+  "doneButton": "Done",
+  "noDefaultError": "You need a default Bitcoin wallet first.",
+  "failedError": "Could not create the wallet. Try again."
+}

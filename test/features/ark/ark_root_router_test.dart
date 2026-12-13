@@ -97,6 +97,7 @@ import '../overview/support/overview_home_harness.dart';
 
 import 'package:apocalypse/apocalypse.dart' show Apocalypse;
 import 'package:silent/setup.dart';
+import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:silent/silent.dart' show Silent;
 import 'package:secrets/storage.dart' show SecretsInventory;
 import 'package:sync/write.dart'
@@ -369,6 +370,18 @@ void main() {
       locator.registerSingleton<Electrum>(electrum);
       locator.registerSingleton<ActiveEnvironmentReader>(preferences);
       locator.registerSingleton(
+        PostApocalypseFeature.mount(
+          inventory: inventoryFixture.inventory,
+          secrets: Secrets(
+            authority: unlockedSessionAuthority(),
+            scratchDirectory: () async => directory.path,
+          ),
+          activeEnvironment: preferences,
+          homePath: '/wallet-home',
+        ),
+        dispose: (feature) => feature.dispose(),
+      );
+      locator.registerSingleton(
         BitcoinPriceFeature.mount(
           environment: preferences,
           amountDisplay: preferences,
@@ -563,6 +576,7 @@ void main() {
         await locator.unregister<BitcoinPriceFeature>();
         await locator.unregister<CoinsFeature>();
         await locator.unregister<SilentFeature>();
+        await locator.unregister<PostApocalypseFeature>();
         await locator.unregister<TransactionsFeature>();
         await locator.unregister<ReceiveFeature>();
         await locator.unregister<WalletNativeRuntime>();

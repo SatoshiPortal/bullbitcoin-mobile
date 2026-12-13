@@ -383,7 +383,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       // the grouped spelling: forwards, holds nothing
       'SecretExtension', 'SecretDerivation', 'SecretDescriptors', 'SecretBip85',
       'SecretSigning', 'SecretVerification',
-      'SecretSilentPayments', 'DatabaseKeys',
+      'SecretSilentPayments', 'SecretHashcover', 'DatabaseKeys',
       'Recoverbull', 'SecretPreview',
       'SilentPaymentKeychain',
       'SwapKeychain',
@@ -508,6 +508,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'liquidDescriptor': 'derived',
       'signPsbt': 'derived',
       'signPset': 'derived',
+      'hashcoverSignAndBroadcast': 'derived',
       'verifyWords': 'derived',
       'verifyPassphrase': 'derived',
       'verifySeed': 'derived',
@@ -521,6 +522,8 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'revealMnemonic': 'material',
       // a bwk account that scans and signs; bwk holds signing capability while it lives
       'silentPaymentsAccount': 'capability',
+      // a hashcover wallet holding signing capability while open
+      'hashcoverWallet': 'capability',
       // ciphertext plus the key that opens it
       'backupRecoverbull': 'ciphertext',
     };

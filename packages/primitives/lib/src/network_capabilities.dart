@@ -10,6 +10,8 @@ enum NetworkCapability {
   hardwareWallet,
   ark,
   silentPayments,
+
+  /// Post-Apocalypse P2MR and OP_CHECKSHRINCS wallet.
   p2mr,
   publicExplorer,
   publicFeeEstimates,

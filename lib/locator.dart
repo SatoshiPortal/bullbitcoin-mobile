@@ -111,6 +111,8 @@ import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
 import 'package:bull_quick_actions/setup.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
+import 'package:post_apocalypse/post_apocalypse.dart' show PostApocalypse;
+import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:bb_mobile/router.dart';
 import 'package:swap_feature/setup.dart';
 import 'package:get_it/get_it.dart';
@@ -519,6 +521,20 @@ class AppLocator {
       },
     );
     locator.registerLazySingleton<Silent>(() => silent.silent);
+    final postApocalypse = PostApocalypseFeature.mount(
+      inventory: inventory,
+      secrets: locator<Secrets>(),
+      activeEnvironment: locator<ActiveEnvironmentReader>(),
+      homePath: WalletRoute.walletHome.path,
+    );
+    locator.registerSingleton<PostApocalypseFeature>(
+      postApocalypse,
+      dispose: (feature) => feature.dispose(),
+    );
+    locator.registerLazySingleton<PostApocalypse>(
+      () => postApocalypse.postApocalypse,
+    );
+    await postApocalypse.refresh();
     Stream<bool> watchExchangeOffer({required bool onlyWhileOff}) =>
         locator<Exchange>().watchActivationOffer(
           platform: ExchangePlatform.current,

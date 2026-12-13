@@ -62,6 +62,7 @@ dependencies:
   shared_preferences: ^2.3.0
   signers:
   silent:
+  post_apocalypse:
   swap_feature:
   swaps:
   sync:
