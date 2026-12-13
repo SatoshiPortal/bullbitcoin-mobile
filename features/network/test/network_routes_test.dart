@@ -1,3 +1,4 @@
+import 'package:apocalypse/apocalypse.dart';
 import 'package:silent/silent.dart';
 import 'package:preferences/preferences.dart';
 import 'package:secrets/secrets.dart';
@@ -40,6 +41,8 @@ class _MockFees extends Mock implements Fees {}
 class _Inventory extends Mock implements WalletInventory {}
 
 class _Silent extends Mock implements Silent {}
+
+class _Apocalypse extends Mock implements Apocalypse {}
 
 void main() {
   testWidgets('mounted settings routes use the supplied services', (
@@ -90,6 +93,7 @@ void main() {
     services.registerSingleton<Fees>(_MockFees());
     final feature = NetworkFeature.mount(
       silent: _Silent(),
+      apocalypse: _Apocalypse(),
       services: services,
       preferences: preferences,
       inventory: _Inventory(),

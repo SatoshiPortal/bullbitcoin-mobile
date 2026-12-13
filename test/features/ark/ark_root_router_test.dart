@@ -95,6 +95,7 @@ import 'package:spend/testing.dart' show FakeSpend;
 import '../../support/inventory_fixture.dart';
 import '../overview/support/overview_home_harness.dart';
 
+import 'package:apocalypse/apocalypse.dart' show Apocalypse;
 import 'package:silent/setup.dart';
 import 'package:silent/silent.dart' show Silent;
 import 'package:secrets/storage.dart' show SecretsInventory;
@@ -123,6 +124,8 @@ class _WalletSettingsCubit extends MockCubit<SettingsState>
 class SilentPreferences extends Mock implements Preferences {}
 
 class _Silent extends Mock implements Silent {}
+
+class _Apocalypse extends Mock implements Apocalypse {}
 
 class Wallets extends Mock implements RecoverBullWalletPort {}
 
@@ -332,6 +335,7 @@ void main() {
         NetworkFeature.mount(
           services: networkServices,
           silent: _Silent(),
+          apocalypse: _Apocalypse(),
           preferences: _UnusedPreferences(),
           inventory: inventoryFixture.inventory,
           readBackup: (_) async => const Ok(null),

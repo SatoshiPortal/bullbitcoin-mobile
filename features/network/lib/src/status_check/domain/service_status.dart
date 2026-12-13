@@ -42,6 +42,7 @@ sealed class AllServicesStatus with _$AllServicesStatus {
     @Default(ServiceStatusInfo(status: ServiceStatus.unknown))
     ServiceStatusInfo recoverbull,
     ServiceStatusInfo? silent,
+    ServiceStatusInfo? apocalypse,
     @Default(null) DateTime? lastChecked,
   }) = _AllServicesStatus;
 
@@ -57,7 +58,8 @@ sealed class AllServicesStatus with _$AllServicesStatus {
       mempool.isOnline &&
       (tor.isOnline || tor.isUnknown) &&
       (recoverbull.isOnline || recoverbull.isUnknown) &&
-      (silent == null || silent?.isOnline == true);
+      (silent == null || silent?.isOnline == true) &&
+      (apocalypse == null || apocalypse?.isOnline == true);
 
   bool get hasAnyServiceOffline => !allServicesOnline;
 }

@@ -10,6 +10,7 @@ enum NetworkCapability {
   hardwareWallet,
   ark,
   silentPayments,
+  p2mr,
   publicExplorer,
   publicFeeEstimates,
 }
@@ -20,7 +21,7 @@ abstract final class NetworkCapabilities {
       switch (network) {
         BitcoinNetwork.mainnet ||
         BitcoinNetwork.testnet => switch (capability) {
-          NetworkCapability.ark => false,
+          NetworkCapability.ark || NetworkCapability.p2mr => false,
           NetworkCapability.softwareWallet ||
           NetworkCapability.exchange ||
           NetworkCapability.swaps ||
@@ -34,7 +35,8 @@ abstract final class NetworkCapabilities {
         LiquidNetwork.mainnet || LiquidNetwork.testnet => switch (capability) {
           NetworkCapability.payjoin ||
           NetworkCapability.ark ||
-          NetworkCapability.silentPayments => false,
+          NetworkCapability.silentPayments ||
+          NetworkCapability.p2mr => false,
           NetworkCapability.softwareWallet ||
           NetworkCapability.exchange ||
           NetworkCapability.swaps ||
@@ -47,7 +49,8 @@ abstract final class NetworkCapabilities {
           NetworkCapability.softwareWallet ||
           NetworkCapability.ark ||
           NetworkCapability.swaps ||
-          NetworkCapability.payjoin => true,
+          NetworkCapability.payjoin ||
+          NetworkCapability.p2mr => true,
           NetworkCapability.exchange ||
           NetworkCapability.automaticSwaps ||
           NetworkCapability.hardwareWallet ||

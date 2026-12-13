@@ -15,6 +15,7 @@ import 'package:sync/write.dart'
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:secrets/storage.dart';
 import 'package:secrets/secrets.dart';
+import 'package:apocalypse/apocalypse.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:backups/backups.dart';
 import 'package:bull_recoverbull/storage.dart';
@@ -137,6 +138,36 @@ class AppRouter {
           child: child,
         ),
       );
+
+  static Widget withApocalypseWarning(Widget child) {
+    if (!locator.isRegistered<Apocalypse>() ||
+        !locator.isRegistered<OverviewHomeController>()) {
+      return child;
+    }
+    final apocalypse = locator<Apocalypse>();
+    final overview = locator<OverviewHomeController>();
+    final backup = locator.isRegistered<BackupMetadataFeature>()
+        ? locator<BackupMetadataFeature>().summary
+        : null;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        apocalypse.state,
+        apocalypse.warningDismissed,
+        overview,
+        ?backup,
+      ]),
+      builder: (context, _) => ApocalypseWarningOverlay(
+        active: apocalypse.state.value.active,
+        hasOtherCoins: overview.value.knownBalanceSat > 0,
+        dataBackupEnabled: backup?.value.enabled ?? false,
+        dismissed: apocalypse.warningDismissed.value,
+        onDismiss: apocalypse.dismissWarning,
+        onTurnOnDataBackup: () =>
+            unawaited(BackupsNavigation.openDataBackup(context)),
+        child: child,
+      ),
+    );
+  }
 
   static WalletPickerCopy _walletPickerCopy(BuildContext context) => (
     defaultBitcoinTitle: context.loc.globalDefaultBitcoinWalletLabel,
@@ -489,13 +520,15 @@ class AppRouter {
             onPopInvokedWithResult: (didPop, _) {
               context.goNamed(WalletRoute.walletHome.name);
             },
-            child: withBackupWarning(
-              Scaffold(
-                // The app bar of the exchange tab is rendered by the
-                // ExchangeHomeView itself, as an overlay.
-                appBar: tabIndex == 0 ? walletHomeAppBar() : null,
-                extendBodyBehindAppBar: true,
-                body: child,
+            child: withApocalypseWarning(
+              withBackupWarning(
+                Scaffold(
+                  // The app bar of the exchange tab is rendered by the
+                  // ExchangeHomeView itself, as an overlay.
+                  appBar: tabIndex == 0 ? walletHomeAppBar() : null,
+                  extendBodyBehindAppBar: true,
+                  body: child,
+                ),
               ),
             ),
           );

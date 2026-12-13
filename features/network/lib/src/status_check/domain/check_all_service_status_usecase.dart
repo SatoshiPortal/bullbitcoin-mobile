@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:apocalypse/apocalypse.dart';
 import 'package:clock/clock.dart';
 
 import 'package:bull_recoverbull/bull_recoverbull.dart' as rb;
@@ -37,6 +38,7 @@ class CheckAllServiceStatusUsecase {
   final TorProxyPreferencesReader _preferences;
   final Tor _tor;
   final Silent _silent;
+  final Apocalypse _apocalypse;
 
   CheckAllServiceStatusUsecase({
     required this._electrumServers,
@@ -49,6 +51,7 @@ class CheckAllServiceStatusUsecase {
     required this._preferences,
     required this._tor,
     required this._silent,
+    required this._apocalypse,
   });
 
   Future<AllServicesStatus> execute({
@@ -59,7 +62,11 @@ class CheckAllServiceStatusUsecase {
     final now = DateTime.now();
 
     try {
-      var current = initialStatus.copyWith(lastChecked: null, silent: null);
+      var current = initialStatus.copyWith(
+        lastChecked: null,
+        silent: null,
+        apocalypse: null,
+      );
 
       Future<void> publish(
         Future<ServiceStatusInfo> check,
@@ -92,6 +99,11 @@ class CheckAllServiceStatusUsecase {
         () async {
           final result = await _checkSilent(network);
           current = current.copyWith(silent: result);
+          onUpdate?.call(current);
+        }(),
+        () async {
+          final result = await _checkApocalypse();
+          current = current.copyWith(apocalypse: result);
           onUpdate?.call(current);
         }(),
         publish(
@@ -152,18 +164,23 @@ class CheckAllServiceStatusUsecase {
       (value) => value.env == network,
     );
     final result = await _silent.checkServerStatus(bitcoinNetwork);
-    return switch (result) {
-      Ok(value: SilentServerStatus.online) => ServiceStatusInfo(
-        status: ServiceStatus.online,
-        lastChecked: DateTime.now(),
-      ),
-      Ok(value: SilentServerStatus.offline) => ServiceStatusInfo(
-        status: ServiceStatus.offline,
-        lastChecked: DateTime.now(),
-      ),
+    return _statusInfo(switch (result) {
+      Ok(value: SilentServerStatus.online) => ServiceStatus.online,
+      Ok(value: SilentServerStatus.offline) => ServiceStatus.offline,
       _ => null,
-    };
+    });
   }
+
+  Future<ServiceStatusInfo?> _checkApocalypse() async =>
+      _statusInfo(switch (await _apocalypse.checkServerStatus()) {
+        ApocalypseServerStatus.online => ServiceStatus.online,
+        ApocalypseServerStatus.offline => ServiceStatus.offline,
+        ApocalypseServerStatus.notApplicable => null,
+      });
+
+  ServiceStatusInfo? _statusInfo(ServiceStatus? status) => status == null
+      ? null
+      : ServiceStatusInfo(status: status, lastChecked: DateTime.now());
 
   Future<ServiceStatusInfo> _checkElectrumServer(
     NetworkEnv network, {

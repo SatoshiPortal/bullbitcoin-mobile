@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "apocalypseWarningTitle": "Quantum apocalypse detected",
+  "apocalypseWarningSafeBody": "Your Post-Apocalypse wallet is safe: its payments now use post-quantum signatures.",
+  "apocalypseWarningOtherWalletsBody": "Coins in your other wallets are not safe. Sending from them is now off: migrate them to your Post-Apocalypse wallet.",
+  "apocalypseWarningMigrateButton": "Migrate wallet",
+  "apocalypseWarningMigrateCaption": "Moves Secure Bitcoin here at the fastest fee. You see the fee first.",
+  "apocalypseWarningDataBackupBody": "Turn on Data backup to pay lower fees from your Post-Apocalypse wallet.",
+  "apocalypseWarningDataBackupButton": "Turn on Data backup",
+  "apocalypseWarningNotNow": "Not now",
+  "apocalypseModeTitle": "Apocalypse mode",
+  "apocalypseModeOnSubtitle": "Payments use post-quantum signatures; other wallets can't send.",
+  "apocalypseModeOffSubtitle": "Payments use ECC. It turns on again if a new apocalypse is detected.",
+  "apocalypseTurnOffTitle": "Turn off apocalypse mode?",
+  "apocalypseTurnOffBody1": "Payments from your Post-Apocalypse wallet will use ECC again, and your other wallets can send again. Only do this if you are sure ECC is still safe.",
+  "apocalypseTurnOffBody2": "It turns on again if a new apocalypse is detected.",
+  "apocalypseTurnOffConfirm": "Turn off",
+  "apocalypseTurnOffCancel": "Cancel"
+}

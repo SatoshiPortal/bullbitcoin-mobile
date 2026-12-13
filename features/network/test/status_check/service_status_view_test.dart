@@ -47,6 +47,46 @@ void main() {
     expect(find.text('Silent Payments'), findsNothing);
   });
 
+  testWidgets('shows the Apocalypse server row only when applicable', (
+    tester,
+  ) async {
+    registerFallbackValue(const AllServicesStatus());
+    final check = _StatusCheck();
+    var result = const AllServicesStatus();
+    when(
+      () => check.execute(
+        initialStatus: any(named: 'initialStatus'),
+        onUpdate: any(named: 'onUpdate'),
+      ),
+    ).thenAnswer((_) async => Ok(result));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: networkTestLocalizationsDelegates,
+        theme: networkTestTheme(),
+        home: ServiceStatusView(status: buildNetworkStatus(() => check)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Apocalypse server'), findsNothing);
+    Future<void> refresh() async {
+      await tester.tap(find.byTooltip('Refresh service status'));
+      await tester.pumpAndSettle();
+    }
+
+    for (final status in [ServiceStatus.online, ServiceStatus.offline]) {
+      result = AllServicesStatus(apocalypse: ServiceStatusInfo(status: status));
+      await refresh();
+      expect(find.text('Apocalypse server'), findsOneWidget);
+      if (status == ServiceStatus.offline) {
+        expect(find.text('Offline'), findsOneWidget);
+      }
+    }
+    result = const AllServicesStatus();
+    await refresh();
+    expect(find.text('Apocalypse server'), findsNothing);
+  });
+
   testWidgets('a localized refresh action checks service status again', (
     tester,
   ) async {

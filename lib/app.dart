@@ -10,6 +10,7 @@ import 'package:bb_mobile/generated/novlang/novlang_bull_exchange_localizations.
 import 'package:bip85/bip85.dart';
 import 'package:address_view/routes.dart' show AddressViewLocalizations;
 import 'package:backups/backups.dart';
+import 'package:apocalypse/apocalypse.dart';
 import 'package:backup_metadata/backup_metadata_ui.dart'
     show backupMetadataLocalizationsDelegate;
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
@@ -163,6 +164,11 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
     }
     if (!_locked &&
         state == AppLifecycleState.resumed &&
+        locator.isRegistered<Apocalypse>()) {
+      unawaited(locator<Apocalypse>().refresh());
+    }
+    if (!_locked &&
+        state == AppLifecycleState.resumed &&
         locator.isRegistered<ArkForegroundHost>()) {
       unawaited(locator<ArkForegroundHost>().resume());
     }
@@ -278,6 +284,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         NovlangAllSeedViewLocalizationsDelegate(novlangPolicy),
                         bullUiLocalizationsDelegate,
                         backupMetadataLocalizationsDelegate,
+                        apocalypseLocalizationsDelegate,
                         ...RecoverBullFeature.localizationsDelegates,
                       ],
                       supportedLocales: AppLocalizations.supportedLocales,

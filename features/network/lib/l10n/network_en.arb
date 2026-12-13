@@ -430,6 +430,10 @@
   "@statusCheckSilentPayments": {
     "description": "Status label for the configured Silent Payments scan server"
   },
+  "statusCheckApocalypse": "Apocalypse server",
+  "@statusCheckApocalypse": {
+    "description": "Status label for the apocalypse canary server"
+  },
   "statusCheckTitle": "Service Status",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"

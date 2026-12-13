@@ -170,6 +170,9 @@ abstract final class BackupsNavigation {
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(_statusRoute);
 
+  static Future<void> openDataBackup(BuildContext context) =>
+      context.pushNamed<void>(_dataBackupRoute);
+
   static Future<void> start(BuildContext context) =>
       context.pushNamed<void>(_optionsRoute, extra: _BackupIntent.start);
 

@@ -1,3 +1,4 @@
+import 'package:apocalypse/apocalypse.dart';
 import 'package:silent/silent.dart';
 import 'package:fees/fees.dart';
 import 'package:electrum/electrum.dart';
@@ -46,6 +47,13 @@ class _Silent extends Mock implements Silent {
   ) async => result;
 }
 
+class _Apocalypse extends Mock implements Apocalypse {
+  ApocalypseServerStatus status = ApocalypseServerStatus.notApplicable;
+
+  @override
+  Future<ApocalypseServerStatus> checkServerStatus() async => status;
+}
+
 class _MockExternalTor extends Mock implements ExternalTor {}
 
 Result<TorProxyPreferences, PreferencesFailure> _settings({
@@ -85,6 +93,7 @@ void main() {
     final silent = _Silent()..result = const Ok(SilentServerStatus.online);
     final usecase = CheckAllServiceStatusUsecase(
       silent: silent,
+      apocalypse: _Apocalypse(),
       electrumServers: electrum,
       getIndexPrice: getIndexPrice.call,
       payjoinPolicy: payjoinPolicy,
@@ -156,6 +165,7 @@ void main() {
     when(() => tor.external).thenReturn(_MockExternalTor());
     final usecase = CheckAllServiceStatusUsecase(
       silent: _Silent(),
+      apocalypse: _Apocalypse(),
       electrumServers: electrum,
       getIndexPrice: getIndexPrice.call,
       payjoinPolicy: payjoinPolicy,
@@ -206,6 +216,7 @@ void main() {
       when(() => tor.external).thenReturn(external);
       final usecase = CheckAllServiceStatusUsecase(
         silent: _Silent(),
+        apocalypse: _Apocalypse(),
         electrumServers: electrum,
         getIndexPrice: getIndexPrice.call,
         payjoinPolicy: payjoinPolicy,
@@ -260,6 +271,7 @@ void main() {
       );
       final usecase = CheckAllServiceStatusUsecase(
         silent: _Silent(),
+        apocalypse: _Apocalypse(),
         electrumServers: electrum,
         getIndexPrice: getIndexPrice.call,
         payjoinPolicy: payjoinPolicy,
@@ -310,6 +322,7 @@ void main() {
       );
       final usecase = CheckAllServiceStatusUsecase(
         silent: _Silent(),
+        apocalypse: _Apocalypse(),
         electrumServers: electrum,
         getIndexPrice: getIndexPrice.call,
         payjoinPolicy: payjoinPolicy,
@@ -357,6 +370,7 @@ void main() {
 
       final usecase = CheckAllServiceStatusUsecase(
         silent: _Silent(),
+        apocalypse: _Apocalypse(),
         electrumServers: electrum,
         getIndexPrice: getIndexPrice.call,
         payjoinPolicy: payjoinPolicy,
@@ -418,6 +432,7 @@ void main() {
     final updates = <AllServicesStatus>[];
     final usecase = CheckAllServiceStatusUsecase(
       silent: _Silent(),
+      apocalypse: _Apocalypse(),
       electrumServers: electrum,
       getIndexPrice: getIndexPrice.call,
       payjoinPolicy: payjoinPolicy,
@@ -458,6 +473,7 @@ void main() {
         .thenAnswer((_) async => _settings(useTorProxy: false));
     final usecase = CheckAllServiceStatusUsecase(
       silent: _Silent(),
+      apocalypse: _Apocalypse(),
       electrumServers: electrum,
       getIndexPrice: _FakeIndexPriceReader(fiatAmount: 70000).call,
       payjoinPolicy: payjoinPolicy,
@@ -499,6 +515,7 @@ void main() {
 
     final usecase = CheckAllServiceStatusUsecase(
       silent: _Silent(),
+      apocalypse: _Apocalypse(),
       electrumServers: electrum,
       getIndexPrice: getIndexPrice.call,
       payjoinPolicy: payjoinPolicy,
@@ -538,6 +555,7 @@ void main() {
 
     final usecase = CheckAllServiceStatusUsecase(
       silent: _Silent(),
+      apocalypse: _Apocalypse(),
       electrumServers: electrum,
       getIndexPrice: getIndexPrice.call,
       payjoinPolicy: payjoinPolicy,
@@ -554,6 +572,44 @@ void main() {
       usecase.execute(network: NetworkEnv.mainnet),
       throwsA(isA<StateError>()),
     );
+  });
+
+  test('maps apocalypse server status to online, offline, or null', () async {
+    final electrum = _MockElectrumServers();
+    when(() => electrum.check(network: any(named: 'network')))
+        .thenAnswer((_) async => const Ok(ElectrumServerStatus.online));
+    final fees = _MockFeesRepository();
+    when(() => fees.estimate(any(), source: FeeSource.mempool))
+        .thenAnswer((_) async => const Err(FeeEstimateUnavailableFailure()));
+    final payjoin = _MockPayjoinPolicyAccess();
+    when(payjoin.load).thenAnswer((_) async => Ok(_allPayjoinOff()));
+    final prefs = _MockSettingsRepository();
+    when(prefs.readTorProxyPreferences)
+        .thenAnswer((_) async => _settings(useTorProxy: false));
+    final apocalypse = _Apocalypse();
+    final usecase = CheckAllServiceStatusUsecase(
+      silent: _Silent(),
+      apocalypse: apocalypse,
+      electrumServers: electrum,
+      getIndexPrice: _FakeIndexPriceReader().call,
+      payjoinPolicy: payjoin,
+      payjoinDiagnostics: _MockPayjoinDiagnostics(),
+      fees: fees,
+      isTorRequired: () async => const Ok(false),
+      checkServerConnection: () async => const Ok(false),
+      preferences: prefs,
+      tor: _MockTor(),
+    );
+    Future<ServiceStatus?> run(ApocalypseServerStatus next) async {
+      apocalypse.status = next;
+      return (await usecase.execute(network: NetworkEnv.mainnet))
+          .apocalypse
+          ?.status;
+    }
+
+    expect(await run(ApocalypseServerStatus.online), ServiceStatus.online);
+    expect(await run(ApocalypseServerStatus.offline), ServiceStatus.offline);
+    expect(await run(ApocalypseServerStatus.notApplicable), isNull);
   });
 }
 

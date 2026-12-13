@@ -32,6 +32,7 @@ void main() {
       NetworkCapability.ark,
       NetworkCapability.swaps,
       NetworkCapability.payjoin,
+      NetworkCapability.p2mr,
     },
     BitcoinNetwork.signet: {},
     LiquidNetwork.regtest: {

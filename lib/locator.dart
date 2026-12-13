@@ -30,6 +30,7 @@ import 'package:provisioning/provisioning.dart';
 import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
+import 'package:apocalypse/apocalypse.dart';
 import 'package:material_ui/material_ui.dart' show AssetImage, Image;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
@@ -57,7 +58,8 @@ import 'package:network/network.dart'
         ExternalTorProxyStatusAttention,
         NetworkFeature;
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:primitives/primitives.dart' show Err, Failure, Ok;
+import 'package:primitives/primitives.dart'
+    show Err, Failure, NetworkCapabilities, NetworkCapability, Ok;
 import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
@@ -136,6 +138,9 @@ class AppLocator {
     // user turned the feature on and without a journal.
     if (locator.isRegistered<BackupMetadataFeature>()) {
       unawaited(locator<BackupMetadataFeature>().trigger.onResumed());
+    }
+    if (locator.isRegistered<Apocalypse>()) {
+      unawaited(locator<Apocalypse>().opened());
     }
     unawaited(locator<RecoverBullFacade>().checkAtColdStart());
   }
@@ -698,10 +703,29 @@ class AppLocator {
       ),
     );
 
+    locator.registerLazySingleton<Apocalypse>(
+      () => Apocalypse.open(
+        applies: () async {
+          final dev = await locator<DeveloperEnvironmentReader>()
+              .readDeveloperEnvironment();
+          return switch (dev) {
+            Ok(:final value) =>
+              value.isSuperuser == true &&
+                  value.isDevModeEnabled == true &&
+                  NetworkCapabilities.supports(
+                    value.environment.bitcoinNetwork,
+                    NetworkCapability.p2mr,
+                  ),
+            Err() => false,
+          };
+        },
+      ),
+    );
     locator.registerSingleton(
       NetworkFeature.mount(
         services: locator,
         silent: locator<Silent>(),
+        apocalypse: locator<Apocalypse>(),
         preferences: locator<Preferences>(),
         inventory: inventory,
         readBackup: (id) => locator<RecoverBullWalletBackups>().read(id),

@@ -1,3 +1,4 @@
+import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
@@ -45,6 +46,7 @@ final class NetworkFeature {
     readBackup,
     required Preferences preferences,
     required Silent silent,
+    required Apocalypse apocalypse,
   }) {
     setupTorSettings(services, preferences);
     final wallets = ReadWalletNetworkUsecase(
@@ -69,6 +71,7 @@ final class NetworkFeature {
           preferences: preferences,
           tor: services<Tor>(),
           silent: silent,
+          apocalypse: apocalypse,
         ),
       ),
     );

@@ -53,6 +53,7 @@ import 'package:preferences/migration.dart';
 import 'package:legacy_storage/app_database.dart' show SqliteDatabase;
 import 'package:bull_reporting/bull_reporting.dart';
 import 'package:bull_reporting/statistics.dart';
+import 'package:apocalypse/apocalypse.dart';
 import 'package:network/setup.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/native_libraries.dart';
@@ -409,6 +410,9 @@ class Bull {
       );
       if (!pinProtected) {
         locator<OverviewHomeController>().startBackupChecks();
+        if (locator.isRegistered<Apocalypse>()) {
+          unawaited(locator<Apocalypse>().opened());
+        }
         unawaited(locator<RecoverBullFacade>().checkAtColdStart());
       }
       final settings = locator<Preferences>();

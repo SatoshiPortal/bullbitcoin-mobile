@@ -32,6 +32,7 @@ workspace:
   - features/all_seed_view
   - features/bip85
   - features/silent
+  - features/apocalypse
   - features/transactions
   - features/ark
   - features/fees
@@ -114,6 +115,7 @@ dependencies:
   settings:
   signers:
   silent:
+  apocalypse:
   ark:
   bull_ark:
   fees:

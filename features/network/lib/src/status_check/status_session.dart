@@ -69,7 +69,7 @@ final class StatusSession {
     _failure = null;
     _publish(
       StatusSnapshot(
-        services: _snapshot.services.copyWith(silent: null),
+        services: _snapshot.services.copyWith(silent: null, apocalypse: null),
         isRefreshing: true,
       ),
     );

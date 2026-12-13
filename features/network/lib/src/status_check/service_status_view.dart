@@ -119,6 +119,13 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
                       ),
                       const SizedBox(height: 12),
                     ],
+                    if (serviceStatus.apocalypse case final apocalypse?) ...[
+                      _ServiceStatusItem(
+                        service: apocalypse,
+                        label: context.loc.statusCheckApocalypse,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     _ServiceStatusItem(
                       service: serviceStatus.tor,
                       label: context.loc.statusCheckTor,

@@ -515,6 +515,7 @@ final class OverviewHomeController
       ongoingSwaps: List.unmodifiable(_swaps),
       backupCard: _backupNeeded == true,
       backupWarning: _showBackupWarning(),
+      knownBalanceSat: _knownBalanceSat(),
       silent: (
         visible: _silentVisible,
         configured: _silentConfigured,

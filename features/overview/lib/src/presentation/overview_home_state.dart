@@ -57,6 +57,7 @@ final class OverviewHomeState {
   final bool backupWarning;
 
   final OverviewHomeSilent silent;
+  final int knownBalanceSat;
 
   const OverviewHomeState({
     required this.status,
@@ -73,6 +74,7 @@ final class OverviewHomeState {
     required this.backupCard,
     required this.backupWarning,
     required this.silent,
+    this.knownBalanceSat = 0,
   });
 
   const OverviewHomeState.initial()
@@ -89,6 +91,7 @@ final class OverviewHomeState {
       ongoingSwaps = const [],
       backupCard = false,
       backupWarning = false,
+      knownBalanceSat = 0,
       silent = (
         visible: false,
         configured: false,

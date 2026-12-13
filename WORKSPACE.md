@@ -14,6 +14,7 @@ flowchart TD
   pkg_address_view["address_view"]
   pkg_all_seed_view["all_seed_view"]
   pkg_announcements["announcements"]
+  pkg_apocalypse["apocalypse"]
   pkg_backup_metadata["backup_metadata"]
   pkg_backups["backups"]
   pkg_bip85["bip85"]
@@ -63,6 +64,7 @@ flowchart TD
   pkg_bull_exchange --> pkg_transactions
   pkg_coins --> pkg_address_view
   pkg_coins --> pkg_bitcoin_price
+  pkg_network --> pkg_apocalypse
   pkg_network --> pkg_bull_recoverbull
   pkg_network --> pkg_silent
   pkg_onboarding --> pkg_bull_recoverbull
@@ -291,6 +293,7 @@ flowchart TD
 | [`address_view`](features/address_view/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_ui`, `labels`, `mempool`, `preferences`, `primitives`, `satoshifier`, `secrets`, `sync` | — |
 | [`all_seed_view`](features/all_seed_view/pubspec.yaml) | `bull_logger`, `bull_ui`, `preferences`, `primitives`, `screen_privacy`, `secrets`, `swaps` | — |
 | [`announcements`](features/announcements/pubspec.yaml) | `bull_ui`, `legacy_storage`, `primitives`, `secrets` | — |
+| [`apocalypse`](features/apocalypse/pubspec.yaml) | `bull_ui` | — |
 | [`backup_metadata`](features/backup_metadata/pubspec.yaml) | `backup_storage`, `bull_logger`, `bull_ui`, `labels`, `notifications`, `primitives`, `secrets` | `legacy_storage`, `rust_bindings` |
 | [`backups`](features/backups/pubspec.yaml) | `bull_logger`, `bull_ui`, `preferences`, `primitives`, `screen_privacy`, `secrets` | — |
 | [`bip85`](features/bip85/pubspec.yaml) | `bull_ui`, `preferences`, `primitives`, `screen_privacy`, `secrets` | — |
