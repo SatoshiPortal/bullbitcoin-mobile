@@ -744,4 +744,38 @@ void main() {
     await t.pumpAndSettle();
     expect(f.syncedCalls, 1);
   });
+
+  testWidgets(
+    'home card sits BullSpacing.sm inside the Home ark slot horizontally only',
+    (t) async {
+      final facade = _FakePostApocalypse(_FakeWallet())..activated.value = true;
+      addTearDown(facade.dispose);
+      await t.pumpWidget(
+        _wrapApp(
+          home: Scaffold(
+            body: WalletHomePage(
+              waitForRefresh: () async {},
+              onRefresh: () async {},
+              headerBackgroundHeight: (_) => 0,
+              header: const SizedBox.shrink(),
+              wallets: const SizedBox.shrink(),
+              ark: PostApocalypseHomeCard(facade: facade, refresh: 0),
+              bottomActions: const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+
+      final slot = t.getRect(find.byType(PostApocalypseHomeCard));
+      final homeRect = t.getRect(find.byType(WalletHomePage));
+      final card = t.getRect(find.byType(WalletCard));
+      expect(slot.left, homeRect.left);
+      expect(slot.right, homeRect.right);
+      expect(card.left - slot.left, BullSpacing.sm);
+      expect(slot.right - card.right, BullSpacing.sm);
+      expect(card.top - slot.top, 0);
+      expect(slot.bottom - card.bottom, 0);
+    },
+  );
 }

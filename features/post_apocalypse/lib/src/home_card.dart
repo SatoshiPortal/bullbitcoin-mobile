@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSpacing;
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -126,7 +127,7 @@ class _PostApocalypseHomeCardState extends State<PostApocalypseHomeCard> {
       child: Builder(
         builder: (context) {
           final l = context.paLoc;
-          return WalletCard(
+          final card = WalletCard(
             tagColor: context.appColors.bitcoinOrange,
             title: l.walletTitle,
             description: l.walletDescription,
@@ -137,6 +138,10 @@ class _PostApocalypseHomeCardState extends State<PostApocalypseHomeCard> {
               await PostApocalypseNavigation.openWallet(context);
               if (mounted && widget.facade.activated.value) _startSync();
             },
+          );
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.sm),
+            child: card,
           );
         },
       ),
