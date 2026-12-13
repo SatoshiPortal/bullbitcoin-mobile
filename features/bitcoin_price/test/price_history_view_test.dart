@@ -8,6 +8,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 
+// BullTopBar renders titles in uppercase.
+Finder _barTitle(String title) => find.text(title.toUpperCase());
+
 class _Preferences extends Mock
     implements
         ActiveEnvironmentReader,
@@ -69,7 +72,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open history'));
       await tester.pumpAndSettle();
-      final historyTitle = find.text('Price history');
+      final historyTitle = _barTitle('Price history');
       expect(historyTitle, findsOneWidget);
       expect(
         GoRouterState.of(tester.element(historyTitle)).uri.path,

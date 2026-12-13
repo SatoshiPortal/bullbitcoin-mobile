@@ -1,8 +1,9 @@
 import 'package:preferences/preferences.dart';
+import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 
 /// One per user-controllable wizard field. Used as the membership type
 /// of [WizardChoices.touched] so that `ApplyPendingWizardChoicesUsecase`
-/// only commits to settings the fields the user actively picked. Fields
+/// only commits choices made by the user or defaulted on a fresh install. Fields
 /// the wizard merely *displayed* (e.g. brightness-detected theme,
 /// keyboard-detected language) stay out of the touched set and never
 /// clobber existing user values when `kCurrentWizardVersion` bumps.
@@ -11,10 +12,13 @@ enum WizardField {
   themeMode,
   defaultCurrency,
   reportingConsent,
+  statisticsConsent,
   exchangeAccess,
   backgroundTasks,
   network,
   screenPrivacy,
+  electrumServer,
+  mempoolServer,
 }
 
 /// Tagged variant for the `reportingConsent` parameter of
@@ -47,10 +51,13 @@ class WizardChoices {
     this.themeMode = AppThemeMode.system,
     this.defaultCurrency = 'USD',
     this.reportingConsent,
+    this.statisticsConsent = false,
     this.exchangeAccess = true,
     this.backgroundTasks = true,
     this.network,
     this.screenPrivacy = true,
+    this.electrumServer,
+    this.mempoolServer,
     this.touched = const <WizardField>{},
   });
 
@@ -60,6 +67,7 @@ class WizardChoices {
 
   /// Null when a pending payload contains no reporting preference.
   final bool? reportingConsent;
+  final bool statisticsConsent;
   final bool exchangeAccess;
 
   /// Shown from the stored interval until the user picks it.
@@ -68,6 +76,10 @@ class WizardChoices {
   /// Explicitly confirmed developer-network choice, or null when untouched.
   final Environment? network;
   final bool screenPrivacy;
+
+  /// Custom servers staged in the wizard and applied after initialization.
+  final WizardServerChoice? electrumServer;
+  final WizardServerChoice? mempoolServer;
 
   /// Tracks which fields the user explicitly picked via the wizard's UI
   /// controls (theme/language/currency pickers, consent switches).
@@ -85,12 +97,18 @@ class WizardChoices {
     AppThemeMode? themeMode,
     String? defaultCurrency,
     ConsentArg reportingConsent = _consentUnset,
+    bool? statisticsConsent,
     bool confirmExchange = false,
     bool? backgroundTasks,
     Environment? network,
     bool clearNetwork = false,
     bool? screenPrivacy,
     bool clearScreenPrivacy = false,
+    WizardServerChoice? electrumServer,
+    WizardServerChoice? mempoolServer,
+    bool clearServers = false,
+    bool clearElectrumServer = false,
+    bool clearMempoolServer = false,
   }) {
     final t = Set<WizardField>.from(touched);
     if (language != null) t.add(WizardField.language);
@@ -99,12 +117,20 @@ class WizardChoices {
     if (reportingConsent is ConsentValue) {
       t.add(WizardField.reportingConsent);
     }
+    if (statisticsConsent != null) t.add(WizardField.statisticsConsent);
     if (confirmExchange) t.add(WizardField.exchangeAccess);
     if (backgroundTasks != null) t.add(WizardField.backgroundTasks);
     if (network != null) t.add(WizardField.network);
     if (clearNetwork) t.remove(WizardField.network);
     if (screenPrivacy != null) t.add(WizardField.screenPrivacy);
     if (clearScreenPrivacy) t.remove(WizardField.screenPrivacy);
+    if (electrumServer != null) t.add(WizardField.electrumServer);
+    if (mempoolServer != null) t.add(WizardField.mempoolServer);
+    if (clearElectrumServer) t.remove(WizardField.electrumServer);
+    if (clearMempoolServer) t.remove(WizardField.mempoolServer);
+    if (clearServers) {
+      t.removeAll({WizardField.electrumServer, WizardField.mempoolServer});
+    }
     return WizardChoices(
       exchangeAccess: exchangeAccess,
       backgroundTasks: backgroundTasks ?? this.backgroundTasks,
@@ -112,9 +138,16 @@ class WizardChoices {
       screenPrivacy: clearScreenPrivacy
           ? true
           : screenPrivacy ?? this.screenPrivacy,
+      electrumServer: clearServers || clearElectrumServer
+          ? null
+          : electrumServer ?? this.electrumServer,
+      mempoolServer: clearServers || clearMempoolServer
+          ? null
+          : mempoolServer ?? this.mempoolServer,
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+      statisticsConsent: statisticsConsent ?? this.statisticsConsent,
       reportingConsent: switch (reportingConsent) {
         ConsentValue(:final value) => value,
         _ConsentUnset() => this.reportingConsent,
@@ -130,16 +163,21 @@ class WizardChoices {
   WizardChoices copyWithSilent({
     AppThemeMode? themeMode,
     bool? backgroundTasks,
+    bool? reportingConsent,
+    bool? statisticsConsent,
   }) {
     return WizardChoices(
       exchangeAccess: exchangeAccess,
       backgroundTasks: backgroundTasks ?? this.backgroundTasks,
       network: network,
       screenPrivacy: screenPrivacy,
+      electrumServer: electrumServer,
+      mempoolServer: mempoolServer,
       language: language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency,
-      reportingConsent: reportingConsent,
+      reportingConsent: reportingConsent ?? this.reportingConsent,
+      statisticsConsent: statisticsConsent ?? this.statisticsConsent,
       touched: touched,
     );
   }

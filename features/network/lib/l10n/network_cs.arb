@@ -52,7 +52,7 @@
   "@electrumServerOnline": {
     "description": "Status text for online servers"
   },
-  "torSettingsStatusConnected": "Připraveno",
+  "torSettingsStatusConnected": "Tor je připraven",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -72,7 +72,7 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "torSettingsConnectionStatus": "Stav připojení",
+  "torSettingsConnectionStatus": "Připojení",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -241,7 +241,7 @@
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
   },
-  "torSettingsSaveButton": "Čeština",
+  "torSettingsSaveButton": "Uložit",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
@@ -270,10 +270,6 @@
         "type": "int"
       }
     }
-  },
-  "torSettingsStatusDisconnected": "Odpojení",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
   },
   "electrumSavePriorityFailedError": "Neúspěšné uložení priority serveru",
   "@electrumSavePriorityFailedError": {
@@ -307,7 +303,7 @@
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "Port SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -319,7 +315,7 @@
   "@electrumStopGapEmptyError": {
     "description": "Validation error for empty Stop Gap field"
   },
-  "torSettingsStatusUnknown": "Stav Neznámý",
+  "torSettingsStatusUnknown": "Tor ještě není připojen",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "Tor se nedokázal připojit k síti. Obvykle to znamená, že je připojení filtrováno.",
   "torSettingsBootstrapProgress": "Připojování… {percent} %",
   "torSettingsEmbeddedTitle": "Vestavěný Tor",
-  "torSettingsEmbeddedDescription": "Vestavěný Tor používá RecoverBull a servery Bitcoin Electrum s adresou .onion. Ostatní provoz aplikace zůstává přímý.",
+  "torSettingsEmbeddedDescription": "Tor se používá pro RecoverBull a .onion servery Bitcoin Electrum. Ostatní provoz Bull zůstává přímý.",
   "torSettingsTransportMode": "Způsob připojení",
   "torSettingsModeAutomatic": "Automaticky",
   "torSettingsModeDirect": "Přímé",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "Tato síť nemá přístup k internetu, nebo blokuje Tor.",
   "torSettingsExternalProxyUnavailableDescription": "Bull se nepodařilo připojit k nastavenému proxy SOCKS5.",
   "serverEncrypted": "Šifrováno",
-  "serverUnencrypted": "Nešifrováno"
+  "serverUnencrypted": "Nešifrováno",
+  "torSettingsOptions": "Nastavení",
+  "torSettingsAdvanced": "Pokročilé",
+  "torSettingsExternalProxyTitle": "Externí proxy (Orbot)",
+  "torSettingsProxySelected": "Vybráno",
+  "torSettingsProxyNotSelected": "Nevybráno",
+  "torSettingsModeRecommended": "Automaticky · doporučeno",
+  "torSettingsConnect": "Připojit",
+  "torSettingsVerify": "Ověřit",
+  "torSettingsRetryOrbot": "Zkusit Orbot znovu",
+  "torSettingsSnowflakeAdvice": "Zkuste Snowflake v části Pokročilé.",
+  "torSettingsOrbotVpnNote": "Režim VPN v Orbotu může směrovat veškerý provoz aplikace přes Tor.",
+  "torSettingsProxyKeptPort": "Ponechaný port: {port}",
+  "torSettingsHelp": "Nápověda",
+  "onionConnecting": "Připojování",
+  "onionVerifying": "Ověřování",
+  "onionConnected": "Připojeno",
+  "onionProblem": "Problém",
+  "onionConnectingTitle": "Připojování k Toru",
+  "onionVerifyingTitle": "Ověřování vašich serverů",
+  "onionVerified": "Servery ověřeny",
+  "onionVerifiedDescription": "Vaše servery jsou dostupné přes Tor.",
+  "onionNotChecked": "Vaše servery zatím nebyly ověřeny.",
+  "onionVerificationFailed": "Vaše servery se nepodařilo ověřit",
+  "onionWrongNetwork": "Nesprávná síť",
+  "onionUnreachable": "Nedostupný",
+  "onionEditServer": "Upravit server",
+  "onionUseDefault": "Použít výchozí server Bull Bitcoin",
+  "onionEditFailed": "Zadejte platnou adresu .onion serveru a zkuste to znovu."
 }

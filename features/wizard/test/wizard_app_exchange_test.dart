@@ -1,5 +1,5 @@
 import 'package:wizard/src/wizard_view.dart';
-import 'package:wizard/src/widgets/customize_step.dart';
+import 'package:wizard/src/widgets/setup_step.dart';
 import 'package:wizard/src/wizard_app.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,9 +31,9 @@ void main() {
       final screen = tester.widget<WizardView>(find.byType(WizardView));
       expect(screen.exchangeAllowed, allowed);
 
-      await tester.tap(find.text('Next'));
+      await tester.tap(find.text('GET STARTED'));
       await tester.pumpAndSettle();
-      expect(find.byType(CustomizeStep), findsOneWidget);
+      expect(find.byType(SetupStep), findsOneWidget);
       expect(find.text('BULL Exchange'), findsNothing);
     });
   }

@@ -10,6 +10,9 @@ import 'package:legacy_rescue/src/legacy_rescue_view.dart';
 
 import 'support/fakes.dart';
 
+// BullTopBar renders titles in uppercase.
+Finder _barTitle(String title) => find.text(title.toUpperCase());
+
 /// The `no_screenshot` plugin flips the OS capture flag through this channel.
 const _privacyChannel = MethodChannel('com.flutterplaza.no_screenshot_methods');
 
@@ -222,7 +225,7 @@ void main() {
 
     await _pump(tester, _screen(rescue: port));
 
-    expect(find.text('Enter your PIN'), findsNothing);
+    expect(_barTitle('Enter your PIN'), findsNothing);
     expect(find.text('Wallet 1'), findsOneWidget);
     expect(port.pins, ['']);
   });
@@ -237,13 +240,13 @@ void main() {
     );
     await _pump(tester, _screen(rescue: port));
 
-    expect(find.text('Enter your PIN'), findsOneWidget);
+    expect(_barTitle('Enter your PIN'), findsOneWidget);
     await _typePin(tester);
     await _tap(tester, find.text('Unlock'));
 
     expect(port.pins, ['1234']);
     expect(find.text('Back up your recovery phrases'), findsOneWidget);
-    expect(find.text('Enter your PIN'), findsNothing);
+    expect(_barTitle('Enter your PIN'), findsNothing);
   });
 
   testWidgets('a refused PIN stays on the gate with its reason', (
@@ -258,7 +261,7 @@ void main() {
     await _typePin(tester);
     await _tap(tester, find.text('Unlock'));
 
-    expect(find.text('Enter your PIN'), findsOneWidget);
+    expect(_barTitle('Enter your PIN'), findsOneWidget);
     expect(find.text('That PIN is not correct. Try again.'), findsOneWidget);
     expect(find.text('SEED WORDS'), findsNothing);
   });
@@ -307,7 +310,7 @@ void main() {
     await _tap(tester, find.text('Try again'));
 
     expect(port.openCalls, 2);
-    expect(find.text('Enter your PIN'), findsOneWidget);
+    expect(_barTitle('Enter your PIN'), findsOneWidget);
   });
 
   testWidgets('a reveal that failed offers a retry and shows no phrase', (
@@ -624,7 +627,7 @@ void main() {
         expect(port.openCalls, 0, reason: 'no admission behind the veil');
         expect(port.closeCalls, 0, reason: 'there was no session to end');
         expect(find.byKey(const Key('legacyRescueVeil')), findsOneWidget);
-        expect(find.text('Enter your PIN'), findsNothing);
+        expect(_barTitle('Enter your PIN'), findsNothing);
 
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
@@ -633,7 +636,7 @@ void main() {
 
         expect(find.byKey(const Key('legacyRescueVeil')), findsNothing);
         expect(port.openCalls, 1, reason: 'the foreground admits exactly once');
-        expect(find.text('Enter your PIN'), findsOneWidget);
+        expect(_barTitle('Enter your PIN'), findsOneWidget);
       } finally {
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
@@ -722,7 +725,7 @@ void main() {
       onOpen: () async => Ok(legacyRescueReady(pinRequired: true)),
     );
     await _pump(tester, _screen(rescue: port));
-    expect(find.text('Enter your PIN'), findsOneWidget);
+    expect(_barTitle('Enter your PIN'), findsOneWidget);
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

@@ -62,6 +62,9 @@ SettingsState _settingsState(Environment environment) => SettingsState(
 );
 
 void main() {
+  // BullTopBar renders titles in uppercase but preserves their semantic casing.
+  Finder barTitle(String text) => find.text(text.toUpperCase());
+
   testWidgets('sign-in from manage access returns to the same route', (
     tester,
   ) async {
@@ -230,7 +233,7 @@ void main() {
     );
     final accessTitle = ExchangeLocalizations.of(context)
         .exchangeAccessSettingsTitle;
-    expect(find.text(accessTitle), findsOneWidget);
+    expect(barTitle(accessTitle), findsOneWidget);
     await tester.tap(
       find.text(ExchangeLocalizations.of(context).settingsAccountSettingsTitle),
     );

@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:bull_ui/testing.dart';
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTransactionViewer;
+import 'package:bull_ui/bull_ui.dart'
+    show BullGlyph, BullGlyphShape, BullThemeX, BullTransactionViewer;
 import 'package:silent/src/views/sp_transaction_details_view.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,9 @@ import 'package:silent/localizations.dart';
 import '../sp_cubit_harness.dart';
 
 class _Links extends Mock implements MempoolLinks {}
+
+// BullTopBar renders its title in uppercase.
+Finder _barTitle(String text) => find.text(text.toUpperCase());
 
 SpPayment _payment({
   BitcoinNetwork? network = BitcoinNetwork.mainnet,
@@ -96,7 +100,7 @@ void main() {
   testWidgets('renders transaction title', (tester) async {
     await tester.pumpWidget(_buildPage(cubit, incomingPayment));
 
-    expect(find.text('Transaction'), findsOneWidget);
+    expect(_barTitle('Transaction'), findsOneWidget);
   });
 
   testWidgets('shows amount for incoming payment', (tester) async {
@@ -158,7 +162,12 @@ void main() {
   testWidgets('shows close button', (tester) async {
     await tester.pumpWidget(_buildPage(cubit, incomingPayment));
 
-    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is BullGlyph && widget.shape == BullGlyphShape.close,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows the txid in a transaction viewer', (tester) async {

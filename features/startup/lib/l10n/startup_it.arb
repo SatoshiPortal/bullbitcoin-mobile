@@ -36,7 +36,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Grazie al tuo backup, i tuoi fondi sono al sicuro.\nProva prima a riavviare l'app; se continua a non avviarsi, reinstallala e recupera con il tuo backup.",
+  "appInitErrorHasBackupMessage": "Grazie al tuo backup, i tuoi fondi sono al sicuro. Prova prima a riavviare l’app. Se ancora non si avvia, reinstallala e recupera il portafoglio dal backup.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -44,7 +44,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Non eliminare l'app.\nContatta il nostro team di supporto per tentare un recupero.",
+  "appInitErrorNoBackupMessage": "Non eliminare l'app. Contatta il nostro team di supporto per tentare un recupero.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -57,7 +57,12 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Contatta il supporto su app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Esporta",
   "logsExportedMessage": "Log esportati",
-  "logsExportFailedMessage": "Impossibile esportare i log"
+  "logsExportFailedMessage": "Impossibile esportare i log",
+  "appInitErrorMoreOptionsButton": "Altre opzioni",
+  "appInitErrorExportLogsSubtitle": "Salvali in un file",
+  "appInitErrorLogsSheetTitle": "Log",
+  "appInitErrorExportLogsButton": "Esporta i log",
+  "inventoryUnreadableExplanation": "Su questo dispositivo non è possibile leggere l’archivio che contiene i tuoi portafogli. Non è stato eliminato né sostituito nulla.",
+  "inventoryUnreadableNextSteps": "Riprova o contatta il supporto prima di disinstallare l’app o di modificare qualcosa su questo telefono."
 }

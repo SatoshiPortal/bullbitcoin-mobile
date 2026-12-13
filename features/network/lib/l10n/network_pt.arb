@@ -21,12 +21,12 @@
   "electrumNetworkLiquid": "Líquido",
   "electrumEmptyFieldError": "Este campo não pode estar vazio",
   "electrumServerOnline": "Online",
-  "torSettingsStatusConnected": "Pronto",
+  "torSettingsStatusConnected": "O Tor está pronto",
   "statusCheckUnknown": "Desconhecido",
   "mempoolCustomServerBottomSheetDescription": "Digite a URL do seu servidor de mempool personalizado. O servidor será validado antes de salvar.",
   "electrumAddCustomServer": "Adicionar Servidor Personalizado",
   "mempoolSettingsTitle": "Servidor de Mempool",
-  "torSettingsConnectionStatus": "Estado de conexão",
+  "torSettingsConnectionStatus": "Ligação",
   "torSettingsPortValidationEmpty": "Digite um número de porta",
   "electrumPrivacyNoticeCancel": "Cancelar",
   "statusCheckOffline": "Offline",
@@ -138,7 +138,6 @@
       }
     }
   },
-  "torSettingsStatusDisconnected": "Desconectado",
   "electrumSavePriorityFailedError": "Falhado para salvar a prioridade do servidor",
   "@electrumSavePriorityFailedError": {
     "placeholders": {
@@ -154,7 +153,7 @@
   "cancel": "Cancelar",
   "electrumDefaultServersInfo": "Para proteger sua privacidade, os servidores padrão não são usados quando os servidores personalizados são configurados.",
   "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
-  "torSettingsProxyPort": "Porto Proxy de Tor",
+  "torSettingsProxyPort": "Porta SOCKS5",
   "electrumAddServer": "Adicionar Servidor",
   "electrumStopGapEmptyError": "O Gap não pode estar vazio",
   "electrumAddFailedError": "Falhado em adicionar servidor personalizado",
@@ -198,7 +197,7 @@
   "@torSettingsDescConnecting": {
     "description": "Description when Tor is connecting"
   },
-  "torSettingsStatusUnknown": "Status Desconhecido",
+  "torSettingsStatusUnknown": "O Tor ainda não está ligado",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -236,7 +235,7 @@
   "torSettingsDescCensored": "O Tor não conseguiu alcançar a rede. Isto indica muitas vezes uma ligação filtrada.",
   "torSettingsBootstrapProgress": "A ligar… {percent}%",
   "torSettingsEmbeddedTitle": "Tor integrado",
-  "torSettingsEmbeddedDescription": "O Tor integrado é usado pelo RecoverBull e pelos servidores Bitcoin Electrum .onion. O restante tráfego da aplicação continua direto.",
+  "torSettingsEmbeddedDescription": "O Tor é usado para o RecoverBull e para os servidores Electrum de Bitcoin com endereço .onion. O restante tráfego da aplicação não passa pelo Tor.",
   "torSettingsTransportMode": "Método de ligação",
   "torSettingsModeAutomatic": "Automático",
   "torSettingsModeDirect": "Direta",
@@ -251,5 +250,33 @@
   "torSettingsDescNoInternetOrBlocked": "Esta rede não tem acesso à internet ou bloqueia o Tor.",
   "torSettingsExternalProxyUnavailableDescription": "O Bull não conseguiu ligar-se ao proxy SOCKS5 configurado.",
   "serverEncrypted": "Encriptado",
-  "serverUnencrypted": "Não encriptado"
+  "serverUnencrypted": "Não encriptado",
+  "torSettingsOptions": "Definições",
+  "torSettingsAdvanced": "Avançado",
+  "torSettingsExternalProxyTitle": "Proxy externo (Orbot)",
+  "torSettingsProxySelected": "Selecionado",
+  "torSettingsProxyNotSelected": "Não selecionado",
+  "torSettingsModeRecommended": "Automático · recomendado",
+  "torSettingsConnect": "Ligar",
+  "torSettingsVerify": "Verificar",
+  "torSettingsRetryOrbot": "Repetir com Orbot",
+  "torSettingsSnowflakeAdvice": "Experimente Snowflake em Avançado.",
+  "torSettingsOrbotVpnNote": "O modo VPN do Orbot pode encaminhar todo o tráfego da aplicação através do Tor.",
+  "torSettingsProxyKeptPort": "Porta mantida: {port}",
+  "torSettingsHelp": "Ajuda",
+  "onionConnecting": "A ligar",
+  "onionVerifying": "A verificar",
+  "onionConnected": "Ligado",
+  "onionProblem": "Problema",
+  "onionConnectingTitle": "A ligar ao Tor",
+  "onionVerifyingTitle": "A verificar os teus servidores",
+  "onionVerified": "Servidores verificados",
+  "onionVerifiedDescription": "Podes aceder aos teus servidores através do Tor.",
+  "onionNotChecked": "Os teus servidores ainda não foram verificados.",
+  "onionVerificationFailed": "Não foi possível verificar os teus servidores",
+  "onionWrongNetwork": "Rede incorreta",
+  "onionUnreachable": "Inacessível",
+  "onionEditServer": "Editar servidor",
+  "onionUseDefault": "Usar o servidor predefinido da Bull Bitcoin",
+  "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente."
 }

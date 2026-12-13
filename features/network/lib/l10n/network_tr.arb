@@ -52,7 +52,7 @@
   "@electrumServerOnline": {
     "description": "Status text for online servers"
   },
-  "torSettingsStatusConnected": "Hazır",
+  "torSettingsStatusConnected": "Tor hazır",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -72,7 +72,7 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "torSettingsConnectionStatus": "Bağlantı Durumu",
+  "torSettingsConnectionStatus": "Bağlantı",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -275,10 +275,6 @@
       }
     }
   },
-  "torSettingsStatusDisconnected": "Ayrıştırma",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
   "electrumSavePriorityFailedError": "Sunucu önceliklerini kurtarmak için başarısız oldu ",
   "@electrumSavePriorityFailedError": {
     "description": "Error message when saving server priority fails"
@@ -311,7 +307,7 @@
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "SOCKS5 bağlantı noktası",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -323,7 +319,7 @@
   "@electrumStopGapEmptyError": {
     "description": "Validation error for empty Stop Gap field"
   },
-  "torSettingsStatusUnknown": "Durum Bilinmeyen",
+  "torSettingsStatusUnknown": "Tor henüz bağlanmadı",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "Tor ağa ulaşamadı. Bu genellikle bağlantının filtrelendiği anlamına gelir.",
   "torSettingsBootstrapProgress": "Bağlanıyor… %{percent}",
   "torSettingsEmbeddedTitle": "Gömülü Tor",
-  "torSettingsEmbeddedDescription": "Gömülü Tor, RecoverBull ve Bitcoin Electrum .onion sunucuları tarafından kullanılır. Uygulamanın diğer trafiği doğrudan kalır.",
+  "torSettingsEmbeddedDescription": "Tor, RecoverBull ve .onion adresli Bitcoin Electrum sunucuları için kullanılır. Bull’un diğer trafiği doğrudan gider.",
   "torSettingsTransportMode": "Bağlantı yöntemi",
   "torSettingsModeAutomatic": "Otomatik",
   "torSettingsModeDirect": "Doğrudan",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "Bu ağın internet erişimi yok veya Tor'u engelliyor.",
   "torSettingsExternalProxyUnavailableDescription": "Bull, yapılandırılan SOCKS5 proxy'sine bağlanamadı.",
   "serverEncrypted": "Şifreli",
-  "serverUnencrypted": "Şifresiz"
+  "serverUnencrypted": "Şifresiz",
+  "torSettingsOptions": "Ayarlar",
+  "torSettingsAdvanced": "Gelişmiş",
+  "torSettingsExternalProxyTitle": "Harici proxy (Orbot)",
+  "torSettingsProxySelected": "Seçili",
+  "torSettingsProxyNotSelected": "Seçili değil",
+  "torSettingsModeRecommended": "Otomatik · önerilen",
+  "torSettingsConnect": "Bağlan",
+  "torSettingsVerify": "Doğrula",
+  "torSettingsRetryOrbot": "Orbot’u tekrar dene",
+  "torSettingsSnowflakeAdvice": "Gelişmiş bölümünde Snowflake’i dene.",
+  "torSettingsOrbotVpnNote": "Orbot’un VPN modu tüm uygulama trafiğini Tor üzerinden yönlendirebilir.",
+  "torSettingsProxyKeptPort": "Önceki bağlantı noktası: {port}",
+  "torSettingsHelp": "Yardım",
+  "onionConnecting": "Bağlanıyor",
+  "onionVerifying": "Doğrulanıyor",
+  "onionConnected": "Bağlandı",
+  "onionProblem": "Sorun",
+  "onionConnectingTitle": "Tor’a bağlanıyor",
+  "onionVerifyingTitle": "Sunucuların doğrulanıyor",
+  "onionVerified": "Sunucular doğrulandı",
+  "onionVerifiedDescription": "Sunucularına Tor üzerinden erişilebilir.",
+  "onionNotChecked": "Sunucuların henüz kontrol edilmedi.",
+  "onionVerificationFailed": "Sunucuların doğrulanamadı",
+  "onionWrongNetwork": "Yanlış ağ",
+  "onionUnreachable": "Erişilemiyor",
+  "onionEditServer": "Sunucuyu düzenle",
+  "onionUseDefault": "Bull Bitcoin varsayılan sunucusunu kullan",
+  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene."
 }

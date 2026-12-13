@@ -1,17 +1,14 @@
 import '../widgets/tor_proxy_widget.dart';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:bull_ui/bull_ui.dart';
 
 /// Reusable Tor configuration owned by the Tor feature.
 ///
 /// Consumers embed this panel through the public surface instead of importing
 /// Tor presentation internals.
-class TorSettingsPanel extends StatelessWidget {
-  final EdgeInsetsGeometry padding;
-
-  const TorSettingsPanel({this.padding = const EdgeInsets.all(16), super.key});
+final class TorSettingsPanel extends StatelessWidget {
+  const TorSettingsPanel({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      SingleChildScrollView(padding: padding, child: const TorProxyWidget());
+  Widget build(BuildContext context) => const TorProxyWidget();
 }

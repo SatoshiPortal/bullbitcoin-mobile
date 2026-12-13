@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/app_theme.dart';
@@ -67,19 +66,7 @@ void main() {
     );
     addTearDown(bloc.close);
     await tester.pumpWidget(
-      host(
-        bloc,
-        OnboardingSplash(
-          loading: false,
-          logo: const SizedBox(),
-          background: MemoryImage(
-            base64Decode(
-              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=',
-            ),
-          ),
-          advancedOptions: (_) => const SizedBox(),
-        ),
-      ),
+      host(bloc, const OnboardingSplash(loading: false, logo: SizedBox())),
     );
     bloc.add(const OnboardingCreateNewWallet());
     await tester.pump();
@@ -165,19 +152,7 @@ void main() {
     );
     addTearDown(bloc.close);
     await tester.pumpWidget(
-      host(
-        bloc,
-        OnboardingSplash(
-          loading: false,
-          logo: const SizedBox(),
-          background: MemoryImage(
-            base64Decode(
-              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=',
-            ),
-          ),
-          advancedOptions: (_) => const SizedBox(),
-        ),
-      ),
+      host(bloc, const OnboardingSplash(loading: false, logo: SizedBox())),
     );
     bloc.add(const OnboardingCreateNewWallet());
     await tester.pump();

@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "به لطف پشتیبان‌گیری شما، وجوهتان در امان است.\nابتدا راه‌اندازی مجدد برنامه را امتحان کنید؛ اگر همچنان با خطا مواجه شد، برنامه را دوباره نصب کرده و با پشتیبان خود بازیابی کنید.",
+  "appInitErrorHasBackupMessage": "به لطف پشتیبان‌گیری شما، وجوهتان در امان است. ابتدا راه‌اندازی مجدد برنامه را امتحان کنید؛ اگر همچنان با خطا مواجه شد، برنامه را دوباره نصب کرده و با پشتیبان خود بازیابی کنید.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "برنامه را حذف نکنید.\nبرای تلاش برای نجات با تیم پشتیبانی ما تماس بگیرید.",
+  "appInitErrorNoBackupMessage": "برنامه را حذف نکنید. با تیم پشتیبانی ما تماس بگیرید تا برای بازیابی کیف پولتان تلاش کنیم.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -65,9 +65,14 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "با پشتیبانی در app.bullbitcoin.com/support تماس بگیرید",
-  "logsShareOptionExport": "صدور",
   "logsExportedMessage": "گزارش‌ها با موفقیت صادر شدند",
   "logsExportFailedMessage": "صدور گزارش‌ها ناموفق بود",
   "deleteLogsTitle": "حذف گزارش‌ها",
-  "logsDeletedMessage": "گزارش‌ها حذف شدند"
+  "logsDeletedMessage": "گزارش‌ها حذف شدند",
+  "appInitErrorMoreOptionsButton": "گزینه‌های بیشتر",
+  "appInitErrorExportLogsSubtitle": "ذخیره به‌صورت فایل",
+  "appInitErrorLogsSheetTitle": "گزارش‌ها",
+  "appInitErrorExportLogsButton": "خروجی گرفتن از گزارش‌ها",
+  "inventoryUnreadableExplanation": "فضای ذخیره‌سازی حاوی کیف پول‌های شما روی این دستگاه خوانده نمی‌شود. هیچ چیز حذف یا جایگزین نشده است.",
+  "inventoryUnreadableNextSteps": "پیش از حذف نصب برنامه یا تغییر هر چیزی در این گوشی، دوباره تلاش کنید یا با پشتیبانی تماس بگیرید."
 }

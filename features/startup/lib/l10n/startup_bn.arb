@@ -45,7 +45,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "আপনার ব্যাকআপের কারণে আপনার তহবিল নিরাপদ।\nপ্রথমে অ্যাপটি পুনরায় চালু করার চেষ্টা করুন, যদি এটি এখনও ব্যর্থ হয়, পুনরায় ইনস্টল করুন এবং আপনার ব্যাকআপ দিয়ে পুনরুদ্ধার করুন।",
+  "appInitErrorHasBackupMessage": "আপনার ব্যাকআপের কারণে আপনার তহবিল নিরাপদ। প্রথমে অ্যাপটি পুনরায় চালু করার চেষ্টা করুন, যদি এটি এখনও ব্যর্থ হয়, পুনরায় ইনস্টল করুন এবং আপনার ব্যাকআপ দিয়ে পুনরুদ্ধার করুন।",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -53,7 +53,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "অ্যাপটি মুছে ফেলবেন না।\nউদ্ধার প্রচেষ্টার জন্য আমাদের সহায়তা দলের সাথে যোগাযোগ করুন।",
+  "appInitErrorNoBackupMessage": "অ্যাপটি মুছে ফেলবেন না। ওয়ালেট পুনরুদ্ধারের চেষ্টা করতে আমাদের সহায়তা দলের সঙ্গে যোগাযোগ করুন।",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -74,7 +74,12 @@
     "description": "Confirmation message when logs are deleted"
   },
   "appStartupContactSupportMessage": "app.bullbitcoin.com/support এ সাপোর্টের সাথে যোগাযোগ করুন",
-  "logsShareOptionExport": "এক্সপোর্ট করুন",
   "logsExportedMessage": "লগ সফলভাবে এক্সপোর্ট হয়েছে",
-  "logsExportFailedMessage": "লগ এক্সপোর্ট করতে ব্যর্থ হয়েছে"
+  "logsExportFailedMessage": "লগ এক্সপোর্ট করতে ব্যর্থ হয়েছে",
+  "appInitErrorMoreOptionsButton": "আরও বিকল্প",
+  "appInitErrorExportLogsSubtitle": "ফাইল হিসেবে সংরক্ষণ করুন",
+  "appInitErrorLogsSheetTitle": "লগ",
+  "appInitErrorExportLogsButton": "লগ এক্সপোর্ট করুন",
+  "inventoryUnreadableExplanation": "যেখানে আপনার ওয়ালেটগুলো সংরক্ষিত আছে, এই ডিভাইসে সেই স্টোরেজ পড়া যাচ্ছে না। কিছুই মুছে ফেলা বা প্রতিস্থাপন করা হয়নি।",
+  "inventoryUnreadableNextSteps": "অ্যাপটি আনইনস্টল করার বা এই ফোনে কিছু পরিবর্তন করার আগে আবার চেষ্টা করুন অথবা সহায়তা দলের সঙ্গে যোগাযোগ করুন।"
 }

@@ -1,6 +1,7 @@
 import 'package:primitives/primitives.dart' show Ok;
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullNotice;
 import 'package:provisioning/provisioning.dart';
 import 'package:onboarding/onboarding.dart';
 import 'package:onboarding/setup.dart';
@@ -53,8 +54,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('Liquid:'), findsNothing);
-      expect(find.text('Regtest'), findsOneWidget);
+      expect(find.byType(BullNotice), findsNothing);
+      expect(find.textContaining('Liquid'), findsNothing);
+      expect(find.text('REGTEST'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     },

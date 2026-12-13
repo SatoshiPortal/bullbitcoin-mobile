@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../domain/check_external_tor_connection_usecase.dart';
 import '../domain/load_tor_preferences_usecase.dart';
+import '../domain/start_embedded_tor_usecase.dart';
 import '../domain/update_tor_proxy_usecase.dart';
 import '../domain/update_tor_transport_mode_usecase.dart';
 import '../domain/watch_tor_settings_usecase.dart';
@@ -16,6 +17,7 @@ part 'tor_settings_state.dart';
 class TorSettingsCubit extends Cubit<TorSettingsState> {
   TorSettingsCubit({
     required this._loadPreferences,
+    required this._startEmbeddedTorUsecase,
     required this._updateTorProxyUsecase,
     required this._updateTorTransportModeUsecase,
     required this._watchSettingsUsecase,
@@ -23,6 +25,7 @@ class TorSettingsCubit extends Cubit<TorSettingsState> {
   }) : super(const TorSettingsState());
 
   final LoadTorPreferencesUsecase _loadPreferences;
+  final StartEmbeddedTorUsecase _startEmbeddedTorUsecase;
   final UpdateTorProxyUsecase _updateTorProxyUsecase;
   final UpdateTorTransportModeUsecase _updateTorTransportModeUsecase;
   final WatchTorSettingsUsecase _watchSettingsUsecase;
@@ -32,6 +35,8 @@ class TorSettingsCubit extends Cubit<TorSettingsState> {
   /// Discards the answer of a check that a newer one has already superseded.
   int _checkGeneration = 0;
   int _settingsGeneration = 0;
+  bool _hasConfirmedSource = false;
+  bool _startingEmbedded = false;
 
   Future<void> init() async {
     final generation = ++_settingsGeneration;
@@ -65,6 +70,7 @@ class TorSettingsCubit extends Cubit<TorSettingsState> {
     }
     final settings = result.fold((value) => value, (_) => null);
     if (settings == null) return false;
+    _hasConfirmedSource = true;
     emit(
       state.copyWith(
         useTorProxy: settings.useTorProxy,
@@ -81,6 +87,28 @@ class TorSettingsCubit extends Cubit<TorSettingsState> {
   Future<void> updateTransportMode(TorTransportMode mode) async {
     emit(state.copyWith(transportMode: mode));
     await _updateTorTransportModeUsecase.execute(mode);
+  }
+
+  Future<void> startEmbeddedTor() async {
+    // The default state is not evidence that an external proxy is disabled.
+    if (isClosed ||
+        !_hasConfirmedSource ||
+        state.useTorProxy ||
+        _startingEmbedded) {
+      return;
+    }
+    final retry = switch (state.embeddedConnection) {
+      TorUnavailable() => true,
+      TorStopped() || TorUninitialized() => false,
+      TorConnecting() || TorReady() => null,
+    };
+    if (retry == null) return;
+    _startingEmbedded = true;
+    try {
+      await _startEmbeddedTorUsecase.execute(retry: retry);
+    } finally {
+      _startingEmbedded = false;
+    }
   }
 
   Future<void> updateTorSettings({
@@ -104,6 +132,7 @@ class TorSettingsCubit extends Cubit<TorSettingsState> {
     );
     if (isClosed || generation != _settingsGeneration) return;
     final accepted = connection is TorReady || connection is TorStopped;
+    if (accepted) _hasConfirmedSource = true;
     emit(
       state.copyWith(
         useTorProxy: accepted ? useTorProxy : state.useTorProxy,

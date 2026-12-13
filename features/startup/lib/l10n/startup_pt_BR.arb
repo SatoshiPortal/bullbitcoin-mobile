@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Graças ao seu backup, seus fundos estão seguros.\nPrimeiro tente reiniciar o aplicativo; se ainda falhar, reinstale e recupere com seu backup.",
+  "appInitErrorHasBackupMessage": "Graças ao seu backup, seus fundos estão seguros. Primeiro, tente reiniciar o aplicativo. Se o problema persistir, reinstale o aplicativo e restaure sua carteira a partir do backup.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Não exclua o aplicativo.\nEntre em contato com nossa equipe de suporte para tentar um resgate.",
+  "appInitErrorNoBackupMessage": "Não exclua o aplicativo. Entre em contato com nossa equipe de suporte para tentarmos recuperar sua carteira.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -65,9 +65,14 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Entre em contato com o suporte em app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Exportar",
   "logsExportedMessage": "Registros exportados com sucesso",
   "logsExportFailedMessage": "Falha ao exportar os registros",
   "deleteLogsTitle": "Excluir registros",
-  "logsDeletedMessage": "Registros excluídos"
+  "logsDeletedMessage": "Registros excluídos",
+  "appInitErrorMoreOptionsButton": "Mais opções",
+  "appInitErrorExportLogsSubtitle": "Salvar em um arquivo",
+  "appInitErrorLogsSheetTitle": "Registros",
+  "appInitErrorExportLogsButton": "Exportar registros",
+  "inventoryUnreadableExplanation": "Não foi possível ler o armazenamento que contém suas carteiras neste dispositivo. Nada foi excluído nem substituído.",
+  "inventoryUnreadableNextSteps": "Tente novamente ou entre em contato com o suporte antes de desinstalar o aplicativo ou alterar alguma coisa neste celular."
 }

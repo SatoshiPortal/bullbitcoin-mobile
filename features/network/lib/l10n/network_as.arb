@@ -382,7 +382,7 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "SOCKS5 প’ৰ্ট",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -419,11 +419,11 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "torSettingsConnectionStatus": "সংযোগৰ স্থিতি",
+  "torSettingsConnectionStatus": "সংযোগ",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
-  "torSettingsStatusConnected": "সাজু",
+  "torSettingsStatusConnected": "Tor সাজু",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -431,11 +431,7 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "torSettingsStatusDisconnected": "বিচ্ছিন্ন",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
-  "torSettingsStatusUnknown": "স্থিতি অজ্ঞাত",
+  "torSettingsStatusUnknown": "Tor এতিয়াও সংযুক্ত হোৱা নাই",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -455,7 +451,7 @@
   "torSettingsDescCensored": "Tor নেটৱৰ্কলৈ পাব পৰা নাই। সাধাৰণতে ইয়াৰ অৰ্থ হ'ল সংযোগটো ফিল্টাৰ কৰা হৈছে।",
   "torSettingsBootstrapProgress": "সংযোগ কৰি আছে… {percent}%",
   "torSettingsEmbeddedTitle": "অন্তৰ্নিহিত Tor",
-  "torSettingsEmbeddedDescription": "অন্তৰ্নিহিত Tor ব্যৱহাৰ কৰে RecoverBull আৰু Bitcoin Electrum-ৰ .onion ছাৰ্ভাৰসমূহে। এপৰ বাকী ট্ৰেফিক পোনপটীয়াকৈয়ে থাকে।",
+  "torSettingsEmbeddedDescription": "RecoverBull আৰু Bitcoin Electrumৰ .onion ছাৰ্ভাৰৰ বাবে Tor ব্যৱহাৰ কৰা হয়। Bullৰ বাকী ট্ৰেফিক পোনপটীয়াকৈ যায়।",
   "torSettingsTransportMode": "সংযোগৰ পদ্ধতি",
   "torSettingsModeAutomatic": "স্বয়ংক্ৰিয়",
   "torSettingsModeDirect": "পোনপটীয়া",
@@ -470,5 +466,33 @@
   "torSettingsDescNoInternetOrBlocked": "এই নেটৱৰ্কত ইণ্টাৰনেট নাই, বা ই Tor অৱৰোধ কৰে।",
   "torSettingsExternalProxyUnavailableDescription": "Bull-এ কনফিগাৰ কৰা SOCKS5 প্ৰক্সিত সংযোগ কৰিব নোৱাৰিলে।",
   "serverEncrypted": "এনক্ৰিপ্ট কৰা",
-  "serverUnencrypted": "এনক্ৰিপ্ট নকৰা"
+  "serverUnencrypted": "এনক্ৰিপ্ট নকৰা",
+  "torSettingsOptions": "ছেটিংছ",
+  "torSettingsAdvanced": "উন্নত",
+  "torSettingsExternalProxyTitle": "বাহ্যিক প্ৰক্সি (Orbot)",
+  "torSettingsProxySelected": "বাছনি কৰা হৈছে",
+  "torSettingsProxyNotSelected": "বাছনি কৰা হোৱা নাই",
+  "torSettingsModeRecommended": "স্বয়ংক্ৰিয় · পৰামৰ্শ দিয়া হৈছে",
+  "torSettingsConnect": "সংযোগ কৰক",
+  "torSettingsVerify": "যাচাই কৰক",
+  "torSettingsRetryOrbot": "Orbot পুনৰ চেষ্টা কৰক",
+  "torSettingsSnowflakeAdvice": "«উন্নত»ত Snowflake চেষ্টা কৰক।",
+  "torSettingsOrbotVpnNote": "Orbotৰ VPN মোডে এপৰ সকলো ট্ৰেফিক Torৰ মাজেৰে পঠিয়াব পাৰে।",
+  "torSettingsProxyKeptPort": "ৰাখি থোৱা প’ৰ্ট: {port}",
+  "torSettingsHelp": "সহায়",
+  "onionConnecting": "সংযোগ হৈ আছে",
+  "onionVerifying": "যাচাই হৈ আছে",
+  "onionConnected": "সংযুক্ত",
+  "onionProblem": "সমস্যা",
+  "onionConnectingTitle": "Tor লৈ সংযোগ হৈ আছে",
+  "onionVerifyingTitle": "আপোনাৰ ছাৰ্ভাৰ যাচাই হৈ আছে",
+  "onionVerified": "ছাৰ্ভাৰ যাচাই কৰা হ’ল",
+  "onionVerifiedDescription": "Tor ৰ জৰিয়তে আপোনাৰ ছাৰ্ভাৰ পোৱা যায়।",
+  "onionNotChecked": "আপোনাৰ ছাৰ্ভাৰ পৰীক্ষা কৰা হোৱা নাই।",
+  "onionVerificationFailed": "আপোনাৰ ছাৰ্ভাৰ যাচাই কৰিব পৰা নগ’ল",
+  "onionWrongNetwork": "ভুল নেটৱৰ্ক",
+  "onionUnreachable": "সংযোগ কৰিব নোৱাৰি",
+  "onionEditServer": "ছাৰ্ভাৰ সম্পাদনা কৰক",
+  "onionUseDefault": "Bull Bitcoin ৰ ডিফ’ল্ট ব্যৱহাৰ কৰক",
+  "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।"
 }

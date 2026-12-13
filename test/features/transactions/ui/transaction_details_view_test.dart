@@ -1,9 +1,13 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTransactionDetailsPage;
-import 'package:material_ui/material_ui.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullGlyph, BullGlyphShape, BullTopBar, BullTransactionDetailsPage;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
+  // BullTopBar renders titles in uppercase but preserves their semantic casing.
+  Finder barTitle(String text) => find.text(text.toUpperCase());
+
   Future<void> pumpPage(
     WidgetTester tester, {
     bool isLoading = false,
@@ -35,7 +39,7 @@ void main() {
   testWidgets('renders shared transaction details content', (tester) async {
     await pumpPage(tester);
 
-    expect(find.text('Transaction'), findsOneWidget);
+    expect(barTitle('Transaction'), findsOneWidget);
     expect(find.text('Confirmed'), findsOneWidget);
     expect(find.text('12 345 sats'), findsOneWidget);
     expect(find.text('Transaction details'), findsOneWidget);
@@ -52,7 +56,14 @@ void main() {
     var closed = false;
     await pumpPage(tester, onClose: () => closed = true);
 
-    await tester.tap(find.byIcon(Icons.close));
+    final close = find.descendant(
+      of: find.byType(BullTopBar),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is BullGlyph && widget.shape == BullGlyphShape.close,
+      ),
+    );
+    expect(close, findsOneWidget);
+    await tester.tap(close);
 
     expect(closed, isTrue);
   });

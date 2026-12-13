@@ -32,14 +32,6 @@ class ErrorReportingConfirmationBottomSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.appColors.outline.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(context.bullShapes.dot),
-                ),
-              ),
               const SizedBox(height: 24),
               Icon(
                 Icons.bug_report,

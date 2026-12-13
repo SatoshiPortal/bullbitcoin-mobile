@@ -60,7 +60,12 @@ import 'package:network/network.dart'
     show
         ExternalTorProxyDiagnostic,
         ExternalTorProxyStatusAttention,
-        NetworkFeature;
+        NetworkFeature,
+        NetworkPrivacy,
+        OnionSetup,
+        OnionSetupActions,
+        OnionSetupStatus,
+        OnionStatusLink;
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:primitives/primitives.dart' show Err, Failure, Ok;
 import 'package:electrum/setup.dart'
@@ -456,15 +461,15 @@ class AppLocator {
           unawaited(refreshMountedWallets());
           context.goNamed(WalletRoute.walletHome.name);
         },
-        languageOf: (context) =>
-            Settings.languageOf(context) ?? Language.unitedStatesEnglish,
-        changeLanguage: Settings.changeLanguage,
         logo: SuperuserTapUnlocker(
-          child: Image.asset(Assets.logos.bbLogoWhite.path, height: 127),
+          child: Image.asset(Assets.logos.bbLogoWhite.path, width: 48),
         ),
-        background: AssetImage(Assets.backgrounds.bgLong.path),
-        encryptedBackupIcon: AssetImage(Assets.misc.encryptedVault.path),
-        physicalBackupIcon: AssetImage(Assets.misc.physicalBackup.path),
+        connectivity: locator.isRegistered<OnionSetup>()
+            ? _onboardingConnectivity(
+                locator<OnionSetup>(),
+                locator<NetworkPrivacy>(),
+              )
+            : null,
       ),
     );
     final bip85 = inventory.bip85(locator<Secrets>());
@@ -841,4 +846,22 @@ class AppLocator {
     );
     return const Ok(null);
   }
+}
+
+OnboardingConnectivity _onboardingConnectivity(
+  OnionSetup setup,
+  NetworkPrivacy privacy,
+) {
+  OnboardingNetworkState project(OnionSetupStatus state) => (
+    allowsWalletActions: state.allowsWalletActions,
+    hasOnion: state.hasOnion,
+  );
+  return (
+    current: () => project(setup.current),
+    changes: setup.states.map(project).distinct(),
+    statusLink: OnionStatusLink(
+      setup: setup,
+      showTorSettings: privacy.showTorSettings,
+    ),
+  );
 }

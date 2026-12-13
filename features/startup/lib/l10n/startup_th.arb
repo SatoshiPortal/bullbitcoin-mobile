@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "เงินของคุณปลอดภัยเพราะคุณมีข้อมูลสำรอง\nลองรีสตาร์ทแอปก่อน หากยังใช้งานไม่ได้ ให้ติดตั้งใหม่และกู้คืนด้วยข้อมูลสำรองของคุณ",
+  "appInitErrorHasBackupMessage": "เงินของคุณปลอดภัยเพราะคุณมีข้อมูลสำรอง ลองรีสตาร์ทแอปก่อน หากยังใช้งานไม่ได้ ให้ติดตั้งใหม่และกู้คืนด้วยข้อมูลสำรองของคุณ",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "อย่าลบแอป\nติดต่อทีมสนับสนุนของเราเพื่อพยายามกู้คืน",
+  "appInitErrorNoBackupMessage": "อย่าลบแอป โปรดติดต่อทีมสนับสนุนของเราเพื่อให้เราลองกู้คืนกระเป๋าสตางค์ของคุณ",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -65,9 +65,14 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "ติดต่อฝ่ายสนับสนุนที่ app.bullbitcoin.com/support",
-  "logsShareOptionExport": "ส่งออก",
   "logsExportedMessage": "ส่งออกบันทึกสำเร็จแล้ว",
   "logsExportFailedMessage": "ส่งออกบันทึกไม่สำเร็จ",
   "deleteLogsTitle": "ลบบันทึก",
-  "logsDeletedMessage": "ลบบันทึกแล้ว"
+  "logsDeletedMessage": "ลบบันทึกแล้ว",
+  "appInitErrorMoreOptionsButton": "ตัวเลือกเพิ่มเติม",
+  "appInitErrorExportLogsSubtitle": "บันทึกเป็นไฟล์",
+  "appInitErrorLogsSheetTitle": "บันทึก",
+  "appInitErrorExportLogsButton": "ส่งออกบันทึก",
+  "inventoryUnreadableExplanation": "อุปกรณ์นี้ไม่สามารถอ่านพื้นที่จัดเก็บที่มีกระเป๋าสตางค์ของคุณได้ ไม่มีการลบหรือแทนที่ข้อมูลใด ๆ",
+  "inventoryUnreadableNextSteps": "ลองอีกครั้งหรือติดต่อฝ่ายสนับสนุนก่อนถอนการติดตั้งแอปหรือเปลี่ยนแปลงสิ่งใดในโทรศัพท์นี้"
 }

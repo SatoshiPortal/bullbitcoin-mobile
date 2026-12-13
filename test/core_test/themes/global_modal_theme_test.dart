@@ -4,9 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final type in AppThemeType.values) {
-    final colors = type == AppThemeType.light
-        ? AppColors.light
-        : AppColors.dark;
+    final isDark = type == AppThemeType.dark;
+    final colors = isDark ? AppColors.dark : AppColors.light;
     for (final width in [390.0, 900.0]) {
       testWidgets('raw Material sheet follows global defaults: $type/$width', (
         tester,
@@ -14,9 +13,11 @@ void main() {
         tester.view.physicalSize = Size(width, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
+        final theme = AppTheme.themeData(type);
+        expect(theme.bottomSheetTheme.backgroundColor, colors.sheetBackground);
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.themeData(type),
+            theme: theme,
             home: Scaffold(
               body: Builder(
                 builder: (context) => TextButton(
@@ -43,16 +44,14 @@ void main() {
               )
               .first,
         );
+        expect(material.color, colors.sheetBackground);
+        final shape = material.shape as RoundedRectangleBorder?;
         expect(
-          material.color,
-          type == AppThemeType.light ? colors.background : colors.surface,
+          shape?.side,
+          isDark ? BorderSide(color: colors.sheetEdge) : BorderSide.none,
         );
         expect(
-          (material.shape as RoundedRectangleBorder?)?.side,
-          BorderSide.none,
-        );
-        expect(
-          (material.shape as RoundedRectangleBorder?)?.borderRadius,
+          shape?.borderRadius,
           const BorderRadius.vertical(top: Radius.circular(8)),
         );
         final bounds = tester.getRect(find.byType(BottomSheet));
@@ -62,12 +61,7 @@ void main() {
             .widgetList<ModalBarrier>(find.byType(ModalBarrier))
             .where((widget) => widget.color != null)
             .last;
-        expect(
-          barrier.color,
-          colors.scrim.withValues(
-            alpha: type == AppThemeType.light ? 0.45 : 0.60,
-          ),
-        );
+        expect(barrier.color, colors.sheetScrim);
       });
     }
     testWidgets(
@@ -83,7 +77,7 @@ void main() {
         final decoration = tester
             .widget<InputDecorator>(find.byType(InputDecorator))
             .decoration;
-        expect(decoration.fillColor, colors.surface);
+        expect(decoration.fillColor, colors.cardBackground);
         expect(decoration.filled, isTrue);
         for (final states in [
           <WidgetState>{},

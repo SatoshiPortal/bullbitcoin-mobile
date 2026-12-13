@@ -11,7 +11,7 @@ void main() {
     var created = 0;
     await _pumpAmount(tester, onContinue: () => created++);
     expect(
-      tester.getSemantics(find.text('Receive')),
+      tester.getSemantics(find.bySemanticsLabel('Receive')),
       isSemantics(label: 'Receive', isHeader: true),
     );
     expect(find.byTooltip('Back'), findsOneWidget);

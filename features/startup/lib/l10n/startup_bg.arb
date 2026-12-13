@@ -28,7 +28,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Благодарение на резервното копие, средствата ви са в безопасност.\nПърво опитайте да рестартирате приложението; ако все още не работи, преинсталирайте го и възстановете с резервното копие.",
+  "appInitErrorHasBackupMessage": "Благодарение на резервното копие, средствата ви са в безопасност. Първо опитайте да рестартирате приложението; ако все още не работи, преинсталирайте го и възстановете с резервното копие.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -36,7 +36,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Не изтривайте приложението.\nСвържете се с нашия екип за поддръжка за опит за спасяване.",
+  "appInitErrorNoBackupMessage": "Не изтривайте приложението. Свържете се с нашия екип за поддръжка, за да се опитаме да възстановим портфейла ви.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -50,12 +50,17 @@
   },
   "appStartupErrorMessage": "Приложението не успя да стартира. Опитайте да го затворите напълно и да го рестартирате. Ако грешката продължи, свържете се с поддръжка и споделете логовете си.",
   "appStartupContactSupportMessage": "Свържете се с поддръжката на app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Експортиране",
   "logsExportedMessage": "Журналите са експортирани успешно",
   "logsExportFailedMessage": "Неуспешно експортиране на журналите",
   "deleteLogsTitle": "Изтрий логовете",
   "logsDeletedMessage": "Логовете са изтрити",
   "appStartupErrorTitle": "Грешка при стартиране",
   "appStartupContactSupportButton": "Свържи се с поддръжката",
-  "coreScreensPageNotFound": "Страницата не е намерена"
+  "coreScreensPageNotFound": "Страницата не е намерена",
+  "appInitErrorMoreOptionsButton": "Още опции",
+  "appInitErrorExportLogsSubtitle": "Запазване като файл",
+  "appInitErrorLogsSheetTitle": "Логове",
+  "appInitErrorExportLogsButton": "Експорт на логове",
+  "inventoryUnreadableExplanation": "Хранилището с портфейлите ви не може да се прочете на това устройство. Нищо не е изтрито или заменено.",
+  "inventoryUnreadableNextSteps": "Опитайте отново или се свържете с поддръжката, преди да деинсталирате приложението или да промените нещо на този телефон."
 }

@@ -187,7 +187,10 @@ void main() {
     );
   }
 
-  Finder findUnlockTitle(WidgetTester tester) => find.text(
+  // BullTopBar renders titles in uppercase but preserves their semantic casing.
+  Finder barTitle(String text) => find.text(text.toUpperCase());
+
+  Finder findUnlockTitle(WidgetTester tester) => barTitle(
     AccessLocalizations.of(tester.element(find.byType(MnemonicView)))
         .appUnlockScreenTitle,
   );

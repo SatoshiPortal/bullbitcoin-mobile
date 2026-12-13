@@ -7,7 +7,7 @@ import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _BullSupportButtonVariant { big, icon, text, tile }
+enum _BullSupportButtonVariant { primary, secondary, big, icon, text, tile }
 
 /// A "contact support" entry point that runs the app's support action.
 ///
@@ -15,6 +15,32 @@ enum _BullSupportButtonVariant { big, icon, text, tile }
 /// decides what support means. Without a scope it renders disabled and a tap
 /// does nothing.
 class BullSupportButton extends StatelessWidget {
+  /// Full-width [BullButton.primary] with an uppercase label, for a screen
+  /// whose main action is contacting support. [icon] trails the label.
+  const BullSupportButton.primary({
+    super.key,
+    required this.label,
+    this.message,
+    this.icon,
+  }) : color = null,
+       bgColor = null,
+       textColor = null,
+       unreadCount = 0,
+       _variant = _BullSupportButtonVariant.primary;
+
+  /// Full-width outlined [BullButton.secondary] with an uppercase label, so a
+  /// screen keeps a single primary action. [icon] trails the label.
+  const BullSupportButton.secondary({
+    super.key,
+    required this.label,
+    this.message,
+    this.icon,
+  }) : color = null,
+       bgColor = null,
+       textColor = null,
+       unreadCount = 0,
+       _variant = _BullSupportButtonVariant.secondary;
+
   /// Full-width [BullButton.big]. Defaults to the secondary colours.
   const BullSupportButton.big({
     super.key,
@@ -96,6 +122,20 @@ class BullSupportButton extends StatelessWidget {
         : () => scope.onContactSupport(context, message: message);
 
     switch (_variant) {
+      case _BullSupportButtonVariant.primary:
+        return BullButton.primary(
+          label: label,
+          iconData: icon,
+          uppercase: true,
+          onPressed: onTap,
+        );
+      case _BullSupportButtonVariant.secondary:
+        return BullButton.secondary(
+          label: label,
+          iconData: icon,
+          uppercase: true,
+          onPressed: onTap,
+        );
       case _BullSupportButtonVariant.big:
         return BullButton.big(
           label: label,

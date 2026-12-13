@@ -53,7 +53,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Thanks to your backup, your funds are safe.\nTry restarting the app first, if it still fails, reinstall and recover with your backup.",
+  "appInitErrorHasBackupMessage": "Thanks to your backup, your funds are safe. Try restarting the app first, if it still fails, reinstall and recover with your backup.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -61,7 +61,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Do not delete the app.\nContact our support team to attempt a rescue.",
+  "appInitErrorNoBackupMessage": "Do not delete the app. Contact our support team to attempt a rescue.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -76,10 +76,6 @@
   "appStartupContactSupportMessage": "Contact support at app.bullbitcoin.com/support",
   "@appStartupContactSupportMessage": {
     "description": "Message shown on the app startup error screen pointing to support"
-  },
-  "logsShareOptionExport": "Export",
-  "@logsShareOptionExport": {
-    "description": "Option in the bottom sheet to export logs as a file to Downloads or iCloud Drive"
   },
   "logsExportedMessage": "Logs exported successfully",
   "@logsExportedMessage": {
@@ -105,9 +101,13 @@
   "@inventoryUnreadableTitle": {
     "description": "Title of the blocking screen shown when the storage holding the wallets cannot be read"
   },
-  "inventoryUnreadableMessage": "The storage that holds your wallets cannot be read on this device. Nothing was deleted or replaced. Retry, or contact support before uninstalling the app or changing anything on this device.",
-  "@inventoryUnreadableMessage": {
-    "description": "Body of the blocking screen: the wallet storage is unreadable, nothing was erased or replaced, and the user is told to retry or contact support before touching the app"
+  "inventoryUnreadableExplanation": "The storage that holds your wallets can't be read on this device. Nothing was deleted or replaced.",
+  "@inventoryUnreadableExplanation": {
+    "description": "First paragraph of the blocking screen: the device cannot read the wallet storage, but nothing was deleted or replaced"
+  },
+  "inventoryUnreadableNextSteps": "Retry, or contact support before uninstalling the app or changing anything on this phone.",
+  "@inventoryUnreadableNextSteps": {
+    "description": "Second paragraph of the blocking screen: tell the user to retry or contact support before uninstalling the app or making changes on the phone"
   },
   "inventoryUnreadableQuitButton": "Quit",
   "@inventoryUnreadableQuitButton": {
@@ -186,5 +186,21 @@
   "setupOwnerExchange": "Exchange",
   "@setupOwnerExchange": {
     "description": "Startup progress: Exchange."
+  },
+  "appInitErrorMoreOptionsButton": "More options",
+  "@appInitErrorMoreOptionsButton": {
+    "description": "Button on the fatal init error screen that opens a sheet with log actions and error details"
+  },
+  "appInitErrorExportLogsSubtitle": "Save them as a file",
+  "@appInitErrorExportLogsSubtitle": {
+    "description": "Supporting line under the export logs row: logs are saved as a file"
+  },
+  "appInitErrorLogsSheetTitle": "Logs",
+  "@appInitErrorLogsSheetTitle": {
+    "description": "Title of the bottom sheet listing log actions and error details on the fatal init error screen"
+  },
+  "appInitErrorExportLogsButton": "Export logs",
+  "@appInitErrorExportLogsButton": {
+    "description": "Row in the init error logs sheet that saves the logs as a file to Downloads or iCloud Drive"
   }
 }

@@ -517,19 +517,13 @@ void main() {
           orderSwapUnderReview: (_) => const SizedBox(),
         ),
       );
-      const unusedImage = AssetImage('unused.png');
       locator.registerSingleton(
         OnboardingFeature.mount(
           defaultWallets: _UnusedProvisioning(),
           records: (_) => throw StateError('Unexpected backup records'),
           walletImport: locator<ImportFeature>(),
           onWalletReady: (_) {},
-          languageOf: (_) => Language.unitedStatesEnglish,
-          changeLanguage: (_, _) {},
           logo: const SizedBox.shrink(),
-          background: unusedImage,
-          encryptedBackupIcon: unusedImage,
-          physicalBackupIcon: unusedImage,
         ),
       );
       final router = AppRouter.router;

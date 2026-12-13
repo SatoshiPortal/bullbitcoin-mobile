@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, BullListGroup, BullListRow, BullNotice;
 import 'package:onboarding/onboarding.dart' show OnboardingLocalizations;
-import 'package:primitives/primitives.dart' show Err, NetworkEnv, Ok;
+import 'package:primitives/primitives.dart' show Err, NetworkEnv, Ok, Result;
 import 'package:preferences/preferences.dart';
 import 'package:provisioning/provisioning.dart';
 import 'package:onboarding/setup.dart';
@@ -97,7 +99,20 @@ void main() {
     expect(find.text(loc.walletLoadFailed), findsOneWidget);
     await tester.tap(find.text(loc.retry));
     await tester.pumpAndSettle();
-    expect(find.text(loc.electrumRegtest), findsOneWidget);
+    expect(find.text(loc.electrumRegtest.toUpperCase()), findsOneWidget);
+    // Create, import and the regtest-only vault, then the reusable secrets.
+    expect(_rowTitles(tester), [
+      (loc.networkWalletCreateAction, null),
+      (loc.networkWalletImportAction, null),
+      (loc.onboardingEncryptedVault, null),
+      (
+        loc.networkWalletReuseSecret,
+        '${loc.walletDetailsWalletFingerprintLabel}: ${fixture.id.hex}',
+      ),
+    ]);
+    expect(find.text(loc.networkWalletSetupDescription), findsOneWidget);
+    // Regtest supports Liquid software wallets, so there is nothing to warn.
+    expect(find.byType(BullNotice), findsNothing);
     final reuse = find.text(
       '${loc.walletDetailsWalletFingerprintLabel}: ${fixture.id.hex}',
     );
@@ -176,4 +191,152 @@ void main() {
       expect(canceled, isTrue);
     },
   );
+  testWidgets(
+    'testnet offers no vault recovery and every row waits while creating',
+    (tester) async {
+      final settings = _Settings();
+      when(settings.readDeveloperEnvironment).thenAnswer(
+        (_) async => const Ok((
+          environment: Environment.testnet,
+          isSuperuser: true,
+          isDevModeEnabled: true,
+        )),
+      );
+      final defaults = _Defaults();
+      final pending =
+          Completer<Result<List<WalletRegistration>, DefaultWalletFailure>>();
+      when(() => defaults.execute(expectedNetwork: NetworkEnv.testnet))
+          .thenAnswer((_) => pending.future);
+      var imports = 0;
+      var vaults = 0;
+      var ready = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          theme: AppTheme.themeData(AppThemeType.dark),
+          localizationsDelegates:
+              OnboardingLocalizations.localizationsDelegates,
+          supportedLocales: OnboardingLocalizations.supportedLocales,
+          home: Scaffold(
+            body: OnboardingFeature.emptyNetworkWallets(
+              provisioning: () => NetworkWalletProvisioning(
+                settings: settings,
+                inventory: _References(),
+                defaults: defaults,
+              ),
+              refreshing: const Stream.empty(),
+              initiallyRefreshing: false,
+              onMainnet: () => fail('Unexpected Mainnet redirect'),
+              onImport: () => imports++,
+              onRecoverEncryptedVault: () => vaults++,
+              onReady: () => ready++,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final loc = OnboardingLocalizations.of(
+        tester.element(find.byType(Scaffold)),
+      );
+      expect(find.text(loc.electrumTestnet.toUpperCase()), findsOneWidget);
+      // No reusable secret without custody access, and no vault off regtest.
+      expect(_rowTitles(tester), [
+        (loc.networkWalletCreateAction, null),
+        (loc.networkWalletImportAction, null),
+      ]);
+      expect(find.text(loc.networkWalletReuseSecret), findsNothing);
+      expect(find.byType(BullNotice), findsNothing);
+      expect(_rows(tester).every((row) => row.enabled), isTrue);
+
+      await tester.tap(find.text(loc.networkWalletCreateAction));
+      await tester.pump();
+      expect(
+        tester
+            .widget<BullFadingLinearProgress>(
+              find.byType(BullFadingLinearProgress),
+            )
+            .trigger,
+        isTrue,
+      );
+      expect(_rows(tester).any((row) => row.enabled), isFalse);
+      await tester.tap(find.text(loc.networkWalletImportAction));
+      await tester.tap(find.text(loc.networkWalletCreateAction));
+      await tester.pump();
+      expect(imports, 0);
+      verify(() => defaults.execute(expectedNetwork: NetworkEnv.testnet))
+          .called(1);
+
+      pending.complete(const Ok([]));
+      await tester.pumpAndSettle();
+      expect(ready, 1);
+      expect(vaults, 0);
+    },
+  );
+
+  testWidgets('the headline and the network badge are announced in their '
+      'original casing', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final settings = _Settings();
+    when(settings.readDeveloperEnvironment).thenAnswer(
+      (_) async => const Ok((
+        environment: Environment.regtest,
+        isSuperuser: true,
+        isDevModeEnabled: true,
+      )),
+    );
+    var vaults = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: OnboardingLocalizations.localizationsDelegates,
+        supportedLocales: OnboardingLocalizations.supportedLocales,
+        home: Scaffold(
+          body: OnboardingFeature.emptyNetworkWallets(
+            provisioning: () => NetworkWalletProvisioning(
+              settings: settings,
+              inventory: _References(),
+              defaults: _Defaults(),
+            ),
+            refreshing: const Stream.empty(),
+            initiallyRefreshing: false,
+            onMainnet: () => fail('Unexpected Mainnet redirect'),
+            onImport: () {},
+            onRecoverEncryptedVault: () => vaults++,
+            onReady: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final loc = OnboardingLocalizations.of(
+      tester.element(find.byType(Scaffold)),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(loc.networkWalletSetupTitle)),
+      isSemantics(label: loc.networkWalletSetupTitle, isHeader: true),
+    );
+    expect(find.bySemanticsLabel(loc.electrumRegtest), findsOneWidget);
+    final vault = loc.onboardingEncryptedVault;
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(vault)),
+      isSemantics(label: vault, isButton: true, hasTapAction: true),
+    );
+    await tester.tap(find.bySemanticsLabel(vault));
+    expect(vaults, 1);
+    semantics.dispose();
+  });
+}
+
+Iterable<BullListRow> _rows(WidgetTester tester) =>
+    tester.widgetList<BullListRow>(find.byType(BullListRow));
+
+/// Every setup choice sits in one list, in display order.
+List<(String, String?)> _rowTitles(WidgetTester tester) {
+  final groups = tester.widgetList<BullListGroup>(find.byType(BullListGroup));
+  expect(groups, hasLength(1));
+  return [
+    for (final row in groups.single.children.cast<BullListRow>())
+      (row.title, row.subtitle),
+  ];
 }

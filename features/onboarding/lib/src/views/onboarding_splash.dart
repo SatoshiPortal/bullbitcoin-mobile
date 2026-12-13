@@ -7,6 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+typedef OnboardingNetworkState = ({bool allowsWalletActions, bool hasOnion});
+
+/// A host-supplied admission signal and the network owner's status action.
+typedef OnboardingConnectivity = ({
+  OnboardingNetworkState Function() current,
+  Stream<OnboardingNetworkState> changes,
+  Widget statusLink,
+});
+
 /// The splash route.
 ///
 /// Resolves the onboarding state and the callbacks it triggers, and renders the
@@ -16,14 +25,12 @@ class OnboardingSplash extends StatelessWidget {
     super.key,
     required this.loading,
     required this.logo,
-    required this.background,
-    required this.advancedOptions,
+    this.connectivity,
   });
 
   final bool loading;
   final Widget logo;
-  final ImageProvider background;
-  final WidgetBuilder advancedOptions;
+  final OnboardingConnectivity? connectivity;
 
   @override
   Widget build(BuildContext context) {
@@ -45,25 +52,37 @@ class OnboardingSplash extends StatelessWidget {
         !loading &&
         context.select((OnboardingBloc bloc) => bloc.state.loadingCreate);
 
-    return OnboardingSplashPage(
-      loading: loading,
-      creating: creating,
-      provisioning: provisioning,
-      setupScene: const OnboardingSetupScene(),
-      brandName: context.loc.onboardingBullBitcoin,
-      tagline: context.loc.onboardingOwnYourMoney,
-      description: context.loc.onboardingSplashDescription,
-      logo: logo,
-      background: background,
-      createLabel: context.loc.onboardingCreateNewWallet,
-      recoverLabel: context.loc.onboardingRecoverWalletButton,
-      advancedOptionsLabel: context.loc.onboardingAdvancedOptionsTitle,
-      onCreate: () =>
-          context.read<OnboardingBloc>().add(const OnboardingCreateNewWallet()),
-      onRecover: () => context.goNamed(OnboardingRoute.recoverOptions.name),
-      onAdvancedOptions: () =>
-          Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: advancedOptions)),
+    Widget page({required bool enabled, Widget? footer}) =>
+        OnboardingSplashPage(
+          loading: loading,
+          creating: creating,
+          provisioning: provisioning,
+          setupScene: const OnboardingSetupScene(),
+          headline: context.loc.onboardingOwnYourMoney,
+          logo: logo,
+          createLabel: context.loc.onboardingStartCreateWallet,
+          recoverLabel: footer == null
+              ? context.loc.onboardingStartImportWallet
+              : context.loc.onboardingRecoverWallet,
+          onCreate: () => context.read<OnboardingBloc>().add(
+            const OnboardingCreateNewWallet(),
+          ),
+          onRecover: () => context.goNamed(OnboardingRoute.recoverOptions.name),
+          actionsEnabled: enabled,
+          connectivityFooter: footer,
+        );
+    final status = connectivity;
+    if (loading || status == null) return page(enabled: true);
+    return StreamBuilder(
+      stream: status.changes,
+      initialData: status.current(),
+      builder: (_, snapshot) {
+        final state = snapshot.data ?? status.current();
+        return page(
+          enabled: state.allowsWalletActions,
+          footer: state.hasOnion ? status.statusLink : null,
+        );
+      },
     );
   }
 }

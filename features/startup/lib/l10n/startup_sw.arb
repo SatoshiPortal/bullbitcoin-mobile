@@ -11,7 +11,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Kutokana na hifadhi rudufu yako, fedha zako ziko salama.\nKwanza jaribu kuanzisha upya programu; ikiwa bado inashindwa, isakinishe upya na urudishe kwa kutumia hifadhi rudufu yako.",
+  "appInitErrorHasBackupMessage": "Nakala rudufu yako inalinda fedha zako. Kwanza jaribu kuanzisha programu upya. Ikiwa bado haifanyi kazi, isakinishe upya na urejeshe pochi yako kwa kutumia nakala rudufu.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -19,7 +19,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Usifute programu.\nWasiliana na timu yetu ya usaidizi kwa jaribio la kuokoa.",
+  "appInitErrorNoBackupMessage": "Usifute programu. Wasiliana na timu yetu ya usaidizi ili tujaribu kurejesha pochi yako.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -33,7 +33,6 @@
   },
   "appStartupErrorMessage": "Programu imeshindwa kuanza. Jaribu kuifunga kabisa na kuanzisha upya. Ikiwa tatizo linaendelea, wasiliana na usaidizi na shiriki logi zako.",
   "appStartupContactSupportMessage": "Wasiliana na usaidizi kupitia app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Hamisha",
   "logsExportedMessage": "Kumbukumbu zimehamiishwa kwa mafanikio",
   "logsExportFailedMessage": "Imeshindwa kuhamisha kumbukumbu",
   "retry": "Jaribu Tena",
@@ -43,5 +42,11 @@
   "errorSharingLogsMessage": "Hitilafu ya kushiriki kumbukumbu: {error}",
   "appStartupErrorTitle": "Hitilafu ya Kuanza",
   "appStartupContactSupportButton": "Wasiliana na Usaidizi",
-  "coreScreensPageNotFound": "Ukurasa haukupatikana"
+  "coreScreensPageNotFound": "Ukurasa haukupatikana",
+  "appInitErrorMoreOptionsButton": "Chaguo zaidi",
+  "appInitErrorExportLogsSubtitle": "Zihifadhi kama faili",
+  "appInitErrorLogsSheetTitle": "Kumbukumbu",
+  "appInitErrorExportLogsButton": "Hamisha kumbukumbu",
+  "inventoryUnreadableExplanation": "Hifadhi iliyo na pochi zako haiwezi kusomwa kwenye kifaa hiki. Hakuna kitu kilichofutwa au kubadilishwa.",
+  "inventoryUnreadableNextSteps": "Jaribu tena au wasiliana na timu ya usaidizi kabla ya kuondoa programu au kubadilisha chochote kwenye simu hii."
 }

@@ -1,6 +1,7 @@
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_glyph.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Top bar — back button + centered title + an optional trailing action, with
@@ -17,11 +18,16 @@ class BullTopBar extends StatelessWidget {
     this.actionIcon,
     this.actionBadge = false,
     this.actionTooltip,
+    this.trailing,
     this.color,
     this.titleWidget,
   }) : assert(
          actionIcon == null || actionTooltip != null,
          'A custom actionIcon needs an actionTooltip naming it for screen readers',
+       ),
+       assert(
+         trailing == null || onAction == null,
+         'Pass either trailing or onAction, not both',
        );
 
   /// The centered title text. Ignored when [titleWidget] is supplied.
@@ -43,6 +49,10 @@ class BullTopBar extends StatelessWidget {
   /// Accessible name of the trailing action. Defaults to the localized
   /// "Close" when [actionIcon] is null; required with a custom [actionIcon].
   final String? actionTooltip;
+
+  /// Optional custom trailing control (e.g. a compact Skip or language action).
+  /// Mutually exclusive with [onAction].
+  final Widget? trailing;
 
   /// Optional background colour. Transparent when null.
   final Color? color;
@@ -69,14 +79,14 @@ class BullTopBar extends StatelessWidget {
         children: [
           if (onBack != null)
             IconButton(
-              icon: const BullIcon(BullIcons.arrowBack),
+              icon: const BullGlyph(BullGlyphShape.back),
               tooltip: material.backButtonTooltip,
               onPressed: onBack,
               iconSize: 24,
               color: colors.text,
               style: tapTarget,
             )
-          else if (onAction != null)
+          else if (onAction != null || trailing != null)
             const SizedBox(width: 48),
           Expanded(
             child: Container(
@@ -84,25 +94,36 @@ class BullTopBar extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child:
                   titleWidget ??
+                  // Field Manual bar title: small, bold, tracked uppercase;
+                  // screen readers keep the original casing.
                   Semantics(
                     header: true,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.bullType.subtitle
-                          .copyWith(fontWeight: FontWeight.w500)
-                          .copyWith(color: colors.text),
+                    label: title,
+                    child: ExcludeSemantics(
+                      child: Text(
+                        title.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.bullType.caption.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                          color: colors.text,
+                        ),
+                      ),
                     ),
                   ),
             ),
           ),
-          if (onAction != null)
+          if (trailing != null)
+            trailing!
+          else if (onAction != null)
             Stack(
               clipBehavior: Clip.none,
               children: [
                 IconButton(
-                  icon: BullIcon(actionIcon ?? BullIcons.close),
+                  icon: actionIcon != null
+                      ? BullIcon(actionIcon!)
+                      : const BullGlyph(BullGlyphShape.close),
                   tooltip:
                       actionTooltip ??
                       (actionIcon == null ? material.closeButtonTooltip : null),

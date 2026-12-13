@@ -23,14 +23,11 @@ dependencies:
   material_ui: ^1.11.0
   meta: any
   mnemonic_entry:
-  network:
   novlang:
-  preferences:
   primitives:
   provisioning:
   screen_privacy:
   secrets:
-  settings:
   wallet_import:
 
 dev_dependencies:
@@ -41,6 +38,7 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.1
   mocktail: ^1.0.4
+  preferences:
 
 flutter:
   generate: true

@@ -36,8 +36,8 @@ class BullFilterChip extends StatelessWidget {
     final child = Container(
       padding: const EdgeInsets.only(left: 8, right: 8, top: 4, bottom: 4),
       decoration: BoxDecoration(
-        color: colors.primary.withValues(alpha: 0.11),
-        borderRadius: BorderRadius.circular(context.bullShapes.dot),
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(context.bullShapes.chip),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -45,13 +45,13 @@ class BullFilterChip extends StatelessWidget {
           Text(
             label,
             style: context.bullType.label.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colors.primary,
+              fontWeight: FontWeight.w500,
+              color: colors.primaryText,
             ),
           ),
           if (onSelected == null) ...[
             const SizedBox(width: 4),
-            BullIcon(BullIcons.close, size: 13, color: colors.primary),
+            BullIcon(BullIcons.close, size: 13, color: colors.primaryText),
           ],
         ],
       ),

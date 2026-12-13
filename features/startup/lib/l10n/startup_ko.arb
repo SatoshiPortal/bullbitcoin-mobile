@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "백업 덕분에 자금은 안전합니다.\n먼저 앱을 다시 시작해 보세요. 여전히 실행되지 않으면 앱을 재설치하고 백업으로 복구하세요.",
+  "appInitErrorHasBackupMessage": "백업 덕분에 자금은 안전합니다. 먼저 앱을 다시 시작해 보세요. 여전히 실행되지 않으면 앱을 재설치하고 백업으로 복구하세요.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "앱을 삭제하지 마세요.\n구조를 시도하려면 지원팀에 문의하세요.",
+  "appInitErrorNoBackupMessage": "앱을 삭제하지 마세요. 지갑 복구를 시도할 수 있도록 지원팀에 문의하세요.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -65,9 +65,14 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "app.bullbitcoin.com/support에서 지원팀에 문의하세요",
-  "logsShareOptionExport": "내보내기",
   "logsExportedMessage": "로그를 성공적으로 내보냈습니다",
   "logsExportFailedMessage": "로그 내보내기에 실패했습니다",
   "deleteLogsTitle": "로그 삭제",
-  "logsDeletedMessage": "로그가 삭제되었습니다"
+  "logsDeletedMessage": "로그가 삭제되었습니다",
+  "appInitErrorMoreOptionsButton": "추가 옵션",
+  "appInitErrorExportLogsSubtitle": "파일로 저장",
+  "appInitErrorLogsSheetTitle": "로그",
+  "appInitErrorExportLogsButton": "로그 내보내기",
+  "inventoryUnreadableExplanation": "이 기기에서 지갑 데이터가 있는 저장소를 읽을 수 없습니다. 삭제되거나 교체된 데이터는 없습니다.",
+  "inventoryUnreadableNextSteps": "앱을 삭제하거나 이 휴대전화에서 어떤 사항이든 변경하기 전에 다시 시도하거나 지원팀에 문의하세요."
 }

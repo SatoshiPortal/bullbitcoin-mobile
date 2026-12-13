@@ -4,17 +4,9 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
-  },
   "onboardingOwnYourMoney": "Apna Paisa Apna",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
-  },
-  "onboardingSplashDescription": "Sovereign self-custody Bitcoin wallet aur Bitcoin-only exchange service.",
-  "@onboardingSplashDescription": {
-    "description": "Description of the app displayed in onboarding splash screen"
   },
   "getStartedButton": "Shuru karein",
   "@getStartedButton": {
@@ -23,30 +15,6 @@
   "wizardSkipButton": "Skip",
   "@wizardSkipButton": {
     "description": "Top-right action in the install/upgrade wizard that finishes it immediately with current selections"
-  },
-  "wizardPageIndicator": "PAGE {current} / {total}",
-  "@wizardPageIndicator": {
-    "description": "Eyebrow label above each wizard page title indicating progress",
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "wizardNextButton": "Agla",
-  "@wizardNextButton": {
-    "description": "Primary action that advances the wizard to the next page"
-  },
-  "wizardCustomizeTitle": "Apna experience customize karein",
-  "@wizardCustomizeTitle": {
-    "description": "Title of the wizard's settings/customize page"
-  },
-  "wizardCustomizeBody": "In settings ke saath BULL ko apni shartein par use karein.",
-  "@wizardCustomizeBody": {
-    "description": "Subtitle on the wizard's settings/customize page"
   },
   "wizardCustomizeDefaultCurrency": "Default currency",
   "@wizardCustomizeDefaultCurrency": {
@@ -64,51 +32,35 @@
   "@wizardMissionBody2": {
     "description": "Second explanatory paragraph on the wizard error-reporting page"
   },
-  "wizardJourneyTitle": "Apni journey mein aage badhein",
-  "@wizardJourneyTitle": {
-    "description": "Title of the wizard's final tips page"
-  },
-  "wizardJourneyBody": "Agar aap BULL wallet mein naye hain, toh yahan kuch features hain jinka faayda aap apni privacy, security aur user experience ko behtar banane ke liye utha sakte hain.",
-  "@wizardJourneyBody": {
-    "description": "Intro paragraph on the wizard journey/tips page"
-  },
-  "wizardJourneyTip1": "Apne wallet ko unlock karne ke liye security PIN jodein",
-  "@wizardJourneyTip1": {
-    "description": "Tip 1 on the wizard journey page"
-  },
-  "wizardJourneyTip2": "Encrypted vault backup try karein",
-  "@wizardJourneyTip2": {
-    "description": "Tip 2 on the wizard journey page"
-  },
-  "wizardJourneyTip3": "Apne khud ke Bitcoin node se connect karein",
-  "@wizardJourneyTip3": {
-    "description": "Tip 3 on the wizard journey page"
-  },
-  "wizardJourneyTip4": "Apne khud ke Mempool explorer se connect karein",
-  "@wizardJourneyTip4": {
-    "description": "Tip 4 on the wizard journey page"
-  },
-  "wizardJourneyTip5": "Bina KYC ke Bitcoin aur Liquid ke beech swap karein",
-  "@wizardJourneyTip5": {
-    "description": "Tip 5 on the wizard journey page"
-  },
-  "wizardJourneyTip6": "Apni autoswap settings customize karein",
-  "@wizardJourneyTip6": {
-    "description": "Tip 6 on the wizard journey page"
-  },
-  "wizardJourneyTip7": "Bitcoin (BTC) aur Satoshis (sats) ke beech switch karein",
-  "@wizardJourneyTip7": {
-    "description": "Tip 7 on the wizard journey page"
-  },
-  "wizardJourneyTip8": "Apne hardware wallet ke liye air-gapped transactions banayein",
-  "@wizardJourneyTip8": {
-    "description": "Tip 8 on the wizard journey page"
-  },
-  "settingsDarkModeTitle": "Dark mode",
-  "backgroundTasksTitle": "Background kaam",
-  "blockedInSystemSettings": "System settings mein blocked",
-  "notificationsTitle": "Notifications",
-  "wizardBackgroundTasksDescription": "App band hone par payment check karta hai.",
-  "wizardNotificationsDescription": "Payment aane par jaanein.",
-  "wizardSaveFailed": "Aapki preferences save nahi ho paayin."
+  "wizardSaveFailed": "Aapki preferences save nahi ho paayin.",
+  "wizardSetupTitle": "Shuru karne se pehle",
+  "wizardSetupBody": "In settings ke saath app sabse achchha kaam karta hai. Aap inhein Settings mein kabhi bhi badal sakte hain.",
+  "wizardHelpImproveSection": "Bull ko behtar banane mein madad karein",
+  "wizardWhyWeAsk": "Hum kyon poochhte hain",
+  "wizardGotIt": "Theek hai",
+  "wizardContinueButton": "Jaari rakhein",
+  "wizardSuperuserSection": "Vishesh adhikaar wala user",
+  "wizardPrivacySection": "Gopniyata",
+  "wizardNetworkPrivacyTitle": "Network ki gopniyata",
+  "wizardNetworkPrivacySubtitle": "Aapke apne servers",
+  "wizardElectrumTitle": "Apni pasand ka Electrum server",
+  "wizardMempoolTitle": "Apni pasand ka Mempool server",
+  "wizardDefaultServerValue": "Bull Bitcoin (pehle se chuna hua)",
+  "wizardUsageStatisticsTitle": "Istemal ke aankde",
+  "wizardUsageStatisticsSubtitle": "Active users ki ginti ke liye roz bheja jane wala signal",
+  "wizardCrashReportsTitle": "App band padne ki report",
+  "wizardCrashReportsSubtitle": "Gumnaam, inmein aapki payments ki jaankari kabhi nahi hoti",
+  "wizardServerSheetHint": "Pata",
+  "wizardServerUrlEmpty": "Server ka pata daalein.",
+  "wizardServerUrlInvalid": "Yeh pata sahi nahi lagta.",
+  "wizardSaveButton": "Sahejein",
+  "wizardElectrumHint": "server.example.com:50002",
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Connection check ho raha hai…",
+  "wizardServerUnreachable": "Server se contact nahi ho saka. Address check karein aur phir koshish karein.",
+  "wizardServerTlsFailed": "Is server se secure connection nahi ban saka.",
+  "wizardServerWrongNetwork": "Yeh server kisi doosre Bitcoin network par hai.",
+  "wizardServerNotElectrum": "Yeh Electrum server nahi lagta.",
+  "wizardServerNotMempool": "Yeh Mempool server nahi lagta.",
+  "wizardServerTimedOut": "Server ne samay par jawab nahi diya. Phir koshish karein."
 }

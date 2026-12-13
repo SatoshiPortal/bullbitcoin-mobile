@@ -36,7 +36,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Благодаря резервной копии ваши средства в безопасности.\nСначала попробуйте перезапустить приложение; если оно всё равно не запускается, переустановите его и восстановите кошелёк из резервной копии.",
+  "appInitErrorHasBackupMessage": "Благодаря резервной копии ваши средства в безопасности. Сначала попробуйте перезапустить приложение; если оно всё равно не запускается, переустановите его и восстановите кошелёк из резервной копии.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -44,7 +44,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Не удаляйте приложение.\nСвяжитесь с нашей командой поддержки для попытки восстановления.",
+  "appInitErrorNoBackupMessage": "Не удаляйте приложение. Обратитесь в нашу службу поддержки, чтобы мы могли попытаться восстановить кошелёк.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -57,7 +57,12 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Обратитесь в поддержку по адресу app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Экспорт",
   "logsExportedMessage": "Журналы успешно экспортированы",
-  "logsExportFailedMessage": "Не удалось экспортировать журналы"
+  "logsExportFailedMessage": "Не удалось экспортировать журналы",
+  "appInitErrorMoreOptionsButton": "Другие варианты",
+  "appInitErrorExportLogsSubtitle": "Сохранить в файл",
+  "appInitErrorLogsSheetTitle": "Журналы",
+  "appInitErrorExportLogsButton": "Экспортировать журналы",
+  "inventoryUnreadableExplanation": "На этом устройстве не удаётся прочитать хранилище с вашими кошельками. Ничего не было удалено или заменено.",
+  "inventoryUnreadableNextSteps": "Повторите попытку или обратитесь в службу поддержки, прежде чем удалять приложение или что-либо менять на этом телефоне."
 }

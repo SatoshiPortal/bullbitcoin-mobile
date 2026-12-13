@@ -87,7 +87,7 @@ The public barrel groups components by role.
 **Feedback** — `BullRefreshIndicator`, `BullShimmerBox`/`BullShimmerLine`,
 `BullSnackBar`, `BullCountdown`, `BullFadingLinearProgress`, `BullLoader`
 (`.large()` on a progress screen, `.small()` inline; its GIF ships in this package's `assets/`),
-`BullErrorState`.
+`BullErrorState`, `BullGuidanceBlock` (decorative icon, heading and explanation).
 
 **Layout** — `BullScrollableColumn`, `BullStackedPage`, `BullPullableBody`.
 
@@ -98,9 +98,9 @@ The public barrel groups components by role.
 `BullSettingsEntryItem`, `BullDetailsTable` + `BullDetailsTableItem`, `BullQrCode`, `BullInvoiceViewer`, `BullTransactionViewer`, `BullConfirmationHeader`, and `BullConfirmationRow`.
 
 **Overlays** — `BullBottomSheet`, `BullDialog`, `BullConfirmDialog`,
-`BullPickerSheet`, `BullInstructionsSheet`, `BullDisclosureLink`, and `BullDisclosureSheet`.
+`BullPickerSheet`, `BullInstructionsSheet`, `BullDisclosureLink`, and `BullDisclosureSheet`. Use `BullSheetContent` inside `BullBottomSheet.show` for a close action, non-scrollable body content the kit can scroll, and an optional pinned footer. `BullSheetContent` already handles the keyboard inset, so leave `avoidKeyboard` off on the route.
 
-**Chrome** — `BullScaffold`, `BullTopBar`, `BullSelectionActionBar`.
+**Chrome** — `BullScaffold`, `BullTopBar`, `BullSelectionActionBar`, `BullPageShell`. For a shell-owned scroll body, `collapsingTitle` starts as a page heading and moves into the bar when fully scrolled out; do not combine it with a separate title or bar.
 
 **Support** — `BullSupportButton` (`.big`, `.icon`, `.text`, `.tile`) and `BullSupportScope`, which the app places above its screens to supply the contact-support action. Without a scope the button renders disabled.
 

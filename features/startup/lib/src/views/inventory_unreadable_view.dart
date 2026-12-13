@@ -4,11 +4,12 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullScaffold,
+        BullGuidanceBlock,
+        BullPageShell,
+        BullSpacing,
         BullSupportButton,
-        BullText,
-        BullTextRole,
         BullThemeX,
+        BullTypographyX,
         Gap;
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart' show Language;
@@ -75,48 +76,42 @@ class _InventoryUnreadableViewState extends State<InventoryUnreadableView> {
       ],
       supportedLocales: StartupLocalizations.supportedLocales,
       home: Builder(
-        builder: (context) => BullScaffold(
-          backgroundColor: context.bull.background,
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: BullText(
-                      loc.inventoryUnreadableTitle,
-                      role: BullTextRole.subtitle,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Gap(16),
-                  BullText(
-                    loc.inventoryUnreadableMessage,
-                    role: BullTextRole.body,
-                  ),
-                  const Gap(24),
-                  BullButton.primary(
-                    label: loc.retry,
-                    onPressed: _retrying ? null : _retry,
-                  ),
-                  const Gap(12),
-                  BullSupportButton.big(
-                    label: loc.appInitErrorContactSupportButton,
-                    icon: Icons.open_in_new,
-                    bgColor: context.appColors.primary,
-                    textColor: context.appColors.onPrimary,
-                  ),
-                  const Gap(12),
-                  BullButton.secondary(
-                    label: loc.inventoryUnreadableQuitButton,
-                    onPressed: widget.onQuit,
-                  ),
-                ],
+        builder: (context) => BullPageShell(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Gap(BullSpacing.xxl + BullSpacing.xxs),
+              BullGuidanceBlock(
+                icon: Icons.warning_amber_outlined,
+                title: loc.inventoryUnreadableTitle,
+                message: loc.inventoryUnreadableExplanation,
+                messageGap: BullSpacing.xs,
               ),
-            ),
+              const Gap(BullSpacing.xs),
+              Text(
+                loc.inventoryUnreadableNextSteps,
+                style: context.bullType.body.copyWith(
+                  color: context.bull.textSecondary,
+                ),
+              ),
+              const Gap(BullSpacing.md),
+            ],
           ),
+          footerActions: [
+            BullButton.primary(
+              label: loc.retry,
+              uppercase: true,
+              onPressed: _retrying ? null : _retry,
+            ),
+            BullSupportButton.secondary(
+              label: loc.appInitErrorContactSupportButton,
+            ),
+            BullButton.ghost(
+              label: loc.inventoryUnreadableQuitButton,
+              uppercase: true,
+              onPressed: widget.onQuit,
+            ),
+          ],
         ),
       ),
     );

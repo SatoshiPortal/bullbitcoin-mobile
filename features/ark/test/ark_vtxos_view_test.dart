@@ -20,6 +20,9 @@ import 'package:primitives/primitives.dart';
 import 'ark_information_widget_test.dart' show app, details;
 import 'ark_operations_test.dart' show account;
 
+// BullTopBar renders titles in uppercase.
+Finder _barTitle(String title) => find.text(title.toUpperCase());
+
 const threshold = 1008;
 
 ArkVtxo coin(
@@ -262,7 +265,7 @@ void main() {
       calls,
     );
     await open(tester, id);
-    expect(find.text('VTXO details'), findsOneWidget);
+    expect(_barTitle('VTXO details'), findsOneWidget);
     expect(details(tester), containsPair('Expires', 'Block 500'));
     expect(details(tester), containsPair('Blocks left', '400 (~3 days)'));
     expect(details(tester).keys, isNot(contains('Created')));
@@ -356,13 +359,13 @@ void main() {
     );
     await tester.tap(row('due'));
     await tester.pumpAndSettle();
-    expect(find.text('VTXO details'), findsOneWidget);
+    expect(_barTitle('VTXO details'), findsOneWidget);
     await tester.tap(find.widgetWithText(BullButton, 'Renew'));
     await tester.pumpAndSettle();
     expect(calls, [
       ['due'],
     ]);
-    expect(find.text('VTXO details'), findsNothing);
+    expect(_barTitle('VTXO details'), findsNothing);
     expect(row('due'), findsOneWidget);
   });
 
@@ -372,7 +375,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(BullButton, 'Renew'));
     await tester.pumpAndSettle();
-    expect(find.text('VTXO details'), findsOneWidget);
+    expect(_barTitle('VTXO details'), findsOneWidget);
   });
 
   testWidgets('exited VTXOs and those under an exit are not listed', (
@@ -490,12 +493,12 @@ void main() {
     await open(tester, 'shared');
     final oldRenew = renew(tester).onPressed;
     await paint(tester, view(owner: other), calls);
-    expect(find.text('VTXO details'), findsNothing);
+    expect(_barTitle('VTXO details'), findsNothing);
     expect(find.text('Total in Ark'), findsOneWidget);
     oldRenew();
     oldOpen?.call();
     await tester.pumpAndSettle();
-    expect(find.text('VTXO details'), findsNothing);
+    expect(_barTitle('VTXO details'), findsNothing);
     expect(calls, isEmpty);
   });
 
@@ -509,9 +512,9 @@ void main() {
     ]) {
       await paint(tester, view(), calls);
       await open(tester, 'shared');
-      expect(find.text('VTXO details'), findsOneWidget);
+      expect(_barTitle('VTXO details'), findsOneWidget);
       await paint(tester, view(values: values), calls);
-      expect(find.text('VTXO details'), findsNothing);
+      expect(_barTitle('VTXO details'), findsNothing);
     }
     expect(calls, isEmpty);
   });
@@ -524,7 +527,7 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    expect(find.text('VTXO details'), findsNothing);
+    expect(_barTitle('VTXO details'), findsNothing);
     expect(find.text('Total in Ark'), findsOneWidget);
     await open(tester, 'shared');
     tester.widget<BullTopBar>(find.byType(BullTopBar)).onBack?.call();

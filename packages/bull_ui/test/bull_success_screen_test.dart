@@ -20,13 +20,22 @@ void main() {
       ),
     );
 
-    expect(find.text('Sell'), findsOneWidget);
+    expect(find.text('SELL'), findsOneWidget);
     expect(find.text('Order completed'), findsOneWidget);
     expect(find.text('100 sats'), findsOneWidget);
     expect(find.text('Payment delivered'), findsOneWidget);
     expect(find.text('View details'), findsOneWidget);
 
-    await tester.tap(find.byIcon(BullIcons.close));
+    final close = find.byTooltip('Close');
+    expect(
+      tester
+          .widget<BullGlyph>(
+            find.descendant(of: close, matching: find.byType(BullGlyph)),
+          )
+          .shape,
+      BullGlyphShape.close,
+    );
+    await tester.tap(close);
     expect(closeCalls, 1);
   });
 

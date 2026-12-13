@@ -11,7 +11,9 @@ extension AppStartupFailureL10n on AppStartupFailure {
     AppStartupRestoreFailure() => context.loc.appStartupErrorMessage,
     AppStartupMissingDefaultSecretFailure() =>
       context.loc.appStartupMissingSecretMessage,
-    InventoryRecoveryRequired() => context.loc.inventoryUnreadableMessage,
+    InventoryRecoveryRequired() =>
+      '${context.loc.inventoryUnreadableExplanation}\n\n'
+          '${context.loc.inventoryUnreadableNextSteps}',
     AppStartupRestoreMismatchFailure() => context.loc.appStartupRestoreMismatch,
   };
 }
