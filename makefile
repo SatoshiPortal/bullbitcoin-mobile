@@ -178,7 +178,7 @@ atlas-test:
 	@echo "🗺️  Route atlas tests (manifest, registry, viewer)"
 	@cd packages/atlas && fvm flutter test
 
-checks: app-icons-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
+checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
 
 # Supply-chain regression gate: every external GitHub Actions `uses:` reference
 # must stay pinned to a full commit SHA (mutable tags can be repointed).
@@ -697,6 +697,22 @@ app-icons: app-icons-deps
 app-icons-check: app-icons-deps
 	@cd tools/app_icons && fvm dart analyze --fatal-infos
 	@fvm dart --packages=tools/app_icons/.dart_tool/package_config.json tools/app_icons/bin/generate.dart --help
+
+.PHONY: docs-site docs-site-deps docs-site-check docs-site-e2e
+docs-site-deps:
+	@fvm dart pub --directory=tools/docs_site get --enforce-lockfile
+
+docs-site: docs-site-deps
+	@fvm dart --packages=tools/docs_site/.dart_tool/package_config.json tools/docs_site/bin/docs_site.dart $(DOCS_SITE_ARGS)
+
+# Intentionally stays offline; on a cold pub cache run docs-site-deps first.
+docs-site-check:
+	@fvm dart pub --directory=tools/docs_site get --offline --enforce-lockfile
+	@cd tools/docs_site && fvm dart analyze --fatal-infos
+	@cd tools/docs_site && fvm dart test --exclude-tags e2e
+
+docs-site-e2e: docs-site-deps
+	@cd tools/docs_site && fvm dart test --tags e2e --concurrency=1
 
 .PHONY: typography-check
 typography-check:
