@@ -107,6 +107,16 @@ void main() {
       return jsonDecode(payload.substring('pagefind_dcd'.length))['url'];
     });
     expect(indexedUrls, contains('/docs/database-schemas/payjoin.html'));
+    final recoverbull = html.parse(
+      File(p.join(schemas, 'recoverbull.html')).readAsStringSync(),
+    );
+    final supportingEvidence = recoverbull
+        .querySelectorAll('main a[href]')
+        .where((link) => link.text == 'Supporting source');
+    expect(
+      supportingEvidence.single.attributes['href'],
+      'https://github.com/SatoshiPortal/bullbitcoin-mobile/blob/${stats.sha}/packages/secrets/lib/src/data/inventory_import.dart',
+    );
     expect((HtmlSite(Directory(out), _prefix)..check()).errors, isEmpty);
     // ignore: avoid_print
     print(
@@ -118,7 +128,58 @@ void main() {
 
   test('disables includes and serves fixture links under the Pages prefix', () async {
     final repo = TestRepo(Directory(p.join(temp.path, 'repo')));
-    repo.file(databaseManifest, '{"databases":[],"references":[]}');
+    const sqlTable = '**table** | `quoted` <&>';
+    const sqlColumns = ['a-b', 'a_b', '9 | `q` #<>&"%\\', r'backslash\|pipe'];
+    const exports = 'lib/schemas/punctuation';
+    repo.file('pubspec.yaml', 'name: docs_fixture\n');
+    repo.file(
+      'lib/punctuation.dart',
+      '@DriftDatabase() class PunctuationDatabase {}',
+    );
+    repo.file(
+      databaseManifest,
+      jsonEncode({
+        'databases': [
+          {
+            'id': 'punctuation',
+            'class': 'PunctuationDatabase',
+            'source': 'lib/punctuation.dart',
+            'exports': exports,
+            'group': 'Fixture',
+            'encrypted': false,
+            'devicePath': 'documents/punctuation.sqlite',
+            'cutover': 'none',
+          },
+        ],
+        'references': [],
+      }),
+    );
+    repo.file(
+      '$exports/drift_schema_v1.json',
+      jsonEncode({
+        '_meta': {'version': '1.3.0'},
+        'entities': [
+          {
+            'id': 0,
+            'type': 'table',
+            'data': {
+              'name': sqlTable,
+              'explicit_pk': ['a-b'],
+              'constraints': [],
+              'columns': [
+                for (final name in sqlColumns)
+                  {
+                    'name': name,
+                    'moor_type': 'string',
+                    'nullable': false,
+                    'dsl_features': [],
+                  },
+              ],
+            },
+          },
+        ],
+      }),
+    );
     // The source commit, not the test runner's checkout, supplies these bytes.
     final sourceRevision = Platform.environment['DOCS_SITE_SHA'] ?? 'HEAD';
     for (final path in [
@@ -186,7 +247,7 @@ graph TD
       sha: selected,
     );
     expect(stats.stagedImages, 1);
-    expect(stats.markdownFiles, 4);
+    expect(stats.markdownFiles, 5);
     expect(File(p.join(out, 'docs/nested/example.dart')).existsSync(), isFalse);
     expect(File(p.join(out, 'docs/nested/private.png')).existsSync(), isFalse);
     expect(File(p.join(out, 'docs/alias.png')).existsSync(), isFalse);
@@ -257,6 +318,29 @@ graph TD
       nested.querySelector('main a[href*="fixture"]')?.attributes['href'] ?? '',
     );
     expect(back.path, '${_prefix}docs/index.html');
+    final schemaPage = html.parse(
+      utf8.decode(
+        await get(homeUrl.resolve('database-schemas/punctuation.html')),
+      ),
+    );
+    expect(schemaPage.querySelector('main h2 code')?.text, sqlTable);
+    expect(
+      schemaPage
+          .querySelectorAll('main tbody tr td:first-child')
+          .map((cell) => cell.text),
+      sqlColumns,
+    );
+    expect(
+      schemaPage.querySelector('main code.bull-mermaid-code')?.text,
+      allOf(
+        contains(
+          'table0["#42;#42;table#42;#42; #124; #96;quoted#96; #60;#38;#62;"]',
+        ),
+        contains('string `a-b` PK'),
+        contains('string `a_b`'),
+        contains('string `9 | #96;q#96; #35;#60;#62;#38;#34;#37;#92;`'),
+      ),
+    );
     expect((HtmlSite(Directory(out), _prefix)..check()).errors, isEmpty);
 
     const lossyLink = 'nested/Guide%20with%20space.md?q=1#target';

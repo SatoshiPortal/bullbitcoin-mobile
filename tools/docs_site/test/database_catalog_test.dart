@@ -40,15 +40,20 @@ void main() {
   void manifest({
     List<Map<String, Object?>> databases = const [entry],
     List<Map<String, String>> references = const [],
+    String? cutoverEvidence,
   }) {
     repo.file(
       databaseManifest,
-      jsonEncode({'databases': databases, 'references': references}),
+      jsonEncode({
+        'databases': databases,
+        'references': references,
+        'cutoverEvidence': ?cutoverEvidence,
+      }),
     );
   }
 
-  Future<DatabaseCatalog> read() async {
-    final committed = repo.commit();
+  Future<DatabaseCatalog> read({String? revision}) async {
+    final committed = revision ?? repo.commit();
     final snapshot = GitSnapshot.read(repo.directory.path, committed);
     return withGitBlobs(
       repo.directory.path,
@@ -160,6 +165,36 @@ final class ExampleDatabase {}
     );
   });
 
+  test(
+    'ignores annotation text after a raw string ending with a backslash',
+    () async {
+      repo.file('$directory/drift_schema_v1.json', _fixture(_secrets));
+      repo.file('lib/literal.dart', r"""
+const slash = r'\';
+const example = '@DriftDatabase() class Phantom {}';
+""");
+      expect((await read()).databases.single.className, 'ExampleDatabase');
+    },
+  );
+
+  test('ignores annotation text in triple-quoted strings, interpolation and nested comments', () async {
+    repo.file('$directory/drift_schema_v1.json', _fixture(_secrets));
+    final realDeclaration = File(p.join(repo.directory.path, owner))
+        .readAsStringSync();
+    repo.file(
+      owner,
+      r'''
+/* before /* nested @DriftDatabase() class Commented {} */ after */
+const triple = """@DriftDatabase() class InTriple {}""";
+const rawTriple = r"""\" @DriftDatabase() class InRawTriple {}""";
+const interpolated = "${true ? '@DriftDatabase() class Interpolated {}' : ''}";
+const nested = '${"${"@DriftDatabase() class Nested {}"}"}';
+'''
+      '\n$realDeclaration',
+    );
+    expect((await read()).databases.single.className, 'ExampleDatabase');
+  });
+
   test('rejects a new production database even if it has no export', () async {
     repo.file('$directory/drift_schema_v1.json', _fixture(_secrets));
     repo.file(
@@ -187,6 +222,83 @@ final class ExampleDatabase {}
       errorWith('no committed exports for ExampleDatabase'),
     );
   });
+
+  test(
+    'rejects the Pricer no-export exception on another source file',
+    () async {
+      final exception = {
+        ...entry,
+        'exports': null,
+        'noExport': 'disposable-cache',
+      };
+      manifest(databases: [exception]);
+      await expectLater(
+        read(),
+        errorWith('ExampleDatabase has no declared export directory'),
+      );
+
+      repo.file(owner, '@DriftDatabase() class PricerDatabase {}');
+      manifest(
+        databases: [
+          {...exception, 'id': 'pricer', 'class': 'PricerDatabase'},
+        ],
+      );
+      await expectLater(
+        read(),
+        errorWith('PricerDatabase has no declared export directory'),
+      );
+    },
+  );
+
+  test('rejects duplicate numeric versions in one export directory', () async {
+    repo.file('$directory/drift_schema_v1.json', _fixture(_secrets));
+    repo.file('$directory/drift_schema_v01.json', _fixture(_secrets));
+    await expectLater(read(), errorWith('duplicate Drift export v1'));
+  });
+
+  test(
+    'rejects a cutover without one source and a committed evidence file',
+    () async {
+      repo.file('$directory/drift_schema_v1.json', _fixture(_secrets));
+      final ownerEntry = {...entry, 'cutover': 'owner'};
+      const error =
+          'The legacy cutover requires exactly one source and an evidence file';
+      manifest(databases: [ownerEntry], cutoverEvidence: owner);
+      await expectLater(read(), errorWith(error));
+
+      const other = 'packages/example/lib/other.dart';
+      const otherDirectory = 'packages/example/lib/schemas/other';
+      repo.file(other, '@DriftDatabase() class OtherDatabase {}');
+      repo.file('$otherDirectory/drift_schema_v1.json', _fixture(_boltz));
+      final second = {
+        ...entry,
+        'id': 'other',
+        'class': 'OtherDatabase',
+        'source': other,
+        'exports': otherDirectory,
+        'cutover': 'source',
+      };
+      manifest(
+        databases: [
+          {...entry, 'cutover': 'source'},
+          second,
+        ],
+        cutoverEvidence: owner,
+      );
+      await expectLater(read(), errorWith(error));
+
+      manifest(databases: [ownerEntry, second]);
+      await expectLater(read(), errorWith(error));
+      manifest(
+        databases: [ownerEntry, second],
+        cutoverEvidence: 'missing.dart',
+      );
+      await expectLater(
+        read(),
+        errorWith('Missing evidence file "missing.dart"'),
+      );
+    },
+  );
 
   test('rejects an undeclared export directory', () async {
     repo.file('$directory/drift_schema_v1.json', _fixture(_secrets));
@@ -227,31 +339,34 @@ final class ExampleDatabase {}
     const otherDirectory = 'packages/example/lib/schemas/other';
     repo.file(other, '@DriftDatabase() class OtherDatabase {}');
     repo.file('$otherDirectory/drift_schema_v1.json', _fixture(_boltz));
-    manifest(
-      databases: [
-        entry,
-        {
-          ...entry,
-          'id': 'other',
-          'class': 'OtherDatabase',
-          'source': other,
-          'exports': otherDirectory,
-        },
-      ],
-      references: [
-        {
-          'from': 'example.wallets.id',
-          'to': 'other.swaps.id',
-          'evidence': 'missing.dart',
-          'status': 'inferred',
-          'note': 'Fixture',
-        },
-      ],
-    );
-    await expectLater(
-      read(),
-      errorWith('Missing evidence file "missing.dart"'),
-    );
+    for (final key in ['evidence', 'supportingEvidence']) {
+      manifest(
+        databases: [
+          entry,
+          {
+            ...entry,
+            'id': 'other',
+            'class': 'OtherDatabase',
+            'source': other,
+            'exports': otherDirectory,
+          },
+        ],
+        references: [
+          {
+            'from': 'example.wallets.id',
+            'to': 'other.swaps.id',
+            'evidence': owner,
+            key: 'missing.dart',
+            'status': 'inferred',
+            'note': 'Fixture',
+          },
+        ],
+      );
+      await expectLater(
+        read(),
+        errorWith('Missing evidence file "missing.dart"'),
+      );
+    }
   });
 
   test(
@@ -261,7 +376,8 @@ final class ExampleDatabase {}
       final catalog = await read();
       final sha = repo.git(['rev-parse', 'HEAD']);
       final generated = renderDatabaseChapters(catalog, sha).toList();
-      expect(renderDatabaseChapters(catalog, sha).toList(), generated);
+      final reread = await read(revision: sha);
+      expect(renderDatabaseChapters(reread, sha).toList(), generated);
       expect(
         generated.first.markdown,
         contains('[ExampleDatabase](example.md)'),
