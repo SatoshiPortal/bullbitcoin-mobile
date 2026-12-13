@@ -74,6 +74,7 @@ import 'package:electrum/setup.dart'
         ReadElectrumPreferences,
         RegtestElectrumProfile;
 import 'package:bb_mobile/background_entrypoint.dart';
+import 'package:bb_mobile/apocalypse_gate.dart';
 import 'package:bb_mobile/core_locator.dart';
 import 'package:bb_mobile/native_runtime_setup.dart';
 import 'package:settings/setup.dart' show SettingsRecoverBullBindings;
@@ -671,11 +672,35 @@ class AppLocator {
             .where((walletId) => walletId == id),
         walletId: (wallet) => wallet.id,
         missingWalletRedirect: WalletRoute.walletHome.path,
-        onSend: SendNavigation.openSelected,
-        onSweep: SendNavigation.openSweep,
+        onSend: (context, wallet, outpoints) => unlessSendingOff(
+          context,
+          () => SendNavigation.openSelected(context, wallet, outpoints),
+        ),
+        onSweep: (context, wallet, outpoints) => unlessSendingOff(
+          context,
+          () => SendNavigation.openSweep(context, wallet, outpoints),
+        ),
       ),
     );
     locator.registerLazySingleton<Coins>(() => locator<CoinsFeature>().coins);
+    locator.registerLazySingleton<Apocalypse>(
+      () => Apocalypse.open(
+        applies: () async {
+          final dev = await locator<DeveloperEnvironmentReader>()
+              .readDeveloperEnvironment();
+          return switch (dev) {
+            Ok(:final value) =>
+              value.isSuperuser == true &&
+                  value.isDevModeEnabled == true &&
+                  NetworkCapabilities.supports(
+                    value.environment.bitcoinNetwork,
+                    NetworkCapability.p2mr,
+                  ),
+            Err() => false,
+          };
+        },
+      ),
+    );
     locator.registerSingleton(
       SwapFeature.mount(
         swaps: locator<Swaps>(),
@@ -697,6 +722,7 @@ class AppLocator {
         ark: () => locator.isRegistered<ArkTransferFacade>()
             ? locator<ArkTransferFacade>()
             : null,
+        sendingOff: locator<Apocalypse>().sendingOff,
       ),
       dispose: (feature) => feature.dispose(),
     );
@@ -712,24 +738,6 @@ class AppLocator {
       ),
     );
 
-    locator.registerLazySingleton<Apocalypse>(
-      () => Apocalypse.open(
-        applies: () async {
-          final dev = await locator<DeveloperEnvironmentReader>()
-              .readDeveloperEnvironment();
-          return switch (dev) {
-            Ok(:final value) =>
-              value.isSuperuser == true &&
-                  value.isDevModeEnabled == true &&
-                  NetworkCapabilities.supports(
-                    value.environment.bitcoinNetwork,
-                    NetworkCapability.p2mr,
-                  ),
-            Err() => false,
-          };
-        },
-      ),
-    );
     locator.registerSingleton(
       NetworkFeature.mount(
         services: locator,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -33,14 +34,16 @@ void main() {
         .thenAnswer((_) => running.future);
     when(() => refresh.execute())
         .thenAnswer((_) async => const OrderSwapPollingAttempt());
+    final sendingOff = ValueNotifier<bool>(false);
     watchers = SwapWatchers(
       OrderSwapWatcher(refresh),
-      AutoswapWatcher(syncs.stream, autoswap),
+      AutoswapWatcher(syncs.stream, autoswap, sendingOff),
     );
     addTearDown(() async {
       if (!running.isCompleted) running.complete(const Ok('done'));
       await watchers.dispose();
       await syncs.close();
+      sendingOff.dispose();
     });
   });
 

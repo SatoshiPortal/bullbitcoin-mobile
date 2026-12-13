@@ -7,12 +7,20 @@ import 'package:material_ui/material_ui.dart';
 
 class _FakeApocalypse implements Apocalypse {
   final ValueNotifier<ApocalypseState> _state;
+  final ValueNotifier<bool> _sendingOff;
   final ValueNotifier<bool> _dismissed = ValueNotifier(false);
 
-  _FakeApocalypse(ApocalypseState initial) : _state = ValueNotifier(initial);
+  _FakeApocalypse(ApocalypseState initial)
+    : _state = ValueNotifier(initial),
+      _sendingOff = ValueNotifier(initial.active) {
+    _state.addListener(() => _sendingOff.value = _state.value.active);
+  }
 
   @override
   ValueListenable<ApocalypseState> get state => _state;
+
+  @override
+  ValueListenable<bool> get sendingOff => _sendingOff;
 
   @override
   ValueListenable<bool> get warningDismissed => _dismissed;

@@ -143,4 +143,28 @@ void main() {
     expect(a.warningDismissed.value, isFalse);
     expect((await next, hits), (s(true, 1), 3));
   });
+
+  test('sendingOff is true after canary 1, false after turnOff, and false when not applicable', () async {
+    var body = '1';
+    var applies = true;
+    final url = await serve((r) => reply(r, body));
+    final a = Apocalypse.open(applies: () async => applies, url: url);
+    final events = <bool>[];
+    a.sendingOff.addListener(() => events.add(a.sendingOff.value));
+
+    expect(a.sendingOff.value, isFalse);
+    await a.refresh();
+    expect(a.sendingOff.value, isTrue);
+
+    await a.turnOff();
+    expect(a.sendingOff.value, isFalse);
+
+    await a.turnOn();
+    expect(a.sendingOff.value, isTrue);
+
+    applies = false;
+    await a.refresh();
+    expect(a.sendingOff.value, isFalse);
+    expect(events, [true, false, true, false]);
+  });
 }

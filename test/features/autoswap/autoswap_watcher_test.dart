@@ -3,6 +3,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:primitives/primitives.dart' show Ok, Result;
 import 'package:swap_feature/testing.dart';
 import 'package:swaps/swaps.dart' show Autoswap, AutoswapFailure;
@@ -22,17 +23,21 @@ WalletKey _wallet({
 void main() {
   late StreamController<WalletKey> syncs;
   late _MockExecuteAutoswap executeAutoswap;
+  late ValueNotifier<bool> sendingOff;
   late AutoswapWatcher watcher;
 
   setUp(() {
     syncs = StreamController<WalletKey>.broadcast();
     executeAutoswap = _MockExecuteAutoswap();
-    watcher = AutoswapWatcher(syncs.stream, executeAutoswap)..start();
+    sendingOff = ValueNotifier<bool>(false);
+    watcher = AutoswapWatcher(syncs.stream, executeAutoswap, sendingOff)
+      ..start();
   });
 
   tearDown(() async {
     await watcher.dispose();
     await syncs.close();
+    sendingOff.dispose();
   });
 
   test('runs only after a Liquid wallet sync', () async {

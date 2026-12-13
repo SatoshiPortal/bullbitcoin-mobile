@@ -30,6 +30,7 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
     required this.refreshPrice,
     required this.refreshWalletHistory,
     required this.balanceCard,
+    this.notice,
     required this.consolidation,
     required this.coinsEntry,
     required this.liquidDisclosure,
@@ -52,6 +53,7 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
   final Future<void> Function(BuildContext) refreshPrice;
   final Future<void> Function(BuildContext) refreshWalletHistory;
   final OverviewDetailSlot balanceCard;
+  final OverviewDetailSlot? notice;
   final OverviewDetailSlot consolidation;
   final OverviewDetailSlot coinsEntry;
   final OverviewDetailSlot liquidDisclosure;
@@ -96,7 +98,17 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
           },
           balanceCard: (context) => wallet == null
               ? const SizedBox.shrink()
-              : balanceCard(context, wallet),
+              : switch (notice) {
+                  final buildNotice? => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      balanceCard(context, wallet),
+                      buildNotice(context, wallet),
+                    ],
+                  ),
+                  null => balanceCard(context, wallet),
+                },
           consolidation: (context) => wallet == null
               ? const SizedBox.shrink()
               : consolidation(context, wallet),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart' show WalletKey;
@@ -8,12 +9,13 @@ import 'package:swaps/swaps.dart';
 class AutoswapWatcher {
   final Stream<WalletKey> _finished;
   final Autoswap _executeAutoswap;
+  final ValueListenable<bool> _sendingOff;
   StreamSubscription? _subscription;
   Future<void>? _execution;
   Future<void>? _stopping;
   int _generation = 0;
 
-  AutoswapWatcher(this._finished, this._executeAutoswap);
+  AutoswapWatcher(this._finished, this._executeAutoswap, this._sendingOff);
 
   void start() {
     if (_stopping != null || _subscription != null) return;
@@ -21,6 +23,7 @@ class AutoswapWatcher {
     _subscription ??= _finished.listen((wallet) {
       final network = wallet.network;
       if (generation != _generation ||
+          _sendingOff.value ||
           network is! LiquidNetwork ||
           _execution != null) {
         return;

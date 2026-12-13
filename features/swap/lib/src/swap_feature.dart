@@ -2,6 +2,7 @@ import 'package:send/send.dart';
 
 import 'domain/usecases/refresh_pending_order_swaps_usecase.dart';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -121,6 +122,7 @@ abstract interface class SwapFeature implements SwapActivity {
     required Transactions transactions,
     required SwapSyncPort Function() scheduler,
     required ArkTransferFacade? Function() ark,
+    required ValueListenable<bool> sendingOff,
     List<TransferDestination> Function()? destinations,
   }) {
     final wallets = LoadSwapWalletsUsecase(inventory, sync, signerDevices);
@@ -273,6 +275,7 @@ abstract interface class SwapFeature implements SwapActivity {
             .where((key) => key != null)
             .cast<WalletKey>(),
         autoswap,
+        sendingOff,
       ),
     );
   }

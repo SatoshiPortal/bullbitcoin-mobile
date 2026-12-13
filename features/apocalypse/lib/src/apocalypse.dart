@@ -55,6 +55,7 @@ abstract interface class Apocalypse {
   );
 
   ValueListenable<ApocalypseState> get state;
+  ValueListenable<bool> get sendingOff;
   ValueListenable<bool> get warningDismissed;
   Future<ApocalypseState> opened();
   Future<ApocalypseState> refresh();
@@ -75,15 +76,21 @@ final class _Apocalypse implements Apocalypse {
   final ValueNotifier<ApocalypseState> _state = ValueNotifier(
     const ApocalypseState.initial(),
   );
+  final ValueNotifier<bool> _sendingOff = ValueNotifier(false);
   final ValueNotifier<bool> _warningDismissed = ValueNotifier(false);
 
   Future<ApocalypseServerStatus>? _inFlight;
   Future<void> _storageChain = Future<void>.value();
 
-  _Apocalypse(this._applies, this._url, this._timeout, this._preferences);
+  _Apocalypse(this._applies, this._url, this._timeout, this._preferences) {
+    _state.addListener(() => _sendingOff.value = _state.value.active);
+  }
 
   @override
   ValueListenable<ApocalypseState> get state => _state;
+
+  @override
+  ValueListenable<bool> get sendingOff => _sendingOff;
 
   @override
   ValueListenable<bool> get warningDismissed => _warningDismissed;

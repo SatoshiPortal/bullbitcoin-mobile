@@ -18,6 +18,7 @@ import 'package:secrets/secrets.dart';
 import 'package:apocalypse/apocalypse.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:backups/backups.dart';
+import 'package:bb_mobile/apocalypse_gate.dart';
 import 'package:bull_recoverbull/storage.dart';
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bull_ui/app_theme.dart';
@@ -216,7 +217,8 @@ class AppRouter {
       );
     },
     walletHomePath: WalletRoute.walletHome.path,
-    openSend: SendNavigation.openSilent,
+    openSend: (context) =>
+        unlessSendingOff(context, () => SendNavigation.openSilent(context)),
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
       background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
       balanceSat: balanceSat,
@@ -284,11 +286,17 @@ class AppRouter {
       case QuickAction.buy:
         context.pushNamed<void>(BuyRoute.buy.name);
       case QuickAction.sell:
-        context.pushNamed<void>(SellRoute.sell.name);
+        unlessSendingOff(
+          context,
+          () => context.pushNamed<void>(SellRoute.sell.name),
+        );
       case QuickAction.pay:
-        context.pushNamed<void>(PayRoute.pay.name);
+        unlessSendingOff(
+          context,
+          () => context.pushNamed<void>(PayRoute.pay.name),
+        );
       case QuickAction.transfer:
-        SwapNavigation.open(context);
+        unlessSendingOff(context, () => SwapNavigation.open(context));
       case QuickAction.history:
         TransactionsNavigation.openHistory(context);
       case QuickAction.support:
@@ -345,7 +353,7 @@ class AppRouter {
       case QuickAction.map:
         context.pushNamed(BtcMapFeature.routeName);
       case QuickAction.transfer:
-        SwapNavigation.open(context);
+        unlessSendingOff(context, () => SwapNavigation.open(context));
       case QuickAction.history:
         TransactionsNavigation.openHistory(context);
       case QuickAction.support:

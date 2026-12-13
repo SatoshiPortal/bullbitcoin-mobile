@@ -101,6 +101,7 @@ void main() {
             refreshPrice: (_) async {},
             refreshWalletHistory: (_) async {},
             balanceCard: (_, _) => const SizedBox.shrink(),
+            notice: (_, wallet) => Text('notice:${wallet.key.id}'),
             consolidation: (_, _) => const SizedBox.shrink(),
             coinsEntry: (_, _) => const SizedBox.shrink(),
             liquidDisclosure: (_, _) => const SizedBox.shrink(),
@@ -113,6 +114,7 @@ void main() {
         ),
       );
       expect(find.text(label), findsOneWidget);
+      expect(find.text('notice:$id'), findsOneWidget);
       expect(scopedIds, [id]);
     }
     await tester.pumpWidget(const SizedBox.shrink());

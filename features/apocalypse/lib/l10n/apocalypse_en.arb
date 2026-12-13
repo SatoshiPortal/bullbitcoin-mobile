@@ -15,5 +15,11 @@
   "apocalypseTurnOffBody1": "Payments from your Post-Apocalypse wallet will use ECC again, and your other wallets can send again. Only do this if you are sure ECC is still safe.",
   "apocalypseTurnOffBody2": "It turns on again if a new apocalypse is detected.",
   "apocalypseTurnOffConfirm": "Turn off",
-  "apocalypseTurnOffCancel": "Cancel"
+  "apocalypseTurnOffCancel": "Cancel",
+  "apocalypseSendingOffNoticeLead": "Sending is off.",
+  "apocalypseSendingOffNoticeBody": "A quantum apocalypse was detected, so a payment from this wallet could be stolen.",
+  "apocalypseSendingOffNoticeMigrateBody": "Move its coins to your Post-Apocalypse wallet.",
+  "apocalypseSendingOffSheetTitle": "Sending is off",
+  "apocalypseSendingOffSheetBody": "A quantum apocalypse was detected, so a payment from your other wallets could be stolen. Only your Post-Apocalypse wallet can send.",
+  "apocalypseSendingOffSheetOk": "OK"
 }

@@ -1,4 +1,6 @@
+import 'package:apocalypse/apocalypse.dart';
 import 'package:backups/backups.dart';
+import 'package:bb_mobile/apocalypse_gate.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkHomeCard;
@@ -21,6 +23,7 @@ import 'package:primitives/primitives.dart' show NetworkCapability, Result;
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 import 'package:receive/receive.dart';
 import 'package:receive/routes.dart';
+import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:send/send.dart';
 import 'package:settings/settings.dart';
 import 'package:silent/silent.dart' show SilentNavigation;
@@ -133,7 +136,10 @@ abstract final class OverviewRouter {
               receiveLabel: context.loc.walletButtonReceive,
               sendLabel: context.loc.walletButtonSend,
               onReceive: (target) => _openReceive(context, target),
-              onSend: (key) => SendNavigation.open(context, wallet: key),
+              onSend: (key) => unlessSendingOff(
+                context,
+                () => SendNavigation.open(context, wallet: key),
+              ),
             ),
           );
         },
@@ -243,6 +249,19 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
       ),
       syncingIndicator: const TxsSyncingIndicator(),
     ),
+    notice: (context, wallet) =>
+        wallet.signer == WalletSigner.none ||
+            !locator.isRegistered<Apocalypse>()
+        ? const SizedBox.shrink()
+        : ValueListenableBuilder<bool>(
+            valueListenable: locator<Apocalypse>().sendingOff,
+            builder: (context, sendingOff, _) => sendingOff
+                ? const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: SendingOffNotice(),
+                  )
+                : const SizedBox.shrink(),
+          ),
     consolidation: (context, wallet) =>
         ValueListenableBuilder<OverviewHomeState>(
           valueListenable: locator<OverviewHomeController>(),
@@ -270,7 +289,10 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     receiveLabel: context.loc.walletButtonReceive,
     sendLabel: context.loc.walletButtonSend,
     onReceive: (target) => _openReceive(context, target),
-    onSend: (key) => SendNavigation.open(context, wallet: key),
+    onSend: (key) => unlessSendingOff(
+      context,
+      () => SendNavigation.open(context, wallet: key),
+    ),
   );
 }
 
