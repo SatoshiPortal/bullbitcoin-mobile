@@ -200,6 +200,27 @@ graph TD
     expect(back.path, '${_prefix}docs/index.html');
     expect((HtmlSite(Directory(out), _prefix)..check()).errors, isEmpty);
 
+    const lossyLink = 'nested/Guide%20with%20space.md?q=1#target';
+    repo.file(
+      'README.md',
+      '# Fixture\n\n[Would silently lose data]($lossyLink)',
+    );
+    await expectLater(
+      buildDocsSite(
+        repoRoot: repo.directory.path,
+        outDir: out,
+        sha: repo.commit(),
+      ),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          allOf(contains('README.md'), contains(lossyLink)),
+        ),
+      ),
+    );
+    expect(await get(homeUrl), homeBytes);
+
     repo.file('README.md', '[Missing](not-committed.png)');
     await expectLater(
       buildDocsSite(

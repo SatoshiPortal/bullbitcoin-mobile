@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_docs_site/src/book_source.dart';
 import 'package:bull_docs_site/src/git_snapshot.dart';
+import 'package:bull_docs_site/src/linux_publication.dart';
 import 'package:bull_docs_site/src/pinned_tools.dart';
 import 'package:bull_docs_site/src/site_html.dart';
 import 'package:bull_docs_site/src/site_output.dart';
@@ -83,6 +85,63 @@ void main() {
     expect(summary, contains('chapter/With%20space.md'));
     expect(summary, isNot(contains('Untrusted')));
   });
+
+  test('refuses a tracked HTML file that masks a chapter link', () {
+    final repo = TestRepo(Directory(p.join(temp.path, 'repo')));
+    repo.file('README.md', '[Guide](nested/guide.md)');
+    repo.file('nested/guide.md', '# Guide');
+    repo.file('nested/guide.html', '<h1>Not the Markdown chapter</h1>');
+    final snapshot = GitSnapshot.read(repo.directory.path, repo.commit());
+    expect(
+      () => chapterPaths(snapshot),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          allOf(contains('nested/guide.md'), contains('nested/guide.html')),
+        ),
+      ),
+    );
+  });
+
+  test(
+    'checks actual Markdown destinations, including references and raw HTML',
+    () {
+      for (final (text, link) in [
+        ('[Guide][ref]\n\n[ref]: guide.md?q=1#target', 'guide.md?q=1#target'),
+        (
+          '<a href="/guide.md?q=1&amp;b=2#target">Guide</a>',
+          '/guide.md?q=1&b=2#target',
+        ),
+        ('![Image](guide.md?q=1#target)', 'guide.md?q=1#target'),
+      ]) {
+        expect(
+          () => rejectLossyLinks('book.md', text),
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              allOf(contains('book.md'), contains(link)),
+            ),
+          ),
+        );
+      }
+      expect(
+        () => rejectLossyLinks('book.md', '''
+`[Example](guide.md?q=1#target)`
+
+```md
+[Example](guide.md?q=1#target)
+```
+
+[External](https://example.invalid/guide.md?q=1#target)
+[Fragment only](guide.md#target)
+[Rendered page](guide.html?q=1#target)
+'''),
+        returnsNormally,
+      );
+    },
+  );
 
   test('rewrites DOM chapter links without treating generated assets as repository paths', () {
     final repo = TestRepo(Directory(p.join(temp.path, 'repo')));
@@ -209,7 +268,12 @@ void main() {
       );
       expect(old.readAsStringSync(), 'keep');
       expect(File(p.join(path, 'new')).existsSync(), isFalse);
-      expect(temp.listSync().map((entry) => p.basename(entry.path)), ['out']);
+      expect(
+        temp.listSync().whereType<Directory>().map(
+          (entry) => p.basename(entry.path),
+        ),
+        ['out'],
+      );
     },
   );
 
@@ -245,6 +309,86 @@ void main() {
       expect(File(p.join(out, 'new')).readAsStringSync(), 'publish');
     },
   );
+
+  test('refuses a concurrent build of the same output', () async {
+    final out = p.join(temp.path, 'out');
+    final repo = p.join(temp.path, 'repo');
+    final entered = Completer<void>();
+    final finish = Completer<void>();
+    final first = publishSite(
+      out: out,
+      repo: repo,
+      build: (_, site) async {
+        entered.complete();
+        await finish.future;
+        write(site, 'first', 'new site');
+      },
+    );
+    await entered.future;
+    var secondEntered = false;
+    try {
+      await expectLater(
+        publishSite(
+          out: out,
+          repo: repo,
+          build: (_, site) async {
+            secondEntered = true;
+            write(site, 'second', 'must not publish');
+          },
+        ),
+        throwsA(
+          isA<FileSystemException>().having(
+            (error) => error.message,
+            'message',
+            contains('already building'),
+          ),
+        ),
+      );
+      expect(secondEntered, isFalse);
+      expect(Directory(out).existsSync(), isFalse);
+    } finally {
+      finish.complete();
+      await first;
+    }
+    expect(File(p.join(out, 'first')).readAsStringSync(), 'new site');
+    expect(File(p.join(out, 'second')).existsSync(), isFalse);
+    await publishSite(
+      out: out,
+      repo: repo,
+      build: (_, site) async {
+        write(site, 'third', 'next site');
+      },
+    );
+    expect(File(p.join(out, 'third')).readAsStringSync(), 'next site');
+  });
+
+  test('reports native rename failures without replacing the old site', () {
+    final out = Directory(p.join(temp.path, 'out'))..createSync();
+    write(out, siteMarker, 'owned');
+    final witness = write(out, 'old', 'keep');
+    final stage = Directory(p.join(temp.path, 'stage'))..createSync();
+    write(stage, siteMarker, 'owned');
+    final candidate = write(stage, 'new', 'not published');
+
+    Matcher errno(int code) => isA<FileSystemException>()
+        .having((error) => error.path, 'path', out.path)
+        .having((error) => error.osError?.errorCode, 'errno', code);
+    expect(
+      () => renameSiteAtomically(stage.path, out.path, replaceExisting: false),
+      throwsA(errno(17)), // EEXIST
+    );
+    expect(
+      () => renameSiteAtomically(
+        p.join(temp.path, 'missing'),
+        out.path,
+        replaceExisting: true,
+      ),
+      throwsA(errno(2)), // ENOENT
+    );
+    expect(witness.readAsStringSync(), 'keep');
+    expect(candidate.readAsStringSync(), 'not published');
+    expect(File(p.join(out.path, 'new')).existsSync(), isFalse);
+  });
 
   test(
     'never uses a tampered cached binary; re-extracts from a verified archive',
