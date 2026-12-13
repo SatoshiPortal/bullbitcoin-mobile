@@ -249,6 +249,16 @@ final class _Repository implements BackupMetadataRepository {
     if (destination != null) accountChanged = false;
     return const Ok(null);
   }
+
+  @override
+  BackupHashcoverState? confirmedHashcover(
+    BackupRunStatus status,
+    BitcoinNetwork network,
+  ) => null;
+
+  @override
+  Future<Result<BackupHashcoverState?, BackupMetadataFailure>>
+  readHashcoverState(BitcoinNetwork network) async => const Ok(null);
 }
 
 /// Labels that preview a plan and apply when allowed, counting each effect.

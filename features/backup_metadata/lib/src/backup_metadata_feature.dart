@@ -1,7 +1,4 @@
 import 'dart:async';
-
-import 'package:silent/metadata.dart';
-
 import 'dart:io';
 
 import 'package:backup_storage/backup_storage.dart';
@@ -12,6 +9,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/metadata_backup.dart' show MetadataBackupInventory;
 import 'package:secrets/secrets.dart' show Secrets;
 import 'package:secrets/storage.dart' show SecretsInventory;
+import 'package:silent/metadata.dart';
 
 import '../generated/l10n/backup_metadata_localizations.dart';
 import 'backup_metadata_locator.dart';
@@ -22,7 +20,12 @@ import 'data/seed_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
 import 'data/metadata_backup_labels.dart';
 import 'data/metadata_backup_secrets.dart';
+import 'domain/backup_metadata_failure.dart';
+import 'domain/entities/backup_content.dart';
+import 'domain/entities/backup_status.dart';
 import 'domain/entities/backup_summary.dart';
+import 'domain/ports/backup_hashcover_source.dart';
+import 'domain/repositories/backup_metadata_repository.dart';
 import 'domain/usecases/get_backup_summary_usecase.dart';
 import 'domain/usecases/run_backup_usecase.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
@@ -67,6 +70,13 @@ final class BackupMetadataTrigger {
     _timer = Timer(_debounce, () => unawaited(onResumed()));
   }
 
+  /// Cancels any pending debounce timer so a caller running immediately does
+  /// not trigger a duplicate run afterwards.
+  void cancelPendingDebounce() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
   /// Also the entry point for a resume; safe to call at any time. A pending
   /// debounce is cancelled first, so a resume never runs twice for a change it
   /// already covers. A call made while a run is in progress is not lost:
@@ -99,16 +109,27 @@ final class BackupMetadataFeature {
   final List<BackupDestination> _destinations;
   final BackupMetadataTrigger trigger;
   final GetBackupSummaryUsecase _summary;
+  final RunBackupUsecase _run;
+  final BackupMetadataRepository _repository;
+  final BackupHashcoverSource? _hashcover;
+  final Duration _confirmTimeout;
+  final bool Function() _hasJournal;
 
   /// What the entry shows: off, or on with the last durable backup. Updated
   /// after every run and every change of the journey.
   final ValueNotifier<BackupSummary> summary = ValueNotifier(BackupSummary.off);
 
-  BackupMetadataFeature._(
+  @visibleForTesting
+  BackupMetadataFeature.forTesting(
     this._locator,
     this._destinations,
     this.trigger,
     this._summary,
+    this._run,
+    this._repository,
+    this._hashcover,
+    this._confirmTimeout,
+    this._hasJournal,
   );
 
   /// The entry's status line: off, or on with the last durable backup.
@@ -122,6 +143,77 @@ final class BackupMetadataFeature {
   Future<void> refreshSummary() async {
     final read = await _summary.execute();
     if (read case Ok(:final value)) summary.value = value;
+  }
+
+  /// Reads the default Bitcoin wallet's latest backup from the configured
+  /// destination (never the local journal) and returns its SHRINCS state, or
+  /// null if none.
+  ///
+  /// Pre-sign flow: reserve -> save -> [confirmHashcoverState] ->
+  /// [readHashcoverState] -> sign statefully (or stateless on `Err`).
+  Future<Result<BackupHashcoverState?, BackupMetadataFailure>>
+  readHashcoverState(BitcoinNetwork network) => !_hasJournal()
+      ? Future.value(const Err(BackupMetadataNotReadyFailure()))
+      : _repository.readHashcoverState(network);
+
+  /// Completes `Ok` after a confirmed destination backup carrying [state.key],
+  /// [state.holder], and `next_counter >= state.nextCounter`.
+  ///
+  /// Pre-sign flow: reserve -> save -> [confirmHashcoverState] ->
+  /// [readHashcoverState] -> sign statefully (or stateless on `Err`).
+  Future<Result<void, BackupMetadataFailure>> confirmHashcoverState(
+    BitcoinNetwork network,
+    BackupHashcoverState state,
+  ) async {
+    final source = _hashcover;
+    if (source == null || !_hasJournal()) {
+      return const Err(BackupMetadataNotReadyFailure());
+    }
+    try {
+      if (await source.current(network) != state) {
+        return const Err(BackupMetadataIncompatibleFailure());
+      }
+    } on Exception {
+      return const Err(BackupMetadataUnexpectedFailure());
+    }
+    final deadline = Stopwatch()..start();
+    bool matches(BackupRunStatus s) =>
+        switch (_run.confirmedHashcover(s, network)) {
+          final c? =>
+            c.key == state.key &&
+                c.holder == state.holder &&
+                c.nextCounter >= state.nextCounter,
+          null => false,
+        };
+    const errT = Err<void, BackupMetadataFailure>(
+      BackupMetadataUnexpectedFailure(),
+    );
+    try {
+      if (_run.activeRun case final active?) {
+        final rem = _confirmTimeout - deadline.elapsed;
+        if (rem <= Duration.zero) return errT;
+        final prior = await active.timeout(rem);
+        if (prior case Ok(:final value) when matches(value)) {
+          return const Ok(null);
+        }
+      }
+      final rem = _confirmTimeout - deadline.elapsed;
+      if (rem <= Duration.zero) return errT;
+      trigger.cancelPendingDebounce();
+      final outcome = await _run.execute(afterRun: refreshSummary).timeout(rem);
+      if (outcome case Err(:final failure)) return Err(failure);
+      final s = (outcome as Ok<BackupRunStatus, BackupMetadataFailure>).value;
+      if (matches(s)) return const Ok(null);
+      final g = s.groups
+          .where((g) => g.group.network == network && g.group.isDefault)
+          .firstOrNull;
+      if (s.destination == null || g == null || !g.included) {
+        return const Err(BackupMetadataNotReadyFailure());
+      }
+      return Err(g.failure ?? const BackupMetadataUnexpectedFailure());
+    } on Object {
+      return errT;
+    }
   }
 
   /// Composes the member over its owners. Nothing is read, written or
@@ -142,6 +234,8 @@ final class BackupMetadataFeature {
     required SilentMetadata silent,
     required Future<bool> Function(Fingerprint, BitcoinNetwork) backupVerified,
     required BackupAlertLocale alertLocale,
+    BackupHashcoverSource? hashcover,
+    Duration confirmTimeout = const Duration(seconds: 60),
   }) {
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
     // The folder is offered on Android only: iOS has not been qualified on a
@@ -183,24 +277,32 @@ final class BackupMetadataFeature {
       codec: const SeedBackupMetadataCodec(),
       storages: all,
       attention: LocalBackupAttention(locale: alertLocale),
+      hashcover: hashcover,
     );
     final summary = locator<GetBackupSummaryUsecase>();
+    final run = locator<RunBackupUsecase>();
     late final BackupMetadataFeature feature;
-    feature = BackupMetadataFeature._(
+    feature = BackupMetadataFeature.forTesting(
       locator,
-      [for (final storage in all) storage.destination],
+      [for (final s in all) s.destination],
       BackupMetadataTrigger(
-        run: locator<RunBackupUsecase>(),
+        run: run,
         changes: [
           labelsPort.changes,
           walletChanges,
           bip85Changes,
           silentChanges,
+          if (hashcover != null) hashcover.changes,
         ],
         hasJournal: journal.existsSync,
         afterRun: () => feature.refreshSummary(),
       ),
       summary,
+      run,
+      locator<BackupMetadataRepository>(),
+      hashcover,
+      confirmTimeout,
+      journal.existsSync,
     );
     if (journal.existsSync()) unawaited(feature.refreshSummary());
     return feature;

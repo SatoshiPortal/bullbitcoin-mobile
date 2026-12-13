@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:backup_storage/backup_storage.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../domain/entities/backup_content.dart';
+
 typedef BackupScope = ({
   BackupDestination destination,
   String account,
@@ -117,6 +119,7 @@ final class BackupMetadataStore {
         _ensureColumns(state);
         // A journal prepared before the reservation table existed gains it here.
         _createMetadataPaths(state);
+        _createPreservedHashcover(state);
         _ensureView(state, view);
         return await action(BackupMetadataState._(state, view));
       } finally {
@@ -379,6 +382,7 @@ final class BackupMetadataStore {
     ''');
     _createFolderGrant(state);
     _createMetadataPaths(state);
+    _createPreservedHashcover(state);
   }
 
   void _createFolderGrant(Database state) => state.execute('''
@@ -398,6 +402,12 @@ final class BackupMetadataStore {
       PRIMARY KEY (destination, account, group_id, lineage, generation)
     )
   ''');
+
+  void _createPreservedHashcover(Database db) => db.execute(
+    'CREATE TABLE IF NOT EXISTS preserved_hashcover '
+    '(view TEXT NOT NULL, group_id TEXT NOT NULL, key TEXT NOT NULL, '
+    'next_counter INTEGER NOT NULL, holder TEXT NOT NULL, PRIMARY KEY (view, group_id))',
+  );
 }
 
 /// The journal guard stayed held for the full acquisition timeout.
@@ -684,6 +694,31 @@ final class BackupMetadataState {
 
   void discardIntent(BackupScope scope) =>
       _db.execute('DELETE FROM intents WHERE $_scope', _parameters(scope));
+
+  BackupHashcoverState? preservedHashcover(String groupId) =>
+      switch (_db.select(
+        'SELECT key, next_counter, holder FROM preserved_hashcover WHERE view = ? AND group_id = ?',
+        [_view, groupId],
+      )) {
+        [final r] => BackupHashcoverState(
+          key: r['key'] as String,
+          nextCounter: r['next_counter'] as int,
+          holder: r['holder'] as String,
+        ),
+        _ => null,
+      };
+
+  void setPreservedHashcover(String groupId, BackupHashcoverState s) =>
+      _db.execute(
+        'INSERT INTO preserved_hashcover VALUES (?, ?, ?, ?, ?) ON CONFLICT (view, group_id) '
+        'DO UPDATE SET key = excluded.key, next_counter = excluded.next_counter, holder = excluded.holder',
+        [_view, groupId, s.key, s.nextCounter, s.holder],
+      );
+
+  void clearPreservedHashcover(String groupId) => _db.execute(
+    'DELETE FROM preserved_hashcover WHERE view = ? AND group_id = ?',
+    [_view, groupId],
+  );
 
   List<BackupGeneration> verified(BackupScope scope) => [
     for (final row in _db.select(

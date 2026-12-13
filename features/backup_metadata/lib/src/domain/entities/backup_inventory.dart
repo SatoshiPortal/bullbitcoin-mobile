@@ -32,6 +32,9 @@ final class BackupGroup {
   /// view. The group is backed up; a restore is neither offered nor applied.
   final bool ambiguous;
 
+  /// Whether this group holds the default Bitcoin wallet of its network.
+  final bool isDefault;
+
   BackupGroup({
     required this.id,
     required this.displayName,
@@ -43,6 +46,7 @@ final class BackupGroup {
     List<BackupWallet> wallets = const [],
     this.secretReference,
     this.ambiguous = false,
+    this.isDefault = false,
   }) : wallets = List.unmodifiable(wallets),
        bitcoinWalletIds = List.unmodifiable(bitcoinWalletIds),
        liquidWalletIds = List.unmodifiable(liquidWalletIds),

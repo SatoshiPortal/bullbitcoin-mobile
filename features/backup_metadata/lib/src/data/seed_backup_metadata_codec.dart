@@ -125,7 +125,9 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     }
     final legacy = _legacyDocument(group, content);
     if (content.wallets.isEmpty) {
-      if (content.silentAccount != null) throw const _Rejected();
+      if (content.silentAccount != null || content.hashcover != null) {
+        throw const _Rejected();
+      }
       if (content.labels.records.any(
         (record) => record.chain == BackupLabelChain.bitcoin,
       )) {
@@ -175,12 +177,18 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       'accounts': accounts,
       'proprietary': {
         'bull': {
-          'v': content.silentAccount == null ? 3 : 4,
+          'v': content.hashcover != null
+              ? 5
+              : content.silentAccount == null
+              ? 3
+              : 4,
           'kind': 'seed',
           'liquid': oldVendor['liquid'],
           'derivations': oldVendor['derivations'],
           if (content.silentAccount case final account?)
             'silent': _silent(account),
+          if (content.hashcover case final hashcover?)
+            'hashcover': _hashcover(hashcover),
           if (unattributed.isNotEmpty) 'unattributed': unattributed,
         },
       },
@@ -310,6 +318,34 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   static bool _silentNetworkMatches(BitcoinNetwork network, String address) =>
       address.startsWith(network == BitcoinNetwork.mainnet ? 'sp1' : 'tsp1');
 
+  static final _hex96 = RegExp(r'^[0-9a-f]{96}$');
+  static final _hex32 = RegExp(r'^[0-9a-f]{32}$');
+
+  static Map<String, Object?> _hashcover(BackupHashcoverState s) {
+    if (!_hex96.hasMatch(s.key) ||
+        s.nextCounter < 0 ||
+        s.nextCounter > 255 ||
+        !_hex32.hasMatch(s.holder)) {
+      throw const _Rejected();
+    }
+    return {'key': s.key, 'next_counter': s.nextCounter, 'holder': s.holder};
+  }
+
+  static BackupHashcoverState? _readHashcover(Object? value) {
+    if (value == null) return null;
+    const keys = {'key', 'next_counter', 'holder'};
+    final data = _only(_object(value), keys, required: keys);
+    final counter = data['next_counter'];
+    if (counter is! int) throw const _Rejected();
+    final res = BackupHashcoverState(
+      key: _requiredText(data['key']),
+      nextCounter: counter,
+      holder: _requiredText(data['holder']),
+    );
+    _hashcover(res);
+    return res;
+  }
+
   static Map<String, Object?> _record(BackupLabelRecord record) => {
     'type': record.type.name,
     'ref': record.ref,
@@ -324,7 +360,10 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
 
   static BackupContent? _read(BackupGroup group, Map<String, Object?> payload) {
     if (payload.containsKey('version')) return _readBip139(group, payload);
-    if (_object(payload['bull']).containsKey('silent')) throw const _Rejected();
+    final bull = _object(payload['bull']);
+    if (bull.containsKey('silent') || bull.containsKey('hashcover')) {
+      throw const _Rejected();
+    }
     return _readLegacy(group, payload);
   }
 
@@ -346,12 +385,22 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     );
     final vendor = _only(
       _object(proprietary['bull']),
-      const {'v', 'kind', 'liquid', 'derivations', 'unattributed', 'silent'},
+      const {
+        'v',
+        'kind',
+        'liquid',
+        'derivations',
+        'unattributed',
+        'silent',
+        'hashcover',
+      },
       required: const {'v', 'kind', 'liquid', 'derivations'},
     );
-    if (vendor['v'] != 3 && vendor['v'] != 4) throw const _Rejected();
-    if ((vendor['v'] == 4) != vendor.containsKey('silent') ||
-        (vendor['v'] == 4 && vendor['silent'] == null)) {
+    final hasSilent = vendor.containsKey('silent');
+    final hasHashcover = vendor.containsKey('hashcover');
+    if ((hasSilent && vendor['silent'] == null) ||
+        (hasHashcover && vendor['hashcover'] == null) ||
+        vendor['v'] != (hasHashcover ? 5 : (hasSilent ? 4 : 3))) {
       throw const _Rejected();
     }
     if (vendor['kind'] != 'seed' || group.isWatchOnly) return null;
@@ -443,7 +492,8 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
         'attribution': <Object?>[],
         'liquid': liquid,
         'derivations': vendor['derivations'],
-        if (vendor.containsKey('silent')) 'silent': vendor['silent'],
+        if (hasSilent) 'silent': vendor['silent'],
+        if (hasHashcover) 'hashcover': vendor['hashcover'],
       },
     }, records);
   }
@@ -474,6 +524,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
         'wallets',
         'derivations',
         'silent',
+        'hashcover',
       },
       required: const {
         'v',
@@ -636,6 +687,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
         !_silentNetworkMatches(group.network, silent.address)) {
       throw const _Rejected();
     }
+    final hashcover = _readHashcover(document['hashcover']);
     return BackupContent(
       labels: LabelsSnapshot(
         records: records,
@@ -645,6 +697,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       wallets: wallets,
       derivations: derivations,
       silentAccount: silent,
+      hashcover: hashcover,
     );
   }
 

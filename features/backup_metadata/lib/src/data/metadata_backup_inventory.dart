@@ -146,6 +146,7 @@ final class MetadataBackupInventory implements BackupInventoryPort {
             seedBackupVerified: await _backupVerified(reference, network),
             wallets: [for (final wallet in bitcoin) _account(wallet)],
             secretReference: reference.hex,
+            isDefault: primary.isDefault,
             ambiguous: bitcoin.any(
               (wallet) => pairCounts[pair(network.env, wallet)] != 1,
             ),
