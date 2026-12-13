@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 publish = false
-description = "Hashcover (P2MR and OP_CHECKSHRINCS) wallet library for Bull Bitcoin Mobile."
+description = "Flutter binding to the hashcover wallet library"
 
 [lib]
 # Use rust_lib_ to match rust_lib_bull_sdk and avoid Native Assets iOS framework collisions, and include lib so tests/ can link the crate.
@@ -13,11 +13,20 @@ crate-type = ["lib", "cdylib", "staticlib"]
 doctest = false
 
 [dependencies]
-bdk_shrincs = { git = "https://github.com/shrincsnet/bdk-dev", rev = "6c7e049a3416cc3ff1b635511419d62daefa0aec" }
-bitcoin = "0.32"
+bdk_wallet = { git = "https://github.com/SatoshiPortal/bdk-hashcover", rev = "367227a6efddfc347040615bb84dd18255c2368c", features = ["file_store", "keys-bip39"] }
+bdk_electrum = { version = "0.23.2", default-features = false, features = ["use-rustls-ring"] }
+flutter_rust_bridge = "=2.13.0"
 
 [dev-dependencies]
-serde_json = "1"
+bitcoincore-rpc = "0.19.0"
+tempfile = "3"
+
+# bdk_wallet replaces crates.io's miniscript with its P2MR fork, and a dependency's [patch] does not reach downstream crates.
+[patch.crates-io]
+miniscript = { git = "https://github.com/SatoshiPortal/bdk-hashcover", rev = "6db34cb14f8b40e9a9603f52b5036f554a472d39" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 
 [profile.release]
 strip = true
