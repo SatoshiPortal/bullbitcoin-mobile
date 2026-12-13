@@ -1156,5 +1156,19 @@
   "recoverbullSaveVaultFile": "Save as a file instead",
   "@recoverbullSaveVaultFile": {},
   "recoverbullFolderBackupNotOn": "Data backup is not on for this folder",
-  "@recoverbullFolderBackupNotOn": {}
+  "@recoverbullFolderBackupNotOn": {},
+  "recoverbullOtherLocation": "Other location",
+  "@recoverbullOtherLocation": {},
+  "recoverbullOpenVaultFile": "Open a vault file",
+  "@recoverbullOpenVaultFile": {},
+  "recoverbullFolderNoVault": "No vault found in this folder",
+  "@recoverbullFolderNoVault": {},
+  "recoverbullFolderVaultFound": "Vault found",
+  "@recoverbullFolderVaultFound": {},
+  "recoverbullChangeFolderVault": "Change",
+  "@recoverbullChangeFolderVault": {},
+  "recoverbullFolderRestoringData": "Restoring data from this folder…",
+  "@recoverbullFolderRestoringData": {},
+  "recoverbullChooseAnotherFolderCopy": "Choose another copy",
+  "@recoverbullChooseAnotherFolderCopy": {}
 }

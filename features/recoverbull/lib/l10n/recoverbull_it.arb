@@ -426,5 +426,12 @@
   "recoverbullFolderBackupDetail": "Il backup dei dati va nella stessa cartella. BULL conserva le 3 copie più recenti.",
   "recoverbullFolderBackupMove": "Attiva questa opzione per spostare il backup dei dati in questa cartella.",
   "recoverbullSaveVaultFile": "Salva invece come file",
-  "recoverbullFolderBackupNotOn": "Il backup dei dati non è attivo per questa cartella"
+  "recoverbullFolderBackupNotOn": "Il backup dei dati non è attivo per questa cartella",
+  "recoverbullOtherLocation": "Altra posizione",
+  "recoverbullOpenVaultFile": "Apri un file del caveau",
+  "recoverbullFolderNoVault": "Nessun caveau trovato in questa cartella",
+  "recoverbullFolderVaultFound": "Caveau trovato",
+  "recoverbullChangeFolderVault": "Cambia",
+  "recoverbullFolderRestoringData": "Ripristino dei dati da questa cartella…",
+  "recoverbullChooseAnotherFolderCopy": "Scegli un’altra copia"
 }

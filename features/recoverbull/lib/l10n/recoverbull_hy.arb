@@ -321,5 +321,12 @@
   "recoverbullFolderBackupDetail": "Տվյալների պահուստային պատճենը պահվում է նույն պանակում։ BULL-ը պահում է վերջին 3 պատճենը։",
   "recoverbullFolderBackupMove": "Միացրեք սա՝ տվյալների պահուստավորումն այս պանակ տեղափոխելու համար։",
   "recoverbullSaveVaultFile": "Փոխարենը պահել որպես ֆայլ",
-  "recoverbullFolderBackupNotOn": "Այս պանակի համար տվյալների պահուստավորումը միացված չէ"
+  "recoverbullFolderBackupNotOn": "Այս պանակի համար տվյալների պահուստավորումը միացված չէ",
+  "recoverbullOtherLocation": "Այլ տեղադրություն",
+  "recoverbullOpenVaultFile": "Բացել պահոցի ֆայլը",
+  "recoverbullFolderNoVault": "Այս պանակում պահոց չի գտնվել",
+  "recoverbullFolderVaultFound": "Պահոցը գտնվել է",
+  "recoverbullChangeFolderVault": "Փոխել",
+  "recoverbullFolderRestoringData": "Տվյալները վերականգնվում են այս պանակից…",
+  "recoverbullChooseAnotherFolderCopy": "Ընտրել մեկ այլ պատճեն"
 }

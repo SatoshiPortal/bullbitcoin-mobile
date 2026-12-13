@@ -12,6 +12,7 @@ import '../l10n/context_localizations.dart';
 import '../presentation/recoverbull_failure_l10n.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../widgets/recoverbull_widgets.dart';
+import '../widgets/folder_vault_summary.dart';
 import 'password_input_view.dart';
 
 /// The vault about to be decrypted, with access to the other Drive vaults.
@@ -32,19 +33,25 @@ class VaultSelectedView extends StatelessWidget {
       body: BlocBuilder<VaultFlowCubit, VaultFlowState>(
         builder: (context, state) {
           final vault = state.vault;
+          final folder = context.read<VaultFlowCubit>().hasReadFolder;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
-                BullText(
-                  context.loc.recoverbullVaultImportedSuccess,
-                  textAlign: .left,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
+                if (folder)
+                  const Flexible(
+                    child: SingleChildScrollView(child: FolderVaultSummary()),
+                  )
+                else
+                  BullText(
+                    context.loc.recoverbullVaultImportedSuccess,
+                    textAlign: .left,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
-                ),
                 const Gap(16),
-                if (vault != null)
+                if (vault != null && !folder)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(

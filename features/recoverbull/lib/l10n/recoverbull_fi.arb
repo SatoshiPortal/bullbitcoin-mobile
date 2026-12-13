@@ -426,5 +426,12 @@
   "recoverbullFolderBackupDetail": "Tietojen varmuuskopio tallennetaan samaan kansioon. BULL säilyttää 3 uusinta kopiota.",
   "recoverbullFolderBackupMove": "Ota tämä käyttöön, jos haluat siirtää tietojen varmuuskopioinnin tähän kansioon.",
   "recoverbullSaveVaultFile": "Tallenna sen sijaan tiedostona",
-  "recoverbullFolderBackupNotOn": "Tietojen varmuuskopiointi ei ole käytössä tässä kansiossa"
+  "recoverbullFolderBackupNotOn": "Tietojen varmuuskopiointi ei ole käytössä tässä kansiossa",
+  "recoverbullOtherLocation": "Muu sijainti",
+  "recoverbullOpenVaultFile": "Avaa holvitiedosto",
+  "recoverbullFolderNoVault": "Tästä kansiosta ei löytynyt holvia",
+  "recoverbullFolderVaultFound": "Holvi löytyi",
+  "recoverbullChangeFolderVault": "Vaihda",
+  "recoverbullFolderRestoringData": "Palautetaan tietoja tästä kansiosta…",
+  "recoverbullChooseAnotherFolderCopy": "Valitse toinen kopio"
 }

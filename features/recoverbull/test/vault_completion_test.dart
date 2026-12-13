@@ -30,6 +30,7 @@ import 'package:bull_recoverbull/src/domain/usecases/manage_vault_session_usecas
 import 'package:bull_recoverbull/src/domain/usecases/open_key_server_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/pick_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/read_drive_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/read_folder_vaults_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/save_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
@@ -108,6 +109,67 @@ void main() {
     );
   });
   tearDown(() => database.close());
+
+  test(
+    'folder vault order comes from the vault date, then the stable ID',
+    () async {
+      const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final docs = <String, Uint8List>{};
+      for (final (name, digit, day) in [
+        ('one', 'c', 10),
+        ('two', 'b', 11),
+        ('three', 'a', 11),
+      ]) {
+        final vault = EncryptedVault(
+          id: digit * 64,
+          salt: 'a' * 32,
+          ciphertext: List.filled(64, 0),
+          createdAt: DateTime.utc(2026, 12, day),
+        );
+        docs['${name}_encrypted_vault.json'] = utf8.encode(
+          EncryptedVaultMapper.fromEntity(vault).toFile(),
+        );
+      }
+      var truncated = false;
+      var reads = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        final args = call.arguments as Map<Object?, Object?>;
+        switch (call.method) {
+          case 'pickVaultFolder':
+            return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+          case 'listBounded':
+            return {
+              'objects': [
+                for (final (index, id) in docs.keys.indexed)
+                  {'id': id, 'name': id, 'modifiedMs': 1700000000000 - index},
+              ],
+              'truncated': truncated,
+            };
+          case 'read':
+            reads++;
+            return docs[args['id']];
+          case 'closeSelection':
+            return null;
+          default:
+            throw StateError('Unexpected folder operation');
+        }
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final folder = ok(
+        await FolderBackupStorage(_NoGrantWrites())
+            .selectVaultFolder(writable: false),
+      );
+      addTearDown(folder.close);
+      const usecase = ReadFolderVaultsUsecase();
+      final vaults = ok(await usecase.execute(folder));
+      expect(vaults.map((vault) => vault.id), ['a' * 64, 'b' * 64, 'c' * 64]);
+      truncated = true;
+      expect(await usecase.execute(folder), isA<Err>());
+      expect(reads, 3);
+    },
+  );
 
   test(
     'a failed folder readback keeps the sealed vault and file name for retry',

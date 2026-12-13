@@ -744,5 +744,12 @@
   "recoverbullFolderBackupDetail": "يُحفَظ النسخ الاحتياطي للبيانات في المجلد نفسه. يحتفظ BULL بأحدث 3 نسخ.",
   "recoverbullFolderBackupMove": "فعّل هذا الخيار لنقل النسخ الاحتياطي للبيانات إلى هذا المجلد.",
   "recoverbullSaveVaultFile": "الحفظ كملف بدلًا من ذلك",
-  "recoverbullFolderBackupNotOn": "النسخ الاحتياطي للبيانات غير مفعّل لهذا المجلد"
+  "recoverbullFolderBackupNotOn": "النسخ الاحتياطي للبيانات غير مفعّل لهذا المجلد",
+  "recoverbullOtherLocation": "موقع آخر",
+  "recoverbullOpenVaultFile": "افتح ملف خزنة",
+  "recoverbullFolderNoVault": "لم يُعثر على خزنة في هذا المجلد",
+  "recoverbullFolderVaultFound": "تم العثور على خزنة",
+  "recoverbullChangeFolderVault": "تغيير",
+  "recoverbullFolderRestoringData": "جارٍ استعادة البيانات من هذا المجلد…",
+  "recoverbullChooseAnotherFolderCopy": "اختر نسخة أخرى"
 }

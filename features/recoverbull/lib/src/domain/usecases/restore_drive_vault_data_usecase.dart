@@ -12,6 +12,7 @@ enum DriveVaultDataRestoreStatus {
   partial,
   failed,
   skipped,
+  chooseCopy,
 }
 
 typedef DriveVaultDataRestore = ({
@@ -33,24 +34,30 @@ final class RestoreDriveVaultDataUsecase {
   Future<DriveVaultDataRestore> execute(
     StorageAccount account,
     VaultContext recovered,
-  ) async => switch (await _restore(
-    readVaultAccount: account,
-    recoveredParent: recovered.fingerprint,
-    network: recovered.network,
-    provisioningSession: recovered.provisioningSession,
-  )) {
-    Ok(value: DriveBackupRestored(:final counts)) => (
-      status: DriveVaultDataRestoreStatus.restored,
-      counts: counts,
+  ) async => projectVaultDataRestore(
+    await _restore(
+      readVaultAccount: account,
+      recoveredParent: recovered.fingerprint,
+      network: recovered.network,
+      provisioningSession: recovered.provisioningSession,
     ),
-    Ok(value: DriveBackupNotFound()) => (
-      status: DriveVaultDataRestoreStatus.notFound,
-      counts: null,
-    ),
-    Ok(value: DriveBackupPartiallyRestored(:final counts)) => (
-      status: DriveVaultDataRestoreStatus.partial,
-      counts: counts,
-    ),
-    Err() => (status: DriveVaultDataRestoreStatus.failed, counts: null),
-  };
+  );
 }
+
+DriveVaultDataRestore projectVaultDataRestore(
+  Result<DriveBackupRestore, BackupMetadataFailure> result,
+) => switch (result) {
+  Ok(value: DriveBackupRestored(:final counts)) => (
+    status: DriveVaultDataRestoreStatus.restored,
+    counts: counts,
+  ),
+  Ok(value: DriveBackupNotFound()) => (
+    status: DriveVaultDataRestoreStatus.notFound,
+    counts: null,
+  ),
+  Ok(value: DriveBackupPartiallyRestored(:final counts)) => (
+    status: DriveVaultDataRestoreStatus.partial,
+    counts: counts,
+  ),
+  Err() => (status: DriveVaultDataRestoreStatus.failed, counts: null),
+};

@@ -744,5 +744,12 @@
   "recoverbullFolderBackupDetail": "Data backup usi folder mein rakha jata hai. BULL sabse nayi 3 copies rakhta hai.",
   "recoverbullFolderBackupMove": "Data backup is folder mein le jaane ke liye ise chalu karein.",
   "recoverbullSaveVaultFile": "Iske bajay file ke roop mein save karein",
-  "recoverbullFolderBackupNotOn": "Is folder ke liye data backup chalu nahin hai"
+  "recoverbullFolderBackupNotOn": "Is folder ke liye data backup chalu nahin hai",
+  "recoverbullOtherLocation": "Doosri jagah",
+  "recoverbullOpenVaultFile": "Vault file kholein",
+  "recoverbullFolderNoVault": "Is folder mein koi vault nahin mila",
+  "recoverbullFolderVaultFound": "Vault mila",
+  "recoverbullChangeFolderVault": "Badlein",
+  "recoverbullFolderRestoringData": "Is folder se data restore ho raha hai…",
+  "recoverbullChooseAnotherFolderCopy": "Doosri copy chunein"
 }
