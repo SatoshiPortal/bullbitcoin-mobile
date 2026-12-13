@@ -1,11 +1,7 @@
 import 'dart:async';
 
 import 'package:backup_metadata/backup_metadata.dart'
-    show
-        DriveBackupState,
-        FolderBackupOffer,
-        FolderBackupState,
-        FolderRestoreSource;
+    show DriveBackupState, FolderBackupState, FolderRestoreSource;
 import 'package:backup_storage/backup_storage.dart'
     show BackupDestination, FolderSelection, StorageAccount;
 import 'package:bull_tor/tor.dart'
@@ -453,7 +449,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     return result;
   }
 
-  Future<FolderBackupOffer?> inspectFolderBackup(
+  Future<FolderVaultDataOffer?> inspectFolderBackup(
     FolderSelection folder,
   ) async => _folderDataBackup?.inspect(folder);
 
@@ -462,7 +458,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     String? password,
     required bool passphraseWarningAccepted,
     required bool backUpData,
-    required FolderBackupOffer? offer,
+    required FolderVaultDataOffer? offer,
     required bool retry,
   }) async {
     final session = _session;
@@ -500,7 +496,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
       return;
     }
     if (offer == null ||
-        !offer.isFor(folder) ||
+        !identical(offer.folder, folder) ||
         data == null ||
         !folder.isCurrent) {
       emit(_copy(driveBackup: DriveVaultDataBackup.unknown));
