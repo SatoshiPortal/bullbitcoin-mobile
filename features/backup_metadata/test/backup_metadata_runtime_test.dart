@@ -13,6 +13,7 @@ import 'package:backup_metadata/src/data/backup_metadata_store.dart'
 import 'package:backup_metadata/src/domain/repositories/drive_backup_repository.dart';
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/back_up_to_folder_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
@@ -1584,6 +1585,61 @@ void main() {
       () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null),
     );
+
+    test('stale folder consent cannot persist a grant, fresh consent backs up every eligible group', () async {
+      final repo = folderRepository();
+      final backup = BackUpToFolderUsecase(
+        repo,
+        RunBackupUsecase(repo, secrets),
+      );
+      final selected = (await folder.selectVaultFolder(writable: true))
+          .fold((value) => value, (failure) => throw StateError('$failure'));
+      addTearDown(selected.close);
+      final offer = (await backup.inspect(selected))
+          .fold((value) => value, (failure) => throw StateError('$failure'));
+      const name = '2026-12-13_sample_encrypted_vault.json';
+      expect(
+        await selected.writeVault(name: name, bytes: Uint8List.fromList([1])),
+        isA<Ok>(),
+      );
+      await BackupMetadataStore(path: path, key: testJournalKey).locked(
+        (state) async => state.configure(
+          destination: BackupDestination.googleDrive,
+          account: 'another-account',
+          groups: {'group'},
+        ),
+        view: 'scope',
+      );
+      expect(
+        await backup.execute(offer, selected, afterRun: () async {}),
+        isA<Err>(),
+      );
+      expect(platform.calls, isNot(contains('persistSelection')));
+      inventory.extraParents = 1;
+      final fresh = (await backup.inspect(selected))
+          .fold((value) => value, (failure) => throw StateError('$failure'));
+      final result = await backup.execute(
+        fresh,
+        selected,
+        afterRun: () async {},
+      );
+      expect(
+        result.fold((value) => value, (failure) => failure),
+        isA<DriveBackupCopiesVerified>(),
+      );
+      expect(
+        platform.calls.where((call) => call == 'pickVaultFolder'),
+        hasLength(1),
+      );
+      expect(
+        platform
+            .files(platform.tree)
+            .keys
+            .where((name) => name.endsWith('.bullmeta')),
+        hasLength(2),
+      );
+      expect(platform.files(platform.tree)[name], [1]);
+    });
 
     test('only recorded trees are released, never enumerated', () async {
       final repository = folderRepository();
