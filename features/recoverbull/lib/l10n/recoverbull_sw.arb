@@ -316,5 +316,10 @@
   "recoverbullServerUrl": "URL ya seva",
   "recoverbullKeyServerUnreachableTitle": "Seva ya funguo haipatikani",
   "recoverbullKeyServerUnreachableBody": "Muunganisho kupitia Tor umeshindikana. Angalia muunganisho wako, badilisha seva, au ujaribu tena baadaye.",
-  "recoverbullSetUpVault": "Weka hifadhi"
+  "recoverbullSetUpVault": "Weka hifadhi",
+  "recoverbullFolderGuide": "Chagua au unda folda, kwa mfano Bull Backup.",
+  "recoverbullFolderBackupDetail": "Hifadhi rudufu ya data huwekwa kwenye folda hiyo hiyo. BULL huhifadhi nakala 3 za karibuni zaidi.",
+  "recoverbullFolderBackupMove": "Washa chaguo hili ili kuhamishia hifadhi rudufu ya data kwenye folda hii.",
+  "recoverbullSaveVaultFile": "Hifadhi kama faili badala yake",
+  "recoverbullFolderBackupNotOn": "Hifadhi rudufu ya data haijawashwa kwa folda hii"
 }

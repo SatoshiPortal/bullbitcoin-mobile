@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "نشانی URL سرور",
   "recoverbullKeyServerUnreachableTitle": "سرور کلید در دسترس نیست",
   "recoverbullKeyServerUnreachableBody": "اتصال از طریق Tor شکست خورد. اتصال خود را بررسی کنید، سرور را تغییر دهید یا بعداً دوباره تلاش کنید.",
-  "recoverbullSetUpVault": "راه‌اندازی خزانه"
+  "recoverbullSetUpVault": "راه‌اندازی خزانه",
+  "recoverbullFolderGuide": "پوشه‌ای انتخاب یا ایجاد کنید، مثلاً Bull Backup.",
+  "recoverbullFolderBackupDetail": "پشتیبان داده‌ها در همان پوشه ذخیره می‌شود. BULL سه نسخهٔ آخر را نگه می‌دارد.",
+  "recoverbullFolderBackupMove": "این گزینه را روشن کنید تا پشتیبان‌گیری داده‌ها به این پوشه منتقل شود.",
+  "recoverbullSaveVaultFile": "به‌جای آن به‌صورت فایل ذخیره کنید",
+  "recoverbullFolderBackupNotOn": "پشتیبان‌گیری داده‌ها برای این پوشه فعال نیست"
 }

@@ -421,5 +421,10 @@
   "recoverbullServerUrl": "Palvelimen URL",
   "recoverbullKeyServerUnreachableTitle": "Avainpalvelin ei ole tavoitettavissa",
   "recoverbullKeyServerUnreachableBody": "Yhteys Torin kautta epäonnistui. Tarkista yhteytesi, vaihda palvelinta tai yritä myöhemmin uudelleen.",
-  "recoverbullSetUpVault": "Ota holvi käyttöön"
+  "recoverbullSetUpVault": "Ota holvi käyttöön",
+  "recoverbullFolderGuide": "Valitse tai luo kansio, esimerkiksi Bull Backup.",
+  "recoverbullFolderBackupDetail": "Tietojen varmuuskopio tallennetaan samaan kansioon. BULL säilyttää 3 uusinta kopiota.",
+  "recoverbullFolderBackupMove": "Ota tämä käyttöön, jos haluat siirtää tietojen varmuuskopioinnin tähän kansioon.",
+  "recoverbullSaveVaultFile": "Tallenna sen sijaan tiedostona",
+  "recoverbullFolderBackupNotOn": "Tietojen varmuuskopiointi ei ole käytössä tässä kansiossa"
 }

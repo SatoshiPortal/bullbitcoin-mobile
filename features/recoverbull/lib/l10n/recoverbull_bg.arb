@@ -727,5 +727,10 @@
   "recoverbullServerUrl": "URL на сървъра",
   "recoverbullKeyServerUnreachableTitle": "Ключовият сървър е недостъпен",
   "recoverbullKeyServerUnreachableBody": "Връзката през Tor се провали. Проверете връзката си, сменете сървъра или опитайте по-късно.",
-  "recoverbullSetUpVault": "Настройте сейфа"
+  "recoverbullSetUpVault": "Настройте сейфа",
+  "recoverbullFolderGuide": "Избери или създай папка, например Bull Backup.",
+  "recoverbullFolderBackupDetail": "Архивът на данните е в същата папка. BULL пази последните 3 копия.",
+  "recoverbullFolderBackupMove": "Включи това, за да преместиш архивирането на данни в тази папка.",
+  "recoverbullSaveVaultFile": "Запази като файл вместо това",
+  "recoverbullFolderBackupNotOn": "Архивирането на данни за тази папка не е включено"
 }

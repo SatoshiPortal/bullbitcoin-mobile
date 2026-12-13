@@ -421,5 +421,10 @@
   "recoverbullServerUrl": "Server-URL",
   "recoverbullKeyServerUnreachableTitle": "Schlüsselserver nicht erreichbar",
   "recoverbullKeyServerUnreachableBody": "Verbindung über Tor fehlgeschlagen. Prüfe deine Verbindung, ändere den Server oder versuche es später erneut.",
-  "recoverbullSetUpVault": "Tresor einrichten"
+  "recoverbullSetUpVault": "Tresor einrichten",
+  "recoverbullFolderGuide": "Wähle oder erstelle einen Ordner, zum Beispiel Bull Backup.",
+  "recoverbullFolderBackupDetail": "Die Datensicherung liegt im selben Ordner. BULL behält die 3 neuesten Kopien.",
+  "recoverbullFolderBackupMove": "Schalte dies ein, um deine Datensicherung in diesen Ordner zu verschieben.",
+  "recoverbullSaveVaultFile": "Stattdessen als Datei speichern",
+  "recoverbullFolderBackupNotOn": "Die Datensicherung ist für diesen Ordner nicht eingeschaltet"
 }

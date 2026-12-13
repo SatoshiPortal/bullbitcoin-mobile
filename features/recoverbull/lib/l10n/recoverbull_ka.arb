@@ -316,5 +316,10 @@
   "recoverbullServerUrl": "სერვერის URL",
   "recoverbullKeyServerUnreachableTitle": "გასაღების სერვერი მიუწვდომელია",
   "recoverbullKeyServerUnreachableBody": "Tor-ის მეშვეობით კავშირი ვერ დამყარდა. შეამოწმეთ კავშირი, შეცვალეთ სერვერი ან სცადეთ ხელახლა მოგვიანებით.",
-  "recoverbullSetUpVault": "საცავის გამართვა"
+  "recoverbullSetUpVault": "საცავის გამართვა",
+  "recoverbullFolderGuide": "აირჩიე ან შექმენი საქაღალდე, მაგალითად Bull Backup.",
+  "recoverbullFolderBackupDetail": "მონაცემების სარეზერვო ასლი იმავე საქაღალდეში ინახება. BULL ინახავს ბოლო 3 ასლს.",
+  "recoverbullFolderBackupMove": "ჩართე ეს პარამეტრი მონაცემების სარეზერვო ასლის ამ საქაღალდეში გადასატანად.",
+  "recoverbullSaveVaultFile": "ამის ნაცვლად ფაილად შენახვა",
+  "recoverbullFolderBackupNotOn": "ამ საქაღალდისთვის მონაცემების სარეზერვო ასლის შექმნა ჩართული არ არის"
 }

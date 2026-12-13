@@ -421,5 +421,10 @@
   "recoverbullServerUrl": "URL-адреса сервера",
   "recoverbullKeyServerUnreachableTitle": "Сервер ключів недоступний",
   "recoverbullKeyServerUnreachableBody": "Не вдалося підключитися через Tor. Перевірте з’єднання, змініть сервер або спробуйте пізніше.",
-  "recoverbullSetUpVault": "Налаштувати сховище"
+  "recoverbullSetUpVault": "Налаштувати сховище",
+  "recoverbullFolderGuide": "Виберіть або створіть папку, наприклад Bull Backup.",
+  "recoverbullFolderBackupDetail": "Резервна копія даних зберігається в тій самій папці. BULL зберігає 3 найновіші копії.",
+  "recoverbullFolderBackupMove": "Увімкніть цю опцію, щоб перенести резервне копіювання даних у цю папку.",
+  "recoverbullSaveVaultFile": "Зберегти як файл",
+  "recoverbullFolderBackupNotOn": "Резервне копіювання даних для цієї папки не ввімкнено"
 }
