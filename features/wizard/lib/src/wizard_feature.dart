@@ -85,12 +85,15 @@ final class WizardFeature {
   }) async {
     final bool initialReportingConsent;
     final bool defaultConsentToOn;
+    final WizardChoices? pending;
     try {
       if (await IsWizardCompleteUsecase(repository: _repository).execute()) {
         return const Ok(WizardRun.skipped);
       }
+      pending = await _repository.readPending();
       initialReportingConsent = await Report.readStartupConsent();
-      defaultConsentToOn = await _shouldDefaultConsent(mayDefaultConsent);
+      defaultConsentToOn =
+          pending == null && await _shouldDefaultConsent(mayDefaultConsent);
     } on Exception {
       log.warning('Wizard could not read its startup preferences');
       return const Err(WizardStorageFailure());
@@ -105,6 +108,7 @@ final class WizardFeature {
         allowDeveloperNetwork: allowDeveloperNetwork,
         initialReportingConsent: initialReportingConsent,
         initialStatisticsConsent: initialStatisticsConsent,
+        pendingChoices: pending,
         defaultConsentToOn: defaultConsentToOn && !initialStatisticsConsent,
         onDone: (_) => completer.complete(),
       ),

@@ -27,21 +27,28 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
     bool initialReportingConsent = false,
     bool initialStatisticsConsent = false,
     bool defaultConsentToOn = false,
+    WizardChoices? pendingChoices,
     required this._savePending,
     required this._markComplete,
     required this._readBackgroundTasks,
     required this._notificationPermission,
   }) : super(
          WizardState(
-           choices: defaultConsentToOn
-               ? const WizardChoices().copyWith(
-                   reportingConsent: const ConsentValue(true),
-                   statisticsConsent: true,
-                 )
-               : WizardChoices(
-                   reportingConsent: initialReportingConsent,
-                   statisticsConsent: initialStatisticsConsent,
-                 ),
+           choices:
+               pendingChoices?.copyWithSilent(
+                 reportingConsent:
+                     pendingChoices.reportingConsent ?? initialReportingConsent,
+                 statisticsConsent: initialStatisticsConsent,
+               ) ??
+               (defaultConsentToOn
+                   ? const WizardChoices().copyWith(
+                       reportingConsent: const ConsentValue(true),
+                       statisticsConsent: true,
+                     )
+                   : WizardChoices(
+                       reportingConsent: initialReportingConsent,
+                       statisticsConsent: initialStatisticsConsent,
+                     )),
          ),
        ) {
     on<_WizardStarted>(_onStarted);

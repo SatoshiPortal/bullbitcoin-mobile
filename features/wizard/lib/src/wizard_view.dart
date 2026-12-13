@@ -1,5 +1,6 @@
 import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:preferences/preferences.dart';
+import 'package:wizard/src/domain/entity/wizard_choices.dart' show WizardField;
 import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
 import 'package:wizard/src/wizard_localizations_context.dart';
 import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
@@ -70,7 +71,10 @@ class _WizardViewState extends State<WizardView> {
       },
     );
     final c = context.read<WizardBloc>().state.choices;
-    if (c.themeMode != AppThemeMode.system) return;
+    if (c.themeMode != AppThemeMode.system ||
+        c.touched.contains(WizardField.themeMode)) {
+      return;
+    }
     final brightness =
         WidgetsBinding.instance.platformDispatcher.platformBrightness;
     final detectedTheme = brightness == Brightness.dark

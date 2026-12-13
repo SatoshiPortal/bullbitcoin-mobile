@@ -163,6 +163,8 @@ class WizardChoices {
   WizardChoices copyWithSilent({
     AppThemeMode? themeMode,
     bool? backgroundTasks,
+    bool? reportingConsent,
+    bool? statisticsConsent,
   }) {
     return WizardChoices(
       exchangeAccess: exchangeAccess,
@@ -174,8 +176,8 @@ class WizardChoices {
       language: language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency,
-      reportingConsent: reportingConsent,
-      statisticsConsent: statisticsConsent,
+      reportingConsent: reportingConsent ?? this.reportingConsent,
+      statisticsConsent: statisticsConsent ?? this.statisticsConsent,
       touched: touched,
     );
   }

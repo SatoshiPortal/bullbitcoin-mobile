@@ -48,6 +48,7 @@ class WizardApp extends StatelessWidget {
     this.initialReportingConsent = false,
     this.initialStatisticsConsent = false,
     this.defaultConsentToOn = false,
+    this.pendingChoices,
   });
 
   final ValueChanged<WizardChoices> onDone;
@@ -59,6 +60,7 @@ class WizardApp extends StatelessWidget {
   final bool initialReportingConsent;
   final bool initialStatisticsConsent;
   final bool defaultConsentToOn;
+  final WizardChoices? pendingChoices;
 
   WizardBloc _createBloc() {
     final datasource = WizardLocalDatasourceImpl();
@@ -67,6 +69,7 @@ class WizardApp extends StatelessWidget {
       initialReportingConsent: initialReportingConsent,
       initialStatisticsConsent: initialStatisticsConsent,
       defaultConsentToOn: defaultConsentToOn,
+      pendingChoices: pendingChoices,
       savePending: SavePendingWizardChoicesUsecase(repository: repository),
       markComplete: MarkWizardCompleteUsecase(repository: repository),
       readBackgroundTasks: ReadBackgroundTasksUsecase(
