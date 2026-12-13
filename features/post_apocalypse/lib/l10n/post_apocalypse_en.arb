@@ -4,6 +4,7 @@
   "activateTitle": "Post Quantum",
   "activatePrompt": "Creates the Post-Apocalypse wallet from your default wallet's recovery phrase. It pays with your usual ECC key until a quantum apocalypse is detected, then with post-quantum signatures.",
   "activateButton": "Activate",
+  "doneButton": "Done",
   "noDefaultError": "You need a default Bitcoin wallet first.",
   "failedError": "Could not create the wallet. Try again.",
   "walletTitle": "Post-Apocalypse",
@@ -17,5 +18,27 @@
   "receiveTitle": "Receive",
   "copyAddress": "Copy address",
   "copiedMessage": "Copied to clipboard",
-  "walletSettingsTitle": "Wallet settings"
+  "walletSettingsTitle": "Wallet settings",
+  "sendTitle": "Send",
+  "addressLabel": "Address",
+  "amountSatsLabel": "Amount (sats)",
+  "sendAllLabel": "Send all",
+  "feeRateLabel": "Fee rate (sat/vB)",
+  "reviewButton": "Review",
+  "reviewPaymentTitle": "Review payment",
+  "toLabel": "To",
+  "amountLabel": "Amount",
+  "networkFeeLabel": "Network fee",
+  "totalLabel": "Total",
+  "vbytesSize": "{vbytes} vB",
+  "@vbytesSize": {
+    "placeholders": {
+      "vbytes": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSentHeadline": "Payment sent",
+  "insufficientFundsError": "Not enough funds.",
+  "sendFailedError": "Could not send. Try again."
 }

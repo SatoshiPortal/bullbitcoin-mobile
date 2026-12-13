@@ -1,5 +1,6 @@
 import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:fees/fees.dart';
 import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
@@ -13,6 +14,7 @@ import 'post_apocalypse_backup_source.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_scaffold.dart';
 import 'receive_view.dart';
+import 'send_view.dart';
 import 'wallet_view.dart';
 
 /// Navigation helpers and settings label for `post_apocalypse`.
@@ -25,6 +27,8 @@ abstract final class PostApocalypseNavigation {
   static const receivePath = '/post-apocalypse/receive';
   static const settingsName = 'post_apocalypse_settings';
   static const settingsPath = '/post-apocalypse/settings';
+  static const sendName = 'post_apocalypse_send';
+  static const sendPath = '/post-apocalypse-send';
 
   static Future<void> open(BuildContext c) => c.pushNamed<void>(activateName);
   static Future<void> openWallet(BuildContext c) =>
@@ -33,6 +37,7 @@ abstract final class PostApocalypseNavigation {
       c.pushNamed<void>(receiveName);
   static Future<void> openSettings(BuildContext c) =>
       c.pushNamed<void>(settingsName);
+  static Future<void> openSend(BuildContext c) => c.pushNamed<void>(sendName);
   static String settingsTitle(String locale) =>
       postApocalypseLocalizationsForLanguage(locale).settingsTitle;
 }
@@ -43,7 +48,6 @@ List<GoRoute> postApocalypseRoutes({
   required Apocalypse apocalypse,
   required Future<void> Function() refreshActivated,
   required String homePath,
-  VoidCallback? onSend,
 }) {
   Widget localize(BuildContext context, Widget child) => Localizations.override(
     context: context,
@@ -75,7 +79,10 @@ List<GoRoute> postApocalypseRoutes({
       redirect: requireActive,
       builder: (context, _) => localize(
         context,
-        PostApocalypseWalletView(facade: facade, onSend: onSend),
+        PostApocalypseWalletView(
+          facade: facade,
+          onSend: () => PostApocalypseNavigation.openSend(context),
+        ),
       ),
     ),
     GoRoute(
@@ -100,6 +107,33 @@ List<GoRoute> postApocalypseRoutes({
   ];
 }
 
+/// Builds the send GoRouter route for `post_apocalypse`.
+GoRoute postApocalypseSendRoute({
+  required PostApocalypse facade,
+  required Apocalypse apocalypse,
+  required Secrets secrets,
+  required Future<String?> Function() electrumUrl,
+  required ActiveEnvironmentReader activeEnvironment,
+  required String homePath,
+  Fees? fees,
+}) => GoRoute(
+  name: PostApocalypseNavigation.sendName,
+  path: PostApocalypseNavigation.sendPath,
+  builder: (context, _) => Localizations.override(
+    context: context,
+    delegates: const [postApocalypseLocalizationsDelegate],
+    child: SendView(
+      facade: facade,
+      apocalypse: apocalypse,
+      secrets: secrets,
+      electrumUrl: electrumUrl,
+      activeEnvironment: activeEnvironment,
+      homePath: homePath,
+      fees: fees,
+    ),
+  ),
+);
+
 /// Mounted composition of the Post-Apocalypse feature for the app shell.
 final class PostApocalypseFeature {
   final PostApocalypseCapability _cap;
@@ -116,7 +150,7 @@ final class PostApocalypseFeature {
     required String homePath,
     required Future<String?> Function() electrumUrl,
     required Apocalypse apocalypse,
-    VoidCallback? onSend,
+    Fees? fees,
   }) {
     final wallets = HashcoverWalletRepository(secrets: secrets);
     final prefs = PostApocalypsePreferencesRepository();
@@ -131,15 +165,23 @@ final class PostApocalypseFeature {
     return PostApocalypseFeature._(
       cap,
       backup,
-      List.unmodifiable(
-        postApocalypseRoutes(
+      List.unmodifiable([
+        ...postApocalypseRoutes(
           facade: cap,
           apocalypse: apocalypse,
           refreshActivated: cap.refresh,
           homePath: homePath,
-          onSend: onSend,
         ),
-      ),
+        postApocalypseSendRoute(
+          facade: cap,
+          apocalypse: apocalypse,
+          secrets: secrets,
+          electrumUrl: electrumUrl,
+          activeEnvironment: activeEnvironment,
+          homePath: homePath,
+          fees: fees,
+        ),
+      ]),
     );
   }
 

@@ -17,6 +17,9 @@ abstract interface class PostApocalypse {
   /// Opens the wallet and syncs it with the app's regtest Electrum server.
   Future<Result<HashcoverWallet, PostApocalypseFailure>> syncedWallet();
   bool handedOut(String address);
+
+  /// Stored fingerprint for the active network when the feature applies, else null.
+  Future<Fingerprint?> activatedFingerprint();
 }
 
 /// Default [PostApocalypse] capability backed by `packages/secrets`.
@@ -142,6 +145,20 @@ final class PostApocalypseCapability implements PostApocalypse {
       _PostApocalypseDestination(this, network);
 
   void _recordHandedOut(String address) => _handedOut.add(address);
+
+  @override
+  Future<Fingerprint?> activatedFingerprint() async {
+    if (await _gate() != null) return null;
+    final net = switch (await _env.readActiveEnvironment()) {
+      Ok(:final value) => value.bitcoinNetwork,
+      Err() => null,
+    };
+    if (net == null) return null;
+    return switch (await _prefs.readFingerprint(net)) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+  }
 
   @internal
   void dispose() {

@@ -9,6 +9,7 @@ dependencies:
   apocalypse:
   backup_metadata:
   bull_ui:
+  fees:
   flutter:
     sdk: flutter
   flutter_localizations:

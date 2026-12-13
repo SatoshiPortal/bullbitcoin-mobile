@@ -262,4 +262,19 @@ void main() {
       );
     },
   );
+
+  test('activatedFingerprint returns stored fingerprint only when active and supported', () async {
+    expect(await facade.activatedFingerprint(), isNull);
+
+    final sec = (await secrets.import(
+      words: words,
+      language: Language.english,
+    ) as Ok<Secret, SecretFailure>).value;
+    inv.list = [reg(sec.id)];
+    expect(await facade.activate(), isA<Ok<void, PostApocalypseFailure>>());
+    expect(await facade.activatedFingerprint(), sec.id);
+
+    env.env = Environment.mainnet;
+    expect(await facade.activatedFingerprint(), isNull);
+  });
 }

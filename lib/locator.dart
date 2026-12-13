@@ -596,7 +596,7 @@ class AppLocator {
       homePath: WalletRoute.walletHome.path,
       electrumUrl: () => resolvePostApocalypseElectrumUrl(locator),
       apocalypse: locator<Apocalypse>(),
-      onSend: null,
+      fees: locator<Fees>(),
     );
     final activeEnvironment = locator<ActiveEnvironmentReader>();
     Future<void> claimOnActivate() async {

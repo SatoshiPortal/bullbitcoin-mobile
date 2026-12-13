@@ -67,6 +67,9 @@ class _Fake implements PostApocalypse {
 
   @override
   bool handedOut(String address) => false;
+  @override
+  Future<Fingerprint?> activatedFingerprint() async => null;
+
   void dispose() => activated.dispose();
 }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -11,7 +12,13 @@ import 'package:hashcover/hashcover.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:post_apocalypse/src/post_apocalypse_feature.dart';
+import 'package:post_apocalypse/src/post_apocalypse_l10n.dart';
+import 'package:post_apocalypse/src/send_view.dart';
+import 'package:post_apocalypse/src/wallet_view.dart';
+import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/secrets.dart';
+import 'package:secrets/testing.dart';
 
 class _FakeWallet extends Fake implements HashcoverWallet {
   HashcoverBalance currentBalance = HashcoverBalance(
@@ -64,6 +71,8 @@ class _FakePostApocalypse implements PostApocalypse {
 
   @override
   bool handedOut(String address) => false;
+  @override
+  Future<Fingerprint?> activatedFingerprint() async => null;
 
   void dispose() => activated.dispose();
 }
@@ -95,6 +104,8 @@ class _FakeApocalypse extends Fake implements Apocalypse {
   }
 }
 
+class _FakeEnv extends Fake implements ActiveEnvironmentReader {}
+
 Widget _wrapApp({GoRouter? router, Widget? home}) {
   final theme = ThemeData(
     extensions: testBullExtensions,
@@ -125,7 +136,7 @@ GoRouter _buildRouter(
   _FakePostApocalypse facade,
   _FakeApocalypse apocalypse, {
   WidgetBuilder? homeBuilder,
-  VoidCallback? onSend,
+  List<GoRoute> extraRoutes = const [],
 }) => GoRouter(
   initialLocation: '/home',
   routes: [
@@ -145,8 +156,8 @@ GoRouter _buildRouter(
       apocalypse: apocalypse,
       refreshActivated: () async {},
       homePath: '/home',
-      onSend: onSend,
     ),
+    ...extraRoutes,
   ],
 );
 
@@ -208,26 +219,26 @@ void main() {
   );
 
   testWidgets(
-    'wallet page shows balance, tx states, conditional Send, sync error, and opens Receive/Settings',
+    'wallet page shows balance, tx states, sync error, and opens Receive/Settings',
     (t) async {
       final wallet = _FakeWallet();
       final facade = _FakePostApocalypse(wallet)..activated.value = true;
       final apocalypse = _FakeApocalypse();
-      final routerWithoutSend = _buildRouter(facade, apocalypse);
+      final router = _buildRouter(facade, apocalypse);
       addTearDown(() {
         facade.dispose();
         apocalypse.dispose();
-        routerWithoutSend.dispose();
+        router.dispose();
       });
 
-      await t.pumpWidget(_wrapApp(router: routerWithoutSend));
+      await t.pumpWidget(_wrapApp(router: router));
       await t.tap(find.text('Wallet'));
       await t.pumpAndSettle();
 
       expect(find.text('Post-Apocalypse'), findsOneWidget);
       expect(find.text('1,500 sats'), findsOneWidget);
       expect(find.text('Receive'), findsOneWidget);
-      expect(find.text('Send'), findsNothing);
+      expect(find.text('Send'), findsOneWidget);
       expect(find.text('No transactions yet.'), findsOneWidget);
 
       wallet.txs = [
@@ -312,20 +323,92 @@ void main() {
       expect(find.text('Copied to clipboard'), findsOneWidget);
       await t.pump(const Duration(seconds: 4));
       await t.pumpAndSettle();
+    },
+  );
 
+  testWidgets(
+    'wallet view hides Send when onSend is null and calls it when set',
+    (t) async {
+      final wallet = _FakeWallet();
+      final facade = _FakePostApocalypse(wallet)..activated.value = true;
       var sentCalls = 0;
-      final routerWithSend = _buildRouter(
-        facade,
-        apocalypse,
-        onSend: () => sentCalls++,
+      final router = GoRouter(
+        initialLocation: '/null',
+        routes: [
+          GoRoute(
+            path: '/null',
+            builder: (context, _) => Localizations.override(
+              context: context,
+              delegates: const [postApocalypseLocalizationsDelegate],
+              child: PostApocalypseWalletView(facade: facade),
+            ),
+          ),
+          GoRoute(
+            path: '/set',
+            builder: (context, _) => Localizations.override(
+              context: context,
+              delegates: const [postApocalypseLocalizationsDelegate],
+              child: PostApocalypseWalletView(
+                facade: facade,
+                onSend: () => sentCalls++,
+              ),
+            ),
+          ),
+        ],
       );
-      addTearDown(routerWithSend.dispose);
-      await t.pumpWidget(_wrapApp(router: routerWithSend));
-      await t.tap(find.text('Wallet'));
+      addTearDown(() {
+        facade.dispose();
+        router.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.pumpAndSettle();
+      expect(find.text('Receive'), findsOneWidget);
+      expect(find.text('Send'), findsNothing);
+
+      router.go('/set');
       await t.pumpAndSettle();
       expect(find.text('Send'), findsOneWidget);
       await t.tap(find.text('Send'));
       expect(sentCalls, 1);
     },
   );
+
+  testWidgets('wallet page Send opens the Send screen', (t) async {
+    final wallet = _FakeWallet();
+    final facade = _FakePostApocalypse(wallet)..activated.value = true;
+    final apocalypse = _FakeApocalypse();
+    final router = _buildRouter(
+      facade,
+      apocalypse,
+      extraRoutes: [
+        postApocalypseSendRoute(
+          facade: facade,
+          apocalypse: apocalypse,
+          secrets: Secrets(
+            authority: unlockedSessionAuthority(),
+            scratchDirectory: () async => Directory.systemTemp.path,
+          ),
+          electrumUrl: () async => null,
+          activeEnvironment: _FakeEnv(),
+          homePath: '/home',
+        ),
+      ],
+    );
+    addTearDown(() {
+      facade.dispose();
+      apocalypse.dispose();
+      router.dispose();
+    });
+
+    await t.pumpWidget(_wrapApp(router: router));
+    await t.tap(find.text('Wallet'));
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Send'));
+    await t.pumpAndSettle();
+
+    expect(find.byType(SendView), findsOneWidget);
+    expect(find.text('Review'), findsOneWidget);
+  });
 }
