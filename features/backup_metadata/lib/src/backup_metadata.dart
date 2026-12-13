@@ -30,6 +30,8 @@ final class FolderBackupOffer {
 
   const FolderBackupOffer._(this._folder, this._plan, this._owner);
 
+  bool isFor(FolderSelection folder) => identical(_folder, folder);
+
   BackupDestination? get previousDestination => _plan.revision.destination;
 
   FolderBackupState get state => switch (previousDestination) {

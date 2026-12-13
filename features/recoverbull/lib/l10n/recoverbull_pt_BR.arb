@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "URL do servidor",
   "recoverbullKeyServerUnreachableTitle": "Servidor de chaves inacessível",
   "recoverbullKeyServerUnreachableBody": "A ligação através do Tor falhou. Verifique a sua ligação, mude de servidor ou tente novamente mais tarde.",
-  "recoverbullSetUpVault": "Configurar cofre"
+  "recoverbullSetUpVault": "Configurar cofre",
+  "recoverbullFolderGuide": "Escolha ou crie uma pasta, por exemplo Bull Backup.",
+  "recoverbullFolderBackupDetail": "O backup de dados fica na mesma pasta. A BULL mantém as 3 cópias mais recentes.",
+  "recoverbullFolderBackupMove": "Ative esta opção para mover o backup de dados para esta pasta.",
+  "recoverbullSaveVaultFile": "Salvar como arquivo",
+  "recoverbullFolderBackupNotOn": "O backup de dados não está ativado para esta pasta"
 }

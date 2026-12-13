@@ -316,5 +316,10 @@
   "recoverbullServerUrl": "URL máy chủ",
   "recoverbullKeyServerUnreachableTitle": "Không thể kết nối tới máy chủ khóa",
   "recoverbullKeyServerUnreachableBody": "Kết nối qua Tor thất bại. Kiểm tra kết nối, đổi máy chủ hoặc thử lại sau.",
-  "recoverbullSetUpVault": "Thiết lập kho lưu trữ"
+  "recoverbullSetUpVault": "Thiết lập kho lưu trữ",
+  "recoverbullFolderGuide": "Chọn hoặc tạo một thư mục, ví dụ Bull Backup.",
+  "recoverbullFolderBackupDetail": "Bản sao lưu dữ liệu nằm trong cùng thư mục. BULL giữ 3 bản sao mới nhất.",
+  "recoverbullFolderBackupMove": "Bật tùy chọn này để chuyển sao lưu dữ liệu sang thư mục này.",
+  "recoverbullSaveVaultFile": "Lưu dưới dạng tệp",
+  "recoverbullFolderBackupNotOn": "Sao lưu dữ liệu chưa được bật cho thư mục này"
 }

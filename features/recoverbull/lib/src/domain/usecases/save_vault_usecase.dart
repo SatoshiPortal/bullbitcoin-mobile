@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:backup_storage/backup_storage.dart';
 import 'package:file_system/file_system.dart';
 import 'package:primitives/primitives.dart';
 
@@ -20,7 +20,17 @@ final class SaveVaultUsecase {
     EncryptedVault vault,
     VaultProvider provider, {
     StorageAccount? preparedAccount,
+    FolderSelection? folder,
+    String? folderSuffix,
   }) async {
+    if (folder != null && folderSuffix != null) {
+      final content = EncryptedVaultMapper.fromEntity(vault).toFile();
+      final date = vault.createdAt.toIso8601String().substring(0, 10);
+      return (await folder.writeVault(
+        name: '${date}_${folderSuffix}_encrypted_vault.json',
+        bytes: utf8.encode(content),
+      )).map((_) => null).mapErr((_) => const VaultStorageFailure());
+    }
     if (provider != VaultProvider.googleDrive) {
       final content = EncryptedVaultMapper.fromEntity(vault).toFile();
       return switch (await _files.save(

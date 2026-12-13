@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "عنوان URL للخادم",
   "recoverbullKeyServerUnreachableTitle": "تعذّر الوصول إلى خادم المفاتيح",
   "recoverbullKeyServerUnreachableBody": "فشل الاتصال عبر Tor. تحقق من اتصالك، أو غيّر الخادم، أو حاول مرة أخرى لاحقًا.",
-  "recoverbullSetUpVault": "إعداد الخزنة"
+  "recoverbullSetUpVault": "إعداد الخزنة",
+  "recoverbullFolderGuide": "اختر مجلدًا أو أنشئه، مثل Bull Backup.",
+  "recoverbullFolderBackupDetail": "يُحفَظ النسخ الاحتياطي للبيانات في المجلد نفسه. يحتفظ BULL بأحدث 3 نسخ.",
+  "recoverbullFolderBackupMove": "فعّل هذا الخيار لنقل النسخ الاحتياطي للبيانات إلى هذا المجلد.",
+  "recoverbullSaveVaultFile": "الحفظ كملف بدلًا من ذلك",
+  "recoverbullFolderBackupNotOn": "النسخ الاحتياطي للبيانات غير مفعّل لهذا المجلد"
 }

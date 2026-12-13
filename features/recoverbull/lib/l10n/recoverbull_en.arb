@@ -1146,5 +1146,15 @@
   "recoverbullKeyServerUnreachableBody": "Connection failed over Tor. Check your connection, change server, or try again later.",
   "@recoverbullKeyServerUnreachableBody": {},
   "recoverbullSetUpVault": "Set up vault",
-  "@recoverbullSetUpVault": {}
+  "@recoverbullSetUpVault": {},
+  "recoverbullFolderGuide": "Pick or create a folder, for example Bull Backup.",
+  "@recoverbullFolderGuide": {},
+  "recoverbullFolderBackupDetail": "Data backup goes in the same folder. BULL keeps the 3 latest copies.",
+  "@recoverbullFolderBackupDetail": {},
+  "recoverbullFolderBackupMove": "Turn this on to move your data backup to this folder.",
+  "@recoverbullFolderBackupMove": {},
+  "recoverbullSaveVaultFile": "Save as a file instead",
+  "@recoverbullSaveVaultFile": {},
+  "recoverbullFolderBackupNotOn": "Data backup is not on for this folder",
+  "@recoverbullFolderBackupNotOn": {}
 }

@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "Server URL",
   "recoverbullKeyServerUnreachableTitle": "Key server tak nahi pahuncha ja saka",
   "recoverbullKeyServerUnreachableBody": "Tor ke zariye connection fail ho gaya. Apna connection check karein, server badlein, ya baad mein phir se try karein.",
-  "recoverbullSetUpVault": "Vault set up karein"
+  "recoverbullSetUpVault": "Vault set up karein",
+  "recoverbullFolderGuide": "Koi folder chunein ya banayein, jaise Bull Backup.",
+  "recoverbullFolderBackupDetail": "Data backup usi folder mein rakha jata hai. BULL sabse nayi 3 copies rakhta hai.",
+  "recoverbullFolderBackupMove": "Data backup is folder mein le jaane ke liye ise chalu karein.",
+  "recoverbullSaveVaultFile": "Iske bajay file ke roop mein save karein",
+  "recoverbullFolderBackupNotOn": "Is folder ke liye data backup chalu nahin hai"
 }

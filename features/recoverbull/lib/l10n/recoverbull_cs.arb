@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "URL serveru",
   "recoverbullKeyServerUnreachableTitle": "Klíčový server není dostupný",
   "recoverbullKeyServerUnreachableBody": "Připojení přes Tor selhalo. Zkontrolujte připojení, změňte server nebo to zkuste později.",
-  "recoverbullSetUpVault": "Nastavit trezor"
+  "recoverbullSetUpVault": "Nastavit trezor",
+  "recoverbullFolderGuide": "Vyber nebo vytvoř složku, například Bull Backup.",
+  "recoverbullFolderBackupDetail": "Záloha dat se ukládá do stejné složky. BULL uchovává 3 nejnovější kopie.",
+  "recoverbullFolderBackupMove": "Zapnutím přesuneš zálohování dat do této složky.",
+  "recoverbullSaveVaultFile": "Místo toho uložit jako soubor",
+  "recoverbullFolderBackupNotOn": "Zálohování dat není pro tuto složku zapnuté"
 }

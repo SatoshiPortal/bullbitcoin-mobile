@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "서버 URL",
   "recoverbullKeyServerUnreachableTitle": "키 서버에 연결할 수 없음",
   "recoverbullKeyServerUnreachableBody": "Tor를 통한 연결에 실패했습니다. 연결을 확인하거나 서버를 변경하거나 나중에 다시 시도하세요.",
-  "recoverbullSetUpVault": "Vault 설정"
+  "recoverbullSetUpVault": "Vault 설정",
+  "recoverbullFolderGuide": "Bull Backup과 같은 폴더를 선택하거나 만드세요.",
+  "recoverbullFolderBackupDetail": "데이터 백업은 같은 폴더에 저장됩니다. BULL은 최신 복사본 3개를 보관합니다.",
+  "recoverbullFolderBackupMove": "데이터 백업을 이 폴더로 옮기려면 이 옵션을 켜세요.",
+  "recoverbullSaveVaultFile": "대신 파일로 저장",
+  "recoverbullFolderBackupNotOn": "이 폴더에는 데이터 백업이 켜져 있지 않습니다"
 }
