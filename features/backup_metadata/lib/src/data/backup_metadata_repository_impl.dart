@@ -878,8 +878,13 @@ final class BackupMetadataRepositoryImpl
       final scope = DriveRestoreScope(live, () => session.isAccountCurrent);
       final result = await _serializeInspection(
         () => _locked(
-          (_, _) =>
-              _findDriveCopy(scope, session, recoveredParent.hex, network),
+          (_, _) async => (await _findVaultCopies(
+            scope,
+            session,
+            recoveredParent.hex,
+            network,
+            destination: destination,
+          )).firstOrNull,
           opened: live,
         ),
       );
@@ -895,12 +900,39 @@ final class BackupMetadataRepositoryImpl
     }
   }
 
-  Future<DriveRestoreMatch?> _findDriveCopy(
+  Future<Result<List<DriveRestoreMatch>, BackupMetadataFailure>>
+  findFolderRestoreCopies({
+    required FolderSelection folder,
+    required Fingerprint recoveredParent,
+    required BitcoinNetwork network,
+    required BackupSession provisioningSession,
+  }) async {
+    final opened = await _secrets.session(expected: provisioningSession);
+    if (opened case Err(:final failure)) return Err(failure);
+    final live = (opened as Ok<BackupSessionRef, BackupMetadataFailure>).value;
+    final scope = DriveRestoreScope(live, () => folder.isCurrent);
+    return _serializeInspection(
+      () => _locked(
+        (_, _) => _findVaultCopies(
+          scope,
+          folder,
+          recoveredParent.hex,
+          network,
+          destination: BackupDestination.folder,
+        ),
+        opened: live,
+      ),
+    );
+  }
+
+  Future<List<DriveRestoreMatch>> _findVaultCopies(
     DriveRestoreScope scope,
-    AccountBoundStorageSession session,
+    StorageReadSession session,
     String parent,
-    BitcoinNetwork network,
-  ) async {
+    BitcoinNetwork network, {
+    required BackupDestination destination,
+  }) async {
+    final collectAll = destination == BackupDestination.folder;
     const incomplete = _OperationFailure(
       BackupMetadataScanIncompleteFailure(),
       BackupActionReason.unexpected,
@@ -954,13 +986,18 @@ final class BackupMetadataRepositoryImpl
             if (right == null) return 1;
             return right.compareTo(left);
           });
-    DriveRestoreMatch? latest;
+    final matches = <DriveRestoreMatch>[];
     var reads = 0;
     var remaining = 16 * 1024 * 1024;
     for (final object in objects) {
       final storedAt = timestamp(object);
-      final best = latest?.backup.storedAt;
-      if (best != null && storedAt != null && best.isAfter(storedAt)) break;
+      final best = matches.firstOrNull?.backup.storedAt;
+      if (!collectAll &&
+          best != null &&
+          storedAt != null &&
+          best.isAfter(storedAt)) {
+        break;
+      }
       final limit = min(remaining, backupMetadataMaxBytes);
       if (reads++ >= 32 || limit == 0 || (object.size ?? 0) > limit) {
         throw incomplete;
@@ -992,27 +1029,50 @@ final class BackupMetadataRepositoryImpl
       final localized = localizeDriveContent(target, sanitizeContent(decoded));
       if (localized.content.wallets.isEmpty) throw incompatible;
       // Null dates and timestamp ties give no priority among matching copies.
-      if (latest != null) throw incomplete;
+      if (!collectAll && matches.isNotEmpty) throw incomplete;
       final writeScope = scope.withWallets(localized.content.wallets, {
         for (final record in localized.content.labels.records)
           if (record.chain == BackupLabelChain.liquid)
             if (record.walletId case final String id) id,
       });
-      latest = (
+      final digest = collectAll ? sha256.convert(read.value) : null;
+      matches.add((
         backup: DiscoveredBackup(
           group: target,
-          destination: BackupDestination.googleDrive,
+          destination: destination,
           storedAt: storedAt,
+          locationName: collectAll ? session.account.displayName : null,
           content: localized.content,
           scope: writeScope,
+          unmatchedAccounts: collectAll ? localized.unmatchedAccounts : 0,
+          verifySource: digest == null
+              ? null
+              : () async {
+                  if (!writeScope.isCurrent) {
+                    return const Err(BackupMetadataScopeChangedFailure());
+                  }
+                  final current = await session.read(
+                    object,
+                    maxBytes: backupMetadataMaxBytes,
+                  );
+                  if (!writeScope.isCurrent) {
+                    return const Err(BackupMetadataScopeChangedFailure());
+                  }
+                  return current.fold(
+                    (bytes) => sha256.convert(bytes) == digest
+                        ? const Ok(null)
+                        : const Err(BackupMetadataStalePlanFailure()),
+                    (_) => const Err(BackupMetadataAccessLostFailure()),
+                  );
+                },
         ),
         scope: writeScope,
         unmatchedAccounts: localized.unmatchedAccounts,
-        close: session.close,
-      );
+        close: collectAll ? () async {} : session.close,
+      ));
     }
     _admitDriveRestore(scope);
-    return latest;
+    return matches;
   }
 
   void _admitDriveRestore(DriveRestoreScope scope) {
