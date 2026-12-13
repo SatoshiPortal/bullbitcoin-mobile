@@ -19,6 +19,7 @@ import io.flutter.plugin.common.PluginRegistry
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -32,6 +33,8 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     private val main = Handler(Looper.getMainLooper())
     private var binding: ActivityPluginBinding? = null
     private var picker: Picker? = null
+    // Only accessed on io. Closing a selection never releases a persisted URI.
+    private val selections = mutableMapOf<String, Selection>()
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         io = Executors.newSingleThreadExecutor()
@@ -62,18 +65,23 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     override fun onDetachedFromActivity() {
         onDetachedFromActivityForConfigChanges()
         finishPicker()?.result?.error("unavailable", null, null)
+        io.execute { selections.clear() }
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "pick" -> respond(result) { pick(result) }
-            "inspect", "list", "listBounded", "create", "read", "delete", "release" ->
+            "pickVaultFolder" -> respond(result) {
+                pick(result, call.required<Boolean>("writable"))
+            }
+            "inspect", "list", "listBounded", "create", "read", "delete", "release",
+            "closeSelection", "persistSelection" ->
                 io.execute { respond(result) { result.success(operate(call)) } }
             else -> result.notImplemented()
         }
     }
 
-    private fun pick(result: MethodChannel.Result) {
+    private fun pick(result: MethodChannel.Result, writable: Boolean? = null) {
         val activity = binding?.activity ?: throw FolderError("unavailable")
         if (picker != null) throw FolderError("unavailable")
         val request = nextRequest.getAndUpdate { if (it == 49999) 42000 else it + 1 }
@@ -83,11 +91,12 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
                 activity.finishActivity(request)
             }
         }
-        picker = Picker(request, result, timeout)
+        val flags = if (writable == false) Intent.FLAG_GRANT_READ_URI_PERMISSION else accessFlags
+        picker = Picker(request, result, timeout, writable)
         try {
             activity.startActivityForResult(
                 Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
-                    accessFlags or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                    flags or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
                         Intent.FLAG_GRANT_PREFIX_URI_PERMISSION,
                 ),
                 request,
@@ -118,8 +127,16 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
             respond(current.result) {
                 val selection = data ?: throw FolderError("permissionRevoked")
                 val tree = selection.data ?: throw FolderError("permissionRevoked")
-                if ((selection.flags and accessFlags) != accessFlags) {
+                val required = if (current.writable == false) Intent.FLAG_GRANT_READ_URI_PERMISSION else accessFlags
+                if ((selection.flags and required) != required) {
                     throw FolderError("permissionRevoked")
+                }
+                if (current.writable != null) {
+                    val info = inspect(tree)
+                    val id = UUID.randomUUID().toString()
+                    selections[id] = Selection(tree, current.writable)
+                    current.result.success(info + mapOf("token" to tree.toString(), "lease" to id))
+                    return@respond
                 }
                 val existed = hasGrant(tree)
                 resolver.takePersistableUriPermission(tree, accessFlags)
@@ -135,12 +152,20 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     }
 
     private fun operate(call: MethodCall): Any? {
+        val lease = call.argument<String>("lease")
+        if (call.method == "closeSelection") {
+            if (lease != null) selections.remove(lease)
+            return null
+        }
         val tree = Uri.parse(call.required<String>("token"))
+        val selection = lease?.let { selections[it] ?: throw FolderError("permissionRevoked") }
+        if (selection != null && selection.tree != tree) throw FolderError("permissionRevoked")
         if (call.method == "release") {
+            if (selection != null) throw FolderError("permissionRevoked")
             release(tree)
             return null
         }
-        if (!hasGrant(tree)) throw FolderError("permissionRevoked")
+        if (selection == null && !hasGrant(tree)) throw FolderError("permissionRevoked")
         val rootId = DocumentsContract.getTreeDocumentId(tree)
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
         val name = verifyRoot(root)
@@ -151,20 +176,33 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
 
         return when (call.method) {
             "inspect" -> mapOf("id" to accountId, "name" to name)
-            "list" -> children(tree)
+            "persistSelection" -> {
+                if (selection?.writable != true) throw FolderError("permissionRevoked")
+                if (!hasGrant(tree)) resolver.takePersistableUriPermission(tree, accessFlags)
+                null
+            }
+            "list" -> {
+                val (entries, truncated) = childrenPage(tree, maxEntries)
+                if (truncated) throw FolderError("unavailable")
+                entries
+            }
             "listBounded" -> {
                 val limit = call.required<Int>("maxObjects")
                 if (limit <= 0) throw FolderError("unexpected")
-                val (entries, truncated) = childrenPage(tree, limit)
+                val (entries, truncated) = childrenPage(tree, limit.coerceAtMost(maxEntries))
                 mapOf("objects" to entries, "truncated" to truncated)
             }
-            "create" -> create(tree, root, call)
+            "create" -> {
+                if (selection?.writable == false) throw FolderError("permissionRevoked")
+                create(tree, root, call)
+            }
             "read" -> {
                 val maxBytes = call.required<Number>("maxBytes").toLong()
                 val target = child(tree, call.required("id"), maxBytes, call.argument<Int>("maxObjects"))
                 read(target, maxBytes)
             }
             "delete" -> {
+                if (selection != null) throw FolderError("permissionRevoked")
                 val target = child(tree, call.required("id"))
                 if (!DocumentsContract.deleteDocument(resolver, target)) {
                     throw FolderError("unavailable")
@@ -211,9 +249,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         }
     }
 
-    private fun children(tree: Uri): List<Map<String, Any?>> = childrenPage(tree, null).first
-
-    private fun childrenPage(tree: Uri, limit: Int?): Pair<List<Map<String, Any?>>, Boolean> {
+    private fun childrenPage(tree: Uri, limit: Int): Pair<List<Map<String, Any?>>, Boolean> {
         val parent = DocumentsContract.getTreeDocumentId(tree)
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent)
         return resolver.query(uri, columns, null, null, null)?.use { cursor ->
@@ -221,7 +257,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
             var truncated = false
             val entries = buildList<Map<String, Any?>> {
                 while (cursor.moveToNext()) {
-                    if (limit != null && examined >= limit) {
+                    if (examined >= limit) {
                         truncated = true
                         break
                     }
@@ -243,7 +279,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     }
 
     private fun child(tree: Uri, id: String, maxBytes: Long? = null, limit: Int? = null): Uri {
-        val (entries, truncated) = childrenPage(tree, limit)
+        val (entries, truncated) = childrenPage(tree, limit?.coerceIn(1, maxEntries) ?: maxEntries)
         val entry = entries.firstOrNull { it["id"] == id }
             ?: throw FolderError(if (truncated) "unavailable" else "notFound")
         val size = entry["size"] as? Long
@@ -257,7 +293,8 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
             throw FolderError("unexpected")
         }
         val bytes = call.required<ByteArray>("bytes")
-        val existing = children(tree)
+        val (existing, truncated) = childrenPage(tree, maxEntries - 1)
+        if (truncated) throw FolderError("unavailable")
         if (existing.any { it["name"] == name }) throw FolderError("unavailable")
 
         val target = DocumentsContract.createDocument(resolver, root, call.required("mimeType"), name)
@@ -323,10 +360,14 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         argument<T>(key) ?: throw FolderError("unexpected")
 
     private class FolderError(val code: String) : Exception()
-    private data class Picker(val request: Int, val result: MethodChannel.Result, val timeout: Runnable)
+    private data class Picker(
+        val request: Int, val result: MethodChannel.Result, val timeout: Runnable, val writable: Boolean?,
+    )
+    private data class Selection(val tree: Uri, val writable: Boolean)
 
     companion object {
         private val nextRequest = AtomicInteger(42000)
+        private const val maxEntries = 128
         private const val accessFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         private val columns = arrayOf(
             Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE,

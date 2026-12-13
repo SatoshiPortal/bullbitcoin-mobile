@@ -43,6 +43,85 @@ final class FolderBackupStorage implements BackupStorage {
 
   FolderBackupStorage(this._store);
 
+  /// Opens one Android SAF selection without persisting permission or
+  /// touching the journal. Closing it never releases configured grants.
+  Future<Result<FolderSelection, BackupStorageFailure>> selectVaultFolder({
+    required bool writable,
+  }) => _run(
+    _pickerDeadline,
+    (_) async {
+      final picked = await _invokeMap('pickVaultFolder', null, {
+        'writable': writable,
+      });
+      return FolderSelection._(
+        this,
+        _FolderGrant(
+          picked['token'] as String,
+          picked['id'] as String,
+          _newRevision(),
+          {},
+        ),
+        picked['name'] as String?,
+        picked['lease'] as String,
+        writable,
+      );
+    },
+    exclusive: false,
+    op: 'pickVaultFolder',
+  );
+
+  /// Records the already chosen tree as a pending grant under the same lock
+  /// used by the Data backup registry. The caller still has to commit or
+  /// discard this pick, then reconcile against its own durable selection.
+  Future<Result<StorageSession, BackupStorageFailure>> stageVaultFolder(
+    FolderSelection folder, {
+    required String scope,
+  }) => _run(_ioDeadline, (expired) async {
+    void admit() {
+      if (!identical(folder._storage, this) || !folder.hasVerifiedVaultWrite) {
+        throw _revoked;
+      }
+      if (expired()) throw TimeoutException('Folder promotion expired');
+    }
+
+    admit();
+    final state = await _readState();
+    final entry = state.entry(scope);
+    if (entry.pending != null || entry.promotion != null) {
+      throw const _FolderFailure(BackupStorageUnavailableFailure());
+    }
+    final grant = _FolderGrant(
+      folder._selection.token,
+      folder._selection.accountId,
+      _newRevision(),
+      entry.configured?.accountId == folder._selection.accountId
+          ? Map.of(entry.configured?.receipts ?? const {})
+          : {},
+    );
+    admit();
+    entry.pending = grant;
+    // Record the intent before taking a persisted URI so reconcile can clean
+    // up if the process stops between the two steps.
+    await _store.write(state.encode());
+    try {
+      admit();
+      await _channel.invokeMethod<void>('persistSelection', folder._arguments);
+      admit();
+    } on Exception {
+      entry.pending = null;
+      await _store.write(state.encode());
+      await _releaseIfUnreferenced(state, grant.token);
+      rethrow;
+    }
+    return _FolderSession(
+      this,
+      scope,
+      _Slot.pending,
+      grant,
+      folder.account.displayName,
+    );
+  }, op: 'stageVaultFolder');
+
   @override
   BackupDestination get destination => BackupDestination.folder;
 
@@ -442,6 +521,13 @@ abstract base class _FolderView implements StorageReadSession {
   final StorageAccount account;
   bool _disposed = false;
   final _boundedReadLimits = <String, int>{};
+  String? get _lease => null;
+
+  Map<String, Object?> get _arguments => {
+    'token': _selection.token,
+    'accountId': _selection.accountId,
+    'lease': ?_lease,
+  };
 
   _FolderView(
     this._storage,
@@ -462,10 +548,16 @@ abstract base class _FolderView implements StorageReadSession {
     required String mimeType,
     required int maxObjects,
     String? namePrefix,
+  }) => _listBounded(maxObjects, '.bullmeta', namePrefix: namePrefix);
+
+  Future<Result<StorageListing, BackupStorageFailure>> _listBounded(
+    int maxObjects,
+    String extension, {
+    String? namePrefix,
   }) => _run('list', (grant, expired, _) async {
     RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
     final page = await _invokeMap('listBounded', grant.token, {
-      'accountId': grant.accountId,
+      ..._arguments,
       'maxObjects': maxObjects,
     });
     final entries = page['objects'] as List<Object?>;
@@ -474,7 +566,7 @@ abstract base class _FolderView implements StorageReadSession {
     for (final entry in entries.cast<Map<Object?, Object?>>()) {
       if (expired()) throw TimeoutException('Folder listing expired');
       final name = entry['name'] as String;
-      if (name.endsWith('.bullmeta') &&
+      if (name.endsWith(extension) &&
           (namePrefix == null || name.startsWith(namePrefix))) {
         objects.add(_object(entry, Durability.pending));
       }
@@ -526,6 +618,7 @@ abstract base class _FolderView implements StorageReadSession {
         'id': id,
         'maxBytes': maxBytes,
         'maxObjects': ?maxObjects,
+        'lease': ?_lease,
       },
     );
     if (bytes == null) throw const FormatException();
@@ -556,6 +649,142 @@ abstract base class _FolderView implements StorageReadSession {
         },
         durability: durability,
       );
+}
+
+/// An opaque per-picker grant. It does not own the OS grant of any backup
+/// already configured in this folder, even if both refer to the same tree.
+final class FolderSelection extends _FolderView {
+  static const maxEntries = 128;
+  static const maxVaultBytes = 2 * 1024 * 1024;
+
+  @override
+  final String _lease;
+  final bool _writable;
+  bool _vaultWritten = false;
+
+  FolderSelection._(
+    super._storage,
+    super._selection,
+    super.name,
+    this._lease,
+    this._writable,
+  );
+
+  bool get isCurrent => !_disposed;
+  bool get hasVerifiedVaultWrite => isCurrent && _vaultWritten;
+
+  Future<Result<StorageListing, BackupStorageFailure>> listVaults() =>
+      _listBounded(maxEntries, '_encrypted_vault.json');
+
+  @override
+  Future<Result<List<StoredObject>, BackupStorageFailure>> list({
+    required String mimeType,
+    String? namePrefix,
+  }) async =>
+      (await listBounded(
+        mimeType: mimeType,
+        maxObjects: maxEntries,
+        namePrefix: namePrefix,
+      )).fold(
+        (page) => page.truncated
+            ? const Err(BackupStorageUnavailableFailure())
+            : Ok(page.objects),
+        Err.new,
+      );
+
+  @override
+  Future<Result<StorageListing, BackupStorageFailure>> listBounded({
+    required String mimeType,
+    required int maxObjects,
+    String? namePrefix,
+  }) => super.listBounded(
+    mimeType: mimeType,
+    maxObjects: min(maxEntries, maxObjects),
+    namePrefix: namePrefix,
+  );
+
+  Future<Result<void, BackupStorageFailure>> writeVault({
+    required String name,
+    required Uint8List bytes,
+  }) {
+    if (bytes.length > maxVaultBytes) {
+      return Future.value(const Err(BackupStorageTooLargeFailure()));
+    }
+    final expected = Uint8List.fromList(bytes);
+    return _run('writeVault', (grant, expired, _) async {
+      if (!_writable || !name.endsWith('_encrypted_vault.json')) {
+        throw _revoked;
+      }
+      // After an ambiguous write, only exact readback can settle this name.
+      // Never overwrite an existing file, even if its name matches.
+      final page = await _invokeMap('listBounded', grant.token, {
+        ..._arguments,
+        'maxObjects': maxEntries,
+      });
+      if (page['truncated'] != false) {
+        throw const _FolderFailure(BackupStorageUnavailableFailure());
+      }
+      final existing = (page['objects'] as List<Object?>)
+          .cast<Map<Object?, Object?>>()
+          .where((entry) => entry['name'] == name)
+          .toList();
+      if (expired() || !isCurrent) throw _revoked;
+      final entry = switch (existing) {
+        [] => await _invokeMap('create', grant.token, {
+          ..._arguments,
+          'name': name,
+          'mimeType': 'application/json',
+          'bytes': expected,
+        }),
+        [final entry] => entry,
+        _ => throw const _FolderFailure(BackupStorageUnavailableFailure()),
+      };
+      final actual = await _read(
+        grant,
+        entry['id'] as String,
+        expected.length,
+        maxObjects: maxEntries,
+      );
+      if (!listEquals(actual, expected)) {
+        throw const _FolderFailure(BackupStorageUnavailableFailure());
+      }
+      if (expired() || !isCurrent) throw _revoked;
+      _vaultWritten = true;
+    });
+  }
+
+  @override
+  Future<void> close() async {
+    if (_disposed) return;
+    dispose();
+    await _storage._run(
+      FolderBackupStorage._ioDeadline,
+      (_) async {
+        await FolderBackupStorage._channel.invokeMethod<void>(
+          'closeSelection',
+          _arguments,
+        );
+      },
+      exclusive: false,
+      op: 'closeSelection',
+    );
+  }
+
+  @override
+  Future<Result<T, BackupStorageFailure>> _run<T>(
+    String op,
+    Future<T> Function(_FolderGrant, bool Function(), _FolderState) operation,
+  ) => _storage._run(
+    FolderBackupStorage._ioDeadline,
+    (expired) async {
+      if (!isCurrent) throw _revoked;
+      final value = await operation(_selection, expired, _FolderState());
+      if (!isCurrent) throw _revoked;
+      return value;
+    },
+    exclusive: false,
+    op: op,
+  );
 }
 
 final class _FolderSession extends _FolderView implements StorageSession {
