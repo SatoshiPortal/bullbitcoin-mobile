@@ -81,6 +81,7 @@ workspace:
   - features/physical_backup_verification
   - packages/rust_bindings
   - packages/onion
+  - packages/hashcover
   - packages/boltz_stream
   - packages/bitbox_transport
   - packages/satoshifier

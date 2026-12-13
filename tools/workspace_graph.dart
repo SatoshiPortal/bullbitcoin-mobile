@@ -211,6 +211,7 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 
 void _cargo(StringBuffer out, List<_GitPin> pins) {
   const roots = [
+    'packages/hashcover/rust/Cargo.toml',
     'packages/onion/rust/Cargo.toml',
     'packages/rust_bindings/rust/Cargo.toml',
   ];

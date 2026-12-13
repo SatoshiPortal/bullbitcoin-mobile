@@ -3,7 +3,7 @@
 use std::fmt;
 use std::fs;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 
 use bdk_electrum::{electrum_client, BdkElectrumClient};
 use bdk_wallet::bip39::{Language, Mnemonic};
@@ -11,7 +11,9 @@ use bdk_wallet::bitcoin::bip32::{DerivationPath, Xpriv, Xpub};
 use bdk_wallet::bitcoin::key::rand::{rngs::OsRng, RngCore as _};
 use bdk_wallet::bitcoin::secp256k1::Secp256k1;
 use bdk_wallet::bitcoin::taproot::TAPROOT_ANNEX_PREFIX;
-use bdk_wallet::bitcoin::{Address, Amount, FeeRate, Network, Psbt, Script};
+use bdk_wallet::bitcoin::{
+    Address, Amount, FeeRate, Network, Psbt, Script, ScriptBuf, Transaction,
+};
 use bdk_wallet::chain::ChainPosition;
 use bdk_wallet::error::CreateTxError;
 use bdk_wallet::file_store::Store;
@@ -84,16 +86,8 @@ impl From<Option<KeyState>> for CounterState {
     fn from(value: Option<KeyState>) -> Self {
         match value {
             None => Self::Unknown,
-            Some(state) => state.into(),
-        }
-    }
-}
-
-impl From<KeyState> for CounterState {
-    fn from(value: KeyState) -> Self {
-        match value {
-            KeyState::Next(n) => Self::Next(n),
-            KeyState::Exhausted => Self::Exhausted,
+            Some(KeyState::Next(n)) => Self::Next(n),
+            Some(KeyState::Exhausted) => Self::Exhausted,
         }
     }
 }
@@ -181,9 +175,27 @@ struct DerivedKeys {
     change_desc: String,
 }
 
+fn err_storage(e: impl fmt::Display) -> HashcoverError {
+    HashcoverError::Storage(e.to_string())
+}
+fn err_electrum(e: impl fmt::Display) -> HashcoverError {
+    HashcoverError::Electrum(e.to_string())
+}
+fn err_state(e: impl fmt::Display) -> HashcoverError {
+    HashcoverError::StateStore(e.to_string())
+}
+fn err_sign(e: impl fmt::Display) -> HashcoverError {
+    HashcoverError::Signing(e.to_string())
+}
+fn err_tx(e: impl fmt::Display) -> HashcoverError {
+    HashcoverError::BuildTx(e.to_string())
+}
+fn err_internal(e: impl fmt::Display) -> HashcoverError {
+    HashcoverError::Internal(e.to_string())
+}
+
 fn shrincs_structure() -> Result<Structure, HashcoverError> {
-    Structure::balanced(SHRINCS_TREE_DEPTH)
-        .map_err(|e| HashcoverError::Internal(format!("invalid SHRINCS structure: {e}")))
+    Structure::balanced(SHRINCS_TREE_DEPTH).map_err(err_internal)
 }
 
 fn derive_keys(mnemonic: &str, passphrase: Option<&str>) -> Result<DerivedKeys, HashcoverError> {
@@ -194,10 +206,7 @@ fn derive_keys(mnemonic: &str, passphrase: Option<&str>) -> Result<DerivedKeys, 
     let master = Xpriv::new_master(Network::Testnet, &seed).map_err(|e| {
         HashcoverError::InvalidMnemonic(format!("master key derivation failed: {e}"))
     })?;
-
-    let acct_path: DerivationPath = ECC_ACCOUNT_PATH
-        .parse()
-        .map_err(|e| HashcoverError::Internal(format!("invalid account path: {e}")))?;
+    let acct_path: DerivationPath = ECC_ACCOUNT_PATH.parse().map_err(err_internal)?;
     let acct_xprv = master
         .derive_priv(&secp, &acct_path)
         .map_err(|e| HashcoverError::InvalidMnemonic(format!("account derivation failed: {e}")))?;
@@ -207,17 +216,13 @@ fn derive_keys(mnemonic: &str, passphrase: Option<&str>) -> Result<DerivedKeys, 
         master.fingerprint(&secp),
         ECC_ACCOUNT_ORIGIN
     );
-
-    let shrincs_path: DerivationPath = SHRINCS_SEED_PATH
-        .parse()
-        .map_err(|e| HashcoverError::Internal(format!("invalid SHRINCS path: {e}")))?;
+    let shrincs_path: DerivationPath = SHRINCS_SEED_PATH.parse().map_err(err_internal)?;
     let shrincs_seed = shrincs::seed_from_xprv(&secp, &master, &shrincs_path)
         .map_err(|e| HashcoverError::InvalidMnemonic(format!("SHRINCS derivation failed: {e}")))?;
     let structure = shrincs_structure()?;
-    let (shrincs_sk, shrincs_pk) = shrincs::scheme::keygen(&shrincs_seed, structure)
-        .map_err(|e| HashcoverError::Signing(format!("SHRINCS keygen failed: {e}")))?;
+    let (shrincs_sk, shrincs_pk) =
+        shrincs::scheme::keygen(&shrincs_seed, structure).map_err(err_sign)?;
     let (receive_desc, change_desc) = p2mr::wallet_descriptors(&account, &shrincs_pk);
-
     Ok(DerivedKeys {
         master,
         shrincs_sk,
@@ -228,72 +233,52 @@ fn derive_keys(mnemonic: &str, passphrase: Option<&str>) -> Result<DerivedKeys, 
 }
 
 fn ensure_activated(network: HashcoverNetwork, wallet: &Wallet) -> Result<(), HashcoverError> {
-    if network == HashcoverNetwork::Shrincsnet {
-        let height = wallet.latest_checkpoint().height();
-        if height < SHRINCSNET_ACTIVATION_HEIGHT {
-            return Err(HashcoverError::NotActivated(format!(
-                "SHRINCSnet is not active until height {SHRINCSNET_ACTIVATION_HEIGHT} (current synced tip: {height})"
-            )));
-        }
+    if network == HashcoverNetwork::Shrincsnet
+        && wallet.latest_checkpoint().height() < SHRINCSNET_ACTIVATION_HEIGHT
+    {
+        return Err(HashcoverError::NotActivated(format!(
+            "SHRINCSnet activates at height {SHRINCSNET_ACTIVATION_HEIGHT}"
+        )));
     }
     Ok(())
 }
 
-fn persist_wallet(inner: &mut WalletInner) -> Result<(), HashcoverError> {
-    inner
-        .wallet
-        .persist(&mut inner.db)
-        .map(|_| ())
-        .map_err(|e| HashcoverError::Storage(format!("failed to persist wallet: {e}")))
-}
-
 fn count_shrincs_inputs(psbt: &Psbt, target: &shrincs::PublicKey) -> u32 {
     let target_key = MrKey::Shrincs(p2mr::ShrincsPk::from_bytes(target.to_bytes()));
-    let mut count = 0u32;
-    for (idx, txin) in psbt.unsigned_tx.input.iter().enumerate() {
-        let Some(input) = psbt.inputs.get(idx) else {
-            continue;
-        };
-        let prevout = input.witness_utxo.as_ref().or_else(|| {
-            input
-                .non_witness_utxo
-                .as_ref()
-                .filter(|tx| tx.compute_txid() == txin.previous_output.txid)
-                .and_then(|tx| tx.output.get(txin.previous_output.vout as usize))
-        });
-        let Some(prevout) = prevout else {
-            continue;
-        };
-        let has_shrincs = input.proprietary.iter().any(|(key, script_bytes)| {
-            if key.prefix != PSBT_P2MR_PREFIX || key.subtype != PSBT_P2MR_LEAF_SCRIPT_SUBTYPE {
+    psbt.unsigned_tx
+        .input
+        .iter()
+        .enumerate()
+        .filter(|(idx, txin)| {
+            let Some(input) = psbt.inputs.get(*idx) else {
                 return false;
-            }
-            let script = Script::from_bytes(script_bytes);
-            if p2mr::verify_p2mr_commitment(&prevout.script_pubkey, script, &key.key).is_none() {
+            };
+            let prevout = input.witness_utxo.as_ref().or_else(|| {
+                input
+                    .non_witness_utxo
+                    .as_ref()
+                    .filter(|tx| tx.compute_txid() == txin.previous_output.txid)
+                    .and_then(|tx| tx.output.get(txin.previous_output.vout as usize))
+            });
+            let Some(prevout) = prevout else {
                 return false;
-            }
-            MrLeaf::parse_script(script)
-                .is_some_and(|leaf| leaf.keys().contains(&target_key))
-        });
-        if has_shrincs {
-            count = count.saturating_add(1);
-        }
-    }
-    count
-}
-
-fn map_create_tx_err(err: CreateTxError) -> HashcoverError {
-    match err {
-        CreateTxError::CoinSelection(e) => {
-            HashcoverError::InsufficientFunds(format!("insufficient funds: {e}"))
-        }
-        other => HashcoverError::BuildTx(format!("failed to build transaction: {other}")),
-    }
+            };
+            input.proprietary.iter().any(|(key, script_bytes)| {
+                if key.prefix != PSBT_P2MR_PREFIX || key.subtype != PSBT_P2MR_LEAF_SCRIPT_SUBTYPE {
+                    return false;
+                }
+                let script = Script::from_bytes(script_bytes);
+                p2mr::verify_p2mr_commitment(&prevout.script_pubkey, script, &key.key).is_some()
+                    && MrLeaf::parse_script(script)
+                        .is_some_and(|leaf| leaf.keys().contains(&target_key))
+            })
+        })
+        .count() as u32
 }
 
 fn build_psbt(
     wallet: &mut Wallet,
-    dest_script: &bdk_wallet::bitcoin::ScriptBuf,
+    dest_script: &ScriptBuf,
     amount_sat: Option<u64>,
     fee_rate: FeeRate,
     path: SpendPath,
@@ -315,7 +300,10 @@ fn build_psbt(
     if let Some(size) = shrincs_sig_size {
         builder.shrincs_signature_size(size);
     }
-    builder.finish().map_err(map_create_tx_err)
+    builder.finish().map_err(|e| match e {
+        CreateTxError::CoinSelection(cs) => HashcoverError::InsufficientFunds(cs.to_string()),
+        other => err_tx(other),
+    })
 }
 
 fn extract_witness_shrincs_sig(psbt: &Psbt, input_index: usize) -> Result<&[u8], HashcoverError> {
@@ -323,34 +311,28 @@ fn extract_witness_shrincs_sig(psbt: &Psbt, input_index: usize) -> Result<&[u8],
         .inputs
         .get(input_index)
         .and_then(|i| i.final_script_witness.as_ref())
-        .ok_or_else(|| HashcoverError::Signing("missing finalized witness".to_owned()))?;
+        .ok_or_else(|| err_sign("missing finalized witness"))?;
     let items: Vec<&[u8]> = witness.iter().collect();
     if items.len() < 2
         || (items.len() >= 3 && items[items.len() - 1].first() == Some(&TAPROOT_ANNEX_PREFIX))
     {
-        return Err(HashcoverError::Signing(
-            "unexpected witness layout for SHRINCS input".to_owned(),
-        ));
+        return Err(err_sign("unexpected witness layout for SHRINCS input"));
     }
     let stack = &items[..items.len() - 2];
     if stack.len() != 1 {
-        return Err(HashcoverError::Signing(
-            "unexpected witness stack depth for SHRINCS input".to_owned(),
-        ));
+        return Err(err_sign("unexpected witness stack depth for SHRINCS input"));
     }
     let elem = stack[0];
     let indicator = *elem
         .first()
-        .ok_or_else(|| HashcoverError::Signing("empty SHRINCS signature".to_owned()))?;
+        .ok_or_else(|| err_sign("empty SHRINCS signature"))?;
     let expected_len = shrincs::scheme::signature_len_from_indicator(indicator);
     if elem.len() == expected_len {
         Ok(elem)
     } else if elem.len() == expected_len + 1 {
         Ok(&elem[..expected_len])
     } else {
-        Err(HashcoverError::Signing(
-            "invalid SHRINCS signature length".to_owned(),
-        ))
+        Err(err_sign("invalid SHRINCS signature length"))
     }
 }
 
@@ -372,37 +354,27 @@ impl HashcoverWallet {
             change_desc,
             ..
         } = derive_keys(&mnemonic, passphrase.as_deref())?;
-
         let net_dir = network.dir_name();
         let btc_net = network.btc_network();
         let wallet_dir = Path::new(&data_dir).join(net_dir);
-        fs::create_dir_all(&wallet_dir).map_err(|e| {
-            HashcoverError::Storage(format!("failed to create wallet directory: {e}"))
-        })?;
-        let db_path = wallet_dir.join("wallet.dat");
-        let (mut db, _) = Store::load_or_create(DB_MAGIC, &db_path)
-            .map_err(|e| HashcoverError::Storage(format!("failed to open wallet store: {e}")))?;
-
+        fs::create_dir_all(&wallet_dir).map_err(err_storage)?;
+        let (mut db, _) =
+            Store::load_or_create(DB_MAGIC, wallet_dir.join("wallet.dat")).map_err(err_storage)?;
         let loaded = Wallet::load()
             .descriptor(KeychainKind::External, Some(receive_desc.clone()))
             .descriptor(KeychainKind::Internal, Some(change_desc.clone()))
             .check_network(btc_net)
             .load_wallet(&mut db)
-            .map_err(|e| HashcoverError::Storage(format!("failed to load wallet: {e}")))?;
-
+            .map_err(err_storage)?;
         let wallet = match loaded {
             Some(wallet) => wallet,
             None => Wallet::create(receive_desc, change_desc)
                 .network(btc_net)
                 .create_wallet(&mut db)
-                .map_err(|e| HashcoverError::Storage(format!("failed to create wallet: {e}")))?,
+                .map_err(err_storage)?,
         };
-
-        let state_path = Path::new(&state_dir).join(net_dir);
-        let state_store = FileStateStore::open(&state_path).map_err(|e| {
-            HashcoverError::StateStore(format!("failed to open SHRINCS state store: {e}"))
-        })?;
-
+        let state_store =
+            FileStateStore::open(Path::new(&state_dir).join(net_dir)).map_err(err_state)?;
         Ok(Self {
             network,
             shrincs_pk,
@@ -415,39 +387,38 @@ impl HashcoverWallet {
         })
     }
 
-    fn lock_inner(&self) -> Result<std::sync::MutexGuard<'_, WalletInner>, HashcoverError> {
+    fn lock_inner(&self) -> Result<MutexGuard<'_, WalletInner>, HashcoverError> {
         self.inner
             .lock()
-            .map_err(|_| HashcoverError::Internal("wallet lock poisoned".to_owned()))
+            .map_err(|_| err_internal("wallet lock poisoned"))
     }
 
     /// Synchronizes the wallet against an Electrum server (`ssl://` or `tcp://`).
     pub fn sync(&self, electrum_url: String) -> Result<(), HashcoverError> {
         let mut guard = self.lock_inner()?;
-        let raw_client = electrum_client::Client::new(&electrum_url)
-            .map_err(|e| HashcoverError::Electrum(format!("electrum connect failed: {e}")))?;
-        let client = BdkElectrumClient::new(raw_client);
+        let client = BdkElectrumClient::new(
+            electrum_client::Client::new(&electrum_url).map_err(err_electrum)?,
+        );
         client.populate_tx_cache(guard.wallet.tx_graph().full_txs().map(|tx_node| tx_node.tx));
-
         if guard.wallet.latest_checkpoint().height() == 0 {
-            let request = guard.wallet.start_full_scan();
+            let req = guard.wallet.start_full_scan();
             let update = client
-                .full_scan(request, FULL_SCAN_STOP_GAP, ELECTRUM_BATCH_SIZE, false)
-                .map_err(|e| HashcoverError::Electrum(format!("electrum full scan failed: {e}")))?;
-            guard.wallet.apply_update(update).map_err(|e| {
-                HashcoverError::Storage(format!("failed to apply scan update: {e}"))
-            })?;
+                .full_scan(req, FULL_SCAN_STOP_GAP, ELECTRUM_BATCH_SIZE, false)
+                .map_err(err_electrum)?;
+            guard.wallet.apply_update(update).map_err(err_storage)?;
         } else {
-            let request = guard.wallet.start_sync_with_revealed_spks();
+            let req = guard.wallet.start_sync_with_revealed_spks();
             let update = client
-                .sync(request, ELECTRUM_BATCH_SIZE, false)
-                .map_err(|e| HashcoverError::Electrum(format!("electrum sync failed: {e}")))?;
-            guard.wallet.apply_update(update).map_err(|e| {
-                HashcoverError::Storage(format!("failed to apply sync update: {e}"))
-            })?;
+                .sync(req, ELECTRUM_BATCH_SIZE, false)
+                .map_err(err_electrum)?;
+            guard.wallet.apply_update(update).map_err(err_storage)?;
         }
-
-        persist_wallet(&mut guard)
+        let inner = &mut *guard;
+        inner
+            .wallet
+            .persist(&mut inner.db)
+            .map(|_| ())
+            .map_err(err_storage)
     }
 
     /// Reveals and persists a fresh receive address that has never been returned before.
@@ -455,7 +426,8 @@ impl HashcoverWallet {
         let mut guard = self.lock_inner()?;
         ensure_activated(self.network, &guard.wallet)?;
         let info = guard.wallet.reveal_next_address(KeychainKind::External);
-        persist_wallet(&mut guard)?;
+        let inner = &mut *guard;
+        inner.wallet.persist(&mut inner.db).map_err(err_storage)?;
         Ok(info.address.to_string())
     }
 
@@ -478,7 +450,6 @@ impl HashcoverWallet {
                 .cmp(&a.chain_position)
                 .then_with(|| a.tx_node.txid.cmp(&b.tx_node.txid))
         });
-
         wtxs.into_iter()
             .map(|wtx| {
                 let (sent, received) = guard.wallet.sent_and_received(&wtx.tx_node.tx);
@@ -486,7 +457,7 @@ impl HashcoverWallet {
                     .wallet
                     .calculate_fee(&wtx.tx_node.tx)
                     .ok()
-                    .map(|fee| fee.to_sat());
+                    .map(|f| f.to_sat());
                 let (confirmation_height, confirmation_time) = match wtx.chain_position {
                     ChainPosition::Confirmed { anchor, .. } => {
                         (Some(anchor.block_id.height), Some(anchor.confirmation_time))
@@ -515,26 +486,18 @@ impl HashcoverWallet {
     ) -> Result<PreparedSend, HashcoverError> {
         let mut guard = self.lock_inner()?;
         ensure_activated(self.network, &guard.wallet)?;
-
-        let parsed: Address<bdk_wallet::bitcoin::address::NetworkUnchecked> = address
-            .parse()
-            .map_err(|e| HashcoverError::InvalidAddress(format!("invalid address: {e}")))?;
-        let checked = parsed
+        let checked = address
+            .parse::<Address<bdk_wallet::bitcoin::address::NetworkUnchecked>>()
+            .map_err(|e| HashcoverError::InvalidAddress(e.to_string()))?
             .require_network(self.network.btc_network())
-            .map_err(|e| {
-                HashcoverError::InvalidAddress(format!("address network mismatch: {e}"))
-            })?;
+            .map_err(|e| HashcoverError::InvalidAddress(e.to_string()))?;
         if fee_rate_sat_per_vb == 0 {
-            return Err(HashcoverError::BuildTx(
-                "fee rate must be at least 1 sat/vB".to_owned(),
-            ));
+            return Err(err_tx("fee rate must be at least 1 sat/vB"));
         }
         let fee_rate = FeeRate::from_sat_per_vb(fee_rate_sat_per_vb)
-            .ok_or_else(|| HashcoverError::BuildTx("fee rate overflow".to_owned()))?;
+            .ok_or_else(|| err_tx("fee rate overflow"))?;
         if amount_sat == Some(0) {
-            return Err(HashcoverError::BuildTx(
-                "amount must be greater than zero".to_owned(),
-            ));
+            return Err(err_tx("amount must be greater than zero"));
         }
 
         let dest_script = checked.script_pubkey();
@@ -563,72 +526,11 @@ impl HashcoverWallet {
                 (psbt, inputs)
             }
             SpendPath::Stateful => {
-                let state = guard.state_store.state(&self.shrincs_pk).map_err(|e| {
-                    HashcoverError::StateStore(format!("failed to read SHRINCS state: {e}"))
-                })?;
-                let Some(KeyState::Next(next)) = state else {
-                    return Err(HashcoverError::NoStatefulState(
-                        "no stateful SHRINCS state initialized".to_owned(),
-                    ));
-                };
-                let capacity = self.structure.capacity().unwrap_or(u64::MAX);
-                let remaining = capacity.saturating_sub(next);
-                let initial_size =
-                    next_signature_sizes_from_state(Some(KeyState::Next(next)), self.structure, 1)
-                        .into_iter()
-                        .max()
-                        .unwrap_or(shrincs::MAX_SIGNATURE_SIZE);
-                let mut psbt = build_psbt(
-                    &mut guard.wallet,
-                    &dest_script,
-                    amount_sat,
-                    fee_rate,
-                    path,
-                    Some(initial_size),
-                )?;
-                let mut inputs = count_shrincs_inputs(&psbt, &self.shrincs_pk);
-                if inputs == 0 {
-                    return Err(HashcoverError::BuildTx(
-                        "prepared transaction has no SHRINCS inputs".to_owned(),
-                    ));
-                }
-                if u64::from(inputs) > remaining {
-                    return Err(HashcoverError::NotEnoughCounters(format!(
-                        "need {inputs} stateful counters, only {remaining} left"
-                    )));
-                }
-                let sized_for_inputs = next_signature_sizes_from_state(
-                    Some(KeyState::Next(next)),
-                    self.structure,
-                    inputs as usize,
-                )
-                .into_iter()
-                .max()
-                .unwrap_or(initial_size);
-                if sized_for_inputs > initial_size {
-                    psbt = build_psbt(
-                        &mut guard.wallet,
-                        &dest_script,
-                        amount_sat,
-                        fee_rate,
-                        path,
-                        Some(sized_for_inputs),
-                    )?;
-                    inputs = count_shrincs_inputs(&psbt, &self.shrincs_pk);
-                    if u64::from(inputs) > remaining {
-                        return Err(HashcoverError::NotEnoughCounters(format!(
-                            "need {inputs} stateful counters, only {remaining} left"
-                        )));
-                    }
-                }
-                (psbt, inputs)
+                self.prepare_stateful_psbt(&mut guard, &dest_script, amount_sat, fee_rate)?
             }
         };
 
-        let fee_sat = psbt
-            .fee()
-            .map_err(|e| HashcoverError::BuildTx(format!("failed to compute fee: {e}")))?
-            .to_sat();
+        let fee_sat = psbt.fee().map_err(err_tx)?.to_sat();
         let sent_amount_sat = match amount_sat {
             Some(sat) => sat,
             None => psbt
@@ -639,8 +541,8 @@ impl HashcoverWallet {
                 .map(|o| o.value.to_sat())
                 .sum(),
         };
-        persist_wallet(&mut guard)?;
-
+        let inner = &mut *guard;
+        inner.wallet.persist(&mut inner.db).map_err(err_storage)?;
         Ok(PreparedSend {
             psbt,
             amount_sat: sent_amount_sat,
@@ -650,13 +552,84 @@ impl HashcoverWallet {
         })
     }
 
+    fn prepare_stateful_psbt(
+        &self,
+        guard: &mut WalletInner,
+        dest_script: &ScriptBuf,
+        amount_sat: Option<u64>,
+        fee_rate: FeeRate,
+    ) -> Result<(Psbt, u32), HashcoverError> {
+        let Some(KeyState::Next(next)) = guard
+            .state_store
+            .state(&self.shrincs_pk)
+            .map_err(err_state)?
+        else {
+            return Err(HashcoverError::NoStatefulState(
+                "no stateful SHRINCS state initialized".to_owned(),
+            ));
+        };
+        let remaining = self
+            .structure
+            .capacity()
+            .unwrap_or(u64::MAX)
+            .saturating_sub(next);
+        let sig_size =
+            next_signature_sizes_from_state(Some(KeyState::Next(next)), self.structure, 1)
+                .into_iter()
+                .max()
+                .unwrap_or(shrincs::MAX_SIGNATURE_SIZE);
+        let mut psbt = build_psbt(
+            &mut guard.wallet,
+            dest_script,
+            amount_sat,
+            fee_rate,
+            SpendPath::Stateful,
+            Some(sig_size),
+        )?;
+        let mut inputs = count_shrincs_inputs(&psbt, &self.shrincs_pk);
+        if inputs == 0 {
+            return Err(err_tx("prepared transaction has no SHRINCS inputs"));
+        }
+        if u64::from(inputs) > remaining {
+            return Err(HashcoverError::NotEnoughCounters(format!(
+                "need {inputs} counters, only {remaining} left"
+            )));
+        }
+        let sized = next_signature_sizes_from_state(
+            Some(KeyState::Next(next)),
+            self.structure,
+            inputs as usize,
+        )
+        .into_iter()
+        .max()
+        .unwrap_or(sig_size);
+        if sized > sig_size {
+            psbt = build_psbt(
+                &mut guard.wallet,
+                dest_script,
+                amount_sat,
+                fee_rate,
+                SpendPath::Stateful,
+                Some(sized),
+            )?;
+            inputs = count_shrincs_inputs(&psbt, &self.shrincs_pk);
+            if u64::from(inputs) > remaining {
+                return Err(HashcoverError::NotEnoughCounters(format!(
+                    "need {inputs} counters, only {remaining} left"
+                )));
+            }
+        }
+        Ok((psbt, inputs))
+    }
+
     /// Returns the current local stateful counter state for this wallet's SHRINCS key.
     pub fn counter_state(&self) -> Result<CounterState, HashcoverError> {
         let guard = self.lock_inner()?;
-        let state = guard.state_store.state(&self.shrincs_pk).map_err(|e| {
-            HashcoverError::StateStore(format!("failed to read SHRINCS state: {e}"))
-        })?;
-        Ok(state.into())
+        Ok(guard
+            .state_store
+            .state(&self.shrincs_pk)
+            .map_err(err_state)?
+            .into())
     }
 
     /// Returns the highest stateful SHRINCS counter seen in the wallet's synced transactions.
@@ -671,10 +644,8 @@ impl HashcoverWallet {
         let state = guard
             .state_store
             .resume(&self.shrincs_pk, self.structure, next)
-            .map_err(|e| {
-                HashcoverError::StateStore(format!("failed to resume SHRINCS counter: {e}"))
-            })?;
-        Ok(state.into())
+            .map_err(err_state)?;
+        Ok(CounterState::from(Some(state)))
     }
 
     /// Durably consumes `prepared.shrincs_inputs` stateful counters and returns a single-use reservation.
@@ -684,15 +655,15 @@ impl HashcoverWallet {
     ) -> Result<CounterReservation, HashcoverError> {
         if prepared.path != SpendPath::Stateful || prepared.shrincs_inputs == 0 {
             return Err(HashcoverError::InvalidReservation(
-                "counters can only be reserved for a stateful spend".to_owned(),
+                "counters require a stateful spend".to_owned(),
             ));
         }
-
         let mut guard = self.lock_inner()?;
-        let state = guard.state_store.state(&self.shrincs_pk).map_err(|e| {
-            HashcoverError::StateStore(format!("failed to read SHRINCS state: {e}"))
-        })?;
-        let Some(KeyState::Next(next)) = state else {
+        let Some(KeyState::Next(next)) = guard
+            .state_store
+            .state(&self.shrincs_pk)
+            .map_err(err_state)?
+        else {
             return Err(HashcoverError::NoStatefulState(
                 "no stateful SHRINCS state initialized".to_owned(),
             ));
@@ -704,39 +675,34 @@ impl HashcoverWallet {
             .saturating_sub(next);
         if remaining < u64::from(prepared.shrincs_inputs) {
             return Err(HashcoverError::NotEnoughCounters(format!(
-                "need {} stateful counters, only {remaining} left",
+                "need {} counters, only {remaining} left",
                 prepared.shrincs_inputs
             )));
         }
-
         let mut first = None;
         for i in 0..prepared.shrincs_inputs {
             let reserved = guard
                 .state_store
                 .reserve(&self.shrincs_pk, self.structure)
-                .map_err(|e| {
-                    HashcoverError::StateStore(format!("failed to reserve SHRINCS counter: {e}"))
-                })?
+                .map_err(err_state)?
                 .ok_or_else(|| {
                     HashcoverError::NotEnoughCounters(
-                        "SHRINCS counter became unavailable during reservation".to_owned(),
+                        "counter unavailable during reservation".to_owned(),
                     )
                 })?;
             match first {
                 None => first = Some(reserved),
                 Some(base) if reserved != base + u64::from(i) => {
-                    return Err(HashcoverError::StateStore(
-                        "non-contiguous SHRINCS counter reservation".to_owned(),
-                    ));
+                    return Err(err_state("non-contiguous counter reservation"))
                 }
                 Some(_) => {}
             }
         }
-
+        let first = first.ok_or_else(|| err_internal("no counters reserved"))?;
         Ok(CounterReservation {
             key: self.shrincs_pk,
             network: self.network,
-            first: first.expect("shrincs_inputs > 0 checked above"),
+            first,
             count: prepared.shrincs_inputs,
         })
     }
@@ -750,159 +716,148 @@ impl HashcoverWallet {
         passphrase: Option<String>,
         electrum_url: String,
     ) -> Result<String, HashcoverError> {
-        match (prepared.path, &reservation) {
-            (SpendPath::Ecc, Some(_)) => {
-                return Err(HashcoverError::InvalidReservation(
-                    "ECC spend must not receive a counter reservation".to_owned(),
-                ));
-            }
-            (SpendPath::Stateless, Some(_)) => {
-                return Err(HashcoverError::InvalidReservation(
-                    "stateless spend must not receive a counter reservation".to_owned(),
-                ));
-            }
-            (SpendPath::Stateful, None) => {
-                return Err(HashcoverError::InvalidReservation(
-                    "stateful spend requires a counter reservation".to_owned(),
-                ));
-            }
-            (SpendPath::Stateful, Some(res))
-                if res.key != self.shrincs_pk
-                    || res.network != self.network
-                    || res.count != prepared.shrincs_inputs
-                    || res.count == 0 =>
-            {
-                return Err(HashcoverError::InvalidReservation(
-                    "counter reservation does not match this wallet or spend".to_owned(),
-                ));
-            }
-            _ => {}
-        }
-
+        self.validate_reservation(&prepared, reservation.as_ref())?;
         let derived = derive_keys(&mnemonic, passphrase.as_deref())?;
         if derived.shrincs_pk != self.shrincs_pk {
             return Err(HashcoverError::InvalidMnemonic(
                 "recovery phrase does not match this wallet".to_owned(),
             ));
         }
-
         let mut psbt = prepared.psbt;
-        match prepared.path {
+        self.sign_psbt(
+            &mut psbt,
+            prepared.path,
+            prepared.shrincs_inputs,
+            reservation.as_ref(),
+            &derived,
+        )?;
+        drop(derived);
+
+        let tx = self.finalize_and_verify(&mut psbt, prepared.path, reservation.as_ref())?;
+        let client = BdkElectrumClient::new(
+            electrum_client::Client::new(&electrum_url).map_err(err_electrum)?,
+        );
+        let txid = client.transaction_broadcast(&tx).map_err(err_electrum)?;
+        Ok(txid.to_string())
+    }
+
+    fn validate_reservation(
+        &self,
+        prepared: &PreparedSend,
+        reservation: Option<&CounterReservation>,
+    ) -> Result<(), HashcoverError> {
+        match (prepared.path, reservation) {
+            (SpendPath::Ecc | SpendPath::Stateless, Some(_)) => {
+                Err(HashcoverError::InvalidReservation(
+                    "non-stateful spend must not receive a reservation".to_owned(),
+                ))
+            }
+            (SpendPath::Stateful, None) => Err(HashcoverError::InvalidReservation(
+                "stateful spend requires a counter reservation".to_owned(),
+            )),
+            (SpendPath::Stateful, Some(res))
+                if res.key != self.shrincs_pk
+                    || res.network != self.network
+                    || res.count != prepared.shrincs_inputs
+                    || res.count == 0 =>
+            {
+                Err(HashcoverError::InvalidReservation(
+                    "counter reservation mismatch".to_owned(),
+                ))
+            }
+            _ => Ok(()),
+        }
+    }
+
+    fn sign_psbt(
+        &self,
+        psbt: &mut Psbt,
+        path: SpendPath,
+        shrincs_inputs: u32,
+        reservation: Option<&CounterReservation>,
+        derived: &DerivedKeys,
+    ) -> Result<(), HashcoverError> {
+        match path {
             SpendPath::Ecc => {
                 let mut aux = [0u8; 32];
-                OsRng
-                    .try_fill_bytes(&mut aux)
-                    .map_err(|e| HashcoverError::Internal(format!("OS RNG failed: {e}")))?;
-                let signed = p2mr::sign_ecc_xpriv(&mut psbt, &derived.master, &aux)
-                    .map_err(|e| HashcoverError::Signing(format!("ECC signing failed: {e}")))?;
+                OsRng.try_fill_bytes(&mut aux).map_err(err_internal)?;
+                let signed = p2mr::sign_ecc_xpriv(psbt, &derived.master, &aux).map_err(err_sign)?;
                 if signed.len() != psbt.inputs.len() {
-                    return Err(HashcoverError::Signing(
-                        "not all inputs were signed by ECC key".to_owned(),
-                    ));
+                    return Err(err_sign("not all inputs were signed by ECC key"));
                 }
             }
             SpendPath::Stateless => {
                 let mut signer = ShrincsSigner::stateless(derived.shrincs_sk.clone());
-                let signed = p2mr::sign_shrincs(&mut psbt, &mut signer)
-                    .map_err(|e| HashcoverError::Signing(format!("SHRINCS signing failed: {e}")))?;
-                if signed.len() != prepared.shrincs_inputs as usize {
-                    return Err(HashcoverError::Signing(
-                        "not all inputs were signed by SHRINCS".to_owned(),
-                    ));
+                let signed = p2mr::sign_shrincs(psbt, &mut signer).map_err(err_sign)?;
+                if signed.len() != shrincs_inputs as usize {
+                    return Err(err_sign("not all inputs were signed by SHRINCS"));
                 }
             }
             SpendPath::Stateful => {
-                let res = reservation.as_ref().expect("checked above");
+                let res = reservation.ok_or_else(|| {
+                    err_internal("missing counter reservation for stateful spend")
+                })?;
                 let store = ReservedCounterStore::new(self.shrincs_pk, res.first, res.count);
                 let mut signer = ShrincsSigner::new(derived.shrincs_sk.clone(), store);
-                let signed = p2mr::sign_shrincs(&mut psbt, &mut signer)
-                    .map_err(|e| HashcoverError::Signing(format!("SHRINCS signing failed: {e}")))?;
-                if signed.len() != prepared.shrincs_inputs as usize {
-                    return Err(HashcoverError::Signing(
-                        "not all inputs were signed by SHRINCS".to_owned(),
-                    ));
+                let signed = p2mr::sign_shrincs(psbt, &mut signer).map_err(err_sign)?;
+                if signed.len() != shrincs_inputs as usize {
+                    return Err(err_sign("not all inputs were signed by SHRINCS"));
                 }
-                let consumed_all = signer.store().is_some_and(|s| s.next == s.end);
-                if !consumed_all {
-                    return Err(HashcoverError::Signing(
-                        "not all reserved counters were consumed".to_owned(),
-                    ));
+                if !signer.store().is_some_and(|s| s.next == s.end) {
+                    return Err(err_sign("not all reserved counters were consumed"));
                 }
             }
         }
-        drop(derived);
+        Ok(())
+    }
 
-        let tx = {
-            let guard = self.lock_inner()?;
-            let finalized = guard
-                .wallet
-                .finalize_psbt(&mut psbt)
-                .map_err(|e| HashcoverError::Signing(format!("PSBT finalization failed: {e}")))?;
-            if !finalized {
-                return Err(HashcoverError::Signing(
-                    "PSBT could not be finalized".to_owned(),
-                ));
-            }
-            let expected_first = reservation.as_ref().map(|r| r.first);
-            for input_index in 0..psbt.inputs.len() {
-                let spend = p2mr::verify_finalized_psbt_input(&psbt, input_index).map_err(|e| {
-                    HashcoverError::Signing(format!(
-                        "input {input_index} failed post-signing verification: {e}"
-                    ))
-                })?;
-                match prepared.path {
-                    SpendPath::Ecc => {
-                        if !spend.shrincs_signatures.is_empty() || spend.signed != [true] {
-                            return Err(HashcoverError::Signing(
-                                "unexpected witness for ECC spend".to_owned(),
-                            ));
-                        }
-                    }
-                    SpendPath::Stateless => {
-                        if spend.shrincs_signatures != [(self.shrincs_pk, SignatureKind::Stateless)]
-                        {
-                            return Err(HashcoverError::Signing(
-                                "expected stateless SHRINCS signature".to_owned(),
-                            ));
-                        }
-                    }
-                    SpendPath::Stateful => {
-                        let sig = extract_witness_shrincs_sig(&psbt, input_index)?;
-                        let kind = shrincs::scheme::signature_kind(sig).ok_or_else(|| {
-                            HashcoverError::Signing(
-                                "invalid SHRINCS signature encoding in witness".to_owned(),
-                            )
-                        })?;
-                        let counter =
-                            shrincs::counter_of(self.structure, kind).ok_or_else(|| {
-                                HashcoverError::Signing(
-                                    "expected stateful SHRINCS signature, got stateless".to_owned(),
-                                )
-                            })?;
-                        let expected = expected_first
-                            .expect("checked above")
-                            .saturating_add(input_index as u64);
-                        if counter != expected
-                            || spend.shrincs_signatures != [(self.shrincs_pk, kind)]
-                        {
-                            return Err(HashcoverError::Signing(format!(
-                                "stateful signature counter mismatch: expected {expected}, got {counter}"
-                            )));
-                        }
+    fn finalize_and_verify(
+        &self,
+        psbt: &mut Psbt,
+        path: SpendPath,
+        reservation: Option<&CounterReservation>,
+    ) -> Result<Transaction, HashcoverError> {
+        let guard = self.lock_inner()?;
+        if !guard.wallet.finalize_psbt(psbt).map_err(err_sign)? {
+            return Err(err_sign("PSBT could not be finalized"));
+        }
+        let expected_first = reservation.map(|r| r.first);
+        for idx in 0..psbt.inputs.len() {
+            let spend = p2mr::verify_finalized_psbt_input(psbt, idx).map_err(err_sign)?;
+            match path {
+                SpendPath::Ecc
+                    if !spend.shrincs_signatures.is_empty() || spend.signed != [true] =>
+                {
+                    return Err(err_sign("unexpected witness for ECC spend"));
+                }
+                SpendPath::Stateless
+                    if spend.shrincs_signatures
+                        != [(self.shrincs_pk, SignatureKind::Stateless)] =>
+                {
+                    return Err(err_sign("expected stateless SHRINCS signature"));
+                }
+                SpendPath::Stateful => {
+                    let sig = extract_witness_shrincs_sig(psbt, idx)?;
+                    let kind = shrincs::scheme::signature_kind(sig)
+                        .ok_or_else(|| err_sign("invalid SHRINCS signature"))?;
+                    let counter = shrincs::counter_of(self.structure, kind)
+                        .ok_or_else(|| err_sign("expected stateful signature"))?;
+                    let expected = expected_first
+                        .ok_or_else(|| {
+                            err_internal("missing counter reservation for stateful verification")
+                        })?
+                        .saturating_add(idx as u64);
+                    if counter != expected || spend.shrincs_signatures != [(self.shrincs_pk, kind)]
+                    {
+                        return Err(err_sign(format!(
+                            "counter mismatch: expected {expected}, got {counter}"
+                        )));
                     }
                 }
+                _ => {}
             }
-            psbt.extract_tx()
-                .map_err(|e| HashcoverError::Signing(format!("failed to extract tx: {e}")))?
-        };
-
-        let raw_client = electrum_client::Client::new(&electrum_url)
-            .map_err(|e| HashcoverError::Electrum(format!("electrum connect failed: {e}")))?;
-        let client = BdkElectrumClient::new(raw_client);
-        let txid = client
-            .transaction_broadcast(&tx)
-            .map_err(|e| HashcoverError::Electrum(format!("electrum broadcast failed: {e}")))?;
-        Ok(txid.to_string())
+        }
+        psbt.clone().extract_tx().map_err(err_sign)
     }
 }
 
@@ -926,7 +881,6 @@ struct ReservedCounterStore {
     next: u64,
     end: u64,
 }
-
 impl ReservedCounterStore {
     fn new(key: shrincs::PublicKey, first: u64, count: u32) -> Self {
         Self {
@@ -939,24 +893,18 @@ impl ReservedCounterStore {
 
 #[derive(Debug)]
 struct ReservedCounterError(&'static str);
-
 impl fmt::Display for ReservedCounterError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.0)
     }
 }
-
 impl std::error::Error for ReservedCounterError {}
 
 impl StateStore for ReservedCounterStore {
     type Error = ReservedCounterError;
-
-    fn register(&mut self, _key: &shrincs::PublicKey) -> Result<(), Self::Error> {
-        Err(ReservedCounterError(
-            "register is not supported on reserved store",
-        ))
+    fn register(&mut self, _: &shrincs::PublicKey) -> Result<(), Self::Error> {
+        Err(ReservedCounterError("register unsupported"))
     }
-
     fn state(&self, key: &shrincs::PublicKey) -> Result<Option<KeyState>, Self::Error> {
         if *key != self.key {
             return Err(ReservedCounterError("unexpected SHRINCS key"));
@@ -966,7 +914,6 @@ impl StateStore for ReservedCounterStore {
         }
         Ok(Some(KeyState::Next(self.next)))
     }
-
     fn reserve(
         &mut self,
         key: &shrincs::PublicKey,
@@ -979,28 +926,22 @@ impl StateStore for ReservedCounterStore {
             return Err(ReservedCounterError("reserved counters exhausted"));
         }
         if structure.leaf_position(self.next).is_none() {
-            return Err(ReservedCounterError("reserved counter out of tree range"));
+            return Err(ReservedCounterError("counter out of range"));
         }
         let current = self.next;
         self.next += 1;
         Ok(Some(current))
     }
-
-    fn mark_exhausted(&mut self, _key: &shrincs::PublicKey) -> Result<(), Self::Error> {
-        Err(ReservedCounterError(
-            "mark_exhausted is not supported on reserved store",
-        ))
+    fn mark_exhausted(&mut self, _: &shrincs::PublicKey) -> Result<(), Self::Error> {
+        Err(ReservedCounterError("mark_exhausted unsupported"))
     }
-
     fn resume(
         &mut self,
-        _key: &shrincs::PublicKey,
-        _structure: Structure,
-        _next: u64,
+        _: &shrincs::PublicKey,
+        _: Structure,
+        _: u64,
     ) -> Result<KeyState, Self::Error> {
-        Err(ReservedCounterError(
-            "resume is not supported on reserved store",
-        ))
+        Err(ReservedCounterError("resume unsupported"))
     }
 }
 
@@ -1011,33 +952,35 @@ mod tests {
     use bdk_wallet::bitcoin::constants::genesis_block;
     use bdk_wallet::bitcoin::hashes::Hash as _;
     use bdk_wallet::bitcoin::{
-        absolute, transaction, Block, CompactTarget, OutPoint, ScriptBuf, Sequence, Transaction,
-        TxIn, TxMerkleNode, TxOut, Witness,
+        absolute, transaction, Block, CompactTarget, OutPoint, Sequence, Transaction, TxIn,
+        TxMerkleNode, TxOut, Witness,
     };
 
     const TEST_PHRASE: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
-    fn open_test_wallet(
-        phrase: &str,
+    fn open_temp(
         network: HashcoverNetwork,
-        data_dir: &tempfile::TempDir,
-        state_dir: &tempfile::TempDir,
-    ) -> HashcoverWallet {
-        HashcoverWallet::open(
-            phrase.to_owned(),
+    ) -> (tempfile::TempDir, tempfile::TempDir, HashcoverWallet) {
+        let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let w = HashcoverWallet::open(
+            TEST_PHRASE.to_owned(),
             None,
             network,
-            data_dir.path().to_string_lossy().into_owned(),
-            state_dir.path().to_string_lossy().into_owned(),
+            d.path().to_string_lossy().into_owned(),
+            s.path().to_string_lossy().into_owned(),
         )
-        .unwrap()
+        .unwrap();
+        (d, s, w)
     }
 
-    fn fund_wallet_at_height_1(wallet: &HashcoverWallet, address: &str, sats: u64) {
-        let addr: Address<bdk_wallet::bitcoin::address::NetworkUnchecked> =
-            address.parse().unwrap();
-        let addr = addr.require_network(Network::Regtest).unwrap();
-        let funding_tx = Transaction {
+    fn fund_height_1(wallet: &HashcoverWallet, address: &str, sats: u64) {
+        let spk = address
+            .parse::<Address<bdk_wallet::bitcoin::address::NetworkUnchecked>>()
+            .unwrap()
+            .require_network(Network::Regtest)
+            .unwrap()
+            .script_pubkey();
+        let tx = Transaction {
             version: transaction::Version::TWO,
             lock_time: absolute::LockTime::ZERO,
             input: vec![TxIn {
@@ -1051,20 +994,19 @@ mod tests {
             }],
             output: vec![TxOut {
                 value: Amount::from_sat(sats),
-                script_pubkey: addr.script_pubkey(),
+                script_pubkey: spk,
             }],
         };
-        let genesis = genesis_block(Network::Regtest).block_hash();
         let block = Block {
             header: Header {
                 version: bdk_wallet::bitcoin::block::Version::TWO,
-                prev_blockhash: genesis,
+                prev_blockhash: genesis_block(Network::Regtest).block_hash(),
                 merkle_root: TxMerkleNode::all_zeros(),
                 time: 1_700_000_000,
                 bits: CompactTarget::from_consensus(0x207fffff),
                 nonce: 0,
             },
-            txdata: vec![funding_tx],
+            txdata: vec![tx],
         };
         let mut guard = wallet.inner.lock().unwrap();
         let inner = &mut *guard;
@@ -1074,26 +1016,16 @@ mod tests {
 
     #[test]
     fn same_phrase_always_gives_same_first_receive_address() {
-        let d1 = tempfile::tempdir().unwrap();
-        let s1 = tempfile::tempdir().unwrap();
-        let d2 = tempfile::tempdir().unwrap();
-        let s2 = tempfile::tempdir().unwrap();
-
-        let w1 = open_test_wallet(TEST_PHRASE, HashcoverNetwork::Regtest, &d1, &s1);
-        let w2 = open_test_wallet(TEST_PHRASE, HashcoverNetwork::Regtest, &d2, &s2);
-
+        let (_d1, _s1, w1) = open_temp(HashcoverNetwork::Regtest);
+        let (_d2, _s2, w2) = open_temp(HashcoverNetwork::Regtest);
         let a1 = w1.next_address().unwrap();
-        let a2 = w2.next_address().unwrap();
         assert!(a1.starts_with("bcrt1z"));
-        assert_eq!(a1, a2);
+        assert_eq!(a1, w2.next_address().unwrap());
     }
 
     #[test]
     fn receive_and_change_addresses_differ() {
-        let d = tempfile::tempdir().unwrap();
-        let s = tempfile::tempdir().unwrap();
-        let w = open_test_wallet(TEST_PHRASE, HashcoverNetwork::Regtest, &d, &s);
-
+        let (_d, _s, w) = open_temp(HashcoverNetwork::Regtest);
         let receive_0 = w.next_address().unwrap();
         let change_0 = w
             .inner
@@ -1108,18 +1040,14 @@ mod tests {
 
     #[test]
     fn wrong_network_in_existing_data_dir_is_refused() {
-        let d = tempfile::tempdir().unwrap();
-        let s = tempfile::tempdir().unwrap();
-        let _ = open_test_wallet(TEST_PHRASE, HashcoverNetwork::Regtest, &d, &s);
-
+        let (d, s, _w) = open_temp(HashcoverNetwork::Regtest);
         let shrincs_dir = d.path().join("shrincsnet");
         fs::create_dir_all(&shrincs_dir).unwrap();
         fs::copy(
-            d.path().join("regtest").join("wallet.dat"),
+            d.path().join("regtest/wallet.dat"),
             shrincs_dir.join("wallet.dat"),
         )
         .unwrap();
-
         let err = HashcoverWallet::open(
             TEST_PHRASE.to_owned(),
             None,
@@ -1128,16 +1056,14 @@ mod tests {
             s.path().to_string_lossy().into_owned(),
         )
         .err()
-        .expect("opening regtest wallet.dat as Shrincsnet must fail");
+        .expect("must fail");
         assert!(matches!(err, HashcoverError::Storage(_)));
     }
 
     #[test]
     fn invalid_phrase_gives_error_without_phrase_text() {
-        let d = tempfile::tempdir().unwrap();
-        let s = tempfile::tempdir().unwrap();
+        let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         let bad = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo secretinvalidword";
-
         let err = HashcoverWallet::open(
             bad.to_owned(),
             None,
@@ -1146,11 +1072,9 @@ mod tests {
             s.path().to_string_lossy().into_owned(),
         )
         .err()
-        .expect("invalid mnemonic must fail");
+        .expect("must fail");
         assert!(matches!(err, HashcoverError::InvalidMnemonic(_)));
-        let msg = err.to_string();
-        assert!(!msg.contains("secretinvalidword"));
-        assert!(!msg.contains("zoo"));
+        assert!(!err.to_string().contains("secretinvalidword") && !err.to_string().contains("zoo"));
     }
 
     #[test]
@@ -1158,49 +1082,38 @@ mod tests {
         let structure = Structure::balanced(8).unwrap();
         let sizes = next_signature_sizes_from_state(Some(KeyState::Next(0)), structure, 3);
         assert_eq!(sizes.len(), 3);
-        assert_eq!(sizes[0], sizes[1]);
-        assert_eq!(sizes[1], sizes[2]);
-
-        let secp = Secp256k1::new();
-        let mnemonic = Mnemonic::parse_in(Language::English, TEST_PHRASE).unwrap();
-        let master = Xpriv::new_master(Network::Regtest, &mnemonic.to_seed("")).unwrap();
-        let seed = shrincs::seed_from_xprv(
-            &secp,
-            &master,
-            &SHRINCS_SEED_PATH.parse::<DerivationPath>().unwrap(),
-        )
-        .unwrap();
-        let (sk, pk) = shrincs::scheme::keygen(&seed, structure).unwrap();
+        assert!(sizes[0] == sizes[1] && sizes[1] == sizes[2]);
+        let derived = derive_keys(TEST_PHRASE, None).unwrap();
         let mut store = bdk_wallet::shrincs::MemoryStateStore::new();
-        store.register(&pk).unwrap();
-        let signer = ShrincsSigner::new(sk, store);
-        assert_eq!(signer.next_signature_sizes(3).unwrap(), sizes);
+        store.register(&derived.shrincs_pk).unwrap();
+        assert_eq!(
+            ShrincsSigner::new(derived.shrincs_sk, store)
+                .next_signature_sizes(3)
+                .unwrap(),
+            sizes
+        );
     }
 
     #[test]
     fn two_reserve_counters_calls_give_non_overlapping_ranges() {
-        let d = tempfile::tempdir().unwrap();
-        let s = tempfile::tempdir().unwrap();
-        let w = open_test_wallet(TEST_PHRASE, HashcoverNetwork::Regtest, &d, &s);
-
+        let (_d, _s, w) = open_temp(HashcoverNetwork::Regtest);
         let addr = w.next_address().unwrap();
-        fund_wallet_at_height_1(&w, &addr, 200_000);
+        fund_height_1(&w, &addr, 200_000);
         w.resume_counter(0).unwrap();
-
         let p1 = w
             .prepare_send(addr.clone(), Some(10_000), 2, SpendPath::Stateful)
             .unwrap();
         let p2 = w
             .prepare_send(addr, Some(10_000), 2, SpendPath::Stateful)
             .unwrap();
-
-        let r1 = w.reserve_counters(&p1).unwrap();
-        let r2 = w.reserve_counters(&p2).unwrap();
-        assert!(r1.next_after() <= r2.first());
-        assert_eq!(r1.first(), 0);
-        assert_eq!(r1.next_after(), 1);
-        assert_eq!(r2.first(), 1);
-        assert_eq!(r2.next_after(), 2);
+        let (r1, r2) = (
+            w.reserve_counters(&p1).unwrap(),
+            w.reserve_counters(&p2).unwrap(),
+        );
+        assert_eq!(
+            (r1.first(), r1.next_after(), r2.first(), r2.next_after()),
+            (0, 1, 1, 2)
+        );
     }
 
     #[test]
@@ -1208,7 +1121,6 @@ mod tests {
         let structure = Structure::balanced(8).unwrap();
         let pk = shrincs::PublicKey::from_bytes([0x11; 48]);
         let mut store = ReservedCounterStore::new(pk, 4, 2);
-
         assert_eq!(store.reserve(&pk, structure).unwrap(), Some(4));
         assert_eq!(store.reserve(&pk, structure).unwrap(), Some(5));
         assert!(store.reserve(&pk, structure).is_err());
@@ -1216,45 +1128,25 @@ mod tests {
 
     #[test]
     fn sign_and_broadcast_refuses_mismatched_reservation_usage() {
-        let d = tempfile::tempdir().unwrap();
-        let s = tempfile::tempdir().unwrap();
-        let w = open_test_wallet(TEST_PHRASE, HashcoverNetwork::Regtest, &d, &s);
-
+        let (_d, _s, w) = open_temp(HashcoverNetwork::Regtest);
         let addr = w.next_address().unwrap();
-        fund_wallet_at_height_1(&w, &addr, 200_000);
+        fund_height_1(&w, &addr, 200_000);
         w.resume_counter(0).unwrap();
-
-        let stateful = w
+        let sf = w
             .prepare_send(addr.clone(), Some(10_000), 2, SpendPath::Stateful)
             .unwrap();
-        let reservation = w.reserve_counters(&stateful).unwrap();
-
-        let err_missing = w
-            .sign_and_broadcast(
-                stateful,
-                None,
-                TEST_PHRASE.to_owned(),
-                None,
-                "tcp://127.0.0.1:50001".to_owned(),
-            )
+        let res = w.reserve_counters(&sf).unwrap();
+        let url = "tcp://127.0.0.1:50001".to_owned();
+        let e1 = w
+            .sign_and_broadcast(sf, None, TEST_PHRASE.to_owned(), None, url.clone())
             .unwrap_err();
-        assert!(matches!(err_missing, HashcoverError::InvalidReservation(_)));
-
-        let stateless = w
+        assert!(matches!(e1, HashcoverError::InvalidReservation(_)));
+        let sl = w
             .prepare_send(addr, Some(10_000), 2, SpendPath::Stateless)
             .unwrap();
-        let err_unexpected = w
-            .sign_and_broadcast(
-                stateless,
-                Some(reservation),
-                TEST_PHRASE.to_owned(),
-                None,
-                "tcp://127.0.0.1:50001".to_owned(),
-            )
+        let e2 = w
+            .sign_and_broadcast(sl, Some(res), TEST_PHRASE.to_owned(), None, url)
             .unwrap_err();
-        assert!(matches!(
-            err_unexpected,
-            HashcoverError::InvalidReservation(_)
-        ));
+        assert!(matches!(e2, HashcoverError::InvalidReservation(_)));
     }
 }

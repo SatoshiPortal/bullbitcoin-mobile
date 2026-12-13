@@ -37,21 +37,22 @@ pub enum HashcoverError {
 
 impl fmt::Display for HashcoverError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::InvalidMnemonic(msg)
-            | Self::Storage(msg)
-            | Self::Electrum(msg)
-            | Self::InvalidAddress(msg)
-            | Self::InsufficientFunds(msg)
-            | Self::BuildTx(msg)
-            | Self::NotActivated(msg)
-            | Self::NoStatefulState(msg)
-            | Self::NotEnoughCounters(msg)
-            | Self::InvalidReservation(msg)
-            | Self::StateStore(msg)
-            | Self::Signing(msg)
-            | Self::Internal(msg) => f.write_str(msg),
-        }
+        let msg = match self {
+            Self::InvalidMnemonic(m)
+            | Self::Storage(m)
+            | Self::Electrum(m)
+            | Self::InvalidAddress(m)
+            | Self::InsufficientFunds(m)
+            | Self::BuildTx(m)
+            | Self::NotActivated(m)
+            | Self::NoStatefulState(m)
+            | Self::NotEnoughCounters(m)
+            | Self::InvalidReservation(m)
+            | Self::StateStore(m)
+            | Self::Signing(m)
+            | Self::Internal(m) => m,
+        };
+        f.write_str(msg)
     }
 }
 

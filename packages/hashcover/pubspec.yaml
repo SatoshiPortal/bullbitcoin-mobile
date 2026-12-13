@@ -1,0 +1,25 @@
+name: hashcover
+description: "Flutter binding to the hashcover wallet library (P2MR and OP_CHECKSHRINCS)."
+version: 0.1.0
+repository: https://github.com/SatoshiPortal/bullbitcoin-mobile
+
+environment:
+  sdk: "3.14.2"
+  flutter: "3.50.2"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_rust_bridge: 2.13.0
+  flutter_rust_bridge_hooks: 2.13.0
+  freezed_annotation: ^3.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  ffigen: ^23.0.0
+  freezed: ^4.0.0
+  build_runner: ^2.10.4

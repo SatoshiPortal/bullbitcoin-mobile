@@ -153,6 +153,7 @@ flowchart TD
   pkg_fees["fees"]
   pkg_file_system["file_system"]
   pkg_google_drive["google_drive"]
+  pkg_hashcover["hashcover"]
   pkg_labels["labels"]
   pkg_legacy_storage["legacy_storage"]
   pkg_mempool["mempool"]
