@@ -59,8 +59,8 @@ void main() {
     () async {
       final session = await authorize() as AccountBoundStorageSession;
       expect(session.isAccountCurrent, isTrue);
-      final first = google.account;
-      google.account = _Account('second@example.invalid', google.authorization);
+      final first = google.currentUser;
+      google.account = _Account('second@example.invalid');
       await Future<void>.delayed(Duration.zero);
       expect(session.isAccountCurrent, isFalse);
       google.account = first;
