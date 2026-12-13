@@ -253,7 +253,7 @@ void main() {
                 const ExchangeOrderLimit(
                   ExchangeOrderAmountBound.minimum,
                   20,
-                  'CAD',
+                  FiatLimitCurrency(FiatCurrency.cad),
                 ),
               ),
             ),
@@ -268,4 +268,34 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'a BTC order limit refusal renders the minimum in the fiat currency',
+    (tester) async {
+      final back = applyPay(payOrderingState, [
+        PayOrderChanged(
+          OrderCreateAnswered(
+            1,
+            Err(
+              ExchangeWriteRefusedFailure(
+                OrderLimitRefusal(
+                  const ExchangeOrderLimit(
+                    ExchangeOrderAmountBound.minimum,
+                    0.0004001,
+                    BitcoinLimitCurrency('LBTC'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]);
+      final labels = await _pump(tester, back);
+      expect(find.byType(PayAmountPage), findsOneWidget);
+      expect(
+        find.text(labels.exchangeOrderBelowMinimum('20.01', 'CAD')),
+        findsOneWidget,
+      );
+    },
+  );
 }

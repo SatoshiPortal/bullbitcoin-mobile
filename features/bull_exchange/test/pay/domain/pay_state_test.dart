@@ -298,7 +298,7 @@ void main() {
                 const ExchangeOrderLimit(
                   ExchangeOrderAmountBound.minimum,
                   20,
-                  'CAD',
+                  FiatLimitCurrency(FiatCurrency.cad),
                 ),
               ),
             ),
@@ -340,4 +340,32 @@ void main() {
       isA<PaySource>(),
     );
   });
+
+  test(
+    'a BTC/LBTC minimum refusal converts to fiat in Pay when user entered fiat',
+    () {
+      // payOrderingState has rate 50000 CAD/BTC; 0.0004001 LBTC = 20.005 CAD -> 20.01 CAD.
+      final back = applyPay(payOrderingState, [
+        PayOrderChanged(
+          OrderCreateAnswered(
+            1,
+            Err(
+              ExchangeWriteRefusedFailure(
+                OrderLimitRefusal(
+                  const ExchangeOrderLimit(
+                    ExchangeOrderAmountBound.minimum,
+                    0.0004001,
+                    BitcoinLimitCurrency('LBTC'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]);
+      expect(back, isA<PayAmount>());
+      final amount = (back as PayAmount).amount as AmountEditing;
+      expect(amount.problem, const AmountBelowMinimum(20.01));
+    },
+  );
 }

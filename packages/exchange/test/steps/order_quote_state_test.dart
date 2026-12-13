@@ -65,7 +65,11 @@ const _placed = OrderPlaced<String, _Order>(_q);
 const _committed = OrderCommitted<String, _Order>(_q);
 const _ended = OrderSessionEnded<String, _Order>();
 const _left = OrderLeft<String, _Order>();
-const _limit = ExchangeOrderLimit(ExchangeOrderAmountBound.minimum, 10, 'CAD');
+const _limit = ExchangeOrderLimit(
+  ExchangeOrderAmountBound.minimum,
+  10,
+  FiatLimitCurrency(FiatCurrency.cad),
+);
 const _amountRefused = OrderAmountRefused<String, _Order>(_req, _limit);
 
 const _states = <_S>[

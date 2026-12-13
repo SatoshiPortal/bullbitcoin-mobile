@@ -33,7 +33,7 @@ extension ExchangeRefusalL10n on ExchangeRefusal {
         :final currency,
       ),
     ) =>
-      context.loc.exchangeOrderBelowMinimum(amount.toString(), currency),
+      context.loc.exchangeOrderBelowMinimum(amount.toString(), currency.code),
     OrderLimitRefusal(
       limit: ExchangeOrderLimit(
         bound: ExchangeOrderAmountBound.maximum,
@@ -41,7 +41,7 @@ extension ExchangeRefusalL10n on ExchangeRefusal {
         :final currency,
       ),
     ) =>
-      context.loc.exchangeOrderAboveMaximum(amount.toString(), currency),
+      context.loc.exchangeOrderAboveMaximum(amount.toString(), currency.code),
     PayeeInactiveRefusal() => context.loc.exchangePayeeInactive,
     FieldValidationRefusal(:final fields) => _translateFieldValidation(
       context,

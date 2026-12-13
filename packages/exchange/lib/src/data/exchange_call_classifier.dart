@@ -89,7 +89,7 @@ Result<T, ExchangeWriteFailure> writeOf<T>(
                 ExchangeOrderAmountBound.maximum,
             },
             amount,
-            currency,
+            LimitCurrency.parse(currency),
           ),
           rpcCode: code,
           apiCode: apiCode,

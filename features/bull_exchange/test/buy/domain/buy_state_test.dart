@@ -654,7 +654,7 @@ void main() {
                 const ExchangeOrderLimit(
                   ExchangeOrderAmountBound.minimum,
                   20,
-                  'CAD',
+                  FiatLimitCurrency(FiatCurrency.cad),
                 ),
               ),
             ),

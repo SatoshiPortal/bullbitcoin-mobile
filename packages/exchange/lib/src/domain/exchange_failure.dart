@@ -1,6 +1,7 @@
 import 'package:primitives/primitives.dart' show Failure;
 
 import 'entities/btc_network.dart';
+import 'entities/order.dart' show FiatCurrency;
 import 'exchange_write_gate.dart' show WriteGateRefusal;
 
 part 'exchange_call_failure.dart';

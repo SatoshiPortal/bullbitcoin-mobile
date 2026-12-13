@@ -114,7 +114,61 @@ void main() {
             (r) => r.reason,
             'reason',
             const OrderLimitRefusal(
-              ExchangeOrderLimit(ExchangeOrderAmountBound.minimum, 20, 'CAD'),
+              ExchangeOrderLimit(
+                ExchangeOrderAmountBound.minimum,
+                20,
+                FiatLimitCurrency(FiatCurrency.cad),
+              ),
+              rpcCode: -32000,
+            ),
+          ),
+        ),
+      ),
+      (
+        'a Bitcoin order limit refusal parses as BitcoinLimitCurrency',
+        const bbx.BbxOrderLimitFailure(
+          bound: bbx.BbxOrderLimitBound.minimum,
+          amount: 0.0001,
+          currency: 'LBTC',
+          code: -32000,
+        ),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteRefusedFailure>().having(
+            (r) => r.reason,
+            'reason',
+            const OrderLimitRefusal(
+              ExchangeOrderLimit(
+                ExchangeOrderAmountBound.minimum,
+                0.0001,
+                BitcoinLimitCurrency('LBTC'),
+              ),
+              rpcCode: -32000,
+            ),
+          ),
+        ),
+      ),
+      (
+        'an unknown order limit currency parses as UnknownLimitCurrency',
+        const bbx.BbxOrderLimitFailure(
+          bound: bbx.BbxOrderLimitBound.maximum,
+          amount: 500,
+          currency: 'USDT',
+          code: -32000,
+        ),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteRefusedFailure>().having(
+            (r) => r.reason,
+            'reason',
+            const OrderLimitRefusal(
+              ExchangeOrderLimit(
+                ExchangeOrderAmountBound.maximum,
+                500,
+                UnknownLimitCurrency('USDT'),
+              ),
               rpcCode: -32000,
             ),
           ),

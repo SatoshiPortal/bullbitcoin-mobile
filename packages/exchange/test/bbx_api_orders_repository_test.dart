@@ -700,7 +700,7 @@ void main() {
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.minimum,
               20,
-              'CAD',
+              FiatLimitCurrency(FiatCurrency.cad),
             ),
           ),
         ),
@@ -717,7 +717,7 @@ void main() {
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.maximum,
               3000,
-              'CAD',
+              FiatLimitCurrency(FiatCurrency.cad),
             ),
           ),
         ),
@@ -773,7 +773,7 @@ void main() {
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.minimum,
               0.0001,
-              'BTC',
+              BitcoinLimitCurrency(),
             ),
           ),
         ),
@@ -963,7 +963,7 @@ void main() {
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.minimum,
               10,
-              'EUR',
+              FiatLimitCurrency(FiatCurrency.eur),
             ),
           ),
         ),

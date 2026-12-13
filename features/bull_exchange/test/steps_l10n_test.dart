@@ -40,7 +40,11 @@ void main() {
       final (minLabels, minMessage) = await _translateRefusal(
         tester,
         const OrderLimitRefusal(
-          ExchangeOrderLimit(ExchangeOrderAmountBound.minimum, 20, 'CAD'),
+          ExchangeOrderLimit(
+            ExchangeOrderAmountBound.minimum,
+            20,
+            FiatLimitCurrency(FiatCurrency.cad),
+          ),
         ),
       );
       expect(minMessage, minLabels.exchangeOrderBelowMinimum('20.0', 'CAD'));
@@ -48,7 +52,11 @@ void main() {
       final (maxLabels, maxMessage) = await _translateRefusal(
         tester,
         const OrderLimitRefusal(
-          ExchangeOrderLimit(ExchangeOrderAmountBound.maximum, 500, 'EUR'),
+          ExchangeOrderLimit(
+            ExchangeOrderAmountBound.maximum,
+            500,
+            FiatLimitCurrency(FiatCurrency.eur),
+          ),
         ),
       );
       expect(maxMessage, maxLabels.exchangeOrderAboveMaximum('500.0', 'EUR'));

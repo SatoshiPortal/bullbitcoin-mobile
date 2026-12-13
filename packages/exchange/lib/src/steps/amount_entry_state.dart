@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
@@ -139,18 +141,16 @@ final class AmountContext {
   AmountLimits limitsOf(FiatCurrency currency) =>
       limits[currency] ?? AmountLimits.none;
 
-  /// This context, knowing [limit]. A limit in a currency the exchange
-  /// doesn't trade is not kept.
-  AmountContext withExchangeLimit(ExchangeOrderLimit limit) {
-    final currency = FiatCurrency.values
-        .where((c) => c.code == limit.currency)
-        .firstOrNull;
-    if (currency == null) return this;
-    return withLimits({
-      ...limits,
-      currency: limitsOf(currency).withExchangeLimit(limit),
-    });
-  }
+  /// This context, knowing [limit] when it is denominated in a traded fiat
+  /// currency.
+  AmountContext withExchangeLimit(ExchangeOrderLimit limit) =>
+      switch (limit.currency) {
+        FiatLimitCurrency(:final fiat) => withLimits({
+          ...limits,
+          fiat: limitsOf(fiat).withExchangeLimit(limit),
+        }),
+        BitcoinLimitCurrency() || UnknownLimitCurrency() => this,
+      };
 
   AmountContext withLimits(Map<FiatCurrency, AmountLimits> limits) =>
       AmountContext(kycGroups: kycGroups, balances: balances, limits: limits);
@@ -975,6 +975,43 @@ AmountProblem? _problemOnReturn(AmountCheck check) => switch (check) {
   AmountCheckShortfall(:final available) => AmountOverBalance(available),
 };
 
+/// Converts a Bitcoin-denominated [limit] to the draft's fiat currency using
+/// [amount]'s rate when the user entered fiat or [policy] only allows fiat.
+/// Minimums round up and maximums round down to the fiat currency's decimals.
+ExchangeOrderLimit _limitInDraftCurrency(
+  AmountPolicy policy,
+  EnteredAmount amount,
+  ExchangeOrderLimit limit,
+) => switch (limit.currency) {
+  FiatLimitCurrency() || UnknownLimitCurrency() => limit,
+  BitcoinLimitCurrency()
+      when amount.enteredIn == AmountUnit.bitcoin && policy.allowBitcoinUnit =>
+    limit,
+  BitcoinLimitCurrency() => _bitcoinLimitToFiat(amount, limit),
+};
+
+ExchangeOrderLimit _bitcoinLimitToFiat(
+  EnteredAmount amount,
+  ExchangeOrderLimit limit,
+) {
+  final fiatCurrency = amount.market.currency;
+  final rawFiat = limit.amount * amount.rate.fiatPerBitcoin;
+  if (!rawFiat.isFinite || rawFiat <= 0) return limit;
+  final factor = math.pow(10, fiatCurrency.decimals).toDouble();
+  final scaled = rawFiat * factor;
+  const epsilon = 1e-9;
+  final rounded = switch (limit.bound) {
+    ExchangeOrderAmountBound.minimum => (scaled - epsilon).ceil() / factor,
+    ExchangeOrderAmountBound.maximum => (scaled + epsilon).floor() / factor,
+  };
+  if (!rounded.isFinite || rounded <= 0) return limit;
+  return ExchangeOrderLimit(
+    limit.bound,
+    rounded,
+    FiatLimitCurrency(fiatCurrency),
+  );
+}
+
 /// The exchange refused [amount] for [limit]: editing the same draft again,
 /// with the limit known, so Continue now refuses it here and says why.
 AmountEntryNext _onLimitRefused(
@@ -983,7 +1020,8 @@ AmountEntryNext _onLimitRefused(
   AmountContext context,
   ExchangeOrderLimit limit,
 ) {
-  final learned = context.withExchangeLimit(limit);
+  final effective = _limitInDraftCurrency(policy, amount, limit);
+  final learned = context.withExchangeLimit(effective);
   final quote = RateReady(amount.rate);
   final problem = switch (checkAmount(policy, amount.draft, quote, learned)) {
     AmountCheckRefused(
@@ -993,7 +1031,7 @@ AmountEntryNext _onLimitRefused(
     AmountCheckRefused() ||
     AmountCheckPassed() ||
     AmountCheckKycRequired() ||
-    AmountCheckShortfall() => AmountRefusedByExchange(limit),
+    AmountCheckShortfall() => AmountRefusedByExchange(effective),
   };
   return StepNext(
     AmountEditing(

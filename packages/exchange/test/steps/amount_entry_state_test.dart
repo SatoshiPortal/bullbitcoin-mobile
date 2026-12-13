@@ -42,7 +42,7 @@ const _unreachable = ReadProblemUnreachable(isNetwork: true);
 const _minimum150 = ExchangeOrderLimit(
   ExchangeOrderAmountBound.minimum,
   150,
-  'CAD',
+  FiatLimitCurrency(FiatCurrency.cad),
 );
 
 const _noMarket = AmountNoMarket(_ctx);
@@ -456,7 +456,7 @@ void main() {
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.maximum,
               400,
-              'CAD',
+              FiatLimitCurrency(FiatCurrency.cad),
             ),
           );
       expect(
@@ -485,7 +485,7 @@ void main() {
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.minimum,
               150,
-              'EUR',
+              FiatLimitCurrency(FiatCurrency.eur),
             ),
           ),
         ),
@@ -657,13 +657,106 @@ void main() {
       const limit = ExchangeOrderLimit(
         ExchangeOrderAmountBound.minimum,
         10,
-        'EUR',
+        FiatLimitCurrency(FiatCurrency.eur),
       );
       final back = _done.next(_buy, const AmountLimitRefused(limit)).state;
       expect(
         (back as AmountEditing).problem,
         const AmountRefusedByExchange(limit),
       );
+    });
+
+    test(
+      'a BTC or LBTC minimum converts to fiat (ceiled) when user entered fiat',
+      () {
+        // _entered is 100 CAD at 50000 CAD/BTC; 0.0024691 BTC = 123.455 CAD -> 123.46 CAD.
+        const btcMin = ExchangeOrderLimit(
+          ExchangeOrderAmountBound.minimum,
+          0.0024691,
+          BitcoinLimitCurrency('LBTC'),
+        );
+        final back =
+            _done.next(_buy, const AmountLimitRefused(btcMin)).state
+                as AmountEditing;
+        expect(back.problem, const AmountBelowMinimum(123.46));
+        expect(back.context.limitsOf(FiatCurrency.cad).minFiat, 123.46);
+      },
+    );
+
+    test('a BTC maximum converts to fiat (floored) when user entered fiat', () {
+      // _entered is 100 CAD at 50000 CAD/BTC; 0.0012349 BTC = 61.745 CAD -> 61.74 CAD.
+      const btcMax = ExchangeOrderLimit(
+        ExchangeOrderAmountBound.maximum,
+        0.0012349,
+        BitcoinLimitCurrency(),
+      );
+      final back =
+          _done.next(_buy, const AmountLimitRefused(btcMax)).state
+              as AmountEditing;
+      expect(back.problem, const AmountAboveMaximum(61.74));
+      expect(back.context.limitsOf(FiatCurrency.cad).maxFiat, 61.74);
+    });
+
+    test(
+      'a BTC limit stays in BTC when user entered bitcoin and policy allows it',
+      () {
+        const enteredBtc = EnteredAmount(
+          market: _cad,
+          fiat: 100,
+          sats: 200000,
+          enteredIn: AmountUnit.bitcoin,
+          text: '0.002',
+          rate: _rate,
+          description: '',
+          overBalance: false,
+        );
+        const btcMin = ExchangeOrderLimit(
+          ExchangeOrderAmountBound.minimum,
+          0.003,
+          BitcoinLimitCurrency(),
+        );
+        final back =
+            const AmountDone(
+                  enteredBtc,
+                  _ctx,
+                ).next(_buy, const AmountLimitRefused(btcMin)).state
+                as AmountEditing;
+        expect(back.problem, const AmountRefusedByExchange(btcMin));
+        expect(back.context.limitsOf(FiatCurrency.cad).minFiat, isNull);
+      },
+    );
+
+    test('a BTC limit converts to fiat when policy disallows bitcoin unit', () {
+      const enteredBtc = EnteredAmount(
+        market: _cad,
+        fiat: 100,
+        sats: 200000,
+        enteredIn: AmountUnit.bitcoin,
+        text: '0.002',
+        rate: _rate,
+        description: '',
+        overBalance: false,
+      );
+      const fiatOnly = AmountPolicy(
+        currencySource: CurrencyPicker([_cad, _eur]),
+        allowBitcoinUnit: false,
+        checkBalance: true,
+        onShortfall: BalanceShortfall.offerFunding,
+        checkKyc: true,
+        withDescription: false,
+      );
+      const btcMin = ExchangeOrderLimit(
+        ExchangeOrderAmountBound.minimum,
+        0.003,
+        BitcoinLimitCurrency(),
+      );
+      final back =
+          const AmountDone(
+                enteredBtc,
+                _ctx,
+              ).next(fiatOnly, const AmountLimitRefused(btcMin)).state
+              as AmountEditing;
+      expect(back.problem, const AmountBelowMinimum(150));
     });
   });
 

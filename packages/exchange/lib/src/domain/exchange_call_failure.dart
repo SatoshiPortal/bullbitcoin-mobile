@@ -119,11 +119,87 @@ final class GenericRefusal extends ExchangeRefusal {
       'httpStatus: $httpStatus)';
 }
 
+/// The currency unit of an [ExchangeOrderLimit].
+sealed class LimitCurrency {
+  const LimitCurrency();
+
+  /// The currency code to display.
+  String get code;
+
+  /// Parses a wire currency code into a typed [LimitCurrency].
+  factory LimitCurrency.parse(String raw) {
+    final normalized = raw.trim().toUpperCase();
+    for (final fiat in FiatCurrency.values) {
+      if (fiat.code == normalized) return FiatLimitCurrency(fiat);
+    }
+    if (normalized == 'BTC' || normalized == 'LBTC') {
+      return BitcoinLimitCurrency(normalized);
+    }
+    return UnknownLimitCurrency(raw);
+  }
+}
+
+/// A fiat currency traded by the exchange.
+final class FiatLimitCurrency extends LimitCurrency {
+  final FiatCurrency fiat;
+
+  const FiatLimitCurrency(this.fiat);
+
+  @override
+  String get code => fiat.code;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FiatLimitCurrency && other.fiat == fiat;
+
+  @override
+  int get hashCode => Object.hash(FiatLimitCurrency, fiat);
+
+  @override
+  String toString() => fiat.code;
+}
+
+/// A Bitcoin unit (`BTC` or `LBTC`).
+final class BitcoinLimitCurrency extends LimitCurrency {
+  @override
+  final String code;
+
+  const BitcoinLimitCurrency([this.code = 'BTC']);
+
+  @override
+  bool operator ==(Object other) =>
+      other is BitcoinLimitCurrency && other.code == code;
+
+  @override
+  int get hashCode => Object.hash(BitcoinLimitCurrency, code);
+
+  @override
+  String toString() => code;
+}
+
+/// A wire currency code unrecognized as fiat or Bitcoin.
+final class UnknownLimitCurrency extends LimitCurrency {
+  @override
+  final String code;
+
+  const UnknownLimitCurrency(this.code);
+
+  @override
+  bool operator ==(Object other) =>
+      other is UnknownLimitCurrency && other.code == code;
+
+  @override
+  int get hashCode => Object.hash(UnknownLimitCurrency, code);
+
+  @override
+  String toString() => code;
+}
+
 /// The order amount bound the exchange refused an order for.
 final class ExchangeOrderLimit {
   final ExchangeOrderAmountBound bound;
   final double amount;
-  final String currency;
+  final LimitCurrency currency;
 
   const ExchangeOrderLimit(this.bound, this.amount, this.currency);
 
@@ -138,7 +214,8 @@ final class ExchangeOrderLimit {
   int get hashCode => Object.hash(bound, amount, currency);
 
   @override
-  String toString() => 'ExchangeOrderLimit(${bound.name}, $amount $currency)';
+  String toString() =>
+      'ExchangeOrderLimit(${bound.name}, $amount ${currency.code})';
 }
 
 /// Why a call never left the app.
