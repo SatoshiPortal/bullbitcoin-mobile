@@ -193,6 +193,12 @@ void main() {
     fail('Expected asynchronous Continue callback');
   }
 
+  DriveVaultDataChoice driveChoice({bool differentAccount = false}) => (
+    state: differentAccount ? DriveBackupState.elsewhere : DriveBackupState.off,
+    differentDriveAccount: differentAccount,
+    save: (_) async => DriveVaultDataBackup.verified,
+  );
+
   testWidgets('popping during Drive inspection never writes a vault', (
     tester,
   ) async {
@@ -223,17 +229,155 @@ void main() {
     expect(element.mounted, isTrue, reason: 'Exit transition is still playing');
     expect(ModalRoute.of(element)?.isCurrent, isFalse);
     await tester.runAsync(() async {
-      answer.complete((
-        state: DriveBackupState.off,
-        differentDriveAccount: false,
-        save: (_) async => DriveVaultDataBackup.verified,
-      ));
+      answer.complete(driveChoice());
       await finished.timeout(const Duration(seconds: 10));
     });
     expect(drive.stores, 0);
     expect(server.stores, 0);
+    expect(
+      cubit.state.driveOffer,
+      isNull,
+      reason: 'The exited route cannot publish its offer',
+    );
     await tester.pumpAndSettle();
   });
+
+  testWidgets('reopening the provider screen requires another Drive chooser', (
+    tester,
+  ) async {
+    final drive = _Drive();
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(
+        drive.connect,
+        (_) async => driveChoice(differentAccount: true),
+        readLocalDefault: () async => DriveBackupState.sameAccount,
+      ),
+    );
+    await pumpProviderRoutes(tester, cubit);
+    await selectDrive(tester);
+    await tester.runAsync(continueDrive(tester));
+    await tester.pumpAndSettle();
+    expect(find.text('Data backup already saves elsewhere'), findsOneWidget);
+    expect(drive.connections, 1);
+    expect(drive.stores, 0);
+    Navigator.of(tester.element(find.byType(VaultProviderSelectionView))).pop();
+    await tester.pumpAndSettle();
+
+    await selectDrive(tester);
+    await tester.runAsync(continueDrive(tester));
+    expect(
+      drive.connections,
+      2,
+      reason: 'A new route must obtain a new account choice',
+    );
+    expect(drive.stores, 0);
+  });
+
+  testWidgets(
+    'double Continue shares one chooser and cannot confirm a conflict',
+    (tester) async {
+      final drive = _Drive();
+      late Completer<DriveVaultDataChoice?> answer;
+      var inspections = 0;
+      final cubit = setupDrive(
+        drive,
+        BackUpDriveVaultDataUsecase(drive.connect, (_) {
+          inspections++;
+          return answer.future;
+        }, readLocalDefault: () async => DriveBackupState.sameAccount),
+      );
+      await pumpProviderRoutes(tester, cubit);
+      await selectDrive(tester);
+      final continuation = continueDrive(tester);
+      await tester.runAsync(() async {
+        answer = Completer<DriveVaultDataChoice?>();
+        final first = continuation();
+        await continuation().timeout(const Duration(seconds: 10));
+        answer.complete(driveChoice(differentAccount: true));
+        await first.timeout(const Duration(seconds: 10));
+      });
+      expect(drive.connections, 1);
+      expect(inspections, 1);
+      expect(drive.stores, 0);
+      expect(server.stores, 0);
+      await tester.pumpAndSettle();
+      expect(find.text('Data backup already saves elsewhere'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a declined Drive connection is not cached and can be retried', (
+    tester,
+  ) async {
+    final drive = _Drive()..declineConnection = true;
+    var inspections = 0;
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(drive.connect, (_) async {
+        inspections++;
+        return driveChoice();
+      }, readLocalDefault: () async => DriveBackupState.off),
+    );
+    await pumpProviderRoutes(tester, cubit);
+    await selectDrive(tester);
+    await tester.runAsync(continueDrive(tester));
+    await tester.pumpAndSettle();
+    expect(drive.connections, 1);
+    expect(inspections, 0);
+    expect(drive.stores, 0);
+    expect(cubit.state.driveOffer, isNull);
+
+    drive.declineConnection = false;
+    await tester.runAsync(continueDrive(tester));
+    await _pumpUntilFound(tester, find.text('Test Recovery'));
+    expect(drive.connections, 2);
+    expect(inspections, 1);
+    expect(drive.stores, 1);
+  });
+
+  test(
+    'a sealed Drive vault retains data consent for its provider-only retry',
+    () async {
+      final drive = _Drive()..failStore = true;
+      final accounts = <StorageAccount>[];
+      final cubit = setupDrive(
+        drive,
+        BackUpDriveVaultDataUsecase(
+          drive.connect,
+          (_) async => (
+            state: DriveBackupState.off,
+            differentDriveAccount: false,
+            save: (account) async {
+              accounts.add(account);
+              return DriveVaultDataBackup.verified;
+            },
+          ),
+          readLocalDefault: () async => DriveBackupState.off,
+        ),
+      );
+      addTearDown(cubit.close);
+      final attempt = Object();
+      await cubit.readDriveDataDefault(attempt);
+      expect(await cubit.prepareDriveSave(attempt), isTrue);
+      await cubit.create(VaultProvider.googleDrive, 'example');
+      expect(cubit.state.hasPendingProviderSave, isTrue);
+      expect(cubit.state.driveOffer, isNull);
+      expect(accounts, isEmpty);
+
+      drive.failStore = false;
+      final verified = cubit.stream.firstWhere(
+        (state) => state.driveBackup == DriveVaultDataBackup.verified,
+      );
+      await cubit.retryProviderSave();
+      await verified.timeout(const Duration(seconds: 10));
+      expect(accounts, [drive.written]);
+      expect(
+        server.stores,
+        1,
+        reason: 'The retry keeps the original sealed vault',
+      );
+    },
+  );
 
   for (final optedIn in [true, false]) {
     testWidgets(
@@ -292,11 +436,12 @@ void main() {
           ),
         );
         addTearDown(cubit.close);
-        await cubit.readDriveDataDefault();
+        final attempt = Object();
+        await cubit.readDriveDataDefault(attempt);
         expect(cubit.state.backUpDriveData, isTrue);
         expect(drive.connections, 0);
         if (!failVault) cubit.setBackUpDriveData(false);
-        expect(await cubit.prepareDriveSave(), isTrue);
+        expect(await cubit.prepareDriveSave(attempt), isTrue);
         expect(cubit.state.backUpDriveData, failVault);
         await cubit.create(VaultProvider.googleDrive, 'example');
         expect(cubit.state.completion, failVault ? isNull : isNotNull);
@@ -1079,12 +1224,14 @@ final class _Drive extends Fake implements GoogleDriveRepository {
   static const connected = StorageAccount(id: 'presented');
   StorageAccount written = connected;
   bool failStore = false;
+  bool declineConnection = false;
   int connections = 0;
   int stores = 0;
 
   @override
   Future<Result<StorageAccount, RecoverBullFailure>> connect() async {
     connections++;
+    if (declineConnection) return const Err(VaultCancelledFailure());
     return const Ok(connected);
   }
 
