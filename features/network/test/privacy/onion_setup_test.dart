@@ -52,7 +52,7 @@ void main() {
           if (address == null) receipts.add(service);
           return true;
         },
-        (_, _) async => null,
+        (_, _, _) async => null,
       );
       addTearDown(setup.close);
       expect(setup.current.phase, OnionSetupPhase.connecting);
@@ -101,7 +101,7 @@ void main() {
         }, () async => fail('Removing Electrum must not remove Mempool')),
       },
       (_, _) async => true,
-      (_, _) async => null,
+      (_, _, _) async => null,
     );
     addTearDown(setup.close);
     await setup.start(after: Future.value());

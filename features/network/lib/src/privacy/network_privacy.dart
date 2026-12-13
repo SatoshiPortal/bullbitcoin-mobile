@@ -58,6 +58,7 @@ final class NetworkPrivacy {
     Future<StagedOnion?> stage(
       OnionService service,
       OnionAddress address,
+      String? replacing,
     ) async {
       // Some developer profiles have no default for this service either.
       // Retain the intent and let the user dismiss it rather than strand them
@@ -83,6 +84,7 @@ final class NetworkPrivacy {
             address.url,
             network: network,
             enableSsl: address.enableSsl,
+            replacing: replacing,
           );
           if (installed case Ok(:final value)) {
             return StagedOnion(
@@ -146,12 +148,12 @@ final class NetworkPrivacy {
 
     final selected = <OnionService, StagedOnion>{};
     if (electrum != null) {
-      final staged = await stage(OnionService.electrum, electrum);
+      final staged = await stage(OnionService.electrum, electrum, null);
       if (staged == null) return const Err(NetworkPrivacyElectrumFailure());
       selected[OnionService.electrum] = staged;
     }
     if (mempool != null) {
-      final staged = await stage(OnionService.mempool, mempool);
+      final staged = await stage(OnionService.mempool, mempool, null);
       if (staged == null) return const Err(NetworkPrivacyMempoolFailure());
       selected[OnionService.mempool] = staged;
     }

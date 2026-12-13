@@ -8,6 +8,11 @@ abstract interface class ElectrumServerRepository {
   @useResult
   Future<Result<void, ElectrumFailure>> save(ElectrumServer server);
   @useResult
+  Future<Result<void, ElectrumFailure>> replaceCustom(
+    ElectrumServer server, {
+    required String previousUrl,
+  });
+  @useResult
   Future<Result<List<ElectrumServer>, ElectrumFailure>> reorderCustomServers({
     required ElectrumServerNetwork network,
     required List<String> urls,

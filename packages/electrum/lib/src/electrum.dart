@@ -259,15 +259,19 @@ class ElectrumServers {
     String address, {
     required ElectrumServerNetwork network,
     required bool enableSsl,
+    String? replacing,
   }) async {
     final server = _customServer(address, network, 0, enableSsl);
     if (server == null ||
         network.isLiquid ||
-        !ElectrumServerUrl(server.url).isOnion) {
+        !ElectrumServerUrl(server.url).isOnion ||
+        (replacing != null && !ElectrumServerUrl(replacing).isOnion)) {
       return const Err(ElectrumInvalidEndpointFailure());
     }
-    return (await _repository.save(server))
-        .map((_) => toElectrumEndpoint(server));
+    final stored = replacing == null || replacing == server.url
+        ? await _repository.save(server)
+        : await _repository.replaceCustom(server, previousUrl: replacing);
+    return stored.map((_) => toElectrumEndpoint(server));
   }
 
   /// Proves the selected onion speaks Electrum on the intended Bitcoin chain.

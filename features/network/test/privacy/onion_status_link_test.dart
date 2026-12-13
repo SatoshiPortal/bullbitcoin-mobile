@@ -46,7 +46,7 @@ void main() {
         ),
       },
       (_, _) async => true,
-      (_, _) async => null,
+      (_, _, _) async => null,
     );
     addTearDown(setup.close);
     await setup.start(after: Future.value());
@@ -90,8 +90,10 @@ void main() {
           ),
         },
         (_, _) async => true,
-        (service, address) async {
+        (service, address, replacing) async {
           expect(service, OnionService.electrum);
+          expect(replacing, 'original');
+          removed++;
           edited = address;
           return StagedOnion(
             address,

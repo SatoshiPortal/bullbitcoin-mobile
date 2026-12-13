@@ -13,6 +13,12 @@ typedef SavePendingOnion = Future<bool> Function(
 
 enum OnionCheck { pending, verified, unreachable, wrongNetwork, notSaved }
 
+typedef StageOnion = Future<StagedOnion?> Function(
+  OnionService,
+  OnionAddress,
+  String? replacing,
+);
+
 enum OnionSetupPhase {
   inactive,
   connecting,
@@ -63,7 +69,7 @@ final class OnionSetup {
   final EmbeddedTor _tor;
   final Map<OnionService, StagedOnion> _servers;
   final SavePendingOnion _savePending;
-  final Future<StagedOnion?> Function(OnionService, OnionAddress) _stage;
+  final StageOnion _stage;
   final _events = StreamController<OnionSetupStatus>.broadcast(sync: true);
   final _checks = <OnionService, OnionCheck>{};
   StreamSubscription<TorConnectionState>? _subscription;
@@ -140,14 +146,8 @@ final class OnionSetup {
     await _run(() async {
       final previous = _servers[service];
       if (previous == null) return;
-      final replacement = await _stage(service, address);
+      final replacement = await _stage(service, address, previous.ownerKey);
       if (replacement == null) return;
-      if (previous.ownerKey != replacement.ownerKey &&
-          !await previous.remove()) {
-        // Both rows are still custom; the default has never been selected.
-        _checks[service] = OnionCheck.notSaved;
-        return;
-      }
       _servers[service] = replacement;
       _checks[service] = OnionCheck.pending;
       // The owner's actual configuration is already durable. A failed receipt
