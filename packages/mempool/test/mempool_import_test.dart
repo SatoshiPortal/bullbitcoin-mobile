@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bull_tor/tor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_storage/coordination.dart';
 import 'package:legacy_storage/legacy_storage.dart';
+import 'package:mempool/mempool.dart';
 import 'package:mempool/migration.dart';
 import 'package:mempool/src/data/mempool_store.dart';
 import 'package:primitives/primitives.dart';
@@ -616,4 +618,64 @@ void main() {
       await verify(fresh: fresh);
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
+
+  test('stored mempool.space/testnet default switches while custom stays set', () async {
+    final db = sqlite3.open('${directory.path}/legacy.sqlite');
+    db.execute(legacyServersSchema);
+    db.execute(legacySettingsSchema);
+    db.execute(
+      "INSERT INTO mempool_servers VALUES ('mempool.space/testnet',1,0,0,1)",
+    );
+    db.execute("INSERT INTO mempool_servers VALUES ('custom.example',1,0,1,0)");
+    db.execute(
+      "INSERT INTO mempool_servers VALUES ('mempool.bullbitcoin.com',0,0,0,1)",
+    );
+    db.userVersion = 16;
+    db.close();
+    final ex = await gate.acquire(
+      exclusive: true,
+      timeout: Duration.zero,
+    ) as ExclusiveAdmission;
+    final owner = await prepare(ex);
+    expect(
+      await owner.importLegacy(
+        LegacySource(File('${directory.path}/legacy.sqlite'), 16),
+      ),
+      isA<Ok>(),
+    );
+    expect(await owner.close(), isA<Ok>());
+    await ex.close();
+
+    final p = MempoolImport(
+      file: File('${directory.path}/mempool.sqlite'),
+      defaultServers: {
+        ...defaults,
+        BitcoinNetwork.testnet: MempoolLegacyDefaults.testnetMempoolUrlPath,
+      },
+      testingKeys: keys,
+      retainRuntimeStore: true,
+    );
+    final rt = await gate.acquire(
+      exclusive: false,
+      timeout: Duration.zero,
+    ) as RuntimeAdmission;
+    expect(await p.inspect(rt), isA<Ok>());
+    final mempool = (openAdmittedMempool(
+      participant: p,
+      admission: rt,
+      tor: () => throw StateError('unused'),
+      torHttp: const TorHttpClientFactory(),
+    ) as Ok<Mempool, Failure>).value;
+    final sel = (await mempool.servers.fetch(
+      network: BitcoinNetwork.testnet,
+    ) as Ok<MempoolServerSelection, Failure>).value;
+    expect(sel.defaultServer.url, 'hashcover.space');
+    expect(sel.customServer?.url, 'custom.example');
+    expect(sel.customServer?.enableSsl, isFalse);
+    final main = (await mempool.servers.fetch(
+      network: BitcoinNetwork.mainnet,
+    ) as Ok<MempoolServerSelection, Failure>).value;
+    expect(main.defaultServer.url, 'mempool.bullbitcoin.com');
+    await rt.close();
+  });
 }

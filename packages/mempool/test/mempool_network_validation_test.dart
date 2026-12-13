@@ -15,6 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _bitcoinMainnetGenesis =
     '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f';
+const _bitcoinTestnet3Genesis =
+    '000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943';
+const _signetGenesis =
+    '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6';
 
 class _NoTorSessionPort implements MempoolTorSessionPort {
   @override
@@ -25,6 +29,7 @@ void main() {
   late HttpServer server;
   // mempool.bullbitcoin.com answers 404 here while serving the block by hash.
   var servesBlockHeight = true;
+  var servedGenesis = _bitcoinMainnetGenesis;
   final requests = <String>[];
 
   setUp(() async {
@@ -36,12 +41,12 @@ void main() {
       request.response.statusCode = 200;
       if (path == '/api/v1/blocks/tip/height') {
         request.response.write('880000');
-      } else if (path == '/api/block/$_bitcoinMainnetGenesis') {
+      } else if (path == '/api/block/$servedGenesis') {
         request.response.headers.contentType = ContentType.json;
-        request.response.write('{"id":"$_bitcoinMainnetGenesis","height":0}');
+        request.response.write('{"id":"$servedGenesis","height":0}');
       } else if (path == '/api/block-height/0' && servesBlockHeight) {
         // A Bitcoin mainnet server, whatever network the caller asked for.
-        request.response.write(_bitcoinMainnetGenesis);
+        request.response.write(servedGenesis);
       } else {
         request.response.statusCode = 404;
       }
@@ -51,6 +56,7 @@ void main() {
 
   tearDown(() async {
     servesBlockHeight = true;
+    servedGenesis = _bitcoinMainnetGenesis;
     await server.close(force: true);
   });
 
@@ -72,6 +78,23 @@ void main() {
       expect(
         await validate(BitcoinNetwork.mainnet),
         isA<Ok<void, MempoolFailure>>(),
+      );
+    },
+  );
+
+  test(
+    'accepts signet genesis and rejects testnet3 genesis on testnet',
+    () async {
+      servedGenesis = _signetGenesis;
+      expect(
+        await validate(BitcoinNetwork.testnet),
+        isA<Ok<void, MempoolFailure>>(),
+      );
+      servedGenesis = _bitcoinTestnet3Genesis;
+      final result = await validate(BitcoinNetwork.testnet);
+      expect(
+        (result as Err).failure,
+        isA<MempoolValidationNetworkMismatchFailure>(),
       );
     },
   );

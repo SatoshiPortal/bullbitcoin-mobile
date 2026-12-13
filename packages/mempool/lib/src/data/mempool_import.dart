@@ -13,6 +13,7 @@ import 'mempool_store.dart';
 
 const mempoolImportReceipt = 'split-v1/mempool';
 const mempoolFreshReceipt = 'fresh-v1/mempool';
+const _legacyBitcoinTestnetDefault = 'mempool.space/testnet';
 
 final class MempoolImport implements LegacyImportParticipant {
   final File file;
@@ -90,19 +91,37 @@ final class MempoolImport implements LegacyImportParticipant {
     var retained = false;
     try {
       final readiness = await readMempoolReadiness(store.database);
-      if (retainRuntimeStore &&
-          admission is RuntimeAdmission &&
+      if (admission is RuntimeAdmission &&
           readiness is Ok<OwnerReadiness, LegacyImportFailure> &&
           readiness.value != OwnerReadiness.pending) {
-        // The admission still owns the handle, including on a later
-        // participant's failure. Only its successful caller can take it.
-        _verifiedStores[admission] = store;
-        retained = true;
+        await _upgradeStoredTestnetDefault(store.database);
+        if (retainRuntimeStore) {
+          // The admission still owns the handle, including on a later
+          // participant's failure. Only its successful caller can take it.
+          _verifiedStores[admission] = store;
+          retained = true;
+        }
       }
       return readiness;
+    } on Exception {
+      return const Err(LegacyImportUnavailable());
     } finally {
       if (!retained) await store.handle.close();
     }
+  }
+
+  Future<void> _upgradeStoredTestnetDefault(MempoolDatabase database) async {
+    final target = defaultServers[BitcoinNetwork.testnet];
+    if (target == null || target == _legacyBitcoinTestnetDefault) return;
+    final network = BitcoinNetwork.testnet.persistenceCode;
+    await database.customStatement(
+      'UPDATE mempool_servers SET url = ?, enable_ssl = 1 '
+      'WHERE url = ? AND network = ? AND is_custom = 0 '
+      'AND NOT EXISTS ('
+      'SELECT 1 FROM mempool_servers WHERE url = ? AND network = ?'
+      ')',
+      [target, _legacyBitcoinTestnetDefault, network, target, network],
+    );
   }
 
   @internal
