@@ -227,8 +227,15 @@ extension VaultProviderPresentation on VaultProvider {
 /// Google Drive and custom location cards; iCloud is not offered.
 class VaultProviderSelector extends StatelessWidget {
   final void Function(VaultProvider provider) onProviderSelected;
+  final VaultProvider? selected;
+  final bool isChoice;
 
-  const VaultProviderSelector({super.key, required this.onProviderSelected});
+  const VaultProviderSelector({
+    super.key,
+    required this.onProviderSelected,
+    this.selected,
+    this.isChoice = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -238,10 +245,19 @@ class VaultProviderSelector extends StatelessWidget {
         for (final provider in VaultProvider.values.where(
           (p) => p != VaultProvider.iCloud,
         )) ...[
-          _ProviderCard(
-            provider: provider,
-            onTap: () => onProviderSelected(provider),
-          ),
+          if (isChoice)
+            BullBackupOptionCard(
+              icon: Image(image: recoverBullAsset(provider.iconAsset)),
+              title: provider.displayName(context),
+              description: provider.description(context),
+              selected: selected == provider,
+              onTap: () => onProviderSelected(provider),
+            )
+          else
+            _ProviderCard(
+              provider: provider,
+              onTap: () => onProviderSelected(provider),
+            ),
           const Gap(12),
         ],
       ],
