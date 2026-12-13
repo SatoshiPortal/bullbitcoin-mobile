@@ -1224,6 +1224,24 @@ class HashcoverCoreWire implements BaseWire {
       _wire__crate__api__wallet__HashcoverWallet_resume_counterPtr
           .asFunction<void Function(int, int, int)>();
 
+  void wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hex(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hex(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hexPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hex',
+      );
+  late final _wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hex =
+      _wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hexPtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast(
     int port_,
     int that,
@@ -1273,6 +1291,24 @@ class HashcoverCoreWire implements BaseWire {
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
             )
           >();
+
+  void wire__crate__api__wallet__HashcoverWallet_stateful_capacity(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__HashcoverWallet_stateful_capacity(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__HashcoverWallet_stateful_capacityPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_stateful_capacity',
+      );
+  late final _wire__crate__api__wallet__HashcoverWallet_stateful_capacity =
+      _wire__crate__api__wallet__HashcoverWallet_stateful_capacityPtr
+          .asFunction<void Function(int, int)>();
 
   void wire__crate__api__wallet__HashcoverWallet_sync(
     int port_,

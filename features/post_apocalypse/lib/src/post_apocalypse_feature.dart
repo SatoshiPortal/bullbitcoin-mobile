@@ -6,6 +6,7 @@ import 'package:secrets/secrets.dart';
 import 'activate_view.dart';
 import 'data/post_apocalypse_storage.dart';
 import 'post_apocalypse.dart';
+import 'post_apocalypse_backup_source.dart';
 import 'post_apocalypse_l10n.dart';
 
 /// Navigation helpers and settings label for `post_apocalypse`.
@@ -50,9 +51,11 @@ GoRoute postApocalypseRoute({
 /// Mounted composition of the Post-Apocalypse feature for the app shell.
 final class PostApocalypseFeature {
   final PostApocalypseCapability _cap;
+  final PostApocalypseBackupSource _backup;
   final List<RouteBase> routes;
-  PostApocalypseFeature._(this._cap, this.routes);
+  PostApocalypseFeature._(this._cap, this._backup, this.routes);
   PostApocalypse get postApocalypse => _cap;
+  PostApocalypseBackupSource get backupSource => _backup;
 
   static PostApocalypseFeature mount({
     required WalletInventory inventory,
@@ -60,14 +63,18 @@ final class PostApocalypseFeature {
     required ActiveEnvironmentReader activeEnvironment,
     required String homePath,
   }) {
+    final wallets = HashcoverWalletRepository(secrets: secrets);
+    final prefs = PostApocalypsePreferencesRepository();
     final cap = PostApocalypseCapability(
       env: activeEnvironment,
       inv: inventory,
-      wallets: HashcoverWalletRepository(secrets: secrets),
-      prefs: PostApocalypsePreferencesRepository(),
+      wallets: wallets,
+      prefs: prefs,
     );
+    final backup = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
     return PostApocalypseFeature._(
       cap,
+      backup,
       List.unmodifiable([
         postApocalypseRoute(
           facade: cap,
@@ -79,5 +86,8 @@ final class PostApocalypseFeature {
   }
 
   Future<void> refresh() => _cap.refresh();
-  void dispose() => _cap.dispose();
+  void dispose() {
+    _cap.dispose();
+    _backup.dispose();
+  }
 }

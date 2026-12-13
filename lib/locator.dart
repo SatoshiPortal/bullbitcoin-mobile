@@ -162,6 +162,7 @@ class AppLocator {
     final secrets = locator<Secrets>();
     final inventory = locator<SecretsInventory>();
     final silent = locator<SilentFeature>().metadata;
+    final hashcover = locator<PostApocalypseFeature>().backupSource;
     final keys = secrets.databaseKeys(module: 'backup_metadata');
     final feature = BackupMetadataFeature.open(
       locator: locator,
@@ -179,6 +180,7 @@ class AppLocator {
         Err() => null,
       },
       silent: silent,
+      hashcover: hashcover,
       backupVerified: (fingerprint, _) async =>
           switch (await locator<RecoverBullWalletBackups>().projection(
             fingerprint,

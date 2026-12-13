@@ -324,7 +324,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   static Map<String, Object?> _hashcover(BackupHashcoverState s) {
     if (!_hex96.hasMatch(s.key) ||
         s.nextCounter < 0 ||
-        s.nextCounter > 255 ||
+        s.nextCounter > 65536 ||
         !_hex32.hasMatch(s.holder)) {
       throw const _Rejected();
     }

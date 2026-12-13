@@ -75,7 +75,7 @@ class HashcoverCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1257398869;
+  int get rustContentHash => 1394585627;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -137,6 +137,10 @@ abstract class HashcoverCoreApi extends BaseApi {
     required BigInt next,
   });
 
+  Future<String> crateApiWalletHashcoverWalletShrincsPublicKeyHex({
+    required HashcoverWallet that,
+  });
+
   Future<String> crateApiWalletHashcoverWalletSignAndBroadcast({
     required HashcoverWallet that,
     required PreparedSend prepared,
@@ -144,6 +148,10 @@ abstract class HashcoverCoreApi extends BaseApi {
     required String mnemonic,
     String? passphrase,
     required String electrumUrl,
+  });
+
+  Future<BigInt> crateApiWalletHashcoverWalletStatefulCapacity({
+    required HashcoverWallet that,
   });
 
   Future<void> crateApiWalletHashcoverWalletSync({
@@ -593,6 +601,41 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
       );
 
   @override
+  Future<String> crateApiWalletHashcoverWalletShrincsPublicKeyHex({
+    required HashcoverWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerHashcoverWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hex(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiWalletHashcoverWalletShrincsPublicKeyHexConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiWalletHashcoverWalletShrincsPublicKeyHexConstMeta =>
+      const TaskConstMeta(
+        debugName: "HashcoverWallet_shrincs_public_key_hex",
+        argNames: ["that"],
+      );
+
+  @override
   Future<String> crateApiWalletHashcoverWalletSignAndBroadcast({
     required HashcoverWallet that,
     required PreparedSend prepared,
@@ -659,6 +702,40 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
           "passphrase",
           "electrumUrl",
         ],
+      );
+
+  @override
+  Future<BigInt> crateApiWalletHashcoverWalletStatefulCapacity({
+    required HashcoverWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerHashcoverWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__HashcoverWallet_stateful_capacity(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_u_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiWalletHashcoverWalletStatefulCapacityConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletHashcoverWalletStatefulCapacityConstMeta =>
+      const TaskConstMeta(
+        debugName: "HashcoverWallet_stateful_capacity",
+        argNames: ["that"],
       );
 
   @override
@@ -2307,6 +2384,10 @@ class HashcoverWalletImpl extends RustOpaque implements HashcoverWallet {
       .api
       .crateApiWalletHashcoverWalletResumeCounter(that: this, next: next);
 
+  /// Returns this wallet's SHRINCS public key as 96 lowercase hex characters.
+  Future<String> shrincsPublicKeyHex() => HashcoverCore.instance.api
+      .crateApiWalletHashcoverWalletShrincsPublicKeyHex(that: this);
+
   /// Re-derives signing keys from `mnemonic`, signs, verifies every input, and broadcasts the transaction.
   Future<String> signAndBroadcast({
     required PreparedSend prepared,
@@ -2323,6 +2404,10 @@ class HashcoverWalletImpl extends RustOpaque implements HashcoverWallet {
         passphrase: passphrase,
         electrumUrl: electrumUrl,
       );
+
+  /// Returns the number of stateful signatures supported by this wallet's SHRINCS tree.
+  Future<BigInt> statefulCapacity() => HashcoverCore.instance.api
+      .crateApiWalletHashcoverWalletStatefulCapacity(that: this);
 
   /// Synchronizes the wallet against an Electrum server (`ssl://` or `tcp://`).
   Future<void> sync_({required String electrumUrl}) => HashcoverCore

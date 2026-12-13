@@ -638,6 +638,22 @@ impl HashcoverWallet {
         p2mr::highest_used_counter(&guard.wallet, &self.shrincs_pk, self.structure)
     }
 
+    /// Returns this wallet's SHRINCS public key as 96 lowercase hex characters.
+    pub fn shrincs_public_key_hex(&self) -> String {
+        use std::fmt::Write as _;
+        let bytes = self.shrincs_pk.to_bytes();
+        let mut hex = String::with_capacity(bytes.len() * 2);
+        for byte in bytes {
+            let _ = write!(hex, "{byte:02x}");
+        }
+        hex
+    }
+
+    /// Returns the number of stateful signatures supported by this wallet's SHRINCS tree.
+    pub fn stateful_capacity(&self) -> u64 {
+        self.structure.capacity().unwrap_or(u64::MAX)
+    }
+
     /// Advances the local stateful counter to at least `next` without ever lowering it.
     pub fn resume_counter(&self, next: u64) -> Result<CounterState, HashcoverError> {
         let mut guard = self.lock_inner()?;
@@ -1148,5 +1164,17 @@ mod tests {
             .sign_and_broadcast(sl, Some(res), TEST_PHRASE.to_owned(), None, url)
             .unwrap_err();
         assert!(matches!(e2, HashcoverError::InvalidReservation(_)));
+    }
+
+    #[test]
+    fn shrincs_public_key_hex_is_96_lowercase_hex_and_stable_with_256_capacity() {
+        let (_d1, _s1, w1) = open_temp(HashcoverNetwork::Regtest);
+        let (_d2, _s2, w2) = open_temp(HashcoverNetwork::Regtest);
+        let k1 = w1.shrincs_public_key_hex();
+        let k2 = w2.shrincs_public_key_hex();
+        assert_eq!(k1.len(), 96);
+        assert!(k1.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')));
+        assert_eq!(k1, k2);
+        assert_eq!(w1.stateful_capacity(), 256);
     }
 }

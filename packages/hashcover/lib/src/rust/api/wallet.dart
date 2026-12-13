@@ -69,6 +69,9 @@ abstract class HashcoverWallet implements RustOpaqueInterface {
   /// Advances the local stateful counter to at least `next` without ever lowering it.
   Future<CounterState> resumeCounter({required BigInt next});
 
+  /// Returns this wallet's SHRINCS public key as 96 lowercase hex characters.
+  Future<String> shrincsPublicKeyHex();
+
   /// Re-derives signing keys from `mnemonic`, signs, verifies every input, and broadcasts the transaction.
   Future<String> signAndBroadcast({
     required PreparedSend prepared,
@@ -77,6 +80,9 @@ abstract class HashcoverWallet implements RustOpaqueInterface {
     String? passphrase,
     required String electrumUrl,
   });
+
+  /// Returns the number of stateful signatures supported by this wallet's SHRINCS tree.
+  Future<BigInt> statefulCapacity();
 
   /// Synchronizes the wallet against an Electrum server (`ssl://` or `tcp://`).
   Future<void> sync_({required String electrumUrl});

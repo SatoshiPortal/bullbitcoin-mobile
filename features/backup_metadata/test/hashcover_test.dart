@@ -164,6 +164,12 @@ void main() {
           (s == null ? 3 : 4, false),
         );
       }
+      for (final counter in [0, 65536]) {
+        final state = _hc(counter);
+        final p = _ok(await codec.prepare(g, _c(hc: state))).plaintext;
+        final dec = _ok(codec.decode(g, p));
+        expect(dec?.hashcover, state);
+      }
     });
 
     test('rejects invalid hashcover objects and versions', () async {
@@ -177,7 +183,7 @@ void main() {
         (d) => hc(d)['key'] = _k.substring(0, 95),
         (d) => hc(d)['key'] = _k.toUpperCase(),
         (d) => hc(d)['next_counter'] = -1,
-        (d) => hc(d)['next_counter'] = 256,
+        (d) => hc(d)['next_counter'] = 65537,
         (d) => hc(d)['holder'] = 'z' * 32,
         (d) => _bull(d).remove('hashcover'),
         (d) => _bull(d)['v'] = 4,
