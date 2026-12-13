@@ -67,6 +67,43 @@ void main() {
     );
   });
 
+  for (final declared in [true, false]) {
+    for (final oversizedTip in [true, false]) {
+      test(
+        'rejects an oversized ${oversizedTip ? 'tip' : 'genesis'} (${declared ? 'declared' : 'chunked'})',
+        () async {
+          server.listen((request) async {
+            final isTip = request.uri.path.endsWith('/height');
+            final response = request.response;
+            response.headers.contentType = isTip
+                ? ContentType.text
+                : ContentType.json;
+            final body = isTip ? '880000' : '{"id":"$_genesis","height":0}';
+            if (isTip == oversizedTip) {
+              final padded = '$body${' ' * 8192}';
+              if (declared) {
+                response.contentLength = padded.length;
+                response.write(padded);
+              } else {
+                response.bufferOutput = false;
+                response.write(padded.substring(0, 2048));
+                await response.flush();
+                response.write(padded.substring(2048));
+              }
+            } else {
+              response.write(body);
+            }
+            await response.close();
+          });
+          expect(
+            await check(),
+            failure(isA<MempoolValidationInvalidResponseFailure>()),
+          );
+        },
+      );
+    }
+  }
+
   test(
     'classifies a failed TLS handshake without falling back to HTTP',
     () async {

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
@@ -22,6 +24,9 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     required this._torHttpClientFactory,
   });
   static const _clearnetTimeout = Duration(seconds: 5);
+  static const _maxTipBytes = 32;
+  static const _maxGenesisBlockBytes = 4096;
+  static const _maxGenesisHashBytes = 128;
 
   /// An onion server gets Tor's connect deadline, so Tor's budget expires first; a clearnet one keeps a short validation timeout.
   @visibleForTesting
@@ -73,6 +78,8 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
       return await _check(dio, network, cancel: cancel).timeout(timeout);
     } on TimeoutException {
       return const Err(MempoolValidationTimeoutFailure());
+    } on FormatException {
+      return const Err(MempoolValidationInvalidResponseFailure());
     } on DioException catch (error) {
       return Err(_dioFailure(error, uri.host));
     } finally {
@@ -92,6 +99,7 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
       receiveTimeout: timeout,
       sendTimeout: timeout,
       followRedirects: followRedirects,
+      receiveDataWhenStatusError: false,
     ),
   );
 
@@ -151,6 +159,8 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
         log.fine('Mempool server validation successful');
       }
       return result;
+    } on FormatException {
+      return const Err(MempoolValidationInvalidResponseFailure());
     } on DioException catch (e) {
       // An unreachable or non-mempool server is an expected answer, not an
       // app error: keep it in the support log without reporting it, and
@@ -186,10 +196,13 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     Network network, {
     CancelToken? cancel,
   }) async {
-    const path = '/api/v1/blocks/tip/height';
-    final response = await dio.get<Object?>(path, cancelToken: cancel);
-    final data = response.data;
-    final blockHeight = data is int ? data : int.tryParse(data.toString());
+    final tip = await _boundedText(
+      dio,
+      '/api/v1/blocks/tip/height',
+      _maxTipBytes,
+      cancel: cancel,
+    );
+    final blockHeight = int.tryParse(tip?.trim() ?? '');
     if (blockHeight == null || blockHeight <= 0) {
       return const Err(MempoolValidationInvalidResponseFailure());
     }
@@ -198,15 +211,17 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     if (expected != null) {
       // Esplora serves the expected genesis block on the selected chain;
       // another chain answers 404.
-      final genesis = await dio.get<Object?>(
+      final genesis = await _boundedText(
+        dio,
         '/api/block/$expected',
-        options: Options(validateStatus: (s) => s == 200 || s == 404),
-        cancelToken: cancel,
+        _maxGenesisBlockBytes,
+        allowMissing: true,
+        cancel: cancel,
       );
-      final body = genesis.data;
-      if (genesis.statusCode == 404) {
+      if (genesis == null) {
         return const Err(MempoolValidationNetworkMismatchFailure());
       }
+      final body = jsonDecode(genesis);
       if (body is! Map || body['id'] is! String) {
         return const Err(MempoolValidationInvalidResponseFailure());
       }
@@ -215,11 +230,13 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
       }
     } else {
       // TODO(mempool): pin the Liquid mainnet/testnet genesis hashes.
-      final genesis = await dio.get<String>(
+      final genesis = await _boundedText(
+        dio,
         '/api/block-height/0',
-        cancelToken: cancel,
+        _maxGenesisHashBytes,
+        cancel: cancel,
       );
-      final reported = genesis.data?.trim();
+      final reported = genesis?.trim();
       if (reported == null ||
           reported.isEmpty ||
           _knownGenesisHashes.values.contains(reported)) {
@@ -227,6 +244,40 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
       }
     }
     return const Ok(null);
+  }
+
+  /// Bounds both declared and streamed bodies before UTF-8 or JSON decoding.
+  static Future<String?> _boundedText(
+    Dio dio,
+    String path,
+    int limit, {
+    required CancelToken? cancel,
+    bool allowMissing = false,
+  }) async {
+    final response = await dio.get<ResponseBody>(
+      path,
+      options: Options(
+        responseType: ResponseType.stream,
+        validateStatus: allowMissing ? (s) => s == 200 || s == 404 : null,
+      ),
+      cancelToken: cancel,
+    );
+    if (allowMissing && response.statusCode == 404) return null;
+    final length = int.tryParse(
+      response.headers.value(Headers.contentLengthHeader) ?? '',
+    );
+    final body = response.data;
+    if ((length != null && length > limit) || body == null) {
+      throw const FormatException('Invalid Mempool probe length');
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in body.stream) {
+      if (chunk.length > limit - bytes.length) {
+        throw const FormatException('Mempool probe response is too large');
+      }
+      bytes.add(chunk);
+    }
+    return utf8.decode(bytes.takeBytes());
   }
 
   static MempoolFailure _dioFailure(DioException e, String url) =>
