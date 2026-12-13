@@ -1,0 +1,158 @@
+name: Documentation Site
+
+# Check PR revisions, including changes to tracked link targets. Production
+# builds the current develop head after acquiring the workflow concurrency slot.
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Finish the active production run and keep only the most recently queued run.
+# The workflow-level lock covers both build and deploy. Cancel superseded PRs.
+concurrency:
+  group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/develop' && 'docs-site-pages' || format('docs-site-pages-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Check and build
+    if: ${{ github.event_name == 'pull_request' || (github.repository == 'SatoshiPortal/bullbitcoin-mobile' && github.ref == 'refs/heads/develop') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      # A full rerun uploads a new artifact; a deploy-only rerun reuses this output.
+      artifact-name: ${{ steps.pages-artifact.outputs.name }}
+      built-sha: ${{ steps.revision.outputs.sha }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/develop' }}
+          # ls-tree and cat-file need only this commit and its trees and blobs.
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record the checked-out revision
+        id: revision
+        run: printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: '3.14.3' # tools/docs_site/pubspec.yaml
+          architecture: x64
+
+      - name: Configure isolated caches
+        run: |
+          echo "PUB_CACHE=$RUNNER_TEMP/docs-pub-cache" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/docs-cache" >> "$GITHUB_ENV"
+
+      # PRs can restore the develop caches, but cannot save them here.
+      - name: Restore pub cache
+        id: pub-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: docs-site-pub-${{ runner.os }}-${{ hashFiles('tools/docs_site/pubspec.lock') }}
+
+      - name: Restore pinned renderer cache
+        id: tool-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.XDG_CACHE_HOME }}/bull_docs_site
+          key: docs-site-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/docs_site/lib/src/pinned_tools.dart') }}
+
+      - name: Install locked dependencies
+        run: make docs-site-deps DOCS_SITE_DART=dart
+
+      - name: Check the generator
+        run: make docs-site-check DOCS_SITE_DART=dart
+
+      - name: Build the site
+        env:
+          BUILT_SHA: ${{ steps.revision.outputs.sha }}
+        run: |
+          dart --packages=tools/docs_site/.dart_tool/package_config.json tools/docs_site/bin/docs_site.dart \
+            --sha "$BUILT_SHA" --base-path /bullbitcoin-mobile/ \
+            --out "$RUNNER_TEMP/bull-docs-site"
+
+      - name: Save pub cache on develop
+        if: ${{ github.event_name != 'pull_request' && steps.pub-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: ${{ steps.pub-cache.outputs.cache-primary-key }}
+
+      - name: Save verified renderer cache on develop
+        if: ${{ github.event_name != 'pull_request' && steps.tool-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.XDG_CACHE_HOME }}/bull_docs_site
+          key: ${{ steps.tool-cache.outputs.cache-primary-key }}
+
+      - name: Name the Pages artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        id: pages-artifact
+        run: printf 'name=github-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Pages artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        env:
+          # Keep generated chapters under docs/.github and docs/.devcontainer.
+          # Limit the archive exclusions to the artifact root.
+          TAR_OPTIONS: --anchored --exclude=./.git --exclude=./.github --exclude=./.bull_docs_site
+        with:
+          name: ${{ steps.pages-artifact.outputs.name }}
+          path: ${{ runner.temp }}/bull-docs-site
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'SatoshiPortal/bullbitcoin-mobile' && github.ref == 'refs/heads/develop' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify the artifact is for the current develop head
+        id: develop-head
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          BUILT_SHA: ${{ needs.build.outputs.built-sha }}
+        run: |
+          tip=$(git ls-remote --exit-code https://github.com/SatoshiPortal/bullbitcoin-mobile.git refs/heads/develop)
+          read -r head ref <<< "$tip"
+          if [[ "$ref" != refs/heads/develop || ! "$head" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Could not determine the current develop SHA."
+            exit 1
+          fi
+          if [[ "$head" != "$BUILT_SHA" ]]; then
+            if (( GITHUB_RUN_ATTEMPT > 1 )); then
+              echo "::error::Stale Pages build $BUILT_SHA; develop is now $head. Start a workflow_dispatch on develop."
+              exit 1
+            fi
+            echo "::notice::Skipping stale Pages build $BUILT_SHA; develop is now $head."
+            exit 0
+          fi
+          printf 'current=true\n' >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the build artifact
+        id: deployment
+        if: ${{ steps.develop-head.outputs.current == 'true' }}
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact-name }}

@@ -1,0 +1,103 @@
+(function () {
+  var STORAGE_KEY = 'bull-theme';
+  var root = document.documentElement;
+
+  function getBasePath() {
+    var meta = document.querySelector('meta[name="bull-base-path"]');
+    var raw = meta ? meta.getAttribute('content') : '/';
+    if (!raw || raw.charAt(0) !== '/') raw = '/' + (raw || '');
+    if (raw.charAt(raw.length - 1) !== '/') raw += '/';
+    return raw;
+  }
+
+  function getPreferredTheme() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch (_) {}
+    return 'dark';
+  }
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch (_) {}
+    if (
+      root.classList.contains('light') ||
+      root.classList.contains('navy') ||
+      root.classList.contains('coal') ||
+      root.classList.contains('ayu') ||
+      root.classList.contains('rust')
+    ) {
+      root.classList.remove('light', 'rust', 'coal', 'navy', 'ayu');
+      root.classList.add(theme === 'dark' ? 'coal' : 'light');
+    }
+    var btn = document.getElementById('bull-theme-toggle');
+    if (btn) {
+      btn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      btn.setAttribute(
+        'aria-label',
+        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+      );
+    }
+  }
+
+  applyTheme(getPreferredTheme());
+
+  function detectSection(basePath) {
+    var path = window.location.pathname || '/';
+    var rel = path.indexOf(basePath) === 0 ? path.slice(basePath.length) : path.replace(/^\/+/, '');
+    if (rel.indexOf('docs/') === 0 || rel === 'docs') return 'docs';
+    if (rel.indexOf('search/') === 0 || rel === 'search') return 'search';
+    return 'home';
+  }
+
+  function mountTopbar() {
+    if (document.getElementById('bull-topbar')) return;
+    var basePath = getBasePath();
+    var section = detectSection(basePath);
+
+    var bar = document.createElement('header');
+    bar.id = 'bull-topbar';
+    bar.setAttribute('role', 'banner');
+    bar.setAttribute('data-pagefind-ignore', 'all');
+
+    var docsActive = section === 'docs';
+    var searchActive = section === 'search';
+
+    bar.innerHTML =
+      '<div class="bt-left">' +
+        '<a class="bt-brand" href="' + basePath + '">' +
+          '<span class="bt-brand-dot" aria-hidden="true"></span>BULL' +
+        '</a>' +
+      '</div>' +
+      '<nav class="bt-nav" aria-label="Main navigation">' +
+        '<a href="' + basePath + 'docs/"' +
+          (docsActive ? ' class="bt-active" aria-current="page"' : '') +
+        '>Docs</a>' +
+        '<a href="' + basePath + 'search/"' +
+          (searchActive ? ' class="bt-active" aria-current="page"' : '') +
+        '>Search</a>' +
+        '<button type="button" id="bull-theme-toggle" class="bt-theme-btn"></button>' +
+      '</nav>';
+
+    document.body.insertBefore(bar, document.body.firstChild);
+    document.body.classList.add('bull-has-topbar');
+
+    var toggle = document.getElementById('bull-theme-toggle');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var cur = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+    }
+    applyTheme(getPreferredTheme());
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountTopbar);
+  } else {
+    mountTopbar();
+  }
+})();
