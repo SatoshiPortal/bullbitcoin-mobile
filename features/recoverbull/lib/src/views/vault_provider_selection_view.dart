@@ -220,7 +220,7 @@ class _VaultProviderSelectionViewState
       } finally {
         _connectingDrive = false;
       }
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       if (!ready) {
         if (cubit.state.failure case final failure?) {
           BullSnackBar.show(context, message: failure.toTranslated(context));
