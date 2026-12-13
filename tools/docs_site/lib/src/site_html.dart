@@ -8,7 +8,6 @@ import 'book_source.dart';
 import 'git_snapshot.dart';
 import 'site_templates.dart';
 
-const _github = 'https://github.com/SatoshiPortal/bullbitcoin-mobile';
 const _images = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'};
 
 String normalizeBasePath(String raw) {
@@ -98,7 +97,8 @@ final class ChapterLinks {
       final repoPath =
           path.endsWith('.html') &&
               !snapshot.blobs.containsKey(path) &&
-              snapshot.blobs.containsKey(markdown)
+              (chapters.containsKey(markdown) ||
+                  snapshot.blobs.containsKey(markdown))
           ? markdown
           : path;
       final chapter = chapters[repoPath];
@@ -114,7 +114,7 @@ final class ChapterLinks {
       } else if (isFile || snapshot.directories.contains(path)) {
         final kind = isFile ? 'blob' : 'tree';
         final href = _withPath(
-          '$_github/$kind/${snapshot.commit}/${encodePath(repoPath)}',
+          githubSourceUrl(snapshot.commit, repoPath, kind: kind),
           uri,
         );
         if (isImage) {

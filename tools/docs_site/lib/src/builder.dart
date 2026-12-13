@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'book_source.dart';
+import 'database_catalog.dart';
+import 'database_chapters.dart';
 import 'git_snapshot.dart';
 import 'pinned_tools.dart';
 import 'site_html.dart';
@@ -46,8 +48,12 @@ Future<BuildSummary> buildDocsSite({
     repo: repo,
     build: (work, site) async {
       final snapshot = GitSnapshot.read(repo, sha ?? 'HEAD');
-      final chapters = chapterPaths(snapshot);
       return withGitBlobs(repo, snapshot, (blobs) async {
+        final databases = await DatabaseCatalog.read(snapshot, blobs);
+        final chapters = ChapterCatalog.read(
+          snapshot,
+          renderDatabaseChapters(databases, snapshot.commit),
+        );
         final book = Directory(p.join(work.path, 'book'))..createSync();
         final docs = p.join(site.path, 'docs');
         for (final name in [
@@ -109,7 +115,7 @@ Future<BuildSummary> buildDocsSite({
             basePath: prefix,
             shortSha: snapshot.commit.substring(0, 10),
             commitDate: snapshot.commitDate,
-            docPageCount: chapters.length,
+            docPageCount: chapters.ordered.length,
           ),
         );
         _write(
@@ -118,8 +124,8 @@ Future<BuildSummary> buildDocsSite({
         );
 
         final html = HtmlSite(site, prefix);
-        final links = ChapterLinks(snapshot, chapters, prefix);
-        for (final MapEntry(key: source, value: output) in chapters.entries) {
+        final links = ChapterLinks(snapshot, chapters.paths, prefix);
+        for (final (:source, :output, generated: _) in chapters.ordered) {
           final page = html.pages['docs/$output'];
           if (page == null) {
             throw StateError('mdBook did not render $source as $output');
@@ -147,7 +153,7 @@ Future<BuildSummary> buildDocsSite({
           await blobs.write(image, destination);
         }
 
-        html.checkBookNavigation(chapters.values);
+        html.checkBookNavigation(chapters.paths.values);
         html.check(
           alignHeadings: true,
           pendingResources: const {
@@ -170,7 +176,7 @@ Future<BuildSummary> buildDocsSite({
           outDir: out,
           basePath: prefix,
           sha: snapshot.commit,
-          markdownFiles: chapters.length,
+          markdownFiles: chapters.ordered.length,
           stagedImages: links.images.length,
           htmlPages: validated.pages.length,
           rewrittenGithubLinks: links.githubLinks,

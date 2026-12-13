@@ -349,7 +349,7 @@ String buildHomeHtml({
           <h2 class="card-title">Docs</h2>
           <span class="card-arrow" aria-hidden="true">-&gt;</span>
         </div>
-        <p class="card-desc">Browse $docPageCount tracked Markdown guides, architecture notes, and package references.</p>
+        <p class="card-desc">Browse $docPageCount Markdown guides, architecture notes, package references, and database schemas.</p>
       </a>
 
       <a class="card" href="${basePath}search/">

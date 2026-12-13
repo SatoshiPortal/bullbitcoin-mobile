@@ -37,6 +37,12 @@ A deploy-only rerun uses the artifact named by the successful build; a full reru
 - The builder switches the complete, checked, indexed site into place with one `renameat2` operation: `RENAME_NOREPLACE` for the first publication and `RENAME_EXCHANGE` to replace an existing marked directory. There is no symlink indirection or moment when an existing site is absent. Unmarked destinations and symlink ancestors are refused. A failed build does not erase the previous site.
 - Build only trusted revisions: Markdown can contain raw HTML and the site ships JavaScript from the selected commit.
 
+## Database schemas
+
+Open **Database schemas** in the documentation sidebar. The explorer generates Markdown only in the build staging area. It reads the latest committed Drift JSON export (format 1.3.0) by numeric schema revision; it does not run code generation. Older migration fixtures stay untouched.
+
+Update [`databases.json`](databases.json) when a production database, export directory, or documented relationship changes. Each database uses the package name from its owning `pubspec.yaml`. The manifest records storage locations, encryption, the historical legacy cutover, and logical references that the exports cannot describe. Each reference names a committed evidence file and distinguishes established uses from inferred correspondences. `PricerDatabase` has no export because it is a disposable cache.
+
 ## Pinned tools
 
 mdBook 0.5.4, Pagefind 1.6.0 and Mermaid 11.17.2 are pinned in [`pinned_tools.dart`](lib/src/pinned_tools.dart). The downloads and cached binaries are SHA-256 checked. Mermaid is loaded through mdBook's `additional-js`; Node is not needed. When upgrading a pin, update the URL and digests together and run both checks.

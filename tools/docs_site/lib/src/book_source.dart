@@ -35,6 +35,64 @@ enable = false
 String encodePath(String path) =>
     path.split('/').map(Uri.encodeComponent).join('/');
 
+String githubSourceUrl(String commit, String path, {String kind = 'blob'}) =>
+    'https://github.com/SatoshiPortal/bullbitcoin-mobile/$kind/$commit/${encodePath(path)}';
+
+const generatedChapterPrefix = 'database-schemas/';
+
+typedef GeneratedChapter = ({String path, String title, String markdown});
+typedef BookChapter = ({
+  String source,
+  String output,
+  GeneratedChapter? generated,
+});
+
+final class ChapterCatalog {
+  final List<BookChapter> ordered;
+  final Map<String, String> paths;
+
+  ChapterCatalog._(this.ordered)
+    : paths = Map.unmodifiable({
+        for (final chapter in ordered) chapter.source: chapter.output,
+      });
+
+  factory ChapterCatalog.read(
+    GitSnapshot snapshot,
+    Iterable<GeneratedChapter> generated,
+  ) {
+    if (snapshot.blobs.keys.any(
+      (path) =>
+          path == 'database-schemas' || path.startsWith(generatedChapterPrefix),
+    )) {
+      throw StateError(
+        'The $generatedChapterPrefix prefix is reserved for generated chapters',
+      );
+    }
+    final sources = chapterPaths(snapshot);
+    final ordered = <BookChapter>[
+      for (final MapEntry(key: source, value: output) in sources.entries)
+        (source: source, output: output, generated: null),
+    ];
+    final generatedPaths = <String>{};
+    for (final chapter in generated) {
+      if (!chapter.path.startsWith(generatedChapterPrefix) ||
+          p.posix.normalize(chapter.path) != chapter.path ||
+          !chapter.path.endsWith('.md') ||
+          !generatedPaths.add(chapter.path)) {
+        throw StateError(
+          'Invalid or duplicate generated chapter: ${chapter.path}',
+        );
+      }
+      ordered.add((
+        source: chapter.path,
+        output: p.posix.setExtension(chapter.path, '.html'),
+        generated: chapter,
+      ));
+    }
+    return ChapterCatalog._(List.unmodifiable(ordered));
+  }
+}
+
 /// Deliberately give the first chapter the root index path. This avoids
 /// publishing and indexing both mdBook's README.html and its index alias.
 Map<String, String> chapterPaths(GitSnapshot snapshot) {
@@ -77,30 +135,44 @@ Map<String, String> chapterPaths(GitSnapshot snapshot) {
 
 Future<void> stageBook({
   required Directory book,
-  required Map<String, String> chapters,
+  required ChapterCatalog chapters,
   required GitBlobs blobs,
   required String basePath,
 }) async {
   final summary = StringBuffer('# Summary\n\n[Home](index.md)\n');
   String? section;
-  for (final MapEntry(key: source, value: output) in chapters.entries) {
+  for (final (:source, :output, :generated) in chapters.ordered) {
     final staged = p.posix.setExtension(output, '.md');
     final file = p.join(book.path, 'src', staged);
-    await blobs.write(source, file);
-    final text = File(file).readAsStringSync();
-    rejectLossyLinks(source, text);
+    final String text;
+    if (generated == null) {
+      await blobs.write(source, file);
+      text = File(file).readAsStringSync();
+      rejectLossyLinks(source, text);
+    } else {
+      final destination = File(file);
+      destination.parent.createSync(recursive: true);
+      text = generated.markdown;
+      destination.writeAsStringSync(text);
+    }
     if (source == 'README.md') continue;
-    final top = source.contains('/') ? source.split('/').first : 'Root guides';
+    final top = generated != null
+        ? 'Database schemas'
+        : source.contains('/')
+        ? source.split('/').first
+        : 'Root guides';
     if (section != top) {
       summary.writeln('\n# ${_escapeLabel(top)}\n');
       section = top;
     }
-    final title = const LineSplitter()
-        .convert(text)
-        .where((line) => line.startsWith('# '))
-        .firstOrNull
-        ?.substring(2)
-        .trim();
+    final title =
+        generated?.title ??
+        const LineSplitter()
+            .convert(text)
+            .where((line) => line.startsWith('# '))
+            .firstOrNull
+            ?.substring(2)
+            .trim();
     summary.writeln(
       '- [${_escapeLabel(title == null || title.isEmpty ? source : title)}]'
       '(${encodePath(staged)})',
