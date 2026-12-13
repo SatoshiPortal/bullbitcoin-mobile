@@ -1084,11 +1084,23 @@ final class BackupMetadataRepositoryImpl
 
   @override
   Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
-  configureDriveBackup(DriveBackupPlan plan) => _serializeInspection(
+  configureDriveBackup(DriveBackupPlan plan) => _configureVaultBackup(plan);
+
+  Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
+  configureFolderBackup(DriveBackupPlan plan, FolderSelection folder) =>
+      _configureVaultBackup(plan, folder: folder);
+
+  Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
+  _configureVaultBackup(
+    DriveBackupPlan plan, {
+    FolderSelection? folder,
+  }) => _serializeInspection(
     () => _locked((state, live) async {
       _requireRevision(state, plan);
       final previous = plan.revision;
-      const destination = BackupDestination.googleDrive;
+      final destination = folder == null
+          ? BackupDestination.googleDrive
+          : BackupDestination.folder;
       final expected = (
         destination: destination,
         account: plan.account,
@@ -1113,8 +1125,8 @@ final class BackupMetadataRepositoryImpl
           );
         }
         final selection = state.selection;
-        if (selection.pickingUntil case final until?
-            when until.isAfter(_now())) {
+        if ((folder != null && selection.pendingToken != null) ||
+            (selection.pickingUntil?.isAfter(_now()) ?? false)) {
           throw const _OperationFailure(
             BackupMetadataPickInProgressFailure(),
             BackupActionReason.unavailable,
@@ -1122,24 +1134,41 @@ final class BackupMetadataRepositoryImpl
         }
         final StorageSession session;
         try {
-          session = await _authorize(
-            destination,
-            view: live.view,
-            interactive: false,
-          );
+          if (folder == null) {
+            session = await _authorize(
+              destination,
+              view: live.view,
+              interactive: false,
+            );
+          } else {
+            final storage = _storages[destination];
+            if (storage is! FolderBackupStorage ||
+                !folder.isCurrent ||
+                folder.account.id != plan.account) {
+              throw _staleDrivePlan;
+            }
+            await _settle(state, destination, live.view, strict: true);
+            session = _storageValue(
+              await storage.stageVaultFolder(folder, scope: live.view),
+            );
+          }
         } on _OperationFailure catch (error) {
           if (_choosingAgainFixes(error.reason)) throw _accessLost;
           rethrow;
         }
         try {
-          final bound = switch (session) {
-            AccountBoundStorageSession value => value,
-            _ => throw const _OperationFailure.unexpected(
+          if (folder == null && session is! AccountBoundStorageSession) {
+            throw const _OperationFailure.unexpected(
               site: 'drive.accountBinding',
-            ),
-          };
+            );
+          }
+          final pick = session.account.pendingPick;
           void admitSelection() {
-            if (bound.account.id != plan.account || !bound.isAccountCurrent) {
+            final current =
+                folder?.isCurrent ??
+                (session is AccountBoundStorageSession &&
+                    session.isAccountCurrent);
+            if (session.account.id != plan.account || !current) {
               throw _staleDrivePlan;
             }
             _requireRevision(state, plan);
@@ -1147,7 +1176,7 @@ final class BackupMetadataRepositoryImpl
 
           admitSelection();
           // No picker or grant promotion is allowed on this path.
-          if (session.account.pendingPick != null) {
+          if (folder == null && pick != null) {
             throw const _OperationFailure.unexpected(site: 'drive.pendingPick');
           }
           final staged = _stage(state, live, destination, session, const {});
@@ -1164,7 +1193,11 @@ final class BackupMetadataRepositoryImpl
             admitConfigure: admitSelection,
           );
         } finally {
+          final pick = session.account.pendingPick;
           session.dispose();
+          if (folder != null && pick != null) {
+            await _discardPick(destination, live.view, pick: pick);
+          }
         }
       } on Exception catch (error) {
         if (error is _OperationFailure &&
@@ -1177,6 +1210,9 @@ final class BackupMetadataRepositoryImpl
       } finally {
         if (token != null && state.selection.pendingToken == token) {
           state.clearStaged();
+        }
+        if (folder != null && token != null) {
+          await _settle(state, destination, live.view);
         }
       }
       // _select settles in a finally after its durable write. Classify from

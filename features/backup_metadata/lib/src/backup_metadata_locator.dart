@@ -10,6 +10,7 @@ import 'domain/ports/backup_secrets_port.dart';
 import 'domain/repositories/backup_metadata_codec.dart';
 import 'domain/usecases/apply_restore_usecase.dart';
 import 'domain/usecases/back_up_to_drive_usecase.dart';
+import 'domain/usecases/back_up_to_folder_usecase.dart';
 import 'domain/usecases/configure_backup_usecase.dart';
 import 'domain/usecases/discover_backups_usecase.dart';
 import 'domain/usecases/get_backup_status_usecase.dart';
@@ -44,6 +45,7 @@ abstract final class BackupMetadataLocator {
     locator
       ..registerSingleton(run)
       ..registerSingleton(BackUpToDriveUsecase(repository, run))
+      ..registerSingleton(BackUpToFolderUsecase(repository, run))
       ..registerSingleton(RestoreFromDriveUsecase(repository, labels, secrets))
       ..registerSingleton(GetBackupStatusUsecase(repository))
       ..registerSingleton(GetBackupSummaryUsecase(repository))
