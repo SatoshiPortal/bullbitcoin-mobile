@@ -5,7 +5,7 @@ import 'package:primitives/primitives.dart';
 
 typedef _Next = StepNext<ConsentGateState, ConsentGateEffect>;
 
-const _refusal = ExchangeRefusal(rpcCode: -32000);
+const _refusal = GenericRefusal(rpcCode: -32000);
 
 final _given = consentGateStart(alreadyGiven: true).state;
 const _required = ConsentRequired();

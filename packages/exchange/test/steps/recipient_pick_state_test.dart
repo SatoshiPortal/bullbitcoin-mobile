@@ -49,7 +49,7 @@ const _badInput = RecipientDetailsInput(
 const _otherRailInput = RecipientDetailsInput(
   recipientType: RecipientType.billPaymentCad,
 );
-const _refusal = ExchangeRefusal(rpcCode: -32000);
+const _refusal = GenericRefusal(rpcCode: -32000);
 const _unreachable = ReadProblemUnreachable(isNetwork: true);
 
 final _loading = RecipientPickLoading(_query, 1);

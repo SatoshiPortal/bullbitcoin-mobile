@@ -13,7 +13,7 @@ const _policy = ServerConfirmPolicy(writeKind: FinancialWriteKind.orderConfirm);
 
 const _t = 'o1';
 const _c = 'confirmed o1';
-const _refusal = ExchangeRefusal(apiCode: 'ORDER_EXPIRED');
+const _refusal = GenericRefusal(apiCode: 'ORDER_EXPIRED');
 const _busy = WriteGateBusy(FinancialWriteKind.payin);
 
 const _confirming = ConfirmConfirming<String, String>(_t, 1);

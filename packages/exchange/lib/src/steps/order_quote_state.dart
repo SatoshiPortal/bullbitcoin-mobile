@@ -495,7 +495,7 @@ OrderStepNext<R, O> _created<R, O>(
   Ok(:final value) => _held(policy, value),
   Err(
     failure: ExchangeWriteRefusedFailure(
-      reason: ExchangeRefusal(orderLimit: final limit?),
+      reason: OrderLimitRefusal(:final limit),
     ),
   ) =>
     StepNext(OrderAmountRefused<R, O>(request, limit)),

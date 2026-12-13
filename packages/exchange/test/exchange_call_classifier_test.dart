@@ -74,7 +74,28 @@ void main() {
           isA<ExchangeWriteRefusedFailure>().having(
             (r) => r.reason,
             'reason',
-            const ExchangeRefusal(rpcCode: -1, apiCode: 'ERR_X'),
+            const GenericRefusal(rpcCode: -1, apiCode: 'ERR_X'),
+          ),
+        ),
+      ),
+      (
+        'a JSON-RPC field validation refusal',
+        const bbx.BbxRpcFailure(
+          code: -32602,
+          apiCode: 'ERR_VALIDATION',
+          fieldErrors: {'address': 'ERR_VALIDATION_INVALID'},
+        ),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteRefusedFailure>().having(
+            (r) => r.reason,
+            'reason',
+            const FieldValidationRefusal(
+              {'address': 'ERR_VALIDATION_INVALID'},
+              rpcCode: -32602,
+              apiCode: 'ERR_VALIDATION',
+            ),
           ),
         ),
       ),
@@ -92,13 +113,9 @@ void main() {
           isA<ExchangeWriteRefusedFailure>().having(
             (r) => r.reason,
             'reason',
-            const ExchangeRefusal(
+            const OrderLimitRefusal(
+              ExchangeOrderLimit(ExchangeOrderAmountBound.minimum, 20, 'CAD'),
               rpcCode: -32000,
-              orderLimit: ExchangeOrderLimit(
-                ExchangeOrderAmountBound.minimum,
-                20,
-                'CAD',
-              ),
             ),
           ),
         ),
@@ -112,7 +129,7 @@ void main() {
           isA<ExchangeWriteRefusedFailure>().having(
             (r) => r.reason,
             'reason',
-            const ExchangeRefusal(rpcCode: -32000, payeeInactive: true),
+            const PayeeInactiveRefusal(rpcCode: -32000),
           ),
         ),
       ),
@@ -212,7 +229,7 @@ void main() {
           isA<ExchangeWriteRefusedFailure>().having(
             (r) => r.reason,
             'reason',
-            const ExchangeRefusal(rpcCode: -32603, apiCode: 'ERR_ORD_PO404'),
+            const GenericRefusal(rpcCode: -32603, apiCode: 'ERR_ORD_PO404'),
           ),
         ),
       ),

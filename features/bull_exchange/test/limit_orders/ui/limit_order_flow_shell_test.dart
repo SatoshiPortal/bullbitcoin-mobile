@@ -30,13 +30,7 @@ const _btcOption = DestinationOptionDefaultWallet(
 final _intro = _apply(limitFlowStart(limitSession).state, [
   LimitContextLoaded(
     1,
-    Ok(
-      LimitOrderContext(
-        userSummary(),
-        limitDefaultWallets(),
-        const [],
-      ),
-    ),
+    Ok(LimitOrderContext(userSummary(), limitDefaultWallets(), const [])),
   ),
 ]);
 final _destination = _apply(_intro, [
@@ -163,7 +157,7 @@ void main() {
           1,
           Err(
             ExchangeWriteRefusedFailure(
-              ExchangeRefusal(apiCode: 'ERR_ORDTRG_LOMAX429'),
+              GenericRefusal(apiCode: 'ERR_ORDTRG_LOMAX429'),
             ),
           ),
         ),

@@ -170,9 +170,7 @@ final _table = <String, (DefaultWalletsEvent, Map<int, DefaultWalletsState>)>{
       _btc,
       5,
       _saveAnswer(
-        const Err(
-          ExchangeWriteRefusedFailure(ExchangeRefusal(httpStatus: 400)),
-        ),
+        const Err(ExchangeWriteRefusedFailure(GenericRefusal(httpStatus: 400))),
       ),
     ),
     {
@@ -258,7 +256,7 @@ final _table = <String, (DefaultWalletsEvent, Map<int, DefaultWalletsState>)>{
     const SlotUnsetAnswered(
       _btc,
       5,
-      Err(ExchangeWriteRefusedFailure(ExchangeRefusal(httpStatus: 400))),
+      Err(ExchangeWriteRefusedFailure(GenericRefusal(httpStatus: 400))),
     ),
     {
       8: _ready(

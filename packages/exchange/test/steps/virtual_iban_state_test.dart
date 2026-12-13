@@ -9,7 +9,7 @@ const _policy = VirtualIbanPolicy(
   maxPolls: 3,
   maxDuration: Duration(minutes: 2),
 );
-const _refusal = ExchangeRefusal(rpcCode: -32000);
+const _refusal = GenericRefusal(rpcCode: -32000);
 const _unreachable = ReadProblemUnreachable(isNetwork: true);
 final _active = VirtualIban.fromBankDetails(
   iban: 'DE89',

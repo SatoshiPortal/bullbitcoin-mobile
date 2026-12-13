@@ -39,11 +39,17 @@ final class BbxApiRecipientsDatasource {
       _toRecipient,
     )) {
       Ok(:final value) => Ok(value),
-      Err(failure: ExchangeWriteRefusedFailure(:final reason)) => Err(
-        ExchangeRecipientsInvalidFieldsFailure.fromFieldErrors(
-              reason.fieldErrors,
-            ) ??
-            const ExchangeRecipientsSaveFailure(),
+      Err(
+        failure: ExchangeWriteRefusedFailure(
+          reason: FieldValidationRefusal(:final fields),
+        ),
+      ) =>
+        Err(
+          ExchangeRecipientsInvalidFieldsFailure.fromFieldErrors(fields) ??
+              const ExchangeRecipientsSaveFailure(),
+        ),
+      Err(failure: ExchangeWriteRefusedFailure()) => const Err(
+        ExchangeRecipientsSaveFailure(),
       ),
       Err(
         failure: ExchangeWriteNotSentFailure(

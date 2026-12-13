@@ -418,7 +418,7 @@ void main() {
             const BuyOrderChanged(
               OrderCreateAnswered(
                 1,
-                Err(ExchangeWriteRefusedFailure(ExchangeRefusal())),
+                Err(ExchangeWriteRefusedFailure(GenericRefusal())),
               ),
             ),
           )
@@ -516,7 +516,7 @@ void main() {
         const BuyConfirmChanged(
           ConfirmAnswered(
             1,
-            Err(ExchangeWriteRefusedFailure(ExchangeRefusal())),
+            Err(ExchangeWriteRefusedFailure(GenericRefusal())),
           ),
         ),
       );
@@ -650,8 +650,8 @@ void main() {
           1,
           Err(
             ExchangeWriteRefusedFailure(
-              ExchangeRefusal(
-                orderLimit: const ExchangeOrderLimit(
+              OrderLimitRefusal(
+                const ExchangeOrderLimit(
                   ExchangeOrderAmountBound.minimum,
                   20,
                   'CAD',

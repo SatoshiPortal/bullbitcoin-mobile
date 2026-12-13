@@ -59,18 +59,16 @@ Result<T, ExchangeWriteFailure> writeOf<T>(
       when status == null || status < 400 || status >= 500 =>
     Err(ExchangeWriteOutcomeUnknownFailure('status $status')),
   bbx.BbxHttpFailure(:final status) => Err(
-    ExchangeWriteRefusedFailure(ExchangeRefusal(httpStatus: status)),
+    ExchangeWriteRefusedFailure(GenericRefusal(httpStatus: status)),
   ),
   bbx.BbxRpcFailure() when failure.isServerError => Err(
     ExchangeWriteOutcomeUnknownFailure(failure.outcomeUnknownReason),
   ),
   bbx.BbxRpcFailure(:final code, :final apiCode, :final fieldErrors) => Err(
     ExchangeWriteRefusedFailure(
-      ExchangeRefusal(
-        rpcCode: code,
-        apiCode: apiCode,
-        fieldErrors: fieldErrors,
-      ),
+      fieldErrors.isNotEmpty
+          ? FieldValidationRefusal(fieldErrors, rpcCode: code, apiCode: apiCode)
+          : GenericRefusal(rpcCode: code, apiCode: apiCode),
     ),
   ),
   bbx.BbxOrderLimitFailure(
@@ -82,10 +80,8 @@ Result<T, ExchangeWriteFailure> writeOf<T>(
   ) =>
     Err(
       ExchangeWriteRefusedFailure(
-        ExchangeRefusal(
-          rpcCode: code,
-          apiCode: apiCode,
-          orderLimit: ExchangeOrderLimit(
+        OrderLimitRefusal(
+          ExchangeOrderLimit(
             switch (bound) {
               bbx.BbxOrderLimitBound.minimum =>
                 ExchangeOrderAmountBound.minimum,
@@ -95,12 +91,14 @@ Result<T, ExchangeWriteFailure> writeOf<T>(
             amount,
             currency,
           ),
+          rpcCode: code,
+          apiCode: apiCode,
         ),
       ),
     ),
   bbx.BbxConfidentialSepaInactiveFailure(:final code, :final apiCode) => Err(
     ExchangeWriteRefusedFailure(
-      ExchangeRefusal(rpcCode: code, apiCode: apiCode, payeeInactive: true),
+      PayeeInactiveRefusal(rpcCode: code, apiCode: apiCode),
     ),
   ),
   bbx.BbxMissingCredentialFailure() => const Err(

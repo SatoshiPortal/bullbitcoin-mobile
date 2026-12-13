@@ -93,7 +93,7 @@ final _table = <String, (SupportUnreadEvent, Map<int, SupportUnreadState>)>{
     const UnreadMarkAnswered(
       _a,
       2,
-      Err(ExchangeWriteRefusedFailure(ExchangeRefusal())),
+      Err(ExchangeWriteRefusedFailure(GenericRefusal())),
     ),
     {6: const UnreadReading(_a, 3)},
   ),

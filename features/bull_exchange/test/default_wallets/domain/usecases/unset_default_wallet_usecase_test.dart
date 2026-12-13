@@ -40,7 +40,7 @@ void main() {
           _exchange(
             [],
             const Err(
-              ExchangeWriteRefusedFailure(ExchangeRefusal(httpStatus: 400)),
+              ExchangeWriteRefusedFailure(GenericRefusal(httpStatus: 400)),
             ),
           ),
         ).execute(

@@ -240,8 +240,8 @@ void main() {
           1,
           Err(
             ExchangeWriteRefusedFailure(
-              ExchangeRefusal(
-                orderLimit: const ExchangeOrderLimit(
+              OrderLimitRefusal(
+                const ExchangeOrderLimit(
                   ExchangeOrderAmountBound.minimum,
                   20,
                   'CAD',

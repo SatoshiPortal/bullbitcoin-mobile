@@ -613,7 +613,7 @@ void main() {
                 1,
                 Err(
                   ExchangeWriteRefusedFailure(
-                    ExchangeRefusal(apiCode: 'ERR_ORDTRG_LOMAX429'),
+                    GenericRefusal(apiCode: 'ERR_ORDTRG_LOMAX429'),
                   ),
                 ),
               ),

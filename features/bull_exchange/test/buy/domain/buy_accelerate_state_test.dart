@@ -196,7 +196,7 @@ void main() {
   test('Back from a refused accelerate returns to the fee page', () {
     final failed = _apply(_confirming, const [
       AccelerateConfirmChanged(
-        ConfirmAnswered(1, Err(ExchangeWriteRefusedFailure(ExchangeRefusal()))),
+        ConfirmAnswered(1, Err(ExchangeWriteRefusedFailure(GenericRefusal()))),
       ),
     ]).state;
     expect(

@@ -12,7 +12,7 @@ const _policy = VirtualPayeePolicy(
   maxPolls: 3,
   maxDuration: Duration(minutes: 1),
 );
-const _refusal = ExchangeRefusal(rpcCode: -32000);
+const _refusal = GenericRefusal(rpcCode: -32000);
 const _unreachable = ReadProblemUnreachable(isNetwork: true);
 
 const _loading = PayeeLoading(1);

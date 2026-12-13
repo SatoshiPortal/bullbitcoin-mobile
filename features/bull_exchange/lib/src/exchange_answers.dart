@@ -128,14 +128,12 @@ Result<T, ExchangeWriteFailure> writeOfResult<T>(
     ),
     ExchangeOrderRejectedFailure(:final apiCode, :final rpcCode) => Err(
       ExchangeWriteRefusedFailure(
-        ExchangeRefusal(apiCode: apiCode, rpcCode: rpcCode),
+        GenericRefusal(apiCode: apiCode, rpcCode: rpcCode),
       ),
     ),
     ExchangeVirtualIbanNotAvailableFailure() ||
-    ExchangeEuResidencyRequiredFailure() ||
-    ExchangeVirtualIbanNotAvailableFailure() ||
     ExchangeEuResidencyRequiredFailure() => const Err(
-      ExchangeWriteRefusedFailure(ExchangeRefusal()),
+      ExchangeWriteRefusedFailure(GenericRefusal()),
     ),
     // Any other failure may have reached the exchange.
     ExchangeAccountUnavailableFailure() ||

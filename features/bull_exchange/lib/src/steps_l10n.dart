@@ -25,24 +25,48 @@ extension WriteProblemL10n on WriteProblem {
 }
 
 extension ExchangeRefusalL10n on ExchangeRefusal {
-  String toTranslated(BuildContext context) => switch (orderLimit) {
-    ExchangeOrderLimit(
-      bound: ExchangeOrderAmountBound.minimum,
-      :final amount,
-      :final currency,
+  String toTranslated(BuildContext context) => switch (this) {
+    OrderLimitRefusal(
+      limit: ExchangeOrderLimit(
+        bound: ExchangeOrderAmountBound.minimum,
+        :final amount,
+        :final currency,
+      ),
     ) =>
       context.loc.exchangeOrderBelowMinimum(amount.toString(), currency),
-    ExchangeOrderLimit(
-      bound: ExchangeOrderAmountBound.maximum,
-      :final amount,
-      :final currency,
+    OrderLimitRefusal(
+      limit: ExchangeOrderLimit(
+        bound: ExchangeOrderAmountBound.maximum,
+        :final amount,
+        :final currency,
+      ),
     ) =>
       context.loc.exchangeOrderAboveMaximum(amount.toString(), currency),
-    null =>
-      payeeInactive
-          ? context.loc.exchangePayeeInactive
-          : context.loc.exchangeStepWriteRefused,
+    PayeeInactiveRefusal() => context.loc.exchangePayeeInactive,
+    FieldValidationRefusal(:final fields) => _translateFieldValidation(
+      context,
+      fields,
+    ),
+    GenericRefusal() => context.loc.exchangeStepWriteRefused,
   };
+}
+
+bool _isAddressField(String field) =>
+    field == 'address' ||
+    field.endsWith('.address') ||
+    field == 'toAddress' ||
+    field == 'bitcoinAddress' ||
+    field == 'payoutAddress';
+
+String _translateFieldValidation(
+  BuildContext context,
+  Map<String, String> fields,
+) {
+  if (fields.isEmpty) return context.loc.exchangeStepWriteRefused;
+  if (fields.keys.any(_isAddressField)) {
+    return context.loc.exchangeStepInvalidAddress;
+  }
+  return context.loc.exchangeStepInvalidFields(fields.keys.join(', '));
 }
 
 /// Why the account's write gate refused a money-moving write.

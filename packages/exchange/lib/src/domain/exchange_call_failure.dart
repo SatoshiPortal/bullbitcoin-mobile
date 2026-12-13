@@ -2,61 +2,121 @@ part of 'exchange_failure.dart';
 
 /// Why the exchange refused a call: codes only, never the server's text,
 /// which can quote account details.
-final class ExchangeRefusal {
+sealed class ExchangeRefusal {
   final int? rpcCode;
   final String? apiCode;
   final int? httpStatus;
 
-  /// Set when the exchange refused an order for its amount: the bound it
-  /// broke, in the currency it names.
-  final ExchangeOrderLimit? orderLimit;
+  const ExchangeRefusal({this.rpcCode, this.apiCode, this.httpStatus});
+}
 
-  /// The exchange refused a Confidential SEPA payout because the recipient's
-  /// virtual payee is not active.
-  final bool payeeInactive;
+/// The exchange refused an order for its amount: [limit] names the bound it
+/// broke, in the currency it names.
+final class OrderLimitRefusal extends ExchangeRefusal {
+  final ExchangeOrderLimit limit;
 
-  /// The request fields the exchange's validation refused: each field path
-  /// to its `ERR_VALIDATION_` code. Never a value.
-  final Map<String, String> fieldErrors;
-
-  const ExchangeRefusal({
-    this.rpcCode,
-    this.apiCode,
-    this.httpStatus,
-    this.orderLimit,
-    this.payeeInactive = false,
-    this.fieldErrors = const {},
+  const OrderLimitRefusal(
+    this.limit, {
+    super.rpcCode,
+    super.apiCode,
+    super.httpStatus,
   });
 
   @override
   bool operator ==(Object other) =>
-      other is ExchangeRefusal &&
+      other is OrderLimitRefusal &&
+      other.limit == limit &&
+      other.rpcCode == rpcCode &&
+      other.apiCode == apiCode &&
+      other.httpStatus == httpStatus;
+
+  @override
+  int get hashCode => Object.hash(limit, rpcCode, apiCode, httpStatus);
+
+  @override
+  String toString() =>
+      'OrderLimitRefusal(limit: $limit, rpcCode: $rpcCode, '
+      'apiCode: $apiCode, httpStatus: $httpStatus)';
+}
+
+/// The exchange refused a Confidential SEPA payout because the recipient's
+/// virtual payee is not active.
+final class PayeeInactiveRefusal extends ExchangeRefusal {
+  const PayeeInactiveRefusal({super.rpcCode, super.apiCode, super.httpStatus});
+
+  @override
+  bool operator ==(Object other) =>
+      other is PayeeInactiveRefusal &&
+      other.rpcCode == rpcCode &&
+      other.apiCode == apiCode &&
+      other.httpStatus == httpStatus;
+
+  @override
+  int get hashCode =>
+      Object.hash(PayeeInactiveRefusal, rpcCode, apiCode, httpStatus);
+
+  @override
+  String toString() =>
+      'PayeeInactiveRefusal(rpcCode: $rpcCode, apiCode: $apiCode, '
+      'httpStatus: $httpStatus)';
+}
+
+/// The exchange refused a request because one or more fields failed
+/// validation: each entry maps a safe field path to its `ERR_VALIDATION_`
+/// code.
+final class FieldValidationRefusal extends ExchangeRefusal {
+  final Map<String, String> fields;
+
+  const FieldValidationRefusal(
+    this.fields, {
+    super.rpcCode,
+    super.apiCode,
+    super.httpStatus,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      other is FieldValidationRefusal &&
       other.rpcCode == rpcCode &&
       other.apiCode == apiCode &&
       other.httpStatus == httpStatus &&
-      other.orderLimit == orderLimit &&
-      other.payeeInactive == payeeInactive &&
-      other.fieldErrors.length == fieldErrors.length &&
-      fieldErrors.entries.every((e) => other.fieldErrors[e.key] == e.value);
+      other.fields.length == fields.length &&
+      fields.entries.every((e) => other.fields[e.key] == e.value);
 
   @override
   int get hashCode => Object.hash(
     rpcCode,
     apiCode,
     httpStatus,
-    orderLimit,
-    payeeInactive,
     Object.hashAllUnordered(
-      fieldErrors.entries.map((e) => Object.hash(e.key, e.value)),
+      fields.entries.map((e) => Object.hash(e.key, e.value)),
     ),
   );
 
   @override
   String toString() =>
-      'ExchangeRefusal(rpcCode: $rpcCode, apiCode: $apiCode, '
-      'httpStatus: $httpStatus, orderLimit: $orderLimit, '
-      'payeeInactive: $payeeInactive'
-      '${fieldErrors.isEmpty ? '' : ', fields: ${fieldErrors.keys.toList()}'})';
+      'FieldValidationRefusal(fields: ${fields.keys.toList()}, '
+      'rpcCode: $rpcCode, apiCode: $apiCode, httpStatus: $httpStatus)';
+}
+
+/// The exchange refused a call without a more specific structured reason.
+final class GenericRefusal extends ExchangeRefusal {
+  const GenericRefusal({super.rpcCode, super.apiCode, super.httpStatus});
+
+  @override
+  bool operator ==(Object other) =>
+      other is GenericRefusal &&
+      other.rpcCode == rpcCode &&
+      other.apiCode == apiCode &&
+      other.httpStatus == httpStatus;
+
+  @override
+  int get hashCode => Object.hash(GenericRefusal, rpcCode, apiCode, httpStatus);
+
+  @override
+  String toString() =>
+      'GenericRefusal(rpcCode: $rpcCode, apiCode: $apiCode, '
+      'httpStatus: $httpStatus)';
 }
 
 /// The order amount bound the exchange refused an order for.

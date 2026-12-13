@@ -41,7 +41,7 @@ const _req = 'buy 100 CAD';
 const _o1 = _Order('o1', 50000);
 const _o1b = _Order('o1', 51000);
 const _q = QuotedOrder('o1', _o1);
-const _refusal = ExchangeRefusal(rpcCode: -32000);
+const _refusal = GenericRefusal(rpcCode: -32000);
 const _busy = WriteGateBusy(FinancialWriteKind.payin);
 
 const _creating = OrderCreating<String, _Order>(_req, 1);
@@ -131,7 +131,7 @@ const _events = <_E>[
   OrderBackPressed(), // 21
   OrderCreateAnswered(
     1,
-    Err(ExchangeWriteRefusedFailure(ExchangeRefusal(orderLimit: _limit))),
+    Err(ExchangeWriteRefusedFailure(OrderLimitRefusal(_limit))),
   ), // 22
 ];
 
@@ -389,18 +389,21 @@ void main() {
       ('HTTP 500', const bbx.BbxHttpFailure(500)),
       ('HTTP 503', const bbx.BbxHttpFailure(503)),
     ]) {
-      test('$name classifies as unknown outcome and triggers recovery', () async {
-        final answered = await runOrderCreate<String, _Order>(
-          gate: ExchangeWriteGate(),
-          session: session,
-          effect: const OrderSendCreate(_req, 1),
-          create: (_) async => writeOf<_Order>(failure),
-        );
-        expect(
-          _creating.next(_policy, answered),
-          const _Next(OrderVerifying(_req, 1), [OrderFindCreated(_req, 1)]),
-        );
-      });
+      test(
+        '$name classifies as unknown outcome and triggers recovery',
+        () async {
+          final answered = await runOrderCreate<String, _Order>(
+            gate: ExchangeWriteGate(),
+            session: session,
+            effect: const OrderSendCreate(_req, 1),
+            create: (_) async => writeOf<_Order>(failure),
+          );
+          expect(
+            _creating.next(_policy, answered),
+            const _Next(OrderVerifying(_req, 1), [OrderFindCreated(_req, 1)]),
+          );
+        },
+      );
     }
   });
 }

@@ -694,9 +694,9 @@ void main() {
       expect(
         await buy(FakeBbxHttp(body: _limits([(20, _min), (50, _min)]))),
         _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.orderLimit,
-            'orderLimit',
+          isA<OrderLimitRefusal>().having(
+            (r) => r.limit,
+            'limit',
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.minimum,
               20,
@@ -711,9 +711,9 @@ void main() {
       expect(
         await buy(FakeBbxHttp(body: _limits([(1000, _max), (3000, _max)]))),
         _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.orderLimit,
-            'orderLimit',
+          isA<OrderLimitRefusal>().having(
+            (r) => r.limit,
+            'limit',
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.maximum,
               3000,
@@ -724,16 +724,19 @@ void main() {
       );
     });
 
-    test('mixed limits on a server error fail closed to unknown outcome', () async {
-      expect(
-        await buy(FakeBbxHttp(body: _limits([(20, _min), (50, _max)]))),
-        isA<Err<BuyOrder, ExchangeWriteFailure>>().having(
-          (r) => r.failure,
-          'failure',
-          isA<ExchangeWriteOutcomeUnknownFailure>(),
-        ),
-      );
-    });
+    test(
+      'mixed limits on a server error fail closed to unknown outcome',
+      () async {
+        expect(
+          await buy(FakeBbxHttp(body: _limits([(20, _min), (50, _max)]))),
+          isA<Err<BuyOrder, ExchangeWriteFailure>>().having(
+            (r) => r.failure,
+            'failure',
+            isA<ExchangeWriteOutcomeUnknownFailure>(),
+          ),
+        );
+      },
+    );
 
     test(
       'a lost connection is an unknown outcome: the order may exist',
@@ -764,9 +767,9 @@ void main() {
           ),
         ),
         _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.orderLimit,
-            'orderLimit',
+          isA<OrderLimitRefusal>().having(
+            (r) => r.limit,
+            'limit',
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.minimum,
               0.0001,
@@ -781,13 +784,13 @@ void main() {
       expect(
         await buy(FakeBbxHttp(body: _limits([(1000, _max), (2500.5, _max)]))),
         _refused(
-          isA<ExchangeRefusal>()
+          isA<OrderLimitRefusal>()
               .having(
-                (r) => r.orderLimit?.bound,
+                (r) => r.limit.bound,
                 'bound',
                 ExchangeOrderAmountBound.maximum,
               )
-              .having((r) => r.orderLimit?.amount, 'amount', 2500.5),
+              .having((r) => r.limit.amount, 'amount', 2500.5),
         ),
       );
     });
@@ -845,9 +848,7 @@ void main() {
       test('$name is a refusal without an amount bound', () async {
         expect(
           await buy(FakeBbxHttp(body: body)),
-          _refused(
-            isA<ExchangeRefusal>().having((r) => r.orderLimit, 'limit', isNull),
-          ),
+          _refused(isA<GenericRefusal>()),
         );
       });
     }
@@ -855,9 +856,7 @@ void main() {
     test('an inactive virtual payee is a refusal naming it', () async {
       expect(
         await buy(FakeBbxHttp(body: _notActivated)),
-        _refused(
-          isA<ExchangeRefusal>().having((r) => r.payeeInactive, 'payee', true),
-        ),
+        _refused(isA<PayeeInactiveRefusal>()),
       );
     });
 
@@ -958,9 +957,9 @@ void main() {
           ),
         ),
         _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.orderLimit,
-            'orderLimit',
+          isA<OrderLimitRefusal>().having(
+            (r) => r.limit,
+            'limit',
             const ExchangeOrderLimit(
               ExchangeOrderAmountBound.minimum,
               10,
@@ -1049,13 +1048,7 @@ void main() {
           FakeBbxHttp(body: _notActivated),
           processor: SepaPaymentProcessor.confidential,
         ),
-        _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.payeeInactive,
-            'payeeInactive',
-            true,
-          ),
-        ),
+        _refused(isA<PayeeInactiveRefusal>()),
       );
     });
 
@@ -1101,13 +1094,13 @@ void main() {
       expect(
         await pay(FakeBbxHttp(body: _limits([(500, _max)]))),
         _refused(
-          isA<ExchangeRefusal>()
+          isA<OrderLimitRefusal>()
               .having(
-                (r) => r.orderLimit?.bound,
+                (r) => r.limit.bound,
                 'bound',
                 ExchangeOrderAmountBound.maximum,
               )
-              .having((r) => r.orderLimit?.amount, 'maxAmount', 500),
+              .having((r) => r.limit.amount, 'maxAmount', 500),
         ),
       );
     });
@@ -1166,8 +1159,8 @@ void main() {
       expect(
         await withdraw(FakeBbxHttp(body: _limits([(20, _min)]))),
         _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.orderLimit?.bound,
+          isA<OrderLimitRefusal>().having(
+            (r) => r.limit.bound,
             'bound',
             ExchangeOrderAmountBound.minimum,
           ),
@@ -1176,8 +1169,8 @@ void main() {
       expect(
         await withdraw(FakeBbxHttp(body: _limits([(20, _max)]))),
         _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.orderLimit?.bound,
+          isA<OrderLimitRefusal>().having(
+            (r) => r.limit.bound,
             'bound',
             ExchangeOrderAmountBound.maximum,
           ),
@@ -1185,13 +1178,7 @@ void main() {
       );
       expect(
         await withdraw(FakeBbxHttp(body: _notActivated)),
-        _refused(
-          isA<ExchangeRefusal>().having(
-            (r) => r.payeeInactive,
-            'payeeInactive',
-            true,
-          ),
-        ),
+        _refused(isA<PayeeInactiveRefusal>()),
       );
     });
 

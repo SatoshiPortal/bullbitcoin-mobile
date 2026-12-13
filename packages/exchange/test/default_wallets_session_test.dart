@@ -190,7 +190,7 @@ void main() {
     for (final answer in <Result<void, ExchangeWriteFailure>>[
       const Ok(null),
       const Err(ExchangeWriteOutcomeUnknownFailure('504')),
-      const Err(ExchangeWriteRefusedFailure(ExchangeRefusal(httpStatus: 400))),
+      const Err(ExchangeWriteRefusedFailure(GenericRefusal(httpStatus: 400))),
     ]) {
       test('passes ${answer.runtimeType} through the gate', () async {
         final write = await _exchange(unset: () async => answer)

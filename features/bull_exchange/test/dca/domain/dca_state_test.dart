@@ -295,7 +295,7 @@ void main() {
   test('a refused create goes back to the review on Back', () {
     final failed = applyDca(dcaConfirmingState, const [
       DcaConfirmChanged(
-        ConfirmAnswered(1, Err(ExchangeWriteRefusedFailure(ExchangeRefusal()))),
+        ConfirmAnswered(1, Err(ExchangeWriteRefusedFailure(GenericRefusal()))),
       ),
     ]).state;
     expect(failed.next(const DcaBackPressed()).state, isA<DcaReview>());

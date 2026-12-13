@@ -3643,6 +3643,19 @@
   "@exchangeStepWriteRefused": {
     "description": "The exchange refused a write without a more specific reason"
   },
+  "exchangeStepInvalidAddress": "The address is not valid.",
+  "@exchangeStepInvalidAddress": {
+    "description": "The exchange refused a request because the destination address failed validation"
+  },
+  "exchangeStepInvalidFields": "Please check the following fields: {fields}",
+  "@exchangeStepInvalidFields": {
+    "description": "The exchange refused a request because one or more fields failed validation",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "exchangeOrderBelowMinimum": "Minimum amount is {amount} {currency}",
   "@exchangeOrderBelowMinimum": {
     "description": "The exchange refused an order below its minimum",
