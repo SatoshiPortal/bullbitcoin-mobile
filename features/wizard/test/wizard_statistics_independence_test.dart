@@ -1,95 +1,113 @@
-import 'package:material_ui/material_ui.dart' show ListTile;
-
-import 'dart:io';
-
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
-import 'package:wizard/src/wizard_view.dart';
-import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ListTile;
+import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/wizard_view.dart';
 
 import 'test_branding.dart';
-
 import 'wizard_test_support.dart';
 
-void main() {
-  testWidgets('usage statistics and crash reports stay independent', (
-    tester,
-  ) async {
-    final directory = await tester.runAsync(
-      () => Directory.systemTemp.createTemp('wizard-statistics-'),
-    );
-    if (directory == null) fail('Could not create test directory');
-    const channel = MethodChannel('plugins.flutter.io/path_provider');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      (call) async => directory.path,
-    );
-    addTearDown(() async {
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        null,
-      );
-      await directory.delete(recursive: true);
-    });
-    final repository = FakeWizardRepository();
-    await pumpWizard(
-      tester,
-      BlocProvider(
-        create: (_) => buildWizardBloc(repository, FakePermissions()),
-        child: WizardView(
-          branding: testBranding,
-          exchangeAllowed: false,
-          backgroundTasksAvailable: false,
-        ),
-      ),
-    );
-    await openSetup(tester);
+Finder _switchFor(String title) => find.descendant(
+  of: find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+  matching: find.byType(BullSwitch),
+);
 
-    final reports = find.descendant(
-      of: find.ancestor(
-        of: find.text('Crash reports'),
-        matching: find.byType(ListTile),
+Future<void> _mount(
+  WidgetTester tester,
+  FakeWizardRepository repository,
+  List<bool> statisticsWrites, {
+  bool freshInstall = false,
+  bool savedStatistics = false,
+  bool savedReporting = false,
+}) async {
+  await pumpWizard(
+    tester,
+    BlocProvider(
+      create: (_) => buildWizardBloc(
+        repository,
+        FakePermissions(),
+        defaultConsentToOn: freshInstall,
+        initialReportingConsent: savedReporting,
+        initialStatisticsConsent: savedStatistics,
+        saveStatisticsConsent: (value) async {
+          statisticsWrites.add(value);
+          return true;
+        },
       ),
-      matching: find.byType(BullSwitch),
-    );
-    final statistics = find.descendant(
-      of: find.ancestor(
-        of: find.text('Usage statistics'),
-        matching: find.byType(ListTile),
+      child: WizardView(
+        branding: testBranding,
+        exchangeAllowed: false,
+        backgroundTasksAvailable: false,
       ),
-      matching: find.byType(BullSwitch),
-    );
-    expect(tester.widget<BullSwitch>(statistics).value, isFalse);
-    expect(tester.widget<BullSwitch>(reports).value, isFalse);
-    await _toggle(tester, statistics, true);
-    expect(tester.widget<BullSwitch>(reports).value, isFalse);
-    await tester.ensureVisible(reports);
-    await tester.tap(reports);
-    await tester.pumpAndSettle();
-    expect(tester.widget<BullSwitch>(statistics).value, isTrue);
-    await _toggle(tester, statistics, false);
-    expect(tester.widget<BullSwitch>(reports).value, isTrue);
-    expect(repository.pending, isNull);
-    await tester.tap(find.text('CONTINUE'));
-    await tester.pump();
-    expect(repository.pending?.reportingConsent, isTrue);
-  });
+    ),
+  );
+  await openSetup(tester);
 }
 
-/// Taps the statistics switch and waits for its real file write: the marker IO
-/// only advances when real time passes and fake async is pumped in turn.
-Future<void> _toggle(WidgetTester tester, Finder switchTile, bool on) async {
-  await tester.ensureVisible(switchTile);
-  await tester.pumpAndSettle();
-  await tester.tap(switchTile);
-  for (var i = 0; i < 100; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
-    final tile = tester.widget<BullSwitch>(switchTile);
-    if (tile.value == on && tile.onChanged != null) return;
+void main() {
+  final statistics = _switchFor('Usage statistics');
+  final reports = _switchFor('Crash reports');
+
+  for (final completion in ['CONTINUE', 'SKIP']) {
+    testWidgets('$completion saves both new-install defaults as ON', (
+      tester,
+    ) async {
+      final repository = FakeWizardRepository();
+      final writes = <bool>[];
+      await _mount(tester, repository, writes, freshInstall: true);
+
+      expect(tester.widget<BullSwitch>(statistics).value, isTrue);
+      expect(tester.widget<BullSwitch>(reports).value, isTrue);
+      expect(writes, isEmpty);
+      expect(repository.pending, isNull);
+      await tester.tap(find.text(completion));
+      await tester.pumpAndSettle();
+      expect(writes, [true]);
+      expect(repository.pending?.reportingConsent, isTrue);
+      expect(
+        repository.pending?.touched,
+        contains(WizardField.reportingConsent),
+      );
+    });
   }
-  fail('The statistics switch never settled on $on');
+
+  for (final off in ['Usage statistics', 'Crash reports', 'both']) {
+    testWidgets('Skip preserves explicit OFF for $off', (tester) async {
+      final repository = FakeWizardRepository();
+      final writes = <bool>[];
+      await _mount(tester, repository, writes, freshInstall: true);
+      final statisticsOn = off == 'Crash reports';
+      final reportsOn = off == 'Usage statistics';
+      for (final toggle in [
+        if (!statisticsOn) statistics,
+        if (!reportsOn) reports,
+      ]) {
+        await tester.ensureVisible(toggle);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+      }
+      expect(tester.widget<BullSwitch>(statistics).value, statisticsOn);
+      expect(tester.widget<BullSwitch>(reports).value, reportsOn);
+      expect(writes, isEmpty);
+      await tester.tap(find.text('SKIP'));
+      await tester.pumpAndSettle();
+      expect(writes, [statisticsOn]);
+      expect(repository.pending?.reportingConsent, reportsOn);
+    });
+  }
+
+  testWidgets('existing consent is shown but not rewritten on Skip', (
+    tester,
+  ) async {
+    final repository = FakeWizardRepository();
+    final writes = <bool>[];
+    await _mount(tester, repository, writes, savedStatistics: true);
+    expect(tester.widget<BullSwitch>(statistics).value, isTrue);
+    expect(tester.widget<BullSwitch>(reports).value, isFalse);
+    await tester.tap(find.text('SKIP'));
+    await tester.pumpAndSettle();
+    expect(writes, isEmpty);
+    expect(repository.pending?.touched, isEmpty);
+  });
 }

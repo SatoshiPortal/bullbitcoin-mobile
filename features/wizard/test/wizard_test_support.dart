@@ -69,9 +69,19 @@ class FakePermissions implements NotificationPermissionPort {
 
 WizardBloc buildWizardBloc(
   WizardRepository repository,
-  NotificationPermissionPort port,
-) => WizardBloc(
-  savePending: SavePendingWizardChoicesUsecase(repository: repository),
+  NotificationPermissionPort port, {
+  bool initialReportingConsent = false,
+  bool initialStatisticsConsent = false,
+  bool defaultConsentToOn = false,
+  Future<bool> Function(bool)? saveStatisticsConsent,
+}) => WizardBloc(
+  initialReportingConsent: initialReportingConsent,
+  initialStatisticsConsent: initialStatisticsConsent,
+  defaultConsentToOn: defaultConsentToOn,
+  savePending: SavePendingWizardChoicesUsecase(
+    repository: repository,
+    saveStatisticsConsent: saveStatisticsConsent,
+  ),
   markComplete: MarkWizardCompleteUsecase(repository: repository),
   readBackgroundTasks: ReadBackgroundTasksUsecase(intervals: FakeIntervals()),
   notificationPermission: NotificationPermissionUsecase(
