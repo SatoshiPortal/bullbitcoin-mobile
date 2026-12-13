@@ -33,13 +33,13 @@ final class RestoreFromDriveUsecase {
         (searched as Ok<DriveRestoreMatch?, BackupMetadataFailure>).value;
     if (match == null) return const Ok(DriveBackupNotFound());
     try {
-      return await _restore(match);
+      return await applyMatch(match);
     } finally {
       await match.close();
     }
   }
 
-  Future<Result<DriveBackupRestore, BackupMetadataFailure>> _restore(
+  Future<Result<DriveBackupRestore, BackupMetadataFailure>> applyMatch(
     DriveRestoreMatch match,
   ) async {
     final (:backup, :scope, :unmatchedAccounts, close: _) = match;
