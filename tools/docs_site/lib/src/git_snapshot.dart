@@ -8,12 +8,39 @@ import 'package:path/path.dart' as p;
 const _gitEnvironment = {'GIT_NO_REPLACE_OBJECTS': '1'};
 
 final class GitSnapshot {
+  final String _repo;
   final String commit;
   final String commitDate;
   final Map<String, String> blobs;
   final Set<String> directories;
 
-  GitSnapshot._(this.commit, this.commitDate, this.blobs, this.directories);
+  GitSnapshot._(
+    this._repo,
+    this.commit,
+    this.commitDate,
+    this.blobs,
+    this.directories,
+  );
+
+  /// Use Git to shortlist source files, then read candidates by blob ID.
+  Iterable<String> dartFilesMentioning(String word) sync* {
+    final output = _git(_repo, [
+      'grep',
+      '--name-only',
+      '-z',
+      '--fixed-strings',
+      '-e',
+      word,
+      commit,
+      '--',
+      '*.dart',
+    ], allowNoMatches: true);
+    for (final entry in output.split('\x00')) {
+      if (entry.isEmpty) continue;
+      final path = entry.substring(commit.length + 1);
+      if (blobs.containsKey(path)) yield path;
+    }
+  }
 
   static GitSnapshot read(String repo, String revision) {
     final commit = _git(repo, [
@@ -46,6 +73,7 @@ final class GitSnapshot {
       }
     }
     return GitSnapshot._(
+      repo,
       commit,
       date,
       Map.unmodifiable(blobs),
@@ -54,13 +82,14 @@ final class GitSnapshot {
   }
 }
 
-String _git(String repo, List<String> args) {
+String _git(String repo, List<String> args, {bool allowNoMatches = false}) {
   final result = Process.runSync(
     'git',
     ['-C', repo, ...args],
     environment: _gitEnvironment,
     stdoutEncoding: null,
   );
+  if (allowNoMatches && result.exitCode == 1) return '';
   if (result.exitCode != 0) {
     throw StateError('git ${args.join(' ')} failed: ${result.stderr}');
   }
@@ -107,6 +136,16 @@ final class GitBlobs {
   GitBlobs._(this._snapshot, this._input, this._chunks);
 
   Future<void> write(String source, String destination) async {
+    final bytes = await _read(source);
+    final file = File(destination);
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(bytes);
+  }
+
+  Future<String> readText(String source) async =>
+      utf8.decode(await _read(source));
+
+  Future<Uint8List> _read(String source) async {
     final oid = _snapshot.blobs[source];
     if (oid == null) throw StateError('Not a regular committed file: $source');
     _input.writeln(oid);
@@ -139,9 +178,7 @@ final class GitBlobs {
     if (_chunk[_offset++] != 10) {
       throw StateError('Missing Git blob delimiter after $source');
     }
-    final file = File(destination);
-    file.parent.createSync(recursive: true);
-    file.writeAsBytesSync(bytes);
+    return bytes;
   }
 
   Future<void> _ensureChunk() async {
