@@ -49,11 +49,11 @@ final class FolderBackupStorage implements BackupStorage {
     required bool writable,
   }) => _run(
     _pickerDeadline,
-    (_) async {
+    (expired) async {
       final picked = await _invokeMap('pickVaultFolder', null, {
         'writable': writable,
       });
-      return FolderSelection._(
+      final folder = FolderSelection._(
         this,
         _FolderGrant(
           picked['token'] as String,
@@ -65,6 +65,13 @@ final class FolderBackupStorage implements BackupStorage {
         picked['lease'] as String,
         writable,
       );
+      // A channel result can still arrive after the caller's timeout. Drop
+      // this lease without releasing any persisted grant on the same tree.
+      if (expired()) {
+        await folder.close();
+        throw TimeoutException('Folder picker expired');
+      }
+      return folder;
     },
     exclusive: false,
     op: 'pickVaultFolder',
