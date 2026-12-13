@@ -482,5 +482,20 @@
   "torSettingsSnowflakeAdvice": "جرّب Snowflake في قسم «متقدم».",
   "torSettingsOrbotVpnNote": "يمكن لوضع VPN في Orbot توجيه كل حركة مرور التطبيق عبر Tor.",
   "torSettingsProxyKeptPort": "المنفذ السابق: {port}",
-  "torSettingsHelp": "مساعدة"
+  "torSettingsHelp": "مساعدة",
+  "onionConnecting": "جارٍ الاتصال",
+  "onionVerifying": "جارٍ التحقق",
+  "onionConnected": "متصل",
+  "onionProblem": "مشكلة",
+  "onionConnectingTitle": "جارٍ الاتصال بـ Tor",
+  "onionVerifyingTitle": "جارٍ التحقق من خوادمك",
+  "onionVerified": "تم التحقق من الخوادم",
+  "onionVerifiedDescription": "يمكن الوصول إلى خوادمك عبر Tor.",
+  "onionNotChecked": "لم يتم فحص خوادمك.",
+  "onionVerificationFailed": "تعذّر التحقق من خوادمك",
+  "onionWrongNetwork": "شبكة غير صحيحة",
+  "onionUnreachable": "يتعذر الوصول",
+  "onionEditServer": "تعديل الخادم",
+  "onionUseDefault": "استخدام خادم Bull Bitcoin الافتراضي",
+  "onionEditFailed": "أدخل عنوان خادم ‎.onion صالحًا وحاول مجددًا."
 }

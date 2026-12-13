@@ -251,5 +251,20 @@
   "torSettingsSnowflakeAdvice": "Спробуйте Snowflake у розділі «Додатково».",
   "torSettingsOrbotVpnNote": "Режим VPN в Orbot може спрямовувати весь трафік застосунку через Tor.",
   "torSettingsProxyKeptPort": "Збережений порт: {port}",
-  "torSettingsHelp": "Довідка"
+  "torSettingsHelp": "Довідка",
+  "onionConnecting": "Підключення",
+  "onionVerifying": "Перевірка",
+  "onionConnected": "Підключено",
+  "onionProblem": "Проблема",
+  "onionConnectingTitle": "Підключення до Tor",
+  "onionVerifyingTitle": "Перевірка ваших серверів",
+  "onionVerified": "Сервери перевірено",
+  "onionVerifiedDescription": "Ваші сервери доступні через Tor.",
+  "onionNotChecked": "Ваші сервери ще не перевірено.",
+  "onionVerificationFailed": "Не вдалося перевірити ваші сервери",
+  "onionWrongNetwork": "Хибна мережа",
+  "onionUnreachable": "Недоступний",
+  "onionEditServer": "Редагувати сервер",
+  "onionUseDefault": "Використати типовий сервер Bull Bitcoin",
+  "onionEditFailed": "Введіть дійсну адресу .onion і повторіть спробу."
 }

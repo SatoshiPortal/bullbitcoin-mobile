@@ -21,6 +21,8 @@ class OnboardingSplashPage extends StatelessWidget {
     this.creating = false,
     this.provisioning = false,
     this.setupScene,
+    this.actionsEnabled = true,
+    this.connectivityFooter,
   }) : assert(
          !provisioning || setupScene != null,
          'A provisioning screen has the scene that reports its progress',
@@ -55,6 +57,8 @@ class OnboardingSplashPage extends StatelessWidget {
 
   final VoidCallback onCreate;
   final VoidCallback onRecover;
+  final bool actionsEnabled;
+  final Widget? connectivityFooter;
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +80,15 @@ class OnboardingSplashPage extends StatelessWidget {
                       BullButton.primary(
                         label: createLabel,
                         uppercase: true,
-                        onPressed: onCreate,
+                        onPressed: actionsEnabled ? onCreate : null,
                       ),
                       const Gap(BullSpacing.sm),
                       BullButton.onDark(
                         label: recoverLabel,
                         uppercase: true,
-                        onPressed: onRecover,
+                        onPressed: actionsEnabled ? onRecover : null,
                       ),
+                      ?connectivityFooter,
                     ],
                   ),
           ),

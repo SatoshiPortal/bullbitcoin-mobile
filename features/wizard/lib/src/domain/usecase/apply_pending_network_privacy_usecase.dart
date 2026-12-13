@@ -1,5 +1,6 @@
 import 'package:bull_logger/bull_logger.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/repository/wizard_repository.dart';
 
 /// Applies one staged custom server; false keeps it pending for the next
@@ -36,15 +37,21 @@ final class ApplyPendingNetworkPrivacyUsecase {
   };
 
   /// Returns the fields still pending, empty when everything was applied.
-  Future<Set<WizardField>> execute() async {
+  Future<Set<WizardField>> execute({bool skipOnion = false}) async {
     final choices = await _wizardRepository.readPending();
     if (choices == null) return const {};
     if (choices.touched.intersection(fields).isEmpty) return const {};
     final failed = <WizardField>{};
+    final deferred = <WizardField>{};
     Future<void> attempt(
       WizardField field,
+      WizardServerChoice server,
       Future<bool> Function() apply,
     ) async {
+      if (skipOnion && server.isOnion) {
+        deferred.add(field);
+        return;
+      }
       var applied = false;
       try {
         applied = await apply();
@@ -60,6 +67,7 @@ final class ApplyPendingNetworkPrivacyUsecase {
       if (choices.electrumServer case final server?) {
         await attempt(
           WizardField.electrumServer,
+          server,
           () => _applyElectrumServer(server.url, enableSsl: server.enableSsl),
         );
       }
@@ -68,12 +76,13 @@ final class ApplyPendingNetworkPrivacyUsecase {
       if (choices.mempoolServer case final server?) {
         await attempt(
           WizardField.mempoolServer,
+          server,
           () => _applyMempoolServer(server.url, enableSsl: server.enableSsl),
         );
       }
     }
 
-    await _settle(choices, failed);
+    await _settle(choices, failed, deferred);
     return failed;
   }
 
@@ -84,8 +93,15 @@ final class ApplyPendingNetworkPrivacyUsecase {
   /// dropped by the repository even though their values are still carried
   /// here. A field that failed stays staged and is retried on the next
   /// launch.
-  Future<void> _settle(WizardChoices choices, Set<WizardField> failed) async {
-    final remaining = choices.touched.difference(fields).union(failed);
+  Future<void> _settle(
+    WizardChoices choices,
+    Set<WizardField> failed,
+    Set<WizardField> deferred,
+  ) async {
+    final remaining = choices.touched
+        .difference(fields)
+        .union(failed)
+        .union(deferred);
     if (remaining.isEmpty) {
       await _wizardRepository.clearPending();
       return;

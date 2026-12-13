@@ -10,13 +10,13 @@ import 'tor_settings_panel.dart';
 final class TorSettingsBottomSheet extends StatelessWidget {
   const TorSettingsBottomSheet({super.key});
 
-  static Future<void> show(BuildContext context) {
-    final cubit = context.read<TorSettingsCubit>();
-    unawaited(cubit.refreshSettings());
+  static Future<void> show(BuildContext context, {TorSettingsCubit? cubit}) {
+    final settings = cubit ?? context.read<TorSettingsCubit>();
+    unawaited(settings.refreshSettings());
     return BullBottomSheet.show<void>(
       context: context,
       child: BlocProvider.value(
-        value: cubit,
+        value: settings,
         child: const TorSettingsBottomSheet(),
       ),
     );

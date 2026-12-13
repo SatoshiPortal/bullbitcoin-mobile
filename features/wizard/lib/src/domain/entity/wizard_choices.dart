@@ -103,6 +103,8 @@ class WizardChoices {
     WizardServerChoice? electrumServer,
     WizardServerChoice? mempoolServer,
     bool clearServers = false,
+    bool clearElectrumServer = false,
+    bool clearMempoolServer = false,
   }) {
     final t = Set<WizardField>.from(touched);
     if (language != null) t.add(WizardField.language);
@@ -119,6 +121,8 @@ class WizardChoices {
     if (clearScreenPrivacy) t.remove(WizardField.screenPrivacy);
     if (electrumServer != null) t.add(WizardField.electrumServer);
     if (mempoolServer != null) t.add(WizardField.mempoolServer);
+    if (clearElectrumServer) t.remove(WizardField.electrumServer);
+    if (clearMempoolServer) t.remove(WizardField.mempoolServer);
     if (clearServers) {
       t.removeAll({WizardField.electrumServer, WizardField.mempoolServer});
     }
@@ -129,10 +133,12 @@ class WizardChoices {
       screenPrivacy: clearScreenPrivacy
           ? true
           : screenPrivacy ?? this.screenPrivacy,
-      electrumServer: clearServers
+      electrumServer: clearServers || clearElectrumServer
           ? null
           : electrumServer ?? this.electrumServer,
-      mempoolServer: clearServers ? null : mempoolServer ?? this.mempoolServer,
+      mempoolServer: clearServers || clearMempoolServer
+          ? null
+          : mempoolServer ?? this.mempoolServer,
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency ?? this.defaultCurrency,

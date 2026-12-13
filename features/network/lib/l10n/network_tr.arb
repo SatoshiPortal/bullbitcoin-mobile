@@ -482,5 +482,20 @@
   "torSettingsSnowflakeAdvice": "Gelişmiş bölümünde Snowflake’i dene.",
   "torSettingsOrbotVpnNote": "Orbot’un VPN modu tüm uygulama trafiğini Tor üzerinden yönlendirebilir.",
   "torSettingsProxyKeptPort": "Önceki bağlantı noktası: {port}",
-  "torSettingsHelp": "Yardım"
+  "torSettingsHelp": "Yardım",
+  "onionConnecting": "Bağlanıyor",
+  "onionVerifying": "Doğrulanıyor",
+  "onionConnected": "Bağlandı",
+  "onionProblem": "Sorun",
+  "onionConnectingTitle": "Tor’a bağlanıyor",
+  "onionVerifyingTitle": "Sunucuların doğrulanıyor",
+  "onionVerified": "Sunucular doğrulandı",
+  "onionVerifiedDescription": "Sunucularına Tor üzerinden erişilebilir.",
+  "onionNotChecked": "Sunucuların henüz kontrol edilmedi.",
+  "onionVerificationFailed": "Sunucuların doğrulanamadı",
+  "onionWrongNetwork": "Yanlış ağ",
+  "onionUnreachable": "Erişilemiyor",
+  "onionEditServer": "Sunucuyu düzenle",
+  "onionUseDefault": "Bull Bitcoin varsayılan sunucusunu kullan",
+  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene."
 }

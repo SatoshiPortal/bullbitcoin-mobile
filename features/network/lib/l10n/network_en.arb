@@ -808,5 +808,65 @@
   "torSettingsHelp": "Help",
   "@torSettingsHelp": {
     "description": "Help section heading in the external proxy sheet"
+  },
+  "onionConnecting": "Connecting",
+  "@onionConnecting": {
+    "description": "Onboarding Tor status or action: Connecting"
+  },
+  "onionVerifying": "Verifying",
+  "@onionVerifying": {
+    "description": "Onboarding Tor status or action: Verifying"
+  },
+  "onionConnected": "Connected",
+  "@onionConnected": {
+    "description": "Onboarding Tor status or action: Connected"
+  },
+  "onionProblem": "Problem",
+  "@onionProblem": {
+    "description": "Onboarding Tor status or action: Problem"
+  },
+  "onionConnectingTitle": "Connecting to Tor",
+  "@onionConnectingTitle": {
+    "description": "Onboarding Tor status or action: ConnectingTitle"
+  },
+  "onionVerifyingTitle": "Verifying your servers",
+  "@onionVerifyingTitle": {
+    "description": "Onboarding Tor status or action: VerifyingTitle"
+  },
+  "onionVerified": "Servers verified",
+  "@onionVerified": {
+    "description": "Onboarding Tor status or action: Verified"
+  },
+  "onionVerifiedDescription": "Your servers are reachable through Tor.",
+  "@onionVerifiedDescription": {
+    "description": "Onboarding Tor status or action: VerifiedDescription"
+  },
+  "onionNotChecked": "Your servers have not been checked.",
+  "@onionNotChecked": {
+    "description": "Onboarding Tor status or action: NotChecked"
+  },
+  "onionVerificationFailed": "Could not verify your servers",
+  "@onionVerificationFailed": {
+    "description": "Onboarding Tor status or action: VerificationFailed"
+  },
+  "onionWrongNetwork": "Wrong network",
+  "@onionWrongNetwork": {
+    "description": "Onboarding Tor status or action: WrongNetwork"
+  },
+  "onionUnreachable": "Unreachable",
+  "@onionUnreachable": {
+    "description": "Onboarding Tor status or action: Unreachable"
+  },
+  "onionEditServer": "Edit server",
+  "@onionEditServer": {
+    "description": "Onboarding Tor status or action: EditServer"
+  },
+  "onionUseDefault": "Use Bull Bitcoin default",
+  "@onionUseDefault": {
+    "description": "Onboarding Tor status or action: UseDefault"
+  },
+  "onionEditFailed": "Enter a valid .onion server address and try again.",
+  "@onionEditFailed": {
+    "description": "Onboarding Tor status or action: EditFailed"
   }
 }

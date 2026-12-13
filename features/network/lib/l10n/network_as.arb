@@ -479,5 +479,20 @@
   "torSettingsSnowflakeAdvice": "«উন্নত»ত Snowflake চেষ্টা কৰক।",
   "torSettingsOrbotVpnNote": "Orbotৰ VPN মোডে এপৰ সকলো ট্ৰেফিক Torৰ মাজেৰে পঠিয়াব পাৰে।",
   "torSettingsProxyKeptPort": "ৰাখি থোৱা প’ৰ্ট: {port}",
-  "torSettingsHelp": "সহায়"
+  "torSettingsHelp": "সহায়",
+  "onionConnecting": "সংযোগ হৈ আছে",
+  "onionVerifying": "যাচাই হৈ আছে",
+  "onionConnected": "সংযুক্ত",
+  "onionProblem": "সমস্যা",
+  "onionConnectingTitle": "Tor লৈ সংযোগ হৈ আছে",
+  "onionVerifyingTitle": "আপোনাৰ ছাৰ্ভাৰ যাচাই হৈ আছে",
+  "onionVerified": "ছাৰ্ভাৰ যাচাই কৰা হ’ল",
+  "onionVerifiedDescription": "Tor ৰ জৰিয়তে আপোনাৰ ছাৰ্ভাৰ পোৱা যায়।",
+  "onionNotChecked": "আপোনাৰ ছাৰ্ভাৰ পৰীক্ষা কৰা হোৱা নাই।",
+  "onionVerificationFailed": "আপোনাৰ ছাৰ্ভাৰ যাচাই কৰিব পৰা নগ’ল",
+  "onionWrongNetwork": "ভুল নেটৱৰ্ক",
+  "onionUnreachable": "সংযোগ কৰিব নোৱাৰি",
+  "onionEditServer": "ছাৰ্ভাৰ সম্পাদনা কৰক",
+  "onionUseDefault": "Bull Bitcoin ৰ ডিফ’ল্ট ব্যৱহাৰ কৰক",
+  "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।"
 }

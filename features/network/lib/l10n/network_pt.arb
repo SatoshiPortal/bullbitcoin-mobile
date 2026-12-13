@@ -263,5 +263,20 @@
   "torSettingsSnowflakeAdvice": "Experimente Snowflake em Avançado.",
   "torSettingsOrbotVpnNote": "O modo VPN do Orbot pode encaminhar todo o tráfego da aplicação através do Tor.",
   "torSettingsProxyKeptPort": "Porta mantida: {port}",
-  "torSettingsHelp": "Ajuda"
+  "torSettingsHelp": "Ajuda",
+  "onionConnecting": "A ligar",
+  "onionVerifying": "A verificar",
+  "onionConnected": "Ligado",
+  "onionProblem": "Problema",
+  "onionConnectingTitle": "A ligar ao Tor",
+  "onionVerifyingTitle": "A verificar os teus servidores",
+  "onionVerified": "Servidores verificados",
+  "onionVerifiedDescription": "Podes aceder aos teus servidores através do Tor.",
+  "onionNotChecked": "Os teus servidores ainda não foram verificados.",
+  "onionVerificationFailed": "Não foi possível verificar os teus servidores",
+  "onionWrongNetwork": "Rede incorreta",
+  "onionUnreachable": "Inacessível",
+  "onionEditServer": "Editar servidor",
+  "onionUseDefault": "Usar o servidor predefinido da Bull Bitcoin",
+  "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente."
 }

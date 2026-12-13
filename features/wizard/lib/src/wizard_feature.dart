@@ -10,6 +10,8 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
 import 'package:wizard/src/data/repository/wizard_repository_impl.dart';
+import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/repository/wizard_repository.dart';
 import 'package:wizard/src/domain/usecase/apply_pending_network_privacy_usecase.dart';
 import 'package:wizard/src/domain/usecase/apply_pending_wizard_choices_usecase.dart';
@@ -167,13 +169,14 @@ final class WizardFeature {
   Future<Result<void, WizardFailure>> applyPendingNetworkPrivacy({
     required WizardServerApplier applyElectrumServer,
     required WizardServerApplier applyMempoolServer,
+    bool skipOnion = false,
   }) async {
     try {
       final failed = await ApplyPendingNetworkPrivacyUsecase(
         wizardRepository: _repository,
         applyElectrumServer: applyElectrumServer,
         applyMempoolServer: applyMempoolServer,
-      ).execute();
+      ).execute(skipOnion: skipOnion);
       if (failed.isNotEmpty) {
         // Kept for the next launch; nothing to show yet, the app is starting.
         log.warning(
@@ -185,6 +188,55 @@ final class WizardFeature {
     } on Exception {
       log.warning('Wizard could not apply its pending network privacy');
       return const Err(WizardStorageFailure());
+    }
+  }
+
+  Future<
+    Result<
+      ({WizardServerChoice? electrum, WizardServerChoice? mempool}),
+      WizardFailure
+    >
+  >
+  readPendingOnions() async {
+    try {
+      final choices = await _repository.readPending();
+      WizardServerChoice? onion(
+        WizardField field,
+        WizardServerChoice? server,
+      ) => choices?.touched.contains(field) == true && server?.isOnion == true
+          ? server
+          : null;
+      return Ok((
+        electrum: onion(WizardField.electrumServer, choices?.electrumServer),
+        mempool: onion(WizardField.mempoolServer, choices?.mempoolServer),
+      ));
+    } on Exception {
+      return const Err(WizardStorageFailure());
+    }
+  }
+
+  /// Updates just one staged server, or removes its receipt after verification
+  /// or explicit abandonment. Other failed wizard writes remain pending.
+  Future<bool> updatePendingServer({
+    required bool electrum,
+    required WizardServerChoice? choice,
+  }) async {
+    try {
+      final choices = await _repository.readPending() ?? const WizardChoices();
+      final updated = choices.copyWith(
+        electrumServer: electrum ? choice : null,
+        mempoolServer: electrum ? null : choice,
+        clearElectrumServer: electrum && choice == null,
+        clearMempoolServer: !electrum && choice == null,
+      );
+      if (updated.touched.isEmpty) {
+        await _repository.clearPending();
+      } else {
+        await _repository.savePending(updated);
+      }
+      return true;
+    } on Exception {
+      return false;
     }
   }
 }

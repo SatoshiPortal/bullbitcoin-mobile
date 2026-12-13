@@ -252,5 +252,20 @@
   "torSettingsSnowflakeAdvice": "Kokeile Snowflakea kohdassa ”Lisäasetukset”.",
   "torSettingsOrbotVpnNote": "Orbotin VPN-tila voi ohjata kaiken sovelluksen liikenteen Torin kautta.",
   "torSettingsProxyKeptPort": "Säilytetty portti: {port}",
-  "torSettingsHelp": "Ohje"
+  "torSettingsHelp": "Ohje",
+  "onionConnecting": "Yhdistetään",
+  "onionVerifying": "Tarkistetaan",
+  "onionConnected": "Yhdistetty",
+  "onionProblem": "Ongelma",
+  "onionConnectingTitle": "Yhdistetään Tor-verkkoon",
+  "onionVerifyingTitle": "Palvelimiasi tarkistetaan",
+  "onionVerified": "Palvelimet tarkistettu",
+  "onionVerifiedDescription": "Palvelimesi ovat käytettävissä Torin kautta.",
+  "onionNotChecked": "Palvelimiasi ei ole vielä tarkistettu.",
+  "onionVerificationFailed": "Palvelimiasi ei voitu tarkistaa",
+  "onionWrongNetwork": "Väärä verkko",
+  "onionUnreachable": "Ei tavoitettavissa",
+  "onionEditServer": "Muokkaa palvelinta",
+  "onionUseDefault": "Käytä Bull Bitcoinin oletuspalvelinta",
+  "onionEditFailed": "Anna kelvollinen .onion-palvelimen osoite ja yritä uudelleen."
 }

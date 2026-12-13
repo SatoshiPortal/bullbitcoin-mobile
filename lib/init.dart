@@ -53,7 +53,8 @@ import 'package:preferences/migration.dart';
 import 'package:legacy_storage/app_database.dart' show SqliteDatabase;
 import 'package:bull_reporting/bull_reporting.dart';
 import 'package:bull_reporting/statistics.dart';
-import 'package:network/network.dart' show NetworkPrivacy;
+import 'package:network/network.dart'
+    show NetworkPrivacy, OnionAddress, OnionService, OnionSetup;
 import 'package:network/setup.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/native_libraries.dart';
@@ -379,6 +380,34 @@ class Bull {
               },
       );
       if (setup case Err()) return setup;
+      final networkPrivacy = locator<NetworkPrivacy>();
+      final pendingOnions = await startupWizard.readPendingOnions();
+      if (pendingOnions case Err(:final failure)) return Err(failure);
+      final onions = pendingOnions.fold((value) => value, (_) => null);
+      OnionAddress? address(WizardServerChoice? choice) => choice == null
+          ? null
+          : (url: choice.url, enableSsl: choice.enableSsl);
+      final preparedOnions = await networkPrivacy.prepareOnionSetup(
+        electrum: address(onions?.electrum),
+        mempool: address(onions?.mempool),
+        savePending: (service, address) => startupWizard.updatePendingServer(
+          electrum: service == OnionService.electrum,
+          choice: address == null
+              ? null
+              : WizardServerChoice.tryCreate(
+                  address.url,
+                  enableSsl: address.enableSsl,
+                ),
+        ),
+      );
+      if (preparedOnions case Err(:final failure)) return Err(failure);
+      final onionSetup = preparedOnions.fold((value) => value, (_) => null);
+      if (onionSetup != null) {
+        locator.registerSingleton<OnionSetup>(
+          onionSetup,
+          dispose: (value) => value.close(),
+        );
+      }
       if (!pinProtected) await locator<ForegroundWalletStartup>().start();
       // Custody inventory is already installed, independently of this profile.
       await _setupArkRegtestProfile();
@@ -430,27 +459,30 @@ class Bull {
       // destination instead of a loading screen.
       await locator<StartupFeature>().prepare();
       // Probe the staged servers through the network capability, off the critical path. A rejected value stays pending for the next launch.
-      final networkPrivacy = locator<NetworkPrivacy>();
-      unawaited(
-        startupWizard.applyPendingNetworkPrivacy(
-          applyElectrumServer: (url, {required enableSsl}) async =>
-              switch (await networkPrivacy.addElectrumServer(
-                url: url,
-                enableSsl: enableSsl,
-              )) {
-                Ok() => true,
-                Err() => false,
-              },
-          applyMempoolServer: (url, {required enableSsl}) async =>
-              switch (await networkPrivacy.setMempoolServer(
-                url: url,
-                enableSsl: enableSsl,
-              )) {
-                Ok() => true,
-                Err() => false,
-              },
-        ),
+      final applyOtherServers = startupWizard.applyPendingNetworkPrivacy(
+        skipOnion: true,
+        applyElectrumServer: (url, {required enableSsl}) async =>
+            switch (await networkPrivacy.addElectrumServer(
+              url: url,
+              enableSsl: enableSsl,
+            )) {
+              Ok() => true,
+              Err() => false,
+            },
+        applyMempoolServer: (url, {required enableSsl}) async =>
+            switch (await networkPrivacy.setMempoolServer(
+              url: url,
+              enableSsl: enableSsl,
+            )) {
+              Ok() => true,
+              Err() => false,
+            },
       );
+      if (onionSetup == null) {
+        unawaited(applyOtherServers);
+      } else {
+        unawaited(onionSetup.start(after: applyOtherServers));
+      }
       initialized = true;
       return const Ok(null);
     } finally {

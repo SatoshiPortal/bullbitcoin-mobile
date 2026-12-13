@@ -37,6 +37,7 @@ final class OnboardingFeature {
     required ImportFeature walletImport,
     required void Function(BuildContext) onWalletReady,
     required Widget logo,
+    OnboardingConnectivity? connectivity,
   }) => mountOnboardingRoutes(
     createWallet: CreateOnboardingWalletUsecase(defaultWallets: defaultWallets)
         .execute,
@@ -48,6 +49,7 @@ final class OnboardingFeature {
     walletImport: walletImport,
     onWalletReady: onWalletReady,
     logo: logo,
+    connectivity: connectivity,
   );
 
   /// The startup view can be rendered before any onboarding route is active.
@@ -82,9 +84,14 @@ OnboardingFeature mountOnboardingRoutes({
   required ImportFeature walletImport,
   required void Function(BuildContext) onWalletReady,
   required Widget logo,
+  OnboardingConnectivity? connectivity,
 }) {
   final shellNavigatorKey = GlobalKey<NavigatorState>();
-  Widget splash(bool loading) => OnboardingSplash(loading: loading, logo: logo);
+  Widget splash(bool loading) => OnboardingSplash(
+    loading: loading,
+    logo: logo,
+    connectivity: connectivity,
+  );
 
   return OnboardingFeature._(
     ShellRoute(

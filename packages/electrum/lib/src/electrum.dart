@@ -13,6 +13,10 @@ import 'package:bull_tor/tor.dart';
 import 'package:drift/drift.dart' show GeneratedDatabase, Variable;
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+
+import 'electrum_server_probe.dart';
+import 'domain/electrum_environment.dart';
+
 import 'package:sync/setup.dart' show WalletConnectionPort;
 import 'package:sync/sync.dart' show BitcoinTx;
 
@@ -236,6 +240,84 @@ class ElectrumServers {
     required int priority,
     required bool enableSsl,
   }) async {
+    final server = _customServer(address, network, priority, enableSsl);
+    if (server == null) return const Err(ElectrumInvalidEndpointFailure());
+    final result = await AddCustomServerUsecase(
+      electrumServerRepository: _repository,
+      electrumSettingsRepository: options._repository,
+      serverStatusPort: _status,
+      torSessionPort: _torSessions,
+      readPreferences: _readPreferences,
+    ).execute(server);
+    return result.map(toElectrumEndpoint);
+  }
+
+  /// Saves an explicitly selected Bitcoin onion before any connection can
+  /// select the default set. This is configuration, not a connectivity check.
+  @useResult
+  Future<Result<ElectrumEndpoint, ElectrumFailure>> stageOnion(
+    String address, {
+    required ElectrumServerNetwork network,
+    required bool enableSsl,
+  }) async {
+    final server = _customServer(address, network, 0, enableSsl);
+    if (server == null ||
+        network.isLiquid ||
+        !ElectrumServerUrl(server.url).isOnion) {
+      return const Err(ElectrumInvalidEndpointFailure());
+    }
+    return (await _repository.save(server))
+        .map((_) => toElectrumEndpoint(server));
+  }
+
+  /// Proves the selected onion speaks Electrum on the intended Bitcoin chain.
+  @useResult
+  Future<Result<void, ElectrumFailure>> verifyOnion(
+    ElectrumEndpoint server,
+  ) async {
+    if (!server.isCustom || !ElectrumServerUrl(server.url).isOnion) {
+      return const Err(ElectrumInvalidEndpointFailure());
+    }
+    final preferences = await _readPreferences();
+    if (preferences case Err()) return const Err(ElectrumUnexpectedFailure());
+    final settings = (preferences as Ok<ElectrumPreferences, Failure>).value;
+    try {
+      final route = await _torSessions.open(
+        network: server.network,
+        serverUrl: server.url,
+        isCustom: true,
+        externalProxyEnabled: settings.useTorProxy,
+        externalProxyPort: settings.torProxyPort,
+      );
+      if (route == null) {
+        return const Err(ElectrumExternalTorProxyUnavailableFailure());
+      }
+      try {
+        return await ElectrumServerProbe.check(
+          address: server.url,
+          enableSsl: server.url.startsWith('ssl://'),
+          network: switch (server.network.environment) {
+            ElectrumEnvironment.mainnet => BitcoinNetwork.mainnet,
+            ElectrumEnvironment.testnet => BitcoinNetwork.testnet,
+            ElectrumEnvironment.regtest => BitcoinNetwork.regtest,
+          },
+          proxy: route.endpoint,
+          timeout: const Duration(seconds: 30),
+        );
+      } finally {
+        await route.close();
+      }
+    } on Exception {
+      return const Err(ElectrumServerUnreachableFailure());
+    }
+  }
+
+  static ElectrumServer? _customServer(
+    String address,
+    ElectrumServerNetwork network,
+    int priority,
+    bool enableSsl,
+  ) {
     final parsed = ElectrumUrlParser.tryParse(address);
     final port = parsed == null
         ? null
@@ -245,23 +327,15 @@ class ElectrumServers {
         port < 1 ||
         port > 65535 ||
         priority < 0) {
-      return const Err(ElectrumInvalidEndpointFailure());
+      return null;
     }
-    final server = ElectrumServer.createCustom(
+    return ElectrumServer.createCustom(
       host: parsed.cleanUrl.split(':').first,
       port: port,
       network: network,
       priority: priority,
       enableSsl: enableSsl,
     );
-    final result = await AddCustomServerUsecase(
-      electrumServerRepository: _repository,
-      electrumSettingsRepository: options._repository,
-      serverStatusPort: _status,
-      torSessionPort: _torSessions,
-      readPreferences: _readPreferences,
-    ).execute(server);
-    return result.map(toElectrumEndpoint);
   }
 
   @useResult

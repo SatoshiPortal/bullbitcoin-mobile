@@ -492,5 +492,20 @@
   "torSettingsSnowflakeAdvice": "“उन्नत” में Snowflake आज़माएँ।",
   "torSettingsOrbotVpnNote": "Orbot का VPN मोड ऐप का सारा ट्रैफ़िक Tor से भेज सकता है।",
   "torSettingsProxyKeptPort": "पिछला पोर्ट: {port}",
-  "torSettingsHelp": "मदद"
+  "torSettingsHelp": "मदद",
+  "onionConnecting": "कनेक्ट हो रहा है",
+  "onionVerifying": "सत्यापन हो रहा है",
+  "onionConnected": "कनेक्ट है",
+  "onionProblem": "समस्या",
+  "onionConnectingTitle": "Tor से कनेक्ट हो रहा है",
+  "onionVerifyingTitle": "आपके सर्वर सत्यापित हो रहे हैं",
+  "onionVerified": "सर्वर सत्यापित हैं",
+  "onionVerifiedDescription": "Tor के ज़रिए आपके सर्वर तक पहुँचा जा सकता है।",
+  "onionNotChecked": "आपके सर्वर की जाँच नहीं हुई है।",
+  "onionVerificationFailed": "आपके सर्वर सत्यापित नहीं हो सके",
+  "onionWrongNetwork": "गलत नेटवर्क",
+  "onionUnreachable": "पहुँच संभव नहीं",
+  "onionEditServer": "सर्वर बदलें",
+  "onionUseDefault": "Bull Bitcoin का डिफ़ॉल्ट सर्वर इस्तेमाल करें",
+  "onionEditFailed": "मान्य .onion सर्वर पता डालें और फिर कोशिश करें।"
 }

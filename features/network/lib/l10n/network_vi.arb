@@ -147,5 +147,20 @@
   "torSettingsSnowflakeAdvice": "Thử Snowflake trong mục “Nâng cao”.",
   "torSettingsOrbotVpnNote": "Chế độ VPN của Orbot có thể định tuyến toàn bộ lưu lượng của ứng dụng qua Tor.",
   "torSettingsProxyKeptPort": "Cổng được giữ lại: {port}",
-  "torSettingsHelp": "Trợ giúp"
+  "torSettingsHelp": "Trợ giúp",
+  "onionConnecting": "Đang kết nối",
+  "onionVerifying": "Đang xác minh",
+  "onionConnected": "Đã kết nối",
+  "onionProblem": "Có sự cố",
+  "onionConnectingTitle": "Đang kết nối với Tor",
+  "onionVerifyingTitle": "Đang xác minh máy chủ của bạn",
+  "onionVerified": "Đã xác minh máy chủ",
+  "onionVerifiedDescription": "Có thể truy cập máy chủ của bạn qua Tor.",
+  "onionNotChecked": "Máy chủ của bạn chưa được kiểm tra.",
+  "onionVerificationFailed": "Không thể xác minh máy chủ của bạn",
+  "onionWrongNetwork": "Sai mạng",
+  "onionUnreachable": "Không thể truy cập",
+  "onionEditServer": "Sửa máy chủ",
+  "onionUseDefault": "Dùng máy chủ mặc định của Bull Bitcoin",
+  "onionEditFailed": "Nhập địa chỉ máy chủ .onion hợp lệ rồi thử lại."
 }

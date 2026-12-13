@@ -251,5 +251,20 @@
   "torSettingsSnowflakeAdvice": "请在“高级”中尝试使用 Snowflake。",
   "torSettingsOrbotVpnNote": "Orbot 的 VPN 模式可通过 Tor 路由应用的全部流量。",
   "torSettingsProxyKeptPort": "保留的端口：{port}",
-  "torSettingsHelp": "帮助"
+  "torSettingsHelp": "帮助",
+  "onionConnecting": "连接中",
+  "onionVerifying": "验证中",
+  "onionConnected": "已连接",
+  "onionProblem": "出现问题",
+  "onionConnectingTitle": "正在连接 Tor",
+  "onionVerifyingTitle": "正在验证你的服务器",
+  "onionVerified": "服务器已验证",
+  "onionVerifiedDescription": "可通过 Tor 访问你的服务器。",
+  "onionNotChecked": "尚未检查你的服务器。",
+  "onionVerificationFailed": "无法验证你的服务器",
+  "onionWrongNetwork": "网络不匹配",
+  "onionUnreachable": "无法访问",
+  "onionEditServer": "编辑服务器",
+  "onionUseDefault": "使用 Bull Bitcoin 默认服务器",
+  "onionEditFailed": "输入有效的 .onion 服务器地址后重试。"
 }

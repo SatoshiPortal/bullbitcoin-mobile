@@ -135,7 +135,11 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
       }
 
       final timeout = timeoutFor(uri);
-      final dio = client = _client(fullUrl, timeout, followRedirects: true);
+      final dio = client = _client(
+        fullUrl,
+        timeout,
+        followRedirects: route == null,
+      );
       if (torClient != null) {
         (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () =>
             torClient!;

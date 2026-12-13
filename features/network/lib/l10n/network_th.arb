@@ -482,5 +482,20 @@
   "torSettingsSnowflakeAdvice": "ลองใช้ Snowflake ในเมนู «ขั้นสูง»",
   "torSettingsOrbotVpnNote": "โหมด VPN ของ Orbot สามารถส่งการรับส่งข้อมูลทั้งหมดของแอปผ่าน Tor ได้",
   "torSettingsProxyKeptPort": "พอร์ตที่เก็บไว้: {port}",
-  "torSettingsHelp": "ความช่วยเหลือ"
+  "torSettingsHelp": "ความช่วยเหลือ",
+  "onionConnecting": "กำลังเชื่อมต่อ",
+  "onionVerifying": "กำลังตรวจสอบ",
+  "onionConnected": "เชื่อมต่อแล้ว",
+  "onionProblem": "มีปัญหา",
+  "onionConnectingTitle": "กำลังเชื่อมต่อกับ Tor",
+  "onionVerifyingTitle": "กำลังตรวจสอบเซิร์ฟเวอร์ของคุณ",
+  "onionVerified": "ตรวจสอบเซิร์ฟเวอร์แล้ว",
+  "onionVerifiedDescription": "เข้าถึงเซิร์ฟเวอร์ของคุณผ่าน Tor ได้",
+  "onionNotChecked": "ยังไม่ได้ตรวจสอบเซิร์ฟเวอร์ของคุณ",
+  "onionVerificationFailed": "ตรวจสอบเซิร์ฟเวอร์ของคุณไม่ได้",
+  "onionWrongNetwork": "เครือข่ายไม่ถูกต้อง",
+  "onionUnreachable": "เข้าถึงไม่ได้",
+  "onionEditServer": "แก้ไขเซิร์ฟเวอร์",
+  "onionUseDefault": "ใช้เซิร์ฟเวอร์เริ่มต้นของ Bull Bitcoin",
+  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง"
 }

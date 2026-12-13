@@ -504,5 +504,20 @@
   "torSettingsSnowflakeAdvice": "‘উন্নত’ থেকে Snowflake চেষ্টা করুন।",
   "torSettingsOrbotVpnNote": "Orbot-এর VPN মোড অ্যাপের সব ট্রাফিক Tor-এর মাধ্যমে পাঠাতে পারে।",
   "torSettingsProxyKeptPort": "রাখা পোর্ট: {port}",
-  "torSettingsHelp": "সহায়তা"
+  "torSettingsHelp": "সহায়তা",
+  "onionConnecting": "সংযোগ হচ্ছে",
+  "onionVerifying": "যাচাই হচ্ছে",
+  "onionConnected": "সংযুক্ত",
+  "onionProblem": "সমস্যা",
+  "onionConnectingTitle": "Tor-এ সংযোগ হচ্ছে",
+  "onionVerifyingTitle": "আপনার সার্ভার যাচাই হচ্ছে",
+  "onionVerified": "সার্ভার যাচাই হয়েছে",
+  "onionVerifiedDescription": "Tor দিয়ে আপনার সার্ভারে পৌঁছানো যায়।",
+  "onionNotChecked": "আপনার সার্ভার পরীক্ষা করা হয়নি।",
+  "onionVerificationFailed": "আপনার সার্ভার যাচাই করা যায়নি",
+  "onionWrongNetwork": "ভুল নেটওয়ার্ক",
+  "onionUnreachable": "পৌঁছানো যাচ্ছে না",
+  "onionEditServer": "সার্ভার সম্পাদনা করুন",
+  "onionUseDefault": "Bull Bitcoin-এর ডিফল্ট সার্ভার ব্যবহার করুন",
+  "onionEditFailed": "একটি বৈধ .onion সার্ভার ঠিকানা লিখে আবার চেষ্টা করুন।"
 }

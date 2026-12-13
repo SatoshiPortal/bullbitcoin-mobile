@@ -12,6 +12,12 @@ final class WizardServerChoice {
 
   const WizardServerChoice._(this.url, this.enableSsl);
 
+  bool get isOnion =>
+      (Uri.tryParse(url.contains('://') ? url : 'http://$url')?.host
+          .toLowerCase()
+          .endsWith('.onion') ??
+      false);
+
   /// Trims [url] and keeps [enableSsl]; null when nothing usable was typed.
   static WizardServerChoice? tryCreate(String url, {required bool enableSsl}) {
     final trimmed = url.trim();

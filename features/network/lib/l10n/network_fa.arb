@@ -482,5 +482,20 @@
   "torSettingsSnowflakeAdvice": "در بخش «پیشرفته» Snowflake را امتحان کنید.",
   "torSettingsOrbotVpnNote": "حالت VPN در Orbot می‌تواند تمام ترافیک برنامه را از طریق Tor عبور دهد.",
   "torSettingsProxyKeptPort": "درگاه قبلی: {port}",
-  "torSettingsHelp": "راهنما"
+  "torSettingsHelp": "راهنما",
+  "onionConnecting": "در حال اتصال",
+  "onionVerifying": "در حال بررسی",
+  "onionConnected": "متصل",
+  "onionProblem": "مشکل",
+  "onionConnectingTitle": "در حال اتصال به Tor",
+  "onionVerifyingTitle": "در حال بررسی سرورهایتان",
+  "onionVerified": "سرورها تأیید شدند",
+  "onionVerifiedDescription": "سرورهایتان از طریق Tor در دسترس‌اند.",
+  "onionNotChecked": "سرورهایتان هنوز بررسی نشده‌اند.",
+  "onionVerificationFailed": "بررسی سرورهایتان ممکن نشد",
+  "onionWrongNetwork": "شبکهٔ نادرست",
+  "onionUnreachable": "دور از دسترس",
+  "onionEditServer": "ویرایش سرور",
+  "onionUseDefault": "استفاده از سرور پیش‌فرض Bull Bitcoin",
+  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید."
 }

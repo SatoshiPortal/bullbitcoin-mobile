@@ -482,5 +482,20 @@
   "torSettingsSnowflakeAdvice": "고급에서 Snowflake를 사용해 보세요.",
   "torSettingsOrbotVpnNote": "Orbot의 VPN 모드는 모든 앱 트래픽을 Tor로 보낼 수 있습니다.",
   "torSettingsProxyKeptPort": "유지된 포트: {port}",
-  "torSettingsHelp": "도움말"
+  "torSettingsHelp": "도움말",
+  "onionConnecting": "연결 중",
+  "onionVerifying": "확인 중",
+  "onionConnected": "연결됨",
+  "onionProblem": "문제 발생",
+  "onionConnectingTitle": "Tor에 연결 중",
+  "onionVerifyingTitle": "서버 확인 중",
+  "onionVerified": "서버 확인 완료",
+  "onionVerifiedDescription": "Tor를 통해 서버에 접속할 수 있습니다.",
+  "onionNotChecked": "아직 서버를 확인하지 않았습니다.",
+  "onionVerificationFailed": "서버를 확인하지 못했습니다",
+  "onionWrongNetwork": "잘못된 네트워크",
+  "onionUnreachable": "접속할 수 없음",
+  "onionEditServer": "서버 수정",
+  "onionUseDefault": "Bull Bitcoin 기본 서버 사용",
+  "onionEditFailed": "올바른 .onion 서버 주소를 입력하고 다시 시도하세요."
 }

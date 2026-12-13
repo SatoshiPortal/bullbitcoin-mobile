@@ -159,5 +159,20 @@
   "torSettingsSnowflakeAdvice": "სცადეთ Snowflake სექციაში „დამატებითი პარამეტრები“.",
   "torSettingsOrbotVpnNote": "Orbot-ის VPN რეჟიმს შეუძლია აპის მთელი ტრაფიკი Tor-ის გავლით გაატაროს.",
   "torSettingsProxyKeptPort": "შენარჩუნებული პორტი: {port}",
-  "torSettingsHelp": "დახმარება"
+  "torSettingsHelp": "დახმარება",
+  "onionConnecting": "დაკავშირება",
+  "onionVerifying": "შემოწმება",
+  "onionConnected": "დაკავშირებულია",
+  "onionProblem": "პრობლემა",
+  "onionConnectingTitle": "Tor-თან დაკავშირება",
+  "onionVerifyingTitle": "შენი სერვერების შემოწმება",
+  "onionVerified": "სერვერები შემოწმებულია",
+  "onionVerifiedDescription": "შენი სერვერები Tor-ის საშუალებით ხელმისაწვდომია.",
+  "onionNotChecked": "შენი სერვერები ჯერ არ შემოწმებულა.",
+  "onionVerificationFailed": "შენი სერვერების შემოწმება ვერ მოხერხდა",
+  "onionWrongNetwork": "არასწორი ქსელი",
+  "onionUnreachable": "მიუწვდომელია",
+  "onionEditServer": "სერვერის შეცვლა",
+  "onionUseDefault": "Bull Bitcoin-ის ნაგულისხმევი სერვერის გამოყენება",
+  "onionEditFailed": "შეიყვანე სწორი .onion მისამართი და სცადე ხელახლა."
 }

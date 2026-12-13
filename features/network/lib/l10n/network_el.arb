@@ -482,5 +482,20 @@
   "torSettingsSnowflakeAdvice": "Δοκιμάστε το Snowflake στην ενότητα «Για προχωρημένους».",
   "torSettingsOrbotVpnNote": "Η λειτουργία VPN του Orbot μπορεί να δρομολογήσει όλη την κίνηση της εφαρμογής μέσω Tor.",
   "torSettingsProxyKeptPort": "Θύρα που διατηρήθηκε: {port}",
-  "torSettingsHelp": "Βοήθεια"
+  "torSettingsHelp": "Βοήθεια",
+  "onionConnecting": "Σύνδεση",
+  "onionVerifying": "Επαλήθευση",
+  "onionConnected": "Συνδέθηκε",
+  "onionProblem": "Πρόβλημα",
+  "onionConnectingTitle": "Σύνδεση στο Tor",
+  "onionVerifyingTitle": "Επαλήθευση των διακομιστών σου",
+  "onionVerified": "Οι διακομιστές επαληθεύτηκαν",
+  "onionVerifiedDescription": "Οι διακομιστές σου είναι προσβάσιμοι μέσω Tor.",
+  "onionNotChecked": "Οι διακομιστές σου δεν έχουν ελεγχθεί.",
+  "onionVerificationFailed": "Δεν ήταν δυνατή η επαλήθευση των διακομιστών σου",
+  "onionWrongNetwork": "Λάθος δίκτυο",
+  "onionUnreachable": "Μη προσβάσιμος",
+  "onionEditServer": "Επεξεργασία διακομιστή",
+  "onionUseDefault": "Χρήση του προεπιλεγμένου διακομιστή Bull Bitcoin",
+  "onionEditFailed": "Εισαγάγετε έγκυρη διεύθυνση .onion και δοκιμάστε ξανά."
 }

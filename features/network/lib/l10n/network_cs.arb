@@ -482,5 +482,20 @@
   "torSettingsSnowflakeAdvice": "Zkuste Snowflake v části Pokročilé.",
   "torSettingsOrbotVpnNote": "Režim VPN v Orbotu může směrovat veškerý provoz aplikace přes Tor.",
   "torSettingsProxyKeptPort": "Ponechaný port: {port}",
-  "torSettingsHelp": "Nápověda"
+  "torSettingsHelp": "Nápověda",
+  "onionConnecting": "Připojování",
+  "onionVerifying": "Ověřování",
+  "onionConnected": "Připojeno",
+  "onionProblem": "Problém",
+  "onionConnectingTitle": "Připojování k Toru",
+  "onionVerifyingTitle": "Ověřování vašich serverů",
+  "onionVerified": "Servery ověřeny",
+  "onionVerifiedDescription": "Vaše servery jsou dostupné přes Tor.",
+  "onionNotChecked": "Vaše servery zatím nebyly ověřeny.",
+  "onionVerificationFailed": "Vaše servery se nepodařilo ověřit",
+  "onionWrongNetwork": "Nesprávná síť",
+  "onionUnreachable": "Nedostupný",
+  "onionEditServer": "Upravit server",
+  "onionUseDefault": "Použít výchozí server Bull Bitcoin",
+  "onionEditFailed": "Zadejte platnou adresu .onion serveru a zkuste to znovu."
 }

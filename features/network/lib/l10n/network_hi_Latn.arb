@@ -546,5 +546,20 @@
   "torSettingsSnowflakeAdvice": "“Atirikt vikalp” mein Snowflake aazmaayein.",
   "torSettingsOrbotVpnNote": "Orbot ka VPN mode app ka saara traffic Tor se bhej sakta hai.",
   "torSettingsProxyKeptPort": "Rakha gaya port: {port}",
-  "torSettingsHelp": "Madad"
+  "torSettingsHelp": "Madad",
+  "onionConnecting": "Connect ho raha hai",
+  "onionVerifying": "Verify ho raha hai",
+  "onionConnected": "Connect ho gaya",
+  "onionProblem": "Dikkat",
+  "onionConnectingTitle": "Tor se connect ho raha hai",
+  "onionVerifyingTitle": "Aapke server verify ho rahe hain",
+  "onionVerified": "Server verify ho gaye",
+  "onionVerifiedDescription": "Tor se aapke server tak pahunch sakte hain.",
+  "onionNotChecked": "Aapke server check nahi hue hain.",
+  "onionVerificationFailed": "Aapke server verify nahi ho sake",
+  "onionWrongNetwork": "Galat network",
+  "onionUnreachable": "Pahunch nahi hai",
+  "onionEditServer": "Server badlein",
+  "onionUseDefault": "Bull Bitcoin ka default server use karein",
+  "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein."
 }

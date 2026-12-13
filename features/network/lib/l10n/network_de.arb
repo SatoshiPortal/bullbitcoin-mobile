@@ -268,5 +268,20 @@
   "torSettingsSnowflakeAdvice": "Probiere Snowflake unter „Erweitert“ aus.",
   "torSettingsOrbotVpnNote": "Im VPN-Modus kann Orbot den gesamten Datenverkehr der App über Tor leiten.",
   "torSettingsProxyKeptPort": "Bisheriger Port: {port}",
-  "torSettingsHelp": "Hilfe"
+  "torSettingsHelp": "Hilfe",
+  "onionConnecting": "Verbindung läuft",
+  "onionVerifying": "Prüfung läuft",
+  "onionConnected": "Verbunden",
+  "onionProblem": "Problem",
+  "onionConnectingTitle": "Verbindung mit Tor wird hergestellt",
+  "onionVerifyingTitle": "Deine Server werden geprüft",
+  "onionVerified": "Server geprüft",
+  "onionVerifiedDescription": "Deine Server sind über Tor erreichbar.",
+  "onionNotChecked": "Deine Server wurden noch nicht geprüft.",
+  "onionVerificationFailed": "Deine Server konnten nicht geprüft werden",
+  "onionWrongNetwork": "Falsches Netzwerk",
+  "onionUnreachable": "Nicht erreichbar",
+  "onionEditServer": "Server bearbeiten",
+  "onionUseDefault": "Bull-Bitcoin-Standardserver verwenden",
+  "onionEditFailed": "Gib eine gültige .onion-Serveradresse ein und versuch es erneut."
 }

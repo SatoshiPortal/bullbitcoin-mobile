@@ -147,5 +147,20 @@
   "torSettingsSnowflakeAdvice": "Jaribu Snowflake katika sehemu ya “Chaguo za kina”.",
   "torSettingsOrbotVpnNote": "Hali ya VPN ya Orbot inaweza kupitisha trafiki yote ya programu kupitia Tor.",
   "torSettingsProxyKeptPort": "Mlango uliohifadhiwa: {port}",
-  "torSettingsHelp": "Msaada"
+  "torSettingsHelp": "Msaada",
+  "onionConnecting": "Inaunganisha",
+  "onionVerifying": "Inathibitisha",
+  "onionConnected": "Imeunganishwa",
+  "onionProblem": "Tatizo",
+  "onionConnectingTitle": "Inaunganisha kwenye Tor",
+  "onionVerifyingTitle": "Inathibitisha seva zako",
+  "onionVerified": "Seva zimethibitishwa",
+  "onionVerifiedDescription": "Seva zako zinafikika kupitia Tor.",
+  "onionNotChecked": "Seva zako bado hazijakaguliwa.",
+  "onionVerificationFailed": "Haikuwezekana kuthibitisha seva zako",
+  "onionWrongNetwork": "Mtandao usio sahihi",
+  "onionUnreachable": "Haifikiki",
+  "onionEditServer": "Hariri seva",
+  "onionUseDefault": "Tumia seva chaguomsingi ya Bull Bitcoin",
+  "onionEditFailed": "Weka anwani halali ya seva ya .onion na ujaribu tena."
 }

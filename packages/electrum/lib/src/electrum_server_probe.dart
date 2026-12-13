@@ -2,13 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bull_tor/tor.dart' show TorProxyEndpoint;
 import 'package:electrum/src/data/electrum_socket_connector.dart';
 import 'package:electrum/src/domain/electrum_failure.dart';
 import 'package:electrum/src/domain/value_objects/electrum_server_url.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
-/// A read-only, direct Bitcoin Electrum check. Does not open storage, use
+/// A read-only Bitcoin Electrum check. Does not open storage, use
 /// wallet SDKs, or accept untrusted TLS certificates.
 abstract final class ElectrumServerProbe {
   @useResult
@@ -17,6 +18,7 @@ abstract final class ElectrumServerProbe {
     required bool enableSsl,
     required BitcoinNetwork network,
     Duration timeout = const Duration(seconds: 15),
+    TorProxyEndpoint? proxy,
   }) async {
     final server = ElectrumServerUrl(address).uri;
     if (server == null ||
@@ -29,7 +31,7 @@ abstract final class ElectrumServerProbe {
         server.hasFragment) {
       return const Err(ElectrumInvalidEndpointFailure());
     }
-    if (ElectrumServerUrl.isOnionHost(server.host)) {
+    if (ElectrumServerUrl.isOnionHost(server.host) && proxy == null) {
       return const Err(
         ElectrumProbeFailure(ElectrumProbeFailureKind.onionRequiresTor),
       );
@@ -48,6 +50,7 @@ abstract final class ElectrumServerProbe {
       final connection = await const ElectrumSocketConnector().connect(
         server: server.replace(scheme: enableSsl ? 'ssl' : 'tcp'),
         timeout: timeout + const Duration(seconds: 1),
+        proxy: proxy,
       );
       if (expired) {
         connection.destroy();

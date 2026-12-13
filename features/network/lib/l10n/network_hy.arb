@@ -147,5 +147,20 @@
   "torSettingsSnowflakeAdvice": "Փորձեք Snowflake-ը «Ընդլայնված» բաժնում։",
   "torSettingsOrbotVpnNote": "Orbot-ի VPN ռեժիմը կարող է հավելվածի ամբողջ տրաֆիկն անցկացնել Tor-ով։",
   "torSettingsProxyKeptPort": "Պահպանված պորտ՝ {port}",
-  "torSettingsHelp": "Օգնություն"
+  "torSettingsHelp": "Օգնություն",
+  "onionConnecting": "Միանում է",
+  "onionVerifying": "Ստուգվում է",
+  "onionConnected": "Միացված է",
+  "onionProblem": "Խնդիր",
+  "onionConnectingTitle": "Միանում է Tor-ին",
+  "onionVerifyingTitle": "Ձեր սերվերները ստուգվում են",
+  "onionVerified": "Սերվերները ստուգված են",
+  "onionVerifiedDescription": "Ձեր սերվերները հասանելի են Tor-ով։",
+  "onionNotChecked": "Ձեր սերվերները դեռ չեն ստուգվել։",
+  "onionVerificationFailed": "Չհաջողվեց ստուգել ձեր սերվերները",
+  "onionWrongNetwork": "Սխալ ցանց",
+  "onionUnreachable": "Անհասանելի",
+  "onionEditServer": "Խմբագրել սերվերը",
+  "onionUseDefault": "Օգտագործել Bull Bitcoin-ի լռելյայն սերվերը",
+  "onionEditFailed": "Մուտքագրեք վավեր .onion հասցե և նորից փորձեք։"
 }
