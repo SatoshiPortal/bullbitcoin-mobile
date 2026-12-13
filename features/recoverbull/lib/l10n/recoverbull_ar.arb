@@ -739,5 +739,10 @@
   "recoverbullSetUpVault": "إعداد الخزنة",
   "recoverbullServerDefaultValue": "افتراضي",
   "recoverbullServerCustomValue": "مخصص",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "اختر مجلدًا أو أنشئه، مثل Bull Backup.",
+  "recoverbullFolderBackupNotOn": "النسخ الاحتياطي للبيانات غير مفعّل لهذا المجلد",
+  "recoverbullSaveVaultFile": "الحفظ كملف بدلًا من ذلك",
+  "recoverbullFolderBackupDetail": "يُحفَظ النسخ الاحتياطي للبيانات في المجلد نفسه. يحتفظ BULL بأحدث 3 نسخ.",
+  "recoverbullFolderBackupMove": "فعّل هذا الخيار لنقل النسخ الاحتياطي للبيانات إلى هذا المجلد."
 }

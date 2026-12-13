@@ -739,5 +739,10 @@
   "recoverbullSetUpVault": "راه‌اندازی خزانه",
   "recoverbullServerDefaultValue": "پیش‌فرض",
   "recoverbullServerCustomValue": "سفارشی",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "پوشه‌ای انتخاب یا ایجاد کنید، مثلاً Bull Backup.",
+  "recoverbullFolderBackupNotOn": "پشتیبان‌گیری داده‌ها برای این پوشه فعال نیست",
+  "recoverbullSaveVaultFile": "به‌جای آن به‌صورت فایل ذخیره کنید",
+  "recoverbullFolderBackupDetail": "پشتیبان داده‌ها در همان پوشه ذخیره می‌شود. BULL سه نسخهٔ آخر را نگه می‌دارد.",
+  "recoverbullFolderBackupMove": "این گزینه را روشن کنید تا پشتیبان‌گیری داده‌ها به این پوشه منتقل شود."
 }

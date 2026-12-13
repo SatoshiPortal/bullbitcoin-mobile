@@ -739,5 +739,10 @@
   "recoverbullSetUpVault": "Kasayı kur",
   "recoverbullServerDefaultValue": "Varsayılan",
   "recoverbullServerCustomValue": "Özel",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Bir klasör seç veya oluştur, örneğin Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Bu klasör için veri yedeklemesi açık değil",
+  "recoverbullSaveVaultFile": "Bunun yerine dosya olarak kaydet",
+  "recoverbullFolderBackupDetail": "Veri yedeği aynı klasöre kaydedilir. BULL en son 3 kopyayı saklar.",
+  "recoverbullFolderBackupMove": "Veri yedeklemesini bu klasöre taşımak için bunu aç."
 }

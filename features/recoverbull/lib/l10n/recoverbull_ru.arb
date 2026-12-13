@@ -421,5 +421,10 @@
   "recoverbullSetUpVault": "Настроить хранилище",
   "recoverbullServerDefaultValue": "По умолчанию",
   "recoverbullServerCustomValue": "Свой",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Выберите или создайте папку, например Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Резервное копирование данных для этой папки отключено",
+  "recoverbullSaveVaultFile": "Сохранить как файл",
+  "recoverbullFolderBackupDetail": "Резервные копии данных сохраняются в той же папке. BULL хранит 3 последние копии.",
+  "recoverbullFolderBackupMove": "Включите эту опцию, чтобы перенести резервное копирование данных в эту папку."
 }

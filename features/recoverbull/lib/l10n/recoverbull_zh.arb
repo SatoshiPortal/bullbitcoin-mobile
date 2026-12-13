@@ -421,5 +421,10 @@
   "recoverbullSetUpVault": "设置 Vault",
   "recoverbullServerDefaultValue": "默认",
   "recoverbullServerCustomValue": "自定义",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "选择或创建一个文件夹，例如 Bull Backup。",
+  "recoverbullFolderBackupNotOn": "此文件夹未开启数据备份",
+  "recoverbullSaveVaultFile": "改为另存为文件",
+  "recoverbullFolderBackupDetail": "数据备份保存在同一个文件夹中。BULL 保留最近的 3 个副本。",
+  "recoverbullFolderBackupMove": "开启此选项，将数据备份移到此文件夹。"
 }

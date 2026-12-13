@@ -421,5 +421,10 @@
   "recoverbullSetUpVault": "Configurar cofre",
   "recoverbullServerDefaultValue": "Padrão",
   "recoverbullServerCustomValue": "Personalizado",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Escolhe ou cria uma pasta, por exemplo Bull Backup.",
+  "recoverbullFolderBackupNotOn": "A cópia de segurança dos dados não está ativa para esta pasta",
+  "recoverbullSaveVaultFile": "Guardar como ficheiro",
+  "recoverbullFolderBackupDetail": "A cópia de segurança dos dados fica na mesma pasta. A BULL guarda as 3 cópias mais recentes.",
+  "recoverbullFolderBackupMove": "Ativa esta opção para mover a cópia de segurança dos dados para esta pasta."
 }

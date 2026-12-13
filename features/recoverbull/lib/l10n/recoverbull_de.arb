@@ -421,5 +421,10 @@
   "recoverbullSetUpVault": "Tresor einrichten",
   "recoverbullServerDefaultValue": "Standard",
   "recoverbullServerCustomValue": "Eigener",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Wähle oder erstelle einen Ordner, zum Beispiel Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Die Datensicherung ist für diesen Ordner nicht eingeschaltet",
+  "recoverbullSaveVaultFile": "Stattdessen als Datei speichern",
+  "recoverbullFolderBackupDetail": "Die Datensicherung liegt im selben Ordner. BULL behält die 3 neuesten Kopien.",
+  "recoverbullFolderBackupMove": "Schalte dies ein, um deine Datensicherung in diesen Ordner zu verschieben."
 }

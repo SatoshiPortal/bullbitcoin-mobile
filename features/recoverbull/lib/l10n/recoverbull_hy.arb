@@ -316,5 +316,10 @@
   "recoverbullSetUpVault": "Կարգավորել պահոցը",
   "recoverbullServerDefaultValue": "Կանխադրված",
   "recoverbullServerCustomValue": "Անհատական",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Ընտրեք կամ ստեղծեք պանակ, օրինակ՝ Bull Backup։",
+  "recoverbullFolderBackupNotOn": "Այս պանակի համար տվյալների պահուստավորումը միացված չէ",
+  "recoverbullSaveVaultFile": "Փոխարենը պահել որպես ֆայլ",
+  "recoverbullFolderBackupDetail": "Տվյալների պահուստային պատճենը պահվում է նույն պանակում։ BULL-ը պահում է վերջին 3 պատճենը։",
+  "recoverbullFolderBackupMove": "Միացրեք սա՝ տվյալների պահուստավորումն այս պանակ տեղափոխելու համար։"
 }

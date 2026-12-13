@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:backup_storage/backup_storage.dart'
+    show FolderBackupStorage, FolderGrantStore, StorageAccount;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/data/attempt_monitoring_repository_impl.dart';
@@ -107,6 +108,63 @@ void main() {
     );
   });
   tearDown(() => database.close());
+
+  test(
+    'a failed folder readback keeps the sealed vault and file name for retry',
+    () async {
+      const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final documents = <String, Uint8List>{};
+      var readbacks = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        final args = call.arguments as Map<Object?, Object?>;
+        return switch (call.method) {
+          'pickVaultFolder' => {
+            'id': 'directory',
+            'token': 'tree',
+            'lease': 'first',
+          },
+          'listBounded' => {
+            'objects': [
+              for (final id in documents.keys) {'id': id, 'name': id},
+            ],
+            'truncated': false,
+          },
+          'create' => {'id': _putVaultFile(documents, args)},
+          'read' when readbacks++ == 0 => throw PlatformException(
+            code: 'unavailable',
+          ),
+          'read' => documents[args['id']],
+          'closeSelection' => null,
+          _ => throw StateError('Unexpected folder operation'),
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final folder = ok(
+        await FolderBackupStorage(_NoGrantWrites())
+            .selectVaultFolder(writable: true),
+      );
+      addTearDown(folder.close);
+      final first = await create.execute(
+        settings: settings,
+        server: server,
+        provider: VaultProvider.customLocation,
+        password: 'example',
+        folder: folder,
+      );
+      expect(first, isA<Err>());
+      expect(create.hasPendingFolderSave, isTrue);
+      expect(documents, hasLength(1));
+      final completion = ok(await create.retryFolderSave(folder));
+      expect(server.stores, 1);
+      expect(documents, hasLength(1));
+      expect(
+        EncryptedVaultMapper.parse(utf8.decode(documents.values.single)).id,
+        completion.vault.id,
+      );
+    },
+  );
 
   VaultFlowCubit setupDrive(
     _Drive drive,
@@ -1233,6 +1291,28 @@ void main() {
       expect(ok(await metadata.status(context)).isVerified, isFalse);
     },
   );
+}
+
+String _putVaultFile(
+  Map<String, Uint8List> documents,
+  Map<Object?, Object?> args,
+) {
+  final name = args['name'] as String;
+  documents[name] = args['bytes'] as Uint8List;
+  return name;
+}
+
+final class _NoGrantWrites implements FolderGrantStore {
+  @override
+  Future<T> exclusive<T>(Future<T> Function() operation) =>
+      throw StateError('Vault-only access must not enter the grant store');
+
+  @override
+  Future<String?> read() => throw StateError('No grant read expected');
+
+  @override
+  Future<void> write(String? state) =>
+      throw StateError('No grant write expected');
 }
 
 T ok<T, F extends Failure>(Result<T, F> result) => (result as Ok<T, F>).value;

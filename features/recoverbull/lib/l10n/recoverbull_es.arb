@@ -421,5 +421,10 @@
   "recoverbullSetUpVault": "Configurar bóveda",
   "recoverbullServerDefaultValue": "Predeterminado",
   "recoverbullServerCustomValue": "Personalizado",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Elige o crea una carpeta, por ejemplo Bull Backup.",
+  "recoverbullFolderBackupNotOn": "La copia de seguridad de datos no está activada para esta carpeta",
+  "recoverbullSaveVaultFile": "Guardar como archivo",
+  "recoverbullFolderBackupDetail": "La copia de seguridad de datos se guarda en la misma carpeta. BULL conserva las 3 copias más recientes.",
+  "recoverbullFolderBackupMove": "Activa esta opción para trasladar la copia de seguridad de datos a esta carpeta."
 }
