@@ -49,6 +49,7 @@ import '../domain/usecases/recover_server_vault_usecase.dart';
 import '../domain/usecases/parse_vault_usecase.dart';
 import '../domain/usecases/restore_vault_usecase.dart';
 import '../domain/usecases/restore_drive_vault_data_usecase.dart';
+import '../domain/usecases/restore_folder_vault_data_usecase.dart';
 import '../domain/usecases/save_vault_usecase.dart';
 import '../domain/usecases/start_backup_monitoring_usecase.dart';
 import '../domain/usecases/start_vault_flow_usecase.dart';
@@ -77,6 +78,7 @@ final class RecoverBullRuntime {
   final bool Function() _dataBackupAvailable;
   final Future<void> Function() _dataBackupReady;
   final BackUpFolderVaultDataUsecase? _folderBackup;
+  final RestoreFolderVaultDataUsecase? _folderRestore;
 
   RecoverBullRuntime._(
     this._storage,
@@ -96,6 +98,7 @@ final class RecoverBullRuntime {
     this._dataBackupAvailable,
     this._dataBackupReady,
     this._folderBackup,
+    this._folderRestore,
   );
 
   Future<Result<SecretBackupProjection, RecoverBullFailure>> backupProjection(
@@ -228,6 +231,9 @@ final class RecoverBullRuntime {
       dataBackup == null || !dataBackup.offersFolderBackup
           ? null
           : BackUpFolderVaultDataUsecase(dataBackup),
+      dataBackup == null || !dataBackup.offersFolderBackup
+          ? null
+          : RestoreFolderVaultDataUsecase(dataBackup),
     );
   }
 
@@ -322,6 +328,7 @@ final class RecoverBullRuntime {
         driveDataRestore: _dataRestore,
         dataAvailable: _dataBackupAvailable,
         folderDataBackup: _folderBackup,
+        folderDataRestore: _folderRestore,
         tor: _routes.watch(),
         snowflakeAvailable: () => _routes.snowflakeAvailable,
       ),

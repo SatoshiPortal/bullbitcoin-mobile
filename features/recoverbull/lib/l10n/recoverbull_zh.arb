@@ -426,5 +426,12 @@
   "recoverbullFolderBackupDetail": "数据备份保存在同一个文件夹中。BULL 保留最近的 3 个副本。",
   "recoverbullFolderBackupMove": "开启此选项，将数据备份移到此文件夹。",
   "recoverbullSaveVaultFile": "改为另存为文件",
-  "recoverbullFolderBackupNotOn": "此文件夹未开启数据备份"
+  "recoverbullFolderBackupNotOn": "此文件夹未开启数据备份",
+  "recoverbullOtherLocation": "其他位置",
+  "recoverbullOpenVaultFile": "打开保险库文件",
+  "recoverbullFolderNoVault": "在此文件夹中未找到保险库",
+  "recoverbullFolderVaultFound": "已找到保险库",
+  "recoverbullChangeFolderVault": "更改",
+  "recoverbullFolderRestoringData": "正在从此文件夹恢复数据…",
+  "recoverbullChooseAnotherFolderCopy": "选择其他副本"
 }

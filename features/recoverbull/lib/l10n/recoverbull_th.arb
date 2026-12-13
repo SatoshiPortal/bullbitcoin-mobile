@@ -744,5 +744,12 @@
   "recoverbullFolderBackupDetail": "ข้อมูลสำรองจะอยู่ในโฟลเดอร์เดียวกัน BULL เก็บสำเนาล่าสุด 3 ชุด",
   "recoverbullFolderBackupMove": "เปิดตัวเลือกนี้เพื่อย้ายการสำรองข้อมูลมาที่โฟลเดอร์นี้",
   "recoverbullSaveVaultFile": "บันทึกเป็นไฟล์แทน",
-  "recoverbullFolderBackupNotOn": "ยังไม่ได้เปิดการสำรองข้อมูลสำหรับโฟลเดอร์นี้"
+  "recoverbullFolderBackupNotOn": "ยังไม่ได้เปิดการสำรองข้อมูลสำหรับโฟลเดอร์นี้",
+  "recoverbullOtherLocation": "ตำแหน่งอื่น",
+  "recoverbullOpenVaultFile": "เปิดไฟล์ตู้นิรภัย",
+  "recoverbullFolderNoVault": "ไม่พบตู้นิรภัยในโฟลเดอร์นี้",
+  "recoverbullFolderVaultFound": "พบตู้นิรภัย",
+  "recoverbullChangeFolderVault": "เปลี่ยน",
+  "recoverbullFolderRestoringData": "กำลังกู้คืนข้อมูลจากโฟลเดอร์นี้…",
+  "recoverbullChooseAnotherFolderCopy": "เลือกสำเนาอื่น"
 }
