@@ -426,5 +426,12 @@
   "recoverbullFolderBackupDetail": "La copia de seguridad de datos se guarda en la misma carpeta. BULL conserva las 3 copias más recientes.",
   "recoverbullFolderBackupMove": "Activa esta opción para trasladar la copia de seguridad de datos a esta carpeta.",
   "recoverbullSaveVaultFile": "Guardar como archivo",
-  "recoverbullFolderBackupNotOn": "La copia de seguridad de datos no está activada para esta carpeta"
+  "recoverbullFolderBackupNotOn": "La copia de seguridad de datos no está activada para esta carpeta",
+  "recoverbullOtherLocation": "Otra ubicación",
+  "recoverbullOpenVaultFile": "Abrir un archivo de bóveda",
+  "recoverbullFolderNoVault": "No se encontró ninguna bóveda en esta carpeta",
+  "recoverbullFolderVaultFound": "Bóveda encontrada",
+  "recoverbullChangeFolderVault": "Cambiar",
+  "recoverbullFolderRestoringData": "Restaurando datos desde esta carpeta…",
+  "recoverbullChooseAnotherFolderCopy": "Elegir otra copia"
 }

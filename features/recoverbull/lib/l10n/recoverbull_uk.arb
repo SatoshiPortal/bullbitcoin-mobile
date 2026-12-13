@@ -426,5 +426,12 @@
   "recoverbullFolderBackupDetail": "Резервна копія даних зберігається в тій самій папці. BULL зберігає 3 найновіші копії.",
   "recoverbullFolderBackupMove": "Увімкніть цю опцію, щоб перенести резервне копіювання даних у цю папку.",
   "recoverbullSaveVaultFile": "Зберегти як файл",
-  "recoverbullFolderBackupNotOn": "Резервне копіювання даних для цієї папки не ввімкнено"
+  "recoverbullFolderBackupNotOn": "Резервне копіювання даних для цієї папки не ввімкнено",
+  "recoverbullOtherLocation": "Інше розташування",
+  "recoverbullOpenVaultFile": "Відкрити файл сховища",
+  "recoverbullFolderNoVault": "У цій папці не знайдено сховища",
+  "recoverbullFolderVaultFound": "Сховище знайдено",
+  "recoverbullChangeFolderVault": "Змінити",
+  "recoverbullFolderRestoringData": "Відновлення даних із цієї папки…",
+  "recoverbullChooseAnotherFolderCopy": "Вибрати іншу копію"
 }

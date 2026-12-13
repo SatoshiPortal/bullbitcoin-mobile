@@ -321,5 +321,12 @@
   "recoverbullFolderBackupDetail": "Hifadhi rudufu ya data huwekwa kwenye folda hiyo hiyo. BULL huhifadhi nakala 3 za karibuni zaidi.",
   "recoverbullFolderBackupMove": "Washa chaguo hili ili kuhamishia hifadhi rudufu ya data kwenye folda hii.",
   "recoverbullSaveVaultFile": "Hifadhi kama faili badala yake",
-  "recoverbullFolderBackupNotOn": "Hifadhi rudufu ya data haijawashwa kwa folda hii"
+  "recoverbullFolderBackupNotOn": "Hifadhi rudufu ya data haijawashwa kwa folda hii",
+  "recoverbullOtherLocation": "Mahali pengine",
+  "recoverbullOpenVaultFile": "Fungua faili ya kuba",
+  "recoverbullFolderNoVault": "Hakuna kuba iliyopatikana kwenye folda hii",
+  "recoverbullFolderVaultFound": "Kuba imepatikana",
+  "recoverbullChangeFolderVault": "Badilisha",
+  "recoverbullFolderRestoringData": "Inarejesha data kutoka kwenye folda hii…",
+  "recoverbullChooseAnotherFolderCopy": "Chagua nakala nyingine"
 }

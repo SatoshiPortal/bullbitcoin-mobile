@@ -744,5 +744,12 @@
   "recoverbullFolderBackupDetail": "Záloha dat se ukládá do stejné složky. BULL uchovává 3 nejnovější kopie.",
   "recoverbullFolderBackupMove": "Zapnutím přesuneš zálohování dat do této složky.",
   "recoverbullSaveVaultFile": "Místo toho uložit jako soubor",
-  "recoverbullFolderBackupNotOn": "Zálohování dat není pro tuto složku zapnuté"
+  "recoverbullFolderBackupNotOn": "Zálohování dat není pro tuto složku zapnuté",
+  "recoverbullOtherLocation": "Jiné umístění",
+  "recoverbullOpenVaultFile": "Otevřít soubor trezoru",
+  "recoverbullFolderNoVault": "V této složce nebyl nalezen žádný trezor",
+  "recoverbullFolderVaultFound": "Trezor nalezen",
+  "recoverbullChangeFolderVault": "Změnit",
+  "recoverbullFolderRestoringData": "Obnovují se data z této složky…",
+  "recoverbullChooseAnotherFolderCopy": "Vybrat jinou kopii"
 }

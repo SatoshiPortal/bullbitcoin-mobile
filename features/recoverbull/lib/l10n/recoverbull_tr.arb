@@ -744,5 +744,12 @@
   "recoverbullFolderBackupDetail": "Veri yedeği aynı klasöre kaydedilir. BULL en son 3 kopyayı saklar.",
   "recoverbullFolderBackupMove": "Veri yedeklemesini bu klasöre taşımak için bunu aç.",
   "recoverbullSaveVaultFile": "Bunun yerine dosya olarak kaydet",
-  "recoverbullFolderBackupNotOn": "Bu klasör için veri yedeklemesi açık değil"
+  "recoverbullFolderBackupNotOn": "Bu klasör için veri yedeklemesi açık değil",
+  "recoverbullOtherLocation": "Başka konum",
+  "recoverbullOpenVaultFile": "Bir kasa dosyası aç",
+  "recoverbullFolderNoVault": "Bu klasörde kasa bulunamadı",
+  "recoverbullFolderVaultFound": "Kasa bulundu",
+  "recoverbullChangeFolderVault": "Değiştir",
+  "recoverbullFolderRestoringData": "Bu klasörden veriler geri yükleniyor…",
+  "recoverbullChooseAnotherFolderCopy": "Başka bir kopya seç"
 }

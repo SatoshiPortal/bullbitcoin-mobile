@@ -429,5 +429,12 @@
   "recoverbullFolderBackupDetail": "La sauvegarde des données va dans le même dossier. BULL conserve les 3 dernières copies.",
   "recoverbullFolderBackupMove": "Active cette option pour déplacer la sauvegarde de tes données vers ce dossier.",
   "recoverbullSaveVaultFile": "Enregistrer plutôt dans un fichier",
-  "recoverbullFolderBackupNotOn": "La sauvegarde des données n’est pas activée pour ce dossier"
+  "recoverbullFolderBackupNotOn": "La sauvegarde des données n’est pas activée pour ce dossier",
+  "recoverbullOtherLocation": "Autre emplacement",
+  "recoverbullOpenVaultFile": "Ouvrir un fichier de coffre",
+  "recoverbullFolderNoVault": "Aucun coffre trouvé dans ce dossier",
+  "recoverbullFolderVaultFound": "Coffre trouvé",
+  "recoverbullChangeFolderVault": "Changer",
+  "recoverbullFolderRestoringData": "Restauration des données depuis ce dossier…",
+  "recoverbullChooseAnotherFolderCopy": "Choisir une autre copie"
 }

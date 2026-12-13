@@ -738,5 +738,12 @@
   "recoverbullFolderBackupDetail": "ডেটা বেকআপ একেটা ফ’ল্ডাৰত থাকে। BULL-এ শেহতীয়া ৩টা কপি ৰাখে।",
   "recoverbullFolderBackupMove": "ডেটা বেকআপ এই ফ’ল্ডাৰলৈ নিবলৈ এইটো অন কৰক।",
   "recoverbullSaveVaultFile": "ইয়াৰ সলনি ফাইল হিচাপে সংৰক্ষণ কৰক",
-  "recoverbullFolderBackupNotOn": "এই ফ’ল্ডাৰৰ বাবে ডেটা বেকআপ অন নহয়"
+  "recoverbullFolderBackupNotOn": "এই ফ’ল্ডাৰৰ বাবে ডেটা বেকআপ অন নহয়",
+  "recoverbullOtherLocation": "আন এটা অৱস্থান",
+  "recoverbullOpenVaultFile": "ভল্ট ফাইল খোলক",
+  "recoverbullFolderNoVault": "এই ফ’ল্ডাৰত কোনো ভল্ট পোৱা নগ’ল",
+  "recoverbullFolderVaultFound": "ভল্ট পোৱা গ’ল",
+  "recoverbullChangeFolderVault": "সলনি কৰক",
+  "recoverbullFolderRestoringData": "এই ফ’ল্ডাৰৰ পৰা ডেটা পুনৰুদ্ধাৰ কৰি থকা হৈছে…",
+  "recoverbullChooseAnotherFolderCopy": "আন এটা কপি বাছক"
 }

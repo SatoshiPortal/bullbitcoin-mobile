@@ -1,7 +1,11 @@
 import 'dart:async';
 
 import 'package:backup_metadata/backup_metadata.dart'
-    show DriveBackupState, FolderBackupOffer, FolderBackupState;
+    show
+        DriveBackupState,
+        FolderBackupOffer,
+        FolderBackupState,
+        FolderRestoreSource;
 import 'package:backup_storage/backup_storage.dart'
     show BackupDestination, FolderSelection, StorageAccount;
 import 'package:bull_tor/tor.dart'
@@ -31,11 +35,13 @@ import '../domain/usecases/manage_backup_settings_usecase.dart';
 import '../domain/usecases/pick_vault_usecase.dart';
 import '../domain/usecases/list_drive_vaults_usecase.dart';
 import '../domain/usecases/read_drive_vault_usecase.dart';
+import '../domain/usecases/read_folder_vaults_usecase.dart';
 import '../domain/usecases/delete_drive_vault_usecase.dart';
 import '../domain/usecases/export_drive_vault_usecase.dart';
 import '../domain/usecases/manage_vault_session_usecase.dart';
 import '../domain/usecases/restore_and_reactivate_drive_vault_data_usecase.dart';
 import '../domain/usecases/restore_drive_vault_data_usecase.dart';
+import '../domain/usecases/restore_folder_vault_data_usecase.dart';
 
 enum KeyServerStatus { unknown, connecting, online, offline }
 
@@ -102,6 +108,12 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   final BackUpDriveVaultDataUsecase? _driveDataBackup;
   final RestoreDriveVaultDataUsecase? _driveDataRestore;
   final BackUpFolderVaultDataUsecase? _folderDataBackup;
+  final RestoreFolderVaultDataUsecase? _folderDataRestore;
+  FolderSelection? _readFolder;
+  List<EncryptedVault> _folderVaults = const [];
+  FolderRestoreSource? _folderRestoreSource;
+  bool _allowFolderRestore = false;
+  bool _recoveredFromPin = false;
   bool _savedToFolder = false;
   bool _driveRestoreStarted = false;
   Future<Object?>? _dataFlight;
@@ -132,6 +144,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     this._driveDataBackup,
     this._driveDataRestore,
     this._folderDataBackup,
+    this._folderDataRestore,
     bool Function()? dataAvailable,
   }) : _dataAvailable = dataAvailable ?? (() => true),
        _snowflakeAvailable = snowflakeAvailable ?? (() => false),
@@ -301,8 +314,21 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   bool adoptSelectedVault(
     EncryptedVault vault, {
     StorageAccount? driveAccount,
+    FolderSelection? folder,
+    List<EncryptedVault> folderVaults = const [],
+    bool allowFolderRestore = false,
   }) {
     if (state.busy || _closing || isClosed) return false;
+    if (folder != null && !folder.isCurrent) return false;
+    final previous = _readFolder;
+    if (previous != null && !identical(previous, folder)) {
+      releaseReadFolder(previous);
+    }
+    _readFolder = folder;
+    _folderVaults = folderVaults;
+    _allowFolderRestore = allowFolderRestore;
+    _recoveredFromPin = false;
+    _folderRestoreSource = null;
     _driveRestoreStarted = false;
     _publish(
       vault: vault,
@@ -310,6 +336,34 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
       selectDriveAccount: () => driveAccount,
     );
     return true;
+  }
+
+  String? get selectedFolderName => _readFolder?.account.displayName;
+  bool get hasReadFolder => _readFolder != null;
+  List<EncryptedVault> get folderVaults => _folderVaults;
+  FolderRestoreSource? get folderRestoreSource => _folderRestoreSource;
+
+  Future<Result<List<EncryptedVault>, RecoverBullFailure>> readFolderVaults(
+    FolderSelection folder,
+  ) => const ReadFolderVaultsUsecase().execute(folder);
+
+  bool chooseFolderVault(EncryptedVault vault) {
+    final folder = _readFolder;
+    if (folder == null || !_folderVaults.contains(vault)) return false;
+    return adoptSelectedVault(
+      vault,
+      folder: folder,
+      folderVaults: _folderVaults,
+      allowFolderRestore: _allowFolderRestore,
+    );
+  }
+
+  void releaseReadFolder(FolderSelection folder) {
+    if (!identical(_readFolder, folder)) return;
+    _readFolder = null;
+    _folderVaults = const [];
+    _folderRestoreSource = null;
+    unawaited(folder.close());
   }
 
   Future<void> export(DriveFileMetadata file) async {
@@ -641,12 +695,17 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
       state.readDriveAccount != null &&
       _dataAvailable();
 
+  bool get offersFolderRestore =>
+      _folderDataRestore != null &&
+      _allowFolderRestore &&
+      (_readFolder?.isCurrent ?? false);
+
   void setRestoreDriveData(bool enabled) {
     if (_closing ||
         isClosed ||
         state.busy ||
         _driveRestoreStarted ||
-        !offersDriveRestore) {
+        !(offersDriveRestore || offersFolderRestore)) {
       return;
     }
     emit(_copy(restoreDriveData: enabled));
@@ -656,6 +715,12 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     final account = identical(state.vault, completion.vault)
         ? state.readDriveAccount
         : null;
+    final folder =
+        identical(state.vault, completion.vault) &&
+            offersFolderRestore &&
+            _recoveredFromPin
+        ? _readFolder
+        : null;
     _publish(vault: completion.vault, completion: completion);
     final restore = _driveDataRestore;
     final recovery = completion.recovery;
@@ -664,8 +729,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         !state.restoreDriveData ||
         !_dataAvailable() ||
         _driveRestoreStarted ||
-        account == null ||
-        restore == null ||
+        (folder == null && (account == null || restore == null)) ||
         recovery is! VaultRecovered) {
       return;
     }
@@ -686,9 +750,39 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
             (status: DriveVaultDataRestoreStatus.pending, counts: null),
       ),
     );
-    unawaited(
-      _restoreDriveData(restore, account, recovery.context, completion.vault),
-    );
+    final folderRestore = _folderDataRestore;
+    if (folder != null && folderRestore != null) {
+      unawaited(
+        _restoreDataFromFolder(
+          folderRestore,
+          folder,
+          recovery.context,
+          completion.vault,
+        ),
+      );
+    } else if (restore != null && account != null) {
+      unawaited(
+        _restoreDriveData(restore, account, recovery.context, completion.vault),
+      );
+    }
+  }
+
+  Future<void> _restoreDataFromFolder(
+    RestoreFolderVaultDataUsecase restore,
+    FolderSelection folder,
+    VaultContext verified,
+    EncryptedVault vault,
+  ) async {
+    final result = await restore.execute(folder, verified);
+    if (_closing ||
+        isClosed ||
+        !identical(state.vault, vault) ||
+        !identical(_readFolder, folder) ||
+        !folder.isCurrent) {
+      return;
+    }
+    _folderRestoreSource = result.source;
+    emit(_copy(driveRestore: () => result.notice));
   }
 
   Future<void> _restoreDriveData(
@@ -737,6 +831,28 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     }
   }
 
+  void reportFolderCopyApplied(
+    FolderRestoreSource source, {
+    required bool complete,
+  }) {
+    if (_closing ||
+        isClosed ||
+        !identical(_folderRestoreSource, source) ||
+        !(_readFolder?.isCurrent ?? false)) {
+      return;
+    }
+    emit(
+      _copy(
+        driveRestore: () => (
+          status: complete
+              ? DriveVaultDataRestoreStatus.restored
+              : DriveVaultDataRestoreStatus.partial,
+          counts: null,
+        ),
+      ),
+    );
+  }
+
   /// Forgets a backup whose save did not complete, so the user can start over.
   void abandonPendingProviderSave() {
     if (state.busy || _closing || isClosed) return;
@@ -749,6 +865,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   Future<void> verify(String password, BitcoinNetwork? network) async {
     final vault = state.vault;
     if (vault == null) return;
+    if (!state.busy) _recoveredFromPin = true;
     final value = await _run(
       () =>
           _session?.verify(
@@ -770,6 +887,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   }) async {
     final vault = state.vault;
     if (vault == null) return;
+    if (!state.busy) _recoveredFromPin = capturedSettings != null;
     final value = await _run(
       () => _complete.execute(
         vault: vault,
@@ -815,6 +933,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     // Fence callbacks immediately, while the session finishes accounting for
     // any network or storage operation already committed.
     _closing = true;
+    if (_readFolder case final folder?) releaseReadFolder(folder);
     await _torSubscription?.cancel();
     final closing = _session?.close();
     await super.close();
