@@ -111,7 +111,7 @@ void main() {
   tearDown(() => database.close());
 
   test(
-    'folder vault order comes from the vault date, then the stable ID',
+    'folder vault scan orders valid vaults and rejects an all-corrupt folder',
     () async {
       const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
       final messenger =
@@ -168,6 +168,23 @@ void main() {
       truncated = true;
       expect(await usecase.execute(folder), isA<Err>());
       expect(reads, 3);
+
+      truncated = false;
+      final valid = docs.values.last;
+      docs
+        ..clear()
+        ..['broken_encrypted_vault.json'] = utf8.encode('{"version":')
+        ..['good_encrypted_vault.json'] = valid;
+      expect(ok(await usecase.execute(folder)).single.id, 'a' * 64);
+      docs.remove('good_encrypted_vault.json');
+      expect(
+        await usecase.execute(folder),
+        isA<Err<List<EncryptedVault>, RecoverBullFailure>>().having(
+          (result) => result.failure,
+          'localized invalid-vault failure',
+          isA<VaultInvalidFailure>(),
+        ),
+      );
     },
   );
 
