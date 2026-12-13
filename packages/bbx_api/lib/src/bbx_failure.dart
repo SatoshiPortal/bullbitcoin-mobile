@@ -56,6 +56,9 @@ final class BbxHttpFailure extends BbxFailure {
   String toString() => 'BbxHttpFailure(status: $status)';
 }
 
+final _serverApiCodePattern = RegExp(r'^ERR_[A-Z0-9_]*5\d\d$');
+final _clientApiCodePattern = RegExp(r'^ERR_[A-Z0-9_]*4\d\d$');
+
 /// The server returned a JSON-RPC error.
 ///
 /// [code] is the JSON-RPC code. [message] is the server's text, which can
@@ -83,6 +86,22 @@ final class BbxRpcFailure extends BbxFailure {
     this.requestId,
     StackTrace? origin,
   }) : super(origin);
+
+  /// Whether this JSON-RPC error represents an internal or server-side failure
+  /// whose write outcome is unknown, rather than an explicit 4xx client or
+  /// validation refusal.
+  bool get isServerError {
+    final api = apiCode;
+    if (api != null && _serverApiCodePattern.hasMatch(api)) return true;
+    if (fieldErrors.isNotEmpty) return false;
+    if (api != null && _clientApiCodePattern.hasMatch(api)) return false;
+    final rpc = code;
+    return rpc == -32603 || (rpc != null && rpc >= -32099 && rpc <= -32000);
+  }
+
+  /// Log-safe summary for an unknown write outcome.
+  String get outcomeUnknownReason =>
+      apiCode == null ? 'rpc $code' : 'rpc $code ($apiCode)';
 
   @override
   String toString() =>

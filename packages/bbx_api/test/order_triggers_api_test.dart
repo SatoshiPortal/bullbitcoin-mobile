@@ -157,9 +157,9 @@ void main() {
       );
     });
 
-    test('a JSON-RPC error keeps its code and message', () async {
+    test('a client JSON-RPC error keeps its code and message', () async {
       answer({
-        'error': {'code': -32000, 'message': 'nope'},
+        'error': {'code': -32602, 'message': 'nope'},
       });
       expect(
         await failedCall(
@@ -172,7 +172,7 @@ void main() {
           ),
         ),
         isA<BbxRpcFailure>()
-            .having((f) => f.code, 'code', -32000)
+            .having((f) => f.code, 'code', -32602)
             .having((f) => f.message, 'message', 'nope'),
       );
     });

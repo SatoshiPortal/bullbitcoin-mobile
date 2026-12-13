@@ -139,6 +139,84 @@ void main() {
         ),
       ),
       (
+        'an HTTP 500',
+        const bbx.BbxHttpFailure(500),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteOutcomeUnknownFailure>().having(
+            (r) => r.reason,
+            'reason',
+            'status 500',
+          ),
+        ),
+      ),
+      (
+        'an HTTP 503',
+        const bbx.BbxHttpFailure(503),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteOutcomeUnknownFailure>().having(
+            (r) => r.reason,
+            'reason',
+            'status 503',
+          ),
+        ),
+      ),
+      (
+        'a JSON-RPC -32603 with ERR_ORD_500',
+        const bbx.BbxRpcFailure(code: -32603, apiCode: 'ERR_ORD_500'),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteOutcomeUnknownFailure>().having(
+            (r) => r.reason,
+            'reason',
+            'rpc -32603 (ERR_ORD_500)',
+          ),
+        ),
+      ),
+      (
+        'a JSON-RPC -32000 server error',
+        const bbx.BbxRpcFailure(code: -32000),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteOutcomeUnknownFailure>().having(
+            (r) => r.reason,
+            'reason',
+            'rpc -32000',
+          ),
+        ),
+      ),
+      (
+        'a JSON-RPC 5xx apiCode with -32602',
+        const bbx.BbxRpcFailure(code: -32602, apiCode: 'ERR_ORD_503'),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteOutcomeUnknownFailure>().having(
+            (r) => r.reason,
+            'reason',
+            'rpc -32602 (ERR_ORD_503)',
+          ),
+        ),
+      ),
+      (
+        'an explicit 4xx domain refusal wrapped in -32603',
+        const bbx.BbxRpcFailure(code: -32603, apiCode: 'ERR_ORD_PO404'),
+        isA<Err<int, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteRefusedFailure>().having(
+            (r) => r.reason,
+            'reason',
+            const ExchangeRefusal(rpcCode: -32603, apiCode: 'ERR_ORD_PO404'),
+          ),
+        ),
+      ),
+      (
         'no stored key',
         const bbx.BbxMissingCredentialFailure(),
         isA<Err<int, ExchangeWriteFailure>>().having(

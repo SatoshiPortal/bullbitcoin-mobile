@@ -337,7 +337,7 @@ void main() {
       test('$method does not read order limits', () async {
         answer(_reasons([_limit(20, _min)]));
         final failure = await failedCall(call(orders));
-        expect(failure, isA<BbxRpcFailure>());
+        expect(failure, isA<BbxOutcomeUnknownFailure>());
         expect(failure, isNot(isA<BbxOrderLimitFailure>()));
       });
     }
@@ -356,10 +356,6 @@ void main() {
             .having((f) => f.amount, 'amount', amount)
             .having((f) => f.currency, 'currency', currency)
             .having((f) => f.code, 'code', -32000);
-
-    Matcher plain() => isA<BbxRpcFailure>()
-        .having((f) => f.runtimeType, 'type', BbxRpcFailure)
-        .having((f) => f.code, 'code', -32000);
 
     test('aggregate minimums are the lowest one', () async {
       answer(_reasons([_limit('20', _min), _limit(50, _min)]));
@@ -427,9 +423,9 @@ void main() {
         },
       ),
     ]) {
-      test('$name is a plain JSON-RPC error', () async {
+      test('$name on a server error fails closed to unknown outcome', () async {
         answer(body);
-        expect(await failedCall(sell()), plain());
+        expect(await failedCall(sell()), isA<BbxOutcomeUnknownFailure>());
       });
     }
 
@@ -478,7 +474,7 @@ void main() {
 
       answer({
         'error': {
-          'code': -32603,
+          'code': -32602,
           'data': {
             'apiError': {'code': 'account 1234'},
           },
@@ -507,12 +503,29 @@ void main() {
       expect(await failedCall(sell()), isA<BbxOutcomeUnknownFailure>());
     });
 
-    test('a refused status is an HTTP failure', () async {
-      answer({'result': _order}, status: 500);
+    test('a 4xx status is an HTTP failure', () async {
+      answer({'result': _order}, status: 400);
       expect(
         await failedCall(sell()),
-        isA<BbxHttpFailure>().having((f) => f.status, 'status', 500),
+        isA<BbxHttpFailure>().having((f) => f.status, 'status', 400),
       );
+    });
+
+    test('a 5xx status is an unknown outcome', () async {
+      answer({'result': _order}, status: 500);
+      expect(await failedCall(sell()), isA<BbxOutcomeUnknownFailure>());
+    });
+
+    test('ERR_ORD_500 with -32603 is an unknown outcome', () async {
+      answer({
+        'error': {
+          'code': -32603,
+          'data': {
+            'apiError': {'code': 'ERR_ORD_500'},
+          },
+        },
+      });
+      expect(await failedCall(sell()), isA<BbxOutcomeUnknownFailure>());
     });
 
     test('a result that is not an object is an unknown outcome', () async {

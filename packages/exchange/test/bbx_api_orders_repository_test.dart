@@ -724,11 +724,13 @@ void main() {
       );
     });
 
-    test('mixed limits are refused without exposing the message', () async {
+    test('mixed limits on a server error fail closed to unknown outcome', () async {
       expect(
         await buy(FakeBbxHttp(body: _limits([(20, _min), (50, _max)]))),
-        _refused(
-          isA<ExchangeRefusal>().having((r) => r.orderLimit, 'limit', isNull),
+        isA<Err<BuyOrder, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<ExchangeWriteOutcomeUnknownFailure>(),
         ),
       );
     });
@@ -1361,7 +1363,7 @@ void main() {
     }
 
     test(
-      'a limit error on confirm is a refusal, not an amount failure',
+      'a limit error on confirm fails closed, not an amount failure',
       () async {
         expect(
           await _repository(FakeBbxHttp(body: _limits([(20, _min)])))
@@ -1369,7 +1371,7 @@ void main() {
           isA<Err<BuyOrder, ExchangeWriteFailure>>().having(
             (r) => r.failure,
             'failure',
-            isA<ExchangeWriteRefusedFailure>(),
+            isA<ExchangeWriteOutcomeUnknownFailure>(),
           ),
         );
       },

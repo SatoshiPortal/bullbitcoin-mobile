@@ -318,7 +318,7 @@ void main() {
     });
 
     for (final (name, http) in [
-      ('a status other than 200', FakeBbxHttp(status: 500, body: {})),
+      ('a 4xx status', FakeBbxHttp(status: 400, body: {})),
     ]) {
       test('$name is a save failure', () async {
         expect(
@@ -329,6 +329,17 @@ void main() {
         );
       });
     }
+
+    test('a 5xx status is an unknown outcome', () async {
+      expect(
+        _failureOf(
+          await _repository(
+            FakeBbxHttp(status: 500, body: {}),
+          ).saveUserPreference(autoBuyEnabled: 'true'),
+        ),
+        isA<ExchangePreferencesSaveOutcomeUnknownFailure>(),
+      );
+    });
 
     test('no stored key is not-authenticated', () async {
       expect(

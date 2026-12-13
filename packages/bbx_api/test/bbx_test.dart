@@ -641,7 +641,7 @@ void main() {
       });
     }
 
-    for (final status in [204, 302, 502, 504]) {
+    for (final status in [204, 302, 500, 502, 503, 504]) {
       test('status $status is an unknown outcome', () async {
         expect(
           await writeFailureOver(
@@ -656,7 +656,7 @@ void main() {
       });
     }
 
-    for (final status in [400, 401, 403, 500, 503]) {
+    for (final status in [400, 401, 403]) {
       test("status $status is the server's refusal", () async {
         expect(
           await writeFailureOver(
@@ -681,16 +681,68 @@ void main() {
       );
     });
 
-    test('a JSON-RPC error is a refusal', () async {
+    for (final (name, error, reason) in [
+      ('internal error -32603', {'code': -32603, 'message': 'boom'}, 'rpc -32603'),
+      (
+        'ERR_ORD_500 with -32603',
+        {
+          'code': -32603,
+          'data': {
+            'apiError': {'code': 'ERR_ORD_500'},
+          },
+        },
+        'rpc -32603 (ERR_ORD_500)',
+      ),
+      (
+        'ERR_ORD_503 with -32602',
+        {
+          'code': -32602,
+          'data': {
+            'apiError': {'code': 'ERR_ORD_503'},
+          },
+        },
+        'rpc -32602 (ERR_ORD_503)',
+      ),
+      ('server error -32000', {'code': -32000, 'message': 'no'}, 'rpc -32000'),
+      ('server error -32099', {'code': -32099, 'message': 'no'}, 'rpc -32099'),
+    ]) {
+      test('$name is an unknown outcome', () async {
+        expect(
+          await writeFailureOver(FakeHttp(body: {'error': error})),
+          isA<BbxOutcomeUnknownFailure>().having(
+            (f) => f.reason,
+            'reason',
+            reason,
+          ),
+        );
+      });
+    }
+
+    test('an explicit 4xx or validation JSON-RPC error is a refusal', () async {
       expect(
         await writeFailureOver(
           FakeHttp(
             body: {
-              'error': {'code': -32000, 'message': 'no'},
+              'error': {'code': -32602, 'message': 'invalid params'},
             },
           ),
         ),
-        isA<BbxRpcFailure>().having((f) => f.code, 'code', -32000),
+        isA<BbxRpcFailure>().having((f) => f.code, 'code', -32602),
+      );
+      expect(
+        await writeFailureOver(
+          FakeHttp(
+            body: {
+              'error': {
+                'code': -32603,
+                'data': {
+                  'apiError': {'code': 'ERR_ORD_PO404'},
+                },
+              },
+            },
+          ),
+        ),
+        isA<BbxRpcFailure>().having((f) => f.apiCode, 'apiCode', 'ERR_ORD_PO404'),
       );
     });
 

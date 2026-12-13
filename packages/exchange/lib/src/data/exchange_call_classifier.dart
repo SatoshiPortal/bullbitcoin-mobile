@@ -55,8 +55,14 @@ Result<T, ExchangeWriteFailure> writeOf<T>(
   bbx.BbxHttpFailure(status: 401) => const Err(
     ExchangeSessionRejectedFailure(ExchangeSessionRejection.server),
   ),
+  bbx.BbxHttpFailure(:final status)
+      when status == null || status < 400 || status >= 500 =>
+    Err(ExchangeWriteOutcomeUnknownFailure('status $status')),
   bbx.BbxHttpFailure(:final status) => Err(
     ExchangeWriteRefusedFailure(ExchangeRefusal(httpStatus: status)),
+  ),
+  bbx.BbxRpcFailure() when failure.isServerError => Err(
+    ExchangeWriteOutcomeUnknownFailure(failure.outcomeUnknownReason),
   ),
   bbx.BbxRpcFailure(:final code, :final apiCode, :final fieldErrors) => Err(
     ExchangeWriteRefusedFailure(

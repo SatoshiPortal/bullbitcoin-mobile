@@ -548,6 +548,20 @@ void main() {
         isA<Err<void, ExchangeWriteFailure>>().having(
           (r) => r.failure,
           'failure',
+          isA<ExchangeWriteOutcomeUnknownFailure>(),
+        ),
+      );
+      expect(
+        await _new(
+          _ChatHttp({
+            'setAllMessagesAsRead': {
+              'error': {'code': -32602, 'message': 'invalid'},
+            },
+          }),
+        ).markAllMessagesRead(),
+        isA<Err<void, ExchangeWriteFailure>>().having(
+          (r) => r.failure,
+          'failure',
           isA<ExchangeWriteRefusedFailure>(),
         ),
       );

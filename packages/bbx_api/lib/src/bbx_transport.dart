@@ -334,12 +334,12 @@ BbxFailure _withOrigin(
 ///
 /// A failure after the request may have reached the server becomes a
 /// [BbxOutcomeUnknownFailure]: a send or receive timeout, a dropped
-/// connection, an unknown transport failure, a gateway error (502, 504), a
-/// status below 400 other than 200, a bad response without a status, or a
-/// reply that could not be read. A missing or unreadable credential, a
-/// connect timeout, a rejected certificate and a cancel happen before
-/// sending; a JSON-RPC refusal and any other HTTP status are the server's
-/// answer. Those are returned unchanged.
+/// connection, an unknown transport failure, an HTTP 5xx error, a status below
+/// 400 other than 200, a bad response without a status, a JSON-RPC internal or
+/// server error, or a reply that could not be read. A missing or unreadable
+/// credential, a connect timeout, a rejected certificate and a cancel happen
+/// before sending; an explicit 4xx HTTP status or 4xx/validation JSON-RPC
+/// refusal is the server's answer. Those are returned unchanged.
 BbxFailure writeFailure(BbxFailure failure) => switch (failure) {
   BbxTimeoutFailure(:final kind, :final origin) => switch (kind) {
     BbxTimeoutKind.connect => failure,
@@ -361,8 +361,10 @@ BbxFailure writeFailure(BbxFailure failure) => switch (failure) {
     origin: origin,
   ),
   BbxHttpFailure(:final status, :final origin)
-      when status == null || status < 400 || status == 502 || status == 504 =>
+      when status == null || status < 400 || status >= 500 =>
     BbxOutcomeUnknownFailure('status $status', origin: origin),
+  BbxRpcFailure(:final origin) when failure.isServerError =>
+    BbxOutcomeUnknownFailure(failure.outcomeUnknownReason, origin: origin),
   BbxResponseFormatFailure(:final reason, :final origin) =>
     BbxOutcomeUnknownFailure(reason, origin: origin),
   BbxHttpFailure() ||

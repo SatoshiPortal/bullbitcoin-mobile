@@ -536,7 +536,7 @@ void main() {
           await refusalOf('ERR_ORDTRG_ADDR400'),
           LimitOrderRefusal.invalidAddress,
         );
-        expect(await refusalOf('ERR_SOMETHING_NEW'), LimitOrderRefusal.other);
+        expect(await refusalOf('ERR_SOMETHING_400'), LimitOrderRefusal.other);
       });
     });
 

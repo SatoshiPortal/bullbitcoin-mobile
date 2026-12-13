@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:bbx_api/bbx_api.dart' as bbx;
 import 'package:exchange/exchange.dart';
+import 'package:exchange/src/data/exchange_call_classifier.dart';
 import 'package:exchange/steps.dart';
 import 'package:test/test.dart';
 import 'package:primitives/primitives.dart';
@@ -378,5 +380,27 @@ void main() {
         const _Next(OrderVerifying(_req, 1), [OrderFindCreated(_req, 1)]),
       );
     });
+
+    for (final (name, failure) in [
+      (
+        'RPC -32603 ERR_ORD_500',
+        const bbx.BbxRpcFailure(code: -32603, apiCode: 'ERR_ORD_500'),
+      ),
+      ('HTTP 500', const bbx.BbxHttpFailure(500)),
+      ('HTTP 503', const bbx.BbxHttpFailure(503)),
+    ]) {
+      test('$name classifies as unknown outcome and triggers recovery', () async {
+        final answered = await runOrderCreate<String, _Order>(
+          gate: ExchangeWriteGate(),
+          session: session,
+          effect: const OrderSendCreate(_req, 1),
+          create: (_) async => writeOf<_Order>(failure),
+        );
+        expect(
+          _creating.next(_policy, answered),
+          const _Next(OrderVerifying(_req, 1), [OrderFindCreated(_req, 1)]),
+        );
+      });
+    }
   });
 }
