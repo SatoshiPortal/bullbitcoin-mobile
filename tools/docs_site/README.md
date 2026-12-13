@@ -18,7 +18,8 @@ make docs-site-e2e
 
 - Chapter Markdown is passed to mdBook unchanged. Its default preprocessors (including `links`) and print page are disabled. The root README is `docs/index.html`; the root `SUMMARY.md` is reserved for the generated table of contents.
 - The rendered DOM maps chapter references to local pages, copies allowlisted local images by Git blob, and points other committed file and directory references at the exact GitHub revision. Missing local targets and ambiguous or missing anchors fail the build. External URLs are not fetched.
-- Query strings and fragments present in rendered URLs are preserved, including when resolving an anchor. The pinned mdBook renderer itself drops `?query#fragment` from Markdown destinations ending in `.md`; use the rendered `.html` destination if a link needs that suffix intact.
+- Query strings and fragments present in rendered URLs are preserved. The build rejects Markdown link destinations such as `guide.md?q=1#heading` because mdBook would silently discard the query and fragment. Use `guide.html?q=1#heading` instead. A committed `.html` file that would mask a chapter link is also rejected.
+- The builder holds an exclusive `flock` on a stable sibling lock file from snapshot selection through publication and cleanup. Competing builds for the same output fail without staging. The lock file stays in place, but the kernel releases the lock when the descriptor closes, including after a crash.
 - The builder switches the complete, checked, indexed site into place with one `renameat2` operation: `RENAME_NOREPLACE` for the first publication and `RENAME_EXCHANGE` to replace an existing marked directory. There is no symlink indirection or moment when an existing site is absent. Unmarked destinations and symlink ancestors are refused. A failed build does not erase the previous site.
 - Build only trusted revisions: Markdown can contain raw HTML and the site ships JavaScript from the selected commit.
 

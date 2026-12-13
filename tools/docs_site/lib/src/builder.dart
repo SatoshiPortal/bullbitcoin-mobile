@@ -39,26 +39,14 @@ Future<BuildSummary> buildDocsSite({
   final repo = Directory(repoRoot).resolveSymbolicLinksSync();
   final out = p.canonicalize(outDir);
   final prefix = normalizeBasePath(basePath);
-  final snapshot = GitSnapshot.read(repo, sha ?? 'HEAD');
-  final chapters = chapterPaths(snapshot);
   final cache = cacheDir ?? defaultCacheDir();
 
   return publishSite(
     out: out,
     repo: repo,
     build: (work, site) async {
-      final mdbook = await ensurePinnedAsset(
-        PinnedTools.mdbook,
-        cacheDir: cache,
-      );
-      final pagefind = await ensurePinnedAsset(
-        PinnedTools.pagefind,
-        cacheDir: cache,
-      );
-      final mermaid = await ensurePinnedAsset(
-        PinnedTools.mermaid,
-        cacheDir: cache,
-      );
+      final snapshot = GitSnapshot.read(repo, sha ?? 'HEAD');
+      final chapters = chapterPaths(snapshot);
       return withGitBlobs(repo, snapshot, (blobs) async {
         final book = Directory(p.join(work.path, 'book'))..createSync();
         final docs = p.join(site.path, 'docs');
@@ -84,6 +72,18 @@ Future<BuildSummary> buildDocsSite({
           chapters: chapters,
           blobs: blobs,
           basePath: prefix,
+        );
+        final mdbook = await ensurePinnedAsset(
+          PinnedTools.mdbook,
+          cacheDir: cache,
+        );
+        final pagefind = await ensurePinnedAsset(
+          PinnedTools.pagefind,
+          cacheDir: cache,
+        );
+        final mermaid = await ensurePinnedAsset(
+          PinnedTools.mermaid,
+          cacheDir: cache,
         );
         _write(
           p.join(book.path, 'theme', 'css', 'bull-mdbook.css'),

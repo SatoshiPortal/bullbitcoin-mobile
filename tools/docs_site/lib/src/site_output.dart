@@ -1,8 +1,10 @@
-import 'dart:ffi';
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:ffi/ffi.dart';
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
+
+import 'linux_publication.dart';
 
 const siteMarker = '.bull_docs_site';
 
@@ -27,25 +29,30 @@ Future<T> publishSite<T>({
   if (path == '/') throw StateError('Refusing unsafe output: $path');
   _checkDestination(path);
   final parent = Directory(p.dirname(path))..createSync(recursive: true);
-  final work = parent.createTempSync('.bull_docs_site-');
-  try {
-    _mark(work);
-    final site = Directory(p.join(work.path, 'site'))..createSync();
-    _mark(site);
-    final result = await build(work, site);
-    final existing = _checkDestination(path);
-    if (!_hasMarker(site.path)) {
-      throw StateError('Staged site lost its ownership marker');
-    }
-    // NOREPLACE keeps a concurrent first publication (or unrelated directory)
-    // from being silently clobbered. EXCHANGE leaves the old site in staging.
-    const renameNoReplace = 1;
-    const renameExchange = 2;
-    _rename(site.path, path, existing ? renameExchange : renameNoReplace);
-    return result;
-  } finally {
-    _clean(work);
-  }
+  final lockId = sha256.convert(utf8.encode(p.basename(path)));
+  return withPublicationLock(
+    p.join(parent.path, '.bull_docs_site-$lockId.lock'),
+    () async {
+      _checkDestination(path);
+      final work = parent.createTempSync('.bull_docs_site-');
+      try {
+        _mark(work);
+        final site = Directory(p.join(work.path, 'site'))..createSync();
+        _mark(site);
+        final result = await build(work, site);
+        final existing = _checkDestination(path);
+        if (!_hasMarker(site.path)) {
+          throw StateError('Staged site lost its ownership marker');
+        }
+        // NOREPLACE protects against a non-cooperating writer creating the
+        // destination. EXCHANGE leaves the old site in staging for cleanup.
+        renameSiteAtomically(site.path, path, replaceExisting: existing);
+        return result;
+      } finally {
+        _clean(work);
+      }
+    },
+  );
 }
 
 bool _checkDestination(String path) {
@@ -92,30 +99,4 @@ void _clean(Directory work) {
   } on StateError catch (error) {
     stderr.writeln('Could not clean private staging ${work.path}: $error');
   }
-}
-
-void _rename(String from, String to, int flags) {
-  final libc = DynamicLibrary.open('libc.so.6');
-  final rename = libc
-      .lookupFunction<
-        Int Function(Int, Pointer<Utf8>, Int, Pointer<Utf8>, UnsignedInt),
-        int Function(int, Pointer<Utf8>, int, Pointer<Utf8>, int)
-      >('renameat2');
-  final errno = libc
-      .lookupFunction<Pointer<Int> Function(), Pointer<Int> Function()>(
-        '__errno_location',
-      );
-  using((arena) {
-    final source = from.toNativeUtf8(allocator: arena);
-    final destination = to.toNativeUtf8(allocator: arena);
-    final error = errno();
-    const atFdcwd = -100;
-    if (rename(atFdcwd, source, atFdcwd, destination, flags) != 0) {
-      throw FileSystemException(
-        'Atomic site publication failed',
-        to,
-        OSError('renameat2', error.value),
-      );
-    }
-  });
 }

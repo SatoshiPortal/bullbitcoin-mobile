@@ -8,6 +8,7 @@ dependencies:
   crypto: ^3.0.6
   ffi: 2.2.0
   html: 0.15.7
+  markdown: 7.4.0
   path: ^1.9.1
 dev_dependencies:
   lints: ^6.1.0
