@@ -79,7 +79,8 @@ final class _Wallet {
         : bdk.Wallet(
             descriptor: e,
             changeDescriptor: i,
-            network: bdk.Network.testnet,
+            // SHRINCSnet prototype, testnet mode runs on the signet genesis.
+            network: bdk.Network.signet,
             persister: persister,
             lookahead: 25,
           );

@@ -113,7 +113,8 @@ void main() {
     final wallet = bdk.Wallet(
       descriptor: external,
       changeDescriptor: internal,
-      network: bdk.Network.testnet,
+      // SHRINCSnet prototype, testnet mode runs on the signet genesis.
+      network: bdk.Network.signet,
       persister: persister,
       lookahead: 25,
     );

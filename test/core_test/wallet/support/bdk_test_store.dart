@@ -50,11 +50,12 @@ abstract final class BdkTestStore {
           : bdk.Wallet(
               descriptor: external,
               changeDescriptor: internal,
+              // SHRINCSnet prototype, testnet mode runs on the signet genesis.
               network: model.network.isMainnet
                   ? bdk.Network.bitcoin
                   : model.network == BitcoinNetwork.regtest
                   ? bdk.Network.regtest
-                  : bdk.Network.testnet,
+                  : bdk.Network.signet,
               persister: persister,
               lookahead: 25,
             );

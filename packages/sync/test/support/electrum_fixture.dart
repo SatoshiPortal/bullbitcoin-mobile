@@ -523,22 +523,30 @@ final class _Chain {
   }
 }
 
+// SHRINCSnet prototype, testnet mode runs on the signet genesis.
 final _genesis = _header(
   Uint8List(32),
   _reversed(
     _bytes('4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b'),
   ),
-  1296688602,
-  414098458,
+  1598918400,
+  52613770,
+  bits: 0x1e0377ae,
 );
 
-Uint8List _header(Uint8List prev, Uint8List merkle, int time, int nonce) {
+Uint8List _header(
+  Uint8List prev,
+  Uint8List merkle,
+  int time,
+  int nonce, {
+  int bits = 0x1d00ffff,
+}) {
   final b = BytesBuilder()
     ..add(_u32(1))
     ..add(prev)
     ..add(merkle)
     ..add(_u32(time))
-    ..add(_u32(0x1d00ffff))
+    ..add(_u32(bits))
     ..add(_u32(nonce));
   return b.toBytes();
 }

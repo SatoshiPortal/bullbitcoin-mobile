@@ -13,6 +13,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/post_apocalypse_failure.dart';
 
+/// Maps supported Bitcoin networks to their [HashcoverNetwork].
+HashcoverNetwork? hashcoverNetworkFor(BitcoinNetwork network) =>
+    switch (network) {
+      BitcoinNetwork.testnet => HashcoverNetwork.shrincsnet,
+      BitcoinNetwork.regtest => HashcoverNetwork.regtest,
+      BitcoinNetwork.mainnet || BitcoinNetwork.signet => null,
+    };
+
 /// Persists activated wallet fingerprints and backup counter state per network.
 final class PostApocalypsePreferencesRepository {
   SharedPreferencesAsync? _prefs;
@@ -119,7 +127,13 @@ final class HashcoverWalletRepository {
   final Secrets _secrets;
   final DirFn _supportDir;
   final OpenFn _opener;
-  ({BitcoinNetwork net, Fingerprint fp, HashcoverWallet w})? _cached;
+  ({
+    BitcoinNetwork net,
+    HashcoverNetwork hc,
+    Fingerprint fp,
+    HashcoverWallet w,
+  })?
+  _cached;
   Future<void> _openLock = Future<void>.value();
 
   HashcoverWalletRepository({
@@ -134,7 +148,9 @@ final class HashcoverWalletRepository {
 
   HashcoverWallet? opened(BitcoinNetwork btc) {
     final c = _cached;
-    return c != null && c.net == btc ? c.w : null;
+    return c != null && c.net == btc && c.hc == hashcoverNetworkFor(btc)
+        ? c.w
+        : null;
   }
 
   Future<Result<HashcoverWallet, PostApocalypseFailure>> open(
@@ -153,7 +169,7 @@ final class HashcoverWalletRepository {
     Fingerprint fp,
   ) async {
     final c = _cached;
-    if (c != null && c.net == btc && c.fp == fp) {
+    if (c != null && c.net == btc && c.hc == hc && c.fp == fp) {
       return Ok(c.w);
     }
     final String data;
@@ -179,7 +195,7 @@ final class HashcoverWalletRepository {
             if (prev != null && !identical(prev.w, w)) {
               prev.w.dispose();
             }
-            _cached = (net: btc, fp: fp, w: w);
+            _cached = (net: btc, hc: hc, fp: fp, w: w);
             return Ok(w);
         }
     }

@@ -26,7 +26,8 @@ final class BdkWalletStoreDatasource implements NativeFreezeLockStore {
 
   static bdk.Network? network(Network network) => switch (network) {
     BitcoinNetwork.mainnet => bdk.Network.bitcoin,
-    BitcoinNetwork.testnet => bdk.Network.testnet,
+    // SHRINCSnet prototype, testnet mode runs on the signet genesis.
+    BitcoinNetwork.testnet => bdk.Network.signet,
     BitcoinNetwork.regtest => bdk.Network.regtest,
     _ => null,
   };

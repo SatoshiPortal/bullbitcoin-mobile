@@ -74,12 +74,7 @@ final class PostApocalypseBackupSource implements BackupHashcoverSource {
   }
 
   static HashcoverNetwork? _hashcoverNetwork(BitcoinNetwork network) =>
-      switch (network) {
-        BitcoinNetwork.regtest => HashcoverNetwork.regtest,
-        BitcoinNetwork.mainnet ||
-        BitcoinNetwork.testnet ||
-        BitcoinNetwork.signet => null,
-      };
+      hashcoverNetworkFor(network);
 
   Future<int> _walletNext(HashcoverWallet wallet) async =>
       switch (await wallet.counterState()) {

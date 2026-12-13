@@ -24,7 +24,7 @@ void main() {
   };
   const expected = <Network, Set<NetworkCapability>>{
     BitcoinNetwork.mainnet: historicalBitcoin,
-    BitcoinNetwork.testnet: historicalBitcoin,
+    BitcoinNetwork.testnet: {...historicalBitcoin, NetworkCapability.p2mr},
     LiquidNetwork.mainnet: historicalLiquid,
     LiquidNetwork.testnet: historicalLiquid,
     BitcoinNetwork.regtest: {

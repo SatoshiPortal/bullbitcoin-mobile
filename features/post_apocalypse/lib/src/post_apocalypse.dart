@@ -44,33 +44,48 @@ final class PostApocalypseCapability implements PostApocalypse {
   @override
   ValueListenable<bool> get activated => _activated;
 
-  Future<PostApocalypseFailure?> _gate() async =>
-      switch (await _env.readActiveEnvironment()) {
-        Err() => const PostApocalypsePreferencesFailure(),
-        Ok(:final value) when value.bitcoinNetwork == BitcoinNetwork.regtest =>
-          null,
-        Ok() => const PostApocalypseUnsupportedNetwork(),
+  static (BitcoinNetwork, HashcoverNetwork)? _networksFor(BitcoinNetwork btc) =>
+      switch (hashcoverNetworkFor(btc)) {
+        final hc? => (btc, hc),
+        null => null,
       };
 
+  Future<Result<(BitcoinNetwork, HashcoverNetwork), PostApocalypseFailure>>
+  _gate() async => switch (await _env.readActiveEnvironment()) {
+    Err() => const Err(PostApocalypsePreferencesFailure()),
+    Ok(:final value) => switch (_networksFor(value.bitcoinNetwork)) {
+      final pair? => Ok(pair),
+      null => const Err(PostApocalypseUnsupportedNetwork()),
+    },
+  };
+
   Future<bool> refresh() async {
-    final active =
-        await _gate() == null &&
-        switch (await _prefs.readFingerprint(BitcoinNetwork.regtest)) {
-          Ok(:final value) => value != null,
-          Err() => false,
-        };
+    final active = switch (await _gate()) {
+      Ok(value: (final btc, _)) => switch (await _prefs.readFingerprint(btc)) {
+        Ok(:final value) => value != null,
+        Err() => false,
+      },
+      Err() => false,
+    };
     return _activated.value = active;
   }
 
   Future<Result<HashcoverWallet, PostApocalypseFailure>> _open(
+    BitcoinNetwork btc,
+    HashcoverNetwork hc,
     Fingerprint fp,
-  ) => _wallets.open(BitcoinNetwork.regtest, HashcoverNetwork.regtest, fp);
+  ) => _wallets.open(btc, hc, fp);
 
   @override
   Future<Result<void, PostApocalypseFailure>> activate() async {
-    if (await _gate() case final err?) return Err(err);
-    const net = BitcoinNetwork.regtest;
-    final sel = await _inv.walletsForNetwork(net);
+    final gate = await _gate();
+    if (gate case Err(:final failure)) return Err(failure);
+    final (
+      btc,
+      hc,
+    ) = (gate as Ok<(BitcoinNetwork, HashcoverNetwork), PostApocalypseFailure>)
+        .value;
+    final sel = await _inv.walletsForNetwork(btc);
     if (sel case Err(:final failure)) {
       return Err(PostApocalypseSecretFailure(failure));
     }
@@ -80,22 +95,28 @@ final class PostApocalypseCapability implements PostApocalypse {
         ? null
         : (w.secretFingerprint ?? w.masterFingerprint);
     if (fp == null) return const Err(PostApocalypseNoDefaultWallet());
-    if (await _open(fp) case Err(:final failure)) return Err(failure);
-    final saved = await _prefs.saveFingerprint(net, fp);
+    if (await _open(btc, hc, fp) case Err(:final failure)) return Err(failure);
+    final saved = await _prefs.saveFingerprint(btc, fp);
     if (saved is Ok<void, PostApocalypseFailure>) _activated.value = true;
     return saved;
   }
 
   @override
   Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet() async {
-    if (await _gate() case final err?) return Err(err);
-    switch (await _prefs.readFingerprint(BitcoinNetwork.regtest)) {
+    final gate = await _gate();
+    if (gate case Err(:final failure)) return Err(failure);
+    final (
+      btc,
+      hc,
+    ) = (gate as Ok<(BitcoinNetwork, HashcoverNetwork), PostApocalypseFailure>)
+        .value;
+    switch (await _prefs.readFingerprint(btc)) {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: null):
         return const Err(PostApocalypseNoDefaultWallet());
       case Ok(value: final fp?):
-        return _open(fp);
+        return _open(btc, hc, fp);
     }
   }
 
@@ -147,18 +168,13 @@ final class PostApocalypseCapability implements PostApocalypse {
   void _recordHandedOut(String address) => _handedOut.add(address);
 
   @override
-  Future<Fingerprint?> activatedFingerprint() async {
-    if (await _gate() != null) return null;
-    final net = switch (await _env.readActiveEnvironment()) {
-      Ok(:final value) => value.bitcoinNetwork,
-      Err() => null,
-    };
-    if (net == null) return null;
-    return switch (await _prefs.readFingerprint(net)) {
+  Future<Fingerprint?> activatedFingerprint() async => switch (await _gate()) {
+    Ok(value: (final btc, _)) => switch (await _prefs.readFingerprint(btc)) {
       Ok(:final value) => value,
       Err() => null,
-    };
-  }
+    },
+    Err() => null,
+  };
 
   @internal
   void dispose() {

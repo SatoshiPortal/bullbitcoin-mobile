@@ -21,8 +21,7 @@ enum NetworkCapability {
 abstract final class NetworkCapabilities {
   static bool supports(Network network, NetworkCapability capability) =>
       switch (network) {
-        BitcoinNetwork.mainnet ||
-        BitcoinNetwork.testnet => switch (capability) {
+        BitcoinNetwork.mainnet => switch (capability) {
           NetworkCapability.ark || NetworkCapability.p2mr => false,
           NetworkCapability.softwareWallet ||
           NetworkCapability.exchange ||
@@ -31,6 +30,19 @@ abstract final class NetworkCapabilities {
           NetworkCapability.payjoin ||
           NetworkCapability.hardwareWallet ||
           NetworkCapability.silentPayments ||
+          NetworkCapability.publicExplorer ||
+          NetworkCapability.publicFeeEstimates => true,
+        },
+        BitcoinNetwork.testnet => switch (capability) {
+          NetworkCapability.ark => false,
+          NetworkCapability.softwareWallet ||
+          NetworkCapability.exchange ||
+          NetworkCapability.swaps ||
+          NetworkCapability.automaticSwaps ||
+          NetworkCapability.payjoin ||
+          NetworkCapability.hardwareWallet ||
+          NetworkCapability.silentPayments ||
+          NetworkCapability.p2mr ||
           NetworkCapability.publicExplorer ||
           NetworkCapability.publicFeeEstimates => true,
         },

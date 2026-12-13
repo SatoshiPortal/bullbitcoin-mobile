@@ -116,13 +116,17 @@ void main() {
     expect(item.title, 'Post Quantum');
     expect(item.icon, Icons.science);
     expect(item.isSuperuser, isTrue);
+    expect(has(true, true, NetworkEnv.testnet), isTrue);
     expect(
       [
         for (final e in NetworkEnv.values)
-          if (e != NetworkEnv.regtest) has(true, true, e),
+          if (e != NetworkEnv.regtest && e != NetworkEnv.testnet)
+            has(true, true, e),
         has(true, true, null),
         has(false, true, NetworkEnv.regtest),
         has(true, false, NetworkEnv.regtest),
+        has(false, true, NetworkEnv.testnet),
+        has(true, false, NetworkEnv.testnet),
       ].any((v) => v),
       isFalse,
     );
