@@ -2,8 +2,9 @@
 
 use std::fmt;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use bdk_electrum::{electrum_client, BdkElectrumClient};
 use bdk_wallet::bip39::{Language, Mnemonic};
@@ -16,7 +17,7 @@ use bdk_wallet::bitcoin::{
 };
 use bdk_wallet::chain::ChainPosition;
 use bdk_wallet::error::CreateTxError;
-use bdk_wallet::file_store::Store;
+use bdk_wallet::file_store::{Store, StoreError, StoreErrorWithDump};
 use bdk_wallet::p2mr::{self, MrKey, MrLeaf, PSBT_P2MR_LEAF_SCRIPT_SUBTYPE, PSBT_P2MR_PREFIX};
 use bdk_wallet::shrincs::{
     self, FileStateStore, KeyState, ShrincsSigner, SignatureKind, StateStore, Structure,
@@ -194,6 +195,38 @@ fn err_internal(e: impl fmt::Display) -> HashcoverError {
     HashcoverError::Internal(e.to_string())
 }
 
+fn unreadable_backup_path(db_path: &Path) -> PathBuf {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let base = db_path.with_file_name(format!("wallet.dat.unreadable-{secs}"));
+    if !base.exists() {
+        return base;
+    }
+    (1u32..)
+        .map(|n| db_path.with_file_name(format!("wallet.dat.unreadable-{secs}-{n}")))
+        .find(|p| !p.exists())
+        .unwrap_or(base)
+}
+
+fn open_wallet_store(db_path: &Path) -> Result<Store<ChangeSet>, HashcoverError> {
+    match Store::<ChangeSet>::load_or_create(DB_MAGIC, db_path) {
+        Ok((db, _)) => Ok(db),
+        Err(StoreErrorWithDump {
+            changeset,
+            error: StoreError::Bincode(_),
+        }) => {
+            fs::rename(db_path, unreadable_backup_path(db_path)).map_err(err_storage)?;
+            let mut db = Store::<ChangeSet>::create(DB_MAGIC, db_path).map_err(err_storage)?;
+            if let Some(aggregated) = changeset {
+                db.append(aggregated.as_ref()).map_err(err_storage)?;
+            }
+            Ok(db)
+        }
+        Err(e) => Err(err_storage(e)),
+    }
+}
+
 fn shrincs_structure() -> Result<Structure, HashcoverError> {
     Structure::balanced(SHRINCS_TREE_DEPTH).map_err(err_internal)
 }
@@ -358,8 +391,7 @@ impl HashcoverWallet {
         let btc_net = network.btc_network();
         let wallet_dir = Path::new(&data_dir).join(net_dir);
         fs::create_dir_all(&wallet_dir).map_err(err_storage)?;
-        let (mut db, _) =
-            Store::load_or_create(DB_MAGIC, wallet_dir.join("wallet.dat")).map_err(err_storage)?;
+        let mut db = open_wallet_store(&wallet_dir.join("wallet.dat"))?;
         let loaded = Wallet::load()
             .descriptor(KeychainKind::External, Some(receive_desc.clone()))
             .descriptor(KeychainKind::Internal, Some(change_desc.clone()))
@@ -1176,5 +1208,83 @@ mod tests {
         assert!(k1.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')));
         assert_eq!(k1, k2);
         assert_eq!(w1.stateful_capacity(), 256);
+    }
+
+    fn open_regtest_at(d: &Path, s: &Path) -> Result<HashcoverWallet, HashcoverError> {
+        HashcoverWallet::open(
+            TEST_PHRASE.to_owned(),
+            None,
+            HashcoverNetwork::Regtest,
+            d.to_string_lossy().into_owned(),
+            s.to_string_lossy().into_owned(),
+        )
+    }
+
+    fn snapshot_dir(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+        let mut out = Vec::new();
+        for entry in fs::read_dir(dir).unwrap() {
+            let p = entry.unwrap().path();
+            if p.is_dir() {
+                out.extend(snapshot_dir(&p));
+            } else {
+                out.push((p.clone(), fs::read(&p).unwrap()));
+            }
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0));
+        out
+    }
+
+    fn unreadable_backups(dir: &Path) -> Vec<PathBuf> {
+        fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| {
+                p.file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with("wallet.dat.unreadable-"))
+            })
+            .collect()
+    }
+
+    fn assert_corrupt_wallet_recovers(saved_count: usize, corrupt: impl FnOnce(&mut Vec<u8>)) {
+        let (d, s, w) = open_temp(HashcoverNetwork::Regtest);
+        let revealed: Vec<String> = (0..3).map(|_| w.next_address().unwrap()).collect();
+        w.resume_counter(5).unwrap();
+        drop(w);
+        let state_before = snapshot_dir(s.path());
+        let dir = d.path().join("regtest");
+        let wallet_path = dir.join("wallet.dat");
+        let mut bytes = fs::read(&wallet_path).unwrap();
+        corrupt(&mut bytes);
+        fs::write(&wallet_path, &bytes).unwrap();
+        let w = open_regtest_at(d.path(), s.path()).unwrap();
+        assert!(!revealed[..saved_count].contains(&w.next_address().unwrap()));
+        assert!(!revealed.contains(&w.next_address().unwrap()));
+        assert_eq!(snapshot_dir(s.path()), state_before);
+        let backups = unreadable_backups(&dir);
+        assert_eq!(backups.len(), 1);
+        assert_eq!(fs::read(&backups[0]).unwrap(), bytes);
+    }
+
+    #[test]
+    fn cut_off_wallet_tail_recovers_and_preserves_unreadable_file_and_state() {
+        assert_corrupt_wallet_recovers(2, |bytes| bytes.truncate(bytes.len() - 2));
+    }
+
+    #[test]
+    fn garbage_appended_to_wallet_recovers_and_preserves_unreadable_file_and_state() {
+        assert_corrupt_wallet_recovers(3, |bytes| bytes.extend_from_slice(&[0xff; 64]));
+    }
+
+    #[test]
+    fn wrong_magic_bytes_still_fail_with_storage_and_leave_file_unchanged() {
+        let (d, s, w) = open_temp(HashcoverNetwork::Regtest);
+        drop(w);
+        let dir = d.path().join("regtest");
+        let bad = b"wrong-magic-bytes-for-wallet-dat";
+        fs::write(dir.join("wallet.dat"), bad).unwrap();
+        let err = open_regtest_at(d.path(), s.path()).err();
+        assert!(matches!(err, Some(HashcoverError::Storage(_))));
+        assert_eq!(fs::read(dir.join("wallet.dat")).unwrap(), bad);
+        assert!(unreadable_backups(&dir).is_empty());
     }
 }
