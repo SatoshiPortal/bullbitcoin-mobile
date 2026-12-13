@@ -4,7 +4,13 @@ import 'package:bull_tor/tor.dart' show TorTransport;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:electrum/electrum.dart' show ElectrumUrlParser;
 import 'package:material_ui/material_ui.dart'
-    show Icons, InkWell, LinearProgressIndicator;
+    show
+        AlignmentDirectional,
+        Icons,
+        InkWell,
+        LinearProgressIndicator,
+        Size,
+        TextButton;
 import 'package:mempool/mempool.dart' show MempoolServer;
 
 import '../network_l10n.dart';
@@ -198,9 +204,11 @@ final class _OnionStatusSheet extends StatelessWidget {
             ],
             if (torFailed) ...[
               const Gap(BullSpacing.sm),
-              BullSettingsEntryTile(
-                label: loc.torSettingsTitle,
-                onPressed: () => unawaited(showTorSettings(context)),
+              BullListRow(
+                title: loc.torSettingsTitle,
+                density: BullListRowDensity.compact,
+                padding: EdgeInsets.zero,
+                onTap: () => unawaited(showTorSettings(context)),
               ),
             ],
           ],
@@ -262,12 +270,10 @@ final class _ServerRow extends StatelessWidget {
               ),
               if (actions)
                 Wrap(
-                  spacing: BullSpacing.xs,
+                  spacing: BullSpacing.md,
                   children: [
-                    BullButton.ghost(
+                    _SheetTextAction(
                       label: loc.onionEditServer,
-                      uppercase: true,
-                      size: BullButtonSize.small,
                       onPressed: () => BullBottomSheet.show<void>(
                         context: context,
                         child: _EditOnionSheet(
@@ -276,11 +282,8 @@ final class _ServerRow extends StatelessWidget {
                         ),
                       ),
                     ),
-                    BullButton.ghost(
+                    _SheetTextAction(
                       label: loc.onionUseDefault,
-                      uppercase: true,
-                      size: BullButtonSize.small,
-                      wrapLabel: true,
                       onPressed: () async {
                         final applied = await setup.useDefault(server.service);
                         if (!context.mounted) return;
@@ -298,6 +301,29 @@ final class _ServerRow extends StatelessWidget {
       ),
     );
   }
+}
+
+final class _SheetTextAction extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const _SheetTextAction({required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(
+      foregroundColor: context.bull.text,
+      minimumSize: const Size.square(BullSizes.touchTarget),
+      padding: EdgeInsets.zero,
+      alignment: AlignmentDirectional.centerStart,
+      textStyle: context.bullType.caption.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: BullSizes.buttonTracking,
+      ),
+    ),
+    onPressed: onPressed,
+    child: Text(label.toUpperCase(), semanticsLabel: label),
+  );
 }
 
 final class _EditOnionSheet extends StatefulWidget {
