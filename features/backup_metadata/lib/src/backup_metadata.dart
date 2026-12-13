@@ -7,15 +7,29 @@ final class DriveBackupOffer {
   final BackupMetadata _owner;
 
   const DriveBackupOffer._(this.state, this._plan, this._owner);
+
+  bool get isDifferentDriveAccount =>
+      state == DriveBackupState.elsewhere &&
+      _plan.revision.destination == BackupDestination.googleDrive;
 }
 
 /// Account-bound data backup for an independently confirmed Drive vault.
 final class BackupMetadata {
   final BackUpToDriveUsecase _drive;
   final RestoreFromDriveUsecase _restore;
+  final GetBackupSummaryUsecase _summary;
   final Future<void> Function() _refreshSummary;
 
-  const BackupMetadata._(this._drive, this._restore, this._refreshSummary);
+  const BackupMetadata._(
+    this._drive,
+    this._restore,
+    this._summary,
+    this._refreshSummary,
+  );
+
+  /// Reads the current view's journal without connecting to a provider.
+  Future<Result<BackupSummary, BackupMetadataFailure>> localSummary() =>
+      _summary.execute();
 
   Future<Result<DriveBackupOffer, BackupMetadataFailure>> inspectDriveBackup(
     StorageAccount account,

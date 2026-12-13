@@ -1013,19 +1013,21 @@ final class BackupMetadataRepositoryImpl
   }
 
   @override
-  Future<Result<BackupSummary, BackupMetadataFailure>> summary() =>
-      _serializeInspection(
-        () => _locked((state, live) async {
-          final selection = state.selection;
-          return BackupSummary(
-            enabled:
-                selection.destination != null && selection.groups.isNotEmpty,
-            destination: selection.destination,
-            accountName: selection.accountName,
-            lastDurableBackup: state.lastVerified(selection.lineage),
-          );
-        }),
-      );
+  Future<Result<BackupSummary, BackupMetadataFailure>> summary() async {
+    if (!File(_store.path).existsSync()) return const Ok(BackupSummary.off);
+    return _serializeInspection(
+      () => _locked((state, live) async {
+        final selection = state.selection;
+        _admit(live);
+        return BackupSummary(
+          enabled: selection.destination != null && selection.groups.isNotEmpty,
+          destination: selection.destination,
+          accountName: selection.accountName,
+          lastDurableBackup: state.lastVerified(selection.lineage),
+        );
+      }),
+    );
+  }
 
   @override
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
