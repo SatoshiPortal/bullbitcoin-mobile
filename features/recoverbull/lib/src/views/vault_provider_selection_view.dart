@@ -68,6 +68,8 @@ class _VaultProviderSelectionViewState
   /// elsewhere is not shown as vault creation.
   bool _creating = false;
   bool _connectingDrive = false;
+  Object? _driveAttempt;
+  VaultFlowCubit? _driveCubit;
 
   /// Set while the creation animation covers the page, until it has led on.
   bool _animating = false;
@@ -109,6 +111,7 @@ class _VaultProviderSelectionViewState
 
   @override
   void dispose() {
+    _forgetDriveAttempt();
     _attempt++;
     _selection = transitionVaultSelection(
       _selection,
@@ -119,14 +122,26 @@ class _VaultProviderSelectionViewState
     super.dispose();
   }
 
+  void _forgetDriveAttempt() {
+    if (_driveAttempt case final attempt?) {
+      _driveCubit?.abandonDriveSaveAttempt(attempt);
+    }
+    _driveAttempt = null;
+    _driveCubit = null;
+  }
+
   Future<void> _select(VaultProvider provider) async {
     final cubit = context.read<VaultFlowCubit>();
     final flow = RecoverBullFlowScope.of(context).flow;
     if (flow == RecoverBullFlow.secureVault) {
-      if (cubit.state.busy) return;
+      if (cubit.state.busy || _provider == provider) return;
+      _forgetDriveAttempt();
       setState(() => _provider = provider);
       if (provider == VaultProvider.googleDrive) {
-        await cubit.readDriveDataDefault();
+        final attempt = Object();
+        _driveAttempt = attempt;
+        _driveCubit = cubit;
+        await cubit.readDriveDataDefault(attempt);
       }
       return;
     }
@@ -213,10 +228,12 @@ class _VaultProviderSelectionViewState
     final cubit = context.read<VaultFlowCubit>();
     if (_connectingDrive || cubit.state.busy) return;
     if (provider == VaultProvider.googleDrive && cubit.offersDriveData) {
+      final attempt = _driveAttempt;
+      if (attempt == null) return;
       _connectingDrive = true;
       final bool ready;
       try {
-        ready = await cubit.prepareDriveSave();
+        ready = await cubit.prepareDriveSave(attempt);
       } finally {
         _connectingDrive = false;
       }
@@ -364,7 +381,14 @@ class _VaultProviderSelectionViewState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope<void>(
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop) _forgetDriveAttempt();
+    },
+    child: _buildProviderPage(context),
+  );
+
+  Widget _buildProviderPage(BuildContext context) {
     final flow = RecoverBullFlowScope.of(context).flow;
     if (_animating) {
       final text = vaultAnimationText(context, BullVaultFlow.create);

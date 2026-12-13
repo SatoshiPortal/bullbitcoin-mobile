@@ -98,7 +98,10 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   final BackUpDriveVaultDataUsecase? _driveDataBackup;
   final RestoreDriveVaultDataUsecase? _driveDataRestore;
   bool _driveRestoreStarted = false;
-  bool _readDriveDataDefault = false;
+  Object? _driveSaveAttempt;
+
+  /// Consent attached to an already sealed vault's provider-only retry.
+  ({bool requested, DriveVaultDataChoice? choice})? _pendingDriveData;
   final RecoverBullFailure unavailable;
   StreamSubscription<TorConnectionState>? _torSubscription;
   final bool Function() _snowflakeAvailable;
@@ -146,7 +149,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     RecoverBullFailure? Function()? failure,
     DateTime? Function()? keyServerDeadline,
     DriveVaultDataOffer? Function()? driveOffer,
-    DriveBackupState? localDriveDataDefault,
+    DriveBackupState? Function()? localDriveDataDefault,
     bool? backUpDriveData,
     DriveVaultDataBackup? driveBackup,
     bool? restoreDriveData,
@@ -167,7 +170,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     completion: state.completion,
     failure: failure == null ? state.failure : failure(),
     driveOffer: driveOffer == null ? state.driveOffer : driveOffer(),
-    localDriveDataDefault: localDriveDataDefault ?? state.localDriveDataDefault,
+    localDriveDataDefault: localDriveDataDefault == null
+        ? state.localDriveDataDefault
+        : localDriveDataDefault(),
     backUpDriveData: backUpDriveData ?? state.backUpDriveData,
     driveBackup: driveBackup ?? state.driveBackup,
     readDriveAccount: state.readDriveAccount,
@@ -214,12 +219,17 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   }
 
   Future<T?> _run<T>(
-    Future<Result<T, RecoverBullFailure>> Function() action,
-  ) async {
+    Future<Result<T, RecoverBullFailure>> Function() action, {
+    bool Function()? admitted,
+  }) async {
     if (state.busy || _closing || isClosed) return null;
     _publish(busy: true, files: state.files);
     final result = await action();
     if (_closing || isClosed) return null;
+    if (admitted?.call() == false) {
+      _publish(files: state.files);
+      return null;
+    }
     switch (result) {
       case Err(:final failure):
         _publish(failure: failure, files: state.files);
@@ -358,21 +368,23 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
 
   bool get offersDriveData => _driveDataBackup != null;
 
-  Future<void> readDriveDataDefault() async {
+  Future<void> readDriveDataDefault(Object attempt) async {
     final data = _driveDataBackup;
-    if (data == null ||
-        _readDriveDataDefault ||
-        state.busy ||
-        _closing ||
-        isClosed) {
+    if (data == null || state.busy || _closing || isClosed) {
       return;
     }
-    _readDriveDataDefault = true;
-    final local = await _run(() async => Ok(await data.localDefault()));
-    if (_closing || isClosed) return;
+    if (identical(_driveSaveAttempt, attempt)) return;
+    _driveSaveAttempt = attempt;
+    _clearDriveOffer();
+    bool admitted() => identical(_driveSaveAttempt, attempt);
+    final local = await _run(
+      () async => Ok(await data.localDefault()),
+      admitted: admitted,
+    );
+    if (_closing || isClosed || !admitted()) return;
     emit(
       _copy(
-        localDriveDataDefault: local,
+        localDriveDataDefault: () => local,
         backUpDriveData:
             local == DriveBackupState.off ||
             local == DriveBackupState.sameAccount,
@@ -380,15 +392,33 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     );
   }
 
+  /// Leaving the route or choosing another destination invalidates its offer
+  /// and any account inspection still in flight.
+  void abandonDriveSaveAttempt(Object attempt) {
+    if (!identical(_driveSaveAttempt, attempt)) return;
+    _driveSaveAttempt = null;
+    if (!_closing && !isClosed) _clearDriveOffer();
+  }
+
+  void _clearDriveOffer() => emit(
+    _copy(
+      driveOffer: () => null,
+      localDriveDataDefault: () => null,
+      backUpDriveData: false,
+    ),
+  );
+
   /// Returns false on connection failure or when new account information
   /// needs a second Continue. That second tap reuses the admitted account.
-  Future<bool> prepareDriveSave() async {
+  Future<bool> prepareDriveSave(Object attempt) async {
     final data = _driveDataBackup;
-    if (data == null || state.busy || _closing || isClosed) return false;
+    bool admitted() => identical(_driveSaveAttempt, attempt);
+    if (data == null || state.busy || _closing || isClosed || !admitted()) {
+      return false;
+    }
     if (state.driveOffer != null) return true;
-    await readDriveDataDefault();
-    final offer = await _run(data.prepare);
-    if (offer == null || _closing || isClosed) return false;
+    final offer = await _run(data.prepare, admitted: admitted);
+    if (offer == null || _closing || isClosed || !admitted()) return false;
     final choice = offer.choice;
     final review =
         choice?.state == DriveBackupState.elsewhere &&
@@ -419,10 +449,15 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     String password, {
     bool passphraseWarningAccepted = false,
   }) async {
+    if (state.busy || _closing || isClosed) return;
     final offer = provider == VaultProvider.googleDrive
         ? state.driveOffer
         : null;
     final requested = offer != null && state.backUpDriveData;
+    // Consume the account choice. If creating fails before the vault is
+    // sealed, the next Continue must connect again, even on this route.
+    if (offer != null) emit(_copy(driveOffer: () => null));
+    final hadPendingSave = state.hasPendingProviderSave;
     final value = await _run(
       () =>
           _session?.create(
@@ -433,19 +468,25 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
           ) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
-    if (value != null) _created(value, requested, offer?.choice);
+    if (value != null) {
+      _created(value, requested, offer?.choice);
+    } else if (!hadPendingSave && state.hasPendingProviderSave) {
+      _pendingDriveData = (requested: requested, choice: offer?.choice);
+    }
   }
 
   /// Without [provider], the vault goes where the user first chose.
   Future<void> retryProviderSave([VaultProvider? provider]) async {
-    final offer = state.driveOffer;
-    final requested = offer != null && state.backUpDriveData;
+    final intent = _pendingDriveData;
     final value = await _run(
       () =>
           _session?.retryProviderSave(provider) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
-    if (value != null) _created(value, requested, offer?.choice);
+    if (value != null) {
+      _pendingDriveData = null;
+      _created(value, intent?.requested ?? false, intent?.choice);
+    }
   }
 
   void _created(
@@ -569,6 +610,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   void abandonPendingProviderSave() {
     if (state.busy || _closing || isClosed) return;
     if (_session?.abandonPendingProviderSave() ?? false) {
+      _pendingDriveData = null;
       emit(_copy(hasPendingProviderSave: false));
     }
   }
