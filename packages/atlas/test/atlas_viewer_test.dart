@@ -57,7 +57,7 @@ void main() {
     expect(find.text('App atlas'), findsOneWidget);
     expect(
       find.text(
-        '136 routing-table entries · 15 flows · '
+        '141 routing-table entries · 15 flows · '
         'generated from packages/atlas/manifest.yaml',
       ),
       findsOneWidget,
@@ -298,7 +298,7 @@ void main() {
       tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
       'accounts',
     );
-    expect(find.text('Accounts · 4 entries'), findsOneWidget);
+    expect(find.text('Accounts · 9 entries'), findsOneWidget);
     expect(find.text('/wallet/:walletId'), findsWidgets);
     expect(tester.takeException(), isNull);
   });

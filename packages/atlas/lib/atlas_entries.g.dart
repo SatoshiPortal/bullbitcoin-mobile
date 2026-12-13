@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '98aa7559284e457ea697c6ec0840e053ba00542824f42ff0c3cfb01e9eeb4360';
+    'd1f983b8429e87c32e350f9b0b538eb8f3c2a9ca57fd03d67bef30d83552b474';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -368,6 +368,61 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     source: 'features/coins/lib/src/coins_router.dart:22',
     status: 'covered',
     note: 'The app redirects to wallet home without a wallet in extra; the atlas supplies fixture coins.',
+  ),
+  AtlasEntry(
+    id: 'accounts-post-apocalypse-wallet',
+    flow: 'accounts',
+    title: 'Post-Apocalypse wallet',
+    kind: 'route',
+    name: 'post_apocalypse_wallet',
+    path: '/post-apocalypse',
+    source: 'features/post_apocalypse/lib/src/post_apocalypse_feature.dart:85',
+    status: 'placeholder',
+    note: 'Post-Apocalypse wallet (prototype). Shown only on networks with post-quantum payments (regtest, and testnet as SHRINCSnet); no page frame yet.',
+  ),
+  AtlasEntry(
+    id: 'accounts-post-apocalypse-activate',
+    flow: 'accounts',
+    title: 'Post-Apocalypse activation',
+    kind: 'route',
+    name: 'post_apocalypse_activate',
+    path: '/post-apocalypse-activate',
+    source: 'features/post_apocalypse/lib/src/post_apocalypse_feature.dart:67',
+    status: 'placeholder',
+    note: 'Post-Apocalypse activation (prototype). Shown only on networks with post-quantum payments (regtest, and testnet as SHRINCSnet); no page frame yet.',
+  ),
+  AtlasEntry(
+    id: 'accounts-post-apocalypse-send',
+    flow: 'accounts',
+    title: 'Post-Apocalypse send',
+    kind: 'route',
+    name: 'post_apocalypse_send',
+    path: '/post-apocalypse-send',
+    source: 'features/post_apocalypse/lib/src/post_apocalypse_feature.dart:128',
+    status: 'placeholder',
+    note: 'Post-Apocalypse send (prototype). Shown only on networks with post-quantum payments (regtest, and testnet as SHRINCSnet); no page frame yet.',
+  ),
+  AtlasEntry(
+    id: 'accounts-post-apocalypse-receive',
+    flow: 'accounts',
+    title: 'Post-Apocalypse receive',
+    kind: 'route',
+    name: 'post_apocalypse_receive',
+    path: '/post-apocalypse/receive',
+    source: 'features/post_apocalypse/lib/src/post_apocalypse_feature.dart:97',
+    status: 'placeholder',
+    note: 'Post-Apocalypse receive (prototype). Shown only on networks with post-quantum payments (regtest, and testnet as SHRINCSnet); no page frame yet.',
+  ),
+  AtlasEntry(
+    id: 'accounts-post-apocalypse-settings',
+    flow: 'accounts',
+    title: 'Post-Apocalypse settings',
+    kind: 'route',
+    name: 'post_apocalypse_settings',
+    path: '/post-apocalypse/settings',
+    source: 'features/post_apocalypse/lib/src/post_apocalypse_feature.dart:104',
+    status: 'placeholder',
+    note: 'Post-Apocalypse settings (prototype). Shown only on networks with post-quantum payments (regtest, and testnet as SHRINCSnet); no page frame yet.',
   ),
   AtlasEntry(
     id: 'accounts-settings-wallet',

@@ -378,7 +378,11 @@ class AppRouter {
       case QuickAction.priceHistory:
         BitcoinPriceFeature.openHistory(context);
       case QuickAction.pay:
-        context.pushNamed(PayRoute.pay.name);
+        unlessSendingOff(
+          context,
+          () => context.pushNamed<void>(PayRoute.pay.name),
+          allowMigrate: false,
+        );
       case QuickAction.exchange:
         if (locator<Exchange>().currentAccess is ExchangeAccessDisabled) {
           unawaited(_activateExchange(context));
