@@ -52,6 +52,7 @@ final class VaultFlowState {
   final VaultCompletion? completion;
   final RecoverBullFailure? failure;
   final DriveVaultDataOffer? driveOffer;
+  final DriveBackupState? localDriveDataDefault;
   final bool backUpDriveData;
   final DriveVaultDataBackup? driveBackup;
   final StorageAccount? readDriveAccount;
@@ -71,6 +72,7 @@ final class VaultFlowState {
     this.completion,
     this.failure,
     this.driveOffer,
+    this.localDriveDataDefault,
     this.backUpDriveData = false,
     this.driveBackup,
     this.readDriveAccount,
@@ -96,6 +98,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   final BackUpDriveVaultDataUsecase? _driveDataBackup;
   final RestoreDriveVaultDataUsecase? _driveDataRestore;
   bool _driveRestoreStarted = false;
+  bool _readDriveDataDefault = false;
   final RecoverBullFailure unavailable;
   StreamSubscription<TorConnectionState>? _torSubscription;
   final bool Function() _snowflakeAvailable;
@@ -143,6 +146,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     RecoverBullFailure? Function()? failure,
     DateTime? Function()? keyServerDeadline,
     DriveVaultDataOffer? Function()? driveOffer,
+    DriveBackupState? localDriveDataDefault,
     bool? backUpDriveData,
     DriveVaultDataBackup? driveBackup,
     bool? restoreDriveData,
@@ -163,6 +167,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     completion: state.completion,
     failure: failure == null ? state.failure : failure(),
     driveOffer: driveOffer == null ? state.driveOffer : driveOffer(),
+    localDriveDataDefault: localDriveDataDefault ?? state.localDriveDataDefault,
     backUpDriveData: backUpDriveData ?? state.backUpDriveData,
     driveBackup: driveBackup ?? state.driveBackup,
     readDriveAccount: state.readDriveAccount,
@@ -194,6 +199,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         completion: completion,
         failure: failure,
         driveOffer: state.driveOffer,
+        localDriveDataDefault: state.localDriveDataDefault,
         backUpDriveData: state.backUpDriveData,
         driveBackup: state.driveBackup,
         readDriveAccount: selectDriveAccount == null
@@ -352,28 +358,57 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
 
   bool get offersDriveData => _driveDataBackup != null;
 
+  Future<void> readDriveDataDefault() async {
+    final data = _driveDataBackup;
+    if (data == null ||
+        _readDriveDataDefault ||
+        state.busy ||
+        _closing ||
+        isClosed) {
+      return;
+    }
+    _readDriveDataDefault = true;
+    final local = await _run(() async => Ok(await data.localDefault()));
+    if (_closing || isClosed) return;
+    emit(
+      _copy(
+        localDriveDataDefault: local,
+        backUpDriveData:
+            local == DriveBackupState.off ||
+            local == DriveBackupState.sameAccount,
+      ),
+    );
+  }
+
+  /// Returns false on connection failure or when new account information
+  /// needs a second Continue. That second tap reuses the admitted account.
   Future<bool> prepareDriveSave() async {
     final data = _driveDataBackup;
     if (data == null || state.busy || _closing || isClosed) return false;
+    if (state.driveOffer != null) return true;
+    await readDriveDataDefault();
     final offer = await _run(data.prepare);
     if (offer == null || _closing || isClosed) return false;
+    final choice = offer.choice;
+    final review =
+        choice?.state == DriveBackupState.elsewhere &&
+        (choice?.differentDriveAccount == true ||
+            state.localDriveDataDefault != DriveBackupState.elsewhere);
     emit(
       _copy(
         driveOffer: () => offer,
-        backUpDriveData: switch (offer.choice?.state) {
-          DriveBackupState.off || DriveBackupState.sameAccount => true,
-          _ => false,
-        },
+        backUpDriveData: !review && choice != null && state.backUpDriveData,
       ),
     );
-    return true;
+    return !review;
   }
 
   void setBackUpDriveData(bool enabled) {
     if (_closing ||
         isClosed ||
         state.busy ||
-        state.driveOffer?.choice == null) {
+        !offersDriveData ||
+        (state.driveOffer != null && state.driveOffer?.choice == null)) {
       return;
     }
     emit(_copy(backUpDriveData: enabled));

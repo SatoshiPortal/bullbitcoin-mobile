@@ -35,8 +35,6 @@ import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
-import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart'
-    show VaultProviderSelector;
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -150,17 +148,22 @@ void main() {
             drive.connect,
             (_) async => (
               state: DriveBackupState.off,
+              differentDriveAccount: false,
               save: (_) async {
                 calls++;
                 return DriveVaultDataBackup.verified;
               },
             ),
+            readLocalDefault: () async => DriveBackupState.off,
           ),
         );
         addTearDown(cubit.close);
-        expect(await cubit.prepareDriveSave(), isTrue);
+        await cubit.readDriveDataDefault();
         expect(cubit.state.backUpDriveData, isTrue);
+        expect(drive.connections, 0);
         if (!failVault) cubit.setBackUpDriveData(false);
+        expect(await cubit.prepareDriveSave(), isTrue);
+        expect(cubit.state.backUpDriveData, failVault);
         await cubit.create(VaultProvider.googleDrive, 'example');
         expect(cubit.state.completion, failVault ? isNull : isNotNull);
         expect(cubit.state.driveBackup, isNull);
@@ -177,6 +180,84 @@ void main() {
     DriveVaultDataBackup.changeNotApplied: 'Data backup change not applied',
     DriveVaultDataBackup.unknown: 'Data backup status unknown',
   };
+
+  testWidgets('choosing Drive selects the card before any connection', (
+    tester,
+  ) async {
+    final drive = _Drive();
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(
+        drive.connect,
+        (_) async => null,
+        readLocalDefault: () async => DriveBackupState.off,
+      ),
+    );
+    final presentation = VaultFlowPresentation(
+      cubit,
+      const Ok(BitcoinNetwork.testnet),
+      null,
+    );
+    addTearDown(presentation.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: RecoverBullFeature.localizationsDelegates,
+        supportedLocales: RecoverBullLocalizations.supportedLocales,
+        home: RecoverBullFlowHost(
+          flow: RecoverBullFlow.secureVault,
+          presentation: presentation,
+          page: VaultProviderSelectionView(
+            password: SealingPassword('example'),
+          ),
+          copiedMessage: 'Copied',
+          onTestVault: () {},
+          onFinished: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final next = find.widgetWithText(BullButton, 'Continue');
+    expect(tester.widget<BullButton>(next).disabled, isTrue);
+    bool? selected(String title) => tester
+        .widget<BullBackupOptionCard>(
+          find.widgetWithText(BullBackupOptionCard, title),
+        )
+        .selected;
+    expect(selected('Google Drive'), isFalse);
+    expect(selected('Custom location'), isFalse);
+    await tester.tap(find.text('Google Drive'));
+    await tester.pumpAndSettle();
+    expect(drive.connections, 0, reason: 'Only Continue opens the chooser');
+    expect(selected('Google Drive'), isTrue);
+    expect(selected('Custom location'), isFalse);
+    expect(
+      tester
+          .getSemantics(
+            find.widgetWithText(BullBackupOptionCard, 'Google Drive'),
+          )
+          .flagsCollection
+          .isSelected
+          .toBoolOrNull(),
+      isTrue,
+    );
+    expect(tester.widget<BullButton>(next).disabled, isFalse);
+    expect(
+      find.ancestor(of: next, matching: find.byType(SingleChildScrollView)),
+      findsNothing,
+    );
+    double y(String text) => tester.getTopLeft(find.text(text).first).dy;
+    expect(y('Custom location'), lessThan(y('How to decide?')));
+    expect(y('How to decide?'), lessThan(y('Also back up my data')));
+    expect(y('Also back up my data'), lessThan(y('Continue')));
+    await tester.tap(find.text('Custom location'));
+    await tester.pumpAndSettle();
+    expect(selected('Google Drive'), isFalse);
+    expect(selected('Custom location'), isTrue);
+    expect(find.byType(BullSwitch), findsNothing);
+    expect(files.calls, 0);
+  });
+
   for (final entry in outcomes.entries) {
     testWidgets('shows ${entry.key.name} without holding the vault success', (
       tester,
@@ -190,20 +271,28 @@ void main() {
       final accounts = <StorageAccount>[];
       var dataOpened = 0;
       final elsewhere = entry.key == DriveVaultDataBackup.unknown;
+      final folder = entry.key == DriveVaultDataBackup.notConfigured;
+      final beforeConnection = folder
+          ? DriveBackupState.elsewhere
+          : entry.key == DriveVaultDataBackup.verified
+          ? DriveBackupState.off
+          : DriveBackupState.sameAccount;
       final cubit = setupDrive(
         drive,
         BackUpDriveVaultDataUsecase(
           drive.connect,
           (_) async => (
-            state: elsewhere
+            state: elsewhere || folder
                 ? DriveBackupState.elsewhere
-                : DriveBackupState.sameAccount,
+                : beforeConnection,
+            differentDriveAccount: elsewhere,
             save: (account) {
               accounts.add(account);
               answer = Completer<DriveVaultDataBackup>();
               return answer.future;
             },
           ),
+          readLocalDefault: () async => beforeConnection,
         ),
       );
       final presentation = VaultFlowPresentation(
@@ -238,15 +327,34 @@ void main() {
       await tester.tap(find.text('Google Drive'));
       await tester.pumpAndSettle();
       expect(toggle, findsOneWidget);
+      expect(drive.connections, 0);
       expect(
         tester.getSemantics(toggle).flagsCollection.isToggled.toBoolOrNull(),
-        !elsewhere,
+        !folder,
       );
       expect(
         find.text('Data backup already saves elsewhere'),
-        elsewhere ? findsOneWidget : findsNothing,
+        folder ? findsOneWidget : findsNothing,
       );
       if (elsewhere) {
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+        expect(drive.connections, 1);
+        expect(drive.stores, 0);
+        expect(server.stores, 0);
+        expect(cubit.state.completion, isNull);
+        expect(accounts, isEmpty);
+        expect(
+          find.text('Data backup already saves elsewhere'),
+          findsOneWidget,
+        );
+        expect(
+          tester.getSemantics(toggle).flagsCollection.isToggled.toBoolOrNull(),
+          isFalse,
+        );
+      }
+      if (elsewhere || folder) {
+        await tester.ensureVisible(toggle);
         await tester.tap(toggle);
         await tester.pump();
       }
@@ -259,10 +367,13 @@ void main() {
         await completed;
       });
       expect(cubit.state.completion, isNotNull);
+      expect(drive.connections, 1);
+      expect(drive.stores, 1);
       expect(accounts, [
         drive.written,
       ], reason: 'the write receipt, not the offer account');
       await _pumpUntilFound(tester, find.text('Test Recovery'));
+      expect(find.byType(VaultProviderSelectionView), findsNothing);
       expect(find.text('Saving data backup…'), findsOneWidget);
       final pendingNotice = liveNoticeId('Saving data backup…');
       await tester.runAsync(() async {
@@ -322,7 +433,11 @@ void main() {
     final drive = _Drive();
     final cubit = setupDrive(
       drive,
-      BackUpDriveVaultDataUsecase(drive.connect, (_) async => null),
+      BackUpDriveVaultDataUsecase(
+        drive.connect,
+        (_) async => null,
+        readLocalDefault: () async => DriveBackupState.off,
+      ),
     );
     final presentation = VaultFlowPresentation(
       cubit,
@@ -360,15 +475,17 @@ void main() {
     unawaited(navigation.push(route));
     await tester.pumpAndSettle();
     expect(find.byType(_ProviderSelectionProbe), findsOneWidget);
-    final select = tester
-        .widget<VaultProviderSelector>(find.byType(VaultProviderSelector))
-        .onProviderSelected;
-    if (select is! Future<void> Function(VaultProvider)) {
+    await tester.tap(find.text('Custom location'));
+    await tester.pumpAndSettle();
+    final save = tester
+        .widget<BullButton>(find.widgetWithText(BullButton, 'Continue'))
+        .onPressed;
+    if (save is! Future<void> Function()) {
       fail('Expected an asynchronous save callback');
     }
     late Future<void> saveFinished;
     await tester.runAsync(() async {
-      saveFinished = select(VaultProvider.customLocation);
+      saveFinished = save();
       await files.started.future;
     });
     navigation.removeRoute(route);
@@ -538,8 +655,11 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.text('Custom location'), findsOneWidget);
+      await tester.tap(find.text('Custom location'));
+      await tester.pumpAndSettle();
+      expect(files.calls, 0);
       await tester.runAsync(() async {
-        await tester.tap(find.text('Custom location'));
+        await tester.tap(find.text('Continue'));
         await files.started.future;
         files.pending.complete(result);
         // Wait for the real flow result, not a fabricated cubit state.
@@ -822,16 +942,21 @@ final class _Drive extends Fake implements GoogleDriveRepository {
   static const connected = StorageAccount(id: 'presented');
   StorageAccount written = connected;
   bool failStore = false;
+  int connections = 0;
+  int stores = 0;
 
   @override
-  Future<Result<StorageAccount, RecoverBullFailure>> connect() async =>
-      const Ok(connected);
+  Future<Result<StorageAccount, RecoverBullFailure>> connect() async {
+    connections++;
+    return const Ok(connected);
+  }
 
   @override
   Future<Result<StorageAccount, RecoverBullFailure>> store(
     EncryptedVault vault, {
     StorageAccount? expectedAccount,
   }) async {
+    stores++;
     expect(expectedAccount?.id, connected.id);
     return failStore ? const Err(RecoverBullUnexpectedFailure()) : Ok(written);
   }
