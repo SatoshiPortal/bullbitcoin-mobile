@@ -778,5 +778,10 @@
   "recoverbullServerUrl": "সার্ভার URL",
   "recoverbullKeyServerUnreachableTitle": "কী সার্ভারে পৌঁছানো যায়নি",
   "recoverbullKeyServerUnreachableBody": "Tor-এর মাধ্যমে সংযোগ ব্যর্থ হয়েছে। আপনার সংযোগ পরীক্ষা করুন, সার্ভার পরিবর্তন করুন, বা পরে আবার চেষ্টা করুন।",
-  "recoverbullSetUpVault": "ভল্ট সেট আপ করুন"
+  "recoverbullSetUpVault": "ভল্ট সেট আপ করুন",
+  "recoverbullFolderGuide": "একটি ফোল্ডার বেছে নিন বা তৈরি করুন, যেমন Bull Backup।",
+  "recoverbullFolderBackupDetail": "ডেটা ব্যাকআপ একই ফোল্ডারে থাকে। BULL সর্বশেষ ৩টি কপি রাখে।",
+  "recoverbullFolderBackupMove": "ডেটা ব্যাকআপ এই ফোল্ডারে সরাতে এটি চালু করুন।",
+  "recoverbullSaveVaultFile": "পরিবর্তে ফাইল হিসেবে সংরক্ষণ করুন",
+  "recoverbullFolderBackupNotOn": "এই ফোল্ডারের জন্য ডেটা ব্যাকআপ চালু নেই"
 }

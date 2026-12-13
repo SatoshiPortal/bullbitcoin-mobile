@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "URL ของเซิร์ฟเวอร์",
   "recoverbullKeyServerUnreachableTitle": "เข้าถึงเซิร์ฟเวอร์คีย์ไม่ได้",
   "recoverbullKeyServerUnreachableBody": "การเชื่อมต่อผ่าน Tor ล้มเหลว ตรวจสอบการเชื่อมต่อ เปลี่ยนเซิร์ฟเวอร์ หรือลองอีกครั้งภายหลัง",
-  "recoverbullSetUpVault": "ตั้งค่า Vault"
+  "recoverbullSetUpVault": "ตั้งค่า Vault",
+  "recoverbullFolderGuide": "เลือกหรือสร้างโฟลเดอร์ เช่น Bull Backup",
+  "recoverbullFolderBackupDetail": "ข้อมูลสำรองจะอยู่ในโฟลเดอร์เดียวกัน BULL เก็บสำเนาล่าสุด 3 ชุด",
+  "recoverbullFolderBackupMove": "เปิดตัวเลือกนี้เพื่อย้ายการสำรองข้อมูลมาที่โฟลเดอร์นี้",
+  "recoverbullSaveVaultFile": "บันทึกเป็นไฟล์แทน",
+  "recoverbullFolderBackupNotOn": "ยังไม่ได้เปิดการสำรองข้อมูลสำหรับโฟลเดอร์นี้"
 }

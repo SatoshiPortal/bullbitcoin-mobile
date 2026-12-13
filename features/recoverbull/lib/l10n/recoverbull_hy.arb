@@ -316,5 +316,10 @@
   "recoverbullServerUrl": "Սերվերի URL",
   "recoverbullKeyServerUnreachableTitle": "Բանալու սերվերն անհասանելի է",
   "recoverbullKeyServerUnreachableBody": "Tor-ի միջոցով կապը ձախողվեց։ Ստուգեք ձեր կապը, փոխեք սերվերը կամ փորձեք կրկին ավելի ուշ։",
-  "recoverbullSetUpVault": "Կարգավորել պահոցը"
+  "recoverbullSetUpVault": "Կարգավորել պահոցը",
+  "recoverbullFolderGuide": "Ընտրեք կամ ստեղծեք պանակ, օրինակ՝ Bull Backup։",
+  "recoverbullFolderBackupDetail": "Տվյալների պահուստային պատճենը պահվում է նույն պանակում։ BULL-ը պահում է վերջին 3 պատճենը։",
+  "recoverbullFolderBackupMove": "Միացրեք սա՝ տվյալների պահուստավորումն այս պանակ տեղափոխելու համար։",
+  "recoverbullSaveVaultFile": "Փոխարենը պահել որպես ֆայլ",
+  "recoverbullFolderBackupNotOn": "Այս պանակի համար տվյալների պահուստավորումը միացված չէ"
 }

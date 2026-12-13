@@ -424,5 +424,10 @@
   "recoverbullKeyServerUnreachableBody": "La connexion via Tor a échoué. Vérifie ta connexion, change de serveur ou réessaie plus tard.",
   "recoverbullSetUpVault": "Configurer le coffre",
   "recoverbullTorTimedOut": "Tor n'a pas fini de se connecter à temps. Le réseau bloque peut-être Tor, ou il est trop lent.",
-  "recoverbullTorStorage": "Tor n'a pas pu démarrer sur cet appareil : ce n'est pas un problème de réseau. Redémarrez Bull et réessayez."
+  "recoverbullTorStorage": "Tor n'a pas pu démarrer sur cet appareil : ce n'est pas un problème de réseau. Redémarrez Bull et réessayez.",
+  "recoverbullFolderGuide": "Choisis ou crée un dossier, par exemple Bull Backup.",
+  "recoverbullFolderBackupDetail": "La sauvegarde des données va dans le même dossier. BULL conserve les 3 dernières copies.",
+  "recoverbullFolderBackupMove": "Active cette option pour déplacer la sauvegarde de tes données vers ce dossier.",
+  "recoverbullSaveVaultFile": "Enregistrer plutôt dans un fichier",
+  "recoverbullFolderBackupNotOn": "La sauvegarde des données n’est pas activée pour ce dossier"
 }

@@ -733,5 +733,10 @@
   "recoverbullServerUrl": "চাৰ্ভাৰ URL",
   "recoverbullKeyServerUnreachableTitle": "কী চাৰ্ভাৰলৈ যাব পৰা নগ'ল",
   "recoverbullKeyServerUnreachableBody": "Tor-ৰ জৰিয়তে সংযোগ ব্যৰ্থ হ'ল। আপোনাৰ সংযোগ পৰীক্ষা কৰক, চাৰ্ভাৰ সলনি কৰক, বা পিছত পুনৰ চেষ্টা কৰক।",
-  "recoverbullSetUpVault": "Vault ছেট আপ কৰক"
+  "recoverbullSetUpVault": "Vault ছেট আপ কৰক",
+  "recoverbullFolderGuide": "এটা ফ’ল্ডাৰ বাছক বা সৃষ্টি কৰক, যেনে Bull Backup।",
+  "recoverbullFolderBackupDetail": "ডেটা বেকআপ একেটা ফ’ল্ডাৰত থাকে। BULL-এ শেহতীয়া ৩টা কপি ৰাখে।",
+  "recoverbullFolderBackupMove": "ডেটা বেকআপ এই ফ’ল্ডাৰলৈ নিবলৈ এইটো অন কৰক।",
+  "recoverbullSaveVaultFile": "ইয়াৰ সলনি ফাইল হিচাপে সংৰক্ষণ কৰক",
+  "recoverbullFolderBackupNotOn": "এই ফ’ল্ডাৰৰ বাবে ডেটা বেকআপ অন নহয়"
 }

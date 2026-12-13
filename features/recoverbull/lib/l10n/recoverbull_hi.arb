@@ -781,5 +781,10 @@
   "recoverbullServerUrl": "सर्वर URL",
   "recoverbullKeyServerUnreachableTitle": "कुंजी सर्वर तक नहीं पहुँचा जा सका",
   "recoverbullKeyServerUnreachableBody": "Tor के ज़रिए कनेक्शन विफल रहा। अपना कनेक्शन जाँचें, सर्वर बदलें, या बाद में फिर से प्रयास करें।",
-  "recoverbullSetUpVault": "वॉल्ट सेट अप करें"
+  "recoverbullSetUpVault": "वॉल्ट सेट अप करें",
+  "recoverbullFolderGuide": "कोई फ़ोल्डर चुनें या बनाएँ, जैसे Bull Backup।",
+  "recoverbullFolderBackupDetail": "डेटा बैकअप उसी फ़ोल्डर में रखा जाता है। BULL नवीनतम 3 प्रतियाँ रखता है।",
+  "recoverbullFolderBackupMove": "डेटा बैकअप इस फ़ोल्डर में ले जाने के लिए इसे चालू करें।",
+  "recoverbullSaveVaultFile": "इसके बजाय फ़ाइल के रूप में सहेजें",
+  "recoverbullFolderBackupNotOn": "इस फ़ोल्डर के लिए डेटा बैकअप चालू नहीं है"
 }

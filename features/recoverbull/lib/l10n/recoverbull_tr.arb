@@ -739,5 +739,10 @@
   "recoverbullServerUrl": "Sunucu URL'si",
   "recoverbullKeyServerUnreachableTitle": "Anahtar sunucusuna ulaşılamıyor",
   "recoverbullKeyServerUnreachableBody": "Tor üzerinden bağlantı kurulamadı. Bağlantını kontrol et, sunucuyu değiştir veya daha sonra tekrar dene.",
-  "recoverbullSetUpVault": "Kasayı kur"
+  "recoverbullSetUpVault": "Kasayı kur",
+  "recoverbullFolderGuide": "Bir klasör seç veya oluştur, örneğin Bull Backup.",
+  "recoverbullFolderBackupDetail": "Veri yedeği aynı klasöre kaydedilir. BULL en son 3 kopyayı saklar.",
+  "recoverbullFolderBackupMove": "Veri yedeklemesini bu klasöre taşımak için bunu aç.",
+  "recoverbullSaveVaultFile": "Bunun yerine dosya olarak kaydet",
+  "recoverbullFolderBackupNotOn": "Bu klasör için veri yedeklemesi açık değil"
 }
