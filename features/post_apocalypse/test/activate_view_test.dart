@@ -9,8 +9,11 @@ import 'package:hashcover/hashcover.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:post_apocalypse/src/post_apocalypse_feature.dart';
+import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 class _Wallet extends Fake implements HashcoverWallet {
   @override
@@ -73,10 +76,24 @@ class _Fake implements PostApocalypse {
   void dispose() => activated.dispose();
 }
 
+class _Env extends Fake implements ActiveEnvironmentReader {
+  @override
+  Future<Result<Environment, PreferencesFailure>>
+  readActiveEnvironment() async => const Ok(Environment.regtest);
+}
+
 void main() {
   testWidgets(
     'activates with busy state, inline error, and active wallet redirect',
     (t) async {
+      final prev = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      addTearDown(() => SharedPreferencesAsyncPlatform.instance = prev);
+      final defaultReceive = PostApocalypseDefaultReceive(
+        activeEnvironment: _Env(),
+      );
+      addTearDown(defaultReceive.dispose);
       final c = Completer<Result<void, PostApocalypseFailure>>();
       final f = _Fake()..onAct = () => c.future;
       final apocalypse = _Apocalypse();
@@ -98,6 +115,7 @@ void main() {
           ),
           ...postApocalypseRoutes(
             facade: f,
+            defaultReceive: defaultReceive,
             apocalypse: apocalypse,
             refreshActivated: () async {},
             homePath: '/wallet',
@@ -202,6 +220,14 @@ void main() {
   }) async {
     final f = facade ?? _Fake();
     final apocalypse = _Apocalypse();
+    final prev = SharedPreferencesAsyncPlatform.instance;
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = prev);
+    final defaultReceive = PostApocalypseDefaultReceive(
+      activeEnvironment: _Env(),
+    );
+    addTearDown(defaultReceive.dispose);
     final router = GoRouter(
       initialLocation: '/',
       observers: observers,
@@ -218,6 +244,7 @@ void main() {
         GoRoute(path: '/wallet', builder: (_, _) => const Text('Wallet Home')),
         ...postApocalypseRoutes(
           facade: f,
+          defaultReceive: defaultReceive,
           apocalypse: apocalypse,
           refreshActivated: () async {},
           homePath: '/wallet',

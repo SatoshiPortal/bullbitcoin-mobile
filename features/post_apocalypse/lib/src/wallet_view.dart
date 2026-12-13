@@ -8,6 +8,7 @@ import 'package:primitives/primitives.dart';
 import 'domain/post_apocalypse_failure.dart';
 import 'home_card.dart';
 import 'post_apocalypse.dart';
+import 'post_apocalypse_default_receive.dart';
 import 'post_apocalypse_feature.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_scaffold.dart';
@@ -17,11 +18,15 @@ class PostApocalypseWalletView extends StatefulWidget {
   const PostApocalypseWalletView({
     super.key,
     required this.facade,
+    required this.defaultReceive,
     this.onSend,
+    this.onMoveIn,
   });
 
   final PostApocalypse facade;
+  final PostApocalypseDefaultReceive defaultReceive;
   final VoidCallback? onSend;
+  final VoidCallback? onMoveIn;
 
   @override
   State<PostApocalypseWalletView> createState() =>
@@ -133,12 +138,77 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
     );
   }
 
+  Future<void> _showMoveInSheet(BuildContext context, VoidCallback onMoveIn) {
+    final l = context.paLoc;
+    var busy = false;
+    return BullBottomSheet.show<void>(
+      context: context,
+      child: StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: BullText(
+                    l.moveInTitle,
+                    style: sheetCtx.bullType.subtitle.copyWith(
+                      fontWeight: .bold,
+                    ),
+                    color: sheetCtx.bull.onSurface,
+                  ),
+                ),
+                const Gap(16),
+                BullText(
+                  l.moveInBody,
+                  style: sheetCtx.bullType.body,
+                  color: sheetCtx.bull.onSurface,
+                ),
+                const Gap(24),
+                BullButton.primary(
+                  label: l.moveInContinue,
+                  loading: busy,
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          setSheetState(() => busy = true);
+                          try {
+                            await widget.defaultReceive.setEnabled(true);
+                          } finally {
+                            if (sheetCtx.mounted) {
+                              setSheetState(() => busy = false);
+                            }
+                          }
+                          if (sheetCtx.mounted) {
+                            Navigator.of(sheetCtx).pop();
+                          }
+                          onMoveIn();
+                        },
+                ),
+                const Gap(12),
+                BullButton.secondary(
+                  label: l.moveInNotNow,
+                  onPressed: busy ? null : () => Navigator.of(sheetCtx).pop(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.paLoc;
     final colors = context.bull;
     final error = _error;
     final onSend = widget.onSend;
+    final onMoveIn = widget.onMoveIn;
     final cardRadius = BorderRadius.circular(context.bullShapes.card);
 
     return PostApocalypseScaffold(
@@ -214,6 +284,15 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
             if (onSend != null) ...[
               const Gap(BullSpacing.xxs),
               _actionBtn(context, Icons.arrow_upward, l.sendButton, onSend),
+            ],
+            if (onMoveIn != null) ...[
+              const Gap(BullSpacing.xxs),
+              _actionBtn(
+                context,
+                Icons.warning_amber_rounded,
+                l.apocalypseButton,
+                () => unawaited(_showMoveInSheet(context, onMoveIn)),
+              ),
             ],
           ],
         ),

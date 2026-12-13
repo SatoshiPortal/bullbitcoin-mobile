@@ -106,14 +106,19 @@ import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:coins/coins.dart';
 import 'package:coins/setup.dart';
 import 'package:onboarding/setup.dart';
+import 'package:bb_mobile/post_apocalypse_move_in.dart';
 import 'package:receive/receive.dart' show Receive;
+import 'package:receive/routes.dart' show ReceiveNavigation;
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
 import 'package:bull_quick_actions/setup.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
 import 'package:post_apocalypse/post_apocalypse.dart'
-    show PostApocalypse, PostApocalypseStatefulSigning;
+    show
+        PostApocalypse,
+        PostApocalypseDefaultReceive,
+        PostApocalypseStatefulSigning;
 import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:bb_mobile/router.dart';
 import 'package:swap_feature/setup.dart';
@@ -602,6 +607,17 @@ class AppLocator {
           : null,
       openDataBackup: BackupsNavigation.openDataBackup,
       statefulSigning: () => locator<PostApocalypseStatefulSigning>(),
+      moveInListenable: () => locator.isRegistered<OverviewHomeController>()
+          ? locator<OverviewHomeController>()
+          : null,
+      onMoveIn: (context) =>
+          locator.isRegistered<OverviewHomeController>() &&
+              hasDefaultBitcoinWallet(locator<OverviewHomeController>().value)
+          ? () {
+              if (context.mounted) unawaited(openPostApocalypseMoveIn(context));
+            }
+          : null,
+      onOtherReceive: (context) => ReceiveNavigation.open<void>(context),
     );
     final activeEnvironment = locator<ActiveEnvironmentReader>();
     Future<void> claimOnActivate() async {
@@ -659,6 +675,9 @@ class AppLocator {
     );
     locator.registerLazySingleton<PostApocalypse>(
       () => postApocalypse.postApocalypse,
+    );
+    locator.registerLazySingleton<PostApocalypseDefaultReceive>(
+      () => postApocalypse.defaultReceive,
     );
     locator.registerLazySingleton<PostApocalypseStatefulSigning>(
       () => PostApocalypseStatefulSigning(

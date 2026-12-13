@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:apocalypse/apocalypse.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:fees/fees.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart';
@@ -11,6 +13,7 @@ import 'activate_view.dart';
 import 'data/post_apocalypse_storage.dart';
 import 'post_apocalypse.dart';
 import 'post_apocalypse_backup_source.dart';
+import 'post_apocalypse_default_receive.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_scaffold.dart';
 import 'post_apocalypse_stateful_signing.dart';
@@ -46,6 +49,7 @@ abstract final class PostApocalypseNavigation {
 /// Builds the GoRouter routes for `post_apocalypse`.
 List<GoRoute> postApocalypseRoutes({
   required PostApocalypse facade,
+  required PostApocalypseDefaultReceive defaultReceive,
   required Apocalypse apocalypse,
   required Future<void> Function() refreshActivated,
   required String homePath,
@@ -53,11 +57,24 @@ List<GoRoute> postApocalypseRoutes({
   Future<void> Function(BuildContext context)? openDataBackup,
   PostApocalypseBackupSource? backupSource,
   ActiveEnvironmentReader? activeEnvironment,
+  VoidCallback? Function(BuildContext)? onMoveIn,
+  Listenable? Function()? moveInListenable,
+  void Function(BuildContext)? onOtherReceive,
 }) {
   Widget localize(BuildContext context, Widget child) => Localizations.override(
     context: context,
     delegates: const [postApocalypseLocalizationsDelegate],
     child: child,
+  );
+
+  Widget walletPage(BuildContext context) => localize(
+    context,
+    PostApocalypseWalletView(
+      facade: facade,
+      defaultReceive: defaultReceive,
+      onSend: () => PostApocalypseNavigation.openSend(context),
+      onMoveIn: onMoveIn?.call(context),
+    ),
   );
 
   Future<String?> requireActive(BuildContext _, GoRouterState _) async {
@@ -89,20 +106,29 @@ List<GoRoute> postApocalypseRoutes({
       name: PostApocalypseNavigation.walletName,
       path: PostApocalypseNavigation.walletPath,
       redirect: requireActive,
-      builder: (context, _) => localize(
-        context,
-        PostApocalypseWalletView(
-          facade: facade,
-          onSend: () => PostApocalypseNavigation.openSend(context),
-        ),
-      ),
+      builder: (context, _) {
+        final listenable = moveInListenable?.call();
+        if (listenable == null) return walletPage(context);
+        return ListenableBuilder(
+          listenable: listenable,
+          builder: (ctx, _) => walletPage(ctx),
+        );
+      },
     ),
     GoRoute(
       name: PostApocalypseNavigation.receiveName,
       path: PostApocalypseNavigation.receivePath,
       redirect: requireActive,
-      builder: (context, _) =>
-          localize(context, PostApocalypseReceiveView(facade: facade)),
+      builder: (context, _) => localize(
+        context,
+        PostApocalypseReceiveView(
+          facade: facade,
+          defaultReceive: defaultReceive,
+          onOtherReceive: onOtherReceive == null
+              ? null
+              : () => onOtherReceive(context),
+        ),
+      ),
     ),
     GoRoute(
       name: PostApocalypseNavigation.settingsName,
@@ -117,6 +143,7 @@ List<GoRoute> postApocalypseRoutes({
             facade: facade,
             backupSource: backupSource,
             activeEnvironment: activeEnvironment,
+            defaultReceive: defaultReceive,
           ),
         ),
       ),
@@ -157,10 +184,17 @@ GoRoute postApocalypseSendRoute({
 final class PostApocalypseFeature {
   final PostApocalypseCapability _cap;
   final PostApocalypseBackupSource _backup;
+  final PostApocalypseDefaultReceive _defaultReceive;
   final List<RouteBase> routes;
-  PostApocalypseFeature._(this._cap, this._backup, this.routes);
+  PostApocalypseFeature._(
+    this._cap,
+    this._backup,
+    this._defaultReceive,
+    this.routes,
+  );
   PostApocalypse get postApocalypse => _cap;
   PostApocalypseBackupSource get backupSource => _backup;
+  PostApocalypseDefaultReceive get defaultReceive => _defaultReceive;
 
   static PostApocalypseFeature mount({
     required WalletInventory inventory,
@@ -173,6 +207,9 @@ final class PostApocalypseFeature {
     bool? Function()? dataBackupEnabled,
     Future<void> Function(BuildContext context)? openDataBackup,
     PostApocalypseStatefulSigning Function()? statefulSigning,
+    VoidCallback? Function(BuildContext)? onMoveIn,
+    Listenable? Function()? moveInListenable,
+    void Function(BuildContext)? onOtherReceive,
   }) {
     final wallets = HashcoverWalletRepository(secrets: secrets);
     final prefs = PostApocalypsePreferencesRepository();
@@ -184,19 +221,28 @@ final class PostApocalypseFeature {
       electrumUrl: electrumUrl,
     );
     final backup = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
+    final defaultReceive = PostApocalypseDefaultReceive(
+      activeEnvironment: activeEnvironment,
+    );
     return PostApocalypseFeature._(
       cap,
       backup,
+      defaultReceive,
       List.unmodifiable([
         ...postApocalypseRoutes(
           facade: cap,
+          defaultReceive: defaultReceive,
           apocalypse: apocalypse,
-          refreshActivated: cap.refresh,
+          refreshActivated: () =>
+              Future.wait([cap.refresh(), defaultReceive.refresh()]),
           homePath: homePath,
           dataBackupEnabled: dataBackupEnabled,
           openDataBackup: openDataBackup,
           backupSource: backup,
           activeEnvironment: activeEnvironment,
+          onMoveIn: onMoveIn,
+          moveInListenable: moveInListenable,
+          onOtherReceive: onOtherReceive,
         ),
         postApocalypseSendRoute(
           facade: cap,
@@ -216,9 +262,11 @@ final class PostApocalypseFeature {
   TransferDestination destination(BitcoinNetwork network) =>
       _cap.destination(network);
 
-  Future<void> refresh() => _cap.refresh();
+  Future<void> refresh() =>
+      Future.wait([_cap.refresh(), _defaultReceive.refresh()]);
   void dispose() {
     _cap.dispose();
     _backup.dispose();
+    _defaultReceive.dispose();
   }
 }

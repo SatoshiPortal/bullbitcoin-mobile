@@ -6,14 +6,22 @@ import 'package:primitives/primitives.dart';
 
 import 'domain/post_apocalypse_failure.dart';
 import 'post_apocalypse.dart';
+import 'post_apocalypse_default_receive.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_scaffold.dart';
 
 /// Receive screen showing a fresh Post-Apocalypse address and QR code.
 class PostApocalypseReceiveView extends StatefulWidget {
-  const PostApocalypseReceiveView({super.key, required this.facade});
+  const PostApocalypseReceiveView({
+    super.key,
+    required this.facade,
+    required this.defaultReceive,
+    this.onOtherReceive,
+  });
 
   final PostApocalypse facade;
+  final PostApocalypseDefaultReceive defaultReceive;
+  final VoidCallback? onOtherReceive;
 
   @override
   State<PostApocalypseReceiveView> createState() =>
@@ -76,6 +84,21 @@ class _PostApocalypseReceiveViewState extends State<PostApocalypseReceiveView> {
               copyLabel: l.copyAddress,
               copiedMessage: l.copiedMessage,
             ),
+            if (widget.onOtherReceive case final onOther?)
+              ValueListenableBuilder<bool>(
+                valueListenable: widget.defaultReceive.enabled,
+                builder: (_, isDefault, _) => isDefault
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Center(
+                          child: BullAdvancedOptionsLink(
+                            label: l.otherWaysToReceive,
+                            onPressed: onOther,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
           ],
         ),
       );

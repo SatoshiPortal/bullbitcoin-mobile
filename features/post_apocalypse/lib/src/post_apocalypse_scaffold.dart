@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 
 import 'post_apocalypse.dart';
 import 'post_apocalypse_backup_source.dart';
+import 'post_apocalypse_default_receive.dart';
+import 'post_apocalypse_l10n.dart';
 import 'takeover_fees_sheet.dart';
 
 /// Shared page frame with top bar, semantic heading, and optional footer bar.
@@ -57,44 +62,81 @@ class PostApocalypseScaffold extends StatelessWidget {
   );
 }
 
-/// Wraps [apocalypseLocalizationsDelegate] around [ApocalypseModeSwitch].
-class PostApocalypseSettingsBody extends StatelessWidget {
+/// Post-Apocalypse wallet settings controls.
+class PostApocalypseSettingsBody extends StatefulWidget {
   const PostApocalypseSettingsBody({
     super.key,
     required this.apocalypse,
+    required this.defaultReceive,
     this.facade,
     this.backupSource,
     this.activeEnvironment,
   });
 
   final Apocalypse apocalypse;
+  final PostApocalypseDefaultReceive defaultReceive;
   final PostApocalypse? facade;
   final PostApocalypseBackupSource? backupSource;
   final ActiveEnvironmentReader? activeEnvironment;
 
   @override
-  Widget build(BuildContext context) => Localizations.override(
-    context: context,
-    delegates: const [apocalypseLocalizationsDelegate],
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          ApocalypseModeSwitch(apocalypse: apocalypse),
-          if ((facade, backupSource, activeEnvironment) case (
-            final pa?,
-            final source?,
-            final env?,
-          ))
-            LowerFeesTakeoverRow(
-              facade: pa,
-              source: source,
-              activeEnvironment: env,
+  State<PostApocalypseSettingsBody> createState() =>
+      _PostApocalypseSettingsBodyState();
+}
+
+class _PostApocalypseSettingsBodyState
+    extends State<PostApocalypseSettingsBody> {
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.defaultReceive.refresh());
+  }
+
+  Future<void> _setDefaultReceive(bool value) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.defaultReceive.setEnabled(value);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        ValueListenableBuilder<bool>(
+          valueListenable: widget.defaultReceive.enabled,
+          builder: (context, enabled, _) => MergeSemantics(
+            child: BullSettingsEntryItem(
+              icon: Icons.arrow_downward,
+              title: context.paLoc.receiveHereByDefault,
+              trailing: BullSwitch(
+                value: enabled,
+                onChanged: _busy ? null : _setDefaultReceive,
+              ),
             ),
-        ],
-      ),
+          ),
+        ),
+        Localizations.override(
+          context: context,
+          delegates: const [apocalypseLocalizationsDelegate],
+          child: ApocalypseModeSwitch(apocalypse: widget.apocalypse),
+        ),
+        if ((widget.facade, widget.backupSource, widget.activeEnvironment)
+            case (final pa?, final source?, final env?))
+          LowerFeesTakeoverRow(
+            facade: pa,
+            source: source,
+            activeEnvironment: env,
+          ),
+      ],
     ),
   );
 }

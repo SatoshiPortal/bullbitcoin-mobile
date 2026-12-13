@@ -50,5 +50,12 @@
   "useThisPhoneConfirmTitle": "Use this phone for lower fees?",
   "useThisPhoneConfirmBody": "Only one phone at a time can make lower-fee post-quantum payments from this wallet. If another phone uses it, that phone goes back to the normal post-quantum fee.",
   "useThisPhoneConfirmButton": "Use this phone",
-  "cancelButton": "Cancel"
+  "cancelButton": "Cancel",
+  "apocalypseButton": "Apocalypse",
+  "moveInTitle": "Move in now",
+  "moveInBody": "This sends your whole Secure Bitcoin balance to this wallet in one payment, and new Bitcoin you receive arrives here. Do it before it's needed: once keys can be broken, a payment from Secure Bitcoin can be raced.",
+  "moveInContinue": "Continue",
+  "moveInNotNow": "Not now",
+  "otherWaysToReceive": "Other ways to receive",
+  "receiveHereByDefault": "Receive here by default"
 }

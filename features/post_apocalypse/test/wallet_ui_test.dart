@@ -129,6 +129,12 @@ class _FakeEnv extends Fake implements ActiveEnvironmentReader {
   readActiveEnvironment() async => const Ok(Environment.regtest);
 }
 
+class _Env extends Fake implements ActiveEnvironmentReader {
+  @override
+  Future<Result<Environment, PreferencesFailure>>
+  readActiveEnvironment() async => const Ok(Environment.regtest);
+}
+
 Widget _wrapApp({GoRouter? router, Widget? home}) {
   final theme = ThemeData(
     extensions: testBullExtensions,
@@ -157,11 +163,14 @@ Widget _wrapApp({GoRouter? router, Widget? home}) {
 
 GoRouter _buildRouter(
   _FakePostApocalypse facade,
+  PostApocalypseDefaultReceive defaultReceive,
   _FakeApocalypse apocalypse, {
   WidgetBuilder? homeBuilder,
   List<GoRoute> extraRoutes = const [],
   PostApocalypseBackupSource? backupSource,
   ActiveEnvironmentReader? activeEnvironment,
+  VoidCallback? onMoveIn,
+  void Function(BuildContext)? onOtherReceive,
 }) => GoRouter(
   initialLocation: '/home',
   routes: [
@@ -178,17 +187,31 @@ GoRouter _buildRouter(
     ),
     ...postApocalypseRoutes(
       facade: facade,
+      defaultReceive: defaultReceive,
       apocalypse: apocalypse,
       refreshActivated: () async {},
       homePath: '/home',
       backupSource: backupSource,
       activeEnvironment: activeEnvironment,
+      onMoveIn: onMoveIn == null ? null : (_) => onMoveIn,
+      onOtherReceive: onOtherReceive,
     ),
     ...extraRoutes,
   ],
 );
 
 void main() {
+  late PostApocalypseDefaultReceive defaultReceive;
+
+  setUp(() {
+    final prev = SharedPreferencesAsyncPlatform.instance;
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = prev);
+    defaultReceive = PostApocalypseDefaultReceive(activeEnvironment: _Env());
+    addTearDown(defaultReceive.dispose);
+  });
+
   testWidgets(
     'home card is shown only while activated, keeps last balance, and opens wallet',
     (t) async {
@@ -197,6 +220,7 @@ void main() {
       final apocalypse = _FakeApocalypse();
       final router = _buildRouter(
         facade,
+        defaultReceive,
         apocalypse,
         homeBuilder: (_) => PostApocalypseHomeCard(facade: facade, refresh: 0),
       );
@@ -251,7 +275,7 @@ void main() {
       final wallet = _FakeWallet();
       final facade = _FakePostApocalypse(wallet)..activated.value = true;
       final apocalypse = _FakeApocalypse();
-      final router = _buildRouter(facade, apocalypse);
+      final router = _buildRouter(facade, defaultReceive, apocalypse);
       addTearDown(() {
         facade.dispose();
         apocalypse.dispose();
@@ -367,7 +391,10 @@ void main() {
             builder: (context, _) => Localizations.override(
               context: context,
               delegates: const [postApocalypseLocalizationsDelegate],
-              child: PostApocalypseWalletView(facade: facade),
+              child: PostApocalypseWalletView(
+                facade: facade,
+                defaultReceive: defaultReceive,
+              ),
             ),
           ),
           GoRoute(
@@ -377,6 +404,7 @@ void main() {
               delegates: const [postApocalypseLocalizationsDelegate],
               child: PostApocalypseWalletView(
                 facade: facade,
+                defaultReceive: defaultReceive,
                 onSend: () => sentCalls++,
               ),
             ),
@@ -407,6 +435,7 @@ void main() {
     final apocalypse = _FakeApocalypse();
     final router = _buildRouter(
       facade,
+      defaultReceive,
       apocalypse,
       extraRoutes: [
         postApocalypseSendRoute(
@@ -464,6 +493,7 @@ void main() {
     final apocalypse = _FakeApocalypse();
     final router = _buildRouter(
       facade,
+      defaultReceive,
       apocalypse,
       backupSource: source,
       activeEnvironment: _FakeEnv(),
@@ -534,4 +564,75 @@ void main() {
     );
     expect(row, findsNothing);
   });
+  testWidgets(
+    'Apocalypse button, pop-up, settings switch, and Other ways to receive link',
+    (t) async {
+      Future<void> tapSettle(Finder f) async {
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      final facade = _FakePostApocalypse(_FakeWallet())..activated.value = true;
+      final apocalypse = _FakeApocalypse();
+      final noMove = _buildRouter(facade, defaultReceive, apocalypse);
+      addTearDown(() {
+        facade.dispose();
+        apocalypse.dispose();
+        noMove.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: noMove));
+      await tapSettle(find.text('Wallet'));
+      expect(find.text('Apocalypse'), findsNothing);
+
+      var moveInCalls = 0;
+      var otherCalls = 0;
+      final withMove = _buildRouter(
+        facade,
+        defaultReceive,
+        apocalypse,
+        onMoveIn: () => moveInCalls++,
+        onOtherReceive: (_) => otherCalls++,
+      );
+      addTearDown(withMove.dispose);
+      await t.pumpWidget(_wrapApp(router: withMove));
+      await tapSettle(find.text('Wallet'));
+
+      await tapSettle(find.text('Receive'));
+      expect(find.text('Other ways to receive'), findsNothing);
+      t.state<NavigatorState>(find.byType(Navigator)).pop();
+      await t.pumpAndSettle();
+
+      await tapSettle(find.text('Apocalypse'));
+      expect(find.text('Move in now'), findsOneWidget);
+      expect(
+        find.text(
+          "This sends your whole Secure Bitcoin balance to this wallet in one payment, and new Bitcoin you receive arrives here. Do it before it's needed: once keys can be broken, a payment from Secure Bitcoin can be raced.",
+        ),
+        findsOneWidget,
+      );
+      await tapSettle(find.text('Not now'));
+      expect(defaultReceive.enabled.value, isFalse);
+      expect(moveInCalls, 0);
+
+      await tapSettle(find.text('Apocalypse'));
+      await tapSettle(find.text('Continue'));
+      expect(find.text('Move in now'), findsNothing);
+      expect(defaultReceive.enabled.value, isTrue);
+      expect(moveInCalls, 1);
+
+      await tapSettle(find.text('Receive'));
+      await t.tap(find.text('Other ways to receive'));
+      expect(otherCalls, 1);
+      t.state<NavigatorState>(find.byType(Navigator)).pop();
+      await t.pumpAndSettle();
+
+      await tapSettle(find.byTooltip('Wallet settings'));
+      expect(find.text('Receive here by default'), findsOneWidget);
+      await tapSettle(find.byType(Switch));
+      expect(defaultReceive.enabled.value, isFalse);
+      await tapSettle(find.byType(Switch));
+      expect(defaultReceive.enabled.value, isTrue);
+    },
+  );
 }

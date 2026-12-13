@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:apocalypse/apocalypse.dart';
 import 'package:backups/backups.dart';
 import 'package:bb_mobile/apocalypse_gate.dart';
@@ -387,7 +389,24 @@ class _EmptyNetworkHomeState extends State<_EmptyNetworkHome> {
   );
 }
 
-void _openReceive(BuildContext context, OverviewReceiveTarget? target) =>
+@visibleForTesting
+void openOverviewReceiveForTest(
+  BuildContext context,
+  OverviewReceiveTarget? target,
+) => _openReceive(context, target);
+
+void _openReceive(BuildContext context, OverviewReceiveTarget? target) {
+  final usePa =
+      target == null &&
+      locator.isRegistered<PostApocalypse>() &&
+      locator.isRegistered<PostApocalypseDefaultReceive>() &&
+      locator<PostApocalypse>().activated.value &&
+      locator<PostApocalypseDefaultReceive>().enabled.value;
+  if (usePa) {
+    unawaited(PostApocalypseNavigation.openReceive(context));
+    return;
+  }
+  unawaited(
     ReceiveNavigation.open<void>(
       context,
       wallet: target == null
@@ -398,7 +417,9 @@ void _openReceive(BuildContext context, OverviewReceiveTarget? target) =>
               scriptType: target.scriptType,
               signsLocally: target.signsLocally,
             ),
-    );
+    ),
+  );
+}
 
 WalletPickerCopy _pickerCopy(BuildContext context) => (
   defaultBitcoinTitle: context.loc.globalDefaultBitcoinWalletLabel,
