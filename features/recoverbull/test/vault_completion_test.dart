@@ -136,6 +136,105 @@ void main() {
         driveDataBackup: data,
       );
 
+  Future<void> pumpProviderRoutes(
+    WidgetTester tester,
+    VaultFlowCubit cubit,
+  ) async {
+    tester.view.physicalSize = const Size(360, 820);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final presentation = VaultFlowPresentation(
+      cubit,
+      const Ok(BitcoinNetwork.testnet),
+      null,
+    );
+    addTearDown(presentation.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: RecoverBullFeature.localizationsDelegates,
+        supportedLocales: RecoverBullLocalizations.supportedLocales,
+        home: RecoverBullFlowHost(
+          flow: RecoverBullFlow.secureVault,
+          presentation: presentation,
+          page: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => VaultProviderSelectionView(
+                    password: SealingPassword('example'),
+                  ),
+                ),
+              ),
+              child: const Text('Choose destination'),
+            ),
+          ),
+          copiedMessage: 'Copied',
+          onTestVault: () {},
+          onFinished: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> selectDrive(WidgetTester tester) async {
+    await tester.tap(find.text('Choose destination'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Google Drive'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> Function() continueDrive(WidgetTester tester) {
+    final callback = tester
+        .widget<BullButton>(find.widgetWithText(BullButton, 'Continue'))
+        .onPressed;
+    if (callback is Future<void> Function()) return callback;
+    fail('Expected asynchronous Continue callback');
+  }
+
+  testWidgets('popping during Drive inspection never writes a vault', (
+    tester,
+  ) async {
+    final drive = _Drive();
+    late Completer<void> inspecting;
+    late Completer<DriveVaultDataChoice?> answer;
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(drive.connect, (_) {
+        inspecting.complete();
+        return answer.future;
+      }, readLocalDefault: () async => DriveBackupState.off),
+    );
+    await pumpProviderRoutes(tester, cubit);
+    await selectDrive(tester);
+    final continuation = continueDrive(tester);
+    final element = tester.element(find.byType(VaultProviderSelectionView));
+    final navigator = Navigator.of(element);
+    late Future<void> finished;
+    await tester.runAsync(() async {
+      inspecting = Completer<void>();
+      answer = Completer<DriveVaultDataChoice?>();
+      finished = continuation();
+      await inspecting.future.timeout(const Duration(seconds: 10));
+    });
+    navigator.pop();
+    await tester.pump();
+    expect(element.mounted, isTrue, reason: 'Exit transition is still playing');
+    expect(ModalRoute.of(element)?.isCurrent, isFalse);
+    await tester.runAsync(() async {
+      answer.complete((
+        state: DriveBackupState.off,
+        differentDriveAccount: false,
+        save: (_) async => DriveVaultDataBackup.verified,
+      ));
+      await finished.timeout(const Duration(seconds: 10));
+    });
+    expect(drive.stores, 0);
+    expect(server.stores, 0);
+    await tester.pumpAndSettle();
+  });
+
   for (final failVault in [true, false]) {
     test(
       'no data backup when ${failVault ? 'vault storage fails' : 'the switch is off'}',
