@@ -373,7 +373,10 @@ void main() {
         drive.written,
       ], reason: 'the write receipt, not the offer account');
       await _pumpUntilFound(tester, find.text('Test Recovery'));
-      expect(find.byType(VaultProviderSelectionView), findsNothing);
+      expect(
+        find.widgetWithText(BullBackupOptionCard, 'Google Drive'),
+        findsNothing,
+      );
       expect(find.text('Saving data backup…'), findsOneWidget);
       final pendingNotice = liveNoticeId('Saving data backup…');
       await tester.runAsync(() async {
