@@ -332,7 +332,6 @@
   "recoverbullDriveRestoreFailed": "Данные не восстановлены",
   "recoverbullDriveRestoreAction": "Восстановление из резервной копии метаданных",
   "recoverbullDriveRestoreSkipped": "Откройте резервную копию метаданных и выберите «Восстановить», чтобы найти соответствующую копию.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} этикетка} other{{labels} этикетки}} и {walletNames, plural, one{{walletNames} имя кошелька} other{{walletNames} имени кошелька}} из последней копии в Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Ваш кошелёк восстановлен из зашифрованного хранилища.",
   "recoverbullDriveBackupChangeNotApplied": "Изменение настроек резервного копирования метаданных не применено",
   "recoverbullAttemptMonitoringServicePressureTitle": "Сервис резервного копирования перегружен",
@@ -433,5 +432,6 @@
   "recoverbullOtherLocation": "Другое расположение",
   "recoverbullChooseAnotherFolderCopy": "Выбрать другую копию",
   "recoverbullFolderRestoringData": "Восстановление данных из этой папки…",
-  "recoverbullChangeFolderVault": "Изменить"
+  "recoverbullChangeFolderVault": "Изменить",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} этикетка} other{{labels} этикетки}} и {walletNames, plural, one{{walletNames} имя кошелька} other{{walletNames} имени кошелька}} из последней копии в {location}."
 }

@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "Dados não restaurados",
   "recoverbullDriveRestoreAction": "Restaurar do backup de metadados",
   "recoverbullDriveRestoreSkipped": "Abra o backup de metadados e escolha Restaurar para procurar uma cópia correspondente.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia no Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Sua carteira foi restaurada a partir do seu cofre criptografado.",
   "recoverbullDriveBackupChangeNotApplied": "A alteração no backup de metadados não foi aplicada",
   "recoverbullAttemptMonitoringServicePressureTitle": "Serviço de backup sobrecarregado",
@@ -751,5 +750,6 @@
   "recoverbullOtherLocation": "Outro local",
   "recoverbullChooseAnotherFolderCopy": "Escolher outra cópia",
   "recoverbullFolderRestoringData": "Restaurando os dados desta pasta…",
-  "recoverbullChangeFolderVault": "Alterar"
+  "recoverbullChangeFolderVault": "Alterar",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia em {location}."
 }

@@ -407,7 +407,6 @@
   "recoverbullDriveRestoreFailed": "Datos no restaurados",
   "recoverbullDriveRestoreAction": "Restaurar desde copia de seguridad de metadatos",
   "recoverbullDriveRestoreSkipped": "Abra Copia de seguridad de metadatos y elija Restaurar para buscar una copia coincidente.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} etiquetas}} y {walletNames, plural, one{{walletNames} nombre de billetera} other{{walletNames} nombres de billetera}}, de la última copia en Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Tu cartera se ha restaurado desde tu bóveda cifrada.",
   "recoverbullDriveBackupChangeNotApplied": "No se aplicó el cambio en la copia de seguridad de metadatos",
   "recoverbullTorTimedOut": "Tor no terminó de conectarse a tiempo. Puede que la red esté bloqueando Tor o que sea demasiado lenta.",
@@ -433,5 +432,6 @@
   "recoverbullOtherLocation": "Otra ubicación",
   "recoverbullChooseAnotherFolderCopy": "Elegir otra copia",
   "recoverbullFolderRestoringData": "Restaurando datos desde esta carpeta…",
-  "recoverbullChangeFolderVault": "Cambiar"
+  "recoverbullChangeFolderVault": "Cambiar",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} etiquetas}} y {walletNames, plural, one{{walletNames} nombre de billetera} other{{walletNames} nombres de billetera}}, de la última copia en {location}."
 }

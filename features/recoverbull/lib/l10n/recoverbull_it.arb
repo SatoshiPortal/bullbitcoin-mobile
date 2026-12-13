@@ -333,7 +333,6 @@
   "recoverbullDriveRestoreFailed": "Dati non ripristinati",
   "recoverbullDriveRestoreAction": "Ripristina dal backup dei metadati",
   "recoverbullDriveRestoreSkipped": "Apri Backup metadati e scegli Ripristina per cercare una copia corrispondente.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etichetta} other{{labels} etichette}} e {walletNames, plural, one{{walletNames} nome del portafoglio} other{{walletNames} nomi di portafogli}}, dall'ultima copia in Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Il tuo portafoglio è stato ripristinato dal tuo vault crittografato.",
   "recoverbullDriveBackupChangeNotApplied": "La modifica al backup dei metadati non è stata applicata",
   "recoverbullAttemptMonitoringServicePressureTitle": "Servizio di backup sotto carico",
@@ -433,5 +432,6 @@
   "recoverbullOtherLocation": "Altra posizione",
   "recoverbullChooseAnotherFolderCopy": "Scegli un’altra copia",
   "recoverbullFolderRestoringData": "Ripristino dei dati da questa cartella…",
-  "recoverbullChangeFolderVault": "Cambia"
+  "recoverbullChangeFolderVault": "Cambia",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etichetta} other{{labels} etichette}} e {walletNames, plural, one{{walletNames} nome del portafoglio} other{{walletNames} nomi di portafogli}}, dall'ultima copia in {location}."
 }

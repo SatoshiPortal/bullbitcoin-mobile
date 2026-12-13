@@ -227,7 +227,6 @@
   "recoverbullDriveRestoreFailed": "Տվյալները չեն վերականգնվել",
   "recoverbullDriveRestoreAction": "Վերականգնել մետատվյալների կրկնօրինակումից",
   "recoverbullDriveRestoreSkipped": "Բացեք մետատվյալների կրկնօրինակը և ընտրեք Վերականգնել՝ համապատասխան պատճեն փնտրելու համար:",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} պիտակ} other{{labels} պիտակ}} և {walletNames, plural, one{{walletNames} դրամապանակի անուն} other{{walletNames} դրամապանակի անուն}}՝ Google Drive-ի վերջին օրինակից:",
   "recoverbullDriveRestoreWalletDetail": "Ձեր դրամապանակը վերականգնվել է ձեր գաղտնագրված պահոցից։",
   "recoverbullDriveBackupChangeNotApplied": "Մետատվյալների պահուստավորման փոփոխությունը չի կիրառվել",
   "recoverbullAttemptMonitoringServicePressureTitle": "Պահուստային ծառայությունը ծանրաբեռնված է",
@@ -328,5 +327,6 @@
   "recoverbullOtherLocation": "Այլ տեղադրություն",
   "recoverbullChooseAnotherFolderCopy": "Ընտրել մեկ այլ պատճեն",
   "recoverbullFolderRestoringData": "Տվյալները վերականգնվում են այս պանակից…",
-  "recoverbullChangeFolderVault": "Փոխել"
+  "recoverbullChangeFolderVault": "Փոխել",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} պիտակ} other{{labels} պիտակ}} և {walletNames, plural, one{{walletNames} դրամապանակի անուն} other{{walletNames} դրամապանակի անուն}}՝ {location}-ի վերջին օրինակից:"
 }

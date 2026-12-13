@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "داده ها بازیابی نشدند",
   "recoverbullDriveRestoreAction": "بازیابی از پشتیبان گیری فراداده",
   "recoverbullDriveRestoreSkipped": "پشتیبان‌گیری فراداده‌ها را باز کنید و Restore را انتخاب کنید تا به دنبال یک کپی منطبق بگردید.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} برچسب} other{{labels} برچسب}} و {walletNames, plural, one{{walletNames} نام کیف پول} other{{walletNames} نام کیف پول}}، از آخرین نسخه در Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "کیف پول شما از خزانهٔ رمزگذاری‌شدهٔ شما بازیابی شد.",
   "recoverbullDriveBackupChangeNotApplied": "تغییر پشتیبان‌گیری از فراداده‌ها اعمال نشد",
   "recoverbullAttemptMonitoringServicePressureTitle": "سرویس پشتیبان زیر فشار است",
@@ -751,5 +750,6 @@
   "recoverbullOtherLocation": "مکان دیگر",
   "recoverbullChooseAnotherFolderCopy": "انتخاب نسخه‌ای دیگر",
   "recoverbullFolderRestoringData": "در حال بازیابی داده‌ها از این پوشه…",
-  "recoverbullChangeFolderVault": "تغییر"
+  "recoverbullChangeFolderVault": "تغییر",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} برچسب} other{{labels} برچسب}} و {walletNames, plural, one{{walletNames} نام کیف پول} other{{walletNames} نام کیف پول}}، از آخرین نسخه در {location}."
 }

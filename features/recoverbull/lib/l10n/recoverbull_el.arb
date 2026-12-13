@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "Τα δεδομένα δεν αποκαταστάθηκαν",
   "recoverbullDriveRestoreAction": "Επαναφορά από αντίγραφο ασφαλείας μεταδεδομένων",
   "recoverbullDriveRestoreSkipped": "Ανοίξτε το αντίγραφο ασφαλείας μεταδεδομένων και επιλέξτε Επαναφορά για να αναζητήσετε ένα αντίστοιχο αντίγραφο.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ετικέτα} other{{labels} ετικέτες}} και {walletNames, plural, one{{walletNames} όνομα πορτοφολιού} other{{walletNames} ονόματα πορτοφολιών}}, από το πιο πρόσφατο αντίγραφο στο Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Το πορτοφόλι σου επαναφέρθηκε από την κρυπτογραφημένη θυρίδα σου.",
   "recoverbullDriveBackupChangeNotApplied": "Η αλλαγή στο αντίγραφο ασφαλείας μεταδεδομένων δεν εφαρμόστηκε",
   "recoverbullAttemptMonitoringServicePressureTitle": "Η υπηρεσία αντιγράφων είναι υπερφορτωμένη",
@@ -751,5 +750,6 @@
   "recoverbullOtherLocation": "Άλλη τοποθεσία",
   "recoverbullChooseAnotherFolderCopy": "Επιλογή άλλου αντιγράφου",
   "recoverbullFolderRestoringData": "Επαναφορά δεδομένων από αυτόν τον φάκελο…",
-  "recoverbullChangeFolderVault": "Αλλαγή"
+  "recoverbullChangeFolderVault": "Αλλαγή",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ετικέτα} other{{labels} ετικέτες}} και {walletNames, plural, one{{walletNames} όνομα πορτοφολιού} other{{walletNames} ονόματα πορτοφολιών}}, από το πιο πρόσφατο αντίγραφο στο {location}."
 }

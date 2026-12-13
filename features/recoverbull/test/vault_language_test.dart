@@ -11,8 +11,9 @@ import 'support/inventory.dart';
 void main() {
   test('French data restore counts do not present zero as one', () {
     final strings = lookupRecoverBullLocalizations(const Locale('fr'));
-    final notice = strings.recoverbullDriveRestoreCounts(0, 0);
+    final notice = strings.recoverbullRestoreCounts(0, 0, 'Bull Backup');
     expect(RegExp(r'\b0\b').allMatches(notice), hasLength(2));
+    expect(notice, contains('dans Bull Backup'));
   });
 
   test('a French mnemonic is sealed and restores to the same seed', () async {

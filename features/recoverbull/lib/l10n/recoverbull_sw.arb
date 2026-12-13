@@ -227,7 +227,6 @@
   "recoverbullDriveRestoreFailed": "Data haijarejeshwa",
   "recoverbullDriveRestoreAction": "Rejesha kutoka kwa chelezo ya metadata",
   "recoverbullDriveRestoreSkipped": "Fungua Hifadhi rudufu ya Metadata na uchague Rejesha ili kutafuta nakala inayolingana.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{Lebo {labels}} other{Lebo {labels}}} na {walletNames, plural, one{{walletNames} jina la pochi} other{{walletNames} majina ya pochi}}, kutoka nakala mpya zaidi katika Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Pochi yako imerejeshwa kutoka kwenye hifadhi yako iliyosimbwa.",
   "recoverbullDriveBackupChangeNotApplied": "Mabadiliko ya hifadhi nakala ya metadata hayakutekelezwa",
   "recoverbullAttemptMonitoringServicePressureTitle": "Huduma ya nakala rudufu imelemewa",
@@ -328,5 +327,6 @@
   "recoverbullOtherLocation": "Mahali pengine",
   "recoverbullChooseAnotherFolderCopy": "Chagua nakala nyingine",
   "recoverbullFolderRestoringData": "Inarejesha data kutoka kwenye folda hii…",
-  "recoverbullChangeFolderVault": "Badilisha"
+  "recoverbullChangeFolderVault": "Badilisha",
+  "recoverbullRestoreCounts": "{labels, plural, one{Lebo {labels}} other{Lebo {labels}}} na {walletNames, plural, one{{walletNames} jina la pochi} other{{walletNames} majina ya pochi}}, kutoka nakala mpya zaidi katika {location}."
 }

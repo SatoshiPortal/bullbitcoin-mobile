@@ -689,7 +689,6 @@
   "recoverbullDriveRestoreFailed": "ডেটা পুনরুদ্ধার করা হয়নি",
   "recoverbullDriveRestoreAction": "মেটাডেটা ব্যাকআপ থেকে পুনরুদ্ধার করুন",
   "recoverbullDriveRestoreSkipped": "মেটাডেটা ব্যাকআপ খুলুন এবং একটি মিলে যাওয়া অনুলিপি সন্ধান করতে পুনরুদ্ধার নির্বাচন করুন৷",
-  "recoverbullDriveRestoreCounts": "Google Drive-এর সাম্প্রতিক কপি থেকে {labels, plural, one{{labels} লেবেল} other{{labels} লেবেল}} এবং {walletNames, plural, one{{walletNames}টি মানিব্যাগের নাম} other{{walletNames}টি ওয়ালেটের নাম}}।",
   "recoverbullDriveRestoreWalletDetail": "আপনার এনক্রিপ্ট করা ভল্ট থেকে আপনার ওয়ালেট পুনরুদ্ধার করা হয়েছে।",
   "recoverbullDriveBackupChangeNotApplied": "মেটাডেটা ব্যাকআপের পরিবর্তন প্রয়োগ করা হয়নি",
   "recoverbullAttemptMonitoringServicePressureTitle": "ব্যাকআপ সেবা চাপে আছে",
@@ -790,5 +789,6 @@
   "recoverbullOtherLocation": "অন্য অবস্থান",
   "recoverbullChooseAnotherFolderCopy": "অন্য একটি কপি বেছে নিন",
   "recoverbullFolderRestoringData": "এই ফোল্ডার থেকে ডেটা পুনরুদ্ধার হচ্ছে…",
-  "recoverbullChangeFolderVault": "বদলান"
+  "recoverbullChangeFolderVault": "বদলান",
+  "recoverbullRestoreCounts": "{location}-এর সাম্প্রতিক কপি থেকে {labels, plural, one{{labels} লেবেল} other{{labels} লেবেল}} এবং {walletNames, plural, one{{walletNames}টি মানিব্যাগের নাম} other{{walletNames}টি ওয়ালেটের নাম}}।"
 }

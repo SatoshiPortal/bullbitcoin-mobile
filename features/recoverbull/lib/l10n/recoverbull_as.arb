@@ -644,7 +644,6 @@
   "recoverbullDriveRestoreFailed": "তথ্য পুনৰুদ্ধাৰ কৰা হোৱা নাই",
   "recoverbullDriveRestoreAction": "মেটাডাটা বেকআপৰ পৰা পুনৰুদ্ধাৰ কৰক",
   "recoverbullDriveRestoreSkipped": "মেটাডাটা বেকআপ খোলক আৰু এটা মিল থকা কপি বিচাৰিবলৈ পুনৰুদ্ধাৰ কৰক নিৰ্ব্বাচন কৰক।",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} লেবেল} other{{labels} টা লেবেল}} আৰু {walletNames, plural, one{{walletNames}টা মানিবেগৰ নাম} other{{walletNames} টা ৱালেটৰ নাম}}, Google Drive ৰ শেহতীয়া কপিৰ পৰা।",
   "recoverbullDriveRestoreWalletDetail": "আপোনাৰ এনক্ৰিপ্ট কৰা ভল্টৰ পৰা আপোনাৰ ৱালেট পুনৰুদ্ধাৰ কৰা হৈছে।",
   "recoverbullDriveBackupChangeNotApplied": "মেটাডাটা বেকআপৰ পৰিৱৰ্তন প্ৰয়োগ কৰা নহ’ল",
   "recoverbullAttemptMonitoringServicePressureTitle": "বেকআপ সেৱা চাপত আছে",
@@ -745,5 +744,6 @@
   "recoverbullOtherLocation": "আন এটা অৱস্থান",
   "recoverbullChooseAnotherFolderCopy": "আন এটা কপি বাছক",
   "recoverbullFolderRestoringData": "এই ফ’ল্ডাৰৰ পৰা ডেটা পুনৰুদ্ধাৰ কৰি থকা হৈছে…",
-  "recoverbullChangeFolderVault": "সলনি কৰক"
+  "recoverbullChangeFolderVault": "সলনি কৰক",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} লেবেল} other{{labels} টা লেবেল}} আৰু {walletNames, plural, one{{walletNames}টা মানিবেগৰ নাম} other{{walletNames} টা ৱালেটৰ নাম}}, {location} ৰ শেহতীয়া কপিৰ পৰা।"
 }
