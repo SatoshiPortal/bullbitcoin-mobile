@@ -11,6 +11,8 @@ sealed class WizardEvent with _$WizardEvent {
   const factory WizardEvent.screenPrivacyPicked(bool? enabled) =
       _WizardScreenPrivacyPicked;
   const factory WizardEvent.consentPicked(bool consent) = _WizardConsentPicked;
+  const factory WizardEvent.statisticsConsentPicked(bool enabled) =
+      _WizardStatisticsConsentPicked;
   const factory WizardEvent.electrumServerPicked(String url, bool enableSsl) =
       _WizardElectrumServerPicked;
   const factory WizardEvent.mempoolServerPicked(String url, bool enableSsl) =

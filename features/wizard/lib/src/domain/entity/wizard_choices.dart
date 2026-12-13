@@ -3,7 +3,7 @@ import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 
 /// One per user-controllable wizard field. Used as the membership type
 /// of [WizardChoices.touched] so that `ApplyPendingWizardChoicesUsecase`
-/// only commits to settings the fields the user actively picked. Fields
+/// only commits choices made by the user or defaulted on a fresh install. Fields
 /// the wizard merely *displayed* (e.g. brightness-detected theme,
 /// keyboard-detected language) stay out of the touched set and never
 /// clobber existing user values when `kCurrentWizardVersion` bumps.
@@ -12,6 +12,7 @@ enum WizardField {
   themeMode,
   defaultCurrency,
   reportingConsent,
+  statisticsConsent,
   exchangeAccess,
   backgroundTasks,
   network,
@@ -50,6 +51,7 @@ class WizardChoices {
     this.themeMode = AppThemeMode.system,
     this.defaultCurrency = 'USD',
     this.reportingConsent,
+    this.statisticsConsent = false,
     this.exchangeAccess = true,
     this.backgroundTasks = true,
     this.network,
@@ -65,6 +67,7 @@ class WizardChoices {
 
   /// Null when a pending payload contains no reporting preference.
   final bool? reportingConsent;
+  final bool statisticsConsent;
   final bool exchangeAccess;
 
   /// Shown from the stored interval until the user picks it.
@@ -94,6 +97,7 @@ class WizardChoices {
     AppThemeMode? themeMode,
     String? defaultCurrency,
     ConsentArg reportingConsent = _consentUnset,
+    bool? statisticsConsent,
     bool confirmExchange = false,
     bool? backgroundTasks,
     Environment? network,
@@ -113,6 +117,7 @@ class WizardChoices {
     if (reportingConsent is ConsentValue) {
       t.add(WizardField.reportingConsent);
     }
+    if (statisticsConsent != null) t.add(WizardField.statisticsConsent);
     if (confirmExchange) t.add(WizardField.exchangeAccess);
     if (backgroundTasks != null) t.add(WizardField.backgroundTasks);
     if (network != null) t.add(WizardField.network);
@@ -142,6 +147,7 @@ class WizardChoices {
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+      statisticsConsent: statisticsConsent ?? this.statisticsConsent,
       reportingConsent: switch (reportingConsent) {
         ConsentValue(:final value) => value,
         _ConsentUnset() => this.reportingConsent,
@@ -169,6 +175,7 @@ class WizardChoices {
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency,
       reportingConsent: reportingConsent,
+      statisticsConsent: statisticsConsent,
       touched: touched,
     );
   }

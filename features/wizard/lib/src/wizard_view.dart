@@ -193,6 +193,9 @@ class _WizardViewState extends State<WizardView> {
                   reporting: c.reportingConsent ?? false,
                   onReportingChanged: (value) =>
                       bloc.add(WizardEvent.consentPicked(value)),
+                  statistics: c.statisticsConsent,
+                  onStatisticsChanged: (value) =>
+                      bloc.add(WizardEvent.statisticsConsentPicked(value)),
                   electrumServer: c.electrumServer,
                   mempoolServer: c.mempoolServer,
                   network: (c.network ?? Environment.mainnet).bitcoinNetwork,

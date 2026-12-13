@@ -63,6 +63,10 @@ class WizardLocalDatasourceImpl implements WizardLocalDatasource {
   static const _pendingMempoolUrlKey = 'wizard_pending_mempool_url';
   static const _pendingMempoolSslKey = 'wizard_pending_mempool_ssl';
 
+  /// Restored preferences are prior-install evidence even without a database.
+  Future<bool> hasStoredPreferences() async =>
+      (await SharedPreferences.getInstance()).getKeys().isNotEmpty;
+
   @override
   Future<String?> readPendingElectrumUrl() async =>
       (await SharedPreferences.getInstance()).getString(_pendingElectrumUrlKey);

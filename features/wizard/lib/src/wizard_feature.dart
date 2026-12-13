@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:background_tasks/background_tasks.dart';
 import 'package:bull_reporting/bull_reporting.dart' show Report;
+import 'package:bull_reporting/statistics.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter/widgets.dart';
@@ -80,17 +81,21 @@ final class WizardFeature {
     required bool exchangeAllowed,
     required WizardBranding branding,
     bool allowDeveloperNetwork = false,
+    bool mayDefaultConsent = false,
   }) async {
     final bool initialReportingConsent;
+    final bool defaultConsentToOn;
     try {
       if (await IsWizardCompleteUsecase(repository: _repository).execute()) {
         return const Ok(WizardRun.skipped);
       }
       initialReportingConsent = await Report.readStartupConsent();
+      defaultConsentToOn = await _shouldDefaultConsent(mayDefaultConsent);
     } on Exception {
       log.warning('Wizard could not read its startup preferences');
       return const Err(WizardStorageFailure());
     }
+    final initialStatisticsConsent = await Statistics.instance.initialize();
     final completer = Completer<void>();
     runApp(
       WizardApp(
@@ -99,11 +104,24 @@ final class WizardFeature {
         branding: branding,
         allowDeveloperNetwork: allowDeveloperNetwork,
         initialReportingConsent: initialReportingConsent,
+        initialStatisticsConsent: initialStatisticsConsent,
+        defaultConsentToOn: defaultConsentToOn && !initialStatisticsConsent,
         onDone: (_) => completer.complete(),
       ),
     );
     await completer.future;
     return const Ok(WizardRun.completed);
+  }
+
+  Future<bool> _shouldDefaultConsent(bool mayDefaultConsent) async {
+    if (!mayDefaultConsent) return false;
+    try {
+      return !await WizardLocalDatasourceImpl().hasStoredPreferences() &&
+          !await Statistics.instance.hasStoredConsentMarker();
+    } on Exception {
+      // Unknown or unreadable installation evidence must not opt anyone in.
+      return false;
+    }
   }
 
   /// Returns null when the user has not staged a choice, and false when

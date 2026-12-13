@@ -4,10 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:settings/settings.dart'
-    show
-        ErrorReportingConsentTile,
-        StatisticsConsentSwitch,
-        TranslationWarningBottomSheet;
+    show ErrorReportingConsentTile, TranslationWarningBottomSheet;
 import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
 import 'package:wizard/src/widgets/wizard_server_sheet.dart';
@@ -29,6 +26,8 @@ class SetupStep extends StatefulWidget {
     required this.onCurrencyPicked,
     required this.reporting,
     required this.onReportingChanged,
+    required this.statistics,
+    required this.onStatisticsChanged,
     required this.onBack,
     required this.onSkip,
     required this.onContinue,
@@ -48,6 +47,8 @@ class SetupStep extends StatefulWidget {
   final ValueChanged<String> onCurrencyPicked;
   final bool reporting;
   final ValueChanged<bool> onReportingChanged;
+  final bool statistics;
+  final ValueChanged<bool> onStatisticsChanged;
   final VoidCallback onBack;
   final VoidCallback onSkip;
   final VoidCallback onContinue;
@@ -165,9 +166,17 @@ class _SetupStepState extends State<SetupStep> {
           ),
           BullListGroup(
             children: [
-              StatisticsConsentSwitch(
-                title: loc.wizardUsageStatisticsTitle,
-                subtitle: loc.wizardUsageStatisticsSubtitle,
+              MergeSemantics(
+                child: BullSettingsEntryItem(
+                  icon: Icons.bar_chart,
+                  title: loc.wizardUsageStatisticsTitle,
+                  subtitle: loc.wizardUsageStatisticsSubtitle,
+                  contentPadding: EdgeInsets.zero,
+                  trailing: BullSwitch(
+                    value: widget.statistics,
+                    onChanged: widget.onStatisticsChanged,
+                  ),
+                ),
               ),
               ErrorReportingConsentTile(
                 value: widget.reporting,

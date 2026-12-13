@@ -25,13 +25,23 @@ part 'wizard_state.dart';
 class WizardBloc extends Bloc<WizardEvent, WizardState> {
   WizardBloc({
     bool initialReportingConsent = false,
+    bool initialStatisticsConsent = false,
+    bool defaultConsentToOn = false,
     required this._savePending,
     required this._markComplete,
     required this._readBackgroundTasks,
     required this._notificationPermission,
   }) : super(
          WizardState(
-           choices: WizardChoices(reportingConsent: initialReportingConsent),
+           choices: defaultConsentToOn
+               ? const WizardChoices().copyWith(
+                   reportingConsent: const ConsentValue(true),
+                   statisticsConsent: true,
+                 )
+               : WizardChoices(
+                   reportingConsent: initialReportingConsent,
+                   statisticsConsent: initialStatisticsConsent,
+                 ),
          ),
        ) {
     on<_WizardStarted>(_onStarted);
@@ -79,6 +89,13 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
       );
     });
     on<_WizardConsentPicked>(_onConsentPicked);
+    on<_WizardStatisticsConsentPicked>(
+      (event, emit) => emit(
+        state.copyWith(
+          choices: state.choices.copyWith(statisticsConsent: event.enabled),
+        ),
+      ),
+    );
     on<_WizardElectrumServerPicked>(
       (event, emit) => emit(
         state.copyWith(

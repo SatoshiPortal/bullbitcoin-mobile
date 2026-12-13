@@ -16,10 +16,7 @@ final class Statistics {
   static final Statistics instance = Statistics._();
 
   final StatisticsConsent _consent = StatisticsConsent(
-    FileStatisticsConsentStore(() async {
-      final directory = await getApplicationSupportDirectory();
-      return File('${directory.path}/statistics_consent.v1');
-    }),
+    FileStatisticsConsentStore(_consentFile),
   );
   StatisticsRuntime? _runtime;
   bool _foreground = false;
@@ -35,6 +32,20 @@ final class Statistics {
   Stream<bool> get changes => _consent.changes;
 
   Future<bool> initialize() => _consent.initialize();
+
+  /// Even an unreadable or malformed marker is evidence against making a
+  /// first-install choice. Only [initialize] can authorize collection.
+  Future<bool> hasStoredConsentMarker() async =>
+      await FileSystemEntity.type(
+        (await _consentFile()).path,
+        followLinks: false,
+      ) !=
+      FileSystemEntityType.notFound;
+
+  static Future<File> _consentFile() async {
+    final directory = await getApplicationSupportDirectory();
+    return File('${directory.path}/statistics_consent.v1');
+  }
 
   /// A false result means the choice could not be persisted.
   Future<bool> setEnabled(bool enabled) =>

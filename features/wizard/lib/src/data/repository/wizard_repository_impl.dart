@@ -12,10 +12,9 @@ import 'package:wizard/src/domain/repository/wizard_repository.dart';
 /// WARNING: bumping this re-shows the wizard. The bloc stages choices
 /// in prefs on completion; `ApplyPendingWizardChoicesUsecase` flushes
 /// them to SQLite via `setLanguage` / `setThemeMode` / `setCurrency` /
-/// `setErrorReportingEnabled` — but only for fields the user explicitly
-/// touched (see [WizardChoices.touched]). A user who taps Skip without
-/// changing anything therefore preserves their existing settings
-/// unchanged.
+/// `setErrorReportingEnabled` — but only for fields marked as touched
+/// (see [WizardChoices.touched]). Skip on an existing install does not
+/// rewrite stored consents; fresh-install defaults count as choices.
 const int kCurrentWizardVersion = 1;
 
 class WizardRepositoryImpl implements WizardRepository {
@@ -36,7 +35,10 @@ class WizardRepositoryImpl implements WizardRepository {
   @override
   Future<void> savePending(WizardChoices choices) async {
     await clearPending();
-    if (choices.touched.isEmpty) return;
+    // Statistics is committed directly to its owning marker on completion.
+    if (choices.touched.difference({WizardField.statisticsConsent}).isEmpty) {
+      return;
+    }
     await _datasource.writePendingVersion(kCurrentWizardVersion);
     if (choices.touched.contains(WizardField.screenPrivacy)) {
       await _datasource.writePendingScreenPrivacy(choices.screenPrivacy);
