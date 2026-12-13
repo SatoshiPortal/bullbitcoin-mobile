@@ -235,6 +235,41 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  for (final optedIn in [true, false]) {
+    testWidgets(
+      'Drive inspection failure on vault success (opt-in: $optedIn)',
+      (tester) async {
+        final drive = _Drive();
+        final cubit = setupDrive(
+          drive,
+          BackUpDriveVaultDataUsecase(
+            drive.connect,
+            (_) async => null,
+            readLocalDefault: () async => DriveBackupState.off,
+          ),
+        );
+        await pumpProviderRoutes(tester, cubit);
+        await selectDrive(tester);
+        expect(
+          tester.widget<BullSwitch>(find.byType(BullSwitch)).value,
+          isTrue,
+        );
+        if (!optedIn) {
+          await tester.tap(find.byType(BullSwitch));
+          await tester.pumpAndSettle();
+        }
+        final continuation = continueDrive(tester);
+        await tester.runAsync(continuation);
+        await _pumpUntilFound(tester, find.text('Test Recovery'));
+        expect(drive.stores, 1);
+        expect(
+          find.text('Data backup status unknown'),
+          optedIn ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
+
   for (final failVault in [true, false]) {
     test(
       'no data backup when ${failVault ? 'vault storage fails' : 'the switch is off'}',

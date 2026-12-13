@@ -397,7 +397,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     emit(
       _copy(
         driveOffer: () => offer,
-        backUpDriveData: !review && choice != null && state.backUpDriveData,
+        backUpDriveData: !review && state.backUpDriveData,
       ),
     );
     return !review;
@@ -422,7 +422,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     final offer = provider == VaultProvider.googleDrive
         ? state.driveOffer
         : null;
-    final choice = state.backUpDriveData ? offer?.choice : null;
+    final requested = offer != null && state.backUpDriveData;
     final value = await _run(
       () =>
           _session?.create(
@@ -433,29 +433,34 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
           ) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
-    if (value != null) _created(value, choice);
+    if (value != null) _created(value, requested, offer?.choice);
   }
 
   /// Without [provider], the vault goes where the user first chose.
   Future<void> retryProviderSave([VaultProvider? provider]) async {
-    final choice = state.backUpDriveData ? state.driveOffer?.choice : null;
+    final offer = state.driveOffer;
+    final requested = offer != null && state.backUpDriveData;
     final value = await _run(
       () =>
           _session?.retryProviderSave(provider) ??
           Future.value(Err<VaultCompletion, RecoverBullFailure>(unavailable)),
     );
-    if (value != null) _created(value, choice);
+    if (value != null) _created(value, requested, offer?.choice);
   }
 
-  void _created(VaultCompletion completion, DriveVaultDataChoice? choice) {
+  void _created(
+    VaultCompletion completion,
+    bool requested,
+    DriveVaultDataChoice? choice,
+  ) {
     _publish(vault: completion.vault, completion: completion);
     final account = completion.writtenDriveAccount;
     final data = _driveDataBackup;
-    if (choice == null ||
-        account == null ||
-        data == null ||
-        _closing ||
-        isClosed) {
+    if (!requested || account == null || data == null || _closing || isClosed) {
+      return;
+    }
+    if (choice == null) {
+      emit(_copy(driveBackup: DriveVaultDataBackup.unknown));
       return;
     }
     emit(_copy(driveBackup: DriveVaultDataBackup.pending));
