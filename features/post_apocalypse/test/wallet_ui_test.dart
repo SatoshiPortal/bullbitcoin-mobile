@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:address_view/address_view.dart';
+import 'package:address_view/routes.dart';
 import 'package:apocalypse/apocalypse.dart';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -156,12 +158,18 @@ Widget _wrapApp({GoRouter? router, Widget? home}) {
     child: router != null
         ? MaterialApp.router(
             theme: theme,
-            localizationsDelegates: bullUiLocalizationsDelegates,
+            localizationsDelegates: const [
+              AddressViewLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
             routerConfig: router,
           )
         : MaterialApp(
             theme: theme,
-            localizationsDelegates: bullUiLocalizationsDelegates,
+            localizationsDelegates: const [
+              AddressViewLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
             home: home,
           ),
   );
@@ -363,6 +371,9 @@ void main() {
       await t.tap(find.text('Receive'));
       await t.pumpAndSettle();
 
+      expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
+      expect(find.byType(ReceiveQrPage), findsOneWidget);
+      expect(find.byType(ReceiveNetworkPage), findsNothing);
       expect(find.text('Receive'), findsOneWidget);
       expect(wallet.nextAddressCalls, 1);
       expect(
@@ -371,11 +382,11 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text(wallet.address), findsOneWidget);
-      final copyBtn = find.byTooltip('Copy address');
-      expect(copyBtn, findsOneWidget);
-      expect(t.getSize(copyBtn).height, greaterThanOrEqualTo(48));
-      await t.tap(copyBtn);
+      final viewer = find.byWidgetPredicate(
+        (w) => w is AddressViewer && w.data == wallet.address,
+      );
+      expect(viewer, findsOneWidget);
+      await t.longPress(viewer);
       await t.pump();
       expect(copiedText, wallet.address);
       expect(find.text('Copied to clipboard'), findsOneWidget);
@@ -631,7 +642,12 @@ void main() {
       expect(moveInCalls, 1);
 
       await tapSettle(find.text('Receive'));
-      await t.tap(find.text('Other ways to receive'));
+      final otherTile = find.widgetWithText(
+        BullSettingsEntryTile,
+        'Other ways to receive',
+      );
+      expect(otherTile, findsOneWidget);
+      await t.tap(otherTile);
       expect(otherCalls, 1);
       t.state<NavigatorState>(find.byType(Navigator)).pop();
       await t.pumpAndSettle();
@@ -814,5 +830,118 @@ void main() {
     f.activated.value = false;
     await t.pumpAndSettle();
     expect(f.balanceSat.value, isNull);
+  });
+
+  testWidgets('receive load failure shows error and Retry loads address', (
+    t,
+  ) async {
+    final w = _FakeWallet(), f = _FakePostApocalypse(w)..activated.value = true;
+    final apoc = _FakeApocalypse();
+    final router = _buildRouter(f, defaultReceive, apoc);
+    addTearDown(() {
+      f.dispose();
+      apoc.dispose();
+      router.dispose();
+    });
+    f.onWallet = () async => const Err(PostApocalypseStorageFailure());
+    await t.pumpWidget(_wrapApp(router: router));
+    await t.tap(find.text('Wallet'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Receive'));
+    await t.pumpAndSettle();
+    expect(
+      find.text('Could not create the wallet. Try again.'),
+      findsOneWidget,
+    );
+    f.onWallet = null;
+    await t.tap(find.text('Retry'));
+    await t.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate((x) => x is AddressViewer && x.data == w.address),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate((x) => x is BullQrCode && x.data == w.address),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('receive BIP21 amount, message, enlarged QR, and New address', (
+    t,
+  ) async {
+    final w = _FakeWallet(), f = _FakePostApocalypse(w)..activated.value = true;
+    final apoc = _FakeApocalypse();
+    final router = _buildRouter(f, defaultReceive, apoc);
+    addTearDown(() {
+      f.dispose();
+      apoc.dispose();
+      router.dispose();
+    });
+    await t.pumpWidget(_wrapApp(router: router));
+    await t.tap(find.text('Wallet'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Receive'));
+    await t.pumpAndSettle();
+
+    await t.enterText(
+      find.descendant(
+        of: find.byType(BullAmountInput),
+        matching: find.byType(TextField),
+      ),
+      '25000',
+    );
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump();
+    final withAmount = 'bitcoin:${w.address}?amount=0.00025';
+    expect(t.widget<BullQrCode>(find.byType(BullQrCode)).data, withAmount);
+
+    await t.tap(
+      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+    );
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(BullInputText), 'Coffee');
+    await t.pump();
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+    final fullUri = 'bitcoin:${w.address}?amount=0.00025&message=Coffee';
+    expect(t.widget<BullQrCode>(find.byType(BullQrCode)).data, fullUri);
+    expect(
+      t.widget<AddressViewer>(find.byType(AddressViewer)).clipboardText,
+      fullUri,
+    );
+
+    await t.tap(find.bySemanticsLabel('Enlarge the QR code'));
+    await t.pumpAndSettle();
+    expect(
+      t
+          .widget<BullQrCode>(
+            find.descendant(
+              of: find.byType(ReceiveEnlargedQrPage),
+              matching: find.byType(BullQrCode),
+            ),
+          )
+          .data,
+      fullUri,
+    );
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+
+    await t.tap(
+      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
+    );
+    await t.pumpAndSettle();
+    w.address = 'bcrt1qnewaddress0000000000000000000000';
+    await t.tap(find.text('New address'));
+    await t.pump();
+    expect(find.text('New address'), findsNWidgets(2));
+    await t.pump(const Duration(seconds: 4));
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+    expect(w.nextAddressCalls, 2);
+    expect(t.widget<AddressViewer>(find.byType(AddressViewer)).data, w.address);
+    expect(
+      t.widget<BullQrCode>(find.byType(BullQrCode)).data,
+      'bitcoin:${w.address}?amount=0.00025&message=Coffee',
+    );
   });
 }

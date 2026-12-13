@@ -39,7 +39,7 @@ const _allowedTargets = <String, String>{
   'network': 'apocalypse recoverbull silent',
   'onboarding': 'mnemonic_entry network recoverbull settings wallet_import',
   'overview': 'bitcoin_price quick_actions silent startup swap',
-  'post_apocalypse': 'apocalypse backup_metadata swap',
+  'post_apocalypse': 'address_view apocalypse backup_metadata swap',
   'receive': 'address_view label_editor signers transactions',
   'scanning': 'signers',
   'send': 'address_view ark coins fees label_editor receive scanning signers silent transactions',

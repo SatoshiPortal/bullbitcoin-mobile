@@ -78,6 +78,7 @@ flowchart TD
   pkg_overview --> pkg_silent
   pkg_overview --> pkg_startup
   pkg_overview --> pkg_swap_feature
+  pkg_post_apocalypse --> pkg_address_view
   pkg_post_apocalypse --> pkg_apocalypse
   pkg_post_apocalypse --> pkg_backup_metadata
   pkg_post_apocalypse --> pkg_swap_feature

@@ -124,6 +124,7 @@ List<GoRoute> postApocalypseRoutes({
         PostApocalypseReceiveView(
           facade: facade,
           defaultReceive: defaultReceive,
+          homePath: homePath,
           onOtherReceive: onOtherReceive == null
               ? null
               : () => onOtherReceive(context),

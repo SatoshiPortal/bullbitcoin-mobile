@@ -57,5 +57,15 @@
   "moveInContinue": "Continue",
   "moveInNotNow": "Not now",
   "otherWaysToReceive": "Other ways to receive",
-  "receiveHereByDefault": "Receive here by default"
+  "receiveHereByDefault": "Receive here by default",
+  "enlargeQr": "Enlarge the QR code",
+  "optionalLabel": "Optional",
+  "retryButton": "Retry",
+  "advancedSettings": "Advanced settings",
+  "recipientMessage": "Message to the recipient",
+  "recipientMessageHint": "Optional, visible to the payer",
+  "newAddress": "New address",
+  "copyButton": "Copy",
+  "closeButton": "Close",
+  "messageLabel": "Message"
 }
