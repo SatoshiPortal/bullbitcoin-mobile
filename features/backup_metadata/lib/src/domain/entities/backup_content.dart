@@ -63,7 +63,7 @@ final class BackupHashcoverState {
   /// SHRINCS public key (96 lowercase hex characters).
   final String key;
 
-  /// Next unused counter (0..255).
+  /// Next unused counter (0..65536); a value equal to the wallet's capacity means all used.
   final int nextCounter;
 
   /// Active stateful-signing phone ID (32 lowercase hex characters).

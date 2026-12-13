@@ -25,6 +25,8 @@ final class PostApocalypsePreferencesRepository {
       'post_apocalypse.activated_fingerprint.${n.name}';
   static String _backupKey(BitcoinNetwork n) =>
       'post_apocalypse.backup_state.${n.name}';
+  static String _claimedKey(BitcoinNetwork n) =>
+      'post_apocalypse.claimed.${n.name}';
 
   Future<Result<Fingerprint?, PostApocalypseFailure>> readFingerprint(
     BitcoinNetwork n,
@@ -94,6 +96,14 @@ final class PostApocalypsePreferencesRepository {
           'holder': s.holder,
         }),
       );
+
+  Future<String?> readClaimedKey(BitcoinNetwork n) async {
+    final raw = await _store.getString(_claimedKey(n));
+    return raw == null || raw.isEmpty ? null : raw;
+  }
+
+  Future<void> saveClaimedKey(BitcoinNetwork n, String key) =>
+      _store.setString(_claimedKey(n), key);
 }
 
 typedef DirFn = Future<Directory> Function();

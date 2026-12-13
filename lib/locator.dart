@@ -60,6 +60,7 @@ import 'package:network/network.dart'
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:primitives/primitives.dart'
     show
+        BitcoinNetwork,
         Err,
         Failure,
         NetworkCapabilities,
@@ -111,7 +112,8 @@ import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
 import 'package:bull_quick_actions/setup.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
-import 'package:post_apocalypse/post_apocalypse.dart' show PostApocalypse;
+import 'package:post_apocalypse/post_apocalypse.dart'
+    show PostApocalypse, PostApocalypseStatefulSigning;
 import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:bb_mobile/router.dart';
 import 'package:swap_feature/setup.dart';
@@ -120,6 +122,8 @@ import 'package:bull_logs/bull_logs.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:backup_metadata/backup_metadata.dart'
+    show BackupMetadataNotReadyFailure;
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:spend/setup.dart' show SpendCatalog;
@@ -578,12 +582,62 @@ class AppLocator {
       apocalypse: locator<Apocalypse>(),
       onSend: null,
     );
+    final activeEnvironment = locator<ActiveEnvironmentReader>();
+    Future<void> claimOnActivate() async {
+      try {
+        if (!postApocalypse.postApocalypse.activated.value) return;
+        final BitcoinNetwork network;
+        switch (await activeEnvironment.readActiveEnvironment()) {
+          case Ok(:final value):
+            network = value.bitcoinNetwork;
+          case Err():
+            return;
+        }
+        switch (await postApocalypse.postApocalypse.wallet()) {
+          case Ok(:final value):
+            await postApocalypse.backupSource.claimOnce(network, value);
+          case Err():
+            return;
+        }
+      } on Exception {
+        return;
+      }
+    }
+
+    void onPostApocalypseActivated() {
+      if (!postApocalypse.postApocalypse.activated.value) return;
+      unawaited(claimOnActivate());
+    }
+
+    postApocalypse.postApocalypse.activated.addListener(
+      onPostApocalypseActivated,
+    );
     locator.registerSingleton<PostApocalypseFeature>(
       postApocalypse,
-      dispose: (feature) => feature.dispose(),
+      dispose: (feature) {
+        feature.postApocalypse.activated.removeListener(
+          onPostApocalypseActivated,
+        );
+        feature.dispose();
+      },
     );
     locator.registerLazySingleton<PostApocalypse>(
       () => postApocalypse.postApocalypse,
+    );
+    locator.registerLazySingleton<PostApocalypseStatefulSigning>(
+      () => PostApocalypseStatefulSigning(
+        read: (network) => locator.isRegistered<BackupMetadataFeature>()
+            ? locator<BackupMetadataFeature>().readHashcoverState(network)
+            : Future.value(const Err(BackupMetadataNotReadyFailure())),
+        confirm: (network, state) =>
+            locator.isRegistered<BackupMetadataFeature>()
+            ? locator<BackupMetadataFeature>().confirmHashcoverState(
+                network,
+                state,
+              )
+            : Future.value(const Err(BackupMetadataNotReadyFailure())),
+        source: postApocalypse.backupSource,
+      ),
     );
     await postApocalypse.refresh();
     Stream<bool> watchExchangeOffer({required bool onlyWhileOff}) =>

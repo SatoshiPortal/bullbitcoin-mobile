@@ -46,6 +46,23 @@ final class PostApocalypseBackupSource implements BackupHashcoverSource {
   Future<BackupHashcoverState?> current(BitcoinNetwork network) =>
       _serialized(() => _current(network));
 
+  /// Returns this install's 32-hex-character holder id, creating it once.
+  Future<String> phoneId() =>
+      _serialized(() => _prefs.readOrCreateHolderId(_random));
+
+  /// Reads the stored SHRINCS backup state for [network] without opening a wallet.
+  Future<BackupHashcoverState?> stored(BitcoinNetwork network) =>
+      _serialized(() => _prefs.readBackupState(network));
+
+  /// Stores this install as the holder for [wallet] on [network] and notifies
+  /// Data backup, without ever lowering an existing stored counter for its key.
+  Future<void> takeOver(BitcoinNetwork network, HashcoverWallet wallet) =>
+      _serialized(() => _takeOver(network, wallet));
+
+  /// Claims the holding once for [wallet]'s key on [network] on this install.
+  Future<void> claimOnce(BitcoinNetwork network, HashcoverWallet wallet) =>
+      _serialized(() => _claimOnce(network, wallet));
+
   @override
   Future<void> restore(BitcoinNetwork network, BackupHashcoverState state) =>
       _serialized(() => _restore(network, state));
@@ -62,6 +79,13 @@ final class PostApocalypseBackupSource implements BackupHashcoverSource {
         BitcoinNetwork.mainnet ||
         BitcoinNetwork.testnet ||
         BitcoinNetwork.signet => null,
+      };
+
+  Future<int> _walletNext(HashcoverWallet wallet) async =>
+      switch (await wallet.counterState()) {
+        CounterState_Unknown() => 0,
+        CounterState_Next(:final field0) => field0.toInt(),
+        CounterState_Exhausted() => (await wallet.statefulCapacity()).toInt(),
       };
 
   Future<BackupHashcoverState?> _current(BitcoinNetwork network) async {
@@ -89,13 +113,7 @@ final class PostApocalypseBackupSource implements BackupHashcoverSource {
     }
 
     final key = await wallet.shrincsPublicKeyHex();
-    final capacity = (await wallet.statefulCapacity()).toInt();
-    final counterState = await wallet.counterState();
-    final walletNext = switch (counterState) {
-      CounterState_Unknown() => 0,
-      CounterState_Next(:final field0) => field0.toInt(),
-      CounterState_Exhausted() => capacity,
-    };
+    final walletNext = await _walletNext(wallet);
 
     if (stored != null && stored.key == key) {
       return BackupHashcoverState(
@@ -109,6 +127,31 @@ final class PostApocalypseBackupSource implements BackupHashcoverSource {
       nextCounter: walletNext,
       holder: await _prefs.readOrCreateHolderId(_random),
     );
+  }
+
+  Future<void> _takeOver(BitcoinNetwork network, HashcoverWallet wallet) async {
+    final key = await wallet.shrincsPublicKeyHex();
+    final walletNext = await _walletNext(wallet);
+    final stored = await _prefs.readBackupState(network);
+    final next = stored != null && stored.key == key
+        ? max(walletNext, stored.nextCounter)
+        : walletNext;
+    final holder = await _prefs.readOrCreateHolderId(_random);
+    await _prefs.saveBackupState(
+      network,
+      BackupHashcoverState(key: key, nextCounter: next, holder: holder),
+    );
+    notifyChanged();
+  }
+
+  Future<void> _claimOnce(
+    BitcoinNetwork network,
+    HashcoverWallet wallet,
+  ) async {
+    final key = await wallet.shrincsPublicKeyHex();
+    if (await _prefs.readClaimedKey(network) == key) return;
+    await _takeOver(network, wallet);
+    await _prefs.saveClaimedKey(network, key);
   }
 
   Future<void> _restore(

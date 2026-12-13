@@ -253,4 +253,151 @@ void main() {
       expect(second?.holder, holder);
     },
   );
+
+  test(
+    'phoneId and stored read holder and state without opening wallet',
+    () async {
+      var opens = 0;
+      final repo = HashcoverWalletRepository(
+        secrets: secrets,
+        supportDir: () async => Directory.systemTemp,
+        opener: (_, _, _, _) async {
+          opens++;
+          return Ok(wallet);
+        },
+      );
+      final local = PostApocalypseBackupSource(prefs: prefs, wallets: repo);
+      addTearDown(() {
+        repo.dispose();
+        local.dispose();
+      });
+
+      final id1 = await local.phoneId();
+      expect(id1, matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect(await local.phoneId(), id1);
+      expect(await local.stored(BitcoinNetwork.regtest), isNull);
+
+      const state = BackupHashcoverState(
+        key: _k1,
+        nextCounter: 11,
+        holder: _otherHolder,
+      );
+      await prefs.saveBackupState(BitcoinNetwork.regtest, state);
+      expect(await local.stored(BitcoinNetwork.regtest), state);
+      expect(opens, 0);
+    },
+  );
+
+  test(
+    'takeOver stores phone id, keeps higher stored counter, and emits change',
+    () async {
+      final events = <void>[];
+      final sub = source.changes.listen(events.add);
+      addTearDown(sub.cancel);
+      final myId = await source.phoneId();
+
+      wallet.state = CounterState.next(BigInt.from(6));
+      await source.takeOver(BitcoinNetwork.regtest, wallet);
+      await Future<void>.delayed(Duration.zero);
+      expect(events, hasLength(1));
+      expect(
+        await source.stored(BitcoinNetwork.regtest),
+        BackupHashcoverState(key: _k1, nextCounter: 6, holder: myId),
+      );
+
+      await source.restore(
+        BitcoinNetwork.regtest,
+        const BackupHashcoverState(
+          key: _k1,
+          nextCounter: 20,
+          holder: _otherHolder,
+        ),
+      );
+      wallet.state = const CounterState.unknown();
+      await source.takeOver(BitcoinNetwork.regtest, wallet);
+      await Future<void>.delayed(Duration.zero);
+      expect(events, hasLength(3));
+      expect(
+        await source.stored(BitcoinNetwork.regtest),
+        BackupHashcoverState(key: _k1, nextCounter: 20, holder: myId),
+      );
+
+      wallet.keyHex = _k2;
+      wallet.state = const CounterState.exhausted();
+      await source.takeOver(BitcoinNetwork.regtest, wallet);
+      await Future<void>.delayed(Duration.zero);
+      expect(events, hasLength(4));
+      expect(
+        await source.stored(BitcoinNetwork.regtest),
+        BackupHashcoverState(
+          key: _k2,
+          nextCounter: wallet.capacity,
+          holder: myId,
+        ),
+      );
+    },
+  );
+
+  test('claimOnce takes over only once per key on a network', () async {
+    final events = <void>[];
+    final sub = source.changes.listen(events.add);
+    addTearDown(sub.cancel);
+    final myId = await source.phoneId();
+
+    wallet.state = CounterState.next(BigInt.from(3));
+    await source.claimOnce(BitcoinNetwork.regtest, wallet);
+    await Future<void>.delayed(Duration.zero);
+    expect(events, hasLength(1));
+    expect(
+      await source.stored(BitcoinNetwork.regtest),
+      BackupHashcoverState(key: _k1, nextCounter: 3, holder: myId),
+    );
+    expect(
+      await SharedPreferencesAsync().getString(
+        'post_apocalypse.claimed.regtest',
+      ),
+      _k1,
+    );
+
+    await source.restore(
+      BitcoinNetwork.regtest,
+      const BackupHashcoverState(
+        key: _k1,
+        nextCounter: 9,
+        holder: _otherHolder,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await source.claimOnce(BitcoinNetwork.regtest, wallet);
+    await Future<void>.delayed(Duration.zero);
+    expect(events, hasLength(2));
+    expect((await source.stored(BitcoinNetwork.regtest))?.holder, _otherHolder);
+
+    final restarted = PostApocalypseBackupSource(
+      prefs: PostApocalypsePreferencesRepository(),
+      wallets: wallets,
+    );
+    addTearDown(restarted.dispose);
+    await restarted.claimOnce(BitcoinNetwork.regtest, wallet);
+    expect(
+      (await restarted.stored(BitcoinNetwork.regtest))?.holder,
+      _otherHolder,
+    );
+
+    wallet.keyHex = _k2;
+    wallet.state = CounterState.next(BigInt.from(1));
+    await source.claimOnce(BitcoinNetwork.regtest, wallet);
+    await Future<void>.delayed(Duration.zero);
+    expect(events, hasLength(3));
+    expect(
+      await source.stored(BitcoinNetwork.regtest),
+      BackupHashcoverState(key: _k2, nextCounter: 1, holder: myId),
+    );
+    expect(
+      await SharedPreferencesAsync().getString(
+        'post_apocalypse.claimed.regtest',
+      ),
+      _k2,
+    );
+  });
 }
