@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:preferences/preferences.dart';
 import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
 import 'package:wizard/src/data/repository/wizard_repository_impl.dart';
@@ -83,16 +85,11 @@ void main() {
       expect(pending?.mempoolServer?.enableSsl, isTrue);
 
       final prefs = await SharedPreferences.getInstance();
-      const keys = {
-        'wizard_pending_electrum_url',
-        'wizard_pending_electrum_ssl',
-        'wizard_pending_mempool_url',
-        'wizard_pending_mempool_ssl',
-      };
-      expect(prefs.getKeys(), containsAll(keys));
+      const payload = 'wizard_pending_payload';
+      expect(prefs.getKeys(), {payload});
       expect(prefs.containsKey('wizard_pending_tor_transport'), isFalse);
       await repo.clearPending();
-      expect(prefs.getKeys().intersection(keys), isEmpty);
+      expect(prefs.containsKey(payload), isFalse);
       expect(await repo.readPending(), isNull);
     },
   );
@@ -143,8 +140,10 @@ void main() {
         ),
       );
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt('wizard_pending_version'), kCurrentWizardVersion);
-      expect(prefs.getBool('wizard_pending_exchange_access'), isFalse);
+      expect(jsonDecode(prefs.getString('wizard_pending_payload') ?? '{}'), {
+        'version': kCurrentWizardVersion,
+        'exchange': false,
+      });
     },
   );
 

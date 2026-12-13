@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -123,13 +125,10 @@ void main() {
       _choices({WizardField.defaultCurrency, ..._values.keys}),
     );
     final prefs = await SharedPreferences.getInstance();
-    const privacyKeys = {
-      'wizard_pending_electrum_url',
-      'wizard_pending_electrum_ssl',
-      'wizard_pending_mempool_url',
-      'wizard_pending_mempool_ssl',
-    };
-    expect(prefs.getKeys(), containsAll(privacyKeys));
+    const payload = 'wizard_pending_payload';
+    final initial = jsonDecode(prefs.getString(payload) ?? '{}');
+    expect(initial, containsPair('electrumUrl', 'electrum.example:50001'));
+    expect(initial, containsPair('mempoolUrl', 'mempool.example'));
 
     final calls = <(WizardField, Object)>[];
     final apply = _build(repo, (field, value) {
@@ -149,7 +148,10 @@ void main() {
     expect(remaining?.defaultCurrency, 'CAD');
     expect(remaining?.electrumServer, isNull);
     expect(remaining?.mempoolServer, isNull);
-    expect(prefs.getKeys().intersection(privacyKeys), isEmpty);
+    expect(jsonDecode(prefs.getString(payload) ?? '{}'), {
+      'version': 1,
+      'currency': 'CAD',
+    });
   });
 
   test(
