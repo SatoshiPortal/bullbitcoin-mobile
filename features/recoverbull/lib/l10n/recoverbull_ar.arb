@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "لم تتم استعادة البيانات",
   "recoverbullDriveRestoreAction": "استعادة من النسخة الاحتياطية للبيانات الوصفية",
   "recoverbullDriveRestoreSkipped": "افتح النسخة الاحتياطية للبيانات الوصفية واختر استعادة للبحث عن نسخة مطابقة.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} تسمية} other{{labels} علامة}} و{walletNames, plural, one{{walletNames} اسم المحفظة} other{{walletNames} اسم المحفظة}}، من أحدث نسخة في Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "تمت استعادة محفظتك من خزنتك المشفّرة.",
   "recoverbullDriveBackupChangeNotApplied": "لم يُطبَّق تغيير النسخ الاحتياطي للبيانات الوصفية",
   "recoverbullAttemptMonitoringServicePressureTitle": "خدمة النسخ الاحتياطي تحت ضغط",
@@ -751,5 +750,6 @@
   "recoverbullOtherLocation": "موقع آخر",
   "recoverbullChooseAnotherFolderCopy": "اختر نسخة أخرى",
   "recoverbullFolderRestoringData": "جارٍ استعادة البيانات من هذا المجلد…",
-  "recoverbullChangeFolderVault": "تغيير"
+  "recoverbullChangeFolderVault": "تغيير",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} تسمية} other{{labels} علامة}} و{walletNames, plural, one{{walletNames} اسم المحفظة} other{{walletNames} اسم المحفظة}}، من أحدث نسخة في {location}."
 }

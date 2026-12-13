@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "Veriler geri yüklenmedi",
   "recoverbullDriveRestoreAction": "Meta veri yedeklemesinden geri yükleme",
   "recoverbullDriveRestoreSkipped": "Meta veri yedeklemeyi açın ve eşleşen bir kopya aramak için Geri Yükle'yi seçin.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiket} other{{labels} etiket}} ve {walletNames, plural, one{{walletNames} cüzdan adı} other{{walletNames} cüzdan adı}}, Google Drive'teki en son kopyadan.",
   "recoverbullDriveRestoreWalletDetail": "Cüzdanın şifreli kasandan geri yüklendi.",
   "recoverbullDriveBackupChangeNotApplied": "Meta veri yedekleme değişikliği uygulanmadı",
   "recoverbullAttemptMonitoringServicePressureTitle": "Yedekleme hizmeti yük altında",
@@ -751,5 +750,6 @@
   "recoverbullOtherLocation": "Başka konum",
   "recoverbullChooseAnotherFolderCopy": "Başka bir kopya seç",
   "recoverbullFolderRestoringData": "Bu klasörden veriler geri yükleniyor…",
-  "recoverbullChangeFolderVault": "Değiştir"
+  "recoverbullChangeFolderVault": "Değiştir",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiket} other{{labels} etiket}} ve {walletNames, plural, one{{walletNames} cüzdan adı} other{{walletNames} cüzdan adı}}, {location} konumundaki en son kopyadan."
 }

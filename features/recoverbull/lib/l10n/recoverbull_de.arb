@@ -334,7 +334,6 @@
   "recoverbullDriveRestoreFailed": "Daten nicht wiederhergestellt",
   "recoverbullDriveRestoreAction": "Aus Metadatensicherung wiederherstellen",
   "recoverbullDriveRestoreSkipped": "Öffne Metadatensicherung und wähle Wiederherstellen, um nach einer passenden Kopie zu suchen.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} Label} other{{labels} Labels}} und {walletNames, plural, one{{walletNames} Wallet-Name} other{{walletNames} Wallet-Namen}} aus der neuesten Kopie in Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Deine Wallet wurde aus deinem verschlüsselten Tresor wiederhergestellt.",
   "recoverbullDriveBackupChangeNotApplied": "Die Änderung an deiner Metadatensicherung wurde nicht übernommen",
   "recoverbullAttemptMonitoringServicePressureTitle": "Sicherungsdienst überlastet",
@@ -433,5 +432,6 @@
   "recoverbullOtherLocation": "Anderer Speicherort",
   "recoverbullChooseAnotherFolderCopy": "Andere Kopie wählen",
   "recoverbullFolderRestoringData": "Daten werden aus diesem Ordner wiederhergestellt…",
-  "recoverbullChangeFolderVault": "Ändern"
+  "recoverbullChangeFolderVault": "Ändern",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} Label} other{{labels} Labels}} und {walletNames, plural, one{{walletNames} Wallet-Name} other{{walletNames} Wallet-Namen}} aus der neuesten Kopie in {location}."
 }

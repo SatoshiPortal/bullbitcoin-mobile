@@ -649,7 +649,6 @@
   "recoverbullDriveRestoreFailed": "Data restore nahi hua",
   "recoverbullDriveRestoreAction": "Metadata backup se restore karein",
   "recoverbullDriveRestoreSkipped": "Matching copy dhoondhne ke liye Metadata backup kholein aur Restore chunein.",
-  "recoverbullDriveRestoreCounts": "Google Drive ki sabse nayi copy se {labels, plural, one{{labels} label} other{{labels} labels}} aur {walletNames, plural, one{{walletNames} wallet ka naam} other{{walletNames} wallets ke naam}}.",
   "recoverbullDriveRestoreWalletDetail": "Aapka wallet aapke encrypted vault se restore ho gaya hai.",
   "recoverbullDriveBackupChangeNotApplied": "Metadata backup ka badlav lagu nahi hua",
   "recoverbullAttemptMonitoringServicePressureTitle": "Backup service par load hai",
@@ -751,5 +750,6 @@
   "recoverbullOtherLocation": "Doosri jagah",
   "recoverbullChooseAnotherFolderCopy": "Doosri copy chunein",
   "recoverbullFolderRestoringData": "Is folder se data restore ho raha hai…",
-  "recoverbullChangeFolderVault": "Badlein"
+  "recoverbullChangeFolderVault": "Badlein",
+  "recoverbullRestoreCounts": "{location} ki sabse nayi copy se {labels, plural, one{{labels} label} other{{labels} labels}} aur {walletNames, plural, one{{walletNames} wallet ka naam} other{{walletNames} wallets ke naam}}."
 }

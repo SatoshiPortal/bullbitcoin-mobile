@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "ข้อมูลไม่ถูกกู้คืน",
   "recoverbullDriveRestoreAction": "กู้คืนจากการสำรองข้อมูลเมตา",
   "recoverbullDriveRestoreSkipped": "เปิดการสำรองข้อมูลเมตาและเลือกคืนค่าเพื่อค้นหาสำเนาที่ตรงกัน",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน Google Drive",
   "recoverbullDriveRestoreWalletDetail": "กู้คืนกระเป๋าเงินจากห้องนิรภัยที่เข้ารหัสแล้ว",
   "recoverbullDriveBackupChangeNotApplied": "ไม่ได้ใช้การเปลี่ยนแปลงการสำรองข้อมูลเมตา",
   "recoverbullAttemptMonitoringServicePressureTitle": "บริการสำรองข้อมูลมีภาระสูง",
@@ -751,5 +750,6 @@
   "recoverbullOtherLocation": "ตำแหน่งอื่น",
   "recoverbullChooseAnotherFolderCopy": "เลือกสำเนาอื่น",
   "recoverbullFolderRestoringData": "กำลังกู้คืนข้อมูลจากโฟลเดอร์นี้…",
-  "recoverbullChangeFolderVault": "เปลี่ยน"
+  "recoverbullChangeFolderVault": "เปลี่ยน",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน {location}"
 }

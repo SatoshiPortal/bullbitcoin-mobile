@@ -37,6 +37,7 @@ import 'package:bull_recoverbull/src/views/password_input_view.dart';
 import 'package:bull_recoverbull/src/views/fetch_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/vault_completed_pages.dart';
+import 'package:bull_recoverbull/src/views/vault_data_restore_notice.dart';
 import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
 import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart'
     show KeyServerStatusWidget;
@@ -45,7 +46,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart' show MatrixUtils, RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_privacy/screen_privacy.dart';
@@ -66,6 +67,35 @@ void usePhoneScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
+}
+
+Future<void> tapRestoreAction(WidgetTester tester, String label) async {
+  final action = find.bySemanticsLabel(label);
+  expect(action, findsOneWidget);
+  await tester.ensureVisible(action);
+  await tester.pump();
+  final node = tester.getSemantics(action);
+  expect(node.flagsCollection.isButton, isTrue);
+  var bounds = node.rect;
+  for (var current = node; ;) {
+    if (current.transform case final transform?) {
+      bounds = MatrixUtils.transformRect(transform, bounds);
+    }
+    final parent = current.parent;
+    if (parent == null) break;
+    current = parent;
+  }
+  final ratio = tester.view.devicePixelRatio;
+  final logicalBounds = Rect.fromLTRB(
+    bounds.left / ratio,
+    bounds.top / ratio,
+    bounds.right / ratio,
+    bounds.bottom / ratio,
+  );
+  expect(logicalBounds, tester.getRect(action));
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await tester.tapAt(logicalBounds.center);
 }
 
 /// The recovery password screen of [presentation]'s flow.
@@ -189,6 +219,52 @@ void main() {
     walletBirthdays: 0,
     derivations: 0,
   );
+  testWidgets(
+    'folder restore link opens the copy list at its semantic center',
+    (tester) async {
+      usePhoneScreen(tester);
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: Builder(
+              builder: (context) => VaultDataRestoreCallout(
+                result: (
+                  status: DriveVaultDataRestoreStatus.restored,
+                  counts: counts,
+                ),
+                folderName: 'Bull Backup',
+                copyStoredAt: DateTime(2026, 12, 9, 14, 22),
+                hasAlternatives: true,
+                onChooseCopy: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(title: const Text('Backups found')),
+                      body: ListView(
+                        children: const [ListTile(title: Text('Dec 9 copy'))],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.widget<BullNotice>(find.byType(BullNotice)).body,
+        matches(
+          r'^1 label and 2 wallet names, from the latest copy in Bull Backup \(Dec 9,? 2:22\sPM\)\.$',
+        ),
+      );
+      await tapRestoreAction(tester, 'Choose another copy');
+      await tester.pumpAndSettle();
+      expect(find.text('Backups found'), findsOneWidget);
+      expect(find.text('Dec 9 copy'), findsOneWidget);
+      handle.dispose();
+    },
+  );
+
   final backupOutcomes =
       <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
         'Data restored': const Ok(data.DriveBackupRestored(counts)),
@@ -399,18 +475,9 @@ void main() {
       }
       if (entry.value
           case Err() || Ok(value: data.DriveBackupPartiallyRestored())) {
-        final action = find.text('Restore from Metadata backup');
-        await tester.ensureVisible(action);
-        await tester.pump();
-        tester.semantics.tap(
-          find.semantics.byPredicate(
-            (node) =>
-                !node.isMergedIntoParent &&
-                node.getSemanticsData().label.contains(
-                  'Restore from Metadata backup',
-                ),
-          ),
-        );
+        final handle = tester.ensureSemantics();
+        await tapRestoreAction(tester, 'Restore from Metadata backup');
+        handle.dispose();
         expect(opened, 1);
         final restored = entry.value is Ok;
         standalone.complete(restored ? true : null);

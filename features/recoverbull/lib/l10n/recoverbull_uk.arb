@@ -332,7 +332,6 @@
   "recoverbullDriveRestoreFailed": "Дані не відновлено",
   "recoverbullDriveRestoreAction": "Відновити з резервної копії метаданих",
   "recoverbullDriveRestoreSkipped": "Відкрийте Резервне копіювання метаданих і виберіть Відновити, щоб знайти відповідну копію.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} етикетка} other{{labels} етикетки}} і {walletNames, plural, one{{walletNames} назва гаманця} other{{walletNames} назви гаманців}}, з останньої копії в Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Твій гаманець відновлено із зашифрованого сховища.",
   "recoverbullDriveBackupChangeNotApplied": "Зміну резервного копіювання метаданих не застосовано",
   "recoverbullAttemptMonitoringServicePressureTitle": "Сервіс резервного копіювання перевантажено",
@@ -433,5 +432,6 @@
   "recoverbullOtherLocation": "Інше розташування",
   "recoverbullChooseAnotherFolderCopy": "Вибрати іншу копію",
   "recoverbullFolderRestoringData": "Відновлення даних із цієї папки…",
-  "recoverbullChangeFolderVault": "Змінити"
+  "recoverbullChangeFolderVault": "Змінити",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} етикетка} other{{labels} етикетки}} і {walletNames, plural, one{{walletNames} назва гаманця} other{{walletNames} назви гаманців}}, з останньої копії в {location}."
 }

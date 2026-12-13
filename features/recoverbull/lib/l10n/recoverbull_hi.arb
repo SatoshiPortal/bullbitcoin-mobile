@@ -692,7 +692,6 @@
   "recoverbullDriveRestoreFailed": "डेटा पुनर्स्थापित नहीं किया गया",
   "recoverbullDriveRestoreAction": "मेटाडेटा बैकअप से पुनर्स्थापित करें",
   "recoverbullDriveRestoreSkipped": "मेटाडेटा बैकअप खोलें और मिलान प्रतिलिपि देखने के लिए रीस्टोर चुनें।",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, Google Drive की नवीनतम प्रति से।",
   "recoverbullDriveRestoreWalletDetail": "आपका वॉलेट आपकी एन्क्रिप्टेड वॉल्ट से बहाल हो गया है।",
   "recoverbullDriveBackupChangeNotApplied": "मेटाडेटा बैकअप में बदलाव लागू नहीं हुआ",
   "recoverbullAttemptMonitoringServicePressureTitle": "बैकअप सेवा पर भार है",
@@ -793,5 +792,6 @@
   "recoverbullOtherLocation": "अन्य स्थान",
   "recoverbullChooseAnotherFolderCopy": "दूसरी प्रति चुनें",
   "recoverbullFolderRestoringData": "इस फ़ोल्डर से डेटा बहाल हो रहा है…",
-  "recoverbullChangeFolderVault": "बदलें"
+  "recoverbullChangeFolderVault": "बदलें",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, {location} की नवीनतम प्रति से।"
 }

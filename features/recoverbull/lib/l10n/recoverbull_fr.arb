@@ -410,7 +410,6 @@
   "recoverbullDriveRestoreFailed": "Données non restaurées",
   "recoverbullDriveRestoreAction": "Restaurer à partir d'une sauvegarde de métadonnées",
   "recoverbullDriveRestoreSkipped": "Ouvrez la sauvegarde des métadonnées et choisissez Restaurer pour rechercher une copie correspondante.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Ton portefeuille a été restauré depuis ton coffre chiffré.",
   "recoverbullDriveBackupChangeNotApplied": "La modification de la sauvegarde des métadonnées n’a pas été appliquée",
   "recoverbullVaultIntroTitle": "Coffre chiffré",
@@ -436,5 +435,6 @@
   "recoverbullOtherLocation": "Autre emplacement",
   "recoverbullChooseAnotherFolderCopy": "Choisir une autre copie",
   "recoverbullFolderRestoringData": "Restauration des données depuis ce dossier…",
-  "recoverbullChangeFolderVault": "Changer"
+  "recoverbullChangeFolderVault": "Changer",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans {location}."
 }

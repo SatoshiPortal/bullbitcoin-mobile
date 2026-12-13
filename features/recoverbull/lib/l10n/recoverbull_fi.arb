@@ -332,7 +332,6 @@
   "recoverbullDriveRestoreFailed": "Tietoja ei palautettu",
   "recoverbullDriveRestoreAction": "Palauta metatietojen varmuuskopiosta",
   "recoverbullDriveRestoreSkipped": "Avaa Metatietojen varmuuskopiointi ja etsi vastaava kopio valitsemalla Palauta.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta Google Driveissa.",
   "recoverbullDriveRestoreWalletDetail": "Lompakkosi on palautettu salatusta holvistasi.",
   "recoverbullDriveBackupChangeNotApplied": "Metatietojen varmuuskopioinnin muutosta ei otettu käyttöön",
   "recoverbullAttemptMonitoringServicePressureTitle": "Varmuuskopiointipalvelu on kuormittunut",
@@ -433,5 +432,6 @@
   "recoverbullOtherLocation": "Muu sijainti",
   "recoverbullChooseAnotherFolderCopy": "Valitse toinen kopio",
   "recoverbullFolderRestoringData": "Palautetaan tietoja tästä kansiosta…",
-  "recoverbullChangeFolderVault": "Vaihda"
+  "recoverbullChangeFolderVault": "Vaihda",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta sijainnissa {location}."
 }

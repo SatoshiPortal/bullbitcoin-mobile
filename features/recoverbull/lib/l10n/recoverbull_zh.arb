@@ -332,7 +332,6 @@
   "recoverbullDriveRestoreFailed": "数据未恢复",
   "recoverbullDriveRestoreAction": "从元数据备份恢复",
   "recoverbullDriveRestoreSkipped": "打开元数据备份并选择恢复以查找匹配的副本。",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} 个标签} other{{labels} 个标签}} 和 {walletNames, plural, one{{walletNames}个钱包名称} other{{walletNames}个钱包名称}}，来自 Google Drive 中的最新副本。",
   "recoverbullDriveRestoreWalletDetail": "你的钱包已从加密保险库恢复。",
   "recoverbullDriveBackupChangeNotApplied": "元数据备份更改未应用",
   "recoverbullAttemptMonitoringServicePressureTitle": "备份服务负载过高",
@@ -433,5 +432,6 @@
   "recoverbullOtherLocation": "其他位置",
   "recoverbullChooseAnotherFolderCopy": "选择其他副本",
   "recoverbullFolderRestoringData": "正在从此文件夹恢复数据…",
-  "recoverbullChangeFolderVault": "更改"
+  "recoverbullChangeFolderVault": "更改",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} 个标签} other{{labels} 个标签}} 和 {walletNames, plural, one{{walletNames}个钱包名称} other{{walletNames}个钱包名称}}，来自 {location} 中的最新副本。"
 }
