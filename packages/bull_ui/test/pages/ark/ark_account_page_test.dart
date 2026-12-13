@@ -50,4 +50,46 @@ void main() {
       expect(settings, 1);
     },
   );
+
+  testWidgets('null onSend hides Send while Receive stays shown', (
+    tester,
+  ) async {
+    var receives = 0;
+    await mountArk(
+      tester,
+      ArkAccountPage(
+        data: const ArkAccountData(
+          enabled: true,
+          hasSnapshot: true,
+          loading: false,
+          balance: '125,000 sats',
+          qualifier: null,
+          attention: null,
+        ),
+        copy: const ArkAccountCopy(
+          receive: 'Receive',
+          send: 'Send',
+          title: 'Ark',
+          walletArkSettings: 'Ark settings',
+          refresh: 'Refresh',
+          unavailable: 'Unavailable',
+          tryAgain: 'Try again',
+        ),
+        activity: null,
+        fiat: null,
+        walletBackground: null,
+        onBack: () {},
+        onSend: null,
+        onReceive: () => receives++,
+        onVtxos: () {},
+        onSettings: () {},
+        onRefresh: () async {},
+        onRetry: () {},
+      ),
+    );
+    expect(find.text('Send'), findsNothing);
+    expect(find.text('Receive'), findsOneWidget);
+    await tester.tap(find.text('Receive'));
+    expect(receives, 1);
+  });
 }

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widgets.dart' show ValueListenableBuilder;
 
 import '../../generated/l10n/ark_localizations.dart';
 import '../presentation/ark_l10n.dart';
@@ -29,6 +31,7 @@ class ArkSettingsView extends StatefulWidget {
   /// Follows the server's round schedule while Ark is on. Without it the card
   /// shows the time as unavailable.
   final ArkNextRoundCubit? nextRound;
+  final ValueListenable<bool>? sendingOff;
 
   const ArkSettingsView({
     super.key,
@@ -39,6 +42,7 @@ class ArkSettingsView extends StatefulWidget {
     this.onBoard,
     this.onExits,
     this.nextRound,
+    this.sendingOff,
   });
 
   @override
@@ -127,13 +131,22 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
         identical(owner, widget.cubit) &&
         identical(state, owner.state) &&
         state is ArkSettingsReady;
-    VoidCallback? guarded(VoidCallback? action) =>
-        state is ArkSettingsReady && action != null
+    VoidCallback? guarded(
+      VoidCallback? action, {
+      bool blockWhenSendingOff = false,
+    }) =>
+        state is ArkSettingsReady &&
+            action != null &&
+            (!blockWhenSendingOff || widget.sendingOff?.value != true)
         ? () {
-            if (current() && owner.state.settings?.enabled == true) action();
+            if (current() &&
+                owner.state.settings?.enabled == true &&
+                (!blockWhenSendingOff || widget.sendingOff?.value != true)) {
+              action();
+            }
           }
         : null;
-    return ArkSettingsPage(
+    Widget page(bool off) => ArkSettingsPage(
       data: ArkSettingsData(
         enabled: settings?.enabled,
         busy: state.busy,
@@ -172,9 +185,16 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
           : null,
       onInfo: guarded(widget.onInfo),
       onVtxos: guarded(widget.onVtxos),
-      onBoard: guarded(widget.onBoard),
-      onExits: guarded(widget.onExits),
+      onBoard: off ? null : guarded(widget.onBoard, blockWhenSendingOff: true),
+      onExits: off ? null : guarded(widget.onExits, blockWhenSendingOff: true),
     );
+    final sendingOff = widget.sendingOff;
+    return sendingOff == null
+        ? page(false)
+        : ValueListenableBuilder<bool>(
+            valueListenable: sendingOff,
+            builder: (context, off, _) => page(off),
+          );
   }
 }
 

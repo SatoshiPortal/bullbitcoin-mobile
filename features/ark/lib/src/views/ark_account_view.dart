@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widgets.dart' show ValueListenableBuilder;
 
 import '../domain/ark_display_data_port.dart';
 import '../ark_amount.dart';
@@ -30,6 +32,7 @@ class ArkAccountView extends StatefulWidget {
   /// Ark settings, home of board, VTXOs, emergency exit and Ark info.
   final VoidCallback onSettings;
   final ArkDisplayData? displayData;
+  final ValueListenable<bool>? sendingOff;
   const ArkAccountView({
     super.key,
     this.displayData,
@@ -40,6 +43,7 @@ class ArkAccountView extends StatefulWidget {
     required this.onReceive,
     required this.onVtxos,
     required this.onSettings,
+    this.sendingOff,
   });
   @override
   State<ArkAccountView> createState() => _ArkAccountViewState();
@@ -80,6 +84,9 @@ class _ArkAccountViewState extends State<ArkAccountView> {
     if (!_bound(owner, account)) return;
     if (!widget.enabled &&
         (action == _AccountAction.send || action == _AccountAction.receive)) {
+      return;
+    }
+    if (action == _AccountAction.send && widget.sendingOff?.value == true) {
       return;
     }
     final callback = switch (action) {
@@ -134,7 +141,7 @@ class _ArkAccountViewState extends State<ArkAccountView> {
             enabled: widget.enabled,
             l10n: l10n,
           );
-    return ArkAccountPage(
+    Widget page(bool off) => ArkAccountPage(
       data: ArkAccountData(
         enabled: widget.enabled,
         hasSnapshot: snapshot != null,
@@ -165,12 +172,19 @@ class _ArkAccountViewState extends State<ArkAccountView> {
           ? null
           : ArkActivityList(movements: snapshot.movements),
       onBack: () => Navigator.pop(context),
-      onSend: () => _open(owner, account, _AccountAction.send),
+      onSend: off ? null : () => _open(owner, account, _AccountAction.send),
       onReceive: () => _open(owner, account, _AccountAction.receive),
       onSettings: () => _open(owner, account, _AccountAction.settings),
       onVtxos: () => _open(owner, account, _AccountAction.vtxos),
       onRefresh: () => _refresh(owner, account),
       onRetry: () => unawaited(owner.refresh()),
     );
+    final sendingOff = widget.sendingOff;
+    return sendingOff == null
+        ? page(false)
+        : ValueListenableBuilder<bool>(
+            valueListenable: sendingOff,
+            builder: (context, off, _) => page(off),
+          );
   }
 }

@@ -133,16 +133,18 @@ class ArkSettingsPage extends StatelessWidget {
                             label: copy.vtxos,
                             action: onVtxos,
                           ),
-                          (
-                            icon: BullIcons.arrowUpward,
-                            label: copy.boardToArk,
-                            action: onBoard,
-                          ),
-                          (
-                            icon: BullIcons.warningAmber,
-                            label: copy.exits,
-                            action: onExits,
-                          ),
+                          if (onBoard != null)
+                            (
+                              icon: BullIcons.arrowUpward,
+                              label: copy.boardToArk,
+                              action: onBoard,
+                            ),
+                          if (onExits != null)
+                            (
+                              icon: BullIcons.warningAmber,
+                              label: copy.exits,
+                              action: onExits,
+                            ),
                         ])
                           BullSettingsEntryItem(
                             icon: row.icon,

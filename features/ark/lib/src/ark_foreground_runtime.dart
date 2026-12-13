@@ -450,6 +450,7 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         walletBackground: services.walletBackground,
         confirmIcon: services.confirmIcon,
         onHome: services.onHome,
+        sendingOff: services.sendingOff,
       );
       final runtime = ArkForegroundRuntime._(
         feature,

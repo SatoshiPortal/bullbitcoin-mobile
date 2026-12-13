@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart' show StreamBuilder;
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';
@@ -143,6 +144,7 @@ final class ArkFeature {
 
   /// The app's confirmation arrow, so Ark's confirm screens match Send's.
   final Widget? _confirmIcon;
+  final ValueListenable<bool>? _sendingOff;
   final ReadArkPaymentAnimationsUsecase? _readPaymentAnimations;
   final ArkRepositoryImpl _repository;
   final ArkFacade facade;
@@ -180,6 +182,7 @@ final class ArkFeature {
     this._exitFunding,
     this._fundInitialExit,
     this._savedExitDestination,
+    this._sendingOff,
     PaymentAnimationPreferencesReader? paymentAnimations,
   }) : _readPaymentAnimations = paymentAnimations == null
            ? null
@@ -635,6 +638,7 @@ class _ArkViewState extends State<_ArkView> {
         // Boarding is new money: offer it only while Ark is enabled.
         onBoard: _enabled ? () => _open(owner, _Kind.board) : null,
         onRenew: (ids) => _renew(owner, ids),
+        sendingOff: widget.feature._sendingOff,
       ),
       _Kind.exitRequest => ArkExitRequestView(
         snapshot: snapshot,
@@ -686,6 +690,7 @@ class _ArkViewState extends State<_ArkView> {
           }),
         ),
         onSendOnChain: () => _open(owner, _Kind.payment),
+        sendingOff: widget.feature._sendingOff,
       );
 
   /// The app's home when the host offers one, else just this page closed.
@@ -834,6 +839,7 @@ class _ArkViewState extends State<_ArkView> {
         onOpenAccount: (_) =>
             _open(owner, _Kind.account, publication: publication),
         nextRound: _nextRoundOwner,
+        sendingOff: widget.feature._sendingOff,
       ),
       ArkPaymentCubit() => ArkPaymentView(
         cubit: owner,
@@ -886,6 +892,7 @@ class _ArkViewState extends State<_ArkView> {
         onSettings: () {
           if (_live(owner)) ArkNavigation.open(context);
         },
+        sendingOff: widget.feature._sendingOff,
       ),
       ArkCubit() => ArkSnapshotView(
         cubit: owner,

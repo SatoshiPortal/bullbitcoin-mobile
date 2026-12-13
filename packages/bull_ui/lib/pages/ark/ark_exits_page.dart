@@ -62,7 +62,7 @@ class ArkExitsPage extends StatelessWidget {
   final ArkExitsCopy copy;
   final ArkExitDetailData? detail;
   final VoidCallback onBack;
-  final VoidCallback onNewExit;
+  final VoidCallback? onNewExit;
   final VoidCallback? onSendOnChain;
   final Future<void> Function() onRefresh;
   final ValueChanged<String> onDetails;
@@ -82,33 +82,39 @@ class ArkExitsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final detail = this.detail;
+    final newExit = onNewExit;
+    final bottomBar = detail != null
+        ? BullButton.big(
+            label: copy.exitDone,
+            onPressed: onBack,
+            bgColor: context.bull.inverseSurface,
+            textColor: context.bull.surface,
+          )
+        : newExit == null
+        ? null
+        : BullButton.big(
+            label: copy.startEmergencyExit,
+            onPressed: newExit,
+            disabled: !data.available,
+            bgColor: context.bull.primary,
+            textColor: context.bull.onPrimary,
+          );
     return BullScaffold(
       backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.xs,
-            BullSpacing.md,
-            BullSpacing.lg,
-          ),
-          child: detail == null
-              ? BullButton.big(
-                  label: copy.startEmergencyExit,
-                  onPressed: onNewExit,
-                  disabled: !data.available,
-                  bgColor: context.bull.primary,
-                  textColor: context.bull.onPrimary,
-                )
-              : BullButton.big(
-                  label: copy.exitDone,
-                  onPressed: onBack,
-                  bgColor: context.bull.inverseSurface,
-                  textColor: context.bull.surface,
+      bottomNavigationBar: bottomBar == null
+          ? null
+          : SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  BullSpacing.md,
+                  BullSpacing.xs,
+                  BullSpacing.md,
+                  BullSpacing.lg,
                 ),
-        ),
-      ),
+                child: bottomBar,
+              ),
+            ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

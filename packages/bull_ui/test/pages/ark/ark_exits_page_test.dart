@@ -55,4 +55,68 @@ void main() {
     await tester.tap(find.text('Start emergency exit'));
     expect(actions, 1);
   });
+
+  testWidgets('null onNewExit and onSendOnChain hide start exit and send', (
+    tester,
+  ) async {
+    ArkExitsPage buildPage({ArkExitDetailData? detail}) => ArkExitsPage(
+      data: const ArkExitsData(
+        online: true,
+        empty: true,
+        available: true,
+        notes: [],
+        waiting: null,
+        rows: [],
+      ),
+      copy: const ArkExitsCopy(
+        startEmergencyExit: 'Start emergency exit',
+        exits: 'Exits',
+        exitListTitle: 'Emergency exits',
+        noEmergencyExits: 'No exits',
+        noEmergencyExitsBody: 'No exits observed',
+        emergencyOnlyTitle: 'Emergency only',
+        emergencyOnlyBody: 'Only if needed',
+        emergencySendInstead: 'Send normally when possible',
+        exitServerOnline: 'Server online',
+        exitServerOffline: 'Server offline',
+        exitSendOnChain: 'Send on-chain',
+        refresh: 'Refresh',
+        exitDone: 'Done',
+        claimTxid: 'Claim transaction ID',
+        copied: 'Copied',
+        steps: ArkExitStepsCopy(
+          exitStepDoneSemantics: 'Done',
+          exitStepCurrentSemantics: 'Current',
+          exitStepUpcomingSemantics: 'Upcoming',
+        ),
+      ),
+      detail: detail,
+      onBack: () {},
+      onNewExit: null,
+      onSendOnChain: null,
+      onRefresh: () async {},
+      onDetails: (_) {},
+    );
+
+    await mountArk(tester, buildPage());
+    expect(find.text('Start emergency exit'), findsNothing);
+    expect(find.text('Send on-chain'), findsNothing);
+
+    await mountArk(
+      tester,
+      buildPage(
+        detail: const ArkExitDetailData(
+          amount: '1,234 sats',
+          status: 'Pending',
+          tone: ArkExitTone.warning,
+          unavailable: 'Unavailable',
+          waiting: null,
+          stale: null,
+          claimTxid: null,
+          steps: [],
+        ),
+      ),
+    );
+    expect(find.text('Done'), findsOneWidget);
+  });
 }

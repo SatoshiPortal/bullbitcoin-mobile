@@ -35,6 +35,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullSettingsEntryItem,
         BullSwitch;
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,6 +140,7 @@ class Owners extends BlocObserver {
 typedef _BuildMark = ({GoRouterWidgetBuilder source, GoRouterState state});
 
 class Rig {
+  final ValueListenable<bool>? sendingOff;
   final boardFunding = FakeArkBoardFunding();
   final builds = <String, List<_BuildMark>>{};
   final selection = Selection();
@@ -150,7 +152,7 @@ class Rig {
     routingConfig: routing,
     initialLocation: '/ark',
   );
-  Rig() {
+  Rig({this.sendingOff}) {
     addTearDown(() {
       router.dispose();
       routing.dispose();
@@ -164,6 +166,7 @@ class Rig {
     preferences: preferences,
     provisioning: Provisioner(),
     registry: Registry(),
+    sendingOff: sendingOff,
   );
   List<RouteBase> routes(ArkFeature feature) => [
     for (final route in [
@@ -938,4 +941,25 @@ void main() {
     await frame(tester);
     expect(owners.closedRounds, owners.rounds);
   });
+
+  testWidgets(
+    'sendingOff hides paying actions across ArkFeature routes and restores them without leaving the page',
+    (tester) async {
+      final sendingOff = ValueNotifier<bool>(true);
+      addTearDown(sendingOff.dispose);
+      final r = Rig(sendingOff: sendingOff);
+      await tester.pumpWidget(r.app());
+      await frame(tester);
+      expect(find.text('Board to Ark'), findsNothing);
+      expect(find.text('Emergency exit'), findsNothing);
+      openAccount(tester);
+      await frame(tester);
+      expect(find.text('Send'), findsNothing);
+      expect(find.text('Receive'), findsOneWidget);
+      sendingOff.value = false;
+      await tester.pump();
+      expect(find.text('Send'), findsOneWidget);
+      expect(r.router.state.uri.path, '/ark/account');
+    },
+  );
 }

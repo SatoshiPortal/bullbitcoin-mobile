@@ -1,6 +1,7 @@
 import 'package:address_view/address_view.dart' show AddressView;
 import 'package:bull_ui/bull_ui.dart' show BuildContext, Widget;
 import 'package:fees/fees.dart' show Fees;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:get_it/get_it.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart'
@@ -24,6 +25,7 @@ import 'domain/ark_failure.dart';
 /// when a callback needs them. The host supplies artwork and navigation.
 ArkAppServices arkWalletAppServices(
   GetIt locator, {
+  required ValueListenable<bool> sendingOff,
   Widget? walletBackground,
   Widget? confirmIcon,
   void Function(BuildContext context)? onHome,
@@ -64,6 +66,7 @@ ArkAppServices arkWalletAppServices(
   walletBackground: walletBackground,
   confirmIcon: confirmIcon,
   onHome: onHome,
+  sendingOff: sendingOff,
 );
 
 String _sourceOrigin(String id) {

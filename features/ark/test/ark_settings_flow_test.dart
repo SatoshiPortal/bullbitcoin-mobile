@@ -14,6 +14,7 @@ import 'package:bull_ark/src/presentation/ark_settings_cubit.dart';
 import 'package:bull_ark/src/views/ark_settings_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -94,10 +95,11 @@ class Fixture {
     ReadArkNextRoundUsecase(repository),
     now: () => clock,
   );
-  Widget app() => MaterialApp(
+  Widget app({ValueListenable<bool>? sendingOff}) => MaterialApp(
     theme: ThemeData(extensions: testBullExtensions),
     home: ArkSettingsView(
       cubit: cubit,
+      sendingOff: sendingOff,
       onOpenAccount: (_) => opened.add('account'),
       onInfo: () => opened.add('info'),
       onVtxos: () => opened.add('vtxos'),
@@ -449,4 +451,28 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
+
+  testWidgets(
+    'sendingOff hides Board and Exits rows while true and restores them on false',
+    (tester) async {
+      final sendingOff = ValueNotifier<bool>(true);
+      addTearDown(sendingOff.dispose);
+      final f = Fixture()..preferences.enabled = true;
+      addTearDown(f.cubit.close);
+      await tester.pumpWidget(f.app(sendingOff: sendingOff));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Board to Ark'), findsNothing);
+      expect(find.text('Emergency exit'), findsNothing);
+      expect(find.text('Ark wallet'), findsOneWidget);
+      expect(find.text('Ark info'), findsOneWidget);
+      expect(find.text('VTXOs'), findsOneWidget);
+
+      sendingOff.value = false;
+      await tester.pump();
+      expect(find.text('Board to Ark'), findsOneWidget);
+      expect(find.text('Emergency exit'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

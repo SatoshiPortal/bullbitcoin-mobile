@@ -17,6 +17,7 @@ import 'package:bull_ui/bull_ui.dart'
         SizedBox,
         ValueKey,
         VoidCallback;
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
@@ -70,6 +71,7 @@ class Harness {
   int exits = 0, sends = 0;
   final bool withSend;
   final Sats? waitingForFunds;
+  final ValueListenable<bool>? sendingOff;
 
   /// The payment animation preference; the tests of the page keep it off.
   final Future<bool> Function()? readAnimations;
@@ -77,6 +79,7 @@ class Harness {
     this.snapshot, {
     this.withSend = false,
     this.waitingForFunds,
+    this.sendingOff,
     this.readAnimations = _off,
   });
   static Future<bool> _off() async => false;
@@ -85,6 +88,7 @@ class Harness {
     onReviewExit: () => exits++,
     onSendOnChain: withSend ? () => sends++ : null,
     waitingForFunds: waitingForFunds,
+    sendingOff: sendingOff,
     readPaymentAnimations: readAnimations,
   );
   bool get untouched => exits == 0;
@@ -951,4 +955,34 @@ void main() {
     }
     expect(h.untouched, true);
   });
+
+  testWidgets(
+    'sendingOff hides Start emergency exit and Send on-chain while true and restores them on false',
+    (tester) async {
+      final sendingOff = ValueNotifier<bool>(true);
+      addTearDown(sendingOff.dispose);
+      final h = Harness(
+        view(online: true),
+        withSend: true,
+        sendingOff: sendingOff,
+      );
+      await tester.pumpWidget(app(h.screen));
+      expect(find.text('Start emergency exit'), findsNothing);
+      expect(find.text('Send on-chain'), findsNothing);
+      // Started exits keep their progress detail view.
+      await openDetail(tester);
+      expect(find.text('Done'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pump();
+
+      sendingOff.value = false;
+      await tester.pump();
+      expect(find.text('Start emergency exit'), findsOneWidget);
+      expect(find.text('Send on-chain'), findsOneWidget);
+      await tester.tap(find.text('Start emergency exit'));
+      await tester.tap(find.text('Send on-chain'));
+      expect(h.exits, 1);
+      expect(h.sends, 1);
+    },
+  );
 }

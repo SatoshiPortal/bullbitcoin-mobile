@@ -499,6 +499,7 @@ Future<void> _setupArkRegtestProfile() async {
     dispatcher: backgroundTasksHandler,
     services: arkWalletAppServices(
       locator,
+      sendingOff: locator<Apocalypse>().sendingOff,
       walletBackground: Image.asset(
         Assets.backgrounds.bgSecureWallet.path,
         fit: BoxFit.cover,

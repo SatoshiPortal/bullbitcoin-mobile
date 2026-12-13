@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart' show BuildContext, Widget;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:primitives/primitives.dart';
 
 import 'domain/ark_display_data_port.dart';
@@ -33,6 +34,9 @@ final class ArkAppServices {
   /// Returns to the app's home after a finished flow.
   final void Function(BuildContext context)? onHome;
 
+  /// Whether sending is turned off across the app; null means sending is on.
+  final ValueListenable<bool>? sendingOff;
+
   const ArkAppServices({
     this.nextReceiveAddress,
     this.send,
@@ -40,5 +44,6 @@ final class ArkAppServices {
     this.walletBackground,
     this.confirmIcon,
     this.onHome,
+    this.sendingOff,
   });
 }

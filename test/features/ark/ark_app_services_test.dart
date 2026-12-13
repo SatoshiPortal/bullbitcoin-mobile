@@ -9,6 +9,7 @@ import 'package:bull_ark/ark_setup.dart';
 import 'package:bull_ark/ark_ui_setup.dart'
     show ArkDefaultSourceWallet, ArkNamedSourceWallet, ArkSourceWalletName;
 import 'package:fees/fees.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
@@ -116,6 +117,7 @@ void main() {
   late List<String> calls;
   late List<WalletKey> synced;
   late _Spend spend;
+  late ValueNotifier<bool> sendingOff;
   late Future<ArkSourceWalletName?> Function(String) walletName;
   late Future<Result<String, ArkFailure>> Function(String, String, Sats) send;
   late Result<WalletRegistration, SecretFailure> selection;
@@ -195,7 +197,10 @@ void main() {
         ),
       );
     });
-    final services = arkWalletAppServices(locator);
+    sendingOff = ValueNotifier<bool>(false);
+    addTearDown(sendingOff.dispose);
+    final services = arkWalletAppServices(locator, sendingOff: sendingOff);
+    expect(services.sendingOff, same(sendingOff));
     walletName =
         services.walletName ?? fail('Missing Ark wallet-name callback');
     send = services.send ?? fail('Missing Ark reserve-send callback');
@@ -456,7 +461,12 @@ void main() {
         network: BitcoinNetwork.regtest,
         serverIdentity: 'server',
       );
-      final nextAddress = arkWalletAppServices(locator).nextReceiveAddress;
+      final servicesSendingOff = ValueNotifier<bool>(false);
+      addTearDown(servicesSendingOff.dispose);
+      final nextAddress = arkWalletAppServices(
+        locator,
+        sendingOff: servicesSendingOff,
+      ).nextReceiveAddress;
       final destination = WalletArkExitDestination(
         sourceWallet: (id) async => id == account
             ? const Ok(fundingWalletId)

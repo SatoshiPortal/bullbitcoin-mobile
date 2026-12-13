@@ -18,6 +18,7 @@ import 'package:bull_ark/bull_ark.dart'
         ArkTransferFacade;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +55,9 @@ final class ArkForegroundHost {
 
   /// What only the app can give Ark, passed to each runtime it opens.
   final ArkAppServices _services;
+
+  /// Whether sending is turned off across the app, when supplied by the host.
+  ValueListenable<bool>? get sendingOff => _services.sendingOff;
   final BackgroundTaskDispatcher? dispatcher;
   final ArkBoardFundingBinding Function() _boardFunding;
   final WalletInventory _inventory;

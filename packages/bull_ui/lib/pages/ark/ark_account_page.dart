@@ -45,7 +45,7 @@ class ArkAccountPage extends StatelessWidget {
   final Widget? fiat;
   final Widget? walletBackground;
   final VoidCallback onBack;
-  final VoidCallback onSend;
+  final VoidCallback? onSend;
   final VoidCallback onReceive;
   final VoidCallback onVtxos;
   final VoidCallback onSettings;
@@ -86,10 +86,12 @@ class ArkAccountPage extends StatelessWidget {
                   onReceive,
                 ),
               ),
-              const Gap(BullSpacing.xxs),
-              Expanded(
-                child: _paymentButton(copy.send, BullIcons.arrowUpward, onSend),
-              ),
+              if (onSend case final send?) ...[
+                const Gap(BullSpacing.xxs),
+                Expanded(
+                  child: _paymentButton(copy.send, BullIcons.arrowUpward, send),
+                ),
+              ],
             ],
           ),
         ),

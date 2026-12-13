@@ -18,6 +18,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTableItem,
         SizedBox,
         VoidCallback;
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -89,9 +90,11 @@ ArkAccountView screen(
   ArkCubit cubit,
   List<String> calls, {
   bool enabled = true,
+  ValueListenable<bool>? sendingOff,
 }) => ArkAccountView(
   cubit: cubit,
   enabled: enabled,
+  sendingOff: sendingOff,
   onSend: () => calls.add('send'),
   onReceive: () => calls.add('receive'),
   onVtxos: () => calls.add('vtxos'),
@@ -447,4 +450,27 @@ void main() {
     await tester.tap(card);
     expect(calls, ['vtxos']);
   });
+  testWidgets(
+    'sendingOff hides Send while keeping Receive and brings Send back on false',
+    (tester) async {
+      final sendingOff = ValueNotifier<bool>(true);
+      addTearDown(sendingOff.dispose);
+      final cubit = controller(Client()..snapshot = Ok(observation()));
+      final calls = <String>[];
+      await tester.pumpWidget(
+        app(screen(cubit, calls, sendingOff: sendingOff)),
+      );
+      await tester.pump();
+      expect(find.text('Send'), findsNothing);
+      expect(find.text('Receive'), findsOneWidget);
+      await tester.tap(find.text('Receive'));
+      expect(calls, ['receive']);
+
+      sendingOff.value = false;
+      await tester.pump();
+      expect(find.text('Send'), findsOneWidget);
+      await tester.tap(find.text('Send'));
+      expect(calls, ['receive', 'send']);
+    },
+  );
 }

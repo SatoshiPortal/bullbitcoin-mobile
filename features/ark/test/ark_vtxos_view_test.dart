@@ -13,6 +13,7 @@ import 'package:bull_ui/bull_ui.dart'
         Navigator,
         ValueKey,
         VoidCallback;
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show NavigatorState;
 import 'package:primitives/primitives.dart';
@@ -73,6 +74,7 @@ Future<void> paint(
   ArkSnapshot snapshot,
   List<List<String>> calls, {
   VoidCallback? onBoard,
+  ValueListenable<bool>? sendingOff,
   bool renewStarts = false,
 }) async {
   await tester.pumpWidget(
@@ -85,6 +87,7 @@ Future<void> paint(
           return renewStarts;
         },
         onBoard: onBoard,
+        sendingOff: sendingOff,
       ),
     ),
   );
@@ -596,4 +599,37 @@ void main() {
     expect(area.top, greaterThan(tester.getRect(find.text('All 0')).bottom));
     expect(content.center.dy, moreOrLessEquals(area.center.dy, epsilon: 1));
   });
+
+  testWidgets(
+    'sendingOff hides Board in empty state while true, brings it back on false, and keeps Renew on VTXO details',
+    (tester) async {
+      final sendingOff = ValueNotifier<bool>(true);
+      addTearDown(sendingOff.dispose);
+      var boards = 0;
+      await paint(
+        tester,
+        view(values: []),
+        [],
+        onBoard: () => boards++,
+        sendingOff: sendingOff,
+      );
+      expect(find.text('Board to Ark'), findsNothing);
+      sendingOff.value = false;
+      await tester.pump();
+      expect(find.text('Board to Ark'), findsOneWidget);
+      await tester.tap(find.text('Board to Ark'));
+      expect(boards, 1);
+
+      sendingOff.value = true;
+      final calls = <List<String>>[];
+      await paint(tester, view(), calls, sendingOff: sendingOff);
+      await open(tester, 'shared');
+      expect(renewButton(), findsOneWidget);
+      expect(renew(tester).disabled, false);
+      await tester.tap(renewButton());
+      expect(calls, [
+        ['shared'],
+      ]);
+    },
+  );
 }

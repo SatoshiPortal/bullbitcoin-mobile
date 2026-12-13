@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widgets.dart' show ValueListenableBuilder;
 import 'package:material_ui/material_ui.dart'
     show IndexedStack, StackFit, TickerMode;
 import 'package:primitives/primitives.dart';
@@ -28,6 +30,7 @@ class ArkExitsView extends StatefulWidget {
 
   /// Whether payment animations are on. Null: always on.
   final Future<bool> Function()? readPaymentAnimations;
+  final ValueListenable<bool>? sendingOff;
 
   const ArkExitsView({
     super.key,
@@ -37,6 +40,7 @@ class ArkExitsView extends StatefulWidget {
     this.onSendOnChain,
     this.waitingForFunds,
     this.readPaymentAnimations,
+    this.sendingOff,
   });
 
   @override
@@ -233,7 +237,12 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       widget.snapshot.exits != ArkExitStatus.failed &&
       (!widget.snapshot.stale || arkExitCandidates(widget.snapshot).isNotEmpty);
   void _review(ArkAccountId account) {
-    if (!mounted || widget.snapshot.account != account || !_current) return;
+    if (!mounted ||
+        widget.snapshot.account != account ||
+        !_current ||
+        widget.sendingOff?.value == true) {
+      return;
+    }
     widget.onReviewExit();
   }
 
@@ -246,7 +255,12 @@ class _ArkExitsViewState extends State<ArkExitsView> {
 
   void _sendOnChain(ArkAccountId account) {
     final send = widget.onSendOnChain;
-    if (mounted && widget.snapshot.account == account && send != null) send();
+    if (mounted &&
+        widget.snapshot.account == account &&
+        send != null &&
+        widget.sendingOff?.value != true) {
+      send();
+    }
   }
 
   @override
@@ -346,7 +360,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     final account = widget.snapshot.account;
     final detail = _detail;
     final snapshot = widget.snapshot;
-    return ArkExitsPage(
+    Widget page(bool off) => ArkExitsPage(
       data: ArkExitsData(
         online: !snapshot.stale && snapshot.serverInfo != null,
         empty: _exits.isEmpty && snapshot.exits == ArkExitStatus.none,
@@ -413,13 +427,20 @@ class _ArkExitsViewState extends State<ArkExitsView> {
               },
             ),
       onBack: detail == null ? () => Navigator.pop(context) : _closeDetails,
-      onNewExit: () => _review(account),
+      onNewExit: off ? null : () => _review(account),
       onRefresh: () async => _refresh(account),
       onDetails: (id) => _details(account, id),
-      onSendOnChain: widget.onSendOnChain == null
+      onSendOnChain: off || widget.onSendOnChain == null
           ? null
           : () => _sendOnChain(account),
     );
+    final sendingOff = widget.sendingOff;
+    return sendingOff == null
+        ? page(false)
+        : ValueListenableBuilder<bool>(
+            valueListenable: sendingOff,
+            builder: (context, off, _) => page(off),
+          );
   }
 
   /// Stages derived only from the observed status and heights. Unknown and

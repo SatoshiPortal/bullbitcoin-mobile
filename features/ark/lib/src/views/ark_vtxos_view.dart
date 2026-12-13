@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widgets.dart' show ValueListenableBuilder;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart' show Sats;
 
@@ -31,12 +33,14 @@ class ArkVtxosView extends StatefulWidget {
 
   /// Opens boarding from the empty state; the link is hidden when null.
   final VoidCallback? onBoard;
+  final ValueListenable<bool>? sendingOff;
   const ArkVtxosView({
     super.key,
     required this.snapshot,
     required this.renewalThresholdBlocks,
     required this.onRenew,
     this.onBoard,
+    this.sendingOff,
   });
 
   @override
@@ -381,62 +385,72 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       );
     }
 
+    Widget page(bool off) => ArkVtxosPage(
+      data: ArkVtxosData(
+        warning: _warnings(l10n, snapshot),
+        emptyLabel: shown.isEmpty && _observed(snapshot)
+            ? (_filter == _VtxoFilter.all
+                  ? l10n.vtxosEmptyAll
+                  : _noneLabel(l10n))
+            : null,
+        noneLabel: _noneLabel(l10n),
+        filters: [
+          for (final filter in _VtxoFilter.values)
+            ArkVtxoFilterData(
+              index: filter.index,
+              label: l10n.vtxosFilterCount(
+                _filterLabel(l10n, filter),
+                shown.where((v) => _matches(v, filter)).length,
+              ),
+              selected: _filter == filter,
+            ),
+        ],
+        summary: shown.isEmpty
+            ? null
+            : ArkVtxoSummaryData(
+                total: formatArkObservedSats(
+                  context,
+                  knowable ? Sats(total) : null,
+                ),
+                detail: !knowable
+                    ? null
+                    : next == null
+                    ? l10n.vtxosCount(live.length)
+                    : l10n.vtxosCountNextExpiry(
+                        live.length,
+                        _about(l10n, next),
+                      ),
+              ),
+        rows: values.map(row).toList(),
+      ),
+      copy: ArkVtxosCopy(
+        vtxosTotalInArk: l10n.vtxosTotalInArk,
+        vtxosEmptyBody: l10n.vtxosEmptyBody,
+        vtxosBoardToArk: l10n.vtxosBoardToArk,
+        vtxos: l10n.vtxos,
+      ),
+      details: details == null ? null : _details(l10n, details),
+      onBack: () => Navigator.maybePop(context),
+      onBoard: off || widget.onBoard == null
+          ? null
+          : () {
+              if (widget.sendingOff?.value != true) widget.onBoard?.call();
+            },
+      onFilter: (index) => setState(() => _filter = _VtxoFilter.values[index]),
+      onOpen: (id) => _openDetails(snapshot.account, id),
+    );
+    final sendingOff = widget.sendingOff;
     return PopScope<Object?>(
       canPop: details == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _closeDetails();
       },
-      child: ArkVtxosPage(
-        data: ArkVtxosData(
-          warning: _warnings(l10n, snapshot),
-          emptyLabel: shown.isEmpty && _observed(snapshot)
-              ? (_filter == _VtxoFilter.all
-                    ? l10n.vtxosEmptyAll
-                    : _noneLabel(l10n))
-              : null,
-          noneLabel: _noneLabel(l10n),
-          filters: [
-            for (final filter in _VtxoFilter.values)
-              ArkVtxoFilterData(
-                index: filter.index,
-                label: l10n.vtxosFilterCount(
-                  _filterLabel(l10n, filter),
-                  shown.where((v) => _matches(v, filter)).length,
-                ),
-                selected: _filter == filter,
-              ),
-          ],
-          summary: shown.isEmpty
-              ? null
-              : ArkVtxoSummaryData(
-                  total: formatArkObservedSats(
-                    context,
-                    knowable ? Sats(total) : null,
-                  ),
-                  detail: !knowable
-                      ? null
-                      : next == null
-                      ? l10n.vtxosCount(live.length)
-                      : l10n.vtxosCountNextExpiry(
-                          live.length,
-                          _about(l10n, next),
-                        ),
-                ),
-          rows: values.map(row).toList(),
-        ),
-        copy: ArkVtxosCopy(
-          vtxosTotalInArk: l10n.vtxosTotalInArk,
-          vtxosEmptyBody: l10n.vtxosEmptyBody,
-          vtxosBoardToArk: l10n.vtxosBoardToArk,
-          vtxos: l10n.vtxos,
-        ),
-        details: details == null ? null : _details(l10n, details),
-        onBack: () => Navigator.maybePop(context),
-        onBoard: widget.onBoard,
-        onFilter: (index) =>
-            setState(() => _filter = _VtxoFilter.values[index]),
-        onOpen: (id) => _openDetails(snapshot.account, id),
-      ),
+      child: sendingOff == null
+          ? page(false)
+          : ValueListenableBuilder<bool>(
+              valueListenable: sendingOff,
+              builder: (context, off, _) => page(off),
+            ),
     );
   }
 }
