@@ -943,7 +943,7 @@ void main() {
   });
 
   testWidgets(
-    'sendingOff hides paying actions across ArkFeature routes and restores them without leaving the page',
+    'sendingOff hides paying actions across ArkFeature routes, keeps Exits visible, and restores them without leaving the page',
     (tester) async {
       final sendingOff = ValueNotifier<bool>(true);
       addTearDown(sendingOff.dispose);
@@ -951,7 +951,7 @@ void main() {
       await tester.pumpWidget(r.app());
       await frame(tester);
       expect(find.text('Board to Ark'), findsNothing);
-      expect(find.text('Emergency exit'), findsNothing);
+      expect(find.text('Emergency exit'), findsOneWidget);
       openAccount(tester);
       await frame(tester);
       expect(find.text('Send'), findsNothing);

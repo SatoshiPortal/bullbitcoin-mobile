@@ -186,7 +186,7 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
       onInfo: guarded(widget.onInfo),
       onVtxos: guarded(widget.onVtxos),
       onBoard: off ? null : guarded(widget.onBoard, blockWhenSendingOff: true),
-      onExits: off ? null : guarded(widget.onExits, blockWhenSendingOff: true),
+      onExits: guarded(widget.onExits),
     );
     final sendingOff = widget.sendingOff;
     return sendingOff == null

@@ -3,6 +3,7 @@ import 'package:hashcover/hashcover.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:swap_feature/swap_feature.dart' show TransferDestination;
 
 import 'data/post_apocalypse_storage.dart';
 import 'domain/post_apocalypse_failure.dart';
@@ -15,6 +16,7 @@ abstract interface class PostApocalypse {
 
   /// Opens the wallet and syncs it with the app's regtest Electrum server.
   Future<Result<HashcoverWallet, PostApocalypseFailure>> syncedWallet();
+  bool handedOut(String address);
 }
 
 /// Default [PostApocalypse] capability backed by `packages/secrets`.
@@ -25,6 +27,7 @@ final class PostApocalypseCapability implements PostApocalypse {
   final PostApocalypsePreferencesRepository _prefs;
   final Future<String?> Function() _electrumUrl;
   final ValueNotifier<bool> _activated = ValueNotifier<bool>(false);
+  final Set<String> _handedOut = <String>{};
   Future<Result<HashcoverWallet, PostApocalypseFailure>>? _syncInFlight;
 
   PostApocalypseCapability({
@@ -131,9 +134,73 @@ final class PostApocalypseCapability implements PostApocalypse {
     }
   }
 
+  @override
+  bool handedOut(String address) => _handedOut.contains(address);
+
+  /// Transfer destination targeting the active Post-Apocalypse wallet.
+  TransferDestination destination(BitcoinNetwork network) =>
+      _PostApocalypseDestination(this, network);
+
+  void _recordHandedOut(String address) => _handedOut.add(address);
+
   @internal
   void dispose() {
     _wallets.dispose();
     _activated.dispose();
+  }
+}
+
+final class _PostApocalypseDestination implements TransferDestination {
+  final PostApocalypseCapability _pa;
+  @override
+  final BitcoinNetwork network;
+
+  const _PostApocalypseDestination(this._pa, this.network);
+
+  @override
+  String get id => 'post_apocalypse';
+
+  @override
+  String get label => 'Post-Apocalypse wallet';
+
+  @override
+  Future<BigInt?> balanceSat() async {
+    switch (await _pa.syncedWallet()) {
+      case Err():
+        return null;
+      case Ok(:final value):
+        try {
+          final balance = await value.balance();
+          return balance.confirmedSat + balance.pendingSat;
+        } on HashcoverError catch (_) {
+          return null;
+        } on Exception catch (_) {
+          return null;
+        }
+    }
+  }
+
+  @override
+  Future<String?> nextReceiveAddress() async {
+    switch (await _pa.wallet()) {
+      case Err():
+        return null;
+      case Ok(:final value):
+        try {
+          final address = await value.nextAddress();
+          if (address.isEmpty) return null;
+          _pa._recordHandedOut(address);
+          return address;
+        } on HashcoverError catch (_) {
+          return null;
+        } on Exception catch (_) {
+          return null;
+        }
+    }
+  }
+
+  @override
+  Future<void> synchronize() async {
+    await _pa.syncedWallet();
   }
 }

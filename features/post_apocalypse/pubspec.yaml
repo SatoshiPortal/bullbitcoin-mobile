@@ -24,6 +24,7 @@ dependencies:
   primitives:
   secrets:
   shared_preferences: ^2.3.0
+  swap_feature:
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -65,6 +65,8 @@ class _Fake implements PostApocalypse {
   Future<Result<HashcoverWallet, PostApocalypseFailure>> syncedWallet() =>
       wallet();
 
+  @override
+  bool handedOut(String address) => false;
   void dispose() => activated.dispose();
 }
 

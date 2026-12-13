@@ -453,7 +453,7 @@ void main() {
   });
 
   testWidgets(
-    'sendingOff hides Board and Exits rows while true and restores them on false',
+    'sendingOff hides Board while keeping Exits visible and restores Board on false',
     (tester) async {
       final sendingOff = ValueNotifier<bool>(true);
       addTearDown(sendingOff.dispose);
@@ -463,10 +463,13 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Board to Ark'), findsNothing);
-      expect(find.text('Emergency exit'), findsNothing);
+      expect(find.text('Emergency exit'), findsOneWidget);
       expect(find.text('Ark wallet'), findsOneWidget);
       expect(find.text('Ark info'), findsOneWidget);
       expect(find.text('VTXOs'), findsOneWidget);
+
+      await tester.tap(find.text('Emergency exit'));
+      expect(f.opened, ['exits']);
 
       sendingOff.value = false;
       await tester.pump();

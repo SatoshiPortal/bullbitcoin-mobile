@@ -2,7 +2,9 @@ import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart';
+import 'package:swap_feature/swap_feature.dart' show TransferDestination;
 
 import 'activate_view.dart';
 import 'data/post_apocalypse_storage.dart';
@@ -140,6 +142,10 @@ final class PostApocalypseFeature {
       ),
     );
   }
+
+  /// Transfer destination targeting the active Post-Apocalypse wallet.
+  TransferDestination destination(BitcoinNetwork network) =>
+      _cap.destination(network);
 
   Future<void> refresh() => _cap.refresh();
   void dispose() {

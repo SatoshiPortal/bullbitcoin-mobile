@@ -4,10 +4,17 @@ import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:overview/overview.dart';
+import 'package:post_apocalypse/post_apocalypse.dart';
+
+import 'features/overview/support/overview_home_harness.dart';
 
 class _MockApocalypse extends Mock implements Apocalypse {}
+
+class _MockPostApocalypse extends Mock implements PostApocalypse {}
 
 void main() {
   testWidgets(
@@ -63,6 +70,127 @@ void main() {
       await t.tap(find.text('OK'));
       await t.pumpAndSettle();
       expect(find.text('Sending is off'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'unlessSendingOff offers Migrate only for funded default Bitcoin wallet when activated and opens transfer with max',
+    (t) async {
+      final services = GetIt.asNewInstance();
+      final harness = OverviewHomeHarness();
+      final sendingOff = ValueNotifier<bool>(true);
+      final activated = ValueNotifier<bool>(false);
+      addTearDown(() async {
+        await services.reset();
+        await t.runAsync(harness.close);
+        sendingOff.dispose();
+        activated.dispose();
+      });
+
+      final apocalypse = _MockApocalypse();
+      when(() => apocalypse.sendingOff).thenReturn(sendingOff);
+      final pa = _MockPostApocalypse();
+      when(() => pa.activated).thenReturn(activated);
+      services.registerSingleton<Apocalypse>(apocalypse);
+      services.registerSingleton<PostApocalypse>(pa);
+      services.registerSingleton<OverviewHomeController>(harness.controller);
+
+      const defaultBtcId = 'wpkh([73c5da0a/84h/1h/0h]):regtest';
+      const secondBtcId = 'wpkh([11111111/84h/1h/0h]):regtest';
+      harness.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet(defaultBtcId, isDefault: true, balanceSat: 0),
+          homeWallet(secondBtcId, balanceSat: 5000),
+        ]),
+      );
+      await t.runAsync(flushEvents);
+
+      Object? openedExtra;
+      late BuildContext hostContext;
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: Builder(
+                builder: (c) {
+                  hostContext = c;
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+          GoRoute(
+            name: 'swap',
+            path: '/swap',
+            builder: (_, s) {
+              openedExtra = s.extra;
+              return const Scaffold(body: Text('Swap'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await t.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: ThemeData(
+            extensions: testBullExtensions,
+            textTheme: testBullTypography.toTextTheme(),
+          ),
+          localizationsDelegates: const [
+            apocalypseLocalizationsDelegate,
+            ...bullUiLocalizationsDelegates,
+          ],
+          supportedLocales: const [Locale('en')],
+        ),
+      );
+      await t.pumpAndSettle();
+
+      Future<void> check({String? walletId, bool allowMigrate = true}) async {
+        unlessSendingOff(
+          hostContext,
+          () {},
+          walletId: walletId,
+          allowMigrate: allowMigrate,
+          services: services,
+        );
+        await t.pumpAndSettle();
+        expect(find.text('Migrate wallet'), findsNothing);
+        await t.tap(find.text('OK'));
+        await t.pumpAndSettle();
+      }
+
+      await check();
+      activated.value = true;
+      await check();
+      harness.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet(defaultBtcId, isDefault: true, balanceSat: 10000),
+          homeWallet(secondBtcId, balanceSat: 5000),
+        ]),
+      );
+      await t.runAsync(flushEvents);
+      await check(walletId: secondBtcId);
+      await check(allowMigrate: false);
+
+      unlessSendingOff(
+        hostContext,
+        () {},
+        walletId: defaultBtcId,
+        services: services,
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Migrate wallet'));
+      await t.pumpAndSettle();
+      expect(find.text('Swap'), findsOneWidget);
+      expect(openedExtra, (
+        fromWalletId: defaultBtcId,
+        toWalletId: 'post_apocalypse',
+        max: true,
+      ));
+      await t.pumpWidget(const SizedBox.shrink());
     },
   );
 }

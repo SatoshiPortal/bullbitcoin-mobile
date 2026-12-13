@@ -21,7 +21,8 @@ import 'package:overview/overview.dart';
 import 'package:overview/routes.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
-import 'package:primitives/primitives.dart' show NetworkCapability, Result;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, NetworkCapability, Result;
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 import 'package:receive/receive.dart';
 import 'package:receive/routes.dart';
@@ -170,6 +171,7 @@ abstract final class OverviewRouter {
               onSend: (key) => unlessSendingOff(
                 context,
                 () => SendNavigation.open(context, wallet: key),
+                walletId: key?.id,
               ),
             ),
           );
@@ -198,6 +200,43 @@ abstract final class OverviewRouter {
       );
     },
   );
+
+  /// Builds the sending-off notice (with Migrate when eligible) for a wallet.
+  @visibleForTesting
+  static Widget sendingOffNoticeForWallet(
+    BuildContext context, {
+    required WalletKey key,
+    required WalletSigner signer,
+    required bool isDefault,
+    required BigInt? balanceSat,
+  }) {
+    if (signer == WalletSigner.none || !locator.isRegistered<Apocalypse>()) {
+      return const SizedBox.shrink();
+    }
+    final apocalypse = locator<Apocalypse>();
+    final pa = locator.isRegistered<PostApocalypse>()
+        ? locator<PostApocalypse>()
+        : null;
+    return ListenableBuilder(
+      listenable: Listenable.merge([apocalypse.sendingOff, ?pa?.activated]),
+      builder: (context, _) {
+        if (!apocalypse.sendingOff.value) return const SizedBox.shrink();
+        final canMigrate =
+            (pa?.activated.value ?? false) &&
+            isDefault &&
+            key.network is BitcoinNetwork &&
+            (balanceSat ?? BigInt.zero) > BigInt.zero;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: SendingOffNotice(
+            onMigrate: canMigrate
+                ? () => openPostApocalypseMigration(context, key.id)
+                : null,
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _SelectedWalletHome extends StatefulWidget {
@@ -280,19 +319,13 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
       ),
       syncingIndicator: const TxsSyncingIndicator(),
     ),
-    notice: (context, wallet) =>
-        wallet.signer == WalletSigner.none ||
-            !locator.isRegistered<Apocalypse>()
-        ? const SizedBox.shrink()
-        : ValueListenableBuilder<bool>(
-            valueListenable: locator<Apocalypse>().sendingOff,
-            builder: (context, sendingOff, _) => sendingOff
-                ? const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: SendingOffNotice(),
-                  )
-                : const SizedBox.shrink(),
-          ),
+    notice: (context, wallet) => OverviewRouter.sendingOffNoticeForWallet(
+      context,
+      key: wallet.key,
+      signer: wallet.signer,
+      isDefault: wallet.isDefault,
+      balanceSat: wallet.balanceSat,
+    ),
     consolidation: (context, wallet) =>
         ValueListenableBuilder<OverviewHomeState>(
           valueListenable: locator<OverviewHomeController>(),
@@ -323,6 +356,7 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     onSend: (key) => unlessSendingOff(
       context,
       () => SendNavigation.open(context, wallet: key),
+      walletId: key.id,
     ),
   );
 }

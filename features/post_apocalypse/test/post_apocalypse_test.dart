@@ -12,6 +12,7 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:swap_feature/swap_feature.dart';
 
 class _Inv extends Fake implements WalletInventory {
   List<WalletRegistration> list = const [];
@@ -32,6 +33,12 @@ class _W extends Fake implements HashcoverWallet {
   int syncCalls = 0;
   String? lastSyncUrl;
   Future<void> Function(String electrumUrl)? onSync;
+  HashcoverBalance currentBalance = HashcoverBalance(
+    confirmedSat: BigInt.from(1500),
+    pendingSat: BigInt.from(250),
+  );
+  final List<String> addresses = ['bc1pfirst', 'bc1psecond'];
+  int nextCalls = 0;
 
   @override
   Future<void> sync_({required String electrumUrl}) async {
@@ -39,6 +46,12 @@ class _W extends Fake implements HashcoverWallet {
     lastSyncUrl = electrumUrl;
     await onSync?.call(electrumUrl);
   }
+
+  @override
+  Future<HashcoverBalance> balance() async => currentBalance;
+
+  @override
+  Future<String> nextAddress() async => addresses[nextCalls++];
 
   @override
   void dispose() {}
@@ -210,6 +223,43 @@ void main() {
       expect((both[0] as Ok).value, same(wallet));
       expect((both[1] as Ok).value, same(wallet));
       expect(wallet.syncCalls, callsBefore + 1);
+    },
+  );
+
+  test(
+    'destination syncs, reads balance, and tracks handed-out addresses',
+    () async {
+      final sec = (await secrets.import(
+        words: words,
+        language: Language.english,
+      ) as Ok<Secret, SecretFailure>).value;
+      inv.list = [reg(sec.id)];
+      expect(await facade.activate(), isA<Ok<void, PostApocalypseFailure>>());
+
+      final TransferDestination dest = facade.destination(
+        env.env.bitcoinNetwork,
+      );
+      expect(
+        (dest.id, dest.label, dest.network),
+        ('post_apocalypse', 'Post-Apocalypse wallet', env.env.bitcoinNetwork),
+      );
+      expect(await dest.balanceSat(), BigInt.from(1750));
+      expect(wallet.syncCalls, 1);
+      await dest.synchronize();
+      expect(wallet.syncCalls, 2);
+      url = null;
+      expect(await dest.balanceSat(), isNull);
+      expect(facade.handedOut('bc1pfirst'), isFalse);
+      expect(await dest.nextReceiveAddress(), 'bc1pfirst');
+      expect(await dest.nextReceiveAddress(), 'bc1psecond');
+      expect(
+        (
+          facade.handedOut('bc1pfirst'),
+          facade.handedOut('bc1psecond'),
+          facade.handedOut('bc1pstranger'),
+        ),
+        (true, true, false),
+      );
     },
   );
 }

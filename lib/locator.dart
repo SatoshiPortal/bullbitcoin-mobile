@@ -31,6 +31,7 @@ import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
 import 'package:apocalypse/apocalypse.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:material_ui/material_ui.dart' show AssetImage, Image;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
@@ -66,8 +67,7 @@ import 'package:primitives/primitives.dart'
         NetworkCapabilities,
         NetworkCapability,
         Ok,
-        SigningPolicy,
-        UnrestrictedSigningPolicy;
+        SigningPolicy;
 import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
@@ -143,6 +143,66 @@ Future<void> refreshMountedWallets({bool user = false}) async {
 }
 
 class AppLocator {
+  /// Returns whether Apocalypse mode applies for the current developer and
+  /// Post-Apocalypse activation state.
+  @visibleForTesting
+  static Future<bool> apocalypseApplies(GetIt services) async {
+    final dev = await services<DeveloperEnvironmentReader>()
+        .readDeveloperEnvironment();
+    return switch (dev) {
+      Ok(:final value) =>
+        value.isSuperuser == true &&
+            value.isDevModeEnabled == true &&
+            NetworkCapabilities.supports(
+              value.environment.bitcoinNetwork,
+              NetworkCapability.p2mr,
+            ) &&
+            services.isRegistered<PostApocalypse>() &&
+            services<PostApocalypse>().activated.value,
+      Err() => false,
+    };
+  }
+
+  /// Resolves the first usable Electrum URL for the active Bitcoin network, or
+  /// `null` when none is available.
+  @visibleForTesting
+  static Future<String?> resolvePostApocalypseElectrumUrl(
+    GetIt services,
+  ) async {
+    final env = await services<ActiveEnvironmentReader>()
+        .readActiveEnvironment();
+    final Environment activeEnv;
+    switch (env) {
+      case Ok(:final value):
+        activeEnv = value;
+      case Err():
+        return null;
+    }
+    final servers = services.isRegistered<ElectrumServers>()
+        ? services<ElectrumServers>()
+        : services<Electrum>().servers;
+    final network = switch (activeEnv) {
+      Environment.mainnet => ElectrumServerNetwork.bitcoinMainnet,
+      Environment.testnet => ElectrumServerNetwork.bitcoinTestnet,
+      Environment.regtest => ElectrumServerNetwork.bitcoinRegtest,
+    };
+    final endpoints = await servers.fetch(network: network);
+    switch (endpoints) {
+      case Err():
+        return null;
+      case Ok(:final value):
+        for (final endpoint in value) {
+          final parsed = ElectrumServerUrl(endpoint.url);
+          final uri = parsed.uri;
+          final scheme = parsed.scheme.toLowerCase();
+          if (uri == null || !uri.hasPort) continue;
+          if (scheme != 'tcp' && scheme != 'ssl') continue;
+          return Uri(scheme: scheme, host: uri.host, port: uri.port).toString();
+        }
+        return null;
+    }
+  }
+
   static Future<void> startWalletsAfterUnlock(GetIt locator) async {
     final startup = locator<ForegroundWalletStartup>();
     startup.confirmUnlock();
@@ -333,7 +393,6 @@ class AppLocator {
         dispose: (authority) => authority.close(),
       );
     }
-    locator.registerSingleton<SigningPolicy>(const UnrestrictedSigningPolicy());
 
     // Register core dependencies first
     await CoreLocator.registerDatasources(locator);
@@ -528,57 +587,14 @@ class AppLocator {
     );
     locator.registerLazySingleton<Silent>(() => silent.silent);
     locator.registerLazySingleton<Apocalypse>(
-      () => Apocalypse.open(
-        applies: () async {
-          final dev = await locator<DeveloperEnvironmentReader>()
-              .readDeveloperEnvironment();
-          return switch (dev) {
-            Ok(:final value) =>
-              value.isSuperuser == true &&
-                  value.isDevModeEnabled == true &&
-                  NetworkCapabilities.supports(
-                    value.environment.bitcoinNetwork,
-                    NetworkCapability.p2mr,
-                  ),
-            Err() => false,
-          };
-        },
-      ),
+      () => Apocalypse.open(applies: () => apocalypseApplies(locator)),
     );
     final postApocalypse = PostApocalypseFeature.mount(
       inventory: inventory,
       secrets: locator<Secrets>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       homePath: WalletRoute.walletHome.path,
-      electrumUrl: () async {
-        final env = switch (await locator<ActiveEnvironmentReader>()
-            .readActiveEnvironment()) {
-          Ok(:final value) => value,
-          Err() => null,
-        };
-        if (env == null) return null;
-        final ElectrumServerNetwork network;
-        try {
-          network = ElectrumServerNetwork.fromNetworkEnv(
-            env.networkEnv,
-            isLiquid: false,
-          );
-        } on ElectrumUnsupportedNetworkException {
-          return null;
-        }
-        final servers = switch (await locator<Electrum>().servers.fetch(
-          network: network,
-        )) {
-          Ok(:final value) => value,
-          Err() => null,
-        };
-        final first = servers?.firstOrNull;
-        if (first == null) return null;
-        final parsed = ElectrumServerUrl(first.url).uri;
-        if (parsed == null || !parsed.hasPort) return null;
-        if (parsed.scheme != 'tcp' && parsed.scheme != 'ssl') return null;
-        return '${parsed.scheme}://${parsed.authority}';
-      },
+      electrumUrl: () => resolvePostApocalypseElectrumUrl(locator),
       apocalypse: locator<Apocalypse>(),
       onSend: null,
     );
@@ -612,9 +628,24 @@ class AppLocator {
     postApocalypse.postApocalypse.activated.addListener(
       onPostApocalypseActivated,
     );
+
+    BitcoinNetwork? activeBitcoinNetwork = switch (await preferences
+        .readActiveEnvironment()) {
+      Ok(:final value) => value.bitcoinNetwork,
+      Err() => null,
+    };
+    final environmentSubscription = preferences.environmentChangeStream.listen((
+      event,
+    ) {
+      if (event case Ok(:final value)) {
+        activeBitcoinNetwork = value.bitcoinNetwork;
+      }
+      unawaited(postApocalypse.refresh());
+    });
     locator.registerSingleton<PostApocalypseFeature>(
       postApocalypse,
-      dispose: (feature) {
+      dispose: (feature) async {
+        await environmentSubscription.cancel();
         feature.postApocalypse.activated.removeListener(
           onPostApocalypseActivated,
         );
@@ -637,6 +668,12 @@ class AppLocator {
               )
             : Future.value(const Err(BackupMetadataNotReadyFailure())),
         source: postApocalypse.backupSource,
+      ),
+    );
+    locator.registerLazySingleton<SigningPolicy>(
+      () => ApocalypseSigningPolicy(
+        apocalypse: locator<Apocalypse>(),
+        postApocalypse: locator<PostApocalypse>(),
       ),
     );
     await postApocalypse.refresh();
@@ -796,10 +833,12 @@ class AppLocator {
         onSend: (context, wallet, outpoints) => unlessSendingOff(
           context,
           () => SendNavigation.openSelected(context, wallet, outpoints),
+          walletId: wallet.id,
         ),
         onSweep: (context, wallet, outpoints) => unlessSendingOff(
           context,
           () => SendNavigation.openSweep(context, wallet, outpoints),
+          walletId: wallet.id,
         ),
       ),
     );
@@ -826,6 +865,14 @@ class AppLocator {
             ? locator<ArkTransferFacade>()
             : null,
         sendingOff: locator<Apocalypse>().sendingOff,
+        destinations: () {
+          final network = activeBitcoinNetwork;
+          if (!postApocalypse.postApocalypse.activated.value ||
+              network == null) {
+            return const [];
+          }
+          return [postApocalypse.destination(network)];
+        },
       ),
       dispose: (feature) => feature.dispose(),
     );

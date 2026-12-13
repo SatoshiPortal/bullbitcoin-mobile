@@ -1,4 +1,7 @@
 import 'package:go_router/go_router.dart';
+import 'package:apocalypse/apocalypse.dart';
+import 'package:post_apocalypse/post_apocalypse.dart';
+import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:swap_feature/swap_feature.dart';
 import 'package:labels/testing.dart';
 import 'package:electrum/testing.dart';
@@ -27,7 +30,8 @@ import 'package:primitives/primitives.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:electrum/electrum.dart'
     show ElectrumFailure, ElectrumLoadFailure, ElectrumSaveFailure;
-import 'package:electrum/setup.dart' show RegtestElectrumProfile;
+import 'package:electrum/setup.dart'
+    show ElectrumDefaultsProvisioner, RegtestElectrumProfile;
 
 import 'dart:io';
 
@@ -44,7 +48,7 @@ import 'package:bull_tor/tor_adapter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:preferences/preferences.dart';
+import 'package:preferences/preferences.dart' hide Language;
 import 'package:secrets/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:settings/setup.dart' show StartupNetwork;
@@ -731,6 +735,104 @@ void main() {
       },
     );
   }
+
+  test(
+    'apocalypse applies stays false until PostApocalypse activates on regtest',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('app_loc_applies_');
+      final prevPaths = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _Paths(dir.path);
+      FakeSecureStoragePlatform().install();
+      SharedPreferences.setMockInitialValues({});
+      final prevPrefs = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final db = SqliteDatabase(NativeDatabase.memory());
+      final edb = ElectrumTestDatabase(NativeDatabase.memory());
+      final loc = GetIt.asNewInstance();
+      registerTestOwnerDatabases(loc);
+      final inv = await InventoryFixture.compose(dir, loc);
+      loc.registerSingleton<TorNativeInitializer>(_NativeTor());
+      addTearDown(() async {
+        await loc.reset();
+        await inv.close();
+        await edb.close();
+        await db.close();
+        PathProviderPlatform.instance = prevPaths;
+        SharedPreferencesAsyncPlatform.instance = prevPrefs;
+        await dir.delete(recursive: true);
+      });
+      expect(
+        await AppLocator.setup(
+          loc,
+          openLabels: (l, f, o) async => Ok(
+            createLabelsForTesting(
+              database: db,
+              listAttributedFreezes: l,
+              freezeAttributedOutpoints: f,
+              openWallet: o,
+            ),
+          ),
+          openElectrum: (r, t) async => Ok(
+            createElectrumForTesting(database: edb, readPreferences: r, tor: t),
+          ),
+          openPreferences: () => _openTestPreferences(db),
+          openMempool: (t, h) async =>
+              Ok(createMempoolForTesting(database: db, tor: t, torHttp: h)),
+          startPayjoinRecovery: false,
+          startOrderSwapWatcher: false,
+          startAutoswapWatcher: false,
+        ),
+        isA<Ok>(),
+      );
+      expect(await AppLocator.apocalypseApplies(loc), isFalse);
+      expect(
+        await loc<Apocalypse>().checkServerStatus(),
+        ApocalypseServerStatus.notApplicable,
+      );
+      expect(loc<Apocalypse>().state.value.applies, isFalse);
+      expect(loc<SigningPolicy>(), isNot(isA<UnrestrictedSigningPolicy>()));
+      expect([
+        await loc<Preferences>().setIsSuperuser(true),
+        await loc<Preferences>().setIsDevMode(true),
+        await loc<Preferences>().setEnvironment(Environment.regtest),
+        await loc<ElectrumDefaultsProvisioner>().prepareForegroundStorage(
+          NetworkEnv.regtest,
+          regtestProfile: RegtestElectrumProfile(host: '127.0.0.1'),
+        ),
+      ], everyElement(isA<Ok>()));
+      await loc<PostApocalypseFeature>().refresh();
+      expect(await AppLocator.apocalypseApplies(loc), isFalse);
+      expect(
+        await AppLocator.resolvePostApocalypseElectrumUrl(loc),
+        'tcp://127.0.0.1:50000',
+      );
+      final fp = (await loc<Secrets>().import(
+        words: '${'abandon ' * 11}about'.split(' '),
+        language: Language.english,
+      ) as Ok<Secret, SecretFailure>).value.id.hex;
+      expect(
+        await inv.inventory.registerWallet(
+          RegisteredWallet(
+            id: 'wpkh([$fp/84h/1h/0h]):regtest',
+            secretFingerprint: fp,
+            masterFingerprint: fp,
+            signer: 'local',
+            network: 'bitcoinRegtest',
+            xpub: 'tpub',
+            externalDescriptor: 'wpkh([$fp/84h/1h/0h]tpub/0/*)',
+            internalDescriptor: 'wpkh([$fp/84h/1h/0h]tpub/1/*)',
+            label: null,
+            birthday: null,
+            isDefault: true,
+          ),
+        ),
+        isA<Ok>(),
+      );
+      expect(await loc<PostApocalypse>().activate(), isA<Ok>());
+      expect(await AppLocator.apocalypseApplies(loc), isTrue);
+    },
+  );
 }
 
 void dispatcher() {}

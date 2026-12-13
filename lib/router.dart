@@ -80,6 +80,7 @@ import 'package:overview/overview.dart'
         WalletPicker,
         WalletPickerCopy;
 import 'package:silent/setup.dart';
+import 'package:post_apocalypse/post_apocalypse.dart' show PostApocalypse;
 import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:transactions/routes.dart';
 import 'package:overview/setup.dart' show OverviewSynchronization;
@@ -148,6 +149,9 @@ class AppRouter {
     }
     final apocalypse = locator<Apocalypse>();
     final overview = locator<OverviewHomeController>();
+    final pa = locator.isRegistered<PostApocalypse>()
+        ? locator<PostApocalypse>()
+        : null;
     final backup = locator.isRegistered<BackupMetadataFeature>()
         ? locator<BackupMetadataFeature>().summary
         : null;
@@ -156,18 +160,25 @@ class AppRouter {
         apocalypse.state,
         apocalypse.warningDismissed,
         overview,
+        ?pa?.activated,
         ?backup,
       ]),
-      builder: (context, _) => ApocalypseWarningOverlay(
-        active: apocalypse.state.value.active,
-        hasOtherCoins: overview.value.knownBalanceSat > 0,
-        dataBackupEnabled: backup?.value.enabled ?? false,
-        dismissed: apocalypse.warningDismissed.value,
-        onDismiss: apocalypse.dismissWarning,
-        onTurnOnDataBackup: () =>
-            unawaited(BackupsNavigation.openDataBackup(context)),
-        child: child,
-      ),
+      builder: (context, _) {
+        final migrateWalletId = migrationSourceWalletId();
+        return ApocalypseWarningOverlay(
+          active: apocalypse.state.value.active,
+          hasOtherCoins: overview.value.knownBalanceSat > 0,
+          dataBackupEnabled: backup?.value.enabled ?? false,
+          dismissed: apocalypse.warningDismissed.value,
+          onDismiss: apocalypse.dismissWarning,
+          onTurnOnDataBackup: () =>
+              unawaited(BackupsNavigation.openDataBackup(context)),
+          onMigrate: migrateWalletId == null
+              ? null
+              : () => openPostApocalypseMigration(context, migrateWalletId),
+          child: child,
+        );
+      },
     );
   }
 
@@ -218,8 +229,11 @@ class AppRouter {
       );
     },
     walletHomePath: WalletRoute.walletHome.path,
-    openSend: (context) =>
-        unlessSendingOff(context, () => SendNavigation.openSilent(context)),
+    openSend: (context) => unlessSendingOff(
+      context,
+      () => SendNavigation.openSilent(context),
+      allowMigrate: false,
+    ),
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
       background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
       balanceSat: balanceSat,
@@ -290,11 +304,13 @@ class AppRouter {
         unlessSendingOff(
           context,
           () => context.pushNamed<void>(SellRoute.sell.name),
+          allowMigrate: false,
         );
       case QuickAction.pay:
         unlessSendingOff(
           context,
           () => context.pushNamed<void>(PayRoute.pay.name),
+          allowMigrate: false,
         );
       case QuickAction.transfer:
         unlessSendingOff(context, () => SwapNavigation.open(context));

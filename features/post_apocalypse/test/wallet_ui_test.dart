@@ -62,6 +62,9 @@ class _FakePostApocalypse implements PostApocalypse {
     return await (onSynced?.call() ?? Future.value(Ok(fakeWallet)));
   }
 
+  @override
+  bool handedOut(String address) => false;
+
   void dispose() => activated.dispose();
 }
 
