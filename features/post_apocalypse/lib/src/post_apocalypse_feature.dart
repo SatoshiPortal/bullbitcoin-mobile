@@ -48,6 +48,8 @@ List<GoRoute> postApocalypseRoutes({
   required Apocalypse apocalypse,
   required Future<void> Function() refreshActivated,
   required String homePath,
+  bool? Function()? dataBackupEnabled,
+  Future<void> Function(BuildContext context)? openDataBackup,
 }) {
   Widget localize(BuildContext context, Widget child) => Localizations.override(
     context: context,
@@ -70,8 +72,15 @@ List<GoRoute> postApocalypseRoutes({
         if (facade.activated.value) return PostApocalypseNavigation.walletPath;
         return null;
       },
-      builder: (context, _) =>
-          localize(context, ActivateView(facade, homePath)),
+      builder: (context, _) => localize(
+        context,
+        ActivateView(
+          facade,
+          homePath,
+          dataBackupEnabled: dataBackupEnabled,
+          openDataBackup: openDataBackup,
+        ),
+      ),
     ),
     GoRoute(
       name: PostApocalypseNavigation.walletName,
@@ -151,6 +160,8 @@ final class PostApocalypseFeature {
     required Future<String?> Function() electrumUrl,
     required Apocalypse apocalypse,
     Fees? fees,
+    bool? Function()? dataBackupEnabled,
+    Future<void> Function(BuildContext context)? openDataBackup,
   }) {
     final wallets = HashcoverWalletRepository(secrets: secrets);
     final prefs = PostApocalypsePreferencesRepository();
@@ -171,6 +182,8 @@ final class PostApocalypseFeature {
           apocalypse: apocalypse,
           refreshActivated: cap.refresh,
           homePath: homePath,
+          dataBackupEnabled: dataBackupEnabled,
+          openDataBackup: openDataBackup,
         ),
         postApocalypseSendRoute(
           facade: cap,

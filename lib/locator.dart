@@ -597,6 +597,10 @@ class AppLocator {
       electrumUrl: () => resolvePostApocalypseElectrumUrl(locator),
       apocalypse: locator<Apocalypse>(),
       fees: locator<Fees>(),
+      dataBackupEnabled: () => locator.isRegistered<BackupMetadataFeature>()
+          ? locator<BackupMetadataFeature>().summary.value.enabled
+          : null,
+      openDataBackup: BackupsNavigation.openDataBackup,
     );
     final activeEnvironment = locator<ActiveEnvironmentReader>();
     Future<void> claimOnActivate() async {

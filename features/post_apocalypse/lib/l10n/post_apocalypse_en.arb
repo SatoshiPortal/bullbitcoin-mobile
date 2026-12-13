@@ -40,5 +40,9 @@
   },
   "paymentSentHeadline": "Payment sent",
   "insufficientFundsError": "Not enough funds.",
-  "sendFailedError": "Could not send. Try again."
+  "sendFailedError": "Could not send. Try again.",
+  "dataBackupSheetTitle": "Lower fees with Data backup",
+  "dataBackupSheetBody": "Turn on Data backup and post-quantum payments from this wallet cost about 5 times less. Without it they still work, at the normal post-quantum fee.",
+  "dataBackupSheetConfirm": "Turn on Data backup",
+  "dataBackupSheetDismiss": "Not now"
 }
