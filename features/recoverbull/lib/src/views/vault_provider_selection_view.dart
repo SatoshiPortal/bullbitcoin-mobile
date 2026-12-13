@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:backup_metadata/backup_metadata.dart'
-    show DriveBackupState, FolderBackupOffer, FolderBackupState;
+    show DriveBackupState, FolderBackupState;
 import 'package:backup_storage/backup_storage.dart'
     show BackupDestination, FolderSelection;
 import 'package:bull_ui/bull_ui.dart';
@@ -15,6 +15,8 @@ import '../domain/entities/recoverbull_flow.dart';
 import '../domain/entities/encrypted_vault.dart';
 import '../domain/entities/vault_provider.dart';
 import '../domain/recoverbull_failure.dart';
+import '../domain/usecases/back_up_folder_vault_data_usecase.dart'
+    show FolderVaultDataOffer;
 import '../l10n/context_localizations.dart';
 import '../presentation/recoverbull_failure_l10n.dart';
 import '../presentation/vault_flow_cubit.dart';
@@ -74,7 +76,7 @@ class _VaultProviderSelectionViewState
   Object? _driveAttempt;
   VaultFlowCubit? _driveCubit;
   FolderSelection? _folder;
-  FolderBackupOffer? _folderOffer;
+  FolderVaultDataOffer? _folderOffer;
   BackupDestination? _previousDataDestination;
   bool _backUpToFolder = true;
   bool _editedFolderSwitch = false;
@@ -173,7 +175,9 @@ class _VaultProviderSelectionViewState
         if (!mounted || attempt != _attempt || _folder != null) return;
         setState(() {
           _previousDataDestination = destination;
-          if (!_editedFolderSwitch) _backUpToFolder = destination == null;
+          if (!_editedFolderSwitch && !_pickingFolder) {
+            _backUpToFolder = destination == null;
+          }
         });
       }
       return;
@@ -364,6 +368,9 @@ class _VaultProviderSelectionViewState
   Future<void> _continueFolder({bool retry = false}) async {
     final cubit = context.read<VaultFlowCubit>();
     if (_pickingFolder || cubit.state.busy) return;
+    // Continue confirms the switch as shown, even if the picker resolves
+    // a provisional "elsewhere" state to this very same folder.
+    final backUpData = _backUpToFolder;
     final attempt = _attempt;
     bool current() =>
         mounted &&
@@ -400,8 +407,6 @@ class _VaultProviderSelectionViewState
               if (review) {
                 _backUpToFolder = false;
                 _editedFolderSwitch = false;
-              } else if (!_editedFolderSwitch && offer != null) {
-                _backUpToFolder = offer.state != FolderBackupState.elsewhere;
               }
             });
             if (review) return;
@@ -419,7 +424,7 @@ class _VaultProviderSelectionViewState
         folder,
         password: password,
         passphraseWarningAccepted: widget.passphraseWarningAccepted,
-        backUpData: _backUpToFolder,
+        backUpData: backUpData,
         offer: _folderOffer,
         retry: retry,
       ),

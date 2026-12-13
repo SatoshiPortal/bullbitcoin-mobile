@@ -1,9 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
+import 'package:backup_metadata/backup_metadata.dart'
+    show DriveBackupState, FolderBackupState;
 import 'package:backup_storage/backup_storage.dart'
-    show FolderBackupStorage, FolderGrantStore, StorageAccount;
+    show
+        BackupDestination,
+        FolderBackupStorage,
+        FolderGrantStore,
+        StorageAccount;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/data/attempt_monitoring_repository_impl.dart';
@@ -19,6 +24,7 @@ import 'package:file_system/file_system.dart';
 import 'package:bull_recoverbull/src/data/mappers/encrypted_vault_mapper.dart';
 import 'package:bull_recoverbull/src/domain/usecases/complete_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/back_up_drive_vault_data_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/back_up_folder_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/create_and_store_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/create_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/delete_drive_vault_usecase.dart';
@@ -247,8 +253,9 @@ void main() {
 
   VaultFlowCubit setupDrive(
     _Drive drive,
-    BackUpDriveVaultDataUsecase data, {
+    BackUpDriveVaultDataUsecase? data, {
     bool Function()? dataAvailable,
+    BackUpFolderVaultDataUsecase? folderData,
   }) => VaultFlowCubit(
     ManageBackupSettingsUsecase(metadata, const VaultStorageFailure()),
     (
@@ -275,6 +282,7 @@ void main() {
     unavailable: const VaultStorageFailure(),
     driveDataBackup: data,
     dataAvailable: dataAvailable,
+    folderDataBackup: folderData,
   );
 
   Future<void> pumpProviderRoutes(
@@ -319,19 +327,113 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> selectDrive(WidgetTester tester) async {
-    await tester.tap(find.text('Choose destination'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Google Drive'));
-    await tester.pumpAndSettle();
-  }
-
   Future<void> Function() continueDrive(WidgetTester tester) {
     final callback = tester
         .widget<BullButton>(find.widgetWithText(BullButton, 'Continue'))
         .onPressed;
     if (callback is Future<void> Function()) return callback;
     fail('Expected asynchronous Continue callback');
+  }
+
+  testWidgets('Continue preserves displayed OFF for the configured folder', (
+    tester,
+  ) async {
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final grants = _MemoryFolderGrants();
+    final storage = FolderBackupStorage(grants);
+    final documents = <String, Uint8List>{};
+    const tree = {'id': 'directory', 'token': 'tree'};
+    var persisted = false;
+    var dataWrites = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final args = call.arguments as Map<Object?, Object?>;
+      switch (call.method) {
+        case 'pick':
+          persisted = true;
+          return tree;
+        case 'inspect' when persisted:
+          return tree;
+        case 'pickVaultFolder':
+          return {...tree, 'lease': 'vault-choice'};
+        case 'listBounded':
+          return {
+            'objects': [
+              for (final id in documents.keys) {'id': id, 'name': id},
+            ],
+            'truncated': false,
+          };
+        case 'create':
+          return {'id': _putVaultFile(documents, args)};
+        case 'read':
+          return documents[args['id']];
+        case 'closeSelection':
+          return null;
+        case 'release':
+          persisted = false;
+          return null;
+        default:
+          throw StateError('Unexpected folder operation: ${call.method}');
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    late String account;
+    await tester.runAsync(() async {
+      final picked = ok(await storage.authorize(interactive: true));
+      picked.dispose();
+      account = picked.account.id;
+      final pick = picked.account.pendingPick;
+      if (pick == null) fail('Expected the pending folder choice');
+      ok(await storage.commitAuthorization(pick: pick));
+      ok(await storage.reconcileAuthorization(selectedAccount: account));
+    });
+    final originalGrant = grants.state;
+    final cubit = setupDrive(
+      _Drive(),
+      null,
+      folderData: BackUpFolderVaultDataUsecase(
+        () async => BackupDestination.folder,
+        ({required writable}) async =>
+            Ok(ok(await storage.selectVaultFolder(writable: writable))),
+        (folder) async {
+          expect(folder.account.id, account);
+          return (
+            folder: folder,
+            state: FolderBackupState.sameFolder,
+            previousDestination: BackupDestination.folder,
+            save: () async {
+              dataWrites++;
+              documents['bull-data-extra.bullmeta'] = Uint8List.fromList([1]);
+              return DriveVaultDataBackup.verified;
+            },
+          );
+        },
+      ),
+    );
+    await pumpProviderRoutes(tester, cubit);
+    await tester.tap(find.text('Choose destination'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other location'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+    await tester.runAsync(continueDrive(tester));
+    await _pumpUntilFound(tester, find.text('Test Recovery'));
+    expect(dataWrites, 0);
+    expect(documents.keys.single, endsWith('_encrypted_vault.json'));
+    expect(grants.state, originalGrant);
+    await tester.runAsync(() async {
+      final configured = ok(await storage.authorize(interactive: false));
+      expect(configured.account.id, account);
+      configured.dispose();
+    });
+  });
+
+  Future<void> selectDrive(WidgetTester tester) async {
+    await tester.tap(find.text('Choose destination'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Google Drive'));
+    await tester.pumpAndSettle();
   }
 
   DriveVaultDataChoice driveChoice({bool differentAccount = false}) => (
@@ -1392,6 +1494,19 @@ final class _NoGrantWrites implements FolderGrantStore {
   @override
   Future<void> write(String? state) =>
       throw StateError('No grant write expected');
+}
+
+final class _MemoryFolderGrants implements FolderGrantStore {
+  String? state;
+
+  @override
+  Future<T> exclusive<T>(Future<T> Function() operation) => operation();
+
+  @override
+  Future<String?> read() async => state;
+
+  @override
+  Future<void> write(String? state) async => this.state = state;
 }
 
 T ok<T, F extends Failure>(Result<T, F> result) => (result as Ok<T, F>).value;
