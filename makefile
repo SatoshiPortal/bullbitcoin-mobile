@@ -699,20 +699,23 @@ app-icons-check: app-icons-deps
 	@fvm dart --packages=tools/app_icons/.dart_tool/package_config.json tools/app_icons/bin/generate.dart --help
 
 .PHONY: docs-site docs-site-deps docs-site-check docs-site-e2e
+# CI installs this isolated tool's exact Dart SDK without Flutter or FVM.
+DOCS_SITE_DART ?= fvm dart
+
 docs-site-deps:
-	@fvm dart pub --directory=tools/docs_site get --enforce-lockfile
+	@$(DOCS_SITE_DART) pub --directory=tools/docs_site get --enforce-lockfile
 
 docs-site: docs-site-deps
-	@fvm dart --packages=tools/docs_site/.dart_tool/package_config.json tools/docs_site/bin/docs_site.dart $(DOCS_SITE_ARGS)
+	@$(DOCS_SITE_DART) --packages=tools/docs_site/.dart_tool/package_config.json tools/docs_site/bin/docs_site.dart $(DOCS_SITE_ARGS)
 
 # Intentionally stays offline; on a cold pub cache run docs-site-deps first.
 docs-site-check:
-	@fvm dart pub --directory=tools/docs_site get --offline --enforce-lockfile
-	@cd tools/docs_site && fvm dart analyze --fatal-infos
-	@cd tools/docs_site && fvm dart test --exclude-tags e2e
+	@$(DOCS_SITE_DART) pub --directory=tools/docs_site get --offline --enforce-lockfile
+	@cd tools/docs_site && $(DOCS_SITE_DART) analyze --fatal-infos
+	@cd tools/docs_site && $(DOCS_SITE_DART) test --exclude-tags e2e
 
 docs-site-e2e: docs-site-deps
-	@cd tools/docs_site && fvm dart test --tags e2e --concurrency=1
+	@cd tools/docs_site && $(DOCS_SITE_DART) test --tags e2e --concurrency=1
 
 .PHONY: typography-check
 typography-check:

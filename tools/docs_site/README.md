@@ -14,6 +14,12 @@ make docs-site-e2e
 
 `docs-site-check` uses the existing pub cache without network access. On a cold machine, populate that cache with `docs-site-deps`. `docs-site-e2e` can download the pinned tools, builds outside the normal output directory, and serves a small fixture on an ephemeral loopback port. Set `DOCS_SITE_SHA` to test a specific commit.
 
+## GitHub Pages
+
+The documentation site URL is <https://satoshiportal.github.io/bullbitcoin-mobile/>. The [Documentation Site workflow](../../.github/workflows/docs-site.yml) builds documentation changes in pull requests to `develop` without deploying. Every `develop` push builds and deploys its own revision, including changes to files that the site links to.
+
+Deployment requires the repository's Pages source to be **GitHub Actions** and the `github-pages` environment to allow deployments from `develop`. Manual dispatch requires the workflow to exist on the default branch, and deploys only when run for `develop`.
+
 ## Publishing and link policy
 
 - Chapter Markdown is passed to mdBook unchanged. Its default preprocessors (including `links`) and print page are disabled. The root README is `docs/index.html`; the root `SUMMARY.md` is reserved for the generated table of contents.
