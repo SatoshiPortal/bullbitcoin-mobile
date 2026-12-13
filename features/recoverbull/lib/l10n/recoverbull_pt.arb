@@ -426,5 +426,12 @@
   "recoverbullFolderBackupNotOn": "A cópia de segurança dos dados não está ativa para esta pasta",
   "recoverbullSaveVaultFile": "Guardar como ficheiro",
   "recoverbullFolderBackupDetail": "A cópia de segurança dos dados fica na mesma pasta. A BULL guarda as 3 cópias mais recentes.",
-  "recoverbullFolderBackupMove": "Ativa esta opção para mover a cópia de segurança dos dados para esta pasta."
+  "recoverbullFolderBackupMove": "Ativa esta opção para mover a cópia de segurança dos dados para esta pasta.",
+  "recoverbullFolderVaultFound": "Cofre encontrado",
+  "recoverbullOpenVaultFile": "Abrir um ficheiro de cofre",
+  "recoverbullFolderNoVault": "Nenhum cofre encontrado nesta pasta",
+  "recoverbullOtherLocation": "Outra localização",
+  "recoverbullChooseAnotherFolderCopy": "Escolher outra cópia",
+  "recoverbullFolderRestoringData": "A restaurar os dados a partir desta pasta…",
+  "recoverbullChangeFolderVault": "Alterar"
 }

@@ -744,5 +744,12 @@
   "recoverbullFolderBackupNotOn": "پشتیبان‌گیری داده‌ها برای این پوشه فعال نیست",
   "recoverbullSaveVaultFile": "به‌جای آن به‌صورت فایل ذخیره کنید",
   "recoverbullFolderBackupDetail": "پشتیبان داده‌ها در همان پوشه ذخیره می‌شود. BULL سه نسخهٔ آخر را نگه می‌دارد.",
-  "recoverbullFolderBackupMove": "این گزینه را روشن کنید تا پشتیبان‌گیری داده‌ها به این پوشه منتقل شود."
+  "recoverbullFolderBackupMove": "این گزینه را روشن کنید تا پشتیبان‌گیری داده‌ها به این پوشه منتقل شود.",
+  "recoverbullFolderVaultFound": "خزانه پیدا شد",
+  "recoverbullOpenVaultFile": "باز کردن فایل خزانه",
+  "recoverbullFolderNoVault": "خزانه‌ای در این پوشه پیدا نشد",
+  "recoverbullOtherLocation": "مکان دیگر",
+  "recoverbullChooseAnotherFolderCopy": "انتخاب نسخه‌ای دیگر",
+  "recoverbullFolderRestoringData": "در حال بازیابی داده‌ها از این پوشه…",
+  "recoverbullChangeFolderVault": "تغییر"
 }

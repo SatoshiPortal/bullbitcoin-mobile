@@ -732,5 +732,12 @@
   "recoverbullFolderBackupNotOn": "Архивирането на данни за тази папка не е включено",
   "recoverbullSaveVaultFile": "Запази като файл вместо това",
   "recoverbullFolderBackupDetail": "Архивът на данните е в същата папка. BULL пази последните 3 копия.",
-  "recoverbullFolderBackupMove": "Включи това, за да преместиш архивирането на данни в тази папка."
+  "recoverbullFolderBackupMove": "Включи това, за да преместиш архивирането на данни в тази папка.",
+  "recoverbullFolderVaultFound": "Намерен трезор",
+  "recoverbullOpenVaultFile": "Отвори файл на трезор",
+  "recoverbullFolderNoVault": "В тази папка няма трезор",
+  "recoverbullOtherLocation": "Друго местоположение",
+  "recoverbullChooseAnotherFolderCopy": "Избери друго копие",
+  "recoverbullFolderRestoringData": "Данните се възстановяват от тази папка…",
+  "recoverbullChangeFolderVault": "Промени"
 }

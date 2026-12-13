@@ -321,5 +321,12 @@
   "recoverbullFolderBackupNotOn": "ამ საქაღალდისთვის მონაცემების სარეზერვო ასლის შექმნა ჩართული არ არის",
   "recoverbullSaveVaultFile": "ამის ნაცვლად ფაილად შენახვა",
   "recoverbullFolderBackupDetail": "მონაცემების სარეზერვო ასლი იმავე საქაღალდეში ინახება. BULL ინახავს ბოლო 3 ასლს.",
-  "recoverbullFolderBackupMove": "ჩართე ეს პარამეტრი მონაცემების სარეზერვო ასლის ამ საქაღალდეში გადასატანად."
+  "recoverbullFolderBackupMove": "ჩართე ეს პარამეტრი მონაცემების სარეზერვო ასლის ამ საქაღალდეში გადასატანად.",
+  "recoverbullFolderVaultFound": "საცავი მოიძებნა",
+  "recoverbullOpenVaultFile": "საცავის ფაილის გახსნა",
+  "recoverbullFolderNoVault": "ამ საქაღალდეში საცავი ვერ მოიძებნა",
+  "recoverbullOtherLocation": "სხვა მდებარეობა",
+  "recoverbullChooseAnotherFolderCopy": "სხვა ასლის არჩევა",
+  "recoverbullFolderRestoringData": "მონაცემები ამ საქაღალდიდან აღდგება…",
+  "recoverbullChangeFolderVault": "შეცვლა"
 }

@@ -321,5 +321,12 @@
   "recoverbullFolderBackupNotOn": "Sao lưu dữ liệu chưa được bật cho thư mục này",
   "recoverbullSaveVaultFile": "Lưu dưới dạng tệp",
   "recoverbullFolderBackupDetail": "Bản sao lưu dữ liệu nằm trong cùng thư mục. BULL giữ 3 bản sao mới nhất.",
-  "recoverbullFolderBackupMove": "Bật tùy chọn này để chuyển sao lưu dữ liệu sang thư mục này."
+  "recoverbullFolderBackupMove": "Bật tùy chọn này để chuyển sao lưu dữ liệu sang thư mục này.",
+  "recoverbullFolderVaultFound": "Đã tìm thấy két",
+  "recoverbullOpenVaultFile": "Mở tệp két",
+  "recoverbullFolderNoVault": "Không tìm thấy két trong thư mục này",
+  "recoverbullOtherLocation": "Vị trí khác",
+  "recoverbullChooseAnotherFolderCopy": "Chọn bản sao khác",
+  "recoverbullFolderRestoringData": "Đang khôi phục dữ liệu từ thư mục này…",
+  "recoverbullChangeFolderVault": "Thay đổi"
 }

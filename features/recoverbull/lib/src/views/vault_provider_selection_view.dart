@@ -149,7 +149,7 @@ class _VaultProviderSelectionViewState
     if (folder != null) unawaited(folder.close());
   }
 
-  Future<void> _select(VaultProvider provider) async {
+  Future<void> _select(VaultProvider provider, {bool openFile = false}) async {
     final cubit = context.read<VaultFlowCubit>();
     final flow = RecoverBullFlowScope.of(context).flow;
     if (flow == RecoverBullFlow.secureVault) {
@@ -176,6 +176,12 @@ class _VaultProviderSelectionViewState
           if (!_editedFolderSwitch) _backUpToFolder = destination == null;
         });
       }
+      return;
+    }
+    if (!openFile &&
+        provider == VaultProvider.customLocation &&
+        cubit.offersFolderData) {
+      await _readFolder(cubit, flow);
       return;
     }
     final attempt = ++_attempt;
@@ -251,6 +257,69 @@ class _VaultProviderSelectionViewState
           VaultSelectionOpening() ||
           VaultSelectionReading():
         break;
+    }
+  }
+
+  Future<void> _readFolder(VaultFlowCubit cubit, RecoverBullFlow flow) async {
+    if (_pickingFolder || cubit.state.busy) return;
+    final attempt = ++_attempt;
+    final keyOnly = widget.vaultKeyOnly;
+    setState(() => _pickingFolder = true);
+    bool current() =>
+        mounted &&
+        _attempt == attempt &&
+        ModalRoute.of(context)?.isCurrent == true;
+    FolderSelection? opened;
+    var adopted = false;
+    try {
+      final selected = await cubit.selectVaultFolder(writable: false);
+      if (selected case Err(:final failure)) {
+        if (mounted && current() && failure is! VaultCancelledFailure) {
+          BullSnackBar.show(context, message: failure.toTranslated(context));
+        }
+        return;
+      }
+      final folder =
+          (selected as Ok<FolderSelection, RecoverBullFailure>).value;
+      opened = folder;
+      if (!current()) return;
+      final listed = await cubit.readFolderVaults(folder);
+      if (!mounted || !current()) return;
+      if (listed case Err(:final failure)) {
+        BullSnackBar.show(context, message: failure.toTranslated(context));
+        return;
+      }
+      final vaults =
+          (listed as Ok<List<EncryptedVault>, RecoverBullFailure>).value;
+      if (vaults.isEmpty) {
+        BullSnackBar.show(
+          context,
+          message: context.loc.recoverbullFolderNoVault,
+        );
+        return;
+      }
+      adopted = cubit.adoptSelectedVault(
+        vaults.first,
+        folder: folder,
+        folderVaults: vaults,
+        allowFolderRestore: flow == RecoverBullFlow.recoverVault && !keyOnly,
+      );
+      if (!adopted) return;
+      unawaited(
+        Navigator.of(context)
+            .push(
+              MaterialPageRoute<void>(
+                builder: (_) => VaultSelectedView(
+                  provider: VaultProvider.customLocation,
+                  vaultKeyOnly: keyOnly,
+                ),
+              ),
+            )
+            .whenComplete(() => cubit.releaseReadFolder(folder)),
+      );
+    } finally {
+      if (!adopted) await opened?.close();
+      if (mounted) setState(() => _pickingFolder = false);
     }
   }
 
@@ -373,7 +442,8 @@ class _VaultProviderSelectionViewState
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          BullText(loc.recoverbullFolderGuide, style: context.bullType.body),
+          if (pending)
+            BullText(loc.recoverbullFolderGuide, style: context.bullType.body),
           BullSectionHeader(title: loc.recoverbullDriveBackupSection),
           BullListRow(
             title: loc.recoverbullDriveBackupSwitch,
@@ -684,14 +754,28 @@ class _VaultProviderSelectionViewState
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: IgnorePointer(
-                        ignoring: state.busy,
+                        ignoring: state.busy || _pickingFolder,
                         child: VaultProviderSelector(
                           onProviderSelected: _select,
+                          folderAvailable: context
+                              .read<VaultFlowCubit>()
+                              .offersFolderData,
                           isChoice: flow == RecoverBullFlow.secureVault,
                           selected: _provider,
                         ),
                       ),
                     ),
+                    if (flow != RecoverBullFlow.secureVault &&
+                        context.read<VaultFlowCubit>().offersFolderData)
+                      BullButton.ghost(
+                        label: context.loc.recoverbullOpenVaultFile,
+                        onPressed: _pickingFolder || state.busy
+                            ? null
+                            : () => _select(
+                                VaultProvider.customLocation,
+                                openFile: true,
+                              ),
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Align(

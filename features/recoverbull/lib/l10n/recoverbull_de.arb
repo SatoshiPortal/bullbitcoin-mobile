@@ -426,5 +426,12 @@
   "recoverbullFolderBackupNotOn": "Die Datensicherung ist für diesen Ordner nicht eingeschaltet",
   "recoverbullSaveVaultFile": "Stattdessen als Datei speichern",
   "recoverbullFolderBackupDetail": "Die Datensicherung liegt im selben Ordner. BULL behält die 3 neuesten Kopien.",
-  "recoverbullFolderBackupMove": "Schalte dies ein, um deine Datensicherung in diesen Ordner zu verschieben."
+  "recoverbullFolderBackupMove": "Schalte dies ein, um deine Datensicherung in diesen Ordner zu verschieben.",
+  "recoverbullFolderVaultFound": "Tresor gefunden",
+  "recoverbullOpenVaultFile": "Tresordatei öffnen",
+  "recoverbullFolderNoVault": "In diesem Ordner wurde kein Tresor gefunden",
+  "recoverbullOtherLocation": "Anderer Speicherort",
+  "recoverbullChooseAnotherFolderCopy": "Andere Kopie wählen",
+  "recoverbullFolderRestoringData": "Daten werden aus diesem Ordner wiederhergestellt…",
+  "recoverbullChangeFolderVault": "Ändern"
 }
