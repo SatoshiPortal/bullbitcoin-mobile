@@ -16,9 +16,17 @@ make docs-site-e2e
 
 ## GitHub Pages
 
-The documentation site URL is <https://satoshiportal.github.io/bullbitcoin-mobile/>. The [Documentation Site workflow](../../.github/workflows/docs-site.yml) builds documentation changes in pull requests to `develop` without deploying. Every `develop` push builds and deploys its own revision, including changes to files that the site links to.
+The documentation site URL is <https://satoshiportal.github.io/bullbitcoin-mobile/>. The [Documentation Site workflow](../../.github/workflows/docs-site.yml) builds all pull requests to `develop` without deploying, so it catches broken links when a tracked file moves even if its referring Markdown did not change.
 
-Deployment requires the repository's Pages source to be **GitHub Actions** and the `github-pages` environment to allow deployments from `develop`. Manual dispatch requires the workflow to exist on the default branch, and deploys only when run for `develop`.
+Every push to `develop` requests a build, but production does not publish every intermediate revision. The running workflow is not canceled; a new run replaces the pending run. Before publishing, the deploy job checks that the artifact's SHA is still the head of `develop` and skips stale builds, including reruns.
+
+A deploy-only rerun uses the artifact named by the successful build; a full rerun uploads a new artifact for its attempt. Once the artifact expires (one day by default), start a new manual dispatch on `develop` instead. Manual dispatch is available only once the workflow exists on the default branch.
+
+### Maintainer cutover
+
+1. In **Settings → Environments → github-pages**, allow deployments only from the `develop` branch, with no tag rules.
+2. Just before merging the deployment workflow, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** and remove the custom domain `wallet.bullbitcoin.com`.
+3. After merging, check that the Pages URL serves the expected SHA on the home page and open a nested chapter and the search page. If the current revision was not published, start a new dispatch on `develop` once manual dispatch is available.
 
 ## Publishing and link policy
 

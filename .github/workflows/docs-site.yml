@@ -1,7 +1,7 @@
 name: Documentation Site
 
-# Build from the exact checkout. Deploy every develop push: the site displays
-# that commit and links to its tracked files, even if no Markdown changed.
+# Check the exact checkout, including changes to tracked link targets that
+# leave Markdown unchanged. Publish only a build of the current develop head.
 on:
   push:
     branches:
@@ -9,19 +9,13 @@ on:
   pull_request:
     branches:
       - develop
-    paths:
-      - '**/*.md'
-      - 'docs/**'
-      - 'assets/**'
-      - 'tools/docs_site/**'
-      - 'makefile'
-      - '.github/workflows/docs-site.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Finish an active production deployment; cancel only superseded PR builds.
+# Finish the active production run and keep only the most recently queued run.
+# Stale runs are checked again before deployment. Cancel superseded PR builds.
 concurrency:
   group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/develop' && 'docs-site-pages' || format('docs-site-pages-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -34,7 +28,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       # A full rerun uploads a new artifact; a deploy-only rerun reuses this output.
-      artifact-name: github-pages-${{ github.run_attempt }}
+      artifact-name: ${{ steps.pages-artifact.outputs.name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,6 +90,11 @@ jobs:
           path: ${{ env.XDG_CACHE_HOME }}/bull_docs_site
           key: ${{ steps.tool-cache.outputs.cache-primary-key }}
 
+      - name: Name the Pages artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        id: pages-artifact
+        run: printf 'name=github-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
       - name: Upload Pages artifact
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -104,7 +103,7 @@ jobs:
           # Limit the archive exclusions to the artifact root.
           TAR_OPTIONS: --anchored --exclude=./.git --exclude=./.github --exclude=./.bull_docs_site
         with:
-          name: github-pages-${{ github.run_attempt }}
+          name: ${{ steps.pages-artifact.outputs.name }}
           path: ${{ runner.temp }}/bull-docs-site
           include-hidden-files: true
 
@@ -121,8 +120,27 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Verify the artifact is for the current develop head
+        id: develop-head
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          tip=$(git ls-remote --exit-code https://github.com/SatoshiPortal/bullbitcoin-mobile.git refs/heads/develop)
+          read -r head ref <<< "$tip"
+          if [[ "$ref" != refs/heads/develop || ! "$head" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Could not determine the current develop SHA."
+            exit 1
+          fi
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::notice::Skipping stale Pages build $GITHUB_SHA; develop is now $head."
+            exit 0
+          fi
+          printf 'current=true\n' >> "$GITHUB_OUTPUT"
+
       - name: Deploy the build artifact
         id: deployment
+        if: ${{ steps.develop-head.outputs.current == 'true' }}
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ needs.build.outputs.artifact-name }}
