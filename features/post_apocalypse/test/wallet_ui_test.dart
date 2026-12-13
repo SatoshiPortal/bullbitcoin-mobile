@@ -633,9 +633,16 @@ void main() {
 
       await tapSettle(find.byTooltip('Wallet settings'));
       expect(find.text('Receive here by default'), findsOneWidget);
-      await tapSettle(find.byType(Switch));
+      Finder switchFor(String title) => find.descendant(
+        of: find.ancestor(
+          of: find.text(title),
+          matching: find.byType(BullSettingsEntryItem),
+        ),
+        matching: find.byType(Switch),
+      );
+      await tapSettle(switchFor('Receive here by default'));
       expect(defaultReceive.enabled.value, isFalse);
-      await tapSettle(find.byType(Switch));
+      await tapSettle(switchFor('Receive here by default'));
       expect(defaultReceive.enabled.value, isTrue);
     },
   );
