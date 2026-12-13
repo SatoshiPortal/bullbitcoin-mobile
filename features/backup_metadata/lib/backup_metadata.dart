@@ -1,7 +1,13 @@
 /// Automatic encrypted backup of wallet metadata.
 library;
 
-export 'src/backup_metadata_feature.dart' show BackupMetadata, DriveBackupOffer;
+export 'src/backup_metadata_feature.dart'
+    show
+        BackupMetadata,
+        DriveBackupOffer,
+        FolderBackupOffer,
+        FolderBackupOutcome,
+        FolderBackupState;
 export 'src/domain/backup_metadata_failure.dart';
 export 'src/domain/entities/backup_confirmation.dart';
 export 'src/domain/entities/backup_content.dart';

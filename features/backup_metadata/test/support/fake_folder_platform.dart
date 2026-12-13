@@ -9,6 +9,8 @@ final class FakeFolderPlatform {
   /// Persisted tree permissions, as `dumpsys` would list them.
   final Set<String> persisted = {};
   final Map<String, Map<String, Uint8List>> _trees = {};
+  final _leases = <String, String>{};
+  var _leaseCount = 0;
 
   /// The tree the user picks next.
   String tree = 'content://documents/tree/primary%3ADocuments';
@@ -32,19 +34,38 @@ final class FakeFolderPlatform {
       persisted.add(tree);
       return {'token': tree, 'id': _accountOf(tree), 'name': name};
     }
+    if (call.method == 'pickVaultFolder') {
+      final lease = 'lease-${_leaseCount++}';
+      _leases[lease] = tree;
+      return {
+        'token': tree,
+        'id': _accountOf(tree),
+        'name': name,
+        'lease': lease,
+      };
+    }
     final args = call.arguments as Map<Object?, Object?>;
     final token = args['token'] as String;
+    final lease = args['lease'] as String?;
+    if (call.method == 'closeSelection') {
+      _leases.remove(lease);
+      return null;
+    }
     if (call.method == 'release') {
       persisted.remove(token);
       return null;
     }
-    if (!persisted.contains(token)) {
+    if (lease == null ? !persisted.contains(token) : _leases[lease] != token) {
       throw PlatformException(code: 'permissionRevoked');
     }
     final account = _accountOf(token);
     if (call.method == 'inspect') return {'id': account, 'name': name};
     if (args['accountId'] != account) {
       throw PlatformException(code: 'permissionRevoked');
+    }
+    if (call.method == 'persistSelection') {
+      persisted.add(token);
+      return null;
     }
     final folder = files(token);
     switch (call.method) {
