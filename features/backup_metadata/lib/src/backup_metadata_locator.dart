@@ -17,6 +17,7 @@ import 'domain/usecases/get_backup_status_usecase.dart';
 import 'domain/usecases/get_backup_summary_usecase.dart';
 import 'domain/usecases/preview_restore_usecase.dart';
 import 'domain/usecases/restore_from_drive_usecase.dart';
+import 'domain/usecases/restore_from_folder_usecase.dart';
 import 'domain/usecases/run_backup_usecase.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
 import 'presentation/backup_metadata_settings_cubit.dart';
@@ -42,11 +43,13 @@ abstract final class BackupMetadataLocator {
       attention: attention,
     );
     final run = RunBackupUsecase(repository, secrets);
+    final restore = RestoreFromDriveUsecase(repository, labels, secrets);
     locator
       ..registerSingleton(run)
       ..registerSingleton(BackUpToDriveUsecase(repository, run))
       ..registerSingleton(BackUpToFolderUsecase(repository, run))
-      ..registerSingleton(RestoreFromDriveUsecase(repository, labels, secrets))
+      ..registerSingleton(restore)
+      ..registerSingleton(RestoreFromFolderUsecase(repository, restore))
       ..registerSingleton(GetBackupStatusUsecase(repository))
       ..registerSingleton(GetBackupSummaryUsecase(repository))
       ..registerSingleton(ConfigureBackupUsecase(repository))

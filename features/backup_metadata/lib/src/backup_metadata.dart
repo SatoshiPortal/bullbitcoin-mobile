@@ -42,12 +42,31 @@ final class FolderBackupOffer {
   };
 }
 
+/// The authenticated copies from one live folder and provisioned wallet.
+/// RecoverBull keeps the folder selection alive until its result is left.
+final class FolderRestoreSource {
+  final List<DiscoveredBackup> _copies;
+  final _FolderCopyPage _page;
+
+  const FolderRestoreSource._(this._copies, this._page);
+
+  bool get hasCopies => _copies.isNotEmpty;
+  bool get hasAlternatives => _copies.length > 1;
+}
+
+typedef FolderRestoreOutcome = ({
+  DriveBackupRestore? outcome,
+  FolderRestoreSource source,
+});
+
 /// Account-bound data backup for an independently confirmed Drive vault.
 final class BackupMetadata {
   final BackUpToDriveUsecase _drive;
   final RestoreFromDriveUsecase _restore;
+  final RestoreFromFolderUsecase _restoreFolder;
   final BackUpToFolderUsecase _folderBackup;
   final FolderBackupStorage? _folderStorage;
+  final _FolderCopyPage _folderCopyPage;
   final GetBackupSummaryUsecase _summary;
   final Future<void> Function() _refreshSummary;
 
@@ -55,7 +74,9 @@ final class BackupMetadata {
     this._drive,
     this._restore,
     this._folderBackup,
+    this._restoreFolder,
     this._folderStorage,
+    this._folderCopyPage,
     this._summary,
     this._refreshSummary,
   );
@@ -141,4 +162,26 @@ final class BackupMetadata {
     network: network,
     provisioningSession: provisioningSession,
   );
+
+  Future<Result<FolderRestoreOutcome, BackupMetadataFailure>>
+  restoreFromFolder({
+    required FolderSelection folder,
+    required Fingerprint recoveredParent,
+    required BitcoinNetwork network,
+    required BackupSession provisioningSession,
+  }) async =>
+      (await _restoreFolder.execute(
+        folder: folder,
+        recoveredParent: recoveredParent,
+        network: network,
+        provisioningSession: provisioningSession,
+      )).map(
+        (result) => (
+          outcome: result.outcome,
+          source: FolderRestoreSource._(
+            List.unmodifiable(result.copies.map((copy) => copy.backup)),
+            _folderCopyPage,
+          ),
+        ),
+      );
 }
