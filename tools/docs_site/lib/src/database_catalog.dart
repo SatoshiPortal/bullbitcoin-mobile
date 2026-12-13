@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
@@ -7,6 +9,7 @@ import 'drift_schema.dart';
 import 'git_snapshot.dart';
 
 const databaseManifest = 'tools/docs_site/databases.json';
+const _pricerSource = 'packages/bull_pricer/lib/src/data/pricer_database.dart';
 final _exportPattern = RegExp(r'(?:^|/)schemas/[^/]+/[^/]+_v([0-9]+)\.json$');
 final _nonProduction = RegExp(
   r'(?:^|/)(?:test|integration_test|test_driver|example|fixtures|generated)/',
@@ -39,6 +42,7 @@ typedef DatabaseReference = ({
   ReferenceEndpoint to,
   ReferenceStatus status,
   String evidence,
+  String? supportingEvidence,
   String note,
 });
 
@@ -135,6 +139,7 @@ Future<DatabaseCatalog> _readCatalog(
     if (directory == null) {
       if (id != 'pricer' ||
           name != 'PricerDatabase' ||
+          source != _pricerSource ||
           cutover != CutoverRole.none ||
           exception != 'disposable-cache') {
         throw FormatException(
@@ -212,11 +217,16 @@ Future<DatabaseCatalog> _readCatalog(
     }
     final evidence = _required(value, 'evidence');
     _requireEvidence(snapshot, evidence);
+    final supportingEvidence = value['supportingEvidence'] as String?;
+    if (supportingEvidence != null) {
+      _requireEvidence(snapshot, supportingEvidence);
+    }
     references.add((
       from: from,
       to: to,
       status: ReferenceStatus.values.byName(_required(value, 'status')),
       evidence: evidence,
+      supportingEvidence: supportingEvidence,
       note: _required(value, 'note'),
     ));
   }
@@ -243,7 +253,7 @@ String _ownerManifest(String source, GitSnapshot snapshot) {
     ;
     directory = p.posix.dirname(directory)
   ) {
-    final pubspec = p.posix.join(directory, 'pubspec.yaml');
+    final pubspec = p.posix.normalize(p.posix.join(directory, 'pubspec.yaml'));
     if (snapshot.blobs.containsKey(pubspec)) return pubspec;
     if (directory == '.') {
       throw FormatException('No owner pubspec.yaml for $source');
@@ -267,70 +277,33 @@ void _requireEvidence(GitSnapshot snapshot, String path) {
   }
 }
 
-// A small textual inventory, not a Dart analyzer. Skip comments and strings,
-// then associate the annotation with the next class through metadata/modifiers.
-final _tokens = RegExp(
-  r'''//[^\n]*|/\*|r?(?:"{3}[\s\S]*?"{3}|'{3}[\s\S]*?'{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|[A-Za-z_$][\w$]*|[^\s]''',
-);
-final _commentBoundary = RegExp(r'/\*|\*/');
-const _classModifiers = {
-  'abstract',
-  'base',
-  'final',
-  'interface',
-  'sealed',
-  'mixin',
-};
-
+// Parse only committed candidate blobs. No import resolution or analysis
+// context is needed to associate metadata with a class declaration.
 Iterable<String> _annotatedClasses(String path, String text) sync* {
-  final tokens = <String>[];
-  var offset = 0;
-  while (offset < text.length) {
-    final match = _tokens.allMatches(text, offset).firstOrNull;
-    if (match == null) break;
-    final token = match[0] ?? '';
-    offset = match.end;
-    if (token.startsWith('//')) continue;
-    if (token == '/*') {
-      var depth = 1;
-      for (final boundary in _commentBoundary.allMatches(text, offset)) {
-        depth += boundary[0] == '/*' ? 1 : -1;
-        if (depth == 0) {
-          offset = boundary.end;
-          break;
-        }
-      }
-      if (depth != 0) throw FormatException('$path: unterminated Dart comment');
-    } else {
-      tokens.add(token);
+  final result = parseString(
+    content: text,
+    path: path,
+    throwIfDiagnostics: false,
+  );
+  if (result.errors.firstOrNull case final error?) {
+    final position = result.lineInfo.getLocation(error.offset);
+    throw FormatException(
+      '$path:${position.lineNumber}:${position.columnNumber}: ${error.message}',
+    );
+  }
+  for (final declaration
+      in result.unit.declarations.whereType<ClassDeclaration>()) {
+    if (declaration.metadata.any(
+      (annotation) => switch (annotation.name) {
+        SimpleIdentifier(name: 'DriftDatabase') => true,
+        PrefixedIdentifier(
+          identifier: SimpleIdentifier(name: 'DriftDatabase'),
+        ) =>
+          true,
+        _ => false,
+      },
+    )) {
+      yield declaration.namePart.typeName.lexeme;
     }
   }
-  var pending = false;
-  for (var i = 0; i < tokens.length; i++) {
-    final token = tokens[i];
-    if (token == '@' && i + 1 < tokens.length) {
-      var name = tokens[++i];
-      while (i + 2 < tokens.length && tokens[i + 1] == '.') {
-        i += 2;
-        name = tokens[i];
-      }
-      pending |= name == 'DriftDatabase';
-      if (i + 1 < tokens.length && tokens[i + 1] == '(') {
-        i += 2;
-        var depth = 1;
-        while (i < tokens.length) {
-          if (tokens[i] == '(') depth++;
-          if (tokens[i] == ')') depth--;
-          if (depth == 0) break;
-          i++;
-        }
-      }
-    } else if (pending && token == 'class' && i + 1 < tokens.length) {
-      yield tokens[++i];
-      pending = false;
-    } else if (pending && !_classModifiers.contains(token)) {
-      throw FormatException('$path: @DriftDatabase does not precede a class');
-    }
-  }
-  if (pending) throw FormatException('$path: @DriftDatabase has no class');
 }

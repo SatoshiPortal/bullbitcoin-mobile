@@ -165,7 +165,8 @@
       "to": "secrets.wallets.secret_fingerprint",
       "status": "established",
       "evidence": "features/recoverbull/lib/src/data/database/wallet_backup_import.dart",
-      "note": "The import compares the fingerprint explicitly."
+      "supportingEvidence": "packages/secrets/lib/src/data/inventory_import.dart",
+      "note": "Both imports derive this value from the legacy master fingerprint for local signers; the Secrets import copies only admitted wallets. Neither import compares the two databases."
     },
     {
       "from": "recoverbull.recoverbull_backup_status.fingerprint",

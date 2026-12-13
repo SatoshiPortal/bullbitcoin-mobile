@@ -41,7 +41,7 @@ A deploy-only rerun uses the artifact named by the successful build; a full reru
 
 Open **Database schemas** in the documentation sidebar. The explorer generates Markdown only in the build staging area. It reads the latest committed Drift JSON export (format 1.3.0) by numeric schema revision; it does not run code generation. Older migration fixtures stay untouched.
 
-Update [`databases.json`](databases.json) when a production database, export directory, or documented relationship changes. Each database uses the package name from its owning `pubspec.yaml`. The manifest records storage locations, encryption, the historical legacy cutover, and logical references that the exports cannot describe. Each reference names a committed evidence file and distinguishes established uses from inferred correspondences. `PricerDatabase` has no export because it is a disposable cache.
+Update [`databases.json`](databases.json) when a production database, export directory, or documented relationship changes. The tool parses candidate Dart files from the selected commit to inventory class annotations, without resolving imports. Each database uses the package name from its owning `pubspec.yaml`. The manifest records storage locations, encryption, the historical legacy cutover, and logical references that the exports cannot describe. Each reference names a committed evidence file, optionally a supporting file, and distinguishes established uses from inferred correspondences. `PricerDatabase` has no export because it is a disposable cache.
 
 ## Pinned tools
 

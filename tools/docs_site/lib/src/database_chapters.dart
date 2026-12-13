@@ -160,7 +160,7 @@ ${database.cutover == CutoverRole.source ? 'The legacy diagram shows tables and 
   );
   out.writeln('```\n');
   for (final table in schema.tables.values) {
-    out.writeln('## ${table.name}\n');
+    out.writeln('## ${_code(table.name)}\n');
     out.writeln(
       'Primary key: ${table.primaryKey.isEmpty ? 'None exported' : table.primaryKey.map(_code).join(', ')}.\n',
     );
@@ -181,15 +181,15 @@ ${database.cutover == CutoverRole.source ? 'The legacy diagram shows tables and 
         if (column.foreignKeys.isNotEmpty) 'FK',
       ];
       final constraints = [
-        ...column.constraints.map(_code),
+        ...column.constraints.map(_cellCode),
         for (final key in column.foreignKeys)
-          'References ${_code('${key.table}.${key.column}')}'
+          'References ${_cellCode('${key.table}.${key.column}')}'
               '${key.onUpdate == null ? '' : ' · on update ${_code(key.onUpdate ?? '')}'}'
               '${key.onDelete == null ? '' : ' · on delete ${_code(key.onDelete ?? '')}'}'
               '${key.deferred ? ' · initially deferred' : ''}',
       ];
       out.writeln(
-        '| ${_code(column.name)} | ${_code(column.type)} | ${column.nullable ? 'Yes' : 'No'} | '
+        '| ${_cellCode(column.name)} | ${_cellCode(column.type)} | ${column.nullable ? 'Yes' : 'No'} | '
         '${keys.isEmpty ? '—' : keys.join(', ')} | ${constraints.isEmpty ? '—' : constraints.join('; ')} |',
       );
     }
@@ -205,7 +205,7 @@ ${database.cutover == CutoverRole.source ? 'The legacy diagram shows tables and 
       final sql = index.sql;
       final columns = index.columns
           .map(
-            (column) => _code(
+            (column) => _cellCode(
               column.order == null
                   ? column.name
                   : '${column.name} ${column.order}',
@@ -213,8 +213,8 @@ ${database.cutover == CutoverRole.source ? 'The legacy diagram shows tables and 
           )
           .join(', ');
       out.writeln(
-        '| ${_code(index.name)} | ${_code(index.table)} | ${columns.isEmpty ? '—' : columns} | '
-        '${index.unique ? 'Yes' : 'No'} | ${sql == null ? '—' : _code(sql)} |',
+        '| ${_cellCode(index.name)} | ${_cellCode(index.table)} | ${columns.isEmpty ? '—' : columns} | '
+        '${index.unique ? 'Yes' : 'No'} | ${sql == null ? '—' : _cellCode(sql)} |',
       );
     }
     out.writeln();
@@ -258,10 +258,10 @@ String _erDiagram(
         if (table.primaryKey.contains(column.name)) 'PK',
         if (column.foreignKeys.isNotEmpty) 'FK',
       ];
-      // The Markdown table remains authoritative for any non-word names.
-      final simpleName = column.name.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+      // Mermaid accepts backtick-delimited words in an ER attribute block.
+      final name = '`${_diagramWord(column.name)}`';
       out.write(
-        '\n    ${column.type} $simpleName${keys.isEmpty ? '' : ' ${keys.join(',')}'}',
+        '\n    ${column.type} $name${keys.isEmpty ? '' : ' ${keys.join(',')}'}',
       );
     }
     out.write('\n  }');
@@ -305,9 +305,11 @@ Applications and imports can share identities across SQLite databases; these are
 | From | To | Status | Evidence |
 | --- | --- | --- | --- |''');
   for (final ref in refs) {
+    final supportingEvidence = ref.supportingEvidence;
     out.writeln(
       '| ${_endpoint(ref.from, byId)} | ${_endpoint(ref.to, byId)} | ${ref.status.name} | '
-      '${ref.note.replaceAll('|', r'\|')} [Source](${githubSourceUrl(commit, ref.evidence)}) |',
+      '${ref.note.replaceAll('|', r'\|')} [Source](${githubSourceUrl(commit, ref.evidence)})'
+      '${supportingEvidence == null ? '' : ' · [Supporting source](${githubSourceUrl(commit, supportingEvidence)})'} |',
     );
   }
 }
@@ -317,20 +319,30 @@ String _endpoint(ReferenceEndpoint endpoint, Map<String, Database> byId) {
   if (database == null) {
     throw StateError('Unknown database ${endpoint.database}');
   }
-  return '${_databaseLink(database)} · ${_code('${endpoint.table}.${endpoint.column}')}';
+  return '${_databaseLink(database)} · ${_cellCode('${endpoint.table}.${endpoint.column}')}';
 }
 
 String _databaseLink(Database database) =>
     '[${database.className}](${database.id}.md)';
 
-String _diagramLabel(String value) => value
-    .replaceAll('"', '#quot;')
-    .replaceAll('<', '#lt;')
-    .replaceAll('>', '#gt;')
-    .replaceAll('\n', ' ');
+// Labels are parsed as Markdown; attributes are plain text inside backticks.
+// Mermaid decodes numeric entities after both parsing steps.
+final _labelPunctuation = RegExp(r'[^a-zA-Z0-9 ]', unicode: true);
+final _wordDelimiters = RegExp(r'''[#%&<>"`\\\r\n\t]''');
+
+String _diagramLabel(String value) => _mermaidEscaped(value, _labelPunctuation);
+
+String _diagramWord(String value) => _mermaidEscaped(value, _wordDelimiters);
+
+String _mermaidEscaped(String value, RegExp reserved) => value.replaceAllMapped(
+  reserved,
+  (match) => '#${value.substring(match.start, match.end).runes.single};',
+);
+
+String _cellCode(String value) => _code(value.replaceAll('|', r'\|'));
 
 String _code(String value) {
-  final text = value.replaceAll('|', r'\|').replaceAll('\n', ' ');
+  final text = value.replaceAll(RegExp(r'\r\n?|\n'), ' ');
   final ticks = RegExp(r'`+')
       .allMatches(text)
       .fold(
@@ -339,5 +351,8 @@ String _code(String value) {
             match.end - match.start > max ? match.end - match.start : max,
       );
   final fence = '`' * (ticks + 1);
-  return ticks == 0 ? '$fence$text$fence' : '$fence $text $fence';
+  final needsPadding =
+      ticks > 0 ||
+      (text.startsWith(' ') && text.endsWith(' ') && text.trim().isNotEmpty);
+  return needsPadding ? '$fence $text $fence' : '$fence$text$fence';
 }

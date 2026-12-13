@@ -4,6 +4,7 @@ publish_to: none
 environment:
   sdk: "3.14.3"
 dependencies:
+  analyzer: 14.7.0
   args: ^2.7.0
   crypto: ^3.0.6
   ffi: 2.2.0
