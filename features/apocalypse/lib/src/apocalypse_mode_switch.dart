@@ -74,7 +74,7 @@ class _ApocalypseModeSwitchState extends State<ApocalypseModeSwitch> {
     return ValueListenableBuilder<ApocalypseState>(
       valueListenable: widget.apocalypse.state,
       builder: (context, state, _) {
-        if (!state.applies || (!state.on && state.lastSeen != 1)) {
+        if (!state.applies) {
           return const SizedBox.shrink();
         }
         return MergeSemantics(

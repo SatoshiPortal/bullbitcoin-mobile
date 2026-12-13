@@ -67,22 +67,41 @@ void main() {
     ),
   );
 
-  testWidgets('hidden when not applicable or when off with lastSeen 0', (
-    t,
-  ) async {
-    final a = _FakeApocalypse(
-      const ApocalypseState(applies: false, on: true, lastSeen: 1),
-    );
-    await pumpSwitch(t, a);
-    expect(find.text('Apocalypse mode'), findsNothing);
-    a._state.value = const ApocalypseState(
-      applies: true,
-      on: false,
-      lastSeen: 0,
-    );
-    await t.pump();
-    expect(find.text('Apocalypse mode'), findsNothing);
-  });
+  testWidgets(
+    'hidden when not applicable, shown when applicable with lastSeen null or 0, and turns on without sheet',
+    (t) async {
+      const offSubtitle =
+          'Payments use ECC. It turns on by itself if an apocalypse is detected.';
+      final a = _FakeApocalypse(
+        const ApocalypseState(applies: false, on: true, lastSeen: 1),
+      );
+      await pumpSwitch(t, a);
+      expect(find.text('Apocalypse mode'), findsNothing);
+
+      a._state.value = const ApocalypseState(
+        applies: true,
+        on: false,
+        lastSeen: null,
+      );
+      await t.pump();
+      expect(find.text('Apocalypse mode'), findsOneWidget);
+      expect(find.text(offSubtitle), findsOneWidget);
+
+      a._state.value = const ApocalypseState(
+        applies: true,
+        on: false,
+        lastSeen: 0,
+      );
+      await t.pump();
+      expect(find.text('Apocalypse mode'), findsOneWidget);
+      expect(find.text(offSubtitle), findsOneWidget);
+
+      await t.tap(find.byType(Switch));
+      await t.pumpAndSettle();
+      expect(a.state.value.on, isTrue);
+      expect(find.text('Turn off apocalypse mode?'), findsNothing);
+    },
+  );
 
   testWidgets('Cancel leaves mode on and Turn off turns it off', (t) async {
     final a = _FakeApocalypse(
@@ -115,7 +134,7 @@ void main() {
     expect(a.state.value.on, isFalse);
     expect(
       find.text(
-        'Payments use ECC. It turns on again if a new apocalypse is detected.',
+        'Payments use ECC. It turns on by itself if an apocalypse is detected.',
       ),
       findsOneWidget,
     );

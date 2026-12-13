@@ -10,7 +10,7 @@
   "apocalypseWarningNotNow": "Not now",
   "apocalypseModeTitle": "Apocalypse mode",
   "apocalypseModeOnSubtitle": "Payments use post-quantum signatures; other wallets can't send.",
-  "apocalypseModeOffSubtitle": "Payments use ECC. It turns on again if a new apocalypse is detected.",
+  "apocalypseModeOffSubtitle": "Payments use ECC. It turns on by itself if an apocalypse is detected.",
   "apocalypseTurnOffTitle": "Turn off apocalypse mode?",
   "apocalypseTurnOffBody1": "Payments from your Post-Apocalypse wallet will use ECC again, and your other wallets can send again. Only do this if you are sure ECC is still safe.",
   "apocalypseTurnOffBody2": "It turns on again if a new apocalypse is detected.",

@@ -167,4 +167,16 @@ void main() {
     expect(a.sendingOff.value, isFalse);
     expect(events, [true, false, true, false]);
   });
+
+  test('turning on while canary reads 0 activates sendingOff and later refresh reading 0 keeps it on', () async {
+    final url = await serve((r) => reply(r, '0'));
+    final a = Apocalypse.open(applies: () async => true, url: url);
+    expect(await a.refresh(), s(false, 0));
+    expect((a.state.value.active, a.sendingOff.value), (false, false));
+    await a.turnOn();
+    expect(a.state.value, s(true, 0));
+    expect((a.state.value.active, a.sendingOff.value), (true, true));
+    expect(await a.refresh(), s(true, 0));
+    expect((a.state.value.active, a.sendingOff.value), (true, true));
+  });
 }
