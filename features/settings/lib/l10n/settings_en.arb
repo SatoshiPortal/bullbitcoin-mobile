@@ -200,7 +200,7 @@
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
-  "bitcoinSettingsTestnetModeTitle": "Testnet Mode",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet mode",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -280,7 +280,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -464,7 +464,7 @@
   "@settingsSearchElectrumKeywords": {
     "description": "Pipe-separated search aliases for Electrum. Search metadata; not displayed."
   },
-  "settingsSearchTestnetModeKeywords": "test network|bitcoin testnet|liquid testnet|testing mode",
+  "settingsSearchTestnetModeKeywords": "test network|bitcoin testnet|liquid testnet|testing mode|shrincsnet|shrincs",
   "@settingsSearchTestnetModeKeywords": {
     "description": "Pipe-separated search aliases for Testnet Mode. Search metadata; not displayed."
   },

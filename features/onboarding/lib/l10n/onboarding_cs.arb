@@ -77,7 +77,7 @@
   "onboardingAdvancedOptionsFooter": "Tato nastavení můžete později změnit v nastavení aplikace",
   "onboardingBackupVerificationError": "Vaše peněženka byla obnovena, ale ověření zálohy se nepodařilo dokončit. Zkuste to prosím znovu.",
   "electrumMainnet": "Čeština",
-  "electrumTestnet": "Čeština",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Import Mnemonic",
   "networkFeatureUnavailable": "Tato funkce není ve vybrané síti dostupná.",
   "onboardingCreateWalletButtonLabel": "Vytvořit peněženku",

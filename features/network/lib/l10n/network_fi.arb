@@ -28,7 +28,7 @@
     }
   },
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "electrumEmptyFieldError": "Tämä kenttä ei voi olla tyhjä",
   "electrumLiquidSslInfo": "Protokollaa ei tule määrittää, SSL otetaan käyttöön automaattisesti.",
   "electrumAddServer": "Lisää palvelin",

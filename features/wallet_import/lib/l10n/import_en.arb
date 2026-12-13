@@ -778,7 +778,7 @@
   "@importWatchOnlyNetworkBitcoinMainnet": {
     "description": "Bitcoin mainnet label shown when reviewing a watch-only wallet"
   },
-  "importWatchOnlyNetworkBitcoinTestnet": "Network: Bitcoin Testnet",
+  "importWatchOnlyNetworkBitcoinTestnet": "Network: SHRINCSnet",
   "@importWatchOnlyNetworkBitcoinTestnet": {
     "description": "Bitcoin testnet label shown when reviewing a watch-only wallet"
   },

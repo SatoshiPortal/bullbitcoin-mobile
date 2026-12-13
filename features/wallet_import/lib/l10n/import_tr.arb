@@ -514,7 +514,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "Ağ: Bitcoin ana ağı",
-  "importWatchOnlyNetworkBitcoinTestnet": "Ağ: Bitcoin test ağı",
+  "importWatchOnlyNetworkBitcoinTestnet": "Ağ: SHRINCSnet",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub veya tanımlayıcı",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

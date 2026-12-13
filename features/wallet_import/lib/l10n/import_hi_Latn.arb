@@ -515,7 +515,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "Network: Bitcoin mainnet",
-  "importWatchOnlyNetworkBitcoinTestnet": "Network: Bitcoin testnet",
+  "importWatchOnlyNetworkBitcoinTestnet": "Network: SHRINCSnet",
   "importWatchOnlyPasteHint": "xpub, ypub, zpub ya descriptor paste karo",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

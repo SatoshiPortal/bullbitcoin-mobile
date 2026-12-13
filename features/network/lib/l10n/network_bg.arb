@@ -70,7 +70,7 @@
   "electrumAddCustomServer": "Добави персонализиран сървър",
   "electrumServerUrlHint": "URL адрес на {network} {environment} сървър",
   "electrumMainnet": "Основна мрежа",
-  "electrumTestnet": "Тестова мрежа",
+  "electrumTestnet": "SHRINCSnet",
   "electrumEmptyFieldError": "Това поле не може да бъде празно",
   "electrumLiquidSslInfo": "Не трябва да се задава протокол, SSL ще се използва автоматично.",
   "electrumAddServer": "Добави сървър",

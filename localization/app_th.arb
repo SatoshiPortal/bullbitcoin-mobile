@@ -1660,7 +1660,7 @@
   "@testBackupGoogleDrivePermission": {
     "description": "Progress screen description explaining Google Drive permission request"
   },
-  "testnetModeSettingsLabel": "โหมดทดสอบ",
+  "testnetModeSettingsLabel": "SHRINCSnet mode",
   "@testnetModeSettingsLabel": {
     "description": "The label for the testnet mode settings"
   },
@@ -1760,7 +1760,7 @@
   "@testBackupVaultSuccessMessage": {
     "description": "Success message after vault is imported"
   },
-  "electrumTestnet": "การทดสอบ",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -2012,7 +2012,7 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "mempoolNetworkBitcoinTestnet": "การทดสอบ Bitcoin",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "@mempoolNetworkBitcoinTestnet": {
     "description": "Label for Bitcoin Testnet network"
   },

@@ -128,7 +128,7 @@
   "@electrumRegtest": {
     "description": "Local regression test network for developers"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },

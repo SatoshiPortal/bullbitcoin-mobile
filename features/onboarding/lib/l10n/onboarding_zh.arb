@@ -29,7 +29,7 @@
   "onboardingAdvancedOptionsFooter": "您可以稍后在应用设置中更改这些设置",
   "onboardingBackupVerificationError": "您的钱包已恢复，但备份验证未能完成，请重试。",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "测试网",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "导入助记词",
   "networkFeatureUnavailable": "所选网络不支持此功能。",
   "onboardingCreateWalletButtonLabel": "创建钱包",

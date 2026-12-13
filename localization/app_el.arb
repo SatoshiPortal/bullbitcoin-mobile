@@ -1316,7 +1316,7 @@
   "@backupImportanceMessage": {
     "description": "Critical warning message about the importance of backing up the wallet"
   },
-  "testnetModeSettingsLabel": "Testnet mode",
+  "testnetModeSettingsLabel": "SHRINCSnet mode",
   "@testnetModeSettingsLabel": {
     "description": "The label for the testnet mode settings"
   },
@@ -1400,7 +1400,7 @@
   "@addressViewShowQR": {
     "description": "Button to display address as QR code"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -1604,7 +1604,7 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "@mempoolNetworkBitcoinTestnet": {
     "description": "Label for Bitcoin Testnet network"
   },

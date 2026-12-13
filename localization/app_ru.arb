@@ -511,7 +511,7 @@
   "importWatchOnlyXpub": "xpub",
   "backupImportanceMessage": "Без резервного копирования вы в конечном итоге потеряете доступ к своим деньгам. Крайне важно сделать резервную копию.",
   "testBackupGoogleDrivePermission": "Google попросит вас поделиться личной информацией с этим приложением.",
-  "testnetModeSettingsLabel": "Режим работы",
+  "testnetModeSettingsLabel": "SHRINCSnet mode",
   "testBackupErrorUnexpectedSuccess": "Неожиданный успех: резервное копирование должно соответствовать существующему кошельку",
   "coreScreensReceiveAmountLabel": "Получить сумму",
   "onboardingScreenTitle": "Добро пожаловать",
@@ -535,7 +535,7 @@
   "importQrDeviceInvalidQR": "Неверный QR-код",
   "addressViewShowQR": "Показать QR-код",
   "testBackupVaultSuccessMessage": "Ваше хранилище было успешно импортировано",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "sendHighFeeWarningDescription": "Общая плата {feePercent}% от суммы, которую вы отправляете",
   "@sendHighFeeWarningDescription": {
     "placeholders": {
@@ -628,7 +628,7 @@
   "enterBackupKeyManuallyDescription": "Если вы экспортировали резервный ключ и сохранили его в отрывном месте самостоятельно, вы можете ввести его здесь вручную. В противном случае, возвращайтесь на предыдущий экран.",
   "receiveCopyAddress": "Копировать адрес",
   "receiveSave": "Сохранить",
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "transactionNetworkBitcoin": "Bitcoin",
   "replaceByFeeOriginalTransactionTitle": "Первоначальная сделка",
   "testBackupPhysicalBackupTag": "Неверный (примите свое время)",

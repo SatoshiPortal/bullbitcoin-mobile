@@ -35,12 +35,15 @@ void main() {
       .map((b) => b.message)
       .toList();
 
-  for (final network in [NetworkEnv.testnet, NetworkEnv.regtest]) {
+  for (final (network, expected) in [
+    (NetworkEnv.testnet, 'SHRINCSNET'),
+    (NetworkEnv.regtest, 'REGTEST'),
+  ]) {
     testWidgets('$network replaces beta and debug banners', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpApp(tester, network: network, beta: true, debug: true);
-      expect(messages(tester), [network.name.toUpperCase()]);
-      expect(find.bySemanticsLabel(network.name.toUpperCase()), findsOneWidget);
+      expect(messages(tester), [expected]);
+      expect(find.bySemanticsLabel(expected), findsOneWidget);
       semantics.dispose();
     });
   }
@@ -80,7 +83,7 @@ void main() {
   testWidgets('mainnet and testnet switch without restart', (tester) async {
     await pumpApp(tester, network: NetworkEnv.mainnet, beta: true, debug: true);
     await pumpApp(tester, network: NetworkEnv.testnet, beta: true, debug: true);
-    expect(messages(tester), ['TESTNET']);
+    expect(messages(tester), ['SHRINCSNET']);
     await pumpApp(tester, network: NetworkEnv.mainnet, beta: true, debug: true);
     expect(messages(tester), containsAll(['BETA', 'DEBUG']));
   });

@@ -43,7 +43,7 @@ final class WalletDetails {
 
   String get networkName => switch (network) {
     BitcoinNetwork.mainnet => 'Bitcoin Network',
-    BitcoinNetwork.testnet => 'Bitcoin Testnet',
+    BitcoinNetwork.testnet => 'SHRINCSnet',
     BitcoinNetwork.signet => 'Bitcoin Signet',
     BitcoinNetwork.regtest => 'Bitcoin Regtest',
     LiquidNetwork.mainnet => 'Liquid Network',

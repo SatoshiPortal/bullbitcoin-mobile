@@ -29,7 +29,7 @@
   "onboardingAdvancedOptionsFooter": "Du kannst diese Einstellungen später in den App-Einstellungen ändern.",
   "onboardingBackupVerificationError": "Deine Wallet wurde wiederhergestellt, aber die Sicherungsprüfung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Seedphrase importieren",
   "networkFeatureUnavailable": "Diese Funktion ist im ausgewählten Netzwerk nicht verfügbar.",
   "onboardingCreateWalletButtonLabel": "Wallet erstellen",

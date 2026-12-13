@@ -98,7 +98,7 @@
   },
   "delete": "Löschen",
   "mempoolSettingsDefaultServer": "Standard-Server",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "mempoolCustomServerAdd": "Benutzerdefinierten Server hinzufügen",
   "statusCheckOnline": "Online",
   "electrumCloseTooltip": "Schließen",

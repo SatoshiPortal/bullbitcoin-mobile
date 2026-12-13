@@ -201,7 +201,7 @@
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
   },
-  "electrumTestnet": "การทดสอบ",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },

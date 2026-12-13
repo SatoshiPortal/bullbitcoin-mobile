@@ -29,7 +29,7 @@
   "onboardingAdvancedOptionsFooter": "Вы можете изменить эти настройки позже в настройках приложения",
   "onboardingBackupVerificationError": "Ваш кошелёк был восстановлен, но проверку резервной копии не удалось завершить. Пожалуйста, попробуйте снова.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Импорт Mnemonic",
   "networkFeatureUnavailable": "Эта функция недоступна в выбранной сети.",
   "onboardingCreateWalletButtonLabel": "Создать кошелёк",

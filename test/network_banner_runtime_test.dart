@@ -99,7 +99,11 @@ void main() {
           // The app banner follows the same live selection as the runtime.
           expect(
             tester.widget<Banner>(find.byType(Banner)).message,
-            target == Environment.mainnet ? 'BETA' : target.name.toUpperCase(),
+            target == Environment.mainnet
+                ? 'BETA'
+                : target == Environment.testnet
+                ? 'SHRINCSNET'
+                : target.name.toUpperCase(),
           );
         },
       );

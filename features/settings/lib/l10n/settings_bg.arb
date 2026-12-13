@@ -113,7 +113,7 @@
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
   "oopsSomethingWentWrong": "Опа! Нещо се обърка",
-  "bitcoinSettingsTestnetModeTitle": "Режим тестнета",
+  "bitcoinSettingsTestnetModeTitle": "Режим SHRINCSnet",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -238,7 +238,7 @@
   },
   "swapRestoreTitle": "Възстановяване на обмен",
   "electrumMainnet": "Основна мрежа",
-  "electrumTestnet": "Тестова мрежа",
+  "electrumTestnet": "SHRINCSnet",
   "allSeedViewTitle": "Преглед на seed фразите",
   "torSettingsTitle": "Настройки на Tor",
   "settingsErrorReportingTitle": "Отчитане на грешки",
@@ -271,7 +271,7 @@
   "settingsSearchPayjoinKeywords": "поверителност с Payjoin|съвместна транзакция|Payjoin|P2EP",
   "settingsSearchAutoswapKeywords": "автоматичен суап|автоматична размяна|автоматично прехвърляне|баланс на незабавния портфейл|Autoswap",
   "settingsSearchElectrumKeywords": "биткойн възел|Electrum възел|персонализиран сървър|личен възел|Electrum",
-  "settingsSearchTestnetModeKeywords": "тестова мрежа|Bitcoin testnet|Liquid testnet|тестов режим|Testnet",
+  "settingsSearchTestnetModeKeywords": "тестова мрежа|Bitcoin testnet|Liquid testnet|тестов режим|Testnet|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "seed фраза|фраза за възстановяване|мнемонична фраза|думи за архивиране|показване на seed фразите",
   "settingsSearchBip85Keywords": "детерминистична ентропия|дъщерни seed фрази|производна ентропия|BIP85",
   "settingsSearchLanguageKeywords": "регионални настройки|превод|език на интерфейса|предпочитан език",

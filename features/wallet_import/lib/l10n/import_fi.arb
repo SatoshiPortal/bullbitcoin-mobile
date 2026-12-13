@@ -187,7 +187,7 @@
   "importWatchOnlyImport": "Tuo",
   "importWatchOnlyLabel": "Tunniste",
   "importWatchOnlyNetworkBitcoinMainnet": "Verkko: Bitcoin-pääverkko",
-  "importWatchOnlyNetworkBitcoinTestnet": "Verkko: Bitcoin-testiverkko",
+  "importWatchOnlyNetworkBitcoinTestnet": "Verkko: SHRINCSnet",
   "importWatchOnlyPasteHint": "Liitä xpub, ypub, zpub tai descriptor",
   "importWatchOnlyRequired": "Pakollinen",
   "importWatchOnlyScanQR": "Skannaa QR",

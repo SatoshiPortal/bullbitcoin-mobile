@@ -35,18 +35,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mainnet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Testnet').last);
+    await tester.tap(find.text('SHRINCSnet').last);
     await tester.pumpAndSettle();
     final loc = SettingsLocalizations.of(tester.element(find.text('Network')));
     await tester.tap(find.text(loc.settingsDevModeUnderstandButton));
     await tester.pumpAndSettle();
-    expect(find.text('Testnet'), findsOneWidget);
+    expect(find.text('SHRINCSnet'), findsOneWidget);
     // The rows stay when the user goes on and comes back.
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Testnet'), findsOneWidget);
+    expect(find.text('SHRINCSnet'), findsOneWidget);
     await tester.tap(find.text('Skip'));
     await tester.pump();
     expect(repository.pending?.screenPrivacy, isFalse);

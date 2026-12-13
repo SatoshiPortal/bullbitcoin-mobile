@@ -158,7 +158,7 @@
   "importWatchOnlyImport": "Ներմուծել",
   "importWatchOnlyLabel": "Պիտակ",
   "importWatchOnlyNetworkBitcoinMainnet": "Ցանց՝ Bitcoin հիմնական ցանց",
-  "importWatchOnlyNetworkBitcoinTestnet": "Ցանց՝ Bitcoin փորձնական ցանց",
+  "importWatchOnlyNetworkBitcoinTestnet": "Ցանց՝ SHRINCSnet",
   "importWatchOnlyPasteHint": "Փակցրեք xpub, ypub, zpub կամ դեսկրիպտոր",
   "importWatchOnlyRequired": "Պարտադիր",
   "importWatchOnlyScanQR": "Սկանավորել QR",

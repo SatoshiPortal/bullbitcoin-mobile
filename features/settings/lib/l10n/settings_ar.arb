@@ -112,7 +112,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "bitcoinSettingsTestnetModeTitle": "نموذج الاختبار",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet mode",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -156,7 +156,7 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -286,7 +286,7 @@
   "settingsSearchPayjoinKeywords": "خصوصية Payjoin|معاملة تعاونية|P2EP",
   "settingsSearchAutoswapKeywords": "Autoswap|مبادلة تلقائية|تحويل تلقائي|رصيد المحفظة الفورية",
   "settingsSearchElectrumKeywords": "عقدة بيتكوين|عقدة Electrum|خادم مخصص|عقدة شخصية",
-  "settingsSearchTestnetModeKeywords": "شبكة اختبار|شبكة اختبار بيتكوين|شبكة اختبار Liquid|وضع الاختبار",
+  "settingsSearchTestnetModeKeywords": "شبكة اختبار|شبكة اختبار بيتكوين|شبكة اختبار Liquid|وضع الاختبار|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "عبارة البذور|عبارة الاسترداد|Mnemonic|كلمات النسخ الاحتياطي|عرض البذور",
   "settingsSearchBip85Keywords": "إنتروبيا حتمية|بذور فرعية|إنتروبيا مشتقة|BIP85",
   "settingsSearchLanguageKeywords": "لغة التطبيق|الترجمة|لغة العرض|اللغة المفضلة",

@@ -513,7 +513,7 @@
   "importWatchOnlyXpub": "x 共和国",
   "backupImportanceMessage": "如果没有支持,你最终将失去获得你的钱的机会。 提供支持至关重要.",
   "testBackupGoogleDrivePermission": "谷歌将请你与本信分享个人信息.",
-  "testnetModeSettingsLabel": "测试网模式",
+  "testnetModeSettingsLabel": "SHRINCSnet 模式",
   "testBackupErrorUnexpectedSuccess": "意外成功：备份应与现有钱包匹配",
   "coreScreensReceiveAmountLabel": "收款情况",
   "onboardingScreenTitle": "致欢迎辞",
@@ -537,7 +537,7 @@
   "importQrDeviceInvalidQR": "无效的QR法",
   "addressViewShowQR": "Show 《健康法》",
   "testBackupVaultSuccessMessage": "成功进口",
-  "electrumTestnet": "测试网",
+  "electrumTestnet": "SHRINCSnet",
   "sendHighFeeWarningDescription": "收费总额是{feePercent}%",
   "@sendHighFeeWarningDescription": {
     "placeholders": {
@@ -630,7 +630,7 @@
   "enterBackupKeyManuallyDescription": "如果你出口了你的备用金钥匙,并且通过海因地制宜地将其节省下来,你可以人工进入这里。 否则,又回到以前的屏幕上.",
   "receiveCopyAddress": "复印件",
   "receiveSave": "Save",
-  "mempoolNetworkBitcoinTestnet": "测试网",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "transactionNetworkBitcoin": "页: 1",
   "replaceByFeeOriginalTransactionTitle": "原始交易",
   "testBackupPhysicalBackupTag": "无信托能力(时间)",

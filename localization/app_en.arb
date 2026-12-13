@@ -157,7 +157,7 @@
   "@settingsScreenTitle": {
     "description": "The title of the settings screen"
   },
-  "testnetModeSettingsLabel": "Testnet mode",
+  "testnetModeSettingsLabel": "SHRINCSnet mode",
   "@testnetModeSettingsLabel": {
     "description": "The label for the testnet mode settings"
   },
@@ -221,7 +221,7 @@
   "@mempoolNetworkBitcoinMainnet": {
     "description": "Label for Bitcoin Mainnet network"
   },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "@mempoolNetworkBitcoinTestnet": {
     "description": "Label for Bitcoin Testnet network"
   },
@@ -3869,7 +3869,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },

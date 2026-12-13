@@ -40,7 +40,7 @@
   "electrumCloseTooltip": "Đóng",
   "electrumServerUrlHint": "URL máy chủ {network} {environment}",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "electrumEmptyFieldError": "Trường này không được để trống",
   "electrumLiquidSslInfo": "Không nên chỉ định giao thức, SSL sẽ được dùng tự động.",
   "electrumAddServer": "Thêm máy chủ",

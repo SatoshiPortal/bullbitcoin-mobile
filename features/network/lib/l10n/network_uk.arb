@@ -102,7 +102,7 @@
   },
   "delete": "Видалення",
   "mempoolSettingsDefaultServer": "Статус на сервери",
-  "electrumTestnet": "Тестування",
+  "electrumTestnet": "SHRINCSnet",
   "mempoolCustomServerAdd": "Додати користувальницький сервер",
   "statusCheckOnline": "Інтернет",
   "electrumCloseTooltip": "Закрити",

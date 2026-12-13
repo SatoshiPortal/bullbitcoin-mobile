@@ -77,7 +77,7 @@
   "onboardingAdvancedOptionsFooter": "이 설정은 나중에 앱 설정에서 변경할 수 있습니다",
   "onboardingBackupVerificationError": "지갑이 복구되었지만 백업 확인을 완료할 수 없었습니다. 다시 시도해 주세요.",
   "electrumMainnet": "메인넷",
-  "electrumTestnet": "테스트넷",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "수입 Mnemonic",
   "networkFeatureUnavailable": "선택한 네트워크에서는 이 기능을 사용할 수 없습니다.",
   "onboardingCreateWalletButtonLabel": "지갑 만들기",

@@ -77,7 +77,7 @@
   "onboardingAdvancedOptionsFooter": "आप इन सेटिंग्स को बाद में App Settings में बदल सकते हैं",
   "onboardingBackupVerificationError": "आपका वॉलेट पुनर्प्राप्त कर लिया गया, लेकिन बैकअप सत्यापन पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
   "electrumMainnet": "मेननेट",
-  "electrumTestnet": "टेस्टनेट",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Mnemonic",
   "networkFeatureUnavailable": "यह सुविधा चुने गए नेटवर्क पर उपलब्ध नहीं है।",
   "onboardingCreateWalletButtonLabel": "वॉलेट बनाएं",

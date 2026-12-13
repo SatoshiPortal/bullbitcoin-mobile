@@ -28,7 +28,7 @@
     }
   },
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "electrumEmptyFieldError": "Ce champ ne peut pas être vide",
   "electrumLiquidSslInfo": "Aucun protocole ne doit être spécifié, SSL sera utilisé automatiquement.",
   "electrumAddServer": "Ajouter un serveur",

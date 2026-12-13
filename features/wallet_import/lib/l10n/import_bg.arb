@@ -276,7 +276,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "Мрежа: основна мрежа на Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Мрежа: тестова мрежа на Bitcoin",
+  "importWatchOnlyNetworkBitcoinTestnet": "Мрежа: SHRINCSnet",
   "importWatchOnlyPasteHint": "Поставете xpub, ypub, zpub или descriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

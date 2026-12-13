@@ -37,7 +37,7 @@
   "onboardingContinueWithoutChecking": "Continuer sans vérification",
   "electrumMainnet": "Mainnet",
   "electrumRegtest": "Regtest",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Importer une mnémonique",
   "networkFeatureUnavailable": "Cette fonctionnalité est indisponible sur le réseau sélectionné.",
   "networkWalletBackupRequired": "Cette vue est protégée par un code PIN. Supprimez le code PIN, créez le portefeuille, vérifiez la sauvegarde de sa phrase de récupération, puis définissez à nouveau le code PIN.",

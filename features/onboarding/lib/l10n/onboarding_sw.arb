@@ -29,7 +29,7 @@
   "torSettingsTitle": "Mipangilio ya Tor",
   "onboardingBackupVerificationError": "Pochi yako imerejeshwa, lakini uthibitishaji wa hifadhi rudufu haukuweza kukamilika. Tafadhali jaribu tena.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Ingiza Msemo",
   "networkFeatureUnavailable": "Kipengele hiki hakipatikani kwenye mtandao uliochaguliwa.",
   "onboardingCreateWalletButtonLabel": "Unda pochi",

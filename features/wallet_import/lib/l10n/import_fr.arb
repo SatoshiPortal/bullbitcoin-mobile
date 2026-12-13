@@ -210,7 +210,7 @@
   "importWatchOnlyImport": "Importer",
   "importWatchOnlyLabel": "Libellé",
   "importWatchOnlyNetworkBitcoinMainnet": "Réseau : réseau principal Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Réseau : réseau de test Bitcoin",
+  "importWatchOnlyNetworkBitcoinTestnet": "Réseau : SHRINCSnet",
   "importWatchOnlyPasteHint": "Coller xpub, ypub, zpub ou descripteur",
   "importWatchOnlyRequired": "Requis",
   "importWatchOnlyScanQR": "Scanner QR",

@@ -29,7 +29,7 @@
   "onboardingAdvancedOptionsFooter": "Pode alterar estas definições mais tarde nas definições da aplicação",
   "onboardingBackupVerificationError": "A sua carteira foi recuperada, mas a verificação da cópia de segurança não pôde ser concluída. Por favor, tente novamente.",
   "electrumMainnet": "Principal",
-  "electrumTestnet": "Testneta",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Importação Mnemonic",
   "networkFeatureUnavailable": "Esta funcionalidade não está disponível na rede selecionada.",
   "onboardingCreateWalletButtonLabel": "Criar carteira",

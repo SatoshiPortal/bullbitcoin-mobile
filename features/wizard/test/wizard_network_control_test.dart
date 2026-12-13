@@ -157,7 +157,7 @@ void main() {
 
     await tester.tap(find.text('Mainnet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Testnet'));
+    await tester.tap(find.text('SHRINCSnet'));
     await tester.pumpAndSettle();
     final loc = SettingsLocalizations.of(tester.element(chip));
     expect(find.text(loc.settingsDevModeWarningTitle), findsOneWidget);
@@ -169,28 +169,28 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Mainnet'), findsOneWidget);
-    expect(find.text('Testnet'), findsNothing);
+    expect(find.text('SHRINCSnet'), findsNothing);
 
     await tester.tap(find.text('Mainnet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Testnet'));
+    await tester.tap(find.text('SHRINCSnet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(loc.settingsDevModeUnderstandButton));
     await tester.pumpAndSettle();
-    expect(find.text('Testnet'), findsOneWidget);
+    expect(find.text('SHRINCSnet'), findsOneWidget);
 
     expect(tester.widget<BullSwitch>(_privacySwitch).value, isFalse);
     await tester.tap(_privacySwitch);
     await tester.pumpAndSettle();
     // A manual override survives a round trip through mainnet.
-    await tester.tap(find.text('Testnet'));
+    await tester.tap(find.text('SHRINCSnet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mainnet'));
     await tester.pumpAndSettle();
     expect(find.text(loc.settingsDevModeWarningTitle), findsNothing);
     await tester.tap(find.text('Mainnet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Testnet'));
+    await tester.tap(find.text('SHRINCSnet'));
     await tester.pumpAndSettle();
     expect(find.text(loc.settingsDevModeWarningTitle), findsNothing);
 
@@ -221,7 +221,7 @@ void main() {
       );
       await tester.tap(find.text('Mainnet'));
       await tester.pumpAndSettle();
-      expect(find.text('Testnet'), findsOneWidget);
+      expect(find.text('SHRINCSnet'), findsOneWidget);
       expect(find.text('Regtest'), configured ? findsOneWidget : findsNothing);
     });
   }
@@ -255,7 +255,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mainnet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Testnet'));
+    await tester.tap(find.text('SHRINCSnet'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.text(

@@ -181,7 +181,7 @@
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
-  "bitcoinSettingsTestnetModeTitle": "Testnet Mode",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet mode",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -240,7 +240,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -317,7 +317,7 @@
   "settingsSearchPayjoinKeywords": "Payjoin privacy|milkar ki gayi transaction|P2EP",
   "settingsSearchAutoswapKeywords": "Autoswap|automatic swap|auto transfer|instant wallet balance",
   "settingsSearchElectrumKeywords": "bitcoin node|Electrum node|custom server|apna node",
-  "settingsSearchTestnetModeKeywords": "test network|Bitcoin Testnet|Liquid Testnet|testing mode",
+  "settingsSearchTestnetModeKeywords": "test network|Bitcoin Testnet|Liquid Testnet|testing mode|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "seed phrase|recovery phrase|Mnemonic|backup words|seeds dikhayein",
   "settingsSearchBip85Keywords": "deterministic entropy|child seeds|derived entropy|BIP85",
   "settingsSearchLanguageKeywords": "app ki bhaasha|anuvaad|display bhaasha|pasandeeda bhaasha",

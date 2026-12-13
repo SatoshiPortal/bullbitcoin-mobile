@@ -120,7 +120,7 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "bitcoinSettingsTestnetModeTitle": "Testnet Mode",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet mode",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -164,7 +164,7 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -286,7 +286,7 @@
   "settingsSearchPayjoinKeywords": "حریم خصوصی Payjoin|تراکنش مشارکتی|P2EP",
   "settingsSearchAutoswapKeywords": "Autoswap|مبادله خودکار|انتقال خودکار|موجودی کیف پول آنی",
   "settingsSearchElectrumKeywords": "نود بیت کوین|نود Electrum|سرور سفارشی|نود شخصی",
-  "settingsSearchTestnetModeKeywords": "شبکه آزمایشی|شبکه آزمایشی بیت کوین|شبکه آزمایشی Liquid|حالت آزمایش",
+  "settingsSearchTestnetModeKeywords": "شبکه آزمایشی|شبکه آزمایشی بیت کوین|شبکه آزمایشی Liquid|حالت آزمایش|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "عبارت سید|عبارت بازیابی|Mnemonic|کلمات پشتیبان|نمایش سیدها",
   "settingsSearchBip85Keywords": "آنتروپی قطعی|سیدهای فرزند|آنتروپی مشتق شده|BIP85",
   "settingsSearchLanguageKeywords": "زبان برنامه|ترجمه|زبان نمایش|زبان ترجیحی",

@@ -515,7 +515,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "नेटवर्क: Bitcoin मेननेट",
-  "importWatchOnlyNetworkBitcoinTestnet": "नेटवर्क: Bitcoin टेस्टनेट",
+  "importWatchOnlyNetworkBitcoinTestnet": "नेटवर्क: SHRINCSnet",
   "importWatchOnlyPasteHint": "पेस्ट xpub, ypub, zpub या descriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

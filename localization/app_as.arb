@@ -133,7 +133,7 @@
   "onboardingCreateWalletButtonLabel": "Wallet তৈয়াৰ কৰক",
   "onboardingRecoverWalletButtonLabel": "Wallet পুনৰুদ্ধাৰ কৰক",
   "settingsScreenTitle": "ছেটিংছ",
-  "testnetModeSettingsLabel": "Testnet মোড",
+  "testnetModeSettingsLabel": "SHRINCSnet মোড",
   "satsBitcoinUnitSettingsLabel": "sats ত প্ৰদৰ্শন কৰক",
   "languageSettingsLabel": "ভাষা",
   "backupSettingsLabel": "Wallet বেকআপ",
@@ -149,7 +149,7 @@
   "walletDetailsWalletFingerprintLabel": "Wallet ফিংগাৰপ্ৰিন্ট",
   "mempoolSettingsDescription": "বিভিন্ন নেটৱৰ্কৰ বাবে কাষ্টম mempool চাৰ্ভাৰ কনফিগাৰ কৰক। প্ৰতিটো নেটৱৰ্কে ব্লক এক্সপ্লোৰাৰ আৰু মাচুল অনুমানৰ বাবে নিজৰ চাৰ্ভাৰ ব্যৱহাৰ কৰিব পাৰে।",
   "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
   "mempoolNetworkLiquidTestnet": "Liquid Testnet",
   "mempoolCustomServerDelete": "মচক",
@@ -2956,7 +2956,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },

@@ -102,7 +102,7 @@
   },
   "delete": "删除",
   "mempoolSettingsDefaultServer": "违约服务器",
-  "electrumTestnet": "测试网",
+  "electrumTestnet": "SHRINCSnet",
   "mempoolCustomServerAdd": "添加习俗服务器",
   "statusCheckOnline": "在线",
   "electrumCloseTooltip": "近距离",

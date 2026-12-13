@@ -112,7 +112,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "bitcoinSettingsTestnetModeTitle": "โหมดทดสอบ",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet mode",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -156,7 +156,7 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "electrumTestnet": "การทดสอบ",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -286,7 +286,7 @@
   "settingsSearchPayjoinKeywords": "ความเป็นส่วนตัวของ Payjoin|ธุรกรรมร่วมกัน|P2EP",
   "settingsSearchAutoswapKeywords": "สวอปอัตโนมัติ|แลกเปลี่ยนอัตโนมัติ|โอนอัตโนมัติ|ยอดคงเหลือกระเป๋าทันที",
   "settingsSearchElectrumKeywords": "โหนดบิตคอยน์|โหนด Electrum|เซิร์ฟเวอร์กำหนดเอง|โหนดส่วนตัว",
-  "settingsSearchTestnetModeKeywords": "เครือข่ายทดสอบ|บิตคอยน์เทสต์เน็ต|Liquid เทสต์เน็ต|โหมดทดสอบ",
+  "settingsSearchTestnetModeKeywords": "เครือข่ายทดสอบ|บิตคอยน์เทสต์เน็ต|Liquid เทสต์เน็ต|โหมดทดสอบ|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "วลีซีด|วลีกู้คืน|คำช่วยจำ|คำสำรอง|ดูซีด",
   "settingsSearchBip85Keywords": "เอนโทรปีแบบกำหนดได้|ซีดย่อย|เอนโทรปีที่ได้มา|BIP85",
   "settingsSearchLanguageKeywords": "ภูมิภาคภาษา|การแปล|ภาษาที่แสดง|ภาษาที่ต้องการ",

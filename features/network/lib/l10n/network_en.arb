@@ -164,7 +164,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },

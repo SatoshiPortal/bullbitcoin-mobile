@@ -158,7 +158,7 @@
   "importWatchOnlyImport": "Nhập",
   "importWatchOnlyLabel": "Nhãn",
   "importWatchOnlyNetworkBitcoinMainnet": "Mạng: mạng chính Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Mạng: mạng thử nghiệm Bitcoin",
+  "importWatchOnlyNetworkBitcoinTestnet": "Mạng: SHRINCSnet",
   "importWatchOnlyPasteHint": "Dán xpub, ypub, zpub hoặc descriptor",
   "importWatchOnlyRequired": "Bắt buộc",
   "importWatchOnlyScanQR": "Quét QR",

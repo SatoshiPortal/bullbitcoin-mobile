@@ -409,6 +409,17 @@ void main() {
 
       expect(ids, SettingsItemId.values.toSet());
     });
+
+    test('searching shrincsnet finds the Network setting', () {
+      final items = _englishItems(isSuperuser: true, isDevModeEnabled: true);
+      final results = searchSettings(items, 'shrincsnet');
+      expect(results.first.id, SettingsItemId.testnetMode);
+      expect(results.first.title, 'Network');
+      expect(
+        searchSettings(items, 'shrincs').first.id,
+        SettingsItemId.testnetMode,
+      );
+    });
   });
 }
 

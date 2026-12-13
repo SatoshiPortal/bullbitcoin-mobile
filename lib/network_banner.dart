@@ -25,7 +25,7 @@ Widget networkBanner({
   required Widget child,
 }) {
   final message = switch (network) {
-    NetworkEnv.testnet => 'TESTNET',
+    NetworkEnv.testnet => 'SHRINCSNET',
     NetworkEnv.regtest => 'REGTEST',
     _ => beta ? 'BETA' : null,
   };

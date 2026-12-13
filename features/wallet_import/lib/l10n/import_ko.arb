@@ -514,7 +514,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "네트워크: 비트코인 메인넷",
-  "importWatchOnlyNetworkBitcoinTestnet": "네트워크: 비트코인 테스트넷",
+  "importWatchOnlyNetworkBitcoinTestnet": "네트워크: SHRINCSnet",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub 또는 디지터",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

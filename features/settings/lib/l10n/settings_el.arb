@@ -112,7 +112,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "bitcoinSettingsTestnetModeTitle": "Testnet Mode",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet mode",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -156,7 +156,7 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -286,7 +286,7 @@
   "settingsSearchPayjoinKeywords": "ιδιωτικότητα Payjoin|συνεργατική συναλλαγή|Payjoin|P2EP",
   "settingsSearchAutoswapKeywords": "αυτόματη ανταλλαγή|αυτόματο swap|αυτόματη μεταφορά|υπόλοιπο άμεσου πορτοφολιού|Autoswap",
   "settingsSearchElectrumKeywords": "κόμβος Bitcoin|κόμβος Electrum|προσαρμοσμένος διακομιστής|προσωπικός κόμβος|Electrum",
-  "settingsSearchTestnetModeKeywords": "δοκιμαστικό δίκτυο|Bitcoin testnet|Liquid testnet|λειτουργία δοκιμής|Testnet",
+  "settingsSearchTestnetModeKeywords": "δοκιμαστικό δίκτυο|Bitcoin testnet|Liquid testnet|λειτουργία δοκιμής|Testnet|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "φράση seed|φράση ανάκτησης|μνημονική φράση|λέξεις αντιγράφου ασφαλείας|προβολή seed",
   "settingsSearchBip85Keywords": "ντετερμινιστική εντροπία|παράγωγα seed|παράγωγη εντροπία|BIP85",
   "settingsSearchLanguageKeywords": "τοπικές ρυθμίσεις|μετάφραση|γλώσσα εμφάνισης|προτιμώμενη γλώσσα",

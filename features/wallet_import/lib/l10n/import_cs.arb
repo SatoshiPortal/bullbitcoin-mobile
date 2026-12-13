@@ -514,7 +514,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "Síť: hlavní síť Bitcoinu",
-  "importWatchOnlyNetworkBitcoinTestnet": "Síť: testovací síť Bitcoinu",
+  "importWatchOnlyNetworkBitcoinTestnet": "Síť: SHRINCSnet",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub nebo popisor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

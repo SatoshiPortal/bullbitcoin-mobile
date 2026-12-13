@@ -447,7 +447,7 @@
   "accountUse": "Use this account",
   "accountUseAnother": "Use another account",
   "networkBitcoin": "Bitcoin",
-  "networkBitcoinTestnet": "Bitcoin testnet",
+  "networkBitcoinTestnet": "SHRINCSnet",
   "networkBitcoinSignet": "Bitcoin signet",
   "networkBitcoinRegtest": "Bitcoin regtest",
   "silentPaymentsWallet": "Silent Payments wallet",

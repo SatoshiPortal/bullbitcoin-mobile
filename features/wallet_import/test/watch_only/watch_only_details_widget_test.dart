@@ -130,7 +130,7 @@ void main() {
   );
 
   for (final (network, label) in [
-    (satoshifier.Network.bitcoinTestnet, 'Network: Bitcoin Testnet'),
+    (satoshifier.Network.bitcoinTestnet, 'Network: SHRINCSnet'),
   ]) {
     testWidgets('shows the localized ${network.name} label', (tester) async {
       await _pumpDetails(tester, network: network);

@@ -29,7 +29,7 @@
   "onboardingAdvancedOptionsFooter": "Ви можете змінити ці налаштування пізніше в налаштуваннях додатка",
   "onboardingBackupVerificationError": "Ваш гаманець було відновлено, але не вдалося завершити перевірку резервної копії. Будь ласка, спробуйте ще раз.",
   "electrumMainnet": "Головна",
-  "electrumTestnet": "Тестування",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Імпортний мнемічний",
   "networkFeatureUnavailable": "Ця функція недоступна у вибраній мережі.",
   "onboardingCreateWalletButtonLabel": "Створити гаманець",

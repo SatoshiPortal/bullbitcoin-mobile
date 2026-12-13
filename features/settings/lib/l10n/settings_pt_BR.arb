@@ -112,7 +112,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "bitcoinSettingsTestnetModeTitle": "Modo de Testnet",
+  "bitcoinSettingsTestnetModeTitle": "Modo de SHRINCSnet",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -160,7 +160,7 @@
   "@settingsExchangeSettingsTitle": {
     "description": "Title for the exchange settings section in the settings menu"
   },
-  "electrumTestnet": "Testneta",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -286,7 +286,7 @@
   "settingsSearchPayjoinKeywords": "privacidade Payjoin|transação colaborativa|Payjoin|P2EP",
   "settingsSearchAutoswapKeywords": "troca automática|swap automático|transferência automática|saldo da carteira instantânea|Autoswap",
   "settingsSearchElectrumKeywords": "nó Bitcoin|nó Electrum|servidor personalizado|nó próprio|Electrum",
-  "settingsSearchTestnetModeKeywords": "rede de testes|testnet Bitcoin|testnet Liquid|modo de testes|Testnet",
+  "settingsSearchTestnetModeKeywords": "rede de testes|testnet Bitcoin|testnet Liquid|modo de testes|Testnet|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "frase seed|frase de recuperação|mnemônico|palavras de backup|mostrar seeds",
   "settingsSearchBip85Keywords": "entropia determinística|seeds derivadas|entropia derivada|BIP85",
   "settingsSearchLanguageKeywords": "localidade|tradução|idioma de exibição|idioma preferido",

@@ -1368,7 +1368,7 @@
   "@pinCreateHeadline": {
     "description": "Headline text on PIN creation screen"
   },
-  "testnetModeSettingsLabel": "Modo de Testnet",
+  "testnetModeSettingsLabel": "Modo de SHRINCSnet",
   "@testnetModeSettingsLabel": {
     "description": "The label for the testnet mode settings"
   },
@@ -1713,7 +1713,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "electrumTestnet": "Testneta",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -3901,7 +3901,7 @@
   "@enterBackupKeyManuallyDescription": {
     "description": "Description for entering backup key manually"
   },
-  "mempoolNetworkBitcoinTestnet": "Teste de Bitcoin",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "@mempoolNetworkBitcoinTestnet": {
     "description": "Label for Bitcoin Testnet network"
   },

@@ -80,7 +80,7 @@
   "onboardingAdvancedOptionsFooter": "Aap in settings ko baad mein App Settings mein badal sakte hain",
   "onboardingBackupVerificationError": "Aapka wallet recover ho gaya, lekin backup verification poora nahi ho saka. Kripya phir se try karein.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Mnemonic Import Karo",
   "networkFeatureUnavailable": "Yeh feature chune gaye network par available nahi hai.",
   "onboardingCreateWalletButtonLabel": "Naya wallet banao",

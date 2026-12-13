@@ -1437,7 +1437,7 @@
   "@testBackupGoogleDrivePermission": {
     "description": "Progress screen description explaining Google Drive permission request"
   },
-  "testnetModeSettingsLabel": "Режим тестнет",
+  "testnetModeSettingsLabel": "Режим SHRINCSnet",
   "@testnetModeSettingsLabel": {
     "description": "The label for the testnet mode settings"
   },
@@ -1709,7 +1709,7 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin тестнет",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "@mempoolNetworkBitcoinTestnet": {
     "description": "Label for Bitcoin Testnet network"
   },
@@ -3603,7 +3603,7 @@
   "autoswapDefaultWalletLabel": "Биткойн портфейл",
   "autoswapSave": "Запази",
   "electrumMainnet": "Основна мрежа",
-  "electrumTestnet": "Тестова мрежа",
+  "electrumTestnet": "SHRINCSnet",
   "addressViewNoAddressesFound": "Не са намерени адреси",
   "addressViewChangeAddressesComingSoon": "Ресто адресите очаквайте скоро",
   "addressViewChangeAddressesDescription": "Показва ресто адресите на портфейла",

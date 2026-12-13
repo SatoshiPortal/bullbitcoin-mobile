@@ -26,7 +26,7 @@
   "torSettingsTitle": "Tor կարգավորումներ",
   "onboardingBackupVerificationError": "Ձեր դրամապանակը վերականգնվեց, բայց պահուստավորման ստուգումը չհաջողվեց ավարտել։ Կրկին փորձեք։",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Ներմուծել մնեմոնիկ",
   "networkFeatureUnavailable": "Այս գործառույթն անհասանելի է ընտրված ցանցում։",
   "onboardingCreateWalletButtonLabel": "Ստեղծել դրամապանակ",

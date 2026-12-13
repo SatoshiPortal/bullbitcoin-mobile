@@ -43,10 +43,7 @@ void main() {
       _details(network: BitcoinNetwork.mainnet).networkName,
       'Bitcoin Network',
     );
-    expect(
-      _details(network: BitcoinNetwork.testnet).networkName,
-      'Bitcoin Testnet',
-    );
+    expect(_details(network: BitcoinNetwork.testnet).networkName, 'SHRINCSnet');
     expect(
       _details(network: BitcoinNetwork.signet).networkName,
       'Bitcoin Signet',

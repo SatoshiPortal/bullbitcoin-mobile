@@ -364,7 +364,7 @@
   "accountUse": "Utiliser ce compte",
   "accountUseAnother": "Utiliser un autre compte",
   "networkBitcoin": "Bitcoin",
-  "networkBitcoinTestnet": "Bitcoin testnet",
+  "networkBitcoinTestnet": "SHRINCSnet",
   "networkBitcoinSignet": "Bitcoin signet",
   "networkBitcoinRegtest": "Bitcoin regtest",
   "silentPaymentsWallet": "Portefeuille Silent Payments",

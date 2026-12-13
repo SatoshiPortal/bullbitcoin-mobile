@@ -26,7 +26,7 @@
   "torSettingsTitle": "Cài đặt Tor",
   "onboardingBackupVerificationError": "Ví của bạn đã được khôi phục, nhưng không thể hoàn tất việc xác minh bản sao lưu. Vui lòng thử lại.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Nhập Mnemonic",
   "networkFeatureUnavailable": "Tính năng này không khả dụng trên mạng đã chọn.",
   "onboardingCreateWalletButtonLabel": "Tạo ví",

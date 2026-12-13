@@ -77,7 +77,7 @@
   "onboardingAdvancedOptionsFooter": "Μπορείτε να αλλάξετε αυτές τις ρυθμίσεις αργότερα στις Ρυθμίσεις εφαρμογής",
   "onboardingBackupVerificationError": "Το πορτοφόλι σας ανακτήθηκε, αλλά η επαλήθευση του αντιγράφου ασφαλείας δεν ολοκληρώθηκε. Παρακαλώ δοκιμάστε ξανά.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Εισαγωγή Mnemonic",
   "networkFeatureUnavailable": "Αυτή η λειτουργία δεν είναι διαθέσιμη στο επιλεγμένο δίκτυο.",
   "onboardingCreateWalletButtonLabel": "Δημιουργήστε πορτοφόλι",

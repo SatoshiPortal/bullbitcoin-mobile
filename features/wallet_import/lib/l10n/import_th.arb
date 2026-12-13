@@ -514,7 +514,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "เครือข่าย: เครือข่ายหลักของ Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "เครือข่าย: เครือข่ายทดสอบของ Bitcoin",
+  "importWatchOnlyNetworkBitcoinTestnet": "เครือข่าย: SHRINCSnet",
   "importWatchOnlyPasteHint": "วางชื่อ xem, yem, zasa หรือ descript",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

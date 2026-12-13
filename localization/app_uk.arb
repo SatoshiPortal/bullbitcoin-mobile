@@ -62,7 +62,7 @@
   "onboardingCreateWalletButtonLabel": "Створити гаманець",
   "onboardingRecoverWalletButtonLabel": "Відновлення гаманця",
   "settingsScreenTitle": "Налаштування",
-  "testnetModeSettingsLabel": "Режим тестування",
+  "testnetModeSettingsLabel": "SHRINCSnet mode",
   "satsBitcoinUnitSettingsLabel": "Дисплей блок в сати",
   "languageSettingsLabel": "Українська",
   "backupSettingsLabel": "Резервування стін",
@@ -737,7 +737,7 @@
   "importQrDeviceInvalidQR": "Неточний QR-код",
   "addressViewShowQR": "Показати QR-код",
   "testBackupVaultSuccessMessage": "Ви успішно імпортували",
-  "electrumTestnet": "Тестування",
+  "electrumTestnet": "SHRINCSnet",
   "sendHighFeeWarningDescription": "Сумарний збір {feePercent}% від суми, яку ви відправили",
   "@sendHighFeeWarningDescription": {
     "placeholders": {
@@ -809,7 +809,7 @@
   },
   "coldcardStep9": "Після того, як угода була імпортована в холодильнику, перевірте адресу призначення і суму.",
   "receiveCopyAddress": "Статус на сервери",
-  "mempoolNetworkBitcoinTestnet": "Біткойн Testnet",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "replaceByFeeOriginalTransactionTitle": "Оригінальна угода",
   "testBackupPhysicalBackupTag": "Бездоганний (забрати час)",
   "totalFeesLabel": "Загальна вартість",

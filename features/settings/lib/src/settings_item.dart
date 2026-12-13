@@ -865,7 +865,7 @@ List<SettingsItem> buildSettingsItems({
         keywords: _keywords(
           localization.settingsSearchTestnetModeKeywords,
           english.settingsSearchTestnetModeKeywords,
-          [english.bitcoinSettingsTestnetModeTitle],
+          [english.bitcoinSettingsTestnetModeTitle, 'SHRINCSnet'],
         ),
         isSuperuser: true,
         isInlineControl: true,

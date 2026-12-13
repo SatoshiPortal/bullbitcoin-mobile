@@ -52,7 +52,7 @@
   "settingsSuperuserModeUnlockedMessage": "Superuser মোড আনলক হৈছে!",
   "walletSettingsImportWalletTitle": "Wallet আমদানি কৰক",
   "bitcoinSettingsBroadcastTransactionTitle": "লেনদেন প্ৰচাৰ কৰক",
-  "bitcoinSettingsTestnetModeTitle": "Testnet মোড",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet মোড",
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 নিৰ্ণায়ক Entropies",
   "logSettingsLogsTitle": "লগসমূহ",
   "appSettingsDevModeTitle": "Dev মোড",
@@ -93,7 +93,7 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -166,7 +166,7 @@
   "settingsSearchPayjoinKeywords": "Payjoin গোপনীয়তা|সহযোগিতামূলক লেনদেন|P2EP",
   "settingsSearchAutoswapKeywords": "Autoswap|স্বয়ংক্ৰিয় swap|স্বয়ংক্ৰিয় transfer|তাৎক্ষণিক ৱালেট বেলেঞ্চ",
   "settingsSearchElectrumKeywords": "বিটকইন নোড|Electrum নোড|কাষ্টম চাৰ্ভাৰ|নিজা নোড",
-  "settingsSearchTestnetModeKeywords": "পৰীক্ষামূলক নেটৱৰ্ক|Bitcoin Testnet|Liquid Testnet|পৰীক্ষা মোড",
+  "settingsSearchTestnetModeKeywords": "পৰীক্ষামূলক নেটৱৰ্ক|Bitcoin Testnet|Liquid Testnet|পৰীক্ষা মোড|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "ছীড বাক্যাংশ|পুনৰুদ্ধাৰ বাক্যাংশ|Mnemonic|বেকআপ শব্দ|ছীড দেখুৱাওক",
   "settingsSearchBip85Keywords": "নিৰ্ধাৰিত এণ্ট্ৰপি|চাইল্ড ছীড|উৎপন্ন এণ্ট্ৰপি|BIP85",
   "settingsSearchLanguageKeywords": "এপৰ ভাষা|অনুবাদ|প্ৰদৰ্শনৰ ভাষা|পছন্দৰ ভাষা",

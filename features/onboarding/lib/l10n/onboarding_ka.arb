@@ -26,7 +26,7 @@
   "torSettingsTitle": "Tor-ის პარამეტრები",
   "onboardingBackupVerificationError": "თქვენი საფულე აღდგა, მაგრამ სარეზერვო ასლის დადასტურება ვერ დასრულდა. გთხოვთ, სცადოთ ხელახლა.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "მნემონიკის იმპორტი",
   "networkFeatureUnavailable": "ეს ფუნქცია მიუწვდომელია არჩეულ ქსელზე.",
   "onboardingCreateWalletButtonLabel": "საფულის შექმნა",

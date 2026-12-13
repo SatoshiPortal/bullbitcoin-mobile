@@ -167,4 +167,17 @@ void main() {
     );
     expect(chip.value, 'USD');
   });
+
+  testWidgets('shows Network row with SHRINCSnet option in developer mode', (
+    tester,
+  ) async {
+    when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+    await pumpScreen(tester);
+    await tester.pump();
+    expect(find.text('Network'), findsOneWidget);
+    await tester.ensureVisible(find.text('Mainnet'));
+    await tester.tap(find.text('Mainnet'));
+    await tester.pumpAndSettle();
+    expect(find.text('SHRINCSnet'), findsOneWidget);
+  });
 }

@@ -50,7 +50,7 @@
   "electrumNetworkLiquid": "Liquid",
   "electrumServerUrlHint": "{network} {environment} սերվերի URL",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "electrumEmptyFieldError": "Այս դաշտը չի կարող դատարկ լինել",
   "electrumLiquidSslInfo": "Արձանագրություն նշելու կարիք չկա, SSL-ն ինքնաշխատ կկիրառվի։",
   "electrumAddServer": "Ավելացնել սերվեր",

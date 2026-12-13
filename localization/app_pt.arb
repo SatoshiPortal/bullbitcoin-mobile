@@ -513,7 +513,7 @@
   "importWatchOnlyXpub": "x pub",
   "backupImportanceMessage": "Sem um backup, você eventualmente perderá o acesso ao seu dinheiro. É criticamente importante fazer um backup.",
   "testBackupGoogleDrivePermission": "O Google irá pedir-lhe para partilhar informações pessoais com este aplicativo.",
-  "testnetModeSettingsLabel": "Modo de Testnet",
+  "testnetModeSettingsLabel": "Modo de SHRINCSnet",
   "testBackupErrorUnexpectedSuccess": "Sucesso inesperado: backup deve combinar carteira existente",
   "coreScreensReceiveAmountLabel": "Receber valor",
   "onboardingScreenTitle": "Bem-vindo",
@@ -537,7 +537,7 @@
   "importQrDeviceInvalidQR": "Código QR inválido",
   "addressViewShowQR": "Mostrar código QR",
   "testBackupVaultSuccessMessage": "Seu cofre foi importado com sucesso",
-  "electrumTestnet": "Testneta",
+  "electrumTestnet": "SHRINCSnet",
   "sendHighFeeWarningDescription": "Taxa total é {feePercent}% do montante que você está enviando",
   "@sendHighFeeWarningDescription": {
     "placeholders": {
@@ -630,7 +630,7 @@
   "enterBackupKeyManuallyDescription": "Se você tiver exportado sua chave de backup e salvá-lo em um local seperado por si mesmo, você pode digitá-lo manualmente aqui. Caso contrário, volte para a tela anterior.",
   "receiveCopyAddress": "Endereço de cópia",
   "receiveSave": "Salvar",
-  "mempoolNetworkBitcoinTestnet": "Teste de Bitcoin",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "transactionNetworkBitcoin": "Bitcoin",
   "replaceByFeeOriginalTransactionTitle": "Transação original",
   "testBackupPhysicalBackupTag": "Trustless (ter o seu tempo)",

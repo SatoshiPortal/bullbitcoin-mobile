@@ -151,7 +151,9 @@ void main() {
         expect(find.text('Encrypted vault'), findsNothing);
       } else {
         expect(
-          find.text(environment == Environment.regtest ? 'Regtest' : 'Testnet'),
+          find.text(
+            environment == Environment.regtest ? 'Regtest' : 'SHRINCSnet',
+          ),
           findsOneWidget,
         );
         expect(find.text('Import Mnemonic'), findsOneWidget);

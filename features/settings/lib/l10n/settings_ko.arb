@@ -112,7 +112,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "bitcoinSettingsTestnetModeTitle": "Testnet 형태",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet 형태",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -156,7 +156,7 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "electrumTestnet": "테스트넷",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -286,7 +286,7 @@
   "settingsSearchPayjoinKeywords": "Payjoin 개인정보 보호|협업 거래|P2EP",
   "settingsSearchAutoswapKeywords": "자동 스왑|자동 교환|자동 전송|즉시 지갑 잔액",
   "settingsSearchElectrumKeywords": "비트코인 노드|Electrum 노드|사용자 지정 서버|개인 노드",
-  "settingsSearchTestnetModeKeywords": "테스트 네트워크|비트코인 테스트넷|Liquid 테스트넷|테스트 모드",
+  "settingsSearchTestnetModeKeywords": "테스트 네트워크|비트코인 테스트넷|Liquid 테스트넷|테스트 모드|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "시드 구문|복구 구문|니모닉|백업 단어|시드 보기",
   "settingsSearchBip85Keywords": "결정론적 엔트로피|하위 시드|파생 엔트로피|BIP85",
   "settingsSearchLanguageKeywords": "로케일|번역|표시 언어|선호 언어",

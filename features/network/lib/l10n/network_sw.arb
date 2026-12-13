@@ -40,7 +40,7 @@
   "electrumCloseTooltip": "Funga",
   "electrumServerUrlHint": "URL ya Seva ya {network} {environment}",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "electrumEmptyFieldError": "Sehemu hii haiwezi kuwa tupu",
   "electrumLiquidSslInfo": "Hakuna protokali inayopaswa kubainishwa, SSL itatumika kiotomatiki.",
   "electrumAddServer": "Ongeza Seva",

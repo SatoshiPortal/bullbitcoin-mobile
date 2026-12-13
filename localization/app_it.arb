@@ -513,7 +513,7 @@
   "importWatchOnlyXpub": "xpub",
   "backupImportanceMessage": "Senza un backup, perderai l'accesso ai tuoi soldi. È fondamentale fare un backup.",
   "testBackupGoogleDrivePermission": "Google ti chiederà di condividere le informazioni personali con questa app.",
-  "testnetModeSettingsLabel": "Modalità Testnet",
+  "testnetModeSettingsLabel": "Modalità SHRINCSnet",
   "testBackupErrorUnexpectedSuccess": "Risultato imprevisto: il backup dovrebbe corrispondere al portafoglio esistente.",
   "coreScreensReceiveAmountLabel": "Ricevi l'importo",
   "onboardingScreenTitle": "Benvenuto",
@@ -537,7 +537,7 @@
   "importQrDeviceInvalidQR": "Codice QR non valido",
   "addressViewShowQR": "Mostra il codice QR",
   "testBackupVaultSuccessMessage": "La tua cassaforte è stata importata con successo",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "sendHighFeeWarningDescription": "Costo totale è {feePercent}% dell'importo che state inviando",
   "@sendHighFeeWarningDescription": {
     "placeholders": {
@@ -630,7 +630,7 @@
   "enterBackupKeyManuallyDescription": "Se hai esportato la chiave di backup e l'hai salvata in una posizione separata da solo, puoi entrare manualmente qui. Altrimenti torna alla schermata precedente.",
   "receiveCopyAddress": "Copia indirizzo",
   "receiveSave": "Salva",
-  "mempoolNetworkBitcoinTestnet": "Testnet Bitcoin",
+  "mempoolNetworkBitcoinTestnet": "SHRINCSnet",
   "transactionNetworkBitcoin": "Bitcoin",
   "replaceByFeeOriginalTransactionTitle": "Transazione originale",
   "testBackupPhysicalBackupTag": "Senza fiducia (richiede più tempo)",

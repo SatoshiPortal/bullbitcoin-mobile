@@ -158,7 +158,7 @@
   "importWatchOnlyImport": "Ingiza",
   "importWatchOnlyLabel": "Lebo",
   "importWatchOnlyNetworkBitcoinMainnet": "Mtandao: mtandao mkuu wa Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Mtandao: mtandao wa majaribio wa Bitcoin",
+  "importWatchOnlyNetworkBitcoinTestnet": "Mtandao: SHRINCSnet",
   "importWatchOnlyPasteHint": "Bandika xpub, ypub, zpub au descriptor",
   "importWatchOnlyRequired": "Inahitajika",
   "importWatchOnlyScanQR": "Changanua QR",

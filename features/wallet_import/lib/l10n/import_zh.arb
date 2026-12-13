@@ -186,7 +186,7 @@
   "importWatchOnlyImport": "导入",
   "importWatchOnlyLabel": "标签",
   "importWatchOnlyNetworkBitcoinMainnet": "网络：比特币主网",
-  "importWatchOnlyNetworkBitcoinTestnet": "网络：比特币测试网",
+  "importWatchOnlyNetworkBitcoinTestnet": "网络：SHRINCSnet",
   "importWatchOnlyPasteHint": "Paste xpub, ypub,zpub or descriptor",
   "importWatchOnlyRequired": "所需",
   "importWatchOnlyScanQR": "Scan",

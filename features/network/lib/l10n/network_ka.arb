@@ -56,7 +56,7 @@
   "electrumCloseTooltip": "დახურვა",
   "electrumServerUrlHint": "{network} {environment} სერვერის URL",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "electrumEmptyFieldError": "ეს ველი ცარიელი ვერ იქნება",
   "electrumLiquidSslInfo": "პროტოკოლის მითითება საჭირო არ არის, SSL ავტომატურად გამოყენებული იქნება.",
   "electrumAddServer": "სერვერის დამატება",

@@ -508,7 +508,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "নেটৱৰ্ক: Bitcoin মূল নেটৱৰ্ক",
-  "importWatchOnlyNetworkBitcoinTestnet": "নেটৱৰ্ক: Bitcoin পৰীক্ষামূলক নেটৱৰ্ক",
+  "importWatchOnlyNetworkBitcoinTestnet": "নেটৱৰ্ক: SHRINCSnet",
   "importWatchOnlyPasteHint": "xpub, ypub, zpub বা descriptor পেষ্ট কৰক",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

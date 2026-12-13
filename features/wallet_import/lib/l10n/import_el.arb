@@ -514,7 +514,7 @@
     "description": "Label for wallet name/label input field"
   },
   "importWatchOnlyNetworkBitcoinMainnet": "Δίκτυο: Κύριο δίκτυο Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Δίκτυο: Δοκιμαστικό δίκτυο Bitcoin",
+  "importWatchOnlyNetworkBitcoinTestnet": "Δίκτυο: SHRINCSnet",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub ήscriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"

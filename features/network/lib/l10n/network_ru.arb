@@ -102,7 +102,7 @@
   },
   "delete": "Удалить",
   "mempoolSettingsDefaultServer": "По умолчанию",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "mempoolCustomServerAdd": "Добавить пользовательский сервер",
   "statusCheckOnline": "Онлайн",
   "electrumCloseTooltip": "Закрыть",

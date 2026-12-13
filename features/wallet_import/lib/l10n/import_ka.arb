@@ -158,7 +158,7 @@
   "importWatchOnlyImport": "იმპორტი",
   "importWatchOnlyLabel": "ლეიბლი",
   "importWatchOnlyNetworkBitcoinMainnet": "ქსელი: Bitcoin-ის მთავარი ქსელი",
-  "importWatchOnlyNetworkBitcoinTestnet": "ქსელი: Bitcoin-ის სატესტო ქსელი",
+  "importWatchOnlyNetworkBitcoinTestnet": "ქსელი: SHRINCSnet",
   "importWatchOnlyPasteHint": "ჩასვით xpub, ypub, zpub ან დესკრიპტორი",
   "importWatchOnlyRequired": "სავალდებულო",
   "importWatchOnlyScanQR": "QR-ის სკანირება",

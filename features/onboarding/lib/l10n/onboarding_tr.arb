@@ -77,7 +77,7 @@
   "onboardingAdvancedOptionsFooter": "Bu ayarları daha sonra Uygulama Ayarları'ndan değiştirebilirsiniz",
   "onboardingBackupVerificationError": "Cüzdanınız kurtarıldı ancak yedek doğrulaması tamamlanamadı. Lütfen tekrar deneyin.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Import Mnemonik",
   "networkFeatureUnavailable": "Bu özellik seçili ağda kullanılamıyor.",
   "onboardingCreateWalletButtonLabel": "Create Cüzdan Create Cüzdan",

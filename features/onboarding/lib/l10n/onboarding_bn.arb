@@ -77,7 +77,7 @@
   "onboardingAdvancedOptionsFooter": "আপনি পরে App Settings এ এই সেটিংস পরিবর্তন করতে পারেন",
   "onboardingBackupVerificationError": "আপনার ওয়ালেট পুনরুদ্ধার করা হয়েছে, কিন্তু ব্যাকআপ যাচাইকরণ সম্পূর্ণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "electrumMainnet": "মেইননেট",
-  "electrumTestnet": "টেস্টনেট",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Mnemonic আমদানি",
   "networkFeatureUnavailable": "নির্বাচিত নেটওয়ার্কে এই ফিচারটি উপলব্ধ নয়।",
   "onboardingCreateWalletButtonLabel": "ওয়ালেট তৈরি করুন",

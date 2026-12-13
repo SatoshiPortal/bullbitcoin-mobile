@@ -29,7 +29,7 @@
   "onboardingAdvancedOptionsFooter": "Voit muuttaa näitä asetuksia myöhemmin sovelluksen asetuksissa",
   "onboardingBackupVerificationError": "Lompakkosi palautettiin, mutta varmuuskopion vahvistusta ei voitu suorittaa loppuun. Yritä uudelleen.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Tuo siemenlause",
   "networkFeatureUnavailable": "Tämä toiminto ei ole käytettävissä valitussa verkossa.",
   "onboardingCreateWalletButtonLabel": "Luo lompakko",

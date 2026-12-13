@@ -186,7 +186,7 @@
   "importWatchOnlyImport": "Импорт",
   "importWatchOnlyLabel": "Этикетки",
   "importWatchOnlyNetworkBitcoinMainnet": "Сеть: основная сеть Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Сеть: тестовая сеть Bitcoin",
+  "importWatchOnlyNetworkBitcoinTestnet": "Сеть: SHRINCSnet",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub или дескриптор",
   "importWatchOnlyRequired": "Требуемые",
   "importWatchOnlyScanQR": "Scan QR",

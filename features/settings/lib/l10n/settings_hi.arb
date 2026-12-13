@@ -113,7 +113,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "bitcoinSettingsTestnetModeTitle": "Testnet मोड",
+  "bitcoinSettingsTestnetModeTitle": "SHRINCSnet मोड",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
@@ -157,7 +157,7 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "electrumTestnet": "टेस्टनेट",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
@@ -317,7 +317,7 @@
   "settingsSearchPayjoinKeywords": "Payjoin गोपनीयता|सहयोगी लेनदेन|P2EP",
   "settingsSearchAutoswapKeywords": "Autoswap|स्वचालित स्वैप|स्वचालित ट्रांसफर|तत्काल वॉलेट बैलेंस",
   "settingsSearchElectrumKeywords": "बिटकॉइन नोड|Electrum नोड|कस्टम सर्वर|निजी नोड",
-  "settingsSearchTestnetModeKeywords": "टेस्ट नेटवर्क|Bitcoin Testnet|Liquid Testnet|परीक्षण मोड",
+  "settingsSearchTestnetModeKeywords": "टेस्ट नेटवर्क|Bitcoin Testnet|Liquid Testnet|परीक्षण मोड|shrincsnet|shrincs",
   "settingsSearchSeedViewerKeywords": "सीड वाक्यांश|रिकवरी वाक्यांश|Mnemonic|बैकअप शब्द|सीड दिखाएँ",
   "settingsSearchBip85Keywords": "नियतात्मक एन्ट्रॉपी|चाइल्ड सीड|व्युत्पन्न एन्ट्रॉपी|BIP85",
   "settingsSearchLanguageKeywords": "ऐप की भाषा|अनुवाद|डिस्प्ले भाषा|पसंदीदा भाषा",

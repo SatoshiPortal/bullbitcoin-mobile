@@ -209,7 +209,7 @@
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
   },
-  "electrumTestnet": "Testneta",
+  "electrumTestnet": "SHRINCSnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },

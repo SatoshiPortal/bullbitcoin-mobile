@@ -32,7 +32,7 @@
   "onboardingAdvancedOptionsFooter": "আপুনি পিছত App Settings ত এই ছেটিংছ সলনি কৰিব পাৰে",
   "onboardingBackupVerificationError": "আপোনাৰ wallet পুনৰুদ্ধাৰ কৰা হৈছে, কিন্তু বেকআপ সত্যাপন সম্পূৰ্ণ কৰিব পৰা নগ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Mnemonic আমদানি কৰক",
   "networkFeatureUnavailable": "বাছনি কৰা নেটৱৰ্কত এই সুবিধাটো উপলব্ধ নহয়।",
   "onboardingCreateWalletButtonLabel": "Wallet তৈয়াৰ কৰক",

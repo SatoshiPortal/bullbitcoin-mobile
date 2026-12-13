@@ -77,7 +77,7 @@
   "onboardingAdvancedOptionsFooter": "คุณสามารถเปลี่ยนการตั้งค่าเหล่านี้ได้ภายหลังในการตั้งค่าแอป",
   "onboardingBackupVerificationError": "กระเป๋าสตางค์ของคุณได้รับการกู้คืนแล้ว แต่ไม่สามารถยืนยันข้อมูลสำรองให้เสร็จสมบูรณ์ได้ กรุณาลองใหม่อีกครั้ง",
   "electrumMainnet": "สงวนลิขสิทธิ์",
-  "electrumTestnet": "การทดสอบ",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "นําเข้า Mnemonic",
   "networkFeatureUnavailable": "ฟีเจอร์นี้ไม่พร้อมใช้งานบนเครือข่ายที่เลือก",
   "onboardingCreateWalletButtonLabel": "สร้างกระเป๋าสตางค์",

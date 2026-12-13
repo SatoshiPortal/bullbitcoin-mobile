@@ -29,7 +29,7 @@
   "onboardingAdvancedOptionsFooter": "Puoi modificare queste impostazioni in seguito nelle impostazioni dell'app",
   "onboardingBackupVerificationError": "Il tuo portafoglio è stato recuperato, ma la verifica del backup non è stata completata. Riprova.",
   "electrumMainnet": "Mainnet",
-  "electrumTestnet": "Testnet",
+  "electrumTestnet": "SHRINCSnet",
   "importWalletImportMnemonic": "Importazione della mnemonica",
   "networkFeatureUnavailable": "Questa funzione non è disponibile sulla rete selezionata.",
   "onboardingCreateWalletButtonLabel": "Crea portafoglio",
