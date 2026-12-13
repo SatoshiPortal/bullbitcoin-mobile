@@ -52,6 +52,9 @@ final class FolderRestoreSource {
 
   bool get hasCopies => _copies.isNotEmpty;
   bool get hasAlternatives => _copies.length > 1;
+
+  /// The timestamp of the copy used when automatic restoration succeeded.
+  DateTime? get latestCopyStoredAt => _copies.firstOrNull?.storedAt;
 }
 
 typedef FolderRestoreOutcome = ({

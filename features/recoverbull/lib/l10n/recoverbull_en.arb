@@ -1112,14 +1112,17 @@
   "@recoverbullDriveRestoreAction": {},
   "recoverbullDriveRestoreSkipped": "Open Data backup and choose Restore to look for a matching copy.",
   "@recoverbullDriveRestoreSkipped": {},
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} label} other{{labels} labels}} and {walletNames, plural, one{{walletNames} wallet name} other{{walletNames} wallet names}}, from the latest copy in Google Drive.",
-  "@recoverbullDriveRestoreCounts": {
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} label} other{{labels} labels}} and {walletNames, plural, one{{walletNames} wallet name} other{{walletNames} wallet names}}, from the latest copy in {location}.",
+  "@recoverbullRestoreCounts": {
     "placeholders": {
       "labels": {
         "type": "int"
       },
       "walletNames": {
         "type": "int"
+      },
+      "location": {
+        "type": "String"
       }
     }
   },
