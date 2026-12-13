@@ -650,7 +650,7 @@
   "recoverbullDriveRestoreFailed": "Data nebyla obnovena",
   "recoverbullDriveRestoreAction": "Obnovit ze zálohy dat",
   "recoverbullDriveRestoreSkipped": "Otevřete Zálohování dat a zvolte Obnovit a vyhledejte odpovídající kopii.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} štítek} other{{labels} štítků}} a {walletNames, plural, one{{walletNames} název peněženky} other{{walletNames} jmen peněženek}}, z nejnovější kopie v Google Drive.",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} štítek} other{{labels} štítků}} a {walletNames, plural, one{{walletNames} název peněženky} other{{walletNames} jmen peněženek}}, z nejnovější kopie v {location}.",
   "recoverbullDriveRestoreWalletDetail": "Tvoje peněženka byla obnovena ze zašifrovaného trezoru.",
   "recoverbullDriveBackupChangeNotApplied": "Změna zálohování dat se neprovedla",
   "recoverbullAttemptMonitoringServicePressureTitle": "Záložní služba je přetížená",

@@ -638,7 +638,7 @@
   "recoverbullDriveRestoreFailed": "Данните не са възстановени",
   "recoverbullDriveRestoreAction": "Възстановяване от архивиране на данни",
   "recoverbullDriveRestoreSkipped": "Отворете архивиране на данни и изберете Възстановяване, за да потърсите съответстващо копие.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} етикет} other{{labels} етикета}} и {walletNames, plural, one{{walletNames} име на портфейла} other{{walletNames} имена на портфейли}} от последното копие в Google Drive.",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} етикет} other{{labels} етикета}} и {walletNames, plural, one{{walletNames} име на портфейла} other{{walletNames} имена на портфейли}} от последното копие в {location}.",
   "recoverbullDriveRestoreWalletDetail": "Портфейлът ти е възстановен от криптирания ти трезор.",
   "recoverbullDriveBackupChangeNotApplied": "Промяната в архивирането на данни не е приложена",
   "recoverbullAttemptMonitoringServicePressureTitle": "Услугата за архивиране е претоварена",

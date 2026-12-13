@@ -332,7 +332,7 @@
   "recoverbullDriveRestoreFailed": "Tietoja ei palautettu",
   "recoverbullDriveRestoreAction": "Palauta tietojen varmuuskopiosta",
   "recoverbullDriveRestoreSkipped": "Avaa Tietojen varmuuskopiointi ja etsi vastaava kopio valitsemalla Palauta.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta Google Driveissa.",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta sijainnissa {location}.",
   "recoverbullDriveRestoreWalletDetail": "Lompakkosi on palautettu salatusta holvistasi.",
   "recoverbullDriveBackupChangeNotApplied": "Tietojen varmuuskopioinnin muutosta ei otettu käyttöön",
   "recoverbullAttemptMonitoringServicePressureTitle": "Varmuuskopiointipalvelu on kuormittunut",
