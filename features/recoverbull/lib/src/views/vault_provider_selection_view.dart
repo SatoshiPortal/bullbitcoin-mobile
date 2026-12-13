@@ -123,25 +123,10 @@ class _VaultProviderSelectionViewState
     final cubit = context.read<VaultFlowCubit>();
     final flow = RecoverBullFlowScope.of(context).flow;
     if (flow == RecoverBullFlow.secureVault) {
+      if (cubit.state.busy) return;
       setState(() => _provider = provider);
-      if (provider == VaultProvider.googleDrive && cubit.offersDriveData) {
-        _connectingDrive = true;
-        try {
-          if (!await cubit.prepareDriveSave() && mounted) {
-            if (cubit.state.failure case final failure?) {
-              BullSnackBar.show(
-                context,
-                message: failure.toTranslated(context),
-              );
-              cubit.clearFailure();
-            }
-            setState(() => _provider = null);
-          }
-        } finally {
-          _connectingDrive = false;
-        }
-      } else {
-        await _save(provider);
+      if (provider == VaultProvider.googleDrive) {
+        await cubit.readDriveDataDefault();
       }
       return;
     }
@@ -221,15 +206,70 @@ class _VaultProviderSelectionViewState
     }
   }
 
-  Future<void> _save(VaultProvider provider) async {
+  Future<void> _continueCreation() async {
+    final provider = _provider;
     final password = widget.password?.value;
-    if (password == null) return;
+    if (provider == null || password == null) return;
     final cubit = context.read<VaultFlowCubit>();
+    if (_connectingDrive || cubit.state.busy) return;
+    if (provider == VaultProvider.googleDrive && cubit.offersDriveData) {
+      _connectingDrive = true;
+      final bool ready;
+      try {
+        ready = await cubit.prepareDriveSave();
+      } finally {
+        _connectingDrive = false;
+      }
+      if (!mounted) return;
+      if (!ready) {
+        if (cubit.state.failure case final failure?) {
+          BullSnackBar.show(context, message: failure.toTranslated(context));
+          cubit.clearFailure();
+        }
+        return;
+      }
+    }
     await _animateCreation(
       () => cubit.create(
         provider,
         password,
         passphraseWarningAccepted: widget.passphraseWarningAccepted,
+      ),
+    );
+  }
+
+  Widget _driveDataOptions(BuildContext context, VaultFlowState state) {
+    final loc = context.loc;
+    final cubit = context.read<VaultFlowCubit>();
+    final destination =
+        state.driveOffer?.choice?.state ?? state.localDriveDataDefault;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          BullSectionHeader(title: loc.recoverbullDriveBackupSection),
+          BullListRow(
+            title: loc.recoverbullDriveBackupSwitch,
+            subtitle: loc.recoverbullDriveBackupSwitchDetail,
+            trailing: BullSwitch(
+              value: state.backUpDriveData,
+              semanticLabel: loc.recoverbullDriveBackupSwitch,
+              onChanged:
+                  state.busy ||
+                      (state.driveOffer != null &&
+                          state.driveOffer?.choice == null)
+                  ? null
+                  : cubit.setBackUpDriveData,
+            ),
+          ),
+          if (destination == DriveBackupState.elsewhere)
+            BullNotice(
+              title: loc.recoverbullDriveBackupElsewhere,
+              body: loc.recoverbullDriveBackupMove,
+              tone: BullNoticeTone.warning,
+            ),
+        ],
       ),
     );
   }
@@ -349,6 +389,24 @@ class _VaultProviderSelectionViewState
         forceMaterialTransparency: true,
         leading: const RecoverBullBackButton(),
       ),
+      bottomNavigationBar: flow == RecoverBullFlow.secureVault
+          ? BlocBuilder<VaultFlowCubit, VaultFlowState>(
+              builder: (context, state) => state.hasPendingProviderSave
+                  ? const SizedBox.shrink()
+                  : SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.all(BullSpacing.page),
+                        child: BullButton.primary(
+                          label: context.loc.recoverbullContinue,
+                          onPressed: _provider == null || state.busy
+                              ? null
+                              : _continueCreation,
+                        ),
+                      ),
+                    ),
+            )
+          : null,
       body: BlocBuilder<VaultFlowCubit, VaultFlowState>(
         builder: (context, state) {
           return ScreenAwakeScope(
@@ -424,57 +482,11 @@ class _VaultProviderSelectionViewState
                         ignoring: state.busy,
                         child: VaultProviderSelector(
                           onProviderSelected: _select,
+                          isChoice: flow == RecoverBullFlow.secureVault,
+                          selected: _provider,
                         ),
                       ),
                     ),
-                    if (flow == RecoverBullFlow.secureVault &&
-                        _provider == VaultProvider.googleDrive &&
-                        state.driveOffer != null &&
-                        !state.busy)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: BullSpacing.page,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: .stretch,
-                          children: [
-                            if (state.driveOffer?.choice
-                                case final choice?) ...[
-                              BullSectionHeader(
-                                title:
-                                    context.loc.recoverbullDriveBackupSection,
-                              ),
-                              BullListRow(
-                                title: context.loc.recoverbullDriveBackupSwitch,
-                                subtitle: context
-                                    .loc
-                                    .recoverbullDriveBackupSwitchDetail,
-                                trailing: BullSwitch(
-                                  value: state.backUpDriveData,
-                                  semanticLabel:
-                                      context.loc.recoverbullDriveBackupSwitch,
-                                  onChanged: context
-                                      .read<VaultFlowCubit>()
-                                      .setBackUpDriveData,
-                                ),
-                              ),
-                              if (choice.state == DriveBackupState.elsewhere)
-                                BullNotice(
-                                  title: context
-                                      .loc
-                                      .recoverbullDriveBackupElsewhere,
-                                  body: context.loc.recoverbullDriveBackupMove,
-                                  tone: BullNoticeTone.warning,
-                                ),
-                            ],
-                            BullButton.primary(
-                              label: context.loc.recoverbullContinue,
-                              onPressed: () => _save(VaultProvider.googleDrive),
-                            ),
-                            const Gap(BullSpacing.sm),
-                          ],
-                        ),
-                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Align(
@@ -493,6 +505,10 @@ class _VaultProviderSelectionViewState
                         ),
                       ),
                     ),
+                    if (flow == RecoverBullFlow.secureVault &&
+                        _provider == VaultProvider.googleDrive &&
+                        context.read<VaultFlowCubit>().offersDriveData)
+                      _driveDataOptions(context, state),
                   ],
                 ],
               ),
