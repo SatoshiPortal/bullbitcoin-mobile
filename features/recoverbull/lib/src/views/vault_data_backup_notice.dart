@@ -12,6 +12,7 @@ class VaultDataBackupNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = context.loc;
+    final folder = context.read<VaultFlowCubit>().savedToFolder;
     final open = RecoverBullFlowScope.of(context).onOpenDataBackup;
     final action = open == null
         ? null
@@ -33,7 +34,9 @@ class VaultDataBackupNotice extends StatelessWidget {
                 ),
                 DriveVaultDataBackup.verified => BullNotice(
                   title: loc.recoverbullDriveBackupOn,
-                  body: loc.recoverbullDriveBackupVerified,
+                  body: folder
+                      ? loc.recoverbullFolderBackupDetail
+                      : loc.recoverbullDriveBackupVerified,
                   tone: BullNoticeTone.success,
                 ),
                 DriveVaultDataBackup.willRetry => BullNotice(
@@ -42,7 +45,9 @@ class VaultDataBackupNotice extends StatelessWidget {
                   tone: BullNoticeTone.warning,
                 ),
                 DriveVaultDataBackup.notConfigured => BullNotice(
-                  body: loc.recoverbullDriveBackupNotOn,
+                  body: folder
+                      ? loc.recoverbullFolderBackupNotOn
+                      : loc.recoverbullDriveBackupNotOn,
                   action: action,
                 ),
                 DriveVaultDataBackup.changeNotApplied => BullNotice(

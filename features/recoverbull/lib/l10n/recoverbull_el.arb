@@ -739,5 +739,10 @@
   "recoverbullSetUpVault": "Ρύθμιση θησαυροφυλακίου",
   "recoverbullServerDefaultValue": "Προεπιλογή",
   "recoverbullServerCustomValue": "Προσαρμοσμένος",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Επίλεξε ή δημιούργησε έναν φάκελο, για παράδειγμα Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Η δημιουργία αντιγράφων δεδομένων δεν είναι ενεργή για αυτόν τον φάκελο",
+  "recoverbullSaveVaultFile": "Αποθήκευση ως αρχείο",
+  "recoverbullFolderBackupDetail": "Το αντίγραφο ασφαλείας δεδομένων αποθηκεύεται στον ίδιο φάκελο. Το BULL κρατά τα 3 πιο πρόσφατα αντίγραφα.",
+  "recoverbullFolderBackupMove": "Ενεργοποίησέ το για να μεταφέρεις τη δημιουργία αντιγράφων δεδομένων σε αυτόν τον φάκελο."
 }

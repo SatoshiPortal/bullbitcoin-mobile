@@ -727,5 +727,10 @@
   "recoverbullSetUpVault": "Настройте сейфа",
   "recoverbullServerDefaultValue": "По подразбиране",
   "recoverbullServerCustomValue": "Персонализиран",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Избери или създай папка, например Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Архивирането на данни за тази папка не е включено",
+  "recoverbullSaveVaultFile": "Запази като файл вместо това",
+  "recoverbullFolderBackupDetail": "Архивът на данните е в същата папка. BULL пази последните 3 копия.",
+  "recoverbullFolderBackupMove": "Включи това, за да преместиш архивирането на данни в тази папка."
 }

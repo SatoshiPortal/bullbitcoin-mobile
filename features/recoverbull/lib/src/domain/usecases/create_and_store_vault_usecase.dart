@@ -1,4 +1,7 @@
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'dart:math';
+
+import 'package:backup_storage/backup_storage.dart'
+    show FolderSelection, StorageAccount;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 
@@ -15,6 +18,14 @@ import 'create_vault_usecase.dart';
 import 'fetch_vault_key_usecase.dart';
 import 'save_vault_usecase.dart';
 
+typedef _PendingVault = ({
+  EncryptedVault vault,
+  VaultContext context,
+  Uri server,
+  VaultProvider provider,
+  String? folderSuffix,
+});
+
 /// One flow owns this instance. Retry keeps only the encrypted file, never its
 /// password or key. The session owner waits for execute before closing it.
 final class CreateAndStoreVaultUsecase {
@@ -25,13 +36,7 @@ final class CreateAndStoreVaultUsecase {
   final FetchVaultKeyUsecase _fetch;
 
   /// A sealed vault whose provider write failed, with the provider the user chose.
-  ({
-    EncryptedVault vault,
-    VaultContext context,
-    Uri server,
-    VaultProvider provider,
-  })?
-  _pending;
+  _PendingVault? _pending;
   bool _closed = false;
   bool _busy = false;
 
@@ -44,6 +49,7 @@ final class CreateAndStoreVaultUsecase {
   );
 
   bool get hasPendingProviderSave => _pending != null;
+  bool get hasPendingFolderSave => _pending?.folderSuffix != null;
 
   void close() {
     _closed = true;
@@ -57,6 +63,7 @@ final class CreateAndStoreVaultUsecase {
     required String password,
     bool passphraseWarningAccepted = false,
     StorageAccount? preparedDriveAccount,
+    FolderSelection? folder,
   }) async {
     if (_closed) return const Err(VaultCancelledFailure());
     if (_busy || hasPendingProviderSave) {
@@ -64,13 +71,7 @@ final class CreateAndStoreVaultUsecase {
     }
     _busy = true;
     try {
-      final ({
-        EncryptedVault vault,
-        VaultContext context,
-        Uri server,
-        VaultProvider provider,
-      })
-      pending;
+      final _PendingVault pending;
       final created = await _create.execute(
         passphraseWarningAccepted: passphraseWarningAccepted,
       );
@@ -124,6 +125,7 @@ final class CreateAndStoreVaultUsecase {
             context: value.context,
             server: settings.server,
             provider: provider,
+            folderSuffix: folder == null ? null : _newFolderSuffix(),
           );
           _pending = pending;
       }
@@ -131,6 +133,7 @@ final class CreateAndStoreVaultUsecase {
         pending,
         provider,
         preparedDriveAccount: preparedDriveAccount,
+        folder: folder,
       );
     } finally {
       _busy = false;
@@ -141,7 +144,16 @@ final class CreateAndStoreVaultUsecase {
   /// Without [provider], the vault goes where the user first chose.
   Future<Result<VaultCompletion, RecoverBullFailure>> retryProviderSave([
     VaultProvider? provider,
-  ]) async {
+  ]) => _retry(provider: provider);
+
+  Future<Result<VaultCompletion, RecoverBullFailure>> retryFolderSave(
+    FolderSelection folder,
+  ) => _retry(folder: folder);
+
+  Future<Result<VaultCompletion, RecoverBullFailure>> _retry({
+    VaultProvider? provider,
+    FolderSelection? folder,
+  }) async {
     if (_closed) return const Err(VaultCancelledFailure());
     final pending = _pending;
     if (_busy || pending == null) {
@@ -149,7 +161,11 @@ final class CreateAndStoreVaultUsecase {
     }
     _busy = true;
     try {
-      return await _savePending(pending, provider ?? pending.provider);
+      return await _savePending(
+        pending,
+        provider ?? pending.provider,
+        folder: folder,
+      );
     } finally {
       _busy = false;
     }
@@ -165,22 +181,22 @@ final class CreateAndStoreVaultUsecase {
   }
 
   Future<Result<VaultCompletion, RecoverBullFailure>> _savePending(
-    ({
-      EncryptedVault vault,
-      VaultContext context,
-      Uri server,
-      VaultProvider provider,
-    })
-    pending,
+    _PendingVault pending,
     VaultProvider provider, {
     StorageAccount? preparedDriveAccount,
+    FolderSelection? folder,
   }) async {
+    if ((pending.folderSuffix != null) != (folder != null)) {
+      return const Err(VaultStorageFailure());
+    }
     // From here onward even a provider failure may have written a file.
     // Neither close nor retry may trash its key.
     final saved = await _save.execute(
       pending.vault,
       provider,
       preparedAccount: preparedDriveAccount,
+      folder: folder,
+      folderSuffix: pending.folderSuffix,
     );
     switch (saved) {
       case Err(:final failure):
@@ -202,5 +218,13 @@ final class CreateAndStoreVaultUsecase {
           ),
         );
     }
+  }
+
+  static String _newFolderSuffix() {
+    final random = Random.secure();
+    return List.generate(
+      8,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
   }
 }

@@ -733,5 +733,10 @@
   "recoverbullSetUpVault": "Vault ছেট আপ কৰক",
   "recoverbullServerDefaultValue": "ডিফল্ট",
   "recoverbullServerCustomValue": "কাষ্টম",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "এটা ফ’ল্ডাৰ বাছক বা সৃষ্টি কৰক, যেনে Bull Backup।",
+  "recoverbullFolderBackupNotOn": "এই ফ’ল্ডাৰৰ বাবে ডেটা বেকআপ অন নহয়",
+  "recoverbullSaveVaultFile": "ইয়াৰ সলনি ফাইল হিচাপে সংৰক্ষণ কৰক",
+  "recoverbullFolderBackupDetail": "ডেটা বেকআপ একেটা ফ’ল্ডাৰত থাকে। BULL-এ শেহতীয়া ৩টা কপি ৰাখে।",
+  "recoverbullFolderBackupMove": "ডেটা বেকআপ এই ফ’ল্ডাৰলৈ নিবলৈ এইটো অন কৰক।"
 }

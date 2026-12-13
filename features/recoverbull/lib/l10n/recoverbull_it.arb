@@ -421,5 +421,10 @@
   "recoverbullSetUpVault": "Configura la cassaforte",
   "recoverbullServerDefaultValue": "Predefinito",
   "recoverbullServerCustomValue": "Personalizzato",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Scegli o crea una cartella, ad esempio Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Il backup dei dati non è attivo per questa cartella",
+  "recoverbullSaveVaultFile": "Salva invece come file",
+  "recoverbullFolderBackupDetail": "Il backup dei dati va nella stessa cartella. BULL conserva le 3 copie più recenti.",
+  "recoverbullFolderBackupMove": "Attiva questa opzione per spostare il backup dei dati in questa cartella."
 }

@@ -739,5 +739,10 @@
   "recoverbullSetUpVault": "ตั้งค่า Vault",
   "recoverbullServerDefaultValue": "ค่าเริ่มต้น",
   "recoverbullServerCustomValue": "กำหนดเอง",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "เลือกหรือสร้างโฟลเดอร์ เช่น Bull Backup",
+  "recoverbullFolderBackupNotOn": "ยังไม่ได้เปิดการสำรองข้อมูลสำหรับโฟลเดอร์นี้",
+  "recoverbullSaveVaultFile": "บันทึกเป็นไฟล์แทน",
+  "recoverbullFolderBackupDetail": "ข้อมูลสำรองจะอยู่ในโฟลเดอร์เดียวกัน BULL เก็บสำเนาล่าสุด 3 ชุด",
+  "recoverbullFolderBackupMove": "เปิดตัวเลือกนี้เพื่อย้ายการสำรองข้อมูลมาที่โฟลเดอร์นี้"
 }

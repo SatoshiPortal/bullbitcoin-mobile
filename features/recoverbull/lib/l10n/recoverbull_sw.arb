@@ -316,5 +316,10 @@
   "recoverbullSetUpVault": "Weka hifadhi",
   "recoverbullServerDefaultValue": "Chaguo-msingi",
   "recoverbullServerCustomValue": "Maalum",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Chagua au unda folda, kwa mfano Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Hifadhi rudufu ya data haijawashwa kwa folda hii",
+  "recoverbullSaveVaultFile": "Hifadhi kama faili badala yake",
+  "recoverbullFolderBackupDetail": "Hifadhi rudufu ya data huwekwa kwenye folda hiyo hiyo. BULL huhifadhi nakala 3 za karibuni zaidi.",
+  "recoverbullFolderBackupMove": "Washa chaguo hili ili kuhamishia hifadhi rudufu ya data kwenye folda hii."
 }

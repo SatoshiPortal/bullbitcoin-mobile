@@ -1,6 +1,9 @@
 import 'dart:async';
 
-import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
+import 'package:backup_metadata/backup_metadata.dart'
+    show DriveBackupState, FolderBackupOffer, FolderBackupState;
+import 'package:backup_storage/backup_storage.dart'
+    show BackupDestination, FolderSelection;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,6 +73,12 @@ class _VaultProviderSelectionViewState
   bool _connectingDrive = false;
   Object? _driveAttempt;
   VaultFlowCubit? _driveCubit;
+  FolderSelection? _folder;
+  FolderBackupOffer? _folderOffer;
+  BackupDestination? _previousDataDestination;
+  bool _backUpToFolder = true;
+  bool _editedFolderSwitch = false;
+  bool _pickingFolder = false;
 
   /// Set while the creation animation covers the page, until it has led on.
   bool _animating = false;
@@ -97,6 +106,7 @@ class _VaultProviderSelectionViewState
         final password = widget.password;
         if (_creating ||
             _connectingDrive ||
+            _pickingFolder ||
             password == null ||
             password.value == null) {
           return;
@@ -112,6 +122,7 @@ class _VaultProviderSelectionViewState
   @override
   void dispose() {
     _forgetDriveAttempt();
+    _forgetFolder();
     _attempt++;
     _selection = transitionVaultSelection(
       _selection,
@@ -130,18 +141,40 @@ class _VaultProviderSelectionViewState
     _driveCubit = null;
   }
 
+  void _forgetFolder() {
+    _attempt++;
+    final folder = _folder;
+    _folder = null;
+    _folderOffer = null;
+    if (folder != null) unawaited(folder.close());
+  }
+
   Future<void> _select(VaultProvider provider) async {
     final cubit = context.read<VaultFlowCubit>();
     final flow = RecoverBullFlowScope.of(context).flow;
     if (flow == RecoverBullFlow.secureVault) {
-      if (cubit.state.busy || _provider == provider) return;
+      if (cubit.state.busy || _pickingFolder || _provider == provider) return;
       _forgetDriveAttempt();
-      setState(() => _provider = provider);
+      _forgetFolder();
+      setState(() {
+        _provider = provider;
+        _editedFolderSwitch = false;
+        _previousDataDestination = null;
+        _backUpToFolder = true;
+      });
       if (provider == VaultProvider.googleDrive) {
         final attempt = Object();
         _driveAttempt = attempt;
         _driveCubit = cubit;
         await cubit.readDriveDataDefault(attempt);
+      } else if (cubit.offersFolderData) {
+        final attempt = _attempt;
+        final destination = await cubit.localFolderDefault();
+        if (!mounted || attempt != _attempt || _folder != null) return;
+        setState(() {
+          _previousDataDestination = destination;
+          if (!_editedFolderSwitch) _backUpToFolder = destination == null;
+        });
       }
       return;
     }
@@ -227,6 +260,10 @@ class _VaultProviderSelectionViewState
     if (provider == null || password == null) return;
     final cubit = context.read<VaultFlowCubit>();
     if (_connectingDrive || cubit.state.busy) return;
+    if (provider == VaultProvider.customLocation && cubit.offersFolderData) {
+      await _continueFolder();
+      return;
+    }
     if (provider == VaultProvider.googleDrive && cubit.offersDriveData) {
       final attempt = _driveAttempt;
       if (attempt == null) return;
@@ -251,6 +288,138 @@ class _VaultProviderSelectionViewState
         provider,
         password,
         passphraseWarningAccepted: widget.passphraseWarningAccepted,
+      ),
+    );
+  }
+
+  Future<void> _continueFolder({bool retry = false}) async {
+    final cubit = context.read<VaultFlowCubit>();
+    if (_pickingFolder || cubit.state.busy) return;
+    final attempt = _attempt;
+    bool current() =>
+        mounted &&
+        attempt == _attempt &&
+        ModalRoute.of(context)?.isCurrent == true;
+    if (_folder == null) {
+      setState(() => _pickingFolder = true);
+      try {
+        final selected = await cubit.selectVaultFolder(writable: true);
+        switch (selected) {
+          case Err(:final failure):
+            if (mounted && current() && failure is! VaultCancelledFailure) {
+              BullSnackBar.show(
+                context,
+                message: failure.toTranslated(context),
+              );
+            }
+            return;
+          case Ok(:final value):
+            if (!current()) {
+              await value.close();
+              return;
+            }
+            _folder = value;
+            final offer = await cubit.inspectFolderBackup(value);
+            if (!current()) return;
+            final review =
+                offer?.state == FolderBackupState.elsewhere &&
+                (_previousDataDestination != BackupDestination.googleDrive ||
+                    offer?.previousDestination !=
+                        BackupDestination.googleDrive);
+            setState(() {
+              _folderOffer = offer;
+              if (review) {
+                _backUpToFolder = false;
+                _editedFolderSwitch = false;
+              } else if (!_editedFolderSwitch && offer != null) {
+                _backUpToFolder = offer.state != FolderBackupState.elsewhere;
+              }
+            });
+            if (review) return;
+        }
+      } finally {
+        if (mounted) setState(() => _pickingFolder = false);
+      }
+    }
+    final folder = _folder;
+    if (!current() || folder == null) return;
+    final password = widget.password?.value;
+    if (!retry && password == null) return;
+    await _animateCreation(
+      () => cubit.saveToFolder(
+        folder,
+        password: password,
+        passphraseWarningAccepted: widget.passphraseWarningAccepted,
+        backUpData: _backUpToFolder,
+        offer: _folderOffer,
+        retry: retry,
+      ),
+      resume: retry,
+    );
+    if (mounted &&
+        cubit.state.completion == null &&
+        !cubit.hasPendingFolderSave) {
+      _forgetFolder();
+    }
+  }
+
+  Widget _folderOptions(BuildContext context, {required bool pending}) {
+    final loc = context.loc;
+    final elsewhere = _folderOffer == null
+        ? _previousDataDestination == BackupDestination.googleDrive
+        : _folderOffer?.state == FolderBackupState.elsewhere;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          BullText(loc.recoverbullFolderGuide, style: context.bullType.body),
+          BullSectionHeader(title: loc.recoverbullDriveBackupSection),
+          BullListRow(
+            title: loc.recoverbullDriveBackupSwitch,
+            subtitle: loc.recoverbullFolderBackupDetail,
+            trailing: BullSwitch(
+              value: _backUpToFolder,
+              semanticLabel: loc.recoverbullDriveBackupSwitch,
+              onChanged: _pickingFolder
+                  ? null
+                  : (value) => setState(() {
+                      _backUpToFolder = value;
+                      _editedFolderSwitch = true;
+                    }),
+            ),
+          ),
+          if (elsewhere)
+            BullNotice(
+              title: loc.recoverbullDriveBackupElsewhere,
+              body: loc.recoverbullFolderBackupMove,
+              tone: BullNoticeTone.warning,
+            ),
+          if (!pending)
+            BullButton.ghost(
+              label: loc.recoverbullSaveVaultFile,
+              onPressed: _pickingFolder
+                  ? null
+                  : () {
+                      final password = widget.password?.value;
+                      if (password == null ||
+                          context.read<VaultFlowCubit>().state.busy) {
+                        return;
+                      }
+                      _forgetFolder();
+                      unawaited(
+                        _animateCreation(
+                          () => context.read<VaultFlowCubit>().create(
+                            VaultProvider.customLocation,
+                            password,
+                            passphraseWarningAccepted:
+                                widget.passphraseWarningAccepted,
+                          ),
+                        ),
+                      );
+                    },
+            ),
+        ],
       ),
     );
   }
@@ -383,7 +552,10 @@ class _VaultProviderSelectionViewState
   @override
   Widget build(BuildContext context) => PopScope<void>(
     onPopInvokedWithResult: (didPop, _) {
-      if (didPop) _forgetDriveAttempt();
+      if (didPop) {
+        _forgetDriveAttempt();
+        _forgetFolder();
+      }
     },
     child: _buildProviderPage(context),
   );
@@ -423,7 +595,8 @@ class _VaultProviderSelectionViewState
                         padding: const EdgeInsets.all(BullSpacing.page),
                         child: BullButton.primary(
                           label: context.loc.recoverbullContinue,
-                          onPressed: _provider == null || state.busy
+                          onPressed:
+                              _provider == null || state.busy || _pickingFolder
                               ? null
                               : _continueCreation,
                         ),
@@ -485,10 +658,18 @@ class _VaultProviderSelectionViewState
                             maxLines: 5,
                           ),
                           const Gap(16),
+                          if (context
+                              .read<VaultFlowCubit>()
+                              .hasPendingFolderSave)
+                            _folderOptions(context, pending: true),
                           BullButton.secondary(
                             label: context.loc.recoverbullRetryProviderSave,
-                            onPressed: (state.busy)
+                            onPressed: (state.busy || _pickingFolder)
                                 ? null
+                                : context
+                                      .read<VaultFlowCubit>()
+                                      .hasPendingFolderSave
+                                ? () => _continueFolder(retry: true)
                                 : () => _animateCreation(
                                     () => context
                                         .read<VaultFlowCubit>()
@@ -533,6 +714,10 @@ class _VaultProviderSelectionViewState
                         _provider == VaultProvider.googleDrive &&
                         context.read<VaultFlowCubit>().offersDriveData)
                       _driveDataOptions(context, state),
+                    if (flow == RecoverBullFlow.secureVault &&
+                        _provider == VaultProvider.customLocation &&
+                        context.read<VaultFlowCubit>().offersFolderData)
+                      _folderOptions(context, pending: false),
                   ],
                 ],
               ),

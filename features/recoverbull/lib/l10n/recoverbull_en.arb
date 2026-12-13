@@ -1162,5 +1162,15 @@
   "recoverbullServerCustomValue": "Custom",
   "@recoverbullServerCustomValue": {},
   "recoverbullServerUrlRow": "URL",
-  "@recoverbullServerUrlRow": {}
+  "@recoverbullServerUrlRow": {},
+  "recoverbullFolderGuide": "Pick or create a folder, for example Bull Backup.",
+  "@recoverbullFolderBackupNotOn": {},
+  "recoverbullFolderBackupNotOn": "Data backup is not on for this folder",
+  "recoverbullSaveVaultFile": "Save as a file instead",
+  "@recoverbullFolderBackupDetail": {},
+  "recoverbullFolderBackupDetail": "Data backup goes in the same folder. BULL keeps the 3 latest copies.",
+  "@recoverbullFolderBackupMove": {},
+  "recoverbullFolderBackupMove": "Turn this on to move your data backup to this folder.",
+  "@recoverbullFolderGuide": {},
+  "@recoverbullSaveVaultFile": {}
 }

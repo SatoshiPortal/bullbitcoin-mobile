@@ -1,7 +1,9 @@
 import 'dart:async';
 
-import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:backup_metadata/backup_metadata.dart'
+    show DriveBackupState, FolderBackupOffer, FolderBackupState;
+import 'package:backup_storage/backup_storage.dart'
+    show BackupDestination, FolderSelection, StorageAccount;
 import 'package:bull_tor/tor.dart'
     show
         TorConnecting,
@@ -24,6 +26,7 @@ import '../domain/entities/vault_recovery.dart';
 import '../domain/recoverbull_failure.dart';
 import '../domain/usecases/complete_vault_usecase.dart';
 import '../domain/usecases/back_up_drive_vault_data_usecase.dart';
+import '../domain/usecases/back_up_folder_vault_data_usecase.dart';
 import '../domain/usecases/manage_backup_settings_usecase.dart';
 import '../domain/usecases/pick_vault_usecase.dart';
 import '../domain/usecases/list_drive_vaults_usecase.dart';
@@ -98,6 +101,8 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   final CompleteVaultUsecase _complete;
   final BackUpDriveVaultDataUsecase? _driveDataBackup;
   final RestoreDriveVaultDataUsecase? _driveDataRestore;
+  final BackUpFolderVaultDataUsecase? _folderDataBackup;
+  bool _savedToFolder = false;
   bool _driveRestoreStarted = false;
   Future<Object?>? _dataFlight;
   final bool Function() _dataAvailable;
@@ -126,6 +131,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     bool Function()? snowflakeAvailable,
     this._driveDataBackup,
     this._driveDataRestore,
+    this._folderDataBackup,
     bool Function()? dataAvailable,
   }) : _dataAvailable = dataAvailable ?? (() => true),
        _snowflakeAvailable = snowflakeAvailable ?? (() => false),
@@ -372,6 +378,88 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   }
 
   bool get offersDriveData => _driveDataBackup != null && _dataAvailable();
+
+  bool get offersFolderData => _folderDataBackup != null;
+  bool get hasPendingFolderSave => _session?.hasPendingFolderSave ?? false;
+  bool get savedToFolder => _savedToFolder;
+
+  Future<BackupDestination?> localFolderDefault() async =>
+      _folderDataBackup?.localDestination();
+
+  Future<Result<FolderSelection, RecoverBullFailure>> selectVaultFolder({
+    required bool writable,
+  }) async {
+    final data = _folderDataBackup;
+    if (data == null || _closing || isClosed) return Err(unavailable);
+    final result = await data.select(writable: writable);
+    if (result case Ok(:final value) when _closing || isClosed) {
+      await value.close();
+      return const Err(VaultCancelledFailure());
+    }
+    return result;
+  }
+
+  Future<FolderBackupOffer?> inspectFolderBackup(
+    FolderSelection folder,
+  ) async => _folderDataBackup?.inspect(folder);
+
+  Future<void> saveToFolder(
+    FolderSelection folder, {
+    String? password,
+    required bool passphraseWarningAccepted,
+    required bool backUpData,
+    required FolderBackupOffer? offer,
+    required bool retry,
+  }) async {
+    final session = _session;
+    if (session == null ||
+        state.busy ||
+        _closing ||
+        isClosed ||
+        !folder.isCurrent) {
+      return;
+    }
+    final completion = await _run(() {
+      if (retry) return session.retryFolderSave(folder);
+      if (password == null) {
+        return Future.value(
+          const Err<VaultCompletion, RecoverBullFailure>(
+            VaultCancelledFailure(),
+          ),
+        );
+      }
+      return session.create(
+        provider: VaultProvider.customLocation,
+        password: password,
+        passphraseWarningAccepted: passphraseWarningAccepted,
+        folder: folder,
+      );
+    });
+    if (completion == null || _closing || isClosed) return;
+    _savedToFolder = true;
+    _publish(vault: completion.vault, completion: completion);
+    final data = _folderDataBackup;
+    if (!backUpData) {
+      if (offer?.state != FolderBackupState.sameFolder && offer != null) {
+        emit(_copy(driveBackup: DriveVaultDataBackup.notConfigured));
+      }
+      return;
+    }
+    if (offer == null ||
+        !offer.isFor(folder) ||
+        data == null ||
+        !folder.isCurrent) {
+      emit(_copy(driveBackup: DriveVaultDataBackup.unknown));
+      return;
+    }
+    emit(_copy(driveBackup: DriveVaultDataBackup.pending));
+    unawaited(() async {
+      final result = await data.execute(offer);
+      if (!_closing && !isClosed && identical(state.completion, completion)) {
+        emit(_copy(driveBackup: result));
+      }
+    }());
+  }
 
   Future<void> readDriveDataDefault(Object attempt) async {
     final data = _driveDataBackup;

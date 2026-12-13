@@ -781,5 +781,10 @@
   "recoverbullSetUpVault": "वॉल्ट सेट अप करें",
   "recoverbullServerDefaultValue": "डिफ़ॉल्ट",
   "recoverbullServerCustomValue": "कस्टम",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "कोई फ़ोल्डर चुनें या बनाएँ, जैसे Bull Backup।",
+  "recoverbullFolderBackupNotOn": "इस फ़ोल्डर के लिए डेटा बैकअप चालू नहीं है",
+  "recoverbullSaveVaultFile": "इसके बजाय फ़ाइल के रूप में सहेजें",
+  "recoverbullFolderBackupDetail": "डेटा बैकअप उसी फ़ोल्डर में रखा जाता है। BULL नवीनतम 3 प्रतियाँ रखता है।",
+  "recoverbullFolderBackupMove": "डेटा बैकअप इस फ़ोल्डर में ले जाने के लिए इसे चालू करें।"
 }

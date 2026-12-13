@@ -424,5 +424,10 @@
   "recoverbullTorStorage": "Tor n'a pas pu démarrer sur cet appareil : ce n'est pas un problème de réseau. Redémarrez Bull et réessayez.",
   "recoverbullServerDefaultValue": "Par défaut",
   "recoverbullServerCustomValue": "Personnalisé",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Choisis ou crée un dossier, par exemple Bull Backup.",
+  "recoverbullFolderBackupNotOn": "La sauvegarde des données n’est pas activée pour ce dossier",
+  "recoverbullSaveVaultFile": "Enregistrer plutôt dans un fichier",
+  "recoverbullFolderBackupDetail": "La sauvegarde des données va dans le même dossier. BULL conserve les 3 dernières copies.",
+  "recoverbullFolderBackupMove": "Active cette option pour déplacer la sauvegarde de tes données vers ce dossier."
 }
