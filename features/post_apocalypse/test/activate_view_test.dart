@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,9 +12,41 @@ import 'package:post_apocalypse/src/post_apocalypse_feature.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 
+class _Wallet extends Fake implements HashcoverWallet {
+  @override
+  Future<HashcoverBalance> balance() async =>
+      HashcoverBalance(confirmedSat: BigInt.zero, pendingSat: BigInt.zero);
+
+  @override
+  Future<List<HashcoverTx>> transactions() async => const [];
+
+  @override
+  void dispose() {}
+}
+
+class _Apocalypse extends Fake implements Apocalypse {
+  @override
+  final ValueNotifier<ApocalypseState> state = ValueNotifier(
+    const ApocalypseState(applies: true, on: false, lastSeen: null),
+  );
+
+  @override
+  final ValueNotifier<bool> sendingOff = ValueNotifier(false);
+
+  @override
+  final ValueNotifier<bool> warningDismissed = ValueNotifier(false);
+
+  void dispose() {
+    state.dispose();
+    sendingOff.dispose();
+    warningDismissed.dispose();
+  }
+}
+
 class _Fake implements PostApocalypse {
   @override
   final ValueNotifier<bool> activated = ValueNotifier<bool>(false);
+  final HashcoverWallet _wallet = _Wallet();
   Future<Result<void, PostApocalypseFailure>> Function()? onAct;
   @override
   Future<Result<void, PostApocalypseFailure>> activate() async {
@@ -25,17 +58,23 @@ class _Fake implements PostApocalypse {
   }
 
   @override
-  Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet() =>
-      throw UnimplementedError();
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet() async =>
+      Ok(_wallet);
+
+  @override
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> syncedWallet() =>
+      wallet();
+
   void dispose() => activated.dispose();
 }
 
 void main() {
   testWidgets(
-    'activates with busy state, inline error, and active Done redirect',
+    'activates with busy state, inline error, and active wallet redirect',
     (t) async {
       final c = Completer<Result<void, PostApocalypseFailure>>();
       final f = _Fake()..onAct = () => c.future;
+      final apocalypse = _Apocalypse();
       final router = GoRouter(
         initialLocation: '/',
         routes: [
@@ -52,8 +91,9 @@ void main() {
             path: '/wallet',
             builder: (_, _) => const Text('Wallet Home'),
           ),
-          postApocalypseRoute(
+          ...postApocalypseRoutes(
             facade: f,
+            apocalypse: apocalypse,
             refreshActivated: () async {},
             homePath: '/wallet',
           ),
@@ -61,12 +101,25 @@ void main() {
       );
       addTearDown(() {
         f.dispose();
+        apocalypse.dispose();
         router.dispose();
       });
       await t.pumpWidget(
-        MaterialApp.router(
-          theme: ThemeData(extensions: testBullExtensions),
-          routerConfig: router,
+        BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => true,
+          child: MaterialApp.router(
+            theme: ThemeData(
+              extensions: testBullExtensions,
+              textTheme: testBullTypography.toTextTheme(),
+            ),
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            routerConfig: router,
+          ),
         ),
       );
       await t.tap(find.text('Open'));
@@ -106,21 +159,32 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Wallet Home'), findsOneWidget);
       await t.pumpWidget(
-        MaterialApp.router(
-          locale: const Locale('fr'),
-          theme: ThemeData(extensions: testBullExtensions),
-          routerConfig: router,
+        BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => true,
+          child: MaterialApp.router(
+            locale: const Locale('fr'),
+            theme: ThemeData(
+              extensions: testBullExtensions,
+              textTheme: testBullTypography.toTextTheme(),
+            ),
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            routerConfig: router,
+          ),
         ),
       );
       router.go('/');
       await t.pumpAndSettle();
       await t.tap(find.text('Open'));
       await t.pumpAndSettle();
-      const active = 'The Post-Apocalypse wallet is active.';
-      expect(find.text(active), findsOneWidget);
-      await t.tap(find.text('Done'));
-      await t.pumpAndSettle();
-      expect(find.text('Wallet Home'), findsOneWidget);
+      expect(find.text('The Post-Apocalypse wallet is active.'), findsNothing);
+      expect(find.text('Done'), findsNothing);
+      expect(find.text('Post-Apocalypse'), findsOneWidget);
+      expect(find.text('No transactions yet.'), findsOneWidget);
     },
   );
 }

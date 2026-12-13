@@ -8,7 +8,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDisclosureLink;
+import 'package:bull_ui/bull_ui.dart' show BullDisclosureLink, Gap;
 import 'package:coins/coins.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +19,8 @@ import 'package:overview/catalogue.dart';
 import 'package:overview/detail.dart';
 import 'package:overview/overview.dart';
 import 'package:overview/routes.dart';
+import 'package:post_apocalypse/post_apocalypse.dart';
+import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:primitives/primitives.dart' show NetworkCapability, Result;
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 import 'package:receive/receive.dart';
@@ -120,8 +122,20 @@ abstract final class OverviewRouter {
             },
             onOpenSilent: () => SilentNavigation.openWallet(context),
             ark: (refresh, scope) {
-              if (arkHost == null) return const SizedBox.shrink();
-              return NetworkCapabilityVisibility(
+              final pa = locator.isRegistered<PostApocalypse>()
+                  ? locator<PostApocalypse>()
+                  : locator.isRegistered<PostApocalypseFeature>()
+                  ? locator<PostApocalypseFeature>().postApocalypse
+                  : null;
+              final paCard = pa == null
+                  ? null
+                  : PostApocalypseHomeCard(
+                      facade: pa,
+                      refresh: refresh,
+                      fiatBuilder: walletCardFiat,
+                    );
+              if (arkHost == null) return paCard ?? const SizedBox.shrink();
+              final arkCard = NetworkCapabilityVisibility(
                 capability: NetworkCapability.ark,
                 child: ArkHomeCard(
                   key: ValueKey(scope),
@@ -130,6 +144,23 @@ abstract final class OverviewRouter {
                   scope: scope,
                   buildCard: overviewArkCard,
                 ),
+              );
+              if (pa == null || paCard == null) return arkCard;
+              return Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  paCard,
+                  ValueListenableBuilder<bool>(
+                    valueListenable: pa.activated,
+                    builder: (_, active, child) => Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .stretch,
+                      children: [if (active) const Gap(8), ?child],
+                    ),
+                    child: arkCard,
+                  ),
+                ],
               );
             },
             bottomActions: OverviewWalletButtons.home(

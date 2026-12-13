@@ -26,3 +26,8 @@ final class PostApocalypsePreferencesFailure extends PostApocalypseFailure {
 final class PostApocalypseStorageFailure extends PostApocalypseFailure {
   const PostApocalypseStorageFailure() : super('Storage failed');
 }
+
+/// Syncing the Post-Apocalypse wallet failed.
+final class PostApocalypseSyncFailure extends PostApocalypseFailure {
+  const PostApocalypseSyncFailure() : super('Sync failed');
+}

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,17 @@ class _Env extends Fake implements ActiveEnvironmentReader {
 }
 
 class _W extends Fake implements HashcoverWallet {
+  int syncCalls = 0;
+  String? lastSyncUrl;
+  Future<void> Function(String electrumUrl)? onSync;
+
+  @override
+  Future<void> sync_({required String electrumUrl}) async {
+    syncCalls++;
+    lastSyncUrl = electrumUrl;
+    await onSync?.call(electrumUrl);
+  }
+
   @override
   void dispose() {}
 }
@@ -41,6 +53,7 @@ void main() {
   late int opens;
   late _W wallet;
   late PostApocalypseCapability facade;
+  String? url;
 
   setUp(() {
     final prev = SharedPreferencesAsyncPlatform.instance;
@@ -61,6 +74,7 @@ void main() {
     prefs = PostApocalypsePreferencesRepository();
     opens = 0;
     wallet = _W();
+    url = 'ssl://electrum.example:50002';
     final repo = HashcoverWalletRepository(
       secrets: secrets,
       supportDir: () async => root,
@@ -82,6 +96,7 @@ void main() {
       inv: inv,
       wallets: repo,
       prefs: prefs,
+      electrumUrl: () async => url,
     );
   });
 
@@ -131,4 +146,70 @@ void main() {
     expect((await facade.wallet() as Ok).value, same(wallet));
     expect(opens, 1);
   });
+
+  test(
+    'syncedWallet syncs, deduplicates concurrent calls, and masks sync errors',
+    () async {
+      expect(
+        (await facade.syncedWallet() as Err).failure,
+        isA<PostApocalypseNoDefaultWallet>(),
+      );
+      expect(wallet.syncCalls, 0);
+
+      env.env = Environment.mainnet;
+      expect(
+        (await facade.syncedWallet() as Err).failure,
+        isA<PostApocalypseUnsupportedNetwork>(),
+      );
+      expect(wallet.syncCalls, 0);
+
+      env.env = Environment.regtest;
+      final sec = (await secrets.import(
+        words: words,
+        language: Language.english,
+      ) as Ok<Secret, SecretFailure>).value;
+      inv.list = [reg(sec.id)];
+      expect(await facade.activate(), isA<Ok<void, PostApocalypseFailure>>());
+
+      final synced = await facade.syncedWallet();
+      expect((synced as Ok).value, same(wallet));
+      expect(wallet.syncCalls, 1);
+      expect(wallet.lastSyncUrl, 'ssl://electrum.example:50002');
+
+      url = null;
+      final nullErr = (await facade.syncedWallet() as Err).failure;
+      expect(nullErr, isA<PostApocalypseSyncFailure>());
+      expect(wallet.syncCalls, 1);
+
+      url = 'tcp://secret-host:50001';
+      wallet.onSync = (_) async =>
+          throw const HashcoverError.electrum('tcp://secret-host:50001 down');
+      final syncErr = (await facade.syncedWallet() as Err).failure;
+      expect(syncErr, isA<PostApocalypseSyncFailure>());
+      expect(syncErr.logMessage, 'Sync failed');
+      expect(syncErr.toString(), isNot(contains('secret-host')));
+      expect(syncErr.toString(), isNot(contains('50001')));
+      expect(syncErr.toString(), isNot(contains('regtest')));
+
+      wallet.onSync = (_) async =>
+          throw const FormatException('unexpected failure');
+      expect(
+        (await facade.syncedWallet() as Err).failure,
+        isA<PostApocalypseSyncFailure>(),
+      );
+
+      final gate = Completer<void>();
+      var callsBefore = wallet.syncCalls;
+      wallet.onSync = (_) => gate.future;
+      final first = facade.syncedWallet();
+      final second = facade.syncedWallet();
+      await Future<void>.delayed(Duration.zero);
+      expect(wallet.syncCalls, callsBefore + 1);
+      gate.complete();
+      final both = await Future.wait([first, second]);
+      expect((both[0] as Ok).value, same(wallet));
+      expect((both[1] as Ok).value, same(wallet));
+      expect(wallet.syncCalls, callsBefore + 1);
+    },
+  );
 }

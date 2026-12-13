@@ -1,3 +1,4 @@
+import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart';
@@ -8,45 +9,94 @@ import 'data/post_apocalypse_storage.dart';
 import 'post_apocalypse.dart';
 import 'post_apocalypse_backup_source.dart';
 import 'post_apocalypse_l10n.dart';
+import 'post_apocalypse_scaffold.dart';
+import 'receive_view.dart';
+import 'wallet_view.dart';
 
 /// Navigation helpers and settings label for `post_apocalypse`.
 abstract final class PostApocalypseNavigation {
   static const activateName = 'post_apocalypse_activate';
   static const activatePath = '/post-apocalypse-activate';
+  static const walletName = 'post_apocalypse_wallet';
+  static const walletPath = '/post-apocalypse';
+  static const receiveName = 'post_apocalypse_receive';
+  static const receivePath = '/post-apocalypse/receive';
+  static const settingsName = 'post_apocalypse_settings';
+  static const settingsPath = '/post-apocalypse/settings';
+
   static Future<void> open(BuildContext c) => c.pushNamed<void>(activateName);
+  static Future<void> openWallet(BuildContext c) =>
+      c.pushNamed<void>(walletName);
+  static Future<void> openReceive(BuildContext c) =>
+      c.pushNamed<void>(receiveName);
+  static Future<void> openSettings(BuildContext c) =>
+      c.pushNamed<void>(settingsName);
   static String settingsTitle(String locale) =>
       postApocalypseLocalizationsForLanguage(locale).settingsTitle;
 }
 
-/// Builds the single GoRouter route for `post_apocalypse`.
-GoRoute postApocalypseRoute({
+/// Builds the GoRouter routes for `post_apocalypse`.
+List<GoRoute> postApocalypseRoutes({
   required PostApocalypse facade,
+  required Apocalypse apocalypse,
   required Future<void> Function() refreshActivated,
   required String homePath,
-}) => GoRoute(
-  name: PostApocalypseNavigation.activateName,
-  path: PostApocalypseNavigation.activatePath,
-  redirect: (_, state) async {
-    await refreshActivated();
-    final active = state.uri.queryParameters['mode'] == 'active';
-    if (facade.activated.value && !active) {
-      return '${PostApocalypseNavigation.activatePath}?mode=active';
-    }
-    if (!facade.activated.value && active) {
-      return PostApocalypseNavigation.activatePath;
-    }
-    return null;
-  },
-  builder: (context, state) => Localizations.override(
+  VoidCallback? onSend,
+}) {
+  Widget localize(BuildContext context, Widget child) => Localizations.override(
     context: context,
     delegates: const [postApocalypseLocalizationsDelegate],
-    child: ActivateView(
-      facade,
-      homePath,
-      isActive: state.uri.queryParameters['mode'] == 'active',
+    child: child,
+  );
+
+  Future<String?> requireActive(BuildContext _, GoRouterState _) async {
+    await refreshActivated();
+    if (!facade.activated.value) return PostApocalypseNavigation.activatePath;
+    return null;
+  }
+
+  return [
+    GoRoute(
+      name: PostApocalypseNavigation.activateName,
+      path: PostApocalypseNavigation.activatePath,
+      redirect: (_, _) async {
+        await refreshActivated();
+        if (facade.activated.value) return PostApocalypseNavigation.walletPath;
+        return null;
+      },
+      builder: (context, _) =>
+          localize(context, ActivateView(facade, homePath)),
     ),
-  ),
-);
+    GoRoute(
+      name: PostApocalypseNavigation.walletName,
+      path: PostApocalypseNavigation.walletPath,
+      redirect: requireActive,
+      builder: (context, _) => localize(
+        context,
+        PostApocalypseWalletView(facade: facade, onSend: onSend),
+      ),
+    ),
+    GoRoute(
+      name: PostApocalypseNavigation.receiveName,
+      path: PostApocalypseNavigation.receivePath,
+      redirect: requireActive,
+      builder: (context, _) =>
+          localize(context, PostApocalypseReceiveView(facade: facade)),
+    ),
+    GoRoute(
+      name: PostApocalypseNavigation.settingsName,
+      path: PostApocalypseNavigation.settingsPath,
+      redirect: requireActive,
+      builder: (context, _) => localize(
+        context,
+        PostApocalypseScaffold(
+          title: context.paLoc.walletSettingsTitle,
+          body: PostApocalypseSettingsBody(apocalypse: apocalypse),
+        ),
+      ),
+    ),
+  ];
+}
 
 /// Mounted composition of the Post-Apocalypse feature for the app shell.
 final class PostApocalypseFeature {
@@ -62,6 +112,9 @@ final class PostApocalypseFeature {
     required Secrets secrets,
     required ActiveEnvironmentReader activeEnvironment,
     required String homePath,
+    required Future<String?> Function() electrumUrl,
+    required Apocalypse apocalypse,
+    VoidCallback? onSend,
   }) {
     final wallets = HashcoverWalletRepository(secrets: secrets);
     final prefs = PostApocalypsePreferencesRepository();
@@ -70,18 +123,21 @@ final class PostApocalypseFeature {
       inv: inventory,
       wallets: wallets,
       prefs: prefs,
+      electrumUrl: electrumUrl,
     );
     final backup = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
     return PostApocalypseFeature._(
       cap,
       backup,
-      List.unmodifiable([
-        postApocalypseRoute(
+      List.unmodifiable(
+        postApocalypseRoutes(
           facade: cap,
+          apocalypse: apocalypse,
           refreshActivated: cap.refresh,
           homePath: homePath,
+          onSend: onSend,
         ),
-      ]),
+      ),
     );
   }
 

@@ -1,0 +1,328 @@
+import 'dart:async';
+
+import 'package:apocalypse/apocalypse.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hashcover/hashcover.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:post_apocalypse/post_apocalypse.dart';
+import 'package:post_apocalypse/src/post_apocalypse_feature.dart';
+import 'package:primitives/primitives.dart';
+
+class _FakeWallet extends Fake implements HashcoverWallet {
+  HashcoverBalance currentBalance = HashcoverBalance(
+    confirmedSat: BigInt.from(1000),
+    pendingSat: BigInt.from(500),
+  );
+  List<HashcoverTx> txs = const [];
+  String address = 'bcrt1qpostapocalypse00000000000000000000';
+  int nextAddressCalls = 0;
+
+  @override
+  Future<HashcoverBalance> balance() async => currentBalance;
+
+  @override
+  Future<List<HashcoverTx>> transactions() async => txs;
+
+  @override
+  Future<String> nextAddress() async {
+    nextAddressCalls++;
+    return address;
+  }
+
+  @override
+  void dispose() {}
+}
+
+class _FakePostApocalypse implements PostApocalypse {
+  @override
+  final ValueNotifier<bool> activated = ValueNotifier<bool>(false);
+  final _FakeWallet fakeWallet;
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> Function()? onWallet;
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> Function()? onSynced;
+  int syncedCalls = 0;
+
+  _FakePostApocalypse(this.fakeWallet);
+
+  @override
+  Future<Result<void, PostApocalypseFailure>> activate() async =>
+      const Ok<void, PostApocalypseFailure>(null);
+
+  @override
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet() async =>
+      await (onWallet?.call() ?? Future.value(Ok(fakeWallet)));
+
+  @override
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> syncedWallet() async {
+    syncedCalls++;
+    return await (onSynced?.call() ?? Future.value(Ok(fakeWallet)));
+  }
+
+  void dispose() => activated.dispose();
+}
+
+class _FakeApocalypse extends Fake implements Apocalypse {
+  @override
+  final ValueNotifier<ApocalypseState> state = ValueNotifier(
+    const ApocalypseState(applies: true, on: false, lastSeen: null),
+  );
+
+  @override
+  final ValueNotifier<bool> sendingOff = ValueNotifier(false);
+
+  @override
+  Future<ApocalypseState> refresh() async => state.value;
+
+  Future<void> _set(bool on) async {
+    state.value = ApocalypseState(applies: true, on: on, lastSeen: null);
+    sendingOff.value = on;
+  }
+
+  @override
+  Future<void> turnOff() => _set(false);
+  @override
+  Future<void> turnOn() => _set(true);
+  void dispose() {
+    state.dispose();
+    sendingOff.dispose();
+  }
+}
+
+Widget _wrapApp({GoRouter? router, Widget? home}) {
+  final theme = ThemeData(
+    extensions: testBullExtensions,
+    textTheme: testBullTypography.toTextTheme(),
+  );
+  return BullAmountScope(
+    snapshot: const BullAmountSnapshot(
+      unit: BitcoinUnit.sats,
+      hideAmounts: false,
+      isReady: true,
+    ),
+    writeUnit: (_) async => true,
+    child: router != null
+        ? MaterialApp.router(
+            theme: theme,
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            routerConfig: router,
+          )
+        : MaterialApp(
+            theme: theme,
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            home: home,
+          ),
+  );
+}
+
+GoRouter _buildRouter(
+  _FakePostApocalypse facade,
+  _FakeApocalypse apocalypse, {
+  WidgetBuilder? homeBuilder,
+  VoidCallback? onSend,
+}) => GoRouter(
+  initialLocation: '/home',
+  routes: [
+    GoRoute(
+      path: '/home',
+      builder: (ctx, _) => Scaffold(
+        body:
+            homeBuilder?.call(ctx) ??
+            TextButton(
+              onPressed: () => PostApocalypseNavigation.openWallet(ctx),
+              child: const Text('Wallet'),
+            ),
+      ),
+    ),
+    ...postApocalypseRoutes(
+      facade: facade,
+      apocalypse: apocalypse,
+      refreshActivated: () async {},
+      homePath: '/home',
+      onSend: onSend,
+    ),
+  ],
+);
+
+void main() {
+  testWidgets(
+    'home card is shown only while activated, keeps last balance, and opens wallet',
+    (t) async {
+      final wallet = _FakeWallet();
+      final facade = _FakePostApocalypse(wallet);
+      final apocalypse = _FakeApocalypse();
+      final router = _buildRouter(
+        facade,
+        apocalypse,
+        homeBuilder: (_) => PostApocalypseHomeCard(facade: facade, refresh: 0),
+      );
+      addTearDown(() {
+        facade.dispose();
+        apocalypse.dispose();
+        router.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.pumpAndSettle();
+
+      expect(find.byType(WalletCard), findsNothing);
+      expect(find.text('Post-Apocalypse'), findsNothing);
+
+      facade.activated.value = true;
+      await t.pumpAndSettle();
+
+      expect(find.text('Post-Apocalypse'), findsOneWidget);
+      expect(find.text('Post-Quantum and ECC protection'), findsOneWidget);
+      expect(find.text('1,500 sats'), findsOneWidget);
+
+      final gate = Completer<Result<HashcoverWallet, PostApocalypseFailure>>();
+      facade.onSynced = () => gate.future;
+      await t.pumpWidget(
+        _wrapApp(
+          home: Scaffold(
+            body: PostApocalypseHomeCard(facade: facade, refresh: 1),
+          ),
+        ),
+      );
+      await t.pump();
+      expect(find.text('1,500 sats'), findsOneWidget);
+
+      gate.complete(const Err(PostApocalypseSyncFailure()));
+      await t.pumpAndSettle();
+      expect(find.text('1,500 sats'), findsOneWidget);
+
+      facade.onSynced = null;
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.pumpAndSettle();
+
+      await t.tap(find.text('Post-Apocalypse'));
+      await t.pumpAndSettle();
+      expect(find.text('No transactions yet.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'wallet page shows balance, tx states, conditional Send, sync error, and opens Receive/Settings',
+    (t) async {
+      final wallet = _FakeWallet();
+      final facade = _FakePostApocalypse(wallet)..activated.value = true;
+      final apocalypse = _FakeApocalypse();
+      final routerWithoutSend = _buildRouter(facade, apocalypse);
+      addTearDown(() {
+        facade.dispose();
+        apocalypse.dispose();
+        routerWithoutSend.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: routerWithoutSend));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+
+      expect(find.text('Post-Apocalypse'), findsOneWidget);
+      expect(find.text('1,500 sats'), findsOneWidget);
+      expect(find.text('Receive'), findsOneWidget);
+      expect(find.text('Send'), findsNothing);
+      expect(find.text('No transactions yet.'), findsOneWidget);
+
+      wallet.txs = [
+        HashcoverTx(
+          txid: 'tx_in',
+          receivedSat: BigInt.from(5000),
+          sentSat: BigInt.zero,
+          confirmationHeight: 120,
+        ),
+        HashcoverTx(
+          txid: 'tx_out',
+          receivedSat: BigInt.from(1000),
+          sentSat: BigInt.from(3000),
+        ),
+      ];
+      await t.fling(find.byType(CustomScrollView), const Offset(0, 300), 1000);
+      await t.pumpAndSettle();
+
+      expect(facade.syncedCalls, 1);
+      expect(find.text('No transactions yet.'), findsNothing);
+      expect(find.text('5,000 sats'), findsOneWidget);
+      expect(find.text('-2,000 sats'), findsOneWidget);
+      expect(find.text('Confirmed'), findsOneWidget);
+      expect(find.text('Pending'), findsOneWidget);
+
+      facade.onSynced = () async => const Err(PostApocalypseSyncFailure());
+      await t.fling(find.byType(CustomScrollView), const Offset(0, 300), 1000);
+      await t.pumpAndSettle();
+
+      expect(
+        find.text('Could not reach the server. Pull to try again.'),
+        findsOneWidget,
+      );
+
+      final settingsBtn = find.byTooltip('Wallet settings');
+      expect(settingsBtn, findsOneWidget);
+      expect(t.getSize(settingsBtn).height, greaterThanOrEqualTo(48));
+      await t.tap(settingsBtn);
+      await t.pumpAndSettle();
+      expect(find.text('Wallet settings'), findsOneWidget);
+      expect(find.byType(ApocalypseModeSwitch), findsOneWidget);
+
+      t.state<NavigatorState>(find.byType(Navigator)).pop();
+      await t.pumpAndSettle();
+
+      String? copiedText;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copiedText =
+                (call.arguments as Map<Object?, Object?>)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await t.tap(find.text('Receive'));
+      await t.pumpAndSettle();
+
+      expect(find.text('Receive'), findsOneWidget);
+      expect(wallet.nextAddressCalls, 1);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is BullQrCode && w.data == wallet.address,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(wallet.address), findsOneWidget);
+      final copyBtn = find.byTooltip('Copy address');
+      expect(copyBtn, findsOneWidget);
+      expect(t.getSize(copyBtn).height, greaterThanOrEqualTo(48));
+      await t.tap(copyBtn);
+      await t.pump();
+      expect(copiedText, wallet.address);
+      expect(find.text('Copied to clipboard'), findsOneWidget);
+      await t.pump(const Duration(seconds: 4));
+      await t.pumpAndSettle();
+
+      var sentCalls = 0;
+      final routerWithSend = _buildRouter(
+        facade,
+        apocalypse,
+        onSend: () => sentCalls++,
+      );
+      addTearDown(routerWithSend.dispose);
+      await t.pumpWidget(_wrapApp(router: routerWithSend));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+      expect(find.text('Send'), findsOneWidget);
+      await t.tap(find.text('Send'));
+      expect(sentCalls, 1);
+    },
+  );
+}

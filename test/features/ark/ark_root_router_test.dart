@@ -378,6 +378,8 @@ void main() {
           ),
           activeEnvironment: preferences,
           homePath: '/wallet-home',
+          electrumUrl: () async => null,
+          apocalypse: _Apocalypse(),
         ),
         dispose: (feature) => feature.dispose(),
       );

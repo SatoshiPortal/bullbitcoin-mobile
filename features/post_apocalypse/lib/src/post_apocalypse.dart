@@ -12,6 +12,9 @@ abstract interface class PostApocalypse {
   ValueListenable<bool> get activated;
   Future<Result<void, PostApocalypseFailure>> activate();
   Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet();
+
+  /// Opens the wallet and syncs it with the app's regtest Electrum server.
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> syncedWallet();
 }
 
 /// Default [PostApocalypse] capability backed by `packages/secrets`.
@@ -20,13 +23,16 @@ final class PostApocalypseCapability implements PostApocalypse {
   final WalletInventory _inv;
   final HashcoverWalletRepository _wallets;
   final PostApocalypsePreferencesRepository _prefs;
+  final Future<String?> Function() _electrumUrl;
   final ValueNotifier<bool> _activated = ValueNotifier<bool>(false);
+  Future<Result<HashcoverWallet, PostApocalypseFailure>>? _syncInFlight;
 
   PostApocalypseCapability({
     required this._env,
     required this._inv,
     required this._wallets,
     required this._prefs,
+    required this._electrumUrl,
   });
 
   @override
@@ -84,6 +90,44 @@ final class PostApocalypseCapability implements PostApocalypse {
         return const Err(PostApocalypseNoDefaultWallet());
       case Ok(value: final fp?):
         return _open(fp);
+    }
+  }
+
+  @override
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> syncedWallet() {
+    final inFlight = _syncInFlight;
+    if (inFlight != null) return inFlight;
+    final future = _performSync();
+    return _syncInFlight = future;
+  }
+
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> _performSync() async {
+    try {
+      final walletResult = await wallet();
+      final HashcoverWallet opened;
+      switch (walletResult) {
+        case Err():
+          return walletResult;
+        case Ok(:final value):
+          opened = value;
+      }
+      final String? url;
+      try {
+        url = await _electrumUrl();
+      } on Exception {
+        return const Err(PostApocalypseSyncFailure());
+      }
+      if (url == null) return const Err(PostApocalypseSyncFailure());
+      try {
+        await opened.sync_(electrumUrl: url);
+      } on HashcoverError {
+        return const Err(PostApocalypseSyncFailure());
+      } on Exception {
+        return const Err(PostApocalypseSyncFailure());
+      }
+      return Ok(opened);
+    } finally {
+      _syncInFlight = null;
     }
   }
 

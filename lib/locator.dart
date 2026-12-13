@@ -523,11 +523,60 @@ class AppLocator {
       },
     );
     locator.registerLazySingleton<Silent>(() => silent.silent);
+    locator.registerLazySingleton<Apocalypse>(
+      () => Apocalypse.open(
+        applies: () async {
+          final dev = await locator<DeveloperEnvironmentReader>()
+              .readDeveloperEnvironment();
+          return switch (dev) {
+            Ok(:final value) =>
+              value.isSuperuser == true &&
+                  value.isDevModeEnabled == true &&
+                  NetworkCapabilities.supports(
+                    value.environment.bitcoinNetwork,
+                    NetworkCapability.p2mr,
+                  ),
+            Err() => false,
+          };
+        },
+      ),
+    );
     final postApocalypse = PostApocalypseFeature.mount(
       inventory: inventory,
       secrets: locator<Secrets>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       homePath: WalletRoute.walletHome.path,
+      electrumUrl: () async {
+        final env = switch (await locator<ActiveEnvironmentReader>()
+            .readActiveEnvironment()) {
+          Ok(:final value) => value,
+          Err() => null,
+        };
+        if (env == null) return null;
+        final ElectrumServerNetwork network;
+        try {
+          network = ElectrumServerNetwork.fromNetworkEnv(
+            env.networkEnv,
+            isLiquid: false,
+          );
+        } on ElectrumUnsupportedNetworkException {
+          return null;
+        }
+        final servers = switch (await locator<Electrum>().servers.fetch(
+          network: network,
+        )) {
+          Ok(:final value) => value,
+          Err() => null,
+        };
+        final first = servers?.firstOrNull;
+        if (first == null) return null;
+        final parsed = ElectrumServerUrl(first.url).uri;
+        if (parsed == null || !parsed.hasPort) return null;
+        if (parsed.scheme != 'tcp' && parsed.scheme != 'ssl') return null;
+        return '${parsed.scheme}://${parsed.authority}';
+      },
+      apocalypse: locator<Apocalypse>(),
+      onSend: null,
     );
     locator.registerSingleton<PostApocalypseFeature>(
       postApocalypse,
@@ -701,24 +750,6 @@ class AppLocator {
       ),
     );
     locator.registerLazySingleton<Coins>(() => locator<CoinsFeature>().coins);
-    locator.registerLazySingleton<Apocalypse>(
-      () => Apocalypse.open(
-        applies: () async {
-          final dev = await locator<DeveloperEnvironmentReader>()
-              .readDeveloperEnvironment();
-          return switch (dev) {
-            Ok(:final value) =>
-              value.isSuperuser == true &&
-                  value.isDevModeEnabled == true &&
-                  NetworkCapabilities.supports(
-                    value.environment.bitcoinNetwork,
-                    NetworkCapability.p2mr,
-                  ),
-            Err() => false,
-          };
-        },
-      ),
-    );
     locator.registerSingleton(
       SwapFeature.mount(
         swaps: locator<Swaps>(),

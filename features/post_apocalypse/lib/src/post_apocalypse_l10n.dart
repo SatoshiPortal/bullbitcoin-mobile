@@ -31,6 +31,7 @@ extension PostApocalypseLocX on BuildContext {
       PostApocalypseLocalizationsEn();
   String errText(PostApocalypseFailure f) => switch (f) {
     PostApocalypseNoDefaultWallet() => paLoc.noDefaultError,
+    PostApocalypseSyncFailure() => paLoc.syncError,
     PostApocalypseUnsupportedNetwork() ||
     PostApocalypseSecretFailure() ||
     PostApocalypsePreferencesFailure() ||

@@ -7,17 +7,11 @@ import 'domain/post_apocalypse_failure.dart';
 import 'post_apocalypse.dart';
 import 'post_apocalypse_l10n.dart';
 
-/// Activation and active-status screen for the Post-Apocalypse wallet.
+/// Activation screen for the Post-Apocalypse wallet.
 class ActivateView extends StatefulWidget {
-  const ActivateView(
-    this.facade,
-    this.homePath, {
-    super.key,
-    this.isActive = false,
-  });
+  const ActivateView(this.facade, this.homePath, {super.key});
   final PostApocalypse facade;
   final String homePath;
-  final bool isActive;
   @override
   State<ActivateView> createState() => _ActivateViewState();
 }
@@ -41,20 +35,17 @@ class _ActivateViewState extends State<ActivateView> {
   @override
   Widget build(BuildContext context) {
     final l = context.paLoc;
-    final err = switch ((widget.isActive, _s.err)) {
-      (false, final f?) => context.errText(f),
-      _ => null,
+    final err = switch (_s.err) {
+      final f? => context.errText(f),
+      null => null,
     };
     return SpSetupPage(
       title: l.activateTitle,
-      isBusy: !widget.isActive && _s.busy,
+      isBusy: _s.busy,
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            widget.isActive ? l.activeMessage : l.activatePrompt,
-            style: context.bullType.body,
-          ),
+          Text(l.activatePrompt, style: context.bullType.body),
           if (err != null) ...[
             const Gap(16),
             Text(
@@ -64,11 +55,9 @@ class _ActivateViewState extends State<ActivateView> {
           ],
           const Gap(24),
           BullButton.primary(
-            label: widget.isActive ? l.doneButton : l.activateButton,
-            loading: !widget.isActive && _s.busy,
-            onPressed: widget.isActive
-                ? () => context.go(widget.homePath)
-                : (_s.busy ? null : _activate),
+            label: l.activateButton,
+            loading: _s.busy,
+            onPressed: _s.busy ? null : _activate,
           ),
         ],
       ),
