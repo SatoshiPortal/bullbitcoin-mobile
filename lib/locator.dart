@@ -107,6 +107,7 @@ import 'package:coins/coins.dart';
 import 'package:coins/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:bb_mobile/post_apocalypse_move_in.dart';
+import 'package:bb_mobile/shrincsnet_swap_server_check.dart';
 import 'package:receive/receive.dart' show Receive;
 import 'package:receive/routes.dart' show ReceiveNavigation;
 import 'package:receive/setup.dart' show ReceiveFeature;
@@ -1020,7 +1021,10 @@ class AppLocator {
         ),
         ongoingSwaps: OngoingSwaps(locator<SwapStore>()),
         swapActivity: locator<SwapActivity>(),
-        swapServerCheck: SwapHomeServerCheck(locator<BoltzSwaps>()),
+        swapServerCheck: ShrincsnetSwapServerCheck(
+          SwapHomeServerCheck(locator<BoltzSwaps>()),
+          locator<ActiveEnvironmentReader>(),
+        ),
         readBackupWarning: () => BackupsFeature.readWarningNeeded(
           locator<RecoverBullFacade>().backupWarningNeeded,
         ),
