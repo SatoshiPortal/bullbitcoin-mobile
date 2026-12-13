@@ -13,6 +13,7 @@ import 'package:hashcover/hashcover.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:post_apocalypse/src/data/post_apocalypse_storage.dart';
+import 'package:post_apocalypse/src/home_card.dart';
 import 'package:post_apocalypse/src/post_apocalypse_feature.dart';
 import 'package:post_apocalypse/src/post_apocalypse_l10n.dart';
 import 'package:post_apocalypse/src/send_view.dart';
@@ -286,6 +287,7 @@ void main() {
       await t.tap(find.text('Wallet'));
       await t.pumpAndSettle();
 
+      expect(facade.syncedCalls, 1);
       expect(find.text('Post-Apocalypse'), findsOneWidget);
       expect(find.text('1,500 sats'), findsOneWidget);
       expect(find.text('Receive'), findsOneWidget);
@@ -308,7 +310,7 @@ void main() {
       await t.fling(find.byType(CustomScrollView), const Offset(0, 300), 1000);
       await t.pumpAndSettle();
 
-      expect(facade.syncedCalls, 1);
+      expect(facade.syncedCalls, 2);
       expect(find.text('No transactions yet.'), findsNothing);
       expect(find.text('5,000 sats'), findsOneWidget);
       expect(find.text('-2,000 sats'), findsOneWidget);
@@ -405,7 +407,9 @@ void main() {
               child: PostApocalypseWalletView(
                 facade: facade,
                 defaultReceive: defaultReceive,
-                onSend: () => sentCalls++,
+                onSend: () async {
+                  sentCalls++;
+                },
               ),
             ),
           ),
@@ -635,4 +639,109 @@ void main() {
       expect(defaultReceive.enabled.value, isTrue);
     },
   );
+
+  Future<void> mountWallet(
+    WidgetTester t,
+    _FakePostApocalypse f, {
+    Future<void> Function()? onSend,
+  }) {
+    final r = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => PostApocalypseWalletView(
+            key: ValueKey(f),
+            facade: f,
+            defaultReceive: defaultReceive,
+            onSend: onSend,
+          ),
+        ),
+      ],
+    );
+    addTearDown(f.dispose);
+    addTearDown(r.dispose);
+    return t.pumpWidget(_wrapApp(router: r));
+  }
+
+  Completer<Result<HashcoverWallet, PostApocalypseFailure>> gate() =>
+      Completer();
+
+  void setBal(_FakeWallet w, int s) => w.currentBalance = HashcoverBalance(
+    confirmedSat: BigInt.from(s),
+    pendingSat: BigInt.zero,
+  );
+
+  const syncErr = 'Could not reach the server. Pull to try again.';
+
+  testWidgets('open syncs after wallet() and updates balance', (t) async {
+    final w = _FakeWallet(), f = _FakePostApocalypse(w);
+    final wGate = gate(), sGate = gate();
+    rememberPostApocalypseBalance(f, 900);
+    f.onWallet = () => wGate.future;
+    f.onSynced = () => sGate.future;
+    await mountWallet(t, f);
+    expect(find.text('900 sats'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(f.syncedCalls, 0);
+    wGate.complete(Ok(w));
+    await t.pump();
+    await t.pump();
+    expect(f.syncedCalls, 1);
+    expect(find.text('1,500 sats'), findsOneWidget);
+    setBal(w, 4000);
+    sGate.complete(Ok(w));
+    await t.pumpAndSettle();
+    expect(f.syncedCalls, 1);
+    expect(find.text('4,000 sats'), findsOneWidget);
+  });
+
+  testWidgets('failed auto-sync hides error if balance shown', (t) async {
+    final f = _FakePostApocalypse(_FakeWallet())
+      ..onSynced = () async => const Err(PostApocalypseSyncFailure());
+    await mountWallet(t, f);
+    await t.pumpAndSettle();
+    expect(find.text('1,500 sats'), findsOneWidget);
+    expect(find.text(syncErr), findsNothing);
+    final empty = _FakePostApocalypse(_FakeWallet());
+    empty.onWallet = () async => const Err(PostApocalypseStorageFailure());
+    empty.onSynced = () async => const Err(PostApocalypseSyncFailure());
+    await mountWallet(t, empty);
+    await t.pumpAndSettle();
+    expect(find.text(syncErr), findsOneWidget);
+  });
+
+  testWidgets('returning from Send triggers one quiet sync', (t) async {
+    final w = _FakeWallet(), f = _FakePostApocalypse(w);
+    final sendGate = Completer<void>();
+    await mountWallet(t, f, onSend: () => sendGate.future);
+    await t.pumpAndSettle();
+    setBal(w, 900);
+    await t.tap(find.text('Send'));
+    await t.pump();
+    expect(f.syncedCalls, 1);
+    sendGate.complete();
+    await t.pumpAndSettle();
+    expect(f.syncedCalls, 2);
+    expect(find.text('900 sats'), findsOneWidget);
+  });
+
+  testWidgets('concurrent syncs call syncedWallet() once', (t) async {
+    final w = _FakeWallet(), f = _FakePostApocalypse(w);
+    final sGate = gate();
+    f.onSynced = () => sGate.future;
+    await mountWallet(t, f, onSend: () async {});
+    await t.pump();
+    await t.pump();
+    expect(f.syncedCalls, 1);
+    await t.tap(find.text('Send'));
+    final ri = t.state<RefreshIndicatorState>(find.byType(RefreshIndicator));
+    unawaited(ri.show());
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump();
+    expect(f.syncedCalls, 1);
+    sGate.complete(Ok(w));
+    await t.pumpAndSettle();
+    expect(f.syncedCalls, 1);
+  });
 }

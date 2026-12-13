@@ -25,7 +25,7 @@ class PostApocalypseWalletView extends StatefulWidget {
 
   final PostApocalypse facade;
   final PostApocalypseDefaultReceive defaultReceive;
-  final VoidCallback? onSend;
+  final Future<void> Function()? onSend;
   final VoidCallback? onMoveIn;
 
   @override
@@ -38,12 +38,35 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
   List<HashcoverTx> _txs = const [];
   bool _loading = true;
   PostApocalypseFailure? _error;
+  Future<void>? _syncInFlight;
+  bool _syncQuiet = true;
 
   @override
   void initState() {
     super.initState();
     _balanceSat = rememberedPostApocalypseBalance(widget.facade);
-    unawaited(_load(sync: false));
+    unawaited(_open());
+  }
+
+  Future<void> _open() async {
+    await _load(sync: false);
+    if (mounted) unawaited(_sync(quiet: true));
+  }
+
+  Future<void> _sync({bool quiet = false}) {
+    if (!quiet) _syncQuiet = false;
+    if (_syncInFlight case final inFlight?) return inFlight;
+    _syncQuiet = quiet;
+    return _syncInFlight = _load(sync: true)
+        .whenComplete(() => _syncInFlight = null);
+  }
+
+  void _setError(PostApocalypseFailure failure, {required bool sync}) {
+    final show = !sync || !_syncQuiet || (_balanceSat == null && _txs.isEmpty);
+    setState(() {
+      _loading = false;
+      if (show) _error = failure;
+    });
   }
 
   Future<void> _load({required bool sync}) async {
@@ -52,10 +75,7 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
         : await widget.facade.wallet();
     if (!mounted) return;
     if (res case Err(:final failure)) {
-      setState(() {
-        _loading = false;
-        _error = failure;
-      });
+      _setError(failure, sync: sync);
       return;
     }
     final opened = (res as Ok<HashcoverWallet, PostApocalypseFailure>).value;
@@ -73,10 +93,7 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
       });
     } on Exception {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = const PostApocalypseStorageFailure();
-      });
+      _setError(const PostApocalypseStorageFailure(), sync: sync);
     }
   }
 
@@ -217,7 +234,7 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
       actionTooltip: l.walletSettingsTitle,
       onAction: () => PostApocalypseNavigation.openSettings(context),
       body: BullPullableBody(
-        onRefresh: () => _load(sync: true),
+        onRefresh: _sync,
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.all(16),
@@ -283,7 +300,10 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
             ),
             if (onSend != null) ...[
               const Gap(BullSpacing.xxs),
-              _actionBtn(context, Icons.arrow_upward, l.sendButton, onSend),
+              _actionBtn(context, Icons.arrow_upward, l.sendButton, () async {
+                await onSend();
+                if (mounted) unawaited(_sync(quiet: true));
+              }),
             ],
             if (onMoveIn != null) ...[
               const Gap(BullSpacing.xxs),
