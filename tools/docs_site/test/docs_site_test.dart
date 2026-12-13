@@ -63,7 +63,7 @@ void main() {
     await withGitBlobs(repo.directory.path, snapshot, (blobs) async {
       await stageBook(
         book: book,
-        chapters: chapters,
+        chapters: ChapterCatalog.read(snapshot, const []),
         blobs: blobs,
         basePath: '/manual/',
       );

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bull_docs_site/bull_docs_site.dart';
+import 'package:bull_docs_site/src/database_catalog.dart';
 import 'package:bull_docs_site/src/site_html.dart';
 import 'package:html/parser.dart' as html;
 import 'package:path/path.dart' as p;
@@ -49,6 +50,63 @@ void main() {
       workspace,
       matches(r'<script src="theme/js/bull-mermaid-[^"]+\.js"'),
     );
+    final schemas = p.join(out, 'docs/database-schemas');
+    final overview = html.parse(
+      File(p.join(schemas, 'index.html')).readAsStringSync(),
+    );
+    expect(
+      overview
+          .querySelectorAll('main tbody a[href]')
+          .where((link) => link.parent?.parent?.children.length == 3),
+      hasLength(14),
+    );
+    expect(
+      overview.querySelector('main')?.text,
+      contains('No export (disposable cache)'),
+    );
+    expect(
+      overview.querySelector('main code.bull-mermaid-code')?.text,
+      startsWith('flowchart LR'),
+    );
+    final legacy = html.parse(
+      File(p.join(schemas, 'legacy.html')).readAsStringSync(),
+    );
+    expect(
+      legacy.querySelectorAll('main table').length,
+      greaterThanOrEqualTo(18),
+    );
+    expect(
+      legacy.querySelector('main code.bull-mermaid-code')?.text,
+      startsWith('erDiagram'),
+    );
+    final payjoin = html.parse(
+      File(p.join(schemas, 'payjoin.html')).readAsStringSync(),
+    );
+    final links = payjoin
+        .querySelectorAll('main a[href]')
+        .map((link) => link.attributes['href']);
+    const sourcePath = 'packages/bull_payjoin/lib/src/data';
+    final github =
+        'https://github.com/SatoshiPortal/bullbitcoin-mobile/blob/${stats.sha}/$sourcePath';
+    expect(
+      links,
+      containsAll([
+        '$github/payjoin_database.dart',
+        '$github/schemas/payjoin_database/drift_schema_v3.json',
+        'index.html',
+      ]),
+    );
+    // Pagefind v1.6.0 writes gzip-compressed page records, prefixed by its
+    // format marker. Verify the exact page rather than relying on the count.
+    final fragments = Directory(p.join(out, 'pagefind', 'fragment'))
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.pf_fragment'));
+    final indexedUrls = fragments.map((file) {
+      final payload = utf8.decode(gzip.decode(file.readAsBytesSync()));
+      return jsonDecode(payload.substring('pagefind_dcd'.length))['url'];
+    });
+    expect(indexedUrls, contains('/docs/database-schemas/payjoin.html'));
     expect((HtmlSite(Directory(out), _prefix)..check()).errors, isEmpty);
     // ignore: avoid_print
     print(
@@ -60,6 +118,7 @@ void main() {
 
   test('disables includes and serves fixture links under the Pages prefix', () async {
     final repo = TestRepo(Directory(p.join(temp.path, 'repo')));
+    repo.file(databaseManifest, '{"databases":[],"references":[]}');
     // The source commit, not the test runner's checkout, supplies these bytes.
     final sourceRevision = Platform.environment['DOCS_SITE_SHA'] ?? 'HEAD';
     for (final path in [
@@ -127,7 +186,7 @@ graph TD
       sha: selected,
     );
     expect(stats.stagedImages, 1);
-    expect(stats.markdownFiles, 3);
+    expect(stats.markdownFiles, 4);
     expect(File(p.join(out, 'docs/nested/example.dart')).existsSync(), isFalse);
     expect(File(p.join(out, 'docs/nested/private.png')).existsSync(), isFalse);
     expect(File(p.join(out, 'docs/alias.png')).existsSync(), isFalse);
