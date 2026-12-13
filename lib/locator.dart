@@ -220,7 +220,10 @@ class AppLocator {
       inventory: locator<SecretsInventory>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       backups: locator<RecoverBullWalletBackups>(),
-      dataBackup: locator<BackupMetadataFeature>().capability,
+      // Production startup in init.dart registers Data backup first.
+      dataBackup: locator.isRegistered<BackupMetadataFeature>()
+          ? locator<BackupMetadataFeature>().capability
+          : null,
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,
