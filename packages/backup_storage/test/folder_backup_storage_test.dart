@@ -58,6 +58,52 @@ void main() {
     storageContract(() => storage, matchByExtension: true);
   });
 
+  test(
+    'a vault selection persists only after verified write and adoption',
+    () async {
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      expect(platform.grants, isEmpty);
+      expect(
+        await storage.stageVaultFolder(folder, scope: 'wallet'),
+        isA<Err<StorageSession, BackupStorageFailure>>(),
+      );
+      expect(platform.calls, ['pickVaultFolder']);
+      const name = '2026-12-13_example_encrypted_vault.json';
+      ok(await folder.writeVault(name: name, bytes: bytes));
+      expect(platform.grants, isEmpty);
+      final object = ok(await folder.listVaults()).objects.single;
+      expect(ok(await folder.read(object, maxBytes: bytes.length)), bytes);
+      final pending = ok(
+        await storage.stageVaultFolder(folder, scope: 'wallet'),
+      );
+      final pick = pending.account.pendingPick;
+      expect(pick, isNotNull);
+      ok(await storage.commitAuthorization(scope: 'wallet', pick: pick ?? ''));
+      ok(
+        await storage.reconcileAuthorization(
+          scope: 'wallet',
+          selectedAccount: pending.account.id,
+        ),
+      );
+      final next = ok(await storage.selectVaultFolder(writable: false));
+      expect(identical(folder, next), isFalse);
+      await next.close();
+      expect(
+        await next.listVaults(),
+        isA<Err<StorageListing, BackupStorageFailure>>(),
+      );
+      await folder.close();
+      expect(platform.grants, {'first'});
+      expect(
+        platform.calls.where((call) => call == 'persistSelection'),
+        hasLength(1),
+      );
+      expect(platform.calls, isNot(contains('release')));
+      ok(await storage.authorize(interactive: false, scope: 'wallet'))
+          .dispose();
+    },
+  );
+
   Future<StoredObject> create(StorageSession session) async => ok(
     await session.create(
       name: 'bull-data-one.bullmeta',
@@ -842,6 +888,8 @@ final class _FolderPlatform {
   final grants = <String>{};
   final _folders = <String, Map<String, Uint8List>>{};
   final _accounts = <String, String>{};
+  final _leases = <String, String>{};
+  var _leaseCount = 0;
   String selection = 'first';
   String? tokenOverride;
   bool corruptWrites = false;
@@ -859,6 +907,18 @@ final class _FolderPlatform {
       throw PlatformException(code: code);
     }
     if (call.method == 'persisted') return grants.toList();
+    if (call.method == 'pickVaultFolder') {
+      final token = tokenOverride ?? selection;
+      final lease = 'lease-${_leaseCount++}';
+      _leases[lease] = token;
+      _accounts[token] = selection;
+      return {
+        'token': token,
+        'id': selection,
+        'name': selection,
+        'lease': lease,
+      };
+    }
     if (call.method == 'pick') {
       await pickGate?.future;
       final token = tokenOverride ?? selection;
@@ -868,12 +928,17 @@ final class _FolderPlatform {
     }
     final args = call.arguments as Map<Object?, Object?>;
     final token = args['token'] as String;
+    final lease = args['lease'] as String?;
+    if (call.method == 'closeSelection') {
+      _leases.remove(lease);
+      return null;
+    }
     if (call.method == 'release') {
       await releaseGate?.future;
       grants.remove(token);
       return null;
     }
-    if (!grants.contains(token)) {
+    if (lease == null ? !grants.contains(token) : _leases[lease] != token) {
       throw PlatformException(code: 'permissionRevoked');
     }
     final account = _accounts[token];
@@ -881,6 +946,9 @@ final class _FolderPlatform {
     final files = _folders.putIfAbsent(account, () => {});
     final id = args['id'] as String?;
     switch (call.method) {
+      case 'persistSelection':
+        grants.add(token);
+        return null;
       case 'inspect':
         return {'id': account, 'name': account};
       case 'list':
