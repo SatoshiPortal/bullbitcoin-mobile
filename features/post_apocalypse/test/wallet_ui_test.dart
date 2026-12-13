@@ -246,7 +246,7 @@ void main() {
       await t.pumpAndSettle();
 
       expect(find.text('Post-Apocalypse'), findsOneWidget);
-      expect(find.text('Post-Quantum and ECC protection'), findsOneWidget);
+      expect(find.text('Quantum and ECC break protection'), findsOneWidget);
       expect(find.text('1,500 sats'), findsOneWidget);
 
       final gate = Completer<Result<HashcoverWallet, PostApocalypseFailure>>();

@@ -8,7 +8,7 @@
   "noDefaultError": "You need a default Bitcoin wallet first.",
   "failedError": "Could not create the wallet. Try again.",
   "walletTitle": "Post-Apocalypse",
-  "walletDescription": "Post-Quantum and ECC protection",
+  "walletDescription": "Quantum and ECC break protection",
   "receiveButton": "Receive",
   "sendButton": "Send",
   "pendingStatus": "Pending",
