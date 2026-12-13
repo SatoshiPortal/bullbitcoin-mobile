@@ -113,6 +113,45 @@ void main() {
   );
 
   test(
+    'a native folder result after timeout closes only its own selection',
+    () async {
+      (await select()).dispose();
+      platform.calls.clear();
+      final delayed = Completer<void>();
+      platform.pickGate = delayed;
+      final expirations = <void Function()>[];
+      await runZoned(
+        () async {
+          final result = storage.selectVaultFolder(writable: true);
+          await Future<void>.delayed(Duration.zero);
+          expect(platform.calls, ['pickVaultFolder']);
+          expirations.single();
+          expect(
+            _failure(await result),
+            isA<BackupStorageUnavailableFailure>(),
+          );
+          delayed.complete();
+          await Future<void>.delayed(Duration.zero);
+          expect(platform.calls, ['pickVaultFolder', 'closeSelection']);
+          expect(platform.grants, {'first'});
+        },
+        zoneSpecification: ZoneSpecification(
+          createTimer: (_, parent, zone, duration, callback) {
+            final timer = parent.createTimer(zone, duration, callback);
+            if (duration == const Duration(minutes: 2)) {
+              expirations.add(() {
+                timer.cancel();
+                zone.run(callback);
+              });
+            }
+            return timer;
+          },
+        ),
+      );
+    },
+  );
+
+  test(
     'noninteractive authorization stays headless, including after restart',
     () async {
       expect(
@@ -908,6 +947,7 @@ final class _FolderPlatform {
     }
     if (call.method == 'persisted') return grants.toList();
     if (call.method == 'pickVaultFolder') {
+      await pickGate?.future;
       final token = tokenOverride ?? selection;
       final lease = 'lease-${_leaseCount++}';
       _leases[lease] = token;
