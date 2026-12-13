@@ -45,6 +45,30 @@ ApplyPendingNetworkPrivacyUsecase _build(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test(
+    'clearnet application leaves onion choices untouched for the owner session',
+    () async {
+      final repo = _openRepository();
+      final onion = WizardServerChoice.tryCreate(
+        'private.onion:50001',
+        enableSsl: false,
+      );
+      await repo.savePending(
+        _choices({WizardField.mempoolServer}).copyWith(electrumServer: onion),
+      );
+      final calls = <WizardField>[];
+      final useCase = _build(repo, (field, _) {
+        calls.add(field);
+        return true;
+      });
+      expect(await useCase.execute(skipOnion: true), isEmpty);
+      expect(calls, [WizardField.mempoolServer]);
+      final pending = await repo.readPending();
+      expect(pending?.touched, {WizardField.electrumServer});
+      expect(pending?.electrumServer?.url, onion?.url);
+    },
+  );
+
   for (final field in _values.keys) {
     test('${field.name} applies alone and clears pending', () async {
       final repo = _openRepository();
