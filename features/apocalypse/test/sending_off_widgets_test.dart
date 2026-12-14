@@ -156,56 +156,106 @@ void main() {
     expect(find.byType(BullHeaderBadge), findsNothing);
   });
 
+  void expectNoteLook(
+    WidgetTester t, {
+    required Finder noteFinder,
+    required String title,
+    required String body,
+  }) {
+    final titleFinder = find.descendant(
+      of: noteFinder,
+      matching: find.text(title),
+    );
+    final bodyFinder = find.descendant(
+      of: noteFinder,
+      matching: find.text(body),
+    );
+    final ts = t.widget<Text>(titleFinder).style;
+    final bs = t.widget<Text>(bodyFinder).style;
+    final atomFinder = find.descendant(
+      of: noteFinder,
+      matching: find.byType(ApocalypseAtomIcon),
+    );
+    final atom = t.widget<ApocalypseAtomIcon>(atomFinder);
+    expect(
+      (ts?.fontSize, ts?.fontWeight, ts?.color),
+      (
+        testBullTypography.label.fontSize,
+        FontWeight.w700,
+        testBullTheme.onSurface,
+      ),
+    );
+    expect(
+      (bs?.fontSize, bs?.fontWeight, bs?.color),
+      (
+        testBullTypography.label.fontSize,
+        FontWeight.w400,
+        testBullTheme.onSurfaceVariant,
+      ),
+    );
+    expect(
+      (atom.size, atom.color, t.getSize(atomFinder)),
+      (18.0, testBullTheme.primary, const Size.square(18)),
+    );
+    expect(t.getTopLeft(atomFinder).dy, t.getTopLeft(titleFinder).dy);
+    final box = t.widget<Container>(
+      find.descendant(of: noteFinder, matching: find.byType(Container)),
+    );
+    final dec = box.decoration as BoxDecoration;
+    expect(
+      box.padding,
+      const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+    );
+    expect(
+      (dec.color, dec.borderRadius, dec.border),
+      (
+        testBullTheme.surface,
+        BorderRadius.circular(BullShapes.standard.card),
+        Border.all(color: testBullTheme.outline),
+      ),
+    );
+    final node = t.getSemantics(noteFinder);
+    expect((node.childrenCount, node.label), (0, '$title\n$body'));
+    expect(
+      find.descendant(of: noteFinder, matching: find.bySemanticsLabel(title)),
+      findsNothing,
+    );
+  }
+
   testWidgets(
     'EccSpendsDisabledNote renders copy, atom, border, and merged semantics',
     (t) async {
       final semantics = t.ensureSemantics();
       try {
         await t.pumpWidget(wrap(const EccSpendsDisabledNote()));
-        const title = 'ECC spends disabled.';
-        const body = 'Only post-quantum transactions allowed.';
-        final ts = t.widget<Text>(find.text(title)).style;
-        final bs = t.widget<Text>(find.text(body)).style;
-        final atomFinder = find.byType(ApocalypseAtomIcon);
-        final atom = t.widget<ApocalypseAtomIcon>(atomFinder);
-        expect(
-          (ts?.fontSize, ts?.fontWeight, ts?.color),
-          (
-            testBullTypography.label.fontSize,
-            FontWeight.w700,
-            testBullTheme.onSurface,
-          ),
+        expectNoteLook(
+          t,
+          noteFinder: find.byType(EccSpendsDisabledNote),
+          title: 'ECC spends disabled.',
+          body: 'Only post-quantum transactions allowed.',
         );
-        expect(
-          (bs?.fontSize, bs?.fontWeight, bs?.color),
-          (
-            testBullTypography.label.fontSize,
-            FontWeight.w400,
-            testBullTheme.onSurfaceVariant,
-          ),
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'ApocalypseNote renders supplied copy, atom, border, and merged semantics',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      try {
+        const title = 'Another note title.';
+        const body = 'Another note body.';
+        await t.pumpWidget(
+          wrap(const ApocalypseNote(title: title, body: body)),
         );
-        expect(
-          (atom.size, atom.color, t.getSize(atomFinder)),
-          (18.0, testBullTheme.primary, const Size.square(18)),
+        expectNoteLook(
+          t,
+          noteFinder: find.byType(ApocalypseNote),
+          title: title,
+          body: body,
         );
-        expect(t.getTopLeft(atomFinder).dy, t.getTopLeft(find.text(title)).dy);
-        final box = t.widget<Container>(find.byType(Container));
-        final dec = box.decoration as BoxDecoration;
-        expect(
-          box.padding,
-          const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-        );
-        expect(
-          (dec.color, dec.borderRadius, dec.border),
-          (
-            testBullTheme.surface,
-            BorderRadius.circular(BullShapes.standard.card),
-            Border.all(color: testBullTheme.outline),
-          ),
-        );
-        final node = t.getSemantics(find.byType(EccSpendsDisabledNote));
-        expect((node.childrenCount, node.label), (0, '$title\n$body'));
-        expect(find.bySemanticsLabel(title), findsNothing);
       } finally {
         semantics.dispose();
       }

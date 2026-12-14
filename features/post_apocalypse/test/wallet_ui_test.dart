@@ -1216,13 +1216,65 @@ void main() {
       await t.tap(find.text('Wallet'));
       await t.pumpAndSettle();
       expect(find.byType(EccSpendsDisabledNote), findsNothing);
+      expect(find.byType(ApocalypseNote), findsOneWidget);
       expect(find.text(title), findsOneWidget);
       expect(find.text(body), findsOneWidget);
       expect(find.byType(ApocalypseAtomIcon), findsOneWidget);
 
+      final phoneNoteFinder = find.ancestor(
+        of: find.text(title),
+        matching: find.byType(ApocalypseNote),
+      );
+      final phoneBox = t.widget<Container>(
+        find.descendant(of: phoneNoteFinder, matching: find.byType(Container)),
+      );
+      final phoneDec = phoneBox.decoration as BoxDecoration;
+      expect(
+        (phoneDec.color, phoneDec.borderRadius, phoneDec.border),
+        (
+          testBullTheme.surface,
+          BorderRadius.circular(BullShapes.standard.card),
+          Border.all(color: testBullTheme.outline),
+        ),
+      );
+      final phoneAtom = t.widget<ApocalypseAtomIcon>(
+        find.descendant(
+          of: phoneNoteFinder,
+          matching: find.byType(ApocalypseAtomIcon),
+        ),
+      );
+      expect((phoneAtom.size, phoneAtom.color), (18.0, testBullTheme.primary));
+      final phoneTitleStyle = t.widget<Text>(find.text(title)).style;
+      final phoneBodyStyle = t.widget<Text>(find.text(body)).style;
+      expect(
+        (
+          phoneTitleStyle?.fontSize,
+          phoneTitleStyle?.fontWeight,
+          phoneTitleStyle?.color,
+        ),
+        (
+          testBullTypography.label.fontSize,
+          FontWeight.w700,
+          testBullTheme.onSurface,
+        ),
+      );
+      expect(
+        (
+          phoneBodyStyle?.fontSize,
+          phoneBodyStyle?.fontWeight,
+          phoneBodyStyle?.color,
+        ),
+        (
+          testBullTypography.label.fontSize,
+          FontWeight.w400,
+          testBullTheme.onSurfaceVariant,
+        ),
+      );
+
       await apocalypse.turnOn();
       await t.pumpAndSettle();
       expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
+      expect(find.byType(ApocalypseNote), findsNWidgets(2));
       expect(find.text(title), findsOneWidget);
 
       final eccRect = t.getRect(find.byType(EccSpendsDisabledNote));

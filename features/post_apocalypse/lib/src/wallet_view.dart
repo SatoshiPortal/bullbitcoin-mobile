@@ -206,7 +206,7 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
           if (_anotherPhoneSigned)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: _AnotherPhonePaidNote(
+              child: ApocalypseNote(
                 title: context.paLoc.anotherPhonePaidTitle,
                 body: context.paLoc.anotherPhonePaidBody,
               ),
@@ -437,61 +437,6 @@ class _PostApocalypseTransactionDetails extends StatelessWidget {
                 label: l.transactionDetailLabelConfirmationTime,
                 value: dateTime.format(confirmedAt),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AnotherPhonePaidNote extends StatelessWidget {
-  const _AnotherPhonePaidNote({required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    return MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: BullSpacing.sm,
-          horizontal: 14,
-        ),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          border: Border.all(color: colors.outline),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ApocalypseAtomIcon(size: 18, color: colors.primary),
-            const Gap(BullSpacing.sm),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  const Gap(BullSpacing.xxs),
-                  Text(
-                    body,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
