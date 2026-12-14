@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, BitcoinUnit;
 import 'package:primitives/primitives.dart' show Network, NetworkEnv;
+import 'package:spend/legacy_exceptions.dart';
 
+import '../presentation/swap_failure_l10n.dart';
 import '../swap_l10n.dart';
 
 import 'package:swap_feature/src/domain/entities/internal_transfer.dart';
@@ -31,6 +33,8 @@ class InternalTransferView extends StatefulWidget {
 class _InternalTransferViewState extends State<InternalTransferView> {
   late final InternalArkTransferCubit _ark;
   bool _legacy = false;
+  bool _confirmOpened = false;
+  bool _exited = false;
 
   @override
   void initState() {
@@ -51,17 +55,55 @@ class _InternalTransferViewState extends State<InternalTransferView> {
     NetworkEnv.signet => BitcoinNetwork.signet,
   };
 
-  Widget _reviewBody() => BlocBuilder<TransferBloc, TransferState>(
-    builder: (context, state) =>
-        (state.isStarting ||
-            state.isCreatingSwap ||
-            state.autoReview ||
-            (state.wallets.isEmpty &&
-                state.startError == null &&
-                state.swapFailure == null &&
-                state.swapCreationException == null))
-        ? const BullScaffold(body: Center(child: BullShimmerLine()))
-        : const SwapView(),
+  String _reviewFailureText(BuildContext context, TransferState state) {
+    final copy = context.swapCopyForLocale;
+    final swapFailure = state.swapFailure ?? state.startError;
+    if (swapFailure != null) return swapFailure.toTranslated(context);
+    final creationError = state.swapCreationException;
+    if (creationError != null) {
+      return creationError is InsufficientFundsSwapException
+          ? copy.swapInsufficientFunds
+          : copy.sendErrorSwapCreationFailed;
+    }
+    if (state.consolidationRequired) return copy.consolidationRequiredTitle;
+    final limits = state.swapLimits;
+    return switch (state.amountValidationError) {
+      AmountValidationError.minimum when limits != null =>
+        copy.swapErrorAmountBelowMinimum('${limits.min}'),
+      AmountValidationError.maximum when limits != null =>
+        copy.swapErrorAmountAboveMaximum('${limits.max}'),
+      _ => copy.sendErrorSwapCreationFailed,
+    };
+  }
+
+  Widget _reviewBody() => BlocListener<TransferBloc, TransferState>(
+    listenWhen: (previous, current) =>
+        !_exited &&
+        !_confirmOpened &&
+        (current.signedPsbt.isNotEmpty ||
+            current.startError != null ||
+            current.swapFailure != null ||
+            current.swapCreationException != null ||
+            current.consolidationRequired ||
+            ((previous.isStarting ||
+                    previous.isCreatingSwap ||
+                    previous.autoReview) &&
+                !current.isStarting &&
+                !current.isCreatingSwap &&
+                !current.autoReview &&
+                current.signedPsbt.isEmpty)),
+    listener: (context, state) {
+      if (state.signedPsbt.isNotEmpty) {
+        _confirmOpened = true;
+        return;
+      }
+      _exited = true;
+      final overlay = Overlay.of(context, rootOverlay: true);
+      final message = _reviewFailureText(context, state);
+      if (context.canPop()) context.pop();
+      BullSnackBar.showOnOverlay(overlay, message: message);
+    },
+    child: const BullScaffold(body: Center(child: BullShimmerLine())),
   );
 
   @override

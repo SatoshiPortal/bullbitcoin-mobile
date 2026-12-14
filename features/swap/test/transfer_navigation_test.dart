@@ -13,6 +13,7 @@ import 'package:spend/legacy_exceptions.dart';
 import 'package:swap_feature/src/swap_feature.dart';
 import 'package:swap_feature/src/views/swap_confirm_view.dart';
 import 'package:swap_feature/testing.dart';
+import 'package:swaps/order_swaps.dart';
 
 class _MockBloc extends Mock implements TransferBloc {}
 
@@ -70,15 +71,24 @@ void main() {
   });
 
   testWidgets(
-    'review: true opens Confirm and Back exits; error/false show form',
+    'review: true opens Confirm and Back exits; errors pop with snackbar while review: false shows form',
     (t) async {
       registerFallbackValue(const TransferStarted());
-      Future<({void Function(TransferState) emit, List<TransferEvent> events})>
+      bool seen<W>() => find.byType(W).evaluate().isNotEmpty;
+      Future<
+        ({
+          void Function(TransferState) emit,
+          List<TransferEvent> events,
+          GoRouter router,
+          bool Function() sawForm,
+        })
+      >
       mount(bool review, [TransferState? show]) async {
         final bloc = _MockBloc();
         final states = StreamController<TransferState>.broadcast();
         final events = <TransferEvent>[];
         var cur = TransferState(isStarting: review, autoReview: review);
+        var formSeen = false;
         when(() => bloc.state).thenAnswer((_) => cur);
         when(() => bloc.stream).thenAnswer((_) => states.stream);
         when(() => bloc.isClosed).thenReturn(false);
@@ -125,15 +135,24 @@ void main() {
         await t.pumpAndSettle();
         await t.tap(find.text('Go'));
         await t.pump();
+        if (seen<SwapView>()) formSeen = true;
         if (show != null) states.add(cur = show);
         await t.pump();
+        if (seen<SwapView>()) formSeen = true;
         if (!review || show != null) {
-          await t.pump(const Duration(milliseconds: 500));
+          for (var i = 0; i < 5; i++) {
+            await t.pump(const Duration(milliseconds: 100));
+            if (seen<SwapView>()) formSeen = true;
+          }
         }
-        return (emit: (s) => states.add(cur = s), events: events);
+        return (
+          emit: (s) => states.add(cur = s),
+          events: events,
+          router: router,
+          sawForm: () => formSeen,
+        );
       }
 
-      bool seen<W>() => find.byType(W).evaluate().isNotEmpty;
       final base = TransferState(
         fromWallet: from,
         toWallet: to,
@@ -155,16 +174,56 @@ void main() {
       rig.emit(base.copyWith(autoReview: true, signedPsbt: 'psbt'));
       await t.pumpAndSettle();
       expect((seen<SwapConfirmView>(), seen<SwapView>()), (true, false));
+      rig.emit(
+        base.copyWith(
+          autoReview: true,
+          signedPsbt: 'psbt',
+          swapFailure: const SwapNetworkFailure(),
+        ),
+      );
+      await t.pump();
+      expect(seen<SwapConfirmView>(), isTrue);
       await t.tap(find.byType(BackButton));
       await t.pumpAndSettle();
       expect(find.text('Go'), findsOneWidget);
+      expect(rig.router.canPop(), isFalse);
 
-      await mount(
-        true,
-        base.copyWith(swapCreationException: InsufficientFundsSwapException()),
-      );
-      expect(seen<SwapView>(), isTrue);
-      expect(find.text('Insufficient Funds'), findsWidgets);
+      for (final (failed, message) in [
+        (
+          base.copyWith(
+            swapCreationException: InsufficientFundsSwapException(),
+          ),
+          'Insufficient Funds',
+        ),
+        (
+          base.copyWith(
+            swapCreationException: SwapCreationException(
+              'bitcoin_transaction_build_failed',
+            ),
+          ),
+          'Failed to create swap.',
+        ),
+        (
+          base.copyWith(startError: const SwapNetworkFailure()),
+          'Network error. Please try again',
+        ),
+        (
+          base.copyWith(swapFailure: const SwapUnexpectedFailure()),
+          'Oops! Something went wrong',
+        ),
+        (base.copyWith(consolidationRequired: true), 'Consolidate the wallet'),
+        (base, 'Failed to create swap.'),
+      ]) {
+        final run = await mount(true, failed);
+        expect(run.sawForm(), isFalse);
+        expect(run.router.canPop(), isFalse);
+        expect(find.text('Go'), findsOneWidget);
+        expect(seen<BullShimmerLine>(), isFalse);
+        expect(find.text(message), findsOneWidget);
+        BullSnackBar.dismiss();
+        await t.pumpAndSettle();
+        expect(find.text(message), findsNothing);
+      }
 
       await mount(false);
       expect(seen<SwapView>(), isTrue);
