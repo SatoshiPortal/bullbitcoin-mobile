@@ -101,7 +101,6 @@ import 'package:sync/sync.dart'
         SyncConnectionFailure,
         SyncFailure,
         SyncStorageFailure,
-        SyncUnauthorizedNetworkFailure,
         WalletConnectionPort,
         WalletKey,
         WalletCatalogPort;
@@ -1057,10 +1056,7 @@ final class _PostApocalypseElectrumAdapter implements PostApocalypseElectrum {
     );
     return switch (result) {
       Ok(:final value) => Ok(value),
-      Err(:final failure) => switch (failure) {
-        SyncUnauthorizedNetworkFailure() ||
-        _ => const Err(PostApocalypseSyncFailure()),
-      },
+      Err() => const Err(PostApocalypseSyncFailure()),
     };
   }
 }

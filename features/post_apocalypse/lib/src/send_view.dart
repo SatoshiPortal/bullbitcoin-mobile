@@ -80,11 +80,13 @@ final class _SignedPayment {
     required this.wallet,
     required this.network,
     required this.tx,
+    required this.apocalypseActive,
   });
 
   final HashcoverWallet wallet;
   final BitcoinNetwork network;
   final SignedTransaction tx;
+  final bool apocalypseActive;
 }
 
 class _SendViewState extends State<SendView> {
@@ -467,16 +469,9 @@ class _SendViewState extends State<SendView> {
   }
 
   Future<void> _onSend() async {
-    final l10n = context.paLoc;
-    if (_signed case final kept?) {
-      setState(() {
-        _busy = true;
-        _errorMessage = null;
-      });
-      return _broadcastSigned(kept, l10n);
-    }
     final draft = _prepared;
     if (draft == null) return;
+    final l10n = context.paLoc;
     setState(() {
       _busy = true;
       _errorMessage = null;
@@ -505,7 +500,15 @@ class _SendViewState extends State<SendView> {
 
     await widget.apocalypse.refresh();
     if (!mounted) return;
-    if (widget.apocalypse.state.value.active != draft.apocalypseActive) {
+    final active = widget.apocalypse.state.value.active;
+    if (_signed case final kept?) {
+      if (active == kept.apocalypseActive) {
+        return _broadcastSigned(kept, l10n);
+      }
+      _signed = null;
+      return reprepare(l10n.feeChangedNotice, clearOnFail: false);
+    }
+    if (active != draft.apocalypseActive) {
       return reprepare(l10n.feeChangedNotice, clearOnFail: false);
     }
 
@@ -566,7 +569,12 @@ class _SendViewState extends State<SendView> {
         );
         return;
     }
-    final kept = _SignedPayment(wallet: draft.wallet, network: net, tx: signed);
+    final kept = _SignedPayment(
+      wallet: draft.wallet,
+      network: net,
+      tx: signed,
+      apocalypseActive: draft.apocalypseActive,
+    );
     _signed = kept;
     await _broadcastSigned(kept, l10n);
   }

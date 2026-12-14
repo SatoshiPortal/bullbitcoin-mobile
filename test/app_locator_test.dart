@@ -1004,32 +1004,34 @@ void main() {
     test(
       'forwards socks5, timeout, retry and validateDomain unchanged',
       () async {
-        final port = _FakeWalletConnectionPort(
-          connections: const [
-            WalletConnection(
-              url: 'ssl://example.onion:50002',
-              timeout: Duration(seconds: 30),
-              retry: 4,
-              stopGap: 20,
-              validateDomain: false,
-              socks5: '127.0.0.1:9050',
-            ),
-          ],
-        );
-        final seam = AppLocator.postApocalypseElectrum(port);
-        late ElectrumConnection seen;
-        final res = await seam.run<void>(
-          network: BitcoinNetwork.regtest,
-          operation: (c) async {
-            seen = c;
-          },
-        );
-        expect(res, isA<Ok<void, PostApocalypseFailure>>());
-        expect(seen.url, 'ssl://example.onion:50002');
-        expect(seen.socks5, '127.0.0.1:9050');
-        expect(seen.timeoutSecs, 30);
-        expect(seen.retry, 4);
-        expect(seen.validateDomain, isFalse);
+        for (final validateDomain in [true, false]) {
+          final port = _FakeWalletConnectionPort(
+            connections: [
+              WalletConnection(
+                url: 'ssl://example.onion:50002',
+                timeout: const Duration(seconds: 30),
+                retry: 4,
+                stopGap: 20,
+                validateDomain: validateDomain,
+                socks5: '127.0.0.1:9050',
+              ),
+            ],
+          );
+          final seam = AppLocator.postApocalypseElectrum(port);
+          late ElectrumConnection seen;
+          final res = await seam.run<void>(
+            network: BitcoinNetwork.regtest,
+            operation: (c) async {
+              seen = c;
+            },
+          );
+          expect(res, isA<Ok<void, PostApocalypseFailure>>());
+          expect(seen.url, 'ssl://example.onion:50002');
+          expect(seen.socks5, '127.0.0.1:9050');
+          expect(seen.timeoutSecs, 30);
+          expect(seen.retry, 4);
+          expect(seen.validateDomain, validateDomain);
+        }
       },
     );
 

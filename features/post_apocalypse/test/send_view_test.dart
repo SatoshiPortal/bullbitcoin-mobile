@@ -1630,4 +1630,108 @@ void main() {
       expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef2']);
     },
   );
+
+  Future<void> expectKeptTxModeFlip(
+    WidgetTester t, {
+    required bool initialOn,
+    required SpendPath initialPath,
+    required String initialFeeText,
+    required int initialReserveCalls,
+    required SpendPath nextPath,
+    required String nextFeeText,
+    required String nextTotalText,
+  }) async {
+    late _Apoc apoc;
+    final electrum = _Electrum()
+      ..servers = const [
+        ElectrumConnection(
+          url: 'ssl://first.example:50002',
+          retry: 1,
+          validateDomain: true,
+        ),
+        ElectrumConnection(
+          url: 'ssl://second.example:50002',
+          retry: 1,
+          validateDomain: true,
+        ),
+      ];
+    final wallet = await mountWithService(
+      t,
+      on: initialOn,
+      electrum: electrum,
+      onMount: (a) => apoc = a,
+    );
+    await fillAndReview(t);
+    expect(find.text(initialFeeText), findsOneWidget);
+    expect(find.text('Signature'), initialOn ? findsOneWidget : findsNothing);
+    if (initialOn) expect(find.text('Stateful SHRINCS'), findsOneWidget);
+
+    wallet.broadcastError = const HashcoverError.electrum('down');
+    await t.tap(find.widgetWithText(BullButton, 'Send'));
+    await pumpUntilFound(t, find.text('Could not send. Try again.'));
+    expect(wallet.signCalls, 1);
+    expect(wallet.reserveCalls, initialReserveCalls);
+    expect(wallet.broadcastCalls, 2);
+    expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef1']);
+    expect(wallet.lastBroadcastPath, initialPath);
+
+    final nextOn = !initialOn;
+    wallet.broadcastError = null;
+    apoc.nextState = ApocalypseState(
+      applies: true,
+      on: nextOn,
+      lastSeen: nextOn ? 1 : 0,
+    );
+    await t.tap(find.widgetWithText(BullButton, 'Send'));
+    await pumpUntilFound(
+      t,
+      find.text('The network fee changed. Check it and send again.'),
+    );
+    expect(wallet.broadcastCalls, 2);
+    expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef1']);
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
+    expect(find.text('Signature'), nextOn ? findsOneWidget : findsNothing);
+    if (nextOn) expect(find.text('Stateful SHRINCS'), findsOneWidget);
+    expect(find.text(nextFeeText), findsOneWidget);
+    expect(find.text(nextTotalText), findsOneWidget);
+
+    await t.tap(find.widgetWithText(BullButton, 'Send'));
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+    expect(wallet.signCalls, 2);
+    expect(wallet.reserveCalls, 1);
+    expect(wallet.lastBroadcastPath, nextPath);
+    expect(
+      wallet.lastReservation,
+      nextPath == SpendPath.stateful ? same(wallet.issuedReservation) : isNull,
+    );
+    expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef1', 'deadbeef2']);
+  }
+
+  testWidgets(
+    'ECC kept tx when apocalypse turns on drops kept tx and re-prepares post-quantum with notice',
+    (t) => expectKeptTxModeFlip(
+      t,
+      initialOn: false,
+      initialPath: SpendPath.ecc,
+      initialFeeText: '200 sats',
+      initialReserveCalls: 0,
+      nextPath: SpendPath.stateful,
+      nextFeeText: '313 sats',
+      nextTotalText: '10,313 sats',
+    ),
+  );
+
+  testWidgets(
+    'post-quantum kept tx when apocalypse turns off drops kept tx and re-prepares ECC with notice',
+    (t) => expectKeptTxModeFlip(
+      t,
+      initialOn: true,
+      initialPath: SpendPath.stateful,
+      initialFeeText: '313 sats',
+      initialReserveCalls: 1,
+      nextPath: SpendPath.ecc,
+      nextFeeText: '200 sats',
+      nextTotalText: '10,200 sats',
+    ),
+  );
 }
