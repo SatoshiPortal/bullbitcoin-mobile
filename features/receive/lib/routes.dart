@@ -10,8 +10,24 @@ abstract final class ReceiveNavigation {
   static Future<T?> open<T extends Object?>(
     BuildContext context, {
     ReceiveWallet? wallet,
-  }) {
-    final mode = wallet?.defaultReceiveNetwork ?? ReceiveNetworkType.bitcoin;
+  }) async {
+    var mode = wallet?.defaultReceiveNetwork ?? ReceiveNetworkType.bitcoin;
+    final policy = wallet == null ? ReceiveRouter.openingPolicy(context) : null;
+    if (policy?.off?.value == true) {
+      final network = await policy?.readNetwork?.call();
+      if (!context.mounted) return null;
+      final fallback = network == null
+          ? null
+          : const [
+              ReceiveNetworkType.lightning,
+              ReceiveNetworkType.liquid,
+            ].where((t) => t.supportsNetwork(network)).firstOrNull;
+      if (fallback == null) {
+        policy?.onOff?.call(context);
+        return null;
+      }
+      mode = fallback;
+    }
     final route = switch (mode) {
       ReceiveNetworkType.bitcoin => ReceiveRoute.receiveBitcoin,
       ReceiveNetworkType.lightning => ReceiveRoute.receiveLightning,

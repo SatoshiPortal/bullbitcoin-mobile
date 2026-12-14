@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:meta/meta.dart' show internal;
+import 'package:primitives/primitives.dart' show Network;
 import 'package:swaps/order_swaps.dart' show OrderSwapRecord;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/domain/receive_wallet.dart';
@@ -148,7 +151,47 @@ class _ReceiveNavigationListenersState
   }
 }
 
+typedef _OpeningPolicy = ({
+  ValueListenable<bool>? off,
+  void Function(BuildContext)? onOff,
+  Future<Network?> Function()? readNetwork,
+});
+
+final _openingPolicies = Expando<_OpeningPolicy>();
+
+extension on ShellRoute {
+  ShellRoute _withPolicy(
+    ValueListenable<bool>? off,
+    void Function(BuildContext)? onOff,
+    Future<Network?> Function()? readNetwork,
+  ) {
+    if (off != null || onOff != null || readNetwork != null) {
+      _openingPolicies[this] = (
+        off: off,
+        onOff: onOff,
+        readNetwork: readNetwork,
+      );
+    }
+    return this;
+  }
+}
+
 class ReceiveRouter {
+  @internal
+  static ({
+    ValueListenable<bool>? off,
+    void Function(BuildContext)? onOff,
+    Future<Network?> Function()? readNetwork,
+  })?
+  openingPolicy(BuildContext context) {
+    final routes = GoRouter.maybeOf(context)?.configuration.routes;
+    if (routes == null) return null;
+    return RouteBase.routesRecursively(routes)
+        .map((r) => _openingPolicies[r])
+        .nonNulls
+        .firstOrNull;
+  }
+
   static ShellRoute mount({
     required GlobalKey<NavigatorState> rootNavigatorKey,
     required ReceiveBloc Function(ReceiveWallet?) createBloc,
@@ -156,6 +199,9 @@ class ReceiveRouter {
     required void Function(BuildContext) openHome,
     required void Function(BuildContext) openPayjoinSettings,
     Widget Function(OrderSwapRecord)? orderSwapUnderReview,
+    ValueListenable<bool>? bitcoinReceiveOff,
+    void Function(BuildContext)? onBitcoinReceiveOff,
+    Future<Network?> Function()? readActiveNetwork,
   }) => ShellRoute(
     navigatorKey: GlobalKey<NavigatorState>(),
     builder: (context, state, child) {
@@ -174,6 +220,8 @@ class ReceiveRouter {
           poll: poll,
           openHome: openHome,
           wallet: wallet,
+          bitcoinReceiveOff: bitcoinReceiveOff,
+          onBitcoinReceiveOff: onBitcoinReceiveOff,
           child: _ReceiveNavigationListeners(child: child),
         ),
       );
@@ -282,5 +330,5 @@ class ReceiveRouter {
         routes: [],
       ),
     ],
-  );
+  ).._withPolicy(bitcoinReceiveOff, onBitcoinReceiveOff, readActiveNetwork);
 }

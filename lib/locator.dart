@@ -591,10 +591,8 @@ class AppLocator {
         },
         null => null,
       },
-      onOtherReceive: (context) => unlessReceivingOff(
-        context,
-        () => ReceiveNavigation.open<void>(context),
-      ),
+      onOtherReceive: (context) =>
+          unawaited(ReceiveNavigation.open<void>(context)),
       balanceCard: (context, balanceSat, isSyncing) => buildDetailBalanceCard(
         network: BitcoinNetwork.regtest,
         signer: WalletSigner.local,
@@ -795,6 +793,9 @@ class AppLocator {
             context.pushNamed(SettingsRoute.payjoinSettings.name),
         orderSwapUnderReview: (order) =>
             OrderSwapUnderReviewCard(orderSwap: order),
+        bitcoinReceiveOff: locator<Apocalypse>().sendingOff,
+        onBitcoinReceiveOff: (context) =>
+            unawaited(showApocalypseReceivingOffSheet(context)),
       ),
     );
     locator.registerLazySingleton(

@@ -1,4 +1,5 @@
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/widgets/receive_polling.dart';
@@ -31,12 +32,16 @@ class ReceiveScaffold extends StatelessWidget {
     required this.poll,
     required this.openHome,
     this.wallet,
+    this.bitcoinReceiveOff,
+    this.onBitcoinReceiveOff,
   });
 
   final Widget child;
   final void Function(BuildContext) openHome;
   final ReceiveWallet? wallet;
   final PollReceiveWalletUsecase poll;
+  final ValueListenable<bool>? bitcoinReceiveOff;
+  final void Function(BuildContext)? onBitcoinReceiveOff;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +87,9 @@ class ReceiveScaffold extends StatelessWidget {
     final selectedWallet = context.select(
       (ReceiveBloc bloc) => bloc.state.wallet,
     );
+    final selectedType = context.select(
+      (ReceiveBloc bloc) => bloc.state.networkType,
+    );
     // Lightning uses a Liquid settlement wallet; retain the entry's chain choices.
     final entryWallet = wallet;
     final selectionWallet = entryWallet == null
@@ -119,6 +127,9 @@ class ReceiveScaffold extends StatelessWidget {
         networkSelection: ReceiveNetworkSelection(
           wallet: selectionWallet,
           network: selectedWallet?.network,
+          selected: selectedType,
+          bitcoinReceiveOff: bitcoinReceiveOff,
+          onBitcoinReceiveOff: onBitcoinReceiveOff,
         ),
         child: child,
       ),

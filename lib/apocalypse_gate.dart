@@ -96,6 +96,17 @@ Future<void> unlessSendingOff(
   return Future.sync(action);
 }
 
+/// Shows the receiving-off sheet with the shortcut to Post-Apocalypse Receive.
+Future<void> showApocalypseReceivingOffSheet(BuildContext context) =>
+    showReceivingOffSheet(
+      context,
+      onReceivePostApocalypse: () {
+        if (context.mounted) {
+          unawaited(PostApocalypseNavigation.openReceive(context));
+        }
+      },
+    );
+
 /// Runs [action] unless apocalypse mode has turned receiving off for
 /// [network], in which case it shows the receiving-off sheet instead.
 Future<void> unlessReceivingOff(
@@ -105,17 +116,10 @@ Future<void> unlessReceivingOff(
   Network? network,
 }) {
   final registry = services ?? locator;
-  if ((network == null || network is BitcoinNetwork) &&
+  if (network is BitcoinNetwork &&
       registry.isRegistered<Apocalypse>() &&
       registry<Apocalypse>().sendingOff.value) {
-    return showReceivingOffSheet(
-      context,
-      onReceivePostApocalypse: () {
-        if (context.mounted) {
-          unawaited(PostApocalypseNavigation.openReceive(context));
-        }
-      },
-    );
+    return showApocalypseReceivingOffSheet(context);
   }
   return Future.sync(action);
 }

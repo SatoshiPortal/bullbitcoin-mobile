@@ -197,7 +197,7 @@ void main() {
   );
 
   testWidgets(
-    'unlessReceivingOff blocks null and Bitcoin when sendingOff is true and allows Liquid',
+    'unlessReceivingOff blocks only Bitcoin when sendingOff is true and allows null and Liquid',
     (t) async {
       final services = GetIt.asNewInstance();
       final sendingOff = ValueNotifier<bool>(false);
@@ -273,7 +273,17 @@ void main() {
 
       unlessReceivingOff(hostContext, () => ran++, services: services);
       await t.pumpAndSettle();
-      expect(ran, 3);
+      expect(ran, 4);
+      expect(find.text('Receiving is off'), findsNothing);
+
+      unlessReceivingOff(
+        hostContext,
+        () => ran++,
+        network: BitcoinNetwork.regtest,
+        services: services,
+      );
+      await t.pumpAndSettle();
+      expect(ran, 4);
       expect(find.text('Receiving is off'), findsOneWidget);
       await t.tap(find.text('OK'));
       await t.pumpAndSettle();
@@ -287,7 +297,7 @@ void main() {
         services: services,
       );
       await t.pumpAndSettle();
-      expect(ran, 3);
+      expect(ran, 4);
       expect(find.text('Receiving is off'), findsOneWidget);
       await t.tap(find.text('Receive to Post-Apocalypse'));
       await t.pumpAndSettle();

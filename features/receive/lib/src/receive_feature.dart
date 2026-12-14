@@ -33,8 +33,10 @@ import 'package:swaps/swaps.dart'
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:get_it/get_it.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:primitives/primitives.dart' show Err, Ok;
 import 'package:secrets/secrets.dart';
 import 'package:swaps/order_swaps.dart';
 
@@ -59,6 +61,8 @@ final class ReceiveFeature {
     required void Function(BuildContext) openHome,
     required void Function(BuildContext) openPayjoinSettings,
     required Widget Function(OrderSwapRecord) orderSwapUnderReview,
+    ValueListenable<bool>? bitcoinReceiveOff,
+    void Function(BuildContext)? onBitcoinReceiveOff,
   }) {
     locator.registerFactory<PollReceiveWalletUsecase>(
       () => PollReceiveWalletUsecase(poll),
@@ -169,6 +173,14 @@ final class ReceiveFeature {
         openHome: openHome,
         openPayjoinSettings: openPayjoinSettings,
         orderSwapUnderReview: orderSwapUnderReview,
+        bitcoinReceiveOff: bitcoinReceiveOff,
+        onBitcoinReceiveOff: onBitcoinReceiveOff,
+        readActiveNetwork: () async =>
+            switch (await locator<ActiveEnvironmentReader>()
+                .readActiveEnvironment()) {
+              Ok(:final value) => value.bitcoinNetwork,
+              Err() => null,
+            },
       ),
     );
   }
