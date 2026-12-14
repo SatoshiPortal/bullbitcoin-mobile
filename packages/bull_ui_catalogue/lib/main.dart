@@ -1,9 +1,16 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullUiLocalizations, bullUiLocalizationsDelegates;
 import 'package:bull_ui_catalogue/catalogue_theme.dart';
 import 'package:bull_ui_catalogue/receive_use_cases.dart';
 import 'package:bull_ui_catalogue/status_block_use_cases.dart';
+// Widgetbook v3 requires Flutter's legacy Material theme types at its boundary.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as flutter
+    show CardThemeData, ColorScheme, TabBarThemeData, ThemeData, ThemeMode;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/link.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -26,6 +33,8 @@ class BullUiCatalogue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Widgetbook.material(
+      themeMode: flutter.ThemeMode.dark,
+      darkTheme: _catalogueShellTheme(),
       directories: [
         ...directories,
         WidgetbookComponent(
@@ -53,9 +62,7 @@ class BullUiCatalogue extends StatelessWidget {
         ),
       ],
       initialRoute: initialRoute,
-      // Widgetbook's default welcome cards use emoji, which makes the web
-      // engine fetch emoji fallback fonts from Google even with a local SDK.
-      home: const Center(child: Text('Select a use case from the catalogue.')),
+      home: const _CatalogueHome(),
       // WORKAROUND (widgetbook 3.24.0 on Flutter 3.44.1): the default
       // `materialAppBuilder` wraps each use-case in a nested `MaterialApp`,
       // whose Navigator trips `_history.isNotEmpty` during layout on 3.44.1.
@@ -80,12 +87,12 @@ class BullUiCatalogue extends StatelessWidget {
               Theme(data: theme, child: child),
           themes: [
             WidgetbookTheme(
-              name: 'Light',
-              data: catalogueThemeData(Brightness.light),
-            ),
-            WidgetbookTheme(
               name: 'Dark',
               data: catalogueThemeData(Brightness.dark),
+            ),
+            WidgetbookTheme(
+              name: 'Light',
+              data: catalogueThemeData(Brightness.light),
             ),
           ],
         ),
@@ -96,6 +103,140 @@ class BullUiCatalogue extends StatelessWidget {
         // compatibility is resolved (e.g. widgetbook v4).
         TextScaleAddon(initialScale: 1.0, min: 1.0, max: 2.0, divisions: 4),
       ],
+    );
+  }
+}
+
+flutter.ThemeData _catalogueShellTheme() {
+  final theme = AppTheme.themeData(AppThemeType.dark);
+  final scheme = theme.colorScheme;
+  final ink = scheme.onSurface;
+  // Widgetbook uses Flutter Material; the kit uses material_ui. Project their
+  // shared roles into the shell without changing the use-case theme.
+  final shell = flutter.ThemeData(
+    brightness: scheme.brightness,
+    fontFamily: AppTheme.typography.body.fontFamily,
+    scaffoldBackgroundColor: theme.scaffoldBackgroundColor,
+    canvasColor: theme.canvasColor,
+    colorScheme: flutter.ColorScheme(
+      brightness: scheme.brightness,
+      primary: scheme.primary,
+      onPrimary: scheme.onPrimary,
+      primaryContainer: scheme.primaryContainer,
+      onPrimaryContainer: scheme.onPrimaryContainer,
+      secondary: scheme.secondary,
+      onSecondary: scheme.onSecondary,
+      secondaryContainer: scheme.secondaryContainer,
+      onSecondaryContainer: scheme.onSecondaryContainer,
+      error: scheme.error,
+      onError: scheme.onError,
+      errorContainer: scheme.errorContainer,
+      onErrorContainer: scheme.onErrorContainer,
+      surface: scheme.surface,
+      onSurface: ink,
+      onSurfaceVariant: scheme.onSurfaceVariant,
+      surfaceDim: scheme.surfaceDim,
+      surfaceBright: scheme.surfaceBright,
+      surfaceContainerLowest: scheme.surfaceContainerLowest,
+      surfaceContainerLow: scheme.surfaceContainerLow,
+      surfaceContainer: scheme.surfaceContainer,
+      surfaceContainerHigh: scheme.surfaceContainerHigh,
+      surfaceContainerHighest: scheme.surfaceContainerHighest,
+      outline: scheme.outline,
+      outlineVariant: scheme.outlineVariant,
+      surfaceTint: scheme.surfaceTint,
+    ),
+    cardTheme: flutter.CardThemeData(
+      color: theme.cardTheme.color,
+      elevation: theme.cardTheme.elevation,
+      margin: theme.cardTheme.margin,
+      shape: theme.cardTheme.shape,
+    ),
+    tabBarTheme: flutter.TabBarThemeData(
+      labelColor: ink,
+      unselectedLabelColor: scheme.onSurfaceVariant,
+      indicatorColor: AppColors.dark.primaryText,
+    ),
+    hoverColor: ink.withValues(alpha: 0.08),
+    focusColor: ink.withValues(alpha: 0.14),
+  );
+  return shell.copyWith(
+    textTheme: shell.textTheme.apply(bodyColor: ink, displayColor: ink),
+    iconTheme: shell.iconTheme.copyWith(color: ink),
+  );
+}
+
+class _CatalogueHome extends StatelessWidget {
+  const _CatalogueHome();
+
+  @override
+  Widget build(BuildContext context) {
+    const colors = AppColors.dark;
+    final type = AppTheme.typography.resolved(colors.text);
+    final uri = Uri.base;
+    final catalogue = uri.pathSegments.lastIndexOf('catalogue');
+    final atlas = uri.resolveUri(
+      Uri(
+        pathSegments: [
+          '',
+          ...uri.pathSegments.take(catalogue < 0 ? 0 : catalogue),
+          'atlas',
+          '',
+        ],
+      ),
+    );
+    return Theme(
+      data: AppTheme.themeData(AppThemeType.dark),
+      child: Material(
+        color: colors.background,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          'UI component catalogue',
+                          style: type.pageTitle,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Select a component from the navigation tree to explore its states and settings.',
+                        style: type.body.copyWith(color: colors.textSecondary),
+                      ),
+                      const SizedBox(height: 8),
+                      Link(
+                        uri: atlas,
+                        builder: (context, followLink) => TextButton(
+                          onPressed: followLink,
+                          style: TextButton.styleFrom(
+                            foregroundColor: colors.primaryText,
+                            minimumSize: const Size(48, 48),
+                            padding: EdgeInsets.zero,
+                            textStyle: type.body.copyWith(
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          child: const Text('Explore full pages in the Atlas'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

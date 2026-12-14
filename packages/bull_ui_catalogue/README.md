@@ -19,10 +19,9 @@ system carries no Widgetbook annotations or generated files.
 
 The `bull_ui` pages let the catalogue show the real Receive QR composition with fixture data, without loading the wallet feature.
 
-The `BullTheme` colours are normally injected by the app from its `AppColors`.
-This package must not import the app, so `lib/catalogue_theme.dart` holds small
-**catalogue-local** sample light/dark palettes mirroring the app — literals are
-acceptable here in dev-only code, keeping `bull_ui` itself literal-free.
+Widgetbook's chrome projects the public `AppTheme` Material roles into Flutter's Material theme and is dark by default. The existing catalogue-local use-case themes in `lib/catalogue_theme.dart` remain independent: the Theme addon starts on Dark and can show a Light preview inside the dark chrome.
+
+The catalogue temporarily copies the app's Bebas Neue and Golos Text fonts into `assets/fonts/` and declares them in its own pubspec. Each Flutter host currently bundles its own fonts. Keep the copies in sync with the app until `bull_ui` can supply the fonts to its hosts.
 
 ## Animation workshop
 
@@ -56,15 +55,6 @@ fvm flutter run -d chrome                 # browse the catalogue
 ignores `*.g.dart`; this package's `.gitignore` negates that for the directories
 file) so the catalogue runs without a build_runner pass.
 
-## Publishing (deferred — local-only for now)
+## Publishing
 
-There is **no CI/Pages publishing in this PR** — browse the catalogue locally
-with `make catalogue` (or the commands above).
-
-Intended hosting for a follow-up: this repo's GitHub Pages serves `main:/docs`
-(custom domain `wallet.bullbitcoin.com`), and a repo has only one Pages site, so
-the catalogue would be published as a **subfolder** — built for web with
-`--base-href /catalogue/` and dropped into `main:/docs/catalogue/` (preserving
-the rest of `/docs`), served at `https://wallet.bullbitcoin.com/catalogue/`. That
-requires CI to commit to `main`, so it's left for a dedicated change once the
-catalogue renders cleanly (currently on widgetbook v3, pending a v4 migration).
+The [developer documentation site](../../tools/docs_site/README.md#flutter-surfaces) builds the catalogue with `make catalogue-web` and publishes it alongside the Atlas. The welcome page links to the sibling Atlas using `url_launcher`'s browser link, so visitors can open full pages without changing the catalogue's internal route.
