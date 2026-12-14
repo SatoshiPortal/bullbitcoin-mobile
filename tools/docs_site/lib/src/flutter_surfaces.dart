@@ -62,7 +62,7 @@ void stageFlutterSurfaces({
     shell.body?.attributes['data-pagefind-ignore'] = 'all';
     index.writeAsStringSync(shell.outerHtml);
     _write(site, '$surface/release.json', jsonEncode({'sha': commit}));
-    _write(site, '$surface/index.html', _launchShell(title));
+    _write(site, '$surface/index.html', _launchShell(title, prefix));
   }
   for (final entry in catalog.atlas) {
     _write(
@@ -107,15 +107,25 @@ void stageFlutterSurfaces({
 // This document stays byte-for-byte stable between deployments. A no-store
 // fetch selects one revision before Flutter sees the base URL; no history
 // rewrite is necessary, so Widgetbook sees the original hash route.
-String _launchShell(String title) =>
+String _launchShell(String title, String prefix) =>
     '''
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULL $title</title></head>
-<body data-pagefind-ignore="all">
-<p id="launch-status" role="status" style="position:relative;z-index:1">Loading $title…</p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BULL $title</title><link rel="stylesheet" href="${prefix}assets/bull.css"></head>
+<body class="bull-flutter-shell" data-pagefind-ignore="all">
+<header class="bull-flutter-header">
+  <a class="bt-brand" href="$prefix" aria-label="BULL developer documentation"><span class="bt-brand-dot" aria-hidden="true"></span>BULL</a>
+  <span>$title</span>
+</header>
+<div id="bull-flutter-host"><p id="launch-status" role="status">Loading $title…</p></div>
 <script>
 (async () => {
+  const tabTitle = 'BULL $title';
+  // Widgetbook supplies its own title; keep the public shell title instead.
+  new MutationObserver(() => {
+    if (document.title !== tabTitle) document.title = tabTitle;
+  }).observe(document.querySelector('title'), {subtree: true, childList: true, characterData: true});
   const status = document.getElementById('launch-status');
   const failed = () => { status.textContent = 'Could not load $title. Reload to try again.'; };
   const timeout = setTimeout(failed, 30000);
