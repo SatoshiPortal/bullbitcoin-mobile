@@ -859,8 +859,18 @@ class _SendViewState extends State<SendView> {
     }
     final ready = _recipientReady;
     final trimmed = _address.trim();
+    final balanceSat = _balanceSat;
+    final amountSat = _amountSat;
+    final overBalance =
+        !_sendAll &&
+        balanceSat != null &&
+        amountSat != null &&
+        amountSat > BigInt.from(balanceSat);
     final validAmt =
-        _sendAll || (_amountValid && (_amountSat ?? BigInt.zero) > BigInt.zero);
+        _sendAll ||
+        (!overBalance &&
+            _amountValid &&
+            (amountSat ?? BigInt.zero) > BigInt.zero);
     final body = context.bullType.body;
     return PopScope(
       canPop: !ready && !_busy,
@@ -923,7 +933,11 @@ class _SendViewState extends State<SendView> {
             }),
             isMax: _sendAll,
             maxAmountSat: _maxAmountSat,
-            error: ready ? _errorMessage : null,
+            error: !ready
+                ? null
+                : overBalance
+                ? l10n.insufficientFundsError
+                : _errorMessage,
           ),
         ),
         balance: Wrap(

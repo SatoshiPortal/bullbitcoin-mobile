@@ -117,6 +117,7 @@ class _Wallet extends Fake implements HashcoverWallet {
   SpendPath? lastBroadcastPath;
   CounterReservation? lastReservation;
   Completer<void>? broadcastGate;
+  Completer<HashcoverBalance>? balanceGate;
   Object? prepareError;
   Object? signError;
   Object? broadcastError;
@@ -139,7 +140,11 @@ class _Wallet extends Fake implements HashcoverWallet {
   );
 
   @override
-  Future<HashcoverBalance> balance() async => walletBalance;
+  Future<HashcoverBalance> balance() async {
+    final gate = balanceGate;
+    if (gate != null) return gate.future;
+    return walletBalance;
+  }
 
   @override
   Future<String> shrincsPublicKeyHex() async => _k1;
@@ -385,8 +390,17 @@ void main() {
     String initialLocation = '/wallet',
     PostApocalypseStatefulSigning Function()? statefulSigning,
     _Electrum? electrum,
+    int? balanceSat,
+    Completer<HashcoverBalance>? balanceGate,
   }) async {
     final wallet = _Wallet();
+    if (balanceSat != null) {
+      wallet.walletBalance = HashcoverBalance(
+        confirmedSat: BigInt.from(balanceSat),
+        pendingSat: BigInt.zero,
+      );
+    }
+    wallet.balanceGate = balanceGate;
     final facade = _Facade(
       failSync ? const Err(PostApocalypseSyncFailure()) : Ok(wallet),
       importedSecret.id,
@@ -713,6 +727,7 @@ void main() {
     bool statelessFallback = false,
     bool otherPhoneFlag = false,
     _Electrum? electrum,
+    int? balanceSat,
     void Function(_Apoc apoc)? onMount,
   }) async {
     late PostApocalypseStatefulSigning service;
@@ -724,6 +739,7 @@ void main() {
       nextApoc: ApocalypseState(applies: true, on: on, lastSeen: on ? 1 : 0),
       statefulSigning: () => service,
       electrum: electrum,
+      balanceSat: balanceSat,
     );
     wallet.pathFees = {
       SpendPath.ecc: BigInt.from(200),
@@ -886,6 +902,7 @@ void main() {
       final (_, wallet, _, _) = await mountRouter(
         t,
         nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        balanceSat: 50000,
       );
       await scanText(t, 'bitcoin:$_bcrt1zAddr?amount=0.00025');
       await expectBip21Filled(t, wallet);
@@ -917,6 +934,7 @@ void main() {
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
       clipboardText: 'bitcoin:$_bcrt1zAddr?amount=0.00025',
+      balanceSat: 50000,
     );
     await t.tap(find.text('Paste'));
     await t.pumpAndSettle();
@@ -930,6 +948,7 @@ void main() {
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
       clipboardText: 'BITCOIN:$_bcrt1zAddr?amount=0.00025',
+      balanceSat: 50000,
     );
     await t.tap(find.text('Paste'));
     await t.pumpAndSettle();
@@ -1305,6 +1324,7 @@ void main() {
     await mountRouter(
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      balanceSat: 50000,
     );
     await enterRecipient(t, _regtestAddr);
     await t.enterText(amountField, '12345');
@@ -1322,6 +1342,7 @@ void main() {
     await mountRouter(
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      balanceSat: 50000,
     );
     await enterRecipient(t, _regtestAddr);
     await t.enterText(amountField, '12345');
@@ -1344,6 +1365,7 @@ void main() {
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
       clipboard: clipboard,
+      balanceSat: 50000,
     );
     await enterRecipient(t, _regtestAddr);
     await t.ensureVisible(find.text('MAX'));
@@ -1570,7 +1592,7 @@ void main() {
   testWidgets(
     'editing amount after broadcast failure drops kept tx and signs again with a new reservation',
     (t) async {
-      final wallet = await mountWithService(t, on: true);
+      final wallet = await mountWithService(t, on: true, balanceSat: 50000);
       await fillAndReview(t);
 
       wallet.broadcastError = const HashcoverError.electrum('down');
@@ -1742,6 +1764,7 @@ void main() {
       final (_, wallet, _, _) = await mountRouter(
         t,
         nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        balanceSat: 2100000000000000,
       );
       await enterRecipient(t, _regtestAddr);
 
@@ -1967,6 +1990,7 @@ void main() {
       final (_, wallet, _, _) = await mountRouter(
         t,
         nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        balanceSat: 50000,
       );
       await enterRecipient(t, _regtestAddr);
       await t.enterText(amountField, '12345');
@@ -2027,4 +2051,113 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'typing an amount over the known balance shows Not enough funds and disables Continue without preparing',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        balanceSat: 260426,
+      );
+      await enterRecipient(t, _regtestAddr);
+      await t.enterText(amountField, '300000');
+      await t.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(BullAmountInput),
+          matching: find.text('Not enough funds.'),
+        ),
+        findsOneWidget,
+      );
+      expect(continueDisabled(t), isTrue);
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(wallet.events.where((e) => e.startsWith('prepare:')), isEmpty);
+      expect(find.byType(PaymentReviewPage), findsNothing);
+    },
+  );
+
+  testWidgets('typing the exact balance leaves Continue enabled', (t) async {
+    final (_, wallet, _, _) = await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      balanceSat: 260426,
+    );
+    await enterRecipient(t, _regtestAddr);
+    await t.enterText(amountField, '260426');
+    await t.pump();
+
+    expect(find.text('Not enough funds.'), findsNothing);
+    expect(continueDisabled(t), isFalse);
+
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
+    expect(wallet.lastAmount, BigInt.from(260426));
+  });
+
+  testWidgets(
+    'with the balance not yet loaded, a large amount leaves Continue enabled',
+    (t) async {
+      final gate = Completer<HashcoverBalance>();
+      addTearDown(() {
+        if (!gate.isCompleted) {
+          gate.complete(
+            HashcoverBalance(
+              confirmedSat: BigInt.from(10000),
+              pendingSat: BigInt.zero,
+            ),
+          );
+        }
+      });
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        balanceGate: gate,
+      );
+      await enterRecipient(t, _regtestAddr);
+      expect(find.text('—'), findsOneWidget);
+
+      await t.enterText(amountField, '300000');
+      await t.pump();
+
+      expect(find.text('Not enough funds.'), findsNothing);
+      expect(continueDisabled(t), isFalse);
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(find.byType(PaymentReviewPage), findsOneWidget);
+      expect(wallet.lastAmount, BigInt.from(300000));
+    },
+  );
+
+  testWidgets('Send all stays enabled and unaffected by balance check', (
+    t,
+  ) async {
+    final (_, wallet, _, _) = await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      balanceSat: 10000,
+    );
+    await enterRecipient(t, _regtestAddr);
+    await t.enterText(amountField, '300000');
+    await t.pump();
+
+    await t.ensureVisible(find.text('MAX'));
+    await t.tap(find.text('MAX'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Send all'));
+    await t.pumpAndSettle();
+
+    expect(find.text('Not enough funds.'), findsNothing);
+    expect(continueDisabled(t), isFalse);
+
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
+    expect(wallet.lastAmount, isNull);
+  });
 }
