@@ -14,6 +14,7 @@ abstract interface class PostApocalypse {
 
   /// Last known balance in satoshis, or null while inactive or unknown.
   ValueListenable<int?> get balanceSat;
+  void rememberBalance(int? balanceSat);
   Future<Result<void, PostApocalypseFailure>> activate();
   Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet();
 
@@ -52,7 +53,7 @@ final class PostApocalypseCapability implements PostApocalypse {
   @override
   ValueListenable<int?> get balanceSat => _balanceSat;
 
-  @internal
+  @override
   void rememberBalance(int? balanceSat) =>
       _balanceSat.value = _activated.value ? balanceSat : null;
 

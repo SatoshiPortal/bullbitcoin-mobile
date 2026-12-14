@@ -51,6 +51,9 @@ class _Fake implements PostApocalypse {
   final ValueNotifier<bool> activated = ValueNotifier<bool>(false);
   @override
   final ValueNotifier<int?> balanceSat = ValueNotifier<int?>(null);
+  @override
+  void rememberBalance(int? value) =>
+      balanceSat.value = activated.value ? value : null;
   final HashcoverWallet _wallet = _Wallet();
   Future<Result<void, PostApocalypseFailure>> Function()? onAct;
   @override

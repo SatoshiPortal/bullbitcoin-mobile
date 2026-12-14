@@ -63,6 +63,9 @@ class _FakePa extends Fake implements PostApocalypse {
   @override
   final ValueNotifier<int?> balanceSat = ValueNotifier<int?>(null);
   @override
+  void rememberBalance(int? value) =>
+      balanceSat.value = activated.value ? value : null;
+  @override
   Future<Result<Never, PostApocalypseFailure>> syncedWallet() async =>
       const Err(PostApocalypseNoDefaultWallet());
   void dispose() {

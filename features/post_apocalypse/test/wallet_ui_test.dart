@@ -72,6 +72,9 @@ class _FakePostApocalypse implements PostApocalypse {
   final ValueNotifier<bool> activated = ValueNotifier<bool>(false);
   @override
   final ValueNotifier<int?> balanceSat = ValueNotifier<int?>(null);
+  @override
+  void rememberBalance(int? value) =>
+      balanceSat.value = activated.value ? value : null;
   final _FakeWallet fakeWallet;
   Future<Result<HashcoverWallet, PostApocalypseFailure>> Function()? onWallet;
   Future<Result<HashcoverWallet, PostApocalypseFailure>> Function()? onSynced;
@@ -702,7 +705,7 @@ void main() {
   const syncErr = 'Could not reach the server. Pull to try again.';
 
   testWidgets('open syncs after wallet() and updates balance', (t) async {
-    final w = _FakeWallet(), f = _FakePostApocalypse(w);
+    final w = _FakeWallet(), f = _FakePostApocalypse(w)..activated.value = true;
     final wGate = gate(), sGate = gate();
     rememberPostApocalypseBalance(f, 900);
     f.onWallet = () => wGate.future;

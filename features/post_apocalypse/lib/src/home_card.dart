@@ -10,22 +10,12 @@ import 'post_apocalypse.dart';
 import 'post_apocalypse_feature.dart';
 import 'post_apocalypse_l10n.dart';
 
-final Expando<int> _balanceCache = Expando<int>();
-
 /// Reads or updates the last known balance (in sats) for [facade].
 int? rememberedPostApocalypseBalance(PostApocalypse facade) =>
-    facade.balanceSat.value ?? _balanceCache[facade];
+    facade.balanceSat.value;
 
-void rememberPostApocalypseBalance(PostApocalypse facade, int? balanceSat) {
-  if (facade case final PostApocalypseCapability cap) {
-    cap.rememberBalance(balanceSat);
-    return;
-  }
-  _balanceCache[facade] = balanceSat;
-  if (facade.balanceSat case final ValueNotifier<int?> notifier) {
-    notifier.value = facade.activated.value ? balanceSat : null;
-  }
-}
+void rememberPostApocalypseBalance(PostApocalypse facade, int? balanceSat) =>
+    facade.rememberBalance(balanceSat);
 
 /// Home summary card for the Post-Apocalypse wallet, shown only while activated.
 class PostApocalypseHomeCard extends StatefulWidget {
