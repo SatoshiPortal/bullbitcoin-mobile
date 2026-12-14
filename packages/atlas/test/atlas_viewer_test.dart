@@ -162,9 +162,13 @@ void main() {
       expect(find.text(flow), findsOneWidget, reason: flow);
     }
 
-    await tester.tap(find.byTooltip('Switch to the dark theme'));
+    expect(
+      Theme.of(tester.element(find.text('App atlas'))).brightness,
+      Brightness.dark,
+    );
+    await tester.tap(find.byTooltip('Switch to the light theme'));
     await tester.pump();
-    expect(find.byTooltip('Switch to the light theme'), findsOneWidget);
+    expect(find.byTooltip('Switch to the dark theme'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -191,8 +195,8 @@ void main() {
 
       expect(find.semantics.byLabel('App atlas'), findsOne);
       expect(
-        tester.getSemantics(find.byTooltip('Switch to the dark theme')),
-        isSemantics(tooltip: 'Switch to the dark theme', hasTapAction: true),
+        tester.getSemantics(find.byTooltip('Switch to the light theme')),
+        isSemantics(tooltip: 'Switch to the light theme', hasTapAction: true),
       );
       final flow = tester.getSemantics(find.text('Home'));
       expect(flow.label, startsWith('Home'));

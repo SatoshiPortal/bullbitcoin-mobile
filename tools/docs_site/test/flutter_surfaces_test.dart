@@ -114,7 +114,23 @@ void main() {
     );
     write(site, 'assets/bull.css', '');
     write(site, 'assets/nav.js', '');
+    write(site, 'index.html', '<title>Site home</title>');
     for (final surface in surfacePaths.keys) {
+      final launch = html.parse(
+        File(p.join(site.path, surface, 'index.html')).readAsStringSync(),
+      );
+      expect(
+        launch.querySelector('.bull-flutter-header a')?.attributes['href'],
+        _prefix,
+      );
+      expect(
+        launch.querySelector('title')?.text,
+        'BULL ${surfacePaths[surface]}',
+      );
+      expect(
+        launch.querySelector('#bull-flutter-host #launch-status'),
+        isNotNull,
+      );
       final release = File(p.join(site.path, surface, 'release.json'))
           .readAsStringSync();
       expect(jsonDecode(release), {'sha': _sha});
