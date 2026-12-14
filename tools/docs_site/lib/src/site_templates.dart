@@ -38,7 +38,7 @@ html, body {
 }
 
 /* Hide redundant mdBook top menu bar; keep only mobile sidebar toggle */
-#menu-bar {
+#mdbook-menu-bar {
   position: static !important;
   background: transparent !important;
   border: none !important;
@@ -47,32 +47,36 @@ html, body {
   padding: 8px var(--gutter) 0 !important;
 }
 
-#menu-bar .menu-title,
-#menu-bar .right-buttons,
-#menu-bar #theme-toggle,
-#menu-bar #search-toggle {
+#mdbook-menu-bar .menu-title,
+#mdbook-menu-bar .right-buttons,
+#mdbook-theme-toggle,
+#mdbook-search-toggle {
   display: none !important;
 }
 
-#menu-bar .left-buttons {
+#mdbook-menu-bar .left-buttons {
   margin: 0 !important;
 }
 
-#menu-bar #sidebar-toggle {
+#mdbook-sidebar-toggle {
   color: var(--ink) !important;
   background: var(--paper-2) !important;
   border: 1px solid var(--rule) !important;
   border-radius: 4px !important;
-  padding: 4px 8px !important;
+  display: inline-grid !important;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
 }
 
-#menu-bar #sidebar-toggle:hover {
+#mdbook-sidebar-toggle:hover {
   color: var(--ink) !important;
   background: var(--surface-container) !important;
   border-color: var(--rule-2) !important;
 }
 
-#menu-bar #sidebar-toggle:focus-visible {
+#mdbook-sidebar-toggle:focus-visible {
   outline: 2px solid var(--ink) !important;
   outline-offset: 2px !important;
 }
@@ -197,7 +201,16 @@ String buildHomeHtml({
   required String shortSha,
   required String commitDate,
   required int docPageCount,
+  bool includeFlutter = false,
 }) {
+  String card(String path, String title, String description) =>
+      '''<a class="card" href="$basePath$path">
+        <div class="card-head">
+          <h2 class="card-title">$title</h2>
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="card-desc">$description</p>
+      </a>''';
   return '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -262,7 +275,7 @@ String buildHomeHtml({
     }
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
       gap: 1.25rem;
     }
     .card {
@@ -340,26 +353,25 @@ String buildHomeHtml({
         <p class="eyebrow"><span class="eyebrow-signal">BULL</span> · Developer Documentation</p>
         <h1>BULL</h1>
       </div>
-      <p class="masthead-note">Repository Markdown documentation built with mdBook and indexed with Pagefind.</p>
+      <p class="masthead-note">Find guides, inspect the data model, and explore the interface of Bull Bitcoin Mobile.</p>
     </header>
 
     <div class="cards">
-      <a class="card" href="${basePath}docs/">
-        <div class="card-head">
-          <h2 class="card-title">Docs</h2>
-          <span class="card-arrow" aria-hidden="true">-&gt;</span>
-        </div>
-        <p class="card-desc">Browse $docPageCount Markdown guides, architecture notes, package references, and database schemas.</p>
-      </a>
-
-      <a class="card" href="${basePath}search/">
-        <div class="card-head">
-          <h2 class="card-title">Search</h2>
-          <span class="card-arrow" aria-hidden="true">-&gt;</span>
-        </div>
-        <p class="card-desc">Full-text static search across all published documentation pages.</p>
-      </a>
+      ${card('docs/', 'Docs', 'Browse $docPageCount guides, architecture notes, and package references.')}
+      ${card('docs/database-schemas/', 'Database schemas', 'Inspect database tables, owners, migrations, and relationships.')}
+      ${includeFlutter ? card('atlas/', 'Atlas', 'Explore full app screens and the flows that connect them.') : ''}
+      ${includeFlutter ? card('catalogue/', 'Catalogue', 'Browse UI components with interactive states and settings.') : ''}
+      ${card('search/', 'Search', includeFlutter ? 'Search guides, schemas, screens, and component examples.' : 'Search guides, schemas, and package references.')}
     </div>
+
+    <section class="home-shortcuts" aria-labelledby="home-shortcuts-title">
+      <h2 id="home-shortcuts-title">Start here</h2>
+      <ul>
+        <li><a href="${basePath}docs/.devcontainer/README.html">Development setup</a></li>
+        <li><a href="${basePath}docs/CONTRIBUTING.html">Contributing</a></li>
+        <li><a href="${basePath}docs/ARCHITECTURE.html">Architecture</a></li>
+      </ul>
+    </section>
 
     <footer class="colophon">
       <span>Git revision</span>
