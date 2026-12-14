@@ -1,3 +1,5 @@
+import 'book_source.dart';
+
 /// Inline script injected into `<head>` to apply the saved theme before first
 /// paint (defaults to `dark`).
 const String earlyThemeInitScript = '''
@@ -201,8 +203,18 @@ String buildHomeHtml({
   required String shortSha,
   required String commitDate,
   required int docPageCount,
+  required Map<String, String> chapterPaths,
   bool includeFlutter = false,
 }) {
+  final shortcuts = [
+    for (final (source, label) in const [
+      ('.devcontainer/README.md', 'Development setup'),
+      ('CONTRIBUTING.md', 'Contributing'),
+      ('ARCHITECTURE.md', 'Architecture'),
+    ])
+      if (chapterPaths[source] case final output?)
+        '<li><a href="${basePath}docs/${encodePath(output)}">$label</a></li>',
+  ];
   String card(String path, String title, String description) =>
       '''<a class="card" href="$basePath$path">
         <div class="card-head">
@@ -364,14 +376,13 @@ String buildHomeHtml({
       ${card('search/', 'Search', includeFlutter ? 'Search guides, schemas, screens, and component examples.' : 'Search guides, schemas, and package references.')}
     </div>
 
+    ${shortcuts.isEmpty ? '' : '''
     <section class="home-shortcuts" aria-labelledby="home-shortcuts-title">
       <h2 id="home-shortcuts-title">Start here</h2>
       <ul>
-        <li><a href="${basePath}docs/.devcontainer/README.html">Development setup</a></li>
-        <li><a href="${basePath}docs/CONTRIBUTING.html">Contributing</a></li>
-        <li><a href="${basePath}docs/ARCHITECTURE.html">Architecture</a></li>
+        ${shortcuts.join('\n        ')}
       </ul>
-    </section>
+    </section>'''}
 
     <footer class="colophon">
       <span>Git revision</span>

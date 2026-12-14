@@ -9,11 +9,19 @@ import 'support.dart';
 
 const _prefix = '/preview/';
 
-String _home({required bool includeFlutter}) => buildHomeHtml(
+String _home({
+  required bool includeFlutter,
+  Map<String, String> chapters = const {
+    '.devcontainer/README.md': '.devcontainer/README.html',
+    'CONTRIBUTING.md': 'CONTRIBUTING.html',
+    'ARCHITECTURE.md': 'ARCHITECTURE.html',
+  },
+}) => buildHomeHtml(
   basePath: _prefix,
   shortSha: '0123456789',
   commitDate: '2026-12-14',
   docPageCount: 97,
+  chapterPaths: chapters,
   includeFlutter: includeFlutter,
 );
 
@@ -92,5 +100,22 @@ void main() {
     expect((HtmlSite(site, _prefix)..check()).errors, [
       contains(shortcuts.first),
     ]);
+  });
+
+  test('Start here lists only chapters available in the selected revision', () {
+    final partial = parse(
+      _home(
+        includeFlutter: false,
+        chapters: {'CONTRIBUTING.md': 'CONTRIBUTING.html'},
+      ),
+    );
+    expect(
+      partial
+          .querySelectorAll('.home-shortcuts a')
+          .map((link) => link.attributes['href']),
+      ['${_prefix}docs/CONTRIBUTING.html'],
+    );
+    final empty = parse(_home(includeFlutter: false, chapters: {}));
+    expect(empty.querySelector('.home-shortcuts'), isNull);
   });
 }
