@@ -1855,4 +1855,141 @@ void main() {
       expect(wallet.lastFeeRate, BigInt.from(1000000));
     },
   );
+
+  testWidgets(
+    'editing recipient text on the Amount step returns to Recipient step and checks Continue again',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, _regtestAddr);
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 1);
+      expect(find.byType(BullAmountInput), findsOneWidget);
+
+      await t.enterText(addressField, _mainnetAddr);
+      await t.pump();
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 0);
+      expect(find.byType(BullAmountInput), findsNothing);
+      expect(continueDisabled(t), isFalse);
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 0);
+      expect(find.byType(BullAmountInput), findsNothing);
+      expect(
+        find.text("This isn't a valid address for this network."),
+        findsOneWidget,
+      );
+      expect(wallet.events, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'scanning a different valid address on the Amount step returns to Recipient step before Continue',
+    (t) async {
+      await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, _regtestAddr);
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 1);
+      expect(find.byType(BullAmountInput), findsOneWidget);
+
+      await scanText(t, _regtestAddr2);
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 0);
+      expect(find.byType(BullAmountInput), findsNothing);
+      expect(
+        t
+            .widget<BullPaymentDestinationInput>(
+              find.byType(BullPaymentDestinationInput),
+            )
+            .value,
+        _regtestAddr2,
+      );
+      expect(t.widget<TextField>(addressField).controller?.text, _regtestAddr2);
+      expect(continueDisabled(t), isFalse);
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 1);
+      expect(find.byType(BullAmountInput), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'pasting a different BIP21 request or tapping Clear on the Amount step returns to Recipient step',
+    (t) async {
+      final clipboard = ValueNotifier<String?>(null);
+      addTearDown(clipboard.dispose);
+      await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        clipboard: clipboard,
+      );
+      await enterRecipient(t, _regtestAddr);
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 1);
+      expect(find.byType(BullAmountInput), findsOneWidget);
+
+      clipboard.value = 'bitcoin:$_bcrt1zAddr?amount=0.00025';
+      await t.tap(find.text('Paste'));
+      await t.pumpAndSettle();
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 0);
+      expect(find.byType(BullAmountInput), findsNothing);
+      expect(t.widget<TextField>(addressField).controller?.text, _bcrt1zAddr);
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 1);
+      expect(find.byType(BullAmountInput), findsOneWidget);
+      expect(t.widget<TextField>(amountField).controller?.text, '25,000');
+
+      await t.tap(find.byTooltip('Clear'));
+      await t.pumpAndSettle();
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 0);
+      expect(find.byType(BullAmountInput), findsNothing);
+      expect(t.widget<TextField>(addressField).controller?.text ?? '', isEmpty);
+      expect(continueDisabled(t), isTrue);
+    },
+  );
+
+  testWidgets(
+    'whitespace-only recipient edit on the Amount step keeps the Amount step and typed amount',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, _regtestAddr);
+      await t.enterText(amountField, '12345');
+      await t.pump();
+
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await enterRecipient(t, _regtestAddr);
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 1);
+      expect(t.widget<TextField>(amountField).controller?.text, '12,345');
+
+      await t.enterText(addressField, '  $_regtestAddr  ');
+      await t.pump();
+
+      expect(t.widget<BullStepBar>(find.byType(BullStepBar)).currentStep, 1);
+      expect(find.byType(BullAmountInput), findsOneWidget);
+      expect(t.widget<TextField>(amountField).controller?.text, '12,345');
+      expect(continueDisabled(t), isFalse);
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(find.byType(PaymentReviewPage), findsOneWidget);
+      expect(wallet.lastAddress, _regtestAddr);
+      expect(wallet.lastAmount, BigInt.from(12345));
+    },
+  );
 }

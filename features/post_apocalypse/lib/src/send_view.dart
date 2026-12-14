@@ -232,6 +232,7 @@ class _SendViewState extends State<SendView> {
     final changed = nextNormalized != _normalizedRecipient;
     _address = raw;
     _normalizedRecipient = nextNormalized;
+    if (changed) _recipientReady = false;
     if (requestSats != null && requestSats > 0) {
       _signed = null;
       _sendAll = false;
