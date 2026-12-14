@@ -1296,6 +1296,86 @@ void main() {
       expect(find.text('Apocalypse'), findsNothing);
     },
   );
+
+  testWidgets(
+    'wallet page shows another-phone note below ECC note and keeps it shown when apocalypse is off',
+    (t) async {
+      final wallet = _FakeWallet();
+      final facade = _FakePostApocalypse(wallet)
+        ..activated.value = true
+        ..otherPhoneSigned = true;
+      final apocalypse = _FakeApocalypse();
+      const cardKey = ValueKey('pa-tripwire-card');
+      final router = _buildRouter(
+        facade,
+        defaultReceive,
+        apocalypse,
+        onMoveIn: () {},
+        balanceCard: (_, bal, _) => WalletDetailBalanceCard.localBitcoin(
+          key: cardKey,
+          background: _testCardBg,
+          balanceText: Text('bal:${bal ?? 'null'}'),
+          fiatBalance: const SizedBox.shrink(),
+        ),
+      );
+      addTearDown(() {
+        facade.dispose();
+        apocalypse.dispose();
+        router.dispose();
+      });
+
+      const noteTitle = 'This wallet paid from another phone.';
+      const noteBody = 'Lower fees are off on this phone.';
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+
+      expect(find.byType(EccSpendsDisabledNote), findsNothing);
+      expect(find.text(noteTitle), findsOneWidget);
+      expect(find.text(noteBody), findsOneWidget);
+      expect(find.byType(ApocalypseAtomIcon), findsOneWidget);
+
+      await apocalypse.turnOn();
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
+      expect(find.text(noteTitle), findsOneWidget);
+
+      final eccRect = t.getRect(find.byType(EccSpendsDisabledNote));
+      final noteRect = t.getRect(
+        find
+            .ancestor(
+              of: find.text(noteTitle),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final apocRect = t.getRect(find.widgetWithText(BullButton, 'Apocalypse'));
+      expect(noteRect.top - eccRect.bottom, closeTo(8, 1));
+      expect(apocRect.top - noteRect.bottom, closeTo(8, 1));
+      expect(noteRect.left, eccRect.left);
+      expect(noteRect.right, eccRect.right);
+
+      await apocalypse.turnOff();
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsNothing);
+      expect(find.text(noteTitle), findsOneWidget);
+      expect(find.text(noteBody), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'returning from Send refreshes another-phone note when flag is set',
+    (t) async {
+      final w = _FakeWallet(), f = _FakePostApocalypse(w);
+      await mountWallet(t, f, onSend: () async => f.otherPhoneSigned = true);
+      await t.pumpAndSettle();
+      expect(find.text('This wallet paid from another phone.'), findsNothing);
+      await t.tap(find.text('Send'));
+      await t.pumpAndSettle();
+      expect(find.text('This wallet paid from another phone.'), findsOneWidget);
+      expect(find.text('Lower fees are off on this phone.'), findsOneWidget);
+    },
+  );
 }
 
 class _FakeWalletInventory extends Fake implements WalletInventory {}

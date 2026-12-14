@@ -114,5 +114,7 @@
   "transactionDetailLabelAmountSent": "Amount sent",
   "transactionDetailLabelTransactionFee": "Transaction Fee",
   "transactionDetailLabelConfirmationTime": "Confirmation time",
-  "viewerTapToCopy": "Tap to copy"
+  "viewerTapToCopy": "Tap to copy",
+  "anotherPhonePaidTitle": "This wallet paid from another phone.",
+  "anotherPhonePaidBody": "Lower fees are off on this phone."
 }

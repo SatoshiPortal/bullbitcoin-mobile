@@ -64,6 +64,7 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
   PostApocalypseFailure? _error;
   Future<void>? _syncInFlight;
   bool _syncQuiet = true;
+  bool _anotherPhoneSigned = false;
 
   bool get _isSyncing => _loading || _syncing;
 
@@ -98,6 +99,13 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
     });
   }
 
+  Future<void> _refreshAnotherPhoneSigned() async {
+    final signed = await widget.facade.anotherPhoneSigned();
+    if (mounted && _anotherPhoneSigned != signed) {
+      setState(() => _anotherPhoneSigned = signed);
+    }
+  }
+
   Future<void> _load({required bool sync}) async {
     final res = sync
         ? await widget.facade.syncedWallet()
@@ -105,6 +113,7 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
     if (!mounted) return;
     if (res case Err(:final failure)) {
       _setError(failure, sync: sync);
+      unawaited(_refreshAnotherPhoneSigned());
       return;
     }
     final opened = (res as Ok<HashcoverWallet, PostApocalypseFailure>).value;
@@ -113,10 +122,12 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
       final txs = await opened.transactions();
       final total = (bal.confirmedSat + bal.pendingSat).toInt();
       rememberPostApocalypseBalance(widget.facade, total);
+      final anotherPhoneSigned = await widget.facade.anotherPhoneSigned();
       if (!mounted) return;
       setState(() {
         _balanceSat = total;
         _txs = txs;
+        _anotherPhoneSigned = anotherPhoneSigned;
         _loading = false;
         _error = null;
       });
@@ -133,7 +144,10 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
 
   Future<void> _handleSend(Future<void> Function() onSend) async {
     await onSend();
-    if (mounted) unawaited(_sync(quiet: true));
+    if (mounted) {
+      unawaited(_refreshAnotherPhoneSigned());
+      unawaited(_sync(quiet: true));
+    }
   }
 
   WalletDetailBalanceCard _fallbackBalanceCard(
@@ -172,38 +186,41 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
       ),
       null => _fallbackBalanceCard(context, bal),
     };
-    final onMoveIn = widget.onMoveIn;
-    final apoc = widget.apocalypse;
-    if (apoc == null) {
-      if (onMoveIn == null) return card;
+    Widget buildColumn(bool eccOff) {
+      final onMoveIn = widget.onMoveIn;
+      if (!eccOff && !_anotherPhoneSigned && onMoveIn == null) return card;
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [card, _apocalypseButton(context, onMoveIn)],
+        children: [
+          card,
+          if (eccOff)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Localizations.override(
+                context: context,
+                delegates: const [apocalypseLocalizationsDelegate],
+                child: const EccSpendsDisabledNote(),
+              ),
+            ),
+          if (_anotherPhoneSigned)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: _AnotherPhonePaidNote(
+                title: context.paLoc.anotherPhonePaidTitle,
+                body: context.paLoc.anotherPhonePaidBody,
+              ),
+            ),
+          if (onMoveIn != null) _apocalypseButton(context, onMoveIn),
+        ],
       );
     }
+
+    final apoc = widget.apocalypse;
+    if (apoc == null) return buildColumn(false);
     return ValueListenableBuilder<ApocalypseState>(
       valueListenable: apoc.state,
-      builder: (context, apocState, _) {
-        if (!apocState.active && onMoveIn == null) return card;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            card,
-            if (apocState.active)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Localizations.override(
-                  context: context,
-                  delegates: const [apocalypseLocalizationsDelegate],
-                  child: const EccSpendsDisabledNote(),
-                ),
-              ),
-            if (onMoveIn != null) _apocalypseButton(context, onMoveIn),
-          ],
-        );
-      },
+      builder: (context, apocState, _) => buildColumn(apocState.active),
     );
   }
 
@@ -420,6 +437,61 @@ class _PostApocalypseTransactionDetails extends StatelessWidget {
                 label: l.transactionDetailLabelConfirmationTime,
                 value: dateTime.format(confirmedAt),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AnotherPhonePaidNote extends StatelessWidget {
+  const _AnotherPhonePaidNote({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          vertical: BullSpacing.sm,
+          horizontal: 14,
+        ),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(context.bullShapes.card),
+          border: Border.all(color: colors.outline),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ApocalypseAtomIcon(size: 18, color: colors.primary),
+            const Gap(BullSpacing.sm),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const Gap(BullSpacing.xxs),
+                  Text(
+                    body,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
