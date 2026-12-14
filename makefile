@@ -169,6 +169,23 @@ atlas-web:
 	@cd packages/atlas && fvm flutter build web --release
 	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
 
+.PHONY: atlas-web-site catalogue-web catalogue-registry-check
+# Only the Pages jobs override the launchers, using the verified SDK on PATH.
+SITE_FLUTTER ?= fvm flutter
+SITE_DART ?= fvm dart
+SITE_BASE_PATH ?= /bullbitcoin-mobile/
+SITE_REVISION ?= $(shell git rev-parse HEAD)
+
+atlas-web-site:
+	@cd packages/atlas && $(SITE_FLUTTER) build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href "$(SITE_BASE_PATH)atlas/$(SITE_REVISION)/"
+
+catalogue-web:
+	@cd packages/bull_ui_catalogue && $(SITE_FLUTTER) build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href "$(SITE_BASE_PATH)catalogue/$(SITE_REVISION)/"
+
+# Run after the normal workspace code generation, not in the Pages build.
+catalogue-registry-check:
+	@git diff --exit-code HEAD -- packages/bull_ui_catalogue/lib/main.directories.g.dart
+
 # The atlas tests guard cross-package state that the app's own unit tests do
 # not: the manifest against the app routing table, the committed registry
 # against the manifest, the viewer against its fixtures. `make unit-test`
@@ -223,7 +240,7 @@ build-runner-watch:
 	@cd "$(if $(MEMBER),$(MEMBER),.)" && fvm dart run build_runner watch $(if $(MEMBER),,--workspace) --force-jit
 
 # Flutter prints this configuration reminder for every catalog.
-gen-l10n = bash -o pipefail -c 'fvm flutter gen-l10n | awk "$$1"' -- \
+gen-l10n = bash -o pipefail -c '$(SITE_FLUTTER) gen-l10n | awk "$$1"' -- \
 	'$$0 == "Because l10n.yaml exists, the options defined there will be used instead." { next } \
 	 $$0 == "To use the command line arguments, delete the l10n.yaml file in the Flutter project." { skip_blank = 1; next } \
 	 skip_blank && !NF { next } \
@@ -287,7 +304,7 @@ novlang-translations:
 # the app's native build hooks.
 .PHONY: novlang-bridge
 novlang-bridge:
-	@fvm dart tools/novlang_bridge.dart
+	@$(SITE_DART) tools/novlang_bridge.dart
 
 .PHONY: recoverbull-translations
 recoverbull-translations:

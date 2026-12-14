@@ -53,6 +53,9 @@ class BullUiCatalogue extends StatelessWidget {
         ),
       ],
       initialRoute: initialRoute,
+      // Widgetbook's default welcome cards use emoji, which makes the web
+      // engine fetch emoji fallback fonts from Google even with a local SDK.
+      home: const Center(child: Text('Select a use case from the catalogue.')),
       // WORKAROUND (widgetbook 3.24.0 on Flutter 3.44.1): the default
       // `materialAppBuilder` wraps each use-case in a nested `MaterialApp`,
       // whose Navigator trips `_history.isNotEmpty` during layout on 3.44.1.

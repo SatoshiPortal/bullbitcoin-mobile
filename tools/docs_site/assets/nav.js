@@ -65,6 +65,7 @@
 
     var docsActive = section === 'docs';
     var searchActive = section === 'search';
+    var surfaces = document.querySelector('meta[name="bull-flutter-surfaces"]');
 
     bar.innerHTML =
       '<div class="bt-left">' +
@@ -79,11 +80,20 @@
         '<a href="' + basePath + 'search/"' +
           (searchActive ? ' class="bt-active" aria-current="page"' : '') +
         '>Search</a>' +
+        (surfaces
+          ? '<a href="' + basePath + 'atlas/">Atlas</a>' +
+            '<a href="' + basePath + 'catalogue/">Catalogue</a>'
+          : '') +
         '<button type="button" id="bull-theme-toggle" class="bt-theme-btn"></button>' +
       '</nav>';
 
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.classList.add('bull-has-topbar');
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(function () {
+        root.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+      }).observe(bar);
+    }
 
     var toggle = document.getElementById('bull-theme-toggle');
     if (toggle) {

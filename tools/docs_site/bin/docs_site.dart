@@ -28,6 +28,11 @@ Future<void> main(List<String> arguments) async {
       'cache-dir',
       help: 'Cache directory for pinned binaries and Mermaid.',
     )
+    ..addOption(
+      'flutter-bundles',
+      help:
+          'Directory containing the paired Atlas and Catalogue build artifact.',
+    )
     ..addFlag(
       'help',
       abbr: 'h',
@@ -61,6 +66,7 @@ Future<void> main(List<String> arguments) async {
       basePath: basePath,
       sha: results.option('sha'),
       cacheDir: results.option('cache-dir'),
+      flutterBundleDir: results.option('flutter-bundles'),
     );
     stdout.writeln(
       'Built BULL docs site at ${summary.outDir} '

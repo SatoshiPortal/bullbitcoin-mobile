@@ -1,10 +1,13 @@
 import 'dart:io';
 
+import 'package:html/dom.dart';
 import 'package:path/path.dart' as p;
 
 import 'book_source.dart';
 import 'database_catalog.dart';
 import 'database_chapters.dart';
+import 'flutter_catalog.dart';
+import 'flutter_surfaces.dart';
 import 'git_snapshot.dart';
 import 'pinned_tools.dart';
 import 'site_html.dart';
@@ -37,6 +40,7 @@ Future<BuildSummary> buildDocsSite({
   String basePath = '/bullbitcoin-mobile/',
   String? sha,
   String? cacheDir,
+  String? flutterBundleDir,
 }) async {
   final repo = Directory(repoRoot).resolveSymbolicLinksSync();
   final out = p.canonicalize(outDir);
@@ -123,7 +127,19 @@ Future<BuildSummary> buildDocsSite({
           buildSearchHtml(basePath: prefix),
         );
 
-        final html = HtmlSite(site, prefix);
+        final surfaces = flutterBundleDir == null
+            ? null
+            : await FlutterCatalog.read(blobs);
+        if (surfaces != null && flutterBundleDir != null) {
+          stageFlutterSurfaces(
+            bundle: Directory(flutterBundleDir),
+            site: site,
+            catalog: surfaces,
+            commit: snapshot.commit,
+            prefix: prefix,
+          );
+        }
+        final html = HtmlSite(site, prefix, surfaces: surfaces);
         final links = ChapterLinks(snapshot, chapters.paths, prefix);
         for (final (:source, :output, generated: _) in chapters.ordered) {
           final page = html.pages['docs/$output'];
@@ -152,6 +168,19 @@ Future<BuildSummary> buildDocsSite({
           }
           await blobs.write(image, destination);
         }
+        if (surfaces != null) {
+          for (final MapEntry(key: path, value: page) in html.pages.entries) {
+            if (path == 'index.html' ||
+                path == 'search/index.html' ||
+                path.startsWith('docs/')) {
+              page.head?.append(
+                Element.tag('meta')
+                  ..attributes['name'] = 'bull-flutter-surfaces'
+                  ..attributes['content'] = 'available',
+              );
+            }
+          }
+        }
 
         html.checkBookNavigation(chapters.paths.values);
         html.check(
@@ -169,7 +198,7 @@ Future<BuildSummary> buildDocsSite({
           '--output-subdir',
           'pagefind',
         ]);
-        final validated = HtmlSite(site, prefix)..check();
+        final validated = HtmlSite(site, prefix, surfaces: surfaces)..check();
         _requireValid(validated.errors);
 
         return BuildSummary(

@@ -6,6 +6,9 @@ import 'dart:io';
 
 import 'package:bull_docs_site/bull_docs_site.dart';
 import 'package:bull_docs_site/src/database_catalog.dart';
+import 'package:bull_docs_site/src/flutter_catalog.dart';
+import 'package:bull_docs_site/src/flutter_surfaces.dart';
+import 'package:bull_docs_site/src/git_snapshot.dart';
 import 'package:bull_docs_site/src/site_html.dart';
 import 'package:html/parser.dart' as html;
 import 'package:path/path.dart' as p;
@@ -31,6 +34,11 @@ void main() {
       repoRoot: source.path,
       outDir: out,
       sha: Platform.environment['DOCS_SITE_SHA'],
+    );
+    expect(File(p.join(out, 'atlas/index.html')).existsSync(), isFalse);
+    expect(
+      File(p.join(out, 'index.html')).readAsStringSync(),
+      isNot(contains('bull-flutter-surfaces')),
     );
     final index = jsonDecode(
       File(p.join(out, 'pagefind/pagefind-entry.json')).readAsStringSync(),
@@ -123,6 +131,89 @@ void main() {
       '${stats.sha}: ${stats.markdownFiles} chapters, ${stats.htmlPages} HTML pages, '
       '${stats.stagedImages} images, ${stats.rewrittenGithubLinks} GitHub links, '
       '${index['languages']['en']['page_count']} indexed, 0 broken local links.',
+    );
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('includes both catalogues in Pagefind and excludes their Flutter shells', () async {
+    final snapshot = GitSnapshot.read(
+      source.path,
+      Platform.environment['DOCS_SITE_SHA'] ?? 'HEAD',
+    );
+    final catalogue = await withGitBlobs(
+      source.path,
+      snapshot,
+      FlutterCatalog.read,
+    );
+    final bundle = Directory(p.join(temp.path, 'flutter'));
+    write(bundle, 'sha.txt', snapshot.commit);
+    for (final surface in surfacePaths.keys) {
+      write(
+        bundle,
+        '$surface/index.html',
+        '<base href="$_prefix$surface/${snapshot.commit}/"><script src="flutter_bootstrap.js"></script>'
+            '<main>Unindexed Flutter shell</main>',
+      );
+      write(bundle, '$surface/flutter_bootstrap.js', '');
+      write(bundle, '$surface/main.dart.js', '');
+    }
+    final out = p.join(temp.path, 'complete');
+    final stats = await buildDocsSite(
+      repoRoot: source.path,
+      outDir: out,
+      sha: snapshot.commit,
+      flutterBundleDir: bundle.path,
+    );
+    expect(
+      File(p.join(out, 'index.html')).readAsStringSync(),
+      contains('bull-flutter-surfaces'),
+    );
+    expect(
+      stats.htmlPages,
+      stats.markdownFiles + 8 + catalogue.atlas.length + catalogue.cases.length,
+    );
+    final urls = Directory(p.join(out, 'pagefind', 'fragment'))
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.pf_fragment'))
+        .map(
+          (file) => jsonDecode(
+            utf8
+                .decode(gzip.decode(file.readAsBytesSync()))
+                .substring('pagefind_dcd'.length),
+          ) as Map<String, dynamic>,
+        );
+    expect(
+      urls.where(
+        (item) => (item['url'] as String).startsWith('/explore/atlas/'),
+      ),
+      hasLength(catalogue.atlas.length),
+    );
+    expect(
+      urls.where(
+        (item) => (item['url'] as String).startsWith('/explore/catalogue/'),
+      ),
+      hasLength(catalogue.cases.length),
+    );
+    expect(
+      urls.where(
+        (item) =>
+            (item['url'] as String).startsWith('/atlas/') ||
+            (item['url'] as String).startsWith('/catalogue/'),
+      ),
+      isEmpty,
+    );
+    expect(
+      urls.any(
+        (item) => (item['content'] as String).contains('Bitcoin receive'),
+      ),
+      isTrue,
+    );
+    expect(
+      catalogue.widgetbookPaths,
+      containsAll([
+        'pages/receive/bitcoin-receive',
+        'bullstatusblock/connection-states',
+      ]),
     );
   }, timeout: const Timeout(Duration(minutes: 5)));
 

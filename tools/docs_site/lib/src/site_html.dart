@@ -5,6 +5,7 @@ import 'package:html/parser.dart' as html;
 import 'package:path/path.dart' as p;
 
 import 'book_source.dart';
+import 'flutter_catalog.dart';
 import 'git_snapshot.dart';
 import 'site_templates.dart';
 
@@ -171,8 +172,12 @@ final class HtmlSite {
   final Map<String, Document> pages = {};
   final List<String> errors = [];
   static final _origin = Uri.parse('https://docs.invalid');
+  final Set<String> atlasIds;
+  final Set<String> widgetbookPaths;
 
-  HtmlSite(this.root, this.prefix) {
+  HtmlSite(this.root, this.prefix, {FlutterCatalog? surfaces})
+    : atlasIds = surfaces?.atlasIds ?? const {},
+      widgetbookPaths = surfaces?.widgetbookPaths ?? const {} {
     for (final file
         in root
             .listSync(recursive: true, followLinks: false)
@@ -207,6 +212,17 @@ final class HtmlSite {
       )) {
         final resolved = baseUri.resolveUri(uri);
         final target = _checkTarget(path, uri, resolved, pendingResources);
+        if (target != null &&
+            element.localName == 'a' &&
+            (resolved.hasQuery || resolved.hasFragment)) {
+          final valid = _checkSurfaceRoute(target, resolved);
+          if (valid != null) {
+            if (!valid) {
+              errors.add('$path: $uri (unknown or invalid Flutter route)');
+            }
+            continue;
+          }
+        }
         if (target == null ||
             !resolved.hasFragment ||
             resolved.fragment.isEmpty) {
@@ -233,6 +249,34 @@ final class HtmlSite {
         errors.add('$path: $uri (no ID "$fragment" in $target)');
       }
     }
+  }
+
+  bool? _checkSurfaceRoute(String target, Uri url) {
+    bool singleParameter(Uri uri, String key, Set<String> allowed) {
+      final queries = uri.queryParametersAll;
+      final values = queries[key];
+      return queries.length == 1 &&
+          values != null &&
+          values.length == 1 &&
+          allowed.contains(values.single);
+    }
+
+    if (target == 'atlas/index.html' && atlasIds.isNotEmpty && url.hasQuery) {
+      return !url.hasFragment && singleParameter(url, 'entry', atlasIds);
+    }
+    if (target == 'catalogue/index.html' &&
+        widgetbookPaths.isNotEmpty &&
+        url.fragment.startsWith('/')) {
+      final fragment = Uri.tryParse(url.fragment);
+      return !url.hasQuery &&
+          fragment != null &&
+          !fragment.hasScheme &&
+          !fragment.hasAuthority &&
+          fragment.path == '/' &&
+          !fragment.hasFragment &&
+          singleParameter(fragment, 'path', widgetbookPaths);
+    }
+    return null;
   }
 
   String? _checkTarget(

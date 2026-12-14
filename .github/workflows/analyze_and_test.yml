@@ -214,6 +214,9 @@ jobs:
       - name: Fingerprint the Native Assets hook environment
         run: python3 tools/trace_access_hooks.py --fingerprint
 
+      - name: Widgetbook registry matches generated directories
+        run: make catalogue-registry-check
+
       - name: Pack generated code and Native Assets
         shell: bash
         run: |
@@ -269,6 +272,7 @@ jobs:
       - name: Flutter setup
         id: setup
         uses: ./.github/actions/flutter-setup
+
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
