@@ -14,6 +14,9 @@ on:
 permissions:
   contents: read
 
+env:
+  SITE_BASE_PATH: /bullbitcoin-mobile/
+
 # Finish the active production run and keep only the most recently queued run.
 # The workflow-level lock covers both build and deploy. Cancel superseded PRs.
 concurrency:
@@ -21,27 +24,189 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    name: Check and build
+  revision:
+    name: Select the site revision and build scope
     if: ${{ github.event_name == 'pull_request' || (github.repository == 'SatoshiPortal/bullbitcoin-mobile' && github.ref == 'refs/heads/develop') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.scope.outputs.sha }}
+      flutter: ${{ steps.scope.outputs.flutter }}
+    steps:
+      - name: Checkout PR merge revision for changed-path detection
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          # Compare the merge commit with its base parent, without more history.
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Select one revision for both builders
+        id: scope
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          flutter=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            sha=$GITHUB_SHA
+            git diff --name-only --no-renames -z HEAD^1 HEAD > "$RUNNER_TEMP/docs-changed-paths"
+            flutter=false
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                packages/atlas/*|packages/bull_ui/*|packages/bull_ui_catalogue/*|packages/primitives/*|packages/novlang/*|tools/docs_site/*|tools/novlang_bridge.dart|*.arb|l10n.yaml|*/l10n.yaml|pubspec.yaml|*/pubspec.yaml|pubspec.lock|*/pubspec.lock|pubspec_overrides.yaml|*/pubspec_overrides.yaml|.fvmrc|makefile|.github/workflows/docs-site.yml)
+                  flutter=true
+                  break
+                  ;;
+              esac
+            done < "$RUNNER_TEMP/docs-changed-paths"
+          else
+            tip=$(git ls-remote --exit-code https://github.com/SatoshiPortal/bullbitcoin-mobile.git refs/heads/develop)
+            read -r sha ref <<< "$tip"
+            [[ "$ref" == refs/heads/develop ]]
+          fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          printf 'sha=%s\nflutter=%s\n' "$sha" "$flutter" >> "$GITHUB_OUTPUT"
+
+  flutter-surfaces:
+    name: Compile Atlas and Catalogue
+    needs: revision
+    if: ${{ needs.revision.outputs.flutter == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Checkout selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.revision.outputs.sha }}
+          persist-credentials: false
+
+      - name: Restore Flutter SDK
+        id: sdk-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/docs-flutter-sdk
+          key: docs-flutter-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.fvmrc', 'tools/docs_site/flutter_sdk.sha256') }}
+
+      - name: Install the verified Flutter SDK
+        shell: bash
+        run: |
+          version=$(jq -er '.flutter | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' .fvmrc)
+          sdk="$RUNNER_TEMP/docs-flutter-sdk"
+          archive="flutter_linux_${version}-stable.tar.xz"
+          # Fail closed if .fvmrc changes without updating the official hash.
+          digest=$(awk -v file="$archive" '$2 == file { print $1 }' tools/docs_site/flutter_sdk.sha256)
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          if [[ ! -x "$sdk/flutter/bin/flutter" ]]; then
+            mkdir -p "$sdk"
+            curl --fail --silent --show-error --location --retry 3 \
+              "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$archive" \
+              -o "$RUNNER_TEMP/$archive"
+            printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$archive" | sha256sum --check --strict
+            tar -xJf "$RUNNER_TEMP/$archive" -C "$sdk"
+            rm "$RUNNER_TEMP/$archive"
+          fi
+          git config --global --add safe.directory "$sdk/flutter"
+          "$sdk/flutter/bin/flutter" --version --machine | jq -e --arg version "$version" '.frameworkVersion == $version'
+          echo "$sdk/flutter/bin" >> "$GITHUB_PATH"
+          echo "PUB_CACHE=$RUNNER_TEMP/docs-flutter-pub" >> "$GITHUB_ENV"
+          echo "FLUTTER_SUPPRESS_ANALYTICS=true" >> "$GITHUB_ENV"
+
+      - name: Restore Flutter pub cache
+        id: flutter-pub
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: docs-flutter-pub-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.fvmrc', 'pubspec.lock') }}
+
+      - name: Compile the pinned surfaces without code generation
+        shell: bash
+        env:
+          SITE_REVISION: ${{ needs.revision.outputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SITE_REVISION"
+          flutter pub get --enforce-lockfile
+          make translations SITE_FLUTTER=flutter SITE_DART=dart
+          make atlas-web-site catalogue-web SITE_FLUTTER=flutter
+          make catalogue-registry-check
+          bundle="$RUNNER_TEMP/docs-flutter-bundles"
+          mkdir "$bundle"
+          printf '%s\n' "$SITE_REVISION" > "$bundle/sha.txt"
+          cp -a packages/atlas/build/web "$bundle/atlas"
+          cp -a packages/bull_ui_catalogue/build/web "$bundle/catalogue"
+
+      - name: Save Flutter SDK on develop
+        if: ${{ github.event_name != 'pull_request' && steps.sdk-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/docs-flutter-sdk
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
+
+      - name: Save Flutter pub cache on develop
+        if: ${{ github.event_name != 'pull_request' && steps.flutter-pub.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: ${{ steps.flutter-pub.outputs.cache-primary-key }}
+
+      - name: Upload the paired bundles
+        id: upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: docs-flutter-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/docs-flutter-bundles
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  build:
+    name: Check and assemble the site
+    needs: [revision, flutter-surfaces]
+    if: ${{ !cancelled() && needs.revision.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
       # A full rerun uploads a new artifact; a deploy-only rerun reuses this output.
       artifact-name: ${{ steps.pages-artifact.outputs.name }}
-      built-sha: ${{ steps.revision.outputs.sha }}
+      built-sha: ${{ needs.revision.outputs.sha }}
     steps:
+      - name: Require the expected Flutter result
+        id: surfaces
+        shell: bash
+        env:
+          EXPECTED: ${{ needs.revision.outputs.flutter }}
+          RESULT: ${{ needs.flutter-surfaces.result }}
+          ARTIFACT_ID: ${{ needs.flutter-surfaces.outputs.artifact-id }}
+        run: |
+          case "$EXPECTED:$RESULT" in
+            true:success)
+              [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+              echo 'include=true' >> "$GITHUB_OUTPUT"
+              ;;
+            false:skipped)
+              [[ "$GITHUB_EVENT_NAME" == pull_request ]]
+              echo 'include=false' >> "$GITHUB_OUTPUT"
+              ;;
+            *) echo "::error::Unexpected Flutter build result: $EXPECTED:$RESULT"; exit 1 ;;
+          esac
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/develop' }}
+          ref: ${{ needs.revision.outputs.sha }}
           # ls-tree and cat-file need only this commit and its trees and blobs.
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Record the checked-out revision
-        id: revision
-        run: printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Download Flutter bundles from this run
+        if: ${{ steps.surfaces.outputs.include == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.flutter-surfaces.outputs.artifact-id }}
+          path: ${{ runner.temp }}/docs-flutter-bundles
 
       - name: Set up Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
@@ -76,12 +241,19 @@ jobs:
         run: make docs-site-check DOCS_SITE_DART=dart
 
       - name: Build the site
+        shell: bash
         env:
-          BUILT_SHA: ${{ steps.revision.outputs.sha }}
+          BUILT_SHA: ${{ needs.revision.outputs.sha }}
+          INCLUDE_FLUTTER: ${{ steps.surfaces.outputs.include }}
         run: |
+          test "$(git rev-parse HEAD)" = "$BUILT_SHA"
+          bundles=()
+          if [[ "$INCLUDE_FLUTTER" == true ]]; then
+            bundles=(--flutter-bundles "$RUNNER_TEMP/docs-flutter-bundles")
+          fi
           dart --packages=tools/docs_site/.dart_tool/package_config.json tools/docs_site/bin/docs_site.dart \
-            --sha "$BUILT_SHA" --base-path /bullbitcoin-mobile/ \
-            --out "$RUNNER_TEMP/bull-docs-site"
+            --sha "$BUILT_SHA" --base-path "$SITE_BASE_PATH" \
+            --out "$RUNNER_TEMP/bull-docs-site" "${bundles[@]}"
 
       - name: Save pub cache on develop
         if: ${{ github.event_name != 'pull_request' && steps.pub-cache.outputs.cache-hit != 'true' }}
