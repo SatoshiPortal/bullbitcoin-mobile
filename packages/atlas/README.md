@@ -158,6 +158,18 @@ right. The frame scales down with the window. A status dot colours each entry
 by its manifest `status`. The three panes assume a desktop-width window; the
 phone body keeps its 390x844 proportions whatever the window height.
 
+### Deep-linking to an entry
+
+The web build accepts `?entry=<id>` (for example
+`atlas/?entry=receive-bitcoin`), where `<id>` is the stable manifest `id` of
+the entry — not its wallet `path`. On startup the viewer selects the matching
+flow and entry. An unknown id falls back non-blockingly to the default entry
+with a dismissible notice.
+
+The parameter is read once at startup (read-only): the phone frame mounts a
+nested `GoRouter` that owns the URL fragment (`#/...`), and keeping `?entry=`
+read-only avoids fighting that router or adding web-only history dependencies.
+
 ### Semantics in the web build
 
 Flutter's web build keeps its semantics tree off until a reader asks for it,
