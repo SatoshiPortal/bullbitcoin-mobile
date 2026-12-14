@@ -2,9 +2,32 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:apocalypse/apocalypse.dart';
+import 'package:bull_logger/bull_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+final class _ThrowPrefs extends InMemorySharedPreferencesAsync {
+  _ThrowPrefs() : super.empty();
+
+  @override
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) async =>
+      throw Exception('secret_pref_failure');
+}
+
+final class _CountPrefs extends InMemorySharedPreferencesAsync {
+  int reads = 0;
+
+  _CountPrefs(super.data) : super.withData();
+
+  @override
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) {
+    reads++;
+    return super.getBool(key, options);
+  }
+}
 
 void main() {
   SharedPreferencesAsyncPlatform? previousPreferences;
@@ -179,4 +202,130 @@ void main() {
     expect(await a.refresh(), s(true, 0));
     expect((a.state.value.active, a.sendingOff.value), (true, true));
   });
+
+  Future<(String, Completer<void>)> stalledServe(
+    String body, {
+    Completer<void>? hit,
+  }) async {
+    final gate = Completer<void>();
+    addTearDown(() {
+      if (!gate.isCompleted) gate.complete();
+    });
+    final url = await serve((r) async {
+      if (hit != null && !hit.isCompleted) hit.complete();
+      await gate.future;
+      reply(r, body);
+    });
+    return (url, gate);
+  }
+
+  test(
+    'cold start saved on with stalled canary sets sendingOff first',
+    () async {
+      await SharedPreferencesAsync().setBool('apocalypse.on', true);
+      final hit = Completer<void>();
+      final (url, gate) = await stalledServe('0', hit: hit);
+      final a = Apocalypse.open(applies: () async => true, url: url);
+      final opening = a.opened();
+      expect((await a.sendingOffNow(), a.sendingOff.value), (true, true));
+      await hit.future;
+      expect((await a.sendingOffNow(), a.sendingOff.value), (true, true));
+      gate.complete();
+      await opening;
+    },
+  );
+
+  test(
+    'opened loads saved mode before stalled canary without sendingOffNow',
+    () async {
+      await SharedPreferencesAsync().setBool('apocalypse.on', true);
+      final hit = Completer<void>();
+      final (url, gate) = await stalledServe('0', hit: hit);
+      final a = Apocalypse.open(applies: () async => true, url: url);
+      final opening = a.opened();
+      try {
+        await hit.future;
+        expect(a.sendingOff.value, isTrue);
+      } finally {
+        gate.complete();
+        await opening;
+      }
+    },
+  );
+
+  test('sendingOffNow is false when saved mode is off', () async {
+    await SharedPreferencesAsync().setBool('apocalypse.on', false);
+    final (url, gate) = await stalledServe('1');
+    final a = Apocalypse.open(applies: () async => true, url: url);
+    final opening = a.opened();
+    expect((await a.sendingOffNow(), a.sendingOff.value), (false, false));
+    gate.complete();
+    await opening;
+  });
+
+  test(
+    'sendingOffNow fails closed on preference error without logging error text',
+    () async {
+      final prevPrint = debugPrint;
+      debugPrint = (_, {wrapWidth}) {};
+      final dir = await Directory.systemTemp.createTemp('apoc_pref_err_');
+      log = Logger.replace(directory: dir);
+      addTearDown(() async {
+        debugPrint = prevPrint;
+        await log.flush();
+        await dir.delete(recursive: true);
+      });
+      SharedPreferencesAsyncPlatform.instance = _ThrowPrefs();
+
+      var applies = true;
+      final a = Apocalypse.open(applies: () async => applies);
+      expect((await a.sendingOffNow(), a.sendingOff.value), (true, true));
+      applies = false;
+      expect(await a.sendingOffNow(), isFalse);
+
+      var bApplies = false;
+      final b = Apocalypse.open(applies: () async => bApplies);
+      expect((await b.sendingOffNow(), b.sendingOff.value), (false, false));
+      bApplies = true;
+      expect(await b.sendingOffNow(), isTrue);
+
+      await log.flush();
+      final rows = [for (final l in await log.readLogs()) l.split('\t')];
+      expect(rows.where((c) => c[1] == 'WARNING'), isNotEmpty);
+      expect(
+        rows.expand((c) => c).join().contains('secret_pref_failure'),
+        isFalse,
+      );
+    },
+  );
+
+  test('saved mode is loaded once across calls', () async {
+    final prefs = _CountPrefs({'apocalypse.on': true});
+    SharedPreferencesAsyncPlatform.instance = prefs;
+    final (url, gate) = await stalledServe('1');
+    final a = Apocalypse.open(applies: () async => true, url: url);
+    expect(await Future.wait([a.sendingOffNow(), a.sendingOffNow()]), [
+      true,
+      true,
+    ]);
+    expect(await a.sendingOffNow(), isTrue);
+    final opening = a.opened();
+    expect(await a.sendingOffNow(), isTrue);
+    expect(prefs.reads, 1);
+    gate.complete();
+    await opening;
+  });
+
+  test(
+    'sendingOffNow re-evaluates applies without refresh when saved on',
+    () async {
+      await SharedPreferencesAsync().setBool('apocalypse.on', true);
+      var applies = false;
+      final a = Apocalypse.open(applies: () async => applies);
+      expect(await a.sendingOffNow(), isFalse);
+      applies = true;
+      expect(await a.sendingOffNow(), isTrue);
+      expect(a.state.value.applies, isFalse);
+    },
+  );
 }

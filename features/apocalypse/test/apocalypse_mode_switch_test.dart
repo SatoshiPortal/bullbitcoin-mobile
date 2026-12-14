@@ -29,6 +29,9 @@ class _FakeApocalypse implements Apocalypse {
   void dismissWarning() => _dismissed.value = true;
 
   @override
+  Future<bool> sendingOffNow() async => _state.value.active;
+
+  @override
   Future<ApocalypseState> opened() => refresh();
 
   @override

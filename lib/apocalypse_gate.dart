@@ -30,7 +30,7 @@ final class ApocalypseSigningPolicy implements SigningPolicy {
     required Network network,
     required List<String> outputAddresses,
   }) async {
-    if (!_apocalypse.sendingOff.value) return true;
+    if (!await _apocalypse.sendingOffNow()) return true;
     if (network is! BitcoinNetwork) return false;
     if (outputAddresses.isEmpty) return false;
     return outputAddresses.every(_postApocalypse.handedOut);

@@ -60,6 +60,11 @@ abstract interface class Apocalypse {
   ValueListenable<ApocalypseState> get state;
   ValueListenable<bool> get sendingOff;
   ValueListenable<bool> get warningDismissed;
+
+  /// Whether sending is off now. Never waits for the network: it uses the
+  /// saved mode, loaded from this phone first if it has not been loaded yet.
+  Future<bool> sendingOffNow();
+
   Future<ApocalypseState> opened();
   Future<ApocalypseState> refresh();
   void dismissWarning();
@@ -84,6 +89,7 @@ final class _Apocalypse implements Apocalypse {
   final ValueNotifier<bool> _warningDismissed = ValueNotifier(false);
 
   Future<ApocalypseServerStatus>? _inFlight;
+  Future<void>? _load;
   Future<void> _storageChain = Future<void>.value();
   int _openEpoch = 0;
 
@@ -108,6 +114,12 @@ final class _Apocalypse implements Apocalypse {
 
   @override
   void dismissWarning() => _warningDismissed.value = true;
+
+  @override
+  Future<bool> sendingOffNow() async {
+    await _ensureLoaded();
+    return await _applies() && _state.value.on;
+  }
 
   @override
   Future<ApocalypseState> opened() async {
@@ -152,7 +164,23 @@ final class _Apocalypse implements Apocalypse {
     return status;
   }
 
+  Future<void> _ensureLoaded() => _load ??= _enqueue(() async {
+    var on = false;
+    try {
+      on = await _preferences.getBool(_onKey) ?? false;
+    } on Exception {
+      on = true;
+      log.warning('Failed to read saved apocalypse mode');
+    }
+    _state.value = ApocalypseState(
+      applies: await _applies(),
+      on: on,
+      lastSeen: _state.value.lastSeen,
+    );
+  });
+
   Future<ApocalypseServerStatus> _readStatus() async {
+    await _ensureLoaded();
     if (!await _applies()) {
       final s = _state.value;
       _state.value = ApocalypseState(

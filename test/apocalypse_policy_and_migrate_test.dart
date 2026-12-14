@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:apocalypse/apocalypse.dart';
 import 'package:bb_mobile/apocalypse_gate.dart';
 import 'package:bb_mobile/locator.dart';
@@ -12,12 +15,17 @@ import 'package:overview/overview.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sync/sync.dart';
 
 import 'features/overview/support/overview_home_harness.dart';
 
 const _btc = 'wpkh([73c5da0a/84h/1h/0h]):regtest';
 const _liq = 'elwpkh([73c5da0a/84h/1h/0h]):regtest';
+
+class _RealHttpOverrides extends HttpOverrides {}
 
 class _FakeApoc extends Fake implements Apocalypse {
   @override
@@ -30,6 +38,8 @@ class _FakeApoc extends Fake implements Apocalypse {
   final ValueNotifier<bool> warningDismissed = ValueNotifier(false);
   @override
   void dismissWarning() => warningDismissed.value = true;
+  @override
+  Future<bool> sendingOffNow() async => sendingOff.value;
   void dispose() {
     state.dispose();
     sendingOff.dispose();
@@ -126,6 +136,78 @@ void main() {
       [true, false, false, false, false],
     );
   });
+
+  Future<bool> freshPolicyAllowsWithStalledCanary({
+    required bool savedOn,
+    bool openFirst = true,
+  }) => HttpOverrides.runZoned(() async {
+    final prev = SharedPreferencesAsyncPlatform.instance;
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = prev);
+    await SharedPreferencesAsync().setBool('apocalypse.on', savedOn);
+
+    final hit = Completer<void>();
+    final gate = Completer<void>();
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() async {
+      if (!gate.isCompleted) gate.complete();
+      await server.close(force: true);
+    });
+    server.listen((r) async {
+      if (!hit.isCompleted) hit.complete();
+      await gate.future;
+      r.response
+        ..statusCode = HttpStatus.ok
+        ..write(savedOn ? '1' : '0');
+      unawaited(r.response.close());
+    });
+
+    final apoc = Apocalypse.open(
+      applies: () async => true,
+      url: 'http://127.0.0.1:${server.port}/status',
+    );
+    final pa = _FakePa();
+    addTearDown(pa.dispose);
+    final policy = ApocalypseSigningPolicy(
+      apocalypse: apoc,
+      postApocalypse: pa,
+    );
+    Future<ApocalypseState>? opening;
+    if (openFirst) {
+      opening = apoc.opened();
+      await hit.future;
+    }
+    final allowed = await policy.allows(
+      walletId: 'w',
+      network: BitcoinNetwork.regtest,
+      outputAddresses: const ['bc1qnotpa'],
+    );
+    gate.complete();
+    if (opening != null) await opening;
+    return allowed;
+  }, createHttpClient: _RealHttpOverrides().createHttpClient);
+
+  test('policy refuses ECC payment on fresh instance with saved on and stalled canary', () async {
+    expect(await freshPolicyAllowsWithStalledCanary(savedOn: true), isFalse);
+  });
+
+  test('policy allows ECC payment on fresh instance with saved off and stalled canary', () async {
+    expect(await freshPolicyAllowsWithStalledCanary(savedOn: false), isTrue);
+  });
+
+  test(
+    'policy refuses ECC payment on fresh instance without prior call',
+    () async {
+      expect(
+        await freshPolicyAllowsWithStalledCanary(
+          savedOn: true,
+          openFirst: false,
+        ),
+        isFalse,
+      );
+    },
+  );
 
   testWidgets('withApocalypseWarning offers Migrate only when funded+active', (
     t,
