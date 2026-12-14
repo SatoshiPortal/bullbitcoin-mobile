@@ -4,13 +4,9 @@ import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:preferences/preferences.dart';
 
-import 'post_apocalypse.dart';
-import 'post_apocalypse_backup_source.dart';
 import 'post_apocalypse_default_receive.dart';
 import 'post_apocalypse_l10n.dart';
-import 'takeover_fees_sheet.dart';
 
 /// Shared page frame with top bar, semantic heading, and optional footer bar.
 class PostApocalypseScaffold extends StatelessWidget {
@@ -68,16 +64,10 @@ class PostApocalypseSettingsBody extends StatefulWidget {
     super.key,
     required this.apocalypse,
     required this.defaultReceive,
-    this.facade,
-    this.backupSource,
-    this.activeEnvironment,
   });
 
   final Apocalypse apocalypse;
   final PostApocalypseDefaultReceive defaultReceive;
-  final PostApocalypse? facade;
-  final PostApocalypseBackupSource? backupSource;
-  final ActiveEnvironmentReader? activeEnvironment;
 
   @override
   State<PostApocalypseSettingsBody> createState() =>
@@ -129,13 +119,6 @@ class _PostApocalypseSettingsBodyState
           delegates: const [apocalypseLocalizationsDelegate],
           child: ApocalypseModeSwitch(apocalypse: widget.apocalypse),
         ),
-        if ((widget.facade, widget.backupSource, widget.activeEnvironment)
-            case (final pa?, final source?, final env?))
-          LowerFeesTakeoverRow(
-            facade: pa,
-            source: source,
-            activeEnvironment: env,
-          ),
       ],
     ),
   );

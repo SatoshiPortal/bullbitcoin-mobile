@@ -192,27 +192,23 @@ void main() {
   );
 
   test('highest == n and highest > n go stateless and save flag', () async {
+    Future<bool> flagged(BitcoinNetwork n) =>
+        prefs.readOtherPhoneSigned(n, _k1);
     wallet.state = CounterState.next(BigInt.from(5));
     wallet.highestUsed = 5;
     expectStateless(await okPrepare());
-    expect(wallet.reserveCalls, 0);
     expect(
-      await prefs.readOtherPhoneSigned(BitcoinNetwork.regtest, _k1),
-      isTrue,
+      (wallet.reserveCalls, await flagged(BitcoinNetwork.regtest)),
+      (0, true),
     );
-    expect(
-      await prefs.readOtherPhoneSigned(BitcoinNetwork.testnet, _k1),
-      isFalse,
-    );
+    expect(await flagged(BitcoinNetwork.testnet), isFalse);
 
-    wallet.state = CounterState.next(BigInt.from(5));
     wallet.highestUsed = 8;
     expectStateless(await okPrepare(network: BitcoinNetwork.testnet));
     expect(
-      await prefs.readOtherPhoneSigned(BitcoinNetwork.testnet, _k1),
-      isTrue,
+      (wallet.reserveCalls, await flagged(BitcoinNetwork.testnet)),
+      (0, true),
     );
-    expect(wallet.reserveCalls, 0);
   });
 
   test(
@@ -246,10 +242,8 @@ void main() {
       wallet.capacity = 8;
       wallet.state = CounterState.next(BigInt.from(8));
       expectStateless(await okPrepare());
-
       wallet.state = const CounterState.exhausted();
       expectStateless(await okPrepare());
-
       expect(wallet.reserveCalls, 0);
       expect(
         await prefs.readOtherPhoneSigned(BitcoinNetwork.regtest, _k1),
@@ -263,76 +257,43 @@ void main() {
     () async {
       const err = HashcoverError.insufficientFunds('Not enough funds.');
       wallet.statelessErr = err;
-      final r = await runPrepare(sendAll: true);
-      final f =
-          (r as Err<PostQuantumSpend, PostApocalypseHashcoverFailure>).failure;
+      final f = (await runPrepare(
+        sendAll: true,
+      ) as Err<PostQuantumSpend, PostApocalypseHashcoverFailure>).failure;
       expect((f.cause, f.logMessage), (err, 'Not enough funds.'));
     },
   );
 
   test('canSignStateful mirrors checks, sets flag on tripwire, and never reserves or resumes', () async {
-    wallet.state = const CounterState.unknown();
-    expect(
-      await signing.canSignStateful(
-        network: BitcoinNetwork.regtest,
-        wallet: wallet,
-      ),
-      isFalse,
+    Future<bool> canSign() => signing.canSignStateful(
+      network: BitcoinNetwork.regtest,
+      wallet: wallet,
     );
+    wallet.state = const CounterState.unknown();
+    expect(await canSign(), isFalse);
 
     wallet.state = CounterState.next(BigInt.from(5));
     wallet.highestUsed = 4;
-    expect(
-      await signing.canSignStateful(
-        network: BitcoinNetwork.regtest,
-        wallet: wallet,
-      ),
-      isTrue,
-    );
+    expect(await canSign(), isTrue);
 
     wallet.state = CounterState.next(BigInt.from(8));
     wallet.capacity = 8;
-    expect(
-      await signing.canSignStateful(
-        network: BitcoinNetwork.regtest,
-        wallet: wallet,
-      ),
-      isFalse,
-    );
+    expect(await canSign(), isFalse);
 
     wallet.state = const CounterState.exhausted();
-    expect(
-      await signing.canSignStateful(
-        network: BitcoinNetwork.regtest,
-        wallet: wallet,
-      ),
-      isFalse,
-    );
+    expect(await canSign(), isFalse);
 
     wallet.capacity = 256;
     wallet.state = CounterState.next(BigInt.from(5));
     wallet.highestUsed = 5;
-    expect(
-      await signing.canSignStateful(
-        network: BitcoinNetwork.regtest,
-        wallet: wallet,
-      ),
-      isFalse,
-    );
+    expect(await canSign(), isFalse);
     expect(
       await prefs.readOtherPhoneSigned(BitcoinNetwork.regtest, _k1),
       isTrue,
     );
 
     wallet.highestUsed = null;
-    expect(
-      await signing.canSignStateful(
-        network: BitcoinNetwork.regtest,
-        wallet: wallet,
-      ),
-      isFalse,
-    );
-
+    expect(await canSign(), isFalse);
     expect(wallet.reserveCalls, 0);
     expect(wallet.resumed, isEmpty);
   });

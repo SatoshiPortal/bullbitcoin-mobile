@@ -240,7 +240,6 @@ class AppLocator {
     final secrets = locator<Secrets>();
     final inventory = locator<SecretsInventory>();
     final silent = locator<SilentFeature>().metadata;
-    final hashcover = locator<PostApocalypseFeature>().backupSource;
     final keys = secrets.databaseKeys(module: 'backup_metadata');
     final feature = BackupMetadataFeature.open(
       locator: locator,
@@ -258,7 +257,6 @@ class AppLocator {
         Err() => null,
       },
       silent: silent,
-      hashcover: hashcover,
       backupVerified: (fingerprint, _) async =>
           switch (await locator<RecoverBullWalletBackups>().projection(
             fingerprint,
@@ -611,10 +609,6 @@ class AppLocator {
       electrumUrl: () => resolvePostApocalypseElectrumUrl(locator),
       apocalypse: locator<Apocalypse>(),
       fees: locator<Fees>(),
-      dataBackupEnabled: () => locator.isRegistered<BackupMetadataFeature>()
-          ? locator<BackupMetadataFeature>().summary.value.enabled
-          : null,
-      openDataBackup: BackupsNavigation.openDataBackup,
       statefulSigning: () => locator<PostApocalypseStatefulSigning>(),
       moveInListenable: () => locator.isRegistered<OverviewHomeController>()
           ? locator<OverviewHomeController>()
@@ -662,37 +656,6 @@ class AppLocator {
         color: context.appColors.onSurface,
       ),
     );
-    final activeEnvironment = locator<ActiveEnvironmentReader>();
-    Future<void> claimOnActivate() async {
-      try {
-        if (!postApocalypse.postApocalypse.activated.value) return;
-        final BitcoinNetwork network;
-        switch (await activeEnvironment.readActiveEnvironment()) {
-          case Ok(:final value):
-            network = value.bitcoinNetwork;
-          case Err():
-            return;
-        }
-        switch (await postApocalypse.postApocalypse.wallet()) {
-          case Ok(:final value):
-            await postApocalypse.backupSource.claimOnce(network, value);
-          case Err():
-            return;
-        }
-      } on Exception {
-        return;
-      }
-    }
-
-    void onPostApocalypseActivated() {
-      if (!postApocalypse.postApocalypse.activated.value) return;
-      unawaited(claimOnActivate());
-    }
-
-    postApocalypse.postApocalypse.activated.addListener(
-      onPostApocalypseActivated,
-    );
-
     BitcoinNetwork? activeBitcoinNetwork = switch (await preferences
         .readActiveEnvironment()) {
       Ok(:final value) => value.bitcoinNetwork,
@@ -710,9 +673,6 @@ class AppLocator {
       postApocalypse,
       dispose: (feature) async {
         await environmentSubscription.cancel();
-        feature.postApocalypse.activated.removeListener(
-          onPostApocalypseActivated,
-        );
         feature.dispose();
       },
     );

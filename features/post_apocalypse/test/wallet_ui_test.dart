@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:address_view/address_view.dart';
 import 'package:address_view/routes.dart';
 import 'package:apocalypse/apocalypse.dart';
-import 'package:backup_metadata/backup_metadata.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
@@ -16,7 +15,6 @@ import 'package:hashcover/hashcover.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
-import 'package:post_apocalypse/src/data/post_apocalypse_storage.dart';
 import 'package:post_apocalypse/src/home_card.dart';
 import 'package:post_apocalypse/src/post_apocalypse_feature.dart';
 import 'package:post_apocalypse/src/post_apocalypse_l10n.dart';
@@ -32,10 +30,6 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 const _k1 =
     '0123456789abcdef0123456789abcdef0123456789abcdef'
     '0123456789abcdef0123456789abcdef0123456789abcdef';
-const _k2 =
-    'fedcba9876543210fedcba9876543210fedcba9876543210'
-    'fedcba9876543210fedcba9876543210fedcba9876543210';
-const _otherHolder = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
 class _FakeWallet extends Fake implements HashcoverWallet {
   HashcoverBalance currentBalance = HashcoverBalance(
@@ -195,8 +189,6 @@ GoRouter _buildRouter(
   _FakeApocalypse apocalypse, {
   WidgetBuilder? homeBuilder,
   List<GoRoute> extraRoutes = const [],
-  PostApocalypseBackupSource? backupSource,
-  ActiveEnvironmentReader? activeEnvironment,
   VoidCallback? onMoveIn,
   void Function(BuildContext)? onOtherReceive,
   WalletDetailBalanceCard Function(BuildContext, BigInt?, bool)? balanceCard,
@@ -221,8 +213,6 @@ GoRouter _buildRouter(
       apocalypse: apocalypse,
       refreshActivated: () async {},
       homePath: '/home',
-      backupSource: backupSource,
-      activeEnvironment: activeEnvironment,
       onMoveIn: onMoveIn == null ? null : (_) => onMoveIn,
       onOtherReceive: onOtherReceive,
       balanceCard: balanceCard,
@@ -527,102 +517,6 @@ void main() {
     expect(find.text('Continue'), findsOneWidget);
   });
 
-  testWidgets('takeover row visibility and confirmation sheet takeOver flow', (
-    t,
-  ) async {
-    final prev = SharedPreferencesAsyncPlatform.instance;
-    SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
-    final root = Directory.systemTemp.createTempSync('pa_ui_takeover_');
-    FakeSecureStoragePlatform().install();
-    final secrets = Secrets(
-      authority: unlockedSessionAuthority(),
-      scratchDirectory: () async => root.path,
-    );
-    final wallet = _FakeWallet();
-    final prefs = PostApocalypsePreferencesRepository();
-    final wallets = HashcoverWalletRepository(
-      secrets: secrets,
-      supportDir: () async => root,
-      opener: (_, _, _, _) async => Ok(wallet),
-    );
-    final source = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
-    final myId = await source.phoneId();
-    final facade = _FakePostApocalypse(wallet)..activated.value = true;
-    final apocalypse = _FakeApocalypse();
-    final router = _buildRouter(
-      facade,
-      defaultReceive,
-      apocalypse,
-      backupSource: source,
-      activeEnvironment: _FakeEnv(),
-    );
-    addTearDown(() {
-      for (final d in [
-        facade.dispose,
-        apocalypse.dispose,
-        router.dispose,
-        wallets.dispose,
-        source.dispose,
-      ]) {
-        d();
-      }
-      SharedPreferencesAsyncPlatform.instance = prev;
-      root.deleteSync(recursive: true);
-    });
-
-    await t.pumpWidget(_wrapApp(router: router));
-    await t.tap(find.text('Wallet'));
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Wallet settings'));
-    await t.pumpAndSettle();
-    final row = find.text('Use this phone for lower fees');
-    expect(row, findsNothing);
-
-    Future<void> setStored(String key, String holder) async {
-      await prefs.saveBackupState(
-        BitcoinNetwork.regtest,
-        BackupHashcoverState(key: key, nextCounter: 4, holder: holder),
-      );
-      source.notifyChanged();
-      await t.pumpAndSettle();
-    }
-
-    await setStored(_k1, myId);
-    expect(row, findsNothing);
-
-    await setStored(_k2, _otherHolder);
-    expect(row, findsNothing);
-
-    await setStored(_k1, _otherHolder);
-    expect(row, findsOneWidget);
-
-    await t.tap(row);
-    await t.pumpAndSettle();
-    for (final s in [
-      'Use this phone for lower fees?',
-      'Only one phone at a time can make lower-fee post-quantum payments from this wallet. If another phone uses it, that phone goes back to the normal post-quantum fee.',
-      'Use this phone',
-      'Cancel',
-    ]) {
-      expect(find.text(s), findsOneWidget);
-    }
-
-    await t.tap(find.text('Cancel'));
-    await t.pumpAndSettle();
-    expect((await source.stored(BitcoinNetwork.regtest))?.holder, _otherHolder);
-    expect(row, findsOneWidget);
-
-    await t.tap(row);
-    await t.pumpAndSettle();
-    await t.tap(find.text('Use this phone'));
-    await t.pumpAndSettle();
-    expect(
-      await source.stored(BitcoinNetwork.regtest),
-      BackupHashcoverState(key: _k1, nextCounter: 4, holder: myId),
-    );
-    expect(row, findsNothing);
-  });
   testWidgets(
     'Apocalypse button calls onMoveIn once without changing default receive, and sheet keys are gone',
     (t) async {
@@ -1300,23 +1194,15 @@ void main() {
   testWidgets(
     'wallet page shows another-phone note below ECC note and keeps it shown when apocalypse is off',
     (t) async {
-      final wallet = _FakeWallet();
-      final facade = _FakePostApocalypse(wallet)
+      final facade = _FakePostApocalypse(_FakeWallet())
         ..activated.value = true
         ..otherPhoneSigned = true;
       final apocalypse = _FakeApocalypse();
-      const cardKey = ValueKey('pa-tripwire-card');
       final router = _buildRouter(
         facade,
         defaultReceive,
         apocalypse,
         onMoveIn: () {},
-        balanceCard: (_, bal, _) => WalletDetailBalanceCard.localBitcoin(
-          key: cardKey,
-          background: _testCardBg,
-          balanceText: Text('bal:${bal ?? 'null'}'),
-          fiatBalance: const SizedBox.shrink(),
-        ),
       );
       addTearDown(() {
         facade.dispose();
@@ -1324,49 +1210,44 @@ void main() {
         router.dispose();
       });
 
-      const noteTitle = 'This wallet paid from another phone.';
-      const noteBody = 'Lower fees are off on this phone.';
+      const title = 'This wallet paid from another phone.';
+      const body = 'Lower fees are off on this phone.';
       await t.pumpWidget(_wrapApp(router: router));
       await t.tap(find.text('Wallet'));
       await t.pumpAndSettle();
-
       expect(find.byType(EccSpendsDisabledNote), findsNothing);
-      expect(find.text(noteTitle), findsOneWidget);
-      expect(find.text(noteBody), findsOneWidget);
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(body), findsOneWidget);
       expect(find.byType(ApocalypseAtomIcon), findsOneWidget);
 
       await apocalypse.turnOn();
       await t.pumpAndSettle();
       expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
-      expect(find.text(noteTitle), findsOneWidget);
+      expect(find.text(title), findsOneWidget);
 
       final eccRect = t.getRect(find.byType(EccSpendsDisabledNote));
       final noteRect = t.getRect(
         find
-            .ancestor(
-              of: find.text(noteTitle),
-              matching: find.byType(Container),
-            )
+            .ancestor(of: find.text(title), matching: find.byType(Container))
             .first,
       );
       final apocRect = t.getRect(find.widgetWithText(BullButton, 'Apocalypse'));
       expect(noteRect.top - eccRect.bottom, closeTo(8, 1));
       expect(apocRect.top - noteRect.bottom, closeTo(8, 1));
-      expect(noteRect.left, eccRect.left);
-      expect(noteRect.right, eccRect.right);
+      expect((noteRect.left, noteRect.right), (eccRect.left, eccRect.right));
 
       await apocalypse.turnOff();
       await t.pumpAndSettle();
       expect(find.byType(EccSpendsDisabledNote), findsNothing);
-      expect(find.text(noteTitle), findsOneWidget);
-      expect(find.text(noteBody), findsOneWidget);
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(body), findsOneWidget);
     },
   );
 
   testWidgets(
     'returning from Send refreshes another-phone note when flag is set',
     (t) async {
-      final w = _FakeWallet(), f = _FakePostApocalypse(w);
+      final f = _FakePostApocalypse(_FakeWallet());
       await mountWallet(t, f, onSend: () async => f.otherPhoneSigned = true);
       await t.pumpAndSettle();
       expect(find.text('This wallet paid from another phone.'), findsNothing);

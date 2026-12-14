@@ -242,17 +242,6 @@ void main() {
     },
   );
 
-  test('PostApocalypseBackupSource maps testnet to SHRINCSnet through the shared mapping', () async {
-    await prefs.saveFingerprint(BitcoinNetwork.testnet, await importFp());
-    final source = PostApocalypseBackupSource(prefs: prefs, wallets: repo);
-    addTearDown(source.dispose);
-
-    final cur = await source.current(BitcoinNetwork.testnet);
-    expect(cur?.nextCounter, 3);
-    expect(opened.single.$1, HashcoverNetwork.shrincsnet);
-    expect(await source.current(BitcoinNetwork.mainnet), isNull);
-  });
-
   test('activatedFingerprint returns stored fingerprint on testnet (SHRINCSnet) and regtest', () async {
     final fp = await importFp();
     inv.byNetwork[BitcoinNetwork.testnet] = [reg(BitcoinNetwork.testnet, fp)];

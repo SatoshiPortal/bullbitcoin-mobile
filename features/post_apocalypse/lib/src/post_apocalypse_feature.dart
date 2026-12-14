@@ -13,7 +13,6 @@ import 'package:swap_feature/swap_feature.dart' show TransferDestination;
 import 'activate_view.dart';
 import 'data/post_apocalypse_storage.dart';
 import 'post_apocalypse.dart';
-import 'post_apocalypse_backup_source.dart';
 import 'post_apocalypse_default_receive.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_scaffold.dart';
@@ -54,10 +53,6 @@ List<GoRoute> postApocalypseRoutes({
   required Apocalypse apocalypse,
   required Future<void> Function() refreshActivated,
   required String homePath,
-  bool? Function()? dataBackupEnabled,
-  Future<void> Function(BuildContext context)? openDataBackup,
-  PostApocalypseBackupSource? backupSource,
-  ActiveEnvironmentReader? activeEnvironment,
   VoidCallback? Function(BuildContext)? onMoveIn,
   Listenable? Function()? moveInListenable,
   void Function(BuildContext)? onOtherReceive,
@@ -103,15 +98,8 @@ List<GoRoute> postApocalypseRoutes({
         if (facade.activated.value) return PostApocalypseNavigation.walletPath;
         return null;
       },
-      builder: (context, _) => localize(
-        context,
-        ActivateView(
-          facade,
-          homePath,
-          dataBackupEnabled: dataBackupEnabled,
-          openDataBackup: openDataBackup,
-        ),
-      ),
+      builder: (context, _) =>
+          localize(context, ActivateView(facade, homePath)),
     ),
     GoRoute(
       name: PostApocalypseNavigation.walletName,
@@ -152,9 +140,6 @@ List<GoRoute> postApocalypseRoutes({
           title: context.paLoc.walletSettingsTitle,
           body: PostApocalypseSettingsBody(
             apocalypse: apocalypse,
-            facade: facade,
-            backupSource: backupSource,
-            activeEnvironment: activeEnvironment,
             defaultReceive: defaultReceive,
           ),
         ),
@@ -195,17 +180,10 @@ GoRoute postApocalypseSendRoute({
 /// Mounted composition of the Post-Apocalypse feature for the app shell.
 final class PostApocalypseFeature {
   final PostApocalypseCapability _cap;
-  final PostApocalypseBackupSource _backup;
   final PostApocalypseDefaultReceive _defaultReceive;
   final List<RouteBase> routes;
-  PostApocalypseFeature._(
-    this._cap,
-    this._backup,
-    this._defaultReceive,
-    this.routes,
-  );
+  PostApocalypseFeature._(this._cap, this._defaultReceive, this.routes);
   PostApocalypse get postApocalypse => _cap;
-  PostApocalypseBackupSource get backupSource => _backup;
   PostApocalypseDefaultReceive get defaultReceive => _defaultReceive;
 
   static PostApocalypseFeature mount({
@@ -216,8 +194,6 @@ final class PostApocalypseFeature {
     required Future<String?> Function() electrumUrl,
     required Apocalypse apocalypse,
     Fees? fees,
-    bool? Function()? dataBackupEnabled,
-    Future<void> Function(BuildContext context)? openDataBackup,
     PostApocalypseStatefulSigning Function()? statefulSigning,
     VoidCallback? Function(BuildContext)? onMoveIn,
     Listenable? Function()? moveInListenable,
@@ -239,13 +215,11 @@ final class PostApocalypseFeature {
       prefs: prefs,
       electrumUrl: electrumUrl,
     );
-    final backup = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
     final defaultReceive = PostApocalypseDefaultReceive(
       activeEnvironment: activeEnvironment,
     );
     return PostApocalypseFeature._(
       cap,
-      backup,
       defaultReceive,
       List.unmodifiable([
         ...postApocalypseRoutes(
@@ -255,10 +229,6 @@ final class PostApocalypseFeature {
           refreshActivated: () =>
               Future.wait([cap.refresh(), defaultReceive.refresh()]),
           homePath: homePath,
-          dataBackupEnabled: dataBackupEnabled,
-          openDataBackup: openDataBackup,
-          backupSource: backup,
-          activeEnvironment: activeEnvironment,
           onMoveIn: onMoveIn,
           moveInListenable: moveInListenable,
           onOtherReceive: onOtherReceive,
@@ -287,7 +257,6 @@ final class PostApocalypseFeature {
       Future.wait([_cap.refresh(), _defaultReceive.refresh()]);
   void dispose() {
     _cap.dispose();
-    _backup.dispose();
     _defaultReceive.dispose();
   }
 }

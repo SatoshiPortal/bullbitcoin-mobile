@@ -1,8 +1,5 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
-import 'package:backup_metadata/backup_metadata.dart';
 import 'package:hashcover/hashcover.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
@@ -21,20 +18,13 @@ HashcoverNetwork? hashcoverNetworkFor(BitcoinNetwork network) =>
       BitcoinNetwork.mainnet || BitcoinNetwork.signet => null,
     };
 
-/// Persists activated wallet fingerprints and backup counter state per network.
+/// Persists activated wallet fingerprints and counter flags per network.
 final class PostApocalypsePreferencesRepository {
   SharedPreferencesAsync? _prefs;
   PostApocalypsePreferencesRepository([this._prefs]);
   SharedPreferencesAsync get _store => _prefs ??= SharedPreferencesAsync();
-  static const _holderKey = 'post_apocalypse.holder';
-  static final _hex96 = RegExp(r'^[0-9a-f]{96}$');
-  static final _hex32 = RegExp(r'^[0-9a-f]{32}$');
   static String _key(BitcoinNetwork n) =>
       'post_apocalypse.activated_fingerprint.${n.name}';
-  static String _backupKey(BitcoinNetwork n) =>
-      'post_apocalypse.backup_state.${n.name}';
-  static String _claimedKey(BitcoinNetwork n) =>
-      'post_apocalypse.claimed.${n.name}';
   static String _otherPhoneSignedKey(BitcoinNetwork n) =>
       'post_apocalypse.other_phone_signed.${n.name}';
 
@@ -60,60 +50,6 @@ final class PostApocalypsePreferencesRepository {
       return const Err(PostApocalypsePreferencesFailure());
     }
   }
-
-  Future<String> readOrCreateHolderId([Random? random]) async {
-    final existing = await _store.getString(_holderKey);
-    if (existing != null && _hex32.hasMatch(existing)) {
-      return existing;
-    }
-    final rng = random ?? Random.secure();
-    final created = List.generate(
-      16,
-      (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
-    await _store.setString(_holderKey, created);
-    return created;
-  }
-
-  Future<BackupHashcoverState?> readBackupState(BitcoinNetwork n) async {
-    final raw = await _store.getString(_backupKey(n));
-    if (raw == null || raw.isEmpty) return null;
-    final decoded = jsonDecode(raw);
-    if (decoded is! Map) {
-      throw const FormatException('Invalid stored backup state');
-    }
-    final key = decoded['key'];
-    final next = decoded['next_counter'];
-    final holder = decoded['holder'];
-    if (key is! String ||
-        !_hex96.hasMatch(key) ||
-        next is! int ||
-        next < 0 ||
-        next > 65536 ||
-        holder is! String ||
-        !_hex32.hasMatch(holder)) {
-      throw const FormatException('Invalid stored backup state');
-    }
-    return BackupHashcoverState(key: key, nextCounter: next, holder: holder);
-  }
-
-  Future<void> saveBackupState(BitcoinNetwork n, BackupHashcoverState s) =>
-      _store.setString(
-        _backupKey(n),
-        jsonEncode({
-          'key': s.key,
-          'next_counter': s.nextCounter,
-          'holder': s.holder,
-        }),
-      );
-
-  Future<String?> readClaimedKey(BitcoinNetwork n) async {
-    final raw = await _store.getString(_claimedKey(n));
-    return raw == null || raw.isEmpty ? null : raw;
-  }
-
-  Future<void> saveClaimedKey(BitcoinNetwork n, String key) =>
-      _store.setString(_claimedKey(n), key);
 
   Future<bool> readOtherPhoneSigned(BitcoinNetwork n, String key) async {
     final raw = await _store.getString(_otherPhoneSignedKey(n));
