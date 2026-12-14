@@ -5,7 +5,7 @@ Flutter binding to the hashcover P2MR (BIP 360) and `OP_CHECKSHRINCS` wallet lib
 ## Pinned library
 
 - Repository: `https://github.com/SatoshiPortal/bdk-hashcover`
-- `bdk_wallet` revision: `367227a6efddfc347040615bb84dd18255c2368c`
+- `bdk_wallet` revision: `ef115afaee3cde7d90c9b9f7820b956de1ef1851`
 - `miniscript` patch revision: `6db34cb14f8b40e9a9603f52b5036f554a472d39`
 
 ## Key derivation and storage

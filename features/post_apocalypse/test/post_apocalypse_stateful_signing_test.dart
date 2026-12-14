@@ -46,6 +46,7 @@ class _W extends Fake implements HashcoverWallet {
   String keyHex = _k1;
   int capacity = 256;
   CounterState state = const CounterState.unknown();
+  HashcoverError? counterStateErr;
   int? highestUsed;
   HashcoverError? statelessErr;
   final List<int> resumed = [];
@@ -60,7 +61,11 @@ class _W extends Fake implements HashcoverWallet {
   @override
   Future<BigInt> statefulCapacity() async => BigInt.from(capacity);
   @override
-  Future<CounterState> counterState() async => state;
+  Future<CounterState> counterState() async {
+    if (counterStateErr case final err?) throw err;
+    return state;
+  }
+
   @override
   Future<BigInt?> highestUsedCounter() async => switch (highestUsed) {
     final h? => BigInt.from(h),
@@ -173,6 +178,28 @@ void main() {
     expect(wallet.resumed, isEmpty);
     expect(wallet.reserveCalls, 0);
     expect(wallet.paths, [SpendPath.stateless]);
+  });
+
+  test('counterState throwing StateStore makes canSignStateful false and prepare stateless without reserving', () async {
+    wallet.counterStateErr = const HashcoverError.stateStore(
+      'SHRINCS state file is corrupt',
+    );
+    expect(
+      await signing.canSignStateful(
+        network: BitcoinNetwork.regtest,
+        wallet: wallet,
+      ),
+      isFalse,
+    );
+    final spend = await okPrepare();
+    expectStateless(spend);
+    expect(wallet.reserveCalls, 0);
+    expect(wallet.resumed, isEmpty);
+    expect(wallet.paths, [SpendPath.stateless]);
+    expect(
+      await prefs.readOtherPhoneSigned(BitcoinNetwork.regtest, _k1),
+      isFalse,
+    );
   });
 
   test(

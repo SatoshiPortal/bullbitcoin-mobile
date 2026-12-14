@@ -316,7 +316,7 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1` | — |
 | `Rust: dart_bwk / bwk-sp (runtime)` | `https://github.com/SatoshiPortal/bwk` | `b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1` | — |
 | `Rust: dart_bwk / bwk-tx (runtime)` | `https://github.com/SatoshiPortal/bwk` | `b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1` | — |
-| `Rust: hashcover / bdk_wallet (runtime)` | `https://github.com/SatoshiPortal/bdk-hashcover` | `367227a6efddfc347040615bb84dd18255c2368c` | — |
+| `Rust: hashcover / bdk_wallet (runtime)` | `https://github.com/SatoshiPortal/bdk-hashcover` | `ef115afaee3cde7d90c9b9f7820b956de1ef1851` | — |
 | `Rust: hashcover / miniscript (patch crates-io)` | `https://github.com/SatoshiPortal/bdk-hashcover` | `6db34cb14f8b40e9a9603f52b5036f554a472d39` | — |
 | `Rust: lwk / lwk_common (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `6ad7a81dccfa37abe322c5871cfae39623880147` | — |
 | `Rust: lwk / lwk_common (runtime)` | `https://github.com/SatoshiPortal/lwk` | `6ad7a81dccfa37abe322c5871cfae39623880147` | — |

@@ -449,9 +449,13 @@ fn migrate_per_network_counters(
         }
     }
     for old_dir in to_rename {
-        let old_file = old_dir.join(format!("{shrincs_pk}.state"));
-        let migrated_file = old_dir.join(format!("{shrincs_pk}.state.migrated"));
-        fs::rename(old_file, migrated_file).map_err(err_state)?;
+        for ext in ["state", "exhausted"] {
+            let old_file = old_dir.join(format!("{shrincs_pk}.{ext}"));
+            if old_file.try_exists().map_err(err_state)? {
+                let migrated_file = old_dir.join(format!("{shrincs_pk}.{ext}.migrated"));
+                fs::rename(old_file, migrated_file).map_err(err_state)?;
+            }
+        }
     }
     Ok(())
 }
@@ -1489,8 +1493,19 @@ mod tests {
     }
 
     fn assert_migrated(dir: &Path, pk: &shrincs::PublicKey, migrated: bool) {
-        assert_eq!(dir.join(format!("{pk}.state")).exists(), !migrated);
-        assert_eq!(dir.join(format!("{pk}.state.migrated")).exists(), migrated);
+        let has_state = dir.join(format!("{pk}.state")).exists();
+        let has_exhausted = dir.join(format!("{pk}.exhausted")).exists();
+        let has_migrated_file = fs::read_dir(dir)
+            .unwrap()
+            .filter_map(Result::ok)
+            .any(|e| e.file_name().to_string_lossy().ends_with(".migrated"));
+        if migrated {
+            assert!(!has_state && !has_exhausted);
+            assert!(has_migrated_file);
+        } else {
+            assert!(has_state || has_exhausted);
+            assert!(!has_migrated_file);
+        }
     }
 
     #[test]
@@ -1554,7 +1569,43 @@ mod tests {
             assert_eq!(w.counter_state().unwrap(), CounterState::Exhausted);
             assert_migrated(&s.path().join("regtest"), &pk, true);
             assert_migrated(&s.path().join("shrincsnet"), &pk, true);
+            drop(w);
+
+            let before = snapshot_dir(s.path());
+            let w_reopened = open_at(HashcoverNetwork::Shrincsnet, d.path(), s.path()).unwrap();
+            assert_eq!(w_reopened.counter_state().unwrap(), CounterState::Exhausted);
+            drop(w_reopened);
+            assert_eq!(snapshot_dir(s.path()), before);
         }
+    }
+
+    #[test]
+    fn migration_legacy_exhausted_state_file_migrates_and_reopen_is_noop() {
+        let pk = derive_keys(TEST_PHRASE, None).unwrap().shrincs_pk;
+        let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let old_dir = s.path().join("regtest");
+        fs::create_dir_all(&old_dir).unwrap();
+        fs::write(old_dir.join(format!("{pk}.state")), b"exhausted\n").unwrap();
+
+        let w = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).unwrap();
+        assert_eq!(w.counter_state().unwrap(), CounterState::Exhausted);
+        assert_migrated(&old_dir, &pk, true);
+        drop(w);
+
+        let before = snapshot_dir(s.path());
+        let reopened_reg = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).unwrap();
+        assert_eq!(
+            reopened_reg.counter_state().unwrap(),
+            CounterState::Exhausted
+        );
+        drop(reopened_reg);
+        let reopened_sh = open_at(HashcoverNetwork::Shrincsnet, d.path(), s.path()).unwrap();
+        assert_eq!(
+            reopened_sh.counter_state().unwrap(),
+            CounterState::Exhausted
+        );
+        drop(reopened_sh);
+        assert_eq!(snapshot_dir(s.path()), before);
     }
 
     #[test]
@@ -1656,5 +1707,149 @@ mod tests {
             req2.iter_spks(KeychainKind::Internal).next(),
             Some(next(&guard.wallet, KeychainKind::Internal, 1))
         );
+    }
+
+    #[test]
+    fn upgrade_reads_old_state_file_and_writes_new_format_on_reserve() {
+        let (_d, s, w) = open_temp(HashcoverNetwork::Regtest);
+        let addr = w.next_address().unwrap();
+        fund_height_1(&w, &addr, 200_000);
+        let state_path = s
+            .path()
+            .join("shrincs")
+            .join(format!("{}.state", w.shrincs_pk));
+        fs::write(&state_path, b"next=2\n").unwrap();
+
+        assert_eq!(w.counter_state().unwrap(), CounterState::Next(2));
+
+        let prep = w
+            .prepare_send(addr, Some(10_000), 2, SpendPath::Stateful)
+            .unwrap();
+        let res = w.reserve_counters(&prep).unwrap();
+        assert_eq!((res.first(), res.next_after()), (2, 3));
+        assert_eq!(w.counter_state().unwrap(), CounterState::Next(3));
+
+        let written = fs::read_to_string(&state_path).unwrap();
+        let lines: Vec<&str> = written.lines().collect();
+        assert_eq!(
+            lines.first().copied(),
+            Some("shrincs-state 1"),
+            "expected new format header, got: {written:?}"
+        );
+        assert!(
+            lines.iter().any(|l| l.starts_with("key ")),
+            "expected key line, got: {written:?}"
+        );
+        assert!(
+            lines.contains(&"state next 3"),
+            "expected state next 3 line, got: {written:?}"
+        );
+        assert!(
+            lines.iter().any(|l| l.starts_with("check ")),
+            "expected check line, got: {written:?}"
+        );
+    }
+
+    #[test]
+    fn damaged_old_state_file_fails_closed() {
+        let (_d, s, w) = open_temp(HashcoverNetwork::Regtest);
+        let state_path = s
+            .path()
+            .join("shrincs")
+            .join(format!("{}.state", w.shrincs_pk));
+        fs::write(&state_path, b"next=2x\n").unwrap();
+
+        let state = w.counter_state();
+        println!("DAMAGED_OLD_FORMAT_COUNTER_STATE={state:?}");
+        assert!(
+            matches!(
+                state,
+                Err(HashcoverError::StateStore(_)) | Ok(CounterState::Unknown)
+            ),
+            "damaged old state file must fail closed, got: {state:?}"
+        );
+    }
+
+    #[test]
+    fn new_format_state_file_with_wrong_check_fails_closed() {
+        let (_d, s, w) = open_temp(HashcoverNetwork::Regtest);
+        let addr = w.next_address().unwrap();
+        fund_height_1(&w, &addr, 200_000);
+        w.resume_counter(0).unwrap();
+        let prep = w
+            .prepare_send(addr, Some(10_000), 2, SpendPath::Stateful)
+            .unwrap();
+        let _ = w.reserve_counters(&prep).unwrap();
+
+        let state_path = s
+            .path()
+            .join("shrincs")
+            .join(format!("{}.state", w.shrincs_pk));
+        let original = fs::read_to_string(&state_path).unwrap();
+        assert!(
+            original.lines().any(|l| l.starts_with("check ")),
+            "expected new-format file with check line, got: {original:?}"
+        );
+        let tampered: String = original
+            .lines()
+            .map(|line| {
+                if let Some(hex) = line.strip_prefix("check ") {
+                    let flipped = if hex.starts_with('0') { '1' } else { '0' };
+                    format!("check {flipped}{}\n", &hex[1..])
+                } else {
+                    format!("{line}\n")
+                }
+            })
+            .collect();
+        fs::write(&state_path, tampered).unwrap();
+
+        let state = w.counter_state();
+        println!("WRONG_CHECK_COUNTER_STATE={state:?}");
+        assert!(
+            matches!(
+                state,
+                Err(HashcoverError::StateStore(_)) | Ok(CounterState::Unknown)
+            ),
+            "new-format file with wrong check must fail closed, got: {state:?}"
+        );
+    }
+
+    #[test]
+    fn exhausted_key_stays_unusable_even_if_state_file_overwritten_with_next_zero() {
+        let (_d, s, w) = open_temp(HashcoverNetwork::Regtest);
+        let addr = w.next_address().unwrap();
+        fund_height_1(&w, &addr, 200_000);
+        w.resume_counter(0).unwrap();
+        let prep = w
+            .prepare_send(addr.clone(), Some(10_000), 2, SpendPath::Stateful)
+            .unwrap();
+        w.lock_inner()
+            .unwrap()
+            .state_store
+            .mark_exhausted(&w.shrincs_pk)
+            .unwrap();
+        assert_eq!(w.counter_state().unwrap(), CounterState::Exhausted);
+
+        let state_path = s
+            .path()
+            .join("shrincs")
+            .join(format!("{}.state", w.shrincs_pk));
+        fs::write(&state_path, b"next=0\n").unwrap();
+
+        let state = w.counter_state();
+        assert!(
+            !matches!(state, Ok(CounterState::Next(_))),
+            "overwriting state file after exhaustion must not restore a Next counter: {state:?}"
+        );
+        assert!(
+            w.prepare_send(addr, Some(10_000), 2, SpendPath::Stateful)
+                .is_err(),
+            "stateful prepare must stay rejected after exhaustion"
+        );
+        assert!(
+            w.reserve_counters(&prep).is_err(),
+            "counter reservation must stay rejected after exhaustion"
+        );
+        assert!(!matches!(w.resume_counter(0), Ok(CounterState::Next(_))));
     }
 }
