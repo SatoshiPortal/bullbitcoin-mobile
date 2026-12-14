@@ -15,13 +15,59 @@ import 'package:flutter_test/flutter_test.dart';
 /// Smoke coverage for the dev viewer: it must start without the app bootstrap
 /// and render both the placeholder pipeline and the one real frame.
 void main() {
-  Future<void> pumpViewer(WidgetTester tester) async {
+  Future<void> pumpViewer(WidgetTester tester, {String? initialEntryId}) async {
     tester.view.physicalSize = const Size(1600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const AtlasApp());
+    await tester.pumpWidget(AtlasApp(initialEntryId: initialEntryId));
     await tester.pump();
   }
+
+  group('atlasEntryIdFromUri', () {
+    test('extracts the entry id from the query string', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/?entry=receive-bitcoin',
+          ),
+        ),
+        'receive-bitcoin',
+      );
+    });
+
+    test('falls back to a query inside the fragment', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/#/?entry=home-wallet',
+          ),
+        ),
+        'home-wallet',
+      );
+    });
+
+    test('returns null when absent or blank', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/'),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?entry='),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?entry=%20'),
+        ),
+        isNull,
+      );
+      expect(atlasEntryIdFromUri(Uri.parse('file:///packages/atlas/')), isNull);
+    });
+  });
 
   group('atlasEntryAt', () {
     test('matches a path segment for segment', () {
@@ -328,4 +374,69 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('initialEntryId opens the matching flow and entry', (
+    tester,
+  ) async {
+    await pumpViewer(tester, initialEntryId: 'receive-bitcoin');
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+      'receive',
+    );
+    expect(find.text('Receive · 5 entries'), findsOneWidget);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+    expect(find.textContaining('Unknown entry'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'an unknown initialEntryId falls back to the default entry with a notice',
+    (tester) async {
+      await pumpViewer(tester, initialEntryId: 'no-such-entry');
+
+      expect(
+        tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+        'start',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AtlasFramePane),
+          matching: find.text('App unlock (PIN)'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Unknown entry "no-such-entry" — showing the default entry.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byTooltip('Dismiss'));
+      await tester.pump();
+      expect(find.textContaining('Unknown entry'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'omitting initialEntryId opens the default entry without notice',
+    (tester) async {
+      await pumpViewer(tester);
+
+      expect(
+        tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+        'start',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AtlasFramePane),
+          matching: find.text('App unlock (PIN)'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Unknown entry'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
