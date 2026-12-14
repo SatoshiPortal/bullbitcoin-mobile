@@ -103,5 +103,6 @@
   "transactionDetailLabelConfirmationTime": "Confirmation time",
   "viewerTapToCopy": "Tap to copy",
   "anotherPhonePaidTitle": "This wallet paid from another phone.",
-  "anotherPhonePaidBody": "Lower fees are off on this phone."
+  "anotherPhonePaidBody": "Lower fees are off on this phone.",
+  "invalidAddressError": "This isn't a valid address for this network."
 }

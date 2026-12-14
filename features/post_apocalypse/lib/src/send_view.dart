@@ -13,7 +13,9 @@ import 'package:hashcover/hashcover.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
-import 'package:satoshifier/satoshifier.dart' show Bip21, Bip21Parser;
+import 'package:satoshifier/satoshifier.dart' as sat show Network;
+import 'package:satoshifier/satoshifier.dart'
+    show Bip21, Bip21Parser, BitcoinAddress, BitcoinAddressParser;
 import 'package:secrets/secrets.dart';
 
 import '../generated/l10n/post_apocalypse_localizations.dart';
@@ -80,8 +82,10 @@ class _SendViewState extends State<SendView> {
   bool _unitReady = false;
   bool _recipientReady = false;
   String _address = '';
+  String _normalizedRecipient = '';
   BigInt? _amountSat;
   bool _amountValid = false;
+  bool _amountFromRequest = false;
   bool _sendAll = false;
   BigInt? _maxAmountSat;
   int? _balanceSat;
@@ -195,6 +199,49 @@ class _SendViewState extends State<SendView> {
   BigInt? get _parsedAmount => _sendAll ? null : _amountSat;
   BigInt? get _parsedFeeRate => _effectiveFeeRate;
 
+  String _normalizeRecipient(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.toLowerCase().startsWith('bitcoin:')) {
+      final uri = Uri.tryParse(trimmed);
+      if (uri != null && uri.scheme == 'bitcoin' && uri.host.isEmpty) {
+        return uri.path.trim();
+      }
+    }
+    return trimmed;
+  }
+
+  void _setRecipient(String raw, {String? normalized, int? requestSats}) {
+    final nextNormalized = normalized ?? _normalizeRecipient(raw);
+    final changed = nextNormalized != _normalizedRecipient;
+    _address = raw;
+    _normalizedRecipient = nextNormalized;
+    if (requestSats != null && requestSats > 0) {
+      _sendAll = false;
+      _maxAmountSat = null;
+      _amountSat = BigInt.from(requestSats);
+      _amountValid = true;
+      _amountFromRequest = true;
+      final amountText = '$requestSats';
+      _amountController.value = TextEditingValue(
+        text: amountText,
+        selection: TextSelection.collapsed(offset: amountText.length),
+      );
+      return;
+    }
+    if (changed) {
+      final hadMax = _sendAll;
+      _sendAll = false;
+      _maxAmountSat = null;
+      if (hadMax || _amountFromRequest) {
+        _amountSat = null;
+        _amountValid = false;
+        _amountFromRequest = false;
+        _amountController.clear();
+      }
+    }
+  }
+
   Future<void> _applyPaymentInput(String raw) async {
     final text = raw.trim();
     if (text.isEmpty) return;
@@ -202,21 +249,41 @@ class _SendViewState extends State<SendView> {
     if (!mounted) return;
     _update(() {
       if (parsed case Bip21(:final address, :final sats)) {
-        _address = address;
-        if (sats > 0) {
-          _sendAll = false;
-          _maxAmountSat = null;
-          _amountSat = BigInt.from(sats);
-          _amountValid = true;
-          final amountText = '$sats';
-          _amountController.value = TextEditingValue(
-            text: amountText,
-            selection: TextSelection.collapsed(offset: amountText.length),
-          );
-        }
+        _setRecipient(address, normalized: address.trim(), requestSats: sats);
       } else {
-        _address = text;
+        _setRecipient(text, normalized: text);
       }
+    });
+  }
+
+  Future<void> _onRecipientContinue() async {
+    if (_address.trim().isEmpty || _busy) return;
+    final l10n = context.paLoc;
+    setState(() {
+      _busy = true;
+      _errorMessage = null;
+    });
+    await _applyPaymentInput(_address);
+    if (!mounted) return;
+    final env = await widget.activeEnvironment.readActiveEnvironment();
+    if (!mounted) return;
+    final BitcoinNetwork network;
+    switch (env) {
+      case Err():
+        return _fail(l10n.sendFailedError);
+      case Ok(:final value):
+        network = value.bitcoinNetwork;
+    }
+    final parsed = await BitcoinAddressParser.tryParse(_address.trim());
+    if (!mounted) return;
+    if (parsed is! BitcoinAddress ||
+        !_matchesBitcoinNetwork(parsed.network, network)) {
+      return _fail(l10n.invalidAddressError);
+    }
+    setState(() {
+      _busy = false;
+      _recipientReady = true;
+      _errorMessage = null;
     });
   }
 
@@ -577,6 +644,7 @@ class _SendViewState extends State<SendView> {
         _maxAmountSat = p.amountSat;
         _amountSat = p.amountSat;
         _amountValid = p.amountSat > BigInt.zero;
+        _amountFromRequest = false;
       });
     } on HashcoverError_InsufficientFunds {
       _fail(l10n.insufficientFundsError);
@@ -732,7 +800,7 @@ class _SendViewState extends State<SendView> {
         recipientLabel: l10n.recipientLabel,
         recipient: BullPaymentDestinationInput(
           value: _address,
-          onChanged: (v) => _update(() => _address = v),
+          onChanged: (v) => _update(() => _setRecipient(v)),
           hint: l10n.pasteAddressHint,
           pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
           scanLabel: l10n.scanAction,
@@ -746,12 +814,11 @@ class _SendViewState extends State<SendView> {
             ),
           ),
           onClear: () => _update(() {
-            _address = '';
+            _setRecipient('');
             _recipientReady = false;
-            _sendAll = false;
-            _maxAmountSat = null;
           }),
           validAddress: ready ? Text(trimmed, style: body) : null,
+          error: ready ? null : _errorMessage,
         ),
         amountLabel: l10n.amountLabel,
         amount: ValueListenableBuilder<BitcoinUnit>(
@@ -767,13 +834,14 @@ class _SendViewState extends State<SendView> {
               if (e.isEdit) {
                 _sendAll = false;
                 _maxAmountSat = null;
+                _amountFromRequest = false;
               }
               _amountSat = e.sats;
               _amountValid = e.isValid;
             }),
             isMax: _sendAll,
             maxAmountSat: _maxAmountSat,
-            error: _errorMessage,
+            error: ready ? _errorMessage : null,
           ),
         ),
         balance: Wrap(
@@ -807,9 +875,7 @@ class _SendViewState extends State<SendView> {
         onContinue: _busy
             ? null
             : !ready
-            ? (trimmed.isNotEmpty
-                  ? () => _update(() => _recipientReady = true)
-                  : null)
+            ? (trimmed.isNotEmpty ? _onRecipientContinue : null)
             : (validAmt ? _onReview : null),
       ),
     );
@@ -945,6 +1011,18 @@ class _SendViewState extends State<SendView> {
     );
   }
 }
+
+bool _matchesBitcoinNetwork(
+  sat.Network parsed,
+  BitcoinNetwork active,
+) => switch (active) {
+  BitcoinNetwork.mainnet => parsed == sat.Network.bitcoinMainnet,
+  BitcoinNetwork.testnet =>
+    parsed == sat.Network.bitcoinTestnet || parsed == sat.Network.bitcoinSignet,
+  BitcoinNetwork.signet =>
+    parsed == sat.Network.bitcoinSignet || parsed == sat.Network.bitcoinTestnet,
+  BitcoinNetwork.regtest => parsed == sat.Network.bitcoinRegtest,
+};
 
 bool _isInsufficientFundsFailure(SecretFailure failure) => switch (failure) {
   UseSecretFailure(:final logMessage) =>

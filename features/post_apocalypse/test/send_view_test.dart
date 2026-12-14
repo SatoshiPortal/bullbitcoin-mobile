@@ -26,8 +26,13 @@ import 'package:secrets/testing.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+const _regtestAddr = 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080';
+const _regtestAddr2 = 'bcrt1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3lgth6c';
+const _bcrt1zAddr =
+    'bcrt1zqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0s6cwaju';
 const _tb1zAddr =
     'tb1zqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0shpym8x';
+const _mainnetAddr = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
 const _k1 =
     '0123456789abcdef0123456789abcdef0123456789abcdef'
     '0123456789abcdef0123456789abcdef0123456789abcdef';
@@ -221,9 +226,11 @@ class _Apoc extends Fake implements Apocalypse {
 }
 
 class _Env extends Fake implements ActiveEnvironmentReader {
+  Environment env;
+  _Env([this.env = Environment.regtest]);
   @override
   Future<Result<Environment, PreferencesFailure>>
-  readActiveEnvironment() async => const Ok(Environment.regtest);
+  readActiveEnvironment() async => Ok(env);
 }
 
 class _Fees extends Fake implements Fees {
@@ -313,6 +320,8 @@ void main() {
     ApocalypseState? initialApoc,
     Fees? fees,
     String? clipboardText,
+    ValueNotifier<String?>? clipboard,
+    Environment environment = Environment.regtest,
     bool failSync = false,
     String initialLocation = '/wallet',
     PostApocalypseStatefulSigning Function()? statefulSigning,
@@ -323,15 +332,21 @@ void main() {
       importedSecret.id,
     );
     final apoc = _Apoc(wallet.events, nextApoc, initialState: initialApoc);
-    String? clip = clipboardText;
+    var clip = clipboardText;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'Clipboard.setData') {
-            clip = (call.arguments as Map)['text'] as String?;
+            final text = (call.arguments as Map)['text'] as String?;
+            if (clipboard != null) {
+              clipboard.value = text;
+            } else {
+              clip = text;
+            }
             return null;
           }
           if (call.method == 'Clipboard.getData') {
-            return clip == null ? null : {'text': clip};
+            final value = clipboard != null ? clipboard.value : clip;
+            return value == null ? null : {'text': value};
           }
           return null;
         });
@@ -352,7 +367,7 @@ void main() {
           apocalypse: apoc,
           secrets: secrets,
           electrumUrl: () async => 'tcp://127.0.0.1:50001',
-          activeEnvironment: _Env(),
+          activeEnvironment: _Env(environment),
           homePath: '/wallet',
           fees: fees,
           statefulSigning: statefulSigning,
@@ -405,7 +420,7 @@ void main() {
           ),
         ),
       ),
-      clipboardText: 'bcrt1qtestaddr',
+      clipboardText: _regtestAddr,
     );
     expect(find.byType(SendPaymentView), findsOneWidget);
     expect(find.byType(BullPaymentDestinationInput), findsOneWidget);
@@ -451,14 +466,14 @@ void main() {
     expect(find.text('Note'), findsNothing);
     expect(wallet.events, ['refresh', 'prepare:ecc']);
     expect(wallet.lastPath, SpendPath.ecc);
-    expect(wallet.lastAddress, 'bcrt1qtestaddr');
+    expect(wallet.lastAddress, _regtestAddr);
     expect(wallet.lastAmount, BigInt.from(10000));
     expect(wallet.lastFeeRate, BigInt.from(7));
 
     for (final s in [
       'Review payment',
       'To',
-      'bcrt1qtestaddr',
+      _regtestAddr,
       'You send',
       '10,000 sats',
       'Network fee',
@@ -513,7 +528,7 @@ void main() {
         t,
         nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
       );
-      await enterRecipient(t, 'bcrt1qall');
+      await enterRecipient(t, _regtestAddr);
       expect(
         find.textContaining('Advanced settings · Fast · 2 sat/vB'),
         findsOneWidget,
@@ -550,7 +565,7 @@ void main() {
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
     );
-    await enterRecipient(t, 'bcrt1qfail');
+    await enterRecipient(t, _regtestAddr);
     await t.enterText(amountField, '5000');
     await t.pump();
 
@@ -583,7 +598,7 @@ void main() {
       failSync: true,
       initialLocation: PostApocalypseNavigation.sendPath,
     );
-    await enterRecipient(t, 'bcrt1qhome');
+    await enterRecipient(t, _regtestAddr);
     expect(
       find.textContaining('Advanced settings · Fast · 2 sat/vB'),
       findsOneWidget,
@@ -624,7 +639,7 @@ void main() {
   }
 
   Future<void> fillAndReview(WidgetTester t, {Finder? waitFor}) async {
-    await enterRecipient(t, 'bcrt1qtest');
+    await enterRecipient(t, _regtestAddr);
     await t.enterText(amountField, '10000');
     await t.pump();
     await t.tap(find.widgetWithText(BullButton, 'Continue'));
@@ -790,7 +805,7 @@ void main() {
             find.byType(BullPaymentDestinationInput),
           )
           .value,
-      _tb1zAddr,
+      _bcrt1zAddr,
     );
     expect(continueDisabled(t), isFalse);
     await t.tap(find.widgetWithText(BullButton, 'Continue'));
@@ -799,7 +814,7 @@ void main() {
     expect(continueDisabled(t), isFalse);
     await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
-    expect(wallet.lastAddress, _tb1zAddr);
+    expect(wallet.lastAddress, _bcrt1zAddr);
     expect(wallet.lastAmount, BigInt.from(25000));
   }
 
@@ -810,7 +825,7 @@ void main() {
         t,
         nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
       );
-      await scanText(t, 'bitcoin:$_tb1zAddr?amount=0.00025');
+      await scanText(t, 'bitcoin:$_bcrt1zAddr?amount=0.00025');
       await expectBip21Filled(t, wallet);
     },
   );
@@ -820,14 +835,14 @@ void main() {
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
     );
-    await scanText(t, _tb1zAddr);
+    await scanText(t, _bcrt1zAddr);
     expect(
       t
           .widget<BullPaymentDestinationInput>(
             find.byType(BullPaymentDestinationInput),
           )
           .value,
-      _tb1zAddr,
+      _bcrt1zAddr,
     );
     await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
@@ -839,7 +854,7 @@ void main() {
     final (_, wallet, _, _) = await mountRouter(
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
-      clipboardText: 'bitcoin:$_tb1zAddr?amount=0.00025',
+      clipboardText: 'bitcoin:$_bcrt1zAddr?amount=0.00025',
     );
     await t.tap(find.text('Paste'));
     await t.pumpAndSettle();
@@ -852,7 +867,7 @@ void main() {
     final (_, wallet, _, _) = await mountRouter(
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
-      clipboardText: 'BITCOIN:$_tb1zAddr?amount=0.00025',
+      clipboardText: 'BITCOIN:$_bcrt1zAddr?amount=0.00025',
     );
     await t.tap(find.text('Paste'));
     await t.pumpAndSettle();
@@ -868,7 +883,7 @@ void main() {
         initialOn: true,
         otherPhoneFlag: true,
       );
-      await enterRecipient(t, 'bcrt1qother');
+      await enterRecipient(t, _regtestAddr);
       await t.ensureVisible(find.text('MAX'));
       await t.tap(find.text('MAX'));
       await pumpUntilFound(t, find.byType(SendWholeBalanceDialog));
@@ -897,7 +912,7 @@ void main() {
       expect(find.byType(EccSpendsDisabledNote), findsNothing);
       expect(find.text('ECC spends disabled.'), findsNothing);
 
-      await enterRecipient(t, 'bcrt1qoff');
+      await enterRecipient(t, _regtestAddr);
       await t.tap(find.textContaining('Advanced settings'));
       await t.pumpAndSettle();
       expect(find.text('Use stateless SHRINCS'), findsNothing);
@@ -930,7 +945,7 @@ void main() {
         SpendPath.stateless: BigInt.from(1592),
       };
 
-      await enterRecipient(t, 'bcrt1qswitch');
+      await enterRecipient(t, _regtestAddr);
       await t.tap(find.textContaining('Advanced settings'));
       await t.pumpAndSettle();
       expect(find.text('Use stateless SHRINCS'), findsOneWidget);
@@ -966,7 +981,7 @@ void main() {
 
       await t.tap(find.text('Wallet Home'));
       await t.pumpAndSettle();
-      await enterRecipient(t, 'bcrt1qfresh');
+      await enterRecipient(t, _regtestAddr2);
       await t.tap(find.textContaining('Advanced settings'));
       await t.pumpAndSettle();
       expect(t.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
@@ -981,7 +996,7 @@ void main() {
       initialApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
       nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
     );
-    await enterRecipient(t, 'bcrt1qnosig');
+    await enterRecipient(t, _regtestAddr);
     await t.tap(find.textContaining('Advanced settings'));
     await t.pumpAndSettle();
     expect(find.text('Use stateless SHRINCS'), findsNothing);
@@ -1124,7 +1139,7 @@ void main() {
     'Use stateless SHRINCS switch skips statefulSigning.prepare and passes SpendPath.stateless on review',
     (t) async {
       final wallet = await mountWithService(t, on: true, initialOn: true);
-      await enterRecipient(t, 'bcrt1qstateless');
+      await enterRecipient(t, _regtestAddr);
       await t.tap(find.textContaining('Advanced settings'));
       await t.pumpAndSettle();
       await t.tap(find.text('Use stateless SHRINCS'));
@@ -1140,6 +1155,233 @@ void main() {
       expect(wallet.events, ['refresh', 'prepare:stateless']);
       expect(find.text('Stateless SHRINCS'), findsOneWidget);
       expect(find.text('1,592 sats'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'MAX clears and amount empties after Back and typing a different recipient',
+    (t) async {
+      await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, _regtestAddr);
+      await t.ensureVisible(find.text('MAX'));
+      await t.tap(find.text('MAX'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Send all'));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<BullAmountInput>(find.byType(BullAmountInput)).isMax,
+        isTrue,
+      );
+
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await enterRecipient(t, _regtestAddr2);
+
+      expect(
+        t.widget<BullAmountInput>(find.byType(BullAmountInput)).isMax,
+        isFalse,
+      );
+      expect(t.widget<TextField>(amountField).controller?.text ?? '', isEmpty);
+      expect(continueDisabled(t), isTrue);
+    },
+  );
+
+  testWidgets(
+    'MAX clears and amount empties after changing recipient via Paste or Scan',
+    (t) async {
+      final clipboard = ValueNotifier<String?>(null);
+      addTearDown(clipboard.dispose);
+      await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        clipboard: clipboard,
+      );
+
+      await enterRecipient(t, _regtestAddr);
+      await t.ensureVisible(find.text('MAX'));
+      await t.tap(find.text('MAX'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Send all'));
+      await t.pumpAndSettle();
+
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      clipboard.value = _regtestAddr2;
+      await t.tap(find.text('Paste'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<BullAmountInput>(find.byType(BullAmountInput)).isMax,
+        isFalse,
+      );
+      expect(t.widget<TextField>(amountField).controller?.text ?? '', isEmpty);
+      expect(continueDisabled(t), isTrue);
+
+      await t.ensureVisible(find.text('MAX'));
+      await t.tap(find.text('MAX'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Send all'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await scanText(t, _bcrt1zAddr);
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<BullAmountInput>(find.byType(BullAmountInput)).isMax,
+        isFalse,
+      );
+      expect(t.widget<TextField>(amountField).controller?.text ?? '', isEmpty);
+      expect(continueDisabled(t), isTrue);
+    },
+  );
+
+  testWidgets('typed amount stays when only recipient whitespace changes', (
+    t,
+  ) async {
+    await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+    );
+    await enterRecipient(t, _regtestAddr);
+    await t.enterText(amountField, '12345');
+    await t.pump();
+
+    await t.tap(find.byTooltip('Back'));
+    await t.pumpAndSettle();
+    await enterRecipient(t, '  $_regtestAddr  ');
+
+    expect(t.widget<TextField>(amountField).controller?.text, '12,345');
+    expect(continueDisabled(t), isFalse);
+  });
+
+  testWidgets('typed amount stays when recipient changes', (t) async {
+    await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+    );
+    await enterRecipient(t, _regtestAddr);
+    await t.enterText(amountField, '12345');
+    await t.pump();
+
+    await t.tap(find.byTooltip('Back'));
+    await t.pumpAndSettle();
+    await enterRecipient(t, _regtestAddr2);
+
+    expect(t.widget<TextField>(amountField).controller?.text, '12,345');
+    expect(continueDisabled(t), isFalse);
+  });
+
+  testWidgets('BIP21 request with amount after MAX applies request amount', (
+    t,
+  ) async {
+    final clipboard = ValueNotifier<String?>(null);
+    addTearDown(clipboard.dispose);
+    final (_, wallet, _, _) = await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      clipboard: clipboard,
+    );
+    await enterRecipient(t, _regtestAddr);
+    await t.ensureVisible(find.text('MAX'));
+    await t.tap(find.text('MAX'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Send all'));
+    await t.pumpAndSettle();
+
+    await t.tap(find.byTooltip('Back'));
+    await t.pumpAndSettle();
+    clipboard.value = 'bitcoin:$_bcrt1zAddr?amount=0.00025';
+    await t.tap(find.text('Paste'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+
+    expect(
+      t.widget<BullAmountInput>(find.byType(BullAmountInput)).isMax,
+      isFalse,
+    );
+    expect(t.widget<TextField>(amountField).controller?.text, '25,000');
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+    expect(wallet.lastAddress, _bcrt1zAddr);
+    expect(wallet.lastAmount, BigInt.from(25000));
+  });
+
+  testWidgets('typing a BIP21 URI applies address and amount on Continue', (
+    t,
+  ) async {
+    final (_, wallet, _, _) = await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+    );
+    await enterRecipient(t, 'bitcoin:$_bcrt1zAddr?amount=0.0001');
+
+    expect(
+      t
+          .widget<BullPaymentDestinationInput>(
+            find.byType(BullPaymentDestinationInput),
+          )
+          .value,
+      _bcrt1zAddr,
+    );
+    expect(t.widget<TextField>(amountField).controller?.text, '10,000');
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+    expect(wallet.lastAddress, _bcrt1zAddr);
+    expect(wallet.lastAmount, BigInt.from(10000));
+  });
+
+  testWidgets(
+    'mainnet address on test network stays on recipient step with error and never calls prepareSend',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        environment: Environment.testnet,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, _mainnetAddr);
+
+      expect(find.byType(BullAmountInput), findsNothing);
+      expect(
+        find.text("This isn't a valid address for this network."),
+        findsOneWidget,
+      );
+      expect(wallet.events, isEmpty);
+
+      await enterRecipient(t, _tb1zAddr);
+      expect(find.byType(BullAmountInput), findsOneWidget);
+      expect(
+        find.text("This isn't a valid address for this network."),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'BIP21 request amount clears when changing to a recipient without an amount',
+    (t) async {
+      await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        clipboardText: 'bitcoin:$_bcrt1zAddr?amount=0.00025',
+      );
+      await t.tap(find.text('Paste'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(t.widget<TextField>(amountField).controller?.text, '25,000');
+
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await enterRecipient(t, _regtestAddr);
+
+      expect(t.widget<TextField>(amountField).controller?.text ?? '', isEmpty);
+      expect(continueDisabled(t), isTrue);
     },
   );
 }
