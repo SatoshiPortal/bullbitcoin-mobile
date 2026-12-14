@@ -8,8 +8,39 @@ import 'package:flutter/material.dart'
     show Brightness, DefaultTextStyle, Theme;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as kit;
+import 'package:url_launcher/link.dart';
 
 void main() {
+  testWidgets('published welcome links to Atlas under the same site prefix', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BullUiCatalogue(
+        pageUri: Uri.parse('https://example.com/project/docs/catalogue/?q=1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore full pages in the Atlas'), findsOneWidget);
+    expect(
+      tester.widget<Link>(find.byType(Link)).uri,
+      Uri.parse('https://example.com/project/docs/atlas/'),
+    );
+  });
+
+  testWidgets('standalone welcome does not advertise an Atlas link', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BullUiCatalogue(pageUri: Uri.parse('http://localhost:51234/')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('UI component catalogue'), findsOneWidget);
+    expect(find.text('Explore full pages in the Atlas'), findsNothing);
+    expect(find.byType(Link), findsNothing);
+  });
+
   testWidgets('the welcome inherits Material styles inside the dark shell', (
     tester,
   ) async {
