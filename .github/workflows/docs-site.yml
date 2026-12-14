@@ -55,7 +55,7 @@ jobs:
             flutter=false
             while IFS= read -r -d '' path; do
               case "$path" in
-                packages/atlas/*|packages/bull_ui/*|packages/bull_ui_catalogue/*|packages/primitives/*|packages/novlang/*|tools/docs_site/*|tools/novlang_bridge.dart|*.arb|l10n.yaml|*/l10n.yaml|pubspec.yaml|*/pubspec.yaml|pubspec.lock|*/pubspec.lock|pubspec_overrides.yaml|*/pubspec_overrides.yaml|.fvmrc|makefile|.github/workflows/docs-site.yml)
+                packages/atlas/*|packages/bull_ui/*|packages/bull_ui_catalogue/*|packages/primitives/*|packages/novlang/*|tools/docs_site/*|tools/novlang_bridge.dart|assets/backgrounds/bg_instant_wallet.png|assets/backgrounds/bg_secure_wallet.png|assets/logos/bb-logo-small.png|*.arb|l10n.yaml|*/l10n.yaml|pubspec.yaml|*/pubspec.yaml|pubspec.lock|*/pubspec.lock|pubspec_overrides.yaml|*/pubspec_overrides.yaml|.fvmrc|makefile|.github/workflows/docs-site.yml)
                   flutter=true
                   break
                   ;;
