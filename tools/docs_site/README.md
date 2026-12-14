@@ -30,6 +30,14 @@ Do not rerun only the deploy job while a production run is pending: it can repla
 2. Just before merging the deployment workflow, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** and remove the custom domain `wallet.bullbitcoin.com`.
 3. After merging, check that the Pages URL serves the expected SHA on the home page and open a nested chapter and the search page. If the current revision was not published, start a new dispatch on `develop` once manual dispatch is available.
 
+## Flutter surfaces
+
+Production publishes the Atlas and Widgetbook Catalogue. The workflow selects one commit, builds both surfaces with the locked Flutter SDK, then passes their paired artifact to the site assembler. Pull requests always build the Markdown site; the Flutter job runs only for changes that can affect the bundles. A skipped Flutter job omits both navigation links and search cards. A failed required build stops assembly.
+
+For a local build, prepare the locked workspace and translations with `make deps translations`. Build with `make atlas-web-site catalogue-web SITE_REVISION=<commit> SITE_BASE_PATH=/bullbitcoin-mobile/` on a clean checkout of that commit. Put the two `build/web` directories in one artifact directory as `atlas/` and `catalogue/`, with the full checkout SHA in `sha.txt`, then pass `--flutter-bundles <directory>` to the docs generator. It rejects missing bundles, a mismatched commit, and mismatched Flutter base URLs. The catalogue compiles its committed registry without code generation; the existing application CI checks its freshness after workspace code generation.
+
+The stable entry URLs read an uncached release pointer before loading Flutter. All Flutter resources are served from the selected SHA directory, without a service worker. Navigate again or reload after deployment if a tab still holds the previous version; old bundles are not retained. Pagefind indexes the Atlas manifest entries and mounted Widgetbook cases, but not the Flutter app shells. The catalogue inventory reads the literal registered tree and the literal directories in `BullUiCatalogue.build`; it fails rather than guessing when that declaration becomes dynamic.
+
 ## Publishing and link policy
 
 - Chapter Markdown is passed to mdBook unchanged. Its default preprocessors (including `links`) and print page are disabled. The root README is `docs/index.html`; the root `SUMMARY.md` is reserved for the generated table of contents.
