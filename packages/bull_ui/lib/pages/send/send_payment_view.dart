@@ -27,6 +27,7 @@ class SendPaymentView extends StatelessWidget {
     this.isBusy = false,
     this.showMax = true,
     this.showSettings = true,
+    this.notice,
     this.extra,
   });
 
@@ -53,6 +54,7 @@ class SendPaymentView extends StatelessWidget {
   final bool isBusy;
   final bool showMax;
   final bool showSettings;
+  final Widget? notice;
   final Widget? extra;
 
   @override
@@ -83,6 +85,10 @@ class SendPaymentView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (notice case final noticeWidget?) ...[
+                      noticeWidget,
+                      const Gap(BullSpacing.md),
+                    ],
                     Text(recipientLabel, style: context.bullType.body),
                     const Gap(BullSpacing.xs),
                     recipient,

@@ -25,6 +25,7 @@ class SendPaymentSettings extends StatelessWidget {
     this.showReplaceByFee = true,
     this.showMultipleRecipients = true,
     this.showCoins = true,
+    this.extraSwitches = const [],
     this.onCoins,
     this.onCustomFeeEdit,
     this.change,
@@ -51,6 +52,10 @@ class SendPaymentSettings extends StatelessWidget {
   final bool showReplaceByFee;
   final bool showMultipleRecipients;
   final bool showCoins;
+  final List<
+    ({String title, String? subtitle, bool value, ValueChanged<bool> onChanged})
+  >
+  extraSwitches;
   final VoidCallback? onCoins;
   final VoidCallback? onCustomFeeEdit;
   final Widget? change;
@@ -134,7 +139,10 @@ class SendPaymentSettings extends StatelessWidget {
                     const Gap(BullSpacing.lg),
                     destination,
                   ],
-                  if (showReplaceByFee || showMultipleRecipients || showCoins)
+                  if (showReplaceByFee ||
+                      showMultipleRecipients ||
+                      extraSwitches.isNotEmpty ||
+                      showCoins)
                     const Gap(BullSpacing.md),
                   if (showReplaceByFee)
                     _SettingSwitch(
@@ -147,6 +155,13 @@ class SendPaymentSettings extends StatelessWidget {
                       label: multipleLabel,
                       value: multipleRecipients,
                       onChanged: onMultipleRecipients,
+                    ),
+                  for (final item in extraSwitches)
+                    _SettingSwitch(
+                      label: item.title,
+                      subtitle: item.subtitle,
+                      value: item.value,
+                      onChanged: item.onChanged,
                     ),
                   if (showCoins)
                     Semantics(
@@ -190,33 +205,57 @@ class SendPaymentSettings extends StatelessWidget {
 class _SettingSwitch extends StatelessWidget {
   const _SettingSwitch({
     required this.label,
+    this.subtitle,
     required this.value,
     required this.onChanged,
   });
   final String label;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    toggled: value,
-    enabled: onChanged != null,
-    excludeSemantics: true,
-    onTap: onChanged == null ? null : () => onChanged?.call(!value),
-    child: GestureDetector(
+  Widget build(BuildContext context) {
+    final sub = subtitle;
+    final hasSub = sub != null && sub.isNotEmpty;
+    return Semantics(
+      label: hasSub ? '$label\n$sub' : label,
+      toggled: value,
+      enabled: onChanged != null,
+      excludeSemantics: true,
       onTap: onChanged == null ? null : () => onChanged?.call(!value),
-      child: Container(
-        color: context.bull.transparent,
-        constraints: const BoxConstraints(minHeight: BullSpacing.xxl),
-        padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: context.bullType.body)),
-            BullSwitch(value: value, onChanged: onChanged),
-          ],
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged?.call(!value),
+        child: Container(
+          color: context.bull.transparent,
+          constraints: const BoxConstraints(minHeight: BullSpacing.xxl),
+          padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: hasSub
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(label, style: context.bullType.body),
+                          const Gap(BullSpacing.xxs),
+                          Text(
+                            sub,
+                            style: context.bullType.label.copyWith(
+                              fontWeight: FontWeight.w400,
+                              color: context.bull.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text(label, style: context.bullType.body),
+              ),
+              BullSwitch(value: value, onChanged: onChanged),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

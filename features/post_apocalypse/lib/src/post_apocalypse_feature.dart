@@ -80,6 +80,7 @@ List<GoRoute> postApocalypseRoutes({
     PostApocalypseWalletView(
       facade: facade,
       defaultReceive: defaultReceive,
+      apocalypse: apocalypse,
       onSend: () => PostApocalypseNavigation.openSend(context),
       onMoveIn: onMoveIn?.call(context),
       balanceCard: balanceCard,

@@ -2,12 +2,13 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 
+import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:hashcover/hashcover.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart'
-    show IconButton, MemoryImage, Size, Theme;
+    show IconButton, MemoryImage, Size, Theme, ValueListenableBuilder;
 import 'package:primitives/primitives.dart';
 
 import 'domain/post_apocalypse_failure.dart';
@@ -30,6 +31,7 @@ class PostApocalypseWalletView extends StatefulWidget {
     super.key,
     required this.facade,
     required this.defaultReceive,
+    this.apocalypse,
     this.onSend,
     this.onMoveIn,
     this.balanceCard,
@@ -38,6 +40,7 @@ class PostApocalypseWalletView extends StatefulWidget {
 
   final PostApocalypse facade;
   final PostApocalypseDefaultReceive defaultReceive;
+  final Apocalypse? apocalypse;
   final Future<void> Function()? onSend;
   final VoidCallback? onMoveIn;
   final WalletDetailBalanceCard Function(
@@ -148,6 +151,17 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
     ),
   );
 
+  Widget _apocalypseButton(BuildContext context, VoidCallback onMoveIn) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: BullButton.primary(
+          iconData: BullIcons.warningAmber,
+          iconFirst: true,
+          label: context.paLoc.apocalypseButton,
+          onPressed: onMoveIn,
+        ),
+      );
+
   Widget _buildBalanceCard(BuildContext context) {
     final bal = _balanceSat;
     final card = switch (widget.balanceCard) {
@@ -159,22 +173,37 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
       null => _fallbackBalanceCard(context, bal),
     };
     final onMoveIn = widget.onMoveIn;
-    if (onMoveIn == null) return card;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        card,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: BullButton.primary(
-            iconData: BullIcons.warningAmber,
-            iconFirst: true,
-            label: context.paLoc.apocalypseButton,
-            onPressed: onMoveIn,
-          ),
-        ),
-      ],
+    final apoc = widget.apocalypse;
+    if (apoc == null) {
+      if (onMoveIn == null) return card;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [card, _apocalypseButton(context, onMoveIn)],
+      );
+    }
+    return ValueListenableBuilder<ApocalypseState>(
+      valueListenable: apoc.state,
+      builder: (context, apocState, _) {
+        if (!apocState.active && onMoveIn == null) return card;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            card,
+            if (apocState.active)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Localizations.override(
+                  context: context,
+                  delegates: const [apocalypseLocalizationsDelegate],
+                  child: const EccSpendsDisabledNote(),
+                ),
+              ),
+            if (onMoveIn != null) _apocalypseButton(context, onMoveIn),
+          ],
+        );
+      },
     );
   }
 

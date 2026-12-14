@@ -36,6 +36,7 @@ class PaymentReviewPage extends StatelessWidget {
     this.feeWarning,
     this.changeLabel,
     this.change,
+    this.facts = const [],
     this.extra,
   }) : assert((change == null) == (changeLabel == null));
 
@@ -55,6 +56,7 @@ class PaymentReviewPage extends StatelessWidget {
   final Widget source;
   final String? changeLabel;
   final Widget? change;
+  final List<({String label, Widget value})> facts;
   final Widget? extra;
   final String noteLabel;
   final String note;
@@ -156,6 +158,8 @@ class PaymentReviewPage extends StatelessWidget {
                           final destination?,
                         ))
                           _ReviewFact(label: label, child: destination),
+                        for (final fact in facts)
+                          _ReviewFact(label: fact.label, child: fact.value),
                         if (noteLabel.isNotEmpty)
                           Semantics(
                             button: true,

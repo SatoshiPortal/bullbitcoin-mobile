@@ -167,9 +167,10 @@ class _Apoc extends Fake implements Apocalypse {
   final ValueNotifier<ApocalypseState> state;
   ApocalypseState nextState;
 
-  _Apoc(this.events, this.nextState)
+  _Apoc(this.events, this.nextState, {ApocalypseState? initialState})
     : state = ValueNotifier<ApocalypseState>(
-        const ApocalypseState(applies: true, on: false, lastSeen: 0),
+        initialState ??
+            const ApocalypseState(applies: true, on: false, lastSeen: 0),
       );
 
   @override
@@ -276,6 +277,7 @@ void main() {
   Future<(GoRouter, _Wallet, _Facade, _Apoc)> mountRouter(
     WidgetTester t, {
     required ApocalypseState nextApoc,
+    ApocalypseState? initialApoc,
     Fees? fees,
     String? clipboardText,
     bool failSync = false,
@@ -287,7 +289,7 @@ void main() {
       failSync ? const Err(PostApocalypseSyncFailure()) : Ok(wallet),
       importedSecret.id,
     );
-    final apoc = _Apoc(wallet.events, nextApoc);
+    final apoc = _Apoc(wallet.events, nextApoc, initialState: initialApoc);
     String? clip = clipboardText;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -498,10 +500,12 @@ void main() {
       await t.pumpAndSettle();
       expect(wallet.lastPath, SpendPath.stateless);
       expect(wallet.lastAmount, isNull);
-      expect(find.textContaining('Stateless post-quantum fee'), findsOneWidget);
+      expect(find.text('Signature'), findsOneWidget);
+      expect(find.text('Stateless SHRINCS'), findsOneWidget);
+      expect(find.textContaining('Stateless post-quantum fee'), findsNothing);
       expect(
         find.textContaining('Pays with post-quantum signatures'),
-        findsOneWidget,
+        findsNothing,
       );
     },
   );
@@ -572,6 +576,7 @@ void main() {
   Future<PostApocalypseStatefulSigning> setupSigning(
     _Wallet wallet, {
     bool statelessFallback = false,
+    String? holderOverride,
   }) async {
     final prev = SharedPreferencesAsyncPlatform.instance;
     SharedPreferencesAsyncPlatform.instance =
@@ -600,7 +605,7 @@ void main() {
                   CounterState_Next(:final field0) => field0.toInt(),
                   _ => 5,
                 },
-                holder: myId,
+                holder: holderOverride ?? myId,
               ),
             ),
       confirm: (_, _) async => const Ok(null),
@@ -619,12 +624,17 @@ void main() {
   Future<_Wallet> mountWithService(
     WidgetTester t, {
     required bool on,
+    bool? initialOn,
     bool statelessFallback = false,
+    String? holderOverride,
     void Function(_Apoc apoc)? onMount,
   }) async {
     late PostApocalypseStatefulSigning service;
     final (_, wallet, _, apoc) = await mountRouter(
       t,
+      initialApoc: initialOn == null
+          ? null
+          : ApocalypseState(applies: true, on: initialOn, lastSeen: 1),
       nextApoc: ApocalypseState(applies: true, on: on, lastSeen: on ? 1 : 0),
       statefulSigning: () => service,
     );
@@ -633,7 +643,11 @@ void main() {
       SpendPath.stateful: BigInt.from(313),
       SpendPath.stateless: BigInt.from(1592),
     };
-    service = await setupSigning(wallet, statelessFallback: statelessFallback);
+    service = await setupSigning(
+      wallet,
+      statelessFallback: statelessFallback,
+      holderOverride: holderOverride,
+    );
     onMount?.call(apoc);
     return wallet;
   }
@@ -645,10 +659,20 @@ void main() {
     await fillAndReview(t);
     expect(find.text('313 sats'), findsOneWidget);
     expect(find.text('10,313 sats'), findsOneWidget);
-    expect(find.textContaining('Stateful post-quantum fee'), findsOneWidget);
+    expect(find.text('Signature'), findsOneWidget);
+    expect(find.text('Stateful SHRINCS'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('Signature')).dy,
+      greaterThan(t.getBottomLeft(find.text('From')).dy),
+    );
+    expect(
+      t.getBottomLeft(find.text('Signature')).dy,
+      lessThan(t.getTopLeft(find.text('Network fee')).dy),
+    );
+    expect(find.textContaining('Stateful post-quantum fee'), findsNothing);
     expect(
       find.textContaining('Pays with post-quantum signatures'),
-      findsOneWidget,
+      findsNothing,
     );
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
@@ -824,4 +848,197 @@ void main() {
     await t.pumpAndSettle();
     await expectBip21Filled(t, wallet);
   });
+
+  testWidgets(
+    'stateless fallback when other phone holds counter shows Stateless SHRINCS and previews Max stateless',
+    (t) async {
+      final wallet = await mountWithService(
+        t,
+        on: true,
+        initialOn: true,
+        holderOverride: 'other-phone-holder-id',
+      );
+      await enterRecipient(t, 'bcrt1qother');
+      await t.ensureVisible(find.text('MAX'));
+      await t.tap(find.text('MAX'));
+      await pumpUntilFound(t, find.byType(SendWholeBalanceDialog));
+      expect(wallet.lastPath, SpendPath.stateless);
+      expect(find.text('− 1,592 sats'), findsOneWidget);
+      await t.tap(find.text('Send all'));
+      await t.pumpAndSettle();
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await pumpUntilFound(t, find.text('Review payment'));
+      expect(find.text('Signature'), findsOneWidget);
+      expect(find.text('Stateless SHRINCS'), findsOneWidget);
+      expect(find.text('1,592 sats'), findsOneWidget);
+
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(wallet.lastPrepared?.path, SpendPath.stateless);
+      expect(wallet.lastReservation, isNull);
+    },
+  );
+
+  testWidgets(
+    'apocalypse off hides Signature row, stateless switch, and ECC note',
+    (t) async {
+      await mountWithService(t, on: false, initialOn: false);
+      expect(find.byType(EccSpendsDisabledNote), findsNothing);
+      expect(find.text('ECC spends disabled.'), findsNothing);
+
+      await enterRecipient(t, 'bcrt1qoff');
+      await t.tap(find.textContaining('Advanced settings'));
+      await t.pumpAndSettle();
+      expect(find.text('Use stateless SHRINCS'), findsNothing);
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+
+      await t.enterText(amountField, '10000');
+      await t.pump();
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await pumpUntilFound(t, find.text('Review payment'));
+      expect(find.text('Signature'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'switch on skips statefulSigning, previews Max and prepares stateless, and does not persist',
+    (t) async {
+      final prev = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final prefs = PostApocalypsePreferencesRepository();
+      final wallets = HashcoverWalletRepository(
+        secrets: secrets,
+        supportDir: () async => scratch,
+      );
+      final source = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
+      final failSigning = PostApocalypseStatefulSigning(
+        read: (_) => fail('statefulSigning must not be called'),
+        confirm: (_, _) => fail('statefulSigning must not be called'),
+        source: source,
+      );
+      addTearDown(() {
+        wallets.dispose();
+        source.dispose();
+        SharedPreferencesAsyncPlatform.instance = prev;
+      });
+
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        initialApoc: const ApocalypseState(
+          applies: true,
+          on: true,
+          lastSeen: 1,
+        ),
+        nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
+        statefulSigning: () => failSigning,
+      );
+      wallet.pathFees = {
+        SpendPath.stateful: BigInt.from(313),
+        SpendPath.stateless: BigInt.from(1592),
+      };
+
+      await enterRecipient(t, 'bcrt1qswitch');
+      await t.tap(find.textContaining('Advanced settings'));
+      await t.pumpAndSettle();
+      expect(find.text('Use stateless SHRINCS'), findsOneWidget);
+      expect(find.text('Costs about 5 times more.'), findsOneWidget);
+      expect(t.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+
+      await t.tap(find.text('Use stateless SHRINCS'));
+      await t.pumpAndSettle();
+      expect(t.widget<BullSwitch>(find.byType(BullSwitch)).value, isTrue);
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+
+      await t.ensureVisible(find.text('MAX'));
+      await t.tap(find.text('MAX'));
+      await pumpUntilFound(t, find.byType(SendWholeBalanceDialog));
+      expect(wallet.lastPath, SpendPath.stateless);
+      expect(find.text('− 1,592 sats'), findsOneWidget);
+      await t.tap(find.text('Send all'));
+      await t.pumpAndSettle();
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await pumpUntilFound(t, find.text('Review payment'));
+      expect(wallet.lastPath, SpendPath.stateless);
+      expect(find.text('Signature'), findsOneWidget);
+      expect(find.text('Stateless SHRINCS'), findsOneWidget);
+
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(wallet.lastPrepared?.path, SpendPath.stateless);
+      expect(wallet.lastReservation, isNull);
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+
+      await t.tap(find.text('Wallet Home'));
+      await t.pumpAndSettle();
+      await enterRecipient(t, 'bcrt1qfresh');
+      await t.tap(find.textContaining('Advanced settings'));
+      await t.pumpAndSettle();
+      expect(t.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+    },
+  );
+
+  testWidgets('no statefulSigning hides Use stateless SHRINCS switch', (
+    t,
+  ) async {
+    await mountRouter(
+      t,
+      initialApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
+      nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
+    );
+    await enterRecipient(t, 'bcrt1qnosig');
+    await t.tap(find.textContaining('Advanced settings'));
+    await t.pumpAndSettle();
+    expect(find.text('Use stateless SHRINCS'), findsNothing);
+  });
+
+  testWidgets(
+    'ECC spends disabled note shows first on Send only while apocalypse is active',
+    (t) async {
+      final (_, _, _, apoc) = await mountRouter(
+        t,
+        initialApoc: const ApocalypseState(
+          applies: true,
+          on: false,
+          lastSeen: 0,
+        ),
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      expect(find.byType(EccSpendsDisabledNote), findsNothing);
+
+      apoc.state.value = const ApocalypseState(
+        applies: true,
+        on: true,
+        lastSeen: 1,
+      );
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
+      expect(find.text('ECC spends disabled.'), findsOneWidget);
+      expect(
+        find.text('Only post-quantum transactions allowed.'),
+        findsOneWidget,
+      );
+      expect(
+        t.getBottomLeft(find.byType(EccSpendsDisabledNote)).dy,
+        lessThan(t.getTopLeft(find.text('Recipient').last).dy),
+      );
+      expect(
+        t.getTopLeft(find.byType(EccSpendsDisabledNote)).dy,
+        greaterThanOrEqualTo(t.getBottomLeft(find.byType(BullStepBar)).dy),
+      );
+
+      apoc.state.value = const ApocalypseState(
+        applies: true,
+        on: false,
+        lastSeen: 0,
+      );
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsNothing);
+    },
+  );
 }

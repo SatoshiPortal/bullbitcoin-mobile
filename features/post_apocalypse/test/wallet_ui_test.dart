@@ -1230,6 +1230,68 @@ void main() {
       expect(feature.routes, isNotEmpty);
     },
   );
+
+  testWidgets(
+    'wallet page shows EccSpendsDisabledNote below card and above Apocalypse button only when active',
+    (t) async {
+      final wallet = _FakeWallet();
+      final facade = _FakePostApocalypse(wallet)..activated.value = true;
+      final apocalypse = _FakeApocalypse();
+      const cardKey = ValueKey('pa-note-card');
+      final withMove = _buildRouter(
+        facade,
+        defaultReceive,
+        apocalypse,
+        onMoveIn: () {},
+        balanceCard: (_, bal, _) => WalletDetailBalanceCard.localBitcoin(
+          key: cardKey,
+          background: _testCardBg,
+          balanceText: Text('bal:${bal ?? 'null'}'),
+          fiatBalance: const SizedBox.shrink(),
+        ),
+      );
+      addTearDown(() {
+        facade.dispose();
+        apocalypse.dispose();
+        withMove.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: withMove));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsNothing);
+
+      await apocalypse.turnOn();
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
+      expect(find.text('ECC spends disabled.'), findsOneWidget);
+      expect(
+        find.text('Only post-quantum transactions allowed.'),
+        findsOneWidget,
+      );
+
+      final cardRect = t.getRect(find.byKey(cardKey));
+      final noteRect = t.getRect(find.byType(EccSpendsDisabledNote));
+      final apocRect = t.getRect(find.widgetWithText(BullButton, 'Apocalypse'));
+      expect(noteRect.top - cardRect.bottom, closeTo(8, 1));
+      expect(apocRect.top - noteRect.bottom, closeTo(8, 1));
+      expect(noteRect.left - cardRect.left, 16);
+      expect(cardRect.right - noteRect.right, 16);
+
+      await apocalypse.turnOff();
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsNothing);
+
+      final withoutMove = _buildRouter(facade, defaultReceive, apocalypse);
+      addTearDown(withoutMove.dispose);
+      await apocalypse.turnOn();
+      await t.pumpWidget(_wrapApp(router: withoutMove));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+      expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
+      expect(find.text('Apocalypse'), findsNothing);
+    },
+  );
 }
 
 class _FakeWalletInventory extends Fake implements WalletInventory {}

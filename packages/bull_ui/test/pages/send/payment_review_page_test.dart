@@ -243,4 +243,72 @@ void main() {
     expect(find.byIcon(BullIcons.edit), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'renders optional facts right after From and omits them by default',
+    (tester) async {
+      Widget buildPage({
+        List<({String label, Widget value})> facts = const [],
+      }) => MaterialApp(
+        theme: ThemeData(
+          extensions: testBullExtensions,
+          textTheme: testBullTypography.toTextTheme(),
+        ),
+        home: PaymentReviewPage(
+          title: 'Send',
+          stepLabels: const ['To', 'Amount', 'Confirm'],
+          stepSemanticLabel: (i, l) => '${i + 1}: $l',
+          youSendLabel: 'You send',
+          amount: const Text('50,000 sats'),
+          equivalent: '',
+          recipients: const [(label: 'To', value: Text('bc1qdest'))],
+          fromLabel: 'From',
+          source: const Text('Post-Apocalypse'),
+          changeLabel: 'Change',
+          change: const Text('Change wallet'),
+          facts: facts,
+          noteLabel: 'Note',
+          note: 'Coffee',
+          editLabel: 'Edit',
+          feeLabel: 'Network fee',
+          fee: const Text('200 sats'),
+          feeDetail: 'Fast · 2 sat/vB',
+          totalLabel: 'Total',
+          total: const Text('50,200 sats'),
+          confirmLabel: 'Send',
+          onBack: () {},
+          onNote: () {},
+          onConfirm: () {},
+        ),
+      );
+
+      await tester.pumpWidget(buildPage());
+      expect(find.text('Signature'), findsNothing);
+
+      await tester.pumpWidget(
+        buildPage(
+          facts: const [(label: 'Signature', value: Text('Stateful SHRINCS'))],
+        ),
+      );
+      expect(find.text('Signature'), findsOneWidget);
+      expect(find.text('Stateful SHRINCS'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Signature')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Change')).dy),
+      );
+      expect(
+        tester.getBottomLeft(find.text('Signature')).dy,
+        lessThan(tester.getTopLeft(find.text('Note')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Signature')).dx,
+        tester.getTopLeft(find.text('From')).dx,
+      );
+      expect(
+        tester.getBottomRight(find.text('Stateful SHRINCS')).dx,
+        closeTo(tester.getBottomRight(find.text('200 sats')).dx, 1),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

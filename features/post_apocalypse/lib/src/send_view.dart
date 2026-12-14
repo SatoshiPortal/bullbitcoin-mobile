@@ -57,6 +57,7 @@ final class _PreparedPayment {
     required this.amountSat,
     required this.feeRate,
     required this.apocalypseActive,
+    required this.stateful,
   });
 
   final HashcoverWallet wallet;
@@ -66,6 +67,7 @@ final class _PreparedPayment {
   final BigInt? amountSat;
   final BigInt feeRate;
   final bool apocalypseActive;
+  final bool stateful;
 }
 
 class _SendViewState extends State<SendView> {
@@ -84,6 +86,7 @@ class _SendViewState extends State<SendView> {
   BigInt? _customFeeRate;
   bool _feeRateEdited = false;
   bool _busy = false;
+  bool _useStateless = false;
   String? _errorMessage;
   _PreparedPayment? _prepared;
   String? _txid;
@@ -92,8 +95,18 @@ class _SendViewState extends State<SendView> {
   @override
   void initState() {
     super.initState();
+    widget.apocalypse.state.addListener(_onApocalypseChanged);
     unawaited(_loadFeeEstimate());
     unawaited(_loadBalance());
+  }
+
+  @override
+  void didUpdateWidget(covariant SendView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.apocalypse != widget.apocalypse) {
+      oldWidget.apocalypse.state.removeListener(_onApocalypseChanged);
+      widget.apocalypse.state.addListener(_onApocalypseChanged);
+    }
   }
 
   @override
@@ -108,9 +121,14 @@ class _SendViewState extends State<SendView> {
 
   @override
   void dispose() {
+    widget.apocalypse.state.removeListener(_onApocalypseChanged);
     _amountController.dispose();
     _unit.dispose();
     super.dispose();
+  }
+
+  void _onApocalypseChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadFeeEstimate() async {
@@ -224,7 +242,10 @@ class _SendViewState extends State<SendView> {
     try {
       final PreparedSend prepared;
       CounterReservation? reservation;
-      final signing = apocalypseActive ? widget.statefulSigning?.call() : null;
+      final bool stateful;
+      final signing = apocalypseActive && !_useStateless
+          ? widget.statefulSigning?.call()
+          : null;
       if (signing == null) {
         prepared = await wallet.prepareSend(
           address: address,
@@ -232,6 +253,7 @@ class _SendViewState extends State<SendView> {
           feeRateSatPerVb: feeRate,
           path: apocalypseActive ? SpendPath.stateless : SpendPath.ecc,
         );
+        stateful = false;
       } else {
         final env = await widget.activeEnvironment.readActiveEnvironment();
         if (!mounted) return null;
@@ -251,6 +273,7 @@ class _SendViewState extends State<SendView> {
           case Ok(:final value):
             prepared = value.prepared;
             reservation = value.reservation;
+            stateful = value.stateful;
           case Err(:final failure):
             _fail(
               failure.cause is HashcoverError_InsufficientFunds
@@ -268,6 +291,7 @@ class _SendViewState extends State<SendView> {
         amountSat: amountSat,
         feeRate: feeRate,
         apocalypseActive: apocalypseActive,
+        stateful: stateful,
       );
     } on HashcoverError_InsufficientFunds {
       _fail(l10n.insufficientFundsError);
@@ -465,18 +489,50 @@ class _SendViewState extends State<SendView> {
     final wallet = await _syncWallet();
     if (!mounted) return;
     if (wallet == null) return _fail(l10n.sendFailedError);
-    final path = widget.apocalypse.state.value.active
-        ? (widget.statefulSigning != null
-              ? SpendPath.stateful
-              : SpendPath.stateless)
-        : SpendPath.ecc;
+
+    final active = widget.apocalypse.state.value.active;
+    var path = SpendPath.ecc;
+    if (active) {
+      final signing = _useStateless ? null : widget.statefulSigning?.call();
+      if (signing == null) {
+        path = SpendPath.stateless;
+      } else {
+        final env = await widget.activeEnvironment.readActiveEnvironment();
+        if (!mounted) return;
+        switch (env) {
+          case Err():
+            return _fail(l10n.sendFailedError);
+          case Ok(:final value):
+            path =
+                await signing.canSignStateful(
+                  network: value.bitcoinNetwork,
+                  wallet: wallet,
+                )
+                ? SpendPath.stateful
+                : SpendPath.stateless;
+        }
+      }
+    }
+
+    Future<PreparedSend> prepareMax(SpendPath spendPath) => wallet.prepareSend(
+      address: addr,
+      amountSat: null,
+      feeRateSatPerVb: _effectiveFeeRate,
+      path: spendPath,
+    );
+
     try {
-      final p = await wallet.prepareSend(
-        address: addr,
-        amountSat: null,
-        feeRateSatPerVb: _effectiveFeeRate,
-        path: path,
-      );
+      final PreparedSend p;
+      if (path == SpendPath.stateful) {
+        p = await prepareMax(SpendPath.stateful).catchError(
+          (_) => prepareMax(SpendPath.stateless),
+          test: (e) =>
+              e is HashcoverError_NoStatefulState ||
+              e is HashcoverError_NotEnoughCounters,
+        );
+      } else {
+        p = await prepareMax(path);
+      }
       if (!mounted) return;
       setState(() => _busy = false);
       final nav = Navigator.of(context);
@@ -520,11 +576,17 @@ class _SendViewState extends State<SendView> {
     final l10n = context.paLoc;
     var custom = false;
     var raw = '${_customFeeRate ?? _effectiveFeeRate}';
+    VoidCallback? refreshSheet;
+    void onApoc() => refreshSheet?.call();
+    widget.apocalypse.state.addListener(onApoc);
     await BullBottomSheet.show<void>(
       context: context,
       avoidKeyboard: true,
       child: StatefulBuilder(
         builder: (sc, setLocal) {
+          refreshSheet = () {
+            if (sc.mounted) setLocal(() {});
+          };
           final close = BullUiLocalizations.of(sc).pickerClose;
           if (!custom) {
             final info = _feeInfo(l10n, _selectedFee);
@@ -545,6 +607,21 @@ class _SendViewState extends State<SendView> {
               showReplaceByFee: false,
               showMultipleRecipients: false,
               showCoins: false,
+              extraSwitches:
+                  widget.apocalypse.state.value.active &&
+                      widget.statefulSigning != null
+                  ? [
+                      (
+                        title: l10n.useStatelessTitle,
+                        subtitle: l10n.useStatelessBody,
+                        value: _useStateless,
+                        onChanged: (v) {
+                          setState(() => _useStateless = v);
+                          setLocal(() {});
+                        },
+                      ),
+                    ]
+                  : const [],
               onClose: () => Navigator.pop(sc),
               onFeeSelected: (f) {
                 if (f == FeeSelection.custom) {
@@ -599,7 +676,10 @@ class _SendViewState extends State<SendView> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      refreshSheet = null;
+      widget.apocalypse.state.removeListener(onApoc);
+    });
   }
 
   @override
@@ -626,6 +706,13 @@ class _SendViewState extends State<SendView> {
         if (!didPop && ready && !_busy) _update(() => _recipientReady = false);
       },
       child: SendPaymentView(
+        notice: widget.apocalypse.state.value.active
+            ? Localizations.override(
+                context: context,
+                delegates: const [apocalypseLocalizationsDelegate],
+                child: const EccSpendsDisabledNote(),
+              )
+            : null,
         title: l10n.sendTitle,
         stepLabels: _steps(l10n),
         stepSemanticLabel: _stepSemantic,
@@ -739,6 +826,17 @@ class _SendViewState extends State<SendView> {
       ],
       fromLabel: l10n.fromLabel,
       source: Text(l10n.walletTitle, style: body),
+      facts: [
+        if (draft.apocalypseActive)
+          (
+            label: l10n.signatureLabel,
+            value: Text(
+              draft.stateful ? l10n.signatureStateful : l10n.signatureStateless,
+              textAlign: TextAlign.end,
+              style: body,
+            ),
+          ),
+      ],
       feeLabel: l10n.networkFeeLabel,
       fee: _money(context, feeSat.toInt()),
       feeDetail:
@@ -757,16 +855,6 @@ class _SendViewState extends State<SendView> {
         ),
         null => null,
       },
-      feeWarning: draft.apocalypseActive
-          ? BullInfoCard(
-              title: draft.reservation != null
-                  ? l10n.statefulFeeNote
-                  : l10n.statelessFeeNote,
-              description: l10n.postQuantumSignaturesNote,
-              tagColor: context.bull.info,
-              bgColor: context.bull.surfaceContainer,
-            )
-          : null,
       confirmLabel: _busy ? l10n.sendingButton : l10n.sendButton,
       confirming: _busy,
       onBack: () {

@@ -402,4 +402,58 @@ void main() {
       expect((f.cause, f.logMessage), (err, 'Not enough funds.'));
     },
   );
+
+  test(
+    'canSignStateful checks backup, holder, and counters without reserving',
+    () async {
+      PostApocalypseStatefulSigning makeService(
+        Result<BackupHashcoverState?, BackupMetadataFailure> Function() read,
+      ) => PostApocalypseStatefulSigning(
+        read: (_) async {
+          calls.add('read');
+          return read();
+        },
+        confirm: (_, _) => fail('confirm must not be called'),
+        source: source,
+      );
+
+      wallet.state = CounterState.next(BigInt.from(5));
+      expect(
+        await makeService(() => Ok(hc(5)))
+            .canSignStateful(network: BitcoinNetwork.regtest, wallet: wallet),
+        isTrue,
+      );
+      expect(wallet.reserveCalls, 0);
+
+      expect(
+        await makeService(() => const Err(BackupMetadataNotReadyFailure()))
+            .canSignStateful(network: BitcoinNetwork.regtest, wallet: wallet),
+        isFalse,
+      );
+
+      expect(
+        await makeService(() => Ok(hc(5, holder: _other)))
+            .canSignStateful(network: BitcoinNetwork.regtest, wallet: wallet),
+        isFalse,
+      );
+
+      wallet.state = const CounterState.exhausted();
+      expect(
+        await makeService(() => Ok(hc(256)))
+            .canSignStateful(network: BitcoinNetwork.regtest, wallet: wallet),
+        isFalse,
+      );
+
+      wallet.state = const CounterState.unknown();
+      wallet.resumed.clear();
+      wallet.highestUsed = 9;
+      expect(
+        await makeService(() => Ok(hc(14)))
+            .canSignStateful(network: BitcoinNetwork.regtest, wallet: wallet),
+        isTrue,
+      );
+      expect(wallet.resumed, [14]);
+      expect(wallet.reserveCalls, 0);
+    },
+  );
 }

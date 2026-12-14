@@ -72,6 +72,65 @@ final class PostApocalypseStatefulSigning {
     );
   }
 
+  /// Returns whether a stateful spend can currently be prepared without
+  /// reserving counters or writing Data backup.
+  Future<bool> canSignStateful({
+    required BitcoinNetwork network,
+    required HashcoverWallet wallet,
+  }) async {
+    try {
+      return await _prepareStatefulCounter(network: network, wallet: wallet) !=
+          null;
+    } on Exception {
+      return false;
+    }
+  }
+
+  Future<({String key, String holderId})?> _prepareStatefulCounter({
+    required BitcoinNetwork network,
+    required HashcoverWallet wallet,
+  }) async {
+    final BackupHashcoverState? backup;
+    switch (await read(network)) {
+      case Err():
+        return null;
+      case Ok(:final value):
+        backup = value;
+    }
+
+    final key = await wallet.shrincsPublicKeyHex();
+    final holderId = await source.phoneId();
+    final matchedBackup = backup != null && backup.key == key ? backup : null;
+    if (matchedBackup != null && matchedBackup.holder != holderId) {
+      return null;
+    }
+
+    var counterState = await wallet.counterState();
+    if (counterState is CounterState_Unknown) {
+      final highest = await wallet.highestUsedCounter();
+      final chain = highest == null ? 0 : highest.toInt() + 1 + 4;
+      final backupNext = matchedBackup?.nextCounter ?? 0;
+      final stored = await source.stored(network);
+      final storedNext = stored != null && stored.key == key
+          ? stored.nextCounter
+          : 0;
+      final target = max(chain, max(backupNext, storedNext));
+      counterState = await wallet.resumeCounter(next: BigInt.from(target));
+    } else if (matchedBackup != null) {
+      counterState = await wallet.resumeCounter(
+        next: BigInt.from(matchedBackup.nextCounter),
+      );
+    }
+
+    final capacity = await wallet.statefulCapacity();
+    final hasCounter = switch (counterState) {
+      CounterState_Next(:final field0) => field0 < capacity,
+      CounterState_Unknown() || CounterState_Exhausted() => false,
+    };
+    if (!hasCounter) return null;
+    return (key: key, holderId: holderId);
+  }
+
   Future<PostQuantumSpend?> _tryStateful({
     required BitcoinNetwork network,
     required HashcoverWallet wallet,
@@ -80,37 +139,12 @@ final class PostApocalypseStatefulSigning {
     required BigInt feeRateSatPerVb,
   }) async {
     try {
-      final BackupHashcoverState? backup;
-      switch (await read(network)) {
-        case Err():
-          return null;
-        case Ok(:final value):
-          backup = value;
-      }
-
-      final key = await wallet.shrincsPublicKeyHex();
-      final holderId = await source.phoneId();
-      final matchedBackup = backup != null && backup.key == key ? backup : null;
-      if (matchedBackup != null && matchedBackup.holder != holderId) {
-        return null;
-      }
-
-      final counterState = await wallet.counterState();
-      if (counterState is CounterState_Unknown) {
-        final highest = await wallet.highestUsedCounter();
-        final chain = highest == null ? 0 : highest.toInt() + 1 + 4;
-        final backupNext = matchedBackup?.nextCounter ?? 0;
-        final stored = await source.stored(network);
-        final storedNext = stored != null && stored.key == key
-            ? stored.nextCounter
-            : 0;
-        final target = max(chain, max(backupNext, storedNext));
-        await wallet.resumeCounter(next: BigInt.from(target));
-      } else if (matchedBackup != null) {
-        await wallet.resumeCounter(
-          next: BigInt.from(matchedBackup.nextCounter),
-        );
-      }
+      final ready = await _prepareStatefulCounter(
+        network: network,
+        wallet: wallet,
+      );
+      if (ready == null) return null;
+      final (:key, :holderId) = ready;
 
       final prepared = await wallet.prepareSend(
         address: address,
