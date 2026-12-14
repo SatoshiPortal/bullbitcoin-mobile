@@ -22,8 +22,13 @@ import 'package:bull_recoverbull/storage.dart';
 import 'package:bull_recoverbull/setup.dart';
 import 'package:overview/setup.dart';
 import 'package:overview/catalogue.dart';
+import 'package:overview/detail.dart' show buildDetailBalanceCard;
 import 'package:overview/overview.dart'
-    show OngoingSwaps, OverviewAmountDisplay, OverviewHomeController;
+    show
+        OngoingSwaps,
+        OverviewAmountDisplay,
+        OverviewHomeController,
+        OverviewHomeState;
 import 'package:startup/setup.dart';
 import 'package:startup/startup.dart';
 import 'package:provisioning/provisioning.dart';
@@ -31,8 +36,13 @@ import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
 import 'package:apocalypse/apocalypse.dart';
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/pages.dart' show EyeToggle;
+import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:material_ui/material_ui.dart' show AssetImage, Image;
+import 'package:material_ui/material_ui.dart'
+    show AssetImage, Image, Theme, ValueListenableBuilder;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
 import 'package:labels/labels.dart';
@@ -619,6 +629,40 @@ class AppLocator {
             }
           : null,
       onOtherReceive: (context) => ReceiveNavigation.open<void>(context),
+      balanceCard: (context, balanceSat, isSyncing) => buildDetailBalanceCard(
+        network: BitcoinNetwork.regtest,
+        signer: WalletSigner.local,
+        balanceSat: balanceSat,
+        bitcoinBackground: AssetImage(Assets.backgrounds.bgSecureWallet.path),
+        liquidBackground: AssetImage(Assets.backgrounds.bgInstantWallet.path),
+        eyeToggle: locator.isRegistered<OverviewHomeController>()
+            ? ValueListenableBuilder<OverviewHomeState>(
+                valueListenable: locator<OverviewHomeController>(),
+                builder: (context, state, _) => EyeToggle(
+                  hideAmounts: state.hideAmounts,
+                  showLabel: context.loc.walletShowAmountsTooltip,
+                  hideLabel: context.loc.walletHideAmountsTooltip,
+                  onChanged: (hide) => Settings.setAmountsHidden(context, hide),
+                ),
+              )
+            : null,
+        fiatBalance: (balanceSat) => HomeFiatBalance(
+          onCurrencyChanged: Settings.changeDisplayCurrency,
+          balanceSat: balanceSat,
+        ),
+        syncingIndicator: BullFadingLinearProgress(
+          trigger: isSyncing,
+          height: 3,
+          backgroundColor: Theme.of(context).colorScheme.secondary,
+          foregroundColor: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+      settingsIcon: (context) => Image.asset(
+        Assets.icons.settingsLine.path,
+        width: 24,
+        height: 24,
+        color: context.appColors.onSurface,
+      ),
     );
     final activeEnvironment = locator<ActiveEnvironmentReader>();
     Future<void> claimOnActivate() async {

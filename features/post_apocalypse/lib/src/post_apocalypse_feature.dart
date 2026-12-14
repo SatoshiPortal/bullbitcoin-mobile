@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:apocalypse/apocalypse.dart';
+import 'package:bull_ui/pages.dart' show WalletDetailBalanceCard;
 import 'package:fees/fees.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +61,13 @@ List<GoRoute> postApocalypseRoutes({
   VoidCallback? Function(BuildContext)? onMoveIn,
   Listenable? Function()? moveInListenable,
   void Function(BuildContext)? onOtherReceive,
+  WalletDetailBalanceCard Function(
+    BuildContext context,
+    BigInt? balanceSat,
+    bool isSyncing,
+  )?
+  balanceCard,
+  Widget Function(BuildContext context)? settingsIcon,
 }) {
   Widget localize(BuildContext context, Widget child) => Localizations.override(
     context: context,
@@ -74,6 +82,8 @@ List<GoRoute> postApocalypseRoutes({
       defaultReceive: defaultReceive,
       onSend: () => PostApocalypseNavigation.openSend(context),
       onMoveIn: onMoveIn?.call(context),
+      balanceCard: balanceCard,
+      settingsIcon: settingsIcon,
     ),
   );
 
@@ -211,6 +221,13 @@ final class PostApocalypseFeature {
     VoidCallback? Function(BuildContext)? onMoveIn,
     Listenable? Function()? moveInListenable,
     void Function(BuildContext)? onOtherReceive,
+    WalletDetailBalanceCard Function(
+      BuildContext context,
+      BigInt? balanceSat,
+      bool isSyncing,
+    )?
+    balanceCard,
+    Widget Function(BuildContext context)? settingsIcon,
   }) {
     final wallets = HashcoverWalletRepository(secrets: secrets);
     final prefs = PostApocalypsePreferencesRepository();
@@ -244,6 +261,8 @@ final class PostApocalypseFeature {
           onMoveIn: onMoveIn,
           moveInListenable: moveInListenable,
           onOtherReceive: onOtherReceive,
+          balanceCard: balanceCard,
+          settingsIcon: settingsIcon,
         ),
         postApocalypseSendRoute(
           facade: cap,

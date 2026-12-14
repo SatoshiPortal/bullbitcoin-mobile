@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:address_view/address_view.dart';
@@ -12,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hashcover/hashcover.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
 import 'package:post_apocalypse/src/data/post_apocalypse_storage.dart';
@@ -178,6 +180,11 @@ Widget _wrapApp({GoRouter? router, Widget? home}) {
   );
 }
 
+const _testCardBgBytes =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
+
+final _testCardBg = MemoryImage(base64Decode(_testCardBgBytes));
+
 GoRouter _buildRouter(
   _FakePostApocalypse facade,
   PostApocalypseDefaultReceive defaultReceive,
@@ -188,6 +195,8 @@ GoRouter _buildRouter(
   ActiveEnvironmentReader? activeEnvironment,
   VoidCallback? onMoveIn,
   void Function(BuildContext)? onOtherReceive,
+  WalletDetailBalanceCard Function(BuildContext, BigInt?, bool)? balanceCard,
+  Widget Function(BuildContext)? settingsIcon,
 }) => GoRouter(
   initialLocation: '/home',
   routes: [
@@ -212,6 +221,8 @@ GoRouter _buildRouter(
       activeEnvironment: activeEnvironment,
       onMoveIn: onMoveIn == null ? null : (_) => onMoveIn,
       onOtherReceive: onOtherReceive,
+      balanceCard: balanceCard,
+      settingsIcon: settingsIcon,
     ),
     ...extraRoutes,
   ],
@@ -329,9 +340,11 @@ void main() {
       expect(facade.syncedCalls, 2);
       expect(find.text('No transactions yet.'), findsNothing);
       expect(find.text('5,000 sats'), findsOneWidget);
-      expect(find.text('-2,000 sats'), findsOneWidget);
+      expect(find.text('2,000 sats'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_downward), findsAtLeastNWidgets(1));
+      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
       expect(find.text('Confirmed'), findsOneWidget);
-      expect(find.text('Pending'), findsOneWidget);
+      expect(find.text('Pending'), findsNWidgets(2));
 
       facade.onSynced = () async => const Err(PostApocalypseSyncFailure());
       await t.fling(find.byType(CustomScrollView), const Offset(0, 300), 1000);
@@ -399,7 +412,7 @@ void main() {
   );
 
   testWidgets(
-    'wallet view hides Send when onSend is null and calls it when set',
+    'wallet view disables Send when onSend is null and calls it when set',
     (t) async {
       final wallet = _FakeWallet();
       final facade = _FakePostApocalypse(wallet)..activated.value = true;
@@ -439,16 +452,35 @@ void main() {
         router.dispose();
       });
 
-      await t.pumpWidget(_wrapApp(router: router));
-      await t.pumpAndSettle();
-      expect(find.text('Receive'), findsOneWidget);
-      expect(find.text('Send'), findsNothing);
+      final semantics = t.ensureSemantics();
+      try {
+        await t.pumpWidget(_wrapApp(router: router));
+        await t.pumpAndSettle();
+        expect(find.text('Receive'), findsOneWidget);
+        expect(find.text('Send'), findsOneWidget);
+        final sendBtn = find.widgetWithText(BullButton, 'Send');
+        expect(t.widget<BullButton>(sendBtn).disabled, isTrue);
+        expect(
+          t.getSemantics(find.bySemanticsLabel('Send')),
+          matchesSemantics(
+            label: 'Send',
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: false,
+            textDirection: TextDirection.ltr,
+          ),
+        );
+        await t.tap(find.text('Send'), warnIfMissed: false);
+        expect(sentCalls, 0);
 
-      router.go('/set');
-      await t.pumpAndSettle();
-      expect(find.text('Send'), findsOneWidget);
-      await t.tap(find.text('Send'));
-      expect(sentCalls, 1);
+        router.go('/set');
+        await t.pumpAndSettle();
+        expect(t.widget<BullButton>(sendBtn).disabled, isFalse);
+        await t.tap(find.text('Send'));
+        expect(sentCalls, 1);
+      } finally {
+        semantics.dispose();
+      }
     },
   );
 
@@ -719,7 +751,7 @@ void main() {
     f.onSynced = () => sGate.future;
     await mountWallet(t, f);
     expect(find.text('900 sats'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Loading transactions…'), findsOneWidget);
     expect(f.syncedCalls, 0);
     wGate.complete(Ok(w));
     await t.pump();
@@ -745,7 +777,13 @@ void main() {
     empty.onSynced = () async => const Err(PostApocalypseSyncFailure());
     await mountWallet(t, empty);
     await t.pumpAndSettle();
-    expect(find.text(syncErr), findsOneWidget);
+    expect(
+      find.text(
+        'Your wallets could not be loaded. Check your connection and try again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('0 sats'), findsNothing);
   });
 
   testWidgets('returning from Send triggers one quiet sync', (t) async {
@@ -954,4 +992,244 @@ void main() {
       'bitcoin:${w.address}?amount=0.00025&message=Coffee',
     );
   });
+
+  testWidgets(
+    'wallet page uses kit widgets, custom balanceCard/settingsIcon, and full-width Apocalypse notice button',
+    (t) async {
+      final wallet = _FakeWallet();
+      final facade = _FakePostApocalypse(wallet)..activated.value = true;
+      final apocalypse = _FakeApocalypse();
+      final wGate = gate();
+      final sGate = gate();
+      rememberPostApocalypseBalance(facade, 900);
+      facade.onWallet = () => wGate.future;
+      facade.onSynced = () => sGate.future;
+      final seen = <(BigInt?, bool)>[];
+      var moveInCalls = 0;
+      const cardKey = ValueKey('pa-custom-balance-card');
+      const iconKey = ValueKey('pa-custom-settings-icon');
+      final router = _buildRouter(
+        facade,
+        defaultReceive,
+        apocalypse,
+        onMoveIn: () => moveInCalls++,
+        balanceCard: (_, bal, syncing) {
+          seen.add((bal, syncing));
+          return WalletDetailBalanceCard.localBitcoin(
+            key: cardKey,
+            background: _testCardBg,
+            balanceText: Text('bal:${bal ?? 'null'}'),
+            fiatBalance: Text('sync:$syncing'),
+          );
+        },
+        settingsIcon: (_) => const Icon(Icons.tune, key: iconKey),
+      );
+      addTearDown(() {
+        facade.dispose();
+        apocalypse.dispose();
+        router.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.tap(find.text('Wallet'));
+      await t.pump();
+      await t.pump();
+
+      expect(find.byType(WalletDetailPage), findsOneWidget);
+      expect(
+        find.byType(BullTransactionsByDayList<HashcoverTx>),
+        findsOneWidget,
+      );
+      expect(find.byType(BullReceiveSendButtons), findsOneWidget);
+      expect(find.byKey(cardKey), findsOneWidget);
+      expect(find.byKey(iconKey), findsOneWidget);
+      expect(find.text('bal:900'), findsOneWidget);
+      expect(find.text('sync:true'), findsOneWidget);
+
+      final cardRect = t.getRect(find.byKey(cardKey));
+      final apocBtn = find.widgetWithText(BullButton, 'Apocalypse');
+      expect(apocBtn, findsOneWidget);
+      final apocRect = t.getRect(apocBtn);
+      expect(apocRect.top, greaterThanOrEqualTo(cardRect.bottom));
+      expect(apocRect.left - cardRect.left, 16);
+      expect(cardRect.right - apocRect.right, 16);
+      await t.tap(apocBtn);
+      expect(moveInCalls, 1);
+
+      wGate.complete(Ok(wallet));
+      await t.pump();
+      await t.pump();
+      expect(find.text('bal:1500'), findsOneWidget);
+      expect(find.text('sync:true'), findsOneWidget);
+
+      setBal(wallet, 4200);
+      sGate.complete(Ok(wallet));
+      await t.pumpAndSettle();
+      expect(find.text('bal:4200'), findsOneWidget);
+      expect(find.text('sync:false'), findsOneWidget);
+      expect(seen.last, (BigInt.from(4200), false));
+    },
+  );
+
+  testWidgets(
+    'tapping a transaction opens kit details without Add note and copies txid',
+    (t) async {
+      final wallet = _FakeWallet();
+      final now = DateTime.now();
+      final confirmedAt = DateTime(now.year, now.month, now.day, 10, 30);
+      final yesterday = DateTime(now.year, now.month, now.day - 1, 9, 15);
+      const outTxid =
+          '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      const inTxid =
+          'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+      wallet.txs = [
+        HashcoverTx(
+          txid: outTxid,
+          receivedSat: BigInt.from(1000),
+          sentSat: BigInt.from(5500),
+          feeSat: BigInt.from(250),
+          confirmationHeight: 200,
+          confirmationTime: BigInt.from(
+            confirmedAt.millisecondsSinceEpoch ~/ 1000,
+          ),
+        ),
+        HashcoverTx(
+          txid: inTxid,
+          receivedSat: BigInt.from(8000),
+          sentSat: BigInt.zero,
+          confirmationHeight: 199,
+          confirmationTime: BigInt.from(
+            yesterday.millisecondsSinceEpoch ~/ 1000,
+          ),
+        ),
+        HashcoverTx(
+          txid: 'pending_txid',
+          receivedSat: BigInt.from(3000),
+          sentSat: BigInt.zero,
+        ),
+      ];
+      final facade = _FakePostApocalypse(wallet)..activated.value = true;
+      final apocalypse = _FakeApocalypse();
+      final router = _buildRouter(facade, defaultReceive, apocalypse);
+      addTearDown(() {
+        facade.dispose();
+        apocalypse.dispose();
+        router.dispose();
+      });
+
+      String? copiedText;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copiedText =
+                (call.arguments as Map<Object?, Object?>)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+
+      expect(find.byType(BullTransactionListItem), findsNWidgets(2));
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Bitcoin'), findsNWidgets(2));
+      expect(find.text('4,250 sats'), findsOneWidget);
+      expect(find.text('3,000 sats'), findsOneWidget);
+
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey(outTxid)),
+          matching: find.text('Bitcoin'),
+        ),
+      );
+      await t.pumpAndSettle();
+
+      expect(find.byType(TransactionDetailsPage), findsOneWidget);
+      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(find.text('Transaction details'), findsOneWidget);
+      expect(find.text('Add note'), findsNothing);
+      expect(find.text('Send'), findsOneWidget);
+      expect(find.text('Amount sent'), findsOneWidget);
+      expect(find.text('Transaction Fee'), findsOneWidget);
+      expect(find.text('250 sats'), findsOneWidget);
+      expect(find.text('Status'), findsOneWidget);
+      expect(find.text('Confirmed'), findsOneWidget);
+      expect(find.text('Confirmation time'), findsOneWidget);
+      expect(
+        find.text(DateFormat.yMMMd('en').add_jm().format(confirmedAt)),
+        findsOneWidget,
+      );
+
+      await t.tap(find.byType(BullTransactionViewer));
+      await t.pumpAndSettle();
+      expect(find.text('Tap to copy'), findsOneWidget);
+      await t.tap(find.text('Tap to copy'));
+      await t.pump();
+      expect(copiedText, outTxid);
+      expect(find.text('Copied to clipboard'), findsOneWidget);
+      await t.pump(const Duration(seconds: 4));
+
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('pending_txid')),
+          matching: find.text('Bitcoin'),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Receive'), findsOneWidget);
+      expect(find.text('Amount received'), findsOneWidget);
+      expect(find.text('Transaction Fee'), findsNothing);
+      expect(find.text('Confirmation time'), findsNothing);
+      expect(find.text('Pending'), findsOneWidget);
+
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(
+        find.text('8,000 sats'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Yesterday'), findsOneWidget);
+      expect(find.text('8,000 sats'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'PostApocalypseFeature.mount forwards balanceCard and settingsIcon',
+    (t) async {
+      final feature = PostApocalypseFeature.mount(
+        inventory: _FakeWalletInventory(),
+        secrets: Secrets(
+          authority: unlockedSessionAuthority(),
+          scratchDirectory: () async => Directory.systemTemp.path,
+        ),
+        activeEnvironment: _FakeEnv(),
+        homePath: '/home',
+        electrumUrl: () async => null,
+        apocalypse: _FakeApocalypse(),
+        balanceCard: (_, _, _) => WalletDetailBalanceCard.localBitcoin(
+          background: _testCardBg,
+          balanceText: const Text('mounted-card'),
+          fiatBalance: const SizedBox.shrink(),
+        ),
+        settingsIcon: (_) => const Icon(Icons.tune),
+      );
+      addTearDown(feature.dispose);
+      expect(feature.routes, isNotEmpty);
+    },
+  );
 }
+
+class _FakeWalletInventory extends Fake implements WalletInventory {}

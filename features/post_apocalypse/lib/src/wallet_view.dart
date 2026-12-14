@@ -1,8 +1,13 @@
 import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:hashcover/hashcover.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart'
+    show IconButton, MemoryImage, Size, Theme;
 import 'package:primitives/primitives.dart';
 
 import 'domain/post_apocalypse_failure.dart';
@@ -11,7 +16,13 @@ import 'post_apocalypse.dart';
 import 'post_apocalypse_default_receive.dart';
 import 'post_apocalypse_feature.dart';
 import 'post_apocalypse_l10n.dart';
-import 'post_apocalypse_scaffold.dart';
+
+const _pendingDayKey = 8640000000000000;
+final _fallbackBackground = MemoryImage(
+  base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=',
+  ),
+);
 
 /// Main page for the Post-Apocalypse wallet.
 class PostApocalypseWalletView extends StatefulWidget {
@@ -21,12 +32,21 @@ class PostApocalypseWalletView extends StatefulWidget {
     required this.defaultReceive,
     this.onSend,
     this.onMoveIn,
+    this.balanceCard,
+    this.settingsIcon,
   });
 
   final PostApocalypse facade;
   final PostApocalypseDefaultReceive defaultReceive;
   final Future<void> Function()? onSend;
   final VoidCallback? onMoveIn;
+  final WalletDetailBalanceCard Function(
+    BuildContext context,
+    BigInt? balanceSat,
+    bool isSyncing,
+  )?
+  balanceCard;
+  final Widget Function(BuildContext context)? settingsIcon;
 
   @override
   State<PostApocalypseWalletView> createState() =>
@@ -37,9 +57,12 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
   int? _balanceSat;
   List<HashcoverTx> _txs = const [];
   bool _loading = true;
+  bool _syncing = false;
   PostApocalypseFailure? _error;
   Future<void>? _syncInFlight;
   bool _syncQuiet = true;
+
+  bool get _isSyncing => _loading || _syncing;
 
   @override
   void initState() {
@@ -57,8 +80,11 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
     if (!quiet) _syncQuiet = false;
     if (_syncInFlight case final inFlight?) return inFlight;
     _syncQuiet = quiet;
-    return _syncInFlight = _load(sync: true)
-        .whenComplete(() => _syncInFlight = null);
+    setState(() => _syncing = true);
+    return _syncInFlight = _load(sync: true).whenComplete(() {
+      _syncInFlight = null;
+      if (mounted) setState(() => _syncing = false);
+    });
   }
 
   void _setError(PostApocalypseFailure failure, {required bool sync}) {
@@ -97,159 +123,274 @@ class _PostApocalypseWalletViewState extends State<PostApocalypseWalletView> {
     }
   }
 
-  Widget _actionBtn(
+  Future<void> _handleReceive(BuildContext context) async {
+    await PostApocalypseNavigation.openReceive(context);
+    if (mounted) unawaited(_load(sync: false));
+  }
+
+  Future<void> _handleSend(Future<void> Function() onSend) async {
+    await onSend();
+    if (mounted) unawaited(_sync(quiet: true));
+  }
+
+  WalletDetailBalanceCard _fallbackBalanceCard(
     BuildContext context,
-    IconData icon,
-    String label,
-    VoidCallback onPressed,
-  ) => Expanded(
-    child: BullButton.big(
-      iconData: icon,
-      label: label,
-      iconFirst: true,
-      onPressed: onPressed,
-      bgColor: context.bull.actionButton,
-      textColor: context.bull.onActionButton,
+    int? balanceSat,
+  ) => WalletDetailBalanceCard.localBitcoin(
+    background: _fallbackBackground,
+    balanceText: WalletDetailBalanceAmount(balanceSat: balanceSat ?? 0),
+    fiatBalance: const SizedBox.shrink(),
+    syncingIndicator: BullFadingLinearProgress(
+      trigger: _isSyncing,
+      height: 3,
+      backgroundColor: Theme.of(context).colorScheme.secondary,
+      foregroundColor: Theme.of(context).colorScheme.primary,
     ),
   );
 
+  Widget _buildBalanceCard(BuildContext context) {
+    final bal = _balanceSat;
+    final card = switch (widget.balanceCard) {
+      final buildCard? => buildCard(
+        context,
+        bal == null ? null : BigInt.from(bal),
+        _isSyncing,
+      ),
+      null => _fallbackBalanceCard(context, bal),
+    };
+    final onMoveIn = widget.onMoveIn;
+    if (onMoveIn == null) return card;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: BullButton.primary(
+            iconData: BullIcons.warningAmber,
+            iconFirst: true,
+            label: context.paLoc.apocalypseButton,
+            onPressed: onMoveIn,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _txRow(BuildContext context, HashcoverTx tx) {
     final l = context.paLoc;
-    final colors = context.bull;
-    final net = (tx.receivedSat - tx.sentSat).toInt();
-    final confirmed = tx.confirmationHeight != null;
-    final radius = BorderRadius.circular(context.bullShapes.card);
-    final box = BoxDecoration(color: colors.surface, borderRadius: radius);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: box,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: box.copyWith(border: Border.all(color: colors.border)),
-            child: Icon(
-              net >= 0 ? Icons.arrow_downward : Icons.arrow_upward,
-              color: colors.onSurface,
-            ),
-          ),
-          const Gap(16),
-          Expanded(
-            child: Align(
-              alignment: .centerStart,
-              child: BullAmount.signedSats(
-                net,
-                style: context.bullType.body.copyWith(fontWeight: .w500),
-              ),
-            ),
-          ),
-          const Gap(8),
-          BullTransactionStatusRow(
-            label: confirmed ? l.confirmedStatus : l.pendingStatus,
-            icon: confirmed ? Icons.check_circle_outline : Icons.schedule,
-            iconColor: confirmed ? null : colors.textMuted,
-          ),
-        ],
+    final isIncoming = _isIncoming(tx);
+    final confirmed =
+        tx.confirmationHeight != null || tx.confirmationTime != null;
+    final confirmedAt = _confirmedAt(tx);
+    final status = confirmed
+        ? TransactionHistoryStatusData(
+            confirmedAt == null
+                ? l.confirmedStatus
+                : bullTimeAgo(context, confirmedAt),
+            icon: BullIcons.checkCircle,
+            stateLabel: l.confirmedStatus,
+          )
+        : TransactionHistoryStatusData(l.pendingStatus, mutedIcon: true);
+
+    return TransactionHistoryRow(
+      TransactionHistoryRowData(
+        key: ValueKey(tx.txid),
+        direction: isIncoming
+            ? TransactionHistoryDirection.incoming
+            : TransactionHistoryDirection.outgoing,
+        networkColor: context.bull.onTertiary,
+        networkLabel: BullUiLocalizations.of(context).amountBitcoin,
+        amount: BullAmount.signedSats(
+          _displayAmountSat(tx),
+          interactive: true,
+          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+        ),
+        status: status,
+        onTap: () => unawaited(_openDetails(context, tx)),
       ),
     );
   }
 
+  Future<void> _openDetails(BuildContext context, HashcoverTx tx) =>
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (routeContext) => Localizations.override(
+            context: routeContext,
+            delegates: const [postApocalypseLocalizationsDelegate],
+            child: _PostApocalypseTransactionDetails(tx: tx),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l = context.paLoc;
-    final colors = context.bull;
     final error = _error;
     final onSend = widget.onSend;
-    final onMoveIn = widget.onMoveIn;
-    final cardRadius = BorderRadius.circular(context.bullShapes.card);
 
-    return PostApocalypseScaffold(
-      title: l.walletTitle,
-      actionIcon: Icons.settings_outlined,
-      actionTooltip: l.walletSettingsTitle,
-      onAction: () => PostApocalypseNavigation.openSettings(context),
-      body: BullPullableBody(
-        onRefresh: _sync,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverList.list(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 24,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: cardRadius,
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Center(
-                    child: BullAmount.signedSats(
-                      _balanceSat ?? 0,
-                      style: context.bullType.headline.copyWith(
-                        color: colors.onSurface,
-                        fontWeight: .w600,
-                      ),
-                    ),
-                  ),
-                ),
-                if (error != null) ...[
-                  const Gap(12),
-                  PostApocalypseErrorText(context.errText(error)),
-                ],
-                const Gap(24),
-                if (_loading && _txs.isEmpty)
-                  const Center(child: CircularProgressIndicator())
-                else if (_txs.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: BullText(
-                      l.emptyTransactions,
-                      style: context.bullType.body.copyWith(
-                        color: colors.textMuted,
-                      ),
-                      textAlign: .center,
-                    ),
-                  )
-                else
-                  for (final tx in _txs) _txRow(context, tx),
-              ],
-            ),
-          ),
-        ],
+    return WalletDetailPage(
+      wallet: (
+        name: l.walletTitle,
+        balanceSat: _balanceSat,
+        isLoading: _balanceSat == null && _isSyncing,
+        isLiquid: false,
+        watchOnly: false,
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
-        child: Row(
+      settings: IconButton(
+        tooltip: l.walletSettingsTitle,
+        onPressed: () => PostApocalypseNavigation.openSettings(context),
+        style: IconButton.styleFrom(
+          minimumSize: const Size.square(48),
+          padding: const EdgeInsets.all(12),
+        ),
+        icon:
+            widget.settingsIcon?.call(context) ??
+            const BullIcon(BullIcons.settings),
+      ),
+      unavailableMessage: l.walletLoadFailed,
+      onRefresh: (_) => _sync(),
+      balanceCard: _buildBalanceCard,
+      consolidation: (_) => const SizedBox.shrink(),
+      coinsEntry: (_) => const SizedBox.shrink(),
+      liquidDisclosure: (_) => const SizedBox.shrink(),
+      history: (_) => BullTransactionsByDayList<HashcoverTx>(
+        sliver: true,
+        itemsByDay: _loading && _txs.isEmpty ? null : _groupByDay(_txs),
+        itemBuilder: _txRow,
+        loadingMessage: l.transactionListLoadingTransactions,
+        pendingLabel: l.pendingStatus,
+        todayLabel: l.transactionListToday,
+        yesterdayLabel: l.transactionListYesterday,
+        emptyMessage: l.emptyTransactions,
+        errorMessage: error == null ? null : context.errText(error),
+      ),
+      receiveLabel: l.receiveButton,
+      sendLabel: l.sendButton,
+      onReceive: () => unawaited(_handleReceive(context)),
+      onSend: onSend == null ? null : () => unawaited(_handleSend(onSend)),
+    );
+  }
+}
+
+bool _isIncoming(HashcoverTx tx) =>
+    tx.receivedSat > tx.sentSat || tx.sentSat == BigInt.zero;
+
+int _displayAmountSat(HashcoverTx tx) {
+  if (_isIncoming(tx)) return (tx.receivedSat - tx.sentSat).toInt();
+  final netOut = tx.sentSat - tx.receivedSat;
+  final fee = tx.feeSat ?? BigInt.zero;
+  final paid = netOut - fee;
+  return (paid > BigInt.zero ? paid : netOut).toInt();
+}
+
+DateTime? _confirmedAt(HashcoverTx tx) => switch (tx.confirmationTime) {
+  final secs? => DateTime.fromMillisecondsSinceEpoch(secs.toInt() * 1000),
+  null => null,
+};
+
+Map<int, List<HashcoverTx>> _groupByDay(List<HashcoverTx> txs) {
+  final grouped = <int, List<HashcoverTx>>{};
+  for (final tx in txs) {
+    final time = _confirmedAt(tx);
+    final day = time == null
+        ? _pendingDayKey
+        : DateTime(time.year, time.month, time.day).millisecondsSinceEpoch;
+    grouped.putIfAbsent(day, () => []).add(tx);
+  }
+  for (final dayTxs in grouped.values) {
+    dayTxs.sort((a, b) {
+      final aTime = _confirmedAt(a) ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final bTime = _confirmedAt(b) ?? DateTime.fromMillisecondsSinceEpoch(0);
+      return bTime.compareTo(aTime);
+    });
+  }
+  final sorted = SplayTreeMap<int, List<HashcoverTx>>.from(
+    grouped,
+    (a, b) => b.compareTo(a),
+  );
+  return LinkedHashMap<int, List<HashcoverTx>>.from(sorted);
+}
+
+class _PostApocalypseTransactionDetails extends StatelessWidget {
+  const _PostApocalypseTransactionDetails({required this.tx});
+
+  final HashcoverTx tx;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.paLoc;
+    final bullLoc = BullUiLocalizations.of(context);
+    final isIncoming = _isIncoming(tx);
+    final amountSat = _displayAmountSat(tx);
+    final confirmed =
+        tx.confirmationHeight != null || tx.confirmationTime != null;
+    final confirmedAt = _confirmedAt(tx);
+    final dateTime = DateFormat.yMMMd(bullDateLocale(context)).add_jm();
+    void close() => Navigator.of(context).pop();
+
+    return TransactionDetailsPage(
+      showingStatus: false,
+      onClose: close,
+      details: BullTransactionDetailsPage(
+        title: l.transactionDetailTitle,
+        isLoading: false,
+        isIncoming: isIncoming,
+        onClose: close,
+        status: BullText(
+          isIncoming ? bullLoc.paymentTitleReceive : bullLoc.paymentTitleSend,
+          style: context.bullType.subtitle.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        amount: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _actionBtn(
-              context,
-              Icons.arrow_downward,
-              l.receiveButton,
-              () async {
-                await PostApocalypseNavigation.openReceive(context);
-                if (mounted) unawaited(_load(sync: false));
-              },
-            ),
-            if (onSend != null) ...[
-              const Gap(BullSpacing.xxs),
-              _actionBtn(context, Icons.arrow_upward, l.sendButton, () async {
-                await onSend();
-                if (mounted) unawaited(_sync(quiet: true));
-              }),
-            ],
-            if (onMoveIn != null) ...[
-              const Gap(BullSpacing.xxs),
-              _actionBtn(
-                context,
-                Icons.warning_amber_rounded,
-                l.apocalypseButton,
-                onMoveIn,
+            BullAmount.signedSats(
+              amountSat,
+              interactive: true,
+              style: context.bullType.headline.copyWith(
+                color: context.bull.secondary,
+                fontWeight: FontWeight.w500,
               ),
-            ],
+            ),
+          ],
+        ),
+        details: TransactionDetailsRows(
+          rows: [
+            TransactionDetailsRow(
+              label: l.transactionIdLabel,
+              copyValue: tx.txid,
+              copiedMessage: l.copiedMessage,
+              valueWidget: TransactionDetailsId(
+                id: tx.txid,
+                title: l.transactionIdLabel,
+                copyLabel: l.viewerTapToCopy,
+                copiedMessage: l.copiedMessage,
+                openUrl: (_) async {},
+              ),
+            ),
+            TransactionDetailsRow(
+              label: isIncoming
+                  ? l.transactionDetailLabelAmountReceived
+                  : l.transactionDetailLabelAmountSent,
+              sats: amountSat,
+            ),
+            if (tx.feeSat case final fee? when !isIncoming)
+              TransactionDetailsRow(
+                label: l.transactionDetailLabelTransactionFee,
+                sats: fee.toInt(),
+              ),
+            TransactionDetailsRow(
+              label: l.statusLabel,
+              value: confirmed ? l.confirmedStatus : l.pendingStatus,
+            ),
+            if (confirmedAt != null)
+              TransactionDetailsRow(
+                label: l.transactionDetailLabelConfirmationTime,
+                value: dateTime.format(confirmedAt),
+              ),
           ],
         ),
       ),
