@@ -8,7 +8,6 @@ environment:
 dependencies:
   address_view:
   apocalypse:
-  backup_metadata:
   bull_ui:
   fees:
   fees_feature:
