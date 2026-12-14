@@ -1055,10 +1055,14 @@ class _SendViewState extends State<SendView> {
         direction: BullPaymentDirection.outgoing,
         phase: BullPaymentPhase.sending,
         progress: BullPaymentProgress(
-          steps: [l10n.broadcastStatus, l10n.confirmedStatus],
+          steps: [
+            l10n.signingStatus,
+            l10n.broadcastStatus,
+            l10n.confirmedStatus,
+          ],
           completed: 1,
           currentState: BullPaymentStepState.broadcast,
-          sentStep: 0,
+          sentStep: 1,
         ),
         status: l10n.paymentSentHeadline,
         title: l10n.sendTitle,

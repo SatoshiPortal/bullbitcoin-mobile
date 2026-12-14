@@ -91,6 +91,7 @@
   "paymentDetailsTab": "Details",
   "paymentViewsLabel": "Payment views",
   "broadcastStatus": "Broadcasted",
+  "signingStatus": "Signing",
   "pendingMempoolCopy": "Pending in the mempool",
   "transactionTitle": "Transaction",
   "walletLoadFailed": "Your wallets could not be loaded. Check your connection and try again.",

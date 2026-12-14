@@ -140,6 +140,7 @@ class _Wallet extends Fake implements HashcoverWallet {
 
   @override
   Future<HashcoverBalance> balance() async => walletBalance;
+
   @override
   Future<String> shrincsPublicKeyHex() async => _k1;
   @override
@@ -1990,6 +1991,40 @@ void main() {
       expect(find.byType(PaymentReviewPage), findsOneWidget);
       expect(wallet.lastAddress, _regtestAddr);
       expect(wallet.lastAmount, BigInt.from(12345));
+    },
+  );
+
+  testWidgets(
+    'pending sent screen step rail shows Step 2 of 3 Broadcasted and 1 step left',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      try {
+        await mountRouter(
+          t,
+          nextApoc: const ApocalypseState(
+            applies: true,
+            on: false,
+            lastSeen: 0,
+          ),
+        );
+        await enterRecipient(t, _regtestAddr);
+        await t.enterText(amountField, '5000');
+        await t.pump();
+        await t.tap(find.widgetWithText(BullButton, 'Continue'));
+        await t.pumpAndSettle();
+        await t.tap(find.widgetWithText(BullButton, 'Send'));
+        await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+
+        final railLabel = t
+            .getSemantics(find.byType(BullPaymentStepRail))
+            .label;
+        expect(railLabel, contains('Step 2 of 3 · Broadcasted'));
+        expect(railLabel, contains('1 step left'));
+        expect(railLabel, isNot(contains('Step 2 of 2')));
+        expect(railLabel, isNot(contains('Confirmed')));
+      } finally {
+        semantics.dispose();
+      }
     },
   );
 }
