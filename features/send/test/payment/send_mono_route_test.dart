@@ -16,9 +16,8 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction, Tristate;
 
 // The legacy screen already has a public shell import target.
-import 'package:send/src/payment/views/send_payment_view.dart';
 import 'package:send/src/payment/views/send_view.dart';
-import 'package:bull_ui/pages.dart' show PaymentReviewPage;
+import 'package:bull_ui/pages.dart' show PaymentReviewPage, SendPaymentView;
 import 'package:send/src/payment/send_payment_ui.dart';
 import 'package:sync/sync.dart' show WalletKey;
 

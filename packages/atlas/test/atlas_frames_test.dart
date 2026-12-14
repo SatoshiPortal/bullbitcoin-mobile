@@ -130,6 +130,7 @@ void main() {
     'ark-unavailable': ArkUnavailablePage,
     'ark-vtxos': ArkVtxosPage,
     'accounts-coins': CoinsPage,
+    'accounts-post-apocalypse-send': SendPaymentView,
     'accounts-wallet': WalletDetailPage,
     'activity-list': TransactionHistoryPage,
     'activity-pending': PendingTransactionPage,

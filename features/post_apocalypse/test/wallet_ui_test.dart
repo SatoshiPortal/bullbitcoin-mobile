@@ -488,7 +488,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.byType(SendView), findsOneWidget);
-    expect(find.text('Review'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets('takeover row visibility and confirmation sheet takeOver flow', (

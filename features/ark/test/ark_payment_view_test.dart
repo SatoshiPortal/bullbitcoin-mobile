@@ -72,11 +72,15 @@ BullButton action(WidgetTester tester, String label) {
 }
 
 /// The destination field's scan action.
-VoidCallback scanAction(WidgetTester tester) => tester
-    .widget<BullPaymentDestinationInput>(
-      find.byKey(const ValueKey('ark-payment-address')),
-    )
-    .onScan;
+VoidCallback scanAction(WidgetTester tester) {
+  final callback = tester
+      .widget<BullPaymentDestinationInput>(
+        find.byKey(const ValueKey('ark-payment-address')),
+      )
+      .onScan;
+  if (callback == null) throw StateError('Expected scan action');
+  return callback;
+}
 
 VoidCallback cancelAction(WidgetTester tester) {
   final callback = tester.widget<BullTopBar>(find.byType(BullTopBar)).onBack;

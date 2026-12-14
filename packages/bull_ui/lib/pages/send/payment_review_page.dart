@@ -17,9 +17,9 @@ class PaymentReviewPage extends StatelessWidget {
     required this.recipients,
     required this.fromLabel,
     required this.source,
-    required this.noteLabel,
-    required this.note,
-    required this.editLabel,
+    this.noteLabel = '',
+    this.note = '',
+    this.editLabel = '',
     required this.feeLabel,
     required this.fee,
     required this.feeDetail,
@@ -27,7 +27,7 @@ class PaymentReviewPage extends StatelessWidget {
     required this.total,
     required this.confirmLabel,
     required this.onBack,
-    required this.onNote,
+    this.onNote,
     required this.onConfirm,
     this.confirming = false,
     this.totalEquivalent,
@@ -156,41 +156,43 @@ class PaymentReviewPage extends StatelessWidget {
                           final destination?,
                         ))
                           _ReviewFact(label: label, child: destination),
-                        Semantics(
-                          button: true,
-                          enabled: onNote != null,
-                          focusable: onNote != null,
-                          label: noteLabel,
-                          value: note,
-                          excludeSemantics: true,
-                          onTap: onNote,
-                          child: GestureDetector(
+                        if (onNote != null ||
+                            (confirming && noteLabel.isNotEmpty))
+                          Semantics(
+                            button: true,
+                            enabled: onNote != null,
+                            focusable: onNote != null,
+                            label: noteLabel,
+                            value: note,
+                            excludeSemantics: true,
                             onTap: onNote,
-                            child: _ReviewFact(
-                              label: noteLabel,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (note.isNotEmpty) ...[
-                                    Flexible(
-                                      child: Text(
-                                        note,
-                                        textAlign: TextAlign.end,
-                                        style: context.bullType.body,
+                            child: GestureDetector(
+                              onTap: onNote,
+                              child: _ReviewFact(
+                                label: noteLabel,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (note.isNotEmpty) ...[
+                                      Flexible(
+                                        child: Text(
+                                          note,
+                                          textAlign: TextAlign.end,
+                                          style: context.bullType.body,
+                                        ),
                                       ),
+                                      const Gap(BullSpacing.xxs),
+                                    ],
+                                    BullFieldAction(
+                                      label: editLabel,
+                                      icon: BullIcons.edit,
+                                      onPressed: onNote,
                                     ),
-                                    const Gap(BullSpacing.xxs),
                                   ],
-                                  BullFieldAction(
-                                    label: editLabel,
-                                    icon: BullIcons.edit,
-                                    onPressed: onNote,
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
                         _ReviewFact(
                           label: feeLabel,
                           child: Column(

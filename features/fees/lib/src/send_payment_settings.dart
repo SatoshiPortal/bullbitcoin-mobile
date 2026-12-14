@@ -13,17 +13,19 @@ class SendPaymentSettings extends StatelessWidget {
     required this.selectedFee,
     required this.feeDetail,
     required this.editLabel,
-    required this.rbfLabel,
-    required this.replaceByFee,
-    required this.multipleLabel,
-    required this.multipleRecipients,
-    required this.coinsLabel,
+    this.rbfLabel = '',
+    this.replaceByFee = false,
+    this.multipleLabel = '',
+    this.multipleRecipients = false,
+    this.coinsLabel = '',
     required this.onClose,
     required this.onFeeSelected,
-    required this.onReplaceByFee,
-    required this.onMultipleRecipients,
+    this.onReplaceByFee,
+    this.onMultipleRecipients,
+    this.showReplaceByFee = true,
     this.showMultipleRecipients = true,
-    required this.onCoins,
+    this.showCoins = true,
+    this.onCoins,
     this.onCustomFeeEdit,
     this.change,
   });
@@ -46,7 +48,9 @@ class SendPaymentSettings extends StatelessWidget {
   final ValueChanged<bool>? onMultipleRecipients;
 
   /// False hides the switch where recipients are managed elsewhere.
+  final bool showReplaceByFee;
   final bool showMultipleRecipients;
+  final bool showCoins;
   final VoidCallback? onCoins;
   final VoidCallback? onCustomFeeEdit;
   final Widget? change;
@@ -130,45 +134,48 @@ class SendPaymentSettings extends StatelessWidget {
                     const Gap(BullSpacing.lg),
                     destination,
                   ],
-                  const Gap(BullSpacing.md),
-                  _SettingSwitch(
-                    label: rbfLabel,
-                    value: replaceByFee,
-                    onChanged: onReplaceByFee,
-                  ),
+                  if (showReplaceByFee || showMultipleRecipients || showCoins)
+                    const Gap(BullSpacing.md),
+                  if (showReplaceByFee)
+                    _SettingSwitch(
+                      label: rbfLabel,
+                      value: replaceByFee,
+                      onChanged: onReplaceByFee,
+                    ),
                   if (showMultipleRecipients)
                     _SettingSwitch(
                       label: multipleLabel,
                       value: multipleRecipients,
                       onChanged: onMultipleRecipients,
                     ),
-                  Semantics(
-                    button: true,
-                    enabled: onCoins != null,
-                    label: coinsLabel,
-                    excludeSemantics: true,
-                    onTap: onCoins,
-                    child: GestureDetector(
+                  if (showCoins)
+                    Semantics(
+                      button: true,
+                      enabled: onCoins != null,
+                      label: coinsLabel,
+                      excludeSemantics: true,
                       onTap: onCoins,
-                      child: Container(
-                        color: context.bull.transparent,
-                        constraints: const BoxConstraints(
-                          minHeight: BullSpacing.xxl,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                coinsLabel,
-                                style: context.bullType.body,
+                      child: GestureDetector(
+                        onTap: onCoins,
+                        child: Container(
+                          color: context.bull.transparent,
+                          constraints: const BoxConstraints(
+                            minHeight: BullSpacing.xxl,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  coinsLabel,
+                                  style: context.bullType.body,
+                                ),
                               ),
-                            ),
-                            const BullIcon(BullIcons.chevronRight),
-                          ],
+                              const BullIcon(BullIcons.chevronRight),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   const Gap(BullSpacing.lg),
                 ],
               ),

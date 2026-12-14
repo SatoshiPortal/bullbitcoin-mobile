@@ -265,4 +265,23 @@ void main() {
       expect(tapped, isFalse);
     },
   );
+
+  testWidgets('hides Scan button when onScan is null', (tester) async {
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullPaymentDestinationInput(
+          value: '',
+          onChanged: (_) {},
+          hint: 'Address',
+          pasteLabel: 'Paste',
+          clearLabel: 'Clear',
+          onPaste: () {},
+          onClear: () {},
+        ),
+      ),
+    );
+    expect(find.text('Paste'), findsOneWidget);
+    expect(find.byIcon(Icons.qr_code_scanner), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

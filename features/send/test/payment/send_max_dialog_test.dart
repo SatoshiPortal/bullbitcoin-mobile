@@ -1,6 +1,4 @@
 // Keep new Send tests independent of the application package namespace.
-import 'package:send/src/payment/widgets/send_whole_balance_dialog.dart';
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';

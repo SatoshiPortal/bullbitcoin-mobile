@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:apocalypse/apocalypse.dart';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:fees/fees.dart';
+import 'package:fees_feature/fee_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,7 +70,13 @@ class _Wallet extends Fake implements HashcoverWallet {
   Map<SpendPath, BigInt> pathFees = const {};
   CounterState counter = CounterState.next(BigInt.from(5));
   CounterReservation? issuedReservation;
+  HashcoverBalance walletBalance = HashcoverBalance(
+    confirmedSat: BigInt.from(10000),
+    pendingSat: BigInt.zero,
+  );
 
+  @override
+  Future<HashcoverBalance> balance() async => walletBalance;
   @override
   Future<String> shrincsPublicKeyHex() async => _k1;
   @override
@@ -225,17 +233,30 @@ void main() {
     scratch.deleteSync(recursive: true);
   });
 
-  Finder bullInput(String label) => find.byWidgetPredicate(
-    (w) => w is BullInputText && w.semanticLabel == label,
+  final addressField = find.descendant(
+    of: find.byType(BullPaymentDestinationInput),
+    matching: find.byType(TextField),
   );
-  Finder inputByLabel(String label) =>
-      find.descendant(of: bullInput(label), matching: find.byType(TextField));
-  String fieldValue(WidgetTester t, String label) =>
-      t.widget<BullInputText>(bullInput(label)).value;
-  bool reviewDisabled(WidgetTester t) =>
-      t.widget<BullButton>(find.widgetWithText(BullButton, 'Review')).disabled;
+  final amountField = find.descendant(
+    of: find.byType(BullAmountInput),
+    matching: find.byType(TextField),
+  );
+  bool continueDisabled(WidgetTester t) => t
+      .widget<BullButton>(find.widgetWithText(BullButton, 'Continue'))
+      .disabled;
 
-  Future<void> pumpUntilFound(WidgetTester t, Finder finder) async {
+  Future<void> enterRecipient(WidgetTester t, String address) async {
+    await t.enterText(addressField, address);
+    await t.pump();
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+  }
+
+  Future<void> pumpUntilFound(
+    WidgetTester t,
+    Finder finder, {
+    bool settle = true,
+  }) async {
     final clock = Stopwatch()..start();
     while (t.widgetList(finder).isEmpty &&
         clock.elapsed < const Duration(seconds: 20)) {
@@ -245,7 +266,7 @@ void main() {
       await t.pump();
     }
     expect(finder, findsOneWidget);
-    await t.pumpAndSettle();
+    if (settle) await t.pumpAndSettle();
   }
 
   Future<(GoRouter, _Wallet, _Facade, _Apoc)> mountRouter(
@@ -347,20 +368,48 @@ void main() {
       ),
       clipboardText: 'bcrt1qtestaddr',
     );
-    expect(find.text('Send'), findsOneWidget);
-    expect(fieldValue(t, 'Fee rate (sat/vB)'), '7');
-    expect(reviewDisabled(t), isTrue);
+    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(BullPaymentDestinationInput), findsOneWidget);
+    expect(find.byIcon(Icons.qr_code_scanner), findsNothing);
+    expect(continueDisabled(t), isTrue);
 
-    await t.tap(find.byTooltip('Paste'));
+    await t.tap(find.text('Paste'));
     await t.pumpAndSettle();
-    await t.enterText(inputByLabel('Amount (sats)'), '10000');
+    expect(continueDisabled(t), isFalse);
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+
+    expect(find.byType(BullAmountInput), findsOneWidget);
+    expect(
+      find.textContaining('Advanced settings · Fast · 7 sat/vB'),
+      findsOneWidget,
+    );
+    await t.tap(find.textContaining('Advanced settings'));
+    await t.pumpAndSettle();
+    expect(find.byType(SendPaymentSettings), findsOneWidget);
+    await t.tap(find.text('Custom'));
+    await t.pumpAndSettle();
+    expect(find.byType(SendCustomFeeEditor), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byType(SendCustomFeeEditor),
+        matching: find.byTooltip('Back'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+
+    await t.enterText(amountField, '10000');
     await t.pump();
-    expect(reviewDisabled(t), isFalse);
+    expect(continueDisabled(t), isFalse);
 
     wallet.feeSat = BigInt.from(700);
-    await t.tap(find.text('Review'));
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
 
+    expect(find.byType(PaymentReviewPage), findsOneWidget);
+    expect(find.text('Note'), findsNothing);
     expect(wallet.events, ['refresh', 'prepare:ecc']);
     expect(wallet.lastPath, SpendPath.ecc);
     expect(wallet.lastAddress, 'bcrt1qtestaddr');
@@ -371,26 +420,41 @@ void main() {
       'Review payment',
       'To',
       'bcrt1qtestaddr',
-      'Amount',
+      'You send',
       '10,000 sats',
       'Network fee',
       '700 sats',
-      '100 vB',
       'Total',
       '10,700 sats',
     ]) {
       expect(find.text(s), findsOneWidget);
     }
-    for (final forbidden in ['ECC', 'SHRINCS', 'stateless', 'stateful']) {
+    expect(find.textContaining('100 vB'), findsOneWidget);
+    for (final forbidden in [
+      'ECC',
+      'SHRINCS',
+      'stateless',
+      'stateful',
+      'post-quantum',
+    ]) {
       expect(find.textContaining(forbidden), findsNothing);
     }
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
-    await pumpUntilFound(t, find.text('Payment sent'));
-    expect(find.text('abc123def456'), findsOneWidget);
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+    expect(find.byType(TransactionDetailsPage), findsOneWidget);
+    expect(find.byType(BullPaymentTransition), findsOneWidget);
     expect(wallet.lastBroadcastUrl, 'tcp://127.0.0.1:50001');
 
-    await t.tap(find.byTooltip('Copy'));
+    await t.tap(find.text('Details'));
+    await t.pumpAndSettle();
+    expect(find.byType(PendingTransactionPage), findsOneWidget);
+    expect(find.byType(TransactionDetailsRows), findsOneWidget);
+    expect(find.text('Payment sent'), findsOneWidget);
+    expect(find.text('abc123def456'), findsOneWidget);
+
+    await t.ensureVisible(find.byTooltip('Copy Transaction ID'));
+    await t.tap(find.byTooltip('Copy Transaction ID'));
     await t.pump();
     expect(
       (await Clipboard.getData(Clipboard.kTextPlain))?.text,
@@ -398,32 +462,43 @@ void main() {
     );
     await t.pump(const Duration(seconds: 4));
 
-    await t.tap(find.text('Done'));
+    await t.tap(find.byTooltip('Close'));
     await t.pumpAndSettle();
     expect(find.text('Wallet Home'), findsOneWidget);
   });
 
   testWidgets(
-    'canary 1 uses stateless and Send all empties amount and sends null',
+    'canary 1 uses stateless and MAX dialog fills balance minus fee',
     (t) async {
       final (_, wallet, _, _) = await mountRouter(
         t,
         nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
       );
-      expect(fieldValue(t, 'Fee rate (sat/vB)'), '2');
-      await t.enterText(inputByLabel('Address'), 'bcrt1qall');
-      await t.enterText(inputByLabel('Amount (sats)'), '5000');
+      await enterRecipient(t, 'bcrt1qall');
+      expect(
+        find.textContaining('Advanced settings · Fast · 2 sat/vB'),
+        findsOneWidget,
+      );
+      await t.enterText(amountField, '5000');
       await t.pump();
 
-      await t.tap(find.byType(Switch));
-      await t.pump();
-      expect(fieldValue(t, 'Amount (sats)'), '');
-
-      await t.tap(find.text('Review'));
+      await t.ensureVisible(find.text('MAX'));
+      await t.tap(find.text('MAX'));
       await t.pumpAndSettle();
-      expect(wallet.events, ['refresh', 'prepare:stateless']);
+      expect(find.byType(SendWholeBalanceDialog), findsOneWidget);
+      expect(find.text('9,718 sats'), findsOneWidget);
+      await t.tap(find.text('Send all'));
+      await t.pumpAndSettle();
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
       expect(wallet.lastPath, SpendPath.stateless);
       expect(wallet.lastAmount, isNull);
+      expect(find.textContaining('Stateless post-quantum fee'), findsOneWidget);
+      expect(
+        find.textContaining('Pays with post-quantum signatures'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -434,18 +509,18 @@ void main() {
       t,
       nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
     );
-    await t.enterText(inputByLabel('Address'), 'bcrt1qfail');
-    await t.enterText(inputByLabel('Amount (sats)'), '5000');
+    await enterRecipient(t, 'bcrt1qfail');
+    await t.enterText(amountField, '5000');
     await t.pump();
 
     wallet.prepareError = const HashcoverError.insufficientFunds('no funds');
-    await t.tap(find.text('Review'));
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
     expect(find.text('Not enough funds.'), findsOneWidget);
 
     wallet.prepareError = null;
     wallet.broadcastError = const HashcoverError.insufficientFunds('no funds');
-    await t.tap(find.text('Review'));
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('Not enough funds.'));
@@ -467,20 +542,24 @@ void main() {
       failSync: true,
       initialLocation: PostApocalypseNavigation.sendPath,
     );
-    expect(fieldValue(t, 'Fee rate (sat/vB)'), '2');
-    await t.enterText(inputByLabel('Address'), 'bcrt1qhome');
-    await t.enterText(inputByLabel('Amount (sats)'), '5000');
+    await enterRecipient(t, 'bcrt1qhome');
+    expect(
+      find.textContaining('Advanced settings · Fast · 2 sat/vB'),
+      findsOneWidget,
+    );
+    await t.enterText(amountField, '5000');
     await t.pump();
-    await t.tap(find.text('Review'));
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
     expect(find.text('Could not send. Try again.'), findsOneWidget);
 
     final wallet = _Wallet();
     facade.syncResult = Ok(wallet);
-    await t.tap(find.text('Review'));
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(BullButton, 'Send'));
-    await pumpUntilFound(t, find.text('Payment sent'));
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+    await t.ensureVisible(find.text('Done'));
     await t.tap(find.text('Done'));
     await t.pumpAndSettle();
     expect(find.text('Wallet Home'), findsOneWidget);
@@ -526,10 +605,10 @@ void main() {
   }
 
   Future<void> fillAndReview(WidgetTester t, {Finder? waitFor}) async {
-    await t.enterText(inputByLabel('Address'), 'bcrt1qtest');
-    await t.enterText(inputByLabel('Amount (sats)'), '10000');
+    await enterRecipient(t, 'bcrt1qtest');
+    await t.enterText(amountField, '10000');
     await t.pump();
-    await t.tap(find.text('Review'));
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await pumpUntilFound(t, waitFor ?? find.text('Review payment'));
   }
 
@@ -562,9 +641,14 @@ void main() {
     await fillAndReview(t);
     expect(find.text('313 sats'), findsOneWidget);
     expect(find.text('10,313 sats'), findsOneWidget);
+    expect(find.textContaining('Stateful post-quantum fee'), findsOneWidget);
+    expect(
+      find.textContaining('Pays with post-quantum signatures'),
+      findsOneWidget,
+    );
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
-    await pumpUntilFound(t, find.text('Payment sent'));
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
     expect(wallet.lastPrepared?.path, SpendPath.stateful);
     expect(wallet.lastReservation, same(wallet.issuedReservation));
   });
@@ -575,7 +659,7 @@ void main() {
     expect(find.text('1,592 sats'), findsOneWidget);
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
-    await pumpUntilFound(t, find.text('Payment sent'));
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
     expect(wallet.lastPrepared?.path, SpendPath.stateless);
     expect(wallet.lastReservation, isNull);
   });
@@ -589,7 +673,7 @@ void main() {
     expect(find.text('Not enough funds.'), findsOneWidget);
 
     wallet.prepareError = const HashcoverError.buildTx('boom');
-    await t.tap(find.text('Review'));
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await pumpUntilFound(t, find.text('Could not send. Try again.'));
     expect(find.text('Could not send. Try again.'), findsOneWidget);
   });
@@ -626,7 +710,7 @@ void main() {
       expect(find.text('313 sats'), findsOneWidget);
 
       await t.tap(find.widgetWithText(BullButton, 'Send'));
-      await pumpUntilFound(t, find.text('Payment sent'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
       expect(wallet.lastPrepared?.path, SpendPath.stateful);
       expect(wallet.lastReservation, same(wallet.issuedReservation));
     },
@@ -643,7 +727,7 @@ void main() {
     expect(wallet.events, ['refresh', 'prepare:stateless']);
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
-    await pumpUntilFound(t, find.text('Payment sent'));
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
     expect(wallet.lastPrepared?.path, SpendPath.stateless);
     expect(wallet.lastReservation, isNull);
   });

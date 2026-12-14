@@ -229,6 +229,7 @@ export 'pages/send/consolidation_page.dart'
         ConsolidationPage,
         ConsolidationPageStatus;
 export 'pages/send/payment_review_page.dart' show PaymentReviewPage;
+export 'pages/send/send_payment_view.dart' show SendPaymentView;
 export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
 export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
 export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;

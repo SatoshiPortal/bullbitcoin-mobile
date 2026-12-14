@@ -38,6 +38,7 @@ import 'package:atlas/frames/pages/onboarding_splash_frame.dart';
 import 'package:atlas/frames/pages/onboarding_start_frame.dart';
 import 'package:atlas/frames/pages/pin_settings_frame.dart';
 import 'package:atlas/frames/pages/pin_unlock_frame.dart';
+import 'package:atlas/frames/pages/post_apocalypse_send_frame.dart';
 import 'package:atlas/frames/pages/receive_bitcoin_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_amount_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_frame.dart';
@@ -114,6 +115,8 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'ark-unavailable': (entry) => ArkFrame(entry: entry),
   'ark-vtxos': (entry) => ArkFrame(entry: entry),
   'home-wallet': (entry) => WalletHomeFrame(entry: entry),
+  'accounts-post-apocalypse-send': (entry) =>
+      PostApocalypseSendFrame(entry: entry),
   'accounts-wallet': (entry) => WalletDetailFrame(entry: entry),
   'start-app-unlock': (entry) => PinUnlockFrame(entry: entry),
   'start-pin-settings': (entry) => PinSettingsFrame(entry: entry),

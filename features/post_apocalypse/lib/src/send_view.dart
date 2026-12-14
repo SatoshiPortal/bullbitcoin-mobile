@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:fees/fees.dart';
+import 'package:fees_feature/fee_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hashcover/hashcover.dart';
@@ -64,20 +66,48 @@ final class _PreparedPayment {
 }
 
 class _SendViewState extends State<SendView> {
+  final _amountController = TextEditingController();
+  late final ValueNotifier<BitcoinUnit> _unit = ValueNotifier(BitcoinUnit.sats);
+  bool _unitReady = false;
+  bool _recipientReady = false;
   String _address = '';
-  String _amount = '';
+  BigInt? _amountSat;
+  bool _amountValid = false;
   bool _sendAll = false;
-  String _feeRate = '2';
+  BigInt? _maxAmountSat;
+  int? _balanceSat;
+  FeeOptions? _feeOptions;
+  FeeSelection _selectedFee = FeeSelection.fastest;
+  BigInt? _customFeeRate;
   bool _feeRateEdited = false;
   bool _busy = false;
   String? _errorMessage;
   _PreparedPayment? _prepared;
   String? _txid;
+  bool _showingStatus = true;
 
   @override
   void initState() {
     super.initState();
     unawaited(_loadFeeEstimate());
+    unawaited(_loadBalance());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_unitReady) {
+      _unitReady = true;
+      final scoped = BullAmountScope.maybeOf(context)?.snapshot.unit;
+      if (scoped != null) _unit.value = scoped;
+    }
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _unit.dispose();
+    super.dispose();
   }
 
   Future<void> _loadFeeEstimate() async {
@@ -91,12 +121,29 @@ class _SendViewState extends State<SendView> {
     if (!mounted || active == null) return;
     final estimate = await fees.estimate(active.bitcoinNetwork);
     if (!mounted || _feeRateEdited) return;
-    if (estimate case Ok(
-      value: FeeOptions(fastest: RelativeFee(:final satPerVbyte)),
-    )) {
-      if (satPerVbyte.isFinite && satPerVbyte > 0) {
-        setState(() => _feeRate = '${satPerVbyte.ceil().clamp(1, 1000000)}');
+    if (estimate case Ok(:final value)) {
+      setState(() => _feeOptions = value);
+    }
+  }
+
+  Future<HashcoverWallet?> _syncWallet() async =>
+      switch (await widget.facade.syncedWallet()) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+
+  Future<void> _loadBalance() async {
+    final wallet = await _syncWallet();
+    if (!mounted || wallet == null) return;
+    try {
+      final bal = await wallet.balance();
+      if (mounted) {
+        setState(
+          () => _balanceSat = (bal.confirmedSat + bal.pendingSat).toInt(),
+        );
       }
+    } on Exception {
+      // MAX preview computes spendable balance on demand.
     }
   }
 
@@ -105,18 +152,23 @@ class _SendViewState extends State<SendView> {
     _errorMessage = null;
   });
 
-  BigInt? get _parsedAmount =>
-      _sendAll ? null : BigInt.tryParse(_amount.trim());
-  BigInt? get _parsedFeeRate => BigInt.tryParse(_feeRate.trim());
+  BigInt? _presetRate(NetworkFee? fee) => switch (fee) {
+    RelativeFee(:final satPerVbyte)
+        when satPerVbyte.isFinite && satPerVbyte > 0 =>
+      BigInt.from(satPerVbyte.ceil().clamp(1, 1000000)),
+    _ => null,
+  };
 
-  bool get _inputsValid {
-    if (_address.trim().isEmpty) return false;
-    final fee = _parsedFeeRate;
-    if (fee == null || fee <= BigInt.zero) return false;
-    if (_sendAll) return true;
-    final amt = _parsedAmount;
-    return amt != null && amt > BigInt.zero;
-  }
+  BigInt get _effectiveFeeRate => switch (_selectedFee) {
+    FeeSelection.fastest => _presetRate(_feeOptions?.fastest) ?? BigInt.from(2),
+    FeeSelection.economic =>
+      _presetRate(_feeOptions?.economic) ?? BigInt.from(2),
+    FeeSelection.slow => _presetRate(_feeOptions?.slow) ?? BigInt.from(1),
+    FeeSelection.custom => _customFeeRate ?? BigInt.from(2),
+  };
+
+  BigInt? get _parsedAmount => _sendAll ? null : _amountSat;
+  BigInt? get _parsedFeeRate => _effectiveFeeRate;
 
   Future<void> _pasteAddress() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
@@ -124,11 +176,6 @@ class _SendViewState extends State<SendView> {
     final text = data.text?.trim() ?? '';
     if (text.isNotEmpty) _update(() => _address = text);
   }
-
-  void _toggleSendAll(bool value) => _update(() {
-    _sendAll = value;
-    if (value) _amount = '';
-  });
 
   void _fail(String message) {
     if (!mounted) return;
@@ -333,241 +380,431 @@ class _SendViewState extends State<SendView> {
     Navigator.of(context).maybePop();
   }
 
+  List<String> _steps(PostApocalypseLocalizations l) => [
+    l.recipientLabel,
+    l.amountLabel,
+    l.confirmStepLabel,
+  ];
+  String _stepSemantic(int i, String label) => '${i + 1}: $label';
+
+  ({String name, String est}) _feeInfo(
+    PostApocalypseLocalizations l,
+    FeeSelection s,
+  ) => switch (s) {
+    FeeSelection.fastest => (name: l.feeFast, est: l.feeFastEstimate),
+    FeeSelection.economic => (name: l.feeEconomy, est: l.feeEconomyEstimate),
+    FeeSelection.slow => (name: l.feeSlow, est: l.feeSlowEstimate),
+    FeeSelection.custom => (name: l.feeCustom, est: ''),
+  };
+
+  Widget _money(
+    BuildContext ctx,
+    int sats, {
+    TextStyle? style,
+    bool neg = false,
+  }) => ValueListenableBuilder<BitcoinUnit>(
+    valueListenable: _unit,
+    builder: (c, u, _) {
+      final txt = u == BitcoinUnit.sats
+          ? FormatAmount.sats(sats)
+          : '${Sats.fromInt(sats).toBitcoinText(u)} ${u.code}';
+      return Semantics(
+        button: true,
+        child: GestureDetector(
+          onTap: () => _unit.value = u == BitcoinUnit.btc
+              ? BitcoinUnit.sats
+              : BitcoinUnit.btc,
+          child: Text(
+            neg ? '− $txt' : txt,
+            textAlign: TextAlign.end,
+            style: (style ?? c.bullType.body).copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  Future<void> _onMax(BuildContext context) async {
+    final l10n = context.paLoc;
+    final addr = _address.trim();
+    if (addr.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _errorMessage = null;
+    });
+    final wallet = await _syncWallet();
+    if (!mounted) return;
+    if (wallet == null) return _fail(l10n.sendFailedError);
+    final path = widget.apocalypse.state.value.active
+        ? (widget.statefulSigning != null
+              ? SpendPath.stateful
+              : SpendPath.stateless)
+        : SpendPath.ecc;
+    try {
+      final p = await wallet.prepareSend(
+        address: addr,
+        amountSat: null,
+        feeRateSatPerVb: _effectiveFeeRate,
+        path: path,
+      );
+      if (!mounted) return;
+      setState(() => _busy = false);
+      final nav = Navigator.of(context);
+      final ls = context.bullType.label.copyWith(fontWeight: FontWeight.w700);
+      final sub = context.bullType.subtitle.copyWith(
+        fontWeight: FontWeight.w700,
+      );
+      final feeInfo = _feeInfo(l10n, _selectedFee);
+      final ok = await BullBottomSheet.show<bool>(
+        context: context,
+        child: SendWholeBalanceDialog(
+          title: l10n.wholeBalanceTitle,
+          description: l10n.wholeBalanceBody,
+          balanceLabel: l10n.balanceLabel.replaceAll(':', ''),
+          balance: _money(context, (p.amountSat + p.feeSat).toInt(), style: ls),
+          feeLabel: '${l10n.networkFeeLabel} · ${feeInfo.name}',
+          fee: _money(context, p.feeSat.toInt(), neg: true, style: ls),
+          receivesLabel: l10n.recipientGetsLabel,
+          receives: _money(context, p.amountSat.toInt(), style: sub),
+          closeLabel: BullUiLocalizations.of(context).pickerClose,
+          sendAllLabel: l10n.sendAllLabel,
+          onClose: () => nav.pop(false),
+          onSendAll: () => nav.pop(true),
+        ),
+      );
+      if (!mounted || ok != true) return;
+      _update(() {
+        _sendAll = true;
+        _maxAmountSat = p.amountSat;
+        _amountSat = p.amountSat;
+        _amountValid = p.amountSat > BigInt.zero;
+      });
+    } on HashcoverError_InsufficientFunds {
+      _fail(l10n.insufficientFundsError);
+    } on Exception {
+      _fail(l10n.sendFailedError);
+    }
+  }
+
+  Future<void> _openSettings(BuildContext context) async {
+    final l10n = context.paLoc;
+    var custom = false;
+    var raw = '${_customFeeRate ?? _effectiveFeeRate}';
+    await BullBottomSheet.show<void>(
+      context: context,
+      avoidKeyboard: true,
+      child: StatefulBuilder(
+        builder: (sc, setLocal) {
+          final close = BullUiLocalizations.of(sc).pickerClose;
+          if (!custom) {
+            final info = _feeInfo(l10n, _selectedFee);
+            return SendPaymentSettings(
+              title: l10n.advancedSettingsTitle,
+              closeLabel: close,
+              feeLabel: l10n.networkFeeLabel,
+              feeChoices: {
+                for (final f in FeeSelection.values) f: _feeInfo(l10n, f).name,
+              },
+              selectedFee: _selectedFee,
+              feeDetail: Text(
+                '$_effectiveFeeRate ${l10n.customFeeUnitSatPerVb}'
+                '${info.est.isEmpty ? '' : ' · ${info.est}'}',
+                style: sc.bullType.label,
+              ),
+              editLabel: l10n.editAction,
+              showReplaceByFee: false,
+              showMultipleRecipients: false,
+              showCoins: false,
+              onClose: () => Navigator.pop(sc),
+              onFeeSelected: (f) {
+                if (f == FeeSelection.custom) {
+                  setLocal(() => custom = true);
+                  return;
+                }
+                setState(() {
+                  _selectedFee = f;
+                  _feeRateEdited = true;
+                });
+                setLocal(() {});
+              },
+              onCustomFeeEdit: _selectedFee == FeeSelection.custom
+                  ? () => setLocal(() => custom = true)
+                  : null,
+            );
+          }
+          final trimmed = raw.trim();
+          final parsed = BigInt.tryParse(trimmed);
+          final err = trimmed.isEmpty
+              ? null
+              : parsed == null
+              ? l10n.customFeeInvalidError
+              : parsed < BigInt.one
+              ? l10n.customFeeMinimumError
+              : null;
+          return SendCustomFeeEditor(
+            title: l10n.customFeeTitle,
+            backLabel: l10n.customFeeBack,
+            closeLabel: close,
+            modes: {l10n.customFeeModeRate},
+            selectedMode: l10n.customFeeModeRate,
+            value: raw,
+            unit: l10n.customFeeUnitSatPerVb,
+            help: '',
+            doneLabel: l10n.doneButton,
+            error: err,
+            onMode: (_) {},
+            onChanged: (v) => setLocal(() => raw = v),
+            onBack: () => setLocal(() => custom = false),
+            onClose: () => Navigator.pop(sc),
+            onSubmit: parsed != null && parsed >= BigInt.one
+                ? (_) {
+                    setState(() {
+                      _selectedFee = FeeSelection.custom;
+                      _customFeeRate = parsed;
+                      _feeRateEdited = true;
+                    });
+                    setLocal(() => custom = false);
+                  }
+                : null,
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.paLoc;
-    final txid = _txid;
-    if (txid != null) {
-      return BullSuccessScreen(
-        title: l10n.sendTitle,
-        headline: l10n.paymentSentHeadline,
-        message: BullCopyField(text: txid, copiedMessage: l10n.copiedMessage),
-        onClose: () => _close(context),
-        actions: [
-          BullButton.primary(
-            label: l10n.doneButton,
-            onPressed: () => _close(context),
-          ),
-        ],
-      );
-    }
-
-    final prepared = _prepared;
-    if (prepared != null) {
+    if (_txid != null) return _buildSent(context, l10n);
+    if (_prepared case final draft?) {
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop && !_busy) _backToForm();
         },
-        child: _StepScaffold(
-          title: l10n.reviewPaymentTitle,
-          onBack: _busy ? null : _backToForm,
-          errorMessage: _errorMessage,
-          actionLabel: l10n.sendButton,
-          loading: _busy,
-          onAction: _busy ? null : _onSend,
-          bodyChildren: [_ReviewTable(prepared: prepared)],
-        ),
+        child: _buildReview(context, l10n, draft),
       );
     }
-
-    final material = MaterialLocalizations.of(context);
-    return _StepScaffold(
-      title: l10n.sendTitle,
-      onBack: () => _close(context),
-      errorMessage: _errorMessage,
-      actionLabel: l10n.reviewButton,
-      loading: _busy,
-      onAction: (_inputsValid && !_busy) ? _onReview : null,
-      bodyChildren: [
-        _FieldLabel(l10n.addressLabel),
-        BullInputText(
-          semanticLabel: l10n.addressLabel,
+    final ready = _recipientReady;
+    final trimmed = _address.trim();
+    final validAmt =
+        _sendAll || (_amountValid && (_amountSat ?? BigInt.zero) > BigInt.zero);
+    final body = context.bullType.body;
+    return PopScope(
+      canPop: !ready && !_busy,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && ready && !_busy) _update(() => _recipientReady = false);
+      },
+      child: SendPaymentView(
+        title: l10n.sendTitle,
+        stepLabels: _steps(l10n),
+        stepSemanticLabel: _stepSemantic,
+        recipientLabel: l10n.recipientLabel,
+        recipient: BullPaymentDestinationInput(
           value: _address,
-          onChanged: (value) => _update(() => _address = value),
-          maxLines: 1,
-          rightIcon: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(material.pasteButtonLabel),
-          ),
-          onRightTap: _pasteAddress,
-          rightActionLabel: material.pasteButtonLabel,
-        ),
-        const Gap(BullSpacing.md),
-        _FieldLabel(l10n.amountSatsLabel),
-        BullInputText(
-          semanticLabel: l10n.amountSatsLabel,
-          value: _amount,
-          onChanged: (value) => _update(() => _amount = value),
-          disabled: _sendAll,
-          digitsOnly: true,
-          maxLines: 1,
-        ),
-        const Gap(BullSpacing.sm),
-        MergeSemantics(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: BullText(l10n.sendAllLabel, role: BullTextRole.body),
-              ),
-              BullSwitch(value: _sendAll, onChanged: _toggleSendAll),
-            ],
-          ),
-        ),
-        const Gap(BullSpacing.md),
-        _FieldLabel(l10n.feeRateLabel),
-        BullInputText(
-          semanticLabel: l10n.feeRateLabel,
-          value: _feeRate,
-          onChanged: (value) => _update(() {
-            _feeRate = value;
-            _feeRateEdited = true;
+          onChanged: (v) => _update(() => _address = v),
+          hint: l10n.pasteAddressHint,
+          pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
+          clearLabel: l10n.clearAction,
+          onPaste: _pasteAddress,
+          onClear: () => _update(() {
+            _address = '';
+            _recipientReady = false;
+            _sendAll = false;
+            _maxAmountSat = null;
           }),
-          digitsOnly: true,
-          maxLines: 1,
+          validAddress: ready ? Text(trimmed, style: body) : null,
         ),
-      ],
+        amountLabel: l10n.amountLabel,
+        amount: ValueListenableBuilder<BitcoinUnit>(
+          valueListenable: _unit,
+          builder: (_, u, _) => BullAmountInput(
+            inCard: true,
+            framed: true,
+            canonicalUnit: BitcoinUnit.sats,
+            bitcoinDisplayUnit: u,
+            onBitcoinUnitChanged: (v) => _unit.value = v,
+            amountController: _amountController,
+            onEntryChanged: (e) => _update(() {
+              if (e.isEdit) {
+                _sendAll = false;
+                _maxAmountSat = null;
+              }
+              _amountSat = e.sats;
+              _amountValid = e.isValid;
+            }),
+            isMax: _sendAll,
+            maxAmountSat: _maxAmountSat,
+            error: _errorMessage,
+          ),
+        ),
+        balance: Wrap(
+          spacing: BullSpacing.xxs,
+          children: [
+            Text(
+              l10n.balanceLabel,
+              style: body.copyWith(fontWeight: FontWeight.w500),
+            ),
+            if (_balanceSat case final b?)
+              _money(context, b)
+            else
+              Text('—', style: body),
+          ],
+        ),
+        fromLabel: l10n.fromLabel,
+        wallet: BullBorderedTile(child: Text(l10n.walletTitle, style: body)),
+        maxLabel: BullUiLocalizations.of(context).amountMax,
+        settingsLabel:
+            '${l10n.advancedSettingsTitle} · ${_feeInfo(l10n, _selectedFee).name} · $_effectiveFeeRate ${l10n.customFeeUnitSatPerVb}',
+        continueLabel: l10n.continueButton,
+        recipientReady: ready,
+        isBusy: _busy,
+        showSettings: ready,
+        onBack: () {
+          if (_busy) return;
+          ready ? _update(() => _recipientReady = false) : _close(context);
+        },
+        onSettings: () => _openSettings(context),
+        onMax: ready && !_busy ? () => _onMax(context) : null,
+        onContinue: _busy
+            ? null
+            : !ready
+            ? (trimmed.isNotEmpty
+                  ? () => _update(() => _recipientReady = true)
+                  : null)
+            : (validAmt ? _onReview : null),
+      ),
     );
   }
-}
 
-class _StepScaffold extends StatelessWidget {
-  const _StepScaffold({
-    required this.title,
-    required this.onBack,
-    required this.bodyChildren,
-    required this.errorMessage,
-    required this.actionLabel,
-    required this.loading,
-    required this.onAction,
-  });
+  Widget _buildReview(
+    BuildContext context,
+    PostApocalypseLocalizations l10n,
+    _PreparedPayment draft,
+  ) {
+    final feeSat = draft.prepared.feeSat;
+    final amtSat = draft.prepared.amountSat;
+    final vbytes = (feeSat + draft.feeRate - BigInt.one) ~/ draft.feeRate;
+    final body = context.bullType.body;
+    return PaymentReviewPage(
+      title: l10n.reviewPaymentTitle,
+      stepLabels: _steps(l10n),
+      stepSemanticLabel: _stepSemantic,
+      youSendLabel: l10n.youSendLabel,
+      amount: _money(context, amtSat.toInt(), style: context.bullType.headline),
+      equivalent: '',
+      recipients: [
+        (
+          label: l10n.toLabel,
+          value: Text(draft.address, textAlign: TextAlign.end, style: body),
+        ),
+      ],
+      fromLabel: l10n.fromLabel,
+      source: Text(l10n.walletTitle, style: body),
+      feeLabel: l10n.networkFeeLabel,
+      fee: _money(context, feeSat.toInt()),
+      feeDetail:
+          '${_feeInfo(l10n, _selectedFee).name} · ${draft.feeRate} ${l10n.customFeeUnitSatPerVb} · ${l10n.vbytesSize('$vbytes')}',
+      totalLabel: l10n.totalLabel,
+      total: _money(
+        context,
+        (amtSat + feeSat).toInt(),
+        style: body.copyWith(fontWeight: FontWeight.w500),
+      ),
+      error: switch (_errorMessage) {
+        final msg? => BullInfoCard(
+          description: msg,
+          tagColor: context.bull.error,
+          bgColor: context.bull.errorContainer,
+        ),
+        null => null,
+      },
+      feeWarning: draft.apocalypseActive
+          ? BullInfoCard(
+              title: draft.reservation != null
+                  ? l10n.statefulFeeNote
+                  : l10n.statelessFeeNote,
+              description: l10n.postQuantumSignaturesNote,
+              tagColor: context.bull.info,
+              bgColor: context.bull.surfaceContainer,
+            )
+          : null,
+      confirmLabel: _busy ? l10n.sendingButton : l10n.sendButton,
+      confirming: _busy,
+      onBack: () {
+        if (!_busy) _backToForm();
+      },
+      onConfirm: _busy ? null : _onSend,
+    );
+  }
 
-  final String title;
-  final VoidCallback? onBack;
-  final List<Widget> bodyChildren;
-  final String? errorMessage;
-  final String actionLabel;
-  final bool loading;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return BullScaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            BullTopBar(title: title, onBack: onBack),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(BullSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ...bodyChildren,
-                    if (errorMessage case final error?) ...[
-                      const Gap(BullSpacing.md),
-                      BullText(
-                        error,
-                        role: BullTextRole.body,
-                        color: context.bull.error,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+  Widget _buildSent(BuildContext context, PostApocalypseLocalizations l10n) {
+    final txid = _txid ?? '';
+    final draft = _prepared;
+    final amtSat = draft?.prepared.amountSat.toInt() ?? 0;
+    final feeSat = draft?.prepared.feeSat.toInt() ?? 0;
+    void close() => _close(context);
+    TransactionDetailsRow row(String l, {String? v, Widget? w, String? copy}) =>
+        TransactionDetailsRow(
+          label: l,
+          value: v,
+          valueWidget: w,
+          copyValue: copy,
+          copiedMessage: copy == null ? null : l10n.copiedMessage,
+        );
+    return TransactionDetailsPage(
+      showingStatus: _showingStatus,
+      onClose: close,
+      switcher: BullPaymentViewSwitch(
+        showingStatus: _showingStatus,
+        statusLabel: l10n.paymentStatusTab,
+        detailsLabel: l10n.paymentDetailsTab,
+        semanticsLabel: l10n.paymentViewsLabel,
+        onStatus: () => setState(() => _showingStatus = true),
+        onDetails: () => setState(() => _showingStatus = false),
+      ),
+      paymentStatus: TransactionPaymentStatusData(
+        network: BullPaymentNetwork.bitcoin,
+        direction: BullPaymentDirection.outgoing,
+        phase: BullPaymentPhase.sending,
+        progress: BullPaymentProgress(
+          steps: [l10n.broadcastStatus, l10n.confirmedStatus],
+          completed: 1,
+          currentState: BullPaymentStepState.broadcast,
+          sentStep: 0,
+        ),
+        status: l10n.paymentSentHeadline,
+        title: l10n.sendTitle,
+        explanation: l10n.pendingMempoolCopy,
+        amountSat: amtSat,
+      ),
+      statusBottom: BullButton.primary(
+        label: l10n.doneButton,
+        onPressed: close,
+      ),
+      details: PendingTransactionPage(
+        data: PendingTransactionData(title: l10n.transactionTitle),
+        onClose: close,
+        status: Text(
+          l10n.paymentSentHeadline,
+          style: context.bullType.body,
+          textAlign: TextAlign.center,
+        ),
+        amount: _money(context, amtSat, style: context.bullType.headline),
+        details: TransactionDetailsRows(
+          rows: [
+            row(l10n.transactionIdLabel, v: txid, copy: txid),
+            if (draft != null) row(l10n.toLabel, v: draft.address),
+            row(l10n.fromLabel, v: l10n.walletTitle),
+            row(l10n.amountLabel, w: _money(context, amtSat)),
+            row(l10n.networkFeeLabel, w: _money(context, feeSat)),
+            row(l10n.totalLabel, w: _money(context, amtSat + feeSat)),
+            row(l10n.statusLabel, v: l10n.pendingStatus),
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.md),
-          child: BullButton.primary(
-            label: actionLabel,
-            loading: loading,
-            onPressed: onAction,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-      child: ExcludeSemantics(
-        child: BullText(
-          text,
-          role: BullTextRole.label,
-          fontWeight: FontWeight.w700,
-          color: context.bull.text,
-        ),
-      ),
-    );
-  }
-}
-
-class _ReviewTable extends StatelessWidget {
-  const _ReviewTable({required this.prepared});
-
-  final _PreparedPayment prepared;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.paLoc;
-    final colors = context.bull;
-    final feeSat = prepared.prepared.feeSat;
-    final amountSat = prepared.prepared.amountSat;
-    final totalSat = amountSat + feeSat;
-    final vbytes = (feeSat + prepared.feeRate - BigInt.one) ~/ prepared.feeRate;
-
-    return BullDetailsTable(
-      items: [
-        BullDetailsTableItem(
-          label: l10n.toLabel,
-          displayValue: prepared.address,
-        ),
-        BullDetailsTableItem(
-          label: l10n.amountLabel,
-          displayValue: FormatAmount.sats(amountSat.toInt()),
-        ),
-        BullDetailsTableItem(
-          label: l10n.networkFeeLabel,
-          displayWidget: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                FormatAmount.sats(feeSat.toInt()),
-                textAlign: TextAlign.end,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: colors.onSurface,
-                ),
-              ),
-              Text(
-                l10n.vbytesSize(vbytes.toString()),
-                textAlign: TextAlign.end,
-                style: context.bullType.caption.copyWith(
-                  color: colors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        BullDetailsTableItem(
-          label: l10n.totalLabel,
-          displayValue: FormatAmount.sats(totalSat.toInt()),
-        ),
-      ],
     );
   }
 }

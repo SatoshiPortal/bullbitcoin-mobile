@@ -11,6 +11,7 @@ dependencies:
   backup_metadata:
   bull_ui:
   fees:
+  fees_feature:
   flutter:
     sdk: flutter
   flutter_localizations:

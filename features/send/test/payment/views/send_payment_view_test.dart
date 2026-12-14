@@ -1,5 +1,5 @@
 // Keep Send tests independent of the application namespace.
-import 'package:send/src/payment/views/send_payment_view.dart';
+import 'package:bull_ui/pages.dart' show SendPaymentView;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';

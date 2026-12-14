@@ -1,4 +1,4 @@
-import 'package:send/src/payment/widgets/send_payment_settings.dart';
+import 'package:fees_feature/fee_ui.dart';
 
 import 'package:fees/fees.dart';
 import 'package:bull_ui/bull_ui.dart';

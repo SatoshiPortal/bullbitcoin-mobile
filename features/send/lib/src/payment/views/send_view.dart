@@ -13,10 +13,9 @@ import 'dart:async';
 import '../domain/send_source.dart';
 import '../domain/fixed_amount_wallet_choice_policy.dart';
 import '../send_payment_ui.dart';
-import 'send_payment_view.dart';
-import '../widgets/send_payment_settings.dart';
-import '../widgets/send_custom_fee_editor.dart';
-import '../widgets/send_whole_balance_dialog.dart';
+
+import 'package:fees_feature/fee_ui.dart' show SendPaymentSettings;
+
 import '../domain/send_custom_fee_policy.dart';
 
 import 'package:transactions/payment_status.dart';
@@ -66,6 +65,8 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAlertCard,
         BullAmount,
+        SendCustomFeeEditor,
+        SendWholeBalanceDialog,
         BullFiatEquivalent,
         BullKeyboardActions,
         BullOnchainSendInfoSection,

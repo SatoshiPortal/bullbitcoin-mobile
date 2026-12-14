@@ -211,4 +211,36 @@ void main() {
 
     handle.dispose();
   });
+
+  testWidgets('omits note row when onNote is null', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: testBullExtensions,
+          textTheme: testBullTypography.toTextTheme(),
+        ),
+        home: PaymentReviewPage(
+          title: 'Review',
+          stepLabels: const ['To', 'Amount', 'Send'],
+          stepSemanticLabel: (i, l) => '${i + 1}: $l',
+          youSendLabel: 'You send',
+          amount: const Text('50,000 sats'),
+          equivalent: '',
+          recipients: const [(label: 'To', value: Text('bc1qdest'))],
+          fromLabel: 'From',
+          source: const Text('Post-Apocalypse'),
+          feeLabel: 'Network fee',
+          fee: const Text('200 sats'),
+          feeDetail: 'Fast · 2 sat/vB',
+          totalLabel: 'Total',
+          total: const Text('50,200 sats'),
+          confirmLabel: 'Send',
+          onBack: () {},
+          onConfirm: () {},
+        ),
+      ),
+    );
+    expect(find.byIcon(BullIcons.edit), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

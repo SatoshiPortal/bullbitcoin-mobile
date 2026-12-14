@@ -13,6 +13,8 @@ export 'src/animations/bull_payment_progress.dart';
 export 'src/animations/bull_payment_step_rail.dart';
 export 'src/animations/bull_payment_transition.dart';
 export 'src/payments/bull_payment_view_switch.dart';
+export 'src/payments/send_custom_fee_editor.dart';
+export 'src/payments/send_whole_balance_dialog.dart';
 export 'src/animations/recoverbull/bull_recoverbull_connection.dart';
 export 'src/animations/recoverbull/bull_recoverbull_vault.dart';
 

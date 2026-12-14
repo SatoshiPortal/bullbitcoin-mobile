@@ -12,8 +12,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:bull_pricer/bull_pricer.dart';
 
-import 'package:send/src/payment/widgets/send_whole_balance_dialog.dart';
-
 // The legacy screen already has a public shell import target.
 import 'package:send/src/payment/views/send_view.dart';
 import 'package:send/src/payment/send_payment_ui.dart';

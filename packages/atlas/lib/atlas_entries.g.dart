@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'd1f983b8429e87c32e350f9b0b538eb8f3c2a9ca57fd03d67bef30d83552b474';
+    '041f8f4c13f9f50b366b5be24dd2374aac59f31d56f2a0e0b1a147482e671de6';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -399,8 +399,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'post_apocalypse_send',
     path: '/post-apocalypse-send',
     source: 'features/post_apocalypse/lib/src/post_apocalypse_feature.dart:128',
-    status: 'placeholder',
-    note: 'Post-Apocalypse send (prototype). Shown only on networks with post-quantum payments (regtest, and testnet as SHRINCSnet); no page frame yet.',
+    status: 'covered',
+    note: 'Post-Apocalypse send recipient and amount frame (SendPaymentView).',
   ),
   AtlasEntry(
     id: 'accounts-post-apocalypse-receive',
