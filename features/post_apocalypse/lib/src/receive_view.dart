@@ -120,10 +120,9 @@ class _PostApocalypseReceiveViewState extends State<PostApocalypseReceiveView> {
     }
   }
 
-  String get _paymentRequest {
+  String _requestFor(BigInt? sats) {
     final addr = _address;
     if (addr == null || addr.isEmpty) return '';
-    final sats = _confirmedSats;
     if (sats == null && _note.isEmpty) return addr;
     return Uri(
       scheme: 'bitcoin',
@@ -137,10 +136,10 @@ class _PostApocalypseReceiveViewState extends State<PostApocalypseReceiveView> {
   }
 
   bool get _canEnlarge => _address != null && _amountValid;
-  String get _displayQrData =>
-      !_canEnlarge || _draftSats != _confirmedSats ? '' : _paymentRequest;
-  String get _clipboardData =>
-      _paymentRequest.isEmpty ? (_address ?? '') : _paymentRequest;
+  String get _displayQrData => !_canEnlarge || _draftSats != _confirmedSats
+      ? ''
+      : _requestFor(_confirmedSats);
+  String get _clipboardData => _amountValid ? _requestFor(_draftSats) : '';
 
   Future<void> _showEnlargedQr(
     BuildContext context,
@@ -254,13 +253,16 @@ class _PostApocalypseReceiveViewState extends State<PostApocalypseReceiveView> {
         addressLabel: l.addressLabel,
         addressText: addr,
         copyAddressLabel: l.copyButton,
-        address: AddressViewer(
-          addr,
-          clipboardText: clipboard,
-          style: addressStyle,
+        address: IgnorePointer(
+          ignoring: !_amountValid,
+          child: AddressViewer(
+            addr,
+            clipboardText: clipboard,
+            style: addressStyle,
+          ),
         ),
         onOpenAddress: () {
-          if (addr.isNotEmpty) {
+          if (_amountValid && addr.isNotEmpty) {
             unawaited(
               AddressViewer.showDetail(
                 context,
@@ -271,7 +273,7 @@ class _PostApocalypseReceiveViewState extends State<PostApocalypseReceiveView> {
           }
         },
         onCopyAddress: () {
-          if (clipboard.isNotEmpty) {
+          if (_amountValid && clipboard.isNotEmpty) {
             unawaited(Clipboard.setData(ClipboardData(text: clipboard)));
             BullSnackBar.show(context, message: l.copiedMessage);
           }

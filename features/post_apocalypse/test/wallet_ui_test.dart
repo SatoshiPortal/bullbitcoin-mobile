@@ -892,6 +892,92 @@ void main() {
   });
 
   testWidgets(
+    'receive copies latest valid typed amount immediately before QR settles and writes nothing when invalid',
+    (t) async {
+      final w = _FakeWallet(),
+          f = _FakePostApocalypse(w)..activated.value = true;
+      final apoc = _FakeApocalypse();
+      final router = _buildRouter(f, defaultReceive, apoc);
+      final copied = <String>[];
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            final text =
+                (call.arguments as Map<Object?, Object?>)['text'] as String?;
+            if (text != null) copied.add(text);
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+        f.dispose();
+        apoc.dispose();
+        router.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Receive'));
+      await t.pumpAndSettle();
+
+      final input = find.descendant(
+        of: find.byType(BullAmountInput),
+        matching: find.byType(TextField),
+      );
+      await t.enterText(input, '25000');
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump();
+      expect(
+        t.widget<BullQrCode>(find.byType(BullQrCode)).data,
+        'bitcoin:${w.address}?amount=0.00025',
+      );
+
+      await t.enterText(input, '35000');
+      await t.pump(const Duration(milliseconds: 30));
+      expect(find.byType(BullQrCode), findsNothing);
+      final expected35k = 'bitcoin:${w.address}?amount=0.00035';
+      expect(
+        t.widget<AddressViewer>(find.byType(AddressViewer)).clipboardText,
+        expected35k,
+      );
+      final addressTile = find.ancestor(
+        of: find.byType(AddressViewer),
+        matching: find.byType(BullBorderedTile),
+      );
+      await t.ensureVisible(addressTile);
+      await t.longPress(find.byType(AddressViewer));
+      await t.pump();
+      expect(copied, [expected35k]);
+      expect(find.text('Copied to clipboard'), findsOneWidget);
+      await t.pump(const Duration(seconds: 4));
+
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump();
+      expect(t.widget<BullQrCode>(find.byType(BullQrCode)).data, expected35k);
+
+      copied.clear();
+      await t.ensureVisible(find.byType(BullAmountUnitToggle));
+      await t.tap(find.byType(BullAmountUnitToggle));
+      await t.pumpAndSettle();
+      await t.enterText(input, '.');
+      await t.pump();
+      await t.ensureVisible(addressTile);
+      await t.longPress(addressTile);
+      await t.pump();
+      t.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).onCopyAddress();
+      await t.pump();
+      expect(copied, isEmpty);
+      expect(find.text('Copied to clipboard'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'wallet page uses kit widgets, custom balanceCard/settingsIcon, and full-width Apocalypse notice button',
     (t) async {
       final wallet = _FakeWallet();
