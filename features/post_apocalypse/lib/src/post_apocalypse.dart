@@ -24,6 +24,9 @@ abstract interface class PostApocalypse {
 
   /// Stored fingerprint for the active network when the feature applies, else null.
   Future<Fingerprint?> activatedFingerprint();
+
+  /// Whether another phone was seen signing ahead of this wallet's counter.
+  Future<bool> anotherPhoneSigned();
 }
 
 /// Default [PostApocalypse] capability backed by `packages/secrets`.
@@ -128,8 +131,8 @@ final class PostApocalypseCapability implements PostApocalypse {
     return saved;
   }
 
-  @override
-  Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet() async {
+  Future<Result<(BitcoinNetwork, HashcoverWallet), PostApocalypseFailure>>
+  _openActiveWallet() async {
     final gate = await _gate();
     if (gate case Err(:final failure)) return Err(failure);
     final (
@@ -143,7 +146,34 @@ final class PostApocalypseCapability implements PostApocalypse {
       case Ok(value: null):
         return const Err(PostApocalypseNoDefaultWallet());
       case Ok(value: final fp?):
-        return _open(btc, hc, fp);
+        switch (await _open(btc, hc, fp)) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            return Ok((btc, value));
+        }
+    }
+  }
+
+  @override
+  Future<Result<HashcoverWallet, PostApocalypseFailure>> wallet() async =>
+      switch (await _openActiveWallet()) {
+        Err(:final failure) => Err(failure),
+        Ok(value: (_, final opened)) => Ok(opened),
+      };
+
+  @override
+  Future<bool> anotherPhoneSigned() async {
+    switch (await _openActiveWallet()) {
+      case Err():
+        return false;
+      case Ok(value: (final btc, final opened)):
+        try {
+          final key = await opened.shrincsPublicKeyHex();
+          return await _prefs.readOtherPhoneSigned(btc, key);
+        } on Exception {
+          return false;
+        }
     }
   }
 
@@ -178,6 +208,15 @@ final class PostApocalypseCapability implements PostApocalypse {
         return const Err(PostApocalypseSyncFailure());
       } on Exception {
         return const Err(PostApocalypseSyncFailure());
+      }
+      // A wallet that has never received anything has never signed, so this phone may start its counter. Any other unknown key signs statelessly.
+      try {
+        if (await opened.counterState() is CounterState_Unknown &&
+            (await opened.transactions()).isEmpty) {
+          await opened.resumeCounter(next: BigInt.zero);
+        }
+      } on Exception {
+        // Leave unknown so the next successful sync can try again.
       }
       return Ok(opened);
     } finally {

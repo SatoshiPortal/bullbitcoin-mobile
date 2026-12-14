@@ -35,6 +35,8 @@ final class PostApocalypsePreferencesRepository {
       'post_apocalypse.backup_state.${n.name}';
   static String _claimedKey(BitcoinNetwork n) =>
       'post_apocalypse.claimed.${n.name}';
+  static String _otherPhoneSignedKey(BitcoinNetwork n) =>
+      'post_apocalypse.other_phone_signed.${n.name}';
 
   Future<Result<Fingerprint?, PostApocalypseFailure>> readFingerprint(
     BitcoinNetwork n,
@@ -112,6 +114,14 @@ final class PostApocalypsePreferencesRepository {
 
   Future<void> saveClaimedKey(BitcoinNetwork n, String key) =>
       _store.setString(_claimedKey(n), key);
+
+  Future<bool> readOtherPhoneSigned(BitcoinNetwork n, String key) async {
+    final raw = await _store.getString(_otherPhoneSignedKey(n));
+    return raw != null && raw.isNotEmpty && raw == key;
+  }
+
+  Future<void> saveOtherPhoneSigned(BitcoinNetwork n, String key) =>
+      _store.setString(_otherPhoneSignedKey(n), key);
 }
 
 typedef DirFn = Future<Directory> Function();

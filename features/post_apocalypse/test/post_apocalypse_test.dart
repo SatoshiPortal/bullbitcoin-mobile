@@ -40,6 +40,15 @@ class _W extends Fake implements HashcoverWallet {
   );
   final List<String> addresses = ['bc1pfirst', 'bc1psecond'];
   int nextCalls = 0;
+  CounterState state = const CounterState.unknown();
+  List<HashcoverTx> txs = const [];
+  String keyHex =
+      '0123456789abcdef0123456789abcdef0123456789abcdef'
+      '0123456789abcdef0123456789abcdef0123456789abcdef';
+  final List<BigInt> resumed = [];
+  Object? onCounterStateError;
+  Object? onTransactionsError;
+  Object? onResumeCounterError;
 
   @override
   Future<void> sync_({required String electrumUrl}) async {
@@ -53,6 +62,28 @@ class _W extends Fake implements HashcoverWallet {
 
   @override
   Future<String> nextAddress() async => addresses[nextCalls++];
+
+  @override
+  Future<String> shrincsPublicKeyHex() async => keyHex;
+
+  @override
+  Future<CounterState> counterState() async {
+    if (onCounterStateError case final err?) throw err;
+    return state;
+  }
+
+  @override
+  Future<List<HashcoverTx>> transactions() async {
+    if (onTransactionsError case final err?) throw err;
+    return txs;
+  }
+
+  @override
+  Future<CounterState> resumeCounter({required BigInt next}) async {
+    if (onResumeCounterError case final err?) throw err;
+    resumed.add(next);
+    return state = CounterState.next(next);
+  }
 
   @override
   void dispose() {}
@@ -228,6 +259,92 @@ void main() {
   );
 
   test(
+    'starts counter at 0 only on successful sync of unknown empty wallet',
+    () async {
+      final sec = (await secrets.import(
+        words: words,
+        language: Language.english,
+      ) as Ok<Secret, SecretFailure>).value;
+      inv.list = [reg(sec.id)];
+      expect(await facade.activate(), isA<Ok<void, PostApocalypseFailure>>());
+
+      wallet.onSync = (_) async => throw const HashcoverError.electrum('down');
+      expect(
+        (await facade.syncedWallet() as Err).failure,
+        isA<PostApocalypseSyncFailure>(),
+      );
+      expect(wallet.resumed, isEmpty);
+
+      wallet.onSync = null;
+      wallet.txs = [
+        HashcoverTx(
+          txid: 'tx0',
+          receivedSat: BigInt.from(1000),
+          sentSat: BigInt.zero,
+        ),
+      ];
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, isEmpty);
+
+      wallet.txs = const [];
+      wallet.state = CounterState.next(BigInt.from(3));
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, isEmpty);
+
+      wallet.state = const CounterState.exhausted();
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, isEmpty);
+
+      wallet.state = const CounterState.unknown();
+      wallet.onCounterStateError = const HashcoverError.stateStore('busy');
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, isEmpty);
+      wallet.onCounterStateError = null;
+
+      wallet.onTransactionsError = const HashcoverError.storage('busy');
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, isEmpty);
+      wallet.onTransactionsError = null;
+
+      wallet.onResumeCounterError = const HashcoverError.stateStore('busy');
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, isEmpty);
+      expect(wallet.state, const CounterState.unknown());
+
+      wallet.onResumeCounterError = null;
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, [BigInt.zero]);
+
+      expect(
+        await facade.syncedWallet(),
+        isA<Ok<HashcoverWallet, PostApocalypseFailure>>(),
+      );
+      expect(wallet.resumed, [BigInt.zero]);
+    },
+  );
+
+  test(
     'destination syncs, reads balance, and tracks handed-out addresses',
     () async {
       final sec = (await secrets.import(
@@ -293,4 +410,31 @@ void main() {
     expect(await facade.refresh(), isFalse);
     expect(facade.balanceSat.value, isNull);
   });
+
+  test(
+    'anotherPhoneSigned checks active network and matching key only',
+    () async {
+      expect(await facade.anotherPhoneSigned(), isFalse);
+
+      final sec = (await secrets.import(
+        words: words,
+        language: Language.english,
+      ) as Ok<Secret, SecretFailure>).value;
+      inv.list = [reg(sec.id)];
+      expect(await facade.activate(), isA<Ok<void, PostApocalypseFailure>>());
+      expect(await facade.anotherPhoneSigned(), isFalse);
+
+      await prefs.saveOtherPhoneSigned(BitcoinNetwork.regtest, 'f' * 96);
+      expect(await facade.anotherPhoneSigned(), isFalse);
+
+      await prefs.saveOtherPhoneSigned(BitcoinNetwork.testnet, wallet.keyHex);
+      expect(await facade.anotherPhoneSigned(), isFalse);
+
+      await prefs.saveOtherPhoneSigned(BitcoinNetwork.regtest, wallet.keyHex);
+      expect(await facade.anotherPhoneSigned(), isTrue);
+
+      env.env = Environment.mainnet;
+      expect(await facade.anotherPhoneSigned(), isFalse);
+    },
+  );
 }

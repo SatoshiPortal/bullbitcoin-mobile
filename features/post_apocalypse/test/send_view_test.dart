@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:address_view/payment_destination.dart'
     show FullScreenScannerView;
 import 'package:apocalypse/apocalypse.dart';
-import 'package:backup_metadata/backup_metadata.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
@@ -91,6 +90,8 @@ class _Wallet extends Fake implements HashcoverWallet {
   BigInt feeSat = BigInt.from(282);
   Map<SpendPath, BigInt> pathFees = const {};
   CounterState counter = CounterState.next(BigInt.from(5));
+  int? highestUsed;
+  int counterStateCalls = 0;
   CounterReservation? issuedReservation;
   HashcoverBalance walletBalance = HashcoverBalance(
     confirmedSat: BigInt.from(10000),
@@ -104,7 +105,16 @@ class _Wallet extends Fake implements HashcoverWallet {
   @override
   Future<BigInt> statefulCapacity() async => BigInt.from(256);
   @override
-  Future<CounterState> counterState() async => counter;
+  Future<CounterState> counterState() async {
+    counterStateCalls++;
+    return counter;
+  }
+
+  @override
+  Future<BigInt?> highestUsedCounter() async => switch (highestUsed) {
+    final h? => BigInt.from(h),
+    null => null,
+  };
   @override
   Future<CounterState> resumeCounter({required BigInt next}) async => counter;
   @override
@@ -599,45 +609,18 @@ void main() {
   Future<PostApocalypseStatefulSigning> setupSigning(
     _Wallet wallet, {
     bool statelessFallback = false,
-    String? holderOverride,
-    VoidCallback? onRead,
+    bool otherPhoneFlag = false,
   }) async {
     final prev = SharedPreferencesAsyncPlatform.instance;
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     final prefs = PostApocalypsePreferencesRepository();
-    await prefs.saveFingerprint(BitcoinNetwork.regtest, importedSecret.id);
-    final wallets = HashcoverWalletRepository(
-      secrets: secrets,
-      supportDir: () async => scratch,
-      opener: (_, _, _, _) async => Ok(wallet),
-    );
-    final source = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
-    final myId = await source.phoneId();
-    addTearDown(() {
-      wallets.dispose();
-      source.dispose();
-      SharedPreferencesAsyncPlatform.instance = prev;
-    });
-    return PostApocalypseStatefulSigning(
-      read: (_) async {
-        onRead?.call();
-        return statelessFallback
-            ? const Err(BackupMetadataNotReadyFailure())
-            : Ok(
-                BackupHashcoverState(
-                  key: _k1,
-                  nextCounter: switch (wallet.counter) {
-                    CounterState_Next(:final field0) => field0.toInt(),
-                    _ => 5,
-                  },
-                  holder: holderOverride ?? myId,
-                ),
-              );
-      },
-      confirm: (_, _) async => const Ok(null),
-      source: source,
-    );
+    if (statelessFallback) wallet.counter = const CounterState.unknown();
+    if (otherPhoneFlag) {
+      await prefs.saveOtherPhoneSigned(BitcoinNetwork.regtest, _k1);
+    }
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = prev);
+    return PostApocalypseStatefulSigning(prefs: prefs);
   }
 
   Future<void> fillAndReview(WidgetTester t, {Finder? waitFor}) async {
@@ -653,8 +636,7 @@ void main() {
     required bool on,
     bool? initialOn,
     bool statelessFallback = false,
-    String? holderOverride,
-    VoidCallback? onRead,
+    bool otherPhoneFlag = false,
     void Function(_Apoc apoc)? onMount,
   }) async {
     late PostApocalypseStatefulSigning service;
@@ -674,8 +656,7 @@ void main() {
     service = await setupSigning(
       wallet,
       statelessFallback: statelessFallback,
-      holderOverride: holderOverride,
-      onRead: onRead,
+      otherPhoneFlag: otherPhoneFlag,
     );
     onMount?.call(apoc);
     return wallet;
@@ -885,7 +866,7 @@ void main() {
         t,
         on: true,
         initialOn: true,
-        holderOverride: 'other-phone-holder-id',
+        otherPhoneFlag: true,
       );
       await enterRecipient(t, 'bcrt1qother');
       await t.ensureVisible(find.text('MAX'));
@@ -934,26 +915,6 @@ void main() {
   testWidgets(
     'switch on skips statefulSigning, previews Max and prepares stateless, and does not persist',
     (t) async {
-      final prev = SharedPreferencesAsyncPlatform.instance;
-      SharedPreferencesAsyncPlatform.instance =
-          InMemorySharedPreferencesAsync.empty();
-      final prefs = PostApocalypsePreferencesRepository();
-      final wallets = HashcoverWalletRepository(
-        secrets: secrets,
-        supportDir: () async => scratch,
-      );
-      final source = PostApocalypseBackupSource(prefs: prefs, wallets: wallets);
-      final failSigning = PostApocalypseStatefulSigning(
-        read: (_) => fail('statefulSigning must not be called'),
-        confirm: (_, _) => fail('statefulSigning must not be called'),
-        source: source,
-      );
-      addTearDown(() {
-        wallets.dispose();
-        source.dispose();
-        SharedPreferencesAsyncPlatform.instance = prev;
-      });
-
       final (_, wallet, _, _) = await mountRouter(
         t,
         initialApoc: const ApocalypseState(
@@ -962,7 +923,7 @@ void main() {
           lastSeen: 1,
         ),
         nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
-        statefulSigning: () => failSigning,
+        statefulSigning: () => fail('statefulSigning must not be called'),
       );
       wallet.pathFees = {
         SpendPath.stateful: BigInt.from(313),
@@ -1162,13 +1123,7 @@ void main() {
   testWidgets(
     'Use stateless SHRINCS switch skips statefulSigning.prepare and passes SpendPath.stateless on review',
     (t) async {
-      var read = 0;
-      final wallet = await mountWithService(
-        t,
-        on: true,
-        initialOn: true,
-        onRead: () => read++,
-      );
+      final wallet = await mountWithService(t, on: true, initialOn: true);
       await enterRecipient(t, 'bcrt1qstateless');
       await t.tap(find.textContaining('Advanced settings'));
       await t.pumpAndSettle();
@@ -1180,7 +1135,7 @@ void main() {
       await t.pump();
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
       await pumpUntilFound(t, find.text('Review payment'));
-      expect(read, 0);
+      expect(wallet.counterStateCalls, 0);
       expect(wallet.lastPath, SpendPath.stateless);
       expect(wallet.events, ['refresh', 'prepare:stateless']);
       expect(find.text('Stateless SHRINCS'), findsOneWidget);

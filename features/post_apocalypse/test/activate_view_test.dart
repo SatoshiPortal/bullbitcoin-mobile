@@ -78,6 +78,9 @@ class _Fake implements PostApocalypse {
   @override
   Future<Fingerprint?> activatedFingerprint() async => null;
 
+  @override
+  Future<bool> anotherPhoneSigned() async => false;
+
   void dispose() {
     activated.dispose();
     balanceSat.dispose();

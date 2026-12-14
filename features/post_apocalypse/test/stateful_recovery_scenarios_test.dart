@@ -1,4 +1,3 @@
-import 'package:backup_metadata/backup_metadata.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
@@ -6,249 +5,132 @@ import 'recovery_scenario_support.dart';
 
 void main() {
   late ScenarioRig rig;
-
   setUp(() async => rig = await ScenarioRig.create());
-  tearDown(() async => rig.dispose());
+  tearDown(() => rig.dispose());
 
-  Future<ScenarioPhone> restoredPhone(
-    String name,
-    ScenarioDestination dest,
-    BackupHashcoverState? copy,
-  ) async {
-    final phone = await rig.addPhone(name, destination: dest, backupOn: true);
-    phone.sync();
-    if (copy != null) await phone.restoreBackup(copy);
-    await phone.activate();
-    return phone;
+  Future<ScenarioPhone> fundedA({
+    int cap = 256,
+    int pays = 0,
+    bool Function(int i)? pub,
+  }) async {
+    final a = await rig.join('A', capacity: cap);
+    rig.chain.fund();
+    await a.sync();
+    if (pays > 0) await a.payMany(pays, publishAt: pub);
+    return a;
   }
 
-  Future<void> runS13({required bool syncBToC}) async {
-    final d1 = ScenarioDestination('D1');
-    final a = await rig.addPhone('A', destination: d1, backupOn: true);
-    await a.activate();
-    await a.payMany(12);
+  void expectStateless(List<({bool stateful, List<int> counters})> rs) =>
+      expect(rs.map((r) => r.stateful), everyElement(isFalse));
 
-    final copy = d1.read();
-    expect(copy?.nextCounter, 12);
-    final b = await restoredPhone('B', d1.copy('D2'), copy);
-    final c = await restoredPhone('C', d1.copy('D3'), copy);
-
-    await b.payMany(3);
-    if (syncBToC) c.sync();
-    await c.payMany(3);
-
+  Future<void> checkSecond(int pays, {bool Function(int i)? pub}) async {
+    await fundedA(pays: pays, pub: pub);
+    expectStateless(await (await rig.join('B')).payMany(3));
     rig.chain.expectSafe();
   }
 
-  test(
-    'S1, baseline: 10 payments with Data backup on ends at 10 without reuse',
-    () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
+  Future<void> runS13({required bool syncBToC}) async {
+    await fundedA(pays: 12);
+    final b = await rig.join('B'), c = await rig.join('C');
+    expectStateless(await b.payMany(3));
+    if (syncBToC) await c.sync();
+    expectStateless(await c.payMany(3));
+    rig.chain.expectSafe();
+  }
 
-      final results = await a.payMany(10);
-      expect(results.map((r) => r.stateful), everyElement(isTrue));
-      rig.chain.expectSafe();
-      expect(dest.read()?.nextCounter, 10);
-    },
+  test('S1, baseline: 10 payments after empty-wallet start end at 10 without reuse', () async {
+    final results = await (await fundedA()).payMany(10);
+    expect(results.map((r) => r.stateful), everyElement(isTrue));
+    expect([
+      for (final r in results) ...r.counters,
+    ], List.generate(10, (i) => i));
+    rig.chain.expectSafe();
+  });
+
+  test(
+    'S2, phone replaced, Data backup existed: B pays statelessly without reuse',
+    () => checkSecond(12, pub: (i) => i < 6),
+  );
+  test(
+    'S3, phone replaced, no backup: B pays statelessly without reuse',
+    () => checkSecond(12, pub: (i) => i < 6),
+  );
+  test(
+    'S11, A drops 6-11: B activates later and pays statelessly without reuse',
+    () => checkSecond(12, pub: (i) => i < 6),
   );
 
   test(
-    'S2, phone replaced, Data backup restored first: B counters all >= 12',
+    'S4, two active phones: B joins after A paid and pays statelessly',
     () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
-      await a.payMany(12, publishAt: (i) => i < 6);
-
-      final b = await restoredPhone('B', dest, dest.read());
-      final bRes = await b.payMany(3);
-      final bCounters = [for (final r in bRes) ...r.counters];
-
-      expect(bCounters, everyElement(greaterThanOrEqualTo(12)));
-      rig.chain.expectSafe();
-    },
-  );
-
-  test(
-    'S3, phone replaced, Data backup not restored: no reuse and counter never decreases',
-    skip: 'footgun: S3: claimOnce overwrites destination counter 12->0 and +4 recovery reuses 10-11',
-    () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
-      await a.payMany(12, publishAt: (i) => i < 6);
-
-      final b = await restoredPhone('B', dest, null);
-      await b.payMany(3);
-
-      rig.chain.expectSafe(monotonicDest: dest);
-    },
-  );
-
-  test(
-    'S4, two active phones, same destination, explicit takeover: no reuse after background write',
-    skip: 'footgun: S4: background write overwrites takeover with stale holder/counter and reuses 5',
-    () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
-      await a.payMany(5);
-
-      final b = await rig.addPhone('B');
-      b.sync();
-      await b.activate();
-      final backup = dest.read();
-      if (backup != null) await b.restoreBackup(backup);
-      b.setDataBackup(dest, enabled: true);
-      await b.takeOver();
-      await b.payMany(2);
-
-      await a.backgroundWrite();
-      await a.pay();
-      await b.pay();
-
+      final a = await fundedA(pays: 5), b = await rig.join('B');
+      expectStateless(await b.payMany(2));
+      expect((await a.pay()).stateful, isTrue);
+      expect((await b.pay()).stateful, isFalse);
       rig.chain.expectSafe();
     },
   );
 
-  test(
-    'S5, two phones, different destinations: alternating 10 payments each has no reuse',
-    skip: 'footgun: S5: non-Unknown wallets on separate destinations ignore chain and reuse 15-19',
-    () async {
-      final d1 = ScenarioDestination('D1');
-      final a = await rig.addPhone('A', destination: d1, backupOn: true);
-      await a.activate();
-      await a.payMany(10);
-
-      final b = await restoredPhone('B', ScenarioDestination('D2'), null);
-      for (var i = 0; i < 10; i++) {
-        await a.pay();
-        b.sync();
-        await b.pay();
-        a.sync();
-      }
-
-      rig.chain.expectSafe();
-    },
-  );
+  test('S5, two phones: alternating 10 payments each keeps B stateless without reuse', () async {
+    final a = await fundedA(pays: 10), b = await rig.join('B');
+    for (var i = 0; i < 10; i++) {
+      expect((await a.pay()).stateful, isTrue);
+      await b.sync();
+      expect((await b.pay()).stateful, isFalse);
+      await a.sync();
+    }
+    rig.chain.expectSafe();
+  });
 
   test(
-    'S6, cloned install: sequential then concurrent prepare before publish has no reuse',
-    skip: 'footgun: S6: cloned phones share holder id so concurrent prepare reuses 4',
+    'S6, cloned install: clone has absent counter folder and pays statelessly',
     () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
-      final b = await rig.clonePhone(a, 'B');
-
-      await a.payMany(2);
-      await b.payMany(2);
+      final a = await fundedA(pays: 2), b = await rig.clonePhone(a, 'B');
+      await b.sync();
+      expectStateless(await b.payMany(2));
       final prepared = await Future.wait([a.prepare(), b.prepare()]);
+      expect((prepared[0].stateful, prepared[1].stateful), (true, false));
       await a.sign(prepared[0]);
       await b.sign(prepared[1]);
-
       rig.chain.expectSafe();
     },
   );
 
   test('S7, failed broadcast: signed payment not on chain gives new counters next prepare', () async {
-    final dest = ScenarioDestination('D');
-    final a = await rig.addPhone('A', destination: dest, backupOn: true);
-    await a.activate();
-
-    final first = await a.pay(publish: false);
-    final second = await a.pay();
-
+    final a = await fundedA(),
+        first = await a.pay(publish: false),
+        second = await a.pay();
     expect((first.stateful, second.stateful), (true, true));
     expect(second.counters.first, greaterThan(first.counters.last));
     rig.chain.expectSafe();
   });
 
-  test(
-    'S8, crash after reserve before confirm: next prepare uses higher counters',
-    () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
-
-      a.crashBeforeConfirm = true;
-      await expectLater(a.prepare(), throwsA(isA<ScenarioCrashError>()));
-      a.crashBeforeConfirm = false;
-
-      final next = await a.pay();
-      expect(next.stateful, isTrue);
-      expect(next.counters, [1]);
-      rig.chain.expectSafe();
-    },
-  );
+  test('S8, crash after reserve before broadcast: next prepare uses higher counters', () async {
+    final a = await fundedA();
+    await a.prepare();
+    final next = await a.pay();
+    expect(next.stateful, isTrue);
+    expect(next.counters, [1]);
+    rig.chain.expectSafe();
+  });
 
   test(
-    'S9, multi-input tx invisible at restore, Data backup lost: no reuse',
-    skip: 'footgun: S9: +4 chain margin lands inside dropped 10-input tx and reuses 24-26',
+    'S9, multi-input tx invisible at restore: B pays statelessly without reuse',
     () async {
-      final a = await rig.addPhone(
-        'A',
-        destination: ScenarioDestination('D1'),
-        backupOn: true,
-      );
-      await a.activate();
-      await a.payMany(20);
+      final a = await fundedA(pays: 20);
       await a.pay(publish: false, shrincsInputs: 10);
-
-      final b = await restoredPhone('B', ScenarioDestination('D2'), null);
-      await b.payMany(3);
-
+      expectStateless(await (await rig.join('B')).payMany(3));
       rig.chain.expectSafe();
     },
   );
 
   test(
-    'S10, takeover race: A prepares n, B restored earlier takes over and pays, A signs n',
-    skip: 'footgun: S10: takeover between prepare and sign lets B reuse counter 5 before A signs',
+    'S10, race: A prepares n, B joins and pays statelessly, A signs n',
     () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
-      await a.payMany(5);
-
-      final b = await rig.addPhone('B');
-      b.sync();
-      await b.activate();
-      final backupBeforeWrite = dest.read();
-      if (backupBeforeWrite != null) await b.restoreBackup(backupBeforeWrite);
-      b.setDataBackup(dest, enabled: true);
-
+      final a = await fundedA(pays: 5), b = await rig.join('B');
       final spendA = await a.prepare();
-      await b.takeOver();
-      await b.pay();
+      expect((await b.pay()).stateful, isFalse);
       await a.sign(spendA);
-
-      rig.chain.expectSafe();
-    },
-  );
-
-  test(
-    'S11, destination rolled back: B restores rolled-back backup after A drops 6-11',
-    skip: 'footgun: S11: rolled-back backup plus +4 chain margin reuses dropped counters 10-11',
-    () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone('A', destination: dest, backupOn: true);
-      await a.activate();
-      await a.payMany(12, publishAt: (i) => i < 6);
-
-      dest.write(
-        BitcoinNetwork.regtest,
-        BackupHashcoverState(
-          key: scenarioKeyHex,
-          nextCounter: 5,
-          holder: await a.source.phoneId(),
-        ),
-      );
-      final b = await restoredPhone('B', dest, dest.read());
-      await b.payMany(3);
-
       rig.chain.expectSafe();
     },
   );
@@ -256,16 +138,7 @@ void main() {
   test(
     'S12, exhaustion: capacity 8, 10 payments, last 2 stateless and no reuse',
     () async {
-      final dest = ScenarioDestination('D');
-      final a = await rig.addPhone(
-        'A',
-        destination: dest,
-        backupOn: true,
-        capacity: 8,
-      );
-      await a.activate();
-
-      final results = await a.payMany(10);
+      final results = await (await fundedA(cap: 8)).payMany(10);
       expect(results.take(8).map((r) => r.stateful), everyElement(isTrue));
       expect(results.skip(8).map((r) => r.stateful), everyElement(isFalse));
       rig.chain.expectSafe();
@@ -273,14 +146,44 @@ void main() {
   );
 
   test(
-    'S13, one backup restored on two phones, different destinations (unsynced): no reuse',
-    skip: 'footgun: S13: two phones restoring one backup to separate destinations both jump to 16-18',
-    () async {
-      await runS13(syncBToC: false);
-    },
+    'S13, two second phones B and C (unsynced): both pay statelessly without reuse',
+    () => runS13(syncBToC: false),
+  );
+  test(
+    'S13 variant 2, two second phones B and C, C syncs B transactions: no reuse',
+    () => runS13(syncBToC: true),
   );
 
-  test('S13 variant 2, one backup restored on two phones, C syncs B transactions: no reuse', () async {
-    await runS13(syncBToC: true);
+  test('S14, A and B start on empty wallet, A pays 0, B syncs and sees it: B pays statelessly, flag set', () async {
+    final a = await rig.join('A'), b = await rig.join('B');
+    rig.chain.fund();
+    await a.sync();
+    final aPay = await a.pay();
+    expect(aPay.stateful, isTrue);
+    expect(aPay.counters, [0]);
+    await b.sync();
+    expect((await b.pay()).stateful, isFalse);
+    expect(
+      await b.prefs.readOtherPhoneSigned(
+        BitcoinNetwork.regtest,
+        scenarioKeyHex,
+      ),
+      isTrue,
+    );
+    rig.chain.expectSafe();
   });
+
+  test(
+    'S14b, A and B start on empty wallet, B pays before syncing A: counter 0 is signed twice',
+    skip: 'residual: S14b: two phones that start on an empty wallet and pay before seeing each other reuse a counter',
+    () async {
+      final a = await rig.join('A'), b = await rig.join('B');
+      rig.chain.fund();
+      await a.sync();
+      await b.sync();
+      await a.pay();
+      await b.pay();
+      rig.chain.expectSafe();
+    },
+  );
 }

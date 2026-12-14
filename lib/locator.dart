@@ -138,8 +138,6 @@ import 'package:bull_logs/bull_logs.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:backup_metadata/backup_metadata.dart'
-    show BackupMetadataNotReadyFailure;
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:spend/setup.dart' show SpendCatalog;
@@ -725,19 +723,7 @@ class AppLocator {
       () => postApocalypse.defaultReceive,
     );
     locator.registerLazySingleton<PostApocalypseStatefulSigning>(
-      () => PostApocalypseStatefulSigning(
-        read: (network) => locator.isRegistered<BackupMetadataFeature>()
-            ? locator<BackupMetadataFeature>().readHashcoverState(network)
-            : Future.value(const Err(BackupMetadataNotReadyFailure())),
-        confirm: (network, state) =>
-            locator.isRegistered<BackupMetadataFeature>()
-            ? locator<BackupMetadataFeature>().confirmHashcoverState(
-                network,
-                state,
-              )
-            : Future.value(const Err(BackupMetadataNotReadyFailure())),
-        source: postApocalypse.backupSource,
-      ),
+      PostApocalypseStatefulSigning.new,
     );
     locator.registerLazySingleton<SigningPolicy>(
       () => ApocalypseSigningPolicy(

@@ -1,11 +1,8 @@
-import 'dart:math';
-
-import 'package:backup_metadata/backup_metadata.dart';
 import 'package:hashcover/hashcover.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
-import 'post_apocalypse_backup_source.dart';
+import 'data/post_apocalypse_storage.dart';
 
 /// Failure wrapping a [HashcoverError] from a stateless prepare attempt.
 final class PostApocalypseHashcoverFailure extends Failure {
@@ -27,26 +24,12 @@ final class PostQuantumSpend {
   });
 }
 
-/// Prepares a Post-Apocalypse SHRINCS payment, securing stateful counters
-/// through Data backup and falling back to stateless when backup confirmation
-/// or counter holding cannot be verified.
+/// Prepares a Post-Apocalypse SHRINCS payment, signing statefully only with a counter started on this phone unless another phone is seen signing ahead of it, and falling back to stateless otherwise.
 final class PostApocalypseStatefulSigning {
-  final Future<Result<BackupHashcoverState?, BackupMetadataFailure>> Function(
-    BitcoinNetwork,
-  )
-  read;
-  final Future<Result<void, BackupMetadataFailure>> Function(
-    BitcoinNetwork,
-    BackupHashcoverState,
-  )
-  confirm;
-  final PostApocalypseBackupSource source;
+  final PostApocalypsePreferencesRepository _prefs;
 
-  const PostApocalypseStatefulSigning({
-    required this.read,
-    required this.confirm,
-    required this.source,
-  });
+  PostApocalypseStatefulSigning({PostApocalypsePreferencesRepository? prefs})
+    : _prefs = prefs ?? PostApocalypsePreferencesRepository();
 
   @useResult
   Future<Result<PostQuantumSpend, PostApocalypseHashcoverFailure>> prepare({
@@ -72,63 +55,41 @@ final class PostApocalypseStatefulSigning {
     );
   }
 
-  /// Returns whether a stateful spend can currently be prepared without
-  /// reserving counters or writing Data backup.
+  /// Returns whether a stateful spend can currently be prepared without resuming or reserving counters, persisting the tripwire flag if another phone signed ahead of this one.
   Future<bool> canSignStateful({
     required BitcoinNetwork network,
     required HashcoverWallet wallet,
   }) async {
     try {
-      return await _prepareStatefulCounter(network: network, wallet: wallet) !=
-          null;
+      return await _canUseStateful(network: network, wallet: wallet);
     } on Exception {
       return false;
     }
   }
 
-  Future<({String key, String holderId})?> _prepareStatefulCounter({
+  Future<bool> _canUseStateful({
     required BitcoinNetwork network,
     required HashcoverWallet wallet,
   }) async {
-    final BackupHashcoverState? backup;
-    switch (await read(network)) {
-      case Err():
-        return null;
-      case Ok(:final value):
-        backup = value;
-    }
-
     final key = await wallet.shrincsPublicKeyHex();
-    final holderId = await source.phoneId();
-    final matchedBackup = backup != null && backup.key == key ? backup : null;
-    if (matchedBackup != null && matchedBackup.holder != holderId) {
-      return null;
+    if (await _prefs.readOtherPhoneSigned(network, key)) return false;
+
+    final BigInt next;
+    switch (await wallet.counterState()) {
+      case CounterState_Next(:final field0):
+        next = field0;
+      case CounterState_Unknown() || CounterState_Exhausted():
+        return false;
     }
 
-    var counterState = await wallet.counterState();
-    if (counterState is CounterState_Unknown) {
-      final highest = await wallet.highestUsedCounter();
-      final chain = highest == null ? 0 : highest.toInt() + 1 + 4;
-      final backupNext = matchedBackup?.nextCounter ?? 0;
-      final stored = await source.stored(network);
-      final storedNext = stored != null && stored.key == key
-          ? stored.nextCounter
-          : 0;
-      final target = max(chain, max(backupNext, storedNext));
-      counterState = await wallet.resumeCounter(next: BigInt.from(target));
-    } else if (matchedBackup != null) {
-      counterState = await wallet.resumeCounter(
-        next: BigInt.from(matchedBackup.nextCounter),
-      );
-    }
+    if (next >= await wallet.statefulCapacity()) return false;
 
-    final capacity = await wallet.statefulCapacity();
-    final hasCounter = switch (counterState) {
-      CounterState_Next(:final field0) => field0 < capacity,
-      CounterState_Unknown() || CounterState_Exhausted() => false,
-    };
-    if (!hasCounter) return null;
-    return (key: key, holderId: holderId);
+    final highest = await wallet.highestUsedCounter();
+    if (highest != null && highest >= next) {
+      await _prefs.saveOtherPhoneSigned(network, key);
+      return false;
+    }
+    return true;
   }
 
   Future<PostQuantumSpend?> _tryStateful({
@@ -139,13 +100,9 @@ final class PostApocalypseStatefulSigning {
     required BigInt feeRateSatPerVb,
   }) async {
     try {
-      final ready = await _prepareStatefulCounter(
-        network: network,
-        wallet: wallet,
-      );
-      if (ready == null) return null;
-      final (:key, :holderId) = ready;
-
+      if (!await _canUseStateful(network: network, wallet: wallet)) {
+        return null;
+      }
       final prepared = await wallet.prepareSend(
         address: address,
         amountSat: amountSat,
@@ -153,25 +110,6 @@ final class PostApocalypseStatefulSigning {
         path: SpendPath.stateful,
       );
       final reservation = await wallet.reserveCounters(prepared: prepared);
-
-      final state = await source.current(network);
-      if (state == null || state.key != key) return null;
-      if (await confirm(network, state) case Err()) return null;
-
-      final verified = await read(network);
-      switch (verified) {
-        case Err():
-          return null;
-        case Ok(value: null):
-          return null;
-        case Ok(value: final remote?):
-          if (remote.key != key ||
-              remote.holder != holderId ||
-              remote.nextCounter < state.nextCounter) {
-            return null;
-          }
-      }
-
       return PostQuantumSpend(
         prepared: prepared,
         reservation: reservation,
