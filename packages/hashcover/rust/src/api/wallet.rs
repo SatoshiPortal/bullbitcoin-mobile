@@ -15,7 +15,7 @@ use bdk_wallet::bitcoin::taproot::TAPROOT_ANNEX_PREFIX;
 use bdk_wallet::bitcoin::{
     Address, Amount, FeeRate, Network, Psbt, Script, ScriptBuf, Transaction,
 };
-use bdk_wallet::chain::ChainPosition;
+use bdk_wallet::chain::{spk_client::FullScanRequest, ChainPosition, CheckPoint, SpkIterator};
 use bdk_wallet::error::CreateTxError;
 use bdk_wallet::file_store::{Store, StoreError, StoreErrorWithDump};
 use bdk_wallet::p2mr::{self, MrKey, MrLeaf, PSBT_P2MR_LEAF_SCRIPT_SUBTYPE, PSBT_P2MR_PREFIX};
@@ -33,6 +33,8 @@ const ECC_ACCOUNT_PATH: &str = "m/360'/1'/0'";
 const SHRINCS_SEED_PATH: &str = "m/360'/1'/1'";
 const SHRINCS_TREE_DEPTH: u8 = 8;
 const FULL_SCAN_STOP_GAP: usize = 20;
+/// Receive shows a new address every time, so a restored wallet can have its first deposit far past the usual gap of 20.
+const RESTORE_STOP_GAP: usize = 100;
 const ELECTRUM_BATCH_SIZE: usize = 5;
 const SHRINCSNET_ACTIVATION_HEIGHT: u32 = 1850;
 
@@ -476,15 +478,30 @@ impl HashcoverWallet {
         if guard.wallet.latest_checkpoint().height() == 0 {
             let req = guard.wallet.start_full_scan();
             let update = client
-                .full_scan(req, FULL_SCAN_STOP_GAP, ELECTRUM_BATCH_SIZE, false)
+                .full_scan(req, RESTORE_STOP_GAP, ELECTRUM_BATCH_SIZE, false)
                 .map_err(err_electrum)?;
             guard.wallet.apply_update(update).map_err(err_storage)?;
         } else {
-            let req = guard.wallet.start_sync_with_revealed_spks();
-            let update = client
-                .sync(req, ELECTRUM_BATCH_SIZE, false)
+            let sync_req = guard.wallet.start_sync_with_revealed_spks();
+            let sync_update = client
+                .sync(sync_req, ELECTRUM_BATCH_SIZE, false)
                 .map_err(err_electrum)?;
-            guard.wallet.apply_update(update).map_err(err_storage)?;
+            let chain_tip = sync_update
+                .chain_update
+                .clone()
+                .unwrap_or_else(|| guard.wallet.latest_checkpoint());
+            let scan_req = unrevealed_full_scan_request(&guard.wallet, chain_tip);
+            let scan_update = client
+                .full_scan(scan_req, FULL_SCAN_STOP_GAP, ELECTRUM_BATCH_SIZE, false)
+                .map_err(err_electrum)?;
+            guard
+                .wallet
+                .apply_update(sync_update)
+                .map_err(err_storage)?;
+            guard
+                .wallet
+                .apply_update(scan_update)
+                .map_err(err_storage)?;
         }
         let inner = &mut *guard;
         inner
@@ -948,6 +965,24 @@ impl HashcoverWallet {
         }
         psbt.clone().extract_tx().map_err(err_sign)
     }
+}
+
+fn unrevealed_full_scan_request(
+    wallet: &Wallet,
+    chain_tip: CheckPoint,
+) -> FullScanRequest<KeychainKind> {
+    let index = wallet.spk_index();
+    let mut req = FullScanRequest::builder().chain_tip(chain_tip);
+    for (keychain, descriptor) in index.keychains() {
+        let start = index
+            .last_revealed_index(keychain)
+            .map_or(0, |last| last.saturating_add(1));
+        req = req.spks_for_keychain(
+            keychain,
+            SpkIterator::new_with_range(descriptor.clone(), start..),
+        );
+    }
+    req.build()
 }
 
 pub(crate) fn next_signature_sizes_from_state(
@@ -1492,5 +1527,31 @@ mod tests {
         assert!(matches!(err, Some(HashcoverError::StateStore(_))));
         assert_migrated(&s.path().join("regtest"), &pk, false);
         assert_migrated(&s.path().join("shrincsnet"), &pk, false);
+    }
+
+    #[test]
+    fn unrevealed_full_scan_request_starts_past_last_revealed_per_keychain() {
+        let (_d, _s, w) = open_temp(HashcoverNetwork::Regtest);
+        for _ in 0..25 {
+            w.next_address().unwrap();
+        }
+        let mut guard = w.lock_inner().unwrap();
+        let next = |wallet: &Wallet, kc, idx| (idx, wallet.peek_address(kc, idx).script_pubkey());
+        let mut req = unrevealed_full_scan_request(&guard.wallet, guard.wallet.latest_checkpoint());
+        assert_eq!(
+            req.iter_spks(KeychainKind::External).next(),
+            Some(next(&guard.wallet, KeychainKind::External, 25))
+        );
+        assert_eq!(
+            req.iter_spks(KeychainKind::Internal).next(),
+            Some(next(&guard.wallet, KeychainKind::Internal, 0))
+        );
+        guard.wallet.reveal_next_address(KeychainKind::Internal);
+        let mut req2 =
+            unrevealed_full_scan_request(&guard.wallet, guard.wallet.latest_checkpoint());
+        assert_eq!(
+            req2.iter_spks(KeychainKind::Internal).next(),
+            Some(next(&guard.wallet, KeychainKind::Internal, 1))
+        );
     }
 }
