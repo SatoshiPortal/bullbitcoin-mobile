@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use bdk_electrum::electrum_client::{self, ElectrumApi as _};
@@ -11,12 +12,15 @@ use bdk_wallet::shrincs::{self, Structure};
 use bdk_wallet::{KeychainKind, Wallet};
 use bitcoincore_rpc::{Auth, Client, RpcApi};
 
+use rust_lib_hashcover::api::wallet::ElectrumConnection;
 use rust_lib_hashcover::api::{
     CounterState, HashcoverBalance, HashcoverError, HashcoverNetwork, HashcoverWallet, SpendPath,
 };
 
 const TEST_PHRASE: &str =
     "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+
+static NODE_LOCK: Mutex<()> = Mutex::new(());
 
 fn rpc_client() -> Client {
     let url = std::env::var("P2MR_RPC_URL").unwrap_or_else(|_| "http://127.0.0.1:28443".to_owned());
@@ -46,6 +50,16 @@ fn rpc_client() -> Client {
 
 fn electrum_url() -> String {
     std::env::var("P2MR_ELECTRUM_URL").unwrap_or_else(|_| "tcp://127.0.0.1:50001".to_owned())
+}
+
+fn electrum_connection(url: &str) -> ElectrumConnection {
+    ElectrumConnection {
+        url: url.to_owned(),
+        socks5: None,
+        timeout_secs: Some(5),
+        retry: 1,
+        validate_domain: false,
+    }
 }
 
 fn wait_for_electrum(rpc: &Client, url: &str) {
@@ -91,7 +105,7 @@ fn mine_and_sync(rpc: &Client, wallet: &HashcoverWallet, url: &str) {
     let addr = rpc.get_new_address(None, None).unwrap().assume_checked();
     rpc.generate_to_address(1, &addr).unwrap();
     wait_for_electrum(rpc, url);
-    wallet.sync(url.to_owned()).unwrap();
+    wallet.sync(electrum_connection(url)).unwrap();
 }
 
 fn change_address_at(index: u32) -> Address {
@@ -141,11 +155,14 @@ fn spend_and_verify(
     } else {
         None
     };
-    let txid: Txid = wallet
-        .sign_and_broadcast(prep, res, TEST_PHRASE.to_owned(), None, electrum.to_owned())
-        .unwrap()
-        .parse()
+    let signed = wallet
+        .sign(prep, res, TEST_PHRASE.to_owned(), None)
         .unwrap();
+    let broadcast_txid = wallet
+        .broadcast(signed.raw_tx_hex, electrum_connection(electrum))
+        .unwrap();
+    assert_eq!(broadcast_txid, signed.txid);
+    let txid: Txid = broadcast_txid.parse().unwrap();
     assert!(rpc.get_raw_mempool().unwrap().contains(&txid));
     let tx = rpc.get_raw_transaction(&txid, None).unwrap();
     let expected_change = change_address_at(change_index);
@@ -170,6 +187,7 @@ fn spend_and_verify(
 #[test]
 #[ignore = "requires hashcover regtest node and Fulcrum, run via run-node-test.sh"]
 fn hashcover_binding_on_real_node() {
+    let _node_guard = NODE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let rpc = rpc_client();
     let electrum = electrum_url();
     wait_for_electrum(&rpc, &electrum);
@@ -249,14 +267,11 @@ fn hashcover_binding_on_real_node() {
     let prep_sweep = wallet
         .prepare_send(sweep_dest.to_string(), None, 2, SpendPath::Ecc)
         .unwrap();
+    let signed_sweep = wallet
+        .sign(prep_sweep, None, TEST_PHRASE.to_owned(), None)
+        .unwrap();
     let txid_sweep: Txid = wallet
-        .sign_and_broadcast(
-            prep_sweep,
-            None,
-            TEST_PHRASE.to_owned(),
-            None,
-            electrum.clone(),
-        )
+        .broadcast(signed_sweep.raw_tx_hex, electrum_connection(&electrum))
         .unwrap()
         .parse()
         .unwrap();
@@ -317,4 +332,62 @@ fn hashcover_binding_on_real_node() {
         &mut seen,
     );
     assert_eq!(restored.highest_used_counter(), Some(1));
+}
+
+#[test]
+#[ignore = "requires hashcover regtest node and Fulcrum, run via run-node-test.sh"]
+fn broadcast_same_signed_tx_twice_never_moves_counter() {
+    let _node_guard = NODE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let rpc = rpc_client();
+    let electrum = electrum_url();
+    wait_for_electrum(&rpc, &electrum);
+
+    let (data_dir, state_dir) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let passphrase = Some("duplicate-broadcast-node-test".to_owned());
+    let wallet = HashcoverWallet::open(
+        TEST_PHRASE.to_owned(),
+        passphrase.clone(),
+        HashcoverNetwork::Regtest,
+        data_dir.path().to_string_lossy().into_owned(),
+        state_dir.path().to_string_lossy().into_owned(),
+    )
+    .unwrap();
+    let addr = wallet.next_address().unwrap();
+    fund_from_node(&rpc, &addr, 100_000);
+    mine_and_sync(&rpc, &wallet, &electrum);
+
+    assert_eq!(wallet.resume_counter(0).unwrap(), CounterState::Next(0));
+    let dest = rpc.get_new_address(None, None).unwrap().assume_checked();
+    let prep = wallet
+        .prepare_send(dest.to_string(), Some(10_000), 2, SpendPath::Stateful)
+        .unwrap();
+    let res = wallet.reserve_counters(&prep).unwrap();
+    let signed = wallet
+        .sign(prep, Some(res), TEST_PHRASE.to_owned(), passphrase)
+        .unwrap();
+    assert_eq!(wallet.counter_state().unwrap(), CounterState::Next(1));
+
+    let first = wallet
+        .broadcast(signed.raw_tx_hex.clone(), electrum_connection(&electrum))
+        .unwrap();
+    assert_eq!(first, signed.txid);
+    assert!(rpc
+        .get_raw_mempool()
+        .unwrap()
+        .contains(&first.parse().unwrap()));
+
+    let second = wallet.broadcast(signed.raw_tx_hex, electrum_connection(&electrum));
+    println!("SECOND_BROADCAST_RESULT={second:?}");
+    match &second {
+        Ok(id) => assert_eq!(id, &signed.txid),
+        Err(HashcoverError::Electrum(msg)) => {
+            let lower = msg.to_lowercase();
+            assert!(
+                lower.contains("already"),
+                "unexpected electrum error on duplicate broadcast: {msg}"
+            );
+        }
+        Err(other) => panic!("unexpected error on duplicate broadcast: {other:?}"),
+    }
+    assert_eq!(wallet.counter_state().unwrap(), CounterState::Next(1));
 }

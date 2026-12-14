@@ -1,3 +1,4 @@
+use rust_lib_hashcover::api::wallet::ElectrumConnection;
 use rust_lib_hashcover::api::{HashcoverError, HashcoverNetwork, HashcoverWallet};
 
 const TEST_PHRASE: &str =
@@ -24,7 +25,15 @@ fn shrincsnet_sync_and_activation_guard() {
         "expected NotActivated before sync, got {err:?}"
     );
 
-    wallet.sync(SHRINCSNET_ELECTRUM.to_owned()).unwrap();
+    wallet
+        .sync(ElectrumConnection {
+            url: SHRINCSNET_ELECTRUM.to_owned(),
+            socks5: None,
+            timeout_secs: Some(15),
+            retry: 1,
+            validate_domain: true,
+        })
+        .unwrap();
     let address = wallet.next_address().unwrap();
     assert!(
         address.starts_with("tb1z"),

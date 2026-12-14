@@ -13,7 +13,7 @@ use bdk_wallet::bitcoin::key::rand::{rngs::OsRng, RngCore as _};
 use bdk_wallet::bitcoin::secp256k1::Secp256k1;
 use bdk_wallet::bitcoin::taproot::TAPROOT_ANNEX_PREFIX;
 use bdk_wallet::bitcoin::{
-    Address, Amount, FeeRate, Network, Psbt, Script, ScriptBuf, Transaction,
+    consensus, Address, Amount, FeeRate, Network, Psbt, Script, ScriptBuf, Transaction,
 };
 use bdk_wallet::chain::{spk_client::FullScanRequest, ChainPosition, CheckPoint, SpkIterator};
 use bdk_wallet::error::CreateTxError;
@@ -134,7 +134,31 @@ pub struct PreparedSend {
     pub shrincs_inputs: u32,
 }
 
-/// Durably reserved stateful SHRINCS counters, moved once into [`HashcoverWallet::sign_and_broadcast`].
+/// Connection parameters for an Electrum server.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ElectrumConnection {
+    /// Server URL (`ssl://` or `tcp://`).
+    pub url: String,
+    /// Optional SOCKS5 proxy address (`host:port`).
+    pub socks5: Option<String>,
+    /// Optional request timeout in seconds.
+    pub timeout_secs: Option<u8>,
+    /// Number of retries on connection failure.
+    pub retry: u8,
+    /// Whether TLS certificates must match the server hostname.
+    pub validate_domain: bool,
+}
+
+/// Finalized signed transaction ready for network broadcast.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SignedTransaction {
+    /// Consensus-serialized transaction in hex.
+    pub raw_tx_hex: String,
+    /// Transaction ID in hex.
+    pub txid: String,
+}
+
+/// Durably reserved stateful SHRINCS counters, moved once into [`HashcoverWallet::sign`].
 #[frb(opaque)]
 pub struct CounterReservation {
     key: shrincs::PublicKey,
@@ -195,6 +219,30 @@ fn err_tx(e: impl fmt::Display) -> HashcoverError {
 }
 fn err_internal(e: impl fmt::Display) -> HashcoverError {
     HashcoverError::Internal(e.to_string())
+}
+
+fn electrum_config(connection: &ElectrumConnection) -> electrum_client::Config {
+    let socks5 = connection
+        .socks5
+        .as_deref()
+        .map(str::trim)
+        .filter(|addr| !addr.is_empty())
+        .map(electrum_client::Socks5Config::new);
+    electrum_client::ConfigBuilder::new()
+        .socks5(socks5)
+        .timeout(connection.timeout_secs)
+        .retry(connection.retry)
+        .validate_domain(connection.validate_domain)
+        .build()
+}
+
+fn electrum_client(
+    connection: &ElectrumConnection,
+) -> Result<BdkElectrumClient<electrum_client::Client>, HashcoverError> {
+    let config = electrum_config(connection);
+    let client =
+        electrum_client::Client::from_config(&connection.url, config).map_err(err_electrum)?;
+    Ok(BdkElectrumClient::new(client))
 }
 
 fn unreadable_backup_path(db_path: &Path) -> PathBuf {
@@ -468,12 +516,10 @@ impl HashcoverWallet {
             .map_err(|_| err_internal("wallet lock poisoned"))
     }
 
-    /// Synchronizes the wallet against an Electrum server (`ssl://` or `tcp://`).
-    pub fn sync(&self, electrum_url: String) -> Result<(), HashcoverError> {
+    /// Synchronizes the wallet against an Electrum server using full connection settings.
+    pub fn sync(&self, connection: ElectrumConnection) -> Result<(), HashcoverError> {
         let mut guard = self.lock_inner()?;
-        let client = BdkElectrumClient::new(
-            electrum_client::Client::new(&electrum_url).map_err(err_electrum)?,
-        );
+        let client = electrum_client(&connection)?;
         client.populate_tx_cache(guard.wallet.tx_graph().full_txs().map(|tx_node| tx_node.tx));
         if guard.wallet.latest_checkpoint().height() == 0 {
             let req = guard.wallet.start_full_scan();
@@ -813,15 +859,14 @@ impl HashcoverWallet {
         })
     }
 
-    /// Re-derives signing keys from `mnemonic`, signs, verifies every input, and broadcasts the transaction.
-    pub fn sign_and_broadcast(
+    /// Re-derives signing keys from `mnemonic`, signs, and verifies every input without touching the network.
+    pub fn sign(
         &self,
         prepared: PreparedSend,
         reservation: Option<CounterReservation>,
         mnemonic: String,
         passphrase: Option<String>,
-        electrum_url: String,
-    ) -> Result<String, HashcoverError> {
+    ) -> Result<SignedTransaction, HashcoverError> {
         self.validate_reservation(&prepared, reservation.as_ref())?;
         let derived = derive_keys(&mnemonic, passphrase.as_deref())?;
         if derived.shrincs_pk != self.shrincs_pk {
@@ -840,9 +885,20 @@ impl HashcoverWallet {
         drop(derived);
 
         let tx = self.finalize_and_verify(&mut psbt, prepared.path, reservation.as_ref())?;
-        let client = BdkElectrumClient::new(
-            electrum_client::Client::new(&electrum_url).map_err(err_electrum)?,
-        );
+        Ok(SignedTransaction {
+            raw_tx_hex: consensus::encode::serialize_hex(&tx),
+            txid: tx.compute_txid().to_string(),
+        })
+    }
+
+    /// Decodes `raw_tx_hex` and broadcasts it over `connection`, returning its txid.
+    pub fn broadcast(
+        &self,
+        raw_tx_hex: String,
+        connection: ElectrumConnection,
+    ) -> Result<String, HashcoverError> {
+        let tx: Transaction = consensus::encode::deserialize_hex(&raw_tx_hex).map_err(err_tx)?;
+        let client = electrum_client(&connection)?;
         let txid = client.transaction_broadcast(&tx).map_err(err_electrum)?;
         Ok(txid.to_string())
     }
@@ -1251,7 +1307,7 @@ mod tests {
     }
 
     #[test]
-    fn sign_and_broadcast_refuses_mismatched_reservation_usage() {
+    fn sign_refuses_mismatched_reservation_usage() {
         let (_d, _s, w) = open_temp(HashcoverNetwork::Regtest);
         let addr = w.next_address().unwrap();
         fund_height_1(&w, &addr, 200_000);
@@ -1260,18 +1316,65 @@ mod tests {
             .prepare_send(addr.clone(), Some(10_000), 2, SpendPath::Stateful)
             .unwrap();
         let res = w.reserve_counters(&sf).unwrap();
-        let url = "tcp://127.0.0.1:50001".to_owned();
-        let e1 = w
-            .sign_and_broadcast(sf, None, TEST_PHRASE.to_owned(), None, url.clone())
-            .unwrap_err();
+        let e1 = w.sign(sf, None, TEST_PHRASE.to_owned(), None).unwrap_err();
         assert!(matches!(e1, HashcoverError::InvalidReservation(_)));
         let sl = w
             .prepare_send(addr, Some(10_000), 2, SpendPath::Stateless)
             .unwrap();
         let e2 = w
-            .sign_and_broadcast(sl, Some(res), TEST_PHRASE.to_owned(), None, url)
+            .sign(sl, Some(res), TEST_PHRASE.to_owned(), None)
             .unwrap_err();
         assert!(matches!(e2, HashcoverError::InvalidReservation(_)));
+    }
+
+    #[test]
+    fn electrum_config_applies_socks5_timeout_retry_and_validate_domain() {
+        let conn = ElectrumConnection {
+            url: "ssl://example.onion:50002".to_owned(),
+            socks5: Some("127.0.0.1:9050".to_owned()),
+            timeout_secs: Some(30),
+            retry: 3,
+            validate_domain: false,
+        };
+        let cfg = electrum_config(&conn);
+        assert_eq!(
+            cfg.socks5().as_ref().map(|s| s.addr.as_str()),
+            Some("127.0.0.1:9050")
+        );
+        assert_eq!(cfg.timeout(), Some(std::time::Duration::from_secs(30)));
+        assert_eq!(cfg.retry(), 3);
+        assert!(!cfg.validate_domain());
+
+        let direct = ElectrumConnection {
+            url: "ssl://electrum.example:50002".to_owned(),
+            socks5: Some("   ".to_owned()),
+            timeout_secs: None,
+            retry: 0,
+            validate_domain: true,
+        };
+        let direct_cfg = electrum_config(&direct);
+        assert!(direct_cfg.socks5().is_none());
+        assert_eq!(direct_cfg.timeout(), None);
+        assert_eq!(direct_cfg.retry(), 0);
+        assert!(direct_cfg.validate_domain());
+    }
+
+    #[test]
+    fn sign_produces_valid_raw_tx_matching_txid_and_consumes_reservation() {
+        let (_d, _s, w) = open_temp(HashcoverNetwork::Regtest);
+        let addr = w.next_address().unwrap();
+        fund_height_1(&w, &addr, 200_000);
+        w.resume_counter(0).unwrap();
+        let prep = w
+            .prepare_send(addr, Some(10_000), 2, SpendPath::Stateful)
+            .unwrap();
+        let res = w.reserve_counters(&prep).unwrap();
+        let signed = w
+            .sign(prep, Some(res), TEST_PHRASE.to_owned(), None)
+            .unwrap();
+        let tx: Transaction = consensus::encode::deserialize_hex(&signed.raw_tx_hex).unwrap();
+        assert_eq!(tx.compute_txid().to_string(), signed.txid);
+        assert_eq!(w.counter_state().unwrap(), CounterState::Next(1));
     }
 
     #[test]

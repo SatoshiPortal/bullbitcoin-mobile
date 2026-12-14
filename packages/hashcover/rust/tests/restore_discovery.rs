@@ -4,6 +4,7 @@ use bdk_electrum::electrum_client::{self, ElectrumApi as _};
 use bdk_wallet::bitcoin::{Address, Amount, Network, Txid};
 use bitcoincore_rpc::{Auth, Client, RpcApi};
 
+use rust_lib_hashcover::api::wallet::ElectrumConnection;
 use rust_lib_hashcover::api::{HashcoverBalance, HashcoverNetwork, HashcoverWallet};
 
 const TEST_PHRASE: &str =
@@ -15,6 +16,16 @@ const AMOUNT_4: u64 = 10_000;
 
 fn electrum_url() -> String {
     std::env::var("HASHCOVER_ELECTRUM_URL").expect("set HASHCOVER_ELECTRUM_URL")
+}
+
+fn electrum_connection(url: &str) -> ElectrumConnection {
+    ElectrumConnection {
+        url: url.to_owned(),
+        socks5: None,
+        timeout_secs: Some(5),
+        retry: 1,
+        validate_domain: false,
+    }
 }
 
 fn rpc_client() -> Client {
@@ -123,7 +134,7 @@ fn restore_discovery_beyond_initial_gap() {
 
     let (_db, _sb, wallet_b) = open_wallet(net);
     let start_b = Instant::now();
-    wallet_b.sync(electrum.clone()).unwrap();
+    wallet_b.sync(electrum_connection(&electrum)).unwrap();
     let b_first_sync = start_b.elapsed();
     let b_bal = wallet_b.balance();
     let point1_ok = b_bal
@@ -141,13 +152,13 @@ fn restore_discovery_beyond_initial_gap() {
     // 2. Late payment to another install's address.
     let a_late_addr = wallet_a.next_address().unwrap();
     let (_dc, _sc, wallet_c) = open_wallet(net);
-    wallet_c.sync(electrum.clone()).unwrap();
+    wallet_c.sync(electrum_connection(&electrum)).unwrap();
     let c_before_late = wallet_c.balance();
     let c_txs_before_late = wallet_c.transactions().len();
 
     let late_txid = fund_from_node(&rpc, &a_late_addr, AMOUNT_2).to_string();
     mine_and_wait(&rpc, &electrum);
-    wallet_c.sync(electrum.clone()).unwrap();
+    wallet_c.sync(electrum_connection(&electrum)).unwrap();
     let c_after_late = wallet_c.balance();
     let sees_late_tx = wallet_c.transactions().iter().any(|t| t.txid == late_txid);
     let point2_ok = c_before_late.pending_sat == 0
@@ -172,7 +183,7 @@ fn restore_discovery_beyond_initial_gap() {
     }
     let far_txid = fund_from_node(&rpc, &c_far_addr, AMOUNT_3).to_string();
     mine_and_wait(&rpc, &electrum);
-    wallet_c.sync(electrum.clone()).unwrap();
+    wallet_c.sync(electrum_connection(&electrum)).unwrap();
     let c_after_far = wallet_c.balance();
     let sees_far_tx = wallet_c.transactions().iter().any(|t| {
         t.txid == far_txid && t.received_sat == AMOUNT_3 && t.confirmation_height.is_some()
@@ -207,7 +218,7 @@ fn restore_discovery_beyond_initial_gap() {
     }
     let gap15_txid = fund_from_node(&rpc, &a_gap15_addr, AMOUNT_4).to_string();
     mine_and_wait(&rpc, &electrum);
-    wallet_c.sync(electrum).unwrap();
+    wallet_c.sync(electrum_connection(&electrum)).unwrap();
     let c_after_gap15 = wallet_c.balance();
     let sees_gap15_tx = wallet_c.transactions().iter().any(|t| {
         t.txid == gap15_txid && t.received_sat == AMOUNT_4 && t.confirmation_height.is_some()
