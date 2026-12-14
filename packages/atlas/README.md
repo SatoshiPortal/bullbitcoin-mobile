@@ -164,11 +164,13 @@ The web build accepts `?entry=<id>` (for example
 `atlas/?entry=receive-bitcoin`), where `<id>` is the stable manifest `id` of
 the entry — not its wallet `path`. On startup the viewer selects the matching
 flow and entry. An unknown id falls back non-blockingly to the default entry
-with a dismissible notice.
+with a dismissible notice; a blank or malformed query parameter falls back to
+the default entry silently.
 
-The parameter is read once at startup (read-only): the phone frame mounts a
-nested `GoRouter` that owns the URL fragment (`#/...`), and keeping `?entry=`
-read-only avoids fighting that router or adding web-only history dependencies.
+The parameter is read once at startup from the URL query string (read-only):
+the phone frame mounts a nested `GoRouter` that owns the URL fragment (`#/...`),
+so fragment parameters are not used and keeping `?entry=` read-only avoids
+fighting that router or adding web-only history dependencies.
 
 ### Semantics in the web build
 

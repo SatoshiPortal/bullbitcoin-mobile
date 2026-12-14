@@ -168,9 +168,9 @@ class _AtlasViewerState extends State<AtlasViewer> {
             onToggleTheme: widget.onToggleTheme,
           ),
           Divider(height: 1, color: colors.border),
-          if (_unknownEntryId != null)
+          if (_unknownEntryId case final entryId?)
             _UnknownEntryBanner(
-              entryId: _unknownEntryId!,
+              entryId: entryId,
               onDismiss: () => setState(() => _unknownEntryId = null),
             ),
           Expanded(

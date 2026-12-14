@@ -3,17 +3,30 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Extracts the requested manifest entry id from [uri]'s `entry` query
-/// parameter, returning `null` when absent or blank.
-///
-/// Checks [Uri.queryParameters] first (`atlas/?entry=<id>`) and falls back to
-/// any query inside [Uri.fragment] (`atlas/#/?entry=<id>`).
+/// parameter (`atlas/?entry=<id>`), returning `null` when absent, blank or
+/// malformed.
 String? atlasEntryIdFromUri(Uri uri) {
-  final raw =
-      uri.queryParameters['entry'] ??
-      Uri.tryParse(uri.fragment)?.queryParameters['entry'];
-  final trimmed = raw?.trim();
-  if (trimmed == null || trimmed.isEmpty) return null;
-  return trimmed;
+  if (uri.query.isEmpty) return null;
+  for (final pair in uri.query.split('&')) {
+    final eq = pair.indexOf('=');
+    final rawKey = eq == -1 ? pair : pair.substring(0, eq);
+    final String key;
+    try {
+      key = Uri.decodeQueryComponent(rawKey);
+    } on FormatException {
+      continue;
+    }
+    if (key != 'entry') continue;
+    final rawValue = eq == -1 ? '' : pair.substring(eq + 1);
+    final String decoded;
+    try {
+      decoded = Uri.decodeQueryComponent(rawValue).trim();
+    } on FormatException {
+      return null;
+    }
+    return decoded.isEmpty ? null : decoded;
+  }
+  return null;
 }
 
 /// The dev-only app atlas: every routing-table entry, grouped by flow, each in
