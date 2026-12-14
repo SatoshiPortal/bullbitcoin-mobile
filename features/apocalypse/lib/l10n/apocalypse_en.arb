@@ -22,5 +22,7 @@
   "apocalypseSendingOffSheetTitle": "Sending is off",
   "apocalypseSendingOffSheetBody": "A quantum apocalypse was detected, so a payment from your other wallets could be stolen. Only your Post-Apocalypse wallet can send.",
   "apocalypseSendingOffSheetOk": "OK",
-  "apocalypseHomeBadge": "Quantum Apocalypse"
+  "apocalypseHomeBadge": "Quantum Apocalypse",
+  "eccSpendsDisabledTitle": "ECC spends disabled.",
+  "eccSpendsDisabledBody": "Only post-quantum transactions allowed."
 }

@@ -6,6 +6,28 @@ import 'package:material_ui/material_ui.dart';
 import '../generated/l10n/apocalypse_localizations.dart';
 import 'apocalypse.dart';
 
+/// Atom mark used for quantum apocalypse status indicators.
+class ApocalypseAtomIcon extends StatelessWidget {
+  final double size;
+  final Color? color;
+
+  const ApocalypseAtomIcon({super.key, this.size = 24, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final resolvedColor =
+        color ??
+        IconTheme.of(context).color ??
+        Theme.of(context).colorScheme.onSurface;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: CustomPaint(painter: _AtomPainter(resolvedColor)),
+      ),
+    );
+  }
+}
+
 /// Builds the Home header badge while apocalypse mode is active, or null.
 class ApocalypseHomeBadgeBuilder extends StatelessWidget {
   final Apocalypse apocalypse;
@@ -24,14 +46,7 @@ class ApocalypseHomeBadgeBuilder extends StatelessWidget {
       context,
       state.active
           ? BullHeaderBadge(
-              icon: ExcludeSemantics(
-                child: SizedBox.square(
-                  dimension: 14,
-                  child: CustomPaint(
-                    painter: _AtomPainter(context.bull.onPrimary),
-                  ),
-                ),
-              ),
+              icon: const ApocalypseAtomIcon(size: 14),
               label: ApocalypseLocalizations.of(context).apocalypseHomeBadge,
             )
           : null,

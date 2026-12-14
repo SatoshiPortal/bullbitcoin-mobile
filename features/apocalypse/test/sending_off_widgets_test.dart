@@ -1,7 +1,7 @@
 import 'package:apocalypse/apocalypse.dart';
 import 'package:apocalypse/generated/l10n/apocalypse_localizations.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullHeaderBadge, bullUiLocalizationsDelegates;
+    show BullHeaderBadge, BullShapes, bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,10 +138,118 @@ void main() {
       'Quantum Apocalypse',
     );
     expect(find.text('QUANTUM APOCALYPSE'), findsOneWidget);
+    final badgeFinder = find.byType(BullHeaderBadge);
+    final atomFinder = find.descendant(
+      of: badgeFinder,
+      matching: find.byType(ApocalypseAtomIcon),
+    );
+    expect(atomFinder, findsOneWidget);
+    expect(t.widget<ApocalypseAtomIcon>(atomFinder).size, 14);
+    expect(
+      find.descendant(of: atomFinder, matching: find.byType(CustomPaint)),
+      paints..circle(color: testBullTheme.onPrimary),
+    );
     expect(t.getSize(find.byType(CustomPaint).last), const Size.square(14));
     apoc.state.value = const ApocalypseState(applies: true, on: false);
     await t.pump();
     expect(find.text('none'), findsOneWidget);
     expect(find.byType(BullHeaderBadge), findsNothing);
+  });
+
+  testWidgets(
+    'EccSpendsDisabledNote renders copy, atom, border, and merged semantics',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      try {
+        await t.pumpWidget(wrap(const EccSpendsDisabledNote()));
+        const title = 'ECC spends disabled.';
+        const body = 'Only post-quantum transactions allowed.';
+        final ts = t.widget<Text>(find.text(title)).style;
+        final bs = t.widget<Text>(find.text(body)).style;
+        final atomFinder = find.byType(ApocalypseAtomIcon);
+        final atom = t.widget<ApocalypseAtomIcon>(atomFinder);
+        expect(
+          (ts?.fontSize, ts?.fontWeight, ts?.color),
+          (
+            testBullTypography.label.fontSize,
+            FontWeight.w700,
+            testBullTheme.onSurface,
+          ),
+        );
+        expect(
+          (bs?.fontSize, bs?.fontWeight, bs?.color),
+          (
+            testBullTypography.label.fontSize,
+            FontWeight.w400,
+            testBullTheme.onSurfaceVariant,
+          ),
+        );
+        expect(
+          (atom.size, atom.color, t.getSize(atomFinder)),
+          (18.0, testBullTheme.primary, const Size.square(18)),
+        );
+        expect(t.getTopLeft(atomFinder).dy, t.getTopLeft(find.text(title)).dy);
+        final box = t.widget<Container>(find.byType(Container));
+        final dec = box.decoration as BoxDecoration;
+        expect(
+          box.padding,
+          const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+        );
+        expect(
+          (dec.color, dec.borderRadius, dec.border),
+          (
+            testBullTheme.surface,
+            BorderRadius.circular(BullShapes.standard.card),
+            Border.all(color: testBullTheme.outline),
+          ),
+        );
+        final node = t.getSemantics(find.byType(EccSpendsDisabledNote));
+        expect((node.childrenCount, node.label), (0, '$title\n$body'));
+        expect(find.bySemanticsLabel(title), findsNothing);
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets('EccSpendsDisabledNote fits 320 px width at scale 1.0 and 1.3', (
+    t,
+  ) async {
+    for (final scale in [1.0, 1.3]) {
+      await t.pumpWidget(
+        wrap(
+          MediaQuery(
+            data: MediaQueryData(
+              size: const Size(320, 800),
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: const SizedBox(width: 320, child: EccSpendsDisabledNote()),
+          ),
+        ),
+      );
+      expect(t.takeException(), isNull);
+      expect(
+        t.getRect(find.byType(EccSpendsDisabledNote)).right,
+        lessThanOrEqualTo(320),
+      );
+    }
+  });
+
+  testWidgets('ApocalypseAtomIcon defaults color to IconTheme', (t) async {
+    await t.pumpWidget(
+      wrap(
+        IconTheme(
+          data: IconThemeData(color: testBullTheme.primary),
+          child: const ApocalypseAtomIcon(),
+        ),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ApocalypseAtomIcon),
+        matching: find.byType(CustomPaint),
+      ),
+      paints..circle(color: testBullTheme.primary),
+    );
   });
 }
