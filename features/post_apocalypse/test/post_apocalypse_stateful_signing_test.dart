@@ -51,6 +51,7 @@ class _W extends Fake implements HashcoverWallet {
   final List<int> resumed = [];
   final List<SpendPath> paths = [];
   int reserveCalls = 0;
+  bool throwOnReserve = false;
 
   _W(this.calls);
 
@@ -105,6 +106,9 @@ class _W extends Fake implements HashcoverWallet {
   }) async {
     reserveCalls++;
     calls.add('reserve');
+    if (throwOnReserve) {
+      throw const HashcoverError.notEnoughCounters('used up');
+    }
     if (state case CounterState_Next(:final field0)) {
       final first = field0.toInt();
       final next = first + prepared.shrincsInputs;
@@ -172,21 +176,16 @@ void main() {
   });
 
   test(
-    'Next(n) with highest < n or null signs stateful with one reservation',
+    'Next(n) with highest < n or null prepares stateful without reserving',
     () async {
       wallet.state = CounterState.next(BigInt.from(5));
       wallet.highestUsed = null;
       final s1 = await okPrepare();
-      expect((s1.stateful, s1.prepared.path), (true, SpendPath.stateful));
-      expect(await s1.reservation?.first(), BigInt.from(5));
-      expect(await s1.reservation?.nextAfter(), BigInt.from(6));
-
-      wallet.state = CounterState.next(BigInt.from(6));
-      wallet.highestUsed = 5;
-      final s2 = await okPrepare();
-      expect((s2.stateful, s2.prepared.path), (true, SpendPath.stateful));
-      expect(await s2.reservation?.first(), BigInt.from(6));
-      expect(wallet.reserveCalls, 2);
+      expect(
+        (s1.stateful, s1.reservation, s1.prepared.path),
+        (true, null, SpendPath.stateful),
+      );
+      expect(wallet.reserveCalls, 0);
       expect(wallet.resumed, isEmpty);
     },
   );
@@ -224,17 +223,19 @@ void main() {
     },
   );
 
-  test('flag set for another key has no effect', () async {
-    await prefs.saveOtherPhoneSigned(BitcoinNetwork.regtest, _k2);
-    wallet.keyHex = _k1;
-    wallet.state = CounterState.next(BigInt.from(5));
-    wallet.highestUsed = 4;
+  test(
+    'flag set for another key prepares stateful without reserving',
+    () async {
+      await prefs.saveOtherPhoneSigned(BitcoinNetwork.regtest, _k2);
+      wallet.keyHex = _k1;
+      wallet.state = CounterState.next(BigInt.from(5));
+      wallet.highestUsed = 4;
 
-    final spend = await okPrepare();
-    expect(spend.stateful, isTrue);
-    expect(await spend.reservation?.first(), BigInt.from(5));
-    expect(wallet.reserveCalls, 1);
-  });
+      final spend = await okPrepare();
+      expect((spend.stateful, spend.reservation), (true, null));
+      expect(wallet.reserveCalls, 0);
+    },
+  );
 
   test(
     'n == capacity and exhausted go stateless without setting flag',
@@ -296,5 +297,85 @@ void main() {
     expect(await canSign(), isFalse);
     expect(wallet.reserveCalls, 0);
     expect(wallet.resumed, isEmpty);
+  });
+
+  test('prepare never reserves across repeated calls', () async {
+    wallet.state = CounterState.next(BigInt.from(5));
+    wallet.highestUsed = 4;
+    for (var i = 0; i < 3; i++) {
+      final spend = await okPrepare();
+      expect((spend.stateful, spend.reservation), (true, null));
+    }
+    expect(wallet.reserveCalls, 0);
+    expect(wallet.state, CounterState.next(BigInt.from(5)));
+  });
+
+  test('reserve reserves once and returns reservation', () async {
+    wallet.state = CounterState.next(BigInt.from(5));
+    wallet.highestUsed = 4;
+    final spend = await okPrepare();
+    expect(wallet.reserveCalls, 0);
+
+    final res = await signing.reserve(
+      network: BitcoinNetwork.regtest,
+      wallet: wallet,
+      prepared: spend.prepared,
+    );
+    expect(res, isNotNull);
+    expect(await res?.first(), BigInt.from(5));
+    expect(await res?.nextAfter(), BigInt.from(6));
+    expect(wallet.reserveCalls, 1);
+    expect(wallet.state, CounterState.next(BigInt.from(6)));
+  });
+
+  test('reserve returns null with flag set, highest >= next, or reserveCounters throwing', () async {
+    wallet.state = CounterState.next(BigInt.from(5));
+    wallet.highestUsed = 4;
+    final spend = await okPrepare();
+
+    await prefs.saveOtherPhoneSigned(BitcoinNetwork.regtest, _k1);
+    expect(
+      await signing.reserve(
+        network: BitcoinNetwork.regtest,
+        wallet: wallet,
+        prepared: spend.prepared,
+      ),
+      isNull,
+    );
+    expect(wallet.reserveCalls, 0);
+
+    await prefs.saveOtherPhoneSigned(BitcoinNetwork.testnet, _k2);
+    wallet.keyHex = _k2;
+    wallet.highestUsed = 5;
+    expect(
+      await signing.reserve(
+        network: BitcoinNetwork.regtest,
+        wallet: wallet,
+        prepared: spend.prepared,
+      ),
+      isNull,
+    );
+    expect(wallet.reserveCalls, 0);
+    expect(
+      await prefs.readOtherPhoneSigned(BitcoinNetwork.regtest, _k2),
+      isTrue,
+    );
+
+    wallet.keyHex = _k1;
+    wallet.highestUsed = 4;
+    wallet.throwOnReserve = true;
+    expect(
+      await signing.reserve(
+        network: BitcoinNetwork.testnet,
+        wallet: wallet,
+        prepared: spend.prepared,
+      ),
+      isNull,
+    );
+    expect(wallet.reserveCalls, 1);
+    expect(
+      await prefs.readOtherPhoneSigned(BitcoinNetwork.testnet, _k1),
+      isFalse,
+    );
   });
 }

@@ -92,6 +92,22 @@ final class PostApocalypseStatefulSigning {
     return true;
   }
 
+  /// Reserves counters for a stateful [prepared] send right before signing, returning null when stateful signing is disallowed or reservation fails.
+  Future<CounterReservation?> reserve({
+    required BitcoinNetwork network,
+    required HashcoverWallet wallet,
+    required PreparedSend prepared,
+  }) async {
+    try {
+      if (!await _canUseStateful(network: network, wallet: wallet)) {
+        return null;
+      }
+      return await wallet.reserveCounters(prepared: prepared);
+    } on Exception {
+      return null;
+    }
+  }
+
   Future<PostQuantumSpend?> _tryStateful({
     required BitcoinNetwork network,
     required HashcoverWallet wallet,
@@ -109,10 +125,9 @@ final class PostApocalypseStatefulSigning {
         feeRateSatPerVb: feeRateSatPerVb,
         path: SpendPath.stateful,
       );
-      final reservation = await wallet.reserveCounters(prepared: prepared);
       return PostQuantumSpend(
         prepared: prepared,
-        reservation: reservation,
+        reservation: null,
         stateful: true,
       );
     } on Exception {

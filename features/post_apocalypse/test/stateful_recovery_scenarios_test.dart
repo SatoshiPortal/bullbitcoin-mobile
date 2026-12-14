@@ -107,7 +107,8 @@ void main() {
 
   test('S8, crash after reserve before broadcast: next prepare uses higher counters', () async {
     final a = await fundedA();
-    await a.prepare();
+    final spend = await a.prepare();
+    expect(await a.reserve(spend), isNotNull);
     final next = await a.pay();
     expect(next.stateful, isTrue);
     expect(next.counters, [1]);

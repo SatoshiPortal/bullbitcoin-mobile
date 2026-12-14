@@ -213,8 +213,12 @@ final class ScenarioPhone {
     return (r as Ok<PostQuantumSpend, PostApocalypseHashcoverFailure>).value;
   }
 
+  Future<CounterReservation?> reserve(PostQuantumSpend s) => s.stateful
+      ? signing.reserve(network: _net, wallet: wallet, prepared: s.prepared)
+      : Future<CounterReservation?>.value(null);
+
   Future<List<int>> sign(PostQuantumSpend s, {bool publish = true}) async {
-    final r = s.reservation;
+    final r = await reserve(s);
     final c = <int>[];
     if (s.stateful && r != null) {
       final lo = (await r.first()).toInt(), hi = (await r.nextAfter()).toInt();

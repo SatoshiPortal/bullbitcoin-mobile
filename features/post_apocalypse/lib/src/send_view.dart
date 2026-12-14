@@ -54,7 +54,6 @@ final class _PreparedPayment {
   const _PreparedPayment({
     required this.wallet,
     required this.prepared,
-    this.reservation,
     required this.address,
     required this.requestedAmountSat,
     required this.amountSat,
@@ -66,7 +65,6 @@ final class _PreparedPayment {
 
   final HashcoverWallet wallet;
   final PreparedSend prepared;
-  final CounterReservation? reservation;
   final String address;
   final BigInt? requestedAmountSat;
   final BigInt amountSat;
@@ -94,6 +92,7 @@ class _SendViewState extends State<SendView> {
   BigInt? _customFeeRate;
   bool _feeRateEdited = false;
   bool _busy = false;
+  bool _canSignStateful = false;
   bool _useStateless = false;
   String? _errorMessage;
   _PreparedPayment? _prepared;
@@ -280,9 +279,24 @@ class _SendViewState extends State<SendView> {
         !_matchesBitcoinNetwork(parsed.network, network)) {
       return _fail(l10n.invalidAddressError);
     }
+    var canStateful = false;
+    final signing = widget.statefulSigning?.call();
+    if (signing != null) {
+      final wallet = await _syncWallet();
+      if (!mounted) return;
+      if (wallet != null) {
+        canStateful = await signing.canSignStateful(
+          network: network,
+          wallet: wallet,
+        );
+        if (!mounted) return;
+      }
+    }
     setState(() {
       _busy = false;
       _recipientReady = true;
+      _canSignStateful = canStateful;
+      if (!canStateful) _useStateless = false;
       _errorMessage = null;
     });
   }
@@ -312,9 +326,8 @@ class _SendViewState extends State<SendView> {
   }) async {
     try {
       final PreparedSend prepared;
-      CounterReservation? reservation;
       final bool stateful;
-      final signing = apocalypseActive && !_useStateless
+      final signing = apocalypseActive && !(_canSignStateful && _useStateless)
           ? widget.statefulSigning?.call()
           : null;
       if (signing == null) {
@@ -343,7 +356,6 @@ class _SendViewState extends State<SendView> {
         )) {
           case Ok(:final value):
             prepared = value.prepared;
-            reservation = value.reservation;
             stateful = value.stateful;
           case Err(:final failure):
             _fail(
@@ -357,7 +369,6 @@ class _SendViewState extends State<SendView> {
       return _PreparedPayment(
         wallet: wallet,
         prepared: prepared,
-        reservation: reservation,
         address: address,
         requestedAmountSat: amountSat,
         amountSat: prepared.amountSat,
@@ -469,10 +480,36 @@ class _SendViewState extends State<SendView> {
     if (!mounted) return;
     if (url == null || url.trim().isEmpty) return _fail(l10n.sendFailedError);
 
+    CounterReservation? reservation;
+    if (draft.stateful) {
+      final signing = widget.statefulSigning?.call();
+      if (signing == null) {
+        return reprepare(l10n.feeChangedNotice, clearOnFail: false);
+      }
+      final env = await widget.activeEnvironment.readActiveEnvironment();
+      if (!mounted) return;
+      if (env case Err()) {
+        return _fail(l10n.sendFailedError);
+      }
+      final net =
+          (env as Ok<Environment, PreferencesFailure>).value.bitcoinNetwork;
+      reservation = await signing.reserve(
+        network: net,
+        wallet: draft.wallet,
+        prepared: draft.prepared,
+      );
+      if (!mounted) return;
+      if (reservation == null) {
+        _canSignStateful = false;
+        _useStateless = false;
+        return reprepare(l10n.feeChangedNotice, clearOnFail: false);
+      }
+    }
+
     final res = await secret.hashcover.signAndBroadcast(
       wallet: draft.wallet,
       prepared: draft.prepared,
-      reservation: draft.reservation,
+      reservation: reservation,
       electrumUrl: url.trim(),
     );
     if (!mounted) return;
@@ -571,28 +608,11 @@ class _SendViewState extends State<SendView> {
     if (wallet == null) return _fail(l10n.sendFailedError);
 
     final active = widget.apocalypse.state.value.active;
-    var path = SpendPath.ecc;
-    if (active) {
-      final signing = _useStateless ? null : widget.statefulSigning?.call();
-      if (signing == null) {
-        path = SpendPath.stateless;
-      } else {
-        final env = await widget.activeEnvironment.readActiveEnvironment();
-        if (!mounted) return;
-        switch (env) {
-          case Err():
-            return _fail(l10n.sendFailedError);
-          case Ok(:final value):
-            path =
-                await signing.canSignStateful(
-                  network: value.bitcoinNetwork,
-                  wallet: wallet,
-                )
-                ? SpendPath.stateful
-                : SpendPath.stateless;
-        }
-      }
-    }
+    final path = !active
+        ? SpendPath.ecc
+        : (_canSignStateful && !_useStateless
+              ? SpendPath.stateful
+              : SpendPath.stateless);
 
     Future<PreparedSend> prepareMax(SpendPath spendPath) => wallet.prepareSend(
       address: addr,
@@ -689,8 +709,7 @@ class _SendViewState extends State<SendView> {
               showMultipleRecipients: false,
               showCoins: false,
               extraSwitches:
-                  widget.apocalypse.state.value.active &&
-                      widget.statefulSigning != null
+                  widget.apocalypse.state.value.active && _canSignStateful
                   ? [
                       (
                         title: l10n.useStatelessTitle,

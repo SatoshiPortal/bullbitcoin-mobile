@@ -80,6 +80,7 @@ class _Prepared extends Fake implements PreparedSend {
 
 class _Wallet extends Fake implements HashcoverWallet {
   final List<String> events = [];
+  final List<String> ops = [];
   BigInt? lastAmount;
   BigInt? lastFeeRate;
   SpendPath? lastPath;
@@ -97,6 +98,9 @@ class _Wallet extends Fake implements HashcoverWallet {
   CounterState counter = CounterState.next(BigInt.from(5));
   int? highestUsed;
   int counterStateCalls = 0;
+  int reserveCalls = 0;
+  bool failOnStatefulPrepare = false;
+  bool failOnReserve = false;
   CounterReservation? issuedReservation;
   HashcoverBalance walletBalance = HashcoverBalance(
     confirmedSat: BigInt.from(10000),
@@ -133,6 +137,10 @@ class _Wallet extends Fake implements HashcoverWallet {
     required SpendPath path,
   }) async {
     events.add('prepare:${path.name}');
+    ops.add('prepare:${path.name}');
+    if (failOnStatefulPrepare && path == SpendPath.stateful) {
+      fail('stateful prepare must not be called');
+    }
     lastAddress = address;
     lastAmount = amountSat;
     lastFeeRate = feeRateSatPerVb;
@@ -150,6 +158,9 @@ class _Wallet extends Fake implements HashcoverWallet {
   Future<CounterReservation> reserveCounters({
     required PreparedSend prepared,
   }) async {
+    reserveCalls++;
+    ops.add('reserve');
+    if (failOnReserve) fail('reserve must not be called');
     final first = switch (counter) {
       CounterState_Next(:final field0) => field0.toInt(),
       _ => 0,
@@ -167,6 +178,7 @@ class _Wallet extends Fake implements HashcoverWallet {
     required String electrumUrl,
   }) async {
     events.add('broadcast');
+    ops.add('broadcast');
     lastPrepared = prepared;
     lastReservation = reservation;
     lastBroadcastPath = prepared.path;
@@ -930,22 +942,12 @@ void main() {
   testWidgets(
     'switch on skips statefulSigning, previews Max and prepares stateless, and does not persist',
     (t) async {
-      final (_, wallet, _, _) = await mountRouter(
-        t,
-        initialApoc: const ApocalypseState(
-          applies: true,
-          on: true,
-          lastSeen: 1,
-        ),
-        nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
-        statefulSigning: () => fail('statefulSigning must not be called'),
-      );
-      wallet.pathFees = {
-        SpendPath.stateful: BigInt.from(313),
-        SpendPath.stateless: BigInt.from(1592),
-      };
+      final wallet = await mountWithService(t, on: true, initialOn: true);
+      wallet.failOnStatefulPrepare = true;
+      wallet.failOnReserve = true;
 
       await enterRecipient(t, _regtestAddr);
+      final counterChecksAtOpen = wallet.counterStateCalls;
       await t.tap(find.textContaining('Advanced settings'));
       await t.pumpAndSettle();
       expect(find.text('Use stateless SHRINCS'), findsOneWidget);
@@ -976,6 +978,7 @@ void main() {
       await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
       expect(wallet.lastBroadcastPath, SpendPath.stateless);
       expect(wallet.lastReservation, isNull);
+      expect(wallet.counterStateCalls, counterChecksAtOpen);
       await t.tap(find.byTooltip('Close'));
       await t.pumpAndSettle();
 
@@ -1140,6 +1143,7 @@ void main() {
     (t) async {
       final wallet = await mountWithService(t, on: true, initialOn: true);
       await enterRecipient(t, _regtestAddr);
+      final counterChecksAtOpen = wallet.counterStateCalls;
       await t.tap(find.textContaining('Advanced settings'));
       await t.pumpAndSettle();
       await t.tap(find.text('Use stateless SHRINCS'));
@@ -1150,11 +1154,16 @@ void main() {
       await t.pump();
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
       await pumpUntilFound(t, find.text('Review payment'));
-      expect(wallet.counterStateCalls, 0);
+      expect(wallet.counterStateCalls, counterChecksAtOpen);
       expect(wallet.lastPath, SpendPath.stateless);
       expect(wallet.events, ['refresh', 'prepare:stateless']);
       expect(find.text('Stateless SHRINCS'), findsOneWidget);
       expect(find.text('1,592 sats'), findsOneWidget);
+
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(wallet.counterStateCalls, counterChecksAtOpen);
+      expect(wallet.reserveCalls, 0);
     },
   );
 
@@ -1382,6 +1391,88 @@ void main() {
 
       expect(t.widget<TextField>(amountField).controller?.text ?? '', isEmpty);
       expect(continueDisabled(t), isTrue);
+    },
+  );
+
+  testWidgets('Review then Back five times never reserves counters', (t) async {
+    final wallet = await mountWithService(t, on: true);
+    await enterRecipient(t, _regtestAddr);
+    await t.enterText(amountField, '10000');
+    await t.pump();
+
+    for (var i = 0; i < 5; i++) {
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await pumpUntilFound(t, find.text('Review payment'));
+      expect(wallet.reserveCalls, 0);
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+    }
+    expect(wallet.reserveCalls, 0);
+    expect(wallet.counter, CounterState.next(BigInt.from(5)));
+  });
+
+  testWidgets('Send reserves once right before broadcast', (t) async {
+    final wallet = await mountWithService(t, on: true);
+    await fillAndReview(t);
+    expect(wallet.reserveCalls, 0);
+
+    await t.tap(find.widgetWithText(BullButton, 'Send'));
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+    expect(wallet.reserveCalls, 1);
+    expect(wallet.ops, ['prepare:stateful', 'reserve', 'broadcast']);
+    expect(wallet.lastReservation, same(wallet.issuedReservation));
+  });
+
+  testWidgets(
+    'reserve returning null at Send skips broadcast and re-prepares stateless with notice',
+    (t) async {
+      final wallet = await mountWithService(t, on: true);
+      await fillAndReview(t);
+      expect(find.text('313 sats'), findsOneWidget);
+      expect(wallet.reserveCalls, 0);
+
+      wallet.highestUsed = 5;
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(
+        t,
+        find.text('The network fee changed. Check it and send again.'),
+      );
+      expect(wallet.lastPrepared, isNull);
+      expect(wallet.reserveCalls, 0);
+      expect(find.byType(PaymentReviewPage), findsOneWidget);
+      expect(find.text('Stateless SHRINCS'), findsOneWidget);
+      expect(find.text('1,592 sats'), findsOneWidget);
+
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(wallet.lastBroadcastPath, SpendPath.stateless);
+      expect(wallet.lastReservation, isNull);
+    },
+  );
+
+  testWidgets(
+    'Use stateless SHRINCS switch is hidden when canSignStateful is false and shown when true',
+    (t) async {
+      await mountWithService(
+        t,
+        on: true,
+        initialOn: true,
+        statelessFallback: true,
+      );
+      await enterRecipient(t, _regtestAddr);
+      await t.tap(find.textContaining('Advanced settings'));
+      await t.pumpAndSettle();
+      expect(find.text('Use stateless SHRINCS'), findsNothing);
+      expect(find.text('Costs about 5 times more.'), findsNothing);
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+
+      await mountWithService(t, on: true, initialOn: true);
+      await enterRecipient(t, _regtestAddr);
+      await t.tap(find.textContaining('Advanced settings'));
+      await t.pumpAndSettle();
+      expect(find.text('Use stateless SHRINCS'), findsOneWidget);
+      expect(find.text('Costs about 5 times more.'), findsOneWidget);
     },
   );
 }
