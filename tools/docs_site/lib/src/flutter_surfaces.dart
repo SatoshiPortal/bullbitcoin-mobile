@@ -113,10 +113,20 @@ String _launchShell(String title) =>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULL $title</title></head>
 <body data-pagefind-ignore="all">
-<p id="launch-status" role="status">Loading $title…</p>
+<p id="launch-status" role="status" style="position:relative;z-index:1">Loading $title…</p>
 <script>
 (async () => {
   const status = document.getElementById('launch-status');
+  const failed = () => { status.textContent = 'Could not load $title. Reload to try again.'; };
+  const timeout = setTimeout(failed, 30000);
+  window.addEventListener('error', failed, true);
+  window.addEventListener('unhandledrejection', failed);
+  window.addEventListener('flutter-first-frame', () => {
+    clearTimeout(timeout);
+    window.removeEventListener('error', failed, true);
+    window.removeEventListener('unhandledrejection', failed);
+    status.remove();
+  }, {once: true});
   try {
     const response = await fetch('release.json', {cache: 'no-store'});
     if (!response.ok) throw new Error('Release not available');
@@ -127,11 +137,9 @@ String _launchShell(String title) =>
     document.head.append(base);
     const script = document.createElement('script');
     script.src = 'flutter_bootstrap.js';
-    script.onerror = () => { status.textContent = 'Could not load $title. Reload to try again.'; };
-    script.onload = () => { status.remove(); };
     document.body.append(script);
   } catch (_) {
-    status.textContent = 'Could not load $title. Reload to try again.';
+    failed();
   }
 })();
 </script>
