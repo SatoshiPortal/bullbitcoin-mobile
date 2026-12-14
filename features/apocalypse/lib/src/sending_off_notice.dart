@@ -3,11 +3,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../generated/l10n/apocalypse_localizations.dart';
 
-/// Wallet-page notice shown while apocalypse mode blocks sending.
+/// Wallet-page notice shown while apocalypse mode blocks sending (and
+/// optionally receiving).
 class SendingOffNotice extends StatelessWidget {
   final VoidCallback? onMigrate;
+  final bool receivingOff;
 
-  const SendingOffNotice({super.key, this.onMigrate});
+  const SendingOffNotice({
+    super.key,
+    this.onMigrate,
+    this.receivingOff = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +21,12 @@ class SendingOffNotice extends StatelessWidget {
     final colors = context.bull;
     final bodyStyle = context.bullType.body.copyWith(color: colors.onSurface);
     final migrate = onMigrate;
+    final lead = receivingOff
+        ? loc.apocalypseSendingAndReceivingOffNoticeLead
+        : loc.apocalypseSendingOffNoticeLead;
+    final body = receivingOff
+        ? loc.apocalypseSendingAndReceivingOffNoticeBody
+        : loc.apocalypseSendingOffNoticeBody;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -41,10 +53,10 @@ class SendingOffNotice extends StatelessWidget {
                     style: bodyStyle,
                     children: [
                       TextSpan(
-                        text: loc.apocalypseSendingOffNoticeLead,
+                        text: lead,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      TextSpan(text: ' ${loc.apocalypseSendingOffNoticeBody}'),
+                      TextSpan(text: ' $body'),
                       if (migrate != null)
                         TextSpan(
                           text: ' ${loc.apocalypseSendingOffNoticeMigrateBody}',

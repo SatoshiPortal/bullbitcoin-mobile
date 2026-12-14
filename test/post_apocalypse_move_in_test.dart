@@ -82,6 +82,20 @@ class _NativeTor implements TorNativeInitializer {
   Future<void> initialize() async {}
 }
 
+class _FakeApoc extends Fake implements Apocalypse {
+  @override
+  final ValueNotifier<ApocalypseState> state = ValueNotifier(
+    const ApocalypseState.initial(),
+  );
+  @override
+  final ValueNotifier<bool> sendingOff = ValueNotifier(false);
+
+  void dispose() {
+    state.dispose();
+    sendingOff.dispose();
+  }
+}
+
 class _FakePa extends Fake implements PostApocalypse {
   @override
   final ValueNotifier<bool> activated = ValueNotifier<bool>(false);
@@ -229,6 +243,293 @@ void main() {
     await tester.runAsync(home.close);
   });
 
+  testWidgets(
+    'Receive entry points respect apocalypse mode for Home, Bitcoin, and Liquid',
+    (tester) async {
+      final prev = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      addTearDown(() => SharedPreferencesAsyncPlatform.instance = prev);
+      final home = OverviewHomeHarness();
+      home.source.publish(
+        snapshot(.ready, [homeWallet('btc', isDefault: true)]),
+      );
+      home.amountPreferences.publish((
+        bitcoinUnit: .sats,
+        currencyCode: 'CAD',
+        hideAmounts: false,
+      ));
+      final qa = QuickActionsFeature.mount(
+        storage: _QaStorage(),
+        warning: (_) {},
+        isIOS: false,
+        exchangeVisible: () => Stream.value(false),
+        exchangeEntry: () => const Stream.empty(),
+        exchangeOffered: () => const Stream.empty(),
+      );
+      final apoc = _FakeApoc();
+      final pa = _FakePa();
+      final dr = PostApocalypseDefaultReceive(activeEnvironment: _Env());
+      addTearDown(() {
+        qa.close();
+        apoc.dispose();
+        pa.dispose();
+        dr.dispose();
+      });
+      locator.pushNewScope();
+      addTearDown(() async => locator.popScope());
+      locator
+        ..registerSingleton<OverviewHomeController>(home.controller)
+        ..registerSingleton<Apocalypse>(apoc)
+        ..registerSingleton<PostApocalypse>(pa)
+        ..registerSingleton<PostApocalypseDefaultReceive>(dr);
+
+      final router = GoRouter(
+        initialLocation: WalletRoute.walletHome.path,
+        routes: [
+          ShellRoute(
+            builder: (_, _, child) => Scaffold(body: child),
+            routes: [
+              OverviewRouter.walletHomeRoute(
+                arkHost: null,
+                quickActions: () => qa.quickActions,
+                exchangePrompt: () => qa.exchangePrompt,
+                onQuickAction: (_, _) {},
+                onCustomizeQuickActions: (_) {},
+                onActivateExchange: (_) {},
+                watchUnreadSupportMessages: (_) => 0,
+                announcements: () => const SizedBox.shrink(),
+                networkWalletProvisioning: () => throw StateError('unused'),
+              ),
+            ],
+          ),
+          GoRoute(
+            name: 'receiveBitcoin',
+            path: '/receive/bitcoin',
+            builder: (_, s) => Text('Normal:${s.extra == null}'),
+          ),
+          GoRoute(
+            name: 'receiveLightning',
+            path: '/receive/lightning',
+            builder: (_, s) => Text('Liquid:${s.extra != null}'),
+          ),
+          GoRoute(
+            name: 'receiveLiquid',
+            path: '/receive/liquid',
+            builder: (_, s) => Text('Liquid:${s.extra != null}'),
+          ),
+          GoRoute(
+            name: PostApocalypseNavigation.receiveName,
+            path: PostApocalypseNavigation.receivePath,
+            builder: (_, _) => const Text('PA Receive'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            RepositoryProvider<Consolidation>.value(value: _Consolidation()),
+            BitcoinPriceFixture.prices(loadingPrice: true),
+            BitcoinPriceFixture.chart(),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.themeData(AppThemeType.light),
+            locale: const Locale('en'),
+            localizationsDelegates: [
+              ...appLocalizationsDelegates,
+              bullUiLocalizationsDelegate,
+              QuickActionsLocalizations.delegate,
+              apocalypseLocalizationsDelegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+
+      Future<void> pumpNav() async {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump();
+      }
+
+      Future<void> checkRoute(
+        Future<void> Function() act,
+        String expected,
+      ) async {
+        await act();
+        await pumpNav();
+        expect(find.text(expected), findsOneWidget);
+        router.pop();
+        await pumpNav();
+      }
+
+      final btcTarget = (
+        key: WalletKey(id: 'btc', network: BitcoinNetwork.regtest),
+        scriptType: ScriptType.bip84,
+        signsLocally: true,
+      );
+      final otherBtcTarget = (
+        key: WalletKey(id: 'btc2', network: BitcoinNetwork.regtest),
+        scriptType: ScriptType.bip84,
+        signsLocally: false,
+      );
+      final liqTarget = (
+        key: WalletKey(id: 'liq', network: LiquidNetwork.regtest),
+        scriptType: ScriptType.bip84,
+        signsLocally: true,
+      );
+
+      final ctx = tester.element(find.text('Receive'));
+
+      apoc.sendingOff.value = true;
+      await tester.tap(find.text('Receive'));
+      await pumpNav();
+      expect(find.text('Receiving is off'), findsOneWidget);
+      expect(
+        find.text(
+          'A quantum apocalypse was detected, so coins received by your other wallets couldn\'t be spent safely. Only your Post-Apocalypse wallet can receive.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Receive to Post-Apocalypse'), findsOneWidget);
+      expect(find.text('OK'), findsOneWidget);
+      expect(find.text('Normal:true'), findsNothing);
+      await tester.tap(find.text('OK'));
+      await pumpNav();
+      expect(find.text('Receiving is off'), findsNothing);
+      expect(find.text('PA Receive'), findsNothing);
+
+      await tester.tap(find.text('Receive'));
+      await pumpNav();
+      await tester.tap(find.text('Receive to Post-Apocalypse'));
+      await pumpNav();
+      expect(find.text('Receiving is off'), findsNothing);
+      expect(find.text('PA Receive'), findsOneWidget);
+      router.pop();
+      await pumpNav();
+
+      pa.activated.value = true;
+      await dr.setEnabled(true);
+      await checkRoute(() => tester.tap(find.text('Receive')), 'PA Receive');
+      expect(find.text('Receiving is off'), findsNothing);
+
+      openOverviewReceiveForTest(ctx, btcTarget);
+      await pumpNav();
+      expect(find.text('Receiving is off'), findsOneWidget);
+      expect(find.text('Normal:false'), findsNothing);
+      await tester.tap(find.text('Receive to Post-Apocalypse'));
+      await pumpNav();
+      expect(find.text('PA Receive'), findsOneWidget);
+      router.pop();
+      await pumpNav();
+
+      openOverviewReceiveForTest(ctx, otherBtcTarget);
+      await pumpNav();
+      expect(find.text('Receiving is off'), findsOneWidget);
+      expect(find.text('Normal:false'), findsNothing);
+      await tester.tap(find.text('OK'));
+      await pumpNav();
+
+      await checkRoute(
+        () async => openOverviewReceiveForTest(ctx, liqTarget),
+        'Liquid:true',
+      );
+      expect(find.text('Receiving is off'), findsNothing);
+
+      apoc.sendingOff.value = false;
+      await dr.setEnabled(false);
+      await checkRoute(() => tester.tap(find.text('Receive')), 'Normal:true');
+      await dr.setEnabled(true);
+      await checkRoute(() => tester.tap(find.text('Receive')), 'PA Receive');
+      await checkRoute(
+        () async => openOverviewReceiveForTest(ctx, btcTarget),
+        'Normal:false',
+      );
+      await checkRoute(
+        () async => openOverviewReceiveForTest(ctx, liqTarget),
+        'Liquid:true',
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(home.close);
+    },
+  );
+
+  testWidgets(
+    'Wallet notice shows receiving-off copy for Bitcoin and sending-off copy for Liquid',
+    (tester) async {
+      final apoc = _FakeApoc()..sendingOff.value = true;
+      final pa = _FakePa()..activated.value = true;
+      addTearDown(() {
+        apoc.dispose();
+        pa.dispose();
+      });
+      locator.pushNewScope();
+      addTearDown(() async => locator.popScope());
+      locator
+        ..registerSingleton<Apocalypse>(apoc)
+        ..registerSingleton<PostApocalypse>(pa);
+
+      final target = ValueNotifier<({Network network, BigInt balance})>((
+        network: BitcoinNetwork.regtest,
+        balance: BigInt.from(5000),
+      ));
+      addTearDown(target.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...appLocalizationsDelegates,
+            bullUiLocalizationsDelegate,
+            apocalypseLocalizationsDelegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: target,
+              builder: (context, value, _) =>
+                  OverviewRouter.sendingOffNoticeForWallet(
+                    context,
+                    key: WalletKey(id: 'w', network: value.network),
+                    signer: WalletSigner.local,
+                    isDefault: true,
+                    balanceSat: value.balance,
+                  ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Sending and receiving are off. A quantum apocalypse was detected, so a payment from this wallet could be stolen, and coins it receives couldn\'t be spent safely. Move its coins to your Post-Apocalypse wallet.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Migrate wallet'), findsOneWidget);
+
+      target.value = (
+        network: LiquidNetwork.regtest,
+        balance: BigInt.from(5000),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Sending is off. A quantum apocalypse was detected, so a payment from this wallet could be stolen.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Migrate wallet'), findsNothing);
+    },
+  );
+
   group('Post-Apocalypse wallet Apocalypse button', () {
     Future<
       ({String btcId, OverviewHomeHarness home, List<TransferEvent> events})
@@ -362,6 +663,11 @@ void main() {
         initialLocation: PostApocalypseNavigation.walletPath,
         routes: [
           ...locator<PostApocalypseFeature>().routes,
+          GoRoute(
+            name: 'receiveBitcoin',
+            path: '/receive/bitcoin',
+            builder: (_, _) => const Scaffold(body: Text('Normal Receive')),
+          ),
           SwapRouter.route(createTransfer: () => bloc, createArk: () => ark),
         ],
       );
@@ -386,6 +692,7 @@ void main() {
             localizationsDelegates: [
               ...appLocalizationsDelegates,
               bullUiLocalizationsDelegate,
+              apocalypseLocalizationsDelegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
           ),
@@ -478,6 +785,63 @@ void main() {
         await tester.pump();
         expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
         expect(find.text('Apocalypse'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Other ways to receive shows sheet when apocalypse mode is on and opens receive when off',
+      (tester) async {
+        await mountWalletPage(tester, balanceSat: 0);
+        await tester.runAsync(
+          () => locator<PostApocalypseDefaultReceive>().setEnabled(true),
+        );
+        Future<void> pumpNav() async {
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          await tester.pump();
+        }
+
+        await tester.tap(find.text('Receive'));
+        await pumpNav();
+
+        final otherTile = find.text('Other ways to receive');
+        expect(otherTile, findsOneWidget);
+
+        await tester.runAsync(() => locator<Apocalypse>().turnOn());
+        await tester.pump();
+
+        await tester.ensureVisible(otherTile);
+        await tester.tap(otherTile);
+        await pumpNav();
+
+        expect(find.text('Receiving is off'), findsOneWidget);
+        expect(find.text('Normal Receive'), findsNothing);
+
+        await tester.tap(find.text('OK'));
+        await pumpNav();
+        expect(find.text('Receiving is off'), findsNothing);
+        expect(find.text('Normal Receive'), findsNothing);
+
+        await tester.ensureVisible(otherTile);
+        await tester.tap(otherTile);
+        await pumpNav();
+        await tester.tap(find.text('Receive to Post-Apocalypse'));
+        await pumpNav();
+
+        expect(find.text('Receiving is off'), findsNothing);
+        expect(find.text('Normal Receive'), findsNothing);
+        expect(find.text('Other ways to receive'), findsOneWidget);
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await pumpNav();
+
+        await tester.runAsync(() => locator<Apocalypse>().turnOff());
+        await tester.pump();
+
+        await tester.ensureVisible(otherTile);
+        await tester.tap(otherTile);
+        await pumpNav();
+        expect(find.text('Normal Receive'), findsOneWidget);
+        expect(find.text('Receiving is off'), findsNothing);
       },
     );
   });

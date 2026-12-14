@@ -29,9 +29,17 @@ void main() {
       'Sending is off. A quantum apocalypse was detected, so a payment from this wallet could be stolen.';
   const noticeMigrateBody =
       '$noticeBody Move its coins to your Post-Apocalypse wallet.';
+  const receivingNoticeBody =
+      'Sending and receiving are off. A quantum apocalypse was detected, so a payment from this wallet could be stolen, and coins it receives couldn\'t be spent safely.';
+  const receivingNoticeMigrateBody =
+      '$receivingNoticeBody Move its coins to your Post-Apocalypse wallet.';
   const sheetTitle = 'Sending is off';
   const sheetBody =
       'A quantum apocalypse was detected, so a payment from your other wallets could be stolen. Only your Post-Apocalypse wallet can send.';
+  const receivingSheetTitle = 'Receiving is off';
+  const receivingSheetBody =
+      'A quantum apocalypse was detected, so coins received by your other wallets couldn\'t be spent safely. Only your Post-Apocalypse wallet can receive.';
+  const receivingSheetButton = 'Receive to Post-Apocalypse';
 
   Widget wrap(Widget child, {List<NavigatorObserver> observers = const []}) =>
       MaterialApp(
@@ -114,6 +122,91 @@ void main() {
     expect(events, ['pop', 'migrate']);
     expect(find.text(sheetTitle), findsNothing);
   });
+
+  testWidgets(
+    'SendingOffNotice with receivingOff shows receiving copy and keeps Migrate',
+    (t) async {
+      await t.pumpWidget(wrap(const SendingOffNotice(receivingOff: true)));
+      await t.pumpAndSettle();
+
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      expect(find.text(receivingNoticeBody), findsOneWidget);
+      expect(find.text(noticeBody), findsNothing);
+      expect(find.text(receivingNoticeMigrateBody), findsNothing);
+      expect(find.text('Migrate wallet'), findsNothing);
+
+      var migrated = 0;
+      await t.pumpWidget(
+        wrap(SendingOffNotice(receivingOff: true, onMigrate: () => migrated++)),
+      );
+      await t.pumpAndSettle();
+
+      expect(find.text(receivingNoticeMigrateBody), findsOneWidget);
+      expect(find.text('Migrate wallet'), findsOneWidget);
+      await t.tap(find.text('Migrate wallet'));
+      expect(migrated, 1);
+    },
+  );
+
+  testWidgets(
+    'showReceivingOffSheet shows copy and runs primary callback only on button tap',
+    (t) async {
+      final events = <String>[];
+      late BuildContext hostContext;
+      await t.pumpWidget(
+        wrap(
+          Builder(
+            builder: (context) {
+              hostContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+          observers: [_PopRecorder(events)],
+        ),
+      );
+
+      final withoutButton = showReceivingOffSheet(hostContext);
+      await t.pumpAndSettle();
+      expect(find.text(receivingSheetTitle), findsOneWidget);
+      expect(find.text(receivingSheetBody), findsOneWidget);
+      expect(find.text(receivingSheetButton), findsNothing);
+      expect(find.text('OK'), findsOneWidget);
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      await withoutButton;
+      expect(events, ['pop']);
+      expect(find.text(receivingSheetTitle), findsNothing);
+
+      events.clear();
+      final okWithCallback = showReceivingOffSheet(
+        hostContext,
+        onReceivePostApocalypse: () => events.add('receive'),
+      );
+      await t.pumpAndSettle();
+      expect(find.text(receivingSheetTitle), findsOneWidget);
+      expect(find.text(receivingSheetBody), findsOneWidget);
+      expect(find.text(receivingSheetButton), findsOneWidget);
+      expect(find.text('OK'), findsOneWidget);
+
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      await okWithCallback;
+      expect(events, ['pop']);
+      expect(find.text(receivingSheetTitle), findsNothing);
+
+      events.clear();
+      final primaryTap = showReceivingOffSheet(
+        hostContext,
+        onReceivePostApocalypse: () => events.add('receive'),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text(receivingSheetButton));
+      await t.pumpAndSettle();
+      await primaryTap;
+      expect(events, ['pop', 'receive']);
+      expect(find.text(receivingSheetTitle), findsNothing);
+    },
+  );
 
   testWidgets('ApocalypseHomeBadgeBuilder shows arb badge while active', (
     t,

@@ -12,5 +12,6 @@ export 'src/apocalypse_mode_switch.dart' show ApocalypseModeSwitch;
 export 'src/apocalypse_warning_overlay.dart' show ApocalypseWarningOverlay;
 export 'src/ecc_spends_disabled_note.dart'
     show ApocalypseNote, EccSpendsDisabledNote;
+export 'src/receiving_off_sheet.dart' show showReceivingOffSheet;
 export 'src/sending_off_notice.dart' show SendingOffNotice;
 export 'src/sending_off_sheet.dart' show showSendingOffSheet;

@@ -244,6 +244,7 @@ abstract final class OverviewRouter {
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: SendingOffNotice(
+            receivingOff: key.network is BitcoinNetwork,
             onMigrate: canMigrate
                 ? () => openPostApocalypseMigration(context, key.id)
                 : null,
@@ -420,16 +421,20 @@ void _openReceive(BuildContext context, OverviewReceiveTarget? target) {
     return;
   }
   unawaited(
-    ReceiveNavigation.open<void>(
+    unlessReceivingOff(
       context,
-      wallet: target == null
-          ? null
-          : ReceiveWallet(
-              id: target.key.id,
-              network: target.key.network,
-              scriptType: target.scriptType,
-              signsLocally: target.signsLocally,
-            ),
+      () => ReceiveNavigation.open<void>(
+        context,
+        wallet: target == null
+            ? null
+            : ReceiveWallet(
+                id: target.key.id,
+                network: target.key.network,
+                scriptType: target.scriptType,
+                signsLocally: target.signsLocally,
+              ),
+      ),
+      network: target?.key.network,
     ),
   );
 }

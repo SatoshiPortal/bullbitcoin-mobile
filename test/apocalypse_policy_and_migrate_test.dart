@@ -284,7 +284,10 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining('Sending is off.'), findsOneWidget);
+      expect(
+        find.textContaining('Sending and receiving are off.'),
+        findsOneWidget,
+      );
       expect(find.text('Migrate wallet'), findsNothing);
       pa.activated.value = true;
       for (final v in [

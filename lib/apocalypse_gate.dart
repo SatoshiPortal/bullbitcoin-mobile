@@ -5,7 +5,8 @@ import 'package:bb_mobile/locator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/overview.dart' show OverviewHomeController;
-import 'package:post_apocalypse/post_apocalypse.dart' show PostApocalypse;
+import 'package:post_apocalypse/post_apocalypse.dart'
+    show PostApocalypse, PostApocalypseNavigation;
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, Network, SigningPolicy;
 import 'package:swap_feature/swap_feature.dart' show SwapNavigation;
@@ -90,6 +91,30 @@ Future<void> unlessSendingOff(
       onMigrate: sourceId == null
           ? null
           : () => openPostApocalypseMigration(context, sourceId),
+    );
+  }
+  return Future.sync(action);
+}
+
+/// Runs [action] unless apocalypse mode has turned receiving off for
+/// [network], in which case it shows the receiving-off sheet instead.
+Future<void> unlessReceivingOff(
+  BuildContext context,
+  FutureOr<void> Function() action, {
+  GetIt? services,
+  Network? network,
+}) {
+  final registry = services ?? locator;
+  if ((network == null || network is BitcoinNetwork) &&
+      registry.isRegistered<Apocalypse>() &&
+      registry<Apocalypse>().sendingOff.value) {
+    return showReceivingOffSheet(
+      context,
+      onReceivePostApocalypse: () {
+        if (context.mounted) {
+          unawaited(PostApocalypseNavigation.openReceive(context));
+        }
+      },
     );
   }
   return Future.sync(action);

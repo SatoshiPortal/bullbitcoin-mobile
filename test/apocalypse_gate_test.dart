@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
+import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 
 import 'features/overview/support/overview_home_harness.dart';
 
@@ -191,6 +192,108 @@ void main() {
         max: true,
         review: true,
       ));
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'unlessReceivingOff blocks null and Bitcoin when sendingOff is true and allows Liquid',
+    (t) async {
+      final services = GetIt.asNewInstance();
+      final sendingOff = ValueNotifier<bool>(false);
+      addTearDown(() async {
+        await services.reset();
+        sendingOff.dispose();
+      });
+
+      late BuildContext hostContext;
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: Builder(
+                builder: (c) {
+                  hostContext = c;
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+          GoRoute(
+            name: PostApocalypseNavigation.receiveName,
+            path: PostApocalypseNavigation.receivePath,
+            builder: (_, _) => const Scaffold(body: Text('PA Receive')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await t.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: ThemeData(
+            extensions: testBullExtensions,
+            textTheme: testBullTypography.toTextTheme(),
+          ),
+          localizationsDelegates: const [
+            apocalypseLocalizationsDelegate,
+            ...bullUiLocalizationsDelegates,
+          ],
+          supportedLocales: const [Locale('en')],
+        ),
+      );
+      await t.pumpAndSettle();
+
+      var ran = 0;
+      await unlessReceivingOff(hostContext, () => ran++, services: services);
+      expect(ran, 1);
+
+      final apocalypse = _MockApocalypse();
+      when(() => apocalypse.sendingOff).thenReturn(sendingOff);
+      services.registerSingleton<Apocalypse>(apocalypse);
+
+      await unlessReceivingOff(
+        hostContext,
+        () => ran++,
+        network: BitcoinNetwork.regtest,
+        services: services,
+      );
+      expect(ran, 2);
+
+      sendingOff.value = true;
+      await unlessReceivingOff(
+        hostContext,
+        () => ran++,
+        network: LiquidNetwork.regtest,
+        services: services,
+      );
+      expect(ran, 3);
+      expect(find.text('Receiving is off'), findsNothing);
+
+      unlessReceivingOff(hostContext, () => ran++, services: services);
+      await t.pumpAndSettle();
+      expect(ran, 3);
+      expect(find.text('Receiving is off'), findsOneWidget);
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      expect(find.text('Receiving is off'), findsNothing);
+      expect(find.text('PA Receive'), findsNothing);
+
+      unlessReceivingOff(
+        hostContext,
+        () => ran++,
+        network: BitcoinNetwork.regtest,
+        services: services,
+      );
+      await t.pumpAndSettle();
+      expect(ran, 3);
+      expect(find.text('Receiving is off'), findsOneWidget);
+      await t.tap(find.text('Receive to Post-Apocalypse'));
+      await t.pumpAndSettle();
+      expect(find.text('Receiving is off'), findsNothing);
+      expect(find.text('PA Receive'), findsOneWidget);
+
       await t.pumpWidget(const SizedBox.shrink());
     },
   );

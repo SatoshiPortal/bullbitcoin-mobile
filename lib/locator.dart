@@ -591,7 +591,10 @@ class AppLocator {
         },
         null => null,
       },
-      onOtherReceive: (context) => ReceiveNavigation.open<void>(context),
+      onOtherReceive: (context) => unlessReceivingOff(
+        context,
+        () => ReceiveNavigation.open<void>(context),
+      ),
       balanceCard: (context, balanceSat, isSyncing) => buildDetailBalanceCard(
         network: BitcoinNetwork.regtest,
         signer: WalletSigner.local,
