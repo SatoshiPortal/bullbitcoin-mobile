@@ -135,8 +135,8 @@ packages:
     dependency: "direct main"
     description:
       path: flutter_secure_storage
-      ref: "5ad02847f5dfe0bd993754cd6b7689c53b8028b0"
-      resolved-ref: "5ad02847f5dfe0bd993754cd6b7689c53b8028b0"
+      ref: "9aab798347ec195fb54931d739cb269179c19ec5"
+      resolved-ref: "9aab798347ec195fb54931d739cb269179c19ec5"
       url: "https://github.com/SatoshiPortal/flutter_secure_storage"
     source: git
     version: "10.0.0"

@@ -1,7 +1,7 @@
 name: bb_mobile
 description: Bull Bitcoin Mobile Wallet - Recovery Build
 publish_to: "none"
-version: 6.15.100+249
+version: 6.15.101+250
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -18,7 +18,7 @@ dependencies:
   flutter_secure_storage:
     git:
       url: https://github.com/SatoshiPortal/flutter_secure_storage
-      ref: 5ad02847f5dfe0bd993754cd6b7689c53b8028b0
+      ref: 9aab798347ec195fb54931d739cb269179c19ec5
       path: flutter_secure_storage
   path_provider: ^2.1.5
   url_launcher: ^6.3.2

@@ -103,15 +103,86 @@ void main() {
     expect(parsed, {'seed_0a1b2c3d': first.join(' ')});
   });
 
-  test('ignores entries that are not wallet records', () {
+  test('ignores entries that hold no recovery phrase', () {
     final failed = <String>[];
     final parsed = parseRecoveredSeeds({
       'securityKey': '123456',
-      'swap_abc': jsonEncode({'mnemonic': first.join(' ')}),
+      'exchange_api_key': jsonEncode({'apiKey': 'abc', 'note': 'one two'}),
       '__DEBUG_LOG__': jsonEncode({'mnemonic': first.join(' ')}),
     }, failed);
 
     expect(parsed, isEmpty);
     expect(failed, isEmpty);
+  });
+
+  test('finds a phrase under a record name it does not know', () {
+    final failed = <String>[];
+    final wallets = parseRecoveredWallets({
+      'com.bullbitcoin.secrets/future/wallet': jsonEncode({
+        'version': 3,
+        'secret': {'words': second, 'passphrase': 'hunter2'},
+      }),
+      'legacy_wallet': jsonEncode({
+        'inner': jsonEncode({'phrase': third.join(' ')}),
+      }),
+    }, failed);
+
+    expect(wallets.map((w) => w.key), [
+      'com.bullbitcoin.secrets/future/wallet',
+      'legacy_wallet',
+    ]);
+    expect(wallets.first.words, second);
+    expect(wallets.first.passphrase, 'hunter2');
+    expect(wallets.last.phrase, third.join(' '));
+    expect(failed, isEmpty);
+  });
+
+  test('keeps the passphrase of a seed record', () {
+    final failed = <String>[];
+    final wallets = parseRecoveredWallets({
+      'seed_0a1b2c3d': jsonEncode({
+        'runtimeType': 'mnemonic',
+        'mnemonicWords': first,
+        'passphrase': 'correct horse',
+      }),
+      'seed_4e5f6a7b': jsonEncode({
+        'runtimeType': 'mnemonic',
+        'mnemonicWords': first,
+        'passphrase': null,
+      }),
+      '8c9d0e1f': jsonEncode({
+        'mnemonic': third.join(' '),
+        'password': 'old style',
+      }),
+    }, failed);
+
+    expect(wallets.map((w) => (w.key, w.passphrase)), [
+      ('seed_0a1b2c3d', 'correct horse'),
+      ('seed_4e5f6a7b', ''),
+      ('8c9d0e1f', 'old style'),
+    ]);
+    expect(failed, isEmpty);
+  });
+
+  test('reads a seed record stored as raw bytes', () {
+    final failed = <String>[];
+    final wallets = parseRecoveredWallets({
+      'seed_0a1b2c3d': jsonEncode({
+        'runtimeType': 'bytes',
+        'bytes': List.generate(32, (i) => i),
+      }),
+      'seed_4e5f6a7b': jsonEncode({
+        'runtimeType': 'bytes',
+        'bytes': [1, 2, 300],
+      }),
+    }, failed);
+
+    expect(wallets.single.key, 'seed_0a1b2c3d');
+    expect(wallets.single.words, isEmpty);
+    expect(
+      wallets.single.seedHex,
+      '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f',
+    );
+    expect(failed, ['seed_4e5f6a7b']);
   });
 }

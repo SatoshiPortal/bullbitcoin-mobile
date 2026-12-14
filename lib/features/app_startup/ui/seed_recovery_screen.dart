@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bb_mobile/core/themes/app_theme.dart';
@@ -7,16 +8,109 @@ import 'package:bb_mobile/locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 
 final _seedRecordKey = RegExp(r'^seed_');
 final _fingerprintRecordKey = RegExp(r'^[0-9a-fA-F]{8}$');
 final _walletRecordKey = RegExp(r'^(?:tn::)?[0-9a-fA-F]{8}_[A-Za-z0-9]+$');
+final _wordShape = RegExp(r'^\p{L}+$', unicode: true);
 
-Map<String, String> parseRecoveredSeeds(
+const _wordCounts = {12, 15, 18, 21, 24};
+const _passphraseFields = ['passphrase', 'password'];
+
+class RecoveredWallet {
+  final String key;
+  final List<String> words;
+  final String passphrase;
+  final String seedHex;
+
+  const RecoveredWallet({
+    required this.key,
+    this.words = const [],
+    this.passphrase = '',
+    this.seedHex = '',
+  });
+
+  String get phrase => words.join(' ');
+}
+
+String _passphraseOf(Map<dynamic, dynamic> json) {
+  for (final field in _passphraseFields) {
+    final value = json[field];
+    if (value is String && value.isNotEmpty) return value;
+  }
+  final many = json['passphrases'];
+  if (many is List) {
+    final filled = many.whereType<String>().where((p) => p.isNotEmpty);
+    if (filled.isNotEmpty) return filled.join('\n');
+  }
+  return '';
+}
+
+List<String> _wordsOfString(String value) {
+  final words = value.trim().split(RegExp(r'\s+'));
+  if (!_wordCounts.contains(words.length)) return const [];
+  return words.every(_wordShape.hasMatch) ? words : const [];
+}
+
+List<String> _wordsOfList(List<dynamic> value) {
+  if (!_wordCounts.contains(value.length)) return const [];
+  final words = value.whereType<String>().toList();
+  if (words.length != value.length) return const [];
+  return words.every(_wordShape.hasMatch) ? words : const [];
+}
+
+void _scanForPhrases(
+  Object? node,
+  String passphrase,
+  int depth,
+  void Function(List<String> words, String passphrase) found,
+) {
+  if (depth > 5) return;
+  if (node is String) {
+    final words = _wordsOfString(node);
+    if (words.isNotEmpty) {
+      found(words, passphrase);
+      return;
+    }
+    final trimmed = node.trimLeft();
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        _scanForPhrases(jsonDecode(node), passphrase, depth + 1, found);
+      } on FormatException {
+        return;
+      }
+    }
+  } else if (node is List) {
+    final words = _wordsOfList(node);
+    if (words.isNotEmpty) {
+      found(words, passphrase);
+      return;
+    }
+    for (final child in node) {
+      _scanForPhrases(child, passphrase, depth + 1, found);
+    }
+  } else if (node is Map) {
+    final own = _passphraseOf(node);
+    for (final child in node.values) {
+      _scanForPhrases(child, own.isEmpty ? passphrase : own, depth + 1, found);
+    }
+  }
+}
+
+List<RecoveredWallet> parseRecoveredWallets(
   Map<String, String> entries,
   List<String> failedKeys,
 ) {
-  final parsedSeeds = <String, String>{};
+  final wallets = <RecoveredWallet>[];
+  bool isNew(RecoveredWallet wallet) => !wallets.any(
+    (w) =>
+        w.phrase == wallet.phrase &&
+        w.passphrase == wallet.passphrase &&
+        w.seedHex == wallet.seedHex,
+  );
+
+  final known = <String>{};
   for (final pattern in [
     _seedRecordKey,
     _fingerprintRecordKey,
@@ -24,6 +118,7 @@ Map<String, String> parseRecoveredSeeds(
   ]) {
     final keys = entries.keys.where(pattern.hasMatch).toList()..sort();
     for (final key in keys) {
+      if (!known.add(key)) continue;
       final value = entries[key] ?? '';
       Object? json;
       try {
@@ -33,11 +128,24 @@ Map<String, String> parseRecoveredSeeds(
       }
 
       List<String> words = [];
+      String passphrase = '';
+      String seedHex = '';
+      if (json is Map) passphrase = _passphraseOf(json);
       if (pattern == _seedRecordKey) {
         if (json is Map && json['mnemonicWords'] is List) {
           final stored = json['mnemonicWords'] as List;
           words = stored.whereType<String>().toList();
           if (words.length != stored.length) words = [];
+        } else if (json is Map && json['bytes'] is List) {
+          final bytes = (json['bytes'] as List).whereType<int>().toList();
+          if (bytes.length == (json['bytes'] as List).length &&
+              bytes.length >= 16 &&
+              bytes.length <= 64 &&
+              bytes.every((b) => b >= 0 && b <= 255)) {
+            seedHex = bytes
+                .map((b) => b.toRadixString(16).padLeft(2, '0'))
+                .join();
+          }
         } else if (json == null && !value.contains(RegExp(r'[^a-z\s]'))) {
           words = value.trim().split(RegExp(r'\s+'));
         }
@@ -50,15 +158,50 @@ Map<String, String> parseRecoveredSeeds(
         }
       }
 
-      if (words.length < 12 || words.length > 24) {
+      if (seedHex.isEmpty && (words.length < 12 || words.length > 24)) {
         failedKeys.add(key);
         continue;
       }
-      final phrase = words.join(' ');
-      if (!parsedSeeds.containsValue(phrase)) parsedSeeds[key] = phrase;
+      final wallet = RecoveredWallet(
+        key: key,
+        words: words,
+        passphrase: passphrase,
+        seedHex: seedHex,
+      );
+      if (isNew(wallet)) wallets.add(wallet);
     }
   }
-  return parsedSeeds;
+
+  final others =
+      entries.keys
+          .where((key) => key != '__DEBUG_LOG__' && !known.contains(key))
+          .toList()
+        ..sort();
+  for (final key in others) {
+    _scanForPhrases(entries[key], '', 0, (words, passphrase) {
+      final wallet = RecoveredWallet(
+        key: key,
+        words: words,
+        passphrase: passphrase,
+      );
+      if (isNew(wallet)) wallets.add(wallet);
+    });
+  }
+  return wallets;
+}
+
+Map<String, String> parseRecoveredSeeds(
+  Map<String, String> entries,
+  List<String> failedKeys,
+) {
+  final parsed = <String, String>{};
+  for (final wallet in parseRecoveredWallets(entries, failedKeys)) {
+    if (wallet.words.isEmpty) continue;
+    if (!parsed.containsValue(wallet.phrase)) {
+      parsed.putIfAbsent(wallet.key, () => wallet.phrase);
+    }
+  }
+  return parsed;
 }
 
 class SeedRecoveryScreen extends StatefulWidget {
@@ -69,8 +212,8 @@ class SeedRecoveryScreen extends StatefulWidget {
 }
 
 class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
-  Map<String, String>? _recoveredSeeds;
-  List<String> _seedKeys = [];
+  List<RecoveredWallet> _wallets = [];
+  int _unreadRecords = 0;
   int _currentSeedIndex = 0;
   bool _isLoading = true;
   String? _error;
@@ -79,7 +222,30 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(_blockCapture());
     _recoverSeeds();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_allowCapture());
+    super.dispose();
+  }
+
+  Future<void> _blockCapture() async {
+    try {
+      await NoScreenshot.instance.screenshotOff();
+    } catch (_) {
+      return;
+    }
+  }
+
+  Future<void> _allowCapture() async {
+    try {
+      await NoScreenshot.instance.screenshotOn();
+    } catch (_) {
+      return;
+    }
   }
 
   Future<void> _recoverSeeds() async {
@@ -97,20 +263,8 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
     }
 
     try {
-      print('DEBUG: Starting seed recovery');
-
-      // Get FlutterSecureStorage from the locator
       final secureStorage = locator<FlutterSecureStorage>();
-
-      print('DEBUG: FlutterSecureStorage retrieved from locator');
-
-      // FORCE recovery mode - skip normal readAll to see comprehensive Java debug logging
-      print('DEBUG: FORCING recovery mode (skipping normal readAll)');
-      Map<String, String> seeds = {};
-
-      print('DEBUG: Calling getAllSeeds with recovery mode');
-      seeds = await secureStorage.getAllSeeds();
-      print('DEBUG: getAllSeeds returned ${seeds.length} items');
+      final seeds = await secureStorage.getAllSeeds();
 
       // Store debug log if available
       if (seeds.containsKey('__DEBUG_LOG__')) {
@@ -130,10 +284,10 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
       }
 
       final failedSeeds = <String>[];
-      final parsedSeeds = parseRecoveredSeeds(seeds, failedSeeds);
-      final totalSeedCount = parsedSeeds.length + failedSeeds.length;
+      final wallets = parseRecoveredWallets(seeds, failedSeeds);
+      final totalSeedCount = wallets.length + failedSeeds.length;
 
-      if (parsedSeeds.isEmpty) {
+      if (wallets.isEmpty) {
         final message = totalSeedCount > 0
             ? 'Found $totalSeedCount seed${totalSeedCount > 1 ? 's' : ''} but recovery failed.\n\nThe seed data could not be decrypted or parsed correctly.\n\nPress "View Debug Log" for detailed diagnostic information.'
             : 'No wallet records found.\n\nPress "View Debug Log" to see what was searched.';
@@ -146,14 +300,12 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
       }
 
       setState(() {
-        _recoveredSeeds = parsedSeeds;
-        _seedKeys = parsedSeeds.keys.toList();
+        _wallets = wallets;
+        _unreadRecords = failedSeeds.length;
         _currentSeedIndex = 0;
         _isLoading = false;
       });
-    } catch (e, stackTrace) {
-      print('DEBUG: Error during recovery: $e');
-      print('DEBUG: Stack trace: $stackTrace');
+    } catch (e) {
       setState(() {
         _error = 'Failed to recover seeds: $e';
         _isLoading = false;
@@ -162,7 +314,7 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
   }
 
   void _nextSeed() {
-    if (_currentSeedIndex < _seedKeys.length - 1) {
+    if (_currentSeedIndex < _wallets.length - 1) {
       setState(() {
         _currentSeedIndex++;
       });
@@ -176,7 +328,6 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
       });
     }
   }
-
 
   Future<void> _exportRawBackup() async {
     // Show warning dialog first
@@ -281,6 +432,51 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
     );
   }
 
+  Widget _buildWalletSecret(RecoveredWallet wallet) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (wallet.words.isNotEmpty) _buildSeedWordsDisplay(wallet.phrase),
+        if (wallet.seedHex.isNotEmpty) ...[
+          Text(
+            'This wallet was stored as a raw seed, not as recovery words. Write down every character.',
+            style: context.font.bodyMedium,
+          ),
+          const SizedBox(height: 8),
+          SelectableText(
+            wallet.seedHex,
+            style: context.font.bodyMedium?.copyWith(fontFamily: 'monospace'),
+          ),
+        ],
+        if (wallet.passphrase.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            'This wallet also has a passphrase. The words alone will not restore it: write down the passphrase exactly as shown.',
+            style: context.font.bodyMedium?.copyWith(
+              color: context.appColors.error,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: context.appColors.border),
+              color: context.appColors.surface,
+            ),
+            child: SelectableText(
+              wallet.passphrase,
+              style: context.font.bodyMedium?.copyWith(
+                fontFamily: 'monospace',
+                color: context.appColors.text,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildSeedWordsDisplay(String seedPhrase) {
     final words = seedPhrase.trim().split(RegExp(r'\s+'));
 
@@ -374,151 +570,176 @@ class _SeedRecoveryScreenState extends State<SeedRecoveryScreen> {
         backgroundColor: context.appColors.error,
         foregroundColor: context.appColors.onError,
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: _isLoading
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(color: context.appColors.primary),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Attempting to recover seeds...',
-                      style: context.font.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Trying all algorithm combinations',
-                      style: context.font.bodySmall?.copyWith(
-                        color: context.appColors.onSurface.withValues(alpha: 0.6),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                )
-              : _error != null
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 64,
-                      color: context.appColors.error,
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Recovery Failed',
-                      style: context.font.headlineSmall?.copyWith(
-                        color: context.appColors.error,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      _error!,
-                      style: context.font.bodyMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 32),
-                    BBButton.big(
-                      onPressed: _exportRawBackup,
-                      label: 'Export Encrypted Backup',
-                      bgColor: context.appColors.error.withValues(alpha: 0.2),
-                      textColor: context.appColors.error,
-                    ),
-                    const SizedBox(height: 16),
-                    BBButton.big(
-                      onPressed: _showDebugLog,
-                      label: 'View Debug Log',
-                      bgColor: context.appColors.surface,
-                      textColor: context.appColors.onSurface,
-                    ),
-                    const SizedBox(height: 16),
-                    BBButton.big(
-                      onPressed: () => Navigator.of(context).pop(),
-                      label: 'Back',
-                      bgColor: context.appColors.primary,
-                      textColor: context.appColors.onPrimary,
-                    ),
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: context.appColors.surfaceContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            'Seed ${_currentSeedIndex + 1} of ${_seedKeys.length}',
-                            style: context.font.titleMedium?.copyWith(
-                              color: context.appColors.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _seedKeys[_currentSeedIndex],
-                            style: context.font.bodySmall?.copyWith(
-                              color: context.appColors.onSurface.withValues(alpha: 0.6),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    _buildSeedWordsDisplay(
-                      _recoveredSeeds![_seedKeys[_currentSeedIndex]] ??
-                          '[Error: Seed value not found]',
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        if (_currentSeedIndex > 0)
-                          Expanded(
-                            child: BBButton.big(
-                              onPressed: _previousSeed,
-                              label: 'Previous',
-                              bgColor: context.appColors.surface,
-                              textColor: context.appColors.onSurface,
-                            ),
-                          ),
-                        if (_currentSeedIndex > 0 &&
-                            _currentSeedIndex < _seedKeys.length - 1)
-                          const SizedBox(width: 16),
-                        if (_currentSeedIndex < _seedKeys.length - 1)
-                          Expanded(
-                            child: BBButton.big(
-                              onPressed: _nextSeed,
-                              label: 'Next',
-                              bgColor: context.appColors.primary,
-                              textColor: context.appColors.onPrimary,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 32),
-                    BBButton.big(
-                      onPressed: _showDebugLog,
-                      label: 'View Debug Log',
-                      bgColor: context.appColors.surface,
-                      textColor: context.appColors.onSurface,
-                    ),
-                    const SizedBox(height: 16),
-                    BBButton.big(
-                      onPressed: () => Navigator.of(context).pop(),
-                      label: 'DONE',
-                      bgColor: context.appColors.secondary,
-                      textColor: context.appColors.onSecondary,
-                    ),
-                  ],
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: (constraints.maxHeight - 48).clamp(
+                  0,
+                  double.infinity,
                 ),
+              ),
+              child: Center(child: _buildBody(context)),
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    return _isLoading
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(color: context.appColors.primary),
+              const SizedBox(height: 24),
+              Text(
+                'Attempting to recover seeds...',
+                style: context.font.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Trying all algorithm combinations',
+                style: context.font.bodySmall?.copyWith(
+                  color: context.appColors.onSurface.withValues(alpha: 0.6),
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          )
+        : _error != null
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 64,
+                color: context.appColors.error,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Recovery Failed',
+                style: context.font.headlineSmall?.copyWith(
+                  color: context.appColors.error,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                _error!,
+                style: context.font.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 32),
+              BBButton.big(
+                onPressed: _exportRawBackup,
+                label: 'Export Encrypted Backup',
+                bgColor: context.appColors.error.withValues(alpha: 0.2),
+                textColor: context.appColors.error,
+              ),
+              const SizedBox(height: 16),
+              BBButton.big(
+                onPressed: _showDebugLog,
+                label: 'View Debug Log',
+                bgColor: context.appColors.surface,
+                textColor: context.appColors.onSurface,
+              ),
+              const SizedBox(height: 16),
+              BBButton.big(
+                onPressed: () => Navigator.of(context).pop(),
+                label: 'Back',
+                bgColor: context.appColors.primary,
+                textColor: context.appColors.onPrimary,
+              ),
+            ],
+          )
+        : Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: context.appColors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      'Seed ${_currentSeedIndex + 1} of ${_wallets.length}',
+                      style: context.font.titleMedium?.copyWith(
+                        color: context.appColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _wallets[_currentSeedIndex].key,
+                      style: context.font.bodySmall?.copyWith(
+                        color: context.appColors.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              ExcludeSemantics(
+                child: _buildWalletSecret(_wallets[_currentSeedIndex]),
+              ),
+              if (_unreadRecords > 0) ...[
+                const SizedBox(height: 16),
+                Text(
+                  '$_unreadRecords other wallet record${_unreadRecords > 1 ? 's' : ''} could not be read. Copy the debug log and send it to support.',
+                  style: context.font.bodyMedium?.copyWith(
+                    color: context.appColors.error,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  if (_currentSeedIndex > 0)
+                    Expanded(
+                      child: BBButton.big(
+                        onPressed: _previousSeed,
+                        label: 'Previous',
+                        bgColor: context.appColors.surface,
+                        textColor: context.appColors.onSurface,
+                      ),
+                    ),
+                  if (_currentSeedIndex > 0 &&
+                      _currentSeedIndex < _wallets.length - 1)
+                    const SizedBox(width: 16),
+                  if (_currentSeedIndex < _wallets.length - 1)
+                    Expanded(
+                      child: BBButton.big(
+                        onPressed: _nextSeed,
+                        label: 'Next',
+                        bgColor: context.appColors.primary,
+                        textColor: context.appColors.onPrimary,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 32),
+              BBButton.big(
+                onPressed: _showDebugLog,
+                label: 'View Debug Log',
+                bgColor: context.appColors.surface,
+                textColor: context.appColors.onSurface,
+              ),
+              const SizedBox(height: 16),
+              BBButton.big(
+                onPressed: () => Navigator.of(context).pop(),
+                label: 'DONE',
+                bgColor: context.appColors.secondary,
+                textColor: context.appColors.onSecondary,
+              ),
+            ],
+          );
   }
 }
