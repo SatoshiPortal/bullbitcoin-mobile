@@ -117,7 +117,6 @@ import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:coins/coins.dart';
 import 'package:coins/setup.dart';
 import 'package:onboarding/setup.dart';
-import 'package:bb_mobile/post_apocalypse_move_in.dart';
 import 'package:bb_mobile/shrincsnet_swap_server_check.dart';
 import 'package:receive/receive.dart' show Receive;
 import 'package:receive/routes.dart' show ReceiveNavigation;
@@ -584,13 +583,14 @@ class AppLocator {
       moveInListenable: () => locator.isRegistered<OverviewHomeController>()
           ? locator<OverviewHomeController>()
           : null,
-      onMoveIn: (context) =>
-          locator.isRegistered<OverviewHomeController>() &&
-              hasDefaultBitcoinWallet(locator<OverviewHomeController>().value)
-          ? () {
-              if (context.mounted) unawaited(openPostApocalypseMoveIn(context));
-            }
-          : null,
+      onMoveIn: (context) => switch (migrationSourceWalletId(
+        services: locator,
+      )) {
+        final sourceId? => () {
+          if (context.mounted) openPostApocalypseMigration(context, sourceId);
+        },
+        null => null,
+      },
       onOtherReceive: (context) => ReceiveNavigation.open<void>(context),
       balanceCard: (context, balanceSat, isSyncing) => buildDetailBalanceCard(
         network: BitcoinNetwork.regtest,
