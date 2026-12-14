@@ -995,7 +995,12 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             bitcoinAbsoluteFeesSat: bitcoinAbsoluteFeesSat,
             bitcoinTxSize: signedPsbtAndTxSize.txSize,
             receiveAddress: receiveAddress,
-            amount: event.amount,
+            amount: _builtAmountText(
+              unsignedPsbtAndTxSize,
+              isMaxSend: isMaxSend,
+              unit: state.bitcoinUnit,
+              fallback: event.amount,
+            ),
           ),
         );
       } on ConsolidationRequiredException {
@@ -2236,6 +2241,21 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     );
   }
 
+  /// Returns the actual recipient amount in [unit] when draining max, since
+  /// the estimate uses the source wallet's own script while the real build
+  /// pays the destination's script.
+  String _builtAmountText(
+    PreparedBitcoinSpend prepared, {
+    required bool isMaxSend,
+    required BitcoinUnit unit,
+    required String fallback,
+  }) {
+    if (!isMaxSend) return fallback;
+    final recipientAmount = prepared.recipientAmountsSat.singleOrNull;
+    if (recipientAmount == null) return fallback;
+    return recipientAmount.toBitcoinText(unit);
+  }
+
   Future<void> _rebuildTransactionWithState(
     Emitter<TransferState> emit,
     TransferState stateToUse,
@@ -2296,9 +2316,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         if (receiveAddress == null || receiveAddress.isEmpty) return;
 
         final inputAmountSat = stateToUse.inputAmountSat;
-        final isMaxSend =
-            stateToUse.maxAmountSat != null &&
-            inputAmountSat == stateToUse.maxAmountSat;
+        final isMaxSend = stateToUse.isMaxSelected;
         final selectedFee =
             stateToUse.selectedFee ?? stateToUse.bitcoinNetworkFees!.fastest;
 
@@ -2394,6 +2412,12 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             bitcoinAbsoluteFeesSat: bitcoinAbsoluteFeesSat,
             bitcoinTxSize: signedPsbtAndTxSize.txSize,
             buildTransactionException: null,
+            amount: _builtAmountText(
+              unsignedPsbtAndTxSize,
+              isMaxSend: isMaxSend,
+              unit: stateToUse.bitcoinUnit,
+              fallback: stateToUse.amount,
+            ),
           ),
         );
       } else if (stateToUse.swap case final ChainSwap swap) {

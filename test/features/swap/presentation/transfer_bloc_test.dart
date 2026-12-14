@@ -3956,6 +3956,136 @@ void main() {
         fail(await run(tenK, feeErr: true), null, SwapUnexpectedFailure);
       },
     );
+
+    group('max recipient amount', () {
+      Future<(TransferBloc, int? Function())> start({
+        bool max = true,
+        BitcoinUnit unit = .sats,
+      }) async {
+        int? lastFixedSat;
+        final dest = _FakeTransferDestination()..nextAddress = 'tb1zdest';
+        stubStart([_wallet(balanceSat: BigInt.from(100000))]);
+        const fees = FeeOptions(
+          fastest: RelativeFee(500),
+          economic: RelativeFee(250),
+          slow: RelativeFee(100),
+          minRelay: RelativeFee(25),
+        );
+        if (unit != .sats) {
+          when(getSettings.fetch).thenAnswer(
+            (_) async => Ok(
+              SettingsEntity(
+                environment: .testnet,
+                bitcoinUnit: unit,
+                currencyCode: 'USD',
+              ),
+            ),
+          );
+        }
+        when(() => getNetworkFees.estimate(any()))
+            .thenAnswer((_) async => const Ok(fees));
+        when(
+          () => prepareBitcoin.execute(
+            walletId: 'wallet-1',
+            recipients: any(named: 'recipients'),
+            networkFee: any(named: 'networkFee'),
+            selectedInputs: any(named: 'selectedInputs'),
+            replaceByFee: true,
+          ),
+        ).thenAnswer((i) async {
+          final r =
+              (i.namedArguments[#recipients]
+                      as List<BitcoinTransactionRecipient>)
+                  .single;
+          lastFixedSat = r.amountSat?.value.toInt();
+          final f = r.address == 'destination'
+              ? 13
+              : (i.namedArguments[#networkFee] == fees.fastest ? 14 : 11);
+          return Ok((
+            unsignedPsbt: 'u-$f',
+            txSize: 100,
+            isToSelf: true,
+            recipientAmountsSat: [Sats.fromInt(lastFixedSat ?? (100000 - f))],
+          ));
+        });
+        when(
+          () => calculateBitcoin.execute(psbt: any(named: 'psbt')),
+        ).thenAnswer(
+          (i) async =>
+              int.parse((i.namedArguments[#psbt] as String).split('-').last),
+        );
+        when(
+          () => signBitcoin.execute(
+            walletId: 'wallet-1',
+            psbt: any(named: 'psbt'),
+          ),
+        ).thenAnswer(
+          (i) async =>
+              (signedPsbt: 's-${i.namedArguments[#psbt]}', txSize: 100),
+        );
+        final flow = buildBloc(destinations: () => [dest]);
+        addTearDown(flow.close);
+        flow.add(
+          TransferStarted(
+            fromWalletId: 'wallet-1',
+            toWalletId: dest.id,
+            max: max,
+            review: max,
+          ),
+        );
+        await flow.stream.firstWhere((s) => !s.isStarting);
+        return (flow, () => lastFixedSat);
+      }
+
+      test('max internal Bitcoin transfer sets amount to built recipient amount in active unit', () async {
+        for (final (unit, text) in [
+          (BitcoinUnit.sats, '99986'),
+          (BitcoinUnit.btc, '0.00099986'),
+        ]) {
+          final (flow, _) = await start(unit: unit);
+          final s = flow.state;
+          expect(
+            (s.isMaxSelected, s.inputAmountSat, s.absoluteFees, s.amount),
+            (true, 99986, 14, text),
+          );
+          expect(s.inputAmountSat + (s.absoluteFees ?? 0), 100000);
+        }
+      });
+
+      test('max internal transfer stays max and updates amount when fee changes on Confirm', () async {
+        final (flow, readFixed) = await start();
+        flow.add(const TransferEvent.feeOptionSelected(FeeSelection.economic));
+        final s = await flow.stream.firstWhere(
+          (s) =>
+              s.signedPsbt == 's-u-11' || s.buildTransactionException != null,
+        );
+        expect(readFixed(), isNull);
+        expect(
+          (s.isMaxSelected, s.inputAmountSat, s.absoluteFees, s.amount),
+          (true, 99989, 11, '99989'),
+        );
+        expect(s.inputAmountSat + (s.absoluteFees ?? 0), 100000);
+      });
+
+      test('non-max internal Bitcoin transfer keeps entered amount on build and fee change', () async {
+        final (flow, readFixed) = await start(max: false);
+        flow.add(const TransferEvent.amountChanged('50000'));
+        await pumpEventQueue();
+        flow.add(const TransferEvent.swapCreated('50000'));
+        final b = await flow.stream.firstWhere((s) => s.signedPsbt == 's-u-14');
+        expect(
+          (b.isMaxSelected, b.inputAmountSat, b.absoluteFees),
+          (false, 50000, 14),
+        );
+        flow.add(const TransferEvent.feeOptionSelected(FeeSelection.economic));
+        final r = await flow.stream.firstWhere((s) => s.signedPsbt == 's-u-11');
+        expect(readFixed(), 50000);
+        expect(
+          (r.isMaxSelected, r.inputAmountSat, r.absoluteFees),
+          (false, 50000, 11),
+        );
+      });
+    });
   });
 }
 
