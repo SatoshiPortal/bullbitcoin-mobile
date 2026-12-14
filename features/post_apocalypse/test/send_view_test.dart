@@ -1734,4 +1734,125 @@ void main() {
       nextTotalText: '10,200 sats',
     ),
   );
+
+  testWidgets(
+    'typing past the supply cap leaves the Send amount at its previous value',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, _regtestAddr);
+
+      await t.enterText(amountField, '2100000000000000');
+      await t.pump();
+      expect(
+        t.widget<TextField>(amountField).controller?.text,
+        '2100000000000000',
+      );
+      expect(continueDisabled(t), isFalse);
+
+      await t.enterText(amountField, '2100000000000001');
+      await t.pump();
+      expect(
+        t.widget<TextField>(amountField).controller?.text,
+        '2100000000000000',
+      );
+      expect(continueDisabled(t), isFalse);
+
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(wallet.lastAmount, Sats.maxBitcoinSupply);
+    },
+  );
+
+  testWidgets(
+    'BIP21 URI over the supply cap stays on Recipient and never calls prepareSend',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, 'bitcoin:$_regtestAddr?amount=21000001');
+
+      expect(find.byType(BullAmountInput), findsNothing);
+      expect(
+        find.text("This isn't a valid address for this network."),
+        findsOneWidget,
+      );
+      expect(wallet.events, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'custom fee rate rejects values above 1,000,000 sat/vB and submits 1,000,000 sat/vB',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await enterRecipient(t, _regtestAddr);
+
+      await t.tap(find.textContaining('Advanced settings'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Custom'));
+      await t.pumpAndSettle();
+      expect(find.byType(SendCustomFeeEditor), findsOneWidget);
+
+      final feeField = find.descendant(
+        of: find.byType(SendCustomFeeEditor),
+        matching: find.byType(TextField),
+      );
+
+      await t.enterText(feeField, '1.5');
+      await t.pump();
+      expect(find.text('Enter a whole number of sat/vB.'), findsOneWidget);
+      expect(
+        t
+            .widget<SendCustomFeeEditor>(find.byType(SendCustomFeeEditor))
+            .onSubmit,
+        isNull,
+      );
+
+      await t.enterText(feeField, '1000001');
+      await t.pump();
+      expect(find.text('Enter at most 1,000,000 sat/vB.'), findsOneWidget);
+      expect(
+        t
+            .widget<SendCustomFeeEditor>(find.byType(SendCustomFeeEditor))
+            .onSubmit,
+        isNull,
+      );
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      expect(find.byType(SendCustomFeeEditor), findsOneWidget);
+
+      await t.enterText(feeField, '1000000');
+      await t.pump();
+      expect(find.text('Enter at most 1,000,000 sat/vB.'), findsNothing);
+      expect(
+        t
+            .widget<SendCustomFeeEditor>(find.byType(SendCustomFeeEditor))
+            .onSubmit,
+        isNotNull,
+      );
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      expect(find.byType(SendCustomFeeEditor), findsNothing);
+      expect(find.byType(SendPaymentSettings), findsOneWidget);
+
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining('Advanced settings · Custom · 1000000 sat/vB'),
+        findsOneWidget,
+      );
+
+      await t.enterText(amountField, '10000');
+      await t.pump();
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+      expect(wallet.lastFeeRate, BigInt.from(1000000));
+    },
+  );
 }

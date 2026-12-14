@@ -795,6 +795,7 @@ class _SendViewState extends State<SendView> {
                   : null,
             );
           }
+          final maxFeeRate = BigInt.from(1000000);
           final trimmed = raw.trim();
           final parsed = BigInt.tryParse(trimmed);
           final err = trimmed.isEmpty
@@ -803,6 +804,8 @@ class _SendViewState extends State<SendView> {
               ? l10n.customFeeInvalidError
               : parsed < BigInt.one
               ? l10n.customFeeMinimumError
+              : parsed > maxFeeRate
+              ? l10n.customFeeTooHighError
               : null;
           return SendCustomFeeEditor(
             title: l10n.customFeeTitle,
@@ -819,7 +822,8 @@ class _SendViewState extends State<SendView> {
             onChanged: (v) => setLocal(() => raw = v),
             onBack: () => setLocal(() => custom = false),
             onClose: () => Navigator.pop(sc),
-            onSubmit: parsed != null && parsed >= BigInt.one
+            onSubmit:
+                parsed != null && parsed >= BigInt.one && parsed <= maxFeeRate
                 ? (_) {
                     setState(() {
                       _signed = null;

@@ -79,6 +79,7 @@
   "customFeeBack": "Back",
   "customFeeMinimumError": "Minimum 1 sat/vB.",
   "customFeeInvalidError": "Enter a whole number of sat/vB.",
+  "customFeeTooHighError": "Enter at most 1,000,000 sat/vB.",
   "signatureLabel": "Signature",
   "signatureStateful": "Stateful SHRINCS",
   "signatureStateless": "Stateless SHRINCS",

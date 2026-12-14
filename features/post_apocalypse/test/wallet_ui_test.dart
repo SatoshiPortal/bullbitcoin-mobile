@@ -1403,6 +1403,48 @@ void main() {
       expect(find.text('Lower fees are off on this phone.'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'typing past the supply cap leaves the Receive amount at its previous value',
+    (t) async {
+      final w = _FakeWallet(),
+          f = _FakePostApocalypse(w)..activated.value = true;
+      final apoc = _FakeApocalypse();
+      final router = _buildRouter(f, defaultReceive, apoc);
+      addTearDown(() {
+        f.dispose();
+        apoc.dispose();
+        router.dispose();
+      });
+
+      await t.pumpWidget(_wrapApp(router: router));
+      await t.tap(find.text('Wallet'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Receive'));
+      await t.pumpAndSettle();
+
+      final input = find.descendant(
+        of: find.byType(BullAmountInput),
+        matching: find.byType(TextField),
+      );
+      await t.enterText(input, '2100000000000000');
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump();
+      final expectedUri = 'bitcoin:${w.address}?amount=21000000';
+      expect(t.widget<TextField>(input).controller?.text, '2100000000000000');
+      expect(t.widget<BullQrCode>(find.byType(BullQrCode)).data, expectedUri);
+
+      await t.enterText(input, '2100000000000001');
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump();
+      expect(t.widget<TextField>(input).controller?.text, '2100000000000000');
+      expect(t.widget<BullQrCode>(find.byType(BullQrCode)).data, expectedUri);
+      expect(
+        t.widget<AddressViewer>(find.byType(AddressViewer)).clipboardText,
+        expectedUri,
+      );
+    },
+  );
 }
 
 class _FakeWalletInventory extends Fake implements WalletInventory {}
