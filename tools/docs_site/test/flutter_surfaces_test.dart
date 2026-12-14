@@ -193,6 +193,104 @@ void main() {
   });
 
   test(
+    'every tracked surface symlink target alone triggers the Flutter job',
+    () {
+      final root = p.normalize(p.absolute('../..'));
+      final workflow = loadYaml(
+        File(p.join(root, '.github/workflows/docs-site.yml'))
+            .readAsStringSync(),
+      ) as YamlMap;
+      final steps = workflow['jobs']['revision']['steps'] as YamlList;
+      final scope = steps.cast<YamlMap>().singleWhere(
+        (step) => step['id'] == 'scope',
+      );
+      String git(String directory, List<String> args) {
+        final result = Process.runSync('git', ['-C', directory, ...args]);
+        expect(result.exitCode, 0, reason: '${result.stderr}');
+        return result.stdout as String;
+      }
+
+      final targets = <String>{};
+      for (final entry in git(root, [
+        'ls-files',
+        '--stage',
+        '-z',
+        '--',
+        'packages/atlas',
+        'packages/bull_ui',
+        'packages/bull_ui_catalogue',
+        'packages/primitives',
+      ]).split('\x00').where((entry) => entry.startsWith('120000 '))) {
+        final link = entry.substring(entry.indexOf('\t') + 1);
+        final source = Link(p.join(root, link));
+        for (final target in {
+          p.normalize(p.join(p.dirname(source.path), source.targetSync())),
+          source.resolveSymbolicLinksSync(),
+        }) {
+          expect(p.isWithin(root, target), isTrue, reason: link);
+          final relative = p.relative(target, from: root);
+          // Query the tracked target itself (or its contents for a directory).
+          final tracked = git(root, [
+            'ls-files',
+            '-z',
+            '--',
+            relative,
+          ]).split('\x00').where((path) => path.isNotEmpty);
+          expect(tracked, isNotEmpty, reason: '$link → $relative');
+          targets.addAll(tracked);
+        }
+      }
+      expect(
+        targets,
+        containsAll([
+          'assets/backgrounds/bg_instant_wallet.png',
+          'assets/backgrounds/bg_secure_wallet.png',
+          'assets/logos/bb-logo-small.png',
+        ]),
+      );
+
+      git(temp.path, ['init', '-q']);
+      void commit(String message) => git(temp.path, [
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.invalid',
+        '-c',
+        'commit.gpgsign=false',
+        'commit',
+        '--allow-empty',
+        '-qm',
+        message,
+      ]);
+      commit('base');
+      final output = File(p.join(temp.path, 'output'));
+      for (final target in [...targets, 'docs/unrelated.md']) {
+        write(temp, target, 'fixture');
+        git(temp.path, ['add', '--', target]);
+        commit('change $target');
+        final sha = git(temp.path, ['rev-parse', 'HEAD']).trim();
+        if (output.existsSync()) output.deleteSync();
+        final result = Process.runSync(
+          'bash',
+          ['-e', '-o', 'pipefail', '-c', scope['run'] as String],
+          workingDirectory: temp.path,
+          environment: {
+            'GITHUB_EVENT_NAME': 'pull_request',
+            'GITHUB_SHA': sha,
+            'GITHUB_OUTPUT': output.path,
+            'RUNNER_TEMP': temp.path,
+          },
+        );
+        expect(result.exitCode, 0, reason: '${result.stderr}');
+        expect(output.readAsLinesSync(), [
+          'sha=$sha',
+          'flutter=${targets.contains(target)}',
+        ], reason: target);
+      }
+    },
+  );
+
+  test(
     'Pages assembly gate accepts only successful builds or omitted PR surfaces',
     () {
       final workflow = loadYaml(
