@@ -33,19 +33,35 @@ class _Env extends Fake implements ActiveEnvironmentReader {
   readActiveEnvironment() async => Ok(env);
 }
 
+class _Electrum implements PostApocalypseElectrum {
+  @override
+  Future<Result<T, PostApocalypseFailure>> run<T>({
+    required BitcoinNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+  }) async => Ok(
+    await operation(
+      const ElectrumConnection(
+        url: 'ssl://hashcover.space:50002',
+        retry: 1,
+        validateDomain: true,
+      ),
+    ),
+  );
+}
+
 class _W extends Fake implements HashcoverWallet {
   final HashcoverNetwork network;
   bool disposed = false;
   int syncCalls = 0;
-  String? lastSyncUrl;
+  ElectrumConnection? lastSyncConnection;
   CounterState state = CounterState.next(BigInt.from(3));
 
   _W(this.network);
 
   @override
-  Future<void> sync_({required String electrumUrl}) async {
+  Future<void> sync_({required ElectrumConnection connection}) async {
     syncCalls++;
-    lastSyncUrl = electrumUrl;
+    lastSyncConnection = connection;
   }
 
   @override
@@ -109,7 +125,7 @@ void main() {
       inv: inv,
       wallets: repo,
       prefs: prefs,
-      electrumUrl: () async => 'ssl://hashcover.space:50002',
+      electrum: _Electrum(),
     );
   });
 
@@ -177,7 +193,7 @@ void main() {
       );
       expect(handles[HashcoverNetwork.shrincsnet]?.syncCalls, 1);
       expect(
-        handles[HashcoverNetwork.shrincsnet]?.lastSyncUrl,
+        handles[HashcoverNetwork.shrincsnet]?.lastSyncConnection?.url,
         'ssl://hashcover.space:50002',
       );
 

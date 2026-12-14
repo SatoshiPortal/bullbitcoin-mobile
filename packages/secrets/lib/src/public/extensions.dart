@@ -221,17 +221,15 @@ extension type const SecretHashcover._(Secret _secret) {
     stateDir: stateDir,
   );
 
-  /// Signs and broadcasts a prepared hashcover transaction. See [Secret.hashcoverSignAndBroadcast].
+  /// Signs a prepared hashcover transaction without touching the network. See [Secret.hashcoverSign].
   @useResult
-  Future<Result<String, SecretFailure>> signAndBroadcast({
+  Future<Result<SignedTransaction, SecretFailure>> sign({
     required HashcoverWallet wallet,
     required PreparedSend prepared,
     CounterReservation? reservation,
-    required String electrumUrl,
-  }) => _secret.hashcoverSignAndBroadcast(
+  }) => _secret.hashcoverSign(
     wallet: wallet,
     prepared: prepared,
     reservation: reservation,
-    electrumUrl: electrumUrl,
   );
 }

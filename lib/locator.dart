@@ -98,8 +98,10 @@ import 'package:sync/sync.dart'
     show
         FrozenOutpoint,
         Wallet,
+        SyncConnectionFailure,
         SyncFailure,
         SyncStorageFailure,
+        SyncUnauthorizedNetworkFailure,
         WalletConnectionPort,
         WalletKey,
         WalletCatalogPort;
@@ -127,9 +129,13 @@ import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
 import 'package:post_apocalypse/post_apocalypse.dart'
     show
+        ElectrumConnection,
         PostApocalypse,
         PostApocalypseDefaultReceive,
-        PostApocalypseStatefulSigning;
+        PostApocalypseElectrum,
+        PostApocalypseFailure,
+        PostApocalypseStatefulSigning,
+        PostApocalypseSyncFailure;
 import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:bb_mobile/router.dart';
 import 'package:swap_feature/setup.dart';
@@ -177,45 +183,11 @@ class AppLocator {
     };
   }
 
-  /// Resolves the first usable Electrum URL for the active Bitcoin network, or
-  /// `null` when none is available.
+  /// Adapts [WalletConnectionPort] for [PostApocalypseElectrum].
   @visibleForTesting
-  static Future<String?> resolvePostApocalypseElectrumUrl(
-    GetIt services,
-  ) async {
-    final env = await services<ActiveEnvironmentReader>()
-        .readActiveEnvironment();
-    final Environment activeEnv;
-    switch (env) {
-      case Ok(:final value):
-        activeEnv = value;
-      case Err():
-        return null;
-    }
-    final servers = services.isRegistered<ElectrumServers>()
-        ? services<ElectrumServers>()
-        : services<Electrum>().servers;
-    final network = switch (activeEnv) {
-      Environment.mainnet => ElectrumServerNetwork.bitcoinMainnet,
-      Environment.testnet => ElectrumServerNetwork.bitcoinTestnet,
-      Environment.regtest => ElectrumServerNetwork.bitcoinRegtest,
-    };
-    final endpoints = await servers.fetch(network: network);
-    switch (endpoints) {
-      case Err():
-        return null;
-      case Ok(:final value):
-        for (final endpoint in value) {
-          final parsed = ElectrumServerUrl(endpoint.url);
-          final uri = parsed.uri;
-          final scheme = parsed.scheme.toLowerCase();
-          if (uri == null || !uri.hasPort) continue;
-          if (scheme != 'tcp' && scheme != 'ssl') continue;
-          return Uri(scheme: scheme, host: uri.host, port: uri.port).toString();
-        }
-        return null;
-    }
-  }
+  static PostApocalypseElectrum postApocalypseElectrum(
+    WalletConnectionPort connections,
+  ) => _PostApocalypseElectrumAdapter(connections);
 
   static Future<void> startWalletsAfterUnlock(GetIt locator) async {
     final startup = locator<ForegroundWalletStartup>();
@@ -606,7 +578,7 @@ class AppLocator {
       secrets: locator<Secrets>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       homePath: WalletRoute.walletHome.path,
-      electrumUrl: () => resolvePostApocalypseElectrumUrl(locator),
+      electrum: postApocalypseElectrum(locator<WalletConnectionPort>()),
       apocalypse: locator<Apocalypse>(),
       fees: locator<Fees>(),
       statefulSigning: () => locator<PostApocalypseStatefulSigning>(),
@@ -1047,5 +1019,48 @@ class AppLocator {
       dispose: (controller) => controller.close(),
     );
     return const Ok(null);
+  }
+}
+
+final class _PostApocalypseElectrumAdapter implements PostApocalypseElectrum {
+  final WalletConnectionPort _connections;
+
+  const _PostApocalypseElectrumAdapter(this._connections);
+
+  @override
+  Future<Result<T, PostApocalypseFailure>> run<T>({
+    required BitcoinNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+  }) async {
+    final result = await _connections.run<T>(
+      network: network,
+      operation: (connection) async {
+        try {
+          return Ok(
+            await operation(
+              ElectrumConnection(
+                url: connection.url,
+                socks5: connection.socks5,
+                timeoutSecs: connection.timeout.inSeconds > 0
+                    ? connection.timeout.inSeconds.clamp(1, 255)
+                    : null,
+                retry: connection.retry.clamp(0, 255),
+                validateDomain: connection.validateDomain,
+              ),
+            ),
+          );
+        } on Exception {
+          return const Err(SyncConnectionFailure());
+        }
+      },
+      mayRetry: (_) => true,
+    );
+    return switch (result) {
+      Ok(:final value) => Ok(value),
+      Err(:final failure) => switch (failure) {
+        SyncUnauthorizedNetworkFailure() ||
+        _ => const Err(PostApocalypseSyncFailure()),
+      },
+    };
   }
 }

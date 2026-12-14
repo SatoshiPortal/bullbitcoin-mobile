@@ -81,7 +81,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, Fingerprint, Network, ScriptType;
+    show
+        BitcoinNetwork,
+        BitcoinUnit,
+        Err,
+        Fingerprint,
+        Network,
+        Result,
+        ScriptType;
 import 'package:receive/setup.dart';
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:swap_feature/swap_feature.dart' show SwapFeature;
@@ -97,6 +104,12 @@ import '../overview/support/overview_home_harness.dart';
 
 import 'package:apocalypse/apocalypse.dart' show Apocalypse;
 import 'package:silent/setup.dart';
+import 'package:post_apocalypse/post_apocalypse.dart'
+    show
+        ElectrumConnection,
+        PostApocalypseElectrum,
+        PostApocalypseFailure,
+        PostApocalypseSyncFailure;
 import 'package:post_apocalypse/setup.dart' show PostApocalypseFeature;
 import 'package:silent/silent.dart' show Silent;
 import 'package:secrets/storage.dart' show SecretsInventory;
@@ -199,6 +212,14 @@ class _UnusedInputReservations implements InputReservationPort {
   @override
   Future<Result<List<InputReservation>, SyncFailure>> reservations() =>
       throw StateError('Unexpected input reservation read');
+}
+
+class _UnusedPostApocalypseElectrum implements PostApocalypseElectrum {
+  @override
+  Future<Result<T, PostApocalypseFailure>> run<T>({
+    required BitcoinNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+  }) async => const Err(PostApocalypseSyncFailure());
 }
 
 class _UnusedConnections implements WalletConnectionPort {
@@ -378,7 +399,7 @@ void main() {
           ),
           activeEnvironment: preferences,
           homePath: '/wallet-home',
-          electrumUrl: () async => null,
+          electrum: _UnusedPostApocalypseElectrum(),
           apocalypse: _Apocalypse(),
         ),
         dispose: (feature) => feature.dispose(),

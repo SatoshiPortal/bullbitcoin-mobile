@@ -855,14 +855,13 @@ import 'dart:core' if (dart.library.html) '../../secrets/lib/testing.dart';
     expect(violations, isNotEmpty);
   });
 
-  test('hashcover open and signAndBroadcast are confined to secrets', () async {
+  test('hashcover open and sign are confined to secrets', () async {
     const src =
         "import 'package:hashcover/hashcover.dart';\n"
         "import 'package:hashcover/src/rust/frb_generated.dart' "
         "show HashcoverWalletImpl;\n"
         "Object r(HashcoverWallet w, HashcoverWalletImpl i, dynamic d) => "
-        "[HashcoverWallet.open, w.signAndBroadcast, i.signAndBroadcast, "
-        "() => d.signAndBroadcast()];";
+        "[HashcoverWallet.open, w.sign, i.sign, () => d.hashcoverSign()];";
     final root = Directory('${fixture.path}/hc_boundary')..createSync();
     for (final p in [
       'packages/secrets/lib/src/public/secret.dart',
@@ -883,9 +882,9 @@ import 'dart:core' if (dart.library.html) '../../secrets/lib/testing.dart';
       report.violations.join(),
       allOf(
         contains('HashcoverWallet.open'),
-        contains('HashcoverWallet.signAndBroadcast'),
-        contains('HashcoverWalletImpl.signAndBroadcast'),
-        contains('unresolved sensitive member signAndBroadcast'),
+        contains('HashcoverWallet.sign'),
+        contains('HashcoverWalletImpl.sign'),
+        contains('unresolved sensitive member hashcoverSign'),
       ),
     );
   });

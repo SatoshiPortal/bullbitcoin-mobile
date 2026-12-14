@@ -122,6 +122,37 @@ class _NativeTor implements TorNativeInitializer {
   }
 }
 
+class _FakeWalletConnectionPort implements WalletConnectionPort {
+  final List<WalletConnection> connections;
+  SyncFailure? refusal;
+  int attempts = 0;
+
+  _FakeWalletConnectionPort({this.connections = const [], this.refusal});
+
+  @override
+  Future<Result<T, SyncFailure>> run<T>({
+    required Network network,
+    required Future<Result<T, SyncFailure>> Function(WalletConnection)
+    operation,
+    required bool Function(SyncFailure) mayRetry,
+  }) async {
+    if (refusal case final err?) return Err(err);
+    SyncFailure? lastFailure;
+    for (final connection in connections) {
+      attempts++;
+      final result = await operation(connection);
+      switch (result) {
+        case Ok():
+          return result;
+        case Err(:final failure):
+          lastFailure = failure;
+          if (!mayRetry(failure)) return Err(failure);
+      }
+    }
+    return Err(lastFailure ?? const SyncConnectionFailure());
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -803,9 +834,16 @@ void main() {
       ], everyElement(isA<Ok>()));
       await loc<PostApocalypseFeature>().refresh();
       expect(await AppLocator.apocalypseApplies(loc), isFalse);
+      final connRes = await AppLocator.postApocalypseElectrum(
+        loc<WalletConnectionPort>(),
+      ).run(network: BitcoinNetwork.regtest, operation: (c) async => c);
       expect(
-        await AppLocator.resolvePostApocalypseElectrumUrl(loc),
-        'tcp://127.0.0.1:50000',
+        connRes,
+        isA<Ok<ElectrumConnection, PostApocalypseFailure>>().having(
+          (r) => r.value.url,
+          'url',
+          'tcp://127.0.0.1:50000',
+        ),
       );
       final fp = (await loc<Secrets>().import(
         words: '${'abandon ' * 11}about'.split(' '),
@@ -913,6 +951,110 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await loc<PostApocalypseFeature>().refresh();
     expect(loc<OverviewHomeController>().value.totalSat, 0);
+  });
+
+  group('AppLocator.postApocalypseElectrum', () {
+    test(
+      'first server throwing falls back to second server and returns Ok',
+      () async {
+        final port = _FakeWalletConnectionPort(
+          connections: const [
+            WalletConnection(
+              url: 'ssl://first.example:50002',
+              timeout: Duration(seconds: 5),
+              retry: 1,
+              stopGap: 20,
+              validateDomain: true,
+            ),
+            WalletConnection(
+              url: 'ssl://second.example:50002',
+              timeout: Duration(seconds: 10),
+              retry: 2,
+              stopGap: 20,
+              validateDomain: true,
+            ),
+          ],
+        );
+        final seam = AppLocator.postApocalypseElectrum(port);
+        final urls = <String>[];
+        final res = await seam.run<String>(
+          network: BitcoinNetwork.testnet,
+          operation: (c) async {
+            urls.add(c.url);
+            if (urls.length == 1) throw Exception('first server down');
+            return 'synced';
+          },
+        );
+        expect(
+          res,
+          isA<Ok<String, PostApocalypseFailure>>().having(
+            (r) => r.value,
+            'value',
+            'synced',
+          ),
+        );
+        expect(port.attempts, 2);
+        expect(urls, [
+          'ssl://first.example:50002',
+          'ssl://second.example:50002',
+        ]);
+      },
+    );
+
+    test(
+      'forwards socks5, timeout, retry and validateDomain unchanged',
+      () async {
+        final port = _FakeWalletConnectionPort(
+          connections: const [
+            WalletConnection(
+              url: 'ssl://example.onion:50002',
+              timeout: Duration(seconds: 30),
+              retry: 4,
+              stopGap: 20,
+              validateDomain: false,
+              socks5: '127.0.0.1:9050',
+            ),
+          ],
+        );
+        final seam = AppLocator.postApocalypseElectrum(port);
+        late ElectrumConnection seen;
+        final res = await seam.run<void>(
+          network: BitcoinNetwork.regtest,
+          operation: (c) async {
+            seen = c;
+          },
+        );
+        expect(res, isA<Ok<void, PostApocalypseFailure>>());
+        expect(seen.url, 'ssl://example.onion:50002');
+        expect(seen.socks5, '127.0.0.1:9050');
+        expect(seen.timeoutSecs, 30);
+        expect(seen.retry, 4);
+        expect(seen.validateDomain, isFalse);
+      },
+    );
+
+    test('unauthorized returns PostApocalypseSyncFailure without calling operation', () async {
+      final port = _FakeWalletConnectionPort(
+        refusal: const SyncUnauthorizedNetworkFailure(),
+      );
+      final seam = AppLocator.postApocalypseElectrum(port);
+      var calls = 0;
+      final res = await seam.run<void>(
+        network: BitcoinNetwork.regtest,
+        operation: (_) async {
+          calls++;
+        },
+      );
+      expect(
+        res,
+        isA<Err<void, PostApocalypseFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<PostApocalypseSyncFailure>(),
+        ),
+      );
+      expect(calls, 0);
+    });
   });
 }
 

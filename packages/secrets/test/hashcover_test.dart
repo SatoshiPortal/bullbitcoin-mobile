@@ -64,6 +64,66 @@ void main() {
       clean(f2, en);
     },
   );
+
+  test('sign delegates mnemonic and passphrase without network and fails closed when locked', () async {
+    final store = FakeSecureStoragePlatform();
+    final sec = s(store);
+    final handle = ok(
+      await sec.import(
+        words: en,
+        language: Language.english,
+        passphrase: 'TREZOR',
+      ),
+    );
+    final wallet = _FakeSigningWallet();
+    final prepared = _FakePreparedSend();
+    final reservation = _FakeReservation();
+    final signed = ok(
+      await handle.hashcover.sign(
+        wallet: wallet,
+        prepared: prepared,
+        reservation: reservation,
+      ),
+    );
+    expect(signed.rawTxHex, 'deadbeef');
+    expect(signed.txid, 'tx123');
+    expect(wallet.lastPrepared, same(prepared));
+    expect(wallet.lastReservation, same(reservation));
+    expect(wallet.lastMnemonic, en.join(' '));
+    expect(wallet.lastPassphrase, 'TREZOR');
+
+    store.locked = true;
+    final locked = err(
+      await handle.hashcover.sign(wallet: wallet, prepared: prepared),
+    );
+    expect(locked, isA<KeystoreLockedFailure>());
+    clean(locked, en);
+  });
+}
+
+class _FakePreparedSend extends Fake implements PreparedSend {}
+
+class _FakeReservation extends Fake implements CounterReservation {}
+
+class _FakeSigningWallet extends Fake implements HashcoverWallet {
+  PreparedSend? lastPrepared;
+  CounterReservation? lastReservation;
+  String? lastMnemonic;
+  String? lastPassphrase;
+
+  @override
+  Future<SignedTransaction> sign({
+    required PreparedSend prepared,
+    CounterReservation? reservation,
+    required String mnemonic,
+    String? passphrase,
+  }) async {
+    lastPrepared = prepared;
+    lastReservation = reservation;
+    lastMnemonic = mnemonic;
+    lastPassphrase = passphrase;
+    return const SignedTransaction(rawTxHex: 'deadbeef', txid: 'tx123');
+  }
 }
 
 extension<T> on T {

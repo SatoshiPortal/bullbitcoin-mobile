@@ -7,6 +7,7 @@ import 'package:swap_feature/swap_feature.dart' show TransferDestination;
 
 import 'data/post_apocalypse_storage.dart';
 import 'domain/post_apocalypse_failure.dart';
+import 'post_apocalypse_electrum.dart';
 
 /// Public Post-Apocalypse facade registered in the app service locator.
 abstract interface class PostApocalypse {
@@ -35,7 +36,7 @@ final class PostApocalypseCapability implements PostApocalypse {
   final WalletInventory _inv;
   final HashcoverWalletRepository _wallets;
   final PostApocalypsePreferencesRepository _prefs;
-  final Future<String?> Function() _electrumUrl;
+  final PostApocalypseElectrum _electrum;
   final ValueNotifier<bool> _activated = ValueNotifier<bool>(false);
   final ValueNotifier<int?> _balanceSat = ValueNotifier<int?>(null);
   final Set<String> _handedOut = <String>{};
@@ -47,7 +48,7 @@ final class PostApocalypseCapability implements PostApocalypse {
     required this._inv,
     required this._wallets,
     required this._prefs,
-    required this._electrumUrl,
+    required this._electrum,
   });
 
   @override
@@ -187,23 +188,22 @@ final class PostApocalypseCapability implements PostApocalypse {
 
   Future<Result<HashcoverWallet, PostApocalypseFailure>> _performSync() async {
     try {
-      final walletResult = await wallet();
+      final openResult = await _openActiveWallet();
+      final BitcoinNetwork btc;
       final HashcoverWallet opened;
-      switch (walletResult) {
-        case Err():
-          return walletResult;
-        case Ok(:final value):
-          opened = value;
+      switch (openResult) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(value: (final net, final w)):
+          btc = net;
+          opened = w;
       }
-      final String? url;
       try {
-        url = await _electrumUrl();
-      } on Exception {
-        return const Err(PostApocalypseSyncFailure());
-      }
-      if (url == null) return const Err(PostApocalypseSyncFailure());
-      try {
-        await opened.sync_(electrumUrl: url);
+        final syncResult = await _electrum.run<void>(
+          network: btc,
+          operation: (connection) => opened.sync_(connection: connection),
+        );
+        if (syncResult case Err(:final failure)) return Err(failure);
       } on HashcoverError {
         return const Err(PostApocalypseSyncFailure());
       } on Exception {

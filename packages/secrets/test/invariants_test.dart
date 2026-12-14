@@ -508,7 +508,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'liquidDescriptor': 'derived',
       'signPsbt': 'derived',
       'signPset': 'derived',
-      'hashcoverSignAndBroadcast': 'derived',
+      'hashcoverSign': 'derived',
       'verifyWords': 'derived',
       'verifyPassphrase': 'derived',
       'verifySeed': 'derived',

@@ -81,7 +81,7 @@ Secret
 |   `-- account(name:, network:, blindbitUrl:, electrumUrl:, dataDir:, dustLimit:, fetchConcurrencyFactor:, matchConcurrencyFactor:, [headerCheckpoint:]) -> SpAccount
 |-- hashcover
 |   |-- wallet(network:, dataDir:, stateDir:) -> HashcoverWallet
-|   `-- signAndBroadcast(wallet:, prepared:, [reservation:], electrumUrl:) -> String
+|   `-- sign(wallet:, prepared:, [reservation:]) -> SignedTransaction
 `-- widgets
     |-- mnemonicView([key:], failureBuilder:, [style:], [passphraseLabel:], [passphraseLabelStyle:], [showPassphrase: false], [placeholder: const SizedBox.shrink()], [wordBuilder:], [layoutBuilder:]) -> MnemonicView
     `-- mnemonicChallenge([key:], tileBuilder:, layoutBuilder:, onSolved:, onMistake:, failureBuilder:, [onProgress:], [style:], [placeholder: const SizedBox.shrink()]) -> MnemonicChallenge

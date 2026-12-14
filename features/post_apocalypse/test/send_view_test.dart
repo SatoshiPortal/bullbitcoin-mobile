@@ -78,6 +78,31 @@ class _Prepared extends Fake implements PreparedSend {
   set shrincsInputs(int v) => _shrincsInputs = _alive(v);
 }
 
+class _Electrum implements PostApocalypseElectrum {
+  List<ElectrumConnection> servers = const [
+    ElectrumConnection(
+      url: 'tcp://127.0.0.1:50001',
+      retry: 1,
+      validateDomain: false,
+    ),
+  ];
+
+  @override
+  Future<Result<T, PostApocalypseFailure>> run<T>({
+    required BitcoinNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+  }) async {
+    for (final conn in servers) {
+      try {
+        return Ok(await operation(conn));
+      } on Exception {
+        // Fall through to the next server.
+      }
+    }
+    return const Err(PostApocalypseSyncFailure());
+  }
+}
+
 class _Wallet extends Fake implements HashcoverWallet {
   final List<String> events = [];
   final List<String> ops = [];
@@ -85,12 +110,15 @@ class _Wallet extends Fake implements HashcoverWallet {
   BigInt? lastFeeRate;
   SpendPath? lastPath;
   String? lastAddress;
-  String? lastBroadcastUrl;
+  ElectrumConnection? lastBroadcastConnection;
+  final List<ElectrumConnection> broadcastConnections = [];
+  final List<String> broadcastRawHexes = [];
   PreparedSend? lastPrepared;
   SpendPath? lastBroadcastPath;
   CounterReservation? lastReservation;
   Completer<void>? broadcastGate;
   Object? prepareError;
+  Object? signError;
   Object? broadcastError;
   String txid = 'abc123def456';
   BigInt feeSat = BigInt.from(282);
@@ -99,6 +127,9 @@ class _Wallet extends Fake implements HashcoverWallet {
   int? highestUsed;
   int counterStateCalls = 0;
   int reserveCalls = 0;
+  int signCalls = 0;
+  int broadcastCalls = 0;
+  int _signSeq = 0;
   bool failOnStatefulPrepare = false;
   bool failOnReserve = false;
   CounterReservation? issuedReservation;
@@ -170,21 +201,37 @@ class _Wallet extends Fake implements HashcoverWallet {
   }
 
   @override
-  Future<String> signAndBroadcast({
+  Future<SignedTransaction> sign({
     required PreparedSend prepared,
     CounterReservation? reservation,
     required String mnemonic,
     String? passphrase,
-    required String electrumUrl,
   }) async {
-    events.add('broadcast');
-    ops.add('broadcast');
+    signCalls++;
+    events.add('sign');
+    ops.add('sign');
     lastPrepared = prepared;
     lastReservation = reservation;
     lastBroadcastPath = prepared.path;
-    lastBroadcastUrl = electrumUrl;
     if (prepared is _Prepared) prepared._consumed = true;
     if (reservation is _Res) reservation._consumed = true;
+    final err = signError;
+    if (err != null) throw err;
+    _signSeq++;
+    return SignedTransaction(rawTxHex: 'deadbeef$_signSeq', txid: txid);
+  }
+
+  @override
+  Future<String> broadcast({
+    required String rawTxHex,
+    required ElectrumConnection connection,
+  }) async {
+    broadcastCalls++;
+    events.add('broadcast');
+    ops.add('broadcast');
+    broadcastRawHexes.add(rawTxHex);
+    broadcastConnections.add(connection);
+    lastBroadcastConnection = connection;
     final gate = broadcastGate;
     if (gate != null) await gate.future;
     final err = broadcastError;
@@ -273,16 +320,15 @@ void main() {
       language: Language.english,
     ) as Ok<Secret, SecretFailure>).value;
     expect(
-      await importedSecret.hashcover.signAndBroadcast(
+      await importedSecret.hashcover.sign(
         wallet: _Wallet(),
         prepared: _Prepared(
           amountSat: BigInt.from(1000),
           feeSat: BigInt.from(100),
           path: SpendPath.ecc,
         ),
-        electrumUrl: 'tcp://127.0.0.1:50001',
       ),
-      isA<Ok<String, SecretFailure>>(),
+      isA<Ok<SignedTransaction, SecretFailure>>(),
     );
   });
 
@@ -337,6 +383,7 @@ void main() {
     bool failSync = false,
     String initialLocation = '/wallet',
     PostApocalypseStatefulSigning Function()? statefulSigning,
+    _Electrum? electrum,
   }) async {
     final wallet = _Wallet();
     final facade = _Facade(
@@ -378,7 +425,7 @@ void main() {
           facade: facade,
           apocalypse: apoc,
           secrets: secrets,
-          electrumUrl: () async => 'tcp://127.0.0.1:50001',
+          electrum: electrum ?? _Electrum(),
           activeEnvironment: _Env(environment),
           homePath: '/wallet',
           fees: fees,
@@ -510,7 +557,7 @@ void main() {
     await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
     expect(find.byType(TransactionDetailsPage), findsOneWidget);
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    expect(wallet.lastBroadcastUrl, 'tcp://127.0.0.1:50001');
+    expect(wallet.lastBroadcastConnection?.url, 'tcp://127.0.0.1:50001');
 
     await t.tap(find.text('Details'));
     await t.pumpAndSettle();
@@ -587,14 +634,14 @@ void main() {
     expect(find.text('Not enough funds.'), findsOneWidget);
 
     wallet.prepareError = null;
-    wallet.broadcastError = const HashcoverError.insufficientFunds('no funds');
+    wallet.signError = const HashcoverError.insufficientFunds('no funds');
     await t.tap(find.widgetWithText(BullButton, 'Continue'));
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('Not enough funds.'));
     expect(find.text('Not enough funds.'), findsOneWidget);
 
-    wallet.broadcastError = const HashcoverError.buildTx('boom');
+    wallet.signError = const HashcoverError.buildTx('boom');
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('Could not send. Try again.'));
     expect(find.text('Could not send. Try again.'), findsOneWidget);
@@ -664,6 +711,7 @@ void main() {
     bool? initialOn,
     bool statelessFallback = false,
     bool otherPhoneFlag = false,
+    _Electrum? electrum,
     void Function(_Apoc apoc)? onMount,
   }) async {
     late PostApocalypseStatefulSigning service;
@@ -674,6 +722,7 @@ void main() {
           : ApocalypseState(applies: true, on: initialOn, lastSeen: 1),
       nextApoc: ApocalypseState(applies: true, on: on, lastSeen: on ? 1 : 0),
       statefulSigning: () => service,
+      electrum: electrum,
     );
     wallet.pathFees = {
       SpendPath.ecc: BigInt.from(200),
@@ -1108,14 +1157,14 @@ void main() {
     (t) async {
       final wallet = await mountWithService(t, on: true);
       await fillAndReview(t);
-      wallet.broadcastError = const HashcoverError.buildTx('boom');
+      wallet.signError = const HashcoverError.buildTx('boom');
       await t.tap(find.widgetWithText(BullButton, 'Send'));
       await pumpUntilFound(t, find.text('Could not send. Try again.'));
       expect(t.takeException(), isNull);
       final firstPrepared = wallet.lastPrepared;
       expect(firstPrepared, isNotNull);
 
-      wallet.broadcastError = null;
+      wallet.signError = null;
       await t.tap(find.widgetWithText(BullButton, 'Send'));
       await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
       expect(t.takeException(), isNull);
@@ -1128,7 +1177,7 @@ void main() {
     (t) async {
       final wallet = await mountWithService(t, on: true);
       await fillAndReview(t);
-      wallet.broadcastError = const HashcoverError.buildTx('boom');
+      wallet.signError = const HashcoverError.buildTx('boom');
       wallet.prepareError = const HashcoverError.insufficientFunds('no funds');
       await t.tap(find.widgetWithText(BullButton, 'Send'));
       await pumpUntilFound(t, find.text('Not enough funds.'));
@@ -1419,7 +1468,7 @@ void main() {
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
     expect(wallet.reserveCalls, 1);
-    expect(wallet.ops, ['prepare:stateful', 'reserve', 'broadcast']);
+    expect(wallet.ops, ['prepare:stateful', 'reserve', 'sign', 'broadcast']);
     expect(wallet.lastReservation, same(wallet.issuedReservation));
   });
 
@@ -1473,6 +1522,112 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Use stateless SHRINCS'), findsOneWidget);
       expect(find.text('Costs about 5 times more.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'broadcast failure on every server keeps signed tx and Try again resends without re-signing or reserving',
+    (t) async {
+      final electrum = _Electrum()
+        ..servers = const [
+          ElectrumConnection(
+            url: 'ssl://first.example:50002',
+            retry: 1,
+            validateDomain: true,
+          ),
+          ElectrumConnection(
+            url: 'ssl://second.example:50002',
+            retry: 1,
+            validateDomain: true,
+          ),
+        ];
+      final wallet = await mountWithService(t, on: true, electrum: electrum);
+      await fillAndReview(t);
+
+      wallet.broadcastError = const HashcoverError.electrum('down');
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('Could not send. Try again.'));
+      expect(wallet.signCalls, 1);
+      expect(wallet.reserveCalls, 1);
+      expect(wallet.broadcastCalls, 2);
+      expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef1']);
+      expect(wallet.broadcastConnections.map((c) => c.url).toList(), [
+        'ssl://first.example:50002',
+        'ssl://second.example:50002',
+      ]);
+
+      wallet.broadcastError = null;
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(wallet.signCalls, 1);
+      expect(wallet.reserveCalls, 1);
+      expect(wallet.broadcastCalls, 3);
+      expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef1', 'deadbeef1']);
+    },
+  );
+
+  testWidgets(
+    'editing amount after broadcast failure drops kept tx and signs again with a new reservation',
+    (t) async {
+      final wallet = await mountWithService(t, on: true);
+      await fillAndReview(t);
+
+      wallet.broadcastError = const HashcoverError.electrum('down');
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('Could not send. Try again.'));
+      expect(wallet.signCalls, 1);
+      expect(wallet.reserveCalls, 1);
+      final firstReservation = wallet.lastReservation;
+      expect(wallet.broadcastRawHexes, ['deadbeef1']);
+
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await t.enterText(amountField, '12000');
+      await t.pump();
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await pumpUntilFound(t, find.text('Review payment'));
+
+      wallet.broadcastError = null;
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(wallet.signCalls, 2);
+      expect(wallet.reserveCalls, 2);
+      expect(wallet.lastReservation, isNot(same(firstReservation)));
+      expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef2']);
+    },
+  );
+
+  testWidgets(
+    'leaving Send after broadcast failure drops kept tx and next Send signs again',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
+      );
+      await fillAndReview(t);
+
+      wallet.broadcastError = const HashcoverError.electrum('down');
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('Could not send. Try again.'));
+      expect(wallet.signCalls, 1);
+      expect(wallet.broadcastRawHexes, ['deadbeef1']);
+
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      expect(find.text('Wallet Home'), findsOneWidget);
+
+      await t.tap(find.text('Wallet Home'));
+      await t.pumpAndSettle();
+      await fillAndReview(t);
+      wallet.broadcastError = null;
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(wallet.signCalls, 2);
+      expect(wallet.broadcastRawHexes, ['deadbeef1', 'deadbeef2']);
     },
   );
 }

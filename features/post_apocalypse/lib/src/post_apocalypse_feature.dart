@@ -14,6 +14,7 @@ import 'activate_view.dart';
 import 'data/post_apocalypse_storage.dart';
 import 'post_apocalypse.dart';
 import 'post_apocalypse_default_receive.dart';
+import 'post_apocalypse_electrum.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_scaffold.dart';
 import 'post_apocalypse_stateful_signing.dart';
@@ -153,7 +154,7 @@ GoRoute postApocalypseSendRoute({
   required PostApocalypse facade,
   required Apocalypse apocalypse,
   required Secrets secrets,
-  required Future<String?> Function() electrumUrl,
+  required PostApocalypseElectrum electrum,
   required ActiveEnvironmentReader activeEnvironment,
   required String homePath,
   Fees? fees,
@@ -168,7 +169,7 @@ GoRoute postApocalypseSendRoute({
       facade: facade,
       apocalypse: apocalypse,
       secrets: secrets,
-      electrumUrl: electrumUrl,
+      electrum: electrum,
       activeEnvironment: activeEnvironment,
       homePath: homePath,
       fees: fees,
@@ -191,7 +192,7 @@ final class PostApocalypseFeature {
     required Secrets secrets,
     required ActiveEnvironmentReader activeEnvironment,
     required String homePath,
-    required Future<String?> Function() electrumUrl,
+    required PostApocalypseElectrum electrum,
     required Apocalypse apocalypse,
     Fees? fees,
     PostApocalypseStatefulSigning Function()? statefulSigning,
@@ -213,7 +214,7 @@ final class PostApocalypseFeature {
       inv: inventory,
       wallets: wallets,
       prefs: prefs,
-      electrumUrl: electrumUrl,
+      electrum: electrum,
     );
     final defaultReceive = PostApocalypseDefaultReceive(
       activeEnvironment: activeEnvironment,
@@ -239,7 +240,7 @@ final class PostApocalypseFeature {
           facade: cap,
           apocalypse: apocalypse,
           secrets: secrets,
-          electrumUrl: electrumUrl,
+          electrum: electrum,
           activeEnvironment: activeEnvironment,
           homePath: homePath,
           fees: fees,

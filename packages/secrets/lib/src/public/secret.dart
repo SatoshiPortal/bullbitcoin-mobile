@@ -308,21 +308,19 @@ final class Secret extends SecretEntry {
     discard: (w) async => w.dispose(),
   );
 
-  /// Signs and broadcasts a prepared hashcover spend inside this package.
+  /// Signs a prepared hashcover spend inside this package without touching the network.
   @internal
-  Future<Result<String, SecretFailure>> hashcoverSignAndBroadcast({
+  Future<Result<SignedTransaction, SecretFailure>> hashcoverSign({
     required HashcoverWallet wallet,
     required PreparedSend prepared,
     CounterReservation? reservation,
-    required String electrumUrl,
   }) => _repository.useMnemonic(
     info,
-    (m) async => wallet.signAndBroadcast(
+    (m) async => wallet.sign(
       prepared: prepared,
       reservation: reservation,
       mnemonic: await _englishWords(m),
       passphrase: m.passphrase.isEmpty ? null : m.passphrase,
-      electrumUrl: electrumUrl,
     ),
   );
 

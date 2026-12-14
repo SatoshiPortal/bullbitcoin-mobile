@@ -380,8 +380,7 @@ const _unresolvedSensitiveMembers = {
   'signPset',
   'silentPaymentsAccount',
   'hashcoverWallet',
-  'hashcoverSignAndBroadcast',
-  'signAndBroadcast',
+  'hashcoverSign',
   'backupRecoverbull',
   'restoreRecoverbull',
 };
@@ -472,10 +471,9 @@ String? materialSymbol(Element element) {
       symbol == 'RecoverBull.restoreBackup' ||
           symbol == 'EncryptionService.decrypt',
     'package:hashcover/src/rust/api/wallet.dart' =>
-      symbol == 'HashcoverWallet.open' ||
-          symbol == 'HashcoverWallet.signAndBroadcast',
+      symbol == 'HashcoverWallet.open' || symbol == 'HashcoverWallet.sign',
     'package:hashcover/src/rust/frb_generated.dart' =>
-      symbol == 'HashcoverWalletImpl.signAndBroadcast',
+      symbol == 'HashcoverWalletImpl.sign',
     _ => false,
   };
   return forbidden ? '$uri#$symbol' : null;

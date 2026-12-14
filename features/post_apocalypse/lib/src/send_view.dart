@@ -20,6 +20,7 @@ import 'package:secrets/secrets.dart';
 
 import '../generated/l10n/post_apocalypse_localizations.dart';
 import 'post_apocalypse.dart';
+import 'post_apocalypse_electrum.dart';
 import 'post_apocalypse_l10n.dart';
 import 'post_apocalypse_stateful_signing.dart';
 
@@ -30,7 +31,7 @@ class SendView extends StatefulWidget {
     required this.facade,
     required this.apocalypse,
     required this.secrets,
-    required this.electrumUrl,
+    required this.electrum,
     required this.activeEnvironment,
     required this.homePath,
     this.fees,
@@ -40,7 +41,7 @@ class SendView extends StatefulWidget {
   final PostApocalypse facade;
   final Apocalypse apocalypse;
   final Secrets secrets;
-  final Future<String?> Function() electrumUrl;
+  final PostApocalypseElectrum electrum;
   final ActiveEnvironmentReader activeEnvironment;
   final String homePath;
   final Fees? fees;
@@ -74,6 +75,18 @@ final class _PreparedPayment {
   final bool stateful;
 }
 
+final class _SignedPayment {
+  const _SignedPayment({
+    required this.wallet,
+    required this.network,
+    required this.tx,
+  });
+
+  final HashcoverWallet wallet;
+  final BitcoinNetwork network;
+  final SignedTransaction tx;
+}
+
 class _SendViewState extends State<SendView> {
   final _amountController = TextEditingController();
   late final ValueNotifier<BitcoinUnit> _unit = ValueNotifier(BitcoinUnit.sats);
@@ -96,6 +109,7 @@ class _SendViewState extends State<SendView> {
   bool _useStateless = false;
   String? _errorMessage;
   _PreparedPayment? _prepared;
+  _SignedPayment? _signed;
   String? _txid;
   bool _showingStatus = true;
 
@@ -129,6 +143,7 @@ class _SendViewState extends State<SendView> {
   @override
   void dispose() {
     widget.apocalypse.state.removeListener(_onApocalypseChanged);
+    _signed = null;
     _amountController.dispose();
     _unit.dispose();
     super.dispose();
@@ -216,6 +231,7 @@ class _SendViewState extends State<SendView> {
     _address = raw;
     _normalizedRecipient = nextNormalized;
     if (requestSats != null && requestSats > 0) {
+      _signed = null;
       _sendAll = false;
       _maxAmountSat = null;
       _amountSat = BigInt.from(requestSats);
@@ -229,6 +245,7 @@ class _SendViewState extends State<SendView> {
       return;
     }
     if (changed) {
+      _signed = null;
       final hadMax = _sendAll;
       _sendAll = false;
       _maxAmountSat = null;
@@ -421,13 +438,45 @@ class _SendViewState extends State<SendView> {
     setState(() {
       _busy = false;
       _prepared = prepared;
+      _signed = null;
     });
   }
 
+  Future<void> _broadcastSigned(
+    _SignedPayment kept,
+    PostApocalypseLocalizations l10n,
+  ) async {
+    final res = await widget.electrum.run<String>(
+      network: kept.network,
+      operation: (connection) => kept.wallet.broadcast(
+        rawTxHex: kept.tx.rawTxHex,
+        connection: connection,
+      ),
+    );
+    if (!mounted) return;
+    switch (res) {
+      case Ok(:final value):
+        setState(() {
+          _busy = false;
+          _signed = null;
+          _txid = value;
+        });
+      case Err():
+        _fail(l10n.sendFailedError);
+    }
+  }
+
   Future<void> _onSend() async {
+    final l10n = context.paLoc;
+    if (_signed case final kept?) {
+      setState(() {
+        _busy = true;
+        _errorMessage = null;
+      });
+      return _broadcastSigned(kept, l10n);
+    }
     final draft = _prepared;
     if (draft == null) return;
-    final l10n = context.paLoc;
     setState(() {
       _busy = true;
       _errorMessage = null;
@@ -471,14 +520,13 @@ class _SendViewState extends State<SendView> {
     if (!mounted) return;
     if (secret == null) return _fail(l10n.sendFailedError);
 
-    final String? url;
-    try {
-      url = await widget.electrumUrl();
-    } on Exception {
+    final env = await widget.activeEnvironment.readActiveEnvironment();
+    if (!mounted) return;
+    if (env case Err()) {
       return _fail(l10n.sendFailedError);
     }
-    if (!mounted) return;
-    if (url == null || url.trim().isEmpty) return _fail(l10n.sendFailedError);
+    final net =
+        (env as Ok<Environment, PreferencesFailure>).value.bitcoinNetwork;
 
     CounterReservation? reservation;
     if (draft.stateful) {
@@ -486,13 +534,6 @@ class _SendViewState extends State<SendView> {
       if (signing == null) {
         return reprepare(l10n.feeChangedNotice, clearOnFail: false);
       }
-      final env = await widget.activeEnvironment.readActiveEnvironment();
-      if (!mounted) return;
-      if (env case Err()) {
-        return _fail(l10n.sendFailedError);
-      }
-      final net =
-          (env as Ok<Environment, PreferencesFailure>).value.bitcoinNetwork;
       reservation = await signing.reserve(
         network: net,
         wallet: draft.wallet,
@@ -506,19 +547,16 @@ class _SendViewState extends State<SendView> {
       }
     }
 
-    final res = await secret.hashcover.signAndBroadcast(
+    final signedRes = await secret.hashcover.sign(
       wallet: draft.wallet,
       prepared: draft.prepared,
       reservation: reservation,
-      electrumUrl: url.trim(),
     );
     if (!mounted) return;
-    switch (res) {
+    final SignedTransaction signed;
+    switch (signedRes) {
       case Ok(:final value):
-        setState(() {
-          _busy = false;
-          _txid = value;
-        });
+        signed = value;
       case Err(:final failure):
         await reprepare(
           _isInsufficientFundsFailure(failure)
@@ -526,12 +564,17 @@ class _SendViewState extends State<SendView> {
               : l10n.sendFailedError,
           clearOnFail: true,
         );
+        return;
     }
+    final kept = _SignedPayment(wallet: draft.wallet, network: net, tx: signed);
+    _signed = kept;
+    await _broadcastSigned(kept, l10n);
   }
 
   void _backToForm() {
     setState(() {
       _prepared = null;
+      _signed = null;
       _errorMessage = null;
     });
   }
@@ -660,6 +703,7 @@ class _SendViewState extends State<SendView> {
       );
       if (!mounted || ok != true) return;
       _update(() {
+        _signed = null;
         _sendAll = true;
         _maxAmountSat = p.amountSat;
         _amountSat = p.amountSat;
@@ -716,7 +760,10 @@ class _SendViewState extends State<SendView> {
                         subtitle: l10n.useStatelessBody,
                         value: _useStateless,
                         onChanged: (v) {
-                          setState(() => _useStateless = v);
+                          setState(() {
+                            _signed = null;
+                            _useStateless = v;
+                          });
                           setLocal(() {});
                         },
                       ),
@@ -729,6 +776,7 @@ class _SendViewState extends State<SendView> {
                   return;
                 }
                 setState(() {
+                  _signed = null;
                   _selectedFee = f;
                   _feeRateEdited = true;
                 });
@@ -766,6 +814,7 @@ class _SendViewState extends State<SendView> {
             onSubmit: parsed != null && parsed >= BigInt.one
                 ? (_) {
                     setState(() {
+                      _signed = null;
                       _selectedFee = FeeSelection.custom;
                       _customFeeRate = parsed;
                       _feeRateEdited = true;
@@ -851,6 +900,7 @@ class _SendViewState extends State<SendView> {
             amountController: _amountController,
             onEntryChanged: (e) => _update(() {
               if (e.isEdit) {
+                _signed = null;
                 _sendAll = false;
                 _maxAmountSat = null;
                 _amountFromRequest = false;

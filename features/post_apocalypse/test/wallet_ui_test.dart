@@ -31,6 +31,14 @@ const _k1 =
     '0123456789abcdef0123456789abcdef0123456789abcdef'
     '0123456789abcdef0123456789abcdef0123456789abcdef';
 
+class _UnusedElectrum implements PostApocalypseElectrum {
+  @override
+  Future<Result<T, PostApocalypseFailure>> run<T>({
+    required BitcoinNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+  }) async => const Err(PostApocalypseSyncFailure());
+}
+
 class _FakeWallet extends Fake implements HashcoverWallet {
   HashcoverBalance currentBalance = HashcoverBalance(
     confirmedSat: BigInt.from(1000),
@@ -494,7 +502,7 @@ void main() {
             authority: unlockedSessionAuthority(),
             scratchDirectory: () async => Directory.systemTemp.path,
           ),
-          electrumUrl: () async => null,
+          electrum: _UnusedElectrum(),
           activeEnvironment: _FakeEnv(),
           homePath: '/home',
         ),
@@ -1201,7 +1209,7 @@ void main() {
         ),
         activeEnvironment: _FakeEnv(),
         homePath: '/home',
-        electrumUrl: () async => null,
+        electrum: _UnusedElectrum(),
         apocalypse: _FakeApocalypse(),
         balanceCard: (_, _, _) => WalletDetailBalanceCard.localBitcoin(
           background: _testCardBg,

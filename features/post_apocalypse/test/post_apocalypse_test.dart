@@ -30,10 +30,38 @@ class _Env extends Fake implements ActiveEnvironmentReader {
   readActiveEnvironment() async => Ok(env);
 }
 
+class _Electrum implements PostApocalypseElectrum {
+  ElectrumConnection connection = const ElectrumConnection(
+    url: 'ssl://electrum.example:50002',
+    socks5: '127.0.0.1:9050',
+    timeoutSecs: 15,
+    retry: 3,
+    validateDomain: false,
+  );
+  bool available = true;
+  BitcoinNetwork? lastNetwork;
+  int runCalls = 0;
+
+  @override
+  Future<Result<T, PostApocalypseFailure>> run<T>({
+    required BitcoinNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+  }) async {
+    runCalls++;
+    lastNetwork = network;
+    if (!available) return const Err(PostApocalypseSyncFailure());
+    try {
+      return Ok(await operation(connection));
+    } on Exception {
+      return const Err(PostApocalypseSyncFailure());
+    }
+  }
+}
+
 class _W extends Fake implements HashcoverWallet {
   int syncCalls = 0;
-  String? lastSyncUrl;
-  Future<void> Function(String electrumUrl)? onSync;
+  ElectrumConnection? lastSyncConnection;
+  Future<void> Function(ElectrumConnection connection)? onSync;
   HashcoverBalance currentBalance = HashcoverBalance(
     confirmedSat: BigInt.from(1500),
     pendingSat: BigInt.from(250),
@@ -51,10 +79,10 @@ class _W extends Fake implements HashcoverWallet {
   Object? onResumeCounterError;
 
   @override
-  Future<void> sync_({required String electrumUrl}) async {
+  Future<void> sync_({required ElectrumConnection connection}) async {
     syncCalls++;
-    lastSyncUrl = electrumUrl;
-    await onSync?.call(electrumUrl);
+    lastSyncConnection = connection;
+    await onSync?.call(connection);
   }
 
   @override
@@ -97,8 +125,8 @@ void main() {
   late PostApocalypsePreferencesRepository prefs;
   late int opens;
   late _W wallet;
+  late _Electrum electrum;
   late PostApocalypseCapability facade;
-  String? url;
 
   setUp(() {
     final prev = SharedPreferencesAsyncPlatform.instance;
@@ -119,7 +147,7 @@ void main() {
     prefs = PostApocalypsePreferencesRepository();
     opens = 0;
     wallet = _W();
-    url = 'ssl://electrum.example:50002';
+    electrum = _Electrum();
     final repo = HashcoverWalletRepository(
       secrets: secrets,
       supportDir: () async => root,
@@ -141,7 +169,7 @@ void main() {
       inv: inv,
       wallets: repo,
       prefs: prefs,
-      electrumUrl: () async => url,
+      electrum: electrum,
     );
   });
 
@@ -219,14 +247,23 @@ void main() {
       final synced = await facade.syncedWallet();
       expect((synced as Ok).value, same(wallet));
       expect(wallet.syncCalls, 1);
-      expect(wallet.lastSyncUrl, 'ssl://electrum.example:50002');
+      expect(electrum.runCalls, 1);
+      expect(electrum.lastNetwork, BitcoinNetwork.regtest);
+      expect(wallet.lastSyncConnection, electrum.connection);
 
-      url = null;
+      electrum.available = false;
       final nullErr = (await facade.syncedWallet() as Err).failure;
       expect(nullErr, isA<PostApocalypseSyncFailure>());
       expect(wallet.syncCalls, 1);
 
-      url = 'tcp://secret-host:50001';
+      electrum.available = true;
+      electrum.connection = const ElectrumConnection(
+        url: 'tcp://secret-host:50001',
+        socks5: null,
+        timeoutSecs: 10,
+        retry: 1,
+        validateDomain: false,
+      );
       wallet.onSync = (_) async =>
           throw const HashcoverError.electrum('tcp://secret-host:50001 down');
       final syncErr = (await facade.syncedWallet() as Err).failure;
@@ -346,7 +383,7 @@ void main() {
       expect(wallet.syncCalls, 1);
       await dest.synchronize();
       expect(wallet.syncCalls, 2);
-      url = null;
+      electrum.available = false;
       expect(await dest.balanceSat(), isNull);
       expect(facade.handedOut('bc1pfirst'), isFalse);
       expect(await dest.nextReceiveAddress(), 'bc1pfirst');

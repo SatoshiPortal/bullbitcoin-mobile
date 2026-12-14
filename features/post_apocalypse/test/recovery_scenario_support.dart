@@ -62,6 +62,22 @@ class _Res extends Fake implements CounterReservation {
   Future<BigInt> nextAfter() async => BigInt.from(_first + _count);
 }
 
+class _Electrum implements PostApocalypseElectrum {
+  @override
+  Future<Result<T, PostApocalypseFailure>> run<T>({
+    required BitcoinNetwork network,
+    required Future<T> Function(ElectrumConnection connection) operation,
+  }) async => Ok(
+    await operation(
+      const ElectrumConnection(
+        url: 'ssl://electrum.example:50002',
+        retry: 1,
+        validateDomain: true,
+      ),
+    ),
+  );
+}
+
 class ScenarioWalletFake extends Fake implements HashcoverWallet {
   final ScenarioChain chain;
   String keyHex = scenarioKeyHex;
@@ -71,7 +87,7 @@ class ScenarioWalletFake extends Fake implements HashcoverWallet {
   ScenarioWalletFake(this.chain);
 
   @override
-  Future<void> sync_({required String electrumUrl}) async {
+  Future<void> sync_({required ElectrumConnection connection}) async {
     highestUsed = chain.highestOnChain;
     _txCount = chain.txCount;
   }
@@ -187,7 +203,7 @@ final class ScenarioPhone {
       inv: _Inv(rig.fp),
       wallets: wallets,
       prefs: prefs,
-      electrumUrl: () async => 'ssl://electrum.example:50002',
+      electrum: _Electrum(),
     );
   }
 
