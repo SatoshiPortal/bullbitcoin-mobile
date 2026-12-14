@@ -28,7 +28,10 @@ class BullUiCatalogue extends StatelessWidget {
   /// The Widgetbook route to open first; tests use it to render one use case.
   final String initialRoute;
 
-  const BullUiCatalogue({super.key, this.initialRoute = '/'});
+  /// The document URL; defaults to the current browser location.
+  final Uri? pageUri;
+
+  const BullUiCatalogue({super.key, this.initialRoute = '/', this.pageUri});
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,7 @@ class BullUiCatalogue extends StatelessWidget {
         ),
       ],
       initialRoute: initialRoute,
-      home: const _CatalogueHome(),
+      home: _CatalogueHome(pageUri: pageUri ?? Uri.base),
       // WORKAROUND (widgetbook 3.24.0 on Flutter 3.44.1): the default
       // `materialAppBuilder` wraps each use-case in a nested `MaterialApp`,
       // whose Navigator trips `_history.isNotEmpty` during layout on 3.44.1.
@@ -167,24 +170,15 @@ flutter.ThemeData _catalogueShellTheme() {
 }
 
 class _CatalogueHome extends StatelessWidget {
-  const _CatalogueHome();
+  final Uri pageUri;
+
+  const _CatalogueHome({required this.pageUri});
 
   @override
   Widget build(BuildContext context) {
     const colors = AppColors.dark;
     final type = AppTheme.typography.resolved(colors.text);
-    final uri = Uri.base;
-    final catalogue = uri.pathSegments.lastIndexOf('catalogue');
-    final atlas = uri.resolveUri(
-      Uri(
-        pathSegments: [
-          '',
-          ...uri.pathSegments.take(catalogue < 0 ? 0 : catalogue),
-          'atlas',
-          '',
-        ],
-      ),
-    );
+    final atlas = _publishedAtlasUri(pageUri);
     return Theme(
       data: AppTheme.themeData(AppThemeType.dark),
       child: Material(
@@ -213,22 +207,26 @@ class _CatalogueHome extends StatelessWidget {
                         'Select a component from the navigation tree to explore its states and settings.',
                         style: type.body.copyWith(color: colors.textSecondary),
                       ),
-                      const SizedBox(height: 8),
-                      Link(
-                        uri: atlas,
-                        builder: (context, followLink) => TextButton(
-                          onPressed: followLink,
-                          style: TextButton.styleFrom(
-                            foregroundColor: colors.primaryText,
-                            minimumSize: const Size(48, 48),
-                            padding: EdgeInsets.zero,
-                            textStyle: type.body.copyWith(
-                              decoration: TextDecoration.underline,
+                      if (atlas != null) ...[
+                        const SizedBox(height: 8),
+                        Link(
+                          uri: atlas,
+                          builder: (context, followLink) => TextButton(
+                            onPressed: followLink,
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.primaryText,
+                              minimumSize: const Size(48, 48),
+                              padding: EdgeInsets.zero,
+                              textStyle: type.body.copyWith(
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            child: const Text(
+                              'Explore full pages in the Atlas',
                             ),
                           ),
-                          child: const Text('Explore full pages in the Atlas'),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -239,4 +237,19 @@ class _CatalogueHome extends StatelessWidget {
       ),
     );
   }
+}
+
+Uri? _publishedAtlasUri(Uri pageUri) {
+  // The docs site publishes sibling surfaces under the same Pages prefix.
+  // Standalone Widgetbook serves the catalogue at the origin root.
+  final catalogue = pageUri.pathSegments.lastIndexOf('catalogue');
+  if (catalogue < 0 ||
+      !(pageUri.isScheme('https') || pageUri.isScheme('http'))) {
+    return null;
+  }
+  return pageUri.resolveUri(
+    Uri(
+      pathSegments: ['', ...pageUri.pathSegments.take(catalogue), 'atlas', ''],
+    ),
+  );
 }

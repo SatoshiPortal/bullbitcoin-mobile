@@ -57,4 +57,4 @@ file) so the catalogue runs without a build_runner pass.
 
 ## Publishing
 
-The [developer documentation site](../../tools/docs_site/README.md#flutter-surfaces) builds the catalogue with `make catalogue-web` and publishes it alongside the Atlas. The welcome page links to the sibling Atlas using `url_launcher`'s browser link, so visitors can open full pages without changing the catalogue's internal route.
+The [developer documentation site](../../tools/docs_site/README.md#flutter-surfaces) builds the catalogue with `make catalogue-web` and publishes it alongside the Atlas. Under the site's `catalogue` path, the welcome page links to the sibling Atlas using `url_launcher`'s browser link. The standalone catalogue serves only Widgetbook and omits that link.
