@@ -369,6 +369,43 @@ fn extract_witness_shrincs_sig(psbt: &Psbt, input_index: usize) -> Result<&[u8],
     }
 }
 
+fn migrate_per_network_counters(
+    state_dir: &Path,
+    shrincs_pk: &shrincs::PublicKey,
+    structure: Structure,
+    shared_store: &mut FileStateStore,
+) -> Result<(), HashcoverError> {
+    // Both folders are this phone's own live counters, not copies, so taking the highest is safe.
+    let mut to_rename = Vec::new();
+    for network in [HashcoverNetwork::Regtest, HashcoverNetwork::Shrincsnet] {
+        let old_dir = state_dir.join(network.dir_name());
+        if !old_dir.exists() {
+            continue;
+        }
+        let old_state = FileStateStore::open(&old_dir).and_then(|store| store.state(shrincs_pk));
+        match old_state {
+            Ok(None) => continue,
+            Ok(Some(KeyState::Next(n))) => {
+                shared_store
+                    .resume(shrincs_pk, structure, n)
+                    .map_err(err_state)?;
+            }
+            Ok(Some(KeyState::Exhausted)) | Err(_) => {
+                shared_store.mark_exhausted(shrincs_pk).map_err(err_state)?;
+            }
+        }
+        if old_dir.is_dir() {
+            to_rename.push(old_dir);
+        }
+    }
+    for old_dir in to_rename {
+        let old_file = old_dir.join(format!("{shrincs_pk}.state"));
+        let migrated_file = old_dir.join(format!("{shrincs_pk}.state.migrated"));
+        fs::rename(old_file, migrated_file).map_err(err_state)?;
+    }
+    Ok(())
+}
+
 impl HashcoverWallet {
     /// Opens or creates a hashcover wallet without storing any recovery phrase or secret key.
     ///
@@ -405,12 +442,16 @@ impl HashcoverWallet {
                 .create_wallet(&mut db)
                 .map_err(err_storage)?,
         };
-        let state_store =
-            FileStateStore::open(Path::new(&state_dir).join(net_dir)).map_err(err_state)?;
+        let structure = shrincs_structure()?;
+        let state_root = Path::new(&state_dir);
+        // One folder for every network: the SHRINCS key does not depend on the network, so its counter must not either.
+        let mut state_store =
+            FileStateStore::open(state_root.join("shrincs")).map_err(err_state)?;
+        migrate_per_network_counters(state_root, &shrincs_pk, structure, &mut state_store)?;
         Ok(Self {
             network,
             shrincs_pk,
-            structure: shrincs_structure()?,
+            structure,
             inner: Mutex::new(WalletInner {
                 wallet,
                 db,
@@ -1286,5 +1327,170 @@ mod tests {
         assert!(matches!(err, Some(HashcoverError::Storage(_))));
         assert_eq!(fs::read(dir.join("wallet.dat")).unwrap(), bad);
         assert!(unreadable_backups(&dir).is_empty());
+    }
+
+    fn open_at(
+        net: HashcoverNetwork,
+        d: &Path,
+        s: &Path,
+    ) -> Result<HashcoverWallet, HashcoverError> {
+        HashcoverWallet::open(
+            TEST_PHRASE.to_owned(),
+            None,
+            net,
+            d.to_string_lossy().into_owned(),
+            s.to_string_lossy().into_owned(),
+        )
+    }
+
+    fn seed_next(s: &Path, sub: &str, pk: &shrincs::PublicKey, next: u64) {
+        let mut store = FileStateStore::open(s.join(sub)).unwrap();
+        store
+            .resume(pk, shrincs_structure().unwrap(), next)
+            .unwrap();
+    }
+
+    fn assert_migrated(dir: &Path, pk: &shrincs::PublicKey, migrated: bool) {
+        assert_eq!(dir.join(format!("{pk}.state")).exists(), !migrated);
+        assert_eq!(dir.join(format!("{pk}.state.migrated")).exists(), migrated);
+    }
+
+    #[test]
+    fn audit_same_seed_network_domains() {
+        let (d, s, a) = open_temp(HashcoverNetwork::Regtest);
+        let b = HashcoverWallet::open(
+            TEST_PHRASE.to_owned(),
+            None,
+            HashcoverNetwork::Shrincsnet,
+            d.path().to_str().unwrap().to_owned(),
+            s.path().to_str().unwrap().to_owned(),
+        )
+        .unwrap();
+        let reserve = |w: &HashcoverWallet| {
+            w.resume_counter(0).unwrap();
+            w.lock_inner()
+                .unwrap()
+                .state_store
+                .reserve(&w.shrincs_pk, w.structure)
+                .unwrap()
+                .unwrap()
+        };
+        let x = reserve(&a);
+        let y = reserve(&b);
+        assert!(
+            a.shrincs_pk != b.shrincs_pk || x != y,
+            "Same SHRINCS public key, reserved {x} and {y}"
+        );
+    }
+
+    #[test]
+    fn migration_highest_counter_wins_across_networks() {
+        let pk = derive_keys(TEST_PHRASE, None).unwrap().shrincs_pk;
+        for (reg_next, sh_next) in [(7, 12), (12, 7)] {
+            let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+            seed_next(s.path(), "regtest", &pk, reg_next);
+            seed_next(s.path(), "shrincsnet", &pk, sh_next);
+
+            let w_reg = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).unwrap();
+            assert_eq!(w_reg.counter_state().unwrap(), CounterState::Next(12));
+            assert_migrated(&s.path().join("regtest"), &pk, true);
+            assert_migrated(&s.path().join("shrincsnet"), &pk, true);
+
+            let w_sh = open_at(HashcoverNetwork::Shrincsnet, d.path(), s.path()).unwrap();
+            assert_eq!(w_sh.counter_state().unwrap(), CounterState::Next(12));
+        }
+    }
+
+    #[test]
+    fn migration_exhausted_counter_wins_over_next() {
+        let pk = derive_keys(TEST_PHRASE, None).unwrap().shrincs_pk;
+        for (exhausted_sub, next_sub) in [("regtest", "shrincsnet"), ("shrincsnet", "regtest")] {
+            let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+            FileStateStore::open(s.path().join(exhausted_sub))
+                .unwrap()
+                .mark_exhausted(&pk)
+                .unwrap();
+            seed_next(s.path(), next_sub, &pk, 3);
+
+            let w = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).unwrap();
+            assert_eq!(w.counter_state().unwrap(), CounterState::Exhausted);
+            assert_migrated(&s.path().join("regtest"), &pk, true);
+            assert_migrated(&s.path().join("shrincsnet"), &pk, true);
+        }
+    }
+
+    #[test]
+    fn migration_corrupt_state_file_fails_closed_as_exhausted() {
+        let pk = derive_keys(TEST_PHRASE, None).unwrap().shrincs_pk;
+        for (corrupt_sub, next_sub) in [("regtest", "shrincsnet"), ("shrincsnet", "regtest")] {
+            let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+            let corrupt_dir = s.path().join(corrupt_sub);
+            fs::create_dir_all(&corrupt_dir).unwrap();
+            fs::write(corrupt_dir.join(format!("{pk}.state")), b"garbage").unwrap();
+            seed_next(s.path(), next_sub, &pk, 5);
+
+            let w = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).unwrap();
+            assert_eq!(w.counter_state().unwrap(), CounterState::Exhausted);
+            assert_migrated(&s.path().join("regtest"), &pk, true);
+            assert_migrated(&s.path().join("shrincsnet"), &pk, true);
+        }
+    }
+
+    #[test]
+    fn reopening_wallets_keeps_shared_state_and_migrated_files_unchanged() {
+        let pk = derive_keys(TEST_PHRASE, None).unwrap().shrincs_pk;
+        let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        seed_next(s.path(), "regtest", &pk, 7);
+        seed_next(s.path(), "shrincsnet", &pk, 12);
+
+        let w = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).unwrap();
+        let reserved = w
+            .lock_inner()
+            .unwrap()
+            .state_store
+            .reserve(&w.shrincs_pk, w.structure);
+        assert_eq!(reserved.unwrap(), Some(12));
+        drop(w);
+
+        let state_before = snapshot_dir(s.path());
+        let w_reg = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).unwrap();
+        assert_eq!(w_reg.counter_state().unwrap(), CounterState::Next(13));
+        drop(w_reg);
+        let w_sh = open_at(HashcoverNetwork::Shrincsnet, d.path(), s.path()).unwrap();
+        assert_eq!(w_sh.counter_state().unwrap(), CounterState::Next(13));
+        drop(w_sh);
+        assert_eq!(snapshot_dir(s.path()), state_before);
+    }
+
+    #[test]
+    fn fresh_state_dir_starts_unknown_and_reserves_from_resumed_counter() {
+        let (_d, s, w) = open_temp(HashcoverNetwork::Regtest);
+        assert_eq!(w.counter_state().unwrap(), CounterState::Unknown);
+        assert!(!s.path().join("regtest").exists());
+        assert!(!s.path().join("shrincsnet").exists());
+        assert_eq!(w.resume_counter(5).unwrap(), CounterState::Next(5));
+        let reserved = w
+            .lock_inner()
+            .unwrap()
+            .state_store
+            .reserve(&w.shrincs_pk, w.structure);
+        assert_eq!(reserved.unwrap(), Some(5));
+        assert_eq!(w.counter_state().unwrap(), CounterState::Next(6));
+    }
+
+    #[test]
+    fn migration_shared_store_failure_returns_error_without_renaming() {
+        let pk = derive_keys(TEST_PHRASE, None).unwrap().shrincs_pk;
+        let (d, s) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        seed_next(s.path(), "regtest", &pk, 7);
+        seed_next(s.path(), "shrincsnet", &pk, 12);
+        let shared_dir = s.path().join("shrincs");
+        fs::create_dir_all(&shared_dir).unwrap();
+        fs::write(shared_dir.join(format!("{pk}.lock")), b"").unwrap();
+
+        let err = open_at(HashcoverNetwork::Regtest, d.path(), s.path()).err();
+        assert!(matches!(err, Some(HashcoverError::StateStore(_))));
+        assert_migrated(&s.path().join("regtest"), &pk, false);
+        assert_migrated(&s.path().join("shrincsnet"), &pk, false);
     }
 }
