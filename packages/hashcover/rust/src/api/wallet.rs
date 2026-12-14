@@ -1710,7 +1710,7 @@ mod tests {
     }
 
     #[test]
-    fn upgrade_reads_old_state_file_and_writes_new_format_on_reserve() {
+    fn old_format_state_file_is_refused() {
         let (_d, s, w) = open_temp(HashcoverNetwork::Regtest);
         let addr = w.next_address().unwrap();
         fund_height_1(&w, &addr, 200_000);
@@ -1720,34 +1720,24 @@ mod tests {
             .join(format!("{}.state", w.shrincs_pk));
         fs::write(&state_path, b"next=2\n").unwrap();
 
-        assert_eq!(w.counter_state().unwrap(), CounterState::Next(2));
-
-        let prep = w
-            .prepare_send(addr, Some(10_000), 2, SpendPath::Stateful)
-            .unwrap();
-        let res = w.reserve_counters(&prep).unwrap();
-        assert_eq!((res.first(), res.next_after()), (2, 3));
-        assert_eq!(w.counter_state().unwrap(), CounterState::Next(3));
-
-        let written = fs::read_to_string(&state_path).unwrap();
-        let lines: Vec<&str> = written.lines().collect();
-        assert_eq!(
-            lines.first().copied(),
-            Some("shrincs-state 1"),
-            "expected new format header, got: {written:?}"
-        );
         assert!(
-            lines.iter().any(|l| l.starts_with("key ")),
-            "expected key line, got: {written:?}"
+            matches!(w.counter_state(), Err(HashcoverError::StateStore(_))),
+            "old-format state file must be refused by counter_state"
         );
-        assert!(
-            lines.contains(&"state next 3"),
-            "expected state next 3 line, got: {written:?}"
-        );
-        assert!(
-            lines.iter().any(|l| l.starts_with("check ")),
-            "expected check line, got: {written:?}"
-        );
+        match w.prepare_send(addr, Some(10_000), 2, SpendPath::Stateful) {
+            Err(HashcoverError::StateStore(_)) => {}
+            Err(err) => {
+                panic!("expected StateStore error from stateful prepare_send, got: {err:?}")
+            }
+            Ok(prep) => assert!(
+                matches!(
+                    w.reserve_counters(&prep),
+                    Err(HashcoverError::StateStore(_))
+                ),
+                "old-format state file must be refused by reserve_counters"
+            ),
+        }
+        assert_eq!(fs::read(&state_path).unwrap(), b"next=2\n");
     }
 
     #[test]

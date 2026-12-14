@@ -174,7 +174,7 @@ dependencies = [
 [[package]]
 name = "bdk_shrincs"
 version = "0.1.0"
-source = "git+https://github.com/SatoshiPortal/bdk-hashcover?rev=ef115afaee3cde7d90c9b9f7820b956de1ef1851#ef115afaee3cde7d90c9b9f7820b956de1ef1851"
+source = "git+https://github.com/SatoshiPortal/bdk-hashcover?rev=30a15c6995f0318682f0fbda78baf60ad2d5305c#30a15c6995f0318682f0fbda78baf60ad2d5305c"
 dependencies = [
  "bitcoin_hashes",
 ]
@@ -194,7 +194,7 @@ dependencies = [
 [[package]]
 name = "bdk_wallet"
 version = "4.0.0-alpha.0"
-source = "git+https://github.com/SatoshiPortal/bdk-hashcover?rev=ef115afaee3cde7d90c9b9f7820b956de1ef1851#ef115afaee3cde7d90c9b9f7820b956de1ef1851"
+source = "git+https://github.com/SatoshiPortal/bdk-hashcover?rev=30a15c6995f0318682f0fbda78baf60ad2d5305c#30a15c6995f0318682f0fbda78baf60ad2d5305c"
 dependencies = [
  "bdk_chain",
  "bdk_file_store",

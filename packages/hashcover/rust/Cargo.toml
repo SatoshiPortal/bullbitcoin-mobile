@@ -13,7 +13,7 @@ crate-type = ["lib", "cdylib", "staticlib"]
 doctest = false
 
 [dependencies]
-bdk_wallet = { git = "https://github.com/SatoshiPortal/bdk-hashcover", rev = "ef115afaee3cde7d90c9b9f7820b956de1ef1851", features = ["file_store", "keys-bip39"] }
+bdk_wallet = { git = "https://github.com/SatoshiPortal/bdk-hashcover", rev = "30a15c6995f0318682f0fbda78baf60ad2d5305c", features = ["file_store", "keys-bip39"] }
 bdk_electrum = { version = "0.23.2", default-features = false, features = ["use-rustls-ring"] }
 flutter_rust_bridge = "=2.13.0"
 
