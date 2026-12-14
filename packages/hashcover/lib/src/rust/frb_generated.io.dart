@@ -99,10 +99,16 @@ abstract class HashcoverCoreApiImplPlatform
   String dco_decode_String(dynamic raw);
 
   @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
   CounterReservation
   dco_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
     dynamic raw,
   );
+
+  @protected
+  ElectrumConnection dco_decode_box_autoadd_electrum_connection(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -111,7 +117,13 @@ abstract class HashcoverCoreApiImplPlatform
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_u_8(dynamic raw);
+
+  @protected
   CounterState dco_decode_counter_state(dynamic raw);
+
+  @protected
+  ElectrumConnection dco_decode_electrum_connection(dynamic raw);
 
   @protected
   HashcoverBalance dco_decode_hashcover_balance(dynamic raw);
@@ -148,6 +160,12 @@ abstract class HashcoverCoreApiImplPlatform
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  SignedTransaction dco_decode_signed_transaction(dynamic raw);
 
   @protected
   SpendPath dco_decode_spend_path(dynamic raw);
@@ -231,8 +249,16 @@ abstract class HashcoverCoreApiImplPlatform
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
   CounterReservation
   sse_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ElectrumConnection sse_decode_box_autoadd_electrum_connection(
     SseDeserializer deserializer,
   );
 
@@ -243,7 +269,15 @@ abstract class HashcoverCoreApiImplPlatform
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
+  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
   CounterState sse_decode_counter_state(SseDeserializer deserializer);
+
+  @protected
+  ElectrumConnection sse_decode_electrum_connection(
+    SseDeserializer deserializer,
+  );
 
   @protected
   HashcoverBalance sse_decode_hashcover_balance(SseDeserializer deserializer);
@@ -282,6 +316,12 @@ abstract class HashcoverCoreApiImplPlatform
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
+  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  SignedTransaction sse_decode_signed_transaction(SseDeserializer deserializer);
+
+  @protected
   SpendPath sse_decode_spend_path(SseDeserializer deserializer);
 
   @protected
@@ -298,9 +338,6 @@ abstract class HashcoverCoreApiImplPlatform
 
   @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
-
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   ffi.Pointer<wire_cst_list_prim_u_8_strict> cst_encode_String(String raw) {
@@ -323,6 +360,15 @@ abstract class HashcoverCoreApiImplPlatform
   }
 
   @protected
+  ffi.Pointer<wire_cst_electrum_connection>
+  cst_encode_box_autoadd_electrum_connection(ElectrumConnection raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    final ptr = wire.cst_new_box_autoadd_electrum_connection();
+    cst_api_fill_to_wire_electrum_connection(raw, ptr.ref);
+    return ptr;
+  }
+
+  @protected
   ffi.Pointer<ffi.Uint32> cst_encode_box_autoadd_u_32(int raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return wire.cst_new_box_autoadd_u_32(cst_encode_u_32(raw));
@@ -332,6 +378,12 @@ abstract class HashcoverCoreApiImplPlatform
   ffi.Pointer<ffi.Uint64> cst_encode_box_autoadd_u_64(BigInt raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return wire.cst_new_box_autoadd_u_64(cst_encode_u_64(raw));
+  }
+
+  @protected
+  ffi.Pointer<ffi.Uint8> cst_encode_box_autoadd_u_8(int raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return wire.cst_new_box_autoadd_u_8(cst_encode_u_8(raw));
   }
 
   @protected
@@ -390,6 +442,12 @@ abstract class HashcoverCoreApiImplPlatform
   }
 
   @protected
+  ffi.Pointer<ffi.Uint8> cst_encode_opt_box_autoadd_u_8(int? raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return raw == null ? ffi.nullptr : cst_encode_box_autoadd_u_8(raw);
+  }
+
+  @protected
   int cst_encode_u_64(BigInt raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return raw.toSigned(64).toInt();
@@ -399,6 +457,14 @@ abstract class HashcoverCoreApiImplPlatform
   int cst_encode_usize(BigInt raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return raw.toSigned(64).toInt();
+  }
+
+  @protected
+  void cst_api_fill_to_wire_box_autoadd_electrum_connection(
+    ElectrumConnection apiObj,
+    ffi.Pointer<wire_cst_electrum_connection> wireObj,
+  ) {
+    cst_api_fill_to_wire_electrum_connection(apiObj, wireObj.ref);
   }
 
   @protected
@@ -420,6 +486,18 @@ abstract class HashcoverCoreApiImplPlatform
       wireObj.tag = 2;
       return;
     }
+  }
+
+  @protected
+  void cst_api_fill_to_wire_electrum_connection(
+    ElectrumConnection apiObj,
+    wire_cst_electrum_connection wireObj,
+  ) {
+    wireObj.url = cst_encode_String(apiObj.url);
+    wireObj.socks5 = cst_encode_opt_String(apiObj.socks5);
+    wireObj.timeout_secs = cst_encode_opt_box_autoadd_u_8(apiObj.timeoutSecs);
+    wireObj.retry = cst_encode_u_8(apiObj.retry);
+    wireObj.validate_domain = cst_encode_bool(apiObj.validateDomain);
   }
 
   @protected
@@ -534,6 +612,15 @@ abstract class HashcoverCoreApiImplPlatform
   }
 
   @protected
+  void cst_api_fill_to_wire_signed_transaction(
+    SignedTransaction apiObj,
+    wire_cst_signed_transaction wireObj,
+  ) {
+    wireObj.raw_tx_hex = cst_encode_String(apiObj.rawTxHex);
+    wireObj.txid = cst_encode_String(apiObj.txid);
+  }
+
+  @protected
   int
   cst_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
     CounterReservation raw,
@@ -592,6 +679,9 @@ abstract class HashcoverCoreApiImplPlatform
   cst_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedSend(
     PreparedSend raw,
   );
+
+  @protected
+  bool cst_encode_bool(bool raw);
 
   @protected
   int cst_encode_hashcover_network(HashcoverNetwork raw);
@@ -685,9 +775,18 @@ abstract class HashcoverCoreApiImplPlatform
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
   void
   sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
     CounterReservation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_electrum_connection(
+    ElectrumConnection self,
     SseSerializer serializer,
   );
 
@@ -698,7 +797,16 @@ abstract class HashcoverCoreApiImplPlatform
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_counter_state(CounterState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_electrum_connection(
+    ElectrumConnection self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_hashcover_balance(
@@ -753,6 +861,15 @@ abstract class HashcoverCoreApiImplPlatform
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_signed_transaction(
+    SignedTransaction self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_spend_path(SpendPath self, SseSerializer serializer);
 
   @protected
@@ -769,9 +886,6 @@ abstract class HashcoverCoreApiImplPlatform
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class
@@ -819,6 +933,19 @@ class HashcoverCoreWire implements BaseWire {
       _cst_new_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservationPtr
           .asFunction<ffi.Pointer<ffi.UintPtr> Function(int)>();
 
+  ffi.Pointer<wire_cst_electrum_connection>
+  cst_new_box_autoadd_electrum_connection() {
+    return _cst_new_box_autoadd_electrum_connection();
+  }
+
+  late final _cst_new_box_autoadd_electrum_connectionPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Pointer<wire_cst_electrum_connection> Function()>
+      >('frbgen_hashcover_cst_new_box_autoadd_electrum_connection');
+  late final _cst_new_box_autoadd_electrum_connection =
+      _cst_new_box_autoadd_electrum_connectionPtr
+          .asFunction<ffi.Pointer<wire_cst_electrum_connection> Function()>();
+
   ffi.Pointer<ffi.Uint32> cst_new_box_autoadd_u_32(int value) {
     return _cst_new_box_autoadd_u_32(value);
   }
@@ -840,6 +967,17 @@ class HashcoverCoreWire implements BaseWire {
       );
   late final _cst_new_box_autoadd_u_64 = _cst_new_box_autoadd_u_64Ptr
       .asFunction<ffi.Pointer<ffi.Uint64> Function(int)>();
+
+  ffi.Pointer<ffi.Uint8> cst_new_box_autoadd_u_8(int value) {
+    return _cst_new_box_autoadd_u_8(value);
+  }
+
+  late final _cst_new_box_autoadd_u_8Ptr =
+      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Uint8> Function(ffi.Uint8)>>(
+        'frbgen_hashcover_cst_new_box_autoadd_u_8',
+      );
+  late final _cst_new_box_autoadd_u_8 = _cst_new_box_autoadd_u_8Ptr
+      .asFunction<ffi.Pointer<ffi.Uint8> Function(int)>();
 
   ffi.Pointer<wire_cst_list_hashcover_tx> cst_new_list_hashcover_tx(int len) {
     return _cst_new_list_hashcover_tx(len);
@@ -1034,6 +1172,42 @@ class HashcoverCoreWire implements BaseWire {
   late final _wire__crate__api__wallet__HashcoverWallet_balance =
       _wire__crate__api__wallet__HashcoverWallet_balancePtr
           .asFunction<void Function(int, int)>();
+
+  void wire__crate__api__wallet__HashcoverWallet_broadcast(
+    int port_,
+    int that,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> _raw_tx_hex,
+    ffi.Pointer<wire_cst_electrum_connection> _connection,
+  ) {
+    return _wire__crate__api__wallet__HashcoverWallet_broadcast(
+      port_,
+      that,
+      _raw_tx_hex,
+      _connection,
+    );
+  }
+
+  late final _wire__crate__api__wallet__HashcoverWallet_broadcastPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.UintPtr,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_electrum_connection>,
+          )
+        >
+      >('frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_broadcast');
+  late final _wire__crate__api__wallet__HashcoverWallet_broadcast =
+      _wire__crate__api__wallet__HashcoverWallet_broadcastPtr
+          .asFunction<
+            void Function(
+              int,
+              int,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<wire_cst_electrum_connection>,
+            )
+          >();
 
   void wire__crate__api__wallet__HashcoverWallet_counter_state(
     int port_,
@@ -1242,27 +1416,25 @@ class HashcoverCoreWire implements BaseWire {
       _wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hexPtr
           .asFunction<void Function(int, int)>();
 
-  void wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast(
+  void wire__crate__api__wallet__HashcoverWallet_sign(
     int port_,
     int that,
-    int prepared,
-    ffi.Pointer<ffi.UintPtr> reservation,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> mnemonic,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> passphrase,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> electrum_url,
+    int _prepared,
+    ffi.Pointer<ffi.UintPtr> _reservation,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> _mnemonic,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> _passphrase,
   ) {
-    return _wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast(
+    return _wire__crate__api__wallet__HashcoverWallet_sign(
       port_,
       that,
-      prepared,
-      reservation,
-      mnemonic,
-      passphrase,
-      electrum_url,
+      _prepared,
+      _reservation,
+      _mnemonic,
+      _passphrase,
     );
   }
 
-  late final _wire__crate__api__wallet__HashcoverWallet_sign_and_broadcastPtr =
+  late final _wire__crate__api__wallet__HashcoverWallet_signPtr =
       _lookup<
         ffi.NativeFunction<
           ffi.Void Function(
@@ -1272,21 +1444,17 @@ class HashcoverCoreWire implements BaseWire {
             ffi.Pointer<ffi.UintPtr>,
             ffi.Pointer<wire_cst_list_prim_u_8_strict>,
             ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
           )
         >
-      >(
-        'frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast',
-      );
-  late final _wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast =
-      _wire__crate__api__wallet__HashcoverWallet_sign_and_broadcastPtr
+      >('frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_sign');
+  late final _wire__crate__api__wallet__HashcoverWallet_sign =
+      _wire__crate__api__wallet__HashcoverWallet_signPtr
           .asFunction<
             void Function(
               int,
               int,
               int,
               ffi.Pointer<ffi.UintPtr>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
             )
@@ -1313,12 +1481,12 @@ class HashcoverCoreWire implements BaseWire {
   void wire__crate__api__wallet__HashcoverWallet_sync(
     int port_,
     int that,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> electrum_url,
+    ffi.Pointer<wire_cst_electrum_connection> connection,
   ) {
     return _wire__crate__api__wallet__HashcoverWallet_sync(
       port_,
       that,
-      electrum_url,
+      connection,
     );
   }
 
@@ -1328,14 +1496,14 @@ class HashcoverCoreWire implements BaseWire {
           ffi.Void Function(
             ffi.Int64,
             ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_electrum_connection>,
           )
         >
       >('frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_sync');
   late final _wire__crate__api__wallet__HashcoverWallet_sync =
       _wire__crate__api__wallet__HashcoverWallet_syncPtr
           .asFunction<
-            void Function(int, int, ffi.Pointer<wire_cst_list_prim_u_8_strict>)
+            void Function(int, int, ffi.Pointer<wire_cst_electrum_connection>)
           >();
 
   void wire__crate__api__wallet__HashcoverWallet_transactions(
@@ -1698,6 +1866,34 @@ final class wire_cst_counter_state extends ffi.Struct {
   external CounterStateKind kind;
 }
 
+final class wire_cst_electrum_connection extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> url;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> socks5;
+
+  external ffi.Pointer<ffi.Uint8> timeout_secs;
+
+  @ffi.Uint8()
+  external int retry;
+
+  @ffi.Bool()
+  external bool validate_domain;
+
+  static ffi.Pointer<wire_cst_electrum_connection> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> url,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> socks5,
+    required ffi.Pointer<ffi.Uint8> timeout_secs,
+    required int retry,
+    required bool validate_domain,
+  }) => $allocator<wire_cst_electrum_connection>()
+    ..ref.url = url
+    ..ref.socks5 = socks5
+    ..ref.timeout_secs = timeout_secs
+    ..ref.retry = retry
+    ..ref.validate_domain = validate_domain;
+}
+
 final class wire_cst_hashcover_balance extends ffi.Struct {
   @ffi.Uint64()
   external int confirmed_sat;
@@ -1781,4 +1977,18 @@ final class wire_cst_list_prim_u_8_strict extends ffi.Struct {
   }) => $allocator<wire_cst_list_prim_u_8_strict>()
     ..ref.ptr = ptr
     ..ref.len = len;
+}
+
+final class wire_cst_signed_transaction extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> raw_tx_hex;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> txid;
+
+  static ffi.Pointer<wire_cst_signed_transaction> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> raw_tx_hex,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
+  }) => $allocator<wire_cst_signed_transaction>()
+    ..ref.raw_tx_hex = raw_tx_hex
+    ..ref.txid = txid;
 }

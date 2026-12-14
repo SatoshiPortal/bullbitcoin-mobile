@@ -75,7 +75,7 @@ class HashcoverCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1394585627;
+  int get rustContentHash => -2087375266;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -97,6 +97,12 @@ abstract class HashcoverCoreApi extends BaseApi {
 
   Future<HashcoverBalance> crateApiWalletHashcoverWalletBalance({
     required HashcoverWallet that,
+  });
+
+  Future<String> crateApiWalletHashcoverWalletBroadcast({
+    required HashcoverWallet that,
+    required String rawTxHex,
+    required ElectrumConnection connection,
   });
 
   Future<CounterState> crateApiWalletHashcoverWalletCounterState({
@@ -141,13 +147,12 @@ abstract class HashcoverCoreApi extends BaseApi {
     required HashcoverWallet that,
   });
 
-  Future<String> crateApiWalletHashcoverWalletSignAndBroadcast({
+  Future<SignedTransaction> crateApiWalletHashcoverWalletSign({
     required HashcoverWallet that,
     required PreparedSend prepared,
     CounterReservation? reservation,
     required String mnemonic,
     String? passphrase,
-    required String electrumUrl,
   });
 
   Future<BigInt> crateApiWalletHashcoverWalletStatefulCapacity({
@@ -156,7 +161,7 @@ abstract class HashcoverCoreApi extends BaseApi {
 
   Future<void> crateApiWalletHashcoverWalletSync({
     required HashcoverWallet that,
-    required String electrumUrl,
+    required ElectrumConnection connection,
   });
 
   Future<List<HashcoverTx>> crateApiWalletHashcoverWalletTransactions({
@@ -332,6 +337,45 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
       const TaskConstMeta(
         debugName: "HashcoverWallet_balance",
         argNames: ["that"],
+      );
+
+  @override
+  Future<String> crateApiWalletHashcoverWalletBroadcast({
+    required HashcoverWallet that,
+    required String rawTxHex,
+    required ElectrumConnection connection,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerHashcoverWallet(
+                that,
+              );
+          var arg1 = cst_encode_String(rawTxHex);
+          var arg2 = cst_encode_box_autoadd_electrum_connection(connection);
+          return wire.wire__crate__api__wallet__HashcoverWallet_broadcast(
+            port_,
+            arg0,
+            arg1,
+            arg2,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_String,
+          decodeErrorData: dco_decode_hashcover_error,
+        ),
+        constMeta: kCrateApiWalletHashcoverWalletBroadcastConstMeta,
+        argValues: [that, rawTxHex, connection],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletHashcoverWalletBroadcastConstMeta =>
+      const TaskConstMeta(
+        debugName: "HashcoverWallet_broadcast",
+        argNames: ["that", "rawTxHex", "connection"],
       );
 
   @override
@@ -636,13 +680,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
       );
 
   @override
-  Future<String> crateApiWalletHashcoverWalletSignAndBroadcast({
+  Future<SignedTransaction> crateApiWalletHashcoverWalletSign({
     required HashcoverWallet that,
     required PreparedSend prepared,
     CounterReservation? reservation,
     required String mnemonic,
     String? passphrase,
-    required String electrumUrl,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -661,47 +704,30 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
               );
           var arg3 = cst_encode_String(mnemonic);
           var arg4 = cst_encode_opt_String(passphrase);
-          var arg5 = cst_encode_String(electrumUrl);
-          return wire
-              .wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast(
-                port_,
-                arg0,
-                arg1,
-                arg2,
-                arg3,
-                arg4,
-                arg5,
-              );
+          return wire.wire__crate__api__wallet__HashcoverWallet_sign(
+            port_,
+            arg0,
+            arg1,
+            arg2,
+            arg3,
+            arg4,
+          );
         },
         codec: DcoCodec(
-          decodeSuccessData: dco_decode_String,
+          decodeSuccessData: dco_decode_signed_transaction,
           decodeErrorData: dco_decode_hashcover_error,
         ),
-        constMeta: kCrateApiWalletHashcoverWalletSignAndBroadcastConstMeta,
-        argValues: [
-          that,
-          prepared,
-          reservation,
-          mnemonic,
-          passphrase,
-          electrumUrl,
-        ],
+        constMeta: kCrateApiWalletHashcoverWalletSignConstMeta,
+        argValues: [that, prepared, reservation, mnemonic, passphrase],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiWalletHashcoverWalletSignAndBroadcastConstMeta =>
+  TaskConstMeta get kCrateApiWalletHashcoverWalletSignConstMeta =>
       const TaskConstMeta(
-        debugName: "HashcoverWallet_sign_and_broadcast",
-        argNames: [
-          "that",
-          "prepared",
-          "reservation",
-          "mnemonic",
-          "passphrase",
-          "electrumUrl",
-        ],
+        debugName: "HashcoverWallet_sign",
+        argNames: ["that", "prepared", "reservation", "mnemonic", "passphrase"],
       );
 
   @override
@@ -741,7 +767,7 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   @override
   Future<void> crateApiWalletHashcoverWalletSync({
     required HashcoverWallet that,
-    required String electrumUrl,
+    required ElectrumConnection connection,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -750,7 +776,7 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
               cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerHashcoverWallet(
                 that,
               );
-          var arg1 = cst_encode_String(electrumUrl);
+          var arg1 = cst_encode_box_autoadd_electrum_connection(connection);
           return wire.wire__crate__api__wallet__HashcoverWallet_sync(
             port_,
             arg0,
@@ -762,7 +788,7 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
           decodeErrorData: dco_decode_hashcover_error,
         ),
         constMeta: kCrateApiWalletHashcoverWalletSyncConstMeta,
-        argValues: [that, electrumUrl],
+        argValues: [that, connection],
         apiImpl: this,
       ),
     );
@@ -771,7 +797,7 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   TaskConstMeta get kCrateApiWalletHashcoverWalletSyncConstMeta =>
       const TaskConstMeta(
         debugName: "HashcoverWallet_sync",
-        argNames: ["that", "electrumUrl"],
+        argNames: ["that", "connection"],
       );
 
   @override
@@ -1210,6 +1236,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   }
 
   @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
+  }
+
+  @protected
   CounterReservation
   dco_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
     dynamic raw,
@@ -1218,6 +1250,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
     return dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
       raw,
     );
+  }
+
+  @protected
+  ElectrumConnection dco_decode_box_autoadd_electrum_connection(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_electrum_connection(raw);
   }
 
   @protected
@@ -1233,6 +1271,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   }
 
   @protected
+  int dco_decode_box_autoadd_u_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   CounterState dco_decode_counter_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     switch (raw[0]) {
@@ -1245,6 +1289,21 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
       default:
         throw Exception("unreachable");
     }
+  }
+
+  @protected
+  ElectrumConnection dco_decode_electrum_connection(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ElectrumConnection(
+      url: dco_decode_String(arr[0]),
+      socks5: dco_decode_opt_String(arr[1]),
+      timeoutSecs: dco_decode_opt_box_autoadd_u_8(arr[2]),
+      retry: dco_decode_u_8(arr[3]),
+      validateDomain: dco_decode_bool(arr[4]),
+    );
   }
 
   @protected
@@ -1363,6 +1422,24 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_64(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_8(raw);
+  }
+
+  @protected
+  SignedTransaction dco_decode_signed_transaction(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return SignedTransaction(
+      rawTxHex: dco_decode_String(arr[0]),
+      txid: dco_decode_String(arr[1]),
+    );
   }
 
   @protected
@@ -1529,6 +1606,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
   CounterReservation
   sse_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
     SseDeserializer deserializer,
@@ -1537,6 +1620,14 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
     return (sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
       deserializer,
     ));
+  }
+
+  @protected
+  ElectrumConnection sse_decode_box_autoadd_electrum_connection(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_electrum_connection(deserializer));
   }
 
   @protected
@@ -1549,6 +1640,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_u_64(deserializer));
+  }
+
+  @protected
+  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_8(deserializer));
   }
 
   @protected
@@ -1567,6 +1664,25 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
       default:
         throw UnimplementedError('');
     }
+  }
+
+  @protected
+  ElectrumConnection sse_decode_electrum_connection(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_url = sse_decode_String(deserializer);
+    var var_socks5 = sse_decode_opt_String(deserializer);
+    var var_timeoutSecs = sse_decode_opt_box_autoadd_u_8(deserializer);
+    var var_retry = sse_decode_u_8(deserializer);
+    var var_validateDomain = sse_decode_bool(deserializer);
+    return ElectrumConnection(
+      url: var_url,
+      socks5: var_socks5,
+      timeoutSecs: var_timeoutSecs,
+      retry: var_retry,
+      validateDomain: var_validateDomain,
+    );
   }
 
   @protected
@@ -1731,6 +1847,27 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   }
 
   @protected
+  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_8(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  SignedTransaction sse_decode_signed_transaction(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_rawTxHex = sse_decode_String(deserializer);
+    var var_txid = sse_decode_String(deserializer);
+    return SignedTransaction(rawTxHex: var_rawTxHex, txid: var_txid);
+  }
+
+  @protected
   SpendPath sse_decode_spend_path(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
@@ -1764,12 +1901,6 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   BigInt sse_decode_usize(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getBigUint64();
-  }
-
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
   }
 
   @protected
@@ -1870,6 +2001,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
     // Codec=Cst (C-struct based), see doc to use other codecs
     // ignore: invalid_use_of_internal_member
     return (raw as PreparedSendImpl).frbInternalCstEncode();
+  }
+
+  @protected
+  bool cst_encode_bool(bool raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return raw;
   }
 
   @protected
@@ -2045,6 +2182,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
   void
   sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCounterReservation(
     CounterReservation self,
@@ -2055,6 +2198,15 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
       self,
       serializer,
     );
+  }
+
+  @protected
+  void sse_encode_box_autoadd_electrum_connection(
+    ElectrumConnection self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_electrum_connection(self, serializer);
   }
 
   @protected
@@ -2070,6 +2222,12 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self, serializer);
+  }
+
+  @protected
   void sse_encode_counter_state(CounterState self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     switch (self) {
@@ -2081,6 +2239,19 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
       case CounterState_Exhausted():
         sse_encode_i_32(2, serializer);
     }
+  }
+
+  @protected
+  void sse_encode_electrum_connection(
+    ElectrumConnection self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.url, serializer);
+    sse_encode_opt_String(self.socks5, serializer);
+    sse_encode_opt_box_autoadd_u_8(self.timeoutSecs, serializer);
+    sse_encode_u_8(self.retry, serializer);
+    sse_encode_bool(self.validateDomain, serializer);
   }
 
   @protected
@@ -2238,6 +2409,26 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_8(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_signed_transaction(
+    SignedTransaction self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.rawTxHex, serializer);
+    sse_encode_String(self.txid, serializer);
+  }
+
+  @protected
   void sse_encode_spend_path(SpendPath self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
@@ -2270,12 +2461,6 @@ class HashcoverCoreApiImpl extends HashcoverCoreApiImplPlatform
   void sse_encode_usize(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
-  }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
   }
 }
 
@@ -2344,6 +2529,16 @@ class HashcoverWalletImpl extends RustOpaque implements HashcoverWallet {
   Future<HashcoverBalance> balance() => HashcoverCore.instance.api
       .crateApiWalletHashcoverWalletBalance(that: this);
 
+  /// Decodes `raw_tx_hex` and broadcasts it over `connection`, returning its txid.
+  Future<String> broadcast({
+    required String rawTxHex,
+    required ElectrumConnection connection,
+  }) => HashcoverCore.instance.api.crateApiWalletHashcoverWalletBroadcast(
+    that: this,
+    rawTxHex: rawTxHex,
+    connection: connection,
+  );
+
   /// Returns the current local stateful counter state for this wallet's SHRINCS key.
   Future<CounterState> counterState() => HashcoverCore.instance.api
       .crateApiWalletHashcoverWalletCounterState(that: this);
@@ -2388,32 +2583,29 @@ class HashcoverWalletImpl extends RustOpaque implements HashcoverWallet {
   Future<String> shrincsPublicKeyHex() => HashcoverCore.instance.api
       .crateApiWalletHashcoverWalletShrincsPublicKeyHex(that: this);
 
-  /// Re-derives signing keys from `mnemonic`, signs, verifies every input, and broadcasts the transaction.
-  Future<String> signAndBroadcast({
+  /// Re-derives signing keys from `mnemonic`, signs, and verifies every input without touching the network.
+  Future<SignedTransaction> sign({
     required PreparedSend prepared,
     CounterReservation? reservation,
     required String mnemonic,
     String? passphrase,
-    required String electrumUrl,
-  }) =>
-      HashcoverCore.instance.api.crateApiWalletHashcoverWalletSignAndBroadcast(
-        that: this,
-        prepared: prepared,
-        reservation: reservation,
-        mnemonic: mnemonic,
-        passphrase: passphrase,
-        electrumUrl: electrumUrl,
-      );
+  }) => HashcoverCore.instance.api.crateApiWalletHashcoverWalletSign(
+    that: this,
+    prepared: prepared,
+    reservation: reservation,
+    mnemonic: mnemonic,
+    passphrase: passphrase,
+  );
 
   /// Returns the number of stateful signatures supported by this wallet's SHRINCS tree.
   Future<BigInt> statefulCapacity() => HashcoverCore.instance.api
       .crateApiWalletHashcoverWalletStatefulCapacity(that: this);
 
-  /// Synchronizes the wallet against an Electrum server (`ssl://` or `tcp://`).
-  Future<void> sync_({required String electrumUrl}) => HashcoverCore
+  /// Synchronizes the wallet against an Electrum server using full connection settings.
+  Future<void> sync_({required ElectrumConnection connection}) => HashcoverCore
       .instance
       .api
-      .crateApiWalletHashcoverWalletSync(that: this, electrumUrl: electrumUrl);
+      .crateApiWalletHashcoverWalletSync(that: this, connection: connection);
 
   /// Returns relevant wallet transactions ordered newest first.
   Future<List<HashcoverTx>> transactions() => HashcoverCore.instance.api

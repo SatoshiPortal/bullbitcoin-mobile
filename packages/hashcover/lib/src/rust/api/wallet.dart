@@ -10,9 +10,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'wallet.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `btc_network`, `build_psbt`, `count_shrincs_inputs`, `derive_keys`, `dir_name`, `ensure_activated`, `err_electrum`, `err_internal`, `err_sign`, `err_state`, `err_storage`, `err_tx`, `extract_witness_shrincs_sig`, `finalize_and_verify`, `lock_inner`, `new`, `next_signature_sizes_from_state`, `prepare_stateful_psbt`, `shrincs_structure`, `sign_psbt`, `validate_reservation`
+// These functions are ignored because they are not marked as `pub`: `btc_network`, `build_psbt`, `count_shrincs_inputs`, `derive_keys`, `dir_name`, `electrum_client`, `electrum_config`, `ensure_activated`, `err_electrum`, `err_internal`, `err_sign`, `err_state`, `err_storage`, `err_tx`, `extract_witness_shrincs_sig`, `finalize_and_verify`, `lock_inner`, `migrate_per_network_counters`, `new`, `next_signature_sizes_from_state`, `open_wallet_store`, `prepare_stateful_psbt`, `shrincs_structure`, `sign_psbt`, `unreadable_backup_path`, `unrevealed_full_scan_request`, `validate_reservation`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DerivedKeys`, `ReservedCounterError`, `ReservedCounterStore`, `WalletInner`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `mark_exhausted`, `register`, `reserve`, `resume`, `state`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `mark_exhausted`, `register`, `reserve`, `resume`, `state`
 
 // Rust type: RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CounterReservation>>
 abstract class CounterReservation implements RustOpaqueInterface {
@@ -27,6 +27,12 @@ abstract class CounterReservation implements RustOpaqueInterface {
 abstract class HashcoverWallet implements RustOpaqueInterface {
   /// Returns the wallet's confirmed and pending balances in satoshis.
   Future<HashcoverBalance> balance();
+
+  /// Decodes `raw_tx_hex` and broadcasts it over `connection`, returning its txid.
+  Future<String> broadcast({
+    required String rawTxHex,
+    required ElectrumConnection connection,
+  });
 
   /// Returns the current local stateful counter state for this wallet's SHRINCS key.
   Future<CounterState> counterState();
@@ -72,20 +78,19 @@ abstract class HashcoverWallet implements RustOpaqueInterface {
   /// Returns this wallet's SHRINCS public key as 96 lowercase hex characters.
   Future<String> shrincsPublicKeyHex();
 
-  /// Re-derives signing keys from `mnemonic`, signs, verifies every input, and broadcasts the transaction.
-  Future<String> signAndBroadcast({
+  /// Re-derives signing keys from `mnemonic`, signs, and verifies every input without touching the network.
+  Future<SignedTransaction> sign({
     required PreparedSend prepared,
     CounterReservation? reservation,
     required String mnemonic,
     String? passphrase,
-    required String electrumUrl,
   });
 
   /// Returns the number of stateful signatures supported by this wallet's SHRINCS tree.
   Future<BigInt> statefulCapacity();
 
-  /// Synchronizes the wallet against an Electrum server (`ssl://` or `tcp://`).
-  Future<void> sync_({required String electrumUrl});
+  /// Synchronizes the wallet against an Electrum server using full connection settings.
+  Future<void> sync_({required ElectrumConnection connection});
 
   /// Returns relevant wallet transactions ordered newest first.
   Future<List<HashcoverTx>> transactions();
@@ -122,6 +127,51 @@ sealed class CounterState with _$CounterState {
 
   /// All stateful counters in the key's tree have been consumed.
   const factory CounterState.exhausted() = CounterState_Exhausted;
+}
+
+/// Connection parameters for an Electrum server.
+class ElectrumConnection {
+  /// Server URL (`ssl://` or `tcp://`).
+  final String url;
+
+  /// Optional SOCKS5 proxy address (`host:port`).
+  final String? socks5;
+
+  /// Optional request timeout in seconds.
+  final int? timeoutSecs;
+
+  /// Number of retries on connection failure.
+  final int retry;
+
+  /// Whether TLS certificates must match the server hostname.
+  final bool validateDomain;
+
+  const ElectrumConnection({
+    required this.url,
+    this.socks5,
+    this.timeoutSecs,
+    required this.retry,
+    required this.validateDomain,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^
+      socks5.hashCode ^
+      timeoutSecs.hashCode ^
+      retry.hashCode ^
+      validateDomain.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ElectrumConnection &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          socks5 == other.socks5 &&
+          timeoutSecs == other.timeoutSecs &&
+          retry == other.retry &&
+          validateDomain == other.validateDomain;
 }
 
 /// Confirmed and pending wallet balances in satoshis.
@@ -207,6 +257,28 @@ class HashcoverTx {
           feeSat == other.feeSat &&
           confirmationHeight == other.confirmationHeight &&
           confirmationTime == other.confirmationTime;
+}
+
+/// Finalized signed transaction ready for network broadcast.
+class SignedTransaction {
+  /// Consensus-serialized transaction in hex.
+  final String rawTxHex;
+
+  /// Transaction ID in hex.
+  final String txid;
+
+  const SignedTransaction({required this.rawTxHex, required this.txid});
+
+  @override
+  int get hashCode => rawTxHex.hashCode ^ txid.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SignedTransaction &&
+          runtimeType == other.runtimeType &&
+          rawTxHex == other.rawTxHex &&
+          txid == other.txid;
 }
 
 /// Signing path selected by the user for a payment.

@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1394585627;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2087375266;
 
 // Section: executor
 
@@ -161,6 +161,52 @@ fn wire__crate__api__wallet__HashcoverWallet_balance_impl(
                     ))?;
                     std::result::Result::Ok(output_ok)
                 })())
+            }
+        },
+    )
+}
+fn wire__crate__api__wallet__HashcoverWallet_broadcast_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<HashcoverWallet>>,
+    >,
+    _raw_tx_hex: impl CstDecode<String>,
+    _connection: impl CstDecode<crate::api::wallet::ElectrumConnection>,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "HashcoverWallet_broadcast",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            let api__raw_tx_hex = _raw_tx_hex.cst_decode();
+            let api__connection = _connection.cst_decode();
+            move |context| {
+                transform_result_dco::<_, _, crate::api::error::HashcoverError>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::wallet::HashcoverWallet::broadcast(
+                        &*api_that_guard,
+                        api__raw_tx_hex,
+                        api__connection,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })(
+                ))
             }
         },
     )
@@ -506,30 +552,28 @@ fn wire__crate__api__wallet__HashcoverWallet_shrincs_public_key_hex_impl(
         },
     )
 }
-fn wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast_impl(
+fn wire__crate__api__wallet__HashcoverWallet_sign_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<
         RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<HashcoverWallet>>,
     >,
-    prepared: impl CstDecode<PreparedSend>,
-    reservation: impl CstDecode<Option<CounterReservation>>,
-    mnemonic: impl CstDecode<String>,
-    passphrase: impl CstDecode<Option<String>>,
-    electrum_url: impl CstDecode<String>,
+    _prepared: impl CstDecode<PreparedSend>,
+    _reservation: impl CstDecode<Option<CounterReservation>>,
+    _mnemonic: impl CstDecode<String>,
+    _passphrase: impl CstDecode<Option<String>>,
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "HashcoverWallet_sign_and_broadcast",
+            debug_name: "HashcoverWallet_sign",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
         move || {
             let api_that = that.cst_decode();
-            let api_prepared = prepared.cst_decode();
-            let api_reservation = reservation.cst_decode();
-            let api_mnemonic = mnemonic.cst_decode();
-            let api_passphrase = passphrase.cst_decode();
-            let api_electrum_url = electrum_url.cst_decode();
+            let api__prepared = _prepared.cst_decode();
+            let api__reservation = _reservation.cst_decode();
+            let api__mnemonic = _mnemonic.cst_decode();
+            let api__passphrase = _passphrase.cst_decode();
             move |context| {
                 transform_result_dco::<_, _, crate::api::error::HashcoverError>((move || {
                     let mut api_that_guard = None;
@@ -546,13 +590,12 @@ fn wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::wallet::HashcoverWallet::sign_and_broadcast(
+                    let output_ok = crate::api::wallet::HashcoverWallet::sign(
                         &*api_that_guard,
-                        api_prepared,
-                        api_reservation,
-                        api_mnemonic,
-                        api_passphrase,
-                        api_electrum_url,
+                        api__prepared,
+                        api__reservation,
+                        api__mnemonic,
+                        api__passphrase,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })(
@@ -605,7 +648,7 @@ fn wire__crate__api__wallet__HashcoverWallet_sync_impl(
     that: impl CstDecode<
         RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<HashcoverWallet>>,
     >,
-    electrum_url: impl CstDecode<String>,
+    connection: impl CstDecode<crate::api::wallet::ElectrumConnection>,
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
@@ -615,7 +658,7 @@ fn wire__crate__api__wallet__HashcoverWallet_sync_impl(
         },
         move || {
             let api_that = that.cst_decode();
-            let api_electrum_url = electrum_url.cst_decode();
+            let api_connection = connection.cst_decode();
             move |context| {
                 transform_result_dco::<_, _, crate::api::error::HashcoverError>((move || {
                     let mut api_that_guard = None;
@@ -634,7 +677,7 @@ fn wire__crate__api__wallet__HashcoverWallet_sync_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::wallet::HashcoverWallet::sync(
                         &*api_that_guard,
-                        api_electrum_url,
+                        api_connection,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })(
@@ -981,6 +1024,12 @@ fn wire__crate__api__wallet__PreparedSend_auto_accessor_set_shrincs_inputs_impl(
 
 // Section: dart2rust
 
+impl CstDecode<bool> for bool {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    fn cst_decode(self) -> bool {
+        self
+    }
+}
 impl CstDecode<crate::api::wallet::HashcoverNetwork> for i32 {
     // Codec=Cst (C-struct based), see doc to use other codecs
     fn cst_decode(self) -> crate::api::wallet::HashcoverNetwork {
@@ -1100,6 +1149,13 @@ impl SseDecode for String {
     }
 }
 
+impl SseDecode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u8().unwrap() != 0
+    }
+}
+
 impl SseDecode for crate::api::wallet::CounterState {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1119,6 +1175,24 @@ impl SseDecode for crate::api::wallet::CounterState {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseDecode for crate::api::wallet::ElectrumConnection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_socks5 = <Option<String>>::sse_decode(deserializer);
+        let mut var_timeoutSecs = <Option<u8>>::sse_decode(deserializer);
+        let mut var_retry = <u8>::sse_decode(deserializer);
+        let mut var_validateDomain = <bool>::sse_decode(deserializer);
+        return crate::api::wallet::ElectrumConnection {
+            url: var_url,
+            socks5: var_socks5,
+            timeout_secs: var_timeoutSecs,
+            retry: var_retry,
+            validate_domain: var_validateDomain,
+        };
     }
 }
 
@@ -1305,6 +1379,29 @@ impl SseDecode for Option<u64> {
     }
 }
 
+impl SseDecode for Option<u8> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u8>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for crate::api::wallet::SignedTransaction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_rawTxHex = <String>::sse_decode(deserializer);
+        let mut var_txid = <String>::sse_decode(deserializer);
+        return crate::api::wallet::SignedTransaction {
+            raw_tx_hex: var_rawTxHex,
+            txid: var_txid,
+        };
+    }
+}
+
 impl SseDecode for crate::api::wallet::SpendPath {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1348,13 +1445,6 @@ impl SseDecode for usize {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_u64::<NativeEndian>().unwrap() as _
-    }
-}
-
-impl SseDecode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u8().unwrap() != 0
     }
 }
 
@@ -1456,6 +1546,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::CounterState>
     for crate::api::wallet::CounterState
 {
     fn into_into_dart(self) -> crate::api::wallet::CounterState {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::wallet::ElectrumConnection {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.url.into_into_dart().into_dart(),
+            self.socks5.into_into_dart().into_dart(),
+            self.timeout_secs.into_into_dart().into_dart(),
+            self.retry.into_into_dart().into_dart(),
+            self.validate_domain.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wallet::ElectrumConnection
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::ElectrumConnection>
+    for crate::api::wallet::ElectrumConnection
+{
+    fn into_into_dart(self) -> crate::api::wallet::ElectrumConnection {
         self
     }
 }
@@ -1587,6 +1701,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::HashcoverTx>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::wallet::SignedTransaction {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.raw_tx_hex.into_into_dart().into_dart(),
+            self.txid.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wallet::SignedTransaction
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::SignedTransaction>
+    for crate::api::wallet::SignedTransaction
+{
+    fn into_into_dart(self) -> crate::api::wallet::SignedTransaction {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::wallet::SpendPath {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -1667,6 +1802,13 @@ impl SseEncode for String {
     }
 }
 
+impl SseEncode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
 impl SseEncode for crate::api::wallet::CounterState {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1685,6 +1827,17 @@ impl SseEncode for crate::api::wallet::CounterState {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseEncode for crate::api::wallet::ElectrumConnection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.url, serializer);
+        <Option<String>>::sse_encode(self.socks5, serializer);
+        <Option<u8>>::sse_encode(self.timeout_secs, serializer);
+        <u8>::sse_encode(self.retry, serializer);
+        <bool>::sse_encode(self.validate_domain, serializer);
     }
 }
 
@@ -1854,6 +2007,24 @@ impl SseEncode for Option<u64> {
     }
 }
 
+impl SseEncode for Option<u8> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u8>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for crate::api::wallet::SignedTransaction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.raw_tx_hex, serializer);
+        <String>::sse_encode(self.txid, serializer);
+    }
+}
+
 impl SseEncode for crate::api::wallet::SpendPath {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1904,13 +2075,6 @@ impl SseEncode for usize {
             .cursor
             .write_u64::<NativeEndian>(self as _)
             .unwrap();
-    }
-}
-
-impl SseEncode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u8(self as _).unwrap();
     }
 }
 
@@ -2027,6 +2191,13 @@ mod io {
             CstDecode::<CounterReservation>::cst_decode(*wrap).into()
         }
     }
+    impl CstDecode<crate::api::wallet::ElectrumConnection> for *mut wire_cst_electrum_connection {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::wallet::ElectrumConnection {
+            let wrap = unsafe { flutter_rust_bridge::for_generated::box_from_leak_ptr(self) };
+            CstDecode::<crate::api::wallet::ElectrumConnection>::cst_decode(*wrap).into()
+        }
+    }
     impl CstDecode<u32> for *mut u32 {
         // Codec=Cst (C-struct based), see doc to use other codecs
         fn cst_decode(self) -> u32 {
@@ -2036,6 +2207,12 @@ mod io {
     impl CstDecode<u64> for *mut u64 {
         // Codec=Cst (C-struct based), see doc to use other codecs
         fn cst_decode(self) -> u64 {
+            unsafe { *flutter_rust_bridge::for_generated::box_from_leak_ptr(self) }
+        }
+    }
+    impl CstDecode<u8> for *mut u8 {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> u8 {
             unsafe { *flutter_rust_bridge::for_generated::box_from_leak_ptr(self) }
         }
     }
@@ -2050,6 +2227,18 @@ mod io {
                 }
                 2 => crate::api::wallet::CounterState::Exhausted,
                 _ => unreachable!(),
+            }
+        }
+    }
+    impl CstDecode<crate::api::wallet::ElectrumConnection> for wire_cst_electrum_connection {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::wallet::ElectrumConnection {
+            crate::api::wallet::ElectrumConnection {
+                url: self.url.cst_decode(),
+                socks5: self.socks5.cst_decode(),
+                timeout_secs: self.timeout_secs.cst_decode(),
+                retry: self.retry.cst_decode(),
+                validate_domain: self.validate_domain.cst_decode(),
             }
         }
     }
@@ -2154,6 +2343,15 @@ mod io {
             }
         }
     }
+    impl CstDecode<crate::api::wallet::SignedTransaction> for wire_cst_signed_transaction {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::wallet::SignedTransaction {
+            crate::api::wallet::SignedTransaction {
+                raw_tx_hex: self.raw_tx_hex.cst_decode(),
+                txid: self.txid.cst_decode(),
+            }
+        }
+    }
     impl NewWithNullPtr for wire_cst_counter_state {
         fn new_with_null_ptr() -> Self {
             Self {
@@ -2163,6 +2361,22 @@ mod io {
         }
     }
     impl Default for wire_cst_counter_state {
+        fn default() -> Self {
+            Self::new_with_null_ptr()
+        }
+    }
+    impl NewWithNullPtr for wire_cst_electrum_connection {
+        fn new_with_null_ptr() -> Self {
+            Self {
+                url: core::ptr::null_mut(),
+                socks5: core::ptr::null_mut(),
+                timeout_secs: core::ptr::null_mut(),
+                retry: Default::default(),
+                validate_domain: Default::default(),
+            }
+        }
+    }
+    impl Default for wire_cst_electrum_connection {
         fn default() -> Self {
             Self::new_with_null_ptr()
         }
@@ -2210,6 +2424,19 @@ mod io {
             Self::new_with_null_ptr()
         }
     }
+    impl NewWithNullPtr for wire_cst_signed_transaction {
+        fn new_with_null_ptr() -> Self {
+            Self {
+                raw_tx_hex: core::ptr::null_mut(),
+                txid: core::ptr::null_mut(),
+            }
+        }
+    }
+    impl Default for wire_cst_signed_transaction {
+        fn default() -> Self {
+            Self::new_with_null_ptr()
+        }
+    }
 
     #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_hashcover_wire__crate__api__wallet__CounterReservation_first(
@@ -2233,6 +2460,21 @@ mod io {
         that: usize,
     ) {
         wire__crate__api__wallet__HashcoverWallet_balance_impl(port_, that)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_broadcast(
+        port_: i64,
+        that: usize,
+        _raw_tx_hex: *mut wire_cst_list_prim_u_8_strict,
+        _connection: *mut wire_cst_electrum_connection,
+    ) {
+        wire__crate__api__wallet__HashcoverWallet_broadcast_impl(
+            port_,
+            that,
+            _raw_tx_hex,
+            _connection,
+        )
     }
 
     #[unsafe(no_mangle)]
@@ -2319,23 +2561,21 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast(
+    pub extern "C" fn frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_sign(
         port_: i64,
         that: usize,
-        prepared: usize,
-        reservation: *mut usize,
-        mnemonic: *mut wire_cst_list_prim_u_8_strict,
-        passphrase: *mut wire_cst_list_prim_u_8_strict,
-        electrum_url: *mut wire_cst_list_prim_u_8_strict,
+        _prepared: usize,
+        _reservation: *mut usize,
+        _mnemonic: *mut wire_cst_list_prim_u_8_strict,
+        _passphrase: *mut wire_cst_list_prim_u_8_strict,
     ) {
-        wire__crate__api__wallet__HashcoverWallet_sign_and_broadcast_impl(
+        wire__crate__api__wallet__HashcoverWallet_sign_impl(
             port_,
             that,
-            prepared,
-            reservation,
-            mnemonic,
-            passphrase,
-            electrum_url,
+            _prepared,
+            _reservation,
+            _mnemonic,
+            _passphrase,
         )
     }
 
@@ -2351,9 +2591,9 @@ mod io {
     pub extern "C" fn frbgen_hashcover_wire__crate__api__wallet__HashcoverWallet_sync(
         port_: i64,
         that: usize,
-        electrum_url: *mut wire_cst_list_prim_u_8_strict,
+        connection: *mut wire_cst_electrum_connection,
     ) {
-        wire__crate__api__wallet__HashcoverWallet_sync_impl(port_, that, electrum_url)
+        wire__crate__api__wallet__HashcoverWallet_sync_impl(port_, that, connection)
     }
 
     #[unsafe(no_mangle)]
@@ -2489,12 +2729,25 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_hashcover_cst_new_box_autoadd_electrum_connection(
+    ) -> *mut wire_cst_electrum_connection {
+        flutter_rust_bridge::for_generated::new_leak_box_ptr(
+            wire_cst_electrum_connection::new_with_null_ptr(),
+        )
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_hashcover_cst_new_box_autoadd_u_32(value: u32) -> *mut u32 {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(value)
     }
 
     #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_hashcover_cst_new_box_autoadd_u_64(value: u64) -> *mut u64 {
+        flutter_rust_bridge::for_generated::new_leak_box_ptr(value)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_hashcover_cst_new_box_autoadd_u_8(value: u8) -> *mut u8 {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(value)
     }
 
@@ -2539,6 +2792,15 @@ mod io {
     #[derive(Clone, Copy)]
     pub struct wire_cst_CounterState_Next {
         field0: u64,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_electrum_connection {
+        url: *mut wire_cst_list_prim_u_8_strict,
+        socks5: *mut wire_cst_list_prim_u_8_strict,
+        timeout_secs: *mut u8,
+        retry: u8,
+        validate_domain: bool,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -2656,6 +2918,12 @@ mod io {
     pub struct wire_cst_list_prim_u_8_strict {
         ptr: *mut u8,
         len: i32,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_signed_transaction {
+        raw_tx_hex: *mut wire_cst_list_prim_u_8_strict,
+        txid: *mut wire_cst_list_prim_u_8_strict,
     }
 }
 #[cfg(not(target_family = "wasm"))]
