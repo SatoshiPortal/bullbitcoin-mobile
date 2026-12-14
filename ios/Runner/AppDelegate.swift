@@ -62,7 +62,8 @@ import workmanager_apple
   static func excludeOwnerStorageFromBackup(in support: URL, fileManager: FileManager = .default) {
     // The database keys are device-only. Keep the stores and their migration
     // marker out of backups so that they are not restored without those keys.
-    for name in ["databases", "storage-coordination"] {
+    // post_apocalypse holds one-time signing counters: a restored copy could sign twice with one key.
+    for name in ["databases", "storage-coordination", "post_apocalypse"] {
       let directory = support.appendingPathComponent(name, isDirectory: true)
       do {
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)

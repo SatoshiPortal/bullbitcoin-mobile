@@ -12,7 +12,7 @@ class RunnerTests: XCTestCase {
 
     for _ in 0..<2 {
       AppDelegate.excludeOwnerStorageFromBackup(in: support, fileManager: fileManager)
-      for name in ["databases", "storage-coordination"] {
+      for name in ["databases", "storage-coordination", "post_apocalypse"] {
         let directory = support.appendingPathComponent(name, isDirectory: true)
         let values = try directory.resourceValues(forKeys: [.isExcludedFromBackupKey])
         XCTAssertEqual(values.isExcludedFromBackup, true, name)

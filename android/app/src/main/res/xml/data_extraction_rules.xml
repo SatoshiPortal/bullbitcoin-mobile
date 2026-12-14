@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- post_apocalypse holds one-time signing counters: a copied folder could sign twice with one key. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="post_apocalypse/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="post_apocalypse/" />
+    </device-transfer>
+</data-extraction-rules>
