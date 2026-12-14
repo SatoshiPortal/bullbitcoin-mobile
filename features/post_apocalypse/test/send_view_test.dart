@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:address_view/payment_destination.dart'
+    show FullScreenScannerView;
 import 'package:apocalypse/apocalypse.dart';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -24,6 +26,8 @@ import 'package:secrets/testing.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+const _tb1zAddr =
+    'tb1zqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0shpym8x';
 const _k1 =
     '0123456789abcdef0123456789abcdef0123456789abcdef'
     '0123456789abcdef0123456789abcdef0123456789abcdef';
@@ -370,7 +374,7 @@ void main() {
     );
     expect(find.byType(SendPaymentView), findsOneWidget);
     expect(find.byType(BullPaymentDestinationInput), findsOneWidget);
-    expect(find.byIcon(Icons.qr_code_scanner), findsNothing);
+    expect(find.byIcon(Icons.qr_code_scanner), findsOneWidget);
     expect(continueDisabled(t), isTrue);
 
     await t.tap(find.text('Paste'));
@@ -730,5 +734,94 @@ void main() {
     await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
     expect(wallet.lastPrepared?.path, SpendPath.stateless);
     expect(wallet.lastReservation, isNull);
+  });
+
+  Future<void> scanText(WidgetTester t, String raw) async {
+    await t.tap(find.text('Scan'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 350));
+    expect(find.byType(FullScreenScannerView), findsOneWidget);
+    final scanner = t.widget<FullScreenScannerView>(
+      find.byType(FullScreenScannerView),
+    );
+    scanner.onScannedPaymentRequest(raw);
+    Navigator.of(t.element(find.byType(FullScreenScannerView))).pop();
+    await t.pumpAndSettle();
+  }
+
+  Future<void> expectBip21Filled(WidgetTester t, _Wallet wallet) async {
+    expect(
+      t
+          .widget<BullPaymentDestinationInput>(
+            find.byType(BullPaymentDestinationInput),
+          )
+          .value,
+      _tb1zAddr,
+    );
+    expect(continueDisabled(t), isFalse);
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(amountField).controller?.text, '25,000');
+    expect(continueDisabled(t), isFalse);
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+    expect(wallet.lastAddress, _tb1zAddr);
+    expect(wallet.lastAmount, BigInt.from(25000));
+  }
+
+  testWidgets(
+    'tapping Scan pushes FullScreenScannerView and BIP21 fills address and sats',
+    (t) async {
+      final (_, wallet, _, _) = await mountRouter(
+        t,
+        nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      );
+      await scanText(t, 'bitcoin:$_tb1zAddr?amount=0.00025');
+      await expectBip21Filled(t, wallet);
+    },
+  );
+
+  testWidgets('scanning a bare address fills only the address', (t) async {
+    await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+    );
+    await scanText(t, _tb1zAddr);
+    expect(
+      t
+          .widget<BullPaymentDestinationInput>(
+            find.byType(BullPaymentDestinationInput),
+          )
+          .value,
+      _tb1zAddr,
+    );
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(amountField).controller?.text ?? '', isEmpty);
+    expect(continueDisabled(t), isTrue);
+  });
+
+  testWidgets('pasting a bitcoin: link fills address and amount', (t) async {
+    final (_, wallet, _, _) = await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      clipboardText: 'bitcoin:$_tb1zAddr?amount=0.00025',
+    );
+    await t.tap(find.text('Paste'));
+    await t.pumpAndSettle();
+    await expectBip21Filled(t, wallet);
+  });
+
+  testWidgets('upper-case BITCOIN: scheme parses address and amount', (
+    t,
+  ) async {
+    final (_, wallet, _, _) = await mountRouter(
+      t,
+      nextApoc: const ApocalypseState(applies: true, on: false, lastSeen: 0),
+      clipboardText: 'BITCOIN:$_tb1zAddr?amount=0.00025',
+    );
+    await t.tap(find.text('Paste'));
+    await t.pumpAndSettle();
+    await expectBip21Filled(t, wallet);
   });
 }

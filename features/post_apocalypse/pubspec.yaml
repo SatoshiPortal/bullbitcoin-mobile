@@ -25,6 +25,7 @@ dependencies:
   path_provider: ^2.1.5
   preferences:
   primitives:
+  satoshifier:
   secrets:
   shared_preferences: ^2.3.0
   swap_feature:

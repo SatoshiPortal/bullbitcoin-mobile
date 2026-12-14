@@ -69,6 +69,7 @@
   "fromLabel": "From",
   "balanceLabel": "Balance:",
   "editAction": "Edit",
+  "scanAction": "Scan",
   "clearAction": "Clear",
   "pasteAddressHint": "Paste a payment address",
   "continueButton": "Continue",

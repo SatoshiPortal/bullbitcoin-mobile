@@ -156,8 +156,7 @@ class PaymentReviewPage extends StatelessWidget {
                           final destination?,
                         ))
                           _ReviewFact(label: label, child: destination),
-                        if (onNote != null ||
-                            (confirming && noteLabel.isNotEmpty))
+                        if (noteLabel.isNotEmpty)
                           Semantics(
                             button: true,
                             enabled: onNote != null,

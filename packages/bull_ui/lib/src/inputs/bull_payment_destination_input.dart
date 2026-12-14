@@ -17,10 +17,10 @@ class BullPaymentDestinationInput extends StatefulWidget {
     this.label,
     required this.hint,
     required this.pasteLabel,
-    this.scanLabel = '',
+    required this.scanLabel,
     required this.clearLabel,
     required this.onPaste,
-    this.onScan,
+    required this.onScan,
     required this.onClear,
     this.validAddress,
     this.kind,
@@ -45,7 +45,7 @@ class BullPaymentDestinationInput extends StatefulWidget {
   final String scanLabel;
   final String clearLabel;
   final VoidCallback onPaste;
-  final VoidCallback? onScan;
+  final VoidCallback onScan;
   final VoidCallback onClear;
   final Widget? validAddress;
   final String? kind;
@@ -276,21 +276,21 @@ class _BullPaymentDestinationInputState
                   ),
                 ),
               ),
-              if (widget.onScan case final onScan?) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: BullButton.secondary(
-                    label: widget.scanLabel,
-                    onPressed: (!widget.enabled) ? null : _replacing(onScan),
-                    iconData: Icons.qr_code_scanner,
-                    iconFirst: true,
-                    height: 44,
-                    textStyle: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: BullButton.secondary(
+                  label: widget.scanLabel,
+                  onPressed: (!widget.enabled)
+                      ? null
+                      : _replacing(widget.onScan),
+                  iconData: Icons.qr_code_scanner,
+                  iconFirst: true,
+                  height: 44,
+                  textStyle: context.bullType.body.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
+              ),
             ],
           ),
         ],

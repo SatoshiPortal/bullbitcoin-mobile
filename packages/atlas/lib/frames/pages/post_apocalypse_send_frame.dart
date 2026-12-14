@@ -22,8 +22,10 @@ class PostApocalypseSendFrame extends StatelessWidget {
         onChanged: (_) {},
         hint: 'Paste a payment address',
         pasteLabel: 'Paste',
+        scanLabel: 'Scan',
         clearLabel: 'Clear',
         onPaste: () {},
+        onScan: () {},
         onClear: () {},
         validAddress: Text(
           'tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sl5k7',

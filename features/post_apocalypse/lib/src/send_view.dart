@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:address_view/payment_destination.dart'
+    show FullScreenScannerView;
 import 'package:apocalypse/apocalypse.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -11,6 +13,7 @@ import 'package:hashcover/hashcover.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
+import 'package:satoshifier/satoshifier.dart' show Bip21, Bip21Parser;
 import 'package:secrets/secrets.dart';
 
 import '../generated/l10n/post_apocalypse_localizations.dart';
@@ -170,11 +173,36 @@ class _SendViewState extends State<SendView> {
   BigInt? get _parsedAmount => _sendAll ? null : _amountSat;
   BigInt? get _parsedFeeRate => _effectiveFeeRate;
 
+  Future<void> _applyPaymentInput(String raw) async {
+    final text = raw.trim();
+    if (text.isEmpty) return;
+    final parsed = await Bip21Parser.tryParse(text);
+    if (!mounted) return;
+    _update(() {
+      if (parsed case Bip21(:final address, :final sats)) {
+        _address = address;
+        if (sats > 0) {
+          _sendAll = false;
+          _maxAmountSat = null;
+          _amountSat = BigInt.from(sats);
+          _amountValid = true;
+          final amountText = '$sats';
+          _amountController.value = TextEditingValue(
+            text: amountText,
+            selection: TextSelection.collapsed(offset: amountText.length),
+          );
+        }
+      } else {
+        _address = text;
+      }
+    });
+  }
+
   Future<void> _pasteAddress() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (!mounted || data == null) return;
-    final text = data.text?.trim() ?? '';
-    if (text.isNotEmpty) _update(() => _address = text);
+    final text = data.text;
+    if (text != null) await _applyPaymentInput(text);
   }
 
   void _fail(String message) {
@@ -607,8 +635,16 @@ class _SendViewState extends State<SendView> {
           onChanged: (v) => _update(() => _address = v),
           hint: l10n.pasteAddressHint,
           pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
+          scanLabel: l10n.scanAction,
           clearLabel: l10n.clearAction,
           onPaste: _pasteAddress,
+          onScan: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => FullScreenScannerView(
+                onScannedPaymentRequest: _applyPaymentInput,
+              ),
+            ),
+          ),
           onClear: () => _update(() {
             _address = '';
             _recipientReady = false;
