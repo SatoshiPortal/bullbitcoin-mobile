@@ -35,14 +35,48 @@ void main() {
       );
     });
 
-    test('falls back to a query inside the fragment', () {
+    test('decodes a percent-encoded entry id', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/?entry=receive%2Dbitcoin',
+          ),
+        ),
+        'receive-bitcoin',
+      );
+    });
+
+    test('ignores query parameters inside the fragment', () {
       expect(
         atlasEntryIdFromUri(
           Uri.parse(
             'https://example.com/bullbitcoin-mobile/atlas/#/?entry=home-wallet',
           ),
         ),
-        'home-wallet',
+        isNull,
+      );
+    });
+
+    test('returns null on invalid percent-encoding without throwing', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?entry=%FF'),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?other=%FF'),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/?other=%FF&entry=receive-bitcoin',
+          ),
+        ),
+        'receive-bitcoin',
       );
     });
 
