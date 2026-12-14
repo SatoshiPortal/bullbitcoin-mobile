@@ -1,3 +1,4 @@
+import 'package:apocalypse/apocalypse.dart';
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
@@ -9,14 +10,23 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSnapshot,
         BullHeaderBackground,
+        BullHeaderBadge,
         BullQuickActionBar,
         BullShimmerBox,
         bullUiLocalizationsDelegate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:overview/overview.dart' show overviewHomeHeader;
 import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+class _Apoc extends Fake implements Apocalypse {
+  @override
+  final ValueNotifier<ApocalypseState> state = ValueNotifier(
+    const ApocalypseState.initial(),
+  );
+}
 
 const _actionsKey = ValueKey('home-quick-actions');
 
@@ -185,4 +195,65 @@ void main() {
     );
     expect(background.bottom, closeTo(actions.center.dy, 0.01));
   });
+
+  testWidgets(
+    'Home header shows Quantum Apocalypse badge between logo and balance',
+    (tester) async {
+      final apoc = _Apoc();
+      addTearDown(apoc.state.dispose);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [BitcoinPriceFixture.chart()],
+          child: MaterialApp(
+            theme: AppTheme.themeData(AppThemeType.light),
+            localizationsDelegates: const [
+              bullUiLocalizationsDelegate,
+              apocalypseLocalizationsDelegate,
+              ...appLocalizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              appBar: const WalletHomeAppBar(title: SizedBox()),
+              extendBodyBehindAppBar: true,
+              body: ApocalypseHomeBadgeBuilder(
+                apocalypse: apoc,
+                builder: (context, badge) => overviewHomeHeader(
+                  context,
+                  actions: const SizedBox(),
+                  background: AssetImage(Assets.backgrounds.bgRed.path),
+                  badge: badge,
+                  totalSat: null,
+                  isLoading: true,
+                  hideAmounts: false,
+                  onCurrencyChanged: (_, _) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+      final box = find.byType(BullShimmerBox);
+      final badge = find.byType(BullHeaderBadge);
+      final baseTop = tester.getTopLeft(box).dy;
+      expect(badge, findsNothing);
+      apoc.state.value = const ApocalypseState(applies: true, on: true);
+      await tester.pump();
+      final rect = tester.getRect(badge);
+      final top = tester.getTopLeft(box).dy;
+      expect(find.text('QUANTUM APOCALYPSE'), findsOneWidget);
+      expect(
+        find.descendant(of: badge, matching: find.byType(CustomPaint)),
+        findsOneWidget,
+      );
+      final barBottom = tester.getBottomLeft(find.byType(WalletHomeAppBar)).dy;
+      expect(rect.top, greaterThan(barBottom));
+      expect(top - rect.bottom, 14);
+      expect(top, greaterThanOrEqualTo(baseTop));
+      apoc.state.value = const ApocalypseState(applies: true, on: false);
+      await tester.pump();
+      expect(badge, findsNothing);
+      expect(tester.getTopLeft(box).dy, baseTop);
+    },
+  );
 }

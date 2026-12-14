@@ -71,22 +71,35 @@ abstract final class OverviewRouter {
                   required int? totalSat,
                   required bool isLoading,
                   required bool? hideAmounts,
-                }) => overviewHomeHeader(
-                  context,
-                  actions: WalletQuickActions(
-                    quickActions: quickActions(),
-                    onAction: onQuickAction,
-                    onCustomize: onCustomizeQuickActions,
-                    exchangePrompt: exchangePrompt(),
-                    onActivateExchange: onActivateExchange,
-                    unreadSupportMessages: watchUnreadSupportMessages(context),
-                  ),
-                  background: AssetImage(Assets.backgrounds.bgRed.path),
-                  totalSat: totalSat,
-                  isLoading: isLoading,
-                  hideAmounts: hideAmounts,
-                  onCurrencyChanged: Settings.changeDisplayCurrency,
-                ),
+                }) {
+                  Widget buildHeader(BuildContext context, Widget? badge) =>
+                      overviewHomeHeader(
+                        context,
+                        actions: WalletQuickActions(
+                          quickActions: quickActions(),
+                          onAction: onQuickAction,
+                          onCustomize: onCustomizeQuickActions,
+                          exchangePrompt: exchangePrompt(),
+                          onActivateExchange: onActivateExchange,
+                          unreadSupportMessages: watchUnreadSupportMessages(
+                            context,
+                          ),
+                        ),
+                        background: AssetImage(Assets.backgrounds.bgRed.path),
+                        badge: badge,
+                        totalSat: totalSat,
+                        isLoading: isLoading,
+                        hideAmounts: hideAmounts,
+                        onCurrencyChanged: Settings.changeDisplayCurrency,
+                      );
+                  if (!locator.isRegistered<Apocalypse>()) {
+                    return buildHeader(context, null);
+                  }
+                  return ApocalypseHomeBadgeBuilder(
+                    apocalypse: locator<Apocalypse>(),
+                    builder: buildHeader,
+                  );
+                },
             announcements: announcements(),
             consolidation: ValueListenableBuilder<OverviewHomeState>(
               valueListenable: home,

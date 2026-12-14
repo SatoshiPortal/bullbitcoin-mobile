@@ -230,6 +230,7 @@ export 'generated/l10n/bull_ui_localizations.dart';
 export 'src/data_display/bull_address_text.dart';
 export 'src/data_display/bull_backup_option_card.dart';
 export 'src/data_display/bull_badge.dart';
+export 'src/data_display/bull_header_badge.dart';
 export 'src/data_display/bull_bordered_tile.dart';
 export 'src/data_display/bull_date_locale.dart';
 export 'src/data_display/bull_details_table.dart';

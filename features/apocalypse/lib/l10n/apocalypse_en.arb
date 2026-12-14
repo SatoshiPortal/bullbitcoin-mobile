@@ -21,5 +21,6 @@
   "apocalypseSendingOffNoticeMigrateBody": "Move its coins to your Post-Apocalypse wallet.",
   "apocalypseSendingOffSheetTitle": "Sending is off",
   "apocalypseSendingOffSheetBody": "A quantum apocalypse was detected, so a payment from your other wallets could be stolen. Only your Post-Apocalypse wallet can send.",
-  "apocalypseSendingOffSheetOk": "OK"
+  "apocalypseSendingOffSheetOk": "OK",
+  "apocalypseHomeBadge": "Quantum Apocalypse"
 }

@@ -4,6 +4,7 @@ export 'src/apocalypse.dart'
         ApocalypseServerStatus,
         ApocalypseState,
         apocalypseCanaryUrl;
+export 'src/apocalypse_home_badge_builder.dart' show ApocalypseHomeBadgeBuilder;
 export 'src/apocalypse_localizations_delegate.dart'
     show apocalypseLocalizationsDelegate;
 export 'src/apocalypse_mode_switch.dart' show ApocalypseModeSwitch;

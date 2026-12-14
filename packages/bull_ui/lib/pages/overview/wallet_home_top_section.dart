@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -15,6 +17,7 @@ class WalletHomeTopSection extends StatelessWidget {
     required this.actions,
     this.background,
     this.darkBackground,
+    this.badge,
     required this.totalSat,
     required this.isLoading,
     required this.hideAmounts,
@@ -30,6 +33,9 @@ class WalletHomeTopSection extends StatelessWidget {
 
   /// Shown instead of [background] in a dark theme, when given.
   final ImageProvider? darkBackground;
+
+  /// Optional badge shown above the balance.
+  final Widget? badge;
 
   final int? totalSat;
   final bool isLoading;
@@ -140,7 +146,17 @@ class WalletHomeTopSection extends StatelessWidget {
       key: const ValueKey('amounts'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Gap(_balanceTopSpacing),
+        if (badge case final headerBadge?) ...[
+          Gap(
+            math.max(
+              MediaQuery.paddingOf(context).top + kToolbarHeight + 6,
+              _balanceTopSpacing - 24 - 14,
+            ),
+          ),
+          headerBadge,
+          const Gap(14),
+        ] else
+          const Gap(_balanceTopSpacing),
         if (isLoading || hideAmounts == null)
           const BullShimmerBox(
             width: 200,

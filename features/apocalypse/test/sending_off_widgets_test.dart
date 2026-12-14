@@ -1,8 +1,17 @@
 import 'package:apocalypse/apocalypse.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
+import 'package:apocalypse/generated/l10n/apocalypse_localizations.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullHeaderBadge, bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+class _Apoc extends Fake implements Apocalypse {
+  @override
+  final ValueNotifier<ApocalypseState> state = ValueNotifier(
+    const ApocalypseState(applies: true, on: false),
+  );
+}
 
 class _PopRecorder extends NavigatorObserver {
   final List<String> events;
@@ -104,5 +113,35 @@ void main() {
     await second;
     expect(events, ['pop', 'migrate']);
     expect(find.text(sheetTitle), findsNothing);
+  });
+
+  testWidgets('ApocalypseHomeBadgeBuilder shows arb badge while active', (
+    t,
+  ) async {
+    final apoc = _Apoc();
+    addTearDown(apoc.state.dispose);
+    await t.pumpWidget(
+      wrap(
+        ApocalypseHomeBadgeBuilder(
+          apocalypse: apoc,
+          builder: (_, b) => b ?? const Text('none'),
+        ),
+      ),
+    );
+    expect(find.text('none'), findsOneWidget);
+    expect(find.byType(BullHeaderBadge), findsNothing);
+    apoc.state.value = const ApocalypseState(applies: true, on: true);
+    await t.pump();
+    final ctx = t.element(find.byType(BullHeaderBadge));
+    expect(
+      ApocalypseLocalizations.of(ctx).apocalypseHomeBadge,
+      'Quantum Apocalypse',
+    );
+    expect(find.text('QUANTUM APOCALYPSE'), findsOneWidget);
+    expect(t.getSize(find.byType(CustomPaint).last), const Size.square(14));
+    apoc.state.value = const ApocalypseState(applies: true, on: false);
+    await t.pump();
+    expect(find.text('none'), findsOneWidget);
+    expect(find.byType(BullHeaderBadge), findsNothing);
   });
 }

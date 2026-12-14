@@ -12,6 +12,7 @@ WalletHomeTopSection overviewHomeHeader(
   BuildContext context, {
   required Widget actions,
   required ImageProvider<Object> background,
+  Widget? badge,
   required int? totalSat,
   required bool isLoading,
   required bool? hideAmounts,
@@ -19,6 +20,7 @@ WalletHomeTopSection overviewHomeHeader(
 }) => WalletHomeTopSection(
   actions: actions,
   background: background,
+  badge: badge,
   totalSat: totalSat,
   isLoading: isLoading,
   hideAmounts: hideAmounts,
