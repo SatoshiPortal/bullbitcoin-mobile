@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:address_view/payment_destination.dart'
@@ -34,28 +35,43 @@ const _k1 =
 
 class _Res extends Fake implements CounterReservation {
   final int _first, _count;
+  bool _consumed = false;
   _Res(this._first, this._count);
+
+  T _alive<T>(T v) => _consumed ? throw StateError('disposed') : v;
   @override
-  Future<BigInt> first() async => BigInt.from(_first);
+  Future<BigInt> first() async => _alive(BigInt.from(_first));
   @override
-  Future<BigInt> nextAfter() async => BigInt.from(_first + _count);
+  Future<BigInt> nextAfter() async => _alive(BigInt.from(_first + _count));
 }
 
 class _Prepared extends Fake implements PreparedSend {
-  @override
-  BigInt amountSat;
-  @override
-  BigInt feeSat;
-  @override
-  SpendPath path;
-  @override
-  int shrincsInputs = 0;
-
+  BigInt _amountSat, _feeSat;
+  SpendPath _path;
+  int _shrincsInputs = 0;
+  bool _consumed = false;
   _Prepared({
-    required this.amountSat,
-    required this.feeSat,
-    required this.path,
+    required this._amountSat,
+    required this._feeSat,
+    required this._path,
   });
+  T _alive<T>(T v) => _consumed ? throw StateError('disposed') : v;
+  @override
+  BigInt get amountSat => _alive(_amountSat);
+  @override
+  set amountSat(BigInt v) => _amountSat = _alive(v);
+  @override
+  BigInt get feeSat => _alive(_feeSat);
+  @override
+  set feeSat(BigInt v) => _feeSat = _alive(v);
+  @override
+  SpendPath get path => _alive(_path);
+  @override
+  set path(SpendPath v) => _path = _alive(v);
+  @override
+  int get shrincsInputs => _alive(_shrincsInputs);
+  @override
+  set shrincsInputs(int v) => _shrincsInputs = _alive(v);
 }
 
 class _Wallet extends Fake implements HashcoverWallet {
@@ -66,7 +82,9 @@ class _Wallet extends Fake implements HashcoverWallet {
   String? lastAddress;
   String? lastBroadcastUrl;
   PreparedSend? lastPrepared;
+  SpendPath? lastBroadcastPath;
   CounterReservation? lastReservation;
+  Completer<void>? broadcastGate;
   Object? prepareError;
   Object? broadcastError;
   String txid = 'abc123def456';
@@ -136,7 +154,12 @@ class _Wallet extends Fake implements HashcoverWallet {
     events.add('broadcast');
     lastPrepared = prepared;
     lastReservation = reservation;
+    lastBroadcastPath = prepared.path;
     lastBroadcastUrl = electrumUrl;
+    if (prepared is _Prepared) prepared._consumed = true;
+    if (reservation is _Res) reservation._consumed = true;
+    final gate = broadcastGate;
+    if (gate != null) await gate.future;
     final err = broadcastError;
     if (err != null) throw err;
     return txid;
@@ -577,6 +600,7 @@ void main() {
     _Wallet wallet, {
     bool statelessFallback = false,
     String? holderOverride,
+    VoidCallback? onRead,
   }) async {
     final prev = SharedPreferencesAsyncPlatform.instance;
     SharedPreferencesAsyncPlatform.instance =
@@ -596,18 +620,21 @@ void main() {
       SharedPreferencesAsyncPlatform.instance = prev;
     });
     return PostApocalypseStatefulSigning(
-      read: (_) async => statelessFallback
-          ? const Err(BackupMetadataNotReadyFailure())
-          : Ok(
-              BackupHashcoverState(
-                key: _k1,
-                nextCounter: switch (wallet.counter) {
-                  CounterState_Next(:final field0) => field0.toInt(),
-                  _ => 5,
-                },
-                holder: holderOverride ?? myId,
-              ),
-            ),
+      read: (_) async {
+        onRead?.call();
+        return statelessFallback
+            ? const Err(BackupMetadataNotReadyFailure())
+            : Ok(
+                BackupHashcoverState(
+                  key: _k1,
+                  nextCounter: switch (wallet.counter) {
+                    CounterState_Next(:final field0) => field0.toInt(),
+                    _ => 5,
+                  },
+                  holder: holderOverride ?? myId,
+                ),
+              );
+      },
       confirm: (_, _) async => const Ok(null),
       source: source,
     );
@@ -627,6 +654,7 @@ void main() {
     bool? initialOn,
     bool statelessFallback = false,
     String? holderOverride,
+    VoidCallback? onRead,
     void Function(_Apoc apoc)? onMount,
   }) async {
     late PostApocalypseStatefulSigning service;
@@ -647,6 +675,7 @@ void main() {
       wallet,
       statelessFallback: statelessFallback,
       holderOverride: holderOverride,
+      onRead: onRead,
     );
     onMount?.call(apoc);
     return wallet;
@@ -677,7 +706,7 @@ void main() {
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
-    expect(wallet.lastPrepared?.path, SpendPath.stateful);
+    expect(wallet.lastBroadcastPath, SpendPath.stateful);
     expect(wallet.lastReservation, same(wallet.issuedReservation));
   });
 
@@ -688,7 +717,7 @@ void main() {
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
-    expect(wallet.lastPrepared?.path, SpendPath.stateless);
+    expect(wallet.lastBroadcastPath, SpendPath.stateless);
     expect(wallet.lastReservation, isNull);
   });
 
@@ -739,7 +768,7 @@ void main() {
 
       await t.tap(find.widgetWithText(BullButton, 'Send'));
       await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
-      expect(wallet.lastPrepared?.path, SpendPath.stateful);
+      expect(wallet.lastBroadcastPath, SpendPath.stateful);
       expect(wallet.lastReservation, same(wallet.issuedReservation));
     },
   );
@@ -756,7 +785,7 @@ void main() {
 
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
-    expect(wallet.lastPrepared?.path, SpendPath.stateless);
+    expect(wallet.lastBroadcastPath, SpendPath.stateless);
     expect(wallet.lastReservation, isNull);
   });
 
@@ -875,7 +904,7 @@ void main() {
 
       await t.tap(find.widgetWithText(BullButton, 'Send'));
       await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
-      expect(wallet.lastPrepared?.path, SpendPath.stateless);
+      expect(wallet.lastBroadcastPath, SpendPath.stateless);
       expect(wallet.lastReservation, isNull);
     },
   );
@@ -969,7 +998,7 @@ void main() {
 
       await t.tap(find.widgetWithText(BullButton, 'Send'));
       await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
-      expect(wallet.lastPrepared?.path, SpendPath.stateless);
+      expect(wallet.lastBroadcastPath, SpendPath.stateless);
       expect(wallet.lastReservation, isNull);
       await t.tap(find.byTooltip('Close'));
       await t.pumpAndSettle();
@@ -1039,6 +1068,123 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.byType(EccSpendsDisabledNote), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'sent page renders review amount and fee after prepared handles are consumed',
+    (t) async {
+      final wallet = await mountWithService(t, on: true);
+      await fillAndReview(t);
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(t.takeException(), isNull);
+      await t.tap(find.text('Details'));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      expect(find.text('10,000 sats'), findsWidgets);
+      expect(find.text('313 sats'), findsOneWidget);
+      expect(find.text('10,313 sats'), findsOneWidget);
+      expect(() => wallet.lastPrepared?.amountSat, throwsStateError);
+    },
+  );
+
+  testWidgets(
+    'review page does not throw when rebuilt while broadcast is in flight',
+    (t) async {
+      late _Apoc apoc;
+      final wallet = await mountWithService(
+        t,
+        on: true,
+        onMount: (a) => apoc = a,
+      );
+      await fillAndReview(t);
+      final gate = Completer<void>();
+      wallet.broadcastGate = gate;
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      final s = Stopwatch()..start();
+      while (!wallet.events.contains('broadcast') &&
+          s.elapsedMilliseconds < 20000) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump();
+      }
+      apoc.state.value = const ApocalypseState(applies: true, on: true);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(t.takeException(), isNull);
+      expect(find.byType(PaymentReviewPage), findsOneWidget);
+      expect(find.text('10,000 sats'), findsOneWidget);
+      expect(find.text('313 sats'), findsOneWidget);
+
+      gate.complete();
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'broadcast failure re-prepares fresh draft and retry uses new PreparedSend',
+    (t) async {
+      final wallet = await mountWithService(t, on: true);
+      await fillAndReview(t);
+      wallet.broadcastError = const HashcoverError.buildTx('boom');
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('Could not send. Try again.'));
+      expect(t.takeException(), isNull);
+      final firstPrepared = wallet.lastPrepared;
+      expect(firstPrepared, isNotNull);
+
+      wallet.broadcastError = null;
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+      expect(t.takeException(), isNull);
+      expect(wallet.lastPrepared, isNot(same(firstPrepared)));
+    },
+  );
+
+  testWidgets(
+    'broadcast failure with failing re-prepare returns to form without reusing draft',
+    (t) async {
+      final wallet = await mountWithService(t, on: true);
+      await fillAndReview(t);
+      wallet.broadcastError = const HashcoverError.buildTx('boom');
+      wallet.prepareError = const HashcoverError.insufficientFunds('no funds');
+      await t.tap(find.widgetWithText(BullButton, 'Send'));
+      await pumpUntilFound(t, find.text('Not enough funds.'));
+      expect(t.takeException(), isNull);
+      expect(find.byType(SendPaymentView), findsOneWidget);
+      expect(find.byType(PaymentReviewPage), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Use stateless SHRINCS switch skips statefulSigning.prepare and passes SpendPath.stateless on review',
+    (t) async {
+      var read = 0;
+      final wallet = await mountWithService(
+        t,
+        on: true,
+        initialOn: true,
+        onRead: () => read++,
+      );
+      await enterRecipient(t, 'bcrt1qstateless');
+      await t.tap(find.textContaining('Advanced settings'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Use stateless SHRINCS'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+      await t.enterText(amountField, '10000');
+      await t.pump();
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await pumpUntilFound(t, find.text('Review payment'));
+      expect(read, 0);
+      expect(wallet.lastPath, SpendPath.stateless);
+      expect(wallet.events, ['refresh', 'prepare:stateless']);
+      expect(find.text('Stateless SHRINCS'), findsOneWidget);
+      expect(find.text('1,592 sats'), findsOneWidget);
     },
   );
 }

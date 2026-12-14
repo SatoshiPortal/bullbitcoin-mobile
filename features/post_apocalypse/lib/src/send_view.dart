@@ -54,7 +54,9 @@ final class _PreparedPayment {
     required this.prepared,
     this.reservation,
     required this.address,
+    required this.requestedAmountSat,
     required this.amountSat,
+    required this.feeSat,
     required this.feeRate,
     required this.apocalypseActive,
     required this.stateful,
@@ -64,7 +66,9 @@ final class _PreparedPayment {
   final PreparedSend prepared;
   final CounterReservation? reservation;
   final String address;
-  final BigInt? amountSat;
+  final BigInt? requestedAmountSat;
+  final BigInt amountSat;
+  final BigInt feeSat;
   final BigInt feeRate;
   final bool apocalypseActive;
   final bool stateful;
@@ -288,7 +292,9 @@ class _SendViewState extends State<SendView> {
         prepared: prepared,
         reservation: reservation,
         address: address,
-        amountSat: amountSat,
+        requestedAmountSat: amountSat,
+        amountSat: prepared.amountSat,
+        feeSat: prepared.feeSat,
         feeRate: feeRate,
         apocalypseActive: apocalypseActive,
         stateful: stateful,
@@ -349,25 +355,31 @@ class _SendViewState extends State<SendView> {
       _errorMessage = null;
     });
 
-    await widget.apocalypse.refresh();
-    if (!mounted) return;
-    final active = widget.apocalypse.state.value.active;
-    if (active != draft.apocalypseActive) {
+    Future<void> reprepare(String message, {required bool clearOnFail}) async {
       final refreshed = await _preparePayment(
         wallet: draft.wallet,
         address: draft.address,
-        amountSat: draft.amountSat,
+        amountSat: draft.requestedAmountSat,
         feeRate: draft.feeRate,
-        apocalypseActive: active,
+        apocalypseActive: widget.apocalypse.state.value.active,
         l10n: l10n,
       );
-      if (!mounted || refreshed == null) return;
+      if (!mounted) return;
+      if (refreshed == null) {
+        if (clearOnFail) setState(() => _prepared = null);
+        return;
+      }
       setState(() {
         _busy = false;
         _prepared = refreshed;
-        _errorMessage = l10n.feeChangedNotice;
+        _errorMessage = message;
       });
-      return;
+    }
+
+    await widget.apocalypse.refresh();
+    if (!mounted) return;
+    if (widget.apocalypse.state.value.active != draft.apocalypseActive) {
+      return reprepare(l10n.feeChangedNotice, clearOnFail: false);
     }
 
     final fp = await widget.facade.activatedFingerprint();
@@ -404,10 +416,11 @@ class _SendViewState extends State<SendView> {
           _txid = value;
         });
       case Err(:final failure):
-        _fail(
+        await reprepare(
           _isInsufficientFundsFailure(failure)
               ? l10n.insufficientFundsError
               : l10n.sendFailedError,
+          clearOnFail: true,
         );
     }
   }
@@ -807,8 +820,8 @@ class _SendViewState extends State<SendView> {
     PostApocalypseLocalizations l10n,
     _PreparedPayment draft,
   ) {
-    final feeSat = draft.prepared.feeSat;
-    final amtSat = draft.prepared.amountSat;
+    final feeSat = draft.feeSat;
+    final amtSat = draft.amountSat;
     final vbytes = (feeSat + draft.feeRate - BigInt.one) ~/ draft.feeRate;
     final body = context.bullType.body;
     return PaymentReviewPage(
@@ -867,8 +880,8 @@ class _SendViewState extends State<SendView> {
   Widget _buildSent(BuildContext context, PostApocalypseLocalizations l10n) {
     final txid = _txid ?? '';
     final draft = _prepared;
-    final amtSat = draft?.prepared.amountSat.toInt() ?? 0;
-    final feeSat = draft?.prepared.feeSat.toInt() ?? 0;
+    final amtSat = draft?.amountSat.toInt() ?? 0;
+    final feeSat = draft?.feeSat.toInt() ?? 0;
     void close() => _close(context);
     TransactionDetailsRow row(String l, {String? v, Widget? w, String? copy}) =>
         TransactionDetailsRow(
