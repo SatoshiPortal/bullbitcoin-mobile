@@ -482,6 +482,9 @@ class AppRouter {
         successAsset: Assets.animations.successTick.path,
       ),
     ),
+    sendingOff: () => locator.isRegistered<Apocalypse>()
+        ? locator<Apocalypse>().sendingOff
+        : null,
   );
 
   static void _onBackupTestSucceeded(BuildContext context) {
@@ -677,6 +680,8 @@ class AppRouter {
                 unawaited(refreshMountedWallets());
                 context.goNamed(WalletRoute.walletHome.name);
               },
+              guardAddresses: (context, network, open) =>
+                  unlessReceivingOff(context, open, network: network),
             ),
           ],
         ),

@@ -19,7 +19,11 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
       create: (_) {
         final exchange = host.exchange();
         final services = (
-          payouts: ExchangePayoutWallets(host.inventory(), host.native()),
+          payouts: ExchangePayoutWallets(
+            host.inventory(),
+            host.native(),
+            sendingOff: host.sendingOff?.call(),
+          ),
           payjoinSessions: host.payjoinSessions(),
           payjoinReceiver: host.payjoinReceiver(),
           payjoinPolicy: host.payjoinPolicy(),

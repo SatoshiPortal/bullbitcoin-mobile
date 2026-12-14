@@ -5,6 +5,7 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
 import 'package:exchange/exchange.dart';
 import 'package:fees/fees.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:meta/meta.dart';
@@ -124,6 +125,7 @@ final class BullExchangeFeature {
     ExchangeSettingsHost? settings,
     ExchangePurchaseServices? purchases,
     ExchangePayinHost? payins,
+    ValueListenable<bool>? Function()? sendingOff,
   }) {
     String failureMessage(BuildContext context, ExchangeFailure failure) =>
         failure.toTranslated(context);
@@ -155,6 +157,7 @@ final class BullExchangeFeature {
               displayPreferences: purchases.displayPreferences,
               inventory: purchases.inventory,
               native: purchases.native,
+              sendingOff: sendingOff,
               fees: purchases.fees,
               payjoinSessions: purchases.payjoinSessions,
               payjoinReceiver: purchases.payjoinReceiver,

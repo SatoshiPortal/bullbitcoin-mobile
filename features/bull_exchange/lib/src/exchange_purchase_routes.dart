@@ -1,6 +1,7 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:exchange/exchange.dart';
 import 'package:fees/fees.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:preferences/preferences.dart';
 import 'package:secrets/secrets.dart';
@@ -14,6 +15,7 @@ typedef ExchangePurchaseHost = ({
   AmountDisplayPreferencesReader Function() displayPreferences,
   WalletInventory Function() inventory,
   WalletNativeLifecycle Function() native,
+  ValueListenable<bool>? Function()? sendingOff,
   Fees Function() fees,
   PayjoinSessions Function() payjoinSessions,
   PayjoinReceiver Function() payjoinReceiver,

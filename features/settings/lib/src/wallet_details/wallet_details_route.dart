@@ -31,6 +31,12 @@ GoRoute walletDetailsRoute({
   required Secrets secrets,
   required Future<Result<void, Failure>> Function(String walletId) discover,
   required void Function(BuildContext context) onDeleted,
+  Future<void> Function(
+    BuildContext context,
+    Network network,
+    VoidCallback open,
+  )?
+  guardAddresses,
 }) {
   final read = ReadWalletDetailsUsecase(inventory, devices);
   final delete = DeleteWalletUsecase(
@@ -58,7 +64,10 @@ GoRoute walletDetailsRoute({
           ),
           BlocProvider(create: (_) => WalletDiscoveryCubit(discovery)),
         ],
-        child: WalletDetailsView(onDeleted: onDeleted),
+        child: WalletDetailsView(
+          onDeleted: onDeleted,
+          guardAddresses: guardAddresses,
+        ),
       );
     },
   );

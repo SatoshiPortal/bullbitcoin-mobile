@@ -58,4 +58,55 @@ void main() {
       expect(router.namedLocation(DcaRoute.dca.name), '/dca');
     },
   );
+
+  test('mount accepts sendingOff without reading it eagerly and preserves locations', () {
+    final sendingOff = ValueNotifier<bool>(true);
+    addTearDown(sendingOff.dispose);
+    var sendingOffReads = 0;
+
+    final feature = BullExchangeFeature.mount(
+      exchange: _unexpected,
+      preferences: _unexpected,
+      isSuperuser: (_) => false,
+      homePath: '/',
+      onExit: (_) {},
+      onOpenSettings: (_) {},
+      quickActions: (_) => const SizedBox.shrink(),
+      brandAssetPath: '',
+      settingsAssetPath: '',
+      sendingOff: () {
+        sendingOffReads++;
+        return sendingOff;
+      },
+      purchases: (
+        displayPreferences: _unexpected,
+        inventory: _unexpected,
+        native: _unexpected,
+        fees: _unexpected,
+        payjoinSessions: _unexpected,
+        payjoinReceiver: _unexpected,
+        payjoinPolicy: _unexpected,
+        pollWallet: (_) => _unexpected(),
+        transactions: _unexpected,
+        bitcoinAsset: '',
+        onClose: (_) {},
+      ),
+    );
+    expect(sendingOffReads, 0);
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SizedBox.shrink()),
+        ...feature.buyRoutes,
+        ?feature.limitOrderCreate,
+      ],
+    );
+    addTearDown(router.dispose);
+    expect(router.namedLocation(BuyRoute.buy.name), '/buy');
+    expect(
+      router.namedLocation(LimitOrdersNavigation.createName),
+      '/limit-orders/create',
+    );
+    expect(sendingOffReads, 0);
+  });
 }

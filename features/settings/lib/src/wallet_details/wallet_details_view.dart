@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:address_view/address_view.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,10 +15,22 @@ import 'wallet_deletion_failed_sheet.dart';
 import 'wallet_discovery_button.dart';
 
 class WalletDetailsView extends StatelessWidget {
-  const WalletDetailsView({super.key, required this.onDeleted});
+  const WalletDetailsView({
+    super.key,
+    required this.onDeleted,
+    this.guardAddresses,
+  });
 
   /// Leaves the deleted wallet's screens once its deletion is committed.
   final void Function(BuildContext context) onDeleted;
+
+  /// Optional guard around opening this wallet's address list.
+  final Future<void> Function(
+    BuildContext context,
+    Network network,
+    VoidCallback open,
+  )?
+  guardAddresses;
 
   @override
   Widget build(BuildContext context) {
@@ -75,8 +89,14 @@ class WalletDetailsView extends StatelessWidget {
               ? null
               : WalletDiscoveryButton(walletId: details.id),
           onOpenAddresses: () {
-            if (details != null) {
-              AddressViewNavigation.open(context, walletId: details.id);
+            if (details == null) return;
+            void open() =>
+                AddressViewNavigation.open(context, walletId: details.id);
+            final guard = guardAddresses;
+            if (guard != null) {
+              unawaited(guard(context, details.network, open));
+            } else {
+              open();
             }
           },
         );

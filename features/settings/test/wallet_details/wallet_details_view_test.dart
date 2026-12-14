@@ -32,19 +32,22 @@ class _MockDeleteWallet extends Mock implements DeleteWalletUsecase {}
 
 const _walletId = 'wpkh([0a1b2c3d/84h/0h/0h])';
 
-WalletDetails _details({bool isDefault = false, String? label = 'Savings'}) =>
-    WalletDetails(
-      id: _walletId,
-      label: label,
-      isDefault: isDefault,
-      network: BitcoinNetwork.mainnet,
-      scriptType: ScriptType.bip84,
-      masterFingerprint: '0a1b2c3d',
-      xpub: 'xpub-marker',
-      externalDescriptor: 'wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)',
-      signer: SignerEntity.none,
-      signerDevice: null,
-    );
+WalletDetails _details({
+  bool isDefault = false,
+  String? label = 'Savings',
+  Network network = BitcoinNetwork.mainnet,
+}) => WalletDetails(
+  id: _walletId,
+  label: label,
+  isDefault: isDefault,
+  network: network,
+  scriptType: ScriptType.bip84,
+  masterFingerprint: '0a1b2c3d',
+  xpub: 'xpub-marker',
+  externalDescriptor: 'wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)',
+  signer: SignerEntity.none,
+  signerDevice: null,
+);
 
 void main() {
   late SettingsLocalizations loc;
@@ -321,6 +324,63 @@ void main() {
 
     expect(find.text(loc.walletDiscoveryFailed), findsOneWidget);
   });
+
+  group('address list guard', () {
+    testWidgets(
+      'opens wallet addresses directly when guardAddresses is omitted',
+      (tester) async {
+        await _pump(tester);
+        await _revealBottom(tester);
+
+        await tester.tap(find.text(loc.addressViewAddressesTitle));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Addresses:$_walletId'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'passes the wallet network to guardAddresses and blocks when open is withheld',
+      (tester) async {
+        final seen = <Network>[];
+        await _pump(
+          tester,
+          details: _details(network: BitcoinNetwork.mainnet),
+          guardAddresses: (context, network, open) async {
+            seen.add(network);
+          },
+        );
+        await _revealBottom(tester);
+
+        await tester.tap(find.text(loc.addressViewAddressesTitle));
+        await tester.pumpAndSettle();
+
+        expect(seen, [BitcoinNetwork.mainnet]);
+        expect(find.text('Addresses:$_walletId'), findsNothing);
+      },
+    );
+
+    testWidgets('opens wallet addresses when guardAddresses invokes open', (
+      tester,
+    ) async {
+      final seen = <Network>[];
+      await _pump(
+        tester,
+        details: _details(network: LiquidNetwork.mainnet),
+        guardAddresses: (context, network, open) async {
+          seen.add(network);
+          open();
+        },
+      );
+      await _revealBottom(tester);
+
+      await tester.tap(find.text(loc.addressViewAddressesTitle));
+      await tester.pumpAndSettle();
+
+      expect(seen, [LiquidNetwork.mainnet]);
+      expect(find.text('Addresses:$_walletId'), findsOneWidget);
+    });
+  });
 }
 
 WalletDiscoveryCubit _discovery([
@@ -354,6 +414,12 @@ Future<({WalletDetailsCubit cubit, _MockDeleteWallet delete})> _pump(
   Future<Result<void, WalletDetailsFailure>> Function(String walletId)?
   onDiscover,
   void Function()? onDeleted,
+  Future<void> Function(
+    BuildContext context,
+    Network network,
+    VoidCallback open,
+  )?
+  guardAddresses,
   bool settle = true,
 }) async {
   final reader = _MockReadWalletDetails();
@@ -370,6 +436,7 @@ Future<({WalletDetailsCubit cubit, _MockDeleteWallet delete})> _pump(
     cubit: cubit,
     discovery: _discovery(onDiscover),
     onDeleted: onDeleted ?? () {},
+    guardAddresses: guardAddresses,
     settle: settle,
   );
   return (cubit: cubit, delete: delete);
@@ -380,6 +447,12 @@ Future<void> _mount(
   required WalletDetailsCubit cubit,
   required WalletDiscoveryCubit discovery,
   required void Function() onDeleted,
+  Future<void> Function(
+    BuildContext context,
+    Network network,
+    VoidCallback open,
+  )?
+  guardAddresses,
   bool settle = true,
 }) async {
   addTearDown(discovery.close);
@@ -396,7 +469,17 @@ Future<void> _mount(
             BlocProvider<WalletDetailsCubit>.value(value: cubit),
             BlocProvider<WalletDiscoveryCubit>.value(value: discovery),
           ],
-          child: WalletDetailsView(onDeleted: (_) => onDeleted()),
+          child: WalletDetailsView(
+            onDeleted: (_) => onDeleted(),
+            guardAddresses: guardAddresses,
+          ),
+        ),
+      ),
+      GoRoute(
+        name: 'walletAddresses',
+        path: '/addresses/:walletId',
+        builder: (_, state) => Scaffold(
+          body: Text('Addresses:${state.pathParameters['walletId']}'),
         ),
       ),
     ],

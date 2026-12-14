@@ -3,9 +3,9 @@ import 'package:exchange/exchange.dart' show Exchange, ExchangeAccess;
 import 'package:flutter_bloc/flutter_bloc.dart' show RepositoryProvider;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
-    show BuildContext, Builder, Widget;
+    show BuildContext, Builder, VoidCallback, Widget;
 import 'package:network/network.dart';
-import 'package:primitives/primitives.dart' show Failure, Result;
+import 'package:primitives/primitives.dart' show Failure, Network, Result;
 import 'package:secrets/custody.dart' show SeedReferences;
 import 'package:secrets/secrets.dart' show Secrets;
 import 'package:secrets/storage.dart' show SecretsInventory;
@@ -45,6 +45,12 @@ final class SettingsFeature {
     required Secrets secrets,
     required Future<Result<void, Failure>> Function(String walletId) discover,
     required void Function(BuildContext context) onDeleted,
+    Future<void> Function(
+      BuildContext context,
+      Network network,
+      VoidCallback open,
+    )?
+    guardAddresses,
   }) => walletDetailsRoute(
     inventory: inventory,
     devices: devices,
@@ -55,6 +61,7 @@ final class SettingsFeature {
     secrets: secrets,
     discover: discover,
     onDeleted: onDeleted,
+    guardAddresses: guardAddresses,
   );
 
   /// Resolves menu data and labels from the screen's current context.
