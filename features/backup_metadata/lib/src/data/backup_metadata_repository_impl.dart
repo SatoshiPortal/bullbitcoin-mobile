@@ -582,6 +582,7 @@ final class BackupMetadataRepositoryImpl
       session,
       listed[object.id],
       intent.envelopeDigest,
+      contentVerified: true,
     )) {
       return;
     }
@@ -603,20 +604,33 @@ final class BackupMetadataRepositoryImpl
     Map<String, StoredObject> listed,
     BackupGeneration latest,
   ) async {
-    final object = listed[latest.objectId];
-    if (scope.destination != BackupDestination.folder) return object != null;
-    return _hasDurabilityProof(scope, session, object, latest.envelopeDigest);
+    return _hasDurabilityProof(
+      scope,
+      session,
+      listed[latest.objectId],
+      latest.envelopeDigest,
+    );
   }
 
   Future<bool> _hasDurabilityProof(
     BackupScope scope,
     StorageSession session,
     StoredObject? object,
-    String envelopeDigest,
-  ) async {
+    String envelopeDigest, {
+    bool contentVerified = false,
+  }) async {
     if (object == null) return false;
-    if (object.durability == Durability.durable) return true;
-    if (scope.destination != BackupDestination.folder) return false;
+    // A listing only says an object exists under an identifier. Unless the
+    // caller just read these exact bytes, the retained generation is read
+    // again and compared with the envelope digest the journal recorded.
+    if (contentVerified && object.durability == Durability.durable) {
+      return true;
+    }
+    // Only a folder can prove content that its listing does not call durable.
+    if (scope.destination != BackupDestination.folder &&
+        object.durability != Durability.durable) {
+      return false;
+    }
 
     final result = await session.read(object, maxBytes: backupMetadataMaxBytes);
     if (result case Err(
