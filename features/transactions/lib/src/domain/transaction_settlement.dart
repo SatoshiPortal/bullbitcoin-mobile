@@ -1,4 +1,5 @@
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinStatus;
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 
@@ -75,11 +76,13 @@ TransactionSettlementTarget? settlementTargetOf(Transaction? transaction) {
   }
   final swap = transaction.swap;
   if (swap != null) {
-    if (swap.refundTxId case final refundTxId? when refundTxId.isNotEmpty) {
+    final refundTxId = swap.refundTxId;
+    if (swap.swapRefunded || refundTxId != null) {
+      if (refundTxId == null || refundTxId.isEmpty) return null;
       return TransactionSettlementTarget(
         walletId: swap.walletId,
         txId: refundTxId,
-        isLiquid: swap.isLiquid,
+        isLiquid: transaction.swapRefundNetwork is LiquidNetwork,
       );
     }
     final (walletId, txId) = switch (swap) {
