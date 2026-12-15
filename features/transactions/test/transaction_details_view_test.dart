@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show SemanticsAction, Tristate;
+import 'dart:ui' show SemanticsAction;
 
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart'
@@ -28,6 +29,7 @@ import 'package:transactions/routes.dart'
         TransactionsNavigation,
         TransactionsRoute;
 import 'package:transactions/setup.dart' show TransactionUiActions;
+import 'package:transactions/src/widgets/transaction_details_body.dart';
 import 'package:transactions/src/widgets/transaction_history_entry.dart';
 import 'package:transactions/testing.dart';
 
@@ -42,6 +44,8 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   int refreshes = 0;
   int payjoinRetries = 0;
+  final savedNotes = <String>[];
+  final deletedNotes = <int>[];
   final loaded = <(String, String)>[];
 
   @override
@@ -56,6 +60,22 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   @override
   Future<void> refresh() async => refreshes++;
+
+  @override
+  Future<Result<Null, TransactionFailure>> saveTransactionLabel(
+    String note,
+  ) async {
+    savedNotes.add(note);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, TransactionFailure>> deleteTransactionNote(
+    Label note,
+  ) async {
+    deletedNotes.add(note.id);
+    return const Ok(null);
+  }
 
   final loadedOrders = <String>[];
 
@@ -272,11 +292,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  Finder button(String label) => find.widgetWithText(BullToolButton, label);
+  Finder button(String label) => find.byWidgetPredicate(
+    (widget) =>
+        widget is BullButton &&
+        widget.label.toLowerCase() == label.toLowerCase(),
+  );
 
-  bool selected(WidgetTester tester, String label) =>
-      tester.getSemantics(button(label)).flagsCollection.isSelected ==
-      Tristate.isTrue;
+  final detailsBody = find.byType(TransactionDetailsBody);
 
   for (final isOrder in [false, true]) {
     testWidgets(
@@ -347,16 +369,20 @@ void main() {
     );
   }
 
-  for (final (language, label) in [
-    ('en', 'Status'),
-    ('fr', 'Statut'),
-    ('es', 'Estado'),
+  for (final (language, statusLabel, detailsLabel) in [
+    ('en', 'Status', 'Details'),
+    ('fr', 'Statut', 'Détails'),
+    ('es', 'Estado', 'Detalles'),
   ]) {
     testWidgets('payment view uses the status label in $language', (
       tester,
     ) async {
       await pump(tester, locale: Locale(language));
-      expect(button(label), findsOneWidget);
+      expect(button(statusLabel), findsNothing);
+      expect(button(detailsLabel), findsOneWidget);
+      await tester.tap(button(detailsLabel));
+      await tester.pump();
+      expect(button(statusLabel), findsOneWidget);
     });
   }
 
@@ -372,8 +398,7 @@ void main() {
       ),
     );
     final transition = find.byType(BullPaymentTransition);
-    final switcher = find.byType(BullPaymentViewSwitch);
-    expect(find.byType(BullPaymentViews), findsOneWidget);
+    final switcher = button('Details');
     expect(switcher, findsOneWidget);
     final oldState = tester.state(transition);
     final sceneRect = tester.getRect(transition);
@@ -404,10 +429,9 @@ void main() {
       );
       expect(find.byType(AppBar), animated ? findsNothing : findsOneWidget);
       expect(
-        // Broadcast already: the scene is in the mempool, the details wait.
-        find.text(
-          animated ? 'PENDING IN THE MEMPOOL' : 'Waiting for the transaction',
-        ),
+        animated
+            ? find.text('PENDING IN THE MEMPOOL')
+            : find.byType(BullDetailsSkeleton),
         findsOneWidget,
       );
       status.emit(TransactionStatusState(animationsEnabled: animated));
@@ -433,11 +457,13 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(find.widgetWithText(BullToolButton, 'Status'), findsOneWidget);
-    expect(find.widgetWithText(BullToolButton, 'Details'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullToolButton, 'Details'));
+    expect(button('Status'), findsNothing);
+    expect(button('Details'), findsOneWidget);
+    await tester.tap(button('Details'));
     await tester.pump();
-    expect(find.text('Waiting for the transaction'), findsOneWidget);
+    expect(find.byType(BullDetailsSkeleton), findsOneWidget);
+    expect(button('Status'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   group('a send announced before its broadcast', () {
@@ -460,10 +486,10 @@ void main() {
 
       expect(find.text('WAITING FOR THE TRANSACTION'), findsOneWidget);
       expect(completed(tester), 0);
-      expect(find.byType(BullPaymentViewSwitch), findsOneWidget);
-      await tester.tap(find.widgetWithText(BullToolButton, 'Details'));
+      expect(button('Details'), findsOneWidget);
+      await tester.tap(button('Details'));
       await tester.pump();
-      expect(find.text('Waiting for the transaction'), findsOneWidget);
+      expect(find.text('Waiting for the transaction'), findsWidgets);
       // Nothing to look for until the broadcast names the transaction.
       await tester.pump(const Duration(seconds: 5));
       expect(polls, isEmpty);
@@ -490,39 +516,27 @@ void main() {
 
       // The page of any sent transaction's details: its headline and amount
       // above the rows, its close button instead of a bare back arrow.
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(find.text('Send'), findsOneWidget);
+      expect(detailsBody, findsOneWidget);
+      expect(_barTitle('Bitcoin payment'), findsOneWidget);
       expect(find.byType(BackButton), findsNothing);
       // The status row, not the Status | Details switch below.
-      expect(
-        find.widgetWithText(BullDetailsTableItem, 'Status'),
-        findsOneWidget,
-      );
-      expect(find.text('Waiting for the transaction'), findsOneWidget);
-      expect(find.text('Amount sent'), findsOneWidget);
+      expect(find.text('Status'), findsOneWidget);
+      expect(find.text('Waiting for the transaction'), findsWidgets);
+      expect(find.text('Amount sent'), findsNothing);
       expect(find.text('Transaction Fee'), findsOneWidget);
       // The recipient reads as on any sent transaction: the address viewer
       // shortens it, the copy action keeps the whole address.
       expect(find.text('Address'), findsOneWidget);
       expect(find.text('Recipient Address'), findsNothing);
-      expect(_MockActions.viewed.toSet(), {'bc1qrecipient'});
+      expect(find.text('bc1qrecipient'), findsOneWidget);
       expect(find.text('From wallet'), findsOneWidget);
       expect(find.text('Secure Bitcoin'), findsOneWidget);
       // The transaction id only comes with the broadcast.
       expect(find.text('Transaction ID'), findsNothing);
       // The rows keep the order of the full details.
-      final labels = [
-        'From wallet',
-        'Address',
-        'Amount sent',
-        'Transaction Fee',
-        'Status',
-      ];
+      final labels = ['From wallet', 'Address', 'Status', 'Transaction Fee'];
       final tops = [
-        for (final label in labels)
-          tester
-              .getTopLeft(find.widgetWithText(BullDetailsTableItem, label))
-              .dy,
+        for (final label in labels) tester.getTopLeft(find.text(label)).dy,
       ];
       expect(tops, [...tops]..sort());
     });
@@ -671,7 +685,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Retry'));
+      await tester.tap(button('Retry'));
       await tester.pump();
       expect(polls, hasLength(4));
     });
@@ -770,11 +784,11 @@ void main() {
     );
     await tester.tap(button('Details'));
     await tester.pump();
-    expect(find.text('Waiting for the transaction'), findsOneWidget);
+    expect(find.byType(BullDetailsSkeleton), findsOneWidget);
     await tester.pump(const Duration(seconds: 20));
     await tester.pump(const Duration(seconds: 20));
-    expect(find.text('Retry'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
+    expect(button('Retry'), findsOneWidget);
+    await tester.tap(button('Retry'));
     await tester.pump();
     expect(polls, hasLength(4));
   });
@@ -886,10 +900,7 @@ void main() {
         find.byType(BullPaymentTransition),
         animations ? findsOneWidget : findsNothing,
       );
-      expect(
-        find.byType(BullTransactionDetailsPage),
-        animations ? findsNothing : findsOneWidget,
-      );
+      expect(detailsBody, animations ? findsNothing : findsOneWidget);
     });
   }
 
@@ -904,7 +915,7 @@ void main() {
             detailsState: const TransactionDetailsState(),
           );
           expect(find.byType(TransactionDetailsView), findsOneWidget);
-          final detailsPage = find.byType(BullTransactionDetailsPage);
+          final detailsPage = detailsBody;
           final scene = find.byType(BullPaymentTransition);
           expect(detailsPage, findsNothing);
           expect(scene, findsNothing);
@@ -932,7 +943,7 @@ void main() {
           await tester.pump();
           expect(scene, findsOneWidget);
           expect(detailsPage, findsNothing);
-          expect(selected(tester, 'Status'), isTrue);
+          expect(button('Details'), findsOneWidget);
         },
       );
     }
@@ -950,9 +961,10 @@ void main() {
         expect(destination.pathParameters, {'txId': 'tx'});
         expect(destination.uri.queryParameters['walletId'], 'wallet');
         expect(destination.uri.queryParameters['view'], 'details');
-        expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+        expect(destination.uri.queryParameters['fromHistory'], 'true');
+        expect(detailsBody, findsOneWidget);
         expect(find.byType(BullPaymentTransition), findsNothing);
-        expect(selected(tester, 'Details'), isTrue);
+        expect(find.byTooltip('Close'), findsOneWidget);
         // The payment status stays one tap away.
         await tester.tap(button('Status'));
         await tester.pump();
@@ -963,24 +975,24 @@ void main() {
     testWidgets('opens on the payment status by default', (tester) async {
       await pump(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(find.byType(BullTransactionDetailsPage), findsNothing);
+      expect(detailsBody, findsNothing);
     });
 
     testWidgets('view=details opens on the details', (tester) async {
       await pump(tester, query: '?view=details');
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(selected(tester, 'Details'), isTrue);
+      expect(detailsBody, findsOneWidget);
+      expect(button('Details'), findsNothing);
       await tester.tap(button('Status'));
       await tester.pump();
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(selected(tester, 'Status'), isTrue);
+      expect(button('Status'), findsNothing);
     });
 
     testWidgets('view=status opens on the payment status', (tester) async {
       await pump(tester, query: '?view=status');
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(find.byType(BullTransactionDetailsPage), findsNothing);
+      expect(detailsBody, findsNothing);
     });
 
     testWidgets('reduced motion shows the details alone with no bar', (
@@ -988,8 +1000,8 @@ void main() {
     ) async {
       await pump(tester, reducedMotion: true);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+      expect(detailsBody, findsOneWidget);
+      expect(button('Status'), findsNothing);
     });
 
     testWidgets('a finished payment still offers both views', (tester) async {
@@ -1003,17 +1015,16 @@ void main() {
           settlement: walletTx('tx', confirmed: true),
         ),
       );
-      // The animation plays its final state, and the bar still switches.
+      // The animation plays its final state, and Details is still available.
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(button('Status'), findsOneWidget);
+      expect(button('Status'), findsNothing);
       expect(button('Details'), findsOneWidget);
-      expect(selected(tester, 'Status'), isTrue);
 
       await tester.tap(button('Details'));
       await tester.pump();
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(detailsBody, findsOneWidget);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(selected(tester, 'Details'), isTrue);
+      expect(button('Details'), findsNothing);
 
       await tester.tap(button('Status'));
       await tester.pump();
@@ -1023,7 +1034,7 @@ void main() {
     testWidgets('animations off opens on the details', (tester) async {
       await pump(tester, animationsEnabled: false);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(detailsBody, findsOneWidget);
     });
 
     testWidgets('a pending recovery action opens on the details', (
@@ -1031,7 +1042,7 @@ void main() {
     ) async {
       await pump(tester, transaction: refundableSwap());
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(detailsBody, findsOneWidget);
     });
 
     for (final animated in [true, false]) {
@@ -1050,7 +1061,7 @@ void main() {
             ),
           );
           final scene = find.byType(BullPaymentTransition);
-          final detailsPage = find.byType(BullTransactionDetailsPage);
+          final detailsPage = detailsBody;
           // Neither view shows before the preference: no flash of the scene
           // with animations off, and no loader for a frame or two.
           expect(find.byType(BullLoader), findsNothing);
@@ -1207,8 +1218,8 @@ void main() {
               ),
             ),
           );
-          expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-          expect(find.byType(BullToolButton), findsNothing);
+          expect(detailsBody, findsOneWidget);
+          expect(button('Status'), findsNothing);
           expect(find.byType(BullPaymentTransition), findsNothing);
         },
       );
@@ -1230,7 +1241,7 @@ void main() {
       await pump(tester);
       await tester.tap(button('Details'));
       await tester.pump();
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(detailsBody, findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(_MockActions.homes, 1);
@@ -1264,50 +1275,51 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      expect(button('Status'), findsOneWidget);
+      expect(button('Status'), findsNothing);
       expect(button('Details'), findsOneWidget);
       expect(_barTitle('Transaction details'), findsNothing);
 
       await tester.tap(button('Details'));
       await tester.pump();
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(detailsBody, findsOneWidget);
       expect(find.byType(BullPaymentTransition), findsNothing);
       expect(button('Status'), findsOneWidget);
 
       await tester.tap(button('Status'));
       await tester.pump();
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(find.byType(BullTransactionDetailsPage), findsNothing);
+      expect(detailsBody, findsNothing);
     });
 
-    testWidgets('the switch sits at the same place on both views', (
+    testWidgets('the route actions share the pinned bottom edge', (
       tester,
     ) async {
       await pump(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      final onStatus = tester.getRect(find.byType(BullPaymentViewSwitch));
+      final onStatus = tester.getRect(button('Details'));
 
       await tester.tap(button('Details'));
       await tester.pump();
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      final onDetails = tester.getRect(find.byType(BullPaymentViewSwitch));
-      expect(onDetails, onStatus);
+      expect(detailsBody, findsOneWidget);
+      final onDetails = tester.getRect(button('Status'));
+      expect(onDetails.bottom, onStatus.bottom);
 
       await tester.tap(button('Status'));
       await tester.pump();
-      expect(tester.getRect(find.byType(BullPaymentViewSwitch)), onStatus);
+      expect(tester.getRect(button('Details')), onStatus);
       // Centred on the screen.
       expect(onStatus.center.dx, 400);
     });
 
     testWidgets('animations off or unknown shows no switch', (tester) async {
       await pump(tester, animationsEnabled: false);
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
-      expect(find.byType(BullToolButton), findsNothing);
+      expect(detailsBody, findsOneWidget);
+      expect(button('Status'), findsNothing);
+      expect(button('Details'), findsNothing);
 
       await pump(tester, animationsEnabled: null);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+      expect(button('Status'), findsNothing);
+      expect(button('Details'), findsNothing);
     });
 
     testWidgets('the switch is reachable and activated from the keyboard', (
@@ -1318,7 +1330,7 @@ void main() {
       var guard = 0;
       bool onDetails() =>
           FocusManager.instance.primaryFocus?.context
-              ?.findAncestorWidgetOfExactType<BullToolButton>()
+              ?.findAncestorWidgetOfExactType<BullButton>()
               ?.label ==
           'Details';
       while (!onDetails() && guard++ < 20) {
@@ -1328,39 +1340,45 @@ void main() {
       expect(guard, lessThan(20));
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
-      expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+      expect(detailsBody, findsOneWidget);
       expect(find.byType(BullPaymentTransition), findsNothing);
     });
 
-    testWidgets('the shown view is primary and selected', (tester) async {
+    testWidgets('Status is secondary to Add note; Details stands alone', (
+      tester,
+    ) async {
       await pump(tester);
-      expect(tester.widget<BullToolButton>(button('Status')).primary, isTrue);
-      expect(tester.widget<BullToolButton>(button('Details')).primary, isFalse);
-      expect(selected(tester, 'Status'), isTrue);
-      expect(selected(tester, 'Details'), isFalse);
+      expect(button('Status'), findsNothing);
+      expect(tester.widget<BullButton>(button('Details')).outlined, isFalse);
 
       await tester.tap(button('Details'));
       await tester.pump();
-      expect(selected(tester, 'Status'), isFalse);
-      expect(selected(tester, 'Details'), isTrue);
-      expect(tester.widget<BullToolButton>(button('Details')).primary, isTrue);
+      expect(button('Details'), findsNothing);
+      expect(tester.widget<BullButton>(button('Status')).outlined, isTrue);
+      expect(tester.widget<BullButton>(button('Add note')).outlined, isFalse);
     });
 
     testWidgets('the buttons are semantic buttons', (tester) async {
-      await pump(tester);
-      expect(
-        tester.getSemantics(button('Details')),
-        matchesSemantics(
-          label: 'Details',
-          isButton: true,
-          isEnabled: true,
-          hasEnabledState: true,
-          hasSelectedState: true,
-          hasTapAction: true,
-          isFocusable: true,
-          hasFocusAction: true,
-        ),
-      );
+      final semantics = tester.ensureSemantics();
+      try {
+        await pump(tester);
+        final detailsAction = find.bySemanticsLabel('Details');
+        expect(detailsAction, findsOneWidget);
+        expect(
+          tester.getSemantics(detailsAction),
+          matchesSemantics(
+            label: 'Details',
+            isButton: true,
+            isEnabled: true,
+            hasEnabledState: true,
+            hasTapAction: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
+        );
+      } finally {
+        semantics.dispose();
+      }
     });
 
     testWidgets('the hidden status view does not tick', (tester) async {
@@ -1387,23 +1405,77 @@ void main() {
   });
 
   group('details view', () {
+    testWidgets('Add note opens an empty sheet and saves only the new note', (
+      tester,
+    ) async {
+      await pump(tester, query: '?view=details');
+      await tester.tap(button('Add note'));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BullNoteSheet);
+      expect(sheet, findsOneWidget);
+      final input = find.descendant(
+        of: sheet,
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(input).controller.text, isEmpty);
+      expect(tester.widget<BullButton>(button('Save')).disabled, isTrue);
+      await tester.enterText(input, '  December savings  ');
+      await tester.pump();
+      expect(tester.widget<BullButton>(button('Save')).disabled, isFalse);
+      await tester.tap(button('Save'));
+      await tester.pumpAndSettle();
+      expect(details.savedNotes, ['December savings']);
+      expect(sheet, findsNothing);
+    });
+
+    testWidgets('deletes the selected note by id and not a system label', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        query: '?view=details',
+        transaction: Transaction(
+          walletTransaction: walletTx('tx').copyWith(
+            labels: [
+              Label.tx(id: 11, transactionId: 'tx', label: 'Same text'),
+              Label.tx(id: 12, transactionId: 'tx', label: 'Same text'),
+              Label.tx(
+                id: 13,
+                transactionId: 'tx',
+                label: LabelSystem.swaps.label,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.byType(BullNoteRow), findsNWidgets(2));
+      final secondNote = find.byKey(const ValueKey(12));
+      await tester.ensureVisible(secondNote);
+      await tester.tap(
+        find.descendant(of: secondNote, matching: find.byTooltip('Delete')),
+      );
+      await tester.pump();
+      expect(details.deletedNotes, [12]);
+    });
+
     testWidgets('pull to refresh stays on the details', (tester) async {
       await pump(tester, query: '?view=details');
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, 420));
+      await tester.drag(find.byType(ListView), const Offset(0, 420));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(details.refreshes, 1);
     });
 
-    testWidgets('carries the same Status | Details pair', (tester) async {
+    testWidgets('Status remains pinned below the details content', (
+      tester,
+    ) async {
       await pump(tester, query: '?view=details');
-      await tester.scrollUntilVisible(
-        button('Status'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      final footer = tester.getRect(button('Status'));
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await tester.pump();
       expect(button('Status'), findsOneWidget);
-      expect(selected(tester, 'Details'), isTrue);
+      expect(button('Details'), findsNothing);
+      expect(tester.getRect(button('Status')), footer);
     });
   });
 
@@ -1432,7 +1504,7 @@ void main() {
       await tester.tap(
         find.byWidgetPredicate(
           (widget) =>
-              widget is BullGlyph && widget.shape == BullGlyphShape.close,
+              widget is BullGlyph && widget.shape == BullGlyphShape.back,
         ),
       );
       await tester.pumpAndSettle();
@@ -1465,7 +1537,6 @@ void main() {
             );
             final bar = find.byType(BullTopBar);
             final close = find.byTooltip('Close');
-            final switcher = find.byType(BullPaymentViewSwitch);
             expect(bar, findsOneWidget);
             expect(close, findsOneWidget);
             expect(find.byType(BackButton), findsNothing);
@@ -1495,7 +1566,7 @@ void main() {
             final statusClose = tester.getRect(close);
             expect(statusClose.width, greaterThanOrEqualTo(48));
             expect(statusClose.height, greaterThanOrEqualTo(48));
-            final statusSwitcher = tester.getRect(switcher);
+            final statusSwitcher = tester.getRect(button('Details'));
             final badge = tester.getRect(find.text('BITCOIN'));
             final scene = tester.getRect(find.byType(BullPaymentAnimation));
             expect(statusTitleCenter.dx, closeTo(size.width / 2, 1));
@@ -1506,30 +1577,31 @@ void main() {
               statusSwitcher.bottom,
               lessThanOrEqualTo(size.height - safe.bottom),
             );
-            expect(selected(tester, 'Status'), isTrue);
+            expect(button('Status'), findsNothing);
 
             await tester.tap(button('Details'));
             await tester.pump();
             final detailsTitle = find.descendant(
               of: bar,
-              matching: _barTitle('Transaction details'),
+              matching: _barTitle(incoming ? 'Received' : 'Sent'),
             );
-            expect(tester.getRect(close), statusClose);
-            expect(
-              tester.getRect(bar).bottom,
-              closeTo(statusHeader.bottom, 0.01),
-            );
+            final back = find.byTooltip('Back');
+            expect(tester.getRect(back).size, statusClose.size);
+            expect(tester.getRect(bar).bottom, closeTo(statusHeader.bottom, 3));
             expect(
               tester.getCenter(detailsTitle).dy,
-              closeTo(statusTitleCenter.dy, 0.01),
+              closeTo(statusTitleCenter.dy, 3),
             );
-            expect(tester.getRect(switcher), statusSwitcher);
-            expect(selected(tester, 'Details'), isTrue);
+            expect(
+              tester.getRect(button('Status')).bottom,
+              statusSwitcher.bottom,
+            );
+            expect(button('Details'), findsNothing);
 
             await tester.tap(button('Status'));
             await tester.pump();
             expect(tester.getRect(close), statusClose);
-            expect(tester.getRect(switcher), statusSwitcher);
+            expect(tester.getRect(button('Details')), statusSwitcher);
             expect(tester.takeException(), isNull);
           },
         );
@@ -1548,29 +1620,23 @@ void main() {
     );
     final bar = find.byType(BullTopBar);
     final appBar = find.byType(AppBar);
-    final close = find.byTooltip('Close');
-    final detailsPage = find.byType(BullTransactionDetailsPage);
+    final detailsPage = detailsBody;
     final scene = find.byType(BullPaymentTransition);
 
-    Rect closeRect() {
+    Rect closeRect(String label) {
+      final close = find.byTooltip(label);
       expect(close, findsOneWidget);
       final data = tester.getSemantics(close).getSemanticsData();
-      expect([data.label, data.tooltip], contains('Close'));
+      expect([data.label, data.tooltip], contains(label));
       expect(data.flagsCollection.isButton, isTrue);
       expect(data.hasAction(SemanticsAction.tap), isTrue);
       return tester.getRect(close);
     }
 
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(BullStatusSkeleton), findsOneWidget);
     expect(detailsPage, findsNothing);
     expect(scene, findsNothing);
-    final loadingClose = closeRect();
-    final loadingBar = tester.getRect(appBar);
-    final loadingSlot = tester
-        .widget<AppBar>(appBar)
-        .bottom
-        ?.preferredSize
-        .height;
+    final loadingClose = closeRect('Back');
 
     status.emit(const TransactionStatusState(animationsEnabled: true));
     await tester.pump();
@@ -1578,20 +1644,17 @@ void main() {
     await tester.pump();
     expect(detailsPage, findsNothing);
     expect(scene, findsOneWidget);
-    expect(selected(tester, 'Status'), isTrue);
-    final statusClose = closeRect();
+    expect(button('Details'), findsOneWidget);
+    final statusClose = closeRect('Close');
     final statusHeaderBottom = tester.getRect(bar).bottom;
 
     await tester.tap(button('Details'));
     await tester.pump();
     expect(detailsPage, findsOneWidget);
-    final detailsClose = closeRect();
-    expect(statusClose, detailsClose);
-    expect(statusHeaderBottom, tester.getRect(appBar).bottom);
-    expect(
-      (close: loadingClose, appBar: loadingBar, slot: loadingSlot),
-      (close: detailsClose, appBar: tester.getRect(appBar), slot: 3.0),
-    );
+    final detailsClose = closeRect('Back');
+    expect(statusClose.size, detailsClose.size);
+    expect(tester.getRect(appBar).bottom, closeTo(statusHeaderBottom, 3));
+    expect(loadingClose, detailsClose);
     expect(loadingClose.width, greaterThanOrEqualTo(48));
     expect(loadingClose.height, greaterThanOrEqualTo(48));
   });
@@ -1610,7 +1673,7 @@ void main() {
           walletTransaction: walletTx('tx', confirmed: true),
         ),
       );
-      expect(selected(tester, 'Status'), isTrue);
+      expect(button('Details'), findsOneWidget);
       return (tester.getRect(bar).top, tester.getRect(close).top);
     }
 
@@ -1668,7 +1731,7 @@ void main() {
         query: '?walletId=wallet&view=details',
       );
       expect(find.text('Aborted'), findsOneWidget);
-      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(_barTitle('Received'), findsOneWidget);
       expect(
         find.text(
           'A Payjoin could not be completed this time, so the payment was '
@@ -1690,7 +1753,7 @@ void main() {
         ),
         query: '?walletId=wallet&view=details',
       );
-      expect(find.text('Received Without Payjoin'), findsOneWidget);
+      expect(_barTitle('Received'), findsOneWidget);
       expect(find.text('Amount Below Payjoin Minimum'), findsNothing);
     });
 
@@ -1711,7 +1774,7 @@ void main() {
         query: '?walletId=wallet&view=details',
       );
       expect(find.text('Expired'), findsOneWidget);
-      expect(find.text('Payjoin timed out'), findsOneWidget);
+      expect(find.text('Payjoin timed out'), findsNothing);
       expect(
         find.text(
           'The payjoin window closed. The payment is being received as a '
@@ -1736,7 +1799,7 @@ void main() {
         ),
         query: '?walletId=wallet&view=details',
       );
-      expect(find.text('Payjoin timed out'), findsOneWidget);
+      expect(find.text('Payjoin timed out'), findsNothing);
       expect(
         find.text('The payjoin window closed and no payment arrived.'),
         findsOneWidget,
@@ -1821,7 +1884,7 @@ void main() {
         ),
         query: '?walletId=wallet&view=details',
       );
-      final page = find.byType(BullTransactionDetailsPage);
+      final page = detailsBody;
       expect(
         find.descendant(
           of: page,
@@ -1836,7 +1899,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      final retry = find.descendant(of: page, matching: find.text('Retry'));
+      final retry = find.descendant(of: page, matching: button('Retry'));
       expect(retry, findsOneWidget);
 
       await tester.tap(retry);
@@ -1938,7 +2001,7 @@ void main() {
           settlementTarget: target,
         ),
       );
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+      expect(button('Status'), findsNothing);
       expect(polls, ['wallet']);
     });
   });
