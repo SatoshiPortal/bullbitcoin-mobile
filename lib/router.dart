@@ -172,6 +172,7 @@ class AppRouter {
   static SilentFeature mountSilent({
     required GetIt locator,
     required ReadSilentFingerprint readDefaultFingerprint,
+    Future<void> Function(BuildContext, String)? shareIdentifier,
   }) => SilentFeature.mount(
     preferences: locator(),
     secrets: locator(),
@@ -186,6 +187,8 @@ class AppRouter {
     },
     walletHomePath: WalletRoute.walletHome.path,
     openSend: SendNavigation.openSilent,
+    shareIdentifier: shareIdentifier,
+    watchFiat: BitcoinPriceFeature.watchFiatAmount,
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
       background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
       balanceSat: balanceSat,
