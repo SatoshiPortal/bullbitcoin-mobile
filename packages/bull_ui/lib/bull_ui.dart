@@ -243,6 +243,7 @@ export 'src/data_display/bull_info_bar.dart';
 export 'src/data_display/bull_info_card.dart';
 export 'src/data_display/bull_home_notice.dart';
 export 'src/data_display/bull_label_chip.dart';
+export 'src/data_display/bull_note_row.dart';
 export 'src/data_display/bull_icon_box.dart';
 export 'src/feedback/bull_guidance_block.dart';
 export 'src/data_display/bull_list_group.dart';
@@ -278,6 +279,7 @@ export 'src/overlays/bull_disclosure_sheet.dart';
 export 'src/overlays/bull_fee_sheet.dart';
 export 'src/overlays/bull_identifier_sheet.dart';
 export 'src/overlays/bull_instructions_sheet.dart';
+export 'src/overlays/bull_note_sheet.dart';
 export 'src/overlays/bull_picker_sheet.dart';
 export 'src/overlays/bull_sheet_content.dart';
 
