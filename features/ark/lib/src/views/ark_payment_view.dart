@@ -471,11 +471,8 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
         label: l10n.movementStatus,
         value: operation?.status.toTranslated(context) ?? l10n.loading,
       ),
-      if (quote != null)
-        ArkReviewFact(
-          label: l10n.networkFees,
-          value: formatArkSats(context, quote.fee),
-        ),
+      if (quote != null && quote.fee != Sats.zero)
+        ArkDetailsFee(label: l10n.networkFees, fee: quote.fee),
     ];
   }
 

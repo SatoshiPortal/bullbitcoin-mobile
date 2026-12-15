@@ -315,8 +315,9 @@ class _ArkBoardViewState extends State<ArkBoardView> {
   Widget _views(Widget status, ArkOperation? operation) {
     if (_animations != true) return status;
     final confirmed = _confirmed;
+    final l10n = context.loc;
     return ArkPaymentViews(
-      title: context.loc.boardToArk,
+      title: l10n.boardToArk,
       showingStatus: !_showDetails,
       onShowingStatus: (status) {
         if (mounted) setState(() => _showDetails = !status);
@@ -325,17 +326,27 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         if (mounted) setState(() => _showDetails = false);
       },
       details: [
-        if (confirmed != null)
-          ...boardFacts(
-            context,
-            confirmed,
-            widget.displayData,
-            showCredit: false,
+        if (confirmed != null) ...[
+          ArkReviewFact(
+            label: l10n.movementFromWallet,
+            value: _boardSourceName(context, confirmed, widget.displayData),
           ),
+          ArkReviewFact(label: l10n.movementToWallet, value: l10n.title),
+        ],
         ArkReviewFact(
-          label: context.loc.movementStatus,
-          value: operation?.status.toTranslated(context) ?? context.loc.loading,
+          label: l10n.movementStatus,
+          value: operation?.status.toTranslated(context) ?? l10n.loading,
         ),
+        if (confirmed != null) ...[
+          if (confirmed.minerFee.value > BigInt.zero)
+            ArkDetailsFee(label: l10n.networkFees, fee: confirmed.minerFee),
+          if (confirmed.arkFee.value > BigInt.zero)
+            ArkDetailsFee(label: l10n.boardArkFee, fee: confirmed.arkFee),
+          ArkReviewFact(
+            label: l10n.amountToMove,
+            value: arkDetailsDebit(context, confirmed.fundingAmount),
+          ),
+        ],
       ],
       hero: confirmed == null
           ? null
@@ -345,7 +356,7 @@ class _ArkBoardViewState extends State<ArkBoardView> {
               price: widget.displayData?.price,
               qualifier: operation?.status == ArkOperationStatus.succeeded
                   ? null
-                  : context.loc.detailsExpectedCredit,
+                  : l10n.detailsExpectedCredit,
             ),
       status: status,
     );
@@ -462,32 +473,18 @@ class _ArkBoardViewState extends State<ArkBoardView> {
   }
 }
 
-/// Top bar, scrollable body and pinned bottom action shared by Board steps.
-/// The facts of a Board, as its review and its details both show them.
+/// Facts shown when reviewing a Board before submitting it.
 List<Widget> boardFacts(
   BuildContext context,
   ArkBoardPreparation p,
-  ArkDisplayData? displayData, {
-  bool showCredit = true,
-}) {
+  ArkDisplayData? displayData,
+) {
   final l10n = arkLocalizationsOf(context);
   final fiat = arkFiatText(context, p.fundingAmount, displayData?.price);
   return [
     ArkReviewFact(
       label: l10n.fromLabel,
-      // The name is shown only for the wallet this spends from.
-      value: switch (displayData) {
-        ArkDisplayData(:final walletId, walletName: ArkDefaultSourceWallet())
-            when walletId == p.sourceWalletId =>
-          l10n.defaultBitcoinWalletLabel,
-        ArkDisplayData(
-          :final walletId,
-          walletName: ArkNamedSourceWallet(:final name),
-        )
-            when walletId == p.sourceWalletId && name.trim().isNotEmpty =>
-          name,
-        _ => l10n.boardSourceWallet,
-      },
+      value: _boardSourceName(context, p, displayData),
     ),
     ArkReviewFact(label: l10n.toLabel, value: l10n.title),
     ArkReviewFact(
@@ -503,10 +500,23 @@ List<Widget> boardFacts(
       label: l10n.boardArkFee,
       value: formatArkSats(context, p.arkFee),
     ),
-    if (showCredit)
-      ArkReviewFact(
-        label: l10n.boardArkReceives,
-        value: formatArkSats(context, p.net),
-      ),
+    ArkReviewFact(
+      label: l10n.boardArkReceives,
+      value: formatArkSats(context, p.net),
+    ),
   ];
 }
+
+String _boardSourceName(
+  BuildContext context,
+  ArkBoardPreparation preparation,
+  ArkDisplayData? display,
+) => switch (display) {
+  ArkDisplayData(:final walletId, walletName: ArkDefaultSourceWallet())
+      when walletId == preparation.sourceWalletId =>
+    context.loc.defaultBitcoinWalletLabel,
+  ArkDisplayData(:final walletId, walletName: ArkNamedSourceWallet(:final name))
+      when walletId == preparation.sourceWalletId && name.trim().isNotEmpty =>
+    name,
+  _ => context.loc.boardSourceWallet,
+};
