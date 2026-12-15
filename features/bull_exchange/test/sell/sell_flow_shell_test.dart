@@ -17,8 +17,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSign,
         BullAmountSnapshot,
-        BullCopyValue,
+        BullIdentifierSheet,
         BullQrCode,
+        BullTextLink,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -220,20 +221,26 @@ void main() {
     final labels = await _pump(tester, sellReviewState);
     expect(find.text(labels.sellPriceWillRefreshIn), findsOneWidget);
     expect(find.text(labels.sellDepositAddress), findsOneWidget);
-    final deposit = tester.widget<BullCopyValue>(
-      find.ancestor(
-        of: find.text('bc1qdeposit'),
-        matching: find.byType(BullCopyValue),
-      ),
+    final deposit = find.ancestor(
+      of: find.text('bc1qdeposit'),
+      matching: find.byType(BullTextLink),
     );
-    expect(deposit.value, 'bc1qdeposit');
-    expect(deposit.textAlign, TextAlign.end);
+    expect(tester.widget<BullTextLink>(deposit).textAlign, TextAlign.end);
     expect(find.text(labels.sellPayoutRecipient), findsOneWidget);
     expect(find.text(labels.sellCadBalance), findsOneWidget);
     expect(find.text(labels.sellFeePriority), findsOneWidget);
     expect(find.text(labels.sellFastest), findsOneWidget);
     expect(find.text(labels.sellSendPaymentNetworkFees), findsNothing);
     expect(find.text(labels.sellAdvancedSettings), findsOneWidget);
+    await tester.ensureVisible(deposit);
+    await tester.tap(deposit);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+          .value,
+      'bc1qdeposit',
+    );
   });
 
   testWidgets('the review names the wallet the payin comes from', (
