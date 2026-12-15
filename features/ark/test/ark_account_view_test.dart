@@ -238,7 +238,10 @@ void main() {
     await tester.pump();
     expect(find.text(historical), findsNothing);
     await cubit.refresh();
-    await tester.pumpAndSettle();
+    // Deliver the cubit's asynchronous notification before drawing one frame.
+    await tester.idle();
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pump();
     expect((cubit.state as ArkViewFailed).lastObserved?.stale, false);
     expect(find.text(historical), findsOneWidget);
     expect(find.text('1,234 sats'), findsOneWidget);
@@ -277,7 +280,9 @@ void main() {
               )
             : ArkObserved(foreign),
       );
-      await tester.pumpAndSettle();
+      await tester.idle();
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pump();
       expect(amounts(tester), isEmpty);
       expect(find.text('1,234 sats'), findsNothing);
       expect(find.byType(BullInfoCard), findsNothing);
