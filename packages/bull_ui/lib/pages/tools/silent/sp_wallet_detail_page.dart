@@ -77,13 +77,17 @@ class SpWalletDetailPage extends StatelessWidget {
     body: SafeArea(
       child: BullPullableBody(
         onRefresh: onRefresh,
+        slowPlane: balance,
         slivers: [
-          SliverToBoxAdapter(child: balance),
           if (isLoading)
             SliverToBoxAdapter(
-              child: LinearProgressIndicator(
+              child: BullFadingLinearProgress(
+                trigger: true,
+                height:
+                    Theme.of(context).progressIndicatorTheme.linearMinHeight ??
+                    4,
                 backgroundColor: context.bull.surface,
-                color: context.bull.primary,
+                foregroundColor: context.bull.primary,
               ),
             ),
           if (scanProgress case final progress?)
