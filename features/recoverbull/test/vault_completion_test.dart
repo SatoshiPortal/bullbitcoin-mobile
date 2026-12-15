@@ -194,6 +194,58 @@ void main() {
     },
   );
 
+  test('a folder of 33 valid vaults restores the 32 most recent', () async {
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final docs = <String, Uint8List>{};
+    for (var index = 0; index < 33; index++) {
+      final vault = EncryptedVault(
+        id: index.toRadixString(16).padLeft(2, '0') * 32,
+        salt: 'a' * 32,
+        ciphertext: List.filled(64, 0),
+        createdAt: DateTime.utc(2026, 12, 1).add(Duration(hours: 33 - index)),
+      );
+      docs['v${index.toString().padLeft(2, '0')}_encrypted_vault.json'] = utf8
+          .encode(EncryptedVaultMapper.fromEntity(vault).toFile());
+    }
+    var reads = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final args = call.arguments as Map<Object?, Object?>;
+      switch (call.method) {
+        case 'pickVaultFolder':
+          return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+        case 'listBounded':
+          // Listed oldest first: only the modification time orders them.
+          return {
+            'objects': [
+              for (final (index, id) in docs.keys.toList().reversed.indexed)
+                {'id': id, 'name': id, 'modifiedMs': 1700000000000 + index},
+            ],
+            'truncated': false,
+          };
+        case 'read':
+          reads++;
+          return docs[args['id']];
+        case 'closeSelection':
+          return null;
+        default:
+          throw StateError('Unexpected folder operation');
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final folder = ok(
+      await FolderBackupStorage(_NoGrantWrites())
+          .selectVaultFolder(writable: false),
+    );
+    addTearDown(folder.close);
+    final vaults = ok(await const ReadFolderVaultsUsecase().execute(folder));
+    expect(vaults, hasLength(32));
+    expect(reads, 32);
+    expect(vaults.first.id, '00' * 32);
+    expect(vaults.any((vault) => vault.id == '20' * 32), isFalse);
+  });
+
   test(
     'a failed folder readback keeps the sealed vault and file name for retry',
     () async {
