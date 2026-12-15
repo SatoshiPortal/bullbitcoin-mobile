@@ -9,7 +9,6 @@ class WalletRefreshBody extends StatefulWidget {
   final Widget? slowPlane;
   final bool pinSlowPlane;
   final double bottomInset;
-  final bool _showProgress;
 
   const WalletRefreshBody({
     super.key,
@@ -20,10 +19,9 @@ class WalletRefreshBody extends StatefulWidget {
     this.slowPlane,
     this.pinSlowPlane = false,
     this.bottomInset = 0,
-  }) : _showProgress = false;
+  });
 
-  /// Retains the standard progress line when the screen has no external pull
-  /// indicator to mirror.
+  /// Runs only the requested pull, without joining a foreground refresh.
   const WalletRefreshBody.pullOnly({
     super.key,
     required this.onRefresh,
@@ -32,8 +30,7 @@ class WalletRefreshBody extends StatefulWidget {
   }) : isRefreshing = false,
        waitForRefresh = onRefresh,
        pinSlowPlane = false,
-       bottomInset = 0,
-       _showProgress = true;
+       bottomInset = 0;
 
   @override
   State<WalletRefreshBody> createState() => _WalletRefreshBodyState();
@@ -77,7 +74,6 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
     onRefresh: () =>
         _showingExistingRefresh ? widget.waitForRefresh() : widget.onRefresh(),
     bottomInset: widget.bottomInset,
-    showProgress: widget._showProgress,
     slowPlane: widget.slowPlane,
     pinSlowPlane: widget.pinSlowPlane,
     slivers: widget.slivers,

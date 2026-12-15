@@ -9,7 +9,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullInfoCard, BullPullableBody, BullSegmented, Gap;
+    show
+        BullThemeX,
+        BullInfoCard,
+        BullPullableBody,
+        BullRefreshIndicatorState,
+        BullSegmented,
+        Gap;
 
 class MempoolSettingsView extends StatefulWidget {
   const MempoolSettingsView({super.key});
@@ -19,6 +25,8 @@ class MempoolSettingsView extends StatefulWidget {
 }
 
 class _MempoolSettingsViewState extends State<MempoolSettingsView> {
+  final _indicator = GlobalKey<BullRefreshIndicatorState>();
+
   @override
   void initState() {
     super.initState();
@@ -38,7 +46,7 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
     return NetworkSettingsPage(
       title: context.loc.mempoolSettingsTitle,
       refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isBusy ? null : cubit.refresh,
+      onRefresh: isBusy ? null : () => _indicator.currentState?.show(),
       busy: isBusy,
       bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
         selector: (state) => !state.hasCustomServer,
@@ -53,6 +61,7 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
       ),
       body: SafeArea(
         child: BullPullableBody(
+          indicatorKey: _indicator,
           onRefresh: cubit.refresh,
           slivers: [
             SliverPadding(

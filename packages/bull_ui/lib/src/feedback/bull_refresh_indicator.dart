@@ -4,6 +4,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:bull_ui/src/animations/bull_refresh_mark.dart';
 import 'package:bull_ui/src/feedback/bull_fading_linear_progress.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
@@ -61,6 +62,9 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   static const _rubber = .55;
   static const _snapTime = Duration(milliseconds: 72);
   static const _recomposeTime = Duration(milliseconds: 100);
+  static const _lineFadeTime = Duration(milliseconds: 1000);
+  static const _lineHeight = 1.5;
+  static const _lineSpacing = 8.0;
   static final _springDescription = SpringDescription.withDampingRatio(
     mass: 1,
     stiffness: 380,
@@ -71,6 +75,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   late ScrollBehavior _scrollBehavior;
   RefreshIndicatorStatus? _status;
   Completer<void>? _pending;
+  BullRefreshActivity? _sharedActivity;
   SpringSimulation? _spring;
   Duration _lastTick = Duration.zero;
   Duration _phaseAge = Duration.zero;
@@ -92,6 +97,14 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       _status == RefreshIndicatorStatus.drag ||
       _status == RefreshIndicatorStatus.armed;
 
+  bool get _lineTriggered =>
+      _status == RefreshIndicatorStatus.snap ||
+      _status == RefreshIndicatorStatus.refresh;
+
+  bool get _ownsProgress =>
+      widget.showProgress &&
+      (_lineTriggered || _status == RefreshIndicatorStatus.done);
+
   @override
   void initState() {
     super.initState();
@@ -101,6 +114,17 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final shared = BullRefreshScope.of(context)?.sharedActivity;
+    if (_sharedActivity != shared) {
+      final previous = _sharedActivity;
+      _sharedActivity = shared;
+      if (_ownsProgress) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (previous != _sharedActivity) previous?.setActive(this, false);
+          if (mounted) _sharedActivity?.setActive(this, _ownsProgress);
+        });
+      }
+    }
     final behavior = ScrollConfiguration.of(context);
     _scrollBehavior = behavior.copyWith(
       dragDevices: {
@@ -120,7 +144,24 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   }
 
   @override
+  void didUpdateWidget(BullRefreshIndicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.showProgress != oldWidget.showProgress) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _sharedActivity?.setActive(this, _ownsProgress);
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    final shared = _sharedActivity;
+    if (shared != null) {
+      // The page can outlive a scroll body removed during its build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        shared.setActive(this, false);
+      });
+    }
     _ticker.dispose();
     if (_pending case final pending? when !pending.isCompleted) {
       pending.complete();
@@ -207,6 +248,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       _status = status;
       _phaseAge = Duration.zero;
     });
+    _sharedActivity?.setActive(this, _ownsProgress);
     widget.onStatusChange?.call(status);
   }
 
@@ -267,11 +309,21 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         (_reducedMotion || _phaseAge >= _recomposeTime)) {
       _closing = true;
       final velocity = _spring?.dx(_springAge.inMicroseconds / 1e6) ?? 0;
-      _springTo(0, velocity);
+      // Close around the fading line, then remove its last sliver of space.
+      // Trim the mark and its spacing with the gap, not the line's thickness.
+      final lineFootprint = widget.showProgress && !_reducedMotion
+          ? _lineHeight / (widget.slowPlane == null ? 1 : .75)
+          : 0.0;
+      _springTo(lineFootprint, velocity);
     }
     if (_spring == null &&
         (_status == RefreshIndicatorStatus.canceled ||
-            (_status == RefreshIndicatorStatus.done && _closing))) {
+            (_status == RefreshIndicatorStatus.done &&
+                _closing &&
+                (!widget.showProgress ||
+                    _reducedMotion ||
+                    _phaseAge >= _lineFadeTime)))) {
+      _offset = 0;
       _setStatus(null);
     } else {
       setState(() {});
@@ -429,31 +481,74 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     };
   }
 
-  Widget _mark(Color color, double gap) {
+  Widget _feedback(ColorScheme colors, double gap) {
     final reveal =
         !_reducedMotion &&
         (_pulling || _status == RefreshIndicatorStatus.canceled);
     final width = 42 * (reveal ? .88 + .12 * _progress : 1.0);
     final height = width / BullRefreshMark.aspectRatio;
+    final lineHeight = widget.showProgress ? _lineHeight : 0.0;
+    final spacing = widget.showProgress ? _lineSpacing : 0.0;
     final fit = _closing || _status == RefreshIndicatorStatus.canceled
-        ? (gap / height).clamp(0.0, 1.0)
+        ? ((gap - lineHeight) / (height + spacing)).clamp(0.0, 1.0)
         : 1.0;
+    final paintHeight = height * fit;
+    final top = (gap - paintHeight - spacing * fit - lineHeight) / 2;
     return IgnorePointer(
       child: ExcludeSemantics(
         child: ClipRect(
-          child: OverflowBox(
-            minWidth: width * fit,
-            maxWidth: width * fit,
-            minHeight: height * fit,
-            maxHeight: height * fit,
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: BullRefreshMark(
-                  color: color.withValues(alpha: color.a * fit),
-                  ink: _ink,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              if (gap > .1 && paintHeight > 0)
+                Positioned(
+                  top: top,
+                  left: 0,
+                  right: 0,
+                  height: paintHeight,
+                  child: Center(
+                    child: SizedBox(
+                      width: width * fit,
+                      height: paintHeight,
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          key: const ValueKey('bull-refresh-mark'),
+                          painter: BullRefreshMark(
+                            color: colors.onSurface.withValues(
+                              alpha: colors.onSurface.a * fit,
+                            ),
+                            ink: _ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
+              if (widget.showProgress)
+                Positioned(
+                  key: const ValueKey('bull-refresh-progress'),
+                  top: top + paintHeight + spacing * fit,
+                  left: 0,
+                  right: 0,
+                  child: BullRefreshScope(
+                    suppressProgress: false,
+                    child: _reducedMotion
+                        ? SizedBox(
+                            height: _lineHeight,
+                            child: _lineTriggered
+                                ? ColoredBox(color: colors.primary)
+                                : null,
+                          )
+                        : BullFadingLinearProgress(
+                            trigger: _lineTriggered,
+                            height: _lineHeight,
+                            foregroundColor: colors.primary,
+                            value: 1,
+                            duration: _lineFadeTime,
+                          ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -470,11 +565,16 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     final slowPlane = widget.slowPlane;
     final slowOffset = slowPlane == null ? 0.0 : _offset * .25;
     final gap = _offset - slowOffset;
-    final mark = gap > .1 ? _mark(colors.onSurface, gap) : null;
-    final scrollable = Transform.translate(
-      // Native bouncing has already displaced the viewport contents.
-      offset: Offset(0, -_nativePull),
-      child: widget.child,
+    final feedback = _feedback(colors, gap);
+    final scrollable = BullRefreshScope(
+      suppressProgress:
+          _ownsProgress ||
+          (BullRefreshScope.of(context)?.suppressProgress ?? false),
+      child: Transform.translate(
+        // Native bouncing has already displaced the viewport contents.
+        offset: Offset(0, -_nativePull),
+        child: widget.child,
+      ),
     );
 
     return Semantics(
@@ -499,32 +599,16 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                     header: slowPlane,
                     offset: slowPlane == null ? 0 : _offset,
                     nativePull: _nativePull,
-                    mark: slowPlane == null ? null : mark,
+                    mark: slowPlane == null ? null : feedback,
                     child: scrollable,
                   ),
-                  if (slowPlane == null && mark != null)
+                  if (slowPlane == null)
                     Positioned(
                       top: top,
                       left: 0,
                       right: 0,
                       height: gap,
-                      child: mark,
-                    ),
-                  if (widget.showProgress && (!_reducedMotion || refreshing))
-                    Positioned(
-                      top: top,
-                      left: 0,
-                      right: 0,
-                      child: IgnorePointer(
-                        child: ExcludeSemantics(
-                          child: _reducedMotion
-                              ? SizedBox(
-                                  height: 1.5,
-                                  child: ColoredBox(color: colors.primary),
-                                )
-                              : BullFadingLinearProgress(trigger: refreshing),
-                        ),
-                      ),
+                      child: feedback,
                     ),
                 ],
               ),

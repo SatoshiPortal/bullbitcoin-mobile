@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LogSettingsPage extends StatelessWidget {
@@ -26,35 +27,37 @@ class LogSettingsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
-    appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      backgroundColor: context.bull.background,
-      foregroundColor: context.bull.onSurface,
-      surfaceTintColor: context.bull.background,
-      scrolledUnderElevation: 0,
-      title: Text(title, style: TextStyle(color: context.bull.onSurface)),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3),
-        child: progress,
+  Widget build(BuildContext context) => BullRefreshScope.share(
+    child: BullScaffold(
+      appBar: AppBar(
+        leading: onBack == null ? null : BackButton(onPressed: onBack),
+        backgroundColor: context.bull.background,
+        foregroundColor: context.bull.onSurface,
+        surfaceTintColor: context.bull.background,
+        scrolledUnderElevation: 0,
+        title: Text(title, style: TextStyle(color: context.bull.onSurface)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(3),
+          child: progress,
+        ),
+        actions: [
+          IconButton(
+            key: const ValueKey('logs-delete'),
+            tooltip: deleteLabel,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: onDelete,
+          ),
+          filter,
+          IconButton(
+            key: const ValueKey('logs-share'),
+            tooltip: shareLabel,
+            icon: const Icon(Icons.share),
+            onPressed: onShare,
+          ),
+        ],
       ),
-      actions: [
-        IconButton(
-          key: const ValueKey('logs-delete'),
-          tooltip: deleteLabel,
-          icon: const Icon(Icons.delete_outline),
-          onPressed: onDelete,
-        ),
-        filter,
-        IconButton(
-          key: const ValueKey('logs-share'),
-          tooltip: shareLabel,
-          icon: const Icon(Icons.share),
-          onPressed: onShare,
-        ),
-      ],
+      body: SafeArea(child: viewer),
     ),
-    body: SafeArea(child: viewer),
   );
 }
 
