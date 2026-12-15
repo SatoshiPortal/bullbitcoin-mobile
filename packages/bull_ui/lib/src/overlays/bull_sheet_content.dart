@@ -17,8 +17,8 @@ final class BullSheetCloseAction {
 /// Content for a `BullBottomSheet.show` route: heading, scrolling body, and
 /// optional pinned footer. Pass non-scrollable content to [body].
 ///
-/// This widget applies the bottom IME inset and consumes it from the body and
-/// footer's [MediaQuery]. Leave the route's `avoidKeyboard` option off.
+/// This widget applies any bottom IME inset not already consumed by the route
+/// and removes it from the body and footer's [MediaQuery].
 final class BullSheetContent extends StatelessWidget {
   final String title;
   final Widget body;
