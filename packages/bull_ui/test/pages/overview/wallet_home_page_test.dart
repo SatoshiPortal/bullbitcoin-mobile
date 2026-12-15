@@ -35,7 +35,14 @@ void main() {
               onRefresh: () async => pulls++,
               headerBackgroundHeight: (_) => 80,
               header: const SizedBox(key: headerKey, height: 80),
-              wallets: const SizedBox(key: walletsKey, height: 650),
+              wallets: SizedBox(
+                key: walletsKey,
+                height: 650,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: BullFadingLinearProgress(trigger: refreshing),
+                ),
+              ),
               bottomActions: const SizedBox(key: actionsKey, height: 52),
             ),
           ),
@@ -55,6 +62,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 96));
     expect(waits, 1);
     expect(pulls, 0);
+    expect(tester.getRect(header), headerAtRest);
+    expect(tester.getRect(wallets), walletsAtRest);
+    expect(tester.getRect(actions), actionsAtRest);
+    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsNothing);
+    expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+    expect(
+      find.descendant(
+        of: wallets,
+        matching: find.byType(LinearProgressIndicator),
+      ),
+      findsOneWidget,
+    );
     active.value = false;
     foreground.complete();
     await tester.pumpAndSettle();
