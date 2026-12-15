@@ -42,39 +42,47 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
     final entry = widget.entry;
     final shown = widget.shown ?? entry;
     final header = Padding(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 10),
-      child: Row(
+      padding: widget.fitWidth
+          ? const EdgeInsets.fromLTRB(16, 12, 16, 8)
+          : const EdgeInsets.fromLTRB(24, 18, 24, 10),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                shown?.title ?? 'No entry selected',
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                shown?.pathLabel ?? 'Pick an entry in the list.',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.bullType.caption.copyWith(
+                  color: colors.textMuted,
+                ),
+              ),
+            ],
+          ),
+          if (shown != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  shown?.title ?? 'No entry selected',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  shown?.pathLabel ?? 'Pick an entry in the list.',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.bullType.caption.copyWith(
-                    color: colors.textMuted,
-                  ),
-                ),
+                if (atlasFrames.containsKey(shown.id))
+                  const _FrameBadge(label: 'real frame'),
+                AtlasStatusBadge(status: shown.status, compact: false),
               ],
             ),
-          ),
-          if (shown != null) ...[
-            if (atlasFrames.containsKey(shown.id))
-              const _FrameBadge(label: 'real frame'),
-            const SizedBox(width: 12),
-            AtlasStatusBadge(status: shown.status, compact: false),
-          ],
         ],
       ),
     );
