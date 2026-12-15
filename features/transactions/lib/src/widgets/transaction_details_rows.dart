@@ -185,7 +185,6 @@ class TransactionDetailsRowsView extends StatelessWidget {
     final orderRef =
         order?.orderNumber.toString() ??
         orderSwap?.order?.orderNumber.toString();
-    final distinctOrderTime = order?.completedAt ?? order?.sentAt;
     final locale = bullDateLocale(context);
     final formatter = DateFormat.yMMMd(locale).add_jm();
     String date(DateTime time) {
@@ -269,15 +268,6 @@ class TransactionDetailsRowsView extends StatelessWidget {
           if (_present(txId))
             _copy(context, loc.transactionDetailLabelOrderNumber, orderRef),
           ..._orderRows(context, order),
-          if (distinctOrderTime != null &&
-              date(distinctOrderTime) != date(order.createdAt))
-            _text(
-              context,
-              order.completedAt == null
-                  ? loc.txDetailsSent
-                  : loc.transactionDetailLabelCompletedAt,
-              date(distinctOrderTime),
-            ),
         ],
         if (_present(txId) && _present(swapId))
           _copy(context, swapIdLabel, swapId),
