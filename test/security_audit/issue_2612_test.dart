@@ -33,9 +33,14 @@ void main() {
         BackgroundTask.swapsSync,
         BackgroundTask.walletsSync,
         BackgroundTask.arkRenewal,
+        BackgroundTask.swapsClaim,
       ]) {
         expect(appDelegate, isNot(contains(task.id)), reason: task.name);
       }
+    });
+
+    test('swap claims need no separate permitted identifier', () {
+      expect(infoPlist, isNot(contains(BackgroundTask.swapsClaim.id)));
     });
 
     test('every registered task is permitted in Info.plist', () {

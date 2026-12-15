@@ -209,6 +209,10 @@ void main() {
     late bool pruneCleanupFails;
     late bool pruneSetupFails;
     late bool pruneConsumesBudget;
+    late bool claimsRetry;
+    late bool claimsCleanupFails;
+    late Duration claimsSetupTime;
+    late List<Duration> jobBudgets;
     late bool walletAdmitted;
     late bool walletRetries;
     late bool walletCleanupFails;
@@ -216,6 +220,7 @@ void main() {
     late BackgroundSyncInterval? intervalDuringWalletSetup;
     const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
     const attempts = WalletAttemptRepository();
+    const claimsEvents = ['open claims', 'claims', 'close claims'];
 
     Future<bool> wake({String? taskName, bool rolloutEnabled = true}) =>
         mapBackgroundTaskResultForTesting(
@@ -237,6 +242,10 @@ void main() {
       pruneCleanupFails = false;
       pruneSetupFails = false;
       pruneConsumesBudget = false;
+      claimsRetry = false;
+      claimsCleanupFails = false;
+      claimsSetupTime = Duration.zero;
+      jobBudgets = [];
       walletAdmitted = true;
       walletRetries = false;
       walletCleanupFails = false;
@@ -265,6 +274,23 @@ void main() {
               return const BackgroundTaskExecutionResult.success();
             };
           },
+          BackgroundTask.swapsClaim: (resources) async {
+            events.add('open claims');
+            resources.onClose(() {
+              events.add('close claims');
+              if (claimsCleanupFails) {
+                throw const LifecycleException('resources_still_open');
+              }
+            });
+            clock.elapsedValue += claimsSetupTime;
+            return () async {
+              events.add('claims');
+              jobBudgets.add(resources.remainingBudget);
+              return claimsRetry
+                  ? const BackgroundTaskExecutionResult.retry()
+                  : const BackgroundTaskExecutionResult.success();
+            };
+          },
           BackgroundTask.walletsSync: (resources) async {
             events.add('open wallet');
             resources.onClose(() {
@@ -277,6 +303,7 @@ void main() {
               expect(await intervals.write(change), isA<Ok>());
             }
             return () async {
+              jobBudgets.add(resources.remainingBudget);
               if (walletAdmitted) {
                 final admission = await resources.admitWalletAttempt();
                 if (admission case Err()) {
@@ -293,20 +320,29 @@ void main() {
       );
     });
 
-    test('new refresh runs prune, cleanup and then the due wallet', () async {
-      expect(await wake(), isTrue);
-      expect(events, [
-        'open logs',
-        'prune',
-        'close logs',
-        'open wallet',
-        'wallet',
-        'close wallet',
-      ]);
-    });
+    test(
+      'iOS refresh closes prune, claims and the due wallet in order',
+      () async {
+        claimsSetupTime = const Duration(seconds: 4);
+        expect(await wake(), isTrue);
+        expect(events, [
+          'open logs',
+          'prune',
+          'close logs',
+          ...claimsEvents,
+          'open wallet',
+          'wallet',
+          'close wallet',
+        ]);
+        expect(jobBudgets, [
+          const Duration(seconds: 16),
+          const Duration(seconds: 16),
+        ]);
+      },
+    );
 
     test(
-      'Off leaves pruning enabled without constructing a wallet graph',
+      'Off leaves pruning enabled without constructing claims or a wallet',
       () async {
         expect(
           await const SharedPreferencesBackgroundSyncIntervalRepository().write(
@@ -320,7 +356,7 @@ void main() {
     );
 
     test(
-      'only prunes before the configured wallet interval has elapsed',
+      'claims still run before the configured wallet interval has elapsed',
       () async {
         expect(
           await const SharedPreferencesBackgroundSyncIntervalRepository().write(
@@ -332,7 +368,7 @@ void main() {
         events.clear();
         now = now.add(const Duration(minutes: 29));
         expect(await wake(), isTrue);
-        expect(events, ['open logs', 'prune', 'close logs']);
+        expect(events, ['open logs', 'prune', 'close logs', ...claimsEvents]);
         events.clear();
         now = now.add(const Duration(minutes: 1));
         expect(await wake(), isTrue);
@@ -426,14 +462,49 @@ void main() {
       },
     );
 
+    test('budget exhaustion prevents claims and wallet setup but still closes logs', () async {
+      pruneConsumesBudget = true;
+      expect(await wake(), isTrue);
+      expect(events, ['open logs', 'prune', 'close logs']);
+    });
+
     test(
-      'budget exhaustion prevents wallet setup but still closes logs',
+      'budget exhausted during claims setup closes claims without running them',
       () async {
-        pruneConsumesBudget = true;
+        claimsSetupTime = const Duration(seconds: 20);
         expect(await wake(), isTrue);
-        expect(events, ['open logs', 'prune', 'close logs']);
+        expect(events, [
+          'open logs',
+          'prune',
+          'close logs',
+          'open claims',
+          'close claims',
+        ]);
       },
     );
+
+    test(
+      'retryable claims still allow the wallet after confirmed cleanup',
+      () async {
+        claimsRetry = true;
+        expect(await wake(), isFalse);
+        expect(
+          events,
+          containsAllInOrder([...claimsEvents, 'open wallet', 'wallet']),
+        );
+      },
+    );
+
+    test('an uncertain claims close stops the wallet', () async {
+      claimsCleanupFails = true;
+      expect(await wake(), isFalse);
+      expect(events, ['open logs', 'prune', 'close logs', ...claimsEvents]);
+    });
+
+    test('iOS does not run a standalone swap claims delivery', () async {
+      expect(await wake(taskName: BackgroundTask.swapsClaim.id), isTrue);
+      expect(events, isEmpty);
+    });
 
     test(
       'budget exhausted during bootstrap skips pruning and wallet work',
@@ -479,6 +550,7 @@ void main() {
         expect(events, [
           'open logs',
           'close logs',
+          ...claimsEvents,
           'open wallet',
           'wallet',
           'close wallet',
@@ -544,7 +616,7 @@ void main() {
       BackgroundTask.logsPrune,
     ]) {
       test(
-        '${legacy.name} cancels its rearm and runs prune then the due wallet',
+        '${legacy.name} cancels its rearm and runs prune, claims and the due wallet',
         () async {
           scheduler.pending.add(legacy.id);
           expect(await wake(taskName: legacy.id), isTrue);
@@ -564,6 +636,7 @@ void main() {
               'open logs',
               'prune',
               'close logs',
+              ...claimsEvents,
               'open wallet',
               'wallet',
               'close wallet',
@@ -582,6 +655,14 @@ void main() {
       expect(scheduler.pending, isEmpty);
       expect(events.every((event) => event.startsWith('cancel:')), isTrue);
     });
+
+    test(
+      'closed rollout does not open claims on the shared delivery',
+      () async {
+        expect(await wake(rolloutEnabled: false), isTrue);
+        expect(events.every((event) => event.startsWith('cancel:')), isTrue);
+      },
+    );
   });
 
   test('the shared refresh does not dispatch Android work', () async {

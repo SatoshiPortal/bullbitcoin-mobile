@@ -99,9 +99,9 @@ void main() {
   );
 
   test(
-    'iOS cancels both legacy IDs before submitting the new refresh',
+    'iOS cancels standalone job IDs before submitting the new refresh',
     () async {
-      final scheduler = Scheduler();
+      final scheduler = Scheduler()..pending.add(BackgroundTask.swapsClaim.id);
       await applyBackgroundTaskScheduleForTesting(
         dispatcher: () {},
         intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
@@ -115,10 +115,12 @@ void main() {
         containsAllInOrder([
           'cancel:${BackgroundTask.walletsSync.id}',
           'cancel:${BackgroundTask.logsPrune.id}',
+          'cancel:${BackgroundTask.swapsClaim.id}',
           'query:${BackgroundTask.backgroundRefresh.id}',
           'register:${BackgroundTask.backgroundRefresh.id}',
         ]),
       );
+      expect(scheduler.pending, {BackgroundTask.backgroundRefresh.id});
       expect(scheduler.delays, [const Duration(minutes: 15)]);
     },
   );
@@ -139,7 +141,7 @@ void main() {
     expect(scheduler.delays, [const Duration(minutes: 15)]);
   });
 
-  test('closed iOS rollout cancels all three refresh identifiers', () async {
+  test('closed iOS rollout cancels the refresh and standalone jobs', () async {
     final scheduler = Scheduler()
       ..pending.add(BackgroundTask.backgroundRefresh.id);
     await applyBackgroundTaskScheduleForTesting(
@@ -153,6 +155,7 @@ void main() {
       containsAll([
         BackgroundTask.walletsSync.id,
         BackgroundTask.logsPrune.id,
+        BackgroundTask.swapsClaim.id,
         BackgroundTask.backgroundRefresh.id,
       ]),
     );
