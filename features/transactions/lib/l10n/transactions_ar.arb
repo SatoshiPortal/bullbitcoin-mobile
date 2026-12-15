@@ -58,7 +58,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "حالة المبادلة",
+  "transactionDetailLabelTransferStatus": "حالة التحويل",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -90,7 +90,7 @@
   "@transactionSwapProgressClaim": {
     "description": "Swap progress step: claim"
   },
-  "transactionDetailLabelTransferId": "معرّف المبادلة",
+  "transactionDetailLabelTransferId": "معرّف التحويل",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },

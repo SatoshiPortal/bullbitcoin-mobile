@@ -564,7 +564,7 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionDetailAccelerate": "Accelerate",
+  "transactionDetailAccelerate": "Speed up",
   "@transactionDetailAccelerate": {
     "description": "Button label for accelerating (RBF) an unconfirmed transaction"
   },
@@ -684,7 +684,7 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionDetailLabelTransferId": "Swap ID",
+  "transactionDetailLabelTransferId": "Transfer ID",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },
@@ -692,7 +692,7 @@
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
   },
-  "transactionDetailLabelTransferStatus": "Swap status",
+  "transactionDetailLabelTransferStatus": "Transfer status",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },

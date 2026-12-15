@@ -114,7 +114,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "Stav swapu",
+  "transactionDetailLabelTransferStatus": "Stav převodu",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -162,7 +162,7 @@
   "@transactionSwapProgressClaim": {
     "description": "Swap progress step: claim"
   },
-  "transactionDetailLabelTransferId": "ID swapu",
+  "transactionDetailLabelTransferId": "ID převodu",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },
