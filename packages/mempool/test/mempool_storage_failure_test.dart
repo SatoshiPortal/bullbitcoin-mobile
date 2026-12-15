@@ -262,7 +262,7 @@ void main() {
       isA<Ok<Uri, MempoolFailure>>().having(
         (result) => result.value.toString(),
         'URL',
-        'https://public.example.com/testnet/tx/txid?showDetails=true#pj=1:rss:rs',
+        'https://public.example.com/testnet/tx/txid#pj=1:rss:rs',
       ),
     );
   });
