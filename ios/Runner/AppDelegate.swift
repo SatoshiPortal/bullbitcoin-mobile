@@ -29,7 +29,7 @@ import workmanager_apple
       earliestBeginInSeconds: NSNumber(value: 900)
     )
     WorkmanagerPlugin.registerLaunchHandlers()
-    // v6.10.0 could leave a pending logs-prune request without saved handler metadata.
+    // Re-persist logs-prune handler metadata for pending v6.10.0 requests without submitting a request.
     WorkmanagerPlugin.registerPeriodicTask(
       withIdentifier: "com.bullbitcoin.mobile.logs-prune-id",
       earliestBeginInSeconds: NSNumber(value: 900)

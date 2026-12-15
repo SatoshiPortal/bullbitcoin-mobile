@@ -10,7 +10,7 @@ iOS schedules only `background-refresh`, with a 15-minute earliest-begin hint.
 Each admitted delivery prunes logs first, then runs wallet sync only if it is still due at admission under the latest interval.
 Setup and cleanup count toward the shared 20-second admission budget.
 
-A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh and runs that same composite once: prune first, then wallet if due.
+A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh if not already pending and runs that same composite once: prune first, then wallet if due.
 iOS restores the saved development wallet handler and explicitly registers a delivery-only `logs-prune` fallback for pending v6.10.0 requests without handler metadata.
 In v6.10.0 the Dart callback lived in `lib/core/background_tasks/handler.dart`, and the plugin starts its engine with the remembered callback name and library URI (`BackgroundWorker.swift`).
 A legacy delivery before the first foreground launch after upgrade may therefore fail to reach Dart and leave a rearmed request pending.
