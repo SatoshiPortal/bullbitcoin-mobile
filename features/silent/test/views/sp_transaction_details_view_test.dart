@@ -4,7 +4,16 @@ import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullGlyph, BullGlyphShape, BullThemeX, BullTransactionViewer;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullButton,
+        BullGlyph,
+        BullGlyphShape,
+        BullIdentifierSheet,
+        BullThemeX,
+        bullShortIdentifier,
+        bullUiLocalizationsDelegate;
 import 'package:silent/src/views/sp_transaction_details_view.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,8 +68,20 @@ SpPayment _payment({
 
 Widget _buildPage(SpCubit cubit, SpPayment payment) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  localizationsDelegates: SilentLocalizations.localizationsDelegates,
+  localizationsDelegates: const [
+    ...SilentLocalizations.localizationsDelegates,
+    bullUiLocalizationsDelegate,
+  ],
   supportedLocales: SilentLocalizations.supportedLocales,
+  builder: (_, child) => BullAmountScope(
+    snapshot: const BullAmountSnapshot(
+      unit: BitcoinUnit.sats,
+      hideAmounts: false,
+      isReady: true,
+    ),
+    writeUnit: (_) async => false,
+    child: child ?? const SizedBox.shrink(),
+  ),
   home: BlocProvider<SpCubit>.value(
     value: cubit,
     child: SpTransactionDetailsView(payment: payment),
@@ -97,16 +118,16 @@ void main() {
 
   tearDown(() => cubit.close());
 
-  testWidgets('renders transaction title', (tester) async {
+  testWidgets('titles a verified incoming payment Received', (tester) async {
     await tester.pumpWidget(_buildPage(cubit, incomingPayment));
 
-    expect(_barTitle('Transaction'), findsOneWidget);
+    expect(_barTitle('Received'), findsOneWidget);
   });
 
   testWidgets('shows amount for incoming payment', (tester) async {
     await tester.pumpWidget(_buildPage(cubit, incomingPayment));
 
-    expect(find.text('5,000 sats'), findsWidgets);
+    expect(find.text('+5,000'), findsOneWidget);
   });
 
   testWidgets('shows Confirmed when block height is set', (tester) async {
@@ -170,10 +191,16 @@ void main() {
     );
   });
 
-  testWidgets('shows the txid in a transaction viewer', (tester) async {
+  testWidgets('opens the full txid in an identifier sheet', (tester) async {
     await tester.pumpWidget(_buildPage(cubit, incomingPayment));
 
-    expect(find.byType(BullTransactionViewer), findsOneWidget);
+    await tester.tap(find.text(bullShortIdentifier(incomingPayment.txid)));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullIdentifierSheet>(
+      find.byType(BullIdentifierSheet),
+    );
+    expect(sheet.value, incomingPayment.txid);
+    expect(sheet.splitTransactionId, isTrue);
   });
   for (final network in [null, BitcoinNetwork.regtest, BitcoinNetwork.signet]) {
     testWidgets('unknown or unsupported $network has no explorer', (
@@ -187,12 +214,19 @@ void main() {
         amountSat: Sats.fromInt(5),
       );
       await tester.pumpWidget(_buildPage(cubit, payment));
-      expect(find.byType(BullTransactionViewer), findsNothing);
+      await tester.tap(find.text(bullShortIdentifier(payment.txid)));
+      await tester.pumpAndSettle();
       expect(find.byType(SelectableText), findsOneWidget);
+      expect(
+        tester
+            .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+            .onExplorer,
+        isNull,
+      );
     });
   }
   for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]) {
-    testWidgets('explorer copy link uses captured payment $network', (
+    testWidgets('copy and explorer keep the captured payment $network', (
       tester,
     ) async {
       String? copied;
@@ -208,6 +242,17 @@ void main() {
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.platform,
+          null,
+        ),
+      );
+      const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        launcher,
+        (_) async => true,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          launcher,
           null,
         ),
       );
@@ -234,17 +279,22 @@ void main() {
           child: _buildPage(cubit, payment),
         ),
       );
-      await tester.tap(find.byType(BullTransactionViewer));
+      await tester.tap(find.text(bullShortIdentifier(txid)));
       await tester.pumpAndSettle();
-      final context = tester.element(find.byType(BullTransactionViewer));
-      await tester.tap(find.text(context.silentLoc.viewerCopyLink));
+      final sheetFinder = find.byType(BullIdentifierSheet);
+      final sheet = tester.widget<BullIdentifierSheet>(sheetFinder);
+      await tester.tap(
+        find.widgetWithText(BullButton, sheet.copyLabel.toUpperCase()),
+      );
       await tester.pumpAndSettle();
       // Let the copy-confirmation snack bar's auto-dismiss timer expire.
       await tester.pump(const Duration(seconds: 4));
-      expect(
-        copied,
-        'https://${network == BitcoinNetwork.mainnet ? 'mainnet' : 'testnet'}.example/tx/$txid',
-      );
+      expect(copied, txid);
+      final explorer = sheet.explorerLabel;
+      expect(explorer, isNotNull);
+      if (explorer == null) return;
+      await tester.tap(find.widgetWithText(BullButton, explorer.toUpperCase()));
+      await tester.pumpAndSettle();
       verify(() => links.transaction(txid, network: network)).called(1);
     });
   }
