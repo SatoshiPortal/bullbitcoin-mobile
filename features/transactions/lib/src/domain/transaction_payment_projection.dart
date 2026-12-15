@@ -138,6 +138,8 @@ final class TransactionPaymentProjection {
         : TransactionPaymentLeg.destination;
   }
 
+  /// Signed principal for the hero. Fees remain itemized separately, including
+  /// the sender's fee share on a negotiated Payjoin.
   int? get signedActualAmountSat {
     final value = amount;
     if (value == null || value.currency != 'sats' || isEstimate) return null;
@@ -146,16 +148,23 @@ final class TransactionPaymentProjection {
         : value.magnitude.toInt();
   }
 
-  bool get isEstimate => switch (amount?.qualifier) {
-    DetailsQualifier.expectedCredit ||
-    DetailsQualifier.destinationQuoteRefundPending ||
-    DetailsQualifier.requested ||
-    DetailsQualifier.requestExpired ||
-    DetailsQualifier.notFundedExpired => true,
-    DetailsQualifier.fundingSent ||
-    DetailsQualifier.fundingRefundPending => _observedSourceDebit == null,
-    _ => transaction?.swap is LnSendSwap && _observedSourceDebit == null,
-  };
+  bool get isEstimate {
+    final value = amount;
+    if (value == null) return false;
+    return switch (value.qualifier) {
+      DetailsQualifier.expectedCredit ||
+      DetailsQualifier.destinationQuoteRefundPending ||
+      DetailsQualifier.requested ||
+      DetailsQualifier.requestExpired ||
+      DetailsQualifier.notFundedExpired => true,
+      DetailsQualifier.fundingSent ||
+      DetailsQualifier.fundingRefundPending => _observedSourceDebit == null,
+      _ =>
+        transaction?.swap is LnSendSwap &&
+            !isRefund &&
+            _observedSourceDebit == null,
+    };
+  }
 
   bool get isExpiredUnfundedBuy => switch (transaction?.order) {
     final BuyOrder order =>
