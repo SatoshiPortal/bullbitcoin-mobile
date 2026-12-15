@@ -52,6 +52,9 @@ class BullRefreshIndicator extends StatefulWidget {
 
 class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     with SingleTickerProviderStateMixin {
+  /// The minimum visual refresh period, separate from the callback's lifetime.
+  static const minimumVisibleDuration = BullRefreshMark.loopDuration;
+
   static const _armDistance = 80.0;
   static const _disarmDistance = 64.0;
   static const _holdDistance = 60.0;
@@ -119,7 +122,9 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   @override
   void dispose() {
     _ticker.dispose();
-    _pending?.complete();
+    if (_pending case final pending? when !pending.isCompleted) {
+      pending.complete();
+    }
     _pending = null;
     super.dispose();
   }
@@ -156,15 +161,26 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       if (!completion.isCompleted) completion.completeError(error, stack);
     } finally {
       if (mounted) {
-        _pending = null;
-        _terminalInk = _ink;
-        _setStatus(RefreshIndicatorStatus.done);
-        if (_reducedMotion && _status == RefreshIndicatorStatus.done) {
-          _springTo(0, 0);
-          _setStatus(null);
-        }
+        // Release show() callers as soon as their work completes. Only the
+        // visual exit waits for one full loop, with no wait in reduced motion.
+        _finishWhenVisible();
         _syncTicker();
       }
+    }
+  }
+
+  void _finishWhenVisible() {
+    if (_status != RefreshIndicatorStatus.refresh ||
+        _pending?.isCompleted != true ||
+        (!_reducedMotion && _phaseAge < minimumVisibleDuration)) {
+      return;
+    }
+    _pending = null;
+    _terminalInk = _ink;
+    _setStatus(RefreshIndicatorStatus.done);
+    if (_reducedMotion && _status == RefreshIndicatorStatus.done) {
+      _springTo(0, 0);
+      _setStatus(null);
     }
   }
 
@@ -217,7 +233,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         _spring != null ||
         _status == RefreshIndicatorStatus.snap ||
         _status == RefreshIndicatorStatus.done ||
-        (_status == RefreshIndicatorStatus.refresh && !_reducedMotion);
+        (_status == RefreshIndicatorStatus.refresh &&
+            (!_reducedMotion || _pending?.isCompleted == true));
     if (active && !_ticker.isActive) {
       _lastTick = Duration.zero;
       _ticker.start();
@@ -243,6 +260,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     if (_status == RefreshIndicatorStatus.snap &&
         (_reducedMotion || _phaseAge >= _snapTime)) {
       _enterRefresh();
+    } else if (_status == RefreshIndicatorStatus.refresh) {
+      _finishWhenVisible();
     } else if (_status == RefreshIndicatorStatus.done &&
         !_closing &&
         (_reducedMotion || _phaseAge >= _recomposeTime)) {

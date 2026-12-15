@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 typedef BullRefreshInk = ({double tl, double tr, double bl, double br});
 
 final class BullRefreshMark extends CustomPainter {
+  static const loopDuration = Duration(milliseconds: 950);
   static const aspectRatio = 2975 / 2512;
   static const solid = (tl: 1.0, tr: 1.0, bl: 1.0, br: 1.0);
   static final _facets = [_path(_tl), _path(_tr), _path(_bl), _path(_br)];
@@ -21,7 +22,7 @@ final class BullRefreshMark extends CustomPainter {
   static BullRefreshInk loopInk(Duration elapsed) {
     final ms = elapsed.inMicroseconds / 1000;
     double opacity(int delay) {
-      final local = (ms - delay) % 950;
+      final local = (ms - delay) % loopDuration.inMilliseconds;
       // Hard cut at the start of the cycle, followed by a one-frame snap back.
       return ((local - 150) / (1000 / 60)).clamp(0.0, 1.0);
     }
