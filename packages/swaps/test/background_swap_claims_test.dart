@@ -9,6 +9,7 @@ import 'package:primitives/primitives.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:secrets/storage.dart' show backgroundSwapKeychain;
 import 'package:secrets/testing.dart';
+import 'package:swaps/src/data/swap_integrations.dart' show BullSwapsLog;
 import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/swaps.dart';
 
@@ -30,6 +31,8 @@ class _Keychain extends FakeSecureStoragePlatform {
 class _Preferences extends Mock implements Preferences {}
 
 class _Electrum extends Mock implements ElectrumServersPort {}
+
+class _Log extends Mock implements SwapsLog {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -127,6 +130,18 @@ void main() {
         Ok(:final value) => value,
         Err() => fail('An onion server is skipped, not failed'),
       }, isNull);
+    });
+
+    test('background open installs the application logger', () async {
+      final previous = swapsLog;
+      addTearDown(() => swapsLog = previous);
+      swapsLog = _Log();
+      SharedPreferences.setMockInitialValues({
+        'swaps.boltz.url': 'boltzabc.onion',
+      });
+
+      expect(await open(), const Ok<BackgroundSwapClaims?, SwapsFailure>(null));
+      expect(swapsLog, isA<BullSwapsLog>());
     });
   });
 
