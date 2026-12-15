@@ -29,6 +29,7 @@ Duration _runBudget(BackgroundTaskPlatform platform) => switch (platform) {
 
 final _invocationKey = Object();
 final _walletAttemptKey = Object();
+final _setupCleanupKey = Object();
 
 typedef BackgroundTaskHandler =
     Future<BackgroundTaskExecutionResult> Function();
@@ -159,13 +160,17 @@ Future<_TaskRun> _runRefreshJob(
   BackgroundTask task,
   BackgroundTaskBootstrap bootstrap,
 ) async {
+  final cleanup = _SetupCleanup();
   try {
-    return await (await bootstrap(task))._run(task);
+    return await runZoned(
+      () async => (await bootstrap(task))._run(task),
+      zoneValues: {_setupCleanupKey: cleanup},
+    );
   } on Exception catch (error) {
     await _logStartupFailure(error);
     return (
       result: const BackgroundTaskExecutionResult.retry(),
-      closed: error is! _UnclosedBackgroundAdmission,
+      closed: cleanup.confirmed,
     );
   }
 }
@@ -294,12 +299,7 @@ final class BackgroundTaskRunner {
       try {
         await resources.close();
       } catch (_) {
-        if (admission?.isOpen == true && error is Exception) {
-          Error.throwWithStackTrace(
-            const _UnclosedBackgroundAdmission(),
-            stack,
-          );
-        }
+        (Zone.current[_setupCleanupKey] as _SetupCleanup?)?.confirmed = false;
       }
       Error.throwWithStackTrace(error, stack);
     }
@@ -361,6 +361,6 @@ final class BackgroundTaskRunner {
   }
 }
 
-final class _UnclosedBackgroundAdmission implements Exception {
-  const _UnclosedBackgroundAdmission();
+final class _SetupCleanup {
+  bool confirmed = true;
 }
