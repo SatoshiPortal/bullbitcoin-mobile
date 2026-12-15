@@ -326,12 +326,27 @@ class _ArkBoardViewState extends State<ArkBoardView> {
       },
       details: [
         if (confirmed != null)
-          ...boardFacts(context, confirmed, widget.displayData),
+          ...boardFacts(
+            context,
+            confirmed,
+            widget.displayData,
+            showCredit: false,
+          ),
         ArkReviewFact(
           label: context.loc.movementStatus,
           value: operation?.status.toTranslated(context) ?? context.loc.loading,
         ),
       ],
+      hero: confirmed == null
+          ? null
+          : ArkDetailsAmount(
+              amount: confirmed.net,
+              sign: BullAmountSign.credit,
+              price: widget.displayData?.price,
+              qualifier: operation?.status == ArkOperationStatus.succeeded
+                  ? null
+                  : context.loc.detailsExpectedCredit,
+            ),
       status: status,
     );
   }
@@ -452,8 +467,9 @@ class _ArkBoardViewState extends State<ArkBoardView> {
 List<Widget> boardFacts(
   BuildContext context,
   ArkBoardPreparation p,
-  ArkDisplayData? displayData,
-) {
+  ArkDisplayData? displayData, {
+  bool showCredit = true,
+}) {
   final l10n = arkLocalizationsOf(context);
   final fiat = arkFiatText(context, p.fundingAmount, displayData?.price);
   return [
@@ -487,9 +503,10 @@ List<Widget> boardFacts(
       label: l10n.boardArkFee,
       value: formatArkSats(context, p.arkFee),
     ),
-    ArkReviewFact(
-      label: l10n.boardArkReceives,
-      value: formatArkSats(context, p.net),
-    ),
+    if (showCredit)
+      ArkReviewFact(
+        label: l10n.boardArkReceives,
+        value: formatArkSats(context, p.net),
+      ),
   ];
 }

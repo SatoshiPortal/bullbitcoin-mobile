@@ -53,6 +53,37 @@ String? arkFiatText(
   return approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
 }
 
+/// The signed hero of a Detail view; no number is rendered for an unknown leg.
+class ArkDetailsAmount extends StatelessWidget {
+  final Sats amount;
+  final BullAmountSign sign;
+  final BitcoinPrice? price;
+  final String? qualifier;
+
+  const ArkDetailsAmount({
+    super.key,
+    required this.amount,
+    required this.sign,
+    this.price,
+    this.qualifier,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = arkAmountsVisible(context);
+    return BullAmountHero(
+      amount: visible
+          ? NumberFormat.decimalPattern(bullDateLocale(context))
+                .format(amount.value.toInt())
+          : context.loc.hiddenAmount,
+      unit: BitcoinUnit.sats.code.toUpperCase(),
+      sign: visible ? sign : BullAmountSign.none,
+      fiat: arkFiatText(context, amount, price),
+      status: qualifier,
+    );
+  }
+}
+
 class ArkFiatAmount extends StatelessWidget {
   final Sats amount;
   final BitcoinPrice? price;
