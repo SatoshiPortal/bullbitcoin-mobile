@@ -1,5 +1,4 @@
-import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart';
-import 'package:material_ui/material_ui.dart';
+part of 'bull_refresh_indicator.dart';
 
 /// Standard pull-to-refresh body.
 ///
@@ -52,25 +51,25 @@ class BullPullableBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final footer = bottomChild;
-    return BullRefreshIndicator(
-      indicatorKey: indicatorKey,
+    return BullRefreshIndicator._forPullableBody(
+      slowPlane,
+      key: indicatorKey,
       onRefresh: onRefresh,
       showProgress: showProgress,
-      slowPlane: slowPlane,
       markColor: markColor,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (slowPlane != null) ...[
-            BullRefreshHeaderSliver(pinned: pinSlowPlane),
-            const BullRefreshGapSliver(),
+            _RefreshHeaderSliver(pinned: pinSlowPlane),
+            const _RefreshGapSliver(),
           ],
           // A leading pinned header already cancels native iOS displacement.
           // Restore that displacement so it follows the rest of the body.
           for (var i = 0; i < slivers.length; i++)
             if (slivers[i] case PinnedHeaderSliver(:final child?, :final key)
                 when i == 0 && slowPlane == null)
-              BullRefreshHeaderSliver(key: key, pinned: true, child: child)
+              _RefreshHeaderSliver(key: key, pinned: true, child: child)
             else
               slivers[i],
           if (bottomInset > 0)
@@ -79,7 +78,7 @@ class BullPullableBody extends StatelessWidget {
             hasScrollBody: false,
             child: footer == null
                 ? const SizedBox.shrink()
-                : BullRefreshFooter(child: footer),
+                : _RefreshFooter(child: footer),
           ),
         ],
       ),

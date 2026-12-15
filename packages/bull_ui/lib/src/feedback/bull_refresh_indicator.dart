@@ -11,14 +11,13 @@ import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
+part 'bull_pullable_body.dart';
+
 /// Pull-to-refresh feedback for a single scrollable filling the viewport.
 ///
 /// The mark occupies temporary space above the content, or below the header
 /// when a slow plane is supplied by `BullPullableBody`.
 class BullRefreshIndicator extends StatefulWidget {
-  /// Use this key (or [key]) to call [BullRefreshIndicatorState.show].
-  final GlobalKey<BullRefreshIndicatorState>? indicatorKey;
-
   final RefreshCallback onRefresh;
 
   /// Whether to draw the thin progress line alongside the animated mark.
@@ -29,8 +28,7 @@ class BullRefreshIndicator extends StatefulWidget {
   /// Overrides the default contrasting ink when the gap has a custom backdrop.
   final Color? markColor;
 
-  /// A header placed by `BullPullableBody` inside its scrollable.
-  final Widget? slowPlane;
+  final Widget? _slowPlane;
 
   /// Selects scroll notifications, matching the outer viewport by default.
   final ScrollNotificationPredicate notificationPredicate;
@@ -39,17 +37,24 @@ class BullRefreshIndicator extends StatefulWidget {
   final ValueChanged<RefreshIndicatorStatus?>? onStatusChange;
 
   const BullRefreshIndicator({
-    Key? key,
-    this.indicatorKey,
+    super.key,
     required this.onRefresh,
     this.showProgress = true,
     required this.child,
-    this.slowPlane,
     this.markColor,
     this.notificationPredicate = defaultScrollNotificationPredicate,
     this.onStatusChange,
-  }) : assert(key == null || indicatorKey == null),
-       super(key: indicatorKey ?? key);
+  }) : _slowPlane = null;
+
+  const BullRefreshIndicator._forPullableBody(
+    this._slowPlane, {
+    super.key,
+    required this.onRefresh,
+    required this.showProgress,
+    required this.child,
+    required this.markColor,
+  }) : notificationPredicate = defaultScrollNotificationPredicate,
+       onStatusChange = null;
 
   @override
   BullRefreshIndicatorState createState() => BullRefreshIndicatorState();
@@ -321,7 +326,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       // Close around the fading line, then remove its last sliver of space.
       // Trim the mark and its spacing with the gap, not the line's thickness.
       final lineFootprint = widget.showProgress && !_reducedMotion
-          ? _lineHeight / (widget.slowPlane == null ? 1 : .75)
+          ? _lineHeight / (widget._slowPlane == null ? 1 : .75)
           : 0.0;
       _springTo(lineFootprint, velocity);
     }
@@ -625,7 +630,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                 ThemeData.estimateBrightnessForColor(colors.surface)
             ? colors.onSurface
             : colors.onInverseSurface);
-    final slowPlane = widget.slowPlane;
+    final slowPlane = widget._slowPlane;
     final inset = slowPlane == null
         ? math.min(_offset, MediaQuery.paddingOf(context).top)
         : 0.0;
@@ -695,11 +700,11 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
 
 /// Places the slow plane inside the viewport while keeping sliver geometry
 /// independent of the visual translation.
-class BullRefreshHeaderSliver extends StatelessWidget {
+class _RefreshHeaderSliver extends StatelessWidget {
   final bool pinned;
   final Widget? child;
 
-  const BullRefreshHeaderSliver({required this.pinned, this.child, super.key});
+  const _RefreshHeaderSliver({required this.pinned, this.child, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -721,8 +726,8 @@ class BullRefreshHeaderSliver extends StatelessWidget {
 }
 
 /// Reserves the pull gap after the slow plane without changing its pin extent.
-class BullRefreshGapSliver extends StatelessWidget {
-  const BullRefreshGapSliver({super.key});
+class _RefreshGapSliver extends StatelessWidget {
+  const _RefreshGapSliver();
 
   @override
   Widget build(BuildContext context) {
@@ -741,10 +746,10 @@ class BullRefreshGapSliver extends StatelessWidget {
 }
 
 /// Keeps the end of a fill-remaining footer in view during native bounce.
-class BullRefreshFooter extends StatelessWidget {
+class _RefreshFooter extends StatelessWidget {
   final Widget child;
 
-  const BullRefreshFooter({required this.child, super.key});
+  const _RefreshFooter({required this.child});
 
   @override
   Widget build(BuildContext context) {

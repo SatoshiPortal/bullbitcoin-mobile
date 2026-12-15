@@ -653,7 +653,7 @@ Future<void> _mount(
             child: NotificationListener<ScrollNotification>(
               onNotification: onScroll,
               child: BullRefreshIndicator(
-                indicatorKey: indicatorKey,
+                key: indicatorKey,
                 showProgress: false,
                 onStatusChange: onStatusChange,
                 onRefresh: onRefresh,
