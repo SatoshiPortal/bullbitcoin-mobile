@@ -100,7 +100,7 @@
   min-width: 0;
 }
 
-#bull-topbar .bt-brand {
+.bt-brand {
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 400;
@@ -117,7 +117,7 @@
   border-radius: 4px;
 }
 
-#bull-topbar .bt-brand-dot {
+.bt-brand-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
@@ -126,12 +126,13 @@
   flex-shrink: 0;
 }
 
-#bull-topbar .bt-brand:hover {
+.bt-brand:hover {
   color: var(--red-tx);
 }
 
 #bull-topbar a:focus-visible,
 #bull-topbar button:focus-visible,
+.bull-flutter-header a:focus-visible,
 .home-shortcuts a:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -220,6 +221,34 @@
   }
   #bull-topbar .bt-nav a { display: flex; align-items: center; }
 }
+
+body.bull-flutter-shell {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.bull-flutter-header {
+  min-height: var(--topbar-min-h);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 16px;
+  padding: 5px var(--gutter);
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: .875rem;
+}
+
+#bull-flutter-host { position: relative; flex: 1 1 auto; min-height: 0; }
+#launch-status { position: absolute; z-index: 1; inset-inline: var(--gutter); }
 
 .home-shortcuts { margin-top: 2rem; }
 .home-shortcuts h2 {

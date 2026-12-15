@@ -51,7 +51,7 @@ class AtlasApp extends StatefulWidget {
 }
 
 class _AtlasAppState extends State<AtlasApp> {
-  var _themeType = AppThemeType.light;
+  var _themeType = AppThemeType.dark;
   late final String? _initialEntryId =
       widget.initialEntryId ?? atlasEntryIdFromUri(Uri.base);
 

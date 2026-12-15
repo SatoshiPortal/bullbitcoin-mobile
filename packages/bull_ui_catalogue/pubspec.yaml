@@ -25,6 +25,7 @@ dependencies:
   # is a full authoring-model rewrite (deferred).
   widgetbook: ^3.24.0
   widgetbook_annotation: ^3.11.0
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -35,3 +36,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Bebas Neue
+      fonts:
+        - asset: assets/fonts/BebasNeue-Regular.ttf
+    - family: Golos Text
+      fonts:
+        - asset: assets/fonts/GolosText.ttf
+        - asset: assets/fonts/GolosText.ttf
+          weight: 500
+        - asset: assets/fonts/GolosText.ttf
+          weight: 700
