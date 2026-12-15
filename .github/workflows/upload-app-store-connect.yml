@@ -128,7 +128,9 @@ jobs:
           echo "$HOME/fvm/bin" >> "$GITHUB_PATH"
 
       - name: Install pinned Rust toolchains
+        timeout-minutes: 10
         run: |
+          set -x
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup component add --toolchain "$RUST_VERSION" clippy rustfmt
           rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim
