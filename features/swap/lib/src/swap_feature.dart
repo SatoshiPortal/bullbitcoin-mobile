@@ -1,5 +1,7 @@
 import 'package:send/send.dart';
 
+import 'domain/transfer_destination.dart';
+import 'domain/transfer_source.dart';
 import 'domain/usecases/refresh_pending_order_swaps_usecase.dart';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -123,7 +125,9 @@ abstract interface class SwapFeature implements SwapActivity {
     required SwapSyncPort Function() scheduler,
     required ArkTransferFacade? Function() ark,
     required ValueListenable<bool> receivingOff,
+    ValueListenable<bool>? sendingOff,
     List<TransferDestination> Function()? destinations,
+    List<TransferSource> Function()? sources,
   }) {
     final wallets = LoadSwapWalletsUsecase(inventory, sync, signerDevices);
     final limits = GetSwapLimitsAndFeesUsecase(swaps.boltz);
@@ -208,6 +212,9 @@ abstract interface class SwapFeature implements SwapActivity {
             preferences,
           ),
           destinations: destinations,
+          sources: sources,
+          receivingOff: receivingOff,
+          sendingOff: sendingOff,
         ),
         createArk: () => InternalArkTransferCubit(
           loadArk,

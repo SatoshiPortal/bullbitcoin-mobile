@@ -14,6 +14,8 @@ final class TransferWallet {
   final BigInt? balance;
   final bool canSend;
   final bool isDestination;
+  final bool isSource;
+  final bool canReceive;
   const TransferWallet({
     required this.id,
     required this.label,
@@ -22,6 +24,8 @@ final class TransferWallet {
     required this.balance,
     required this.canSend,
     this.isDestination = false,
+    this.isSource = false,
+    this.canReceive = true,
   });
 }
 
@@ -52,8 +56,11 @@ final class InternalTransfer {
     if (from.id == to.id ||
         !from.canSend ||
         from.isDestination ||
+        to.isSource ||
+        !to.canReceive ||
         from.network != to.network ||
-        (to.isDestination && from.kind != TransferWalletKind.bitcoin) ||
+        (to.isDestination &&
+            (from.kind != TransferWalletKind.bitcoin || from.isSource)) ||
         (from.kind == TransferWalletKind.liquid &&
             to.kind == TransferWalletKind.liquid)) {
       return const SwapUnsupportedNetworkFailure();

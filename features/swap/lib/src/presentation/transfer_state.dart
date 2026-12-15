@@ -22,6 +22,8 @@ sealed class TransferState with _$TransferState {
     @Default(false) bool presetsApplied,
     @Default(false) bool autoReview,
     SwapFailure? startError,
+    @Default(false) bool sendingOff,
+    @Default(false) bool receivingOff,
     @Default([]) List<SwapWallet> wallets,
     @Default(BitcoinUnit.sats) BitcoinUnit bitcoinUnit,
     FeeOptions? liquidNetworkFees,
@@ -181,7 +183,17 @@ sealed class TransferState with _$TransferState {
   }
 
   bool get shouldShowAdvancedOptions {
-    return fromWallet?.isLiquid == false;
+    return fromWallet?.isLiquid == false && fromWallet?.isSource != true;
+  }
+
+  bool get isReadyToConfirm {
+    if (fromWallet?.isSource == true) {
+      return ((swap != null && swap is ChainSwap) ||
+              (isSameChainTransfer && (receiveAddress?.isNotEmpty ?? false))) &&
+          txId.isEmpty;
+    }
+    return signedPsbt.isNotEmpty &&
+        ((swap != null && swap is ChainSwap) || isSameChainTransfer);
   }
 
   bool get shouldShowReceiveExactAmount {

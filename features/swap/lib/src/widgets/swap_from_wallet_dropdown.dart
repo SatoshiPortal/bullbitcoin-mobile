@@ -15,6 +15,7 @@ class SwapFromWalletDropdown extends StatelessWidget {
     final selected = context.select(
       (TransferBloc bloc) => bloc.state.fromWallet,
     );
+    final sendingOff = context.select((TransferBloc bloc) => bloc.state.sendingOff);
     return Column(
       crossAxisAlignment: .start,
       children: [
@@ -29,7 +30,7 @@ class SwapFromWalletDropdown extends StatelessWidget {
           BullDropdown<SwapWallet>(
             items: [
               for (final wallet in wallets.where(
-                (wallet) => wallet.signsLocally,
+                (wallet) => sendingOff ? wallet.isSource : wallet.canSend,
               ))
                 BullPickerItem(
                   value: wallet,
@@ -52,15 +53,12 @@ class SwapFromWalletDropdown extends StatelessWidget {
             },
             onChanged: (value) {
               final bloc = context.read<TransferBloc>();
-              final currentToWallet = bloc.state.toWallet;
-              if (currentToWallet != null) {
-                bloc.add(
-                  TransferWalletsChanged(
-                    fromWallet: value,
-                    toWallet: currentToWallet,
-                  ),
-                );
-              }
+              bloc.add(
+                TransferWalletsChanged(
+                  fromWallet: value,
+                  toWallet: bloc.state.toWallet,
+                ),
+              );
             },
           ),
       ],

@@ -146,12 +146,14 @@ class SwapConfirmationDetails extends StatelessWidget {
     required this.swap,
     required this.fiatOf,
     this.showFeeWarnings = true,
+    this.showSourceNetworkFee = true,
   });
   final String sendWalletLabel;
   final String? receiveWalletLabel;
   final String formattedBitcoinAmount;
   final Swap swap;
   final bool showFeeWarnings;
+  final bool showSourceNetworkFee;
 
   /// The fiat equivalent of an amount of sats, or null without a price.
   final String? Function(int sats) fiatOf;
@@ -168,7 +170,7 @@ class SwapConfirmationDetails extends StatelessWidget {
       _ => null,
     };
     final receiveAmount = swap.receieveAmount;
-    final lockupFee = swap.fees?.lockupFee;
+    final lockupFee = showSourceNetworkFee ? swap.fees?.lockupFee : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(

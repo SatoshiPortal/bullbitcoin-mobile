@@ -10,7 +10,7 @@ sealed class TransferEvent with _$TransferEvent {
   }) = TransferStarted;
   const factory TransferEvent.walletsChanged({
     required SwapWallet fromWallet,
-    required SwapWallet toWallet,
+    SwapWallet? toWallet,
   }) = TransferWalletsChanged;
   const factory TransferEvent.amountChanged(String amount) =
       TransferAmountChanged;
@@ -29,7 +29,8 @@ sealed class TransferEvent with _$TransferEvent {
     required bool isEdit,
   }) = TransferAmountEntryChanged;
   const factory TransferEvent.swapCreated(String amount) = TransferSwapCreated;
-  const factory TransferEvent.confirmed() = TransferConfirmed;
+  const factory TransferEvent.confirmed({String? externalTxId}) =
+      TransferConfirmed;
   const factory TransferEvent.paymentAnimationsRead(bool enabled) =
       TransferPaymentAnimationsRead;
   const factory TransferEvent.sendToExternalToggled(bool enabled) =
@@ -86,4 +87,5 @@ sealed class TransferEvent with _$TransferEvent {
   const factory TransferEvent.receiveTransactionUpdated(
     WalletTransaction transaction,
   ) = TransferReceiveTransactionUpdated;
+  const factory TransferEvent.modeChanged() = TransferModeChanged;
 }

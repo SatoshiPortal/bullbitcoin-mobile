@@ -18,6 +18,7 @@ class InternalTransferForm extends StatefulWidget {
   final VoidCallback onExternal;
   final VoidCallback? onEdit;
   final String initialAmount;
+  final bool restrictSourcesToSendable;
 
   const InternalTransferForm({
     super.key,
@@ -29,6 +30,7 @@ class InternalTransferForm extends StatefulWidget {
     this.failure,
     this.onEdit,
     this.initialAmount = '',
+    this.restrictSourcesToSendable = false,
   });
 
   @override
@@ -106,7 +108,12 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
   @override
   Widget build(BuildContext context) {
     final wallets = _wallets;
-    final sources = wallets.where((w) => !w.isDestination).toList();
+    final sources = wallets
+        .where(
+          (w) =>
+              !w.isDestination && (!widget.restrictSourcesToSendable || w.canSend),
+        )
+        .toList();
     final defaultFrom = sources
         .where((w) => w.id == widget.ark.boardSourceWalletId)
         .firstOrNull;
@@ -119,15 +126,19 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
     final targets = wallets
         .where(
           (w) =>
-              !w.isDestination ||
-              (from?.kind == TransferWalletKind.bitcoin &&
-                  from?.network == w.network),
+              !w.isSource &&
+              w.id != from?.id &&
+              w.canReceive &&
+              (!w.isDestination ||
+                  (from?.kind == TransferWalletKind.bitcoin &&
+                      from?.isSource != true &&
+                      from?.network == w.network)),
         )
         .toList();
-    final to = targets.where((w) => w.id == _to).firstOrNull ?? targets.last;
+    final to = targets.where((w) => w.id == _to).firstOrNull ?? targets.lastOrNull;
     _from = from?.id;
-    _to = to.id;
-    final transfer = from == null
+    _to = to?.id;
+    final transfer = (from == null || to == null)
         ? null
         : InternalTransfer(
             from: from,
@@ -152,9 +163,20 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         label: copy.swapTransferDirection,
         button: true,
         enabled:
-            !widget.busy && from != null && to.canSend && !to.isDestination,
+            !widget.busy &&
+            from != null &&
+            to != null &&
+            to.canSend &&
+            !to.isDestination &&
+            from.canReceive,
         child: GestureDetector(
-          onTap: widget.busy || from == null || !to.canSend || to.isDestination
+          onTap:
+              widget.busy ||
+                  from == null ||
+                  to == null ||
+                  !to.canSend ||
+                  to.isDestination ||
+                  !from.canReceive
               ? null
               : () {
                   widget.onEdit?.call();
@@ -171,7 +193,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         ),
       ),
       toLabel: copy.swapToLabel,
-      to: _picker(to, targets, false),
+      to: to == null ? const SizedBox.shrink() : _picker(to, targets, false),
       amountLabel: copy.swapAmountLabel,
       amount: BullInputText(
         uiKey: const ValueKey('transfer-amount'),

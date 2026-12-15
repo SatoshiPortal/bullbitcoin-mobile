@@ -33,7 +33,9 @@ bool shouldNavigateOnTransferBroadcast(
 ({String txId, String walletId})? sameChainTransferBroadcast(
   TransferState state,
 ) {
-  final walletId = state.fromWallet?.id;
+  final walletId = state.fromWallet?.isSource == true
+      ? state.toWallet?.id
+      : state.fromWallet?.id;
   if (!state.isSameChainTransfer || state.txId.isEmpty || walletId == null) {
     return null;
   }
@@ -68,10 +70,7 @@ class SwapRouter {
       create: (_) => createTransfer()..add(_started(state.extra)),
       child: BlocListener<TransferBloc, TransferState>(
         listenWhen: (previous, current) =>
-            previous.signedPsbt.isEmpty &&
-            current.signedPsbt.isNotEmpty &&
-            ((current.swap != null && current.swap is ChainSwap) ||
-                current.isSameChainTransfer),
+            !previous.isReadyToConfirm && current.isReadyToConfirm,
         listener: (context, state) async {
           final bloc = context.read<TransferBloc>();
           await context.pushNamed(TransferRoute.confirmSwap.name, extra: bloc);

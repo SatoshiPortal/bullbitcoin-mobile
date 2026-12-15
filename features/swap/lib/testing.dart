@@ -11,6 +11,8 @@ export 'src/autoswap/autoswap_settings_view.dart';
 export 'src/autoswap/autoswap_settings.dart';
 export 'src/domain/entities/internal_transfer.dart';
 export 'src/domain/entities/swap_wallet.dart';
+export 'src/domain/transfer_destination.dart';
+export 'src/domain/transfer_source.dart';
 export 'src/domain/swap_amount_conversion.dart';
 export 'src/domain/usecases/apply_completed_order_swap_labels_usecase.dart';
 export 'src/domain/usecases/check_swap_spend_admission_usecase.dart';

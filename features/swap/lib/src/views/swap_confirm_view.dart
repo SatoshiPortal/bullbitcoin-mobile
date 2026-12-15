@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:address_view/address_view.dart' show AddressViewer;
+import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -11,6 +14,7 @@ import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/routes.dart';
 
+import '../domain/transfer_source.dart';
 import '../presentation/swap_failure_l10n.dart';
 import '../presentation/transfer_bloc.dart';
 import '../presentation/transfer_confirm_error.dart';
@@ -38,6 +42,11 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
       return;
     }
     _confirmArmed = true;
+    final externalSource = state.fromWallet?.source;
+    if (externalSource != null) {
+      unawaited(_payExternal(state, externalSource));
+      return;
+    }
     final swap = state.swap;
     final orderId = state.orderSwap?.localId;
     // A durable swap or order ID exists before funding is signed. Hand off at once so Status | Details can show "Sending lockup" instead of waiting for a broadcast the confirmation doesn't own.
@@ -51,6 +60,50 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
   }
 
   /// Opens the status or details as soon as an operation ID is known. That ID is not proof of broadcast.
+  Future<void> _payExternal(TransferState state, TransferSource source) async {
+    final target = state.isSameChainTransfer
+        ? state.receiveAddress
+        : state.swap?.paymentAddress;
+    final amountSat = BigInt.from(
+      state.isSameChainTransfer
+          ? state.confirmedAmountSat
+          : (state.swap?.paymentAmount ?? state.confirmedAmountSat),
+    );
+    if (target == null || target.isEmpty) {
+      if (mounted) setState(() => _confirmArmed = false);
+      return;
+    }
+    final txid = await source.pay(
+      context,
+      address: target,
+      amountSat: amountSat,
+    );
+    if (!mounted) return;
+    if (txid == null || txid.isEmpty) {
+      log.info('[SwapConfirm] external source payment cancelled');
+      setState(() => _confirmArmed = false);
+      return;
+    }
+    final swap = state.swap;
+    final orderId = state.orderSwap?.localId;
+    if (!state.isSameChainTransfer && (swap != null || orderId != null)) {
+      _attemptSwapId = swap?.id;
+      _attemptOrderId = orderId;
+      _awaitingDetails = true;
+    }
+    context.read<TransferBloc>().add(
+      TransferEvent.confirmed(externalTxId: txid),
+    );
+  }
+
+  String _detailsWalletId(TransferState state, Swap swap) =>
+      state.fromWallet?.isSource == true
+      ? switch (swap) {
+          ChainSwap(:final receiveWalletId) => receiveWalletId ?? '',
+          _ => '',
+        }
+      : swap.walletId;
+
   void _handOff(TransferState state) {
     if (!_awaitingDetails) return;
     final swap = state.swap;
@@ -59,7 +112,10 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
         ? TransactionDetailsTarget.orderSwap(orderId)
         : swap == null
         ? null
-        : TransactionDetailsTarget.swap(swap.id, walletId: swap.walletId);
+        : TransactionDetailsTarget.swap(
+            swap.id,
+            walletId: _detailsWalletId(state, swap),
+          );
     if (target == null) return;
     _awaitingDetails = false;
     if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
@@ -87,7 +143,10 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
         ? TransactionDetailsTarget.orderSwap(orderId)
         : swap == null
         ? null
-        : TransactionDetailsTarget.swap(swap.id, walletId: swap.walletId);
+        : TransactionDetailsTarget.swap(
+            swap.id,
+            walletId: _detailsWalletId(state, swap),
+          );
     try {
       if (target == null) return;
       if (state.txId.isNotEmpty) {
@@ -216,6 +275,33 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
     final copy = context.swapCopyForLocale;
     final to = state.toWallet?.swapWalletLabel(context);
     if (state.isSameChainTransfer) {
+      if (from.isSource) {
+        final rows = [
+          (copy.coreScreensFromLabel, from.swapWalletLabel(context)),
+          (copy.coreScreensToLabel, to ?? ''),
+          (copy.coreScreensAmountLabel, state.formattedInputAmount),
+        ];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0) Container(height: 1, color: context.appColors.border),
+                BullConfirmationRow(
+                  title: rows[i].$1,
+                  details: BullText(
+                    rows[i].$2,
+                    style: context.bullType.body.copyWith(
+                      color: context.appColors.text,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      }
       final rate = state.exchangeRate;
       final currency = state.fiatCurrencyCode ?? 'CAD';
       final fiat = rate == null
@@ -248,6 +334,7 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
       swap: swap,
       fiatOf: state.formattedFiatOf,
       showFeeWarnings: state.orderSwap == null,
+      showSourceNetworkFee: !from.isSource,
     );
   }
 

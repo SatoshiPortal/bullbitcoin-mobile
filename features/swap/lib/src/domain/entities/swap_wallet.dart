@@ -3,11 +3,13 @@ import 'package:secrets/secrets.dart';
 import 'package:sync/sync.dart' show WalletKey;
 
 import '../transfer_destination.dart';
+import '../transfer_source.dart';
 
 /// Wallet information required to select and fund a transfer.
 final class SwapWallet {
   final WalletRegistration? registration;
   final TransferDestination? destination;
+  final TransferSource? source;
   final BigInt? balanceSat;
   final bool isHardwareWallet;
 
@@ -15,20 +17,36 @@ final class SwapWallet {
     WalletRegistration this.registration,
     this.balanceSat,
     this.isHardwareWallet,
-  ) : destination = null;
+  ) : destination = null,
+      source = null;
 
   const SwapWallet.destination(
     TransferDestination this.destination, {
     this.balanceSat,
   }) : registration = null,
+       source = null,
+       isHardwareWallet = false;
+
+  const SwapWallet.source(
+    TransferSource this.source, {
+    this.balanceSat,
+  }) : registration = null,
+       destination = null,
        isHardwareWallet = false;
 
   Never _missing() => throw StateError('SwapWallet requires a source');
   bool get isDestination => destination != null;
-  String get id => registration?.id ?? destination?.id ?? _missing();
-  String? get label => registration?.label ?? destination?.label;
+  bool get isSource => source != null;
+  bool get canSend => isSource || signsLocally;
+  String get id =>
+      registration?.id ?? destination?.id ?? source?.id ?? _missing();
+  String? get label =>
+      registration?.label ?? destination?.label ?? source?.label;
   Network get network =>
-      registration?.network ?? destination?.network ?? _missing();
+      registration?.network ??
+      destination?.network ??
+      source?.network ??
+      _missing();
   bool get isDefault => registration?.isDefault ?? false;
   bool get isLiquid => network is LiquidNetwork;
   bool get isBitcoin => network is BitcoinNetwork;
@@ -42,6 +60,8 @@ final class SwapWallet {
       other.id == id &&
       other.network == network &&
       other.label == label &&
+      other.isDestination == isDestination &&
+      other.isSource == isSource &&
       other.registration?.signer == registration?.signer &&
       other.isDefault == isDefault &&
       other.balanceSat == balanceSat &&
@@ -52,6 +72,8 @@ final class SwapWallet {
     id,
     network,
     label,
+    isDestination,
+    isSource,
     registration?.signer,
     isDefault,
     balanceSat,

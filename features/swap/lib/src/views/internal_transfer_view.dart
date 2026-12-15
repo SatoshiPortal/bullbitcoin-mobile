@@ -144,10 +144,16 @@ class _InternalTransferViewState extends State<InternalTransferView> {
                       : TransferWalletKind.bitcoin,
                   network: _network(wallet.network),
                   balance: wallet.balanceSat,
-                  canSend: wallet.signsLocally,
+                  canSend: state.sendingOff ? wallet.isSource : wallet.canSend,
                   isDestination: wallet.isDestination,
+                  isSource: wallet.isSource,
+                  canReceive:
+                      !(state.receivingOff &&
+                          wallet.isBitcoin &&
+                          !wallet.isDestination),
                 ),
             ],
+            restrictSourcesToSendable: state.sendingOff,
             ark: ark,
             busy: arkState.busy,
             failure: arkState.failure,

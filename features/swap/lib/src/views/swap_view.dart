@@ -117,7 +117,13 @@ class SwapPageState extends State<SwapView> {
                         Icons.swap_vert,
                         color: context.appColors.primary,
                       ),
-                      onPressed: from != null && to != null
+                      onPressed:
+                          from != null &&
+                              to != null &&
+                              !state.sendingOff &&
+                              !to.isDestination &&
+                              to.canSend &&
+                              !(state.receivingOff && from.isBitcoin)
                           ? () => bloc.add(
                               TransferEvent.walletsChanged(
                                 fromWallet: to,
