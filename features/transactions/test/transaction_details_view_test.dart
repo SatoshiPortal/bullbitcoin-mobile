@@ -683,6 +683,9 @@ void main() {
           address,
         );
         await tester.tap(find.text('COPY'));
+        // The copy confirmation schedules its own dismissal.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 3));
         await tester.pumpAndSettle();
       }
       expect(copied, [standard, confidential]);
