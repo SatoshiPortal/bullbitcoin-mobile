@@ -1111,30 +1111,28 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         : SwapType.bitcoinToLiquid;
 
     var paymentAmountSat = inputAmountSat;
-    if (isMaxSend) {
-      if (fromWallet.isSource) {
-        final maxAmountSat = fromWallet.balanceSat?.toInt();
-        if (maxAmountSat == null || maxAmountSat <= 0) {
-          throw InsufficientFundsSwapException();
-        }
-        paymentAmountSat = maxAmountSat;
-      } else {
-        final networkFee =
-            state.selectedFee ??
-            (fromWallet.isLiquid
-                ? state.liquidNetworkFees?.fastest
-                : state.bitcoinNetworkFees?.fastest);
-        if (networkFee == null) {
-          throw BuildTransactionException('network_fees_unavailable');
-        }
-        final maxAmountSat = await _boltzMaxAmountSat(
-          fromWallet,
-          networkFee: networkFee,
-        );
-        if (generation != _transactionGeneration) return null;
-        if (maxAmountSat == null) throw InsufficientFundsSwapException();
-        paymentAmountSat = maxAmountSat;
+    if (isMaxSend && fromWallet.isSource) {
+      final maxAmountSat = fromWallet.balanceSat?.toInt();
+      if (maxAmountSat == null || maxAmountSat <= 0) {
+        throw InsufficientFundsSwapException();
       }
+      paymentAmountSat = maxAmountSat;
+    } else if (isMaxSend) {
+      final networkFee =
+          state.selectedFee ??
+          (fromWallet.isLiquid
+              ? state.liquidNetworkFees?.fastest
+              : state.bitcoinNetworkFees?.fastest);
+      if (networkFee == null) {
+        throw BuildTransactionException('network_fees_unavailable');
+      }
+      final maxAmountSat = await _boltzMaxAmountSat(
+        fromWallet,
+        networkFee: networkFee,
+      );
+      if (generation != _transactionGeneration) return null;
+      if (maxAmountSat == null) throw InsufficientFundsSwapException();
+      paymentAmountSat = maxAmountSat;
     } else if (state.receiveExactAmount) {
       final limitsAndFees = await _getSwapLimitsAndFeesUsecase.execute(
         swapType,
@@ -1169,45 +1167,41 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     } else {
       throw SwapCreationException('destination_wallet_required');
     }
-    final ChainSwap swap;
+    ChainSwapPayer? payer;
     if (fromWallet.source case final source?) {
       final refund = await source.refundAddress();
       if (generation != _transactionGeneration) return null;
       if (refund == null || refund.trim().isEmpty) {
         throw SwapCreationException('receive_address_unavailable');
       }
-      final created = await _createBitcoinToLiquidSwapUsecase.execute(
-        sendWalletId: fromWallet.id,
-        amountSat: paymentAmountSat,
-        destination: destination,
-        payer: FromExternal(fromWallet.id, refundAddress: refund),
-      );
-      if (generation != _transactionGeneration) return null;
-      switch (created) {
-        case Err(:final failure):
-          return failure;
-        case Ok(:final value):
-          swap = value;
-      }
-    } else {
-      final created = fromWallet.isLiquid
-          ? await _createLiquidToBitcoinSwapUsecase.execute(
-              sendWalletId: fromWallet.id,
-              amountSat: paymentAmountSat,
-              destination: destination,
-            )
-          : await _createBitcoinToLiquidSwapUsecase.execute(
-              sendWalletId: fromWallet.id,
-              amountSat: paymentAmountSat,
-              destination: destination,
-            );
-      if (generation != _transactionGeneration) return null;
-      switch (created) {
-        case Err(:final failure):
-          return failure;
-        case Ok(:final value):
-          swap = value;
-      }
+      payer = FromExternal(fromWallet.id, refundAddress: refund);
+    }
+    final created = fromWallet.isLiquid
+        ? await _createLiquidToBitcoinSwapUsecase.execute(
+            sendWalletId: fromWallet.id,
+            amountSat: paymentAmountSat,
+            destination: destination,
+          )
+        : payer != null
+        ? await _createBitcoinToLiquidSwapUsecase.execute(
+            sendWalletId: fromWallet.id,
+            amountSat: paymentAmountSat,
+            destination: destination,
+            payer: payer,
+          )
+        : await _createBitcoinToLiquidSwapUsecase.execute(
+            sendWalletId: fromWallet.id,
+            amountSat: paymentAmountSat,
+            destination: destination,
+          );
+    if (generation != _transactionGeneration) return null;
+
+    final ChainSwap swap;
+    switch (created) {
+      case Err(:final failure):
+        return failure;
+      case Ok(:final value):
+        swap = value;
     }
     _watchBoltzSwap(swap.id);
     if (fromWallet.isSource) {
@@ -2666,8 +2660,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       ),
     );
     try {
-      final externalTxId = event.externalTxId;
-      if (externalTxId != null) {
+      if (event.externalTxId case final externalTxId?) {
         final fromWallet = state.fromWallet;
         if (fromWallet == null || !fromWallet.isSource) return;
         final toWallet = state.toWallet;
@@ -2682,20 +2675,19 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             state.copyWith(
               swap: switch (recorded) {
                 Ok(value: final ChainSwap funded) => funded,
-                _ => swap.copyWith(status: SwapStatus.paid, sendTxid: externalTxId),
+                _ => swap.copyWith(
+                  status: SwapStatus.paid,
+                  sendTxid: externalTxId,
+                ),
               },
               txId: externalTxId,
             ),
           );
-          final targetId = toWallet != null && !toWallet.isDestination
+          final targetId = (toWallet != null && !toWallet.isDestination)
               ? toWallet.id
               : swap.receiveWalletId;
-          if (targetId != null) {
-            unawaited(_syncWalletAfterBroadcast(targetId));
-          }
-          return;
-        }
-        if (state.isSameChainTransfer) {
+          if (targetId != null) unawaited(_syncWalletAfterBroadcast(targetId));
+        } else if (state.isSameChainTransfer) {
           unawaited(
             _syncWalletsAfterBroadcast([
               fromWallet.id,
@@ -3009,9 +3001,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     }
   }
 
-  void _onModeChanged() {
-    if (!isClosed) add(const TransferEvent.modeChanged());
-  }
+  void _onModeChanged() =>
+      isClosed ? null : add(const TransferEvent.modeChanged());
 
   Future<void> _onModeChangedEvent(
     TransferModeChanged event,
@@ -3024,22 +3015,15 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     }
     var from = state.fromWallet;
     var to = state.toWallet;
-    final validPair =
-        from != null &&
-        to != null &&
-        _isAllowedPair(from, to, sendingOff: sendingOff, receivingOff: receivingOff);
-    if (!validPair) {
-      if (from == null || !_isAllowedSource(from, sendingOff: sendingOff)) {
-        final pair = _defaultPair(
-          state.wallets,
-          sendingOff: sendingOff,
-          receivingOff: receivingOff,
-        );
-        from = pair.$1;
-        to = pair.$2;
-      } else {
-        to = _pickToFor(from, state.wallets, receivingOff: receivingOff);
-      }
+    if (from == null || !_isAllowedSource(from, sendingOff: sendingOff)) {
+      (from, to) = _defaultPair(
+        state.wallets,
+        sendingOff: sendingOff,
+        receivingOff: receivingOff,
+      );
+    } else if (to == null ||
+        !to.canReceiveFrom(from, receivingOff: receivingOff)) {
+      to = _pickToFor(from, state.wallets, receivingOff: receivingOff);
     }
     final changed = from != state.fromWallet || to != state.toWallet;
     emit(
@@ -3051,25 +3035,23 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         maxAmountSat: changed ? null : state.maxAmountSat,
       ),
     );
-    if (changed) {
-      _invalidateTransactionContract(emit, recipientChanged: true);
-      if (from != null) {
-        final max = await getMaxAmountSat(from);
-        if (!emit.isDone) emit(state.copyWith(maxAmountSat: max));
-      }
-    }
+    if (!changed) return;
+    _invalidateTransactionContract(emit, recipientChanged: true);
+    final max = from == null ? null : await getMaxAmountSat(from);
+    if (!emit.isDone && max != null) emit(state.copyWith(maxAmountSat: max));
   }
 
   bool _isAllowedSource(SwapWallet wallet, {bool? sendingOff}) =>
-      (sendingOff ?? state.sendingOff) ? wallet.isSource : wallet.canSend;
+      wallet.canSendWhen(sendingOff: sendingOff ?? state.sendingOff);
 
   SwapWallet? _pickToFor(
     SwapWallet from,
     List<SwapWallet> wallets, {
     bool? receivingOff,
   }) {
+    final off = receivingOff ?? state.receivingOff;
     final allowed = wallets.where(
-      (w) => _isAllowedDestination(from, w, receivingOff: receivingOff),
+      (w) => w.canReceiveFrom(from, receivingOff: off),
     );
     return allowed.where((w) => !w.isDestination && w.isDefault).firstOrNull ??
         allowed.where((w) => !w.isDestination).firstOrNull ??
@@ -3081,34 +3063,20 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     required bool sendingOff,
     required bool receivingOff,
   }) {
-    final sources = wallets
-        .where((w) => _isAllowedSource(w, sendingOff: sendingOff))
-        .toList();
+    final sources = wallets.where(
+      (w) => _isAllowedSource(w, sendingOff: sendingOff),
+    );
     if (sources.isEmpty) return (null, null);
-    final liquidFrom = sources
-        .where((w) => w.isLiquid && (w.isDefault || w.signsLocally))
-        .toList();
+    final liquid = sources.where(
+      (w) => w.isLiquid && (w.isDefault || w.signsLocally),
+    );
     final from = sendingOff
         ? sources.where((w) => w.isSource).firstOrNull ?? sources.first
-        : liquidFrom.where((w) => w.isDefault).firstOrNull ??
-              liquidFrom.firstOrNull ??
+        : liquid.where((w) => w.isDefault).firstOrNull ??
+              liquid.firstOrNull ??
               sources.first;
     return (from, _pickToFor(from, wallets, receivingOff: receivingOff));
   }
-
-  bool _isAllowedDestination(
-    SwapWallet from,
-    SwapWallet to, {
-    bool? receivingOff,
-  }) =>
-      !to.isSource &&
-      from.id != to.id &&
-      !((receivingOff ?? state.receivingOff) &&
-          to.isBitcoin &&
-          !to.isDestination) &&
-      !(from.isLiquid && to.isLiquid) &&
-      (!to.isDestination ||
-          (!from.isSource && from.isBitcoin && from.network == to.network));
 
   bool _isAllowedPair(
     SwapWallet from,
@@ -3117,7 +3085,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     bool? receivingOff,
   }) =>
       _isAllowedSource(from, sendingOff: sendingOff) &&
-      _isAllowedDestination(from, to, receivingOff: receivingOff);
+      to.canReceiveFrom(from, receivingOff: receivingOff ?? state.receivingOff);
 
   Future<String?> _toReceiveAddress(SwapWallet wallet) async {
     if (wallet.destination case final d?) return d.nextReceiveAddress();

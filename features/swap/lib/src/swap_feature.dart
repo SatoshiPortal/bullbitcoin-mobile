@@ -34,7 +34,6 @@ import 'autoswap/domain/usecases/save_autoswap_settings_usecase.dart';
 import 'autoswap/presentation/autoswap_settings_cubit.dart';
 import 'autoswap/autoswap_settings_view.dart';
 import 'domain/swap_sync_port.dart';
-import 'domain/transfer_destination.dart';
 import 'domain/usecases/apply_completed_order_swap_labels_usecase.dart';
 import 'domain/usecases/check_swap_spend_admission_usecase.dart';
 import 'domain/usecases/create_receive_order_swap_usecase.dart';

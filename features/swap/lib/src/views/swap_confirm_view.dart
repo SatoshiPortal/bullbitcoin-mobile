@@ -69,26 +69,21 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
           ? state.confirmedAmountSat
           : (state.swap?.paymentAmount ?? state.confirmedAmountSat),
     );
-    if (target == null || target.isEmpty) {
-      if (mounted) setState(() => _confirmArmed = false);
-      return;
-    }
-    final txid = await source.pay(
-      context,
-      address: target,
-      amountSat: amountSat,
-    );
+    final txid = (target == null || target.isEmpty)
+        ? null
+        : await source.pay(context, address: target, amountSat: amountSat);
     if (!mounted) return;
     if (txid == null || txid.isEmpty) {
-      log.info('[SwapConfirm] external source payment cancelled');
+      if (target != null && target.isNotEmpty) {
+        log.info('[SwapConfirm] external source payment cancelled');
+      }
       setState(() => _confirmArmed = false);
       return;
     }
-    final swap = state.swap;
-    final orderId = state.orderSwap?.localId;
-    if (!state.isSameChainTransfer && (swap != null || orderId != null)) {
-      _attemptSwapId = swap?.id;
-      _attemptOrderId = orderId;
+    if (!state.isSameChainTransfer &&
+        (state.swap != null || state.orderSwap != null)) {
+      _attemptSwapId = state.swap?.id;
+      _attemptOrderId = state.orderSwap?.localId;
       _awaitingDetails = true;
     }
     context.read<TransferBloc>().add(
@@ -276,28 +271,23 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
     final to = state.toWallet?.swapWalletLabel(context);
     if (state.isSameChainTransfer) {
       if (from.isSource) {
-        final rows = [
-          (copy.coreScreensFromLabel, from.swapWalletLabel(context)),
-          (copy.coreScreensToLabel, to ?? ''),
-          (copy.coreScreensAmountLabel, state.formattedInputAmount),
-        ];
+        final style = context.bullType.body.copyWith(
+          color: context.appColors.text,
+        );
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0) Container(height: 1, color: context.appColors.border),
+              for (final (k, v) in [
+                (copy.coreScreensFromLabel, from.swapWalletLabel(context)),
+                (copy.coreScreensToLabel, to ?? ''),
+                (copy.coreScreensAmountLabel, state.formattedInputAmount),
+              ])
                 BullConfirmationRow(
-                  title: rows[i].$1,
-                  details: BullText(
-                    rows[i].$2,
-                    style: context.bullType.body.copyWith(
-                      color: context.appColors.text,
-                    ),
-                  ),
+                  title: k,
+                  details: BullText(v, style: style),
                 ),
-              ],
             ],
           ),
         );

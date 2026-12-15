@@ -110,8 +110,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required this._wallets,
     required this._swapMasterKeySource,
     required this._lockupChain,
-    bool Function(String walletId)? isExternalPayer,
-  }) : _isExternalPayer = isExternalPayer {
+    this._isExternalPayer,
+  }) {
     if (_boltz.environment != _environment) {
       throw ArgumentError('Swap engine and storage network differ');
     }

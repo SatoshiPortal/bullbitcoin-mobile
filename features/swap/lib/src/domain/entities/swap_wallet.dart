@@ -27,17 +27,27 @@ final class SwapWallet {
        source = null,
        isHardwareWallet = false;
 
-  const SwapWallet.source(
-    TransferSource this.source, {
-    this.balanceSat,
-  }) : registration = null,
-       destination = null,
-       isHardwareWallet = false;
+  const SwapWallet.source(TransferSource this.source, {this.balanceSat})
+    : registration = null,
+      destination = null,
+      isHardwareWallet = false;
 
   Never _missing() => throw StateError('SwapWallet requires a source');
   bool get isDestination => destination != null;
   bool get isSource => source != null;
   bool get canSend => isSource || signsLocally;
+  bool canSendWhen({required bool sendingOff}) =>
+      sendingOff ? isSource : canSend;
+  bool canReceiveFrom(SwapWallet? from, {required bool receivingOff}) =>
+      !isSource &&
+      from?.id != id &&
+      !(receivingOff && isBitcoin && !isDestination) &&
+      !(from?.isLiquid == true && isLiquid) &&
+      (!isDestination ||
+          (from != null &&
+              !from.isSource &&
+              from.isBitcoin &&
+              from.network == network));
   String get id =>
       registration?.id ?? destination?.id ?? source?.id ?? _missing();
   String? get label =>

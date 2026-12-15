@@ -18,14 +18,7 @@ class SwapToWalletDropdown extends StatelessWidget {
       (TransferBloc bloc) => bloc.state.receivingOff,
     );
     final visible = wallets.where(
-      (w) =>
-          !w.isSource &&
-          w.id != from?.id &&
-          !(receivingOff && w.isBitcoin && !w.isDestination) &&
-          (!w.isDestination ||
-              (from?.isBitcoin == true &&
-                  from?.isSource != true &&
-                  from?.network == w.network)),
+      (w) => w.canReceiveFrom(from, receivingOff: receivingOff),
     );
     return Column(
       crossAxisAlignment: .start,

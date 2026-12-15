@@ -111,7 +111,8 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
     final sources = wallets
         .where(
           (w) =>
-              !w.isDestination && (!widget.restrictSourcesToSendable || w.canSend),
+              !w.isDestination &&
+              (!widget.restrictSourcesToSendable || w.canSend),
         )
         .toList();
     final defaultFrom = sources
@@ -135,7 +136,8 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
                       from?.network == w.network)),
         )
         .toList();
-    final to = targets.where((w) => w.id == _to).firstOrNull ?? targets.lastOrNull;
+    final to =
+        targets.where((w) => w.id == _to).firstOrNull ?? targets.lastOrNull;
     _from = from?.id;
     _to = to?.id;
     final transfer = (from == null || to == null)

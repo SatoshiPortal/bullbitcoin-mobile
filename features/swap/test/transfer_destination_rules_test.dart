@@ -11,7 +11,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/testing.dart';
 import 'package:swap_feature/src/widgets/swap_to_wallet_dropdown.dart';
-import 'package:swap_feature/swap_feature.dart';
 import 'package:swap_feature/testing.dart';
 import 'package:swaps/order_swaps.dart';
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:address_view/address_view.dart';
 import 'package:address_view/payment_destination.dart';
@@ -13,24 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:receive/receive.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart';
-import 'package:swap_feature/src/domain/usecases/check_swap_spend_admission_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/get_swap_exchange_rate_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/get_swap_route_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/load_internal_ark_transfer_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/load_swap_wallets_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/load_transfer_network_fees_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/load_transfer_preferences_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/read_swap_coins_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/review_internal_ark_transfer_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/verify_transfer_lockup_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/watch_transfer_settlement_usecase.dart';
 import 'package:swap_feature/src/swap_feature.dart';
 import 'package:swap_feature/src/views/swap_confirm_view.dart';
 import 'package:swap_feature/src/widgets/swap_from_wallet_dropdown.dart';
@@ -129,11 +116,11 @@ class _FakeAssetBundle extends CachingAssetBundle {
 
 final class _RecordingSource implements TransferSource {
   @override
-  final String id;
+  final String id = 'post_apocalypse';
   @override
-  final String label;
+  final String label = 'Post-Apocalypse wallet';
   @override
-  final BitcoinNetwork network;
+  final BitcoinNetwork network = BitcoinNetwork.mainnet;
 
   BigInt? balance;
   String? nextRefundAddress = 'bc1qparefund0000';
@@ -144,14 +131,11 @@ final class _RecordingSource implements TransferSource {
     BuildContext context, {
     required String address,
     required BigInt amountSat,
-  })? onPay;
+  })?
+  onPay;
 
-  _RecordingSource({
-    this.id = 'post_apocalypse',
-    this.label = 'Post-Apocalypse wallet',
-    this.network = BitcoinNetwork.mainnet,
-    BigInt? balance,
-  }) : balance = balance ?? BigInt.from(200000);
+  _RecordingSource({BigInt? balance})
+    : balance = balance ?? BigInt.from(200000);
 
   @override
   Future<BigInt?> balanceSat() async => balance;
@@ -297,9 +281,8 @@ void main() {
         activeNetwork: NetworkEnv.mainnet,
       )),
     );
-    when(
-      () => loadWallets.execute(NetworkEnv.mainnet),
-    ).thenAnswer((_) async => Ok([btcWallet, liquidWallet]));
+    when(() => loadWallets.execute(NetworkEnv.mainnet))
+        .thenAnswer((_) async => Ok([btcWallet, liquidWallet]));
     when(() => loadFees.execute(NetworkEnv.mainnet)).thenAnswer(
       (_) async => Ok((
         bitcoin: FeeOptions(
@@ -316,18 +299,14 @@ void main() {
         ),
       )),
     );
-    when(
-      () => exchangeRate.execute(currencyCode: any(named: 'currencyCode')),
-    ).thenAnswer((_) async => const Ok(100000.0));
-    when(
-      () => orders.getPendingOrders(),
-    ).thenAnswer((_) async => const Ok(<OrderSwapRecord>[]));
-    when(
-      () => swapRoute.execute(),
-    ).thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
-    when(() => consolidation.isRequired(any())).thenAnswer(
-      (_) async => const Ok(false),
-    );
+    when(() => exchangeRate.execute(currencyCode: any(named: 'currencyCode')))
+        .thenAnswer((_) async => const Ok(100000.0));
+    when(() => orders.getPendingOrders())
+        .thenAnswer((_) async => const Ok(<OrderSwapRecord>[]));
+    when(() => swapRoute.execute())
+        .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+    when(() => consolidation.isRequired(any()))
+        .thenAnswer((_) async => const Ok(false));
     when(() => limitsAndFees.execute(SwapType.bitcoinToLiquid)).thenAnswer(
       (_) async => const Ok((
         SwapLimits(min: 1000, max: 1000000),
@@ -350,10 +329,9 @@ void main() {
         ),
       )),
     );
-    when(() => watchSwap.execute(any())).thenAnswer((_) => const Stream.empty());
-    when(
-      () => addressView.receiveAddress(walletId: 'lq-inst'),
-    ).thenAnswer(
+    when(() => watchSwap.execute(any()))
+        .thenAnswer((_) => const Stream.empty());
+    when(() => addressView.receiveAddress(walletId: 'lq-inst')).thenAnswer(
       (_) async => Ok(
         WalletAddress(
           walletId: 'lq-inst',
@@ -372,9 +350,7 @@ void main() {
         feeRate: any(named: 'feeRate'),
         drain: any(named: 'drain'),
       ),
-    ).thenAnswer(
-      (_) async => const Err(SpendInsufficientFundsFailure()),
-    );
+    ).thenAnswer((_) async => const Err(SpendInsufficientFundsFailure()));
   });
 
   TransferBloc createBloc({bool includeDestination = true}) => TransferBloc(
@@ -507,7 +483,9 @@ void main() {
 
       // Normal mode: external source listed beside app wallets; Bitcoin app
       // wallet allowed as destination; PA never offered as destination for PA.
-      var fromIds = dropdownItems(SwapFromWalletDropdown).map((w) => w.id).toSet();
+      var fromIds = dropdownItems(SwapFromWalletDropdown)
+          .map((w) => w.id)
+          .toSet();
       expect(fromIds, {'btc-sec', 'lq-inst', 'post_apocalypse'});
 
       await t.tap(
@@ -531,10 +509,9 @@ void main() {
 
       fromIds = dropdownItems(SwapFromWalletDropdown).map((w) => w.id).toSet();
       expect(fromIds, {'btc-sec', 'lq-inst', 'post_apocalypse'});
-      expect(
-        dropdownItems(SwapToWalletDropdown).map((w) => w.id).toSet(),
-        {'lq-inst'},
-      );
+      expect(dropdownItems(SwapToWalletDropdown).map((w) => w.id).toSet(), {
+        'lq-inst',
+      });
 
       await t.tap(
         find.descendant(
@@ -560,10 +537,10 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Secure Bitcoin').last);
       await t.pumpAndSettle();
-      expect(
-        dropdownItems(SwapToWalletDropdown).map((w) => w.id).toSet(),
-        {'lq-inst', 'post_apocalypse'},
-      );
+      expect(dropdownItems(SwapToWalletDropdown).map((w) => w.id).toSet(), {
+        'lq-inst',
+        'post_apocalypse',
+      });
 
       // Post-Apocalypse mode: ONLY external sources listed in From;
       // NO Bitcoin inventory wallet offered as destination.
@@ -571,10 +548,9 @@ void main() {
       await t.pumpAndSettle();
       fromIds = dropdownItems(SwapFromWalletDropdown).map((w) => w.id).toSet();
       expect(fromIds, {'post_apocalypse'});
-      expect(
-        dropdownItems(SwapToWalletDropdown).map((w) => w.id).toSet(),
-        {'lq-inst'},
-      );
+      expect(dropdownItems(SwapToWalletDropdown).map((w) => w.id).toSet(), {
+        'lq-inst',
+      });
     },
   );
 
@@ -654,7 +630,11 @@ void main() {
           amountSat: 100800,
           destination: any(
             named: 'destination',
-            that: isA<ToWallet>().having((d) => d.walletId, 'walletId', 'lq-inst'),
+            that: isA<ToWallet>().having(
+              (d) => d.walletId,
+              'walletId',
+              'lq-inst',
+            ),
           ),
           payer: const FromExternal(
             'post_apocalypse',
@@ -715,9 +695,7 @@ void main() {
   testWidgets(
     'TransferSource + Secure Bitcoin same-chain resolves address without spend, omits source fee UI, and calls pay',
     (t) async {
-      when(
-        () => addressView.receiveAddress(walletId: 'btc-sec'),
-      ).thenAnswer(
+      when(() => addressView.receiveAddress(walletId: 'btc-sec')).thenAnswer(
         (_) async => Ok(
           WalletAddress(
             walletId: 'btc-sec',
@@ -773,62 +751,90 @@ void main() {
     },
   );
 
-  test('InternalTransfer enforces no self-swap and canReceive/isSource rules', () {
-    final ark = _arkContext();
-    const btc = TransferWallet(
-      id: 'btc-sec',
-      label: 'Secure Bitcoin',
-      kind: TransferWalletKind.bitcoin,
-      network: BitcoinNetwork.mainnet,
-      balance: null,
-      canSend: true,
-      canReceive: false,
-    );
-    const lq = TransferWallet(
-      id: 'lq-inst',
-      label: 'Instant payments',
-      kind: TransferWalletKind.liquid,
-      network: BitcoinNetwork.mainnet,
-      balance: null,
-      canSend: false,
-    );
-    final paSource = TransferWallet(
-      id: 'post_apocalypse',
-      label: 'Post-Apocalypse wallet',
-      kind: TransferWalletKind.bitcoin,
-      network: BitcoinNetwork.mainnet,
-      balance: BigInt.from(200000),
-      canSend: true,
-      isSource: true,
-    );
-    const paDest = TransferWallet(
-      id: 'post_apocalypse',
-      label: 'Post-Apocalypse wallet',
-      kind: TransferWalletKind.bitcoin,
-      network: BitcoinNetwork.mainnet,
-      balance: null,
-      canSend: false,
-      isDestination: true,
-    );
-    expect(
-      InternalTransfer(from: paSource, to: lq, ark: ark, rawAmount: '1000').failure,
-      isNull,
-    );
-    expect(
-      InternalTransfer(from: paSource, to: btc, ark: ark, rawAmount: '1000').failure,
-      isA<SwapUnsupportedNetworkFailure>(),
-    );
-    expect(
-      InternalTransfer(from: lq, to: paDest, ark: ark, rawAmount: '1000').failure,
-      isA<SwapUnsupportedNetworkFailure>(),
-    );
-    expect(
-      InternalTransfer(from: paSource, to: paDest, ark: ark, rawAmount: '1000').failure,
-      isA<SwapUnsupportedNetworkFailure>(),
-    );
-    expect(
-      InternalTransfer(from: btc, to: paSource, ark: ark, rawAmount: '1000').failure,
-      isA<SwapUnsupportedNetworkFailure>(),
-    );
-  });
+  test(
+    'InternalTransfer enforces no self-swap and canReceive/isSource rules',
+    () {
+      final ark = _arkContext();
+      const btc = TransferWallet(
+        id: 'btc-sec',
+        label: 'Secure Bitcoin',
+        kind: TransferWalletKind.bitcoin,
+        network: BitcoinNetwork.mainnet,
+        balance: null,
+        canSend: true,
+        canReceive: false,
+      );
+      const lq = TransferWallet(
+        id: 'lq-inst',
+        label: 'Instant payments',
+        kind: TransferWalletKind.liquid,
+        network: BitcoinNetwork.mainnet,
+        balance: null,
+        canSend: false,
+      );
+      final paSource = TransferWallet(
+        id: 'post_apocalypse',
+        label: 'Post-Apocalypse wallet',
+        kind: TransferWalletKind.bitcoin,
+        network: BitcoinNetwork.mainnet,
+        balance: BigInt.from(200000),
+        canSend: true,
+        isSource: true,
+      );
+      const paDest = TransferWallet(
+        id: 'post_apocalypse',
+        label: 'Post-Apocalypse wallet',
+        kind: TransferWalletKind.bitcoin,
+        network: BitcoinNetwork.mainnet,
+        balance: null,
+        canSend: false,
+        isDestination: true,
+      );
+      expect(
+        InternalTransfer(
+          from: paSource,
+          to: lq,
+          ark: ark,
+          rawAmount: '1000',
+        ).failure,
+        isNull,
+      );
+      expect(
+        InternalTransfer(
+          from: paSource,
+          to: btc,
+          ark: ark,
+          rawAmount: '1000',
+        ).failure,
+        isA<SwapUnsupportedNetworkFailure>(),
+      );
+      expect(
+        InternalTransfer(
+          from: lq,
+          to: paDest,
+          ark: ark,
+          rawAmount: '1000',
+        ).failure,
+        isA<SwapUnsupportedNetworkFailure>(),
+      );
+      expect(
+        InternalTransfer(
+          from: paSource,
+          to: paDest,
+          ark: ark,
+          rawAmount: '1000',
+        ).failure,
+        isA<SwapUnsupportedNetworkFailure>(),
+      );
+      expect(
+        InternalTransfer(
+          from: btc,
+          to: paSource,
+          ark: ark,
+          rawAmount: '1000',
+        ).failure,
+        isA<SwapUnsupportedNetworkFailure>(),
+      );
+    },
+  );
 }

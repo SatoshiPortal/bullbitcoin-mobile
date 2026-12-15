@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart' show TestWidgetsFlutterBinding;
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, Err, Network, NetworkEnv, NetworkPersistenceCode, Ok, Result;
+    show BitcoinNetwork, Err, Network, NetworkEnv, NetworkPersistenceCode, Ok;
 import 'package:swaps/src/data/boltz_api.dart';
 import 'package:swaps/src/data/boltz_swap_repository.dart';
 import 'package:swaps/src/data/models/swap_master_key_model.dart';
@@ -120,7 +120,6 @@ void main() {
   late List<String> newAddressCalls;
   late List<String> walletTxCalls;
   late List<String> walletTxsCalls;
-  late int walletsCalls;
   late List<SwapWalletInfo> inventoryWallets;
 
   setUp(() async {
@@ -130,7 +129,6 @@ void main() {
     newAddressCalls = [];
     walletTxCalls = [];
     walletTxsCalls = [];
-    walletsCalls = 0;
     inventoryWallets = [liquidWallet];
 
     storage = SwapStorage(
@@ -165,9 +163,8 @@ void main() {
 
     when(() => boltz.environment).thenReturn(NetworkEnv.mainnet);
     when(() => boltz.storage).thenReturn(storage);
-    when(
-      () => boltz.getSwapMasterKey(environment: any(named: 'environment')),
-    ).thenAnswer((_) async => SwapMasterKeyModel.fromDerived(masterKey));
+    when(() => boltz.getSwapMasterKey(environment: any(named: 'environment')))
+        .thenAnswer((_) async => SwapMasterKeyModel.fromDerived(masterKey));
     when(
       () => boltz.swapMasterKeyReady(
         walletFingerprint: any(named: 'walletFingerprint'),
@@ -191,15 +188,12 @@ void main() {
         electrum: any(named: 'electrum'),
       ),
     ).thenAnswer((_) async => 'refund-txid-1');
-    when(
-      () => boltz.updateFees(swapType: any(named: 'swapType')),
-    ).thenAnswer((_) async {});
-    when(
-      () => boltz.getSwapFees(any()),
-    ).thenAnswer((_) async => const swap_entity.SwapFees());
-    when(
-      () => boltz.getBtcToLbtcChainSwapLimits(),
-    ).thenAnswer((_) async => (1000, 1000000));
+    when(() => boltz.updateFees(swapType: any(named: 'swapType')))
+        .thenAnswer((_) async {});
+    when(() => boltz.getSwapFees(any()))
+        .thenAnswer((_) async => const swap_entity.SwapFees());
+    when(() => boltz.getBtcToLbtcChainSwapLimits())
+        .thenAnswer((_) async => (1000, 1000000));
     when(() => boltz.dispose()).thenAnswer((_) async {});
   });
 
@@ -228,10 +222,7 @@ void main() {
         required bool isLiquid,
         required NetworkEnv environment,
       }) async => 10,
-      wallets: ({required NetworkEnv environment}) async {
-        walletsCalls++;
-        return inventoryWallets;
-      },
+      wallets: ({required NetworkEnv environment}) async => inventoryWallets,
       swapMasterKeySource: ({required NetworkEnv environment}) async =>
           masterKey,
       isExternalPayer: isExternalPayer,
@@ -240,25 +231,23 @@ void main() {
     return repo;
   }
 
-  SwapModel externalChainModel({
-    required String status,
-    String? refundTxid,
-  }) => SwapModel.chain(
-    id: 'swap-ext-0001',
-    type: swap_entity.SwapType.bitcoinToLiquid.name,
-    status: status,
-    network: BitcoinNetwork.mainnet.persistenceCode,
-    keyIndex: 1,
-    creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
-    sendWalletId: 'ext-btc',
-    receiveWalletId: 'w-liquid',
-    paymentAddress: 'bc1qlockup0000',
-    paymentAmount: 100000,
-    refundAddress: 'bc1qextrefund00',
-    sendTxid: 'lockup-tx-1',
-    refundTxid: refundTxid,
-    expectedOnchainAmount: 98000,
-  );
+  SwapModel externalChainModel({required String status, String? refundTxid}) =>
+      SwapModel.chain(
+        id: 'swap-ext-0001',
+        type: swap_entity.SwapType.bitcoinToLiquid.name,
+        status: status,
+        network: BitcoinNetwork.mainnet.persistenceCode,
+        keyIndex: 1,
+        creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
+        sendWalletId: 'ext-btc',
+        receiveWalletId: 'w-liquid',
+        paymentAddress: 'bc1qlockup0000',
+        paymentAmount: 100000,
+        refundAddress: 'bc1qextrefund00',
+        sendTxid: 'lockup-tx-1',
+        refundTxid: refundTxid,
+        expectedOnchainAmount: 98000,
+      );
 
   test(
     'external payer requires a non-empty refund address before creation',
@@ -289,55 +278,52 @@ void main() {
     },
   );
 
-  test(
-    'external payer creates swap with stored refundAddress and skips payer inventory lookup',
-    () async {
-      final createdModel = externalChainModel(status: 'pending');
-      when(
-        () => boltz.createBtcToLbtcChainSwap(
-          sendWalletId: any(named: 'sendWalletId'),
-          index: any(named: 'index'),
-          amountSat: any(named: 'amountSat'),
-          environment: any(named: 'environment'),
-          btcElectrum: any(named: 'btcElectrum'),
-          lbtcElectrum: any(named: 'lbtcElectrum'),
-          receiveWalletId: any(named: 'receiveWalletId'),
-          externalRecipientAddress: any(named: 'externalRecipientAddress'),
-          refundAddress: any(named: 'refundAddress'),
-        ),
-      ).thenAnswer((_) async => createdModel);
+  test('external payer creates swap with stored refundAddress and skips payer inventory lookup', () async {
+    final createdModel = externalChainModel(status: 'pending');
+    when(
+      () => boltz.createBtcToLbtcChainSwap(
+        sendWalletId: any(named: 'sendWalletId'),
+        index: any(named: 'index'),
+        amountSat: any(named: 'amountSat'),
+        environment: any(named: 'environment'),
+        btcElectrum: any(named: 'btcElectrum'),
+        lbtcElectrum: any(named: 'lbtcElectrum'),
+        receiveWalletId: any(named: 'receiveWalletId'),
+        externalRecipientAddress: any(named: 'externalRecipientAddress'),
+        refundAddress: any(named: 'refundAddress'),
+      ),
+    ).thenAnswer((_) async => createdModel);
 
-      // Only the Liquid destination is in inventory; 'ext-btc' is absent.
-      inventoryWallets = [liquidWallet];
-      final repo = buildRepo();
-      final res = await repo.createBitcoinToLiquidSwap(
+    // Only the Liquid destination is in inventory; 'ext-btc' is absent.
+    inventoryWallets = [liquidWallet];
+    final repo = buildRepo();
+    final res = await repo.createBitcoinToLiquidSwap(
+      sendWalletId: 'ext-btc',
+      amountSat: 100000,
+      destination: const ToWallet('w-liquid'),
+      payer: const FromExternal('ext-btc', refundAddress: 'bc1qextrefund00'),
+    );
+
+    expect(res, isA<Ok<swap_entity.ChainSwap, SwapsFailure>>());
+    final swap = (res as Ok<swap_entity.ChainSwap, SwapsFailure>).value;
+    expect(swap.sendWalletId, 'ext-btc');
+    expect(swap.refundAddress, 'bc1qextrefund00');
+    expect(swap.receiveWalletId, 'w-liquid');
+    verify(
+      () => boltz.createBtcToLbtcChainSwap(
         sendWalletId: 'ext-btc',
+        index: any(named: 'index'),
         amountSat: 100000,
-        destination: const ToWallet('w-liquid'),
-        payer: const FromExternal('ext-btc', refundAddress: 'bc1qextrefund00'),
-      );
-
-      expect(res, isA<Ok<swap_entity.ChainSwap, SwapsFailure>>());
-      final swap = (res as Ok<swap_entity.ChainSwap, SwapsFailure>).value;
-      expect(swap.sendWalletId, 'ext-btc');
-      expect(swap.refundAddress, 'bc1qextrefund00');
-      expect(swap.receiveWalletId, 'w-liquid');
-      verify(
-        () => boltz.createBtcToLbtcChainSwap(
-          sendWalletId: 'ext-btc',
-          index: any(named: 'index'),
-          amountSat: 100000,
-          environment: NetworkEnv.mainnet,
-          btcElectrum: any(named: 'btcElectrum'),
-          lbtcElectrum: any(named: 'lbtcElectrum'),
-          receiveWalletId: 'w-liquid',
-          externalRecipientAddress: null,
-          refundAddress: 'bc1qextrefund00',
-        ),
-      ).called(1);
-      expect(newAddressCalls, isEmpty);
-    },
-  );
+        environment: NetworkEnv.mainnet,
+        btcElectrum: any(named: 'btcElectrum'),
+        lbtcElectrum: any(named: 'lbtcElectrum'),
+        receiveWalletId: 'w-liquid',
+        externalRecipientAddress: null,
+        refundAddress: 'bc1qextrefund00',
+      ),
+    ).called(1);
+    expect(newAddressCalls, isEmpty);
+  });
 
   test(
     'refund uses stored external refundAddress and never calls newAddressFor',
@@ -426,48 +412,45 @@ void main() {
     },
   );
 
-  test(
-    'inventory payer retains wallet requirement and newAddressFor fallback on refund',
-    () async {
-      inventoryWallets = [liquidWallet]; // 'w-btc' missing
-      final repo = buildRepo();
-      final missingRes = await repo.createBitcoinToLiquidSwap(
-        sendWalletId: 'w-btc',
-        amountSat: 100000,
-        destination: const ToWallet('w-liquid'),
-        payer: const FromWallet('w-btc'),
-      );
-      expect(missingRes, isA<Err<swap_entity.ChainSwap, SwapsFailure>>());
+  test('inventory payer retains wallet requirement and newAddressFor fallback on refund', () async {
+    inventoryWallets = [liquidWallet]; // 'w-btc' missing
+    final repo = buildRepo();
+    final missingRes = await repo.createBitcoinToLiquidSwap(
+      sendWalletId: 'w-btc',
+      amountSat: 100000,
+      destination: const ToWallet('w-liquid'),
+      payer: const FromWallet('w-btc'),
+    );
+    expect(missingRes, isA<Err<swap_entity.ChainSwap, SwapsFailure>>());
 
-      inventoryWallets = [btcWallet, liquidWallet];
-      final invModel = SwapModel.chain(
-        id: 'swap-inv-0001',
-        type: swap_entity.SwapType.bitcoinToLiquid.name,
-        status: 'refundable',
-        network: BitcoinNetwork.mainnet.persistenceCode,
-        keyIndex: 2,
-        creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
-        sendWalletId: 'w-btc',
-        receiveWalletId: 'w-liquid',
-        paymentAddress: 'bc1qlockupinv',
-        paymentAmount: 100000,
-        sendTxid: 'lockup-inv',
-        expectedOnchainAmount: 98000,
-      );
-      stored = [invModel];
-      when(
-        () => boltz.refundBtcToLbtcChainSwap(
-          swapId: any(named: 'swapId'),
-          refundBitcoinAddress: any(named: 'refundBitcoinAddress'),
-          absoluteFees: any(named: 'absoluteFees'),
-          tryCooperate: any(named: 'tryCooperate'),
-          counterpartyElectrum: any(named: 'counterpartyElectrum'),
-          electrum: any(named: 'electrum'),
-        ),
-      ).thenAnswer((_) async => 'refund-inv-hex');
+    inventoryWallets = [btcWallet, liquidWallet];
+    final invModel = SwapModel.chain(
+      id: 'swap-inv-0001',
+      type: swap_entity.SwapType.bitcoinToLiquid.name,
+      status: 'refundable',
+      network: BitcoinNetwork.mainnet.persistenceCode,
+      keyIndex: 2,
+      creationTime: DateTime(2026, 7).millisecondsSinceEpoch,
+      sendWalletId: 'w-btc',
+      receiveWalletId: 'w-liquid',
+      paymentAddress: 'bc1qlockupinv',
+      paymentAmount: 100000,
+      sendTxid: 'lockup-inv',
+      expectedOnchainAmount: 98000,
+    );
+    stored = [invModel];
+    when(
+      () => boltz.refundBtcToLbtcChainSwap(
+        swapId: any(named: 'swapId'),
+        refundBitcoinAddress: any(named: 'refundBitcoinAddress'),
+        absoluteFees: any(named: 'absoluteFees'),
+        tryCooperate: any(named: 'tryCooperate'),
+        counterpartyElectrum: any(named: 'counterpartyElectrum'),
+        electrum: any(named: 'electrum'),
+      ),
+    ).thenAnswer((_) async => 'refund-inv-hex');
 
-      await repo.refund(invModel.toEntity());
-      expect(newAddressCalls, ['w-btc']);
-    },
-  );
+    await repo.refund(invModel.toEntity());
+    expect(newAddressCalls, ['w-btc']);
+  });
 }

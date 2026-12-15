@@ -18,7 +18,6 @@ import 'package:secrets/testing.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:primitives/primitives.dart'
     show Network, BitcoinNetwork, LiquidNetwork, NetworkEnv, Result;
-import 'package:swap_feature/swap_feature.dart' show TransferDestination;
 import 'package:swap_feature/testing.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;

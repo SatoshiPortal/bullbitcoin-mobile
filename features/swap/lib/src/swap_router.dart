@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:swaps/swaps.dart' show ChainSwap;
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:swap_feature/src/presentation/internal_ark_transfer_cubit.dart';
 import 'package:swap_feature/src/views/swap_confirm_view.dart';

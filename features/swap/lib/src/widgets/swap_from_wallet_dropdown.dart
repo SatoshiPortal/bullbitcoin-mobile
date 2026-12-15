@@ -15,7 +15,9 @@ class SwapFromWalletDropdown extends StatelessWidget {
     final selected = context.select(
       (TransferBloc bloc) => bloc.state.fromWallet,
     );
-    final sendingOff = context.select((TransferBloc bloc) => bloc.state.sendingOff);
+    final sendingOff = context.select(
+      (TransferBloc bloc) => bloc.state.sendingOff,
+    );
     return Column(
       crossAxisAlignment: .start,
       children: [
@@ -30,7 +32,7 @@ class SwapFromWalletDropdown extends StatelessWidget {
           BullDropdown<SwapWallet>(
             items: [
               for (final wallet in wallets.where(
-                (wallet) => sendingOff ? wallet.isSource : wallet.canSend,
+                (wallet) => wallet.canSendWhen(sendingOff: sendingOff),
               ))
                 BullPickerItem(
                   value: wallet,
