@@ -6,10 +6,52 @@ import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/transaction_payment_projection.dart';
+import 'package:transactions/src/domain/transaction_settlement.dart';
 
 import '../presentation/animation_fixtures.dart';
 
 void main() {
+  test('a forward payout cannot stand in for an unidentified refund', () {
+    final swap = Swap.chain(
+      id: 'transfer',
+      keyIndex: 0,
+      type: SwapType.liquidToBitcoin,
+      status: SwapStatus.refunded,
+      network: LiquidNetwork.testnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'source',
+      receiveWalletId: 'destination',
+      paymentAddress: 'lockup',
+      paymentAmount: 1800,
+      receiveTxid: 'forward',
+    ) as ChainSwap;
+    final forward = walletTx(
+      'forward',
+      walletId: 'destination',
+      incoming: true,
+    ).copyWith(amountSat: 1700);
+    for (final refundId in [null, '']) {
+      final projected = TransactionPaymentProjection(
+        Transaction(swap: swap.copyWith(refundTxid: refundId)),
+        settlement: forward,
+      );
+      expect(projected.selectedLeg, TransactionPaymentLeg.refund);
+      expect(projected.amount, isNull);
+      expect(projected.signedActualAmountSat, isNull);
+    }
+
+    final withRefund = Transaction(swap: swap.copyWith(refundTxid: 'refund'));
+    expect(withRefund.swapRefundNetwork, LiquidNetwork.testnet);
+    expect(
+      settlementTargetOf(withRefund),
+      const TransactionSettlementTarget(
+        walletId: 'source',
+        txId: 'refund',
+        isLiquid: true,
+      ),
+    );
+  });
+
   test('a Lightning refund is unavailable until a wallet credit exists', () {
     final swap = Swap.lnSend(
       id: 'lightning',
