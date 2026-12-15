@@ -944,129 +944,76 @@ final class _SendPaymentSession {
     SendState state, {
     bool awaitingSwapFallback = false,
   }) {
-    final sats = state.reviewedAmountSat;
-    final fee = state.absoluteFees;
-    final entered = state.confirmedConversion;
-    final quoteTime = entered?.quotedAt.toLocal();
     final sending = state.isSending || awaitingSwapFallback;
-    return PaymentReviewPage(
-      title: context.loc.sendTitle,
-      stepLabels: steps(context),
-      stepSemanticLabel: (i, label) => '${i + 1}: $label',
-      youSendLabel: context.loc.sendYouSend,
-      amount: money(context, sats, style: context.bullType.headline),
-      equivalent: fiat(state, sats),
-      enteredDetail: entered == null || quoteTime == null
-          ? null
-          : context.loc.sendEnteredQuote(
-              entered.enteredText,
-              entered.currencyCode,
-              '${quoteTime.hour.toString().padLeft(2, '0')}:${quoteTime.minute.toString().padLeft(2, '0')}',
-            ),
-      recipients: state.hasMultipleRecipients
-          ? [
-              for (var i = 0; i < state.recipientDrafts.length; i++)
-                (
-                  label: context.loc.sendToRecipientNumber(i + 1),
-                  value: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (state.recipientAmountsSat.length > i)
-                        money(context, state.recipientAmountsSat[i]),
-                      AddressViewer(
-                        state.recipientDrafts[i].address,
-                        style: context.bullType.label,
-                        color: context.bull.textMuted,
-                        textAlign: TextAlign.end,
-                      ),
-                    ],
-                  ),
-                ),
-            ]
-          : [
-              (
-                label: context.loc.sendTo,
-                value: AddressViewer(
-                  state.paymentRequestAddress,
-                  clipboardText: state.copiedRawPaymentRequest,
-                  style: context.bullType.body,
-                  color: context.bull.text,
-                  textAlign: TextAlign.end,
-                ),
-              ),
-            ],
-      fromLabel: context.loc.sendFrom,
-      source: Text(
-        state.selectedWallet?.displayLabel(context) ?? '',
-        style: context.bullType.body,
-      ),
-      editLabel: context.loc.sendEdit,
-      noteLabel: context.loc.transactionNoteHint,
-      note: state.label,
-      feeLabel: context.loc.sendNetworkFees,
-      fee: fee == null ? const BullLoader.small() : money(context, fee),
-      // Liquid has a single network rate: no preset to name.
-      feeDetail: state.selectedWallet?.isLiquid == true
-          ? ''
-          : [
-              feeName(context, state.selectedFeeOption),
-              feeDescription(context, state, confirmed: true),
-            ].where((part) => part.isNotEmpty).join(' · '),
-      totalLabel: context.loc.sendTotal,
-      total: fee == null
-          ? const BullLoader.small()
-          : money(
-              context,
-              sats + fee,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-      totalEquivalent: fee == null ? null : fiat(state, sats + fee),
-      error: state.failure != null || state.hasUnknownPayjoinPublication
-          ? const _SendError()
-          : null,
-      feeWarning:
-          state.showFeeWarning ||
-              state.showProviderFeeWarning ||
-              state.isUnconfidentialLiquidDestination
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: BullSpacing.sm,
-              children: [
-                if (state.isUnconfidentialLiquidDestination)
-                  const _UnconfidentialLiquidWarning(),
-                if (state.showFeeWarning)
-                  _HighFeeWarning(state.getFeeAsPercentOfAmount()),
-                if (state.showProviderFeeWarning)
-                  _HighProviderFeeWarning(state.providerFeePercent),
-              ],
-            )
-          : null,
-      confirmLabel: sending ? context.loc.sendSending : context.loc.sendConfirm,
-      confirming: sending,
-      onBack: () {
-        if (!awaitingSwapFallback) _backWithinSend(context);
-      },
-      onNote: state.step == SendStep.sending || awaitingSwapFallback
-          ? null
-          : () async {
-              // The note belongs to the payment this send is broadcasting.
-              if (cubit.state.step == SendStep.sending) return;
-              final note = await LabelEditor.label(
-                context,
-                title: context.loc.transactionNoteAddTitle,
-                initialValue: state.label.isEmpty ? null : state.label,
-                hint: context.loc.transactionNoteHint,
-                suggestionsFuture: cubit.fetchDistinctLabels(),
-                // The note is optional: saving it empty removes it.
-                allowEmpty: true,
-              );
-              if (!_disposed && note != null) cubit.noteChanged(note);
+    final fee = state.absoluteFees;
+    final feeDetail = state.selectedWallet?.isLiquid == true
+        ? ''
+        : [
+            feeName(context, state.selectedFeeOption),
+            feeDescription(context, state, confirmed: true),
+          ].where((part) => part.isNotEmpty).join(' · ');
+    return ValueListenableBuilder<BitcoinUnit>(
+      valueListenable: unit,
+      builder: (context, selectedUnit, _) {
+        final review = SendReview(context, state, selectedUnit);
+        return PaymentReviewPage(
+          title: context.loc.sendTitle,
+          stepLabels: steps(context),
+          stepSemanticLabel: (i, label) => '${i + 1}: $label',
+          hero: review.hero(
+            onUnitTap: () {
+              unit.value = selectedUnit == BitcoinUnit.btc
+                  ? BitcoinUnit.sats
+                  : BitcoinUnit.btc;
             },
-      onConfirm: fee == null || sending || state.disableConfirmSend
-          ? null
-          : confirm,
+          ),
+          enteredDetail: review.enteredDetail,
+          facts: review.facts(
+            feeDetail: feeDetail.isEmpty ? null : feeDetail,
+            showNote: true,
+            onNote: state.step == SendStep.sending || awaitingSwapFallback
+                ? null
+                : () async {
+                    // The note belongs to the payment this send is broadcasting.
+                    if (cubit.state.step == SendStep.sending) return;
+                    final note = await LabelEditor.label(
+                      context,
+                      title: context.loc.transactionNoteAddTitle,
+                      initialValue: state.label.isEmpty ? null : state.label,
+                      hint: context.loc.transactionNoteHint,
+                      suggestionsFuture: cubit.fetchDistinctLabels(),
+                      allowEmpty: true,
+                    );
+                    if (!_disposed && note != null) cubit.noteChanged(note);
+                  },
+          ),
+          error: state.failure != null || state.hasUnknownPayjoinPublication
+              ? const _SendError(reviewNotice: true)
+              : null,
+          warning: _ReviewWarnings(state: state),
+          loadingLabel:
+              (state.buildingTransaction || state.signingTransaction) &&
+                  fee == null
+              ? context.loc.txDetailsLoading
+              : null,
+          workingLabel: state.buildingTransaction || state.signingTransaction
+              ? context.loc.txDetailsLoading
+              : null,
+          onBack: () {
+            if (!awaitingSwapFallback) _backWithinSend(context);
+          },
+          footer: BullActionStack(
+            primary: BullStackAction(
+              label: sending
+                  ? context.loc.sendSending
+                  : context.loc.sendConfirm,
+              onPressed: fee == null || sending || state.disableConfirmSend
+                  ? null
+                  : confirm,
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1122,6 +1122,26 @@
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
   },
+  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "@txDetailsLockupNetworkFee": {
+    "description": "Transaction details: Lockup network fee"
+  },
+  "transactionLabelReceiveNetworkFee": "Receive network fee",
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "transactionLabelServerNetworkFees": "Server network fees",
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "transactionDetailLabelTransferFee": "Swap fee",
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "txDetailsLoading": "Loading",
+  "@txDetailsLoading": {
+    "description": "Transaction details: Loading"
+  },
   "transactionDetailLabelTransactionId": "Transaction ID",
   "@transactionDetailLabelTransactionId": {
     "description": "Label for transaction ID in details"
@@ -1133,6 +1153,26 @@
   "sendTotalDebited": "Total debit",
   "@sendTotalDebited": {
     "description": "Transaction confirmation: Total debit"
+  },
+  "sendReviewEstimatedDebit": "Estimated total debit",
+  "@sendReviewEstimatedDebit": {
+    "description": "Transaction confirmation: Estimated total debit"
+  },
+  "sendReviewEstimatedFees": "Estimated total fees",
+  "@sendReviewEstimatedFees": {
+    "description": "Transaction confirmation: Estimated total fees"
+  },
+  "sendReviewOriginalFee": "Original transaction fee",
+  "@sendReviewOriginalFee": {
+    "description": "Transaction confirmation: Original transaction fee"
+  },
+  "sendReviewSenderFee": "Sender’s fee share",
+  "@sendReviewSenderFee": {
+    "description": "Transaction confirmation: Sender’s fee share"
+  },
+  "sendReviewPayjoinEstimate": "The final sender share is only known after Payjoin negotiation.",
+  "@sendReviewPayjoinEstimate": {
+    "description": "Transaction confirmation: The final sender share is only known after Payjoin negotiation."
   },
   "sendReviewTotalOutputs": "Total outputs",
   "@sendReviewTotalOutputs": {

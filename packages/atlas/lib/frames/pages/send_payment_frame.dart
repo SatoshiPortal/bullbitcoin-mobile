@@ -23,46 +23,77 @@ class SendPaymentFrame extends StatelessWidget {
         title: 'Send',
         stepLabels: const ['Recipient', 'Amount', 'Confirm'],
         stepSemanticLabel: (index, label) => '${index + 1}: $label',
-        youSendLabel: 'You send',
-        amount: Text(
-          '250 000 sats',
-          textAlign: TextAlign.center,
-          style: context.bullType.headline,
+        hero: const BullAmountHero(
+          amount: '250,000',
+          unit: 'SATS',
+          sign: BullAmountSign.debit,
+          fiat: '≈ 6,842.00 CAD',
         ),
-        equivalent: '≈ 6 842.00 CAD',
-        recipients: [
-          (
+        facts: [
+          const BullDetailsTableItem(
+            label: 'From',
+            displayValue: 'Bitcoin wallet',
+            mutedLabel: true,
+          ),
+          BullDetailsTableItem(
             label: 'To',
-            value: Text(
-              'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
-              textAlign: TextAlign.end,
-              style: context.bullType.label.copyWith(
-                color: context.bull.textMuted,
+            mutedLabel: true,
+            displayWidget: BullTextLink(
+              text: 'bc1qar0…zwf5mdq',
+              textAlign: .end,
+              onTap: () => BullBottomSheet.show<void>(
+                context: context,
+                child: const BullIdentifierSheet(
+                  title: 'To',
+                  value: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+                  copyLabel: 'Copy',
+                  copiedMessage: 'Copied to clipboard',
+                ),
               ),
             ),
           ),
+          BullDetailsTableItem(
+            label: 'Note',
+            mutedLabel: true,
+            displayWidget: BullTextLink(
+              text: 'Coffee',
+              textAlign: .end,
+              semanticsLabel: 'Note',
+              onTap: () {},
+            ),
+          ),
+          BullDetailsTableItem(
+            label: 'Fees',
+            mutedLabel: true,
+            displayWidget: BullTextLink(
+              text: '−1,240 sats',
+              textAlign: .end,
+              semanticsLabel: 'Fees: −1,240 sats',
+              onTap: () => BullBottomSheet.show<void>(
+                context: context,
+                child: const BullFeeSheet(
+                  title: 'Fee details',
+                  rows: [
+                    BullFeeLine(label: 'Network fee', value: '−1,240 sats'),
+                  ],
+                  total: BullFeeLine(label: 'Total fees', value: '−1,240 sats'),
+                  explanation: 'Fee amounts shown are for this payment.',
+                ),
+              ),
+            ),
+          ),
+          const BullDetailsTableItem(
+            label: 'Total debit',
+            displayValue: '−251,240 sats',
+            mutedLabel: true,
+          ),
         ],
-        fromLabel: 'From',
-        source: Text('Bitcoin wallet', style: context.bullType.body),
-        editLabel: 'Edit',
-        noteLabel: 'Note',
-        note: 'Coffee',
-        feeLabel: 'Network fee',
-        fee: Text('1 240 sats', style: context.bullType.body),
-        feeDetail: 'Fast · 12 sat/vB',
-        totalLabel: 'Total',
-        total: Text(
-          '251 240 sats',
-          textAlign: TextAlign.end,
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+        footer: BullActionStack(
+          primary: BullStackAction(label: 'Confirm payment', onPressed: () {}),
         ),
-        totalEquivalent: '≈ 6 875.00 CAD',
-        confirmLabel: 'Confirm payment',
         // Back returns to the page this one was opened from; the note is local
         // to the app's send flow and confirm has no broadcast to reach.
         onBack: () => AtlasLink.back(context),
-        onNote: () {},
-        onConfirm: () {},
       ),
     );
   }

@@ -11,6 +11,7 @@ import 'package:send/src/payment/public/send_psbt_handoff.dart';
 import 'dart:async';
 
 import '../domain/send_source.dart';
+import '../presentation/send_review.dart';
 import '../domain/fixed_amount_wallet_choice_policy.dart';
 import '../send_payment_ui.dart';
 import 'send_payment_view.dart';
@@ -38,7 +39,6 @@ import 'package:swaps/swaps.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:send/src/send_localizations.dart';
-import 'package:send/src/payment/presentation/onchain_send_labels_l10n.dart';
 import 'package:satoshifier/payment_request.dart'
     show
         Bip21PaymentRequest,
@@ -52,9 +52,7 @@ import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_failure_l10n.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
-import 'package:send/src/payment/widgets/multi_recipient_transaction_review.dart';
 import 'package:send/src/payment/widgets/recipient_fields.dart';
-import 'package:send/src/payment/widgets/send_info_row.dart';
 import 'package:transactions/routes.dart';
 import 'package:send/send.dart';
 import 'package:bitcoin_base/bitcoin_base.dart';
@@ -64,11 +62,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullActionStack,
         BullAlertCard,
         BullAmount,
-        BullFiatEquivalent,
         BullKeyboardActions,
-        BullOnchainSendInfoSection,
         BullFieldAction,
         BullIcons,
         BullSpacing,
@@ -90,8 +87,10 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX,
         BullDropdown,
         BullFadingLinearProgress,
-        BullInfoCard,
         BullLoader,
+        BullNotice,
+        BullNoticeTone,
+        BullStackAction,
         BullPaymentPhase,
         BullPickerItem,
         BullSegmented,
@@ -1999,304 +1998,187 @@ class NetworkDisplay extends StatelessWidget {
   }
 }
 
-class SendConfirmView extends StatelessWidget {
+class SendConfirmView extends StatefulWidget {
   const SendConfirmView({super.key, this.awaitingSwapFallback = false});
 
   final bool awaitingSwapFallback;
 
   @override
+  State<SendConfirmView> createState() => _SendConfirmViewState();
+}
+
+class _SendConfirmViewState extends State<SendConfirmView> {
+  BitcoinUnit? _unit;
+
+  @override
   Widget build(BuildContext context) {
-    final orderSwap = context.select(
-      (SendCubit cubit) => cubit.state.lightningOrder,
-    );
-    final hasBoltzLightningSwap = context.select(
-      (SendCubit cubit) => cubit.state.lightningSwap != null,
-    );
-    final isLnSwap =
-        hasBoltzLightningSwap ||
-        (orderSwap != null &&
-            (orderSwap.inNetwork == OrderSwapNetwork.lightning ||
-                orderSwap.outNetwork == OrderSwapNetwork.lightning));
-    final isChainSwap =
-        context.select((SendCubit cubit) => cubit.state.chainSwap != null) ||
-        (orderSwap != null && !isLnSwap);
-    final isLiquid = context.select(
-      (SendCubit cubit) => cubit.state.selectedWallet?.isLiquid ?? false,
-    );
-    final isUnconfidentialLiquidDestination = context.select(
-      (SendCubit cubit) => cubit.state.isUnconfidentialLiquidDestination,
-    );
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: _sendFlowTitle(context),
-          onBack: () {
-            if (!awaitingSwapFallback) _backWithinSend(context);
-          },
-        ),
+    final cubit = context.watch<SendCubit>();
+    final state = cubit.state;
+    final unit = _unit ?? state.bitcoinUnit ?? BitcoinUnit.sats;
+    final review = SendReview(context, state, unit);
+    final loading = state.buildingTransaction || state.signingTransaction;
+    final error = state.failure != null || state.hasUnknownPayjoinPublication;
+    final awaitingSwapFallback = widget.awaitingSwapFallback;
+    final lightning = isLightningSwapReview(state);
+    final chain =
+        state.chainSwap != null || (state.lightningOrder != null && !lightning);
+    final liquid = state.selectedWallet?.isLiquid == true;
+    return PaymentReviewPage(
+      title: _sendFlowTitle(context),
+      stepLabels: [
+        context.loc.sendRecipient,
+        context.loc.sendAmount,
+        context.loc.sendConfirm,
+      ],
+      stepSemanticLabel: (index, label) => '${index + 1}: $label',
+      hero: review.hero(
+        onUnitTap: () => setState(() {
+          _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
+        }),
       ),
-      body: Column(
-        children: [
-          BullFadingLinearProgress(
-            height: 3,
-            trigger: context.select(
-              (SendCubit cubit) =>
-                  cubit.state.buildingTransaction ||
-                  cubit.state.signingTransaction,
-            ),
-            backgroundColor: context.appColors.background,
-            foregroundColor: context.appColors.primary,
-          ),
-          _sendStepBar(context, 2),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    // const Gap(24),
-                    const SendConfirmTopArea(),
-                    if (context.select(
-                          (SendCubit cubit) => cubit.state.confirmedConversion,
-                        )
-                        case final conversion?) ...[
-                      const Gap(8),
-                      Text(
-                        context.loc.amountEnteredAtRate(
-                          conversion.enteredText,
-                          conversion.currencyCode,
-                          MaterialLocalizations.of(context).formatTimeOfDay(
-                            TimeOfDay.fromDateTime(
-                              conversion.quotedAt.toLocal(),
-                            ),
-                            alwaysUse24HourFormat: true,
-                          ),
-                        ),
-                        style: context.bullType.label.copyWith(
-                          color: context.appColors.textMuted,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                    const Gap(40),
-                    if (isLnSwap)
-                      const _LnSwapSendInfoSection()
-                    else if (isChainSwap)
-                      const _ChainSwapSendInfoSection()
-                    else if (isLiquid)
-                      const _LiquidOnchainSendInfoSection()
-                    else
-                      const _OnchainTransactionReview(),
-                    // Every payment but a plain Liquid one warns about a high fee, right under its total.
-                    if ((isLnSwap || isChainSwap || !isLiquid) &&
-                        context.select(
-                          (SendCubit cubit) => cubit.state.showFeeWarning,
-                        )) ...[
-                      const Gap(16),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _HighFeeWarning(
-                          context.select(
-                            (SendCubit cubit) =>
-                                cubit.state.getFeeAsPercentOfAmount(),
-                          ),
-                        ),
-                      ),
-                    ],
-                    if ((isLnSwap || isChainSwap) &&
-                        context.select(
-                          (SendCubit cubit) =>
-                              cubit.state.showProviderFeeWarning,
-                        )) ...[
-                      const Gap(16),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _HighProviderFeeWarning(
-                          context.select(
-                            (SendCubit cubit) => cubit.state.providerFeePercent,
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (isUnconfidentialLiquidDestination) ...[
-                      const Gap(16),
-                      const _UnconfidentialLiquidWarning(),
-                    ],
-                    const Gap(24),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Pinned under the details, so Confirm sits at the bottom of the
-          // screen however short the review is.
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const _SendError(),
-                  _BottomButtons(awaitingSwapFallback: awaitingSwapFallback),
-                ],
-              ),
-            ),
-          ),
-        ],
+      enteredDetail: review.enteredDetail,
+      facts: review.facts(onPayjoin: cubit.togglePayjoin),
+      loadingLabel: loading && review.amounts.fee == null
+          ? context.loc.txDetailsLoading
+          : null,
+      workingLabel: loading ? context.loc.txDetailsLoading : null,
+      warning: _ReviewWarnings(
+        state: state,
+        showNetworkFeeWarning: lightning || chain || !liquid,
+        showProviderFeeWarning: lightning || chain,
+        showSlowPaymentWarning: chain || (lightning && state.isSlowPayment),
       ),
+      error: error ? const _SendError(reviewNotice: true) : null,
+      onBack: () {
+        if (!awaitingSwapFallback) _backWithinSend(context);
+      },
+      footer: _BottomButtons(awaitingSwapFallback: awaitingSwapFallback),
     );
   }
 }
 
 class _SendError extends StatelessWidget {
-  const _SendError();
+  const _SendError({this.reviewNotice = false});
+
+  final bool reviewNotice;
 
   @override
   Widget build(BuildContext context) {
-    final failure = context.select((SendCubit cubit) => cubit.state.failure);
-    final buildError = context.select(
-      (SendCubit cubit) => cubit.state.hasBuildFailure,
-    );
-    final confirmError = context.select(
-      (SendCubit cubit) => cubit.state.hasConfirmFailure,
-    );
-    final publicationUnknown = context.select(
-      (SendCubit cubit) => cubit.state.hasUnknownPayjoinPublication,
-    );
-    final broadcastError = context.select(
-      (SendCubit cubit) => cubit.state.hasBroadcastFailure,
-    );
-    final frozenBalanceHint = context.select(
-      (SendCubit cubit) => cubit.state.frozenBalanceHint,
-    );
-
-    if (publicationUnknown) {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: BullText(
-          context.loc.sendPayjoinPublicationUnknown,
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          color: context.appColors.error,
-          maxLines: 5,
-          textAlign: .center,
+    final state = context.watch<SendCubit>().state;
+    final failure = state.failure;
+    final loc = context.loc;
+    final (String? title, String? body) = switch (state) {
+      _ when state.hasUnknownPayjoinPublication => (
+        null,
+        loc.sendPayjoinPublicationUnknown,
+      ),
+      _ when state.hasBuildFailure && failure != null => (
+        null,
+        failure.toTranslated(
+          context,
+          formattedFrozenBalance: state.frozenBalanceHint,
         ),
+      ),
+      _ when state.hasConfirmFailure && state.hasBroadcastFailure => (
+        loc.sendErrorConfirmationFailed,
+        loc.sendErrorBroadcastFailed,
+      ),
+      _ when state.hasConfirmFailure => (null, loc.sendErrorConfirmationFailed),
+      _ when failure != null => (
+        null,
+        failure.toTranslated(
+          context,
+          formattedFrozenBalance: state.frozenBalanceHint,
+        ),
+      ),
+      _ => (null, null),
+    };
+    if (body == null) return const SizedBox.shrink();
+    if (reviewNotice) {
+      return BullNotice(
+        title: title,
+        body: body,
+        tone: BullNoticeTone.error,
+        tinted: true,
       );
     }
-    if (buildError && failure != null) {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: BullText(
-          failure.toTranslated(
-            context,
-            formattedFrozenBalance: frozenBalanceHint,
-          ),
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          color: context.appColors.error,
-          maxLines: 5,
-          textAlign: .center,
-        ),
-      );
-    }
-    if (confirmError) {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            BullText(
-              context.loc.sendErrorConfirmationFailed,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-              color: context.appColors.error,
-              maxLines: 5,
-              textAlign: .center,
+    Widget line(String value, {required bool bold}) => BullText(
+      value,
+      style: context.bullType.body.copyWith(
+        fontWeight: bold ? FontWeight.w500 : null,
+      ),
+      color: context.appColors.error,
+      maxLines: 5,
+      textAlign: .center,
+    );
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: title == null
+          ? line(body, bold: true)
+          : Column(
+              children: [
+                line(title, bold: true),
+                const Gap(8),
+                line(body, bold: false),
+              ],
             ),
-            if (broadcastError) ...[
-              const Gap(8),
-              BullText(
-                context.loc.sendErrorBroadcastFailed,
-                style: context.bullType.body,
-                color: context.appColors.error,
-                maxLines: 5,
-                textAlign: .center,
-              ),
-            ],
-          ],
-        ),
-      );
-    }
-    if (failure != null) {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: BullText(
-          // Same frozen-coins hint the address and amount steps pass, so a
-          // shortfall reads identically wherever it surfaces.
-          failure.toTranslated(
-            context,
-            formattedFrozenBalance: frozenBalanceHint,
+    );
+  }
+}
+
+class _ReviewWarnings extends StatelessWidget {
+  const _ReviewWarnings({
+    required this.state,
+    this.showNetworkFeeWarning = true,
+    this.showProviderFeeWarning = true,
+    this.showSlowPaymentWarning = false,
+  });
+
+  final SendState state;
+  final bool showNetworkFeeWarning;
+  final bool showProviderFeeWarning;
+  final bool showSlowPaymentWarning;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = context.loc;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: BullSpacing.sm,
+      children: [
+        if (showNetworkFeeWarning && state.showFeeWarning)
+          BullNotice(
+            title: loc.sendHighFeeWarning,
+            body: loc.sendHighFeeWarningDescription(
+              state.getFeeAsPercentOfAmount().toStringAsFixed(2),
+            ),
+            tone: BullNoticeTone.warning,
+            tinted: true,
           ),
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          color: context.appColors.error,
-          maxLines: 5,
-          textAlign: .center,
-        ),
-      );
-    }
-    return const SizedBox.shrink();
-  }
-}
-
-// ignore: unused_element
-class _HighFeeWarning extends StatelessWidget {
-  final double feePercent;
-  const _HighFeeWarning(this.feePercent);
-
-  @override
-  Widget build(BuildContext context) {
-    return BullInfoCard(
-      title: context.loc.sendHighFeeWarning,
-      description: context.loc.sendHighFeeWarningDescription(
-        feePercent.toStringAsFixed(2),
-      ),
-      tagColor: context.appColors.error,
-      bgColor: context.appColors.errorContainer,
-    );
-  }
-}
-
-class _HighProviderFeeWarning extends StatelessWidget {
-  final double feePercent;
-  const _HighProviderFeeWarning(this.feePercent);
-
-  @override
-  Widget build(BuildContext context) {
-    return BullInfoCard(
-      title: context.loc.sendHighProviderFeeWarning,
-      description: context.loc.sendHighProviderFeeWarningDescription(
-        feePercent.toStringAsFixed(2),
-      ),
-      tagColor: context.appColors.error,
-      bgColor: context.appColors.errorContainer,
-    );
-  }
-}
-
-class _SlowPaymentWarning extends StatelessWidget {
-  const _SlowPaymentWarning();
-
-  @override
-  Widget build(BuildContext context) {
-    return BullInfoCard(
-      title: context.loc.sendSlowPaymentWarning,
-      description: context.loc.sendSlowPaymentWarningDescription,
-      tagColor: context.appColors.error,
-      bgColor: context.appColors.errorContainer,
+        if (showProviderFeeWarning && state.showProviderFeeWarning)
+          BullNotice(
+            title: loc.sendHighProviderFeeWarning,
+            body: loc.sendHighProviderFeeWarningDescription(
+              state.providerFeePercent.toStringAsFixed(2),
+            ),
+            tone: BullNoticeTone.warning,
+            tinted: true,
+          ),
+        if (showSlowPaymentWarning)
+          BullNotice(
+            title: loc.sendSlowPaymentWarning,
+            body: loc.sendSlowPaymentWarningDescription,
+            tone: BullNoticeTone.warning,
+            tinted: true,
+          ),
+        if (state.isUnconfidentialLiquidDestination)
+          BullNotice(
+            title: loc.sendUnconfidentialLiquidWarning,
+            body: loc.sendUnconfidentialLiquidWarningDescription,
+            tone: BullNoticeTone.warning,
+            tinted: true,
+          ),
+      ],
     );
   }
 }
@@ -2316,25 +2198,17 @@ class _BottomButtons extends StatelessWidget {
     );
     final isSpMode = context.read<SendCubit>().isSpMode;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          if (!isSpMode &&
-              wallet != null &&
-              !wallet.signsLocally &&
-              !hasFinalizedTx)
-            switch (wallet.signerDevice) {
-              final device? when device.isLedger => const SignLedgerButton(),
-              final device? when device.isBitBox => const SignBitBoxButton(),
-              _ => const ShowPsbtButton(),
-            }
-          else
-            ConfirmSendButton(awaitingSwapFallback: awaitingSwapFallback),
-        ],
-      ),
-    );
+    if (!isSpMode &&
+        wallet != null &&
+        !wallet.signsLocally &&
+        !hasFinalizedTx) {
+      return switch (wallet.signerDevice) {
+        final device? when device.isLedger => const SignLedgerButton(),
+        final device? when device.isBitBox => const SignBitBoxButton(),
+        _ => const ShowPsbtButton(),
+      };
+    }
+    return ConfirmSendButton(awaitingSwapFallback: awaitingSwapFallback);
   }
 }
 
@@ -2355,861 +2229,23 @@ class ConfirmSendButton extends StatelessWidget {
         context.select((SendCubit cubit) => cubit.state.isSending) ||
         awaitingSwapFallback;
     final owner = context.findAncestorStateOfType<_SendViewState>();
-    return BullButton.primary(
-      label: sending
-          ? context.loc.sendSending
-          : hasFinalizedTx
-          ? context.loc.sendBroadcastTransaction
-          : context.loc.sendConfirm,
-      loading: sending,
-      onPressed: disableSendButton || awaitingSwapFallback
-          ? null
-          : () {
-              if (owner != null) {
-                owner._confirm();
-              } else {
-                context.read<SendCubit>().onConfirmTransactionClicked();
-              }
-            },
-    );
-  }
-}
-
-/// Bitcoin onchain send info section.
-///
-/// Reads directly from [SendState] — all data (amount, address, fees) is
-/// already available after [createTransaction] + [signTransaction].
-/// Uses [BullOnchainSendInfoSection] for the layout, same as Liquid.
-class _OnchainTransactionReview extends StatelessWidget {
-  const _OnchainTransactionReview();
-
-  @override
-  Widget build(BuildContext context) {
-    final hasMultipleRecipients = context.select(
-      (SendCubit cubit) => cubit.state.hasMultipleRecipients,
-    );
-    if (hasMultipleRecipients) {
-      final state = context.watch<SendCubit>().state;
-      return MultiRecipientTransactionReview(
-        walletLabel: state.selectedWallet?.displayLabel(context) ?? '',
-        recipients: state.recipientDrafts,
-        conversions: state.confirmedRecipientConversions,
-        recipientAmountsSat: state.recipientAmountsSat,
-        label: state.label,
-        formattedAbsoluteFees: state.formattedAbsoluteFees,
-        amountBuilder: (amountSat) => BullAmount.signedSats(
-          amountSat,
-          interactive: true,
-          style: context.bullType.body,
-          color: context.appColors.text,
-        ),
-        selectedCoinsDetails: state.selectedUtxos.isEmpty
+    return BullActionStack(
+      primary: BullStackAction(
+        label: sending
+            ? context.loc.sendSending
+            : hasFinalizedTx
+            ? context.loc.sendBroadcastTransaction
+            : context.loc.sendConfirm,
+        onPressed: disableSendButton || sending
             ? null
-            : _SelectedCoinsDetails(
-                count: state.selectedUtxos.length,
-                totalSat: state.selectedSpendableBalanceSat,
-              ),
-      );
-    }
-    final selectedWallet = context.select(
-      (SendCubit cubit) => cubit.state.selectedWallet,
-    );
-    final paymentRequestAddress = context.select(
-      (SendCubit cubit) => cubit.state.paymentRequestAddress,
-    );
-    final formattedBitcoinAmount = context.select(
-      (SendCubit cubit) => cubit.state.formattedConfirmedAmountBitcoin,
-    );
-    final formattedFiatEquivalent = context.select(
-      (SendCubit cubit) => cubit.state.formattedConfirmedAmountFiat,
-    );
-    final formattedAbsoluteFees = context.select(
-      (SendCubit cubit) => cubit.state.formattedAbsoluteFees,
-    );
-    final isToSelf = context.select(
-      (SendCubit cubit) => cubit.state.isToSelf == true,
-    );
-    final label = context.select((SendCubit cubit) => cubit.state.label);
-    final isPayjoinAvailable = context.select(
-      (SendCubit cubit) => cubit.state.isPayjoinAvailable,
-    );
-    final willAttemptPayjoin = context.select(
-      (SendCubit cubit) => cubit.state.willAttemptPayjoin,
-    );
-    final selectedCoins = context.select(
-      (SendCubit cubit) => (
-        count: cubit.state.selectedUtxos.length,
-        totalSat: cubit.state.selectedSpendableBalanceSat,
-      ),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullOnchainSendInfoSection(
-          labels: context.loc.onchainSendLabels,
-          sendWalletLabel: selectedWallet?.displayLabel(context) ?? '',
-          addressBuilder: (style, color) =>
-              AddressViewer(paymentRequestAddress, style: style, color: color),
-          formattedBitcoinAmount: formattedBitcoinAmount,
-          formattedFiatEquivalent: formattedFiatEquivalent.isEmpty
-              ? ''
-              : '~$formattedFiatEquivalent',
-          absoluteFees: formattedAbsoluteFees,
-          selectedFeeOptionTitle: '',
-          isToSelf: isToSelf,
-          payjoinToggleValue: isPayjoinAvailable ? willAttemptPayjoin : null,
-          onPayjoinToggleChanged: (attempt) =>
-              context.read<SendCubit>().togglePayjoin(attempt),
-          note: label,
-          // The fee is chosen before this step; the review only shows it.
-          onFeePriorityTap: null,
-        ),
-        if (selectedCoins.count > 0)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SendInfoRow(
-              title: context.loc.sendCoinControl,
-              details: _SelectedCoinsDetails(
-                count: selectedCoins.count,
-                totalSat: selectedCoins.totalSat,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _SelectedCoinsDetails extends StatelessWidget {
-  const _SelectedCoinsDetails({required this.count, required this.totalSat});
-
-  final int count;
-  final int totalSat;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        BullText(
-          context.loc.coinsSelectedCount(count),
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          color: context.appColors.secondary,
-          textAlign: TextAlign.end,
-        ),
-        BullAmount.signedSats(
-          totalSat,
-          interactive: true,
-          style: context.bullType.caption,
-          color: context.appColors.secondary,
-        ),
-      ],
-    );
-  }
-}
-
-/// Liquid onchain send info section.
-///
-/// For Liquid wallets, `walletTransaction` is not populated during the confirm
-/// step (only `unsignedPsbt` and `liquidAbsoluteFees` are set). Instead of
-/// using [TransactionReviewView] (which requires a [ReviewableTransaction]), this
-/// widget reads directly from [SendState] and delegates to
-/// [BullOnchainSendInfoSection].
-class _LiquidOnchainSendInfoSection extends StatelessWidget {
-  const _LiquidOnchainSendInfoSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedWallet = context.select(
-      (SendCubit cubit) => cubit.state.selectedWallet,
-    );
-    final paymentRequestAddress = context.select(
-      (SendCubit cubit) => cubit.state.paymentRequestAddress,
-    );
-    final formattedBitcoinAmount = context.select(
-      (SendCubit cubit) => cubit.state.formattedConfirmedAmountBitcoin,
-    );
-    final formattedFiatEquivalent = context.select(
-      (SendCubit cubit) => cubit.state.formattedConfirmedAmountFiat,
-    );
-    final formattedAbsoluteFees = context.select(
-      (SendCubit cubit) => cubit.state.formattedAbsoluteFees,
-    );
-    final selectedCoins = context.select(
-      (SendCubit cubit) => (
-        count: cubit.state.selectedUtxos.length,
-        totalSat: cubit.state.selectedSpendableBalanceSat,
-      ),
-    );
-
-    final label = context.select((SendCubit cubit) => cubit.state.label);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullOnchainSendInfoSection(
-          labels: context.loc.onchainSendLabels,
-          sendWalletLabel: selectedWallet?.displayLabel(context) ?? '',
-          addressBuilder: (style, color) =>
-              AddressViewer(paymentRequestAddress, style: style, color: color),
-          formattedBitcoinAmount: formattedBitcoinAmount,
-          formattedFiatEquivalent: formattedFiatEquivalent.isEmpty
-              ? ''
-              : '~$formattedFiatEquivalent',
-          absoluteFees: formattedAbsoluteFees,
-          selectedFeeOptionTitle: '',
-          note: label,
-          // Liquid has fixed fees — no fee priority selector
-          onFeePriorityTap: null,
-        ),
-        if (selectedCoins.count > 0)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SendInfoRow(
-              title: context.loc.sendCoinControl,
-              details: _SelectedCoinsDetails(
-                count: selectedCoins.count,
-                totalSat: selectedCoins.totalSat,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Warns that the destination Liquid address is unconfidential: the amount
-/// sent to it will be publicly visible on-chain.
-class _UnconfidentialLiquidWarning extends StatelessWidget {
-  const _UnconfidentialLiquidWarning();
-
-  @override
-  Widget build(BuildContext context) {
-    return BullInfoCard(
-      title: context.loc.sendUnconfidentialLiquidWarning,
-      description: context.loc.sendUnconfidentialLiquidWarningDescription,
-      tagColor: context.appColors.error,
-      bgColor: context.appColors.errorContainer,
-    );
-  }
-}
-
-class _LnSwapSendInfoSection extends StatelessWidget {
-  const _LnSwapSendInfoSection();
-  Widget _divider(BuildContext context) {
-    return Container(height: 1, color: context.appColors.border);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedWallet = context.select(
-      (SendCubit cubit) => cubit.state.selectedWallet,
-    );
-    final paymentRequestAddress = context.select(
-      (SendCubit cubit) => cubit.state.paymentRequestAddress,
-    );
-    final swapReference = context.select(
-      (SendCubit cubit) => cubit.state.lightningSwapReference,
-    );
-    final sendAmountSat = context.select(
-      (SendCubit cubit) => cubit.state.lightningPayinAmountSat,
-    );
-    final receiveAmountSat = context.select(
-      (SendCubit cubit) => cubit.state.lightningPayoutAmountSat,
-    );
-    final isSlowPayment = context.select(
-      (SendCubit cubit) => cubit.state.isSlowPayment,
-    );
-    final label = context.select((SendCubit cubit) => cubit.state.label);
-    final networkFee = context.select(
-      (SendCubit cubit) => cubit.state.absoluteFees,
-    );
-    final swapFee = context.select(
-      (SendCubit cubit) => cubit.state.totalSwapFees,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          SendInfoRow(
-            title: context.loc.sendFrom,
-            details: BullText(
-              selectedWallet!.displayLabel(context),
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w400,
-              ),
-              color: context.appColors.text,
-              textAlign: .end,
-            ),
-          ),
-          _divider(context),
-          if (swapReference != null) ...[
-            SendInfoRow(
-              title: context.loc.sendSwapId,
-              details: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: BullText(
-                      swapReference,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
-                      color: context.appColors.text,
-                      textAlign: .end,
-                    ),
-                  ),
-                  const Gap(4),
-                  InkWell(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: swapReference));
-                    },
-                    child: Icon(
-                      Icons.copy,
-                      color: context.appColors.primary,
-                      size: 16,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            _divider(context),
-          ],
-          SendInfoRow(
-            title: context.loc.sendTo,
-            details: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(
-                  child: AddressViewer(
-                    paymentRequestAddress,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.text,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-                const Gap(4),
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(
-                      ClipboardData(text: paymentRequestAddress),
-                    );
-                  },
-                  child: Icon(
-                    Icons.copy,
-                    color: context.appColors.primary,
-                    size: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _divider(context),
-          if (label.isNotEmpty) ...[
-            SendInfoRow(
-              title: context.loc.receiveNote,
-              details: BullText(
-                label,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w400,
-                ),
-                color: context.appColors.text,
-                textAlign: .end,
-              ),
-            ),
-            _divider(context),
-          ],
-          if (sendAmountSat != null) ...[
-            SendInfoRow(
-              title: context.loc.sendSendAmount,
-              details: Column(
-                crossAxisAlignment: .end,
-                children: [
-                  _SwapSendAmount(
-                    sats: sendAmountSat,
-                    amount: BullAmount.signedSats(
-                      sendAmountSat,
-                      interactive: true,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
-                      color: context.appColors.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            _divider(context),
-          ],
-          if (receiveAmountSat != null) ...[
-            SendInfoRow(
-              title: context.loc.sendReceiveAmount,
-              details: Column(
-                crossAxisAlignment: .end,
-                children: [
-                  _SwapSendAmount(
-                    sats: receiveAmountSat,
-                    amount: BullAmount.signedSats(
-                      receiveAmountSat,
-                      interactive: true,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
-                      color: context.appColors.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            _divider(context),
-          ],
-          if (networkFee != null) ...[
-            SendInfoRow(
-              title: context.loc.sendSendNetworkFee,
-              details: Align(
-                alignment: Alignment.centerRight,
-                child: _SwapSendAmount(
-                  sats: networkFee,
-                  amount: BullAmount.signedSats(
-                    networkFee,
-                    interactive: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.text,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ),
-            ),
-            _divider(context),
-          ],
-          if (swapFee != null)
-            SendInfoRow(
-              title: context.loc.sendTransferFee,
-              details: Align(
-                alignment: Alignment.centerRight,
-                child: _SwapSendAmount(
-                  sats: swapFee,
-                  amount: BullAmount.signedSats(
-                    swapFee,
-                    interactive: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.text,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ),
-            ),
-          if (isSlowPayment == true) ...[
-            const Gap(8),
-            const _SlowPaymentWarning(),
-          ],
-          _divider(context),
-        ],
-      ),
-    );
-  }
-}
-
-class _SwapFeeBreakdown extends StatefulWidget {
-  final SwapFees? fees;
-  const _SwapFeeBreakdown({required this.fees});
-  @override
-  State<_SwapFeeBreakdown> createState() => _SwapFeeBreakdownState();
-}
-
-class _SwapFeeBreakdownState extends State<_SwapFeeBreakdown> {
-  bool expanded = false;
-
-  Widget _feeRow(BuildContext context, String label, int amt) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          BullText(
-            label,
-            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-            color: context.appColors.onSurfaceVariant,
-          ),
-          const Spacer(),
-          _SwapSendAmount(
-            sats: amt,
-            amount: BullAmount.signedSats(
-              amt,
-              style: context.bullType.label.copyWith(
-                fontWeight: FontWeight.w400,
-              ),
-              color: context.appColors.secondary,
-              interactive: false,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fees = widget.fees;
-    final total = fees?.totalFeesMinusLockup(null) ?? 0;
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: InkWell(
-              splashColor: context.appColors.transparent,
-              splashFactory: NoSplash.splashFactory,
-              highlightColor: context.appColors.transparent,
-              onTap: () {
-                setState(() {
-                  expanded = !expanded;
-                });
+            : () {
+                if (owner != null) {
+                  owner._confirm();
+                } else {
+                  context.read<SendCubit>().onConfirmTransactionClicked();
+                }
               },
-              child: Row(
-                children: [
-                  BullText(
-                    context.loc.sendTransferFee,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.onSurfaceVariant,
-                  ),
-                  const Spacer(),
-                  _SwapSendAmount(
-                    sats: total,
-                    amount: BullAmount.signedSats(
-                      total,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      color: context.appColors.secondary,
-                      interactive: false,
-                    ),
-                  ),
-                  const Gap(4),
-                  Icon(
-                    expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                    color: context.appColors.primary,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const Gap(12),
-          if (expanded && fees != null) ...[
-            Container(color: context.appColors.surface, height: 1),
-            Column(
-              children: [
-                const Gap(4),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: BullText(
-                    context.loc.sendTransferFeeDescription,
-                    style: context.bullType.caption,
-                    color: context.appColors.onSurfaceVariant,
-                  ),
-                ),
-                if (fees.claimFee != null)
-                  _feeRow(
-                    context,
-                    context.loc.sendReceiveNetworkFee,
-                    fees.claimFee!,
-                  ),
-                if (fees.serverNetworkFees != null)
-                  _feeRow(
-                    context,
-                    context.loc.sendServerNetworkFees,
-                    fees.serverNetworkFees!,
-                  ),
-                _feeRow(
-                  context,
-                  context.loc.sendTransferFee,
-                  fees.boltzFee ?? 0,
-                ),
-                const Gap(4),
-              ],
-            ),
-          ],
-        ],
       ),
-    );
-  }
-}
-
-class _ChainSwapSendInfoSection extends StatelessWidget {
-  const _ChainSwapSendInfoSection();
-  Widget _divider(BuildContext context) {
-    return Container(height: 1, color: context.appColors.border);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedWallet = context.select(
-      (SendCubit cubit) => cubit.state.selectedWallet,
-    );
-    final paymentRequestAddress = context.select(
-      (SendCubit cubit) => cubit.state.paymentRequestAddress,
-    );
-    final legacySwap = context.select(
-      (SendCubit cubit) => cubit.state.chainSwap,
-    );
-    final orderSwap = context.select(
-      (SendCubit cubit) => cubit.state.lightningOrder,
-    );
-    final swapId = orderSwap?.order?.orderNumber.toString() ?? legacySwap!.id;
-    final sendAmount =
-        orderSwap?.order?.payinAmountSat.toInt() ?? legacySwap!.sendAmount!;
-    final receiveAmount =
-        orderSwap?.order?.payoutAmountSat.toInt() ?? legacySwap?.receieveAmount;
-    final absoluteFees = context.select(
-      (SendCubit cubit) => cubit.state.absoluteFees,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          SendInfoRow(
-            title: context.loc.sendFrom,
-            details: BullText(
-              selectedWallet!.displayLabel(context),
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w400,
-              ),
-              color: context.appColors.text,
-              textAlign: .end,
-            ),
-          ),
-          _divider(context),
-          SendInfoRow(
-            title: context.loc.sendSwapId,
-            details: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: BullText(
-                    swapId,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.text,
-                    textAlign: .end,
-                  ),
-                ),
-                const Gap(4),
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: swapId));
-                  },
-                  child: Icon(
-                    Icons.copy,
-                    color: context.appColors.primary,
-                    size: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _divider(context),
-          SendInfoRow(
-            title: context.loc.sendTo,
-            details: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(
-                  child: AddressViewer(
-                    paymentRequestAddress,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.text,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-                const Gap(4),
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(
-                      ClipboardData(text: paymentRequestAddress),
-                    );
-                  },
-                  child: Icon(
-                    Icons.copy,
-                    color: context.appColors.primary,
-                    size: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _divider(context),
-          SendInfoRow(
-            title: context.loc.sendSendAmount,
-            details: Column(
-              crossAxisAlignment: .end,
-              children: [
-                _SwapSendAmount(
-                  sats: sendAmount,
-                  amount: BullAmount.signedSats(
-                    sendAmount,
-                    interactive: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.text,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _divider(context),
-          if (receiveAmount != null)
-            SendInfoRow(
-              title: context.loc.sendReceiveAmount,
-              details: Column(
-                crossAxisAlignment: .end,
-                children: [
-                  _SwapSendAmount(
-                    sats: receiveAmount,
-                    amount: BullAmount.signedSats(
-                      receiveAmount,
-                      interactive: true,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
-                      color: context.appColors.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (receiveAmount != null) _divider(context),
-          if (absoluteFees != null)
-            SendInfoRow(
-              title: context.loc.sendSendNetworkFee,
-              details: Column(
-                crossAxisAlignment: .end,
-                children: [
-                  _SwapSendAmount(
-                    sats: absoluteFees,
-                    amount: BullAmount.signedSats(
-                      absoluteFees,
-                      interactive: true,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
-                      color: context.appColors.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (absoluteFees != null) _divider(context),
-          if (legacySwap != null)
-            _SwapFeeBreakdown(fees: legacySwap.fees)
-          else if (orderSwap != null &&
-              orderSwap.order!.payinAmountSat >
-                  orderSwap.order!.payoutAmountSat)
-            SendInfoRow(
-              title: context.loc.sendTransferFee,
-              details: Align(
-                alignment: Alignment.centerRight,
-                child: _SwapSendAmount(
-                  sats:
-                      (orderSwap.order!.payinAmountSat -
-                              orderSwap.order!.payoutAmountSat)
-                          .toInt(),
-                  amount: BullAmount.signedSats(
-                    (orderSwap.order!.payinAmountSat -
-                            orderSwap.order!.payoutAmountSat)
-                        .toInt(),
-                    interactive: true,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.appColors.text,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ),
-            ),
-          const Gap(16),
-
-          const _SlowPaymentWarning(),
-          _divider(context),
-        ],
-      ),
-    );
-  }
-}
-
-class _SwapSendAmount extends StatelessWidget {
-  const _SwapSendAmount({required this.sats, required this.amount});
-
-  final int sats;
-  final Widget amount;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: .end,
-    mainAxisSize: .min,
-    children: [
-      amount,
-      BullFiatEquivalent(
-        context.select((SendCubit cubit) => cubit.state.formattedFiatOf(sats)),
-      ),
-    ],
-  );
-}
-
-class SendConfirmTopArea extends StatelessWidget {
-  const SendConfirmTopArea({super.key});
-
-  /// The review header of the Bitcoin send page: what leaves, and its worth.
-  @override
-  Widget build(BuildContext context) {
-    final amountBitcoin = context.select(
-      (SendCubit cubit) => cubit.state.formattedConfirmedAmountBitcoin,
-    );
-    final amountFiat = context.select(
-      (SendCubit cubit) => cubit.state.formattedConfirmedAmountFiat,
-    );
-    return Column(
-      children: [
-        Text(
-          context.loc.sendYouSend,
-          textAlign: TextAlign.center,
-          style: context.bullType.body.copyWith(
-            color: context.appColors.textMuted,
-          ),
-        ),
-        const Gap(4),
-        BullText(
-          amountBitcoin,
-          style: context.bullType.headline,
-          color: context.appColors.text,
-        ),
-        if (amountFiat.isNotEmpty) ...[
-          const Gap(4),
-          Text(
-            '≈ $amountFiat',
-            textAlign: TextAlign.center,
-            style: context.bullType.label.copyWith(
-              color: context.appColors.textMuted,
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
@@ -3484,39 +2520,41 @@ class ShowPsbtButton extends StatelessWidget {
       (SendCubit cubit) => cubit.state.selectedWallet?.signerDevice,
     );
 
-    return BullButton.primary(
-      label: context.loc.sendShowPsbt,
-      onPressed: () async {
-        // Retain the original wallet and unsigned transaction through handoff.
-        final send = context.read<SendCubit>();
-        final prepared = send.preparedBitcoin;
-        final wallet = switch (send.state.selectedWallet) {
-          SendWalletBitcoin(:final wallet) => wallet,
-          _ => null,
-        };
-        final network = wallet?.network;
-        if (prepared == null ||
-            network is! chains.BitcoinNetwork ||
-            prepared.unsignedPsbt != unsignedPsbt) {
-          return;
-        }
-        final result = await SignersNavigation.showPsbt(
-          context,
-          psbt: prepared.unsignedPsbt,
-          signerDevice: signerDevice,
-        );
-        if (result == PsbtHandoffResult.readyToReadSignedTransaction &&
-            context.mounted &&
-            identical(send.preparedBitcoin, prepared)) {
-          final signed = await SendPsbtHandoff.of(context)(
+    return BullActionStack(
+      primary: BullStackAction(
+        label: context.loc.sendShowPsbt,
+        onPressed: () async {
+          // Retain the original wallet and unsigned transaction through handoff.
+          final send = context.read<SendCubit>();
+          final prepared = send.preparedBitcoin;
+          final wallet = switch (send.state.selectedWallet) {
+            SendWalletBitcoin(:final wallet) => wallet,
+            _ => null,
+          };
+          final network = wallet?.network;
+          if (prepared == null ||
+              network is! chains.BitcoinNetwork ||
+              prepared.unsignedPsbt != unsignedPsbt) {
+            return;
+          }
+          final result = await SignersNavigation.showPsbt(
             context,
-            prepared,
-            network,
+            psbt: prepared.unsignedPsbt,
+            signerDevice: signerDevice,
           );
-          if (signed == null || !context.mounted) return;
-          await send.updateSignedBitcoinTx(signed, prepared: prepared);
-        }
-      },
+          if (result == PsbtHandoffResult.readyToReadSignedTransaction &&
+              context.mounted &&
+              identical(send.preparedBitcoin, prepared)) {
+            final signed = await SendPsbtHandoff.of(context)(
+              context,
+              prepared,
+              network,
+            );
+            if (signed == null || !context.mounted) return;
+            await send.updateSignedBitcoinTx(signed, prepared: prepared);
+          }
+        },
+      ),
     );
   }
 }
@@ -3542,42 +2580,44 @@ class SignLedgerButton extends StatelessWidget {
       (SendCubit cubit) => cubit.state.selectedWallet?.scriptType,
     );
 
-    return BullButton.primary(
-      label: context.loc.sendSignWithLedger,
-      onPressed: () async {
-        final send = context.read<SendCubit>();
-        final prepared = send.preparedBitcoin;
-        final wallet = send.state.selectedWallet;
-        if (prepared == null ||
-            prepared.unsignedPsbt != unsignedPsbt ||
-            wallet == null ||
-            derivationPath == null ||
-            scriptType == null) {
-          return;
-        }
-
-        final result = await SignersNavigation.signLedger(
-          context,
-          network: wallet.network.env,
-          psbt: prepared.unsignedPsbt,
-          derivationPath: derivationPath,
-          requestedDeviceType: deviceType,
-          scriptType: scriptType,
-        );
-
-        if (result != null && context.mounted) {
-          final accepted = await send.updateSignedBitcoinTx(
-            result,
-            prepared: prepared,
-          );
-          if (accepted && context.mounted) {
-            BullSnackBar.show(
-              context,
-              message: context.loc.sendTransactionSignedLedger,
-            );
+    return BullActionStack(
+      primary: BullStackAction(
+        label: context.loc.sendSignWithLedger,
+        onPressed: () async {
+          final send = context.read<SendCubit>();
+          final prepared = send.preparedBitcoin;
+          final wallet = send.state.selectedWallet;
+          if (prepared == null ||
+              prepared.unsignedPsbt != unsignedPsbt ||
+              wallet == null ||
+              derivationPath == null ||
+              scriptType == null) {
+            return;
           }
-        }
-      },
+
+          final result = await SignersNavigation.signLedger(
+            context,
+            network: wallet.network.env,
+            psbt: prepared.unsignedPsbt,
+            derivationPath: derivationPath,
+            requestedDeviceType: deviceType,
+            scriptType: scriptType,
+          );
+
+          if (result != null && context.mounted) {
+            final accepted = await send.updateSignedBitcoinTx(
+              result,
+              prepared: prepared,
+            );
+            if (accepted && context.mounted) {
+              BullSnackBar.show(
+                context,
+                message: context.loc.sendTransactionSignedLedger,
+              );
+            }
+          }
+        },
+      ),
     );
   }
 }
@@ -3603,46 +2643,48 @@ class SignBitBoxButton extends StatelessWidget {
       (SendCubit cubit) => cubit.state.selectedWallet?.scriptType,
     );
 
-    return BullButton.primary(
-      label: context.loc.sendSignWithBitBox,
-      onPressed: () async {
-        final send = context.read<SendCubit>();
-        final prepared = send.preparedBitcoin;
-        final wallet = send.state.selectedWallet;
-        if (prepared == null ||
-            prepared.unsignedPsbt != unsignedPsbt ||
-            wallet == null ||
-            derivationPath == null ||
-            scriptType == null) {
-          return;
-        }
-
-        final result = await SignersNavigation.signBitBox(
-          context,
-          network: wallet.network.env,
-          psbt: prepared.unsignedPsbt,
-          derivationPath: derivationPath,
-          requestedDeviceType: deviceType,
-          scriptType: scriptType,
-        );
-
-        if (result != null && context.mounted) {
-          final String finalizedTx;
-          try {
-            finalizedTx = await _finalizePsbt(result);
-          } catch (_) {
-            if (!context.mounted) return;
-            BullSnackBar.show(
-              context,
-              message: context.loc.sendErrorConfirmationFailed,
-            );
+    return BullActionStack(
+      primary: BullStackAction(
+        label: context.loc.sendSignWithBitBox,
+        onPressed: () async {
+          final send = context.read<SendCubit>();
+          final prepared = send.preparedBitcoin;
+          final wallet = send.state.selectedWallet;
+          if (prepared == null ||
+              prepared.unsignedPsbt != unsignedPsbt ||
+              wallet == null ||
+              derivationPath == null ||
+              scriptType == null) {
             return;
           }
-          if (context.mounted) {
-            await send.updateSignedBitcoinTx(finalizedTx, prepared: prepared);
+
+          final result = await SignersNavigation.signBitBox(
+            context,
+            network: wallet.network.env,
+            psbt: prepared.unsignedPsbt,
+            derivationPath: derivationPath,
+            requestedDeviceType: deviceType,
+            scriptType: scriptType,
+          );
+
+          if (result != null && context.mounted) {
+            final String finalizedTx;
+            try {
+              finalizedTx = await _finalizePsbt(result);
+            } catch (_) {
+              if (!context.mounted) return;
+              BullSnackBar.show(
+                context,
+                message: context.loc.sendErrorConfirmationFailed,
+              );
+              return;
+            }
+            if (context.mounted) {
+              await send.updateSignedBitcoinTx(finalizedTx, prepared: prepared);
+            }
           }
-        }
-      },
+        },
+      ),
     );
   }
 
