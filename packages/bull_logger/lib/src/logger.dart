@@ -193,7 +193,12 @@ class Logger {
   /// crash. Each isolate must therefore prune its own file; foreground
   /// cold-start pruning is triggered by `initializeLogging`.
   Future<void> prune({bool propagateFailure = false}) => _enqueue(() async {
-    final sizeInKb = await logsFile.length() ~/ 1000;
+    final int sizeInKb;
+    try {
+      sizeInKb = await logsFile.length() ~/ 1000;
+    } on PathNotFoundException {
+      return;
+    }
     if (sizeInKb <= _maxLogSizeKb) return;
 
     await _sink?.flush();

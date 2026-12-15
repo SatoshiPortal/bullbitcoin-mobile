@@ -19,18 +19,35 @@ void main() {
     );
   });
 
+  test(
+    'prune is a no-op for a missing log even when failures propagate',
+    () async {
+      final directory = Directory.systemTemp.createTempSync(
+        'bull-prune-missing-',
+      );
+      addTearDown(() => directory.deleteSync(recursive: true));
+      log = Logger.replace(directory: directory, background: true);
+
+      await log.prune(propagateFailure: true);
+
+      expect(log.logsFile.existsSync(), isFalse);
+    },
+  );
+
   test('prune can report an I/O failure without poisoning the queue', () async {
     final directory = Directory.systemTemp.createTempSync(
       'bull-prune-failure-',
     );
     addTearDown(() => directory.deleteSync(recursive: true));
     log = Logger.replace(directory: directory, background: true);
+    final nonFile = Directory(log.logsFile.path)..createSync();
 
     await expectLater(log.prune(), completes);
     await expectLater(
       log.prune(propagateFailure: true),
       throwsA(isA<FileSystemException>()),
     );
+    nonFile.deleteSync();
 
     log.fine('retained after prune failed');
     await log.flush();
