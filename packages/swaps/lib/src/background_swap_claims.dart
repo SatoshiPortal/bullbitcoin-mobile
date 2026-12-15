@@ -58,6 +58,7 @@ final class BackgroundSwapClaims {
     required ElectrumServersPort electrum,
     required FastestFee fastestFee,
   }) async {
+    swapsLog = const BullSwapsLog();
     try {
       final environment = await readSwapEnvironment(preferences);
       if (environment != NetworkEnv.mainnet &&
