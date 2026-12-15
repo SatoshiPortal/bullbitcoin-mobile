@@ -2,7 +2,6 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_cancel.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_bloc.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
-import 'package:bull_exchange/src/limit_orders/widgets/limit_order_detail_row.dart';
 import 'package:bull_exchange/src/limit_orders/widgets/limit_orders_loading_bar.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -11,8 +10,10 @@ import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
+
+import '../../payin/views/exchange_order_result.dart';
+import '../../support_chat/exchange_support_chat_navigation.dart';
 
 /// The details of one limit order, built from [LimitDetailsState]; Back is
 /// an event, and leaving answers whether the order changed.
@@ -55,55 +56,57 @@ Widget limitDetailsPageFor(
     DetailsFailed() || DetailsSessionEnded() || DetailsClosed() => false,
   };
   final (Widget body, Widget? bottom) = switch (state) {
-    DetailsLoading() || DetailsClosed() => (const SizedBox.shrink(), null),
+    DetailsLoading() => (
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+        child: BullDetailsSkeleton(
+          loadingLabel: context.loc.detailsLoading,
+          actionCount: 0,
+        ),
+      ),
+      null,
+    ),
+    DetailsClosed() => (const SizedBox.shrink(), null),
     DetailsFailed(:final problem) => (
-      _Message(
+      _FailureNotice(
         message: switch (problem) {
           ReadProblemMissing() => context.loc.limitOrderNotFoundError,
           ReadProblemUnreachable() ||
           ReadProblemMalformed() => context.loc.limitOrdersLoadError,
         },
-        action: context.loc.retry,
-        onPressed: () => onEvent(const DetailsRetryPressed()),
       ),
-      null,
+      BullActionStack(
+        primary: BullStackAction(
+          label: context.loc.retry,
+          onPressed: () => onEvent(const DetailsRetryPressed()),
+        ),
+      ),
     ),
     DetailsSessionEnded() => (
-      _Message(
-        message: context.loc.exchangeFlowSessionEnded,
-        action: context.loc.closeDialogButton,
-        onPressed: () => onEvent(const DetailsBackPressed()),
+      _FailureNotice(message: context.loc.exchangeFlowSessionEnded),
+      BullActionStack(
+        primary: BullStackAction(
+          label: context.loc.closeDialogButton,
+          onPressed: () => onEvent(const DetailsBackPressed()),
+        ),
       ),
-      null,
     ),
     DetailsShown(:final cancel) => (
       _Details(cancel: cancel),
       _bottom(context, cancel, onEvent),
     ),
   };
-  return BullScaffold(
-    body: SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          BullTopBar(
-            title: context.loc.limitOrderDetailsTitle,
-            onBack: () => onEvent(const DetailsBackPressed()),
-          ),
-          SizedBox(
-            height: 3,
-            child: busy ? const LimitOrdersLoadingBar() : null,
-          ),
-          Expanded(child: body),
-        ],
-      ),
+  return BullPageShell(
+    title: context.loc.detailsLimitOrder,
+    onBack: () => onEvent(const DetailsBackPressed()),
+    progress: SizedBox(
+      height: 3,
+      child: busy ? const LimitOrdersLoadingBar() : null,
     ),
-    bottomNavigationBar: bottom == null
-        ? null
-        : SafeArea(
-            top: false,
-            child: Padding(padding: const EdgeInsets.all(16), child: bottom),
-          ),
+    scrollable: false,
+    applyHorizontalPadding: false,
+    body: body,
+    footer: bottom,
   );
 }
 
@@ -112,25 +115,37 @@ Widget _bottom(
   LimitCancelState cancel,
   void Function(LimitDetailsEvent event) onEvent,
 ) {
-  final done = BullButton.secondary(
+  final done = BullStackAction(
     label: context.loc.limitOrdersDone,
     onPressed: () => onEvent(const DetailsBackPressed()),
   );
-  return switch (cancel) {
-    CancelIdle(:final order) when order.isActive => BullButton.primary(
+  final primary = switch (cancel) {
+    CancelIdle(:final order) when order.isActive => BullStackAction(
       label: context.loc.limitOrderCancel,
       onPressed: () => _confirmCancel(context, onEvent),
     ),
-    CancelSending() || CancelChecking() => BullButton.primary(
+    CancelSending() || CancelChecking() => BullStackAction(
       label: context.loc.limitOrderCancel,
       onPressed: null,
     ),
-    CancelUnverified() => BullButton.primary(
+    CancelUnverified() => BullStackAction(
       label: context.loc.exchangeStepCheckAgain,
       onPressed: () => onEvent(const DetailsRetryPressed()),
     ),
-    CancelIdle() || CancelDone() || CancelSessionEnded() => done,
+    CancelIdle() || CancelDone() || CancelSessionEnded() => null,
   };
+  final order = cancel.order;
+  final support = BullStackAction(
+    label: context.loc.detailsAskAboutOrder,
+    onPressed: () => ExchangeSupportChatNavigation.open(
+      context,
+      initialMessage: '${context.loc.limitOrderDetailsNumber}: ${order.number}',
+    ),
+  );
+  return BullActionStack(
+    primary: primary ?? support,
+    secondary: [if (primary != null) support else done],
+  );
 }
 
 Future<void> _confirmCancel(
@@ -162,34 +177,15 @@ Future<void> _confirmCancel(
   if (confirmed == true) onEvent(const DetailsCancelChanged(CancelPressed()));
 }
 
-final class _Message extends StatelessWidget {
-  const _Message({
-    required this.message,
-    required this.action,
-    required this.onPressed,
-  });
+final class _FailureNotice extends StatelessWidget {
+  const _FailureNotice({required this.message});
 
   final String message;
-  final String action;
-  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message, textAlign: TextAlign.center),
-          const Gap(16),
-          BullButton.secondary(
-            size: BullButtonSize.small,
-            label: action,
-            onPressed: onPressed,
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.all(BullSpacing.page),
+    child: BullNotice(body: message, tone: BullNoticeTone.error, tinted: true),
   );
 }
 
@@ -218,62 +214,85 @@ final class _Details extends StatelessWidget {
       CancelDone() ||
       CancelSessionEnded() => null,
     };
+    final loc = context.loc;
+    final showAmounts = exchangeDetailsAmountsVisible(context);
+    final hidden = BullUiLocalizations.of(context).amountHidden;
+    BullDetailsTableItem row(String label, String value) =>
+        BullDetailsTableItem(
+          label: label,
+          displayValue: value,
+          mutedLabel: true,
+          singleLineLabel: true,
+        );
+    BullDetailsTableItem copy(String label, String value) =>
+        BullDetailsTableItem(
+          label: label,
+          mutedLabel: true,
+          singleLineLabel: true,
+          displayWidget: BullCopyValue(
+            value: value,
+            text: bullShortIdentifier(value),
+            copiedMessage: loc.copiedToClipboard,
+            textAlign: TextAlign.end,
+          ),
+        );
     return BullScrollableColumn(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(BullSpacing.page),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LimitOrderDetailRow(
-          label: context.loc.limitOrderDetailsStatus,
-          value: limitOrderStatusText(context, order.status),
-        ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrderDetailsNumber,
-          value: order.number,
-        ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrdersFiatAmount,
-          value: FormatAmount.fiat(order.fiatAmount, order.currencyCode),
-        ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrdersTargetPrice,
-          value: FormatAmount.fiat(order.limitPrice, order.currencyCode),
-        ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrdersEstimatedBuyPrice,
-          value: order.estimatedBtcAmount > 0
-              ? FormatAmount.fiat(
-                  order.fiatAmount / order.estimatedBtcAmount,
+        BullAmountHero(
+          amount: showAmounts
+              ? exchangeDetailsFiat(
+                  context,
+                  order.fiatAmount,
                   order.currencyCode,
                 )
-              : '—',
+              : hidden,
+          sign: showAmounts ? BullAmountSign.debit : BullAmountSign.none,
+          unit: null,
+          status: loc.detailsRequestedAmount,
         ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrderDetailsEstimatedBitcoin,
-          value: FormatAmount.btc(order.estimatedBtcAmount),
-        ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrderDetailsAddress,
-          value: order.address,
-        ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrderDetailsCreated,
-          value: dateFormat.format(order.createdAt.toLocal()),
-        ),
-        const Divider(),
-        LimitOrderDetailRow(
-          label: context.loc.limitOrderDetailsExpires,
-          value: dateFormat.format(order.expiresAt.toLocal()),
+        const Gap(BullSpacing.lg),
+        BullDetailsTable(
+          framed: false,
+          items: [
+            row(loc.detailsDate, dateFormat.format(order.createdAt.toLocal())),
+            copy(loc.limitOrderDetailsNumber, order.number),
+            if (order.status != LimitOrderStatus.unknown)
+              row(
+                loc.limitOrderDetailsStatus,
+                limitOrderStatusText(context, order.status),
+              ),
+            row(
+              loc.limitOrdersTargetPrice,
+              FormatAmount.fiat(order.limitPrice, order.currencyCode),
+            ),
+            if (order.estimatedBtcAmount > 0) ...[
+              row(
+                loc.limitOrdersEstimatedBuyPrice,
+                FormatAmount.fiat(
+                  order.fiatAmount / order.estimatedBtcAmount,
+                  order.currencyCode,
+                ),
+              ),
+              row(
+                loc.limitOrderDetailsEstimatedBitcoin,
+                showAmounts
+                    ? FormatAmount.btc(order.estimatedBtcAmount)
+                    : hidden,
+              ),
+            ],
+            if (order.address.trim().isNotEmpty)
+              copy(loc.limitOrderDetailsAddress, order.address),
+            row(
+              loc.limitOrderDetailsExpires,
+              dateFormat.format(order.expiresAt.toLocal()),
+            ),
+          ],
         ),
         if (problem != null) ...[
           const Gap(12),
-          Text(problem, style: TextStyle(color: context.bull.error)),
+          BullNotice(body: problem, tone: BullNoticeTone.error, tinted: true),
         ],
       ],
     );
