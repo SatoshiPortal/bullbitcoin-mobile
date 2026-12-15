@@ -17,6 +17,7 @@ final class TransactionPaymentStatusData {
     this.fiatEquivalent,
     this.fiatAmount,
     this.amountQualifier,
+    this.refundCredit,
   });
 
   final BullPaymentNetwork network;
@@ -32,6 +33,9 @@ final class TransactionPaymentStatusData {
   final String? fiatEquivalent;
   final String? fiatAmount;
   final String? amountQualifier;
+
+  /// A refund's own amount, independent of the original payment amount.
+  final ({int sats, String? fiatEquivalent})? refundCredit;
 }
 
 /// The Status tab, from the observations already projected for the scene.
@@ -67,19 +71,30 @@ class TransactionPaymentStatus extends StatelessWidget {
     fallbackChipLabel: data.fallbackChipLabel,
     explanation: data.explanation,
     useStatusCaption: true,
-    amount: switch ((data.amountSat, data.fiatAmount, data.progress.refund)) {
-      (final sats?, _, null) => BullAmount.statusHero(
-        magnitude: Sats.fromInt(sats),
-        sign: _sign,
-        fiatEquivalent: data.fiatEquivalent,
-        qualifier: data.amountQualifier,
-      ),
-      (_, final fiat?, null) => _FiatStatusAmount(
-        value: fiat,
-        sign: _sign,
-        qualifier: data.amountQualifier,
-      ),
-      _ => null,
+    amount: switch (data.progress.refund) {
+      BullPaymentRefund.done => switch (data.refundCredit) {
+        final credit? => BullAmount.statusHero(
+          magnitude: Sats.fromInt(credit.sats),
+          sign: BullAmountSign.credit,
+          fiatEquivalent: credit.fiatEquivalent,
+        ),
+        null => null,
+      },
+      BullPaymentRefund.available => null,
+      null => switch ((data.amountSat, data.fiatAmount)) {
+        (final sats?, _) => BullAmount.statusHero(
+          magnitude: Sats.fromInt(sats),
+          sign: _sign,
+          fiatEquivalent: data.fiatEquivalent,
+          qualifier: data.amountQualifier,
+        ),
+        (_, final fiat?) => _FiatStatusAmount(
+          value: fiat,
+          sign: _sign,
+          qualifier: data.amountQualifier,
+        ),
+        _ => null,
+      },
     },
     bottom: bottom,
     onDone: () {},

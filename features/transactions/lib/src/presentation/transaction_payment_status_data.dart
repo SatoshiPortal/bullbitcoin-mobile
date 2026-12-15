@@ -12,6 +12,9 @@ TransactionPaymentStatusData transactionPaymentStatusData(
 ) {
   final sats = animation.amountSat;
   final fiat = animation.fiatAmount;
+  final refund = animation.progress.refund == BullPaymentRefund.done
+      ? animation.refundCreditSat
+      : null;
   final sign = !animation.amountIsFunded
       ? BullAmountSign.none
       : animation.amountIsCredit
@@ -28,12 +31,22 @@ TransactionPaymentStatusData transactionPaymentStatusData(
     explanation: animation.explanation,
     amountSat: sats,
     amountSign: sign,
-    fiatEquivalent: sats == null
+    fiatEquivalent: sats == null || animation.progress.refund != null
         ? null
         : BitcoinPriceFeature.watchFiatAmount(
             context,
             sats,
             localizedSymbol: true,
+          ),
+    refundCredit: refund == null
+        ? null
+        : (
+            sats: refund,
+            fiatEquivalent: BitcoinPriceFeature.watchFiatAmount(
+              context,
+              refund,
+              localizedSymbol: true,
+            ),
           ),
     fiatAmount: fiat == null
         ? null

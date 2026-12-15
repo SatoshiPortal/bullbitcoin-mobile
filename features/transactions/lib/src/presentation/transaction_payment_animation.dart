@@ -38,6 +38,9 @@ final class TransactionPaymentAnimation {
   final ({num value, String currency})? fiatAmount;
   final String? amountQualifier;
 
+  /// Matched source-wallet refund credit, never the lockup.
+  final int? refundCreditSat;
+
   /// The caption can credit a destination while the scene animates a send.
   final bool amountIsCredit;
 
@@ -56,9 +59,13 @@ final class TransactionPaymentAnimation {
     int? amountSat,
     this.fiatAmount,
     this.amountQualifier,
+    int? refundCreditSat,
     bool? amountIsCredit,
     this.amountIsFunded = true,
   }) : amountSat = amountSat != null && amountSat > 0 ? amountSat : null,
+       refundCreditSat = refundCreditSat != null && refundCreditSat > 0
+           ? refundCreditSat
+           : null,
        amountIsCredit =
            amountIsCredit ?? direction == BullPaymentDirection.incoming;
 }
@@ -110,6 +117,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
       confirmed: confirmed,
       observed: observed,
       amountSat: amount,
+      refundCreditSat: state.swapRefundTransaction?.amountSat,
     );
   }
   final payjoin = transaction.payjoin;
@@ -274,6 +282,7 @@ TransactionPaymentAnimation _boltzSwap(
   required bool confirmed,
   required WalletTransaction? observed,
   required int? amountSat,
+  required int? refundCreditSat,
 }) {
   switch (swap) {
     case LnReceiveSwap():
@@ -318,7 +327,13 @@ TransactionPaymentAnimation _boltzSwap(
         labels.paymentStatusInvoicePaid,
         labels.paymentStatusCompleted,
       ];
-      return _boltzSend(swap, steps, labels, amountSat);
+      return _boltzSend(
+        swap,
+        steps,
+        labels,
+        amountSat: amountSat,
+        refundCreditSat: refundCreditSat,
+      );
     case ChainSwap():
       final received = switch (observed) {
         final transaction? when transaction.isIncoming => transaction.amountSat,
@@ -361,6 +376,7 @@ TransactionPaymentAnimation _boltzSwap(
           progress: progress,
           status: _status(progress, phase, labels),
           amountSat: creditDestination ? destinationAmount : amountSat,
+          refundCreditSat: refundCreditSat,
           amountIsCredit: creditDestination,
           amountQualifier: qualifier,
         );
@@ -371,16 +387,23 @@ TransactionPaymentAnimation _boltzSwap(
         labels.paymentStatusClaimable,
         labels.paymentStatusClaimBroadcast,
       ];
-      return _boltzSend(swap, steps, labels, amountSat);
+      return _boltzSend(
+        swap,
+        steps,
+        labels,
+        amountSat: amountSat,
+        refundCreditSat: refundCreditSat,
+      );
   }
 }
 
 TransactionPaymentAnimation _boltzSend(
   Swap swap,
   List<String> steps,
-  TransactionsLocalizations labels,
-  int? amountSat,
-) {
+  TransactionsLocalizations labels, {
+  required int? amountSat,
+  required int? refundCreditSat,
+}) {
   final progress = boltzPaymentProgress(steps: steps, swap: swap);
   final phase = boltzPaymentPhase(swap) ?? BullPaymentPhase.sending;
   return TransactionPaymentAnimation(
@@ -390,6 +413,7 @@ TransactionPaymentAnimation _boltzSend(
     progress: progress,
     status: _status(progress, phase, labels),
     amountSat: amountSat,
+    refundCreditSat: refundCreditSat,
   );
 }
 
