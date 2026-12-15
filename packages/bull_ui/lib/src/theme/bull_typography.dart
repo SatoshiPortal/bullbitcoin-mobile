@@ -129,6 +129,11 @@ class BullTypography extends ThemeExtension<BullTypography> {
       display.copyWith(fontSize: 60, height: .95);
   TextStyle get transactionUnit => display.copyWith(fontSize: 30);
 
+  /// Compact magnitude and unit for a caption below the Status scene.
+  TextStyle get transactionStatusAmount =>
+      display.copyWith(fontSize: 44, height: .95);
+  TextStyle get transactionStatusUnit => display.copyWith(fontSize: 22);
+
   /// Resolves the scale once at the theme boundary, before projecting it.
   ///
   /// Material must not fill missing properties from slot-specific defaults:
