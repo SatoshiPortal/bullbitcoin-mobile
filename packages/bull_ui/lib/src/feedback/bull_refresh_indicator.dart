@@ -14,6 +14,8 @@ import 'package:material_ui/material_ui.dart';
 
 part 'bull_pullable_body.dart';
 
+enum _RefreshPresentation { gap, line, none }
+
 /// Pull-to-refresh feedback for a single scrollable filling the viewport.
 ///
 /// The mark occupies temporary space above the content, or below the header
@@ -94,7 +96,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   var _reducedMotion = false;
   var _closing = false;
   var _atLeadingEdge = true;
-  var _showGap = true;
+  var _presentation = _RefreshPresentation.gap;
   var _offset = 0.0;
   var _raw = 0.0;
   var _viewport = 1.0;
@@ -115,8 +117,11 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       _status == RefreshIndicatorStatus.snap ||
       _status == RefreshIndicatorStatus.refresh;
 
+  bool get _showGap => _presentation == _RefreshPresentation.gap;
+
   bool get _ownsProgress =>
       widget.showProgress &&
+      _presentation != _RefreshPresentation.none &&
       (_lineTriggered || _status == RefreshIndicatorStatus.done);
 
   @override
@@ -188,25 +193,35 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   /// Starts a refresh without a gesture. Calls share the same future while
   /// work is pending, not while the completed work's visual hold plays out.
   /// Away from the leading edge, only the progress line is shown, if enabled.
+  /// Set [showFeedback] to false when the screen already reports refresh work.
   /// With animations enabled, the callback waits for the entrance animation,
   /// so a disabled [TickerMode] delays the start until the ticker is unmuted.
   /// Disposing the indicator releases callers without cancelling their work.
-  Future<void> show() => mounted
-      ? _startRefresh(0, showGap: _atLeadingEdge)
-      : Future<void>.value();
+  Future<void> show({bool showFeedback = true}) {
+    if (!mounted) return Future<void>.value();
+    final presentation = !showFeedback
+        ? _RefreshPresentation.none
+        : _atLeadingEdge
+        ? _RefreshPresentation.gap
+        : _RefreshPresentation.line;
+    return _startRefresh(0, presentation);
+  }
 
   /// Starts a programmatic refresh from a callback that does not await work.
   /// Reports refresh errors to [FlutterError] instead of returning them.
   void requestRefresh() => _reportRefreshErrors(show());
 
-  Future<void> _startRefresh(double velocity, {required bool showGap}) {
+  Future<void> _startRefresh(
+    double velocity,
+    _RefreshPresentation presentation,
+  ) {
     if (_pending case final pending?) return pending.future;
     final completion = Completer<void>();
     _pending = completion;
     _closing = false;
-    _showGap = showGap;
-    if (!showGap) _offset = 0;
-    _springTo(showGap ? _holdDistance : 0, velocity);
+    _presentation = presentation;
+    if (!_showGap) _offset = 0;
+    _springTo(_showGap ? _holdDistance : 0, velocity);
     _setStatus(RefreshIndicatorStatus.snap);
     if (_reducedMotion) _enterRefresh();
     _syncTicker();
@@ -238,9 +253,14 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   }
 
   void _finishWhenVisible() {
-    if (_status != RefreshIndicatorStatus.refresh ||
-        _pending != null ||
-        (!_reducedMotion && _phaseAge < minimumVisibleDuration)) {
+    if (_status != RefreshIndicatorStatus.refresh || _pending != null) {
+      return;
+    }
+    if (_presentation == _RefreshPresentation.none) {
+      _setStatus(null);
+      return;
+    }
+    if (!_reducedMotion && _phaseAge < minimumVisibleDuration) {
       return;
     }
     _terminalInk = _ink;
@@ -386,7 +406,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                     _pending == null)) &&
             (down ? metrics.extentBefore : metrics.extentAfter) == 0) {
       _pullSource = notification.context;
-      _showGap = true;
+      _presentation = _RefreshPresentation.gap;
       _dragGeneration++;
       _direction = metrics.axisDirection;
       _nativePull = outside;
@@ -501,7 +521,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     final handoff =
         _rubber * velocity.clamp(-8000.0, 8000.0) / (denominator * denominator);
     if (_status == RefreshIndicatorStatus.armed) {
-      _reportRefreshErrors(_startRefresh(handoff, showGap: true));
+      _reportRefreshErrors(_startRefresh(handoff, _RefreshPresentation.gap));
     } else {
       _cancelPull(handoff);
     }

@@ -61,7 +61,7 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
       // until that delayed callback completes.
       _showingExistingRefresh = true;
       try {
-        await indicator.show();
+        await indicator.show(showFeedback: false);
       } finally {
         _showingExistingRefresh = false;
       }
