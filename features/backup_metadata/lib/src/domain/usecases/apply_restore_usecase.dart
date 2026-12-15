@@ -52,7 +52,8 @@ final class ApplyRestoreUsecase {
     }
     return Ok(
       RestoreReport(
-        excluded: backup.content.excluded + backup.unmatchedAccounts,
+        excluded: backup.content.excluded,
+        unmatchedAccounts: backup.unmatchedAccounts,
         labels: labels is Ok<ApplyReport, BackupMetadataFailure>
             ? labels.value
             : null,
