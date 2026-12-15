@@ -79,13 +79,12 @@ class ArkMovementDetailsView extends StatelessWidget {
         : null;
     final locale = bullDateLocale(context);
     final amountsVisible = arkAmountsVisible(context);
-    final quotedRecipient =
-        movement.status == ArkMovementStatus.pending &&
-            amount != null &&
-            fee != null &&
-            fee.value <= amount.value
-        ? Sats(amount.value - fee.value)
-        : null;
+    final quotedRecipient = movement.pendingRecipientAmount;
+    final feeValue = fee == null
+        ? null
+        : incoming == false
+        ? arkDetailsDebit(context, fee)
+        : formatArkObservedSats(context, fee);
     final close = onClose;
     return PopScope<Object?>(
       // Opened from a finished flow: back goes home directly, never through
@@ -166,11 +165,12 @@ class ArkMovementDetailsView extends StatelessWidget {
             // exit pays on-chain, so its 0 would be misleading.
             if (incoming != true &&
                 fee != null &&
+                feeValue != null &&
                 fee.value > BigInt.zero &&
                 movement.kind != ArkMovementKind.exit)
               ArkMovementDetailRowData(
                 label: l10n.movementFee,
-                displayValue: formatArkObservedSats(context, fee),
+                displayValue: feeValue,
                 onTap: () => BullBottomSheet.show<void>(
                   context: context,
                   child: BullFeeSheet(
@@ -178,7 +178,7 @@ class ArkMovementDetailsView extends StatelessWidget {
                     rows: const [],
                     total: BullFeeLine(
                       label: l10n.movementFee,
-                      value: formatArkObservedSats(context, fee),
+                      value: feeValue,
                     ),
                     afterTotal: [
                       if (quotedRecipient != null)
