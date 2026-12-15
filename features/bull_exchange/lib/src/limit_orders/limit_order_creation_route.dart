@@ -18,7 +18,7 @@ GoRoute limitOrderCreationRoute(ExchangePurchaseHost host) => GoRoute(
       final payouts = ExchangePayoutWallets(
         host.inventory(),
         host.native(),
-        sendingOff: host.sendingOff?.call(),
+        receivingOff: host.receivingOff?.call(),
       );
       return LimitFlowBloc(
         calls: (session) => limitFlowCallsOf(exchange, session, payouts),

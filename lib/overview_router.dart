@@ -233,18 +233,26 @@ abstract final class OverviewRouter {
         ? locator<PostApocalypse>()
         : null;
     return ListenableBuilder(
-      listenable: Listenable.merge([apocalypse.sendingOff, ?pa?.activated]),
+      listenable: Listenable.merge([
+        apocalypse.sendingOff,
+        apocalypse.receivingOff,
+        ?pa?.activated,
+      ]),
       builder: (context, _) {
-        if (!apocalypse.sendingOff.value) return const SizedBox.shrink();
+        final isBitcoin = key.network is BitcoinNetwork;
+        final sendingOff = apocalypse.sendingOff.value;
+        final receivingOff = isBitcoin && apocalypse.receivingOff.value;
+        if (!sendingOff && !receivingOff) return const SizedBox.shrink();
         final canMigrate =
             (pa?.activated.value ?? false) &&
             isDefault &&
-            key.network is BitcoinNetwork &&
+            isBitcoin &&
             (balanceSat ?? BigInt.zero) > BigInt.zero;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: SendingOffNotice(
-            receivingOff: key.network is BitcoinNetwork,
+            sendingOff: sendingOff,
+            receivingOff: receivingOff,
             onMigrate: canMigrate
                 ? () => openPostApocalypseMigration(context, key.id)
                 : null,

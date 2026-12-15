@@ -149,4 +149,15 @@ void main() {
     await until(() => reads().length >= 5, 20);
     expect((hits, gates.length), (5, 4));
   });
+
+  test('cold start keeps saved preparing true when canary returns 0', () async {
+    await SharedPreferencesAsync().setBool('apocalypse.preparing', true);
+    final a = await open(respond: (_) => (200, '0'));
+    final st = await a.opened();
+    expect(
+      (st.applies, st.on, st.preparing, st.lastSeen),
+      (true, false, true, 0),
+    );
+    expect((a.sendingOff.value, a.receivingOff.value), (false, true));
+  });
 }

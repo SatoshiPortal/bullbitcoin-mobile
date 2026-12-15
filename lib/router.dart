@@ -482,8 +482,8 @@ class AppRouter {
         successAsset: Assets.animations.successTick.path,
       ),
     ),
-    sendingOff: () => locator.isRegistered<Apocalypse>()
-        ? locator<Apocalypse>().sendingOff
+    receivingOff: () => locator.isRegistered<Apocalypse>()
+        ? locator<Apocalypse>().receivingOff
         : null,
   );
 

@@ -15,7 +15,7 @@ typedef ExchangePurchaseHost = ({
   AmountDisplayPreferencesReader Function() displayPreferences,
   WalletInventory Function() inventory,
   WalletNativeLifecycle Function() native,
-  ValueListenable<bool>? Function()? sendingOff,
+  ValueListenable<bool>? Function()? receivingOff,
   Fees Function() fees,
   PayjoinSessions Function() payjoinSessions,
   PayjoinReceiver Function() payjoinReceiver,

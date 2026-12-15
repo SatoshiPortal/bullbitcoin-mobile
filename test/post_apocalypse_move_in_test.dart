@@ -128,6 +128,8 @@ class _FakeApoc extends Fake implements Apocalypse {
   );
   @override
   final ValueNotifier<bool> sendingOff = ValueNotifier(false);
+  @override
+  ValueNotifier<bool> get receivingOff => sendingOff;
 
   void dispose() {
     state.dispose();
@@ -440,7 +442,7 @@ void main() {
       expect(find.text('Receiving is off'), findsOneWidget);
       expect(
         find.text(
-          'A quantum apocalypse was detected, so coins received by your other wallets couldn\'t be spent safely. Only your Post-Apocalypse wallet can receive.',
+          'Apocalypse mode is on, so your other wallets can\'t receive: their coins could be stolen once quantum computers can break them. Only your Post-Apocalypse wallet can receive.',
         ),
         findsOneWidget,
       );
@@ -806,7 +808,10 @@ void main() {
       'shows Apocalypse button with mode on and coins, hides it with mode on and zero coins',
       (tester) async {
         final ctx = await mountWalletPage(tester, balanceSat: 12000);
-        await tester.runAsync(() => locator<Apocalypse>().turnOn());
+        await tester.runAsync(() async {
+          await SharedPreferencesAsync().setBool('apocalypse.on', true);
+          await locator<Apocalypse>().refresh();
+        });
         await tester.pump();
         expect(find.byType(EccSpendsDisabledNote), findsOneWidget);
         expect(find.text('Apocalypse'), findsOneWidget);
@@ -842,7 +847,10 @@ void main() {
         final otherTile = find.text('Other ways to receive');
         expect(otherTile, findsOneWidget);
 
-        await tester.runAsync(() => locator<Apocalypse>().turnOn());
+        await tester.runAsync(() async {
+          await SharedPreferencesAsync().setBool('apocalypse.on', true);
+          await locator<Apocalypse>().refresh();
+        });
         await tester.pump();
 
         await tester.ensureVisible(otherTile);
@@ -988,7 +996,7 @@ void main() {
         openHome: (_) {},
         openPayjoinSettings: (_) {},
         orderSwapUnderReview: (_) => const SizedBox.shrink(),
-        bitcoinReceiveOff: apoc.sendingOff,
+        bitcoinReceiveOff: apoc.receivingOff,
         onBitcoinReceiveOff: (context) =>
             unawaited(showApocalypseReceivingOffSheet(context)),
       );

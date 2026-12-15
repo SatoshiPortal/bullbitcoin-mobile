@@ -2160,4 +2160,45 @@ void main() {
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(wallet.lastAmount, isNull);
   });
+
+  testWidgets('preparation (preparing true, on false) still offers ECC', (
+    t,
+  ) async {
+    final (_, wallet, _, _) = await mountRouter(
+      t,
+      initialApoc: const ApocalypseState(
+        applies: true,
+        on: false,
+        preparing: true,
+        lastSeen: 0,
+      ),
+      nextApoc: const ApocalypseState(
+        applies: true,
+        on: false,
+        preparing: true,
+        lastSeen: 0,
+      ),
+    );
+    expect(find.byType(EccSpendsDisabledNote), findsNothing);
+
+    await enterRecipient(t, _regtestAddr);
+    await t.tap(find.textContaining('Advanced settings'));
+    await t.pumpAndSettle();
+    expect(find.text('Use stateless SHRINCS'), findsNothing);
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+
+    await t.enterText(amountField, '10000');
+    await t.pump();
+    await t.tap(find.widgetWithText(BullButton, 'Continue'));
+    await pumpUntilFound(t, find.text('Review payment'));
+
+    expect(wallet.events, ['refresh', 'prepare:ecc']);
+    expect(wallet.lastPath, SpendPath.ecc);
+    expect(find.text('Signature'), findsNothing);
+
+    await t.tap(find.widgetWithText(BullButton, 'Send'));
+    await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
+    expect(wallet.lastBroadcastPath, SpendPath.ecc);
+  });
 }

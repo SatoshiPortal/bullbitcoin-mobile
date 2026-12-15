@@ -197,13 +197,15 @@ void main() {
   );
 
   testWidgets(
-    'unlessReceivingOff blocks only Bitcoin when sendingOff is true and allows null and Liquid',
+    'unlessReceivingOff blocks only Bitcoin when receivingOff is true and allows null and Liquid',
     (t) async {
       final services = GetIt.asNewInstance();
       final sendingOff = ValueNotifier<bool>(false);
+      final receivingOff = ValueNotifier<bool>(false);
       addTearDown(() async {
         await services.reset();
         sendingOff.dispose();
+        receivingOff.dispose();
       });
 
       late BuildContext hostContext;
@@ -251,6 +253,8 @@ void main() {
 
       final apocalypse = _MockApocalypse();
       when(() => apocalypse.sendingOff).thenReturn(sendingOff);
+      when(() => apocalypse.receivingOff).thenReturn(receivingOff);
+      when(apocalypse.sendingOffNow).thenAnswer((_) async => sendingOff.value);
       services.registerSingleton<Apocalypse>(apocalypse);
 
       await unlessReceivingOff(
@@ -261,19 +265,47 @@ void main() {
       );
       expect(ran, 2);
 
-      sendingOff.value = true;
+      // Preparation: receivingOff is true while sendingOff is false.
+      receivingOff.value = true;
+      await unlessSendingOff(hostContext, () => ran++, services: services);
+      expect(ran, 3);
+      expect(find.text('Sending is off'), findsNothing);
+
+      final pa = _MockPostApocalypse();
+      when(() => pa.handedOut(any())).thenReturn(false);
+      final policy = ApocalypseSigningPolicy(
+        apocalypse: apocalypse,
+        postApocalypse: pa,
+      );
+      expect(
+        await policy.allows(
+          walletId: 'w',
+          network: BitcoinNetwork.regtest,
+          outputAddresses: const ['bcrt1qother'],
+        ),
+        isTrue,
+      );
+      expect(
+        await policy.allows(
+          walletId: 'w',
+          network: LiquidNetwork.regtest,
+          outputAddresses: const [],
+        ),
+        isTrue,
+      );
+
       await unlessReceivingOff(
         hostContext,
         () => ran++,
         network: LiquidNetwork.regtest,
         services: services,
       );
-      expect(ran, 3);
+      expect(ran, 4);
       expect(find.text('Receiving is off'), findsNothing);
 
       unlessReceivingOff(hostContext, () => ran++, services: services);
       await t.pumpAndSettle();
-      expect(ran, 4);
+      expect(ran, 5);
       expect(find.text('Receiving is off'), findsNothing);
 
       unlessReceivingOff(
@@ -283,7 +315,7 @@ void main() {
         services: services,
       );
       await t.pumpAndSettle();
-      expect(ran, 4);
+      expect(ran, 5);
       expect(find.text('Receiving is off'), findsOneWidget);
       await t.tap(find.text('OK'));
       await t.pumpAndSettle();
@@ -297,12 +329,31 @@ void main() {
         services: services,
       );
       await t.pumpAndSettle();
-      expect(ran, 4);
+      expect(ran, 5);
       expect(find.text('Receiving is off'), findsOneWidget);
       await t.tap(find.text('Receive to Post-Apocalypse'));
       await t.pumpAndSettle();
       expect(find.text('Receiving is off'), findsNothing);
       expect(find.text('PA Receive'), findsOneWidget);
+
+      // Post-apocalypse: sendingOff also turns on.
+      sendingOff.value = true;
+      expect(
+        await policy.allows(
+          walletId: 'w',
+          network: BitcoinNetwork.regtest,
+          outputAddresses: const ['bcrt1qother'],
+        ),
+        isFalse,
+      );
+      expect(
+        await policy.allows(
+          walletId: 'w',
+          network: LiquidNetwork.regtest,
+          outputAddresses: const ['bcrt1qother'],
+        ),
+        isFalse,
+      );
 
       await t.pumpWidget(const SizedBox.shrink());
     },

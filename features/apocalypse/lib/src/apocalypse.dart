@@ -15,30 +15,36 @@ enum ApocalypseServerStatus { notApplicable, online, offline }
 final class ApocalypseState {
   final bool applies;
   final bool on;
+  final bool preparing;
   final int? lastSeen;
 
   const ApocalypseState({
     required this.applies,
     required this.on,
+    this.preparing = false,
     this.lastSeen,
   });
 
   const ApocalypseState.initial()
     : applies = false,
       on = false,
+      preparing = false,
       lastSeen = null;
 
   bool get active => applies && on;
+
+  bool get receivingOff => applies && (on || preparing);
 
   @override
   bool operator ==(Object other) =>
       other is ApocalypseState &&
       other.applies == applies &&
       other.on == on &&
+      other.preparing == preparing &&
       other.lastSeen == lastSeen;
 
   @override
-  int get hashCode => Object.hash(applies, on, lastSeen);
+  int get hashCode => Object.hash(applies, on, preparing, lastSeen);
 }
 
 /// Manages apocalypse mode state driven by the canary endpoint and user override.
@@ -59,6 +65,7 @@ abstract interface class Apocalypse {
 
   ValueListenable<ApocalypseState> get state;
   ValueListenable<bool> get sendingOff;
+  ValueListenable<bool> get receivingOff;
   ValueListenable<bool> get warningDismissed;
 
   /// Whether sending is off now. Never waits for the network: it uses the
@@ -75,6 +82,7 @@ abstract interface class Apocalypse {
 
 final class _Apocalypse implements Apocalypse {
   static const _onKey = 'apocalypse.on';
+  static const _preparingKey = 'apocalypse.preparing';
   static const _lastSeenKey = 'apocalypse.last_seen';
 
   final Future<bool> Function() _applies;
@@ -86,6 +94,7 @@ final class _Apocalypse implements Apocalypse {
     const ApocalypseState.initial(),
   );
   final ValueNotifier<bool> _sendingOff = ValueNotifier(false);
+  final ValueNotifier<bool> _receivingOff = ValueNotifier(false);
   final ValueNotifier<bool> _warningDismissed = ValueNotifier(false);
 
   Future<ApocalypseServerStatus>? _inFlight;
@@ -100,7 +109,10 @@ final class _Apocalypse implements Apocalypse {
     this._preferences,
     this._delay,
   ) {
-    _state.addListener(() => _sendingOff.value = _state.value.active);
+    _state.addListener(() {
+      _sendingOff.value = _state.value.active;
+      _receivingOff.value = _state.value.receivingOff;
+    });
   }
 
   @override
@@ -108,6 +120,9 @@ final class _Apocalypse implements Apocalypse {
 
   @override
   ValueListenable<bool> get sendingOff => _sendingOff;
+
+  @override
+  ValueListenable<bool> get receivingOff => _receivingOff;
 
   @override
   ValueListenable<bool> get warningDismissed => _warningDismissed;
@@ -150,10 +165,10 @@ final class _Apocalypse implements Apocalypse {
   }
 
   @override
-  Future<void> turnOff() => _setOn(false);
+  Future<void> turnOff() => _setMode(on: false, preparing: false);
 
   @override
-  Future<void> turnOn() => _setOn(true);
+  Future<void> turnOn() => _setMode(preparing: true);
 
   @override
   Future<ApocalypseServerStatus> checkServerStatus() => _read();
@@ -164,17 +179,22 @@ final class _Apocalypse implements Apocalypse {
     return status;
   }
 
-  Future<void> _ensureLoaded() => _load ??= _enqueue(() async {
-    var on = false;
+  Future<bool> _readFlag(String key) async {
     try {
-      on = await _preferences.getBool(_onKey) ?? false;
+      return await _preferences.getBool(key) ?? false;
     } on Exception {
-      on = true;
-      log.warning('Failed to read saved apocalypse mode');
+      log.warning('Failed to read saved apocalypse mode ($key)');
+      return true;
     }
+  }
+
+  Future<void> _ensureLoaded() => _load ??= _enqueue(() async {
+    final on = await _readFlag(_onKey);
+    final preparing = await _readFlag(_preparingKey);
     _state.value = ApocalypseState(
       applies: await _applies(),
       on: on,
+      preparing: preparing,
       lastSeen: _state.value.lastSeen,
     );
   });
@@ -186,6 +206,7 @@ final class _Apocalypse implements Apocalypse {
       _state.value = ApocalypseState(
         applies: false,
         on: s.on,
+        preparing: s.preparing,
         lastSeen: s.lastSeen,
       );
       return ApocalypseServerStatus.notApplicable;
@@ -205,7 +226,8 @@ final class _Apocalypse implements Apocalypse {
     final canary = await _fetchCanary();
     late ApocalypseServerStatus status;
     await _enqueue(() async {
-      var nextOn = await _preferences.getBool(_onKey) ?? false;
+      var nextOn = await _readFlag(_onKey);
+      final nextPreparing = await _readFlag(_preparingKey);
       var nextLast = await _readLastSeen();
       if (canary == 1) {
         if (nextLast != 1) {
@@ -222,6 +244,7 @@ final class _Apocalypse implements Apocalypse {
       _state.value = ApocalypseState(
         applies: appliesNow,
         on: nextOn,
+        preparing: nextPreparing,
         lastSeen: nextLast,
       );
       status = !appliesNow
@@ -257,15 +280,21 @@ final class _Apocalypse implements Apocalypse {
     }
   }
 
-  Future<void> _setOn(bool value) => _enqueue(() async {
-    await _preferences.setBool(_onKey, value);
-    final lastSeen = await _readLastSeen();
-    _state.value = ApocalypseState(
-      applies: await _applies(),
-      on: value,
-      lastSeen: lastSeen,
-    );
-  });
+  Future<void> _setMode({bool? on, required bool preparing}) async {
+    await _ensureLoaded();
+    return _enqueue(() async {
+      final nextOn = on ?? _state.value.on;
+      if (on != null) await _preferences.setBool(_onKey, nextOn);
+      await _preferences.setBool(_preparingKey, preparing);
+      final lastSeen = await _readLastSeen();
+      _state.value = ApocalypseState(
+        applies: await _applies(),
+        on: nextOn,
+        preparing: preparing,
+        lastSeen: lastSeen,
+      );
+    });
+  }
 
   Future<int?> _readLastSeen() async {
     final v = await _preferences.getInt(_lastSeenKey);

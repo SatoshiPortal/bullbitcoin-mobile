@@ -111,43 +111,46 @@ void main() {
   });
 
   group('ExchangePayoutWallets', () {
-    test('defaults sendingOff to false and exposes Bitcoin wallets', () async {
-      when(
-        () => native.receive(
-          WalletKey(id: 'w-btc', network: BitcoinNetwork.mainnet),
-          advance: false,
-        ),
-      ).thenAnswer(
-        (_) async => const Ok((address: _validMainnetBtc, index: 0)),
-      );
+    test(
+      'defaults receivingOff to false and exposes Bitcoin wallets',
+      () async {
+        when(
+          () => native.receive(
+            WalletKey(id: 'w-btc', network: BitcoinNetwork.mainnet),
+            advance: false,
+          ),
+        ).thenAnswer(
+          (_) async => const Ok((address: _validMainnetBtc, index: 0)),
+        );
 
-      final payouts = ExchangePayoutWallets(inventory, native);
+        final payouts = ExchangePayoutWallets(inventory, native);
 
-      switch (await payouts.walletsForNetwork(BitcoinNetwork.mainnet)) {
-        case Ok(:final value):
-          expect(value.wallets, [btcWallet]);
-        case Err(:final failure):
-          fail('Unexpected failure: $failure');
-      }
-      switch (await payouts.walletsForNetwork(LiquidNetwork.mainnet)) {
-        case Ok(:final value):
-          expect(value.wallets, [liquidWallet]);
-        case Err(:final failure):
-          fail('Unexpected failure: $failure');
-      }
-      expect(
-        await payouts.receive(btcWallet, advance: false),
-        _validMainnetBtc,
-      );
-    });
+        switch (await payouts.walletsForNetwork(BitcoinNetwork.mainnet)) {
+          case Ok(:final value):
+            expect(value.wallets, [btcWallet]);
+          case Err(:final failure):
+            fail('Unexpected failure: $failure');
+        }
+        switch (await payouts.walletsForNetwork(LiquidNetwork.mainnet)) {
+          case Ok(:final value):
+            expect(value.wallets, [liquidWallet]);
+          case Err(:final failure):
+            fail('Unexpected failure: $failure');
+        }
+        expect(
+          await payouts.receive(btcWallet, advance: false),
+          _validMainnetBtc,
+        );
+      },
+    );
 
-    test('while sendingOff is true, Bitcoin networks list no wallets and receive returns null while Liquid stays unchanged', () async {
-      final sendingOff = ValueNotifier<bool>(true);
-      addTearDown(sendingOff.dispose);
+    test('while receivingOff is true, Bitcoin networks list no wallets and receive returns null while Liquid stays unchanged', () async {
+      final receivingOff = ValueNotifier<bool>(true);
+      addTearDown(receivingOff.dispose);
       final payouts = ExchangePayoutWallets(
         inventory,
         native,
-        sendingOff: sendingOff,
+        receivingOff: receivingOff,
       );
 
       for (final network in const [
@@ -178,7 +181,7 @@ void main() {
       verifyNever(() => native.receive(any(), advance: any(named: 'advance')));
     });
 
-    test('responds dynamically as sendingOff toggles', () async {
+    test('responds dynamically as receivingOff toggles', () async {
       when(
         () => native.receive(
           WalletKey(id: 'w-btc', network: BitcoinNetwork.mainnet),
@@ -188,12 +191,12 @@ void main() {
         (_) async => const Ok((address: _validMainnetBtc, index: 0)),
       );
 
-      final sendingOff = ValueNotifier<bool>(false);
-      addTearDown(sendingOff.dispose);
+      final receivingOff = ValueNotifier<bool>(false);
+      addTearDown(receivingOff.dispose);
       final payouts = ExchangePayoutWallets(
         inventory,
         native,
-        sendingOff: sendingOff,
+        receivingOff: receivingOff,
       );
 
       switch (await payouts.walletsForNetwork(BitcoinNetwork.mainnet)) {
@@ -207,7 +210,7 @@ void main() {
         _validMainnetBtc,
       );
 
-      sendingOff.value = true;
+      receivingOff.value = true;
       switch (await payouts.walletsForNetwork(BitcoinNetwork.mainnet)) {
         case Ok(:final value):
           expect(value.wallets, isEmpty);
@@ -216,7 +219,7 @@ void main() {
       }
       expect(await payouts.receive(btcWallet, advance: false), isNull);
 
-      sendingOff.value = false;
+      receivingOff.value = false;
       switch (await payouts.walletsForNetwork(BitcoinNetwork.mainnet)) {
         case Ok(:final value):
           expect(value.wallets, [btcWallet]);
@@ -267,14 +270,14 @@ void main() {
       validateBitcoinAddress: (raw) async => raw.startsWith('bc1') ? raw : null,
     );
 
-    test('offers only Liquid wallet and blocks Bitcoin receive when sendingOff is true', () async {
-      final sendingOff = ValueNotifier<bool>(true);
-      addTearDown(sendingOff.dispose);
+    test('offers only Liquid wallet and blocks Bitcoin receive when receivingOff is true', () async {
+      final receivingOff = ValueNotifier<bool>(true);
+      addTearDown(receivingOff.dispose);
       final calls = buyFlowCallsOf(
         exchange,
         buySession,
         buyServices(
-          ExchangePayoutWallets(inventory, native, sendingOff: sendingOff),
+          ExchangePayoutWallets(inventory, native, receivingOff: receivingOff),
         ),
       );
 
@@ -305,10 +308,10 @@ void main() {
         when(() => inventory.walletsForNetwork(LiquidNetwork.mainnet))
             .thenAnswer((_) async => Ok(walletSelectionForTesting(const [])));
 
-        final sendingOff = ValueNotifier<bool>(true);
-        addTearDown(sendingOff.dispose);
+        final receivingOff = ValueNotifier<bool>(true);
+        addTearDown(receivingOff.dispose);
         final services = buyServices(
-          ExchangePayoutWallets(inventory, native, sendingOff: sendingOff),
+          ExchangePayoutWallets(inventory, native, receivingOff: receivingOff),
         );
         final bloc = BuyFlowBloc(
           calls: (session) => buyFlowCallsOf(exchange, session, services),
@@ -382,13 +385,13 @@ void main() {
       );
     });
 
-    test('offers only Liquid wallet and blocks Bitcoin receive when sendingOff is true', () async {
-      final sendingOff = ValueNotifier<bool>(true);
-      addTearDown(sendingOff.dispose);
+    test('offers only Liquid wallet and blocks Bitcoin receive when receivingOff is true', () async {
+      final receivingOff = ValueNotifier<bool>(true);
+      addTearDown(receivingOff.dispose);
       final calls = limitFlowCallsOf(
         exchange,
         limitSession,
-        ExchangePayoutWallets(inventory, native, sendingOff: sendingOff),
+        ExchangePayoutWallets(inventory, native, receivingOff: receivingOff),
       );
 
       final loaded = await calls.loadContext();
@@ -418,13 +421,17 @@ void main() {
         when(() => inventory.walletsForNetwork(LiquidNetwork.mainnet))
             .thenAnswer((_) async => Ok(walletSelectionForTesting(const [])));
 
-        final sendingOff = ValueNotifier<bool>(true);
-        addTearDown(sendingOff.dispose);
+        final receivingOff = ValueNotifier<bool>(true);
+        addTearDown(receivingOff.dispose);
         final bloc = LimitFlowBloc(
           calls: (session) => limitFlowCallsOf(
             exchange,
             session,
-            ExchangePayoutWallets(inventory, native, sendingOff: sendingOff),
+            ExchangePayoutWallets(
+              inventory,
+              native,
+              receivingOff: receivingOff,
+            ),
             parse: (text) async => LnAddressPaymentRequest(address: text),
           ),
           session: limitSession,

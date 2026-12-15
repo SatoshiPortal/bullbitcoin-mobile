@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   const title = 'Quantum apocalypse detected';
   const migrateCaption =
-      'Moves Secure Bitcoin here at the fastest fee. You see the fee first.';
+      'Uses the fastest fee: the move could be stolen until it confirms. You see the fee first.';
   const backupBody =
       'Turn on Data backup to pay lower fees from your Post-Apocalypse wallet.';
 

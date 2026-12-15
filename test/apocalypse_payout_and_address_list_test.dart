@@ -122,9 +122,9 @@ void main() {
           .thenAnswer((_) async => Ok(liquidWallet));
     });
 
-    test('blocks Bitcoin receive when sendingOff is true while Liquid receive continues to work', () async {
-      final sendingOff = ValueNotifier<bool>(false);
-      addTearDown(sendingOff.dispose);
+    test('blocks Bitcoin receive when receivingOff is true while Liquid receive continues to work', () async {
+      final receivingOff = ValueNotifier<bool>(false);
+      addTearDown(receivingOff.dispose);
       when(
         () => native.receive(
           WalletKey(id: 'w-btc', network: BitcoinNetwork.mainnet),
@@ -145,7 +145,7 @@ void main() {
       final payouts = ExchangePayoutWallets(
         inventory,
         native,
-        sendingOff: sendingOff,
+        receivingOff: receivingOff,
       );
 
       expect(
@@ -157,7 +157,7 @@ void main() {
         _validMainnetLiquid,
       );
 
-      sendingOff.value = true;
+      receivingOff.value = true;
 
       expect(await payouts.receive(btcWallet, advance: false), isNull);
       expect(
@@ -178,23 +178,23 @@ void main() {
       ).called(2);
     });
 
-    test('stops Bitcoin receive immediately if sendingOff flips true during busy backoff', () async {
-      final sendingOff = ValueNotifier<bool>(false);
-      addTearDown(sendingOff.dispose);
+    test('stops Bitcoin receive immediately if receivingOff flips true during busy backoff', () async {
+      final receivingOff = ValueNotifier<bool>(false);
+      addTearDown(receivingOff.dispose);
       when(
         () => native.receive(
           WalletKey(id: 'w-btc', network: BitcoinNetwork.mainnet),
           advance: false,
         ),
       ).thenAnswer((_) async {
-        sendingOff.value = true;
+        receivingOff.value = true;
         return const Err(SyncBusyFailure());
       });
 
       final payouts = ExchangePayoutWallets(
         inventory,
         native,
-        sendingOff: sendingOff,
+        receivingOff: receivingOff,
       );
 
       expect(await payouts.receive(btcWallet, advance: false), isNull);
@@ -213,7 +213,7 @@ void main() {
 
     late Directory dir;
     late InventoryFixture fixture;
-    late ValueNotifier<bool> sendingOff;
+    late ValueNotifier<bool> receivingOff;
     late GetIt services;
     late SettingsLocalizations settingsLoc;
 
@@ -225,10 +225,10 @@ void main() {
       await fixture.addPublicWallet(id: btcId, network: 'bitcoinMainnet');
       await fixture.addPublicWallet(id: lqId, network: 'liquidMainnet');
 
-      sendingOff = ValueNotifier<bool>(false);
+      receivingOff = ValueNotifier<bool>(false);
       services = GetIt.asNewInstance();
       final apocalypse = _MockApocalypse();
-      when(() => apocalypse.sendingOff).thenReturn(sendingOff);
+      when(() => apocalypse.receivingOff).thenReturn(receivingOff);
       services.registerSingleton<Apocalypse>(apocalypse);
       settingsLoc = await SettingsLocalizations.delegate.load(
         const Locale('en'),
@@ -238,7 +238,7 @@ void main() {
     tearDown(() async {
       await log.flush();
       await services.reset();
-      sendingOff.dispose();
+      receivingOff.dispose();
       await fixture.close();
       await dir.delete(recursive: true);
     });
@@ -335,7 +335,7 @@ void main() {
     }
 
     testWidgets('mode off + Bitcoin wallet opens Addresses', (tester) async {
-      sendingOff.value = false;
+      receivingOff.value = false;
       await mountWallet(tester, btcId);
       await tapAddresses(tester);
 
@@ -344,7 +344,7 @@ void main() {
     });
 
     testWidgets('mode off + Liquid wallet opens Addresses', (tester) async {
-      sendingOff.value = false;
+      receivingOff.value = false;
       await mountWallet(tester, lqId);
       await tapAddresses(tester);
 
@@ -353,7 +353,7 @@ void main() {
     });
 
     testWidgets('mode on + Liquid wallet opens Addresses', (tester) async {
-      sendingOff.value = true;
+      receivingOff.value = true;
       await mountWallet(tester, lqId);
       await tapAddresses(tester);
 
@@ -364,7 +364,7 @@ void main() {
     testWidgets(
       'mode on + Bitcoin wallet shows Receiving is off sheet, OK dismisses, and Receive to Post-Apocalypse opens PA receive',
       (tester) async {
-        sendingOff.value = true;
+        receivingOff.value = true;
         await mountWallet(tester, btcId);
         await tapAddresses(tester);
 
@@ -387,7 +387,7 @@ void main() {
     );
   });
 
-  group('Mounted BullExchangeFeature routes forward sendingOff', () {
+  group('Mounted BullExchangeFeature routes forward receivingOff', () {
     const session = ExchangeSession(
       environment: ExchangeEnvironment.mainnet,
       epoch: 1,
@@ -456,7 +456,7 @@ void main() {
     }
 
     testWidgets(
-      'mounted Buy route hides Bitcoin wallet and renders external address UI when sendingOff is true',
+      'mounted Buy route hides Bitcoin wallet and renders external address UI when receivingOff is true',
       (tester) async {
         when(() => inventory.walletsForNetwork(any())).thenAnswer((inv) async {
           final network = inv.positionalArguments.first as Network;
@@ -474,8 +474,8 @@ void main() {
           getUserSummary: (_) async => const Ok(summary),
           access: fixedAccessForTesting(const ExchangeAccessSignedIn(session)),
         );
-        final sendingOff = ValueNotifier<bool>(true);
-        addTearDown(sendingOff.dispose);
+        final receivingOff = ValueNotifier<bool>(true);
+        addTearDown(receivingOff.dispose);
 
         final feature = BullExchangeFeature.mount(
           exchange: () => exchange,
@@ -487,7 +487,7 @@ void main() {
           quickActions: (_) => const SizedBox.shrink(),
           brandAssetPath: '',
           settingsAssetPath: '',
-          sendingOff: () => sendingOff,
+          receivingOff: () => receivingOff,
           purchases: (
             displayPreferences: () => displayPreferences,
             inventory: () => inventory,
@@ -533,7 +533,7 @@ void main() {
     );
 
     testWidgets(
-      'mounted Limit Order creation route excludes Bitcoin wallet and keeps Liquid when sendingOff is true',
+      'mounted Limit Order creation route excludes Bitcoin wallet and keeps Liquid when receivingOff is true',
       (tester) async {
         when(() => inventory.walletsForNetwork(any())).thenAnswer((inv) async {
           final network = inv.positionalArguments.first as Network;
@@ -554,8 +554,8 @@ void main() {
           getDefaultWallets: () async => const Ok(DefaultWallets()),
           access: fixedAccessForTesting(const ExchangeAccessSignedIn(session)),
         );
-        final sendingOff = ValueNotifier<bool>(true);
-        addTearDown(sendingOff.dispose);
+        final receivingOff = ValueNotifier<bool>(true);
+        addTearDown(receivingOff.dispose);
 
         final feature = BullExchangeFeature.mount(
           exchange: () => exchange,
@@ -567,7 +567,7 @@ void main() {
           quickActions: (_) => const SizedBox.shrink(),
           brandAssetPath: '',
           settingsAssetPath: '',
-          sendingOff: () => sendingOff,
+          receivingOff: () => receivingOff,
           purchases: (
             displayPreferences: () => displayPreferences,
             inventory: () => inventory,

@@ -10,11 +10,17 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 final class _ThrowPrefs extends InMemorySharedPreferencesAsync {
-  _ThrowPrefs() : super.empty();
+  final String? throwOnKey;
+
+  _ThrowPrefs([this.throwOnKey]) : super.empty();
 
   @override
-  Future<bool?> getBool(String key, SharedPreferencesOptions options) async =>
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) async {
+    if (throwOnKey == null || key == throwOnKey) {
       throw Exception('secret_pref_failure');
+    }
+    return super.getBool(key, options);
+  }
 }
 
 final class _CountPrefs extends InMemorySharedPreferencesAsync {
@@ -54,8 +60,13 @@ void main() {
     unawaited(r.response.close());
   }
 
-  ApocalypseState s(bool on, int? last) =>
-      ApocalypseState(applies: true, on: on, lastSeen: last);
+  ApocalypseState s(bool on, int? last, {bool preparing = false}) =>
+      ApocalypseState(
+        applies: true,
+        on: on,
+        preparing: preparing,
+        lastSeen: last,
+      );
 
   test('1 turns on, 1 after turnOff stays off, 0 then 1 restores, 0 never turns off', () async {
     var body = '1';
@@ -75,7 +86,8 @@ void main() {
 
   test('unreachable leaves state unchanged and persisted state survives new instance', () async {
     var status = HttpStatus.ok;
-    final url = await serve((r) => reply(r, '1', status));
+    var body = '1';
+    final url = await serve((r) => reply(r, body, status));
     final first = Apocalypse.open(applies: () async => true, url: url);
     await first.refresh();
     await first.turnOff();
@@ -85,7 +97,10 @@ void main() {
     status = HttpStatus.ok;
     final second = Apocalypse.open(applies: () async => true, url: url);
     expect(await second.refresh(), s(false, 1));
-    await second.turnOn();
+    body = '0';
+    expect(await second.refresh(), s(false, 0));
+    body = '1';
+    expect(await second.refresh(), s(true, 1));
     status = HttpStatus.notFound;
     final third = Apocalypse.open(applies: () async => true, url: url);
     expect(await third.refresh(), s(true, 1));
@@ -182,7 +197,10 @@ void main() {
     await a.turnOff();
     expect(a.sendingOff.value, isFalse);
 
-    await a.turnOn();
+    body = '0';
+    await a.refresh();
+    body = '1';
+    await a.refresh();
     expect(a.sendingOff.value, isTrue);
 
     applies = false;
@@ -191,17 +209,22 @@ void main() {
     expect(events, [true, false, true, false]);
   });
 
-  test('turning on while canary reads 0 activates sendingOff and later refresh reading 0 keeps it on', () async {
-    final url = await serve((r) => reply(r, '0'));
-    final a = Apocalypse.open(applies: () async => true, url: url);
-    expect(await a.refresh(), s(false, 0));
-    expect((a.state.value.active, a.sendingOff.value), (false, false));
-    await a.turnOn();
-    expect(a.state.value, s(true, 0));
-    expect((a.state.value.active, a.sendingOff.value), (true, true));
-    expect(await a.refresh(), s(true, 0));
-    expect((a.state.value.active, a.sendingOff.value), (true, true));
-  });
+  test(
+    'canary 1 activates sendingOff and later refresh reading 0 keeps it on',
+    () async {
+      var body = '0';
+      final url = await serve((r) => reply(r, body));
+      final a = Apocalypse.open(applies: () async => true, url: url);
+      expect(await a.refresh(), s(false, 0));
+      expect((a.state.value.active, a.sendingOff.value), (false, false));
+      body = '1';
+      expect(await a.refresh(), s(true, 1));
+      expect((a.state.value.active, a.sendingOff.value), (true, true));
+      body = '0';
+      expect(await a.refresh(), s(true, 0));
+      expect((a.state.value.active, a.sendingOff.value), (true, true));
+    },
+  );
 
   Future<(String, Completer<void>)> stalledServe(
     String body, {
@@ -311,7 +334,7 @@ void main() {
     expect(await a.sendingOffNow(), isTrue);
     final opening = a.opened();
     expect(await a.sendingOffNow(), isTrue);
-    expect(prefs.reads, 1);
+    expect(prefs.reads, 2);
     gate.complete();
     await opening;
   });
@@ -328,4 +351,167 @@ void main() {
       expect(a.state.value.applies, isFalse);
     },
   );
+
+  test('turnOn sets preparing not on, activates receivingOff only, and survives restart', () async {
+    final url = await serve((r) => reply(r, '0'));
+    final a = Apocalypse.open(applies: () async => true, url: url);
+    await a.turnOn();
+    expect(a.state.value, s(false, null, preparing: true));
+    expect(
+      (
+        a.state.value.active,
+        a.sendingOff.value,
+        a.receivingOff.value,
+        await a.sendingOffNow(),
+      ),
+      (false, false, true, false),
+    );
+
+    final b = Apocalypse.open(applies: () async => true, url: url);
+    expect(await b.refresh(), s(false, 0, preparing: true));
+    expect(
+      (
+        b.state.value.preparing,
+        b.state.value.on,
+        b.state.value.active,
+        b.sendingOff.value,
+        b.receivingOff.value,
+      ),
+      (true, false, false, false, true),
+    );
+  });
+
+  test('preparation stays true when refresh reads canary 0 and after restart followed by opened', () async {
+    final url = await serve((r) => reply(r, '0'));
+    final a = Apocalypse.open(applies: () async => true, url: url);
+    await a.turnOn();
+    await a.refresh();
+    expect(
+      (
+        a.state.value.preparing,
+        a.state.value.on,
+        a.state.value.lastSeen,
+        a.receivingOff.value,
+        a.sendingOff.value,
+      ),
+      (true, false, 0, true, false),
+    );
+
+    final b = Apocalypse.open(applies: () async => true, url: url);
+    await b.opened();
+    expect(
+      (
+        b.state.value.preparing,
+        b.state.value.on,
+        b.state.value.lastSeen,
+        b.receivingOff.value,
+        b.sendingOff.value,
+      ),
+      (true, false, 0, true, false),
+    );
+  });
+
+  test('canary 1 sets on with or without preparing and sets sendingOff, active and receivingOff true', () async {
+    final url = await serve((r) => reply(r, '1'));
+    final withoutPrep = Apocalypse.open(applies: () async => true, url: url);
+    expect(await withoutPrep.refresh(), s(true, 1, preparing: false));
+    expect(
+      (
+        withoutPrep.sendingOff.value,
+        withoutPrep.state.value.active,
+        withoutPrep.receivingOff.value,
+      ),
+      (true, true, true),
+    );
+
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final withPrep = Apocalypse.open(applies: () async => true, url: url);
+    await withPrep.turnOn();
+    expect(await withPrep.refresh(), s(true, 1, preparing: true));
+    expect(
+      (
+        withPrep.sendingOff.value,
+        withPrep.state.value.active,
+        withPrep.receivingOff.value,
+      ),
+      (true, true, true),
+    );
+  });
+
+  test('turnOff clears both on and preparing', () async {
+    var body = '1';
+    final url = await serve((r) => reply(r, body));
+    final a = Apocalypse.open(applies: () async => true, url: url);
+    await a.turnOn();
+    await a.refresh();
+    expect((a.state.value.on, a.state.value.preparing), (true, true));
+
+    await a.turnOff();
+    expect(a.state.value, s(false, 1, preparing: false));
+    expect(
+      (a.state.value.active, a.sendingOff.value, a.receivingOff.value),
+      (false, false, false),
+    );
+
+    body = '0';
+    final restarted = Apocalypse.open(applies: () async => true, url: url);
+    expect(await restarted.refresh(), s(false, 0, preparing: false));
+    expect(
+      (restarted.sendingOff.value, restarted.receivingOff.value),
+      (false, false),
+    );
+  });
+
+  test(
+    'failed read of preparing key gives preparing true while keeping on false',
+    () async {
+      final prevPrint = debugPrint;
+      debugPrint = (_, {wrapWidth}) {};
+      final dir = await Directory.systemTemp.createTemp('apoc_prep_err_');
+      log = Logger.replace(directory: dir);
+      addTearDown(() async {
+        debugPrint = prevPrint;
+        await log.flush();
+        await dir.delete(recursive: true);
+      });
+      final prefs = _ThrowPrefs('apocalypse.preparing');
+      await prefs.setBool(
+        'apocalypse.on',
+        false,
+        const SharedPreferencesOptions(),
+      );
+      SharedPreferencesAsyncPlatform.instance = prefs;
+
+      final a = Apocalypse.open(applies: () async => true);
+      expect(await a.sendingOffNow(), isFalse);
+      expect(
+        (
+          a.state.value.on,
+          a.state.value.preparing,
+          a.state.value.active,
+          a.sendingOff.value,
+          a.receivingOff.value,
+        ),
+        (false, true, false, false, true),
+      );
+    },
+  );
+
+  test('with applies false, receivingOff is false', () async {
+    var applies = false;
+    final url = await serve((r) => reply(r, '0'));
+    final a = Apocalypse.open(applies: () async => applies, url: url);
+    await a.turnOn();
+    expect(a.state.value.preparing, isTrue);
+    expect((a.receivingOff.value, a.sendingOff.value), (false, false));
+
+    applies = true;
+    await a.refresh();
+    expect((a.receivingOff.value, a.sendingOff.value), (true, false));
+
+    applies = false;
+    await a.refresh();
+    expect((a.receivingOff.value, a.sendingOff.value), (false, false));
+  });
 }

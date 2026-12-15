@@ -30,6 +30,9 @@ class _ApocalypseModeSwitchState extends State<ApocalypseModeSwitch> {
   Future<void> _onChanged(BuildContext context, bool next) async {
     if (_busy) return;
     if (next) return _run(widget.apocalypse.turnOn);
+    if (!widget.apocalypse.state.value.on) {
+      return _run(widget.apocalypse.turnOff);
+    }
     final loc = ApocalypseLocalizations.of(context);
     final confirmed = await BullBottomSheet.show<bool>(
       context: context,
@@ -83,9 +86,11 @@ class _ApocalypseModeSwitchState extends State<ApocalypseModeSwitch> {
             title: loc.apocalypseModeTitle,
             subtitle: state.on
                 ? loc.apocalypseModeOnSubtitle
-                : loc.apocalypseModeOffSubtitle,
+                : (state.preparing
+                      ? loc.apocalypseModePreparingSubtitle
+                      : loc.apocalypseModeOffSubtitle),
             trailing: BullSwitch(
-              value: state.on,
+              value: state.on || state.preparing,
               onChanged: _busy ? null : (v) => _onChanged(context, v),
             ),
           ),

@@ -7,26 +7,37 @@ import '../generated/l10n/apocalypse_localizations.dart';
 /// optionally receiving).
 class SendingOffNotice extends StatelessWidget {
   final VoidCallback? onMigrate;
+  final bool sendingOff;
   final bool receivingOff;
 
   const SendingOffNotice({
     super.key,
     this.onMigrate,
+    this.sendingOff = true,
     this.receivingOff = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (!sendingOff && !receivingOff) return const SizedBox.shrink();
     final loc = ApocalypseLocalizations.of(context);
     final colors = context.bull;
     final bodyStyle = context.bullType.body.copyWith(color: colors.onSurface);
     final migrate = onMigrate;
-    final lead = receivingOff
-        ? loc.apocalypseSendingAndReceivingOffNoticeLead
-        : loc.apocalypseSendingOffNoticeLead;
-    final body = receivingOff
-        ? loc.apocalypseSendingAndReceivingOffNoticeBody
-        : loc.apocalypseSendingOffNoticeBody;
+    final (lead, body) = switch ((sendingOff, receivingOff)) {
+      (true, true) => (
+        loc.apocalypseSendingAndReceivingOffNoticeLead,
+        loc.apocalypseSendingAndReceivingOffNoticeBody,
+      ),
+      (true, false) => (
+        loc.apocalypseSendingOffNoticeLead,
+        loc.apocalypseSendingOffNoticeBody,
+      ),
+      _ => (
+        loc.apocalypseReceivingOffNoticeLead,
+        loc.apocalypseReceivingOffNoticeBody,
+      ),
+    };
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

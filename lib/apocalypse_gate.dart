@@ -118,7 +118,7 @@ Future<void> unlessReceivingOff(
   final registry = services ?? locator;
   if (network is BitcoinNetwork &&
       registry.isRegistered<Apocalypse>() &&
-      registry<Apocalypse>().sendingOff.value) {
+      registry<Apocalypse>().receivingOff.value) {
     return showApocalypseReceivingOffSheet(context);
   }
   return Future.sync(action);

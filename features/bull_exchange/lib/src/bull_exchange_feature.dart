@@ -125,7 +125,7 @@ final class BullExchangeFeature {
     ExchangeSettingsHost? settings,
     ExchangePurchaseServices? purchases,
     ExchangePayinHost? payins,
-    ValueListenable<bool>? Function()? sendingOff,
+    ValueListenable<bool>? Function()? receivingOff,
   }) {
     String failureMessage(BuildContext context, ExchangeFailure failure) =>
         failure.toTranslated(context);
@@ -157,7 +157,7 @@ final class BullExchangeFeature {
               displayPreferences: purchases.displayPreferences,
               inventory: purchases.inventory,
               native: purchases.native,
-              sendingOff: sendingOff,
+              receivingOff: receivingOff,
               fees: purchases.fees,
               payjoinSessions: purchases.payjoinSessions,
               payjoinReceiver: purchases.payjoinReceiver,

@@ -122,7 +122,7 @@ abstract interface class SwapFeature implements SwapActivity {
     required Transactions transactions,
     required SwapSyncPort Function() scheduler,
     required ArkTransferFacade? Function() ark,
-    required ValueListenable<bool> sendingOff,
+    required ValueListenable<bool> receivingOff,
     List<TransferDestination> Function()? destinations,
   }) {
     final wallets = LoadSwapWalletsUsecase(inventory, sync, signerDevices);
@@ -275,7 +275,7 @@ abstract interface class SwapFeature implements SwapActivity {
             .where((key) => key != null)
             .cast<WalletKey>(),
         autoswap,
-        sendingOff,
+        receivingOff,
       ),
     );
   }

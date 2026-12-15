@@ -33,12 +33,16 @@ void main() {
       'Sending and receiving are off. A quantum apocalypse was detected, so a payment from this wallet could be stolen, and coins it receives couldn\'t be spent safely.';
   const receivingNoticeMigrateBody =
       '$receivingNoticeBody Move its coins to your Post-Apocalypse wallet.';
+  const receivingOnlyNoticeBody =
+      'Receiving is off. Apocalypse mode is on, so new coins go to your Post-Apocalypse wallet.';
+  const receivingOnlyNoticeMigrateBody =
+      '$receivingOnlyNoticeBody Move its coins to your Post-Apocalypse wallet.';
   const sheetTitle = 'Sending is off';
   const sheetBody =
       'A quantum apocalypse was detected, so a payment from your other wallets could be stolen. Only your Post-Apocalypse wallet can send.';
   const receivingSheetTitle = 'Receiving is off';
   const receivingSheetBody =
-      'A quantum apocalypse was detected, so coins received by your other wallets couldn\'t be spent safely. Only your Post-Apocalypse wallet can receive.';
+      'Apocalypse mode is on, so your other wallets can\'t receive: their coins could be stolen once quantum computers can break them. Only your Post-Apocalypse wallet can receive.';
   const receivingSheetButton = 'Receive to Post-Apocalypse';
 
   Widget wrap(Widget child, {List<NavigatorObserver> observers = const []}) =>
@@ -142,6 +146,40 @@ void main() {
       await t.pumpAndSettle();
 
       expect(find.text(receivingNoticeMigrateBody), findsOneWidget);
+      expect(find.text('Migrate wallet'), findsOneWidget);
+      await t.tap(find.text('Migrate wallet'));
+      expect(migrated, 1);
+    },
+  );
+
+  testWidgets(
+    'SendingOffNotice with sendingOff false and receivingOff true shows preparation copy and Migrate',
+    (t) async {
+      await t.pumpWidget(
+        wrap(const SendingOffNotice(sendingOff: false, receivingOff: true)),
+      );
+      await t.pumpAndSettle();
+
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      expect(find.text(receivingOnlyNoticeBody), findsOneWidget);
+      expect(find.text(receivingNoticeBody), findsNothing);
+      expect(find.text(noticeBody), findsNothing);
+      expect(find.text(receivingOnlyNoticeMigrateBody), findsNothing);
+      expect(find.text('Migrate wallet'), findsNothing);
+
+      var migrated = 0;
+      await t.pumpWidget(
+        wrap(
+          SendingOffNotice(
+            sendingOff: false,
+            receivingOff: true,
+            onMigrate: () => migrated++,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+
+      expect(find.text(receivingOnlyNoticeMigrateBody), findsOneWidget);
       expect(find.text('Migrate wallet'), findsOneWidget);
       await t.tap(find.text('Migrate wallet'));
       expect(migrated, 1);

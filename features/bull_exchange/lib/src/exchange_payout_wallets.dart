@@ -10,15 +10,15 @@ import 'package:sync/write.dart' show WalletNativeLifecycle;
 final class ExchangePayoutWallets {
   final WalletInventory _inventory;
   final WalletNativeLifecycle _native;
-  final ValueListenable<bool>? _sendingOff;
+  final ValueListenable<bool>? _receivingOff;
 
   const ExchangePayoutWallets(
     this._inventory,
     this._native, {
-    this._sendingOff,
+    this._receivingOff,
   });
 
-  bool get _bitcoinReceivingOff => _sendingOff?.value ?? false;
+  bool get _bitcoinReceivingOff => _receivingOff?.value ?? false;
 
   @useResult
   Future<Result<({List<WalletRegistration> wallets}), SecretFailure>>

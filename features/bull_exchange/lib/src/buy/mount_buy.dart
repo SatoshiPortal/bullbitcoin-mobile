@@ -22,7 +22,7 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
           payouts: ExchangePayoutWallets(
             host.inventory(),
             host.native(),
-            sendingOff: host.sendingOff?.call(),
+            receivingOff: host.receivingOff?.call(),
           ),
           payjoinSessions: host.payjoinSessions(),
           payjoinReceiver: host.payjoinReceiver(),

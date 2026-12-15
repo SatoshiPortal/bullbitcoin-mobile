@@ -793,7 +793,7 @@ class AppLocator {
             context.pushNamed(SettingsRoute.payjoinSettings.name),
         orderSwapUnderReview: (order) =>
             OrderSwapUnderReviewCard(orderSwap: order),
-        bitcoinReceiveOff: locator<Apocalypse>().sendingOff,
+        bitcoinReceiveOff: locator<Apocalypse>().receivingOff,
         onBitcoinReceiveOff: (context) =>
             unawaited(showApocalypseReceivingOffSheet(context)),
       ),
@@ -854,7 +854,7 @@ class AppLocator {
         ark: () => locator.isRegistered<ArkTransferFacade>()
             ? locator<ArkTransferFacade>()
             : null,
-        sendingOff: locator<Apocalypse>().sendingOff,
+        receivingOff: locator<Apocalypse>().receivingOff,
         destinations: () {
           final network = activeBitcoinNetwork;
           if (!postApocalypse.postApocalypse.activated.value ||

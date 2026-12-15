@@ -59,10 +59,10 @@ void main() {
     },
   );
 
-  test('mount accepts sendingOff without reading it eagerly and preserves locations', () {
-    final sendingOff = ValueNotifier<bool>(true);
-    addTearDown(sendingOff.dispose);
-    var sendingOffReads = 0;
+  test('mount accepts receivingOff without reading it eagerly and preserves locations', () {
+    final receivingOff = ValueNotifier<bool>(true);
+    addTearDown(receivingOff.dispose);
+    var receivingOffReads = 0;
 
     final feature = BullExchangeFeature.mount(
       exchange: _unexpected,
@@ -74,9 +74,9 @@ void main() {
       quickActions: (_) => const SizedBox.shrink(),
       brandAssetPath: '',
       settingsAssetPath: '',
-      sendingOff: () {
-        sendingOffReads++;
-        return sendingOff;
+      receivingOff: () {
+        receivingOffReads++;
+        return receivingOff;
       },
       purchases: (
         displayPreferences: _unexpected,
@@ -92,7 +92,7 @@ void main() {
         onClose: (_) {},
       ),
     );
-    expect(sendingOffReads, 0);
+    expect(receivingOffReads, 0);
     final router = GoRouter(
       initialLocation: '/',
       routes: [
@@ -107,6 +107,6 @@ void main() {
       router.namedLocation(LimitOrdersNavigation.createName),
       '/limit-orders/create',
     );
-    expect(sendingOffReads, 0);
+    expect(receivingOffReads, 0);
   });
 }

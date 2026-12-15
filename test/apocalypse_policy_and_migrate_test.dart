@@ -35,6 +35,8 @@ class _FakeApoc extends Fake implements Apocalypse {
   @override
   final ValueNotifier<bool> sendingOff = ValueNotifier(false);
   @override
+  ValueNotifier<bool> get receivingOff => sendingOff;
+  @override
   final ValueNotifier<bool> warningDismissed = ValueNotifier(false);
   @override
   void dismissWarning() => warningDismissed.value = true;
@@ -44,6 +46,17 @@ class _FakeApoc extends Fake implements Apocalypse {
     state.dispose();
     sendingOff.dispose();
     warningDismissed.dispose();
+  }
+}
+
+class _PrepApoc extends Fake implements Apocalypse {
+  @override
+  final ValueNotifier<bool> sendingOff = ValueNotifier(false);
+  @override
+  final ValueNotifier<bool> receivingOff = ValueNotifier(true);
+  void dispose() {
+    sendingOff.dispose();
+    receivingOff.dispose();
   }
 }
 
@@ -314,6 +327,79 @@ void main() {
         await t.pump();
         expect(find.text('Migrate wallet'), findsNothing);
       }
+      cases.value = (
+        id: _btc,
+        net: BitcoinNetwork.regtest,
+        d: true,
+        sat: BigInt.from(9000),
+      );
+      await t.pump();
+      await t.tap(find.text('Migrate wallet'));
+      await t.pumpAndSettle();
+      expect(extra(), (
+        fromWalletId: _btc,
+        toWalletId: 'post_apocalypse',
+        max: true,
+        review: true,
+      ));
+    },
+  );
+
+  testWidgets(
+    'wallet notice in preparation shows Receiving is off with Migrate for funded default Bitcoin wallet and no notice for Liquid',
+    (t) async {
+      final apoc = _PrepApoc();
+      final pa = _FakePa()..activated.value = true;
+      locator
+        ..pushNewScope()
+        ..registerSingleton<Apocalypse>(apoc)
+        ..registerSingleton<PostApocalypse>(pa);
+      addTearDown(() async {
+        await locator.popScope();
+        apoc.dispose();
+        pa.dispose();
+      });
+
+      final cases = ValueNotifier((
+        id: _btc,
+        net: BitcoinNetwork.regtest as Network,
+        d: true,
+        sat: BigInt.from(9000),
+      ));
+      addTearDown(cases.dispose);
+      final extra = await _mountSwapApp(
+        t,
+        ValueListenableBuilder(
+          valueListenable: cases,
+          builder: (c, v, _) => Scaffold(
+            body: OverviewRouter.sendingOffNoticeForWallet(
+              c,
+              key: WalletKey(id: v.id, network: v.net),
+              signer: WalletSigner.local,
+              isDefault: v.d,
+              balanceSat: v.sat,
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.text(
+          'Receiving is off. Apocalypse mode is on, so new coins go to your Post-Apocalypse wallet. Move its coins to your Post-Apocalypse wallet.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Migrate wallet'), findsOneWidget);
+
+      cases.value = (
+        id: _liq,
+        net: LiquidNetwork.regtest,
+        d: true,
+        sat: BigInt.from(7000),
+      );
+      await t.pump();
+      expect(find.byType(SendingOffNotice), findsNothing);
+      expect(find.text('Migrate wallet'), findsNothing);
+
       cases.value = (
         id: _btc,
         net: BitcoinNetwork.regtest,

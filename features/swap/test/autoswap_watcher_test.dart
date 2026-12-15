@@ -12,20 +12,20 @@ class _MockAutoswap extends Mock implements Autoswap {}
 
 void main() {
   test(
-    'skips finished Liquid sync while sendingOff is true and runs when false',
+    'skips finished Liquid sync while receivingOff is true and runs when false',
     () async {
       final syncs = StreamController<WalletKey>.broadcast();
-      final sendingOff = ValueNotifier<bool>(true);
+      final receivingOff = ValueNotifier<bool>(true);
       final autoswap = _MockAutoswap();
       when(() => autoswap.execute(network: LiquidNetwork.testnet))
           .thenAnswer((_) async => const Ok('order'));
 
-      final watcher = AutoswapWatcher(syncs.stream, autoswap, sendingOff)
+      final watcher = AutoswapWatcher(syncs.stream, autoswap, receivingOff)
         ..start();
       addTearDown(() async {
         await watcher.dispose();
         await syncs.close();
-        sendingOff.dispose();
+        receivingOff.dispose();
       });
 
       final liquidWallet = WalletKey(
@@ -37,7 +37,7 @@ void main() {
       await pumpEventQueue();
       verifyNever(() => autoswap.execute(network: LiquidNetwork.testnet));
 
-      sendingOff.value = false;
+      receivingOff.value = false;
       syncs.add(liquidWallet);
       await pumpEventQueue();
       verify(() => autoswap.execute(network: LiquidNetwork.testnet)).called(1);
