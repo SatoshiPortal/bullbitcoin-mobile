@@ -1,5 +1,11 @@
-import 'package:background_tasks/background_tasks.dart';
+import 'package:background_tasks/src/background_rollout.dart';
+import 'package:background_tasks/src/data/shared_preferences_background_sync_interval_repository.dart';
+import 'package:background_tasks/src/data/workmanager_scheduler.dart';
+import 'package:background_tasks/src/domain/background_sync_interval.dart';
+import 'package:background_tasks/src/domain/background_task.dart';
+import 'package:background_tasks/src/domain/ports/background_task_scheduler_port.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Scheduler implements BackgroundTaskSchedulerPort {
@@ -7,6 +13,10 @@ class Scheduler implements BackgroundTaskSchedulerPort {
   bool initialized = false;
   final cancelled = <String>[];
   final registered = <String>[];
+  final operations = <String>[];
+  final delays = <Duration?>[];
+  final frequencies = <Duration>[];
+  final networkRequirements = <bool>[];
   @override
   Future<void> initialize(BackgroundTaskDispatcher dispatcher) async {
     if (failInitialization) throw StateError('initialize failed');
@@ -17,6 +27,7 @@ class Scheduler implements BackgroundTaskSchedulerPort {
   Future<void> cancelByUniqueName(String uniqueName) async {
     expect(initialized, isTrue, reason: 'initialize before cancellation');
     cancelled.add(uniqueName);
+    operations.add('cancel:$uniqueName');
   }
 
   @override
@@ -28,12 +39,114 @@ class Scheduler implements BackgroundTaskSchedulerPort {
     Duration? initialDelay,
   }) async {
     registered.add(uniqueName);
+    operations.add('register:$uniqueName');
+    delays.add(initialDelay);
+    frequencies.add(frequency);
+    networkRequirements.add(requiresNetwork);
   }
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test(
+    'iOS cancels both legacy IDs before submitting the new refresh',
+    () async {
+      final scheduler = Scheduler();
+      await applyBackgroundTaskSchedule(
+        dispatcher: () {},
+        intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
+        scheduler: scheduler,
+        targetPlatform: BackgroundTaskPlatform.ios,
+        enabled: true,
+      );
+      expect(scheduler.registered, [BackgroundTask.backgroundRefresh.id]);
+      expect(
+        scheduler.operations,
+        containsAllInOrder([
+          'cancel:${BackgroundTask.walletsSync.id}',
+          'cancel:${BackgroundTask.logsPrune.id}',
+          'register:${BackgroundTask.backgroundRefresh.id}',
+        ]),
+      );
+      expect(scheduler.delays, [const Duration(minutes: 15)]);
+    },
+  );
+
+  test('iOS keeps the same refresh when the wallet interval is Off', () async {
+    const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
+    expect(await intervals.write(BackgroundSyncInterval.off), isA<Ok>());
+    final scheduler = Scheduler();
+    await applyBackgroundTaskSchedule(
+      dispatcher: () {},
+      intervals: intervals,
+      scheduler: scheduler,
+      targetPlatform: BackgroundTaskPlatform.ios,
+      enabled: true,
+    );
+    expect(scheduler.cancelled, contains(BackgroundTask.walletsSync.id));
+    expect(scheduler.registered, [BackgroundTask.backgroundRefresh.id]);
+    expect(scheduler.delays, [const Duration(minutes: 15)]);
+  });
+
+  test('closed iOS rollout cancels all three refresh identifiers', () async {
+    final scheduler = Scheduler();
+    await applyBackgroundTaskSchedule(
+      dispatcher: () {},
+      intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
+      scheduler: scheduler,
+      targetPlatform: BackgroundTaskPlatform.ios,
+    );
+    expect(
+      scheduler.cancelled,
+      containsAll([
+        BackgroundTask.walletsSync.id,
+        BackgroundTask.logsPrune.id,
+        BackgroundTask.backgroundRefresh.id,
+      ]),
+    );
+    expect(scheduler.registered, isEmpty);
+  });
+
+  test('Android keeps separate wallet and daily log work', () async {
+    const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
+    expect(await intervals.write(BackgroundSyncInterval.minutes30), isA<Ok>());
+    final scheduler = Scheduler();
+    await applyBackgroundTaskSchedule(
+      dispatcher: () {},
+      intervals: intervals,
+      scheduler: scheduler,
+      targetPlatform: BackgroundTaskPlatform.android,
+      enabled: true,
+    );
+    expect(scheduler.registered, [
+      BackgroundTask.walletsSync.id,
+      BackgroundTask.logsPrune.id,
+    ]);
+    expect(scheduler.delays, [null, null]);
+    expect(scheduler.frequencies, [
+      const Duration(minutes: 30),
+      const Duration(days: 1),
+    ]);
+    expect(scheduler.networkRequirements, [true, false]);
+  });
+
+  test('Android Off cancels the wallet and keeps daily log work', () async {
+    const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
+    expect(await intervals.write(BackgroundSyncInterval.off), isA<Ok>());
+    final scheduler = Scheduler();
+    await applyBackgroundTaskSchedule(
+      dispatcher: () {},
+      intervals: intervals,
+      scheduler: scheduler,
+      targetPlatform: BackgroundTaskPlatform.android,
+      enabled: true,
+    );
+    expect(scheduler.cancelled, contains(BackgroundTask.walletsSync.id));
+    expect(scheduler.registered, [BackgroundTask.logsPrune.id]);
+    expect(scheduler.delays, [null]);
+    expect(scheduler.frequencies, [const Duration(days: 1)]);
+  });
   test(
     'disabled schedule cancels persisted work without registering anything',
     () async {
@@ -49,7 +162,11 @@ void main() {
         scheduler.cancelled,
         containsAll(
           BackgroundTask.values
-              .where((task) => task != BackgroundTask.arkRenewal)
+              .where(
+                (task) =>
+                    task != BackgroundTask.arkRenewal &&
+                    task != BackgroundTask.backgroundRefresh,
+              )
               .map((task) => task.id),
         ),
       );

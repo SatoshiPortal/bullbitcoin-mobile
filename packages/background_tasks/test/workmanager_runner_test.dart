@@ -171,6 +171,222 @@ void main() {
     },
   );
 
+  group('iOS refresh', () {
+    late List<String> events;
+    late _RefreshScheduler scheduler;
+    late _Clock clock;
+    late DateTime now;
+    late Future<BackgroundTaskRunner> Function(BackgroundTask) bootstrap;
+    late bool pruneFails;
+    late bool pruneCleanupFails;
+    late bool pruneConsumesBudget;
+    late bool walletAdmitted;
+
+    Future<bool> wake({String? taskName, bool rolloutEnabled = true}) =>
+        mapBackgroundTaskResult(
+          taskName ?? BackgroundTask.backgroundRefresh.id,
+          bootstrap,
+          targetPlatform: BackgroundTaskPlatform.ios,
+          clock: clock,
+          now: () => now,
+          scheduler: scheduler,
+          rolloutEnabled: rolloutEnabled,
+        );
+
+    setUp(() {
+      events = [];
+      scheduler = _RefreshScheduler(events);
+      clock = _Clock();
+      now = DateTime.utc(2026, 12, 15);
+      pruneFails = false;
+      pruneCleanupFails = false;
+      pruneConsumesBudget = false;
+      walletAdmitted = true;
+      bootstrap = (task) => BackgroundTaskRunner.forTask(
+        task: task,
+        logger: _Logger(),
+        intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
+        tasks: {
+          BackgroundTask.logsPrune: (resources) async {
+            events.add('open logs');
+            resources.onClose(() {
+              events.add('close logs');
+              if (pruneCleanupFails) {
+                throw const LifecycleException('resources_still_open');
+              }
+            });
+            return () async {
+              events.add('prune');
+              if (pruneConsumesBudget) {
+                clock.elapsedValue = const Duration(seconds: 20);
+              }
+              if (pruneFails) throw const FileSystemException('prune');
+              return const BackgroundTaskExecutionResult.success();
+            };
+          },
+          BackgroundTask.walletsSync: (resources) async {
+            events.add('open wallet');
+            resources.onClose(() => events.add('close wallet'));
+            return () async {
+              if (walletAdmitted) {
+                expect(await resources.admitWalletAttempt(), isA<Ok>());
+                events.add('wallet');
+              }
+              return const BackgroundTaskExecutionResult.success();
+            };
+          },
+        },
+      );
+    });
+
+    test('new refresh runs prune, cleanup and then the due wallet', () async {
+      expect(await wake(), isTrue);
+      expect(events, [
+        'open logs',
+        'prune',
+        'close logs',
+        'open wallet',
+        'wallet',
+        'close wallet',
+      ]);
+    });
+
+    test(
+      'Off leaves pruning enabled without constructing a wallet graph',
+      () async {
+        expect(
+          await const SharedPreferencesBackgroundSyncIntervalRepository().write(
+            BackgroundSyncInterval.off,
+          ),
+          isA<Ok>(),
+        );
+        expect(await wake(), isTrue);
+        expect(events, ['open logs', 'prune', 'close logs']);
+      },
+    );
+
+    test(
+      'only prunes before the configured wallet interval has elapsed',
+      () async {
+        expect(
+          await const SharedPreferencesBackgroundSyncIntervalRepository().write(
+            BackgroundSyncInterval.minutes30,
+          ),
+          isA<Ok>(),
+        );
+        expect(await wake(), isTrue);
+        events.clear();
+        now = now.add(const Duration(minutes: 29));
+        expect(await wake(), isTrue);
+        expect(events, ['open logs', 'prune', 'close logs']);
+        events.clear();
+        now = now.add(const Duration(minutes: 1));
+        expect(await wake(), isTrue);
+        expect(events, contains('wallet'));
+      },
+    );
+
+    test('a clock rollback does not suppress wallet work', () async {
+      expect(await wake(), isTrue);
+      events.clear();
+      now = now.subtract(const Duration(minutes: 1));
+      expect(await wake(), isTrue);
+      expect(events, contains('wallet'));
+    });
+
+    test('a deferred wallet attempt does not consume the interval', () async {
+      walletAdmitted = false;
+      expect(await wake(), isTrue);
+      expect(events, isNot(contains('wallet')));
+      events.clear();
+      walletAdmitted = true;
+      expect(await wake(), isTrue);
+      expect(events, contains('wallet'));
+    });
+
+    test(
+      'budget exhaustion prevents wallet setup but still closes logs',
+      () async {
+        pruneConsumesBudget = true;
+        expect(await wake(), isTrue);
+        expect(events, ['open logs', 'prune', 'close logs']);
+      },
+    );
+
+    test('an uncertain close stops the refresh', () async {
+      pruneCleanupFails = true;
+      expect(await wake(), isFalse);
+      expect(events, ['open logs', 'prune', 'close logs']);
+    });
+
+    test(
+      'prune failure does not skip a due wallet after successful cleanup',
+      () async {
+        pruneFails = true;
+        expect(await wake(), isFalse);
+        expect(
+          events,
+          containsAllInOrder(['close logs', 'wallet', 'close wallet']),
+        );
+      },
+    );
+
+    for (final legacy in [
+      BackgroundTask.walletsSync,
+      BackgroundTask.logsPrune,
+    ]) {
+      test(
+        '${legacy.name} cancels its rearm and runs the composite job',
+        () async {
+          scheduler.pending.add(legacy.id);
+          expect(await wake(taskName: legacy.id), isTrue);
+          expect(events.first, 'cancel:${legacy.id}');
+          expect(scheduler.pending, {BackgroundTask.backgroundRefresh.id});
+          expect(events.where((event) => event.startsWith('register:')), [
+            'register:${BackgroundTask.backgroundRefresh.id}',
+          ]);
+          expect(
+            events.skip(
+              events.indexOf(
+                    'register:${BackgroundTask.backgroundRefresh.id}',
+                  ) +
+                  1,
+            ),
+            [
+              'open logs',
+              'prune',
+              'close logs',
+              'open wallet',
+              'wallet',
+              'close wallet',
+            ],
+          );
+        },
+      );
+    }
+
+    test('closed rollout drains a legacy rearm without running jobs', () async {
+      final legacy = BackgroundTask.logsPrune.id;
+      scheduler.pending.add(legacy);
+      expect(await wake(taskName: legacy, rolloutEnabled: false), isTrue);
+      expect(events.first, 'cancel:$legacy');
+      expect(events, contains('cancel:${BackgroundTask.backgroundRefresh.id}'));
+      expect(scheduler.pending, isEmpty);
+      expect(events.every((event) => event.startsWith('cancel:')), isTrue);
+    });
+  });
+
+  test('the shared refresh does not dispatch Android work', () async {
+    expect(
+      await mapBackgroundTaskResult(
+        BackgroundTask.backgroundRefresh.id,
+        (_) async => fail('must not bootstrap'),
+        targetPlatform: BackgroundTaskPlatform.android,
+      ),
+      isTrue,
+    );
+  });
+
   test('cleanup is idempotent and rejects late registration', () async {
     final resources = BackgroundTaskResources();
     var closes = 0;
@@ -180,6 +396,47 @@ void main() {
     expect(closes, 1);
     expect(() => resources.onClose(() {}), throwsStateError);
   });
+}
+
+final class _RefreshScheduler implements BackgroundTaskSchedulerPort {
+  final List<String> events;
+  final pending = <String>{};
+
+  _RefreshScheduler(this.events);
+
+  @override
+  Future<void> initialize(BackgroundTaskDispatcher dispatcher) async =>
+      fail('a delivered request already has a dispatcher');
+
+  @override
+  Future<void> cancelByUniqueName(String uniqueName) async {
+    events.add('cancel:$uniqueName');
+    pending.remove(uniqueName);
+  }
+
+  @override
+  Future<void> registerPeriodic({
+    required String uniqueName,
+    required String taskName,
+    required Duration frequency,
+    required bool requiresNetwork,
+    Duration? initialDelay,
+  }) async {
+    expect(pending.difference({uniqueName}), isEmpty);
+    expect(initialDelay, const Duration(minutes: 15));
+    events.add('register:$uniqueName');
+    pending.add(uniqueName);
+  }
+}
+
+final class _Clock implements Stopwatch {
+  Duration elapsedValue = Duration.zero;
+
+  @override
+  Duration get elapsed => elapsedValue;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final class _Logger implements BackgroundTaskLoggerPort {

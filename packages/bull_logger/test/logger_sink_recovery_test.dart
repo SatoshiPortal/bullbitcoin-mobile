@@ -19,6 +19,27 @@ void main() {
     );
   });
 
+  test('prune can report an I/O failure without poisoning the queue', () async {
+    final directory = Directory.systemTemp.createTempSync(
+      'bull-prune-failure-',
+    );
+    addTearDown(() => directory.deleteSync(recursive: true));
+    log = Logger.replace(directory: directory, background: true);
+
+    await expectLater(log.prune(), completes);
+    await expectLater(
+      log.prune(propagateFailure: true),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    log.fine('retained after prune failed');
+    await log.flush();
+    expect(
+      await log.logsFile.readAsString(),
+      contains('retained after prune failed'),
+    );
+  });
+
   test(
     'a vanished log directory drops the line without a pending error',
     () async {
