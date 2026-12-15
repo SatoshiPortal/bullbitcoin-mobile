@@ -34,7 +34,7 @@ final class BackUpFolderVaultDataUsecase {
         ),
         ({required writable}) async =>
             (await data.selectVaultFolder(writable: writable)).mapErr(
-              (failure) => failure is BackupStorageCancelledFailure
+              (failure) => failure is BackupMetadataCancelledFailure
                   ? const VaultCancelledFailure()
                   : const VaultStorageFailure(),
             ),
