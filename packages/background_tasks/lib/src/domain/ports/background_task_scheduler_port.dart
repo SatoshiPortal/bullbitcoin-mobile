@@ -5,6 +5,7 @@ typedef BackgroundTaskDispatcher = void Function();
 abstract interface class BackgroundTaskSchedulerPort {
   Future<void> initialize(BackgroundTaskDispatcher dispatcher);
   Future<void> cancelByUniqueName(String uniqueName);
+  Future<bool> isScheduledByUniqueName(String uniqueName);
   Future<void> registerPeriodic({
     required String uniqueName,
     required String taskName,

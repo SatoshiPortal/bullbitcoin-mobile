@@ -493,6 +493,10 @@ final class _RefreshScheduler implements BackgroundTaskSchedulerPort {
   }
 
   @override
+  Future<bool> isScheduledByUniqueName(String uniqueName) async =>
+      pending.contains(uniqueName);
+
+  @override
   Future<void> registerPeriodic({
     required String uniqueName,
     required String taskName,

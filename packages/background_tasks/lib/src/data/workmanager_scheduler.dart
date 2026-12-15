@@ -24,6 +24,11 @@ final class WorkmanagerScheduler implements BackgroundTaskSchedulerPort {
       _workmanager.cancelByUniqueName(uniqueName);
 
   @override
+  Future<bool> isScheduledByUniqueName(String uniqueName) =>
+      // WorkmanagerApple 0.9.11 rejects this in Dart even though its host implements it.
+      WorkmanagerHostApi().isScheduledByUniqueName(uniqueName);
+
+  @override
   Future<void> registerPeriodic({
     required String uniqueName,
     required String taskName,
@@ -134,6 +139,7 @@ Future<void> reconcileIosRefreshSchedule(
     log.config('Background scheduling disabled by rollout gate');
     return;
   }
+  if (await scheduler.isScheduledByUniqueName(refresh.id)) return;
   const delay = Duration(minutes: 15);
   await scheduler.registerPeriodic(
     uniqueName: refresh.id,

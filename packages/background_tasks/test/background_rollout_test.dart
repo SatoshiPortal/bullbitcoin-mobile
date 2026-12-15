@@ -14,6 +14,7 @@ class Scheduler implements BackgroundTaskSchedulerPort {
   final cancelled = <String>[];
   final registered = <String>[];
   final operations = <String>[];
+  final pending = <String>{};
   final delays = <Duration?>[];
   final frequencies = <Duration>[];
   final networkRequirements = <bool>[];
@@ -28,6 +29,14 @@ class Scheduler implements BackgroundTaskSchedulerPort {
     expect(initialized, isTrue, reason: 'initialize before cancellation');
     cancelled.add(uniqueName);
     operations.add('cancel:$uniqueName');
+    pending.remove(uniqueName);
+  }
+
+  @override
+  Future<bool> isScheduledByUniqueName(String uniqueName) async {
+    expect(initialized, isTrue, reason: 'initialize before querying');
+    operations.add('query:$uniqueName');
+    return pending.contains(uniqueName);
   }
 
   @override
@@ -40,6 +49,7 @@ class Scheduler implements BackgroundTaskSchedulerPort {
   }) async {
     registered.add(uniqueName);
     operations.add('register:$uniqueName');
+    pending.add(uniqueName);
     delays.add(initialDelay);
     frequencies.add(frequency);
     networkRequirements.add(requiresNetwork);
@@ -66,6 +76,29 @@ void main() {
   });
 
   test(
+    'iOS keeps a pending refresh and re-submits only when missing',
+    () async {
+      final scheduler = Scheduler();
+      const refresh = BackgroundTask.backgroundRefresh;
+      Future<void> reconcile() => applyBackgroundTaskSchedule(
+        dispatcher: () {},
+        intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
+        scheduler: scheduler,
+        targetPlatform: BackgroundTaskPlatform.ios,
+        enabled: true,
+      );
+
+      await reconcile();
+      expect(scheduler.registered, [refresh.id]);
+      await reconcile();
+      expect(scheduler.registered, [refresh.id]);
+      scheduler.pending.remove(refresh.id);
+      await reconcile();
+      expect(scheduler.registered, [refresh.id, refresh.id]);
+    },
+  );
+
+  test(
     'iOS cancels both legacy IDs before submitting the new refresh',
     () async {
       final scheduler = Scheduler();
@@ -82,6 +115,7 @@ void main() {
         containsAllInOrder([
           'cancel:${BackgroundTask.walletsSync.id}',
           'cancel:${BackgroundTask.logsPrune.id}',
+          'query:${BackgroundTask.backgroundRefresh.id}',
           'register:${BackgroundTask.backgroundRefresh.id}',
         ]),
       );
@@ -106,7 +140,8 @@ void main() {
   });
 
   test('closed iOS rollout cancels all three refresh identifiers', () async {
-    final scheduler = Scheduler();
+    final scheduler = Scheduler()
+      ..pending.add(BackgroundTask.backgroundRefresh.id);
     await applyBackgroundTaskSchedule(
       dispatcher: () {},
       intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
@@ -122,6 +157,7 @@ void main() {
       ]),
     );
     expect(scheduler.registered, isEmpty);
+    expect(scheduler.pending, isEmpty);
   });
 
   test('Android keeps separate wallet and daily log work', () async {
