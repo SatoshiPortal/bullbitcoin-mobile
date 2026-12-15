@@ -144,6 +144,7 @@ Future<bool> _runIosRefresh(
     return !retry;
   }
 
+  DateTime? recordedAttempt;
   Future<Result<bool, BackgroundTasksFailure>> admitWalletAttempt() async {
     final Duration? latestFrequency;
     try {
@@ -156,14 +157,29 @@ Future<bool> _runIosRefresh(
     if (!_walletAttemptDue(lastAttempt, startedAt, latestFrequency)) {
       return const Ok(false);
     }
-    return (await attempts.record(startedAt)).map((_) => true);
+    final recorded = await attempts.record(startedAt);
+    if (recorded case Ok()) recordedAttempt = startedAt;
+    return recorded.map((_) => true);
   }
 
-  final wallet = await runZoned(
-    () => _runRefreshJob(BackgroundTask.walletsSync, bootstrap),
-    zoneValues: {_walletAttemptKey: admitWalletAttempt},
-  );
-  return !retry && !wallet.result.shouldRetry;
+  var walletRetry = true;
+  try {
+    final wallet = await runZoned(
+      () => _runRefreshJob(BackgroundTask.walletsSync, bootstrap),
+      zoneValues: {_walletAttemptKey: admitWalletAttempt},
+    );
+    walletRetry = !wallet.closed || wallet.result.shouldRetry;
+    return !retry && !walletRetry;
+  } finally {
+    final stamp = recordedAttempt;
+    if (walletRetry && stamp != null) {
+      final restored = await attempts.restore(lastAttempt, replacing: stamp);
+      if (restored case Err()) {
+        log.warning('Background wallet attempt restore failed');
+        await log.flush();
+      }
+    }
+  }
 }
 
 bool _walletAttemptDue(
