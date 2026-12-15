@@ -24,7 +24,7 @@ void main() {
     );
 
     const publicUrl = 'https://explorer.example/tx/public';
-    const disclosureUrl = '$publicUrl?showDetails=true#fixture';
+    const disclosureUrl = '$publicUrl#fixture';
     await tester.pumpWidget(
       wrapWithTheme(
         Scaffold(
