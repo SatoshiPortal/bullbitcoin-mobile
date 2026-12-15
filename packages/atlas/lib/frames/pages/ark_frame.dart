@@ -180,7 +180,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onReceive: () => _open('ark-receive'),
     onVtxos: () => _open('ark-vtxos'),
     onSettings: () => _open('ark-root'),
-    onRefresh: _refresh,
+    onRefresh: simulateAtlasRefresh,
     onRetry: _demo,
   );
 
@@ -379,14 +379,9 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onBack: _exitDetails ? () => setState(() => _exitDetails = false) : _back,
     onNewExit: () => _open('ark-exit-request'),
     onSendOnChain: () => _open('ark-pay'),
-    onRefresh: _refresh,
+    onRefresh: simulateAtlasRefresh,
     onDetails: (_) => setState(() => _exitDetails = true),
   );
-
-  Future<void> _refresh() async {
-    _demo();
-    await simulateAtlasRefresh();
-  }
 
   Widget _info() => ArkInformationPage(
     data: const ArkInformationData(

@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show SliverToBoxAdapter;
 
 final class ArkAccountData {
   final bool enabled;
@@ -104,54 +105,55 @@ class ArkAccountPage extends StatelessWidget {
               onAction: onSettings,
             ),
             Expanded(
-              child: BullRefreshIndicator(
+              child: BullPullableBody(
                 onRefresh: onRefresh,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: BullSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (data.hasSnapshot) _hero(context),
-                      const Gap(BullSpacing.xs),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: BullSpacing.md,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ?_qualifier(context),
-                            // A failed refresh keeps the data shown; the
-                            // note above says when it is only the last one.
-                            // No data at all: the app's error state.
-                            if (!data.hasSnapshot && !data.loading)
-                              BullErrorState(
-                                message: copy.unavailable,
-                                retryLabel: copy.tryAgain,
-                                onRetry: onRetry,
-                              ),
-                            if (data.hasSnapshot) ...[
-                              if (data.attention case final attention?)
-                                BullInfoCard(
-                                  description: attention,
-                                  tagColor: context.bull.tertiary,
-                                  bgColor: context.bull.warningContainer,
-                                  onTap: onVtxos,
-                                )
-                              else
-                                const SizedBox.shrink(),
-                              const Gap(BullSpacing.md),
-                              // Like the app's wallets: unsettled funds show
-                              // as Pending in the list, not in a frame.
-                              ?activity,
+                slowPlane: data.hasSnapshot ? _hero(context) : null,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Gap(BullSpacing.xs),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: BullSpacing.md,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ?_qualifier(context),
+                              // A failed refresh keeps the data shown; the
+                              // note above says when it is only the last one.
+                              // No data at all: the app's error state.
+                              if (!data.hasSnapshot && !data.loading)
+                                BullErrorState(
+                                  message: copy.unavailable,
+                                  retryLabel: copy.tryAgain,
+                                  onRetry: onRetry,
+                                ),
+                              if (data.hasSnapshot) ...[
+                                if (data.attention case final attention?)
+                                  BullInfoCard(
+                                    description: attention,
+                                    tagColor: context.bull.tertiary,
+                                    bgColor: context.bull.warningContainer,
+                                    onTap: onVtxos,
+                                  )
+                                else
+                                  const SizedBox.shrink(),
+                                const Gap(BullSpacing.md),
+                                // Like the app's wallets: unsettled funds show
+                                // as Pending in the list, not in a frame.
+                                ?activity,
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                        const Gap(BullSpacing.sm),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ],
@@ -164,35 +166,48 @@ class ArkAccountPage extends StatelessWidget {
     final background = walletBackground;
     // Same card as the app's Secure Bitcoin wallet: full width, its artwork
     // behind the balance, and its orange bottom edge.
-    return Container(
+    return SizedBox(
       key: const ValueKey('ark-wallet-balance'),
       height: 185,
-      decoration: BoxDecoration(
-        color: context.bull.secondaryFixed,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-        border: Border(
-          bottom: BorderSide(color: context.bull.onTertiary, width: 9),
-        ),
-      ),
       child: Stack(
         children: [
-          if (background != null)
-            Positioned.fill(child: ExcludeSemantics(child: background)),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BullText(
-                  data.balance,
-                  role: BullTextRole.headline,
-                  color: context.bull.onPrimary,
-                  textAlign: TextAlign.center,
+          Positioned.fill(
+            child: BullPullableBody.stationaryBackdrop(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: context.bull.secondaryFixed,
+                  borderRadius: BorderRadius.circular(context.bullShapes.card),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: context.bull.onTertiary,
+                      width: 9,
+                    ),
+                  ),
                 ),
-                if (fiat case final value?) ...[
-                  const Gap(BullSpacing.sm),
-                  value,
+                child: background == null
+                    ? null
+                    : ExcludeSemantics(child: background),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BullText(
+                    data.balance,
+                    role: BullTextRole.headline,
+                    color: context.bull.onPrimary,
+                    textAlign: TextAlign.center,
+                  ),
+                  if (fiat case final value?) ...[
+                    const Gap(BullSpacing.sm),
+                    value,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],

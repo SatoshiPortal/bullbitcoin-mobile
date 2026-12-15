@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages/ark/ark_exit_steps.dart';
+import 'package:material_ui/material_ui.dart'
+    show SliverPadding, SliverToBoxAdapter;
 
 final class ArkExitsData {
   final bool online;
@@ -79,7 +81,7 @@ class ArkExitsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final detail = this.detail;
+    final exit = detail;
     return BullScaffold(
       backgroundColor: context.bull.background,
       bottomNavigationBar: SafeArea(
@@ -123,26 +125,34 @@ class ArkExitsPage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: BullRefreshIndicator(
+              child: BullPullableBody(
                 onRefresh: onRefresh,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    BullSpacing.md,
-                    BullSpacing.zero,
-                    BullSpacing.md,
-                    BullSpacing.md,
+                slowPlane: exit == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: BullSpacing.md,
+                        ),
+                        child: _detailsHeader(context, exit),
+                      ),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      BullSpacing.md,
+                      BullSpacing.zero,
+                      BullSpacing.md,
+                      BullSpacing.md,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: exit == null
+                            ? _home(context)
+                            : _details(context, exit),
+                      ),
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (detail == null)
-                        ..._home(context)
-                      else
-                        ..._details(context, detail),
-                    ],
-                  ),
-                ),
+                ],
               ),
             ),
           ],
@@ -151,42 +161,51 @@ class ArkExitsPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _details(BuildContext context, ArkExitDetailData detail) {
+  Widget _detailsHeader(BuildContext context, ArkExitDetailData detail) {
     final steps = detail.steps;
     final colors = context.bull;
-    return [
-      if (detail.waiting case final waiting?) ...[
-        const Gap(BullSpacing.sm),
-        BullInfoCard(
-          description: waiting,
-          tagColor: colors.tertiary,
-          bgColor: colors.warningContainer,
-        ),
-        const Gap(BullSpacing.md),
-      ],
-      Container(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _ExitStatusBadge(label: detail.status, tone: detail.tone),
-            const Gap(BullSpacing.sm),
-            BullText(
-              detail.amount,
-              role: BullTextRole.headline,
-              fontWeight: FontWeight.w700,
-            ),
-            if (steps != null) ...[
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (detail.waiting case final waiting?) ...[
+          const Gap(BullSpacing.sm),
+          BullInfoCard(
+            description: waiting,
+            tagColor: colors.tertiary,
+            bgColor: colors.warningContainer,
+          ),
+          const Gap(BullSpacing.md),
+        ],
+        Container(
+          padding: const EdgeInsets.all(BullSpacing.md),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(context.bullShapes.card),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ExitStatusBadge(label: detail.status, tone: detail.tone),
               const Gap(BullSpacing.sm),
-              _StepProgress(steps: steps),
+              BullText(
+                detail.amount,
+                role: BullTextRole.headline,
+                fontWeight: FontWeight.w700,
+              ),
+              if (steps != null) ...[
+                const Gap(BullSpacing.sm),
+                _StepProgress(steps: steps),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
+      ],
+    );
+  }
+
+  List<Widget> _details(BuildContext context, ArkExitDetailData detail) {
+    final steps = detail.steps;
+    return [
       const Gap(BullSpacing.md),
       if (steps == null)
         // The app's error card, as on its exchange screens.
