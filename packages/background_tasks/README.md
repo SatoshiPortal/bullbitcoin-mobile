@@ -6,12 +6,15 @@ Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncE
 
 `workmanager_runner.dart` builds and closes each selected job separately, including after a partial startup.
 Android schedules separate wallet sync, swap claims and daily log pruning.
-On Android `swaps-claim` follows the wallet sync interval, requires a network and stops when the user turns background tasks off.
+On Android `swaps-claim` follows the wallet sync interval and requires a network.
 iOS schedules only `background-refresh`, with a 15-minute earliest-begin hint.
-Each admitted delivery prunes logs first, then runs wallet sync only if it is still due at admission under the latest interval.
-Setup and cleanup count toward the shared 20-second admission budget.
+Each admitted iOS delivery prunes logs, runs swap claims, then runs wallet sync if it is still due under the latest interval.
+On both platforms, turning the interval Off disables claims and wallet sync but leaves pruning enabled; closing the rollout gate stops all three.
+The shared iOS 20-second budget starts in the Dart callback after the Flutter engine boots and gates admission only; setup and cleanup count against it.
+An admitted claim or wallet sync is awaited without an end-to-end timeout: Electrum timeouts apply per connection or read, and cooperative Boltz HTTP requests have a 30-second timeout per request.
+These timings have not been measured on an iOS device.
 
-A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh if not already pending and runs that same composite once: prune first, then wallet if due.
+A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh if not already pending and runs the same composite once.
 iOS restores the saved development wallet handler and explicitly registers a delivery-only `logs-prune` fallback for pending v6.10.0 requests without handler metadata.
 In v6.10.0 the Dart callback lived in `lib/core/background_tasks/handler.dart`, and the plugin starts its engine with the remembered callback name and library URI (`BackgroundWorker.swift`).
 A legacy delivery before the first foreground launch after upgrade may therefore fail to reach Dart and leave a rearmed request pending.

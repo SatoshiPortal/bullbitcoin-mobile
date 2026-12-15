@@ -10,9 +10,16 @@ The app opens the engine with `Swaps.open` after the single database has been ad
 
 ## Background claims
 
-`BackgroundSwapClaims` claims, while the app is closed, the swaps that pay one of our wallets: a Lightning receive, or a chain swap whose claim address is stored. A missed claim can lose the swap at its timeout; a refund can wait, so the pass never refunds, coop-signs or sends a lockup. It refreshes those swaps' status from Boltz over REST, then claims the ones due, one at a time while the run's budget admits the next.
+`BackgroundSwapClaims` claims Lightning receives and chain swaps that have a stored claim address while the app is closed; it never refunds, coop-signs a send swap or broadcasts a lockup.
+Android schedules claims separately; on iOS they run after log pruning and before wallet sync in the single refresh.
+The iOS 20-second budget starts in Dart after Flutter engine boot and gates admission only; claims reserve 10 seconds and skip REST reconciliation when no time can be spared.
+Neither a claim nor a wallet sync has an end-to-end timeout: Electrum timeouts are per connection or read, and cooperative Boltz HTTP requests can take up to 30 seconds each.
+No iOS device timing has been measured.
 
-It runs while the app session is locked, by design: it reads each swap's own stored secret through `backgroundSwapKeychain()` from `package:secrets/storage.dart`, which refuses the swap master key and any write, and it never builds `Secrets`, reads a seed or asks a wallet for an address. A swap without a stored claim address waits for the app. The task has no Tor: it skips the run when the user routes through Tor, an Electrum server of the environment is an onion or behind a SOCKS proxy, or the Boltz server is an onion. The app may run at the same time. A claim the other side already broadcast is refused as a double spend, and the app records the spending transaction when it next resolves the swap: funds are never at risk, at worst one attempt is wasted.
+The locked task uses `backgroundSwapKeychain()` from `package:secrets/storage.dart`, which refuses writes and access to the swap master key, and never reads a seed or asks for a wallet address.
+It skips the run for a configured Tor proxy, an active onion or SOCKS Electrum route, or an onion Boltz server.
+If the process dies after broadcast but before persisting the claim, the app can repair the row at its next resolution once it verifies the spender in the wallet; it skips that public outspend lookup when using custom Electrum.
+SQL guards keep an already recorded settlement from being rolled back by a stale writer, but cannot recover a missing post-broadcast write.
 
 ## Dependencies
 
