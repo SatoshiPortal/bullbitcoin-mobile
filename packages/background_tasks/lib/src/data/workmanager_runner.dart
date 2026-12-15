@@ -29,7 +29,6 @@ Duration _runBudget(BackgroundTaskPlatform platform) => switch (platform) {
 
 final _invocationKey = Object();
 final _walletAttemptKey = Object();
-final _setupCleanupKey = Object();
 
 typedef BackgroundTaskHandler =
     Future<BackgroundTaskExecutionResult> Function();
@@ -182,23 +181,20 @@ Future<_TaskRun> _runRefreshJob(
   BackgroundTaskBootstrap bootstrap, {
   bool Function()? mayStart,
 }) async {
-  final cleanup = _SetupCleanup();
   try {
-    return await runZoned(
-      () async => (await bootstrap(task))._run(task, mayStart: mayStart),
-      zoneValues: {_setupCleanupKey: cleanup},
-    );
+    return await (await bootstrap(task))._run(task, mayStart: mayStart);
   } on Exception catch (error) {
     await _logStartupFailure(error);
     return (
       result: const BackgroundTaskExecutionResult.retry(),
-      closed: cleanup.confirmed,
+      closed: error is! _SetupCleanupFailure,
     );
   }
 }
 
 Future<void> _logStartupFailure(Object error) async {
-  log.warning('Background startup failed type=${error.runtimeType}');
+  final cause = error is _SetupCleanupFailure ? error.originalError : error;
+  log.warning('Background startup failed type=${cause.runtimeType}');
   await log.flush();
 }
 
@@ -321,7 +317,8 @@ final class BackgroundTaskRunner {
       try {
         await resources.close();
       } catch (_) {
-        (Zone.current[_setupCleanupKey] as _SetupCleanup?)?.confirmed = false;
+        final failure = _SetupCleanupFailure(error, stack);
+        Error.throwWithStackTrace(failure, failure.originalStack);
       }
       Error.throwWithStackTrace(error, stack);
     }
@@ -386,6 +383,9 @@ final class BackgroundTaskRunner {
   }
 }
 
-final class _SetupCleanup {
-  bool confirmed = true;
+final class _SetupCleanupFailure implements Exception {
+  final Object originalError;
+  final StackTrace originalStack;
+
+  const _SetupCleanupFailure(this.originalError, this.originalStack);
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:legacy_storage/coordination.dart';
 import 'package:background_tasks/background_tasks.dart';
 import 'package:background_tasks/src/data/wallet_attempt_repository.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:primitives/primitives.dart';
@@ -83,30 +84,56 @@ void main() {
     expect(events, ['open logs', 'prune', 'close logs']);
   });
 
-  test('partial startup unwinds in reverse even when disposal fails', () async {
-    final events = <String>[];
-    final startupFailure = Exception('startup');
-    await expectLater(
-      BackgroundTaskRunner.forTask(
-        task: BackgroundTask.walletsSync,
-        logger: _Logger(),
-        intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
-        tasks: {
-          BackgroundTask.walletsSync: (resources) async {
-            resources.onClose(() => events.add('catalog'));
-            resources.onClose(() {
-              events.add('connection');
-              throw Exception('dispose');
-            });
-            resources.onClose(() => events.add('queue'));
-            throw startupFailure;
-          },
-        },
-      ),
-      throwsA(same(startupFailure)),
-    );
-    expect(events, ['queue', 'connection', 'catalog']);
-  });
+  test(
+    'partial startup unwinds in reverse and logs the original failure',
+    () async {
+      final events = <String>[];
+      const startupFailure = FileSystemException('startup');
+      final previous = log.dir;
+      final directory = await Directory.systemTemp.createTemp(
+        'background-startup-',
+      );
+      log = Logger.replace(directory: directory);
+      addTearDown(() async {
+        await log.flush();
+        log = Logger.replace(directory: previous);
+        await directory.delete(recursive: true);
+      });
+      expect(
+        await mapBackgroundTaskResult(
+          BackgroundTask.walletsSync.id,
+          (task) => BackgroundTaskRunner.forTask(
+            task: task,
+            logger: _Logger(),
+            intervals:
+                const SharedPreferencesBackgroundSyncIntervalRepository(),
+            tasks: {
+              BackgroundTask.walletsSync: (resources) async {
+                resources.onClose(() => events.add('catalog'));
+                resources.onClose(() {
+                  events.add('connection');
+                  throw Exception('dispose');
+                });
+                resources.onClose(() => events.add('queue'));
+                throw startupFailure;
+              },
+            },
+          ),
+          targetPlatform: BackgroundTaskPlatform.android,
+        ),
+        isFalse,
+      );
+      expect(events, ['queue', 'connection', 'catalog']);
+      expect(
+        await log.readLogs(),
+        anyElement(
+          contains(
+            'Background startup failed type=${startupFailure.runtimeType}',
+          ),
+        ),
+      );
+    },
+  );
 
   test(
     'dispatcher retries when a successful task cannot close its resources',
