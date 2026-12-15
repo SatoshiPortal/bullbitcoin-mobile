@@ -43,8 +43,9 @@ class ExchangeDashboardPage extends StatelessWidget {
       children: [
         BullPullableBody(
           onRefresh: onRefresh,
+          slowPlane: top,
+          pinSlowPlane: true,
           slivers: [
-            PinnedHeaderSliver(child: top),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -182,12 +183,14 @@ class ExchangeDashboardTop extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                color: context.bull.secondaryFixed,
+              SizedBox(
                 height: _balanceAreaHeight,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    BullPullableBody.stationaryBackdrop(
+                      child: ColoredBox(color: context.bull.secondaryFixed),
+                    ),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),
                       transitionBuilder: (child, animation) {

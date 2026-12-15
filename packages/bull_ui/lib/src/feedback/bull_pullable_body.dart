@@ -48,6 +48,11 @@ class BullPullableBody extends StatelessWidget {
   /// be scrolled clear of a footer pinned over the body.
   final double bottomInset;
 
+  /// Keeps a decorative layer inside [slowPlane] still during a pull, while
+  /// letting it scroll normally with the header at rest.
+  static Widget stationaryBackdrop({required Widget child}) =>
+      _StationaryRefreshBackdrop(child: child);
+
   @override
   Widget build(BuildContext context) {
     final footer = bottomChild;
@@ -83,5 +88,18 @@ class BullPullableBody extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _StationaryRefreshBackdrop extends StatelessWidget {
+  final Widget child;
+
+  const _StationaryRefreshBackdrop({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final planes = context.dependOnInheritedWidgetOfExactType<_RefreshPlanes>();
+    final offset = (planes?.offset ?? 0) * .25;
+    return Transform.translate(offset: Offset(0, -offset), child: child);
   }
 }
