@@ -95,7 +95,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   Duration _springAge = Duration.zero;
   var _reducedMotion = false;
   var _closing = false;
-  var _atLeadingEdge = true;
+  bool? _atLeadingEdge;
   var _presentation = _RefreshPresentation.gap;
   var _offset = 0.0;
   var _raw = 0.0;
@@ -201,7 +201,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     if (!mounted) return Future<void>.value();
     final presentation = !showFeedback
         ? _RefreshPresentation.none
-        : _atLeadingEdge
+        : _atLeadingEdge != false
         ? _RefreshPresentation.gap
         : _RefreshPresentation.line;
     return _startRefresh(0, presentation);
@@ -393,14 +393,14 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     }
     final down = metrics.axisDirection == AxisDirection.down;
     final directionSign = down ? -1.0 : 1.0;
-    _atLeadingEdge = _isAtLeadingEdge(metrics);
+    final atLeadingEdge = _recordLeadingEdge(metrics);
     final outside = math.max(
       0.0,
       down
           ? metrics.minScrollExtent - metrics.pixels
           : metrics.pixels - metrics.maxScrollExtent,
     );
-    if (_pending == null && !_pulling && _atLeadingEdge) {
+    if (_pending == null && !_pulling && atLeadingEdge) {
       switch (notification) {
         case ScrollStartNotification(dragDetails: final details?):
           _beginPull(notification, details.sourceTimeStamp, outside);
@@ -508,16 +508,31 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   bool _onMetrics(ScrollMetricsNotification notification) {
     if (notification.metrics.axis == Axis.vertical &&
         widget.notificationPredicate(notification.asScrollUpdate())) {
-      _atLeadingEdge = _isAtLeadingEdge(notification.metrics);
+      _recordLeadingEdge(notification.metrics);
     }
     return false;
   }
 
-  bool _isAtLeadingEdge(ScrollMetrics metrics) =>
-      (metrics.axisDirection == AxisDirection.down
-          ? metrics.extentBefore
-          : metrics.extentAfter) ==
-      0;
+  bool _recordLeadingEdge(ScrollMetrics metrics) {
+    final atEdge =
+        (metrics.axisDirection == AxisDirection.down
+            ? metrics.extentBefore
+            : metrics.extentAfter) ==
+        0;
+    final firstReport = _atLeadingEdge == null;
+    _atLeadingEdge = atEdge;
+    if (firstReport && !atEdge && _showGap && _lineTriggered) {
+      // show() can run in the first post-frame callback, before the
+      // scrollable reports its initial or restored offset. Correct the
+      // feedback before the next frame can draw it.
+      _presentation = _RefreshPresentation.line;
+      _offset = 0;
+      _springTo(0, 0);
+      setState(() {});
+      _syncTicker();
+    }
+    return atEdge;
+  }
 
   void _move(double distance, DragUpdateDetails details) {
     final time = details.sourceTimeStamp;
