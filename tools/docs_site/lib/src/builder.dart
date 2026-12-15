@@ -120,6 +120,8 @@ Future<BuildSummary> buildDocsSite({
             shortSha: snapshot.commit.substring(0, 10),
             commitDate: snapshot.commitDate,
             docPageCount: chapters.ordered.length,
+            chapterPaths: chapters.paths,
+            includeFlutter: flutterBundleDir != null,
           ),
         );
         _write(

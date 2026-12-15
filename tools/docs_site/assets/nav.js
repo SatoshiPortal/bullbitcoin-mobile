@@ -48,6 +48,7 @@
   function detectSection(basePath) {
     var path = window.location.pathname || '/';
     var rel = path.indexOf(basePath) === 0 ? path.slice(basePath.length) : path.replace(/^\/+/, '');
+    if (rel.indexOf('docs/database-schemas/') === 0 || rel === 'docs/database-schemas') return 'schemas';
     if (rel.indexOf('docs/') === 0 || rel === 'docs') return 'docs';
     if (rel.indexOf('search/') === 0 || rel === 'search') return 'search';
     return 'home';
@@ -73,10 +74,14 @@
           '<span class="bt-brand-dot" aria-hidden="true"></span>BULL' +
         '</a>' +
       '</div>' +
-      '<nav class="bt-nav" aria-label="Main navigation">' +
+      '<button type="button" class="bt-menu-btn" aria-expanded="false" aria-controls="bull-main-nav">Menu</button>' +
+      '<nav id="bull-main-nav" class="bt-nav" aria-label="Main navigation">' +
         '<a href="' + basePath + 'docs/"' +
           (docsActive ? ' class="bt-active" aria-current="page"' : '') +
         '>Docs</a>' +
+        '<a href="' + basePath + 'docs/database-schemas/"' +
+          (section === 'schemas' ? ' class="bt-active" aria-current="page"' : '') +
+        '>Schemas</a>' +
         '<a href="' + basePath + 'search/"' +
           (searchActive ? ' class="bt-active" aria-current="page"' : '') +
         '>Search</a>' +
@@ -89,6 +94,33 @@
 
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.classList.add('bull-has-topbar');
+    var menu = bar.querySelector('.bt-menu-btn');
+    function setMenu(isOpen) {
+      menu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+    menu.addEventListener('click', function () {
+      setMenu(menu.getAttribute('aria-expanded') !== 'true');
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        menu.focus();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!bar.contains(event.target)) setMenu(false);
+    });
+    var sidebar = document.getElementById('mdbook-sidebar-toggle');
+    if (sidebar && sidebar.tagName === 'LABEL') {
+      sidebar.setAttribute('role', 'button');
+      sidebar.tabIndex = 0;
+      sidebar.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          sidebar.click();
+        }
+      });
+    }
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(function () {
         root.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
