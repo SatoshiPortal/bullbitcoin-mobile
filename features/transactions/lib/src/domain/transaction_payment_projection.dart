@@ -229,6 +229,18 @@ final class TransactionPaymentProjection {
             ?.toInt();
   }
 
+  /// The source wallet row on a chain transfer shows the total balance
+  /// reduction. A refund sheet still describes its original lockup separately.
+  int? get detailsSourceDebitSat {
+    final swap = transaction?.swap;
+    if (swap is! ChainSwap || isRefund) return sourceDebitSat;
+    final principal = sourceDebitSat;
+    final fee = _nonNegative(
+      _sourceFundingTransaction?.feeSat ?? swap.fees?.lockupFee,
+    );
+    return principal == null || fee == null ? null : principal + fee;
+  }
+
   /// The reviewed confidential address is available on the live send route.
   /// History can recover only the standard address of an external Liquid output.
   String? recipientAddress({
