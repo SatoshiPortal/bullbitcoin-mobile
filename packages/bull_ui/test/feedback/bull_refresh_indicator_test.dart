@@ -19,6 +19,45 @@ const _canceled = RefreshIndicatorStatus.canceled;
 const _done = RefreshIndicatorStatus.done;
 
 void main() {
+  for (final reducedMotion in [false, true]) {
+    testWidgets(
+      'first-frame show respects a nonzero initial offset (reduced motion: $reducedMotion)',
+      (tester) async {
+        final key = GlobalKey<BullRefreshIndicatorState>();
+        final controller = ScrollController(initialScrollOffset: 200);
+        addTearDown(controller.dispose);
+        final work = Completer<void>();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unawaited(key.currentState?.show());
+        });
+        await _mount(
+          tester,
+          onRefresh: () => work.future,
+          indicatorKey: key,
+          controller: controller,
+          reducedMotion: reducedMotion,
+          showProgress: true,
+        );
+        await _pumpSnap(tester);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(controller.offset, 200);
+        expect(
+          controller.position.viewportDimension,
+          tester.getSize(find.byType(Scaffold)).height,
+        );
+        expect(_mark, findsNothing);
+        expect(
+          tester
+              .getSize(find.byKey(const ValueKey('bull-refresh-progress')))
+              .height,
+          1.5,
+        );
+        work.complete();
+        await tester.pumpAndSettle();
+      },
+    );
+  }
+
   for (final parallax in [false, true]) {
     testWidgets(
       'show away from the edge only overlays a line (parallax: $parallax)',
