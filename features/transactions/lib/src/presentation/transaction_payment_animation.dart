@@ -7,6 +7,7 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
+import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 
@@ -86,9 +87,15 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   final swap = transaction.swap;
   if (swap != null) {
-    final amount = swap.recovered
-        ? state.swapClaimedAmountSat
-        : transaction.swapDisplayAmountSat;
+    final amount = switch (swap) {
+      LnSendSwap() => TransactionPaymentProjection(
+        transaction,
+      ).lightningSendRecipientSat,
+      _ =>
+        swap.recovered
+            ? state.swapClaimedAmountSat
+            : transaction.swapDisplayAmountSat,
+    };
     return _boltzSwap(
       swap,
       labels,

@@ -7,10 +7,72 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
+import 'package:transactions/generated/l10n/transactions_localizations_en.dart';
+import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
+import 'package:transactions/src/presentation/transaction_payment_animation.dart';
 
 import '../presentation/animation_fixtures.dart';
 
 void main() {
+  test('a Lightning send shows the invoice rather than the lockup amount', () {
+    const invoice =
+        'lnbc10u1p59tufasp53yuqahahgct058zglxvhezp9nyz5fvt2kn2lsl6mg9qgsts8c72spp56hym2dpcyy0878h7q5h4t30cwclp9vd0tqpn4dns0a3mmspzkh9qdqqxqyp2xqcqz95rzjqg2n4jluz7ty6mn96krzje43zm7ylttjvcxcccg99tmm30s6lm4d6zzxeyqq28qqqqqqqqqqqqqqq9gq2y9qyysgqpmw883kkclyxpr2u8mg9pl47909yhtt83pjvt3qz3s9puyf39vdp4ar7zu47r4mfawkc2s99vm292udx9n3s5fnrjyngnsxkxn2l60qpn65s0t';
+    final swap = Swap.lnSend(
+      id: 'lightning',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLightning,
+      status: SwapStatus.completed,
+      network: BitcoinNetwork.testnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'source',
+      invoice: invoice,
+      paymentAddress: 'lockup',
+      paymentAmount: 1034,
+      sendTxid: 'funding',
+      fees: const SwapFees(lockupFee: 26, boltzFee: 35),
+    );
+    final transaction = Transaction(
+      swap: swap,
+      walletTransaction: walletTx(
+        'funding',
+        walletId: 'source',
+      ).copyWith(amountSat: 1035, feeSat: 27),
+    );
+    final projected = TransactionPaymentProjection(transaction);
+    expect(projected.signedActualAmountSat, -1000);
+    expect(projected.feeGroups().map((group) => group.totalSat), [27, 35]);
+    expect(projected.feeGroups().every((group) => !group.isEstimate), isTrue);
+    expect(projected.recipientAddress(), isNull);
+    final status = transactionPaymentAnimation(
+      TransactionDetailsState(transaction: transaction),
+      TransactionsLocalizationsEn(),
+    );
+    expect(status?.amountSat, 1000);
+
+    final settled = TransactionPaymentProjection(
+      transaction.copyWith(
+        walletTransaction: transaction.walletTransaction?.copyWith(
+          amountSat: 1034,
+        ),
+      ),
+    );
+    expect(settled.feeGroups().map((group) => group.totalSat), [27, 34]);
+    expect(settled.feeGroups().last.lines, [(fee: DetailsFee.swap, sats: 34)]);
+
+    final quote = TransactionPaymentProjection(
+      Transaction(
+        swap: (swap as LnSendSwap).copyWith(
+          sendTxid: null,
+          status: SwapStatus.pending,
+        ),
+      ),
+    );
+    expect(quote.amount?.magnitude, 1000);
+    expect(quote.amount?.qualifier, DetailsQualifier.requested);
+    expect(quote.feeGroups().map((group) => group.totalSat), [26, 35]);
+    expect(quote.feeGroups().every((group) => group.isEstimate), isTrue);
+  });
+
   test('a forward payout cannot stand in for an unidentified refund', () {
     final swap = Swap.chain(
       id: 'transfer',

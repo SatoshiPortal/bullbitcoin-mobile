@@ -783,5 +783,7 @@
   "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",
   "txDetailsFromWallet": "{wallet}에서",
   "txDetailsOriginalFunding": "최초 자금",
-  "txDetailsRecipientAmount": "받는 사람의 금액"
+  "txDetailsRecipientAmount": "받는 사람의 금액",
+  "txDetailsEstimatedNetworkFee": "예상 네트워크 수수료",
+  "txDetailsEstimatedSwapFees": "예상 스왑 수수료"
 }

@@ -784,5 +784,7 @@
   "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
   "txDetailsFromWallet": "از {wallet}",
   "txDetailsOriginalFunding": "وجه اولیه",
-  "txDetailsRecipientAmount": "مبلغ گیرنده"
+  "txDetailsRecipientAmount": "مبلغ گیرنده",
+  "txDetailsEstimatedNetworkFee": "کارمزد تخمینی شبکه",
+  "txDetailsEstimatedSwapFees": "کارمزدهای تخمینی مبادله"
 }
