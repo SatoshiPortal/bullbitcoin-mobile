@@ -274,10 +274,11 @@ void main() {
         await frame(tester);
         action(tester, 'Confirm').onPressed();
         await frame(tester);
-        final transition = tester.widget<BullPaymentTransition>(
-          find.byType(BullPaymentTransition),
+        await tester.pump(const Duration(seconds: 2));
+        expect(
+          find.textContaining('~0.90 CAD', findRichText: true),
+          hasPrice && !hideAmounts ? findsOneWidget : findsNothing,
         );
-        expect(transition.fiat, hasPrice && !hideAmounts ? '~0.90 CAD' : null);
       },
     );
   }
