@@ -600,7 +600,12 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     };
   }
 
-  Widget _feedback(ColorScheme colors, Color markColor, double gap) {
+  Widget _feedback(
+    ColorScheme colors,
+    Color markColor,
+    double gap,
+    String label,
+  ) {
     final reveal =
         !_reducedMotion &&
         (_pulling || _status == RefreshIndicatorStatus.canceled);
@@ -636,50 +641,63 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                 fixedLineHeight -
                 flexibleLineHeight * fit) /
             2;
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: ClipRect(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              if (gap > .1 && paintHeight > 0)
-                Positioned(
-                  top: top,
-                  left: 0,
-                  right: 0,
-                  height: paintHeight,
-                  child: Center(
-                    child: SizedBox(
-                      width: width * fit,
-                      height: paintHeight,
-                      child: RepaintBoundary(
-                        child: AnimatedBuilder(
-                          animation: _markFrame,
-                          builder: (_, _) => CustomPaint(
-                            key: const ValueKey('bull-refresh-mark'),
-                            painter: BullRefreshMark(
-                              color: markColor.withValues(
-                                alpha: markColor.a * fit,
-                              ),
-                              ink: _ink,
+    return _feedbackSemantics(
+      gap > .1 ? label : null,
+      child: ClipRect(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (gap > .1 && paintHeight > 0)
+              Positioned(
+                top: top,
+                left: 0,
+                right: 0,
+                height: paintHeight,
+                child: Center(
+                  child: SizedBox(
+                    width: width * fit,
+                    height: paintHeight,
+                    child: RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: _markFrame,
+                        builder: (_, _) => CustomPaint(
+                          key: const ValueKey('bull-refresh-mark'),
+                          painter: BullRefreshMark(
+                            color: markColor.withValues(
+                              alpha: markColor.a * fit,
                             ),
+                            ink: _ink,
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              if (widget.showProgress)
-                Positioned(
-                  key: const ValueKey('bull-refresh-progress'),
-                  top: top + paintHeight + lineSpacing,
-                  left: 0,
-                  right: 0,
-                  child: _progressLine(colors),
-                ),
-            ],
-          ),
+              ),
+            if (widget.showProgress)
+              Positioned(
+                key: const ValueKey('bull-refresh-progress'),
+                top: top + paintHeight + lineSpacing,
+                left: 0,
+                right: 0,
+                child: _progressLine(colors),
+              ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _feedbackSemantics(String? label, {required Widget child}) {
+    final announce = _status == RefreshIndicatorStatus.refresh && label != null;
+    return IgnorePointer(
+      child: Semantics(
+        container: announce,
+        excludeSemantics: true,
+        label: announce ? label : null,
+        liveRegion: announce,
+        role: announce ? SemanticsRole.loadingSpinner : null,
+        child: child,
       ),
     );
   }
@@ -704,7 +722,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   Widget build(BuildContext context) {
     final label = MaterialLocalizations.of(context)
         .refreshIndicatorSemanticLabel;
-    final refreshing = _status == RefreshIndicatorStatus.refresh;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final background =
@@ -722,7 +739,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         : 0.0;
     final slowOffset = slowPlane == null ? 0.0 : _offset * .25;
     final gap = _offset - slowOffset - inset;
-    final feedback = _feedback(colors, markColor, gap);
+    final feedback = _feedback(colors, markColor, gap, label);
     final scrollable = BullRefreshScope(
       suppressProgress:
           _ownsProgress ||
@@ -733,12 +750,9 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: label,
       customSemanticsActions: {
         CustomSemanticsAction(label: label): requestRefresh,
       },
-      role: refreshing ? SemanticsRole.loadingSpinner : null,
-      liveRegion: refreshing,
       child: NotificationListener<Notification>(
         onNotification: (notification) => switch (notification) {
           ScrollNotification() => _onScroll(notification),
@@ -783,8 +797,9 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                         top: 0,
                         left: 0,
                         right: 0,
-                        child: IgnorePointer(
-                          child: ExcludeSemantics(child: _progressLine(colors)),
+                        child: _feedbackSemantics(
+                          label,
+                          child: _progressLine(colors),
                         ),
                       ),
                   ],
