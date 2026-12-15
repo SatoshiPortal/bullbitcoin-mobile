@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
+import 'package:bull_ark/src/domain/resolve_ark_movement_address_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
+import 'package:bull_ark/src/views/ark_movement_details_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountHero,
@@ -16,9 +18,11 @@ import 'package:bull_ui/bull_ui.dart'
         bullShortIdentifier;
 import 'package:bull_ui/pages.dart'
     show ArkActivityTile, ArkMovementDetailsPage;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show NavigatorState;
 import 'package:primitives/primitives.dart';
+import 'package:sync/sync.dart';
 
 import 'ark_account_view_test.dart'
     show Client, controller, screen, historical, button;
@@ -92,6 +96,88 @@ Future<List<List<BullDetailsTableItem>>> details(
 }
 
 void main() {
+  testWidgets('Ark txids share the full value from their sheet', (
+    tester,
+  ) async {
+    const txid =
+        '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+    final shared = <String>[];
+    await tester.pumpWidget(
+      app(
+        ArkMovementDetailsView(
+          movement: movement(txid: txid),
+          shareIdentifier: (_, value) async {
+            shared.add(value);
+            return const Ok(null);
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.text(bullShortIdentifier(txid)));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullButton, 'SHARE'));
+    expect(shared, [txid]);
+  });
+
+  testWidgets('Ark destinations open sheets only for on-chain addresses', (
+    tester,
+  ) async {
+    const mainnet = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+    const local = 'bcrt1qLocalAddressFixture';
+    const invoice = 'lnbc1234567890exampleInvoice';
+    const reference = 'tark1q000exampleReference';
+    final copied = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.arguments case {'text': final String text}
+          when call.method == 'Clipboard.setData') {
+        copied.add(text);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final resolve = ResolveArkMovementAddressUsecase(
+      (value, network) async => switch ((value, network)) {
+        (mainnet, BitcoinNetwork.mainnet) ||
+        (local, BitcoinNetwork.regtest) => const Ok(null),
+        _ => const Err(SyncInvalidAddressFailure()),
+      },
+    );
+    for (final value in [mainnet, local, invoice, reference]) {
+      await tester.pumpWidget(
+        app(
+          ArkMovementDetailsView(
+            movement: ArkMovement(
+              id: 'movement',
+              kind: ArkMovementKind.exit,
+              status: ArkMovementStatus.successful,
+              sentTo: [value],
+            ),
+            resolveAddress: resolve,
+          ),
+        ),
+      );
+      await tester.tap(find.text(bullShortIdentifier(value)));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BullIdentifierSheet);
+      if (value == mainnet || value == local) {
+        final opened = tester.widget<BullIdentifierSheet>(sheet);
+        expect(opened.value, value);
+        expect(opened.onShare, isNotNull);
+        expect(opened.onExplorer != null, value == mainnet);
+        Navigator.of(tester.element(sheet)).pop();
+        await tester.pumpAndSettle();
+      } else {
+        expect(sheet, findsNothing);
+        await tester.pump(const Duration(seconds: 4));
+      }
+    }
+    expect(copied, [invoice, reference]);
+  });
+
   testWidgets('rows group by local day and expose kind, status and amount', (
     tester,
   ) async {
