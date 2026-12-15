@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart' show log;
+import 'package:meta/meta.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../background_rollout.dart';
@@ -22,6 +23,11 @@ final class WorkmanagerScheduler implements BackgroundTaskSchedulerPort {
   @override
   Future<void> cancelByUniqueName(String uniqueName) =>
       _workmanager.cancelByUniqueName(uniqueName);
+
+  @override
+  Future<bool> isScheduledByUniqueName(String uniqueName) =>
+      // WorkmanagerApple 0.9.11 rejects this in Dart even though its host implements it.
+      WorkmanagerHostApi().isScheduledByUniqueName(uniqueName);
 
   @override
   Future<void> registerPeriodic({
@@ -70,22 +76,49 @@ Future<void> applyBackgroundTaskSchedule({
   required BackgroundSyncIntervalRepository intervals,
   bool enabled = false,
   BackgroundTaskSchedulerPort? scheduler,
+}) => _applyBackgroundTaskSchedule(
+  dispatcher: dispatcher,
+  intervals: intervals,
+  enabled: enabled,
+  scheduler: scheduler,
+);
+
+@visibleForTesting
+Future<void> applyBackgroundTaskScheduleForTesting({
+  required BackgroundTaskDispatcher dispatcher,
+  required BackgroundSyncIntervalRepository intervals,
+  bool enabled = false,
+  BackgroundTaskSchedulerPort? scheduler,
+  BackgroundTaskPlatform? targetPlatform,
+}) => _applyBackgroundTaskSchedule(
+  dispatcher: dispatcher,
+  intervals: intervals,
+  enabled: enabled,
+  scheduler: scheduler,
+  targetPlatform: targetPlatform,
+);
+
+Future<void> _applyBackgroundTaskSchedule({
+  required BackgroundTaskDispatcher dispatcher,
+  required BackgroundSyncIntervalRepository intervals,
+  bool enabled = false,
+  BackgroundTaskSchedulerPort? scheduler,
+  BackgroundTaskPlatform? targetPlatform,
 }) async {
   final generation = ++_scheduleGeneration;
-  final mobile = Platform.isAndroid || Platform.isIOS;
+  final target = targetPlatform ?? BackgroundTaskPlatform.current;
+  final mobile = target != BackgroundTaskPlatform.unsupported;
   if (scheduler == null && !mobile) return;
   final platform = scheduler ?? WorkmanagerScheduler();
   await platform.initialize(dispatcher);
   await _serializeSchedule(() async {
     if (generation != _scheduleGeneration) return;
-    final interval = await intervals.read();
-    for (final obsolete in [
-      BackgroundTask.swapsSync,
-      BackgroundTask.bitcoinSync,
-      BackgroundTask.liquidSync,
-    ]) {
-      await platform.cancelByUniqueName(obsolete.id);
+    if (target == BackgroundTaskPlatform.ios) {
+      await reconcileIosRefreshSchedule(platform, enabled: enabled);
+      return;
     }
+    final interval = await intervals.read();
+    await _cancelObsoleteTasks(platform);
     if (!enabled) {
       await platform.cancelByUniqueName(BackgroundTask.walletsSync.id);
       await platform.cancelByUniqueName(BackgroundTask.swapsClaim.id);
@@ -106,9 +139,6 @@ Future<void> applyBackgroundTaskSchedule({
           taskName: task.name,
           requiresNetwork: true,
           frequency: frequency,
-          // iOS ignores the frequency: the delay is its "not before" hint, saved by the plugin (workmanager_apple 0.9.11) on each submit.
-          // A background run reschedules with the delay registered at launch: the one saved last session, or none on a fresh install.
-          initialDelay: Platform.isIOS ? frequency : null,
         );
       }
     }
@@ -122,6 +152,47 @@ Future<void> applyBackgroundTaskSchedule({
     }
     log.config('Background sync interval applied=${interval.name}');
   });
+}
+
+Future<void> reconcileIosRefreshSchedule(
+  BackgroundTaskSchedulerPort scheduler, {
+  required bool enabled,
+  BackgroundTask? legacyDelivery,
+}) async {
+  for (final task in {
+    ?legacyDelivery,
+    BackgroundTask.walletsSync,
+    BackgroundTask.logsPrune,
+  }) {
+    await scheduler.cancelByUniqueName(task.id);
+  }
+  await _cancelObsoleteTasks(scheduler);
+  const refresh = BackgroundTask.backgroundRefresh;
+  if (!enabled) {
+    await scheduler.cancelByUniqueName(refresh.id);
+    log.config('Background scheduling disabled by rollout gate');
+    return;
+  }
+  if (await scheduler.isScheduledByUniqueName(refresh.id)) return;
+  const delay = Duration(minutes: 15);
+  await scheduler.registerPeriodic(
+    uniqueName: refresh.id,
+    taskName: refresh.name,
+    frequency: delay,
+    requiresNetwork: false,
+    initialDelay: delay,
+  );
+  log.config('iOS background refresh requested');
+}
+
+Future<void> _cancelObsoleteTasks(BackgroundTaskSchedulerPort scheduler) async {
+  for (final task in [
+    BackgroundTask.swapsSync,
+    BackgroundTask.bitcoinSync,
+    BackgroundTask.liquidSync,
+  ]) {
+    await scheduler.cancelByUniqueName(task.id);
+  }
 }
 
 Future<void> _serializeSchedule(Future<void> Function() action) async {

@@ -192,8 +192,13 @@ class Logger {
   /// lines — the exact lines a user would share to support after a
   /// crash. Each isolate must therefore prune its own file; foreground
   /// cold-start pruning is triggered by `initializeLogging`.
-  Future<void> prune() => _enqueue(() async {
-    final sizeInKb = (await logsFile.stat()).size ~/ 1000;
+  Future<void> prune({bool propagateFailure = false}) => _enqueue(() async {
+    final int sizeInKb;
+    try {
+      sizeInKb = await logsFile.length() ~/ 1000;
+    } on PathNotFoundException {
+      return;
+    }
     if (sizeInKb <= _maxLogSizeKb) return;
 
     await _sink?.flush();
@@ -213,7 +218,7 @@ class Logger {
 
     final newSizeInKb = (await logsFile.stat()).size ~/ 1000;
     fine('Logs pruned from $sizeInKb kB to $newSizeInKb kB');
-  });
+  }, propagateFailure: propagateFailure);
 
   Future<void> flush() => _enqueue(() async {
     await _sink?.flush();
@@ -485,11 +490,15 @@ class Logger {
   // atomically before yielding. If background isolates ever need to log,
   // they should send messages to the main isolate via SendPort/ReceivePort
   // rather than writing to the sink directly.
-  Future<void> _enqueue(Future<void> Function() operation) {
+  Future<void> _enqueue(
+    Future<void> Function() operation, {
+    bool propagateFailure = false,
+  }) {
     _opChain = _opChain.catchError((_) {}).then((_) async {
       try {
         await operation();
       } catch (e) {
+        if (propagateFailure) rethrow;
         if (kDebugMode) debugPrint('[Logger op failed] $e');
       }
     });

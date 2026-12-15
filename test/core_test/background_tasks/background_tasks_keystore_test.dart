@@ -8,7 +8,7 @@ import '../../support/background_wallet_storage_guard.dart';
 /// Headless sync can open admitted descriptors without seed or PIN access.
 void main() {
   group('background tasks stay out of the keystore', () {
-    test('the task set contains only wallet sync, Ark maintenance and legacy tasks', () {
+    test('the task set contains only the shared refresh and known jobs', () {
       expect(
         BackgroundTask.values.map((t) => t.name),
         unorderedEquals([
@@ -19,6 +19,7 @@ void main() {
           'liquid-sync',
           'swaps-sync',
           'logs-prune',
+          'background-refresh',
         ]),
       );
     });

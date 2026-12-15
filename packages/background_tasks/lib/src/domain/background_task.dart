@@ -7,7 +7,11 @@ enum BackgroundTask {
   bitcoinSync('bitcoin-sync', 'com.bullbitcoin.mobile.bitcoin-sync-id'),
   liquidSync('liquid-sync', 'com.bullbitcoin.mobile.liquid-sync-id'),
   swapsSync('swaps-sync', 'com.bullbitcoin.mobile.swaps-sync-id'),
-  logsPrune('logs-prune', 'com.bullbitcoin.mobile.logs-prune-id');
+  logsPrune('logs-prune', 'com.bullbitcoin.mobile.logs-prune-id'),
+  backgroundRefresh(
+    'background-refresh',
+    'com.bullbitcoin.mobile.background-refresh-id',
+  );
 
   final String name;
   final String id;

@@ -1,12 +1,21 @@
 # background_tasks
 
-Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncEnabled = false`: nothing is scheduled and the headless entry builds nothing until device validation enables it, on Android and iOS only.
+Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncEnabled`, on Android and iOS only.
 
 ## Runs
 
-`workmanager_runner.dart` receives the task WorkManager resolved, builds only that task (`BackgroundTaskRunner.forTask`), runs it and closes its resources in reverse order, even after a partial startup. Unknown and obsolete tasks are acknowledged without building anything. The published names and ids (`wallets-sync`, `swaps-claim`, `bitcoin-sync`, `liquid-sync`, `swaps-sync`, `logs-prune`) and the app's entry point `backgroundTasksHandler` in `lib/background_entrypoint.dart` are fixed.
+`workmanager_runner.dart` builds and closes each selected job separately, including after a partial startup.
+Android schedules separate wallet sync, swap claims and daily log pruning.
+On Android `swaps-claim` follows the wallet sync interval, requires a network and stops when the user turns background tasks off.
+iOS schedules only `background-refresh`, with a 15-minute earliest-begin hint.
+Each admitted delivery prunes logs first, then runs wallet sync only if it is still due at admission under the latest interval.
+Setup and cleanup count toward the shared 20-second admission budget.
 
-`swaps-claim` follows the wallet sync interval, needs a network and stops with it when the user turns background tasks off. The app composes it in `lib/background_swap_claims.dart`; see the swaps README.
+A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh if not already pending and runs that same composite once: prune first, then wallet if due.
+iOS restores the saved development wallet handler and explicitly registers a delivery-only `logs-prune` fallback for pending v6.10.0 requests without handler metadata.
+In v6.10.0 the Dart callback lived in `lib/core/background_tasks/handler.dart`, and the plugin starts its engine with the remembered callback name and library URI (`BackgroundWorker.swift`).
+A legacy delivery before the first foreground launch after upgrade may therefore fail to reach Dart and leave a rearmed request pending.
+The first successful foreground start registers the current Dart callback and reconciles the pending requests.
 
 Wallet sync never opens a Tor route. After storage admission, an enabled external Tor proxy or any active onion Electrum endpoint on a network in the background wallet catalog causes the whole run to be acknowledged without opening the queue or notification store.
 
