@@ -199,9 +199,7 @@ class TransactionDetailsBody extends StatelessWidget {
                 if (notices != null) ...[const Gap(BullSpacing.md), notices],
                 if (payjoin != null)
                   BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
-                if (order is BuyOrder &&
-                    order.bitcoinAddress != null &&
-                    order.sentAt == null)
+                if (order is BuyOrder && model.payment.canAccelerateBuy)
                   actions.accelerateOrder(context, order.orderId),
                 if (tx?.orderSwap case final orderSwap?
                     when tx?.isOngoingSwap == true)

@@ -167,6 +167,23 @@ final class TransactionPaymentProjection {
     _ => false,
   };
 
+  bool get canAccelerateBuy => switch (transaction?.order) {
+    final BuyOrder order =>
+      order.bitcoinAddress?.trim().isNotEmpty == true &&
+          order.payoutMethod == OrderPaymentMethod.bitcoin &&
+          order.payinStatus == OrderPayinStatus.completed &&
+          (order.orderStatus == OrderStatus.inProgress ||
+              order.orderStatus == OrderStatus.awaitingConfirmation) &&
+          (order.payoutStatus == OrderPayoutStatus.notStarted ||
+              order.payoutStatus == OrderPayoutStatus.inProgress ||
+              order.payoutStatus == OrderPayoutStatus.scheduled) &&
+          order.sentAt == null &&
+          order.completedAt == null &&
+          order.transactionId == null &&
+          transaction?.walletTransaction == null,
+    _ => false,
+  };
+
   bool canAccelerateWallet({required bool isLocallySigned}) {
     final walletTx = transaction?.walletTransaction;
     return walletTx != null &&
