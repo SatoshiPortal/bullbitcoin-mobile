@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:legacy_storage/coordination.dart';
 import 'package:background_tasks/background_tasks.dart';
+import 'package:background_tasks/src/background_rollout.dart'
+    show BackgroundTaskPlatform;
 import 'package:background_tasks/src/data/wallet_attempt_repository.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter_test/flutter_test.dart';
