@@ -269,6 +269,23 @@ void main() {
     }
   });
 
+  testWidgets('the Status hero uses compact amount and unit roles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithTheme(
+        const BullAmountHero(
+          amount: '825',
+          sign: BullAmountSign.credit,
+          unit: 'sats',
+          compact: true,
+        ),
+      ),
+    );
+    expect(tester.widget<Text>(find.text('+825')).style?.fontSize, 44);
+    expect(tester.widget<Text>(find.text('sats')).style?.fontSize, 22);
+  });
+
   testWidgets('note row shows at most two lines, copies all text and deletes', (
     tester,
   ) async {
