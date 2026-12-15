@@ -462,6 +462,26 @@ void main() {
     expect(_ok(await adapter.apply(group, preview, selected)).labelsApplied, 0);
   });
   test(
+    'a copy holding two labels for one reference converges when the copy wins',
+    () async {
+      await addLabel('A', _tx, wallet: _bitcoin);
+      final records = [_label('A', _tx), _label('B', _tx)];
+      Future<List<String>> restore() async {
+        final preview = await plan(records);
+        final everything = MergeChoices({
+          for (final conflict in preview.conflicts)
+            conflict: ConflictResolution.useBackup,
+        }, replaceConflictingLabels: true);
+        _ok(await adapter.apply(group, preview, everything));
+        final rows = await db.select(db.labelsTable).get();
+        return [for (final row in rows) row.label]..sort();
+      }
+
+      expect(await restore(), ['A', 'B']);
+      expect(await restore(), ['A', 'B']);
+    },
+  );
+  test(
     'conflict choices are independent for the same reference on each chain',
     () async {
       await addLabel('Bitcoin local', _tx, wallet: _bitcoin);
