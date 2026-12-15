@@ -90,13 +90,26 @@ final class BackupMetadata {
 
   bool get offersFolderBackup => _folderStorage != null;
 
-  Future<Result<FolderSelection, BackupStorageFailure>> selectVaultFolder({
+  Future<Result<FolderSelection, BackupMetadataFailure>> selectVaultFolder({
     required bool writable,
-  }) =>
-      _folderStorage?.selectVaultFolder(writable: writable) ??
-      Future.value(
-        const Err(BackupStorageUnavailableFailure(retryable: false)),
-      );
+  }) async {
+    final storage = _folderStorage;
+    if (storage == null) {
+      return const Err(BackupMetadataUnexpectedFailure());
+    }
+    return (await storage.selectVaultFolder(writable: writable))
+        .mapErr(folderSelectionFailure);
+  }
+
+  @visibleForTesting
+  static BackupMetadataFailure folderSelectionFailure(
+    BackupStorageFailure failure,
+  ) => switch (failure) {
+    BackupStorageCancelledFailure() => const BackupMetadataCancelledFailure(),
+    BackupStoragePermissionRevokedFailure() =>
+      const BackupMetadataAccessLostFailure(),
+    _ => const BackupMetadataUnexpectedFailure(),
+  };
 
   Future<Result<FolderBackupOffer, BackupMetadataFailure>> inspectFolderBackup(
     FolderSelection folder,
