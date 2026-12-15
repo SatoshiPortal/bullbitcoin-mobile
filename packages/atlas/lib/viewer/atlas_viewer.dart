@@ -52,6 +52,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
 
   final _search = TextEditingController();
   final _narrowBackFocusNode = FocusNode();
+  final _detailPaneKey = GlobalKey();
   late String _flow;
   late String? _selectedId;
   late _NarrowPane _narrowPane;
@@ -279,6 +280,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
                   ],
                 );
                 final detailPane = AtlasPhoneLocation(
+                  key: _detailPaneKey,
                   onLocation: _followLocation,
                   child: AtlasFramePane(entry: _selected, shown: _shown),
                 );
