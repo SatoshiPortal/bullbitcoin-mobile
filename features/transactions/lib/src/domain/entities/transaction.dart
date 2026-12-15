@@ -115,6 +115,20 @@ sealed class Transaction with _$Transaction {
     };
   }
 
+  /// A Boltz refund goes back to the funding chain, not the claim chain.
+  primitives.Network? get swapRefundNetwork {
+    final origin = swap;
+    if (origin == null) return null;
+    final environment = origin.network.env.name;
+    return switch (origin.type) {
+      SwapType.liquidToBitcoin || SwapType.liquidToLightning =>
+        primitives.LiquidNetwork.tryFromName(environment),
+      SwapType.bitcoinToLiquid || SwapType.bitcoinToLightning =>
+        primitives.BitcoinNetwork.tryFromName(environment),
+      SwapType.lightningToBitcoin || SwapType.lightningToLiquid => null,
+    };
+  }
+
   bool get isBroadcasted => walletTransaction != null;
   bool get isSwap => swap != null || orderSwap != null;
   bool get isOngoingSwap =>

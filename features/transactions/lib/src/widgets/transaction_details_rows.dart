@@ -115,11 +115,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
         pending?.txId.value;
     final Network? explorer =
         model.refundTransaction?.network ??
-        (swap != null && model.isRefund
-            ? swap.isLiquid
-                  ? LiquidNetwork.fromName(swap.network.env.name)
-                  : BitcoinNetwork.fromName(swap.network.env.name)
-            : tx?.explorerNetwork);
+        (model.isRefund ? tx?.swapRefundNetwork : tx?.explorerNetwork);
     final payment = model.payment;
     final registeredWallet = state.wallet;
     final counterpart = swap?.recovered == true
