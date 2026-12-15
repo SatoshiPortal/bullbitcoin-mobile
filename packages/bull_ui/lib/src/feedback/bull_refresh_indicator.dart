@@ -88,6 +88,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   var _nativePull = 0.0;
   var _springTarget = 0.0;
   var _velocity = 0.0;
+  var _dragGeneration = 0;
   Duration? _dragTime;
   BuildContext? _pullSource;
   AxisDirection _direction = AxisDirection.down;
@@ -354,6 +355,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                     _pending == null)) &&
             (down ? metrics.extentBefore : metrics.extentAfter) == 0) {
       _pullSource = notification.context;
+      _dragGeneration++;
       _direction = metrics.axisDirection;
       _nativePull = outside;
       _viewport = math.max(1, metrics.viewportDimension);
@@ -380,7 +382,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
           if (dragDetails case final details?) {
             _move(directionSign * overscroll, details);
           } else {
-            _release(_velocity);
+            _releaseAfterPointerDispatch();
           }
         }
       case ScrollUpdateNotification(:final dragDetails, :final scrollDelta):
@@ -409,13 +411,19 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
             if (distance < 0 && _raw > 0) _move(distance, dragDetails);
           }
         } else if (_pulling) {
-          _release(_velocity);
+          _releaseAfterPointerDispatch();
         } else if (outside != previousOutside) {
           setState(() {});
         }
       case ScrollEndNotification(:final dragDetails):
         _nativePull = outside;
-        if (_pulling) _release(dragDetails?.primaryVelocity ?? _velocity);
+        if (_pulling) {
+          if (dragDetails case final details?) {
+            _release(details.primaryVelocity ?? _velocity);
+          } else {
+            _releaseAfterPointerDispatch();
+          }
+        }
         if (outside == 0) _pullSource = null;
       default:
         break;
@@ -449,11 +457,27 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     if (_status == RefreshIndicatorStatus.armed) {
       _requestRefresh(handoff);
     } else {
-      _springTo(0, handoff);
-      _setStatus(RefreshIndicatorStatus.canceled);
-      if (_spring == null) _setStatus(null);
-      _syncTicker();
+      _cancelPull(handoff);
     }
+  }
+
+  void _releaseAfterPointerDispatch() {
+    final generation = _dragGeneration;
+    // A descendant scrollable can announce ScrollEnd before the enclosing
+    // pointer listener sees the cancellation that caused it.
+    scheduleMicrotask(() {
+      if (mounted && _pulling && _dragGeneration == generation) {
+        _release(_velocity);
+      }
+    });
+  }
+
+  void _cancelPull([double velocity = 0]) {
+    if (!_pulling) return;
+    _springTo(0, velocity);
+    _setStatus(RefreshIndicatorStatus.canceled);
+    if (_spring == null) _setStatus(null);
+    _syncTicker();
   }
 
   bool _onOverscrollIndicator(OverscrollIndicatorNotification notification) {
@@ -599,25 +623,28 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
           onNotification: _onOverscrollIndicator,
           child: ScrollConfiguration(
             behavior: _scrollBehavior,
-            child: ClipRect(
-              child: Stack(
-                children: [
-                  _RefreshPlanes(
-                    header: slowPlane,
-                    offset: slowPlane == null ? 0 : _offset,
-                    nativePull: _nativePull,
-                    mark: slowPlane == null ? null : feedback,
-                    child: scrollable,
-                  ),
-                  if (slowPlane == null)
-                    Positioned(
-                      top: top,
-                      left: 0,
-                      right: 0,
-                      height: gap,
-                      child: feedback,
+            child: Listener(
+              onPointerCancel: (_) => _cancelPull(),
+              child: ClipRect(
+                child: Stack(
+                  children: [
+                    _RefreshPlanes(
+                      header: slowPlane,
+                      offset: slowPlane == null ? 0 : _offset,
+                      nativePull: _nativePull,
+                      mark: slowPlane == null ? null : feedback,
+                      child: scrollable,
                     ),
-                ],
+                    if (slowPlane == null)
+                      Positioned(
+                        top: top,
+                        left: 0,
+                        right: 0,
+                        height: gap,
+                        child: feedback,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
