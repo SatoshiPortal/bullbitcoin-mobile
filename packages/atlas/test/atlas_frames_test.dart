@@ -15,7 +15,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullFadingLinearProgress,
         BullPaymentViewSwitch,
-        BullReceiveSendButtons;
+        BullReceiveSendButtons,
+        BullRefreshIndicator,
+        BullRefreshIndicatorState;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -61,6 +63,48 @@ void main() {
       ),
     );
     await tester.pump();
+  }
+
+  for (final id in [
+    'home-wallet',
+    'accounts-wallet',
+    'activity-list',
+    'settings-service-status',
+  ]) {
+    testWidgets('$id shows one progress line directly below the bull', (
+      tester,
+    ) async {
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      final shown = indicator.show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final lines = find.byType(LinearProgressIndicator).evaluate().where((
+        element,
+      ) {
+        final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
+        return fade == null || fade.opacity.value > 0;
+      });
+      expect(lines, hasLength(1));
+      final line = find.byElementPredicate(
+        (element) => element == lines.single,
+      );
+      final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+      expect(mark, findsOneWidget);
+      expect(
+        tester.getTopLeft(line).dy - tester.getBottomLeft(mark).dy,
+        closeTo(8, .1),
+      );
+      expect(tester.getSize(line), const Size(390, 1.5));
+      expect(tester.widget<LinearProgressIndicator>(line).value, 1);
+
+      await tester.pumpAndSettle();
+      await shown;
+    });
   }
 
   test('every page frame is keyed by a manifest route with a path', () {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../fixtures.dart';
 
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
@@ -13,11 +15,15 @@ class _MockElectrumSettingsBloc extends Mock implements ElectrumSettingsBloc {}
 
 class _MockTorSettingsCubit extends Mock implements TorSettingsCubit {}
 
-Future<ElectrumSettingsBloc> _pumpScreen(WidgetTester tester) async {
+Future<ElectrumSettingsBloc> _pumpScreen(
+  WidgetTester tester, {
+  Stream<ElectrumSettingsState>? updates,
+}) async {
   final electrumBloc = _MockElectrumSettingsBloc();
   when(() => electrumBloc.state).thenReturn(const ElectrumSettingsState());
-  when(() => electrumBloc.stream)
-      .thenAnswer((_) => const Stream<ElectrumSettingsState>.empty());
+  when(
+    () => electrumBloc.stream,
+  ).thenAnswer((_) => updates ?? const Stream<ElectrumSettingsState>.empty());
   final torCubit = _MockTorSettingsCubit();
   when(() => torCubit.state).thenReturn(const TorSettingsState());
   when(() => torCubit.stream)
@@ -58,11 +64,15 @@ void main() {
   testWidgets('reloads the selected chain from a named action', (tester) async {
     final semantics = tester.ensureSemantics();
     try {
-      final bloc = await _pumpScreen(tester);
+      final updates = StreamController<ElectrumSettingsState>.broadcast();
+      addTearDown(updates.close);
+      final bloc = await _pumpScreen(tester, updates: updates.stream);
       final action = find.byTooltip('Refresh servers');
       expect(tester.getSize(action).shortestSide, greaterThanOrEqualTo(48));
 
       await tester.tap(action);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
       final event = verify(() => bloc.add(captureAny())).captured.single;
       expect(
@@ -73,6 +83,8 @@ void main() {
           false,
         ),
       );
+      updates.add(const ElectrumSettingsState());
+      await tester.pumpAndSettle();
     } finally {
       semantics.dispose();
     }

@@ -34,6 +34,7 @@ void main() {
       final action = find.byTooltip('Refresh servers');
       expect(tester.getSize(action).shortestSide, greaterThanOrEqualTo(48));
       await tester.tap(action);
+      await tester.pumpAndSettle();
 
       verify(cubit.refresh).called(1);
     } finally {
