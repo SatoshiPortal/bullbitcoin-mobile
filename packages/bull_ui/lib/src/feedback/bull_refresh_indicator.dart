@@ -76,6 +76,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   );
 
   late final Ticker _ticker;
+  final _markFrame = ValueNotifier(0);
   late ScrollBehavior _scrollBehavior;
   RefreshIndicatorStatus? _status;
   Completer<void>? _pending;
@@ -168,6 +169,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       });
     }
     _ticker.dispose();
+    _markFrame.dispose();
     if (_pending case final pending? when !pending.isCompleted) {
       pending.complete();
     }
@@ -291,6 +293,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   }
 
   void _tick(Duration elapsed) {
+    final previousOffset = _offset;
+    final previousInk = _ink;
     final step = elapsed - _lastTick;
     _lastTick = elapsed;
     _phaseAge += step;
@@ -330,8 +334,11 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                     _phaseAge >= _lineFadeTime)))) {
       _offset = 0;
       _setStatus(null);
-    } else {
+    } else if (_offset != previousOffset) {
       setState(() {});
+    } else if (_ink != previousInk) {
+      // Facet changes only affect the mark, not the viewport or semantics.
+      _markFrame.value++;
     }
     _syncTicker();
   }
@@ -555,13 +562,16 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                       width: width * fit,
                       height: paintHeight,
                       child: RepaintBoundary(
-                        child: CustomPaint(
-                          key: const ValueKey('bull-refresh-mark'),
-                          painter: BullRefreshMark(
-                            color: markColor.withValues(
-                              alpha: markColor.a * fit,
+                        child: AnimatedBuilder(
+                          animation: _markFrame,
+                          builder: (_, _) => CustomPaint(
+                            key: const ValueKey('bull-refresh-mark'),
+                            painter: BullRefreshMark(
+                              color: markColor.withValues(
+                                alpha: markColor.a * fit,
+                              ),
+                              ink: _ink,
                             ),
-                            ink: _ink,
                           ),
                         ),
                       ),
@@ -658,7 +668,9 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                         header: slowPlane,
                         offset: slowPlane == null ? 0 : _offset,
                         nativePull: _nativePull,
-                        mark: slowPlane == null ? null : feedback,
+                        mark: slowPlane == null || _status == null
+                            ? null
+                            : feedback,
                         child: scrollable,
                       ),
                     ),
