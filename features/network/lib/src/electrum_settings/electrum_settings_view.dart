@@ -40,7 +40,9 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
     return NetworkSettingsPage(
       title: context.loc.electrumTitle,
       refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isLoading ? null : () => _indicator.currentState?.show(),
+      onRefresh: isLoading
+          ? null
+          : () => _indicator.currentState?.requestRefresh(),
       busy: isLoading,
       bottom: const SafeArea(
         child: Padding(

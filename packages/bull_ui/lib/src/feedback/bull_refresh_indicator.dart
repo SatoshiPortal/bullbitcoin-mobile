@@ -188,6 +188,10 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   /// Disposing the indicator releases callers without cancelling their work.
   Future<void> show() => mounted ? _startRefresh(0) : Future<void>.value();
 
+  /// Starts a programmatic refresh from a callback that does not await work.
+  /// Reports refresh errors to [FlutterError] instead of returning them.
+  void requestRefresh() => _reportRefreshErrors(show());
+
   Future<void> _startRefresh(double velocity) {
     if (_pending case final pending?) return pending.future;
     final completion = Completer<void>();
@@ -238,9 +242,12 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     }
   }
 
-  void _requestRefresh([double velocity = 0]) {
+  void _requestRefresh([double velocity = 0]) =>
+      _reportRefreshErrors(_startRefresh(velocity));
+
+  void _reportRefreshErrors(Future<void> work) {
     unawaited(
-      _startRefresh(velocity).catchError((Object error, StackTrace stack) {
+      work.catchError((Object error, StackTrace stack) {
         FlutterError.reportError(
           FlutterErrorDetails(
             exception: error,

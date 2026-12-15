@@ -38,7 +38,7 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
     _updates = _session.watch();
     // Show refresh feedback while the first check runs.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshIndicatorKey.currentState?.show();
+      _refreshIndicatorKey.currentState?.requestRefresh();
     });
   }
 
@@ -53,7 +53,7 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
     return NetworkSettingsPage(
       title: context.loc.statusCheckTitle,
       refreshLabel: context.loc.statusCheckRefresh,
-      onRefresh: () => _refreshIndicatorKey.currentState?.show(),
+      onRefresh: () => _refreshIndicatorKey.currentState?.requestRefresh(),
       body: StreamBuilder<Result<StatusSnapshot, NetworkFailure>>(
         stream: _updates,
         builder: (context, update) {

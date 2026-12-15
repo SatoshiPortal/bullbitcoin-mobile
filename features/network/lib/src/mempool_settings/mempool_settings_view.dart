@@ -46,7 +46,9 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
     return NetworkSettingsPage(
       title: context.loc.mempoolSettingsTitle,
       refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isBusy ? null : () => _indicator.currentState?.show(),
+      onRefresh: isBusy
+          ? null
+          : () => _indicator.currentState?.requestRefresh(),
       busy: isBusy,
       bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
         selector: (state) => !state.hasCustomServer,
