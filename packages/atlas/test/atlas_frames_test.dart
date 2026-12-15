@@ -1555,8 +1555,8 @@ void main() {
     await tester.tap(find.text('Cross Chain'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-rescue');
-    final retry = find.widgetWithText(BullButton, 'Check the amount again');
-    await tester.ensureVisible(retry);
+    final retry = find.widgetWithText(BullButton, 'CHECK THE AMOUNT AGAIN');
+    expect(retry.hitTestable(), findsOneWidget);
     await tester.tap(retry);
     await tester.pumpAndSettle();
     expect(find.text('Amount is lower than expected'), findsOneWidget);
