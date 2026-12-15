@@ -503,6 +503,13 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                         ? detailsState.copyWith(failure: null)
                         : detailsState,
                     settlement: statusState.settlement,
+                    reviewedRecipient: pending == null
+                        ? null
+                        : (
+                            address: pending.recipient,
+                            walletId: pending.walletId,
+                            txId: pending.txId.value,
+                          ),
                   ),
                   pending: waiting ? pending : null,
                   actions: actions,

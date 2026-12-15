@@ -37,8 +37,13 @@ enum DetailsTitle {
 final class TransactionDetailsModel {
   final TransactionDetailsState state;
   final WalletTransaction? settlement;
+  final ({String? address, String walletId, String? txId})? reviewedRecipient;
 
-  const TransactionDetailsModel(this.state, {this.settlement});
+  const TransactionDetailsModel(
+    this.state, {
+    this.settlement,
+    this.reviewedRecipient,
+  });
 
   Transaction? get transaction => state.transaction;
 
@@ -54,6 +59,11 @@ final class TransactionDetailsModel {
   bool get isExpiredUnfundedBuy => payment.isExpiredUnfundedBuy;
   DetailsOrderLeg get orderHeroLeg => payment.orderHeroLeg;
   DetailsAmount? get hero => payment.amount;
+  String? get recipientAddress => payment.recipientAddress(
+    reviewedRecipient: reviewedRecipient?.address,
+    reviewedWalletId: reviewedRecipient?.walletId,
+    reviewedTxId: reviewedRecipient?.txId,
+  );
 
   /// An order is dated by its creation. Wallet and swap entries prefer the
   /// visible leg's confirmation when available.

@@ -787,5 +787,7 @@
   "txDetailsFeeExplanation": "ค่าธรรมเนียมที่แสดงเป็นของการชำระเงินรายการนี้",
   "txDetailsFromWallet": "จาก {wallet}",
   "txDetailsOriginalFunding": "เงินทุนเดิม",
-  "txDetailsRecipientAmount": "ยอดของผู้รับ"
+  "txDetailsRecipientAmount": "ยอดของผู้รับ",
+  "txDetailsEstimatedNetworkFee": "ค่าธรรมเนียมเครือข่ายโดยประมาณ",
+  "txDetailsEstimatedSwapFees": "ค่าธรรมเนียมการสวอปโดยประมาณ"
 }

@@ -285,5 +285,7 @@
   "txDetailsFeeExplanation": "Показаны комиссии за этот платёж.",
   "txDetailsFromWallet": "Из кошелька {wallet}",
   "txDetailsOriginalFunding": "Первоначальное финансирование",
-  "txDetailsRecipientAmount": "Сумма получателя"
+  "txDetailsRecipientAmount": "Сумма получателя",
+  "txDetailsEstimatedNetworkFee": "Ориентировочная комиссия сети",
+  "txDetailsEstimatedSwapFees": "Ориентировочные комиссии за обмен"
 }

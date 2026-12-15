@@ -786,5 +786,7 @@
   "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
   "txDetailsFromWallet": "Από το {wallet}",
   "txDetailsOriginalFunding": "Αρχική χρηματοδότηση",
-  "txDetailsRecipientAmount": "Ποσό παραλήπτη"
+  "txDetailsRecipientAmount": "Ποσό παραλήπτη",
+  "txDetailsEstimatedNetworkFee": "Εκτιμώμενη χρέωση δικτύου",
+  "txDetailsEstimatedSwapFees": "Εκτιμώμενες χρεώσεις ανταλλαγής"
 }

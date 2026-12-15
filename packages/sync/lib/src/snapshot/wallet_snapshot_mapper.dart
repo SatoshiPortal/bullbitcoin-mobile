@@ -354,6 +354,14 @@ Future<WalletSnapshotData> liquidSnapshotData(
         unblindedUrl: tx.unblindedUrl,
         inputs: [for (final input in tx.inputs) out(input)],
         outputs: [for (final output in tx.outputs) out(output)],
+        externalOutputs: [
+          for (final output in tx.externalOutputs)
+            (
+              vout: output.vout,
+              scriptPubkey: output.scriptPubkey,
+              address: output.address,
+            ),
+        ],
       ),
   ];
   final last =

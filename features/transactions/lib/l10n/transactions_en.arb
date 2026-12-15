@@ -1364,5 +1364,13 @@
   "txDetailsStatusTitle": "Transaction status",
   "@txDetailsStatusTitle": {
     "description": "Transaction details: Transaction status"
+  },
+  "txDetailsEstimatedNetworkFee": "Estimated network fee",
+  "@txDetailsEstimatedNetworkFee": {
+    "description": "Estimated fee for the source network transaction before the swap is funded"
+  },
+  "txDetailsEstimatedSwapFees": "Estimated swap fees",
+  "@txDetailsEstimatedSwapFees": {
+    "description": "Estimated fees for the swap itself, excluding the source network fee"
   }
 }

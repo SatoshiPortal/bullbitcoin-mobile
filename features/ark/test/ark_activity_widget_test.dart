@@ -96,6 +96,39 @@ Future<List<List<BullDetailsTableItem>>> details(
 }
 
 void main() {
+  testWidgets(
+    'on-chain send history keeps debit, fee and address in both states',
+    (tester) async {
+      const address = 'bcrt1qExampleRecipient';
+      for (final status in [
+        ArkMovementStatus.pending,
+        ArkMovementStatus.successful,
+      ]) {
+        await tester.pumpWidget(
+          app(
+            ArkMovementDetailsView(
+              movement: ArkMovement(
+                id: 'send',
+                kind: ArkMovementKind.payment,
+                direction: ArkMovementDirection.outgoing,
+                status: status,
+                amount: Sats.fromInt(7000),
+                isOnchainSend: true,
+                fee: Sats.fromInt(521),
+                sentTo: [address],
+              ),
+            ),
+          ),
+        );
+        final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+        expect(hero.amount, '7,000');
+        expect(hero.sign, BullAmountSign.debit);
+        expect(find.text(bullShortIdentifier(address)), findsOneWidget);
+        expect(find.text('−521 sats'), findsOneWidget);
+      }
+    },
+  );
+
   testWidgets('Ark txids share the full value from their sheet', (
     tester,
   ) async {

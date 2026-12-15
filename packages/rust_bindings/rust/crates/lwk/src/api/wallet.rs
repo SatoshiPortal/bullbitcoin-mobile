@@ -328,11 +328,13 @@ impl Wallet {
 
     /// Get the transaction history of the wallet
     pub fn txs(&self) -> anyhow::Result<Vec<Tx>, LwkError> {
-        let txs = self
-            .get_wallet()?
+        let wallet = self.get_wallet()?;
+        let network = LiquidNetwork::from(wallet.network());
+        let cannot_unblind = wallet.txos_cannot_unblind()?.into_iter().collect();
+        let txs = wallet
             .transactions()?
             .iter()
-            .map(|x| Tx::from(x.to_owned()))
+            .map(|tx| Tx::from_wallet(tx, network, &cannot_unblind))
             .collect();
         Ok(txs)
     }

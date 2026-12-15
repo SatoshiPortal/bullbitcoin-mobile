@@ -280,5 +280,7 @@
   "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
   "txDetailsFromWallet": "Kutoka {wallet}",
   "txDetailsOriginalFunding": "Fedha za awali",
-  "txDetailsRecipientAmount": "Kiasi cha mpokeaji"
+  "txDetailsRecipientAmount": "Kiasi cha mpokeaji",
+  "txDetailsEstimatedNetworkFee": "Makadirio ya ada ya mtandao",
+  "txDetailsEstimatedSwapFees": "Makadirio ya ada za ubadilishaji"
 }

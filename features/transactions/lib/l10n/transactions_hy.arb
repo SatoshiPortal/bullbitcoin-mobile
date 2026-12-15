@@ -280,5 +280,7 @@
   "txDetailsFeeExplanation": "Ցուցադրված վճարները վերաբերում են այս գործարքին։",
   "txDetailsFromWallet": "{wallet} դրամապանակից",
   "txDetailsOriginalFunding": "Սկզբնական միջոցներ",
-  "txDetailsRecipientAmount": "Ստացողի գումար"
+  "txDetailsRecipientAmount": "Ստացողի գումար",
+  "txDetailsEstimatedNetworkFee": "Ցանցի մոտավոր վճար",
+  "txDetailsEstimatedSwapFees": "Փոխանակման մոտավոր վճարներ"
 }

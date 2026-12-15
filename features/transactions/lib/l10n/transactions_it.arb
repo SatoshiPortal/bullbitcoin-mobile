@@ -295,5 +295,7 @@
   "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento.",
   "txDetailsFromWallet": "Da {wallet}",
   "txDetailsOriginalFunding": "Fondi originali",
-  "txDetailsRecipientAmount": "Importo del destinatario"
+  "txDetailsRecipientAmount": "Importo del destinatario",
+  "txDetailsEstimatedNetworkFee": "Commissione di rete stimata",
+  "txDetailsEstimatedSwapFees": "Commissioni di swap stimate"
 }
