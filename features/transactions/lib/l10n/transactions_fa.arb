@@ -789,5 +789,6 @@
   "txDetailsEstimatedTotalFees": "مجموع کارمزد تخمینی",
   "txDetailsTotalDebit": "مجموع برداشت",
   "txDetailsNetworkFee": "هزینه های شبکه",
-  "txDetailsLockupAmount": "مبلغ قفل‌شده"
+  "txDetailsLockupAmount": "مبلغ قفل‌شده",
+  "txDetailsUnconfidentialAddress": "آدرس غیرمحرمانه"
 }

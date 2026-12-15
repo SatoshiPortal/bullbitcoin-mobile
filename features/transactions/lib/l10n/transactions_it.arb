@@ -297,5 +297,6 @@
   "txDetailsEstimatedTotalFees": "Commissioni totali stimate",
   "txDetailsTotalDebit": "Addebito totale",
   "txDetailsNetworkFee": "Commissioni di rete",
-  "txDetailsLockupAmount": "Importo bloccato"
+  "txDetailsLockupAmount": "Importo bloccato",
+  "txDetailsUnconfidentialAddress": "Indirizzo non riservato"
 }

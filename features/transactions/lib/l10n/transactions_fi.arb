@@ -286,5 +286,6 @@
   "txDetailsEstimatedTotalFees": "Arvioidut kokonaiskulut",
   "txDetailsTotalDebit": "Kokonaisveloitus",
   "txDetailsNetworkFee": "Verkkokulut",
-  "txDetailsLockupAmount": "Lukittu summa"
+  "txDetailsLockupAmount": "Lukittu summa",
+  "txDetailsUnconfidentialAddress": "Ei-luottamuksellinen osoite"
 }

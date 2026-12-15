@@ -733,6 +733,10 @@ void main() {
           find.byType(BullIdentifierSheet),
         );
         expect(sheet.value, address);
+        expect(
+          sheet.title,
+          extra == null ? 'Unconfidential address' : 'Address',
+        );
         await tester.tap(find.text('COPY'));
         // The copy confirmation schedules its own dismissal.
         await tester.pump();

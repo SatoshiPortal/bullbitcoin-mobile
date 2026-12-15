@@ -269,6 +269,18 @@ final class TransactionPaymentProjection {
         tx?.toAddress;
   }
 
+  /// The external Liquid script yields a standard address, not the blinding
+  /// public key in the confidential address entered in Send.
+  bool isUnconfidentialRecipient(String? address) {
+    if (address == null) return false;
+    final tx = transaction?.walletTransaction;
+    final output = tx?.destinationOutput;
+    return tx?.isLiquid == true &&
+        tx?.isOutgoing == true &&
+        output?.isOwn == false &&
+        output?.address == address;
+  }
+
   /// Total amount the sender's wallet lost on the negotiated Payjoin, or
   /// null when no negotiated proposal was observed. Details itemizes it.
   int? get payjoinSenderDebitSat {

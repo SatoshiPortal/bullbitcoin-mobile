@@ -787,5 +787,6 @@
   "txDetailsEstimatedTotalFees": "Tahmini toplam ücret",
   "txDetailsTotalDebit": "Toplam borç",
   "txDetailsNetworkFee": "Network ücretleri",
-  "txDetailsLockupAmount": "Kilitlenen tutar"
+  "txDetailsLockupAmount": "Kilitlenen tutar",
+  "txDetailsUnconfidentialAddress": "Gizli olmayan adres"
 }
