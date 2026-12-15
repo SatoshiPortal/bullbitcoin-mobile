@@ -724,7 +724,7 @@
   "@swapRescueStatusLabel": {"description": "Detail row label for the swap status"},
   "swapRescueSuccess": "Swap restored — it will now resume",
   "@swapRescueSuccess": {"description": "Confirmation shown after a swap is rescued"},
-  "swapRescueTitle": "Rescue swap",
+  "swapRescueTitle": "Recover swap",
   "@swapRescueTitle": {"description": "Title of the swap rescue details page"},
   "swapRescueTypeLabel": "Type",
   "@swapRescueTypeLabel": {"description": "Detail row label for the swap type"},
@@ -738,7 +738,7 @@
   "@swapRestoreAllSection": {"description": "Section header for the remaining (non-recoverable) swaps"},
   "swapRestoreFailed": "Couldn't restore swaps",
   "@swapRestoreFailed": {"description": "Error message when restoring swaps fails"},
-  "swapRestoreKindCrossChain": "Cross Chain",
+  "swapRestoreKindCrossChain": "Cross-chain",
   "@swapRestoreKindCrossChain": {"description": "Label for a chain swap in the restore list"},
   "swapRestoreKindLightningReceive": "Lightning Receive",
   "@swapRestoreKindLightningReceive": {"description": "Label for a reverse (Lightning to on-chain) swap in the restore list"},
@@ -859,5 +859,13 @@
   "swapRescueUnverifiedLockupWarningDescription": "Your own lockup could not be read, so the amount to receive cannot be compared with it. Restore only if the amount shown is what you expect.",
   "@swapRescueUnverifiedLockupWarningDescription": {
     "description": "Warning message on the rescue details screen when the amount to receive cannot be compared with what the user locked"
+  },
+  "swapRescueTransferId": "Transfer ID",
+  "@swapRescueTransferId": {
+    "description": "A label in transaction details"
+  },
+  "swapRescueTransferStatus": "Transfer status",
+  "@swapRescueTransferStatus": {
+    "description": "A label in transaction details"
   }
 }

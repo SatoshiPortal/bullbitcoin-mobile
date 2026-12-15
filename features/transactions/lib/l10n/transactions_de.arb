@@ -288,5 +288,6 @@
   "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
   "txDetailsFromWallet": "Von {wallet}",
   "txDetailsOriginalFunding": "Ursprüngliche Einzahlung",
-  "txDetailsRecipientAmount": "Empfängerbetrag"
+  "txDetailsRecipientAmount": "Empfängerbetrag",
+  "txDetailsStatusTitle": "Transaktionsstatus"
 }

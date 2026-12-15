@@ -1,0 +1,7 @@
+{
+  "@@locale": "ko",
+  "detailsDate": "날짜",
+  "detailsPayment": "Ark 결제",
+  "detailsPaymentSent": "Ark 결제 전송 완료",
+  "detailsExpectedCredit": "예상 입금액"
+}

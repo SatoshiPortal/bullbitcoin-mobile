@@ -23,5 +23,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "Скопійовано в буфер обміну"
+  "copiedToClipboard": "Скопійовано в буфер обміну",
+  "silentIncomingPayment": "Вхідний платіж",
+  "silentShare": "Поділитися",
+  "silentTransactionStatus": "Статус на сервери",
+  "silentNetworkName": "Silent Payments"
 }

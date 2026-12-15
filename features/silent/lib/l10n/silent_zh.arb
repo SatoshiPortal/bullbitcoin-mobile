@@ -23,5 +23,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "已复制到剪贴板"
+  "copiedToClipboard": "已复制到剪贴板",
+  "silentIncomingPayment": "入账付款",
+  "silentShare": "分享",
+  "silentTransactionStatus": "现况",
+  "silentNetworkName": "Silent Payments"
 }

@@ -142,5 +142,7 @@
   "swapRestoreTitle": "Kurejesha swap",
   "networkFeatureUnavailable": "Kipengele hiki hakipatikani kwenye mtandao uliochaguliwa.",
   "walletSpendAwaitingObservation": "Matumizi hayapatikani hadi pochi hii isawazishwe na ione malipo yake ya awali kwenye mtandao. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu tena.",
-  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi."
+  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi.",
+  "swapRescueTransferId": "Kitambulisho cha uhamisho",
+  "swapRescueTransferStatus": "Hali ya uhamisho"
 }

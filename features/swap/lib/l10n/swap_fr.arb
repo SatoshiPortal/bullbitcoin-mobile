@@ -256,5 +256,7 @@
   "swapRescueShortLockupWarningDescription": "Le fournisseur de swaps a verrouillé moins que prévu. Ne restaurez que si vous acceptez de recevoir le montant affiché.",
   "swapRescueAnywayButton": "Restaurer quand même",
   "swapRescueUnverifiedLockupWarning": "Le montant n’a pas pu être vérifié",
-  "swapRescueUnverifiedLockupWarningDescription": "Votre propre verrouillage n’a pas pu être lu, le montant à recevoir ne peut donc pas lui être comparé. Ne restaurez que si le montant affiché est celui que vous attendez."
+  "swapRescueUnverifiedLockupWarningDescription": "Votre propre verrouillage n’a pas pu être lu, le montant à recevoir ne peut donc pas lui être comparé. Ne restaurez que si le montant affiché est celui que vous attendez.",
+  "swapRescueTransferId": "Identifiant du transfert",
+  "swapRescueTransferStatus": "Statut du transfert"
 }
