@@ -11,13 +11,14 @@ import 'offset_underline.dart';
 /// Signed display magnitude, a unit, and optional fiat and status caption.
 final class BullAmountHero extends StatelessWidget {
   final String amount;
-  final String unit;
+  final String? unit;
   final BullAmountSign sign;
   final String? fiat;
   final String? status;
   final BullStatusTone statusTone;
   final VoidCallback? onUnitTap;
   final String? unitTooltip;
+  final bool muted;
 
   const BullAmountHero({
     super.key,
@@ -29,19 +30,24 @@ final class BullAmountHero extends StatelessWidget {
     this.statusTone = BullStatusTone.neutral,
     this.onUnitTap,
     this.unitTooltip,
-  }) : assert(onUnitTap == null || unitTooltip != null);
+    this.muted = false,
+  }) : assert(onUnitTap == null || (unit != null && unitTooltip != null));
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
-    final unitStyle = type.subtitle.copyWith(color: colors.textMuted);
+    final unitStyle = type.transactionUnit.copyWith(color: colors.textMuted);
+    final amountStyle = type.transactionAmount.copyWith(
+      color: muted ? colors.textMuted : colors.text,
+    );
     final caption = type.body.copyWith(color: colors.textMuted);
-    final unitWidget = switch (onUnitTap) {
-      final VoidCallback tap => Semantics(
+    final unitWidget = switch ((unit, onUnitTap)) {
+      (final label?, final VoidCallback tap) => Semantics(
         button: true,
+        enabled: true,
         child: Tooltip(
-          message: unitTooltip ?? unit,
+          message: unitTooltip ?? label,
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
@@ -56,7 +62,7 @@ final class BullAmountHero extends StatelessWidget {
                   heightFactor: 1,
                   alignment: AlignmentDirectional.centerStart,
                   child: OffsetUnderline(
-                    text: unit,
+                    text: label,
                     style: unitStyle,
                     color: colors.textMuted,
                     dotted: true,
@@ -67,29 +73,29 @@ final class BullAmountHero extends StatelessWidget {
           ),
         ),
       ),
-      null => Text(unit, style: unitStyle),
+      (final label?, null) => Text(label, style: unitStyle),
+      _ => null,
     };
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
             Flexible(
               flex: 4,
-              child: Text(
-                bullSignedAmount(amount, sign),
-                style: type.display,
-                textAlign: TextAlign.center,
-              ),
+              child: Text(bullSignedAmount(amount, sign), style: amountStyle),
             ),
-            const Gap(BullSpacing.xs),
-            Flexible(child: unitWidget),
+            if (unitWidget case final unit?) ...[
+              const Gap(BullSpacing.xs),
+              Flexible(child: unit),
+            ],
           ],
         ),
-        if (fiat != null || status != null)
+        if (fiat != null || status != null) ...[
+          const Gap(BullSpacing.xs),
           Text.rich(
             TextSpan(
               children: [
@@ -103,8 +109,8 @@ final class BullAmountHero extends StatelessWidget {
               ],
             ),
             style: caption,
-            textAlign: TextAlign.center,
           ),
+        ],
       ],
     );
   }

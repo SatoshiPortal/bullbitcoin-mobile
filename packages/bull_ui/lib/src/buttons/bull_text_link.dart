@@ -36,6 +36,7 @@ final class BullTextLink extends StatelessWidget {
     return Semantics(
       label: semanticsLabel ?? text,
       button: true,
+      enabled: true,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(

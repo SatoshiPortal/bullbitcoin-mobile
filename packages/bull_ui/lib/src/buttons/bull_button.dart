@@ -240,11 +240,13 @@ class BullButton extends StatelessWidget {
       _BullButtonRole.onDark => colors.onPrimaryFixed.withValues(alpha: 0.85),
       _ => borderColor ?? foreground ?? colors.text,
     };
-    final borderWidth = _role == null ? BullSizes.borderHairline : 1.5;
+    final borderWidth = _role == null
+        ? BullSizes.borderHairline
+        : BullSizes.outlinedButtonBorder;
     final radius = BorderRadius.circular(context.bullShapes.button);
 
     final image = iconData != null
-        ? Icon(iconData, size: 20, color: foreground)
+        ? Icon(iconData, size: BullSizes.buttonIcon, color: foreground)
         : const SizedBox.shrink();
 
     final displayLabel = uppercase ? label.toUpperCase() : label;
@@ -315,7 +317,10 @@ class BullButton extends StatelessWidget {
                   width ??
                   (size == BullButtonSize.large || compact ? null : 160),
               padding: wrapLabel
-                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+                  ? const EdgeInsets.symmetric(
+                      horizontal: BullSpacing.sm,
+                      vertical: BullSpacing.xs,
+                    )
                   : compact
                   ? const EdgeInsets.symmetric(horizontal: 16)
                   : height != null

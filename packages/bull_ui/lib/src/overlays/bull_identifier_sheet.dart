@@ -58,12 +58,21 @@ final class BullIdentifierSheet extends StatelessWidget {
         primary: BullStackAction(
           label: copyLabel,
           onPressed: () => copyWithFeedback(context, value, copiedMessage),
+          icon: Icons.copy_outlined,
         ),
         secondary: [
           if (explorerLabel case final label? when onExplorer != null)
-            BullStackAction(label: label, onPressed: onExplorer),
+            BullStackAction(
+              label: label,
+              onPressed: onExplorer,
+              icon: Icons.open_in_new,
+            ),
           if (shareLabel case final label? when onShare != null)
-            BullStackAction(label: label, onPressed: onShare),
+            BullStackAction(
+              label: label,
+              onPressed: onShare,
+              icon: Icons.ios_share,
+            ),
         ],
       ),
     );

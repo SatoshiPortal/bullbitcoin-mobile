@@ -39,7 +39,11 @@ final class BullFeeSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final row in rows) ...[
-            BullDetailsTableItem(label: row.label, displayValue: row.value),
+            BullDetailsTableItem(
+              label: row.label,
+              displayValue: row.value,
+              mutedLabel: true,
+            ),
             Divider(
               height: BullSizes.borderHairline,
               color: colors.outlineVariant,
@@ -49,6 +53,7 @@ final class BullFeeSheet extends StatelessWidget {
             label: total.label,
             displayValue: total.value,
             emphasized: true,
+            mutedLabel: true,
           ),
           Divider(
             height: BullSizes.borderHairline,

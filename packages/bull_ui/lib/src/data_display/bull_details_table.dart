@@ -67,6 +67,7 @@ class BullDetailsTableItem extends StatefulWidget {
     this.onCopied,
     this.onValueTap,
     this.emphasized = false,
+    this.mutedLabel = false,
   }) : assert(
          onValueTap == null || (displayValue != null && displayWidget == null),
          'onValueTap requires a text value. Custom widgets own their actions.',
@@ -107,6 +108,9 @@ class BullDetailsTableItem extends StatefulWidget {
 
   /// Uses bold label and plain value text, for example on a total row.
   final bool emphasized;
+
+  /// Renders the label in the muted foreground.
+  final bool mutedLabel;
 
   @override
   State<BullDetailsTableItem> createState() => _BullDetailsTableItemState();
@@ -213,7 +217,9 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
                 child: Text(
                   widget.label,
                   style: context.bullType.body.copyWith(
-                    color: colors.onSurface,
+                    color: widget.mutedLabel
+                        ? colors.textMuted
+                        : colors.onSurface,
                     fontWeight: widget.emphasized ? FontWeight.w700 : null,
                   ),
                 ),

@@ -124,6 +124,11 @@ class BullTypography extends ThemeExtension<BullTypography> {
     fontFamilyFallback: const ['Menlo', 'Courier New'],
   );
 
+  /// Display magnitude and accompanying unit in a transaction hero.
+  TextStyle get transactionAmount =>
+      display.copyWith(fontSize: 60, height: .95);
+  TextStyle get transactionUnit => display.copyWith(fontSize: 30);
+
   /// Resolves the scale once at the theme boundary, before projecting it.
   ///
   /// Material must not fill missing properties from slot-specific defaults:
