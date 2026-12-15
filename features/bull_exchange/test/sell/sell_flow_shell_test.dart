@@ -51,6 +51,7 @@ Future<ExchangeLocalizations> _pump(
   List<String>? opened,
   bool showAmounts = false,
 }) async {
+  final unit = showAmounts ? BitcoinUnit.sats : BitcoinUnit.btc;
   await tester.pumpWidget(
     MaterialApp(
       theme: ThemeData(extensions: testBullExtensions),
@@ -61,7 +62,7 @@ Future<ExchangeLocalizations> _pump(
       supportedLocales: ExchangeLocalizations.supportedLocales,
       builder: (_, child) => BullAmountScope(
         snapshot: BullAmountSnapshot(
-          unit: showAmounts ? BitcoinUnit.sats : BitcoinUnit.btc,
+          unit: unit,
           hideAmounts: !showAmounts,
           isReady: true,
         ),
@@ -72,7 +73,7 @@ Future<ExchangeLocalizations> _pump(
         pages: sellPagesFor(
           state,
           ui: _ui,
-          unit: BitcoinUnit.sats,
+          unit: unit,
           openOrder: (_, order) => opened?.add(order.orderId),
           onEvent: (event) => events?.add(event),
           now: () => sellNow,
