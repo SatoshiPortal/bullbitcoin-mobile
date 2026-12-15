@@ -284,5 +284,7 @@
   "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua.",
   "txDetailsFromWallet": "Lompakosta {wallet}",
   "txDetailsOriginalFunding": "Alkuperäinen rahoitus",
-  "txDetailsRecipientAmount": "Vastaanottajan summa"
+  "txDetailsRecipientAmount": "Vastaanottajan summa",
+  "txDetailsEstimatedNetworkFee": "Arvioitu verkkomaksu",
+  "txDetailsEstimatedSwapFees": "Arvioidut vaihtomaksut"
 }

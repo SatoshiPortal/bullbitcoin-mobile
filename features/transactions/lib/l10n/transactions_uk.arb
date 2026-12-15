@@ -283,5 +283,7 @@
   "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
   "txDetailsFromWallet": "З гаманця {wallet}",
   "txDetailsOriginalFunding": "Початкове фінансування",
-  "txDetailsRecipientAmount": "Сума отримувача"
+  "txDetailsRecipientAmount": "Сума отримувача",
+  "txDetailsEstimatedNetworkFee": "Орієнтовна комісія мережі",
+  "txDetailsEstimatedSwapFees": "Орієнтовні комісії за обмін"
 }

@@ -345,5 +345,7 @@
   "txDetailsFromWallet": "Desde {wallet}",
   "txDetailsOriginalFunding": "Financiación original",
   "txDetailsRecipientAmount": "Importe del destinatario",
-  "txDetailsStatusTitle": "Estado de la transacción"
+  "txDetailsStatusTitle": "Estado de la transacción",
+  "txDetailsEstimatedNetworkFee": "Comisión de red estimada",
+  "txDetailsEstimatedSwapFees": "Comisiones de swap estimadas"
 }

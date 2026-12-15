@@ -292,5 +292,7 @@
   "txDetailsFromWallet": "Von {wallet}",
   "txDetailsOriginalFunding": "Ursprüngliche Einzahlung",
   "txDetailsRecipientAmount": "Empfängerbetrag",
-  "txDetailsStatusTitle": "Transaktionsstatus"
+  "txDetailsStatusTitle": "Transaktionsstatus",
+  "txDetailsEstimatedNetworkFee": "Geschätzte Netzwerkgebühr",
+  "txDetailsEstimatedSwapFees": "Geschätzte Tauschgebühren"
 }

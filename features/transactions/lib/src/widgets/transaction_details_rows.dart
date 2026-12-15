@@ -142,16 +142,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
             _ => null,
           };
     final source = labelFor(sourceId);
-    final address = model.isRefund
-        ? walletTx?.toAddress ??
-              switch (swap) {
-                ChainSwap(:final refundAddress) ||
-                LnSendSwap(:final refundAddress) => refundAddress,
-                _ => null,
-              }
-        : orderSwap != null
-        ? tx?.orderSwapDestinationAddress
-        : swap?.receiveAddress ?? tx?.toAddress ?? pending?.recipient;
+    final address = model.recipientAddress;
     final Network? addressNetwork = switch (swap) {
       ChainSwap() when !model.isRefund =>
         swap.type == SwapType.bitcoinToLiquid
@@ -220,7 +211,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
               loc.transactionDetailLabelToWallet,
               labelFor(targetId),
             ),
-          if (payment.sourceDebitSat case final debit?)
+          if (payment.detailsSourceDebitSat case final debit?)
             _text(
               context,
               source == null
@@ -349,7 +340,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
         _copy(context, loc.txDetailsLightningInvoice, invoice),
         if (swap case LnSendSwap(:final preimage?))
           _copy(context, loc.transactionLabelPreimage, preimage),
-        if (walletTx?.toAddressLabels case final addressLabels?)
+        if (walletTx?.toAddressLabels case final addressLabels?
+            when address == walletTx?.toAddress)
           for (final label in addressLabels)
             _copy(
               context,
@@ -469,7 +461,11 @@ class TransactionDetailsRowsView extends StatelessWidget {
     final payment = model.payment;
     final fees = group.lines;
     final formattedTotal = _sats(context, group.totalSat, BullAmountSign.debit);
-    final label = group.standaloneLockup
+    final label = group.isEstimate
+        ? group.standaloneLockup
+              ? loc.txDetailsEstimatedNetworkFee
+              : loc.txDetailsEstimatedSwapFees
+        : group.standaloneLockup
         ? loc.transactionLabelSendNetworkFees
         : model.isRefund
         ? loc.txDetailsTotalFees
@@ -531,7 +527,9 @@ class TransactionDetailsRowsView extends StatelessWidget {
                 ),
             ],
             total: BullFeeLine(
-              label: group.singleNetwork
+              label: group.isEstimate
+                  ? label
+                  : group.singleNetwork
                   ? group.standaloneLockup
                         ? loc.txDetailsLockupNetworkFee
                         : loc.transactionLabelNetworkFees
@@ -560,6 +558,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
       DetailsFee.refund => loc.txDetailsRefundNetworkFee,
       DetailsFee.server => loc.transactionLabelServerNetworkFees,
       DetailsFee.service => loc.transactionDetailLabelTransferFee,
+      DetailsFee.swap => loc.transactionDetailLabelSwapFees,
       DetailsFee.network => loc.transactionLabelNetworkFees,
       DetailsFee.payjoinContribution =>
         loc.transactionDetailLabelPayjoinFeeContribution,

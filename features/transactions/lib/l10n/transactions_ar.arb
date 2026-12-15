@@ -786,5 +786,7 @@
   "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
   "txDetailsFromWallet": "من {wallet}",
   "txDetailsOriginalFunding": "التمويل الأصلي",
-  "txDetailsRecipientAmount": "مبلغ المستلم"
+  "txDetailsRecipientAmount": "مبلغ المستلم",
+  "txDetailsEstimatedNetworkFee": "رسوم الشبكة المقدّرة",
+  "txDetailsEstimatedSwapFees": "رسوم المبادلة المقدّرة"
 }

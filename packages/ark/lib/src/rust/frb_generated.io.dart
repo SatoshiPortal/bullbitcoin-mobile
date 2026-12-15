@@ -1200,6 +1200,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.updated_at = cst_encode_i_64(apiObj.updatedAt);
     wireObj.completed_at = cst_encode_opt_box_autoadd_i_64(apiObj.completedAt);
     wireObj.offboard_txid = cst_encode_opt_String(apiObj.offboardTxid);
+    wireObj.offboard_address = cst_encode_opt_String(apiObj.offboardAddress);
   }
 
   @protected
@@ -4281,6 +4282,8 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_txid;
 
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_address;
+
   static ffi.Pointer<wire_cst_scuttle_movement> $allocate(
     ffi.Allocator $allocator, {
     required int id,
@@ -4294,6 +4297,7 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     required int updated_at,
     required ffi.Pointer<ffi.Int64> completed_at,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_txid,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_address,
   }) => $allocator<wire_cst_scuttle_movement>()
     ..ref.id = id
     ..ref.subsystem = subsystem
@@ -4305,7 +4309,8 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     ..ref.created_at = created_at
     ..ref.updated_at = updated_at
     ..ref.completed_at = completed_at
-    ..ref.offboard_txid = offboard_txid;
+    ..ref.offboard_txid = offboard_txid
+    ..ref.offboard_address = offboard_address;
 }
 
 final class wire_cst_scuttle_observation extends ffi.Struct {

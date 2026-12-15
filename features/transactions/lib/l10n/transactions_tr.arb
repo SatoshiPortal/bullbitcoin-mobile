@@ -785,5 +785,7 @@
   "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
   "txDetailsFromWallet": "{wallet} cüzdanından",
   "txDetailsOriginalFunding": "İlk fonlama",
-  "txDetailsRecipientAmount": "Alıcı tutarı"
+  "txDetailsRecipientAmount": "Alıcı tutarı",
+  "txDetailsEstimatedNetworkFee": "Tahmini ağ ücreti",
+  "txDetailsEstimatedSwapFees": "Tahmini takas ücretleri"
 }

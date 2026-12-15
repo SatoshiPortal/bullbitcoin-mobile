@@ -787,5 +787,7 @@
   "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
   "txDetailsFromWallet": "Z peněženky {wallet}",
   "txDetailsOriginalFunding": "Původní financování",
-  "txDetailsRecipientAmount": "Částka pro příjemce"
+  "txDetailsRecipientAmount": "Částka pro příjemce",
+  "txDetailsEstimatedNetworkFee": "Odhadovaný síťový poplatek",
+  "txDetailsEstimatedSwapFees": "Odhadované poplatky za směnu"
 }

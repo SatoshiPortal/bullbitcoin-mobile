@@ -812,5 +812,7 @@
   "txDetailsFeeExplanation": "Dikhayi gayi fees is bhugtan ki hain.",
   "txDetailsFromWallet": "{wallet} se",
   "txDetailsOriginalFunding": "Mool funding",
-  "txDetailsRecipientAmount": "Prapt karta ki raqam"
+  "txDetailsRecipientAmount": "Prapt karta ki raqam",
+  "txDetailsEstimatedNetworkFee": "Anumanit network shulk",
+  "txDetailsEstimatedSwapFees": "Anumanit swap shulk"
 }
