@@ -59,8 +59,7 @@ class SpTransactionDetailsView extends StatelessWidget {
           : loc.silentTransactionTitle,
       isIncoming: incoming,
       onClose: () => context.pop(),
-      onShare: share == null ? null : () => share(context, identifier),
-      shareLabel: loc.silentShare,
+      showBackButton: true,
       onOpenValidation: clickable
           ? () => context.pushNamed(SpRoute.spHeaderValidation.name)
           : null,

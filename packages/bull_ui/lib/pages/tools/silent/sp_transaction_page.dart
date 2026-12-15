@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 class SpTransactionPage extends StatelessWidget {
   final String title;
@@ -16,8 +15,9 @@ class SpTransactionPage extends StatelessWidget {
   final Widget transactionId;
   final VoidCallback onClose;
   final VoidCallback? onOpenValidation;
-  final VoidCallback? onShare;
-  final String? shareLabel;
+
+  /// Uses a back chevron instead of a close icon for the same exit action.
+  final bool showBackButton;
   final bool hideSign;
 
   const SpTransactionPage({
@@ -36,8 +36,7 @@ class SpTransactionPage extends StatelessWidget {
     this.statusLabel,
     this.unit,
     this.fiat,
-    this.onShare,
-    this.shareLabel,
+    this.showBackButton = false,
     this.hideSign = false,
   });
 
@@ -64,10 +63,8 @@ class SpTransactionPage extends StatelessWidget {
           );
     return BullPageShell(
       title: title,
-      onBack: onShare == null ? null : onClose,
-      onAction: onShare ?? onClose,
-      actionIcon: onShare == null ? null : Icons.ios_share,
-      actionTooltip: onShare == null ? null : shareLabel,
+      onBack: showBackButton ? onClose : null,
+      onAction: showBackButton ? null : onClose,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
