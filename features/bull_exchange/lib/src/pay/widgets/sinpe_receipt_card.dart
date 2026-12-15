@@ -1,10 +1,8 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart' show Gap, BullTypographyX;
-import 'package:gif/gif.dart';
+import 'package:bull_ui/bull_ui.dart';
+
+import '../../payin/views/exchange_order_result.dart';
 
 String formatSinpePhoneNumber(String? phoneNumber, String fallback) {
   if (phoneNumber == null || phoneNumber.isEmpty) {
@@ -35,131 +33,76 @@ String formatSinpePhoneNumber(String? phoneNumber, String fallback) {
 }
 
 class SinpeReceiptCard extends StatelessWidget {
-  const SinpeReceiptCard({
-    super.key,
-    required this.order,
-    this.showSuccessAnimation = true,
-  });
+  const SinpeReceiptCard({super.key, required this.order, this.sent = false});
 
   final FiatPaymentOrder order;
-  final bool showSuccessAnimation;
+  final bool sent;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.all(24.0),
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (showSuccessAnimation) ...[
-              Gif(
-                image: AssetImage(context.read<ExchangePayinUi>().successAsset),
-                autostart: Autostart.once,
-                width: 150,
-                height: 150,
+    final loc = context.loc;
+    final visible = exchangeDetailsAmountsVisible(context);
+    BullDetailsTableItem copy(String label, String value, {String? shown}) =>
+        BullDetailsTableItem(
+          label: label,
+          mutedLabel: true,
+          singleLineLabel: true,
+          displayWidget: BullCopyValue(
+            value: value,
+            text: bullShortIdentifier(shown ?? value),
+            copiedMessage: loc.copiedToClipboard,
+            textAlign: TextAlign.end,
+          ),
+        );
+    BullDetailsTableItem text(String label, String value) =>
+        BullDetailsTableItem(
+          label: label,
+          mutedLabel: true,
+          singleLineLabel: true,
+          displayValue: value,
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BullAmountHero(
+          amount: visible
+              ? exchangeDetailsFiat(
+                  context,
+                  order.payoutAmount,
+                  order.payoutCurrency,
+                )
+              : BullUiLocalizations.of(context).amountHidden,
+          unit: null,
+          sign: visible ? BullAmountSign.debit : BullAmountSign.none,
+          status: sent ? loc.paySinpeEnviado : null,
+          statusTone: BullStatusTone.success,
+        ),
+        const Gap(BullSpacing.lg),
+        BullDetailsTable(
+          framed: false,
+          items: [
+            copy(loc.paySinpeNumeroOrden, order.orderNumber.toString()),
+            if (order.referenceNumber case final value?
+                when value.trim().isNotEmpty)
+              copy(loc.paySinpeNumeroComprobante, value),
+            if (order.beneficiaryName case final value?
+                when value.trim().isNotEmpty)
+              text(loc.paySinpeBeneficiario, value),
+            if (order.beneficiaryAccountNumber case final value?
+                when value.trim().isNotEmpty)
+              copy(
+                loc.paySinpeBeneficiario,
+                value,
+                shown: formatSinpePhoneNumber(value, value),
               ),
-              Text(
-                context.loc.paySinpeEnviado,
-                style: context.bullType.subtitle
-                    .copyWith(fontWeight: FontWeight.w700)
-                    .copyWith(
-                      color: context.appColors.secondary,
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const Gap(16),
-            ],
-            Text(context.loc.paySinpeMonto, style: context.bullType.body),
-            const Gap(4),
-            Text(
-              '${order.payoutAmount.toStringAsFixed(2)} ${order.payoutCurrency}',
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(
-                    color: context.appColors.secondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const Gap(8),
-            Text(context.loc.paySinpeNumeroOrden, style: context.bullType.body),
-            const Gap(4),
-            Text(
-              order.orderNumber.toString(),
-              style: context.bullType.body.copyWith(
-                color: context.appColors.secondary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const Gap(8),
-            Text(
-              context.loc.paySinpeNumeroComprobante,
-              style: context.bullType.body,
-            ),
-            const Gap(4),
-            Text(
-              order.referenceNumber ?? context.loc.payNotAvailable,
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(
-                    color: context.appColors.secondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const Gap(8),
-            Text(
-              context.loc.paySinpeBeneficiario,
-              style: context.bullType.body,
-            ),
-            const Gap(4),
-            Text(
-              order.beneficiaryName ?? context.loc.payNotAvailable,
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(
-                    color: context.appColors.secondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const Gap(4),
-            Text(
-              formatSinpePhoneNumber(
-                order.beneficiaryAccountNumber,
-                context.loc.payNotAvailable,
-              ),
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(
-                    color: context.appColors.secondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const Gap(8),
-            Text(context.loc.paySinpeOrigen, style: context.bullType.body),
-            const Gap(4),
-            Text(
-              order.originName ?? context.loc.payNotAvailable,
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(
-                    color: context.appColors.secondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const Gap(4),
-            Text(
-              order.originCedula ?? context.loc.payNotAvailable,
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(
-                    color: context.appColors.secondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
+            if (order.originName case final value? when value.trim().isNotEmpty)
+              text(loc.paySinpeOrigen, value),
+            if (order.originCedula case final value?
+                when value.trim().isNotEmpty)
+              copy(loc.paySinpeOrigen, value),
           ],
         ),
-      ),
+      ],
     );
   }
 }
