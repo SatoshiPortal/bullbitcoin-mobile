@@ -282,6 +282,9 @@
   "txDetailsFromWallet": "Lompakosta {wallet}",
   "txDetailsOriginalFunding": "Alkuperäinen rahoitus",
   "txDetailsRecipientAmount": "Vastaanottajan summa",
-  "txDetailsEstimatedNetworkFee": "Arvioitu verkkomaksu",
-  "txDetailsEstimatedSwapFees": "Arvioidut vaihtomaksut"
+  "txDetailsFees": "Maksut",
+  "txDetailsEstimatedTotalFees": "Arvioidut kokonaiskulut",
+  "txDetailsTotalDebit": "Kokonaisveloitus",
+  "txDetailsNetworkFee": "Verkkokulut",
+  "txDetailsLockupAmount": "Lukittu summa"
 }

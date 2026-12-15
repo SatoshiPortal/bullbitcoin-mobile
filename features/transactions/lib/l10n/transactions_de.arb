@@ -290,6 +290,9 @@
   "txDetailsOriginalFunding": "Ursprüngliche Einzahlung",
   "txDetailsRecipientAmount": "Empfängerbetrag",
   "txDetailsStatusTitle": "Transaktionsstatus",
-  "txDetailsEstimatedNetworkFee": "Geschätzte Netzwerkgebühr",
-  "txDetailsEstimatedSwapFees": "Geschätzte Tauschgebühren"
+  "txDetailsFees": "Gebühren",
+  "txDetailsEstimatedTotalFees": "Voraussichtliche Gesamtgebühren",
+  "txDetailsTotalDebit": "Gesamtbelastung",
+  "txDetailsNetworkFee": "Netzwerkgebühren",
+  "txDetailsLockupAmount": "Gesperrter Betrag"
 }

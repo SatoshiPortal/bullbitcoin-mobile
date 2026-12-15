@@ -1353,12 +1353,24 @@
   "@txDetailsStatusTitle": {
     "description": "Transaction details: Transaction status"
   },
-  "txDetailsEstimatedNetworkFee": "Estimated network fee",
-  "@txDetailsEstimatedNetworkFee": {
-    "description": "Estimated fee for the source network transaction before the swap is funded"
+  "txDetailsFees": "Fees",
+  "@txDetailsFees": {
+    "description": "Single row for the known fees of a transaction"
   },
-  "txDetailsEstimatedSwapFees": "Estimated swap fees",
-  "@txDetailsEstimatedSwapFees": {
-    "description": "Estimated fees for the swap itself, excluding the source network fee"
+  "txDetailsEstimatedTotalFees": "Estimated total fees",
+  "@txDetailsEstimatedTotalFees": {
+    "description": "Total of known fees when at least one component is estimated"
+  },
+  "txDetailsTotalDebit": "Total debit",
+  "@txDetailsTotalDebit": {
+    "description": "Total wallet debit including source network fees"
+  },
+  "txDetailsNetworkFee": "Network fee",
+  "@txDetailsNetworkFee": {
+    "description": "Mining fee for the network transaction"
+  },
+  "txDetailsLockupAmount": "Lockup amount",
+  "@txDetailsLockupAmount": {
+    "description": "Amount locked in the swap, excluding the wallet mining fee"
   }
 }

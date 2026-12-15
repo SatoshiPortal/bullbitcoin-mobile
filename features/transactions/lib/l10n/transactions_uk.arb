@@ -281,6 +281,9 @@
   "txDetailsFromWallet": "З гаманця {wallet}",
   "txDetailsOriginalFunding": "Початкове фінансування",
   "txDetailsRecipientAmount": "Сума отримувача",
-  "txDetailsEstimatedNetworkFee": "Орієнтовна комісія мережі",
-  "txDetailsEstimatedSwapFees": "Орієнтовні комісії за обмін"
+  "txDetailsFees": "Комісії",
+  "txDetailsEstimatedTotalFees": "Орієнтовна загальна комісія",
+  "txDetailsTotalDebit": "Загальна сума списання",
+  "txDetailsNetworkFee": "Мережеві збори",
+  "txDetailsLockupAmount": "Заблокована сума"
 }

@@ -278,6 +278,9 @@
   "txDetailsFromWallet": "Kutoka {wallet}",
   "txDetailsOriginalFunding": "Fedha za awali",
   "txDetailsRecipientAmount": "Kiasi cha mpokeaji",
-  "txDetailsEstimatedNetworkFee": "Makadirio ya ada ya mtandao",
-  "txDetailsEstimatedSwapFees": "Makadirio ya ada za ubadilishaji"
+  "txDetailsFees": "Ada",
+  "txDetailsEstimatedTotalFees": "Makadirio ya jumla ya ada",
+  "txDetailsTotalDebit": "Jumla ya kiasi kitakachokatwa",
+  "txDetailsNetworkFee": "Ada za mtandao",
+  "txDetailsLockupAmount": "Kiasi kilichofungwa"
 }

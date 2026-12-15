@@ -784,6 +784,9 @@
   "txDetailsFromWallet": "من {wallet}",
   "txDetailsOriginalFunding": "التمويل الأصلي",
   "txDetailsRecipientAmount": "مبلغ المستلم",
-  "txDetailsEstimatedNetworkFee": "رسوم الشبكة المقدّرة",
-  "txDetailsEstimatedSwapFees": "رسوم المبادلة المقدّرة"
+  "txDetailsFees": "الرسوم",
+  "txDetailsEstimatedTotalFees": "إجمالي الرسوم المقدّر",
+  "txDetailsTotalDebit": "إجمالي الخصم",
+  "txDetailsNetworkFee": "رسوم الشبكة",
+  "txDetailsLockupAmount": "مبلغ القفل"
 }

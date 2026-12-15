@@ -785,6 +785,9 @@
   "txDetailsFromWallet": "De {wallet}",
   "txDetailsOriginalFunding": "Valor original",
   "txDetailsRecipientAmount": "Valor do destinatário",
-  "txDetailsEstimatedNetworkFee": "Taxa de rede estimada",
-  "txDetailsEstimatedSwapFees": "Taxas de swap estimadas"
+  "txDetailsFees": "Taxas",
+  "txDetailsEstimatedTotalFees": "Taxas totais estimadas",
+  "txDetailsTotalDebit": "Débito total",
+  "txDetailsNetworkFee": "Taxas de rede",
+  "txDetailsLockupAmount": "Valor bloqueado"
 }

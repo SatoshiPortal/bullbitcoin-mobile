@@ -293,6 +293,9 @@
   "txDetailsFromWallet": "Da {wallet}",
   "txDetailsOriginalFunding": "Fondi originali",
   "txDetailsRecipientAmount": "Importo del destinatario",
-  "txDetailsEstimatedNetworkFee": "Commissione di rete stimata",
-  "txDetailsEstimatedSwapFees": "Commissioni di swap stimate"
+  "txDetailsFees": "Commissioni",
+  "txDetailsEstimatedTotalFees": "Commissioni totali stimate",
+  "txDetailsTotalDebit": "Addebito totale",
+  "txDetailsNetworkFee": "Commissioni di rete",
+  "txDetailsLockupAmount": "Importo bloccato"
 }

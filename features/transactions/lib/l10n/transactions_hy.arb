@@ -278,6 +278,9 @@
   "txDetailsFromWallet": "{wallet} դրամապանակից",
   "txDetailsOriginalFunding": "Սկզբնական միջոցներ",
   "txDetailsRecipientAmount": "Ստացողի գումար",
-  "txDetailsEstimatedNetworkFee": "Ցանցի մոտավոր վճար",
-  "txDetailsEstimatedSwapFees": "Փոխանակման մոտավոր վճարներ"
+  "txDetailsFees": "Միջնորդավճարներ",
+  "txDetailsEstimatedTotalFees": "Մոտավոր ընդհանուր վճարներ",
+  "txDetailsTotalDebit": "Ընդհանուր գանձում",
+  "txDetailsNetworkFee": "Ցանցի վճարներ",
+  "txDetailsLockupAmount": "Կողպված գումար"
 }
