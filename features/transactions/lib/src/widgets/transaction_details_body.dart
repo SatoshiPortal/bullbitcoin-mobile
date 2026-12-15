@@ -79,8 +79,6 @@ class TransactionDetailsBody extends StatelessWidget {
               ));
     final askAboutOrder = actions.askAboutOrder;
     final actionList = [
-      if (retryWaiting case final retry?)
-        BullStackAction(label: loc.retry, onPressed: retry),
       if (swap != null && swap.requiresAction)
         BullStackAction(
           label: swap.nextAction == SwapAction.refund
@@ -97,6 +95,13 @@ class TransactionDetailsBody extends StatelessWidget {
                   }
                 },
         ),
+      if (model.canAddNote)
+        BullStackAction(
+          label: loc.transactionDetailAddNote,
+          onPressed: () => _addNote(context),
+        ),
+      if (retryWaiting case final retry?)
+        BullStackAction(label: loc.retry, onPressed: retry),
       if (payjoin is PayjoinSenderSession && payjoin.canRetryProposal)
         BullStackAction(
           label: loc.retry,
@@ -109,11 +114,6 @@ class TransactionDetailsBody extends StatelessWidget {
           label: loc.transactionDetailAccelerate,
           onPressed: () =>
               actions.accelerateWalletTransaction(context, walletTx),
-        ),
-      if (model.canAddNote)
-        BullStackAction(
-          label: loc.transactionDetailAddNote,
-          onPressed: () => _addNote(context),
         ),
       if (onStatus case final showStatus?)
         BullStackAction(

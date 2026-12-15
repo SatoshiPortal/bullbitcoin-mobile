@@ -82,10 +82,13 @@ class PayjoinSenderRecovery extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BullText(
-                context.loc.transactionPayjoinFallbackCountdown,
-                style: context.bullType.body,
-                color: context.bull.secondary,
+              Flexible(
+                child: BullText(
+                  context.loc.transactionPayjoinFallbackCountdown,
+                  style: context.bullType.body,
+                  color: context.bull.secondary,
+                  maxLines: 3,
+                ),
               ),
               const Gap(4),
               BullCountdown(until: payjoin.expiresAt),
