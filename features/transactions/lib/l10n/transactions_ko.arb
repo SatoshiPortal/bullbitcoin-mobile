@@ -732,5 +732,15 @@
   "copiedToClipboard": "클립보드에 복사되었습니다",
   "transactionListExchangeOrdersUnavailable": "거래소 주문 내역을 불러올 수 없습니다.",
   "paymentTitleBuy": "구매하기",
-  "paymentTitlePay": "결제"
+  "paymentTitlePay": "결제",
+  "txDetailsTransfer": "이체 세부 정보",
+  "txDetailsTransferRefunded": "이체 환불됨",
+  "txDetailsRefund": "환불",
+  "txDetailsLightningReceive": "Lightning 받기",
+  "txDetailsShare": "공유",
+  "txDetailsCopy": "관련 기사",
+  "txDetailsSave": "제품 정보",
+  "txDetailsLoading": "제품정보",
+  "txDetailsLightningInvoice": "연락처",
+  "txDetailsTotalFees": "총 수수료"
 }

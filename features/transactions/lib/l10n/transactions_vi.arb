@@ -226,5 +226,15 @@
   "transactionListExchangeOrdersUnavailable": "Không thể tải lệnh của sàn giao dịch.",
   "paymentTitleBuy": "Mua",
   "paymentTitleSell": "Bán",
-  "paymentTitlePay": "Thanh toán"
+  "paymentTitlePay": "Thanh toán",
+  "txDetailsTransfer": "Chi tiết chuyển khoản",
+  "txDetailsTransferRefunded": "Đã hoàn tiền chuyển khoản",
+  "txDetailsRefund": "Hoàn tiền",
+  "txDetailsLightningReceive": "Nhận Lightning",
+  "txDetailsShare": "Chia sẻ",
+  "txDetailsCopy": "Sao chép",
+  "txDetailsSave": "Lưu",
+  "txDetailsLoading": "Đang tải",
+  "txDetailsLightningInvoice": "Hóa đơn Lightning",
+  "txDetailsTotalFees": "Tổng phí"
 }

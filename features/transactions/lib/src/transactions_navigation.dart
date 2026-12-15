@@ -131,12 +131,14 @@ final class TransactionDetailsTarget {
     required bool returnHome,
     required bool returnToExchange,
     required TransactionDetailsTab view,
+    bool fromHistory = false,
   }) => {
     'walletId': ?_walletId,
     if (view == TransactionDetailsTab.details)
       TransactionDetailsTab.queryParameter: view.name,
     if (returnHome) 'returnHome': 'true',
     if (returnToExchange) 'returnToExchange': 'true',
+    if (fromHistory) 'fromHistory': 'true',
   };
 
   Object? _extra(bool? isLiquid) {
@@ -305,6 +307,7 @@ abstract final class TransactionsNavigation {
     bool returnToExchange = false,
     TransactionDetailsTab view = TransactionDetailsTab.status,
     bool? provenBroadcastIsLiquid,
+    bool fromHistory = false,
   }) => context.pushNamed<void>(
     target._route.name,
     pathParameters: {target._parameter: target._id},
@@ -312,6 +315,7 @@ abstract final class TransactionsNavigation {
       returnHome: returnHome,
       returnToExchange: returnToExchange,
       view: view,
+      fromHistory: fromHistory,
     ),
     extra: target._extra(provenBroadcastIsLiquid),
   );

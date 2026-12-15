@@ -731,5 +731,15 @@
   "transactionLabelLimitReached": "En fazla 10 etiketiniz olabilir.",
   "copiedToClipboard": "Panoya kopyalandı",
   "transactionListExchangeOrdersUnavailable": "Borsa emirleri yüklenemedi.",
-  "paymentTitlePay": "Öde"
+  "paymentTitlePay": "Öde",
+  "txDetailsTransfer": "Transfer Ayrıntıları",
+  "txDetailsTransferRefunded": "Transfer İade Edildi",
+  "txDetailsRefund": "İade",
+  "txDetailsLightningReceive": "Lightning Alımı",
+  "txDetailsShare": "Paylaş",
+  "txDetailsCopy": "Kopya kopya",
+  "txDetailsSave": "Kaydet",
+  "txDetailsLoading": "Yükleniyor",
+  "txDetailsLightningInvoice": "Lightning in bill",
+  "txDetailsTotalFees": "Toplam ücret Toplam ücretleri"
 }

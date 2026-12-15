@@ -758,5 +758,15 @@
   "transactionListExchangeOrdersUnavailable": "এক্সচেঞ্জের অর্ডার লোড করা যায়নি।",
   "paymentTitleBuy": "ক্রয়",
   "paymentTitleSell": "বিক্রি",
-  "paymentTitlePay": "পরিশোধ"
+  "paymentTitlePay": "পরিশোধ",
+  "txDetailsTransfer": "ট্রান্সফারের বিবরণ",
+  "txDetailsTransferRefunded": "ট্রান্সফার ফেরত দেওয়া হয়েছে",
+  "txDetailsRefund": "ফেরত",
+  "txDetailsLightningReceive": "লাইটনিং গ্রহণ",
+  "txDetailsShare": "শেয়ার করুন",
+  "txDetailsCopy": "কপি",
+  "txDetailsSave": "সংরক্ষণ করুন",
+  "txDetailsLoading": "লোড হচ্ছে",
+  "txDetailsLightningInvoice": "Lightning ইনভয়েস",
+  "txDetailsTotalFees": "মোট ফি"
 }

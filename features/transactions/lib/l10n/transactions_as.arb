@@ -237,5 +237,15 @@
   "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
   "transactionListExchangeOrdersUnavailable": "এক্সচেঞ্জৰ অৰ্ডাৰসমূহ লোড কৰিব পৰা নগ'ল।",
   "paymentTitleSell": "বিক্ৰী",
-  "paymentTitlePay": "পৰিশোধ"
+  "paymentTitlePay": "পৰিশোধ",
+  "txDetailsTransfer": "ট্ৰান্সফাৰ বিৱৰণ",
+  "txDetailsTransferRefunded": "ট্ৰান্সফাৰ ৰিফাণ্ড কৰা হ'ল",
+  "txDetailsRefund": "ঘূৰাই দিয়া",
+  "txDetailsLightningReceive": "Lightning গ্ৰহণ",
+  "txDetailsShare": "শ্বেয়াৰ কৰক",
+  "txDetailsCopy": "কপি কৰক",
+  "txDetailsSave": "সংৰক্ষণ কৰক",
+  "txDetailsLoading": "লোড হৈ আছে",
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "txDetailsTotalFees": "মুঠ ফি"
 }

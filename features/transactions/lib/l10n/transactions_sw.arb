@@ -226,5 +226,15 @@
   "transactionListExchangeOrdersUnavailable": "Imeshindwa kupakia oda za exchange.",
   "paymentTitleBuy": "Nunua",
   "paymentTitleSell": "Uza",
-  "paymentTitlePay": "Lipa"
+  "paymentTitlePay": "Lipa",
+  "txDetailsTransfer": "Maelezo ya Uhamisho",
+  "txDetailsTransferRefunded": "Uhamisho Umerejeshwa",
+  "txDetailsRefund": "Marejesho",
+  "txDetailsLightningReceive": "Kupokea kwa Lightning",
+  "txDetailsShare": "Shiriki",
+  "txDetailsCopy": "Nakili",
+  "txDetailsSave": "Hifadhi",
+  "txDetailsLoading": "Inapakia",
+  "txDetailsLightningInvoice": "Ankara ya Lightning",
+  "txDetailsTotalFees": "Jumla ya ada"
 }

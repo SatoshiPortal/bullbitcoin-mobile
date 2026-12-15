@@ -64,6 +64,13 @@ TransactionSettlementTarget? settlementTargetOf(Transaction? transaction) {
   }
   final swap = transaction.swap;
   if (swap != null) {
+    if (swap.refundTxId case final refundTxId? when refundTxId.isNotEmpty) {
+      return TransactionSettlementTarget(
+        walletId: swap.walletId,
+        txId: refundTxId,
+        isLiquid: swap.isLiquid,
+      );
+    }
     final (walletId, txId) = switch (swap) {
       LnReceiveSwap(:final receiveWalletId, :final receiveTxid) => (
         receiveWalletId,

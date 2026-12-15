@@ -732,5 +732,15 @@
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "transactionListExchangeOrdersUnavailable": "تعذّر تحميل أوامر البورصة.",
   "paymentTitleBuy": "اشتري",
-  "paymentTitlePay": "دفع"
+  "paymentTitlePay": "دفع",
+  "txDetailsTransfer": "تفاصيل التحويل",
+  "txDetailsTransferRefunded": "تم استرداد التحويل",
+  "txDetailsRefund": "استرداد",
+  "txDetailsLightningReceive": "استلام عبر البرق",
+  "txDetailsShare": "مشاركة",
+  "txDetailsCopy": "نسخ",
+  "txDetailsSave": "أنقذ",
+  "txDetailsLoading": "Loading",
+  "txDetailsLightningInvoice": "فاتورة البرق",
+  "txDetailsTotalFees": "مجموع الرسوم"
 }

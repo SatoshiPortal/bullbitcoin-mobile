@@ -1143,5 +1143,222 @@
   "transactionPayjoinReceiveFallbackStandard": "The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.",
   "@transactionPayjoinReceiveFallbackStandard": {
     "description": "Status explanation for an incoming aborted Payjoin, whichever side broadcast the original Bitcoin transaction."
+  },
+  "txDetailsDate": "Date",
+  "@txDetailsDate": {
+    "description": "Transaction details: Date"
+  },
+  "txDetailsBitcoinPayment": "Bitcoin payment",
+  "@txDetailsBitcoinPayment": {
+    "description": "Transaction details: Bitcoin payment"
+  },
+  "txDetailsLiquidPayment": "Liquid payment",
+  "@txDetailsLiquidPayment": {
+    "description": "Transaction details: Liquid payment"
+  },
+  "txDetailsIncomingPayment": "Incoming payment",
+  "@txDetailsIncomingPayment": {
+    "description": "Transaction details: Incoming payment"
+  },
+  "txDetailsSent": "Sent",
+  "@txDetailsSent": {
+    "description": "Transaction details: Sent"
+  },
+  "txDetailsReceived": "Received",
+  "@txDetailsReceived": {
+    "description": "Transaction details: Received"
+  },
+  "txDetailsTransfer": "Transfer details",
+  "@txDetailsTransfer": {
+    "description": "Transaction details: Transfer details"
+  },
+  "txDetailsTransferRefunded": "Transfer refunded",
+  "@txDetailsTransferRefunded": {
+    "description": "Transaction details: Transfer refunded"
+  },
+  "txDetailsRefund": "Refund",
+  "@txDetailsRefund": {
+    "description": "Transaction details: Refund"
+  },
+  "txDetailsLightningPayment": "Lightning payment",
+  "@txDetailsLightningPayment": {
+    "description": "Transaction details: Lightning payment"
+  },
+  "txDetailsLightningReceive": "Lightning receive",
+  "@txDetailsLightningReceive": {
+    "description": "Transaction details: Lightning receive"
+  },
+  "txDetailsSentViaLightning": "Sent via Lightning",
+  "@txDetailsSentViaLightning": {
+    "description": "Transaction details: Sent via Lightning"
+  },
+  "txDetailsPayjoinRequest": "Payjoin request",
+  "@txDetailsPayjoinRequest": {
+    "description": "Transaction details: Payjoin request"
+  },
+  "txDetailsPayjoinPaused": "Payjoin paused",
+  "@txDetailsPayjoinPaused": {
+    "description": "Transaction details: Payjoin paused"
+  },
+  "txDetailsPayjoinExpired": "Payjoin request expired",
+  "@txDetailsPayjoinExpired": {
+    "description": "Transaction details: Payjoin request expired"
+  },
+  "txDetailsPayjoinSent": "Payjoin sent",
+  "@txDetailsPayjoinSent": {
+    "description": "Transaction details: Payjoin sent"
+  },
+  "txDetailsPayjoinReceived": "Payjoin received",
+  "@txDetailsPayjoinReceived": {
+    "description": "Transaction details: Payjoin received"
+  },
+  "txDetailsBitcoinPurchase": "Bitcoin purchase",
+  "@txDetailsBitcoinPurchase": {
+    "description": "Transaction details: Bitcoin purchase"
+  },
+  "txDetailsBitcoinBuyExpired": "Bitcoin buy expired",
+  "@txDetailsBitcoinBuyExpired": {
+    "description": "Transaction details: Bitcoin buy expired"
+  },
+  "txDetailsBoughtBitcoin": "Bought bitcoin",
+  "@txDetailsBoughtBitcoin": {
+    "description": "Transaction details: Bought bitcoin"
+  },
+  "txDetailsBitcoinSale": "Bitcoin sale",
+  "@txDetailsBitcoinSale": {
+    "description": "Transaction details: Bitcoin sale"
+  },
+  "txDetailsSoldBitcoin": "Sold bitcoin",
+  "@txDetailsSoldBitcoin": {
+    "description": "Transaction details: Sold bitcoin"
+  },
+  "txDetailsExchangeOrder": "Exchange order",
+  "@txDetailsExchangeOrder": {
+    "description": "Transaction details: Exchange order"
+  },
+  "txDetailsExpectedCredit": "Expected credit",
+  "@txDetailsExpectedCredit": {
+    "description": "Transaction details: Expected credit"
+  },
+  "txDetailsDestinationCredit": "Credited to destination",
+  "@txDetailsDestinationCredit": {
+    "description": "Transaction details: Credited to destination"
+  },
+  "txDetailsDestinationQuoteRefundPending": "Original destination quote · Refund pending",
+  "@txDetailsDestinationQuoteRefundPending": {
+    "description": "Transaction details: Original destination quote · Refund pending"
+  },
+  "txDetailsRefundCredit": "Refund credit",
+  "@txDetailsRefundCredit": {
+    "description": "Transaction details: Refund credit"
+  },
+  "txDetailsFundingSent": "Funding sent",
+  "@txDetailsFundingSent": {
+    "description": "Transaction details: Funding sent"
+  },
+  "txDetailsFundingRefundPending": "Original funding · Refund pending",
+  "@txDetailsFundingRefundPending": {
+    "description": "Transaction details: Original funding · Refund pending"
+  },
+  "txDetailsRequested": "Requested amount",
+  "@txDetailsRequested": {
+    "description": "Transaction details: Requested amount"
+  },
+  "txDetailsRequestExpired": "Requested amount · Expired, not received",
+  "@txDetailsRequestExpired": {
+    "description": "Transaction details: Requested amount · Expired, not received"
+  },
+  "txDetailsNotFundedExpired": "Not funded · Expired",
+  "@txDetailsNotFundedExpired": {
+    "description": "Transaction details: Not funded · Expired"
+  },
+  "txDetailsPayWith": "Pay with",
+  "@txDetailsPayWith": {
+    "description": "Transaction details: Pay with"
+  },
+  "txDetailsShare": "Share",
+  "@txDetailsShare": {
+    "description": "Transaction details: Share"
+  },
+  "txDetailsCopy": "Copy",
+  "@txDetailsCopy": {
+    "description": "Transaction details: Copy"
+  },
+  "txDetailsSave": "Save",
+  "@txDetailsSave": {
+    "description": "Transaction details: Save"
+  },
+  "txDetailsLoading": "Loading",
+  "@txDetailsLoading": {
+    "description": "Transaction details: Loading"
+  },
+  "txDetailsRetryClaim": "Retry claim",
+  "@txDetailsRetryClaim": {
+    "description": "Transaction details: Retry claim"
+  },
+  "txDetailsRetryRefund": "Retry refund",
+  "@txDetailsRetryRefund": {
+    "description": "Transaction details: Retry refund"
+  },
+  "txDetailsAskAboutOrder": "Ask about this order",
+  "@txDetailsAskAboutOrder": {
+    "description": "Transaction details: Ask about this order"
+  },
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "@txDetailsPayjoinUri": {
+    "description": "Transaction details: Payjoin URI"
+  },
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "@txDetailsLightningInvoice": {
+    "description": "Transaction details: Lightning invoice"
+  },
+  "txDetailsOrderId": "Order ID",
+  "@txDetailsOrderId": {
+    "description": "Transaction details: Order ID"
+  },
+  "txDetailsFeeDetails": "Fee details",
+  "@txDetailsFeeDetails": {
+    "description": "Transaction details: Fee details"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "@txDetailsTotalFees": {
+    "description": "Transaction details: Total fees"
+  },
+  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "@txDetailsLockupNetworkFee": {
+    "description": "Transaction details: Lockup network fee"
+  },
+  "txDetailsRefundNetworkFee": "Refund network fee",
+  "@txDetailsRefundNetworkFee": {
+    "description": "Transaction details: Refund network fee"
+  },
+  "txDetailsRefundFeeExplanation": "The refund only incurred lockup and refund network fees.",
+  "@txDetailsRefundFeeExplanation": {
+    "description": "Transaction details: The refund only incurred lockup and refund network fees."
+  },
+  "txDetailsDestinationQuote": "Original destination quote",
+  "@txDetailsDestinationQuote": {
+    "description": "Transaction details: Original destination quote"
+  },
+  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
+  "@txDetailsFeeExplanation": {
+    "description": "Transaction details: Fee amounts shown are for this payment."
+  },
+  "txDetailsFromWallet": "From {wallet}",
+  "@txDetailsFromWallet": {
+    "description": "Transaction details: From {wallet}",
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "txDetailsOriginalFunding": "Original funding",
+  "@txDetailsOriginalFunding": {
+    "description": "Transaction details: Original funding"
+  },
+  "txDetailsRecipientAmount": "Recipient amount",
+  "@txDetailsRecipientAmount": {
+    "description": "Transaction details: Recipient amount"
   }
 }

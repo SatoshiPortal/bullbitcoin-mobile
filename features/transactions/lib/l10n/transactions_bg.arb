@@ -679,5 +679,15 @@
   "transactionListExchangeOrdersUnavailable": "Поръчките от борсата не можаха да бъдат заредени.",
   "paymentTitleBuy": "Купи",
   "paymentTitleSell": "Продай",
-  "paymentTitlePay": "Плащане"
+  "paymentTitlePay": "Плащане",
+  "txDetailsTransfer": "Подробности за прехвърлянето",
+  "txDetailsTransferRefunded": "Прехвърлянето е възстановено",
+  "txDetailsRefund": "Възстановяване",
+  "txDetailsLightningReceive": "Получаване през Lightning",
+  "txDetailsShare": "Споделяне",
+  "txDetailsCopy": "Копирай",
+  "txDetailsSave": "Запази",
+  "txDetailsLoading": "Зареждане",
+  "txDetailsLightningInvoice": "Lightning фактура",
+  "txDetailsTotalFees": "Общи такси"
 }

@@ -743,5 +743,15 @@
   "transactionListExchangeOrdersUnavailable": "एक्सचेंज ऑर्डर लोड नहीं हो सके।",
   "paymentTitleBuy": "खरीदें",
   "paymentTitleSell": "बेचें",
-  "paymentTitlePay": "भुगतान"
+  "paymentTitlePay": "भुगतान",
+  "txDetailsTransfer": "ट्रांसफ़र विवरण",
+  "txDetailsTransferRefunded": "ट्रांसफ़र रिफंड हो गया",
+  "txDetailsRefund": "वापसी",
+  "txDetailsLightningReceive": "Lightning प्राप्त करें",
+  "txDetailsShare": "शेयर करें",
+  "txDetailsCopy": "कॉपी",
+  "txDetailsSave": "सहेजें",
+  "txDetailsLoading": "लोड हो रहा है",
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "txDetailsTotalFees": "कुल शुल्क"
 }

@@ -229,5 +229,15 @@
   "transactionListExchangeOrdersUnavailable": "Не вдалося завантажити ордери біржі.",
   "paymentTitleBuy": "Купити",
   "paymentTitleSell": "Продати",
-  "paymentTitlePay": "Оплата"
+  "paymentTitlePay": "Оплата",
+  "txDetailsTransfer": "Деталі переказу",
+  "txDetailsTransferRefunded": "Кошти за переказом повернено",
+  "txDetailsRefund": "Повернення",
+  "txDetailsLightningReceive": "Отримання Lightning",
+  "txDetailsShare": "Поділитися",
+  "txDetailsCopy": "Партнерство",
+  "txDetailsSave": "Зберегти",
+  "txDetailsLoading": "Завантаження",
+  "txDetailsLightningInvoice": "Освітлювальний рахунок",
+  "txDetailsTotalFees": "Загальна вартість"
 }

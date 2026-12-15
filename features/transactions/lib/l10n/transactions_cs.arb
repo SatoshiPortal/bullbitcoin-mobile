@@ -733,5 +733,15 @@
   "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst.",
   "paymentTitleBuy": "Koupit",
   "paymentTitleSell": "Prodej",
-  "paymentTitlePay": "Platba"
+  "paymentTitlePay": "Platba",
+  "txDetailsTransfer": "Podrobnosti převodu",
+  "txDetailsTransferRefunded": "Převod vrácen",
+  "txDetailsRefund": "Vrácení",
+  "txDetailsLightningReceive": "Příjem přes Lightning",
+  "txDetailsShare": "Sdílet",
+  "txDetailsCopy": "Čeština",
+  "txDetailsSave": "Čeština",
+  "txDetailsLoading": "Čeština",
+  "txDetailsLightningInvoice": "Blesková faktura",
+  "txDetailsTotalFees": "Celkové poplatky"
 }
