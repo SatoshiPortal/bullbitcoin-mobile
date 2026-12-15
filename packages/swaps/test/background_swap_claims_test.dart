@@ -9,6 +9,8 @@ import 'package:primitives/primitives.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:secrets/storage.dart' show backgroundSwapKeychain;
 import 'package:secrets/testing.dart';
+import 'package:swaps/src/background_swap_claims.dart'
+    show supportsBackgroundClaimEnvironment;
 import 'package:swaps/src/data/swap_integrations.dart' show BullSwapsLog;
 import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/swaps.dart';
@@ -92,49 +94,123 @@ void main() {
   });
 
   group('open', () {
-    Future<Result<BackgroundSwapClaims?, SwapsFailure>> open() {
+    const settings = SettingsEntity(
+      environment: Environment.mainnet,
+      bitcoinUnit: BitcoinUnit.sats,
+      currencyCode: 'USD',
+    );
+    const networks = [
+      ElectrumServerNetwork.bitcoinMainnet,
+      ElectrumServerNetwork.liquidMainnet,
+    ];
+    const skipped = Ok<BackgroundSwapClaims?, SwapsFailure>(null);
+    final retry = isA<Err<BackgroundSwapClaims?, SwapsFailure>>();
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      final previous = swapsLog;
+      addTearDown(() => swapsLog = previous);
+    });
+
+    Future<Result<BackgroundSwapClaims?, SwapsFailure>> open({
+      Result<SettingsEntity, PreferencesFailure> preferencesResult = const Ok(
+        settings,
+      ),
+      ElectrumServerNetwork? onion,
+      ElectrumServerNetwork? socks5,
+      ElectrumServerNetwork? unreadableServers,
+      ElectrumServerNetwork? unreadableOptions,
+      bool mayOpenElectrum = true,
+    }) {
       final preferences = _Preferences();
-      when(preferences.fetch).thenAnswer(
-        (_) async => const Ok(
-          SettingsEntity(
-            environment: Environment.mainnet,
-            bitcoinUnit: BitcoinUnit.sats,
-            currencyCode: 'USD',
-          ),
-        ),
-      );
-      final db = BoltzSwapsDatabase(NativeDatabase.memory());
-      addTearDown(db.close);
+      when(preferences.fetch).thenAnswer((_) async => preferencesResult);
       final electrum = _Electrum();
       final servers = _Servers();
       final options = _Options();
       when(() => electrum.servers).thenReturn(servers);
       when(() => servers.options).thenReturn(options);
-      for (final network in [
-        ElectrumServerNetwork.bitcoinMainnet,
-        ElectrumServerNetwork.liquidMainnet,
-      ]) {
-        when(() => servers.hasActiveOnionServer(network: network))
-            .thenAnswer((_) async => const Ok(false));
+      for (final network in networks) {
+        when(() => servers.hasActiveOnionServer(network: network)).thenAnswer(
+          (_) async => network == unreadableServers
+              ? const Err(ElectrumLoadFailure())
+              : Ok(network == onion),
+        );
         when(() => options.fetch(network: network)).thenAnswer(
-          (_) async => Ok(
-            ElectrumOptions(
-              stopGap: 20,
-              timeout: 5,
-              retry: 5,
-              validateDomain: true,
-              network: network,
-            ),
-          ),
+          (_) async => network == unreadableOptions
+              ? const Err(ElectrumLoadFailure())
+              : Ok(
+                  ElectrumOptions(
+                    stopGap: 20,
+                    timeout: 5,
+                    retry: 5,
+                    validateDomain: true,
+                    network: network,
+                    socks5: network == socks5 ? '127.0.0.1:9050' : null,
+                  ),
+                ),
         );
       }
       return BackgroundSwapClaims.open(
-        openDatabase: () async => db,
+        openDatabase: () async => fail('A refused run must not open swaps'),
         keychain: ReproKeychainBackend().capability,
         preferences: preferences,
-        openElectrum: () async => electrum,
+        openElectrum: () async => mayOpenElectrum
+            ? electrum
+            : fail('A refused run must not open Electrum'),
       );
     }
+
+    test('an explicit Tor proxy is skipped before opening Electrum', () async {
+      expect(
+        await open(
+          preferencesResult: Ok(settings.copyWith(useTorProxy: true)),
+          mayOpenElectrum: false,
+        ),
+        skipped,
+      );
+    });
+
+    test('unreadable preferences retry before opening Electrum', () async {
+      expect(
+        await open(
+          preferencesResult: const Err(PreferencesReadFailure()),
+          mayOpenElectrum: false,
+        ),
+        retry,
+      );
+    });
+
+    for (final network in networks) {
+      test('an active ${network.name} onion is skipped', () async {
+        expect(await open(onion: network), skipped);
+      });
+
+      test('a ${network.name} SOCKS5 route is skipped', () async {
+        expect(await open(socks5: network), skipped);
+      });
+
+      test('unreadable ${network.name} servers or options retry', () async {
+        expect(await open(unreadableServers: network), retry);
+        expect(await open(unreadableOptions: network), retry);
+      });
+    }
+
+    test('signet and regtest are outside the headless environment policy', () {
+      expect(supportsBackgroundClaimEnvironment(NetworkEnv.signet), isFalse);
+      expect(supportsBackgroundClaimEnvironment(NetworkEnv.regtest), isFalse);
+    });
+
+    test('regtest is skipped before opening Electrum', () async {
+      expect(
+        await open(
+          preferencesResult: Ok(
+            settings.copyWith(environment: Environment.regtest),
+          ),
+          mayOpenElectrum: false,
+        ),
+        skipped,
+      );
+    });
 
     test('an unreadable server choice is retried, not replaced by the '
         'default server', () async {
@@ -155,8 +231,6 @@ void main() {
     });
 
     test('background open installs the application logger', () async {
-      final previous = swapsLog;
-      addTearDown(() => swapsLog = previous);
       swapsLog = _Log();
       SharedPreferences.setMockInitialValues({
         'swaps.boltz.url': 'boltzabc.onion',
