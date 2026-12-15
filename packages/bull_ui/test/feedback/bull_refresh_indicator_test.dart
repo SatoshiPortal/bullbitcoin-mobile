@@ -19,6 +19,79 @@ const _canceled = RefreshIndicatorStatus.canceled;
 const _done = RefreshIndicatorStatus.done;
 
 void main() {
+  for (final parallax in [false, true]) {
+    testWidgets(
+      'show away from the edge only overlays a line (parallax: $parallax)',
+      (tester) async {
+        const headerKey = ValueKey('header');
+        const rowKey = ValueKey('row in view');
+        const lineKey = ValueKey('bull-refresh-progress');
+        final key = GlobalKey<BullRefreshIndicatorState>();
+        final work = Completer<void>();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: BullPullableBody(
+                indicatorKey: key,
+                onRefresh: () => work.future,
+                slowPlane: parallax
+                    ? const SizedBox(key: headerKey, height: 64)
+                    : null,
+                pinSlowPlane: parallax,
+                slivers: [
+                  SliverList.builder(
+                    itemCount: 40,
+                    itemBuilder: (_, i) => SizedBox(
+                      key: i == 5 ? rowKey : null,
+                      height: 56,
+                      child: Text('Row $i'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+        position.jumpTo(200);
+        await tester.pumpAndSettle();
+        final row = find.byKey(rowKey);
+        final header = find.byKey(headerKey);
+        final rowAtRest = tester.getRect(row);
+        final headerAtRest = parallax ? tester.getRect(header) : null;
+        final viewportAtRest = position.viewportDimension;
+        final extentAtRest = position.maxScrollExtent;
+        final state = tester.state<BullRefreshIndicatorState>(find.byKey(key));
+        final shown = state.show();
+        await _pumpSnap(tester);
+        await tester.pump(const Duration(milliseconds: 350));
+
+        void expectNoDisplacement() {
+          expect(tester.getRect(row), rowAtRest);
+          if (parallax) expect(tester.getRect(header), headerAtRest);
+          expect(position.pixels, 200);
+          expect(position.viewportDimension, viewportAtRest);
+          expect(position.maxScrollExtent, extentAtRest);
+          expect(_mark, findsNothing);
+        }
+
+        expectNoDisplacement();
+        final line = find.byKey(lineKey);
+        expect(tester.getSize(line).height, 1.5);
+        expect(tester.getTopLeft(line).dy, 0);
+        work.complete();
+        await shown;
+        await tester.pump(const Duration(milliseconds: 1000));
+        await tester.pump(const Duration(milliseconds: 200));
+        expectNoDisplacement();
+        await tester.pumpAndSettle();
+        expectNoDisplacement();
+      },
+    );
+  }
+
   for (final physics in <ScrollPhysics>[
     const ClampingScrollPhysics(),
     const BouncingScrollPhysics(),
