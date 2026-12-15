@@ -160,6 +160,7 @@ class ScuttleMovement {
   final PlatformInt64 updatedAt;
   final PlatformInt64? completedAt;
   final String? offboardTxid;
+  final String? offboardAddress;
 
   const ScuttleMovement({
     required this.id,
@@ -173,6 +174,7 @@ class ScuttleMovement {
     required this.updatedAt,
     this.completedAt,
     this.offboardTxid,
+    this.offboardAddress,
   });
 
   @override
@@ -187,7 +189,8 @@ class ScuttleMovement {
       createdAt.hashCode ^
       updatedAt.hashCode ^
       completedAt.hashCode ^
-      offboardTxid.hashCode;
+      offboardTxid.hashCode ^
+      offboardAddress.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -204,7 +207,8 @@ class ScuttleMovement {
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt &&
           completedAt == other.completedAt &&
-          offboardTxid == other.offboardTxid;
+          offboardTxid == other.offboardTxid &&
+          offboardAddress == other.offboardAddress;
 }
 
 enum ScuttleMovementStatus { pending, successful, failed, canceled }
