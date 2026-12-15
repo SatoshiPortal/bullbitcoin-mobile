@@ -511,5 +511,18 @@
   },
   "sendPayjoinSpendPaused": "این پرداخت Payjoin متوقف شده است، زیرا کیف پول نمی‌تواند با اطمینان ادامه دهد. ورودی‌های آن همچنان رزرو هستند. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس تا وقتی این پیشنهاد معتبر است آن را دوباره امتحان کنید. اگر منقضی شده است، پیش از هر اقدام دیگری پرداخت را در تراکنش‌ها بررسی کنید.",
   "walletSpendAwaitingObservation": "تا زمانی که این کیف پول همگام‌سازی نشود و پرداخت‌های قبلی خود را در شبکه نبیند، خرج کردن در دسترس نیست. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس دوباره تلاش کنید.",
-  "walletSpendBusy": "کیف پول مشغول است. چند لحظه دیگر دوباره تلاش کنید."
+  "walletSpendBusy": "کیف پول مشغول است. چند لحظه دیگر دوباره تلاش کنید.",
+  "txDetailsShare": "اشتراک‌گذاری",
+  "copiedToClipboard": "در کلیپ‌بورد کپی شد",
+  "viewerViewInExplorer": "مشاهده در اکسپلورر",
+  "txDetailsFeeDetails": "جزئیات کارمزد",
+  "txDetailsTotalFees": "مجموع هزینه ها",
+  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
+  "transactionDetailLabelTransactionId": "تراکنش ID",
+  "sendReviewFees": "کارمزدها",
+  "sendTotalDebited": "مجموع برداشت",
+  "sendReviewTotalOutputs": "مجموع خروجی‌ها",
+  "sendReviewInput": "ورودی {number}",
+  "sendReviewOutput": "خروجی {number}",
+  "sendReviewChange": "باقی‌مانده"
 }

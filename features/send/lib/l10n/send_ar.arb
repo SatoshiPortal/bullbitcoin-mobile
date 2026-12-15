@@ -514,5 +514,18 @@
   },
   "sendPayjoinSpendPaused": "دفعة Payjoin هذه متوقفة مؤقتًا لأن المحفظة لا تستطيع المتابعة بأمان. تظل مدخلاتها محجوزة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم أعد محاولة هذا العرض ما دام صالحًا. إذا انتهت صلاحيته، فتحقّق من الدفعة في المعاملات قبل اتخاذ أي إجراء آخر.",
   "walletSpendAwaitingObservation": "الإنفاق غير متاح حتى تتم مزامنة هذه المحفظة وترى دفعاتها السابقة على الشبكة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم حاول مرة أخرى.",
-  "walletSpendBusy": "المحفظة مشغولة. حاول مرة أخرى بعد قليل."
+  "walletSpendBusy": "المحفظة مشغولة. حاول مرة أخرى بعد قليل.",
+  "txDetailsShare": "مشاركة",
+  "copiedToClipboard": "تم النسخ إلى الحافظة",
+  "viewerViewInExplorer": "عرض في المستكشف",
+  "txDetailsFeeDetails": "تفاصيل الرسوم",
+  "txDetailsTotalFees": "مجموع الرسوم",
+  "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
+  "transactionDetailLabelTransactionId": "هوية المعاملات",
+  "sendReviewFees": "الرسوم",
+  "sendTotalDebited": "إجمالي الخصم",
+  "sendReviewTotalOutputs": "إجمالي المخرجات",
+  "sendReviewInput": "المدخل {number}",
+  "sendReviewOutput": "المخرج {number}",
+  "sendReviewChange": "الباقي"
 }

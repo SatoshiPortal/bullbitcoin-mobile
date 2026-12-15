@@ -170,5 +170,18 @@
   "closeDialogButton": "Funga",
   "sendPayjoinSpendPaused": "Malipo haya ya Payjoin yamesitishwa kwa sababu pochi haiwezi kuendelea kwa usalama. Ingizo zake zinabaki zimehifadhiwa. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu pendekezo hili tena likiwa bado halali. Ikiwa limeisha muda, angalia malipo kwenye Miamala kabla ya kuchukua hatua zaidi.",
   "walletSpendAwaitingObservation": "Matumizi hayapatikani hadi pochi hii isawazishwe na ione malipo yake ya awali kwenye mtandao. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu tena.",
-  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi."
+  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi.",
+  "txDetailsShare": "Shiriki",
+  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
+  "viewerViewInExplorer": "Tazama kwenye kivinjari",
+  "txDetailsFeeDetails": "Maelezo ya ada",
+  "txDetailsTotalFees": "Jumla ya ada",
+  "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
+  "transactionDetailLabelTransactionId": "Kitambulisho cha Muamala",
+  "sendReviewFees": "Ada",
+  "sendTotalDebited": "Jumla ya kiasi kitakachokatwa",
+  "sendReviewTotalOutputs": "Jumla ya matokeo",
+  "sendReviewInput": "Ingizo {number}",
+  "sendReviewOutput": "Tokeo {number}",
+  "sendReviewChange": "Chenji"
 }

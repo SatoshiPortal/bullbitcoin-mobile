@@ -1097,5 +1097,67 @@
   "sendPayjoinPublicationUnknown": "Payment may still complete. Check Transactions before paying again.",
   "@sendPayjoinPublicationUnknown": {
     "description": "Shown on the confirm step when a Payjoin original was persisted but the directory answer is unknown, so the original may still settle."
+  },
+  "txDetailsShare": "Share",
+  "@txDetailsShare": {
+    "description": "Transaction details: Share"
+  },
+  "copiedToClipboard": "Copied to clipboard",
+  "@copiedToClipboard": {
+    "description": "Generic toast message after copying a value to the clipboard"
+  },
+  "viewerViewInExplorer": "View in explorer",
+  "@viewerViewInExplorer": {
+    "description": "Button to open address or transaction in block explorer"
+  },
+  "txDetailsFeeDetails": "Fee details",
+  "@txDetailsFeeDetails": {
+    "description": "Transaction details: Fee details"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "@txDetailsTotalFees": {
+    "description": "Transaction details: Total fees"
+  },
+  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
+  "@txDetailsFeeExplanation": {
+    "description": "Transaction details: Fee amounts shown are for this payment."
+  },
+  "transactionDetailLabelTransactionId": "Transaction ID",
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "sendReviewFees": "Fees",
+  "@sendReviewFees": {
+    "description": "Combined network and service fees on the swap confirmation screen"
+  },
+  "sendTotalDebited": "Total debit",
+  "@sendTotalDebited": {
+    "description": "Transaction confirmation: Total debit"
+  },
+  "sendReviewTotalOutputs": "Total outputs",
+  "@sendReviewTotalOutputs": {
+    "description": "Transaction confirmation: Total outputs"
+  },
+  "sendReviewInput": "Input {number}",
+  "@sendReviewInput": {
+    "description": "Transaction confirmation: Input {number}",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewOutput": "Output {number}",
+  "@sendReviewOutput": {
+    "description": "Transaction confirmation: Output {number}",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewChange": "Change",
+  "@sendReviewChange": {
+    "description": "Transaction confirmation: Change"
   }
 }

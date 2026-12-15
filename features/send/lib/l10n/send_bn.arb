@@ -521,5 +521,18 @@
   "walletSpendBusy": "ওয়ালেট ব্যস্ত। একটু পরে আবার চেষ্টা করুন।",
   "walletTypeBitcoinNetwork": "বিটকয়েন নেটওয়ার্ক",
   "walletTypeWatchOnly": "শুধু পর্যবেক্ষণ",
-  "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী"
+  "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী",
+  "txDetailsShare": "শেয়ার করুন",
+  "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
+  "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন",
+  "txDetailsFeeDetails": "ফির বিবরণ",
+  "txDetailsTotalFees": "মোট ফি",
+  "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
+  "transactionDetailLabelTransactionId": "লেনদেনের আইডি",
+  "sendReviewFees": "ফি",
+  "sendTotalDebited": "মোট ডেবিট",
+  "sendReviewTotalOutputs": "মোট আউটপুট",
+  "sendReviewInput": "ইনপুট {number}",
+  "sendReviewOutput": "আউটপুট {number}",
+  "sendReviewChange": "ফেরত অর্থ"
 }

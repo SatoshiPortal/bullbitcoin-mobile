@@ -519,5 +519,18 @@
   "sendPayjoinSpendPaused": "यह Payjoin भुगतान रोका गया है क्योंकि वॉलेट सुरक्षित रूप से आगे नहीं बढ़ सकता। इसके इनपुट आरक्षित रहेंगे। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर जब तक यह प्रस्ताव मान्य है, इसे दोबारा आज़माएँ। अगर इसकी समय-सीमा निकल गई है, तो आगे कुछ भी करने से पहले लेनदेन में भुगतान जाँचें।",
   "walletSpendAwaitingObservation": "जब तक यह वॉलेट सिंक होकर नेटवर्क पर अपने पिछले भुगतान नहीं देख लेता, तब तक खर्च करना उपलब्ध नहीं है। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर दोबारा प्रयास करें।",
   "walletSpendBusy": "वॉलेट व्यस्त है। थोड़ी देर में फिर से प्रयास करें।",
-  "walletTypeBitcoinNetwork": "Bitcoin नेटवर्क"
+  "walletTypeBitcoinNetwork": "Bitcoin नेटवर्क",
+  "txDetailsShare": "शेयर करें",
+  "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
+  "viewerViewInExplorer": "एक्सप्लोरर में देखें",
+  "txDetailsFeeDetails": "शुल्क का विवरण",
+  "txDetailsTotalFees": "कुल शुल्क",
+  "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
+  "transactionDetailLabelTransactionId": "लेनदेन ID",
+  "sendReviewFees": "शुल्क",
+  "sendTotalDebited": "कुल डेबिट",
+  "sendReviewTotalOutputs": "कुल आउटपुट",
+  "sendReviewInput": "इनपुट {number}",
+  "sendReviewOutput": "आउटपुट {number}",
+  "sendReviewChange": "वापसी राशि"
 }

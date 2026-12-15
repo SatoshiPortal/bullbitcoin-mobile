@@ -400,5 +400,18 @@
   },
   "sendPayjoinSpendPaused": "ৱালেটে সুৰক্ষিতভাৱে আগবাঢ়িব নোৱাৰাৰ বাবে এই Payjoin পৰিশোধটো ৰখোৱা হৈছে। ইয়াৰ ইনপুটসমূহ সংৰক্ষিত হৈ থাকিব। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত প্ৰস্তাৱটো বৈধ হৈ থাকোঁতেই পুনৰ চেষ্টা কৰক। যদি ইয়াৰ ম্যাদ উকলিছে, তেন্তে আন একো কৰাৰ আগতে লেনদেনসমূহত পৰিশোধটো পৰীক্ষা কৰক।",
   "walletSpendAwaitingObservation": "এই ৱালেটটো ছিংক হৈ নেটৱৰ্কত ইয়াৰ আগৰ পৰিশোধসমূহ নেদেখালৈকে খৰচ কৰিব নোৱাৰি। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত পুনৰ চেষ্টা কৰক।",
-  "walletSpendBusy": "ৱালেটটো ব্যস্ত হৈ আছে। অলপ পিছত পুনৰ চেষ্টা কৰক।"
+  "walletSpendBusy": "ৱালেটটো ব্যস্ত হৈ আছে। অলপ পিছত পুনৰ চেষ্টা কৰক।",
+  "txDetailsShare": "শ্বেয়াৰ কৰক",
+  "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
+  "viewerViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক",
+  "txDetailsFeeDetails": "মাচুলৰ বিৱৰণ",
+  "txDetailsTotalFees": "মুঠ ফি",
+  "txDetailsFeeExplanation": "দেখুওৱা মাচুল এই পৰিশোধৰ।",
+  "transactionDetailLabelTransactionId": "লেনদেন ID",
+  "sendReviewFees": "মাচুল",
+  "sendTotalDebited": "মুঠ ডেবিট",
+  "sendReviewTotalOutputs": "মুঠ আউটপুট",
+  "sendReviewInput": "ইনপুট {number}",
+  "sendReviewOutput": "আউটপুট {number}",
+  "sendReviewChange": "ঘূৰাই পোৱা ধন"
 }

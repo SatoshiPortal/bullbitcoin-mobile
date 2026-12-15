@@ -211,5 +211,18 @@
   "closeDialogButton": "Chiudi",
   "sendPayjoinSpendPaused": "Questo pagamento Payjoin è in pausa perché il portafoglio non può continuare in sicurezza. I suoi input restano riservati. Aggiorna il portafoglio o usa \"Cerca transazioni mancanti\", poi riprova questa proposta finché è ancora valida. Se è scaduta, controlla il pagamento in Transazioni prima di fare altro.",
   "walletSpendAwaitingObservation": "Non puoi spendere finché questo portafoglio non è sincronizzato e non ha rilevato i suoi pagamenti precedenti sulla rete. Aggiorna il portafoglio o usa \"Cerca transazioni mancanti\", poi riprova.",
-  "walletSpendBusy": "Il portafoglio è occupato. Riprova tra un momento."
+  "walletSpendBusy": "Il portafoglio è occupato. Riprova tra un momento.",
+  "txDetailsShare": "Condividi",
+  "copiedToClipboard": "Copiato negli appunti",
+  "viewerViewInExplorer": "Visualizza nell'explorer",
+  "txDetailsFeeDetails": "Dettaglio delle commissioni",
+  "txDetailsTotalFees": "Commissioni totali",
+  "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento.",
+  "transactionDetailLabelTransactionId": "ID transazione",
+  "sendReviewFees": "Commissioni",
+  "sendTotalDebited": "Addebito totale",
+  "sendReviewTotalOutputs": "Totale delle uscite",
+  "sendReviewInput": "Input {number}",
+  "sendReviewOutput": "Output {number}",
+  "sendReviewChange": "Resto"
 }

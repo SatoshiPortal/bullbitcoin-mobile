@@ -201,5 +201,18 @@
   "walletSpendAwaitingObservation": "Kuluttaminen ei ole mahdollista, ennen kuin tämä lompakko on synkronoitu ja nähnyt aiemmat maksunsa verkossa. Päivitä lompakko tai käytä Etsi puuttuvia tapahtumia -toimintoa ja yritä sitten uudelleen.",
   "walletSpendBusy": "Lompakko on varattu. Yritä hetken kuluttua uudelleen.",
   "walletTypeBitcoinNetwork": "Bitcoin-verkko",
-  "walletTypeWatchOnly": "Vain katselu"
+  "walletTypeWatchOnly": "Vain katselu",
+  "txDetailsShare": "Jaa",
+  "copiedToClipboard": "Kopioitu leikepöydälle",
+  "viewerViewInExplorer": "Näytä selaimessa",
+  "txDetailsFeeDetails": "Kulujen erittely",
+  "txDetailsTotalFees": "Kokonaiskulut",
+  "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua.",
+  "transactionDetailLabelTransactionId": "Transaktion ID",
+  "sendReviewFees": "Maksut",
+  "sendTotalDebited": "Kokonaisveloitus",
+  "sendReviewTotalOutputs": "Tulosteiden yhteissumma",
+  "sendReviewInput": "Syöte {number}",
+  "sendReviewOutput": "Tuloste {number}",
+  "sendReviewChange": "Vaihtoraha"
 }

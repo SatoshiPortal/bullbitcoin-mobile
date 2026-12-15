@@ -198,5 +198,18 @@
   "closeDialogButton": "关闭",
   "sendPayjoinSpendPaused": "此 Payjoin 付款已暂停，因为钱包无法安全地继续。其输入仍处于保留状态。请刷新钱包或使用“扫描缺失的交易”，然后在此提案仍有效时重试。如果已过期，请先在“交易”中检查该付款，再采取进一步操作。",
   "walletSpendAwaitingObservation": "在此钱包完成同步并在网络上看到之前的付款之前，无法进行支出。请刷新钱包或使用“扫描缺失的交易”，然后重试。",
-  "walletSpendBusy": "钱包正忙。请稍后重试。"
+  "walletSpendBusy": "钱包正忙。请稍后重试。",
+  "txDetailsShare": "分享",
+  "copiedToClipboard": "已复制到剪贴板",
+  "viewerViewInExplorer": "在浏览器中查看",
+  "txDetailsFeeDetails": "费用详情",
+  "txDetailsTotalFees": "总费用",
+  "txDetailsFeeExplanation": "所示费用属于这笔付款。",
+  "transactionDetailLabelTransactionId": "Transaction ID",
+  "sendReviewFees": "手续费",
+  "sendTotalDebited": "总扣款",
+  "sendReviewTotalOutputs": "输出总额",
+  "sendReviewInput": "输入 {number}",
+  "sendReviewOutput": "输出 {number}",
+  "sendReviewChange": "找零"
 }

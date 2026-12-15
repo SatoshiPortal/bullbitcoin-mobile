@@ -208,5 +208,18 @@
   "closeDialogButton": "Schließen",
   "sendPayjoinSpendPaused": "Diese Payjoin-Zahlung ist pausiert, weil die Wallet nicht sicher fortfahren kann. Deine Inputs bleiben reserviert. Aktualisiere die Wallet oder verwende „Nach fehlenden Transaktionen suchen“ und wiederhole diesen Vorschlag, solange er noch gültig ist. Falls er abgelaufen ist, prüfe die Zahlung unter Transaktionen, bevor du weitere Schritte unternimmst.",
   "walletSpendAwaitingObservation": "Ausgaben sind nicht möglich, bis diese Wallet synchronisiert ist und ihre früheren Zahlungen im Netzwerk gesehen hat. Aktualisiere die Wallet oder verwende „Nach fehlenden Transaktionen suchen“ und versuche es dann erneut.",
-  "walletSpendBusy": "Die Wallet ist beschäftigt. Versuche es gleich noch einmal."
+  "walletSpendBusy": "Die Wallet ist beschäftigt. Versuche es gleich noch einmal.",
+  "txDetailsShare": "Teilen",
+  "copiedToClipboard": "In die Zwischenablage kopiert",
+  "viewerViewInExplorer": "Im Explorer anzeigen",
+  "txDetailsFeeDetails": "Gebührendetails",
+  "txDetailsTotalFees": "Gesamtgebühren",
+  "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
+  "transactionDetailLabelTransactionId": "Transaktions-ID",
+  "sendReviewFees": "Gebühren",
+  "sendTotalDebited": "Gesamtbelastung",
+  "sendReviewTotalOutputs": "Ausgänge gesamt",
+  "sendReviewInput": "Eingang {number}",
+  "sendReviewOutput": "Ausgang {number}",
+  "sendReviewChange": "Wechselgeld"
 }
