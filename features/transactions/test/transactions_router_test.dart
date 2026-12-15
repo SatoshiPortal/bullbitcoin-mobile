@@ -1,3 +1,4 @@
+import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, Ok, Result;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart'
@@ -139,6 +141,20 @@ void main() {
       MaterialApp.router(
         routerConfig: router,
         theme: AppTheme.themeData(AppThemeType.light),
+        builder: (_, child) => MultiBlocProvider(
+          providers: [
+            BitcoinPriceFixture.prices(currency: 'USD', bitcoinPrice: 60400),
+          ],
+          child: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => false,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
           bullUiLocalizationsDelegate,
@@ -150,6 +166,38 @@ void main() {
     await tester.pump();
     await tester.pump();
   }
+
+  testWidgets('the real status route shows a compact signed amount and fiat', (
+    tester,
+  ) async {
+    final confirmed = Transaction(
+      walletTransaction: walletTx('tx', confirmed: true),
+    );
+    await pump(tester, (context) {
+      if (TransactionDetailsTarget.of(confirmed) case final target?) {
+        TransactionsNavigation.openDetails(
+          context,
+          target,
+          view: TransactionDetailsTab.status,
+        );
+      }
+    });
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+
+    expect(find.text('CONFIRMED'), findsOneWidget);
+    expect(find.text('−1,000'), findsOneWidget);
+    expect(find.textContaining(r'$0.60', findRichText: true), findsOneWidget);
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).compact,
+      isTrue,
+    );
+    final actions = tester.widget<BullActionStack>(
+      find.byType(BullActionStack),
+    );
+    expect(actions.primary.label, 'Details');
+    expect(actions.secondary, isEmpty);
+  });
 
   for (final (label, transaction, load) in [
     ('wallet transaction', sent, 'wallet:tx:wallet'),

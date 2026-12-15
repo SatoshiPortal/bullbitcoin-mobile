@@ -58,6 +58,10 @@ void main() {
       final headline = find.text('CONFIRMED');
       final amountText = find.text('−100,016');
       expect(amountText, findsOneWidget);
+      expect(
+        tester.widget<BullAmountHero>(find.byType(BullAmountHero)).compact,
+        isTrue,
+      );
       expect(tester.getTopLeft(amountText).dx, tester.getTopLeft(headline).dx);
       expect(
         find.textContaining('60.41 USD', findRichText: true),
