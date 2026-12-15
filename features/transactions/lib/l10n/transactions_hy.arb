@@ -223,5 +223,15 @@
   "transactionListExchangeOrdersUnavailable": "Չհաջողվեց բեռնել բորսայի պատվերները։",
   "paymentTitleBuy": "Գնել",
   "paymentTitleSell": "Վաճառել",
-  "paymentTitlePay": "Վճարել"
+  "paymentTitlePay": "Վճարել",
+  "txDetailsTransfer": "Փոխանցման մանրամասներ",
+  "txDetailsTransferRefunded": "Փոխանցումը վերադարձված է",
+  "txDetailsRefund": "Վերադարձ",
+  "txDetailsLightningReceive": "Lightning ստացում",
+  "txDetailsShare": "Կիսվել",
+  "txDetailsCopy": "Պատճենել",
+  "txDetailsSave": "Պահպանել",
+  "txDetailsLoading": "Բեռնում",
+  "txDetailsLightningInvoice": "Lightning ապրանքագիր",
+  "txDetailsTotalFees": "Ընդհանուր վճարներ"
 }

@@ -295,5 +295,15 @@
   "transactionListExchangeOrdersUnavailable": "ბირჟის შეკვეთების ჩატვირთვა ვერ მოხერხდა.",
   "paymentTitleBuy": "ყიდვა",
   "paymentTitleSell": "გაყიდვა",
-  "paymentTitlePay": "გადახდა"
+  "paymentTitlePay": "გადახდა",
+  "txDetailsTransfer": "გადარიცხვის დეტალები",
+  "txDetailsTransferRefunded": "გადარიცხვა დაბრუნებულია",
+  "txDetailsRefund": "თანხის დაბრუნება",
+  "txDetailsLightningReceive": "Lightning მიღება",
+  "txDetailsShare": "გაზიარება",
+  "txDetailsCopy": "კოპირება",
+  "txDetailsSave": "შენახვა",
+  "txDetailsLoading": "იტვირთება",
+  "txDetailsLightningInvoice": "Lightning ინვოისი",
+  "txDetailsTotalFees": "ჯამური საკომისიო"
 }

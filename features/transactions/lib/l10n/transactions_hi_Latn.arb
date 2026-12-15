@@ -755,5 +755,15 @@
   "transactionListExchangeOrdersUnavailable": "Exchange orders load nahi ho sake.",
   "paymentTitleBuy": "Kharido",
   "paymentTitleSell": "Becho",
-  "paymentTitlePay": "Pay karo"
+  "paymentTitlePay": "Pay karo",
+  "txDetailsTransfer": "Transfer ki Jaankari",
+  "txDetailsTransferRefunded": "Transfer Refund Ho Gaya",
+  "txDetailsRefund": "Wapasi",
+  "txDetailsLightningReceive": "Lightning Receive",
+  "txDetailsShare": "Share karein",
+  "txDetailsCopy": "Copy Karo",
+  "txDetailsSave": "Save Karo",
+  "txDetailsLoading": "Load ho raha hai",
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "txDetailsTotalFees": "Total fees"
 }

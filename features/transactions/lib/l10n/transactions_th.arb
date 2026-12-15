@@ -730,5 +730,15 @@
   "transactionListExchangeOrdersUnavailable": "ไม่สามารถโหลดคำสั่งซื้อขายของ Exchange ได้",
   "paymentTitleBuy": "ซื้อ",
   "paymentTitleSell": "ขาย",
-  "paymentTitlePay": "จ่ายเงิน"
+  "paymentTitlePay": "จ่ายเงิน",
+  "txDetailsTransfer": "รายละเอียดการโอน",
+  "txDetailsTransferRefunded": "คืนเงินการโอนแล้ว",
+  "txDetailsRefund": "คืนเงิน",
+  "txDetailsLightningReceive": "รับผ่าน Lightning",
+  "txDetailsShare": "แชร์",
+  "txDetailsCopy": "คัดลอก",
+  "txDetailsSave": "บันทึก",
+  "txDetailsLoading": "โหลด",
+  "txDetailsLightningInvoice": "ใบแจ้งหนี้",
+  "txDetailsTotalFees": "ค่าธรรมเนียม"
 }
