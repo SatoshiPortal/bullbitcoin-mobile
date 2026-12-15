@@ -36,9 +36,16 @@ final class BullIdentifierSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final full = splitTransactionId && value.length == 64
-        ? '${value.substring(0, 32)}\n${value.substring(32)}'
-        : value;
+    final style = context.bullType.identifier.copyWith(
+      color: context.bull.text,
+    );
+    final text = SelectableText(
+      value,
+      semanticsLabel: value,
+      textAlign: TextAlign.left,
+      textDirection: TextDirection.ltr,
+      style: style,
+    );
     return BullSheetContent(
       title: title,
       body: Padding(
@@ -46,13 +53,15 @@ final class BullIdentifierSheet extends StatelessWidget {
           top: BullSpacing.xs,
           bottom: BullSpacing.sm,
         ),
-        child: SelectableText(
-          full,
-          semanticsLabel: value,
-          textAlign: TextAlign.left,
-          textDirection: TextDirection.ltr,
-          style: context.bullType.identifier.copyWith(color: context.bull.text),
-        ),
+        child: splitTransactionId && value.length == 64
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: SizedBox(
+                  width: _halfIdWidth(context, style),
+                  child: text,
+                ),
+              )
+            : text,
       ),
       footer: BullActionStack(
         primary: BullStackAction(
@@ -76,5 +85,21 @@ final class BullIdentifierSheet extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  double _halfIdWidth(BuildContext context, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: value.substring(0, 32),
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    // Leave space for SelectableText's caret so the final glyph still fits.
+    final width = painter.width + BullSpacing.xxs;
+    painter.dispose();
+    return width;
   }
 }

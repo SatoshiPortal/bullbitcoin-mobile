@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -195,7 +196,7 @@ void main() {
     expect(tester.getSize(buttons.at(1)), tester.getSize(buttons.first));
   });
 
-  testWidgets('identifier sheet presents an even split and copies the raw ID', (
+  testWidgets('identifier sheet wraps and both copy actions use the raw ID', (
     tester,
   ) async {
     final writes = _clipboard(tester);
@@ -219,17 +220,27 @@ void main() {
     final selectable = tester.widget<SelectableText>(
       find.byType(SelectableText),
     );
-    expect(selectable.data?.split('\n').map((line) => line.length), [32, 32]);
+    expect(selectable.data, _id);
     expect(selectable.semanticsLabel, _id);
     expect(selectable.style?.fontFamily, 'monospace');
     expect(selectable.textAlign, TextAlign.left);
+    final editable = tester.state<EditableTextState>(find.byType(EditableText));
+    double topAt(int offset) => editable.renderEditable
+        .getLocalRectForCaret(TextPosition(offset: offset))
+        .top;
+    expect(topAt(31), topAt(0));
+    expect(topAt(32), greaterThan(topAt(31)));
+    expect(topAt(63), topAt(32));
+    editable.selectAll(SelectionChangedCause.keyboard);
+    editable.copySelection(SelectionChangedCause.keyboard);
+    expect(writes, [_id]);
     expect(find.text('VIEW IN EXPLORER'), findsNothing);
     await _guidelines(tester);
     await tester.tap(find.text('SHARE'));
     expect(shares, 1);
     await tester.tap(find.text('COPY'));
     await tester.pump();
-    expect(writes, [_id]);
+    expect(writes, [_id, _id]);
     await _dismissFeedback(tester);
   });
 
@@ -350,6 +361,18 @@ void main() {
     await tester.longPress(noteText);
     await tester.pump();
     expect(writes, [note]);
+    await _dismissFeedback(tester);
+    final copyAction = CustomSemanticsAction.getIdentifier(
+      const CustomSemanticsAction(label: 'Copy note'),
+    );
+    final noteNode = find.semantics.byLabel(note);
+    tester.semantics.performAction(
+      noteNode,
+      SemanticsAction.customAction,
+      args: copyAction,
+    );
+    await tester.pump();
+    expect(writes, [note, note]);
     await _dismissFeedback(tester);
     await tester.tap(find.byTooltip('Delete invoice note'));
     expect(deletes, 1);
