@@ -79,17 +79,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 750));
     // Let the snap spring reach its resting height before measuring.
     await tester.pump(const Duration(milliseconds: 500));
-    final listener = find
-        .descendant(
-          of: find.byKey(key),
-          matching: find.byWidgetPredicate(
-            (widget) => widget is NotificationListener<ScrollNotification>,
-          ),
-        )
-        .first;
-    final before = tester.widget(listener);
+    final semantics = find.descendant(
+      of: find.byKey(key),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            (widget.properties.customSemanticsActions?.isNotEmpty ?? false),
+      ),
+    );
+    final before = tester.widget(semantics);
     await tester.pump(const Duration(milliseconds: 50));
-    expect(tester.widget(listener), same(before));
+    expect(tester.widget(semantics), same(before));
     work.complete();
     await tester.pumpAndSettle();
   });

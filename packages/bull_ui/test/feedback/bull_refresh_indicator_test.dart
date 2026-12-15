@@ -523,7 +523,7 @@ void main() {
   }
 
   testWidgets(
-    'translated semantics action starts a static reduced-motion mark',
+    'the translated refresh action is separate from the loading announcement',
     (tester) async {
       final work = Completer<void>();
       final statuses = <RefreshIndicatorStatus?>[];
@@ -543,22 +543,36 @@ void main() {
       );
       final label = localizations.refreshIndicatorSemanticLabel;
       expect(label, isNot('Refresh'));
-      final target = find.bySemanticsLabel(label);
+      final feedback = find.bySemanticsLabel(label);
+      final target = find.descendant(
+        of: find.byType(BullRefreshIndicator),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              (widget.properties.customSemanticsActions?.isNotEmpty ?? false),
+        ),
+      );
       expect(target, findsOneWidget);
       final node = tester.getSemantics(target);
       final action = CustomSemanticsAction.getIdentifier(
         CustomSemanticsAction(label: label),
       );
       expect(node.getSemanticsData().customSemanticsActionIds, [action]);
+      expect(node.getSemanticsData().label, isEmpty);
+      expect(feedback, findsNothing);
       node.owner?.performAction(node.id, SemanticsAction.customAction, action);
       await tester.pump();
       expect(calls, 1);
       expect(statuses, [_snap, _refresh]);
       expect(_painter(tester).ink, BullRefreshMark.solid);
-      expect(
-        tester.getSemantics(target).getSemanticsData().role,
-        SemanticsRole.loadingSpinner,
-      );
+      expect(node.getSemanticsData().label, isEmpty);
+      expect(node.getSemanticsData().role, isNot(SemanticsRole.loadingSpinner));
+      expect(node.getSemanticsData().flagsCollection.isLiveRegion, isFalse);
+      expect(feedback, findsOneWidget);
+      final announcement = tester.getSemantics(feedback).getSemanticsData();
+      expect(announcement.role, SemanticsRole.loadingSpinner);
+      expect(announcement.flagsCollection.isLiveRegion, isTrue);
+      expect(announcement.customSemanticsActionIds, isEmpty);
       await tester.pump(const Duration(milliseconds: 400));
       expect(_painter(tester).ink, BullRefreshMark.solid);
       expect(tester.binding.transientCallbackCount, 0);
@@ -566,6 +580,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(statuses, [_snap, _refresh, _done, null]);
       expect(_mark, findsNothing);
+      expect(feedback, findsNothing);
     },
   );
 
