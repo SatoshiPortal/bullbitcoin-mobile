@@ -279,6 +279,9 @@
   "txDetailsFromWallet": "来自 {wallet}",
   "txDetailsOriginalFunding": "初始资金",
   "txDetailsRecipientAmount": "收款人金额",
-  "txDetailsEstimatedNetworkFee": "预估网络费用",
-  "txDetailsEstimatedSwapFees": "预估兑换费用"
+  "txDetailsFees": "手续费",
+  "txDetailsEstimatedTotalFees": "预计总手续费",
+  "txDetailsTotalDebit": "总扣款",
+  "txDetailsNetworkFee": "网络费",
+  "txDetailsLockupAmount": "锁定金额"
 }

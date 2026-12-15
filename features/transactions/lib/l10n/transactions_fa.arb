@@ -785,6 +785,9 @@
   "txDetailsFromWallet": "از {wallet}",
   "txDetailsOriginalFunding": "وجه اولیه",
   "txDetailsRecipientAmount": "مبلغ گیرنده",
-  "txDetailsEstimatedNetworkFee": "کارمزد تخمینی شبکه",
-  "txDetailsEstimatedSwapFees": "کارمزدهای تخمینی مبادله"
+  "txDetailsFees": "کارمزدها",
+  "txDetailsEstimatedTotalFees": "مجموع کارمزد تخمینی",
+  "txDetailsTotalDebit": "مجموع برداشت",
+  "txDetailsNetworkFee": "هزینه های شبکه",
+  "txDetailsLockupAmount": "مبلغ قفل‌شده"
 }

@@ -785,6 +785,9 @@
   "txDetailsFromWallet": "Z peněženky {wallet}",
   "txDetailsOriginalFunding": "Původní financování",
   "txDetailsRecipientAmount": "Částka pro příjemce",
-  "txDetailsEstimatedNetworkFee": "Odhadovaný síťový poplatek",
-  "txDetailsEstimatedSwapFees": "Odhadované poplatky za směnu"
+  "txDetailsFees": "Poplatky",
+  "txDetailsEstimatedTotalFees": "Odhad celkových poplatků",
+  "txDetailsTotalDebit": "Celková odepsaná částka",
+  "txDetailsNetworkFee": "Síťové poplatky",
+  "txDetailsLockupAmount": "Uzamčená částka"
 }

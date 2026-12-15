@@ -731,6 +731,9 @@
   "txDetailsFromWallet": "От {wallet}",
   "txDetailsOriginalFunding": "Първоначално финансиране",
   "txDetailsRecipientAmount": "Сума за получателя",
-  "txDetailsEstimatedNetworkFee": "Прогнозна мрежова такса",
-  "txDetailsEstimatedSwapFees": "Прогнозни такси за суап"
+  "txDetailsFees": "Такси",
+  "txDetailsEstimatedTotalFees": "Прогнозни общи такси",
+  "txDetailsTotalDebit": "Обща сума за дебитиране",
+  "txDetailsNetworkFee": "Такси за мрежата",
+  "txDetailsLockupAmount": "Заключена сума"
 }

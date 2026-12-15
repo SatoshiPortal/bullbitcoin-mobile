@@ -289,6 +289,9 @@
   "txDetailsFromWallet": "{wallet}ৰ পৰা",
   "txDetailsOriginalFunding": "মূল পুঁজি",
   "txDetailsRecipientAmount": "প্ৰাপকৰ পৰিমাণ",
-  "txDetailsEstimatedNetworkFee": "আনুমানিক নেটৱৰ্ক মাচুল",
-  "txDetailsEstimatedSwapFees": "আনুমানিক স্বেপ মাচুল"
+  "txDetailsFees": "মাচুল",
+  "txDetailsEstimatedTotalFees": "আনুমানিক মুঠ মাচুল",
+  "txDetailsTotalDebit": "মুঠ ডেবিট",
+  "txDetailsNetworkFee": "নেটৱৰ্ক মাচুল",
+  "txDetailsLockupAmount": "লকআপৰ পৰিমাণ"
 }

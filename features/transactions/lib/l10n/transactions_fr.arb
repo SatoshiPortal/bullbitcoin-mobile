@@ -346,6 +346,9 @@
   "txDetailsOriginalFunding": "Financement initial",
   "txDetailsRecipientAmount": "Montant du destinataire",
   "txDetailsStatusTitle": "Statut de la transaction",
-  "txDetailsEstimatedNetworkFee": "Frais réseau estimés",
-  "txDetailsEstimatedSwapFees": "Frais de swap estimés"
+  "txDetailsFees": "Frais",
+  "txDetailsEstimatedTotalFees": "Total estimé des frais",
+  "txDetailsTotalDebit": "Débit total",
+  "txDetailsNetworkFee": "Frais de réseau",
+  "txDetailsLockupAmount": "Montant verrouillé"
 }

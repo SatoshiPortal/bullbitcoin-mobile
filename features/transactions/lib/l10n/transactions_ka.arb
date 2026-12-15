@@ -350,6 +350,9 @@
   "txDetailsFromWallet": "საფულიდან {wallet}",
   "txDetailsOriginalFunding": "თავდაპირველი დაფინანსება",
   "txDetailsRecipientAmount": "მიმღების თანხა",
-  "txDetailsEstimatedNetworkFee": "ქსელის სავარაუდო საკომისიო",
-  "txDetailsEstimatedSwapFees": "გაცვლის სავარაუდო საკომისიო"
+  "txDetailsFees": "საკომისიოები",
+  "txDetailsEstimatedTotalFees": "სავარაუდო ჯამური საკომისიო",
+  "txDetailsTotalDebit": "ჯამური ჩამოჭრა",
+  "txDetailsNetworkFee": "ქსელის საკომისიო",
+  "txDetailsLockupAmount": "დაბლოკილი თანხა"
 }

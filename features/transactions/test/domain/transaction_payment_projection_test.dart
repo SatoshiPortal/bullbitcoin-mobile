@@ -15,8 +15,6 @@ import '../presentation/animation_fixtures.dart';
 
 void main() {
   test('a Lightning send shows the invoice rather than the lockup amount', () {
-    const invoice =
-        'lnbc10u1p59tufasp53yuqahahgct058zglxvhezp9nyz5fvt2kn2lsl6mg9qgsts8c72spp56hym2dpcyy0878h7q5h4t30cwclp9vd0tqpn4dns0a3mmspzkh9qdqqxqyp2xqcqz95rzjqg2n4jluz7ty6mn96krzje43zm7ylttjvcxcccg99tmm30s6lm4d6zzxeyqq28qqqqqqqqqqqqqqq9gq2y9qyysgqpmw883kkclyxpr2u8mg9pl47909yhtt83pjvt3qz3s9puyf39vdp4ar7zu47r4mfawkc2s99vm292udx9n3s5fnrjyngnsxkxn2l60qpn65s0t';
     final swap = Swap.lnSend(
       id: 'lightning',
       keyIndex: 0,
@@ -25,7 +23,7 @@ void main() {
       network: BitcoinNetwork.testnet,
       creationTime: DateTime.utc(2026),
       sendWalletId: 'source',
-      invoice: invoice,
+      invoice: thousandSatInvoice,
       paymentAddress: 'lockup',
       paymentAmount: 1034,
       sendTxid: 'funding',
@@ -40,8 +38,8 @@ void main() {
     );
     final projected = TransactionPaymentProjection(transaction);
     expect(projected.signedActualAmountSat, -1000);
-    expect(projected.feeGroups().map((group) => group.totalSat), [27, 35]);
-    expect(projected.feeGroups().every((group) => !group.isEstimate), isTrue);
+    expect(projected.feeSummary()?.totalSat, 62);
+    expect(projected.feeSummary()?.isEstimate, isFalse);
     expect(projected.recipientAddress(), isNull);
     final status = transactionPaymentAnimation(
       TransactionDetailsState(transaction: transaction),
@@ -56,8 +54,13 @@ void main() {
         ),
       ),
     );
-    expect(settled.feeGroups().map((group) => group.totalSat), [27, 34]);
-    expect(settled.feeGroups().last.lines, [(fee: DetailsFee.swap, sats: 34)]);
+    expect(settled.feeSummary()?.totalSat, 61);
+    expect(settled.feeSummary()?.lines, [
+      (fee: DetailsFee.lockup, sats: 27),
+      (fee: DetailsFee.swap, sats: 34),
+    ]);
+    expect(settled.sourceDebitSat, 1034);
+    expect(settled.lightningSendWalletDebitSat, 1061);
 
     final quote = TransactionPaymentProjection(
       Transaction(
@@ -69,9 +72,66 @@ void main() {
     );
     expect(quote.amount?.magnitude, 1000);
     expect(quote.amount?.qualifier, DetailsQualifier.requested);
-    expect(quote.feeGroups().map((group) => group.totalSat), [26, 35]);
-    expect(quote.feeGroups().every((group) => group.isEstimate), isTrue);
+    expect(quote.feeSummary()?.totalSat, 61);
+    expect(quote.feeSummary()?.isEstimate, isTrue);
+    expect(quote.lightningSendWalletDebitSat, isNull);
   });
+
+  test(
+    'network fees use the wallet observation rather than adding the review',
+    () {
+      final payment = TransactionPaymentProjection(
+        Transaction(walletTransaction: walletTx('send').copyWith(feeSat: 27)),
+      );
+      expect(payment.feeSummary(pendingFeeSat: 26)?.totalSat, 27);
+      final waiting = TransactionPaymentProjection(null);
+      expect(waiting.feeSummary(pendingFeeSat: 26)?.totalSat, 26);
+    },
+  );
+
+  test(
+    'an exchange swap adds the order fee and only the source network fee',
+    () {
+      final record = orderSwap(
+        status: OrderSwapLocalStatus.completed,
+        destinationWalletId: 'destination',
+        payoutTxId: 'payout',
+      );
+      final source = TransactionPaymentProjection(
+        Transaction(
+          orderSwap: record,
+          walletTransaction: walletTx(
+            'payin',
+            walletId: 'source',
+          ).copyWith(feeSat: 17),
+        ),
+      );
+      expect(source.feeSummary()?.lines, [
+        (fee: DetailsFee.transaction, sats: 17),
+        (fee: DetailsFee.swap, sats: 10),
+      ]);
+      expect(source.feeSummary()?.totalSat, 27);
+      expect(source.feeSummary()?.isEstimate, isFalse);
+
+      final destination = TransactionPaymentProjection(
+        Transaction(
+          orderSwap: record,
+          walletTransaction: walletTx(
+            'payout',
+            walletId: 'destination',
+            incoming: true,
+          ).copyWith(network: LiquidNetwork.testnet, feeSat: 25),
+        ),
+      );
+      expect(destination.feeSummary()?.totalSat, 10);
+
+      final quoted = TransactionPaymentProjection(
+        Transaction(orderSwap: orderSwap()),
+      );
+      expect(quoted.feeSummary()?.totalSat, 10);
+      expect(quoted.feeSummary()?.isEstimate, isTrue);
+    },
+  );
 
   test('a forward payout cannot stand in for an unidentified refund', () {
     final swap = Swap.chain(
@@ -258,7 +318,7 @@ void main() {
       Transaction(payjoin: session, walletTransaction: wallet),
     );
     expect(projected.signedActualAmountSat, -50000);
-    expect(projected.feeGroups().single.totalSat, 100);
+    expect(projected.feeSummary()?.totalSat, 100);
     expect(projected.payjoinSenderDebitSat, 50100);
     final observed = TransactionPaymentProjection(
       Transaction(
@@ -267,7 +327,7 @@ void main() {
       settlement: wallet,
     );
     expect(observed.signedActualAmountSat, -50000);
-    expect(observed.feeGroups().single.totalSat, 100);
+    expect(observed.feeSummary()?.totalSat, 100);
     final fallback = TransactionPaymentProjection(
       Transaction(
         payjoin: session,
@@ -275,7 +335,7 @@ void main() {
       ),
     );
     expect(fallback.signedActualAmountSat, -49980);
-    expect(fallback.feeGroups().single.totalSat, 60);
+    expect(fallback.feeSummary()?.totalSat, 60);
     expect(fallback.payjoinSenderDebitSat, isNull);
   });
 
@@ -290,7 +350,7 @@ void main() {
     );
     final projected = TransactionPaymentProjection(transaction);
     expect(projected.signedActualAmountSat, 49980);
-    expect(projected.feeGroups().single.lines, [
+    expect(projected.feeSummary()?.lines, [
       (fee: DetailsFee.payjoinContribution, sats: 20),
     ]);
     final observed = TransactionPaymentProjection(
@@ -300,14 +360,14 @@ void main() {
       settlement: wallet,
     );
     expect(observed.signedActualAmountSat, 49980);
-    expect(observed.feeGroups().single.totalSat, 20);
+    expect(observed.feeSummary()?.totalSat, 20);
     final fallback = TransactionPaymentProjection(
       transaction.copyWith(
         walletTransaction: wallet.copyWith(txId: 'original'),
       ),
     );
     expect(fallback.signedActualAmountSat, 49980);
-    expect(fallback.feeGroups(), isEmpty);
+    expect(fallback.feeSummary(), isNull);
   });
 
   test('acceleration requires a funded, active, unsent Bitcoin payout', () {

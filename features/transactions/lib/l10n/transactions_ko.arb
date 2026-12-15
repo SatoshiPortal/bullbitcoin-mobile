@@ -784,6 +784,9 @@
   "txDetailsFromWallet": "{wallet}에서",
   "txDetailsOriginalFunding": "최초 자금",
   "txDetailsRecipientAmount": "받는 사람의 금액",
-  "txDetailsEstimatedNetworkFee": "예상 네트워크 수수료",
-  "txDetailsEstimatedSwapFees": "예상 스왑 수수료"
+  "txDetailsFees": "수수료",
+  "txDetailsEstimatedTotalFees": "예상 총 수수료",
+  "txDetailsTotalDebit": "총 출금액",
+  "txDetailsNetworkFee": "네트워크 수수료",
+  "txDetailsLockupAmount": "잠긴 금액"
 }
