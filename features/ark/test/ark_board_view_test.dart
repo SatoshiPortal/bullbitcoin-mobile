@@ -307,9 +307,7 @@ void main() {
     expect(find.text('990 sats'), findsOneWidget);
   });
 
-  testWidgets('the bar opens the Board facts beside its status', (
-    tester,
-  ) async {
+  testWidgets('Details shows the credit once and pins Status', (tester) async {
     final rig = Rig()
       ..funding.confirmed = Ok(
         submitted(ArkOperationStatus.pending, id: 'original-operation'),
@@ -319,7 +317,7 @@ void main() {
     button(tester, 'Confirm').onPressed();
     await tester.pump();
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    await tester.tap(find.text('Details'));
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
     await tester.pump();
     final facts = {
       for (final fact in tester.widgetList<ArkReviewFact>(
@@ -332,7 +330,9 @@ void main() {
     expect(facts['Amount'], '1,000 sats');
     expect(facts['Network fees'], '100 sats');
     expect(facts['Ark boarding fee'], '10 sats');
-    expect(facts['Receive amount'], '990 sats');
+    expect(facts.containsKey('Receive amount'), isFalse);
+    expect(find.text('+990'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'STATUS'), findsOneWidget);
     expect(facts['Status'], 'Pending');
     // The details' back returns to the status, without closing the flow.
     tester.widget<BullTopBar>(find.byType(BullTopBar)).onBack!();

@@ -12,6 +12,7 @@ import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.da
 import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -69,7 +70,10 @@ Future<ExchangeLocalizations> _pump(
           child: child ?? const SizedBox.shrink(),
         ),
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          ...ExchangeLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Navigator(
           pages: payPagesFor(
@@ -150,8 +154,7 @@ void main() {
     expect(find.text(labels.payRecipientType), findsOneWidget);
     expect(find.text(labels.payFeePriority), findsOneWidget);
     expect(find.text(labels.payAdvancedSettings), findsOneWidget);
-    await tester.ensureVisible(find.text(labels.sellConfirmPayment));
-    await tester.tap(find.text(labels.sellConfirmPayment));
+    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
     expect(
       events.single,
       isA<PayConfirmPressed>().having((e) => e.at, 'at', payNow),
@@ -162,15 +165,18 @@ void main() {
     expect(find.text('View details'), findsNothing);
     expect(find.text('View status'), findsNothing);
     final done = payDoneState.order as FiatPaymentOrder;
-    expect(
-      find.text(
-        labels.payPaymentInProgressDescriptionDetails(
-          done.payoutAmountToDisplay,
-          done.recipientToDisplay ?? labels.payNotAvailable,
+    expect(find.textContaining(labels.payNotAvailable), findsNothing);
+    if (done.recipientToDisplay case final recipient?) {
+      expect(
+        find.text(
+          labels.payPaymentInProgressDescriptionDetails(
+            done.payoutAmountToDisplay,
+            recipient,
+          ),
         ),
-      ),
-      findsOneWidget,
-    );
+        findsOneWidget,
+      );
+    }
   });
 
   testWidgets('a stalled receipt watch offers Check again', (tester) async {
@@ -186,7 +192,7 @@ void main() {
       ),
       events: events,
     );
-    final checkAgain = find.text(labels.exchangeStepCheckAgain);
+    final checkAgain = find.text(labels.exchangeStepCheckAgain.toUpperCase());
     await tester.ensureVisible(checkAgain);
     await tester.tap(checkAgain);
     expect(events.single, isA<PayRetryPressed>());

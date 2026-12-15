@@ -7,6 +7,7 @@ import 'package:bull_exchange/src/withdraw/views/withdraw_review_view.dart';
 import 'package:bull_exchange/src/withdraw/withdraw_flow_shell.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/testing.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter/services.dart';
@@ -39,7 +40,10 @@ Future<ExchangeLocalizations> _pump(
       bundle: _Assets(),
       child: MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          ...ExchangeLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Navigator(
           pages: withdrawPagesFor(
@@ -151,7 +155,9 @@ void main() {
       WithdrawDone(review.open, withdrawOrder(status: OrderStatus.inProgress)),
       opened: opened,
     );
-    await tester.tap(find.text(labels.withdrawSuccessOrderDetails));
+    await tester.tap(
+      find.text(labels.withdrawSuccessOrderDetails.toUpperCase()),
+    );
     expect(opened, ['w-1']);
   });
 

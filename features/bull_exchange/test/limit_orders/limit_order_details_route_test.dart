@@ -1,5 +1,6 @@
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/src/bull_exchange_feature.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/testing.dart';
@@ -34,19 +35,36 @@ void main() {
     );
     final router = GoRouter(
       initialLocation: '/limit-orders/selected',
-      routes: [?feature.limitOrderDetails],
+      routes: [
+        ?feature.limitOrderDetails,
+        GoRoute(
+          name: ExchangeSupportChatNavigation.routeName,
+          path: ExchangeSupportChatNavigation.path,
+          builder: (_, state) =>
+              Text((state.extra as ExchangeSupportChatDraft).initialMessage),
+        ),
+      ],
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
       MaterialApp.router(
         routerConfig: router,
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          ...ExchangeLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
       ),
     );
     await tester.pumpAndSettle();
     verify(() => orders.get('selected')).called(1);
+    expect(find.text('LO-1'), findsOneWidget);
+    await tester.tap(find.text('ASK ABOUT THIS ORDER'));
+    await tester.pumpAndSettle();
+    expect(find.text('Order number: LO-1'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
     expect(find.text('LO-1'), findsOneWidget);
   });
 }

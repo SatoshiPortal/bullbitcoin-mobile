@@ -523,7 +523,7 @@ void main() {
       expect(find.text('Status'), findsOneWidget);
       expect(find.text('Waiting for the transaction'), findsWidgets);
       expect(find.text('Amount sent'), findsNothing);
-      expect(find.text('Transaction Fee'), findsOneWidget);
+      expect(find.text('Transaction fee'), findsOneWidget);
       // The recipient reads as on any sent transaction: the address viewer
       // shortens it, the copy action keeps the whole address.
       expect(find.text('Address'), findsOneWidget);
@@ -534,7 +534,7 @@ void main() {
       // The transaction id only comes with the broadcast.
       expect(find.text('Transaction ID'), findsNothing);
       // The rows keep the order of the full details.
-      final labels = ['From wallet', 'Address', 'Status', 'Transaction Fee'];
+      final labels = ['From wallet', 'Address', 'Status', 'Transaction fee'];
       final tops = [
         for (final label in labels) tester.getTopLeft(find.text(label)).dy,
       ];
@@ -765,8 +765,13 @@ void main() {
     await tester.pump(const Duration(seconds: 20));
     await tester.pump(const Duration(minutes: 2));
     expect(polls, ['w1', 'w1', 'w1']);
-    expect(find.text('Retry'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
+    final retry = find.widgetWithText(BullButton, 'RETRY');
+    final details = find.widgetWithText(BullButton, 'DETAILS');
+    final stack = tester.widget<BullActionStack>(find.byType(BullActionStack));
+    expect(stack.primary.label, 'Retry');
+    expect(stack.secondary.single.label, 'Details');
+    expect(tester.getRect(retry).bottom, lessThan(tester.getRect(details).top));
+    await tester.tap(retry);
     await tester.pump();
     expect(polls, hasLength(4));
   });
@@ -1636,7 +1641,8 @@ void main() {
     expect(find.byType(BullStatusSkeleton), findsOneWidget);
     expect(detailsPage, findsNothing);
     expect(scene, findsNothing);
-    final loadingClose = closeRect('Back');
+    expect(_barTitle('Transaction status'), findsOneWidget);
+    final loadingClose = closeRect('Close');
 
     status.emit(const TransactionStatusState(animationsEnabled: true));
     await tester.pump();
@@ -1654,7 +1660,7 @@ void main() {
     final detailsClose = closeRect('Back');
     expect(statusClose.size, detailsClose.size);
     expect(tester.getRect(appBar).bottom, closeTo(statusHeaderBottom, 3));
-    expect(loadingClose, detailsClose);
+    expect(loadingClose, statusClose);
     expect(loadingClose.width, greaterThanOrEqualTo(48));
     expect(loadingClose.height, greaterThanOrEqualTo(48));
   });
