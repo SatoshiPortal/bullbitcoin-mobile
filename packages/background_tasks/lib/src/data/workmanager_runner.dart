@@ -121,7 +121,11 @@ Future<bool> _runIosRefresh(
   required DateTime Function() now,
 }) async {
   if (!mayAdmit()) return true;
-  final prune = await _runRefreshJob(BackgroundTask.logsPrune, bootstrap);
+  final prune = await _runRefreshJob(
+    BackgroundTask.logsPrune,
+    bootstrap,
+    mayStart: mayAdmit,
+  );
   if (!prune.closed) return false;
   final retry = prune.result.shouldRetry;
   if (!mayAdmit()) return !retry;
@@ -175,12 +179,13 @@ bool _walletAttemptDue(
 
 Future<_TaskRun> _runRefreshJob(
   BackgroundTask task,
-  BackgroundTaskBootstrap bootstrap,
-) async {
+  BackgroundTaskBootstrap bootstrap, {
+  bool Function()? mayStart,
+}) async {
   final cleanup = _SetupCleanup();
   try {
     return await runZoned(
-      () async => (await bootstrap(task))._run(task),
+      () async => (await bootstrap(task))._run(task, mayStart: mayStart),
       zoneValues: {_setupCleanupKey: cleanup},
     );
   } on Exception catch (error) {
@@ -325,13 +330,16 @@ final class BackgroundTaskRunner {
   Future<BackgroundTaskExecutionResult> run(BackgroundTask task) async =>
       (await _run(task)).result;
 
-  Future<_TaskRun> _run(BackgroundTask task) async {
+  Future<_TaskRun> _run(
+    BackgroundTask task, {
+    bool Function()? mayStart,
+  }) async {
     late BackgroundTaskExecutionResult result;
     final stopwatch = Stopwatch()..start();
     try {
       _fine('Background task ${task.name} started');
       final handler = handlers[task];
-      result = handler == null
+      result = handler == null || mayStart?.call() == false
           ? const BackgroundTaskExecutionResult.success()
           : await handler();
       if (result.status == BackgroundTaskExecutionStatus.permanentFailure) {

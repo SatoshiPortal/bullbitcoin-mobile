@@ -328,6 +328,29 @@ void main() {
       },
     );
 
+    test(
+      'budget exhausted during bootstrap skips pruning and wallet work',
+      () async {
+        final originalBootstrap = bootstrap;
+        bootstrap = (task) async {
+          final runner = await originalBootstrap(task);
+          clock.elapsedValue = const Duration(seconds: 20);
+          return runner;
+        };
+
+        expect(await wake(), isTrue);
+        expect(events, ['open logs', 'close logs']);
+        expect(
+          await attempts.read(),
+          isA<Ok<DateTime?, BackgroundTasksFailure>>().having(
+            (result) => result.value,
+            'last attempt',
+            isNull,
+          ),
+        );
+      },
+    );
+
     test('an uncertain close stops the refresh', () async {
       pruneCleanupFails = true;
       expect(await wake(), isFalse);
