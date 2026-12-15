@@ -149,23 +149,36 @@ jobs:
           echo "PROTOC=$protoc_dir/bin/protoc" >> "$GITHUB_ENV"
 
       - name: Install pinned Rust toolchains
+        timeout-minutes: 10
+        env:
+          RUSTUP_CONCURRENT_DOWNLOADS: "1"
+          RUSTUP_LOG: "rustup=debug"
         run: |
+          set -x
           # The makefile is the single source of the pinned compilers.
           make -s rust-versions >> "$GITHUB_ENV"
           eval "$(make -s rust-versions)"
           echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
+          type -a rustup
+          rustup --version
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup component add --toolchain "$RUST_VERSION" clippy rustfmt
-          rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+          rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios
+          rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios-sim
+          rustup target add --toolchain "$RUST_VERSION" x86_64-apple-ios
 
           rustup toolchain install "$BDK_RUST_VERSION" --profile minimal
           rustup component add --toolchain "$BDK_RUST_VERSION" clippy rustfmt
-          rustup target add --toolchain "$BDK_RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+          rustup target add --toolchain "$BDK_RUST_VERSION" aarch64-apple-ios
+          rustup target add --toolchain "$BDK_RUST_VERSION" aarch64-apple-ios-sim
+          rustup target add --toolchain "$BDK_RUST_VERSION" x86_64-apple-ios
 
           # Official hosted Payjoin explicitly selects this upstream compiler.
           rustup toolchain install "$PAYJOIN_RUST_VERSION" --profile minimal
           rustup component add --toolchain "$PAYJOIN_RUST_VERSION" clippy rustfmt
-          rustup target add --toolchain "$PAYJOIN_RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+          rustup target add --toolchain "$PAYJOIN_RUST_VERSION" aarch64-apple-ios
+          rustup target add --toolchain "$PAYJOIN_RUST_VERSION" aarch64-apple-ios-sim
+          rustup target add --toolchain "$PAYJOIN_RUST_VERSION" x86_64-apple-ios
           rustup run "$PAYJOIN_RUST_VERSION" rustc --version | grep -F "rustc $PAYJOIN_RUST_VERSION"
 
           rustup run "$RUST_VERSION" rustc --version | grep -F "rustc $RUST_VERSION"
