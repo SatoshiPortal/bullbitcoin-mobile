@@ -286,6 +286,10 @@
   "txDetailsFromWallet": "Из кошелька {wallet}",
   "txDetailsOriginalFunding": "Первоначальное финансирование",
   "txDetailsRecipientAmount": "Сумма получателя",
-  "txDetailsEstimatedNetworkFee": "Ориентировочная комиссия сети",
-  "txDetailsEstimatedSwapFees": "Ориентировочные комиссии за обмен"
+  "txDetailsFees": "Комиссии",
+  "txDetailsEstimatedTotalFees": "Оценка общей комиссии",
+  "txDetailsTotalDebit": "Общая сумма списания",
+  "txDetailsNetworkFee": "Сетевые сборы",
+  "txDetailsLockupAmount": "Заблокированная сумма",
+  "txDetailsUnconfidentialAddress": "Неконфиденциальный адрес"
 }

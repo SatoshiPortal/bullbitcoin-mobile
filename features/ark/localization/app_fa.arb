@@ -10,5 +10,7 @@
   "sendTotalDebited": "مجموع برداشت",
   "txDetailsFeeDetails": "جزئیات کارمزد",
   "txDetailsTotalFees": "مجموع هزینه ها",
-  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند."
+  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
+  "txDetailsNetworkFee": "هزینه های شبکه",
+  "txDetailsFees": "کارمزدها"
 }

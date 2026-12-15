@@ -10,5 +10,7 @@
   "sendTotalDebited": "Gesamtbelastung",
   "txDetailsFeeDetails": "Gebührendetails",
   "txDetailsTotalFees": "Gesamtgebühren",
-  "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung."
+  "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
+  "txDetailsNetworkFee": "Netzwerkgebühren",
+  "txDetailsFees": "Gebühren"
 }

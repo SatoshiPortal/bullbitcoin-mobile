@@ -10,5 +10,7 @@
   "sendTotalDebited": "Tổng ghi nợ",
   "txDetailsFeeDetails": "Chi tiết phí",
   "txDetailsTotalFees": "Tổng phí",
-  "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này."
+  "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này.",
+  "txDetailsNetworkFee": "Phí mạng",
+  "txDetailsFees": "Phí"
 }

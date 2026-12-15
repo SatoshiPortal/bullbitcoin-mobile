@@ -49,21 +49,14 @@ enum DetailsFee {
 
 typedef DetailsFeeAmount = ({DetailsFee fee, int sats});
 
-final class TransactionFeeGroup {
+final class TransactionFeeSummary {
   final List<DetailsFeeAmount> lines;
-  final bool standaloneLockup;
   final bool isEstimate;
 
-  TransactionFeeGroup(
-    List<DetailsFeeAmount> lines, {
-    this.standaloneLockup = false,
-    this.isEstimate = false,
-  }) : lines = List.unmodifiable(lines);
+  TransactionFeeSummary(List<DetailsFeeAmount> lines, {this.isEstimate = false})
+    : lines = List.unmodifiable(lines);
 
   int get totalSat => lines.fold(0, (sum, line) => sum + line.sats);
-  bool get singleNetwork =>
-      lines.length == 1 &&
-      (standaloneLockup || lines.first.fee == DetailsFee.transaction);
 }
 
 /// Wallet-relative payment read model shared by Details and Status. An absent
@@ -276,6 +269,18 @@ final class TransactionPaymentProjection {
         tx?.toAddress;
   }
 
+  /// The external Liquid script yields a standard address, not the blinding
+  /// public key in the confidential address entered in Send.
+  bool isUnconfidentialRecipient(String? address) {
+    if (address == null) return false;
+    final tx = transaction?.walletTransaction;
+    final output = tx?.destinationOutput;
+    return tx?.isLiquid == true &&
+        tx?.isOutgoing == true &&
+        output?.isOwn == false &&
+        output?.address == address;
+  }
+
   /// Total amount the sender's wallet lost on the negotiated Payjoin, or
   /// null when no negotiated proposal was observed. Details itemizes it.
   int? get payjoinSenderDebitSat {
@@ -315,42 +320,61 @@ final class TransactionPaymentProjection {
     return _positive(original.receieveAmount);
   }
 
-  List<TransactionFeeGroup> feeGroups({int? pendingFeeSat}) {
+  TransactionFeeSummary? feeSummary({int? pendingFeeSat}) {
     final swap = transaction?.swap;
     final lines = _fees;
-    final lockup = !isRefund && (swap is ChainSwap || swap is LnSendSwap)
-        ? lines.where((line) => line.fee == DetailsFee.lockup).firstOrNull
-        : null;
-    final remaining = [
-      ...lines.where((line) => line != lockup),
-      if (pendingFeeSat != null && pendingFeeSat >= 0)
-        (fee: DetailsFee.transaction, sats: pendingFeeSat),
-    ];
-    return [
-      if (lockup != null)
-        TransactionFeeGroup(
-          [lockup],
-          standaloneLockup: true,
-          isEstimate:
-              swap is LnSendSwap &&
-              _sourceFundingTransaction == null &&
-              swap.sendTxId == null,
-        ),
-      if (remaining.isNotEmpty)
-        TransactionFeeGroup(
-          remaining,
-          isEstimate:
-              !isRefund &&
-              swap is LnSendSwap &&
-              _observedLightningSwapFee == null,
-        ),
-    ];
+    if (pendingFeeSat != null &&
+        pendingFeeSat >= 0 &&
+        transaction?.walletTransaction == null &&
+        swap == null &&
+        lines.isEmpty) {
+      lines.add((fee: DetailsFee.transaction, sats: pendingFeeSat));
+    }
+    if (lines.isEmpty) return null;
+    final hasUnfundedLockup =
+        _sourceFundingTransaction == null &&
+        swap?.sendTxId == null &&
+        lines.any((line) => line.fee == DetailsFee.lockup);
+    final hasQuotedLightningFees =
+        !isRefund &&
+        swap is LnSendSwap &&
+        _observedLightningSwapFee == null &&
+        lines.any((line) => line.fee != DetailsFee.lockup);
+    final orderSwapStatus = transaction?.orderSwap?.localStatus;
+    final hasQuotedOrderFees =
+        orderSwapStatus != null &&
+        orderSwapStatus != OrderSwapLocalStatus.completed &&
+        lines.any((line) => line.fee == DetailsFee.swap);
+    return TransactionFeeSummary(
+      lines,
+      isEstimate:
+          hasUnfundedLockup || hasQuotedLightningFees || hasQuotedOrderFees,
+    );
   }
+
+  int? get lightningSendWalletDebitSat {
+    final funding = _sourceFundingTransaction;
+    if (_observedLightningSwapFee == null || funding == null) return null;
+    return funding.amountSat + funding.feeSat;
+  }
+
+  int? get feeSettlementCreditSat => switch (transaction?.swap) {
+    ChainSwap() || LnReceiveSwap() when !isRefund => _swapDestinationCredit,
+    _ => null,
+  };
 
   /// Keep paid and quoted components distinct. A refund does not pay the swap
   /// service or claim cost, and a rescued swap has no trustworthy fee quote.
   List<DetailsFeeAmount> get _fees {
     final tx = transaction;
+    if (tx?.orderSwap case final record?) {
+      return [
+        if (_nonNegative(_sourceFundingTransaction?.feeSat) case final fee?)
+          (fee: DetailsFee.transaction, sats: fee),
+        if (_orderSwapFeeSat(record) case final fee?)
+          (fee: DetailsFee.swap, sats: fee),
+      ];
+    }
     final walletTx = _payjoinWalletTransaction ?? tx?.walletTransaction;
     final swap = tx?.swap;
     final recorded = swap?.fees;
@@ -416,6 +440,18 @@ final class TransactionPaymentProjection {
     ];
   }
 
+  int? _orderSwapFeeSat(OrderSwapRecord record) {
+    if (record.localStatus
+        case OrderSwapLocalStatus.expired ||
+            OrderSwapLocalStatus.failed ||
+            OrderSwapLocalStatus.refunded) {
+      return null;
+    }
+    final order = record.order;
+    if (order == null) return null;
+    return _positive((order.payinAmountSat - order.payoutAmountSat).toInt());
+  }
+
   ({int amountSat, int feeSat})? get _settledSender {
     final tx = transaction;
     final payjoin = tx?.payjoin;
@@ -456,9 +492,6 @@ final class TransactionPaymentProjection {
         ? null
         : _nonNegative(funded - recipient);
   }
-
-  int? get lightningCreditSat =>
-      transaction?.swap is LnReceiveSwap ? _swapDestinationCredit : null;
 
   int? get _linkedDestinationCredit {
     final tx = transaction?.walletTransaction;

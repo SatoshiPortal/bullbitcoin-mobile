@@ -813,6 +813,10 @@
   "txDetailsFromWallet": "{wallet} se",
   "txDetailsOriginalFunding": "Mool funding",
   "txDetailsRecipientAmount": "Prapt karta ki raqam",
-  "txDetailsEstimatedNetworkFee": "Anumanit network shulk",
-  "txDetailsEstimatedSwapFees": "Anumanit swap shulk"
+  "txDetailsFees": "Fees",
+  "txDetailsEstimatedTotalFees": "Anumaanit kul shulk",
+  "txDetailsTotalDebit": "Kul debit",
+  "txDetailsNetworkFee": "Network fees",
+  "txDetailsLockupAmount": "Lock ki gayi rashi",
+  "txDetailsUnconfidentialAddress": "Gair-gopniya pata"
 }

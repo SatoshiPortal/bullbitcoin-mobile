@@ -10,5 +10,7 @@
   "sendTotalDebited": "Συνολική χρέωση",
   "txDetailsFeeDetails": "Λεπτομέρειες χρεώσεων",
   "txDetailsTotalFees": "Σύνολο τελών",
-  "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή."
+  "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
+  "txDetailsNetworkFee": "Network χρεώσεις",
+  "txDetailsFees": "Χρεώσεις"
 }

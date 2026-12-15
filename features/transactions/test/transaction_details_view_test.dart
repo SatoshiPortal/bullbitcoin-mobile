@@ -424,8 +424,61 @@ void main() {
       showAmounts: true,
     );
     expect(find.text('−50,344 sats'), findsOneWidget);
-    expect(find.text('−17 sats'), findsOneWidget);
+    expect(find.text('Fees'), findsOneWidget);
+    await tester.tap(find.text('−20 sats'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+    expect(sheet.rows.map((line) => line.value), ['−17 sats', '−3 sats']);
+    expect(sheet.total.label, 'Total fees');
+    expect(sheet.total.value, '−20 sats');
   });
+
+  testWidgets(
+    'a Lightning send reconciles lockup, fees and wallet debit in one sheet',
+    (tester) async {
+      final swap = Swap.lnSend(
+        id: 'lightning',
+        keyIndex: 0,
+        type: SwapType.liquidToLightning,
+        status: SwapStatus.completed,
+        network: LiquidNetwork.testnet,
+        creationTime: DateTime.utc(2026),
+        sendWalletId: 'source',
+        invoice: thousandSatInvoice,
+        paymentAddress: 'lockup',
+        paymentAmount: 1034,
+        sendTxid: 'funding',
+        fees: const SwapFees(lockupFee: 27, boltzFee: 35),
+      );
+      await pump(
+        tester,
+        transaction: Transaction(
+          swap: swap,
+          walletTransaction: walletTx('funding', walletId: 'source').copyWith(
+            network: LiquidNetwork.testnet,
+            amountSat: 1034,
+            feeSat: 27,
+          ),
+        ),
+        animationsEnabled: false,
+        showAmounts: true,
+      );
+      expect(
+        tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+        '1,000',
+      );
+      expect(find.text('Fees'), findsOneWidget);
+      await tester.tap(find.text('−61 sats'));
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+      expect(sheet.rows.map((line) => line.value), ['−27 sats', '−34 sats']);
+      expect(sheet.total.value, '−61 sats');
+      expect(sheet.afterTotal.map((line) => (line.label, line.value)), [
+        ('Lockup amount', '−1,034 sats'),
+        ('Total debit', '−1,061 sats'),
+      ]);
+    },
+  );
 
   testWidgets('a settled Payjoin sender shows principal and own fee share', (
     tester,
@@ -676,11 +729,13 @@ void main() {
         expect(find.text(bullShortIdentifier(change)), findsNothing);
         await tester.tap(find.text(bullShortIdentifier(address)));
         await tester.pumpAndSettle();
+        final sheet = tester.widget<BullIdentifierSheet>(
+          find.byType(BullIdentifierSheet),
+        );
+        expect(sheet.value, address);
         expect(
-          tester
-              .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-              .value,
-          address,
+          sheet.title,
+          extra == null ? 'Unconfidential address' : 'Address',
         );
         await tester.tap(find.text('COPY'));
         // The copy confirmation schedules its own dismissal.
@@ -950,7 +1005,7 @@ void main() {
       expect(find.text('Status'), findsOneWidget);
       expect(find.text('Waiting for the transaction'), findsWidgets);
       expect(find.text('Amount sent'), findsNothing);
-      expect(find.text('Transaction fee'), findsOneWidget);
+      expect(find.text('Fees'), findsOneWidget);
       // The recipient reads as on any sent transaction: the address viewer
       // shortens it, the copy action keeps the whole address.
       expect(find.text('Address'), findsOneWidget);
@@ -961,7 +1016,7 @@ void main() {
       // The transaction id only comes with the broadcast.
       expect(find.text('Transaction ID'), findsNothing);
       // The rows keep the order of the full details.
-      final labels = ['From wallet', 'Address', 'Status', 'Transaction fee'];
+      final labels = ['From wallet', 'Address', 'Status', 'Fees'];
       final tops = [
         for (final label in labels) tester.getTopLeft(find.text(label)).dy,
       ];

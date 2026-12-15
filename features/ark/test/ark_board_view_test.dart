@@ -343,16 +343,18 @@ void main() {
     expect(facts['From wallet'], 'On-chain wallet');
     expect(facts['To wallet'], 'Ark');
     expect(facts['Amount to move'], '−1,000 sats');
-    expect(find.text('−100 sats'), findsOneWidget);
-    expect(find.text('−10 sats'), findsOneWidget);
+    expect(find.text('Fees'), findsOneWidget);
+    expect(find.text('−110 sats'), findsOneWidget);
     expect(facts.containsKey('Receive amount'), isFalse);
     expect(find.text('+990'), findsOneWidget);
     expect(find.widgetWithText(BullButton, 'STATUS'), findsOneWidget);
     expect(facts['Status'], 'Pending');
-    await tester.tap(find.text('−10 sats'));
+    await tester.tap(find.text('−110 sats'));
     await tester.pumpAndSettle();
     final fee = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
-    expect(fee.total.value, '−10 sats');
+    expect(fee.rows.map((line) => line.value), ['−100 sats', '−10 sats']);
+    expect(fee.total.value, '−110 sats');
+    expect(fee.afterTotal.single.value, '−1,100 sats');
     Navigator.of(tester.element(find.byType(BullFeeSheet))).pop();
     await tester.pumpAndSettle();
     // The details' back returns to the status, without closing the flow.

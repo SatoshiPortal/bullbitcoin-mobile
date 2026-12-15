@@ -813,6 +813,10 @@
   "txDetailsFromWallet": "{wallet} থেকে",
   "txDetailsOriginalFunding": "মূল তহবিল",
   "txDetailsRecipientAmount": "প্রাপকের পরিমাণ",
-  "txDetailsEstimatedNetworkFee": "আনুমানিক নেটওয়ার্ক ফি",
-  "txDetailsEstimatedSwapFees": "আনুমানিক সোয়াপ ফি"
+  "txDetailsFees": "ফি",
+  "txDetailsEstimatedTotalFees": "আনুমানিক মোট ফি",
+  "txDetailsTotalDebit": "মোট ডেবিট",
+  "txDetailsNetworkFee": "নেটওয়ার্ক ফি",
+  "txDetailsLockupAmount": "লকআপের পরিমাণ",
+  "txDetailsUnconfidentialAddress": "অগোপন ঠিকানা"
 }

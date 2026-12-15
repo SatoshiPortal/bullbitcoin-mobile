@@ -786,6 +786,10 @@
   "txDetailsFromWallet": "{wallet} cüzdanından",
   "txDetailsOriginalFunding": "İlk fonlama",
   "txDetailsRecipientAmount": "Alıcı tutarı",
-  "txDetailsEstimatedNetworkFee": "Tahmini ağ ücreti",
-  "txDetailsEstimatedSwapFees": "Tahmini takas ücretleri"
+  "txDetailsFees": "Ücretler",
+  "txDetailsEstimatedTotalFees": "Tahmini toplam ücret",
+  "txDetailsTotalDebit": "Toplam borç",
+  "txDetailsNetworkFee": "Network ücretleri",
+  "txDetailsLockupAmount": "Kilitlenen tutar",
+  "txDetailsUnconfidentialAddress": "Gizli olmayan adres"
 }

@@ -10,5 +10,7 @@
   "sendTotalDebited": "ჯამური ჩამოჭრა",
   "txDetailsFeeDetails": "საკომისიოს დეტალები",
   "txDetailsTotalFees": "ჯამური საკომისიო",
-  "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის."
+  "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის.",
+  "txDetailsNetworkFee": "ქსელის საკომისიო",
+  "txDetailsFees": "საკომისიოები"
 }

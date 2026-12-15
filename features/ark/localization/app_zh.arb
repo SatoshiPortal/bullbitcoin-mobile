@@ -10,5 +10,7 @@
   "sendTotalDebited": "总扣款",
   "txDetailsFeeDetails": "费用详情",
   "txDetailsTotalFees": "总费用",
-  "txDetailsFeeExplanation": "所示费用属于这笔付款。"
+  "txDetailsFeeExplanation": "所示费用属于这笔付款。",
+  "txDetailsNetworkFee": "网络费",
+  "txDetailsFees": "手续费"
 }

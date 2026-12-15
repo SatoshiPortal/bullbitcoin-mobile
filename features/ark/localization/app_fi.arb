@@ -10,5 +10,7 @@
   "sendTotalDebited": "Kokonaisveloitus",
   "txDetailsFeeDetails": "Kulujen erittely",
   "txDetailsTotalFees": "Kokonaiskulut",
-  "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua."
+  "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua.",
+  "txDetailsNetworkFee": "Verkkokulut",
+  "txDetailsFees": "Maksut"
 }

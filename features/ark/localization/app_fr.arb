@@ -401,5 +401,7 @@
   "sendTotalDebited": "Débit total",
   "txDetailsFeeDetails": "Détail des frais",
   "txDetailsTotalFees": "Total des frais",
-  "txDetailsFeeExplanation": "Les frais affichés sont ceux de ce paiement."
+  "txDetailsFeeExplanation": "Les frais affichés sont ceux de ce paiement.",
+  "txDetailsNetworkFee": "Frais de réseau",
+  "txDetailsFees": "Frais"
 }

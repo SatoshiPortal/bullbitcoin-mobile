@@ -10,5 +10,7 @@
   "sendTotalDebited": "Addebito totale",
   "txDetailsFeeDetails": "Dettaglio delle commissioni",
   "txDetailsTotalFees": "Commissioni totali",
-  "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento."
+  "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento.",
+  "txDetailsNetworkFee": "Commissioni di rete",
+  "txDetailsFees": "Commissioni"
 }

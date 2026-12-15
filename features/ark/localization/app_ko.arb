@@ -10,5 +10,7 @@
   "sendTotalDebited": "총 출금액",
   "txDetailsFeeDetails": "수수료 내역",
   "txDetailsTotalFees": "총 수수료",
-  "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다."
+  "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",
+  "txDetailsNetworkFee": "네트워크 수수료",
+  "txDetailsFees": "수수료"
 }

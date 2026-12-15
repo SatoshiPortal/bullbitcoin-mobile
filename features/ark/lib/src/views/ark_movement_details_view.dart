@@ -8,6 +8,7 @@ import 'package:primitives/primitives.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_movement_l10n.dart';
 import '../ark_amount.dart';
+import '../domain/ark_fee_breakdown.dart';
 import '../domain/resolve_ark_movement_address_usecase.dart';
 
 /// One observed Ark movement, without inventing a settlement or a date.
@@ -67,7 +68,10 @@ class ArkMovementDetailsView extends StatelessWidget {
     final l10n = context.loc;
     final incoming = _incoming;
     final txid = movement.transactionId;
-    final fee = movement.fee;
+    final fees = ArkFeeBreakdown.forMovement(
+      movement,
+      incoming: incoming == true,
+    );
     final amount = movement.amount;
     // Where the funds arrived for money coming in, where they went otherwise.
     final address = switch (incoming) {
@@ -80,9 +84,7 @@ class ArkMovementDetailsView extends StatelessWidget {
     final locale = bullDateLocale(context);
     final amountsVisible = arkAmountsVisible(context);
     final quotedRecipient = movement.pendingRecipientAmount;
-    final feeValue = fee == null
-        ? null
-        : incoming == false
+    String formatFee(Sats fee) => incoming == false
         ? arkDetailsDebit(context, fee)
         : formatArkObservedSats(context, fee);
     final close = onClose;
@@ -161,37 +163,21 @@ class ArkMovementDetailsView extends StatelessWidget {
                 label: l10n.movementStatus,
                 displayValue: movement.status.toTranslated(context),
               ),
-            // Bark records only off-chain fees on a movement. An
-            // exit pays on-chain, so its 0 would be misleading.
-            if (incoming != true &&
-                fee != null &&
-                feeValue != null &&
-                fee.value > BigInt.zero &&
-                movement.kind != ArkMovementKind.exit)
+            if (fees != null)
               ArkMovementDetailRowData(
-                label: l10n.movementFee,
-                displayValue: feeValue,
-                onTap: () => BullBottomSheet.show<void>(
-                  context: context,
-                  child: BullFeeSheet(
-                    title: l10n.movementFee,
-                    rows: const [],
-                    total: BullFeeLine(
-                      label: l10n.movementFee,
-                      value: feeValue,
-                    ),
-                    afterTotal: [
-                      if (quotedRecipient != null)
-                        BullFeeLine(
-                          label: l10n.movementAmountReceived,
-                          value: formatArkObservedSats(
-                            context,
-                            quotedRecipient,
-                          ),
-                        ),
-                    ],
-                    explanation: '',
-                  ),
+                label: l10n.txDetailsFees,
+                displayValue: formatFee(fees.total),
+                onTap: () => showArkDetailsFees(
+                  context,
+                  fees,
+                  formatFee: formatFee,
+                  afterTotal: [
+                    if (quotedRecipient != null)
+                      BullFeeLine(
+                        label: l10n.movementAmountReceived,
+                        value: formatArkObservedSats(context, quotedRecipient),
+                      ),
+                  ],
                 ),
               ),
           ],

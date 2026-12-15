@@ -12,7 +12,7 @@ import 'package:swaps/swaps.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/transaction_payment_projection.dart'
-    show DetailsFee, DetailsOrderLeg, DetailsSign, TransactionFeeGroup;
+    show DetailsFee, DetailsOrderLeg, DetailsSign, TransactionFeeSummary;
 import '../presentation/order_l10n.dart';
 import '../presentation/order_payment_method_l10n.dart';
 import '../presentation/order_swap_status_l10n.dart';
@@ -238,7 +238,9 @@ class TransactionDetailsRowsView extends StatelessWidget {
           ),
         _identifier(
           context,
-          loc.transactionDetailLabelAddress,
+          payment.isUnconfidentialRecipient(address)
+              ? loc.txDetailsUnconfidentialAddress
+              : loc.transactionDetailLabelAddress,
           address,
           network: order == null ? addressNetwork : null,
         ),
@@ -349,7 +351,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
               label.label,
               shorten: false,
             ),
-        for (final fees in payment.feeGroups(pendingFeeSat: pending?.feeSat))
+        if (payment.feeSummary(pendingFeeSat: pending?.feeSat) case final fees?)
           _feeRow(context, fees),
       ],
     );
@@ -456,24 +458,16 @@ class TransactionDetailsRowsView extends StatelessWidget {
     ];
   }
 
-  Widget _feeRow(BuildContext context, TransactionFeeGroup group) {
+  Widget _feeRow(BuildContext context, TransactionFeeSummary summary) {
     final loc = context.loc;
     final payment = model.payment;
-    final fees = group.lines;
-    final formattedTotal = _sats(context, group.totalSat, BullAmountSign.debit);
-    final label = group.isEstimate
-        ? group.standaloneLockup
-              ? loc.txDetailsEstimatedNetworkFee
-              : loc.txDetailsEstimatedSwapFees
-        : group.standaloneLockup
-        ? loc.transactionLabelSendNetworkFees
-        : model.isRefund
-        ? loc.txDetailsTotalFees
-        : model.transaction?.swap != null
-        ? loc.transactionDetailLabelSwapFees
-        : fees.length == 1
-        ? _feeLabel(context, fees.first.fee)
-        : loc.txDetailsTotalFees;
+    final fees = summary.lines;
+    final formattedTotal = _sats(
+      context,
+      summary.totalSat,
+      BullAmountSign.debit,
+    );
+    final label = loc.txDetailsFees;
     return _DetailsRow(
       label: label,
       value: BullTextLink(
@@ -485,11 +479,24 @@ class TransactionDetailsRowsView extends StatelessWidget {
           child: BullFeeSheet(
             title: loc.txDetailsFeeDetails,
             rows: [
-              if (payment.sourceDebitSat case final source?
-                  when !group.standaloneLockup)
+              for (final fee in fees)
                 BullFeeLine(
-                  label: loc.txDetailsOriginalFunding,
+                  label: _feeLabel(context, fee.fee),
+                  value: _sats(context, fee.sats, BullAmountSign.debit),
+                ),
+            ],
+            afterTotal: [
+              if (payment.sourceDebitSat case final source?)
+                BullFeeLine(
+                  label: model.transaction?.swap != null && !model.isRefund
+                      ? loc.txDetailsLockupAmount
+                      : loc.txDetailsOriginalFunding,
                   value: _sats(context, source, BullAmountSign.debit),
+                ),
+              if (payment.lightningSendWalletDebitSat case final debit?)
+                BullFeeLine(
+                  label: loc.txDetailsTotalDebit,
+                  value: _sats(context, debit, BullAmountSign.debit),
                 ),
               if (payment.originalDestinationQuoteSat case final quote?
                   when model.isRefund)
@@ -502,15 +509,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
                   label: loc.transactionDetailLabelPayinAmount,
                   value: _sats(context, value),
                 ),
-              if (!group.singleNetwork)
-                for (final fee in fees)
-                  BullFeeLine(
-                    label: _feeLabel(context, fee.fee),
-                    value: _sats(context, fee.sats, BullAmountSign.debit),
-                  ),
-            ],
-            afterTotal: [
-              if (payment.lightningCreditSat case final credit?)
+              if (payment.feeSettlementCreditSat case final credit?)
                 BullFeeLine(
                   label: loc.txDetailsReceived,
                   value: _sats(context, credit, BullAmountSign.credit),
@@ -527,18 +526,12 @@ class TransactionDetailsRowsView extends StatelessWidget {
                 ),
             ],
             total: BullFeeLine(
-              label: group.isEstimate
-                  ? label
-                  : group.singleNetwork
-                  ? group.standaloneLockup
-                        ? loc.txDetailsLockupNetworkFee
-                        : loc.transactionLabelNetworkFees
+              label: summary.isEstimate
+                  ? loc.txDetailsEstimatedTotalFees
                   : loc.txDetailsTotalFees,
               value: formattedTotal,
             ),
-            explanation: group.singleNetwork
-                ? ''
-                : model.isRefund
+            explanation: model.isRefund
                 ? loc.txDetailsRefundFeeExplanation
                 : fees.any((fee) => fee.fee == DetailsFee.payjoinContribution)
                 ? loc.transactionPayjoinFeeContributionExplanation
@@ -552,14 +545,13 @@ class TransactionDetailsRowsView extends StatelessWidget {
   String _feeLabel(BuildContext context, DetailsFee fee) {
     final loc = context.loc;
     return switch (fee) {
-      DetailsFee.transaction => loc.transactionDetailLabelTransactionFee,
+      DetailsFee.transaction || DetailsFee.network => loc.txDetailsNetworkFee,
       DetailsFee.lockup => loc.txDetailsLockupNetworkFee,
       DetailsFee.claim => loc.transactionLabelReceiveNetworkFee,
       DetailsFee.refund => loc.txDetailsRefundNetworkFee,
       DetailsFee.server => loc.transactionLabelServerNetworkFees,
-      DetailsFee.service => loc.transactionDetailLabelTransferFee,
-      DetailsFee.swap => loc.transactionDetailLabelSwapFees,
-      DetailsFee.network => loc.transactionLabelNetworkFees,
+      DetailsFee.service ||
+      DetailsFee.swap => loc.transactionDetailLabelTransferFee,
       DetailsFee.payjoinContribution =>
         loc.transactionDetailLabelPayjoinFeeContribution,
     };

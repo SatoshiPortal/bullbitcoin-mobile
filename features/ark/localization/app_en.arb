@@ -1442,5 +1442,13 @@
   "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
   "@txDetailsFeeExplanation": {
     "description": "Confirmation: explains that the fees shown belong to this payment"
+  },
+  "txDetailsNetworkFee": "Network fee",
+  "@txDetailsNetworkFee": {
+    "description": "Mining fee for the network transaction"
+  },
+  "txDetailsFees": "Fees",
+  "@txDetailsFees": {
+    "description": "Single row for the known fees of an Ark payment"
   }
 }

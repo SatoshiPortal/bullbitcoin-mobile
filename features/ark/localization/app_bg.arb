@@ -10,5 +10,7 @@
   "sendTotalDebited": "Обща сума за дебитиране",
   "txDetailsFeeDetails": "Подробности за таксите",
   "txDetailsTotalFees": "Общи такси",
-  "txDetailsFeeExplanation": "Показаните такси са за това плащане."
+  "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
+  "txDetailsNetworkFee": "Такси за мрежата",
+  "txDetailsFees": "Такси"
 }

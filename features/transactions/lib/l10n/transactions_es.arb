@@ -346,6 +346,10 @@
   "txDetailsOriginalFunding": "Financiación original",
   "txDetailsRecipientAmount": "Importe del destinatario",
   "txDetailsStatusTitle": "Estado de la transacción",
-  "txDetailsEstimatedNetworkFee": "Comisión de red estimada",
-  "txDetailsEstimatedSwapFees": "Comisiones de swap estimadas"
+  "txDetailsFees": "Comisiones",
+  "txDetailsEstimatedTotalFees": "Comisiones totales estimadas",
+  "txDetailsTotalDebit": "Débito total",
+  "txDetailsNetworkFee": "Comisiones de red",
+  "txDetailsLockupAmount": "Importe bloqueado",
+  "txDetailsUnconfidentialAddress": "Dirección no confidencial"
 }

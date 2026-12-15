@@ -10,5 +10,7 @@
   "sendTotalDebited": "Débito total",
   "txDetailsFeeDetails": "Detalhes das taxas",
   "txDetailsTotalFees": "Taxas totais",
-  "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento."
+  "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento.",
+  "txDetailsNetworkFee": "Taxas de rede",
+  "txDetailsFees": "Taxas"
 }

@@ -10,5 +10,7 @@
   "sendTotalDebited": "Celková odepsaná částka",
   "txDetailsFeeDetails": "Podrobnosti o poplatcích",
   "txDetailsTotalFees": "Celkové poplatky",
-  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby."
+  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
+  "txDetailsNetworkFee": "Síťové poplatky",
+  "txDetailsFees": "Poplatky"
 }
