@@ -23,13 +23,13 @@ Widget? payinDepositRow(
   required Order order,
   required PayinSource source,
 }) => switch (source.rail.rail.depositOf(order)) {
-  DepositGiven(target: OnchainDeposit(:final address)) => _address(
+  DepositGiven(target: OnchainDeposit(:final address)) => reviewAddressRow(
     context,
     label,
     address,
     order.isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet,
   ),
-  DepositGiven(target: LiquidDeposit(:final address)) => _address(
+  DepositGiven(target: LiquidDeposit(:final address)) => reviewAddressRow(
     context,
     label,
     address,
@@ -43,7 +43,7 @@ Widget? payinDepositRow(
   DepositNotGiven() || DepositOnOtherRail() => null,
 };
 
-BullDetailsTableItem _address(
+BullDetailsTableItem reviewAddressRow(
   BuildContext context,
   String label,
   String address,
@@ -86,6 +86,7 @@ BullDetailsTableItem _copyable(
     value: value,
     text: bullShortIdentifier(value),
     textAlign: TextAlign.end,
+    semanticsLabel: '$label: ${bullShortIdentifier(value)}',
     copiedMessage: context.loc.copiedToClipboard,
   ),
 );
@@ -118,7 +119,35 @@ List<Widget> recipientReviewRows(
 }
 
 /// The payin amount in sats of [order].
-int payinAmountSat(Order order) => (order.payinAmount * 100000000).round();
+int payinAmountSat(Order order) => ConvertAmount.btcToSats(order.payinAmount);
+
+String reviewBalanceLabel(BuildContext context, FiatCurrency currency) =>
+    switch (currency) {
+      FiatCurrency.cad => context.loc.sellCadBalance,
+      FiatCurrency.crc => context.loc.sellCrcBalance,
+      FiatCurrency.eur => context.loc.sellEurBalance,
+      FiatCurrency.usd => context.loc.sellUsdBalance,
+      FiatCurrency.mxn => context.loc.sellMxnBalance,
+      FiatCurrency.ars => context.loc.sellArsBalance,
+      FiatCurrency.cop => context.loc.sellCopBalance,
+    };
+
+(String, String)? payinReviewRate(BuildContext context, Order order) {
+  final (amount, currency) = switch (order) {
+    SellOrder(:final exchangeRateAmount, :final exchangeRateCurrency) ||
+    FiatPaymentOrder(
+      :final exchangeRateAmount,
+      :final exchangeRateCurrency,
+    ) => (exchangeRateAmount, exchangeRateCurrency),
+    _ => (null, null),
+  };
+  return amount == null
+      ? null
+      : (
+          context.loc.sellExchangeRate,
+          FormatAmount.fiat(amount, currency ?? order.payoutCurrency),
+        );
+}
 
 /// The order's price in its payout currency per BTC, for the fee sheet's
 /// fiat values; null when the order has no payin amount.
@@ -179,12 +208,23 @@ Widget? payinWalletRow(
   PayinFromAppWallet(label: final name?) => BullDetailsTableItem(
     label: label,
     displayValue: name,
+    mutedLabel: true,
   ),
   PayinFromAppWallet(isDefault: true, :final rail) => BullDetailsTableItem(
     label: label,
+    mutedLabel: true,
     displayValue: rail == BtcNetwork.liquid
         ? instantPayments
         : secureBitcoinWallet,
   ),
-  PayinFromAppWallet() || PayinFromExternal() => null,
+  PayinFromAppWallet() => null,
+  PayinFromExternal(:final rail) => BullDetailsTableItem(
+    label: label,
+    mutedLabel: true,
+    displayValue: context.loc.sellFromExternalWallet(switch (rail) {
+      BtcNetwork.bitcoin => context.loc.sellBitcoinOnChain,
+      BtcNetwork.liquid => context.loc.sellLiquidNetwork,
+      BtcNetwork.lightning => context.loc.sellLightningNetwork,
+    }),
+  ),
 };

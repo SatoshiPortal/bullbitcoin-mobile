@@ -188,20 +188,24 @@ class _ArkFixtureState extends State<_ArkFixture> {
       ? ArkBoardPage(
           data: ArkBoardData(
             title: 'Board to Ark',
+            loadingLabel: 'Loading Ark…',
             busy: false,
             review: ArkBoardReviewData(
               title: 'Confirm Board',
-              amount: '$_amount sats',
+              amount: _amount,
+              unit: 'sats',
               confirm: 'Confirm',
               failure: null,
             ),
           ),
-          facts: const [
-            ArkReviewFact(label: 'From', value: 'Secure Bitcoin'),
-            ArkReviewFact(label: 'To', value: 'Ark'),
-            ArkReviewFact(label: 'Network fees', value: '540 sats'),
+          facts: [
+            const BullDetailsTableItem(
+              label: 'From',
+              displayValue: 'Secure Bitcoin',
+            ),
+            const BullDetailsTableItem(label: 'To', displayValue: 'Ark'),
+            _reviewFees('−540 sats'),
           ],
-          icon: null,
           onBack: () => setState(() => _boardReview = false),
           onConfirm: _demo,
         )
@@ -491,17 +495,26 @@ class _ArkFixtureState extends State<_ArkFixture> {
       balanceLabel: 'Balance:',
       maxAmount: 'Max',
       maxPaymentUnavailable: 'Max requires a current payment fee quote.',
+      loadingLabel: 'Loading Ark…',
     ),
     fiat: null,
     review: [
-      ArkReviewHeader(title: 'Confirm send', amount: '$_amount sats'),
-      const Gap(BullSpacing.xl),
-      ArkReviewFacts(
-        children: [
-          const ArkReviewFact(label: 'From', value: 'Ark'),
-          ArkReviewFact(label: 'To', value: _destination),
-          ArkReviewFact(label: 'Amount', value: '$_amount sats'),
-          const ArkReviewFact(label: 'Network fees', value: '40 sats'),
+      BullAmountHero(
+        amount: _amount,
+        unit: 'sats',
+        sign: BullAmountSign.debit,
+        status: 'Confirm send',
+      ),
+      const Gap(BullSpacing.lg),
+      BullDetailsTable(
+        framed: false,
+        items: [
+          const BullDetailsTableItem(label: 'From', displayValue: 'Ark'),
+          BullDetailsTableItem(
+            label: 'To',
+            displayValue: bullShortIdentifier(_destination),
+          ),
+          _reviewFees('−40 sats'),
         ],
       ),
     ],
@@ -572,16 +585,25 @@ class _ArkFixtureState extends State<_ArkFixture> {
   );
 
   Widget _review() => ArkOperationReviewPage(
-    data: const ArkOperationReviewData(
+    data: ArkOperationReviewData(
       loading: false,
       unavailable: false,
       canConfirm: true,
       failure: null,
       rows: [
-        ArkInformationRowData(label: 'Amount', displayValue: '150,000'),
-        ArkInformationRowData(label: 'Fee in sats', displayValue: '1,200'),
-        ArkInformationRowData(label: 'Net in sats', displayValue: '148,800'),
-        ArkInformationRowData(label: 'ID', displayValue: 'atlas-vtxo-01'),
+        const BullDetailsTableItem(
+          label: 'Amount',
+          displayValue: '−150,000 sats',
+        ),
+        _reviewFees('−1,200 sats'),
+        const BullDetailsTableItem(
+          label: 'ID',
+          displayWidget: BullCopyValue(
+            value: 'atlas-vtxo-01',
+            copiedMessage: 'Copied',
+            textAlign: TextAlign.end,
+          ),
+        ),
       ],
     ),
     copy: const ArkOperationReviewCopy(
@@ -589,11 +611,37 @@ class _ArkFixtureState extends State<_ArkFixture> {
       title: 'Review',
       review: 'Review',
       unavailable: 'Ark is unavailable. Try again.',
+      loadingLabel: 'Loading Ark…',
     ),
-    header: const [],
+    header: const [
+      BullAmountHero(
+        amount: '148,800',
+        unit: 'sats',
+        sign: BullAmountSign.credit,
+        status: 'Net amount',
+      ),
+      Gap(BullSpacing.lg),
+    ],
     onBack: _back,
     onRetry: null,
     onConfirm: _demo,
+  );
+
+  Widget _reviewFees(String value) => BullDetailsTableItem(
+    label: 'Fees',
+    displayWidget: BullTextLink(
+      text: value,
+      textAlign: TextAlign.end,
+      onTap: () => BullBottomSheet.show<void>(
+        context: context,
+        child: BullFeeSheet(
+          title: 'Fees',
+          rows: const [],
+          total: BullFeeLine(label: 'Network fees', value: value),
+          explanation: '',
+        ),
+      ),
+    ),
   );
 
   Widget _vtxos() => ArkVtxosPage(

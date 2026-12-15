@@ -18,8 +18,6 @@ import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
-import 'package:bull_exchange/src/sell/sell_flow_shell.dart'
-    show sellReviewRows;
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
@@ -28,11 +26,13 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
         BullAmountHero,
+        BullAmountScope,
         BullAmountSign,
         BullNotice,
         BullNoticeTone,
         BullPageShell,
-        BullStackAction;
+        BullStackAction,
+        bullSignedAmount;
 import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
@@ -40,6 +40,7 @@ import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The pay flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
@@ -328,15 +329,27 @@ List<Page<void>> payPagesFor(
           Builder(
             builder: (context) => QuoteReviewView(
               title: context.loc.detailsPayBill,
-              rows: sellReviewRows(context, quoted.order, showPayout: false),
+              rows: [
+                (
+                  context.loc.sellPayoutAmount,
+                  bullSignedAmount(
+                    exchangeDetailsFiat(
+                      context,
+                      quoted.order.payoutAmount,
+                      quoted.order.payoutCurrency,
+                    ),
+                    BullAmountSign.credit,
+                  ),
+                ),
+              ],
               orderReference: quoted.order.orderNumber.toString(),
               hero: BullAmountHero(
-                amount: exchangeDetailsFiat(
+                amount: exchangeDetailsBitcoin(
                   context,
-                  quoted.order.payoutAmount,
-                  quoted.order.payoutCurrency,
+                  quoted.order.payinAmount,
+                  unit: _reviewUnit(context),
                 ),
-                unit: null,
+                unit: _reviewUnit(context).code.toUpperCase(),
                 status: context.loc.detailsRequestedAmount,
                 sign: BullAmountSign.debit,
               ),
@@ -363,6 +376,7 @@ List<Page<void>> payPagesFor(
                   instantPayments: context.loc.payInstantPayments,
                 ),
                 SpendOptionsSection(
+                  reviewRate: payinReviewRate(context, quoted.order),
                   spend: spend,
                   changes: states.map(spendOf),
                   current: () => spendOf(current?.call() ?? state),
@@ -557,6 +571,9 @@ List<Page<void>> payPagesFor(
     PayClosed() => [status(_endKey)],
   };
 }
+
+BitcoinUnit _reviewUnit(BuildContext context) =>
+    BullAmountScope.maybeOf(context)?.snapshot.unit ?? BitcoinUnit.sats;
 
 /// A SINPE payment's receipt, updated by the bounded receipt watch; a watch
 /// that timed out or could not read offers Check again.
