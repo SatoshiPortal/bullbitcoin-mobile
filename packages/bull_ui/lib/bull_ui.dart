@@ -215,6 +215,7 @@ export 'src/feedback/bull_loader.dart';
 export 'src/feedback/bull_notice.dart';
 export 'src/feedback/bull_payment_preparation_view.dart';
 export 'src/feedback/bull_snack_bar.dart';
+export 'src/feedback/bull_transaction_skeleton.dart';
 
 // Layout.
 export 'src/layout/bull_carousel.dart';
