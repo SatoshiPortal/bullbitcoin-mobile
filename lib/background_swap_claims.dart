@@ -117,7 +117,6 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
     case Ok(value: final value?):
       claims = value;
     case Ok():
-      // Regtest, or a Boltz server only reachable over Tor.
       log.fine('background.swaps.skipped.no_server');
       return _done;
     case Err():
@@ -153,8 +152,7 @@ BoltzCutover swapsCutover(Directory support, Directory documents) {
   );
 }
 
-// A background engine may run this task again in the same isolate, and the
-// bridge throws when initialized twice.
+// BullSdk rejects repeated initialization in the same isolate.
 Future<void>? _rustBridge;
 Future<void> _initRustBridge() =>
     _rustBridge ??= BullSdk.init().catchError((Object error) {

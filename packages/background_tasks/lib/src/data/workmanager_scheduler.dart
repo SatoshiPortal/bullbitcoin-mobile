@@ -94,7 +94,6 @@ Future<void> applyBackgroundTaskSchedule({
       return;
     }
     final frequency = interval.frequency;
-    // Swap claims follow the user's background interval: off stops both.
     for (final task in [
       BackgroundTask.walletsSync,
       BackgroundTask.swapsClaim,
