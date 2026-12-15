@@ -126,6 +126,23 @@ final class LabelBackupRepository {
       final freezes = <FreezeRequest>{};
       final seen =
           <(BackupLabelChain, BackupLabelType, String, String, String?)>{};
+      // Every text the copy holds for a chain, wallet, type and reference. A
+      // local label the copy also holds is never a conflict: only local text
+      // absent from the copy can be replaced, so repeated restores converge.
+      final incomingTexts =
+          <(BackupLabelChain, BackupLabelType, String, String?), Set<String>>{};
+      for (final record in incoming.records) {
+        final text = record.label;
+        if (text == null) continue;
+        incomingTexts
+            .putIfAbsent((
+              record.chain,
+              record.type,
+              record.ref,
+              _incomingWallet(record, scope),
+            ), () => {})
+            .add(LabelEntity.sanitizeLabel(text));
+      }
       var unchanged = 0;
       for (final record in incoming.records) {
         final walletId = _incomingWallet(record, scope);
@@ -154,11 +171,16 @@ final class LabelBackupRepository {
           continue;
         }
         final matches = local[key]?.where((item) => item.origin == walletId);
+        final held =
+            incomingTexts[(record.chain, record.type, record.ref, walletId)];
+        final replaceable = matches?.where(
+          (item) => !(held?.contains(item.label) ?? false),
+        );
         if (walletId == null || LabelSystem.isSystemLabel(label)) {
           additions.add(record);
         } else if (matches?.any((item) => item.label == label) ?? false) {
           unchanged++;
-        } else if (matches?.firstOrNull case final previous?) {
+        } else if (replaceable?.firstOrNull case final previous?) {
           // A conflict can reconstruct the wallet only from the local record.
           // If legacy rows normalize to the same label, retain explicit
           // attribution in the addition instead of guessing at apply time.
