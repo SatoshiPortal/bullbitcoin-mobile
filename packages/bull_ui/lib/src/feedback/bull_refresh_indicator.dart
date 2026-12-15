@@ -5,6 +5,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:bull_ui/src/animations/bull_refresh_mark.dart';
 import 'package:bull_ui/src/feedback/bull_fading_linear_progress.dart';
 import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
@@ -536,20 +537,34 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     final height = width / BullRefreshMark.aspectRatio;
     final lineHeight = widget.showProgress ? _lineHeight : 0.0;
     final spacing = widget.showProgress ? _lineSpacing : 0.0;
+    // A card's shadow can extend past the slow plane's layout bounds.
+    final clearance = widget._slowPlane == null || _closing
+        ? 0.0
+        : math.min(BullSpacing.xs, gap * .25);
+    final available = gap - clearance;
     final fixedLineHeight =
         _lineTriggered || _status == RefreshIndicatorStatus.done
-        ? math.min(lineHeight, gap)
+        ? math.min(lineHeight, available)
         : 0.0;
+    final fixedSpacing = _lineTriggered
+        ? math.min(spacing, available - fixedLineHeight)
+        : 0.0;
+    final flexibleSpacing = spacing - fixedSpacing;
     final flexibleLineHeight = lineHeight - fixedLineHeight;
     final fit =
-        ((gap - fixedLineHeight) / (height + spacing + flexibleLineHeight))
+        ((available - fixedLineHeight - fixedSpacing) /
+                (height + flexibleSpacing + flexibleLineHeight))
             .clamp(0.0, 1.0);
     final paintHeight = height * fit;
+    final lineSpacing = fixedSpacing + flexibleSpacing * fit;
     final top =
-        (gap -
-            fixedLineHeight -
-            (height + spacing + flexibleLineHeight) * fit) /
-        2;
+        clearance +
+        (available -
+                paintHeight -
+                lineSpacing -
+                fixedLineHeight -
+                flexibleLineHeight * fit) /
+            2;
     return IgnorePointer(
       child: ExcludeSemantics(
         child: ClipRect(
@@ -586,7 +601,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
               if (widget.showProgress)
                 Positioned(
                   key: const ValueKey('bull-refresh-progress'),
-                  top: top + paintHeight + spacing * fit,
+                  top: top + paintHeight + lineSpacing,
                   left: 0,
                   right: 0,
                   child: BullRefreshScope(
