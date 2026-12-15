@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
@@ -180,7 +181,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onReceive: () => _open('ark-receive'),
     onVtxos: () => _open('ark-vtxos'),
     onSettings: () => _open('ark-root'),
-    onRefresh: () async => _demo(),
+    onRefresh: _refresh,
     onRetry: _demo,
   );
 
@@ -380,9 +381,14 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onBack: _exitDetails ? () => setState(() => _exitDetails = false) : _back,
     onNewExit: () => _open('ark-exit-request'),
     onSendOnChain: () => _open('ark-pay'),
-    onRefresh: () async => _demo(),
+    onRefresh: _refresh,
     onDetails: (_) => setState(() => _exitDetails = true),
   );
+
+  Future<void> _refresh() async {
+    _demo();
+    await simulateAtlasRefresh();
+  }
 
   Widget _info() => ArkInformationPage(
     data: const ArkInformationData(
