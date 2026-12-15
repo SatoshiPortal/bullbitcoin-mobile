@@ -313,6 +313,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     FolderSelection? folder,
     List<EncryptedVault> folderVaults = const [],
     bool allowFolderRestore = false,
+    bool keepRestoreChoice = false,
   }) {
     if (state.busy || _closing || isClosed) return false;
     if (folder != null && !folder.isCurrent) return false;
@@ -329,7 +330,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     _publish(
       vault: vault,
       files: state.files,
-      selectDriveAccount: () => driveAccount,
+      selectDriveAccount: keepRestoreChoice ? null : () => driveAccount,
     );
     return true;
   }
@@ -351,6 +352,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
       folder: folder,
       folderVaults: _folderVaults,
       allowFolderRestore: _allowFolderRestore,
+      keepRestoreChoice: true,
     );
   }
 
