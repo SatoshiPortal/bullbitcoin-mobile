@@ -10,6 +10,37 @@ import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import '../presentation/animation_fixtures.dart';
 
 void main() {
+  test('a Lightning refund is unavailable until a wallet credit exists', () {
+    final swap = Swap.lnSend(
+      id: 'lightning',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLightning,
+      status: SwapStatus.refunded,
+      network: BitcoinNetwork.testnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'source',
+      invoice: 'invoice',
+      paymentAddress: 'lockup',
+      paymentAmount: 2000,
+      refundTxid: 'refund',
+    );
+    final tx = Transaction(swap: swap);
+    final missing = TransactionPaymentProjection(tx);
+    expect(missing.selectedLeg, TransactionPaymentLeg.refund);
+    expect(missing.amount, isNull);
+    expect(missing.isEstimate, isFalse);
+    final settled = TransactionPaymentProjection(
+      tx,
+      settlement: walletTx(
+        'refund',
+        walletId: 'source',
+        incoming: true,
+      ).copyWith(amountSat: 1711),
+    );
+    expect(settled.signedActualAmountSat, 1711);
+    expect(settled.isEstimate, isFalse);
+  });
+
   test('a Boltz external send uses the source debit, not the payout', () {
     final swap = Swap.chain(
       id: 'external',
