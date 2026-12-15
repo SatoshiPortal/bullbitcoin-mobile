@@ -1,6 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullUiLocalizations, bullUiLocalizationsDelegates;
+    show BullTypographyX, BullUiLocalizations, bullUiLocalizationsDelegates;
 import 'package:bull_ui_catalogue/catalogue_theme.dart';
 import 'package:bull_ui_catalogue/receive_use_cases.dart';
 import 'package:bull_ui_catalogue/status_block_use_cases.dart';
@@ -116,7 +116,7 @@ flutter.ThemeData _catalogueShellTheme() {
   final ink = scheme.onSurface;
   // Widgetbook uses Flutter Material; the kit uses material_ui. Project their
   // shared roles into the shell without changing the use-case theme.
-  final shell = flutter.ThemeData(
+  return flutter.ThemeData(
     brightness: scheme.brightness,
     fontFamily: AppTheme.typography.body.fontFamily,
     scaffoldBackgroundColor: theme.scaffoldBackgroundColor,
@@ -162,8 +162,8 @@ flutter.ThemeData _catalogueShellTheme() {
     ),
     hoverColor: ink.withValues(alpha: 0.08),
     focusColor: ink.withValues(alpha: 0.14),
+    iconTheme: IconThemeData(color: ink),
   );
-  return shell.copyWith(iconTheme: shell.iconTheme.copyWith(color: ink));
 }
 
 class _CatalogueHome extends StatelessWidget {
@@ -174,7 +174,6 @@ class _CatalogueHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const colors = AppColors.dark;
-    final type = AppTheme.typography.resolved(colors.text);
     final atlas = _publishedAtlasUri(pageUri);
     return Theme(
       data: AppTheme.themeData(AppThemeType.dark),
@@ -188,43 +187,47 @@ class _CatalogueHome extends StatelessWidget {
               child: Card(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          'UI component catalogue',
-                          style: type.pageTitle,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Select a component from the navigation tree to explore its states and settings.',
-                        style: type.body.copyWith(color: colors.textSecondary),
-                      ),
-                      if (atlas != null) ...[
-                        const SizedBox(height: 8),
-                        Link(
-                          uri: atlas,
-                          builder: (context, followLink) => TextButton(
-                            onPressed: followLink,
-                            style: TextButton.styleFrom(
-                              foregroundColor: colors.primaryText,
-                              minimumSize: const Size(48, 48),
-                              padding: EdgeInsets.zero,
-                              textStyle: type.body.copyWith(
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                            child: const Text(
-                              'Explore full pages in the Atlas',
-                            ),
+                  child: Builder(
+                    builder: (context) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'UI component catalogue',
+                            style: context.bullType.pageTitle,
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Select a component from the navigation tree to explore its states and settings.',
+                          style: context.bullType.body.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        if (atlas != null) ...[
+                          const SizedBox(height: 8),
+                          Link(
+                            uri: atlas,
+                            builder: (context, followLink) => TextButton(
+                              onPressed: followLink,
+                              style: TextButton.styleFrom(
+                                foregroundColor: colors.primaryText,
+                                minimumSize: const Size(48, 48),
+                                padding: EdgeInsets.zero,
+                                textStyle: context.bullType.body.copyWith(
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                              child: const Text(
+                                'Explore full pages in the Atlas',
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

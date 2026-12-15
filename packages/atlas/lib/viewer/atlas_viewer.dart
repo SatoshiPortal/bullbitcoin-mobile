@@ -24,6 +24,11 @@ class AtlasViewer extends StatefulWidget {
     super.key,
   });
 
+  /// Below this width, the three-column layout (208 px rail + 380 px list +
+  /// phone frame) cannot keep all three panes readable, so the viewer switches
+  /// to a single-pane drill-down: flows -> entries -> detail.
+  static const double narrowBreakpoint = 900;
+
   final AppThemeType themeType;
   final VoidCallback onToggleTheme;
 
@@ -33,6 +38,8 @@ class AtlasViewer extends StatefulWidget {
   @override
   State<AtlasViewer> createState() => _AtlasViewerState();
 }
+
+enum _NarrowPane { flows, entries, detail }
 
 class _AtlasViewerState extends State<AtlasViewer> {
   static final Map<String, List<AtlasEntry>> _flows = () {
@@ -44,8 +51,11 @@ class _AtlasViewerState extends State<AtlasViewer> {
   }();
 
   final _search = TextEditingController();
+  final _narrowBackFocusNode = FocusNode();
+  final _detailPaneKey = GlobalKey();
   late String _flow;
   late String? _selectedId;
+  late _NarrowPane _narrowPane;
   String? _unknownEntryId;
 
   /// The entry the phone is showing, which differs from [_selectedId] once the
@@ -64,9 +74,11 @@ class _AtlasViewerState extends State<AtlasViewer> {
     if (initial != null) {
       _flow = initial.flow;
       _selectedId = initial.id;
+      _narrowPane = _NarrowPane.detail;
     } else {
       _flow = _flows.isEmpty ? '' : _flows.keys.first;
       _selectedId = atlasEntries.isEmpty ? null : atlasEntries.first.id;
+      _narrowPane = _NarrowPane.flows;
       if (requested != null && requested.isNotEmpty) {
         _unknownEntryId = requested;
       }
@@ -76,6 +88,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
   @override
   void dispose() {
     _search.dispose();
+    _narrowBackFocusNode.dispose();
     super.dispose();
   }
 
@@ -103,6 +116,16 @@ class _AtlasViewerState extends State<AtlasViewer> {
     ];
   }
 
+  void _focusNarrowBack() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          _narrowBackFocusNode.context != null &&
+          _narrowBackFocusNode.canRequestFocus) {
+        _narrowBackFocusNode.requestFocus();
+      }
+    });
+  }
+
   void _selectFlow(String flow) {
     setState(() {
       _flow = flow;
@@ -113,19 +136,39 @@ class _AtlasViewerState extends State<AtlasViewer> {
           ? null
           : entries.first.id;
       _shownId = _selectedId;
+      _narrowPane = _NarrowPane.entries;
       _unknownEntryId = null;
     });
+    _focusNarrowBack();
   }
 
-  void _selectEntry(AtlasEntry entry) => setState(() {
-    _selectedId = entry.id;
-    _shownId = entry.id;
-    // Highlight the flow the entry lives in, even while a search lists every
-    // flow: clearing the field then shows that flow rather than an unrelated
-    // one.
-    _flow = entry.flow;
-    _unknownEntryId = null;
-  });
+  void _selectEntry(AtlasEntry entry) {
+    setState(() {
+      _selectedId = entry.id;
+      _shownId = entry.id;
+      // Highlight the flow the entry lives in, even while a search lists every
+      // flow: clearing the field then shows that flow rather than an unrelated
+      // one.
+      _flow = entry.flow;
+      _narrowPane = _NarrowPane.detail;
+      _unknownEntryId = null;
+    });
+    _focusNarrowBack();
+  }
+
+  void _narrowBack() {
+    setState(() {
+      if (_narrowPane == _NarrowPane.detail) {
+        _selectedId = _shownId ?? _selectedId;
+      }
+      _narrowPane = switch (_narrowPane) {
+        _NarrowPane.detail => _NarrowPane.entries,
+        _NarrowPane.entries => _NarrowPane.flows,
+        _NarrowPane.flows => _NarrowPane.flows,
+      };
+    });
+    if (_narrowPane != _NarrowPane.flows) _focusNarrowBack();
+  }
 
   /// Follows a navigation made inside the phone.
   ///
@@ -174,89 +217,127 @@ class _AtlasViewerState extends State<AtlasViewer> {
               onDismiss: () => setState(() => _unknownEntryId = null),
             ),
           Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 208,
-                  child: AtlasFlowRail(
-                    counts: {
-                      for (final MapEntry(key: flow, value: entries)
-                          in _flows.entries)
-                        flow: entries.length,
-                    },
-                    selected: _flow,
-                    onSelect: _selectFlow,
-                  ),
-                ),
-                VerticalDivider(width: 1, color: colors.border),
-                SizedBox(
-                  width: 380,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-                        child: TextField(
-                          controller: _search,
-                          onChanged: (value) => setState(() => _query = value),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            hintText: 'Filter by id, title or path',
-                            prefixIcon: const Icon(Icons.search, size: 18),
-                            suffixIcon: searching
-                                ? IconButton(
-                                    tooltip: 'Clear filter',
-                                    icon: const Icon(Icons.close, size: 18),
-                                    onPressed: _clearSearch,
-                                  )
-                                : null,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                context.bullShapes.input,
-                              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final flowRail = AtlasFlowRail(
+                  counts: {
+                    for (final MapEntry(key: flow, value: entries)
+                        in _flows.entries)
+                      flow: entries.length,
+                  },
+                  selected: _flow,
+                  onSelect: _selectFlow,
+                );
+                final entryColumn = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                      child: TextField(
+                        controller: _search,
+                        onChanged: (value) => setState(() => _query = value),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          hintText: 'Filter by id, title or path',
+                          prefixIcon: const Icon(Icons.search, size: 18),
+                          suffixIcon: searching
+                              ? IconButton(
+                                  tooltip: 'Clear filter',
+                                  icon: const Icon(Icons.close, size: 18),
+                                  onPressed: _clearSearch,
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              context.bullShapes.input,
                             ),
                           ),
-                          style: context.bullType.label.copyWith(
-                            fontWeight: FontWeight.w400,
-                          ),
+                        ),
+                        style: context.bullType.label.copyWith(
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                        child: Text(
-                          searching
-                              ? atlasCount(
-                                  _visibleEntries.length,
-                                  'match',
-                                  'matches',
-                                )
-                              : '${atlasFlowLabel(_flow)} · '
-                                    '${atlasCount(_visibleEntries.length, 'entry', 'entries')}',
-                          style: context.bullType.caption.copyWith(
-                            color: colors.textMuted,
-                          ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Text(
+                        searching
+                            ? atlasCount(
+                                _visibleEntries.length,
+                                'match',
+                                'matches',
+                              )
+                            : '${atlasFlowLabel(_flow)} · '
+                                  '${atlasCount(_visibleEntries.length, 'entry', 'entries')}',
+                        style: context.bullType.caption.copyWith(
+                          color: colors.textMuted,
                         ),
+                      ),
+                    ),
+                    Expanded(
+                      child: AtlasEntryList(
+                        entries: _visibleEntries,
+                        selectedId: _shown?.id,
+                        onSelect: _selectEntry,
+                        showFlow: searching,
+                      ),
+                    ),
+                  ],
+                );
+                final detailPane = AtlasPhoneLocation(
+                  key: _detailPaneKey,
+                  onLocation: _followLocation,
+                  child: AtlasFramePane(entry: _selected, shown: _shown),
+                );
+
+                if (constraints.maxWidth < AtlasViewer.narrowBreakpoint) {
+                  final entriesLabel = searching
+                      ? 'Filtered results'
+                      : atlasFlowLabel(_flow);
+                  final title = switch (_narrowPane) {
+                    _NarrowPane.flows => 'Flows',
+                    _NarrowPane.entries => entriesLabel,
+                    _NarrowPane.detail =>
+                      _shown?.title ?? _selected?.title ?? entriesLabel,
+                  };
+                  final backTooltip = switch (_narrowPane) {
+                    _NarrowPane.detail => 'Back to $entriesLabel',
+                    _NarrowPane.entries => 'Back to flows',
+                    _NarrowPane.flows => null,
+                  };
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _NarrowNavBar(
+                        title: title,
+                        backTooltip: backTooltip,
+                        backFocusNode: _narrowBackFocusNode,
+                        onBack: _narrowPane == _NarrowPane.flows
+                            ? null
+                            : _narrowBack,
                       ),
                       Expanded(
-                        child: AtlasEntryList(
-                          entries: _visibleEntries,
-                          selectedId: _shown?.id,
-                          onSelect: _selectEntry,
-                          showFlow: searching,
-                        ),
+                        child: switch (_narrowPane) {
+                          _NarrowPane.flows => flowRail,
+                          _NarrowPane.entries => entryColumn,
+                          _NarrowPane.detail => detailPane,
+                        },
                       ),
                     ],
-                  ),
-                ),
-                VerticalDivider(width: 1, color: colors.border),
-                Expanded(
-                  child: AtlasPhoneLocation(
-                    onLocation: _followLocation,
-                    child: AtlasFramePane(entry: _selected, shown: _shown),
-                  ),
-                ),
-              ],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(width: 208, child: flowRail),
+                    VerticalDivider(width: 1, color: colors.border),
+                    SizedBox(width: 380, child: entryColumn),
+                    VerticalDivider(width: 1, color: colors.border),
+                    Expanded(child: detailPane),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -322,6 +403,67 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _NarrowNavBar extends StatelessWidget {
+  const _NarrowNavBar({
+    required this.title,
+    this.backTooltip,
+    this.backFocusNode,
+    this.onBack,
+  });
+
+  final String title;
+  final String? backTooltip;
+  final FocusNode? backFocusNode;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(bottom: BorderSide(color: colors.border)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              if (onBack != null)
+                IconButton(
+                  focusNode: backFocusNode,
+                  tooltip: backTooltip ?? 'Back',
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  onPressed: onBack,
+                  icon: const Icon(Icons.arrow_back, size: 20),
+                )
+              else
+                const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
