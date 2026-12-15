@@ -141,6 +141,7 @@ class _BullAmountState extends State<BullAmount> {
         mainAxisSize: MainAxisSize.min,
         children: [
           BullAmountHero(
+            compact: true,
             amount: magnitude,
             unit: unit.code.toUpperCase(),
             sign: hidden ? BullAmountSign.none : sign,

@@ -113,6 +113,7 @@ class _FiatStatusAmount extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         BullAmountHero(
+          compact: true,
           amount: visible
               ? value
               : BullUiLocalizations.of(context).amountHidden,
