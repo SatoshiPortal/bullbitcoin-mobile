@@ -25,6 +25,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTable,
         BullFadingLinearProgress,
+        BullFeeSheet,
         BullIcons,
         BullInfoBar,
         BullInputText,
@@ -33,6 +34,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullSuccessScreen,
         BullTopBar,
         BullText,
+        Navigator,
         Row,
         SizedBox;
 import 'package:flutter_test/flutter_test.dart';
@@ -307,9 +309,7 @@ void main() {
     expect(find.text('990 sats'), findsOneWidget);
   });
 
-  testWidgets('the bar opens the Board facts beside its status', (
-    tester,
-  ) async {
+  testWidgets('Details shows the credit once and pins Status', (tester) async {
     final rig = Rig()
       ..funding.confirmed = Ok(
         submitted(ArkOperationStatus.pending, id: 'original-operation'),
@@ -319,7 +319,7 @@ void main() {
     button(tester, 'Confirm').onPressed();
     await tester.pump();
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    await tester.tap(find.text('Details'));
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
     await tester.pump();
     final facts = {
       for (final fact in tester.widgetList<ArkReviewFact>(
@@ -327,13 +327,21 @@ void main() {
       ))
         fact.label: fact.value,
     };
-    expect(facts['From'], 'On-chain wallet');
-    expect(facts['To'], 'Ark');
-    expect(facts['Amount'], '1,000 sats');
-    expect(facts['Network fees'], '100 sats');
-    expect(facts['Ark boarding fee'], '10 sats');
-    expect(facts['Receive amount'], '990 sats');
+    expect(facts['From wallet'], 'On-chain wallet');
+    expect(facts['To wallet'], 'Ark');
+    expect(facts['Amount to move'], '−1,000 sats');
+    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('−10 sats'), findsOneWidget);
+    expect(facts.containsKey('Receive amount'), isFalse);
+    expect(find.text('+990'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'STATUS'), findsOneWidget);
     expect(facts['Status'], 'Pending');
+    await tester.tap(find.text('−10 sats'));
+    await tester.pumpAndSettle();
+    final fee = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+    expect(fee.total.value, '−10 sats');
+    Navigator.of(tester.element(find.byType(BullFeeSheet))).pop();
+    await tester.pumpAndSettle();
     // The details' back returns to the status, without closing the flow.
     tester.widget<BullTopBar>(find.byType(BullTopBar)).onBack!();
     await tester.pump();

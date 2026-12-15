@@ -22,7 +22,8 @@ import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullDetailsTableItem, BullSuccessScreen;
+    show BullAmountHero, BullAmountSign, BullDetailsTableItem;
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -379,7 +380,28 @@ List<Page<void>> sellPagesFor(
           Builder(
             builder: (context) => QuoteReviewView(
               title: context.loc.sellTitle,
-              rows: sellReviewRows(context, quoted.order),
+              rows: sellReviewRows(
+                context,
+                quoted.order,
+                showPayin: false,
+                showPayout: false,
+              ),
+              orderReference: quoted.order.orderNumber.toString(),
+              hero: BullAmountHero(
+                amount: exchangeDetailsBitcoin(
+                  context,
+                  quoted.order.payinAmount,
+                  unit: unit,
+                ),
+                unit: unit.code.toUpperCase(),
+                fiat: exchangeDetailsFiat(
+                  context,
+                  quoted.order.payoutAmount,
+                  quoted.order.payoutCurrency,
+                ),
+                status: context.loc.detailsRequestedAmount,
+                sign: BullAmountSign.debit,
+              ),
               deadline: quoted.order.confirmationDeadline,
               refreshLabel: context.loc.sellPriceWillRefreshIn,
               details: [
@@ -549,14 +571,25 @@ List<Page<void>> sellPagesFor(
           builder: (context) => ExchangeDoneHandoff(
             order: order,
             openOrder: openOrder,
-            child: BullSuccessScreen(
-              title: context.loc.sellTitle,
-              headline: context.loc.exchangePayinReceived,
+            child: ExchangeOrderResult(
+              order: order,
+              title: order.isCompleted()
+                  ? context.loc.detailsSoldBitcoin
+                  : context.loc.detailsBitcoinSale,
+              status: context.loc.exchangePayinReceived,
               onClose: () => onEvent(const SellDonePressed()),
-              amountLine: context.loc.sellYouSold(
-                FormatAmount.btc(order.payinAmount),
-                FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
+              amount: exchangeDetailsBitcoin(
+                context,
+                order.payinAmount,
+                unit: unit,
               ),
+              unit: unit.code.toUpperCase(),
+              fiat: exchangeDetailsFiat(
+                context,
+                order.payoutAmount,
+                order.payoutCurrency,
+              ),
+              sign: BullAmountSign.debit,
               message: payinDoneMessage(
                 context,
                 order,
@@ -586,13 +619,22 @@ List<Page<void>> sellPagesFor(
 }
 
 /// The rows of a quoted sell or payment order.
-List<(String, String)> sellReviewRows(BuildContext context, Order order) => [
-  (context.loc.sellOrderNumber, '${order.orderNumber}'),
-  (context.loc.sellPayinAmount, '${order.payinAmount} ${order.payinCurrency}'),
-  (
-    context.loc.sellPayoutAmount,
-    FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
-  ),
+List<(String, String)> sellReviewRows(
+  BuildContext context,
+  Order order, {
+  bool showPayin = true,
+  bool showPayout = true,
+}) => [
+  if (showPayin)
+    (
+      context.loc.sellPayinAmount,
+      '${order.payinAmount} ${order.payinCurrency}',
+    ),
+  if (showPayout)
+    (
+      context.loc.sellPayoutAmount,
+      FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
+    ),
   if (_rateOf(order) case (final rate, final currency))
     (context.loc.sellExchangeRate, FormatAmount.fiat(rate, currency)),
 ];

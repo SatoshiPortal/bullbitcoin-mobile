@@ -1,20 +1,20 @@
 import 'package:bull_exchange/src/buy/domain/buy_payjoin_window.dart';
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
-import 'package:bull_exchange/src/buy/buy_flow_shell.dart';
 import 'package:bull_exchange/src/buy/accelerate_transaction_list_tile.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAsyncStatus,
         BullAsyncStatusState,
         BullCountdown,
-        BullSuccessScreen,
+        BullAmountSign,
         BullTypographyX,
         Gap;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The confirmed buy: the page hands off to the order's transaction details,
 /// whose Status | Details bar owns the payout status. It keeps what the
@@ -88,12 +88,24 @@ class _BuyDoneViewState extends State<BuyDoneView> {
     };
     final payoutPending =
         order.payoutStatus != OrderPayoutStatus.completed && !failed;
-    return BullSuccessScreen(
-      title: context.loc.buyConfirmTitle,
-      headline: context.loc.buyYouBought(
-        formatBuyBitcoin(order, unit),
-        FormatAmount.fiat(order.payinAmount, order.payinCurrency),
+    return ExchangeOrderResult(
+      order: order,
+      title: order.isCompleted()
+          ? context.loc.detailsBoughtBitcoin
+          : context.loc.detailsBitcoinPurchase,
+      status: failed
+          ? context.loc.buyPayoutFailed
+          : payoutPending
+          ? context.loc.buyPayoutStillPending
+          : '',
+      amount: exchangeDetailsBitcoin(context, order.payoutAmount, unit: unit),
+      unit: unit.code.toUpperCase(),
+      fiat: exchangeDetailsFiat(
+        context,
+        order.payinAmount,
+        order.payinCurrency,
       ),
+      sign: BullAmountSign.credit,
       onClose: onClose,
       message: Column(
         mainAxisSize: MainAxisSize.min,
@@ -149,16 +161,16 @@ class _BuyDoneViewState extends State<BuyDoneView> {
             ),
         ],
       ),
-      actions: [
-        // Only a bitcoin on-chain payout not sent yet can be accelerated.
-        if (order.bitcoinAddress != null &&
-            order.transactionId == null &&
-            payoutPending)
-          AccelerateTransactionListTile(
-            orderId: order.orderId,
-            onTap: () => onAccelerate(order.orderId),
-          ),
-      ],
+      // Only a bitcoin on-chain payout not sent yet can be accelerated.
+      footer:
+          order.bitcoinAddress != null &&
+              order.transactionId == null &&
+              payoutPending
+          ? AccelerateTransactionListTile(
+              orderId: order.orderId,
+              onTap: () => onAccelerate(order.orderId),
+            )
+          : null,
     );
   }
 }

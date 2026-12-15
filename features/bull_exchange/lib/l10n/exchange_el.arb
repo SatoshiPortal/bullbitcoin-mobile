@@ -1451,5 +1451,18 @@
   "recipientsErrorFieldsRefused": "Ορισμένα στοιχεία δεν έγιναν δεκτά: {fields}",
   "exchangeAmountSwitchUnit": "Εισάγετε το ποσό σε {unit}",
   "sellFromExternalWallet": "{network} (άλλο πορτοφόλι)",
-  "sellMaxUnavailable": "Δεν ήταν δυνατός ο υπολογισμός του μέγιστου ποσού αυτού του πορτοφολιού. Εισάγετε ένα ποσό."
+  "sellMaxUnavailable": "Δεν ήταν δυνατός ο υπολογισμός του μέγιστου ποσού αυτού του πορτοφολιού. Εισάγετε ένα ποσό.",
+  "detailsDate": "Ημερομηνία",
+  "detailsOrderId": "Αναγνωριστικό εντολής",
+  "detailsBoughtBitcoin": "Το Bitcoin αγοράστηκε",
+  "detailsBitcoinPurchase": "Αγορά Bitcoin",
+  "detailsSoldBitcoin": "Το Bitcoin πωλήθηκε",
+  "detailsBitcoinSale": "Πώληση Bitcoin",
+  "detailsBillPayment": "Πληρωμή λογαριασμού",
+  "detailsWithdrawal": "Ανάληψη",
+  "detailsLimitOrder": "Εντολή με όριο",
+  "detailsRequestedAmount": "Ζητούμενο ποσό",
+  "detailsAskAboutOrder": "Ρωτήστε για αυτή την εντολή",
+  "detailsLoading": "Φόρτωση",
+  "detailsPayBill": "Πληρώστε τον λογαριασμό"
 }

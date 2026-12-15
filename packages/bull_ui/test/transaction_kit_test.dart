@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -241,9 +243,22 @@ void main() {
         rows: [BullFeeLine(label: 'Network fee', value: '−12 sats')],
         total: BullFeeLine(label: 'Total', value: '+500 sats'),
         explanation: 'Fees are deducted from the invoice amount.',
+        afterTotal: [BullFeeLine(label: 'Received', value: '+488 sats')],
       ),
     );
     expect(find.text('−12 sats'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Received')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Total')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('+488 sats')).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.text('Fees are deducted from the invoice amount.'))
+            .dy,
+      ),
+    );
     expect(
       find.text('Fees are deducted from the invoice amount.'),
       findsOneWidget,
@@ -254,6 +269,60 @@ void main() {
         FontWeight.w700,
       );
     }
+  });
+
+  testWidgets(
+    'fee sheet keeps the original quote label on one line at 402 dp',
+    (tester) async {
+      final font = [
+        File('../../assets/fonts/GolosText.ttf'),
+        File('assets/fonts/GolosText.ttf'),
+      ].firstWhere((file) => file.existsSync());
+      await tester.runAsync(
+        () =>
+            (FontLoader('Golos Text')..addFont(
+                  Future.value(ByteData.sublistView(font.readAsBytesSync())),
+                ))
+                .load(),
+      );
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _openSheet(
+        tester,
+        const BullFeeSheet(
+          title: 'Fee details',
+          rows: [
+            BullFeeLine(
+              label: 'Original destination quote',
+              value: '99,464 sats',
+            ),
+          ],
+          total: BullFeeLine(label: 'Total fees', value: '−760 sats'),
+          explanation: '',
+        ),
+      );
+      final quote = tester.getSize(find.text('Original destination quote'));
+      final total = tester.getSize(find.text('Total fees'));
+      expect(quote.height, total.height);
+    },
+  );
+
+  testWidgets('the Status hero uses compact amount and unit roles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithTheme(
+        const BullAmountHero(
+          amount: '825',
+          sign: BullAmountSign.credit,
+          unit: 'sats',
+          compact: true,
+        ),
+      ),
+    );
+    expect(tester.widget<Text>(find.text('+825')).style?.fontSize, 44);
+    expect(tester.widget<Text>(find.text('sats')).style?.fontSize, 22);
   });
 
   testWidgets('note row shows at most two lines, copies all text and deletes', (

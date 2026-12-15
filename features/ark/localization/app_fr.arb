@@ -390,5 +390,9 @@
   "exitViewsLabel": "Vues de la sortie",
   "paymentViewStatus": "Statut",
   "paymentViewDetails": "Détails",
-  "paymentViewsLabel": "Vues du paiement"
+  "paymentViewsLabel": "Vues du paiement",
+  "detailsDate": "Date",
+  "detailsPayment": "Paiement Ark",
+  "detailsPaymentSent": "Paiement Ark envoyé",
+  "detailsExpectedCredit": "Crédit attendu"
 }

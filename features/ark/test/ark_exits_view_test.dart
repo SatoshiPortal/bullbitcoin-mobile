@@ -10,13 +10,14 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTable,
         BullDetailsTableItem,
         BullBadge,
+        BullIdentifierSheet,
         BullPaymentPhase,
         BullPaymentTransition,
-        BullPaymentViewSwitch,
         BullRefreshIndicator,
         SizedBox,
         ValueKey,
-        VoidCallback;
+        VoidCallback,
+        bullShortIdentifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
@@ -218,10 +219,10 @@ void main() {
     final h = Harness(view());
     await tester.pumpWidget(app(h.screen));
     await openDetail(tester);
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('DONE'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pump();
-    expect(find.text('Done'), findsNothing);
+    expect(find.text('DONE'), findsNothing);
     expect(find.text('Start emergency exit'), findsOneWidget);
     expect(h.untouched, true);
   });
@@ -270,12 +271,20 @@ void main() {
     await tester.pumpWidget(app(h.screen));
     expect(h.untouched, true);
     await openDetail(tester);
-    expect(find.text('1,234 sats'), findsWidgets);
-    final txid = items(tester)
-        .singleWhere((i) => i.label == 'Claim transaction');
-    expect(txid.displayValue, 'observed-txid');
-    expect(txid.copyValue, txid.displayValue);
+    expect(find.text('−1,234'), findsOneWidget);
+    expect(
+      items(tester).where((i) => i.label == 'Claim transaction'),
+      hasLength(1),
+    );
     expect(find.text('Claimable'), findsWidgets);
+    await tester.tap(find.text('observed-txid'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+          .value,
+      'observed-txid',
+    );
     expect(h.untouched, true);
   });
   testWidgets(
@@ -298,7 +307,7 @@ void main() {
       );
       await tester.pumpWidget(app(b.screen));
       // The replaced account closes the detail view.
-      expect(find.text('Done'), findsNothing);
+      expect(find.text('DONE'), findsNothing);
       for (final callback in old) {
         callback();
       }
@@ -340,7 +349,7 @@ void main() {
         old.addAll([for (final b in buttons(tester)) b.onPressed]);
         h.snapshot = invalid;
         await tester.pumpWidget(app(h.screen));
-        expect(find.text('1,234 sats'), findsOneWidget);
+        expect(find.text('−1,234'), findsOneWidget);
         for (final callback in old) {
           callback();
         }
@@ -399,7 +408,7 @@ void main() {
     await tester.tap(find.text('2,468 sats'));
     await tester.pump();
     expect(find.byType(ArkExitSteps), findsOneWidget);
-    expect(find.text('2,468 sats'), findsWidgets);
+    expect(find.text('−2,468'), findsOneWidget);
   });
 
   testWidgets('a claimable exit is claimed by the app: nothing to press', (
@@ -409,7 +418,7 @@ void main() {
     await tester.pumpWidget(app(h.screen));
     await openDetail(tester);
     expect(find.text('Review claim'), findsNothing);
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('DONE'), findsOneWidget);
     expect(find.textContaining('by itself while it’s open'), findsOneWidget);
   });
 
@@ -505,11 +514,16 @@ void main() {
       ),
     );
     await openDetail(tester);
-    expect(find.text('9f2c4b7a1e0d…b2a19087'), findsOneWidget);
+    final short = find.text(bullShortIdentifier(txid));
+    expect(short, findsOneWidget);
     expect(find.text(txid), findsNothing);
-    final row = items(tester)
-        .singleWhere((item) => item.label == 'Claim transaction');
-    expect(row.copyValue, txid);
+    await tester.tap(short);
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullIdentifierSheet>(
+      find.byType(BullIdentifierSheet),
+    );
+    expect(sheet.value, txid);
+    expect(sheet.splitTransactionId, isTrue);
   });
   testWidgets('an unrolled exit waits out its delay, counting blocks', (
     tester,
@@ -712,25 +726,25 @@ void main() {
           Sats.fromInt(1234),
         ),
       );
-      expect(find.byType(BullPaymentViewSwitch), findsOneWidget);
+      expect(find.text('DETAILS'), findsOneWidget);
+      expect(find.text('STATUS'), findsNothing);
       expect(find.byType(ArkExitSteps), findsNothing);
-      expect(find.text('Done'), findsNothing);
+      expect(find.text('DONE'), findsNothing);
 
-      await tester.tap(find.text('Details'));
+      await tester.tap(find.text('DETAILS'));
       await tester.pump();
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(ArkExitSteps), findsOneWidget);
-      expect(find.text('Done'), findsOneWidget);
-      // The embedded banner is gone: the animation only has its own view.
-      expect(find.byType(BullPaymentViewSwitch), findsOneWidget);
+      expect(find.byType(ArkExitSteps), findsNothing);
+      expect(find.text('DONE'), findsOneWidget);
+      expect(find.text('STATUS'), findsOneWidget);
 
-      await tester.tap(find.text('Status'));
+      await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(BullPaymentTransition), findsOneWidget);
       expect(find.byType(ArkExitSteps), findsNothing);
     });
 
-    testWidgets('the switch sits at the same place on both views', (
+    testWidgets('the counterpart action is pinned on both views', (
       tester,
     ) async {
       final h = animated(ArkExitStatus.pending);
@@ -738,16 +752,17 @@ void main() {
       await tester.pump();
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      final onStatus = tester.getRect(find.byType(BullPaymentViewSwitch));
+      final details = find.text('DETAILS');
+      final status = find.text('STATUS');
+      final onStatus = tester.getRect(details);
 
-      await tester.tap(find.text('Details'));
+      await tester.tap(details);
       await tester.pump();
-      expect(find.byType(ArkExitSteps), findsOneWidget);
-      expect(tester.getRect(find.byType(BullPaymentViewSwitch)), onStatus);
+      expect(tester.getRect(status).bottom, closeTo(onStatus.bottom, 8));
 
-      await tester.tap(find.text('Status'));
+      await tester.tap(status);
       await tester.pump();
-      expect(tester.getRect(find.byType(BullPaymentViewSwitch)), onStatus);
+      expect(tester.getRect(details), onStatus);
     });
 
     testWidgets('a failed exit has an animation phase, so it has both views', (
@@ -758,7 +773,7 @@ void main() {
       await tester.pump();
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(find.byType(BullPaymentViewSwitch), findsOneWidget);
+      expect(find.text('DETAILS'), findsOneWidget);
     });
 
     testWidgets('an unknown exit shows its details alone', (tester) async {
@@ -767,8 +782,8 @@ void main() {
       await tester.pump();
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
-      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('STATUS'), findsNothing);
+      expect(find.text('DONE'), findsOneWidget);
     });
 
     testWidgets('animations off shows the details alone', (tester) async {
@@ -777,7 +792,7 @@ void main() {
       await tester.pump();
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+      expect(find.text('STATUS'), findsNothing);
       expect(find.byType(ArkExitSteps), findsOneWidget);
     });
 
@@ -789,14 +804,14 @@ void main() {
       await tester.pumpWidget(app(h.screen));
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
+      expect(find.text('STATUS'), findsNothing);
       expect(find.byType(ArkExitSteps), findsOneWidget);
 
       read.complete(true);
       await tester.pump();
       await tester.pump();
       expect(find.byType(BullPaymentTransition), findsOneWidget);
-      expect(find.byType(BullPaymentViewSwitch), findsOneWidget);
+      expect(find.text('DETAILS'), findsOneWidget);
     });
 
     testWidgets('a failing preference read keeps animations on', (
@@ -827,7 +842,7 @@ void main() {
       expect(find.text('Start emergency exit'), findsOneWidget);
 
       await openDetail(tester);
-      await tester.tap(find.text('Details'));
+      await tester.tap(find.text('DETAILS'));
       await tester.pump();
       await tester.binding.handlePopRoute();
       await tester.pump();
@@ -844,7 +859,7 @@ void main() {
     await tester.pumpWidget(app(h.screen));
     await openDetail(tester);
     expect(find.text('Funds claimed on-chain.'), findsOneWidget);
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('DONE'));
     await tester.pump();
     expect(find.byType(ArkExitSteps), findsNothing);
     expect(h.untouched, true);

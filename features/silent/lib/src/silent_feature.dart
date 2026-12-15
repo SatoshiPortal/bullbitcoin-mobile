@@ -54,6 +54,8 @@ final class SilentFeature {
     required void Function(BuildContext) openSend,
     required Widget Function(BuildContext, int) balanceBuilder,
     required Widget Function(BuildContext) settingsIconBuilder,
+    Future<void> Function(BuildContext, String)? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiat,
     bool startForegroundWatchers = false,
   }) {
     final services = GetIt.asNewInstance();
@@ -76,6 +78,8 @@ final class SilentFeature {
           exitRedirectPath: walletHomePath,
           balanceBuilder: balanceBuilder,
           settingsIconBuilder: settingsIconBuilder,
+          shareIdentifier: shareIdentifier,
+          watchFiat: watchFiat,
         ),
       ]),
     );

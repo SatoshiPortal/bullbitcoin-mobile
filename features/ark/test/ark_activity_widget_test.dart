@@ -4,8 +4,18 @@ import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullDetailsTable, BullDetailsTableItem, Navigator;
-import 'package:bull_ui/pages.dart' show ArkActivityTile;
+    show
+        BullAmountHero,
+        BullAmountSign,
+        BullButton,
+        BullDetailsTable,
+        BullDetailsTableItem,
+        BullFeeSheet,
+        BullIdentifierSheet,
+        Navigator,
+        bullShortIdentifier;
+import 'package:bull_ui/pages.dart'
+    show ArkActivityTile, ArkMovementDetailsPage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show NavigatorState;
 import 'package:primitives/primitives.dart';
@@ -56,16 +66,16 @@ List<List<BullDetailsTableItem>> rows(WidgetTester tester) => [
   for (final table in tester.widgetList<BullDetailsTable>(
     find.byType(BullDetailsTable),
   ))
-    if (table.items.whereType<BullDetailsTableItem>().any(
-      (i) => i.label == 'Status',
-    ))
-      table.items.whereType<BullDetailsTableItem>().toList(),
+    if (!table.framed) table.items.whereType<BullDetailsTableItem>().toList(),
 ];
 String? value(List<BullDetailsTableItem> row, String label) =>
     row.singleWhere((i) => i.label == label).displayValue;
 
 /// Opens each observed row's detail sheet in turn and returns its facts.
-Future<List<List<BullDetailsTableItem>>> details(WidgetTester tester) async {
+Future<List<List<BullDetailsTableItem>>> details(
+  WidgetTester tester, {
+  Future<void> Function(int index)? inspect,
+}) async {
   final result = <List<BullDetailsTableItem>>[];
   final count = find.byType(ArkActivityTile).evaluate().length;
   for (var i = 0; i < count; i++) {
@@ -74,6 +84,7 @@ Future<List<List<BullDetailsTableItem>>> details(WidgetTester tester) async {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     result.addAll(rows(tester));
+    await inspect?.call(i);
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
   }
@@ -147,42 +158,52 @@ void main() {
       // Unsettled movements stay on their day; only the row says Pending.
       expect(find.text('November 16'), findsOneWidget);
       expect(find.text('Date unavailable'), findsOneWidget);
-      final actual = await details(tester);
-      expect(actual, hasLength(6));
-      List<BullDetailsTableItem> forIndex(int i) => actual.singleWhere(
-        (row) => row.any((item) => item.displayValue == '1,00$i sats'),
+      final actual = await details(
+        tester,
+        inspect: (i) async {
+          final hero = tester.widget<BullAmountHero>(
+            find.byType(BullAmountHero),
+          );
+          expect(hero.amount, '1,00$i');
+          if (i == 0) {
+            await tester.tap(
+              find.text(bullShortIdentifier('supplied-public-txid')),
+            );
+            await tester.pumpAndSettle();
+            expect(
+              tester
+                  .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+                  .value,
+              'supplied-public-txid',
+            );
+            tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+            await tester.pumpAndSettle();
+          }
+        },
       );
+      expect(actual, hasLength(6));
       for (var i = 0; i < 6; i++) {
-        final row = forIndex(i);
+        final row = actual[i];
         final incoming = switch (data[i].kind) {
           ArkMovementKind.board || ArkMovementKind.lightningReceive => true,
           _ => false,
         };
-        final pending = data[i].status == ArkMovementStatus.pending;
-        // As the app's transaction details: money coming in shows what was
-        // received; anything else what was sent and its fee, plus, while
-        // pending, what arrives after that fee.
-        expect(
-          value(row, incoming ? 'Amount received' : 'Amount sent'),
-          '1,00$i sats',
-        );
+        expect(row.any((item) => item.label.startsWith('Amount ')), isFalse);
         // Exits pay on-chain, which Bark does not record as a movement fee.
         final feeShown = !incoming && data[i].kind != ArkMovementKind.exit;
-        expect(row.any((item) => item.label == 'Transaction Fee'), feeShown);
-        if (feeShown) expect(value(row, 'Transaction Fee'), '1$i sats');
-        if (!incoming && pending) {
-          expect(value(row, 'Amount received'), '990 sats');
+        expect(row.any((item) => item.label == 'Transaction fee'), feeShown);
+        if (feeShown) expect(value(row, 'Transaction fee'), '1$i sats');
+        if (data[i].status == ArkMovementStatus.unknown) {
+          expect(row.any((item) => item.label == 'Status'), isFalse);
+        } else {
+          expect(
+            value(row, 'Status'),
+            ['Pending', 'Completed', 'Failed'][i % 4],
+          );
         }
-        expect(
-          value(row, 'Status'),
-          ['Pending', 'Completed', 'Failed', 'Unknown'][i % 4],
-        );
         expect(value(row, incoming ? 'To wallet' : 'From wallet'), 'Ark');
         final txid = row.where((item) => item.label == 'Transaction ID');
-        expect(
-          txid.map((item) => item.copyValue),
-          i == 0 ? ['supplied-public-txid'] : isEmpty,
-        );
+        expect(txid, i == 0 ? hasLength(1) : isEmpty);
         // Only a settled movement's own time is shown; none is invented.
         expect(row.any((item) => item.label == 'Date'), false);
         expect(row.any((item) => item.label == 'Confirmation time'), false);
@@ -208,13 +229,22 @@ void main() {
         );
       await tester.pumpWidget(app(screen(controller(client), [])));
       await frame(tester);
-      final actual = await details(tester);
+      final actual = await details(
+        tester,
+        inspect: (_) async {
+          expect(find.byType(ArkMovementDetailsPage), findsOneWidget);
+          expect(find.byType(BullAmountHero), findsNothing);
+        },
+      );
       expect(actual, hasLength(2));
       for (final row in actual) {
-        expect(value(row, 'Amount sent'), 'Unavailable');
-        // Blank ids, a missing amount after fee and a missing time are left
-        // out; a fee that was observed is shown, even when it is 0.
-        for (final label in ['Transaction ID', 'Amount received', 'Date']) {
+        // Blank IDs, unavailable amounts and zero fees are omitted.
+        for (final label in [
+          'Transaction ID',
+          'Amount received',
+          'Date',
+          'Transaction fee',
+        ]) {
           expect(row.any((item) => item.label == label), false);
         }
       }
@@ -326,9 +356,16 @@ void main() {
         Ok(observed([movement(id: 'current-row', amount: Sats.fromInt(77))])),
       );
       await frame(tester);
-      final current = await details(tester);
+      final current = await details(
+        tester,
+        inspect: (_) async {
+          expect(
+            tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+            '77',
+          );
+        },
+      );
       expect(current, hasLength(1));
-      expect(value(current.single, 'Amount sent'), '77 sats');
       expect(find.text('66 sats'), findsNothing);
       expect(a.isClosed, false);
       expect(b.isClosed, false);
@@ -353,20 +390,30 @@ void main() {
       );
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
-    final row = (await details(tester)).single;
+    final row = (await details(
+      tester,
+      inspect: (_) async {
+        expect(
+          tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+          '80,000',
+        );
+        await tester.tap(find.text('1,048 sats'));
+        await tester.pumpAndSettle();
+        final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+        expect(sheet.afterTotal.single.value, '78,952 sats');
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
+      },
+    )).single;
     expect(row.map((item) => item.label), [
       'From wallet',
       'Address',
-      'Amount sent',
-      'Amount received',
-      'Transaction Fee',
       'Status',
+      'Transaction fee',
     ]);
-    expect(value(row, 'Amount sent'), '80,000 sats');
-    expect(value(row, 'Amount received'), '78,952 sats');
     expect(
-      row.singleWhere((item) => item.label == 'Address').copyValue,
-      'tark1qpendingdestinationaddress00',
+      row.singleWhere((item) => item.label == 'Address').displayValue,
+      bullShortIdentifier('tark1qpendingdestinationaddress00'),
     );
   });
 
@@ -391,16 +438,21 @@ void main() {
       );
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
-    final row = (await details(tester)).single;
+    final row = (await details(
+      tester,
+      inspect: (_) async {
+        final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+        expect(hero.amount, '50,000');
+        expect(hero.sign, BullAmountSign.credit);
+      },
+    )).single;
     expect(row.map((item) => item.label), [
+      'Date',
       'Transaction ID',
       'To wallet',
       'Address',
-      'Amount received',
       'Status',
-      'Confirmation time',
     ]);
-    expect(value(row, 'Amount received'), '50,000 sats');
   });
 
   testWidgets('days read Today and Yesterday, then dates', (tester) async {

@@ -33,6 +33,43 @@ String formatArkObservedSats(
   return withUnit ? formatArkSats(context, amount) : amount.value.toString();
 }
 
+String arkDetailsDebit(BuildContext context, Sats amount) =>
+    arkAmountsVisible(context)
+    ? bullSignedAmount(formatArkSats(context, amount), BullAmountSign.debit)
+    : context.loc.hiddenAmount;
+
+/// An observed or quoted fee, with no fabricated fee breakdown.
+class ArkDetailsFee extends StatelessWidget {
+  final String label;
+  final Sats fee;
+
+  const ArkDetailsFee({super.key, required this.label, required this.fee});
+
+  @override
+  Widget build(BuildContext context) {
+    final value = arkDetailsDebit(context, fee);
+    return BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      singleLineLabel: true,
+      displayWidget: BullTextLink(
+        text: value,
+        textAlign: TextAlign.end,
+        semanticsLabel: '$label: $value',
+        onTap: () => BullBottomSheet.show<void>(
+          context: context,
+          child: BullFeeSheet(
+            title: label,
+            rows: const [],
+            total: BullFeeLine(label: label, value: value),
+            explanation: '',
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A display equivalent from the host's network-scoped price observation.
 /// [amount] in the observed fiat currency, or null while the price is
 /// unknown, amounts are hidden, or the value cannot be computed.
@@ -51,6 +88,37 @@ String? arkFiatText(
   ).format(value);
   final fiat = context.loc.fiatAmount(formatted, price.currency.code);
   return approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
+}
+
+/// The signed hero of a Detail view; no number is rendered for an unknown leg.
+class ArkDetailsAmount extends StatelessWidget {
+  final Sats amount;
+  final BullAmountSign sign;
+  final BitcoinPrice? price;
+  final String? qualifier;
+
+  const ArkDetailsAmount({
+    super.key,
+    required this.amount,
+    required this.sign,
+    this.price,
+    this.qualifier,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = arkAmountsVisible(context);
+    return BullAmountHero(
+      amount: visible
+          ? NumberFormat.decimalPattern(bullDateLocale(context))
+                .format(amount.value.toInt())
+          : context.loc.hiddenAmount,
+      unit: BitcoinUnit.sats.code.toUpperCase(),
+      sign: visible ? sign : BullAmountSign.none,
+      fiat: arkFiatText(context, amount, price),
+      status: qualifier,
+    );
+  }
 }
 
 class ArkFiatAmount extends StatelessWidget {

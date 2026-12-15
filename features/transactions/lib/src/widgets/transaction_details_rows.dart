@@ -239,6 +239,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
                   ? loc.txDetailsOriginalFunding
                   : loc.txDetailsFromWallet(source),
               _sats(context, debit, BullAmountSign.debit),
+              wideLabel: true,
             )
           else
             _text(
@@ -546,6 +547,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
                     label: _feeLabel(context, fee.fee),
                     value: _sats(context, fee.sats, BullAmountSign.debit),
                   ),
+            ],
+            afterTotal: [
               if (lightningCredit case final credit? when credit.isIncoming)
                 BullFeeLine(
                   label: loc.txDetailsReceived,
@@ -640,11 +643,16 @@ class TransactionDetailsRowsView extends StatelessWidget {
         ? network
         : null;
     final share = actions.shareIdentifier;
-    if (explorer == null && share == null) return _copy(context, label, value);
+    if (!transactionId && explorer == null && share == null) {
+      return _copy(context, label, value);
+    }
     final short = bullShortIdentifier(value);
     final loc = context.loc;
     return _DetailsRow(
       label: label,
+      wideLabel:
+          label == loc.transactionDetailLabelLiquidTxId ||
+          label == loc.transactionDetailLabelBitcoinTxId,
       value: BullTextLink(
         text: short,
         textAlign: TextAlign.end,
@@ -712,10 +720,12 @@ class TransactionDetailsRowsView extends StatelessWidget {
     String? value, {
     BullStatusTone? tone,
     bool singleLine = false,
+    bool wideLabel = false,
   }) {
     if (value == null || value.trim().isEmpty) return const SizedBox.shrink();
     return _DetailsRow(
       label: label,
+      wideLabel: wideLabel,
       value: Text(
         value,
         textAlign: TextAlign.end,
@@ -749,8 +759,13 @@ BullStatusTone _swapTone(SwapStatus status) => switch (status) {
 class _DetailsRow extends StatelessWidget {
   final String label;
   final Widget value;
+  final bool wideLabel;
 
-  const _DetailsRow({required this.label, required this.value});
+  const _DetailsRow({
+    required this.label,
+    required this.value,
+    this.wideLabel = false,
+  });
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -762,12 +777,14 @@ class _DetailsRow extends StatelessWidget {
       child: Row(
         children: [
           Flexible(
-            flex: 2,
+            flex: wideLabel ? 3 : 2,
             fit: FlexFit.tight,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: context.bullType.body.copyWith(
                   color: context.bull.textMuted,
                 ),
@@ -776,7 +793,7 @@ class _DetailsRow extends StatelessWidget {
           ),
           const Gap(BullSpacing.sm),
           Flexible(
-            flex: 3,
+            flex: wideLabel ? 2 : 3,
             fit: FlexFit.tight,
             child: Align(
               alignment: AlignmentDirectional.centerEnd,

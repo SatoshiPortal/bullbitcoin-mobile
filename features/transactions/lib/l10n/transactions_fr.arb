@@ -347,5 +347,6 @@
   "txDetailsFeeExplanation": "Les frais affichés sont ceux de ce paiement.",
   "txDetailsFromWallet": "Depuis {wallet}",
   "txDetailsOriginalFunding": "Financement initial",
-  "txDetailsRecipientAmount": "Montant du destinataire"
+  "txDetailsRecipientAmount": "Montant du destinataire",
+  "txDetailsStatusTitle": "Statut de la transaction"
 }

@@ -56,5 +56,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "در کلیپ‌بورد کپی شد"
+  "copiedToClipboard": "در کلیپ‌بورد کپی شد",
+  "silentIncomingPayment": "پرداخت ورودی",
+  "silentShare": "اشتراک‌گذاری",
+  "silentTransactionStatus": "وضعیت",
+  "silentNetworkName": "Silent Payments"
 }

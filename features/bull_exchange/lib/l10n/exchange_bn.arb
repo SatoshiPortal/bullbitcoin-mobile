@@ -1454,5 +1454,18 @@
   "recipientsErrorFieldsRefused": "কিছু তথ্য গ্রহণ করা হয়নি: {fields}",
   "exchangeAmountSwitchUnit": "{unit}-এ পরিমাণ লিখুন",
   "sellFromExternalWallet": "{network} (অন্য ওয়ালেট)",
-  "sellMaxUnavailable": "এই ওয়ালেটের সর্বোচ্চ পরিমাণ হিসাব করা যায়নি। পরিবর্তে একটি পরিমাণ লিখুন।"
+  "sellMaxUnavailable": "এই ওয়ালেটের সর্বোচ্চ পরিমাণ হিসাব করা যায়নি। পরিবর্তে একটি পরিমাণ লিখুন।",
+  "detailsDate": "তারিখ",
+  "detailsOrderId": "অর্ডার আইডি",
+  "detailsBoughtBitcoin": "বিটকয়েন কেনা হয়েছে",
+  "detailsBitcoinPurchase": "বিটকয়েন কেনা",
+  "detailsSoldBitcoin": "বিটকয়েন বিক্রি হয়েছে",
+  "detailsBitcoinSale": "বিটকয়েন বিক্রি",
+  "detailsBillPayment": "বিল পরিশোধ",
+  "detailsWithdrawal": "উত্তোলন",
+  "detailsLimitOrder": "লিমিট অর্ডার",
+  "detailsRequestedAmount": "অনুরোধ করা পরিমাণ",
+  "detailsAskAboutOrder": "এই অর্ডার সম্পর্কে জিজ্ঞাসা করুন",
+  "detailsLoading": "লোড হচ্ছে",
+  "detailsPayBill": "বিল পরিশোধ করুন"
 }

@@ -23,12 +23,12 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullActionBarSurface,
         BullActionStack,
-        BullButton,
         BullPaymentDirection,
         BullPaymentNetwork,
         BullPaymentPhase,
         BullStackAction,
         BullSpacing,
+        BullTopBar,
         BullStatusSkeleton;
 import 'package:go_router/go_router.dart';
 
@@ -43,11 +43,17 @@ import 'package:go_router/go_router.dart';
 class TransactionDetailsView extends StatefulWidget {
   final TransactionUiActions actions;
   final SettlementPoll pollSettlement;
+  final TransactionPaymentStatusData Function(
+    BuildContext context,
+    TransactionPaymentAnimation animation,
+  )?
+  projectStatus;
 
   const TransactionDetailsView({
     super.key,
     required this.actions,
     required this.pollSettlement,
+    this.projectStatus,
   });
 
   @override
@@ -303,12 +309,6 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
         ? context.loc.transactionBroadcastWaitExpired
         : context.loc.transactionBroadcastWaiting;
     void retryBroadcastSync() => setState(() => _broadcastSyncAttempts = 0);
-    final retry = expired
-        ? BullButton.secondary(
-            label: context.loc.retry,
-            onPressed: retryBroadcastSync,
-          )
-        : null;
     final animation =
         transactionPaymentAnimation(
           detailsState,
@@ -391,8 +391,27 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
     // first while an action is pending, the status bottom still states it.
     final payjoinRecoveryBottom =
         payjoin is PayjoinSenderSession && payjoinSenderRecoveryVisible(payjoin)
-        ? PayjoinSenderRecovery(payjoin: payjoin, showReason: false)
+        ? PayjoinSenderRecovery(
+            payjoin: payjoin,
+            showReason: false,
+            showRetry: false,
+          )
         : null;
+    final statusActions = [
+      if (waiting && expired)
+        BullStackAction(label: context.loc.retry, onPressed: retryBroadcastSync)
+      else if (payjoin is PayjoinSenderSession && payjoin.canRetryProposal)
+        BullStackAction(
+          label: context.loc.retry,
+          onPressed: detailsState.isRetryingPayjoinProposal
+              ? null
+              : context.read<TransactionDetailsCubit>().retryPayjoinProposal,
+        ),
+      BullStackAction(
+        label: context.loc.paymentStatusViewDetails,
+        onPressed: () => _showStatus(false),
+      ),
+    ];
 
     return BlocListener<TransactionDetailsCubit, TransactionDetailsState>(
       listenWhen: (previous, current) =>
@@ -424,24 +443,32 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                 enabled: showingStatus || awaitingInitialStatus,
                 child: awaitingInitialStatus
                     ? Scaffold(
-                        appBar: AppBar(
-                          automaticallyImplyLeading: false,
-                          forceMaterialTransparency: true,
-                          flexibleSpace: TransactionDetailsTopBar(
-                            title: context.loc.transactionDetailTitle,
-                            fromHistory: fromHistory,
-                            onClose: onClose,
-                          ),
-                        ),
                         body: SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: BullSpacing.page,
-                            ),
-                            child: BullStatusSkeleton(
-                              loadingLabel: context.loc.txDetailsLoading,
-                              stepCount: 3,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SizedBox(
+                                height:
+                                    (AppBarTheme.of(context).toolbarHeight ??
+                                        kToolbarHeight) +
+                                    3,
+                                child: BullTopBar(
+                                  title: context.loc.txDetailsStatusTitle,
+                                  onAction: onClose,
+                                ),
+                              ),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: BullSpacing.page,
+                                  ),
+                                  child: BullStatusSkeleton(
+                                    loadingLabel: context.loc.txDetailsLoading,
+                                    stepCount: 3,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       )
@@ -453,30 +480,33 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                               context: context,
                               removeBottom: true,
                               child: TransactionPaymentStatus(
-                                data: TransactionPaymentStatusData(
-                                  network: animation.network,
-                                  direction: animation.direction,
-                                  title: animation.title,
-                                  phase: animation.phase,
-                                  progress: animation.progress,
-                                  status: animation.status,
-                                  fallbackChipLabel:
-                                      animation.fallbackChipLabel,
-                                  explanation: animation.explanation,
-                                  amountSat: animation.amountSat,
-                                ),
+                                data:
+                                    widget.projectStatus?.call(
+                                      context,
+                                      animation,
+                                    ) ??
+                                    TransactionPaymentStatusData(
+                                      network: animation.network,
+                                      direction: animation.direction,
+                                      title: animation.title,
+                                      phase: animation.phase,
+                                      progress: animation.progress,
+                                      status: animation.status,
+                                      fallbackChipLabel:
+                                          animation.fallbackChipLabel,
+                                      explanation: animation.explanation,
+                                      amountSat: animation.amountSat,
+                                    ),
                                 onClose: onClose,
-                                bottom: waiting ? retry : payjoinRecoveryBottom,
+                                bottom: payjoinRecoveryBottom,
                               ),
                             ),
                           ),
                           BullActionBarSurface(
                             onScene: true,
                             child: BullActionStack(
-                              primary: BullStackAction(
-                                label: context.loc.paymentStatusViewDetails,
-                                onPressed: () => _showStatus(false),
-                              ),
+                              primary: statusActions.first,
+                              secondary: statusActions.skip(1).toList(),
                             ),
                           ),
                         ],

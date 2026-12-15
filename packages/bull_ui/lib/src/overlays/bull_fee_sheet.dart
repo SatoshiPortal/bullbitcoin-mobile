@@ -45,6 +45,7 @@ final class BullFeeSheet extends StatelessWidget {
               label: row.label,
               displayValue: row.value,
               mutedLabel: true,
+              wideLabel: true,
             ),
             Divider(
               height: BullSizes.borderHairline,
@@ -56,6 +57,7 @@ final class BullFeeSheet extends StatelessWidget {
             displayValue: total.value,
             emphasized: true,
             mutedLabel: true,
+            wideLabel: true,
           ),
           Divider(
             height: BullSizes.borderHairline,
@@ -66,6 +68,7 @@ final class BullFeeSheet extends StatelessWidget {
               label: row.label,
               displayValue: row.value,
               mutedLabel: true,
+              wideLabel: true,
             ),
             Divider(
               height: BullSizes.borderHairline,

@@ -10,7 +10,9 @@ import 'package:bull_pricer/bull_pricer.dart'
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
+        BullAmountHero,
         BullAmountSnapshot,
+        BullCopyValue,
         BullButton,
         BullInputText,
         BullPaymentTransition,
@@ -172,7 +174,7 @@ void main() {
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
 
-  testWidgets('a pending payment offers its status and details bar', (
+  testWidgets('a pending payment pins Details on Status without tabs', (
     tester,
   ) async {
     final r = PaymentRig();
@@ -199,8 +201,7 @@ void main() {
     action(tester, 'Confirm').onPressed();
     await frame(tester);
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    // The transition is the status view; the bar opens the facts beside it,
-    // and never a second button detour.
+    // The transition is the status view; Details is its only counterpart.
     final presentation = tester.widget<BullPaymentTransition>(
       find.byType(BullPaymentTransition),
     );
@@ -213,8 +214,8 @@ void main() {
       ),
     );
     expect(presentation.fiat, isNull);
-    expect(find.text('Status'), findsOneWidget);
-    expect(find.text('Details'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'STATUS'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'DETAILS'), findsOneWidget);
     expect(find.text('View status'), findsNothing);
     expect(find.text('View details'), findsNothing);
     await tester.tapAt(const Offset(100, 100));
@@ -283,7 +284,7 @@ void main() {
     );
   }
 
-  testWidgets('the bar opens the payment facts beside its status', (
+  testWidgets('Details opens the payment facts and pins Status', (
     tester,
   ) async {
     final r = PaymentRig();
@@ -301,13 +302,20 @@ void main() {
     await frame(tester);
     action(tester, 'Confirm').onPressed();
     await frame(tester);
-    await tester.tap(find.text('Details'));
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
     await frame(tester);
     final facts = details(tester);
-    expect(facts['From'], 'Ark');
-    expect(facts['To'], destination);
-    expect(facts['Amount'], '900 sats');
-    expect(facts['Network fees'], '100 sats');
+    expect(facts['From wallet'], 'Ark');
+    expect(
+      tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
+      destination,
+    );
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+      '900',
+    );
+    expect(find.widgetWithText(BullButton, 'STATUS'), findsOneWidget);
+    expect(find.text('−100 sats'), findsOneWidget);
     expect(facts['Status'], 'Pending');
     // The details' back returns to the status, without closing the flow.
     cancelAction(tester)();

@@ -19,6 +19,7 @@ final class BullAmountHero extends StatelessWidget {
   final VoidCallback? onUnitTap;
   final String? unitTooltip;
   final bool muted;
+  final bool compact;
 
   const BullAmountHero({
     super.key,
@@ -31,16 +32,20 @@ final class BullAmountHero extends StatelessWidget {
     this.onUnitTap,
     this.unitTooltip,
     this.muted = false,
+    this.compact = false,
   }) : assert(onUnitTap == null || (unit != null && unitTooltip != null));
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
-    final unitStyle = type.transactionUnit.copyWith(color: colors.textMuted);
-    final amountStyle = type.transactionAmount.copyWith(
-      color: muted ? colors.textMuted : colors.text,
-    );
+    final unitStyle =
+        (compact ? type.transactionStatusUnit : type.transactionUnit).copyWith(
+          color: colors.textMuted,
+        );
+    final amountStyle =
+        (compact ? type.transactionStatusAmount : type.transactionAmount)
+            .copyWith(color: muted ? colors.textMuted : colors.text);
     final caption = type.body.copyWith(color: colors.textMuted);
     final unitWidget = switch ((unit, onUnitTap)) {
       (final label?, final VoidCallback tap) => Semantics(

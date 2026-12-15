@@ -1451,5 +1451,18 @@
   "recipientsErrorFieldsRefused": "Bazı bilgiler kabul edilmedi: {fields}",
   "exchangeAmountSwitchUnit": "Tutarı {unit} cinsinden girin",
   "sellFromExternalWallet": "{network} (başka cüzdan)",
-  "sellMaxUnavailable": "Bu cüzdanın maksimumu hesaplanamadı. Bunun yerine bir tutar girin."
+  "sellMaxUnavailable": "Bu cüzdanın maksimumu hesaplanamadı. Bunun yerine bir tutar girin.",
+  "detailsDate": "Tarih",
+  "detailsOrderId": "Emir kimliği",
+  "detailsBoughtBitcoin": "Bitcoin alındı",
+  "detailsBitcoinPurchase": "Bitcoin alımı",
+  "detailsSoldBitcoin": "Bitcoin satıldı",
+  "detailsBitcoinSale": "Bitcoin satışı",
+  "detailsBillPayment": "Fatura ödemesi",
+  "detailsWithdrawal": "Çekim",
+  "detailsLimitOrder": "Limit emri",
+  "detailsRequestedAmount": "İstenen tutar",
+  "detailsAskAboutOrder": "Bu emir hakkında soru sor",
+  "detailsLoading": "Yükleniyor",
+  "detailsPayBill": "Faturayı öde"
 }

@@ -344,5 +344,6 @@
   "txDetailsFeeExplanation": "Las comisiones mostradas corresponden a este pago.",
   "txDetailsFromWallet": "Desde {wallet}",
   "txDetailsOriginalFunding": "Financiación original",
-  "txDetailsRecipientAmount": "Importe del destinatario"
+  "txDetailsRecipientAmount": "Importe del destinatario",
+  "txDetailsStatusTitle": "Estado de la transacción"
 }

@@ -949,5 +949,18 @@
   "recipientsErrorFieldsRefused": "Joitakin tietoja ei hyväksytty: {fields}",
   "exchangeAmountSwitchUnit": "Syötä summa yksikössä {unit}",
   "sellFromExternalWallet": "{network} (toinen lompakko)",
-  "sellMaxUnavailable": "Lompakon enimmäismäärää ei voitu laskea. Syötä summa itse."
+  "sellMaxUnavailable": "Lompakon enimmäismäärää ei voitu laskea. Syötä summa itse.",
+  "detailsDate": "Päivämäärä",
+  "detailsOrderId": "Tilaustunnus",
+  "detailsBoughtBitcoin": "Bitcoinia ostettu",
+  "detailsBitcoinPurchase": "Bitcoinin osto",
+  "detailsSoldBitcoin": "Bitcoinia myyty",
+  "detailsBitcoinSale": "Bitcoinin myynti",
+  "detailsBillPayment": "Laskun maksu",
+  "detailsWithdrawal": "Nosto",
+  "detailsLimitOrder": "Rajahintatoimeksianto",
+  "detailsRequestedAmount": "Pyydetty summa",
+  "detailsAskAboutOrder": "Kysy tästä toimeksiannosta",
+  "detailsLoading": "Ladataan",
+  "detailsPayBill": "Maksa lasku"
 }

@@ -95,6 +95,7 @@ class SpendOptionsSection extends StatelessWidget {
         children: [
           BullDetailsTableItem(
             label: labels.feePriority,
+            mutedLabel: true,
             displayValue: feeSelectionRowLabel(
               context,
               ui: FeeUi.standard,
@@ -104,15 +105,12 @@ class SpendOptionsSection extends StatelessWidget {
             ),
             onValueTap: () => unawaited(_openFees(context, ready)),
           ),
-          BullDetailsTableItem(
-            label: labels.networkFees,
-            displayValue: switch (ready.previews
-                .slotFor(ready.selection)
-                .feeSat) {
-              final sats? => FormatAmount.sats(sats),
-              null => '…',
-            },
-          ),
+          if (ready.previews.slotFor(ready.selection).feeSat case final sats?)
+            BullDetailsTableItem(
+              label: labels.networkFees,
+              displayValue: FormatAmount.sats(sats),
+              mutedLabel: true,
+            ),
           if (payjoinOffered)
             Row(
               children: [
