@@ -241,9 +241,22 @@ void main() {
         rows: [BullFeeLine(label: 'Network fee', value: '−12 sats')],
         total: BullFeeLine(label: 'Total', value: '+500 sats'),
         explanation: 'Fees are deducted from the invoice amount.',
+        afterTotal: [BullFeeLine(label: 'Received', value: '+488 sats')],
       ),
     );
     expect(find.text('−12 sats'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Received')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Total')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('+488 sats')).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.text('Fees are deducted from the invoice amount.'))
+            .dy,
+      ),
+    );
     expect(
       find.text('Fees are deducted from the invoice amount.'),
       findsOneWidget,
