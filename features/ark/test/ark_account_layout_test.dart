@@ -1,5 +1,5 @@
 import 'package:ark/ark.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/bull_ui.dart' show BullButton, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show CustomScrollView, Offset, Scrollable, ScrollableState, Size;
@@ -50,10 +50,26 @@ void main() {
       matching: find.byType(Scrollable),
     );
     final position = tester.state<ScrollableState>(scrollable.first).position;
+    final balance = find.byKey(const ValueKey('ark-wallet-balance'));
+    final balanceTopBefore = tester.getTopLeft(balance).dy;
     final offsetBefore = position.pixels;
-    await tester.drag(viewport, const Offset(0, -500));
+    // Stop with the card still in the viewport; a fling can unmount its sliver.
+    final touch = await tester.startGesture(tester.getCenter(viewport));
+    for (var i = 1; i <= 5; i++) {
+      await touch.moveBy(
+        const Offset(0, -18),
+        timeStamp: Duration(milliseconds: 60 * i),
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    await touch.up(timeStamp: const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(position.pixels, greaterThan(offsetBefore));
+    final travel = position.pixels - offsetBefore;
+    expect(travel, greaterThan(0));
+    expect(
+      balanceTopBefore - tester.getTopLeft(balance).dy,
+      closeTo(travel, .01),
+    );
     expect(tester.getRect(receive), receiveBefore);
     expect(tester.getRect(send), sendBefore);
     await tester.tap(receive);
