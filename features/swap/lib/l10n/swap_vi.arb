@@ -144,5 +144,18 @@
   "walletSpendAwaitingObservation": "Không thể chi tiêu cho đến khi ví này được đồng bộ và thấy các khoản thanh toán trước đó trên mạng. Hãy làm mới ví hoặc dùng Quét giao dịch bị thiếu, rồi thử lại.",
   "walletSpendBusy": "Ví đang bận. Hãy thử lại sau giây lát.",
   "swapRescueTransferId": "Mã chuyển tiền",
-  "swapRescueTransferStatus": "Trạng thái chuyển tiền"
+  "swapRescueTransferStatus": "Trạng thái chuyển tiền",
+  "txDetailsFromWallet": "Từ {wallet}",
+  "txDetailsFeeDetails": "Chi tiết phí",
+  "txDetailsTotalFees": "Tổng phí",
+  "txDetailsLockupNetworkFee": "Phí mạng khóa tiền",
+  "txDetailsRefundNetworkFee": "Phí mạng hoàn tiền",
+  "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này.",
+  "txDetailsExpectedCredit": "Khoản dự kiến nhận",
+  "txDetailsOriginalFunding": "Tiền nạp ban đầu",
+  "txDetailsLoading": "Đang tải",
+  "transactionLabelReceiveNetworkFee": "Phí mạng nhận",
+  "transactionLabelServerNetworkFees": "Phí mạng của máy chủ",
+  "transactionDetailLabelTransferFee": "Phí swap",
+  "swapConfirmFees": "Phí"
 }

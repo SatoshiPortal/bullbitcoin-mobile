@@ -194,5 +194,18 @@
   "walletSpendAwaitingObservation": "Ausgaben sind nicht möglich, bis diese Wallet synchronisiert ist und ihre früheren Zahlungen im Netzwerk gesehen hat. Aktualisiere die Wallet oder verwende „Nach fehlenden Transaktionen suchen“ und versuche es dann erneut.",
   "walletSpendBusy": "Die Wallet ist beschäftigt. Versuche es gleich noch einmal.",
   "swapRescueTransferId": "Transfer-ID",
-  "swapRescueTransferStatus": "Transferstatus"
+  "swapRescueTransferStatus": "Transferstatus",
+  "txDetailsFromWallet": "Von {wallet}",
+  "txDetailsFeeDetails": "Gebührendetails",
+  "txDetailsTotalFees": "Gesamtgebühren",
+  "txDetailsLockupNetworkFee": "Netzwerkgebühr der Sperrtransaktion",
+  "txDetailsRefundNetworkFee": "Netzwerkgebühr für die Erstattung",
+  "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
+  "txDetailsExpectedCredit": "Erwartete Gutschrift",
+  "txDetailsOriginalFunding": "Ursprüngliche Einzahlung",
+  "txDetailsLoading": "Lädt",
+  "transactionLabelReceiveNetworkFee": "Netzwerkgebühren (Empfangen)",
+  "transactionLabelServerNetworkFees": "Server-Netzwerkgebühren",
+  "transactionDetailLabelTransferFee": "Swap-Gebühr",
+  "swapConfirmFees": "Gebühren"
 }

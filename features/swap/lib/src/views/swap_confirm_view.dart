@@ -11,6 +11,7 @@ import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/routes.dart';
 
+import '../presentation/internal_swap_review.dart';
 import '../presentation/swap_failure_l10n.dart';
 import '../presentation/transfer_bloc.dart';
 import '../presentation/transfer_confirm_error.dart';
@@ -150,6 +151,7 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
       transactionChangedMessage: copy.sendErrorTransactionChanged,
     );
     final conversion = state.confirmedConversion;
+    final internalReview = internalSwapReview(context, state);
     return BlocListener<TransferBloc, TransferState>(
       listenWhen: (previous, current) =>
           (previous.isConfirming && !current.isConfirming) ||
@@ -173,6 +175,9 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
               : copy.coreScreensInternalTransfer,
           amount: state.formattedInputAmount,
           confirming: state.isConfirming,
+          onBack: internalReview != null && Navigator.canPop(context)
+              ? () => Navigator.maybePop(context)
+              : null,
           conversion: conversion == null
               ? null
               : copy.amountEnteredAtRate(
@@ -183,7 +188,10 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
                     alwaysUse24HourFormat: true,
                   ),
                 ),
-          details: _details(context, state),
+          details: internalReview == null
+              ? _details(context, state)
+              : const SizedBox.shrink(),
+          internalReview: internalReview,
           error: errorMessage == null
               ? null
               : (title: copy.sendErrorBuildFailed, message: errorMessage),

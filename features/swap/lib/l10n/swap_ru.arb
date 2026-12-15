@@ -189,5 +189,18 @@
   "walletSpendAwaitingObservation": "Расходы недоступны, пока этот кошелёк не синхронизирован и не увидел свои предыдущие платежи в сети. Обновите кошелёк или используйте «Поиск пропущенных транзакций», затем повторите попытку.",
   "walletSpendBusy": "Кошелёк занят. Повторите попытку через минуту.",
   "swapRescueTransferId": "Идентификатор перевода",
-  "swapRescueTransferStatus": "Статус перевода"
+  "swapRescueTransferStatus": "Статус перевода",
+  "txDetailsFromWallet": "Из кошелька {wallet}",
+  "txDetailsFeeDetails": "Подробности о комиссиях",
+  "txDetailsTotalFees": "Итого, сборы",
+  "txDetailsLockupNetworkFee": "Сетевая комиссия за блокировку",
+  "txDetailsRefundNetworkFee": "Сетевая комиссия за возврат",
+  "txDetailsFeeExplanation": "Показаны комиссии за этот платёж.",
+  "txDetailsExpectedCredit": "Ожидаемое зачисление",
+  "txDetailsOriginalFunding": "Первоначальное финансирование",
+  "txDetailsLoading": "Загрузка",
+  "transactionLabelReceiveNetworkFee": "Получение сетевой платы",
+  "transactionLabelServerNetworkFees": "Фейсы сети сервера",
+  "transactionDetailLabelTransferFee": "Комиссия за своп",
+  "swapConfirmFees": "Комиссии"
 }

@@ -461,5 +461,18 @@
   "walletSpendAwaitingObservation": "Bu cüzdan senkronize olup önceki ödemelerini ağda görene kadar harcama yapılamaz. Cüzdanı yenileyin veya \"Eksik işlemleri tara\" özelliğini kullanın, ardından tekrar deneyin.",
   "walletSpendBusy": "Cüzdan meşgul. Birazdan tekrar deneyin.",
   "swapRescueTransferId": "Transfer kimliği",
-  "swapRescueTransferStatus": "Transfer durumu"
+  "swapRescueTransferStatus": "Transfer durumu",
+  "txDetailsFromWallet": "{wallet} cüzdanından",
+  "txDetailsFeeDetails": "Ücret ayrıntıları",
+  "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
+  "txDetailsLockupNetworkFee": "Kilitleme ağ ücreti",
+  "txDetailsRefundNetworkFee": "İade ağ ücreti",
+  "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
+  "txDetailsExpectedCredit": "Beklenen alacak",
+  "txDetailsOriginalFunding": "İlk fonlama",
+  "txDetailsLoading": "Yükleniyor",
+  "transactionLabelReceiveNetworkFee": "Ağ Ücreti Al",
+  "transactionLabelServerNetworkFees": "Server Network Fees",
+  "transactionDetailLabelTransferFee": "Takas Ücreti",
+  "swapConfirmFees": "Ücretler"
 }

@@ -186,5 +186,18 @@
   "walletSpendAwaitingObservation": "Витрати недоступні, доки цей гаманець не синхронізовано і він не побачив свої попередні платежі в мережі. Оновіть гаманець або скористайтеся «Пошуком пропущених транзакцій», потім повторіть спробу.",
   "walletSpendBusy": "Гаманець зайнятий. Повторіть спробу за мить.",
   "swapRescueTransferId": "Ідентифікатор переказу",
-  "swapRescueTransferStatus": "Статус переказу"
+  "swapRescueTransferStatus": "Статус переказу",
+  "txDetailsFromWallet": "З гаманця {wallet}",
+  "txDetailsFeeDetails": "Деталі комісій",
+  "txDetailsTotalFees": "Загальна вартість",
+  "txDetailsLockupNetworkFee": "Мережева комісія за блокування",
+  "txDetailsRefundNetworkFee": "Мережева комісія за повернення",
+  "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
+  "txDetailsExpectedCredit": "Очікуване зарахування",
+  "txDetailsOriginalFunding": "Початкове фінансування",
+  "txDetailsLoading": "Завантаження",
+  "transactionLabelReceiveNetworkFee": "Отримувати Мережі",
+  "transactionLabelServerNetworkFees": "Статус на сервери",
+  "transactionDetailLabelTransferFee": "Комісія обміну",
+  "swapConfirmFees": "Комісії"
 }

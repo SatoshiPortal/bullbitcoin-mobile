@@ -407,5 +407,18 @@
   "walletSpendAwaitingObservation": "Харченето не е възможно, докато този портфейл не се синхронизира и не види предишните си плащания в мрежата. Обновете портфейла или използвайте „Търсене на липсващи транзакции“, след което опитайте отново.",
   "walletSpendBusy": "Портфейлът е зает. Опитайте отново след малко.",
   "swapRescueTransferId": "Идентификатор на прехвърлянето",
-  "swapRescueTransferStatus": "Състояние на прехвърлянето"
+  "swapRescueTransferStatus": "Състояние на прехвърлянето",
+  "txDetailsFromWallet": "От {wallet}",
+  "txDetailsFeeDetails": "Подробности за таксите",
+  "txDetailsTotalFees": "Общи такси",
+  "txDetailsLockupNetworkFee": "Мрежова такса за заключване",
+  "txDetailsRefundNetworkFee": "Мрежова такса за възстановяване",
+  "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
+  "txDetailsExpectedCredit": "Очаквано постъпление",
+  "txDetailsOriginalFunding": "Първоначално финансиране",
+  "txDetailsLoading": "Зарежда се",
+  "transactionLabelReceiveNetworkFee": "Такса за мрежата при получаване.",
+  "transactionLabelServerNetworkFees": "Сървърни такси за мрежата",
+  "transactionDetailLabelTransferFee": "Такса за обмен",
+  "swapConfirmFees": "Такси"
 }

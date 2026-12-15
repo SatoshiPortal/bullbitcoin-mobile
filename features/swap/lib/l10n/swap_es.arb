@@ -269,5 +269,18 @@
   "swapRescueUnverifiedLockupWarning": "No se pudo comprobar el monto",
   "swapRescueUnverifiedLockupWarningDescription": "No se pudo leer tu propio bloqueo, así que no se puede comparar con el monto a recibir. Restaura solo si el monto mostrado es el que esperas.",
   "swapRescueTransferId": "ID de transferencia",
-  "swapRescueTransferStatus": "Estado de la transferencia"
+  "swapRescueTransferStatus": "Estado de la transferencia",
+  "txDetailsFromWallet": "Desde {wallet}",
+  "txDetailsFeeDetails": "Detalle de comisiones",
+  "txDetailsTotalFees": "Total de comisiones",
+  "txDetailsLockupNetworkFee": "Comisión de red de bloqueo",
+  "txDetailsRefundNetworkFee": "Comisión de red de reembolso",
+  "txDetailsFeeExplanation": "Las comisiones mostradas corresponden a este pago.",
+  "txDetailsExpectedCredit": "Crédito previsto",
+  "txDetailsOriginalFunding": "Financiación original",
+  "txDetailsLoading": "Cargando",
+  "transactionLabelReceiveNetworkFee": "Tarifa de red de recepción",
+  "transactionLabelServerNetworkFees": "Tarifas de red del servidor",
+  "transactionDetailLabelTransferFee": "Comisión de intercambio",
+  "swapConfirmFees": "Comisiones"
 }

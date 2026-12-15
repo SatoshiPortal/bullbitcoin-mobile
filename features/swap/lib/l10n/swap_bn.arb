@@ -464,5 +464,18 @@
   "walletSpendAwaitingObservation": "এই ওয়ালেটটি সিঙ্ক হয়ে নেটওয়ার্কে এর আগের পেমেন্টগুলো না দেখা পর্যন্ত খরচ করা যাবে না। ওয়ালেট রিফ্রেশ করুন বা \"হারানো লেনদেন স্ক্যান করুন\" ব্যবহার করুন, তারপর আবার চেষ্টা করুন।",
   "walletSpendBusy": "ওয়ালেট ব্যস্ত। একটু পরে আবার চেষ্টা করুন।",
   "swapRescueTransferId": "স্থানান্তরের আইডি",
-  "swapRescueTransferStatus": "স্থানান্তরের অবস্থা"
+  "swapRescueTransferStatus": "স্থানান্তরের অবস্থা",
+  "txDetailsFromWallet": "{wallet} থেকে",
+  "txDetailsFeeDetails": "ফির বিবরণ",
+  "txDetailsTotalFees": "মোট ফি",
+  "txDetailsLockupNetworkFee": "লক করার নেটওয়ার্ক ফি",
+  "txDetailsRefundNetworkFee": "ফেরতের নেটওয়ার্ক ফি",
+  "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
+  "txDetailsExpectedCredit": "প্রত্যাশিত জমা",
+  "txDetailsOriginalFunding": "মূল তহবিল",
+  "txDetailsLoading": "লোড হচ্ছে",
+  "transactionLabelReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
+  "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
+  "transactionDetailLabelTransferFee": "সোয়াপ ফি",
+  "swapConfirmFees": "ফি"
 }

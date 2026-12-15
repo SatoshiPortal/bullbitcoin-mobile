@@ -176,7 +176,8 @@ export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
 export 'pages/move/autoswap_settings_page.dart' show AutoSwapSettingsPage;
-export 'pages/move/swap_confirm_page.dart' show SwapConfirmPage;
+export 'pages/move/swap_confirm_page.dart'
+    show SwapConfirmInternalReview, SwapConfirmPage;
 export 'pages/move/swap_rescue_page.dart' show SwapRescuePage;
 export 'pages/move/swap_restore_page.dart'
     show SwapRestoreRowData, SwapRestorePage;
