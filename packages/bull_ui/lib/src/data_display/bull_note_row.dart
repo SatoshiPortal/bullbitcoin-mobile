@@ -64,6 +64,7 @@ final class BullNoteRow extends StatelessWidget {
                   ),
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
+                    heightFactor: 1,
                     child: ExcludeSemantics(
                       child: Text(
                         note,
