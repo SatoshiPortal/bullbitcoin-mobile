@@ -1,6 +1,7 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:exchange/exchange.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork, Sats;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, LiquidNetwork, Network, Sats;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/testing.dart';
 
@@ -35,10 +36,17 @@ OrderSwapRecord orderSwap({
   OrderSwapNetwork out = OrderSwapNetwork.liquid,
   String? payoutTxId,
   String? payinTxId = 'payin',
+  Network? network,
 }) => OrderSwapRecord(
   localId: 'order-swap',
   purpose: OrderSwapPurpose.transfer,
-  network: BitcoinNetwork.testnet,
+  network:
+      network ??
+      (input == OrderSwapNetwork.liquid ||
+              (input == OrderSwapNetwork.lightning &&
+                  out == OrderSwapNetwork.liquid)
+          ? LiquidNetwork.testnet
+          : BitcoinNetwork.testnet),
   inNetwork: input,
   outNetwork: out,
   isInAmountFixed: true,
