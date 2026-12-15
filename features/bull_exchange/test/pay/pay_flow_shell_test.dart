@@ -134,6 +134,15 @@ void main() {
     expect(find.byType(RecipientPickView), findsOneWidget);
   });
 
+  testWidgets('the review names an unnamed source wallet by its network', (
+    tester,
+  ) async {
+    final labels = await _pump(tester, payReviewState);
+    expect(find.text(labels.payPayFromWallet), findsOneWidget);
+    expect(find.text(labels.sellBitcoinOnChain), findsOneWidget);
+    expect(find.text(payAppWallet.walletId), findsNothing);
+  });
+
   testWidgets('the description is sent to the amount step', (tester) async {
     final events = <PayFlowEvent>[];
     await _pump(tester, payAmountState, events: events);
