@@ -11,6 +11,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullGlyph,
         BullGlyphShape,
         BullIdentifierSheet,
+        BullIdentifierShareUnavailable,
         BullShareIdentifier,
         BullThemeX,
         bullShortIdentifier,
@@ -221,6 +222,50 @@ void main() {
     expect(find.byType(BullIdentifierSheet), findsOneWidget);
     await tester.tap(find.text('SHARE'));
     expect(shared, [payment.txid]);
+  });
+
+  testWidgets('shows localized feedback when sharing fails', (tester) async {
+    await tester.pumpWidget(
+      _buildPage(
+        cubit,
+        incomingPayment,
+        shareIdentifier: (_, _) async =>
+            const Err(BullIdentifierShareUnavailable()),
+      ),
+    );
+    await tester.tap(find.text(bullShortIdentifier(incomingPayment.txid)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SHARE'));
+    await tester.pump();
+    expect(find.text('Oops! Something went wrong'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('shows localized feedback when the explorer cannot open', (
+    tester,
+  ) async {
+    const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(launcher, (_) async => false);
+    addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+
+    final links = _Links();
+    final txid = incomingPayment.txid;
+    when(
+      () => links.transaction(txid, network: BitcoinNetwork.mainnet),
+    ).thenAnswer((_) async => Ok(Uri.https('explorer.example', '/tx/$txid')));
+    await tester.pumpWidget(
+      RepositoryProvider<MempoolLinks>.value(
+        value: links,
+        child: _buildPage(cubit, incomingPayment),
+      ),
+    );
+    await tester.tap(find.text(bullShortIdentifier(txid)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(BullButton, 'VIEW IN EXPLORER'));
+    await tester.pumpAndSettle();
+    expect(find.text('Oops! Something went wrong'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('opens the full txid in an identifier sheet', (tester) async {
