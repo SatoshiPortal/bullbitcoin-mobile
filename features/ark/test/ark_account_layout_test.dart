@@ -1,8 +1,8 @@
 import 'package:ark/ark.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButton, SingleChildScrollView, ValueKey;
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Offset, Size;
+import 'package:material_ui/material_ui.dart'
+    show CustomScrollView, Offset, Scrollable, ScrollableState, Size;
 import 'package:primitives/primitives.dart';
 
 import 'ark_account_view_test.dart' as wallet;
@@ -44,18 +44,16 @@ void main() {
     expect(receiveBefore.bottom, lessThanOrEqualTo(844));
     expect(receive.hitTestable(), findsOneWidget);
     expect(send.hitTestable(), findsOneWidget);
-    final cardBefore = tester.getTopLeft(
-      find.byKey(const ValueKey('ark-wallet-balance')),
+    final viewport = find.byType(CustomScrollView);
+    final scrollable = find.descendant(
+      of: viewport,
+      matching: find.byType(Scrollable),
     );
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -500),
-    );
+    final position = tester.state<ScrollableState>(scrollable.first).position;
+    final offsetBefore = position.pixels;
+    await tester.drag(viewport, const Offset(0, -500));
     await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('ark-wallet-balance'))).dy,
-      lessThan(cardBefore.dy),
-    );
+    expect(position.pixels, greaterThan(offsetBefore));
     expect(tester.getRect(receive), receiveBefore);
     expect(tester.getRect(send), sendBefore);
     await tester.tap(receive);
