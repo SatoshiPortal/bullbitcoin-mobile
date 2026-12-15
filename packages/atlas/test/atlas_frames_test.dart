@@ -924,8 +924,8 @@ void main() {
     final entry = entryOf('send-payment');
     await pumpFrame(tester, frameOf(entry.id)(entry));
 
-    expect(find.text('Confirm payment'), findsOneWidget);
-    expect(find.text('251 240 sats'), findsOneWidget);
+    expect(find.text('CONFIRM PAYMENT'), findsOneWidget);
+    expect(find.text('−251,240 sats'), findsOneWidget);
     final router = GoRouter.of(tester.element(find.byType(PaymentReviewPage)));
     expect(router.routerDelegate.currentConfiguration.uri.path, entry.path);
     expect(tester.takeException(), isNull);
