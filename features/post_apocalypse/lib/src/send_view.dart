@@ -914,21 +914,16 @@ class _SendViewState extends State<SendView> {
               children: [
                 BullTopBar(
                   title: l10n.reviewPaymentTitle,
-                  onBack: () {
-                    if (!_busy) _close(context);
-                  },
+                  onBack: () => _busy ? null : _close(context),
                 ),
                 Expanded(
                   child: Center(
                     child: _errorMessage == null
                         ? const CircularProgressIndicator()
-                        : Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: BullInfoCard(
-                              description: _errorMessage ?? '',
-                              tagColor: context.bull.error,
-                              bgColor: context.bull.errorContainer,
-                            ),
+                        : BullInfoCard(
+                            description: _errorMessage ?? '',
+                            tagColor: context.bull.error,
+                            bgColor: context.bull.errorContainer,
                           ),
                   ),
                 ),

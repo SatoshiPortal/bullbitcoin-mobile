@@ -27,25 +27,14 @@ sealed class ChainSwapPayer {
   const ChainSwapPayer();
 }
 
-/// Lockup paid by a wallet in the app's inventory.
 final class FromWallet extends ChainSwapPayer {
   final String walletId;
-
   const FromWallet(this.walletId);
-
-  @override
-  bool operator ==(Object other) =>
-      other is FromWallet && other.walletId == walletId;
-
-  @override
-  int get hashCode => walletId.hashCode;
 }
 
-/// Lockup paid externally with an explicit Bitcoin refund address.
 final class FromExternal extends ChainSwapPayer {
   final String id;
   final String refundAddress;
-
   const FromExternal(this.id, {required this.refundAddress});
 
   @override

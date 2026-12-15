@@ -837,31 +837,17 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         }
 
         if (!state.isSameChainTransfer) {
-          if (fromWallet.isSource) {
-            final boltzFailure = await _createBoltzChainTransfer(
-              emit,
-              inputAmountSat: inputAmountSat,
-              isMaxSend: isMaxSend,
-              generation: generation,
-            );
-            if (boltzFailure != null && generation == _transactionGeneration) {
-              emit(
-                state.copyWith(
-                  swapFailure: boltzFailure.toSwapFailure(
-                    amountSat: inputAmountSat,
-                  ),
-                ),
-              );
-            }
-            return;
-          }
-          final route = await _getSwapRouteUsecase.execute();
+          final isExternal = fromWallet.isSource;
+          final route = isExternal
+              ? null
+              : await _getSwapRouteUsecase.execute();
           if (generation != _transactionGeneration) return;
-          emit(state.copyWith(swapRoute: route));
-          if (route.startsWithBoltz) {
-            // Before any swap exists: a funding failure afterwards would leave
-            // an orphan swap behind.
-            if (!await _spendPreconditionsReadable(emit, generation)) return;
+          if (route != null) emit(state.copyWith(swapRoute: route));
+          if (route == null || route.startsWithBoltz) {
+            if (!isExternal &&
+                !await _spendPreconditionsReadable(emit, generation)) {
+              return;
+            }
             final boltzFailure = await _createBoltzChainTransfer(
               emit,
               inputAmountSat: inputAmountSat,
@@ -869,14 +855,17 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
               generation: generation,
             );
             if (boltzFailure == null) return;
-            if (!route.fallsBackToExchangeAfter(boltzFailure)) {
-              emit(
-                state.copyWith(
-                  swapFailure: boltzFailure.toSwapFailure(
-                    amountSat: inputAmountSat,
+            if (route == null ||
+                !route.fallsBackToExchangeAfter(boltzFailure)) {
+              if (generation == _transactionGeneration) {
+                emit(
+                  state.copyWith(
+                    swapFailure: boltzFailure.toSwapFailure(
+                      amountSat: inputAmountSat,
+                    ),
                   ),
-                ),
-              );
+                );
+              }
               return;
             }
             log.fine(
@@ -3041,8 +3030,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     if (!emit.isDone && max != null) emit(state.copyWith(maxAmountSat: max));
   }
 
-  bool _isAllowedSource(SwapWallet wallet, {bool? sendingOff}) =>
-      wallet.canSendWhen(sendingOff: sendingOff ?? state.sendingOff);
+  bool _isAllowedSource(SwapWallet w, {bool? sendingOff}) =>
+      w.canSendWhen(sendingOff: sendingOff ?? state.sendingOff);
 
   SwapWallet? _pickToFor(
     SwapWallet from,
@@ -3050,12 +3039,10 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     bool? receivingOff,
   }) {
     final off = receivingOff ?? state.receivingOff;
-    final allowed = wallets.where(
-      (w) => w.canReceiveFrom(from, receivingOff: off),
-    );
-    return allowed.where((w) => !w.isDestination && w.isDefault).firstOrNull ??
-        allowed.where((w) => !w.isDestination).firstOrNull ??
-        allowed.firstOrNull;
+    final ok = wallets.where((w) => w.canReceiveFrom(from, receivingOff: off));
+    return ok.where((w) => !w.isDestination && w.isDefault).firstOrNull ??
+        ok.where((w) => !w.isDestination).firstOrNull ??
+        ok.firstOrNull;
   }
 
   (SwapWallet?, SwapWallet?) _defaultPair(
@@ -3063,18 +3050,16 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     required bool sendingOff,
     required bool receivingOff,
   }) {
-    final sources = wallets.where(
+    final src = wallets.where(
       (w) => _isAllowedSource(w, sendingOff: sendingOff),
     );
-    if (sources.isEmpty) return (null, null);
-    final liquid = sources.where(
-      (w) => w.isLiquid && (w.isDefault || w.signsLocally),
-    );
+    if (src.isEmpty) return (null, null);
+    final lq = src.where((w) => w.isLiquid && (w.isDefault || w.signsLocally));
     final from = sendingOff
-        ? sources.where((w) => w.isSource).firstOrNull ?? sources.first
-        : liquid.where((w) => w.isDefault).firstOrNull ??
-              liquid.firstOrNull ??
-              sources.first;
+        ? src.where((w) => w.isSource).firstOrNull ?? src.first
+        : lq.where((w) => w.isDefault).firstOrNull ??
+              lq.firstOrNull ??
+              src.first;
     return (from, _pickToFor(from, wallets, receivingOff: receivingOff));
   }
 
