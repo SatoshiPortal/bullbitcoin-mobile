@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:backup_metadata/backup_metadata.dart' as data;
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:backup_storage/backup_storage.dart'
+    show FolderBackupStorage, FolderGrantStore, StorageAccount;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/domain/repositories/google_drive_repository.dart';
@@ -30,6 +31,7 @@ import 'package:bull_recoverbull/src/domain/usecases/export_drive_vault_usecase.
 import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/back_up_drive_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/restore_drive_vault_data_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/restore_folder_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
@@ -131,6 +133,7 @@ VaultFlowPresentation flow({
   RestoreDriveVaultDataUsecase? driveRestore,
   BackUpDriveVaultDataUsecase? driveBackup,
   bool Function()? dataAvailable,
+  RestoreFolderVaultDataUsecase? folderRestore,
 }) => VaultFlowPresentation(
   VaultFlowCubit(
     const ManageBackupSettingsUsecase(null, RecoverBullStorageFullFailure()),
@@ -152,6 +155,7 @@ VaultFlowPresentation flow({
     driveDataRestore: driveRestore,
     driveDataBackup: driveBackup,
     dataAvailable: dataAvailable,
+    folderDataRestore: folderRestore,
     vault: EncryptedVault(
       id: '11' * 32,
       salt: '22' * 16,
@@ -354,6 +358,114 @@ void main() {
       await presentation.close();
     });
   }
+
+  testWidgets(
+    'changing the folder vault keeps an explicit data restore choice',
+    (tester) async {
+      usePhoneScreen(tester);
+      const folderChannel = MethodChannel(
+        'com.bullbitcoin.backup_storage/folder',
+      );
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(folderChannel, (call) async {
+        switch (call.method) {
+          case 'pickVaultFolder':
+            return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+          case 'closeSelection':
+            return null;
+          default:
+            throw StateError('Unexpected folder operation');
+        }
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(folderChannel, null),
+      );
+      final selected = await FolderBackupStorage(_NoGrantWrites())
+          .selectVaultFolder(writable: false);
+      final folder = switch (selected) {
+        Ok(:final value) => value,
+        Err() => fail('Expected a folder selection'),
+      };
+      addTearDown(folder.close);
+      var calls = 0;
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: _RecoveryWallets(),
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        folderRestore: RestoreFolderVaultDataUsecase(({
+          required folder,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async {
+          calls++;
+          return const Err(data.BackupMetadataScanIncompleteFailure());
+        }),
+      );
+      final cubit = presentation.cubit;
+      final older = EncryptedVault(
+        id: '33' * 32,
+        salt: '22' * 16,
+        ciphertext: List.filled(64, 0),
+        createdAt: DateTime.utc(2025),
+      );
+      final newer = EncryptedVault(
+        id: '44' * 32,
+        salt: '22' * 16,
+        ciphertext: List.filled(64, 0),
+        createdAt: DateTime.utc(2026),
+      );
+      cubit.adoptSelectedVault(
+        newer,
+        folder: folder,
+        folderVaults: [newer, older],
+        allowFolderRestore: true,
+      );
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(recovery(presentation));
+      await tester.pumpAndSettle();
+      final toggle = find.descendant(
+        of: find.byType(BullSwitch),
+        matching: find.bySemanticsLabel('Also restore my data'),
+      );
+      bool isOn() =>
+          tester
+              .getSemantics(toggle)
+              .flagsCollection
+              .isToggled
+              .toBoolOrNull() ??
+          false;
+      expect(isOn(), isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(isOn(), isFalse);
+
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(older.id));
+      await tester.pumpAndSettle();
+      expect(identical(cubit.state.vault, older), isTrue);
+      expect(isOn(), isFalse, reason: 'the explicit choice survives Change');
+
+      await cubit.manual(
+        VaultKey('ab' * 32),
+        network,
+        capturedSettings: BackupSettings(
+          server: Uri.parse('http://backup.onion'),
+          permissionGranted: true,
+          monitoringEnabled: true,
+          generation: 0,
+        ),
+      );
+      expect(cubit.state.completion, isNotNull);
+      expect(cubit.state.driveRestore, isNull);
+      expect(calls, 0);
+      handle.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    },
+  );
 
   test(
     'retry keeps Drive consent and calls once only after provisioning',
@@ -1627,4 +1739,17 @@ final class _KeyServer extends Fake implements KeyServerRepository {
 
   @override
   Future<void> close() async {}
+}
+
+final class _NoGrantWrites implements FolderGrantStore {
+  @override
+  Future<T> exclusive<T>(Future<T> Function() operation) =>
+      throw StateError('Vault-only access must not enter the grant store');
+
+  @override
+  Future<String?> read() => throw StateError('No grant read expected');
+
+  @override
+  Future<void> write(String? state) =>
+      throw StateError('No grant write expected');
 }
