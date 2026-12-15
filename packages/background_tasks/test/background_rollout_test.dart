@@ -61,7 +61,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   test('iOS submits at most one periodic request', () async {
     final scheduler = Scheduler();
-    await applyBackgroundTaskSchedule(
+    await applyBackgroundTaskScheduleForTesting(
       dispatcher: () {},
       intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
       scheduler: scheduler,
@@ -80,7 +80,7 @@ void main() {
     () async {
       final scheduler = Scheduler();
       const refresh = BackgroundTask.backgroundRefresh;
-      Future<void> reconcile() => applyBackgroundTaskSchedule(
+      Future<void> reconcile() => applyBackgroundTaskScheduleForTesting(
         dispatcher: () {},
         intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
         scheduler: scheduler,
@@ -102,7 +102,7 @@ void main() {
     'iOS cancels both legacy IDs before submitting the new refresh',
     () async {
       final scheduler = Scheduler();
-      await applyBackgroundTaskSchedule(
+      await applyBackgroundTaskScheduleForTesting(
         dispatcher: () {},
         intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
         scheduler: scheduler,
@@ -127,7 +127,7 @@ void main() {
     const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
     expect(await intervals.write(BackgroundSyncInterval.off), isA<Ok>());
     final scheduler = Scheduler();
-    await applyBackgroundTaskSchedule(
+    await applyBackgroundTaskScheduleForTesting(
       dispatcher: () {},
       intervals: intervals,
       scheduler: scheduler,
@@ -142,7 +142,7 @@ void main() {
   test('closed iOS rollout cancels all three refresh identifiers', () async {
     final scheduler = Scheduler()
       ..pending.add(BackgroundTask.backgroundRefresh.id);
-    await applyBackgroundTaskSchedule(
+    await applyBackgroundTaskScheduleForTesting(
       dispatcher: () {},
       intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
       scheduler: scheduler,
@@ -164,7 +164,7 @@ void main() {
     const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
     expect(await intervals.write(BackgroundSyncInterval.minutes30), isA<Ok>());
     final scheduler = Scheduler();
-    await applyBackgroundTaskSchedule(
+    await applyBackgroundTaskScheduleForTesting(
       dispatcher: () {},
       intervals: intervals,
       scheduler: scheduler,
@@ -187,7 +187,7 @@ void main() {
     const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
     expect(await intervals.write(BackgroundSyncInterval.off), isA<Ok>());
     final scheduler = Scheduler();
-    await applyBackgroundTaskSchedule(
+    await applyBackgroundTaskScheduleForTesting(
       dispatcher: () {},
       intervals: intervals,
       scheduler: scheduler,

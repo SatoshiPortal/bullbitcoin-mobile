@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart' show log;
+import 'package:meta/meta.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../background_rollout.dart';
@@ -71,6 +72,33 @@ Future<void> configureBackgroundTasks(BackgroundTaskDispatcher dispatcher) =>
 /// [scheduler], only Android and iOS schedule: desktop has no WorkManager
 /// and never had a schedule to cancel.
 Future<void> applyBackgroundTaskSchedule({
+  required BackgroundTaskDispatcher dispatcher,
+  required BackgroundSyncIntervalRepository intervals,
+  bool enabled = false,
+  BackgroundTaskSchedulerPort? scheduler,
+}) => _applyBackgroundTaskSchedule(
+  dispatcher: dispatcher,
+  intervals: intervals,
+  enabled: enabled,
+  scheduler: scheduler,
+);
+
+@visibleForTesting
+Future<void> applyBackgroundTaskScheduleForTesting({
+  required BackgroundTaskDispatcher dispatcher,
+  required BackgroundSyncIntervalRepository intervals,
+  bool enabled = false,
+  BackgroundTaskSchedulerPort? scheduler,
+  BackgroundTaskPlatform? targetPlatform,
+}) => _applyBackgroundTaskSchedule(
+  dispatcher: dispatcher,
+  intervals: intervals,
+  enabled: enabled,
+  scheduler: scheduler,
+  targetPlatform: targetPlatform,
+);
+
+Future<void> _applyBackgroundTaskSchedule({
   required BackgroundTaskDispatcher dispatcher,
   required BackgroundSyncIntervalRepository intervals,
   bool enabled = false,

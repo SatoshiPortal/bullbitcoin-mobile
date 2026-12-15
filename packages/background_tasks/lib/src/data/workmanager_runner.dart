@@ -52,11 +52,13 @@ void runWorkmanagerTaskDispatcher(
   bootstrap,
 ) {
   Workmanager().executeTask((taskName, _) {
+    final deliveryStartedAt = DateTime.now();
     final clock = Stopwatch()..start();
-    return mapBackgroundTaskResult(
+    return _mapBackgroundTaskResult(
       taskName,
       (task) => bootstrap(task, clock: clock),
       clock: clock,
+      deliveryStartedAt: deliveryStartedAt,
     );
   });
 }
@@ -64,14 +66,38 @@ void runWorkmanagerTaskDispatcher(
 /// False asks Android to retry and marks the iOS refresh unsuccessful.
 Future<bool> mapBackgroundTaskResult(
   String taskName,
+  BackgroundTaskBootstrap bootstrap,
+) => _mapBackgroundTaskResult(taskName, bootstrap);
+
+@visibleForTesting
+Future<bool> mapBackgroundTaskResultForTesting(
+  String taskName,
   BackgroundTaskBootstrap bootstrap, {
   BackgroundTaskPlatform? targetPlatform,
   Stopwatch? clock,
-  DateTime Function()? now,
+  DateTime? deliveryStartedAt,
+  BackgroundTaskSchedulerPort? scheduler,
+  bool rolloutEnabled = backgroundSyncEnabled,
+}) => _mapBackgroundTaskResult(
+  taskName,
+  bootstrap,
+  targetPlatform: targetPlatform,
+  clock: clock,
+  deliveryStartedAt: deliveryStartedAt,
+  scheduler: scheduler,
+  rolloutEnabled: rolloutEnabled,
+);
+
+Future<bool> _mapBackgroundTaskResult(
+  String taskName,
+  BackgroundTaskBootstrap bootstrap, {
+  BackgroundTaskPlatform? targetPlatform,
+  Stopwatch? clock,
+  DateTime? deliveryStartedAt,
   BackgroundTaskSchedulerPort? scheduler,
   bool rolloutEnabled = backgroundSyncEnabled,
 }) async {
-  final deliveryStartedAt = (now ?? DateTime.now)();
+  final startedAt = deliveryStartedAt ?? DateTime.now();
   final task = BackgroundTask.resolve(taskName);
   // Acknowledge unknown and obsolete work without opening wallet resources.
   if (task == null || task == BackgroundTask.swapsSync) return true;
@@ -103,7 +129,7 @@ Future<bool> mapBackgroundTaskResult(
         return _runIosRefresh(
           bootstrap,
           mayAdmit: () => invocation.clock.elapsed < invocation.budget,
-          deliveryStartedAt: deliveryStartedAt,
+          deliveryStartedAt: startedAt,
         );
       }
       final result = await (await bootstrap(task)).run(task);
@@ -304,6 +330,7 @@ final class BackgroundTaskRunner {
   /// opens only its task's capabilities and registers each owned resource
   /// for cleanup; a wallet setup checks the app schema before opening its
   /// database. A partial startup closes what it opened, in reverse order.
+  /// If setup and cleanup both fail, throws an exception wrapping the original setup error and stack.
   static Future<BackgroundTaskRunner> forTask({
     required BackgroundTask task,
     required BackgroundTaskLoggerPort logger,

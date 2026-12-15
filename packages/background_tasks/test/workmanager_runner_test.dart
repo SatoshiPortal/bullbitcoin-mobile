@@ -5,6 +5,8 @@ import 'package:background_tasks/background_tasks.dart';
 import 'package:background_tasks/src/background_rollout.dart'
     show BackgroundTaskPlatform;
 import 'package:background_tasks/src/data/wallet_attempt_repository.dart';
+import 'package:background_tasks/src/data/workmanager_runner.dart'
+    show mapBackgroundTaskResultForTesting;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -102,7 +104,7 @@ void main() {
         await directory.delete(recursive: true);
       });
       expect(
-        await mapBackgroundTaskResult(
+        await mapBackgroundTaskResultForTesting(
           BackgroundTask.walletsSync.id,
           (task) => BackgroundTaskRunner.forTask(
             task: task,
@@ -220,12 +222,12 @@ void main() {
     const attempts = WalletAttemptRepository();
 
     Future<bool> wake({String? taskName, bool rolloutEnabled = true}) =>
-        mapBackgroundTaskResult(
+        mapBackgroundTaskResultForTesting(
           taskName ?? BackgroundTask.backgroundRefresh.id,
           bootstrap,
           targetPlatform: BackgroundTaskPlatform.ios,
           clock: clock,
-          now: () => now,
+          deliveryStartedAt: now,
           scheduler: scheduler,
           rolloutEnabled: rolloutEnabled,
         );
@@ -588,7 +590,7 @@ void main() {
 
   test('the shared refresh does not dispatch Android work', () async {
     expect(
-      await mapBackgroundTaskResult(
+      await mapBackgroundTaskResultForTesting(
         BackgroundTask.backgroundRefresh.id,
         (_) async => fail('must not bootstrap'),
         targetPlatform: BackgroundTaskPlatform.android,
