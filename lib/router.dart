@@ -104,6 +104,21 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// The main router of the app. It is the root of the routing tree and contains
 /// all the entry-level routes.
+void openHomeTransferQuickAction(
+  BuildContext context, {
+  void Function(BuildContext)? openSwap,
+}) {
+  final open = openSwap ?? SwapNavigation.open;
+  if (locator.isRegistered<Apocalypse>() &&
+      locator<Apocalypse>().sendingOff.value &&
+      locator.isRegistered<PostApocalypse>() &&
+      locator<PostApocalypse>().activated.value) {
+    open(context);
+    return;
+  }
+  unlessSendingOff(context, () => open(context));
+}
+
 class AppRouter {
   static PreferredSizeWidget walletHomeAppBar() => WalletHomeAppBar(
     title: SuperuserTapUnlocker(
@@ -331,7 +346,7 @@ class AppRouter {
           allowMigrate: false,
         );
       case QuickAction.transfer:
-        unlessSendingOff(context, () => SwapNavigation.open(context));
+        openHomeTransferQuickAction(context);
       case QuickAction.history:
         TransactionsNavigation.openHistory(context);
       case QuickAction.support:
@@ -388,7 +403,7 @@ class AppRouter {
       case QuickAction.map:
         context.pushNamed(BtcMapFeature.routeName);
       case QuickAction.transfer:
-        unlessSendingOff(context, () => SwapNavigation.open(context));
+        openHomeTransferQuickAction(context);
       case QuickAction.history:
         TransactionsNavigation.openHistory(context);
       case QuickAction.support:

@@ -444,6 +444,12 @@ class AppLocator {
     final swaps = await SwapEngineSetup.open(
       locator,
       inventory: locator<SecretsInventory>(),
+      isExternalPayer: (id) =>
+          locator.isRegistered<PostApocalypseFeature>() &&
+          id ==
+              locator<PostApocalypseFeature>()
+                  .source(BitcoinNetwork.mainnet)
+                  .id,
     );
     if (swaps case Err()) return swaps;
     CoreLocator.registerUsecases(locator);
@@ -854,6 +860,12 @@ class AppLocator {
         ark: () => locator.isRegistered<ArkTransferFacade>()
             ? locator<ArkTransferFacade>()
             : null,
+        sendingOff: locator<Apocalypse>().sendingOff,
+        sources: () => [
+          if (postApocalypse.postApocalypse.activated.value)
+            if (activeBitcoinNetwork case final network?)
+              postApocalypse.source(network),
+        ],
         receivingOff: locator<Apocalypse>().receivingOff,
         destinations: () {
           final network = activeBitcoinNetwork;
