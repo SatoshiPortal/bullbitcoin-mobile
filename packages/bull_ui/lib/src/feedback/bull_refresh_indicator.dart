@@ -170,8 +170,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     super.dispose();
   }
 
-  /// Starts a refresh without a gesture. Calls made during snap or refresh
-  /// share the same future, which completes with the callback's result.
+  /// Starts a refresh without a gesture. Calls share the same future while
+  /// work is pending, not while the completed work's visual hold plays out.
   /// Disposing the indicator releases callers without cancelling their work.
   Future<void> show() => mounted ? _startRefresh(0) : Future<void>.value();
 
@@ -201,7 +201,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     } catch (error, stack) {
       if (!completion.isCompleted) completion.completeError(error, stack);
     } finally {
-      if (mounted) {
+      if (mounted && identical(_pending, completion)) {
+        _pending = null;
         // Release show() callers as soon as their work completes. Only the
         // visual exit waits for one full loop, with no wait in reduced motion.
         _finishWhenVisible();
@@ -212,11 +213,10 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
 
   void _finishWhenVisible() {
     if (_status != RefreshIndicatorStatus.refresh ||
-        _pending?.isCompleted != true ||
+        _pending != null ||
         (!_reducedMotion && _phaseAge < minimumVisibleDuration)) {
       return;
     }
-    _pending = null;
     _terminalInk = _ink;
     _setStatus(RefreshIndicatorStatus.done);
     if (_reducedMotion && _status == RefreshIndicatorStatus.done) {
@@ -276,7 +276,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         _status == RefreshIndicatorStatus.snap ||
         _status == RefreshIndicatorStatus.done ||
         (_status == RefreshIndicatorStatus.refresh &&
-            (!_reducedMotion || _pending?.isCompleted == true));
+            (!_reducedMotion || _pending == null));
     if (active && !_ticker.isActive) {
       _lastTick = Duration.zero;
       _ticker.start();
@@ -348,7 +348,10 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
           : metrics.pixels - metrics.maxScrollExtent,
     );
     if (notification case ScrollStartNotification(dragDetails: final details?)
-        when (_status == null || _status == RefreshIndicatorStatus.canceled) &&
+        when (_status == null ||
+                _status == RefreshIndicatorStatus.canceled ||
+                (_status == RefreshIndicatorStatus.refresh &&
+                    _pending == null)) &&
             (down ? metrics.extentBefore : metrics.extentAfter) == 0) {
       _pullSource = notification.context;
       _direction = metrics.axisDirection;

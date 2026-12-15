@@ -68,7 +68,6 @@ void main() {
     expect(resolved, isTrue);
     await shown;
     expect(statuses, [_snap, _refresh]);
-    expect(state.show(), same(shown));
 
     await tester.pump(const Duration(milliseconds: 949));
     expect(statuses.last, _refresh);
