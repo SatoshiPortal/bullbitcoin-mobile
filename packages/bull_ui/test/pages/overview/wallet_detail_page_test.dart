@@ -60,7 +60,8 @@ void main() {
               ],
             ),
             consolidation: (_) => const SizedBox.shrink(),
-            coinsEntry: (_) => const SizedBox.shrink(),
+            coinsEntry: (_) =>
+                const SizedBox(key: ValueKey('coins entry'), height: 32),
             liquidDisclosure: (_) => const SizedBox.shrink(),
             history: (_) => const SliverToBoxAdapter(),
             receiveLabel: 'Receive',
@@ -205,9 +206,28 @@ void main() {
         find.byType(BullPullableBody),
       );
       expect(body.showProgress, isTrue);
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
+      final balance = find.byType(WalletDetailBalanceAmount);
+      final coins = find.byKey(const ValueKey('coins entry'));
+      final balanceAtRest = tester.getRect(balance);
+      final coinsAtRest = tester.getRect(coins);
+      final drag = await tester.startGesture(
+        tester.getCenter(find.byType(CustomScrollView)),
+      );
+      await drag.moveBy(const Offset(0, 60));
+      await drag.moveBy(const Offset(0, 250));
+      await tester.pump();
+      final displacement = tester.getTopLeft(coins).dy - coinsAtRest.top;
+      expect(displacement, greaterThan(80));
+      expect(
+        tester.getTopLeft(balance).dy - balanceAtRest.top,
+        closeTo(displacement * .25, .1),
+      );
+      expect(refreshes, 1);
+      await drag.up();
       await tester.pumpAndSettle();
       expect(refreshes, 2);
+      expect(tester.getRect(balance), balanceAtRest);
+      expect(tester.getRect(coins), coinsAtRest);
     } finally {
       semantics.dispose();
     }

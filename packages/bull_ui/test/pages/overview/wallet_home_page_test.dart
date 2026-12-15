@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show SemanticsAction, SemanticsFlags, Tristate;
 
 import 'package:bull_ui/pages.dart';
@@ -8,6 +9,79 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
+  testWidgets('home joins foreground refresh and moves only the pull planes', (
+    tester,
+  ) async {
+    final active = ValueNotifier(false);
+    addTearDown(active.dispose);
+    final foreground = Completer<void>();
+    var waits = 0;
+    var pulls = 0;
+    const headerKey = ValueKey('total band');
+    const walletsKey = ValueKey('wallet rows');
+    const actionsKey = ValueKey('payment actions');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        home: Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: active,
+            builder: (_, refreshing, _) => WalletHomePage(
+              isRefreshing: refreshing,
+              waitForRefresh: () {
+                waits++;
+                return foreground.future;
+              },
+              onRefresh: () async => pulls++,
+              headerBackgroundHeight: (_) => 80,
+              header: const SizedBox(key: headerKey, height: 80),
+              wallets: const SizedBox(key: walletsKey, height: 650),
+              bottomActions: const SizedBox(key: actionsKey, height: 52),
+            ),
+          ),
+        ),
+      ),
+    );
+    final header = find.byKey(headerKey);
+    final wallets = find.byKey(walletsKey);
+    final actions = find.byKey(actionsKey);
+    final headerAtRest = tester.getRect(header);
+    final walletsAtRest = tester.getRect(wallets);
+    final actionsAtRest = tester.getRect(actions);
+
+    active.value = true;
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 96));
+    expect(waits, 1);
+    expect(pulls, 0);
+    active.value = false;
+    foreground.complete();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(header), headerAtRest);
+    expect(tester.getRect(wallets), walletsAtRest);
+
+    final drag = await tester.startGesture(const Offset(200, 160));
+    await drag.moveBy(const Offset(0, 60));
+    await drag.moveBy(const Offset(0, 250));
+    await tester.pump();
+    final displacement = tester.getTopLeft(wallets).dy - walletsAtRest.top;
+    expect(displacement, greaterThan(80));
+    expect(
+      tester.getTopLeft(header).dy - headerAtRest.top,
+      closeTo(displacement * .25, .1),
+    );
+    expect(tester.getRect(actions), actionsAtRest);
+    expect(pulls, 0);
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(waits, 1);
+    expect(pulls, 1);
+    expect(tester.getRect(header), headerAtRest);
+    expect(tester.getRect(wallets), walletsAtRest);
+    expect(tester.getRect(actions), actionsAtRest);
+  });
+
   testWidgets('home exposes wallet, privacy and named payment actions', (
     tester,
   ) async {
