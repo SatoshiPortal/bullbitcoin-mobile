@@ -6,6 +6,8 @@ class WalletRefreshBody extends StatefulWidget {
   final Future<void> Function() waitForRefresh;
   final Future<void> Function() onRefresh;
   final List<Widget> slivers;
+  final Widget? slowPlane;
+  final bool pinSlowPlane;
   final double bottomInset;
   final bool _showProgress;
 
@@ -15,6 +17,8 @@ class WalletRefreshBody extends StatefulWidget {
     required this.waitForRefresh,
     required this.onRefresh,
     required this.slivers,
+    this.slowPlane,
+    this.pinSlowPlane = false,
     this.bottomInset = 0,
   }) : _showProgress = false;
 
@@ -24,8 +28,10 @@ class WalletRefreshBody extends StatefulWidget {
     super.key,
     required this.onRefresh,
     required this.slivers,
+    this.slowPlane,
   }) : isRefreshing = false,
        waitForRefresh = onRefresh,
+       pinSlowPlane = false,
        bottomInset = 0,
        _showProgress = true;
 
@@ -72,6 +78,8 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
         _showingExistingRefresh ? widget.waitForRefresh() : widget.onRefresh(),
     bottomInset: widget.bottomInset,
     showProgress: widget._showProgress,
+    slowPlane: widget.slowPlane,
+    pinSlowPlane: widget.pinSlowPlane,
     slivers: widget.slivers,
   );
 }

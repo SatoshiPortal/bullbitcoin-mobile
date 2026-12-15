@@ -62,10 +62,11 @@ class WalletHomePage extends StatelessWidget {
             isRefreshing: isRefreshing,
             waitForRefresh: waitForRefresh,
             onRefresh: onRefresh,
+            slowPlane: header,
+            pinSlowPlane: true,
             bottomInset:
                 _bottomBarHeight + MediaQuery.paddingOf(context).bottom,
             slivers: [
-              PinnedHeaderSliver(child: header),
               SliverToBoxAdapter(child: announcements),
               SliverToBoxAdapter(child: warnings),
               SliverToBoxAdapter(child: consolidation),
