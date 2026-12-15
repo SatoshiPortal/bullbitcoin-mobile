@@ -19,6 +19,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         AccelerateTransactionListTile,
         BullExchangeNavigation,
         BuyRoute,
+        ExchangeSupportChatNavigation,
         showSinpeReceiptBottomSheet;
 
 import 'package:backups/backups.dart';
@@ -52,6 +53,11 @@ import 'package:fees_feature/fees_feature.dart' show FeesFeature;
 import 'package:swaps/order_swaps.dart';
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:flutter/rendering.dart' show RenderBox;
+
+import 'dart:ui' show Offset;
+
 import 'package:mempool/mempool.dart';
 import 'package:fees/fees.dart';
 import 'package:exchange/exchange.dart' show Exchange, ExchangePlatform;
@@ -596,6 +602,22 @@ class AppLocator {
             ),
           ),
           showReceipt: showSinpeReceiptBottomSheet,
+          askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
+            context,
+            initialMessage: draft,
+          ),
+          shareIdentifier: (context, value) async {
+            final box = context.findRenderObject();
+            await SharePlus.instance.share(
+              ShareParams(
+                text: value,
+                sharePositionOrigin: box is RenderBox && box.hasSize
+                    ? box.localToGlobal(Offset.zero) & box.size
+                    : null,
+              ),
+            );
+          },
+          watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(
                 context,
