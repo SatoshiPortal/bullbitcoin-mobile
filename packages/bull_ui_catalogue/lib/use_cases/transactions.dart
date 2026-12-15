@@ -51,8 +51,26 @@ Widget _sheet(BuildContext context, String label, WidgetBuilder builder) =>
   type: BullAmountHero,
   path: 'Transactions',
 )
-Widget transactionAmount(BuildContext context) =>
-    _frame(context, const _AmountPreview());
+Widget transactionAmount(BuildContext context) => _frame(
+  context,
+  const Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _AmountPreview(),
+      Gap(BullSpacing.lg),
+      BullAmountHero(
+        amount: '99,464',
+        unit: 'sats',
+        sign: BullAmountSign.credit,
+        fiat: r'$60.08',
+        status: 'Credited to destination',
+        statusTone: BullStatusTone.success,
+        compact: true,
+      ),
+    ],
+  ),
+);
 
 final class _AmountPreview extends StatefulWidget {
   const _AmountPreview();
