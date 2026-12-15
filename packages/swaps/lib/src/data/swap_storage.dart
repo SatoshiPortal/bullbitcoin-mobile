@@ -37,6 +37,13 @@ class _Keys {
 abstract class SwapRowStore {
   Future<void> store(SwapModel swapModel);
 
+  Future<bool> reopenSettlement(
+    Network network,
+    String swapId, {
+    required bool isClaim,
+    required String? verifiedTxid,
+  });
+
   Future<SwapModel?> fetch(Network network, String swapId);
 
   /// Persistence codes of every row that claims [swapId], across both chains
@@ -141,6 +148,23 @@ class SwapStorage {
 
   // LOCAL ROWS
   Future<void> store(SwapModel swap) => _rows.store(swap);
+
+  /// Reopens only the settlement actually observed by the verifier.
+  Future<bool> reopenSettlement(
+    Network network,
+    String swapId, {
+    required bool isClaim,
+    required String? verifiedTxid,
+  }) => mutate(
+    network,
+    swapId,
+    () => _rows.reopenSettlement(
+      network,
+      swapId,
+      isClaim: isClaim,
+      verifiedTxid: verifiedTxid,
+    ),
+  );
 
   Future<SwapModel?> fetch(Network network, String swapId) =>
       _rows.fetch(network, swapId);

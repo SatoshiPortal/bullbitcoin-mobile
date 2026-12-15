@@ -1001,10 +1001,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     int? claimFee,
     int? refundFee,
     DateTime? completionTime,
-    // Null means "keep" for every field above, so retracting a recorded
-    // claim/refund tx (un-wedging a mis-settled swap) needs an explicit flag.
-    bool clearReceiveTxid = false,
-    bool clearRefundTxid = false,
   }) => _mutate(swapId, () async {
     final swapModel = await _fetchModel(swapId);
     if (swapModel == null) {
@@ -1019,14 +1015,14 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     final updated = switch (swap) {
       LnReceiveSwap() => swap.copyWith(
         status: status ?? swap.status,
-        receiveTxid: clearReceiveTxid ? null : receiveTxid ?? swap.receiveTxid,
+        receiveTxid: receiveTxid ?? swap.receiveTxid,
         receiveAddress: receiveAddress ?? swap.receiveAddress,
         completionTime: completionTime ?? swap.completionTime,
         fees: fees,
       ),
       LnSendSwap() => swap.copyWith(
         status: status ?? swap.status,
-        refundTxid: clearRefundTxid ? null : refundTxid ?? swap.refundTxid,
+        refundTxid: refundTxid ?? swap.refundTxid,
         refundAddress: refundAddress ?? swap.refundAddress,
         preimage: preimage ?? swap.preimage,
         completionTime: completionTime ?? swap.completionTime,
@@ -1034,8 +1030,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       ),
       ChainSwap() => swap.copyWith(
         status: status ?? swap.status,
-        receiveTxid: clearReceiveTxid ? null : receiveTxid ?? swap.receiveTxid,
-        refundTxid: clearRefundTxid ? null : refundTxid ?? swap.refundTxid,
+        receiveTxid: receiveTxid ?? swap.receiveTxid,
+        refundTxid: refundTxid ?? swap.refundTxid,
         receiveAddress: receiveAddress ?? swap.receiveAddress,
         refundAddress: refundAddress ?? swap.refundAddress,
         completionTime: completionTime ?? swap.completionTime,
@@ -1043,23 +1039,19 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       ),
     };
 
+    await _boltz.storage.store(SwapModel.fromEntity(updated));
+    final persisted = await _boltz.storage.fetch(swap.network, swapId);
+    if (persisted == null) throw SwapsException('No swap model found');
     swapsLog.fine(
       '[SwapStore] $swapId'
-      '${status != null ? ' status=${swap.status.name}->${status.name}' : ''}'
+      '${status != null ? ' status=${swap.status.name}->${persisted.status}' : ''}'
       '${receiveTxid != null ? ' receiveTxid=$receiveTxid' : ''}'
-      '${clearReceiveTxid ? ' receiveTxid=CLEARED(was ${swap is ChainSwap
-                ? swap.receiveTxid
-                : swap is LnReceiveSwap
-                ? swap.receiveTxid
-                : null})' : ''}'
       '${refundTxid != null ? ' refundTxid=$refundTxid' : ''}'
-      '${clearRefundTxid ? ' refundTxid=CLEARED' : ''}'
       '${refundFee != null ? ' refundFee=$refundFee' : ''}'
       '${completionTime != null ? ' completed' : ''}',
     );
 
-    await _boltz.storage.store(SwapModel.fromEntity(updated));
-    return updated;
+    return persisted.toEntity();
   });
 
   Future<int> getSwapClaimTxSize({
@@ -3388,11 +3380,18 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           if (swap is! ChainSwap || swap.status != SwapStatus.completed) {
             continue; // reverse: the watcher re-claims
           }
-          swapsLog.warning(
-            'SWAPS: ${swap.id} completed with funds locked and no txid '
-            'recorded — reopening as ${reopenAs.name}',
+          final reopened = await _boltz.storage.reopenSettlement(
+            swap.network,
+            swap.id,
+            isClaim: true,
+            verifiedTxid: null,
           );
-          await updateSwapFields(swap.id, status: reopenAs);
+          if (reopened) {
+            swapsLog.warning(
+              'SWAPS: ${swap.id} completed with funds locked and no txid '
+              'recorded — reopened as ${reopenAs.name}',
+            );
+          }
           continue;
         }
         if (walletId == null) continue;
@@ -3404,21 +3403,19 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           txs = await _walletTxs(walletId, sync: true);
           if (txs == null || txs.isEmpty) continue;
           if (txs.any((tx) => tx.txId == proofTxid)) continue;
-          swapsLog.warning(
-            'SWAPS: ${swap.id} ${swap.status.name} but recorded '
-            '${isClaim ? 'claim' : 'refund'} $proofTxid is not in wallet '
-            '$walletId — retracting and reopening as ${reopenAs.name}',
-          );
-          // claimFee 0 = "no trustworthy stored fee": a vanished claim means
-          // the pinned creation-time fee failed (possibly evicted), so the
-          // re-claim estimates live instead of repeating it.
-          await updateSwapFields(
+          final reopened = await _boltz.storage.reopenSettlement(
+            swap.network,
             swap.id,
-            status: reopenAs,
-            clearReceiveTxid: isClaim,
-            clearRefundTxid: !isClaim,
-            claimFee: isClaim ? 0 : null,
+            isClaim: isClaim,
+            verifiedTxid: proofTxid,
           );
+          if (reopened) {
+            swapsLog.warning(
+              'SWAPS: ${swap.id} ${swap.status.name} but recorded '
+              '${isClaim ? 'claim' : 'refund'} $proofTxid is not in wallet '
+              '$walletId — retracted and reopened as ${reopenAs.name}',
+            );
+          }
         } catch (e) {
           swapsLog.warning('SWAPS: verify failed for ${swap.id}: $e');
         }

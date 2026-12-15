@@ -1820,12 +1820,20 @@ class BoltzDatasource {
 
           case SwapUpdated(:final swap):
             await _boltzStore.store(swap);
+            final network = _networks.singleWhere(
+              (network) => network.persistenceCode == swap.network,
+            );
+            final persisted = await _boltzStore.fetch(network, swapId);
+            if (persisted == null) {
+              unsubscribeToSwaps([swapId]);
+              return;
+            }
             swapsLog.fine(
-              '[Boltz] swap $swapId: ${swapModel.status} -> ${swap.status} '
+              '[Boltz] swap $swapId: ${swapModel.status} -> ${persisted.status} '
               '(event ${boltzStatus.name})',
             );
-            if (!_disposed) _swapUpdatesController.add(swap);
-            if (_isSettled(swap) && !_swapNeedsProcessing(swap)) {
+            if (!_disposed) _swapUpdatesController.add(persisted);
+            if (_isSettled(persisted) && !_swapNeedsProcessing(persisted)) {
               unsubscribeToSwaps([swapId]);
             }
         }
