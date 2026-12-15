@@ -3,9 +3,11 @@ package com.bullbitcoin.backup_storage
 import android.app.Activity
 import android.content.ContentResolver
 import android.content.Intent
+import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.system.ErrnoException
@@ -20,8 +22,10 @@ import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 class BackupStoragePlugin : FlutterPlugin, ActivityAware,
@@ -252,7 +256,30 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     private fun childrenPage(tree: Uri, limit: Int): Pair<List<Map<String, Any?>>, Boolean> {
         val parent = DocumentsContract.getTreeDocumentId(tree)
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent)
+        val deadline = SystemClock.elapsedRealtime() + loadingWaitMs
+        while (true) {
+            val latch = CountDownLatch(1)
+            val observer = object : ContentObserver(main) {
+                override fun onChange(selfChange: Boolean) = latch.countDown()
+            }
+            resolver.registerContentObserver(uri, false, observer)
+            try {
+                val (entries, truncated, loading) = queryChildren(uri, limit)
+                // A provider still loading returns a partial list: never report it as complete.
+                if (!loading) return entries to truncated
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining <= 0 || !latch.await(remaining, TimeUnit.MILLISECONDS)) {
+                    return entries to true
+                }
+            } finally {
+                resolver.unregisterContentObserver(observer)
+            }
+        }
+    }
+
+    private fun queryChildren(uri: Uri, limit: Int): Triple<List<Map<String, Any?>>, Boolean, Boolean> {
         return resolver.query(uri, columns, null, null, null)?.use { cursor ->
+            val loading = cursor.extras?.getBoolean(DocumentsContract.EXTRA_LOADING, false) == true
             var examined = 0
             var truncated = false
             val entries = buildList<Map<String, Any?>> {
@@ -274,7 +301,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
                     }
                 }
             }
-            entries to truncated
+            Triple(entries, truncated, loading)
         } ?: throw FolderError("unavailable")
     }
 
@@ -368,6 +395,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     companion object {
         private val nextRequest = AtomicInteger(42000)
         private const val maxEntries = 128
+        private const val loadingWaitMs = 5000L
         private const val accessFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         private val columns = arrayOf(
             Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE,
