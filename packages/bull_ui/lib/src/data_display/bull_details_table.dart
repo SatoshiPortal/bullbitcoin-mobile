@@ -72,6 +72,7 @@ class BullDetailsTableItem extends StatefulWidget {
     this.emphasized = false,
     this.mutedLabel = false,
     this.singleLineLabel = false,
+    this.wideLabel = false,
   }) : assert(
          onValueTap == null || (displayValue != null && displayWidget == null),
          'onValueTap requires a text value. Custom widgets own their actions.',
@@ -116,6 +117,9 @@ class BullDetailsTableItem extends StatefulWidget {
   /// Renders the label in the muted foreground.
   final bool mutedLabel;
   final bool singleLineLabel;
+
+  /// Give the label the wider column when the value is a short amount.
+  final bool wideLabel;
 
   @override
   State<BullDetailsTableItem> createState() => _BullDetailsTableItemState();
@@ -218,7 +222,7 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
             children: [
               // Label
               Expanded(
-                flex: 2,
+                flex: widget.wideLabel ? 3 : 2,
                 child: Text(
                   widget.label,
                   maxLines: widget.singleLineLabel ? 1 : null,
@@ -236,7 +240,7 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
 
               // Value + copy action + expand action
               Expanded(
-                flex: 3,
+                flex: widget.wideLabel ? 2 : 3,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
