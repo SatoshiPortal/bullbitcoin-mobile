@@ -50,6 +50,7 @@ void main() {
     );
     expect(find.text('No exits observed'), findsOneWidget);
     expect(find.text('Server online'), findsOneWidget);
+    expectOneRefreshAction(tester);
     expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
     await tester.tap(find.text('Start emergency exit'));
     expect(actions, 1);
