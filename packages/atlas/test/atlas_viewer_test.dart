@@ -618,4 +618,74 @@ void main() {
     expect(find.byTooltip('Back to Home'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'leaving detail after in-frame navigation keeps the shown entry when widening',
+    (tester) async {
+      tester.view.physicalSize = const Size(899, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const AtlasApp(initialEntryId: 'home-wallet'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AtlasPhoneFrame),
+          matching: find.text('Receive'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ReceiveQrPage), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back to Receive'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+
+      tester.view.physicalSize = const Size(900, 900);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReceiveQrPage), findsOneWidget);
+      expect(
+        tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+        'receive',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'selecting a flow in wide layout does not steal focus when narrowing',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const AtlasApp());
+      await tester.pump();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AtlasFlowRail),
+          matching: find.text('Receive'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      tester.view.physicalSize = const Size(899, 900);
+      await tester.pump();
+      await tester.pump();
+
+      final backButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.arrow_back),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(backButton.focusNode?.hasFocus, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
