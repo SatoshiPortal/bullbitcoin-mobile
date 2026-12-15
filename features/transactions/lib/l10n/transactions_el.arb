@@ -43,7 +43,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "Κατάσταση ανταλλαγής",
+  "transactionDetailLabelTransferStatus": "Κατάσταση μεταφοράς",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -75,7 +75,7 @@
   "@transactionSwapProgressClaim": {
     "description": "Swap progress step: claim"
   },
-  "transactionDetailLabelTransferId": "ID ανταλλαγής",
+  "transactionDetailLabelTransferId": "Αναγνωριστικό μεταφοράς",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },

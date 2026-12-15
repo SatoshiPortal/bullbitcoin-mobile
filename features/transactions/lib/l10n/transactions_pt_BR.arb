@@ -51,7 +51,7 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "transactionDetailLabelTransferStatus": "Status do swap",
+  "transactionDetailLabelTransferStatus": "Status da transferência",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -115,7 +115,7 @@
   "@transactionLabelReceiveAmount": {
     "description": "Label for receive amount in swap details"
   },
-  "transactionDetailLabelTransferId": "ID do swap",
+  "transactionDetailLabelTransferId": "ID da transferência",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },

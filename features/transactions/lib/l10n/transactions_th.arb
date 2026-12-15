@@ -63,7 +63,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "สถานะ Swap",
+  "transactionDetailLabelTransferStatus": "สถานะการโอน",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -115,7 +115,7 @@
   "@transactionSwapProgressClaim": {
     "description": "Swap progress step: claim"
   },
-  "transactionDetailLabelTransferId": "ID Swap",
+  "transactionDetailLabelTransferId": "รหัสการโอน",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },

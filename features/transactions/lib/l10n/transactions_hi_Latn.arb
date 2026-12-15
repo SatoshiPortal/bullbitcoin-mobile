@@ -625,7 +625,7 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionDetailLabelTransferId": "Swap ID",
+  "transactionDetailLabelTransferId": "Transfer ID",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },
@@ -633,7 +633,7 @@
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
   },
-  "transactionDetailLabelTransferStatus": "Swap ki sthiti",
+  "transactionDetailLabelTransferStatus": "Transfer ki sthiti",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
