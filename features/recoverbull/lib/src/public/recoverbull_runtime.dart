@@ -233,7 +233,7 @@ final class RecoverBullRuntime {
           : BackUpFolderVaultDataUsecase.using(dataBackup),
       dataBackup == null || !dataBackup.offersFolderBackup
           ? null
-          : RestoreFolderVaultDataUsecase(dataBackup),
+          : RestoreFolderVaultDataUsecase.using(dataBackup),
     );
   }
 
