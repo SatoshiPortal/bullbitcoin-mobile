@@ -392,6 +392,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       return false;
     }
     final down = metrics.axisDirection == AxisDirection.down;
+    final directionSign = down ? -1.0 : 1.0;
     _atLeadingEdge = _isAtLeadingEdge(metrics);
     final outside = math.max(
       0.0,
@@ -399,27 +400,28 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
           ? metrics.minScrollExtent - metrics.pixels
           : metrics.pixels - metrics.maxScrollExtent,
     );
-    if (notification case ScrollStartNotification(dragDetails: final details?)
-        when (_status == null ||
-                _status == RefreshIndicatorStatus.canceled ||
-                (_status == RefreshIndicatorStatus.refresh &&
-                    _pending == null)) &&
-            (down ? metrics.extentBefore : metrics.extentAfter) == 0) {
-      _pullSource = notification.context;
-      _presentation = _RefreshPresentation.gap;
-      _dragGeneration++;
-      _direction = metrics.axisDirection;
-      _nativePull = outside;
-      _viewport = math.max(1, metrics.viewportDimension);
-      final visibleRatio = (_offset / _viewport).clamp(0.0, .998);
-      _raw = _viewport * visibleRatio / (_rubber * (1 - visibleRatio));
-      _spring = null;
-      _closing = false;
-      _velocity = 0;
-      _dragTime = details.sourceTimeStamp;
-      _setStatus(RefreshIndicatorStatus.drag);
-      _syncTicker();
-      return false;
+    if (_pending == null && !_pulling && _atLeadingEdge) {
+      switch (notification) {
+        case ScrollStartNotification(dragDetails: final details?):
+          _beginPull(notification, details.sourceTimeStamp, outside);
+          return false;
+        case ScrollUpdateNotification(
+              dragDetails: final details?,
+              :final scrollDelta,
+            )
+            when (scrollDelta ?? 0) * directionSign > 0:
+          // The drag crossed the edge; the update below counts only the
+          // bounce portion, relative to zero prior overscroll.
+          _beginPull(notification, details.sourceTimeStamp, 0);
+        case OverscrollNotification(
+              dragDetails: final details?,
+              :final overscroll,
+            )
+            when overscroll * directionSign > 0:
+          _beginPull(notification, details.sourceTimeStamp, outside);
+        default:
+          break;
+      }
     }
     if (!identical(_pullSource, notification.context) ||
         metrics.axisDirection != _direction ||
@@ -427,7 +429,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       return false;
     }
 
-    final directionSign = down ? -1.0 : 1.0;
     switch (notification) {
       case OverscrollNotification(:final dragDetails, :final overscroll):
         if (_pulling) {
@@ -481,6 +482,27 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         break;
     }
     return false;
+  }
+
+  void _beginPull(
+    ScrollNotification notification,
+    Duration? timestamp,
+    double outside,
+  ) {
+    _pullSource = notification.context;
+    _presentation = _RefreshPresentation.gap;
+    _dragGeneration++;
+    _direction = notification.metrics.axisDirection;
+    _nativePull = outside;
+    _viewport = math.max(1, notification.metrics.viewportDimension);
+    final visibleRatio = (_offset / _viewport).clamp(0.0, .998);
+    _raw = _viewport * visibleRatio / (_rubber * (1 - visibleRatio));
+    _spring = null;
+    _closing = false;
+    _velocity = 0;
+    _dragTime = timestamp;
+    _setStatus(RefreshIndicatorStatus.drag);
+    _syncTicker();
   }
 
   bool _onMetrics(ScrollMetricsNotification notification) {
