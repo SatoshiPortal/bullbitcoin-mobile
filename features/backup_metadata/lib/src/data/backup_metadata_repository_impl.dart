@@ -999,9 +999,19 @@ final class BackupMetadataRepositoryImpl
         break;
       }
       final limit = min(remaining, backupMetadataMaxBytes);
-      if (reads++ >= 32 || limit == 0 || (object.size ?? 0) > limit) {
+      if (reads >= 32 || limit == 0 || (object.size ?? 0) > limit) {
+        // Unread copies matter only if one may be as new as the best match;
+        // objects are sorted newest first, so the current one decides.
+        final newest = matches.firstOrNull?.backup.storedAt;
+        final cannotBeBetter =
+            reads >= 32 &&
+            newest != null &&
+            storedAt != null &&
+            newest.isAfter(storedAt);
+        if (cannotBeBetter) break;
         throw incomplete;
       }
+      reads++;
       _admitDriveRestore(scope);
       final read = await session.read(object, maxBytes: limit);
       _admitDriveRestore(scope);
