@@ -17,6 +17,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSign,
         BullAmountSnapshot,
+        BullDetailsTableItem,
         BullIdentifierSheet,
         BullQrCode,
         BullTextLink,
@@ -262,6 +263,17 @@ void main() {
     );
     expect(find.text(labels.sellPayFromWallet), findsOneWidget);
     expect(find.text('Savings'), findsOneWidget);
+    final labelsInReview = tester.widgetList<BullDetailsTableItem>(
+      find.descendant(
+        of: find.byType(QuoteReviewView),
+        matching: find.byType(BullDetailsTableItem),
+      ),
+    );
+    expect(
+      labelsInReview.map((row) => row.label),
+      contains(labels.sellPayoutRecipient),
+    );
+    expect(labelsInReview.every((row) => row.mutedLabel), isTrue);
   });
 
   testWidgets('Confirm waits for the fee estimates; a failure offers Retry', (

@@ -1466,5 +1466,6 @@
   "detailsLoading": "불러오는 중",
   "detailsPayBill": "청구서 결제하기",
   "detailsShare": "공유",
-  "detailsViewInExplorer": "탐색기에서 보기"
+  "detailsViewInExplorer": "탐색기에서 보기",
+  "sendReviewFees": "수수료"
 }

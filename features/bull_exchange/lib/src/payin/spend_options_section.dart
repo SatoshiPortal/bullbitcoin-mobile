@@ -99,7 +99,10 @@ class SpendOptionsSection extends StatelessWidget {
   Widget _options(BuildContext context, (String, String)? rate, int? feeSat) {
     return switch (spend) {
       SpendOptionsNone() || SpendOptionsFixed() => const SizedBox.shrink(),
-      SpendFeesLoading() => BullDetailsTableItem(label: labels.feePriority),
+      SpendFeesLoading() => BullDetailsTableItem(
+        label: labels.feePriority,
+        mutedLabel: true,
+      ),
       SpendFeesUnavailable() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
@@ -194,7 +197,7 @@ class SpendOptionsSection extends StatelessWidget {
       FormatAmount.sats(feeSat),
       feeSat == 0 ? BullAmountSign.none : BullAmountSign.debit,
     );
-    final label = labels.networkFees;
+    final label = context.loc.sendReviewFees;
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
@@ -205,12 +208,12 @@ class SpendOptionsSection extends StatelessWidget {
         onTap: () => BullBottomSheet.show<void>(
           context: context,
           child: BullFeeSheet(
-            title: label,
+            title: labels.networkFees,
             rows: const [],
             afterTotal: [
               if (rate != null) BullFeeLine(label: rate.$1, value: rate.$2),
             ],
-            total: BullFeeLine(label: label, value: value),
+            total: BullFeeLine(label: labels.networkFees, value: value),
             explanation: '',
           ),
         ),

@@ -417,6 +417,7 @@ List<Page<void>> sellPagesFor(
                   SellToBalance() => [
                     BullDetailsTableItem(
                       label: context.loc.sellPayoutRecipient,
+                      mutedLabel: true,
                       displayValue: reviewBalanceLabel(
                         context,
                         request.amount.market.currency,

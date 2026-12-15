@@ -986,5 +986,6 @@
   "detailsLoading": "Lädt",
   "detailsPayBill": "Rechnung bezahlen",
   "detailsShare": "Teilen",
-  "detailsViewInExplorer": "Im Explorer anzeigen"
+  "detailsViewInExplorer": "Im Explorer anzeigen",
+  "sendReviewFees": "Gebühren"
 }

@@ -85,7 +85,7 @@ void main() {
     await _pump(tester, _ready, []);
     expect(find.text('Fee Priority'), findsOneWidget);
     expect(find.text('Fastest'), findsOneWidget);
-    expect(find.text('Network fees'), findsOneWidget);
+    expect(find.text('Fees'), findsOneWidget);
     expect(find.textContaining('352'), findsOneWidget);
   });
 
@@ -105,10 +105,11 @@ void main() {
       const rate = ('Exchange rate', r'$50,000.00 CAD');
       await _pump(tester, _ready, events, reviewRate: rate);
       expect(find.text(rate.$1), findsNothing);
-      await tester.tap(find.bySemanticsLabel(RegExp('Network fees: −352')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Fees: −352')));
       await tester.pumpAndSettle();
       final fees = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
       expect(fees.total.value, contains('−352'));
+      expect(fees.total.label, 'Network fees');
       expect(fees.afterTotal.single.label, rate.$1);
       expect(fees.afterTotal.single.value, rate.$2);
       expect(events, isEmpty);
@@ -162,7 +163,7 @@ void main() {
       events,
     );
     expect(find.text('Fees unavailable'), findsOneWidget);
-    expect(find.text('Network fees'), findsNothing);
+    expect(find.text('Fees'), findsNothing);
     await tester.tap(find.text(labels.retry));
     expect(events.single, isA<SpendRetryPressed>());
   });

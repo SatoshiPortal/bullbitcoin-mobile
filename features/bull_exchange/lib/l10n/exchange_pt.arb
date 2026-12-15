@@ -964,5 +964,6 @@
   "detailsLoading": "A carregar",
   "detailsPayBill": "Pagar fatura",
   "detailsShare": "Partilhar",
-  "detailsViewInExplorer": "Ver no explorador"
+  "detailsViewInExplorer": "Ver no explorador",
+  "sendReviewFees": "Taxas"
 }
