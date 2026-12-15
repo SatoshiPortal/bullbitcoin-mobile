@@ -17,13 +17,25 @@ final class ReadFolderVaultsUsecase {
   ) async {
     final listed = await folder.listVaults();
     if (listed is! Ok<StorageListing, BackupStorageFailure> ||
-        listed.value.truncated ||
-        listed.value.objects.length > 32) {
+        listed.value.truncated) {
       return const Err(VaultStorageFailure());
     }
+    // Only the newest candidates are read; older files cannot displace them.
+    final candidates = listed.value.objects.toList()
+      ..sort((left, right) {
+        final leftDate = left.modifiedAt;
+        final rightDate = right.modifiedAt;
+        if (leftDate == null || rightDate == null) {
+          if (leftDate != rightDate) return leftDate == null ? 1 : -1;
+        } else {
+          final date = rightDate.compareTo(leftDate);
+          if (date != 0) return date;
+        }
+        return right.name.compareTo(left.name);
+      });
     var remaining = 16 * 1024 * 1024;
     final vaults = <String, EncryptedVault>{};
-    for (final object in listed.value.objects) {
+    for (final object in candidates.take(32)) {
       if (remaining == 0) return const Err(VaultStorageFailure());
       final bytes = await folder.read(
         object,
@@ -46,7 +58,7 @@ final class ReadFolderVaultsUsecase {
       }
     }
     if (!folder.isCurrent) return const Err(VaultCancelledFailure());
-    if (vaults.isEmpty && listed.value.objects.isNotEmpty) {
+    if (vaults.isEmpty && candidates.isNotEmpty) {
       return const Err(VaultInvalidFailure());
     }
     return Ok(
