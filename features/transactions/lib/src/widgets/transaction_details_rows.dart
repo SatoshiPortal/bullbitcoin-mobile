@@ -211,7 +211,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
               loc.transactionDetailLabelToWallet,
               labelFor(targetId),
             ),
-          if (payment.sourceDebitSat case final debit?)
+          if (payment.detailsSourceDebitSat case final debit?)
             _text(
               context,
               source == null

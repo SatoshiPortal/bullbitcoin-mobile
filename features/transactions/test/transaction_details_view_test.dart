@@ -408,6 +408,25 @@ void main() {
     }
   });
 
+  testWidgets('internal Boltz source row includes the send network fee', (
+    tester,
+  ) async {
+    final swap = (refundableSwap().swap as ChainSwap).copyWith(
+      status: SwapStatus.completed,
+      receiveWalletId: 'destination',
+      paymentAmount: 50327,
+      fees: const SwapFees(lockupFee: 17, claimFee: 3),
+    );
+    await pump(
+      tester,
+      transaction: Transaction(swap: swap),
+      animationsEnabled: false,
+      showAmounts: true,
+    );
+    expect(find.text('−50,344 sats'), findsOneWidget);
+    expect(find.text('−17 sats'), findsOneWidget);
+  });
+
   testWidgets('a settled Payjoin sender shows principal and own fee share', (
     tester,
   ) async {
