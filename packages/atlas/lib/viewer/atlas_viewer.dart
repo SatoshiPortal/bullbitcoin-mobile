@@ -118,7 +118,9 @@ class _AtlasViewerState extends State<AtlasViewer> {
 
   void _focusNarrowBack() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _narrowBackFocusNode.canRequestFocus) {
+      if (mounted &&
+          _narrowBackFocusNode.context != null &&
+          _narrowBackFocusNode.canRequestFocus) {
         _narrowBackFocusNode.requestFocus();
       }
     });
@@ -156,6 +158,9 @@ class _AtlasViewerState extends State<AtlasViewer> {
 
   void _narrowBack() {
     setState(() {
+      if (_narrowPane == _NarrowPane.detail) {
+        _selectedId = _shownId ?? _selectedId;
+      }
       _narrowPane = switch (_narrowPane) {
         _NarrowPane.detail => _NarrowPane.entries,
         _NarrowPane.entries => _NarrowPane.flows,
@@ -286,16 +291,17 @@ class _AtlasViewerState extends State<AtlasViewer> {
                 );
 
                 if (constraints.maxWidth < AtlasViewer.narrowBreakpoint) {
+                  final entriesLabel = searching
+                      ? 'Filtered results'
+                      : atlasFlowLabel(_flow);
                   final title = switch (_narrowPane) {
                     _NarrowPane.flows => 'Flows',
-                    _NarrowPane.entries => atlasFlowLabel(_flow),
+                    _NarrowPane.entries => entriesLabel,
                     _NarrowPane.detail =>
-                      _shown?.title ??
-                          _selected?.title ??
-                          atlasFlowLabel(_flow),
+                      _shown?.title ?? _selected?.title ?? entriesLabel,
                   };
                   final backTooltip = switch (_narrowPane) {
-                    _NarrowPane.detail => 'Back to ${atlasFlowLabel(_flow)}',
+                    _NarrowPane.detail => 'Back to $entriesLabel',
                     _NarrowPane.entries => 'Back to flows',
                     _NarrowPane.flows => null,
                   };
