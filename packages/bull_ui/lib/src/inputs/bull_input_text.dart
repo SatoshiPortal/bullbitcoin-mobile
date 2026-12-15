@@ -216,7 +216,7 @@ class _BullInputTextState extends State<BullInputText> {
           : TextInputAction.newline,
       inputFormatters: [
         if (shouldPreventNewlines)
-          FilteringTextInputFormatter.deny(RegExp(r'\n')),
+          FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
         if (widget.maxLength != null)
           LengthLimitingTextInputFormatter(widget.maxLength),
         if (widget.digitsOnly) FilteringTextInputFormatter.digitsOnly,
