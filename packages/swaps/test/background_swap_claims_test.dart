@@ -40,6 +40,19 @@ class _Options extends Mock implements ElectrumServerOptions {}
 
 class _Log extends Mock implements SwapsLog {}
 
+class _ClaimElectrum extends ReproElectrumBackend {
+  int recoveryChecks = 0;
+
+  @override
+  Future<bool> usesCustomServers({
+    required bool isLiquid,
+    required NetworkEnv environment,
+  }) async {
+    recoveryChecks++;
+    return true;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -246,6 +259,7 @@ void main() {
     late SwapStorage storage;
     late _Keychain keychain;
     late BackgroundSwapClaims claims;
+    late _ClaimElectrum electrum;
     late HttpServer boltzServer;
     late int boltzRequests;
 
@@ -270,15 +284,16 @@ void main() {
         rows: DriftSwapRowStore(db),
         secrets: backgroundSwapKeychain(),
       );
+      electrum = _ClaimElectrum();
       final boltz = BoltzSwapRepository.connect(
         url: 'http://127.0.0.1:${boltzServer.port}',
         storage: storage,
         environment: NetworkEnv.mainnet,
-        electrum: ReproElectrumBackend(),
+        electrum: electrum,
         lockupChain: ReproChainBackend(),
         newAddressFor: (_) async =>
             throw StateError('A background claim asks no wallet'),
-        walletTx: (_, {required walletId}) async => null,
+        walletTx: null,
         walletTxs: (_, {bool sync = false}) async => null,
         fastestFee: ({
           required txSize,
@@ -321,7 +336,25 @@ void main() {
         keychain.readKeys.where((key) => key.contains('master_key')),
         isEmpty,
       );
+      expect(electrum.recoveryChecks, 0);
     });
+
+    test(
+      'a legacy swap blob that needs migration is left to the app',
+      () async {
+        final swap = receive();
+        await storage.store(swap);
+        final legacyKey = 'swap_${swap.id}';
+        keychain.entries[legacyKey] = 'legacy-blob';
+
+        expect(
+          await claims.run(mayContinue: () => true),
+          BackgroundSwapClaimsOutcome.done,
+        );
+        expect(keychain.readKeys, contains(legacyKey));
+        expect(keychain.entries[legacyKey], 'legacy-blob');
+      },
+    );
 
     test('a run out of time is retried before reaching Boltz', () async {
       await storage.store(receive());
