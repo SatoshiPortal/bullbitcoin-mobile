@@ -314,7 +314,7 @@ void main() {
       '900',
     );
     expect(find.widgetWithText(BullButton, 'STATUS'), findsOneWidget);
-    expect(facts['Network fees'], '100 sats');
+    expect(find.text('−100 sats'), findsOneWidget);
     expect(facts['Status'], 'Pending');
     // The details' back returns to the status, without closing the flow.
     cancelAction(tester)();
