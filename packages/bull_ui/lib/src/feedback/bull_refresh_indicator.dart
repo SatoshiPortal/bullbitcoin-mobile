@@ -52,10 +52,12 @@ class BullRefreshIndicator extends StatefulWidget {
 class _BullRefreshIndicatorState extends State<BullRefreshIndicator> {
   bool _refreshing = false;
 
-  void _onStatusChange(RefreshIndicatorStatus? status) {
-    final refreshing = status == RefreshIndicatorStatus.refresh;
-    if (refreshing != _refreshing && mounted) {
-      setState(() => _refreshing = refreshing);
+  Future<void> _onRefresh() async {
+    setState(() => _refreshing = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
     }
   }
 
@@ -67,8 +69,7 @@ class _BullRefreshIndicatorState extends State<BullRefreshIndicator> {
         children: [
           RefreshIndicator.noSpinner(
             key: widget.indicatorKey,
-            onRefresh: widget.onRefresh,
-            onStatusChange: _onStatusChange,
+            onRefresh: _onRefresh,
             child: widget.child,
           ),
           if (widget.showProgress)
