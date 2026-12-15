@@ -185,6 +185,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
 
   /// Starts a refresh without a gesture. Calls share the same future while
   /// work is pending, not while the completed work's visual hold plays out.
+  /// With animations enabled, the callback waits for the entrance animation,
+  /// so a disabled [TickerMode] delays the start until the ticker is unmuted.
   /// Disposing the indicator releases callers without cancelling their work.
   Future<void> show() => mounted ? _startRefresh(0) : Future<void>.value();
 
