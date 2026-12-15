@@ -227,5 +227,15 @@
   "transactionListExchangeOrdersUnavailable": "Pörssin toimeksiantoja ei voitu ladata.",
   "paymentTitleBuy": "Osto",
   "paymentTitleSell": "Myynti",
-  "paymentTitlePay": "Maksu"
+  "paymentTitlePay": "Maksu",
+  "txDetailsTransfer": "Siirron tiedot",
+  "txDetailsTransferRefunded": "Siirto hyvitetty",
+  "txDetailsRefund": "Hyvitys",
+  "txDetailsLightningReceive": "Lightning-vastaanotto",
+  "txDetailsShare": "Jaa",
+  "txDetailsCopy": "Kopioi",
+  "txDetailsSave": "Tallenna",
+  "txDetailsLoading": "Ladataan",
+  "txDetailsLightningInvoice": "Lightning-lasku",
+  "txDetailsTotalFees": "Kokonaiskulut"
 }

@@ -228,5 +228,15 @@
   "copiedToClipboard": "Скопировано в буфер обмена",
   "transactionListExchangeOrdersUnavailable": "Не удалось загрузить ордера биржи.",
   "paymentTitleBuy": "Купить",
-  "paymentTitlePay": "Оплата"
+  "paymentTitlePay": "Оплата",
+  "txDetailsTransfer": "Детали перевода",
+  "txDetailsTransferRefunded": "Перевод возвращён",
+  "txDetailsRefund": "Возврат",
+  "txDetailsLightningReceive": "Получение Lightning",
+  "txDetailsShare": "Поделиться",
+  "txDetailsCopy": "Копировать",
+  "txDetailsSave": "Сохранить",
+  "txDetailsLoading": "Загрузка",
+  "txDetailsLightningInvoice": "Счет-фактура",
+  "txDetailsTotalFees": "Итого, сборы"
 }

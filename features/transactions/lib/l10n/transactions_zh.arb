@@ -224,5 +224,15 @@
   "transactionLabelLimitReached": "最多只能添加 10 个标签。",
   "copiedToClipboard": "已复制到剪贴板",
   "transactionListExchangeOrdersUnavailable": "无法加载交易所订单。",
-  "paymentTitlePay": "支付"
+  "paymentTitlePay": "支付",
+  "txDetailsTransfer": "转账详情",
+  "txDetailsTransferRefunded": "转账已退款",
+  "txDetailsRefund": "退款",
+  "txDetailsLightningReceive": "Lightning 接收",
+  "txDetailsShare": "分享",
+  "txDetailsCopy": "页: 1",
+  "txDetailsSave": "Save",
+  "txDetailsLoading": "抢劫",
+  "txDetailsLightningInvoice": "照明发票",
+  "txDetailsTotalFees": "总费用"
 }

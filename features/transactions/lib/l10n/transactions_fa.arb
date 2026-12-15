@@ -730,5 +730,15 @@
   "transactionListExchangeOrdersUnavailable": "بارگذاری سفارش‌های صرافی ممکن نشد.",
   "paymentTitleBuy": "خرید",
   "paymentTitleSell": "فروش",
-  "paymentTitlePay": "پرداخت"
+  "paymentTitlePay": "پرداخت",
+  "txDetailsTransfer": "جزئیات انتقال",
+  "txDetailsTransferRefunded": "انتقال بازپرداخت شد",
+  "txDetailsRefund": "بازپرداخت",
+  "txDetailsLightningReceive": "دریافت Lightning",
+  "txDetailsShare": "اشتراک‌گذاری",
+  "txDetailsCopy": "کپی رایت",
+  "txDetailsSave": "Save",
+  "txDetailsLoading": "بارگیری",
+  "txDetailsLightningInvoice": "کاهش فاکتور",
+  "txDetailsTotalFees": "مجموع هزینه ها"
 }

@@ -238,5 +238,15 @@
   "receivePayjoinFallbackCompletedSubtext": "Questa volta non è stato possibile completare un Payjoin, quindi il pagamento è stato ricevuto come transazione normale.",
   "paymentTitleBuy": "Acquisto",
   "paymentTitleSell": "Vendita",
-  "paymentTitlePay": "Pagamento"
+  "paymentTitlePay": "Pagamento",
+  "txDetailsTransfer": "Dettagli del trasferimento",
+  "txDetailsTransferRefunded": "Trasferimento rimborsato",
+  "txDetailsRefund": "Rimborso",
+  "txDetailsLightningReceive": "Ricezione Lightning",
+  "txDetailsShare": "Condividi",
+  "txDetailsCopy": "Copia",
+  "txDetailsSave": "Salva",
+  "txDetailsLoading": "Caricamento",
+  "txDetailsLightningInvoice": "Fattura Lightning",
+  "txDetailsTotalFees": "Commissioni totali"
 }
