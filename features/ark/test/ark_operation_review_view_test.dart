@@ -171,12 +171,16 @@ void main() {
     await tester.pumpWidget(app(r.screen));
     await pumpState(tester);
     expect(tester.widget<BullTopBar>(find.byType(BullTopBar)).title, 'Send');
-    expect(find.text('Confirm Send'), findsOneWidget);
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect(
+      (hero.amount, hero.sign, hero.status),
+      ('900', BullAmountSign.debit, null),
+    );
     expect(details(tester), {
       'From': 'Ark',
       'To': 'reviewe…ination',
-      'Amount': '+900 sats',
-      'Network fees': '−100 sats',
+      'Fees': '−100 sats',
+      'Total debit': '−1,000 sats',
     });
     expect(button(tester, 'Confirm').disabled, false);
     expect(r.client.calls, ['quote']);
@@ -382,7 +386,7 @@ void main() {
       expect(r.client.calls, ['quote']);
       expect(details(tester), {
         'Amount in sats': '1,000 sats',
-        'Fee (sats)': '−100 sats',
+        'Fees': '−100 sats',
         'Payment address or BOLT11 invoice': 'reviewe…ination',
         'Identifier': 'selected-vtxo',
       });

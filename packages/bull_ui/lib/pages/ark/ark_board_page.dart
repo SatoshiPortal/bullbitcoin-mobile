@@ -50,7 +50,6 @@ class ArkBoardPage extends StatelessWidget {
                   amount: review.amount,
                   unit: review.unit,
                   sign: BullAmountSign.credit,
-                  status: review.title,
                   fiat: review.fiat,
                 ),
                 const Gap(BullSpacing.lg),
@@ -79,7 +78,6 @@ class ArkBoardPage extends StatelessWidget {
 }
 
 final class ArkBoardReviewData {
-  final String title;
   final String amount;
   final String unit;
   final String? fiat;
@@ -87,7 +85,6 @@ final class ArkBoardReviewData {
   final String? failure;
 
   const ArkBoardReviewData({
-    required this.title,
     required this.amount,
     required this.unit,
     this.fiat,

@@ -267,7 +267,12 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
       ),
       arkReviewFees(
         context,
-        label: claimFee == null ? feeLabel : l10n.exitEstimatedTotalFees,
+        totalLabel: switch ((exit, progress)) {
+          (true, _) => l10n.exitEstimatedTotalFees,
+          (_, true) => feeLabel,
+          _ => null,
+        },
+        estimated: exit || progress,
         total: quote.reviewTotalFee,
         lines: [
           if (claimFee != null) ...[
@@ -279,7 +284,7 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
               label: l10n.exitClaimFee,
               value: arkReviewAmount(context, claimFee, BullAmountSign.debit),
             ),
-          ] else if (rate != null)
+          ] else
             BullFeeLine(
               label: feeLabel,
               value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),

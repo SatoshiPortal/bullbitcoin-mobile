@@ -89,26 +89,30 @@ String arkReviewAmount(
 
 Widget arkReviewFees(
   BuildContext context, {
-  required String label,
   required Sats total,
-  List<BullFeeLine> lines = const [],
+  required List<BullFeeLine> lines,
+  String? totalLabel,
+  bool estimated = false,
   String explanation = '',
 }) {
+  final loc = context.loc;
+  final label = loc.sendReviewFees;
   final value = arkReviewAmount(context, total, BullAmountSign.debit);
+  final text = estimated ? '≈ $value' : value;
   return BullDetailsTableItem(
     label: label,
     mutedLabel: true,
     displayWidget: BullTextLink(
-      text: value,
+      text: text,
       textAlign: TextAlign.end,
-      semanticsLabel: '$label: $value',
+      semanticsLabel: '$label: $text',
       onTap: () => BullBottomSheet.show<void>(
         context: context,
         child: BullFeeSheet(
-          title: label,
+          title: loc.txDetailsFeeDetails,
           rows: lines,
           total: BullFeeLine(
-            label: lines.isEmpty ? label : context.loc.totalLabel,
+            label: totalLabel ?? loc.txDetailsTotalFees,
             value: value,
           ),
           explanation: explanation,
@@ -127,11 +131,10 @@ List<Widget> arkPaymentReview(
   final loc = context.loc;
   return [
     BullAmountHero(
-      amount: formatArkSatsMagnitude(context, quote.amount),
+      amount: formatArkSatsMagnitude(context, quote.net),
       unit: loc.satsUnit,
       sign: BullAmountSign.debit,
-      fiat: arkFiatText(context, quote.amount, price, approximate: true),
-      status: loc.confirmSend,
+      fiat: arkFiatText(context, quote.net, price, approximate: true),
     ),
     const Gap(BullSpacing.lg),
     BullDetailsTable(
@@ -148,11 +151,21 @@ List<Widget> arkPaymentReview(
           )
         else
           arkReviewRow(loc.toLabel, loc.unknown),
-        arkReviewRow(
-          loc.amountLabel,
-          arkReviewAmount(context, quote.net, BullAmountSign.credit),
+        arkReviewFees(
+          context,
+          total: quote.fee,
+          lines: [
+            BullFeeLine(
+              label: loc.networkFees,
+              value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
+            ),
+          ],
+          explanation: loc.txDetailsFeeExplanation,
         ),
-        arkReviewFees(context, label: loc.networkFees, total: quote.fee),
+        arkReviewRow(
+          loc.sendTotalDebited,
+          arkReviewAmount(context, quote.amount, BullAmountSign.debit),
+        ),
       ],
     ),
   ];

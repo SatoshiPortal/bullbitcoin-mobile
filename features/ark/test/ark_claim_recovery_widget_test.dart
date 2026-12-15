@@ -87,7 +87,7 @@ void main() {
     expect((hero.amount, hero.sign), ('900', BullAmountSign.credit));
     expect(find.text('−100 sats'), findsOneWidget);
     expect(find.text('Net amount (sats)'), findsOneWidget);
-    expect(find.text('Fee (sats)'), findsOneWidget);
+    expect(find.bySemanticsLabel('Fees: −100 sats'), findsOneWidget);
     expect(client.calls, ['read']);
     await tester.pumpWidget(app(cubit));
     await tester.pumpAndSettle();

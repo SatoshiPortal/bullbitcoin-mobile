@@ -16,6 +16,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullCopyValue,
         BullButton,
         BullDetailsTableItem,
+        BullFeeSheet,
         BullIdentifierSheet,
         BullInputText,
         BullPaymentTransition,
@@ -387,11 +388,22 @@ void main() {
       expect(details(tester), {
         'From': 'Ark',
         'To': destination,
-        'Amount': '+900 sats',
-        'Network fees': '−100 sats',
+        'Fees': '−100 sats',
+        'Total debit': '−1,000 sats',
       });
       final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
-      expect((hero.amount, hero.sign), ('1,000', BullAmountSign.debit));
+      expect(
+        (hero.amount, hero.sign, hero.status),
+        ('900', BullAmountSign.debit, null),
+      );
+      expect(details(tester).keys, ['From', 'To', 'Fees', 'Total debit']);
+      expect(find.textContaining('+'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Fees: −100 sats'));
+      await tester.pumpAndSettle();
+      final fees = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+      expect(fees.title, 'Fee details');
+      expect(fees.rows.single.label, 'Network fees');
+      expect((fees.total.label, fees.total.value), ('Total fees', '−100 sats'));
       expect(find.widgetWithText(BullButton, 'Continue'), findsNothing);
       expect(r.ids, 0);
     },
@@ -449,7 +461,11 @@ void main() {
       oldField('9999');
       await frame(tester);
       expect(r.cubit.state, isA<ArkPaymentReview>());
-      expect(details(tester)['Amount'], '+1,900 sats');
+      expect(
+        tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+        '1,900',
+      );
+      expect(details(tester)['Total debit'], '−2,000 sats');
       cancelAction(tester)();
       await frame(tester);
       expect(input(tester, 1).value, '2000');

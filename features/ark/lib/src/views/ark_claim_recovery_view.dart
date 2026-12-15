@@ -70,8 +70,17 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
             ),
             arkReviewFees(
               context,
-              label: l10n.feeInSats,
               total: selection.summary.fee,
+              lines: [
+                BullFeeLine(
+                  label: l10n.exitClaimFee,
+                  value: arkReviewAmount(
+                    context,
+                    selection.summary.fee,
+                    BullAmountSign.debit,
+                  ),
+                ),
+              ],
               explanation: l10n.exitClaimFeeNote,
             ),
             arkReviewRow(

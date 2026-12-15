@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Վճարումն ուղարկվել է Ark-ով",
   "detailsExpectedCredit": "Ակնկալվող մուտք",
   "detailsShare": "Կիսվել",
-  "detailsViewInExplorer": "Դիտել հետախույզում"
+  "detailsViewInExplorer": "Դիտել հետախույզում",
+  "sendReviewFees": "Միջնորդավճարներ",
+  "sendTotalDebited": "Ընդհանուր գանձում",
+  "txDetailsFeeDetails": "Միջնորդավճարների մանրամասներ",
+  "txDetailsTotalFees": "Ընդհանուր վճարներ",
+  "txDetailsFeeExplanation": "Ցուցադրված վճարները վերաբերում են այս գործարքին։"
 }

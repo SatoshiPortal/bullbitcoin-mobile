@@ -132,7 +132,7 @@ void main() {
         details(tester)['Confirmed reserve at risk (sats)'],
         'Unavailable',
       );
-      expect(details(tester)['Estimated fee (sats)'], '−12 sats');
+      expect(details(tester)['Fees'], '≈ −12 sats');
     },
   );
 
@@ -150,10 +150,11 @@ void main() {
         await tester.pumpWidget(app(r.screen));
         await pumpState(tester);
         expect(details(tester)['Confirmed reserve at risk (sats)'], '$reserve');
-        expect(details(tester)['Estimated fee (sats)'], '0 sats');
-        await tester.tap(find.bySemanticsLabel('Estimated fee (sats): 0 sats'));
+        expect(details(tester)['Fees'], '≈ 0 sats');
+        await tester.tap(find.bySemanticsLabel('Fees: ≈ 0 sats'));
         await tester.pumpAndSettle();
         final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+        expect(sheet.total.label, 'Estimated fee (sats)');
         expect(sheet.rows.last.value, '2.5');
         Navigator.of(tester.element(find.byType(BullFeeSheet))).pop();
         await tester.pumpAndSettle();

@@ -17,7 +17,7 @@ import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/views/ark_board_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
     show BitcoinPrice, SupportedCurrency;
-import 'package:bull_ui/pages.dart' show ArkReviewFact;
+import 'package:bull_ui/pages.dart' show ArkBoardPage, ArkReviewFact;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
@@ -160,7 +160,7 @@ void main() {
       input.onReviewRequest?.call(rig.cubit.config, Sats.fromInt(1000));
       await tester.pumpAndSettle();
       expect(rig.funding.calls, ['prepare', 'read']);
-      expect(find.text('Confirm board'), findsOneWidget);
+      expect(find.byType(ArkBoardPage), findsOneWidget);
       // Laid out like the send confirmation: plain rows, fees in one total.
       Finder row(String label, String value) => find.ancestor(
         of: find.text(value),
@@ -172,9 +172,10 @@ void main() {
       expect(row('From', 'On-chain wallet'), findsOneWidget);
       expect(find.text('source-wallet'), findsNothing);
       expect(row('To', 'Ark'), findsOneWidget);
-      expect(row('Total debited', '−1,100 sats'), findsOneWidget);
+      expect(row('Total debit', '−1,100 sats'), findsOneWidget);
       final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
       expect((hero.amount, hero.sign), ('990', BullAmountSign.credit));
+      expect(hero.status, isNull);
       expect(find.byType(BullDetailsTable), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Fees: −110 sats'));
       await tester.pumpAndSettle();
@@ -529,7 +530,7 @@ void main() {
     );
     gate.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Confirm board'), findsOneWidget);
+    expect(find.byType(ArkBoardPage), findsOneWidget);
   });
 
   testWidgets('a refused confirm stays on the review with the reason in red', (
@@ -539,7 +540,7 @@ void main() {
     await review(tester, rig);
     button(tester, 'Confirm').onPressed();
     await tester.pumpAndSettle();
-    expect(find.text('Confirm board'), findsOneWidget);
+    expect(find.byType(ArkBoardPage), findsOneWidget);
     expect(find.textContaining('Ark is busy'), findsOneWidget);
     expect(find.byType(BullInfoBar), findsNothing);
     expect(button(tester, 'Confirm').disabled, false);
@@ -607,11 +608,11 @@ void main() {
         Sats.fromInt(990),
       ),
     );
-    expect(find.text('Confirm board'), findsNothing);
+    expect(find.byType(ArkBoardPage), findsNothing);
     // A backdrop tap only hides the presentation; the review stays locked.
     await tester.tapAt(const Offset(100, 100));
     await tester.pump();
-    expect(find.text('Confirm board'), findsOneWidget);
+    expect(find.byType(ArkBoardPage), findsOneWidget);
     expect(button(tester, 'Confirm').disabled, true);
     expect(find.byType(BullLoader), findsNothing);
     gate.complete();
@@ -635,7 +636,7 @@ void main() {
     await tester.pump();
     expect(rig.cubit.state, isA<ArkBoardBusy>());
     expect(find.byType(BullPaymentTransition), findsNothing);
-    expect(find.text('Confirm board'), findsOneWidget);
+    expect(find.byType(ArkBoardPage), findsOneWidget);
     gate.complete();
     await tester.pumpAndSettle();
   });

@@ -17,7 +17,6 @@ void main() {
           loadingLabel: 'Loading Ark',
           busy: false,
           review: ArkBoardReviewData(
-            title: 'Confirm Board',
             amount: '10,000',
             unit: 'sats',
             confirm: 'Confirm',
@@ -35,6 +34,7 @@ void main() {
       ),
     );
     final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect(hero.status, isNull);
     expect(
       (hero.amount, hero.unit, hero.sign),
       ('10,000', 'sats', BullAmountSign.credit),

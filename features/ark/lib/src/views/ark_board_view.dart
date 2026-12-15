@@ -207,7 +207,6 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         loadingLabel: l10n.loading,
         busy: busy,
         review: ArkBoardReviewData(
-          title: l10n.boardConfirmTitle,
           amount: formatArkSatsMagnitude(context, p.net),
           unit: l10n.satsUnit,
           fiat: arkFiatText(
@@ -501,13 +500,8 @@ List<Widget> boardFacts(
   return [
     arkReviewRow(l10n.fromLabel, _boardSourceName(context, p, displayData)),
     arkReviewRow(l10n.toLabel, l10n.title),
-    arkReviewRow(
-      l10n.boardTotalDebit,
-      arkReviewAmount(context, p.sourceDebit, BullAmountSign.debit),
-    ),
     arkReviewFees(
       context,
-      label: l10n.boardFees,
       total: p.totalFee,
       lines: [
         BullFeeLine(
@@ -519,6 +513,10 @@ List<Widget> boardFacts(
           value: arkReviewAmount(context, p.arkFee, BullAmountSign.debit),
         ),
       ],
+    ),
+    arkReviewRow(
+      l10n.sendTotalDebited,
+      arkReviewAmount(context, p.sourceDebit, BullAmountSign.debit),
     ),
   ];
 }

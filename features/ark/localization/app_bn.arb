@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Ark পেমেন্ট পাঠানো হয়েছে",
   "detailsExpectedCredit": "প্রত্যাশিত জমা",
   "detailsShare": "শেয়ার করুন",
-  "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন"
+  "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন",
+  "sendReviewFees": "ফি",
+  "sendTotalDebited": "মোট ডেবিট",
+  "txDetailsFeeDetails": "ফির বিবরণ",
+  "txDetailsTotalFees": "মোট ফি",
+  "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।"
 }

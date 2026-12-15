@@ -121,10 +121,11 @@ void main() {
       final debit = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
       expect(
         (debit.amount, debit.unit, debit.sign),
-        ('1,000', 'sats', BullAmountSign.debit),
+        ('900', 'sats', BullAmountSign.debit),
       );
-      expect(find.text('+900 sats'), findsOneWidget);
-      expect(find.bySemanticsLabel('Network fees: −100 sats'), findsOneWidget);
+      expect(find.text('+900 sats'), findsNothing);
+      expect(find.text('−1,000 sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('Fees: −100 sats'), findsOneWidget);
       expect(find.bySemanticsLabel('Confirm'), findsOneWidget);
       expect(rig.client.calls, ['quote']);
     },

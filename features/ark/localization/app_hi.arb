@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Ark भुगतान भेजा गया",
   "detailsExpectedCredit": "अपेक्षित जमा",
   "detailsShare": "शेयर करें",
-  "detailsViewInExplorer": "एक्सप्लोरर में देखें"
+  "detailsViewInExplorer": "एक्सप्लोरर में देखें",
+  "sendReviewFees": "शुल्क",
+  "sendTotalDebited": "कुल डेबिट",
+  "txDetailsFeeDetails": "शुल्क का विवरण",
+  "txDetailsTotalFees": "कुल शुल्क",
+  "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।"
 }

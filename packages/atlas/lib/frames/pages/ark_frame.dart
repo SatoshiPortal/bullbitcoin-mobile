@@ -191,7 +191,6 @@ class _ArkFixtureState extends State<_ArkFixture> {
             loadingLabel: 'Loading Ark…',
             busy: false,
             review: ArkBoardReviewData(
-              title: 'Confirm Board',
               amount: _amount,
               unit: 'sats',
               confirm: 'Confirm',
@@ -202,9 +201,20 @@ class _ArkFixtureState extends State<_ArkFixture> {
             const BullDetailsTableItem(
               label: 'From',
               displayValue: 'Secure Bitcoin',
+              mutedLabel: true,
             ),
-            const BullDetailsTableItem(label: 'To', displayValue: 'Ark'),
+            const BullDetailsTableItem(
+              label: 'To',
+              displayValue: 'Ark',
+              mutedLabel: true,
+            ),
             _reviewFees('−540 sats'),
+            if (int.tryParse(_amount) case final amount?)
+              BullDetailsTableItem(
+                label: 'Total debit',
+                displayValue: '−${amount + 540} sats',
+                mutedLabel: true,
+              ),
           ],
           onBack: () => setState(() => _boardReview = false),
           onConfirm: _demo,
@@ -499,22 +509,28 @@ class _ArkFixtureState extends State<_ArkFixture> {
     ),
     fiat: null,
     review: [
-      BullAmountHero(
-        amount: _amount,
-        unit: 'sats',
-        sign: BullAmountSign.debit,
-        status: 'Confirm send',
-      ),
+      BullAmountHero(amount: _amount, unit: 'sats', sign: BullAmountSign.debit),
       const Gap(BullSpacing.lg),
       BullDetailsTable(
         framed: false,
         items: [
-          const BullDetailsTableItem(label: 'From', displayValue: 'Ark'),
+          const BullDetailsTableItem(
+            label: 'From',
+            displayValue: 'Ark',
+            mutedLabel: true,
+          ),
           BullDetailsTableItem(
             label: 'To',
             displayValue: bullShortIdentifier(_destination),
+            mutedLabel: true,
           ),
           _reviewFees('−40 sats'),
+          if (int.tryParse(_amount) case final amount?)
+            BullDetailsTableItem(
+              label: 'Total debit',
+              displayValue: '−${amount + 40} sats',
+              mutedLabel: true,
+            ),
         ],
       ),
     ],
@@ -594,10 +610,12 @@ class _ArkFixtureState extends State<_ArkFixture> {
         const BullDetailsTableItem(
           label: 'Amount',
           displayValue: '−150,000 sats',
+          mutedLabel: true,
         ),
         _reviewFees('−1,200 sats'),
         const BullDetailsTableItem(
           label: 'ID',
+          mutedLabel: true,
           displayWidget: BullCopyValue(
             value: 'atlas-vtxo-01',
             copiedMessage: 'Copied',
@@ -629,15 +647,17 @@ class _ArkFixtureState extends State<_ArkFixture> {
 
   Widget _reviewFees(String value) => BullDetailsTableItem(
     label: 'Fees',
+    mutedLabel: true,
     displayWidget: BullTextLink(
       text: value,
       textAlign: TextAlign.end,
+      semanticsLabel: 'Fees: $value',
       onTap: () => BullBottomSheet.show<void>(
         context: context,
         child: BullFeeSheet(
-          title: 'Fees',
-          rows: const [],
-          total: BullFeeLine(label: 'Network fees', value: value),
+          title: 'Fee details',
+          rows: [BullFeeLine(label: 'Network fees', value: value)],
+          total: BullFeeLine(label: 'Total fees', value: value),
           explanation: '',
         ),
       ),
