@@ -1288,5 +1288,7 @@
   "detailsRequestedAmount": "Заявена сума",
   "detailsAskAboutOrder": "Попитайте за тази поръчка",
   "detailsLoading": "Зарежда се",
-  "detailsPayBill": "Платете сметката"
+  "detailsPayBill": "Платете сметката",
+  "detailsShare": "Споделяне",
+  "detailsViewInExplorer": "Виж в експлорър"
 }

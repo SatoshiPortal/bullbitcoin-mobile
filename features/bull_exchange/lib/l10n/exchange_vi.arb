@@ -910,5 +910,7 @@
   "detailsRequestedAmount": "Số tiền yêu cầu",
   "detailsAskAboutOrder": "Hỏi về lệnh này",
   "detailsLoading": "Đang tải",
-  "detailsPayBill": "Thanh toán hóa đơn"
+  "detailsPayBill": "Thanh toán hóa đơn",
+  "detailsShare": "Chia sẻ",
+  "detailsViewInExplorer": "Xem trong trình duyệt"
 }

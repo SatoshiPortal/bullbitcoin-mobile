@@ -1464,5 +1464,7 @@
   "detailsRequestedAmount": "مبلغ درخواستی",
   "detailsAskAboutOrder": "دربارهٔ این سفارش بپرسید",
   "detailsLoading": "در حال بارگیری",
-  "detailsPayBill": "قبض را بپردازید"
+  "detailsPayBill": "قبض را بپردازید",
+  "detailsShare": "اشتراک‌گذاری",
+  "detailsViewInExplorer": "مشاهده در اکسپلورر"
 }

@@ -3,5 +3,7 @@
   "detailsDate": "التاريخ",
   "detailsPayment": "دفعة Ark",
   "detailsPaymentSent": "أُرسلت دفعة Ark",
-  "detailsExpectedCredit": "مبلغ متوقع إضافته"
+  "detailsExpectedCredit": "مبلغ متوقع إضافته",
+  "detailsShare": "مشاركة",
+  "detailsViewInExplorer": "عرض في المستكشف"
 }

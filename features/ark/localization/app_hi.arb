@@ -3,5 +3,7 @@
   "detailsDate": "दिनांक",
   "detailsPayment": "Ark भुगतान",
   "detailsPaymentSent": "Ark भुगतान भेजा गया",
-  "detailsExpectedCredit": "अपेक्षित जमा"
+  "detailsExpectedCredit": "अपेक्षित जमा",
+  "detailsShare": "शेयर करें",
+  "detailsViewInExplorer": "एक्सप्लोरर में देखें"
 }

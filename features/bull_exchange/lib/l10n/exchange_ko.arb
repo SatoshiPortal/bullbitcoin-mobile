@@ -1464,5 +1464,7 @@
   "detailsRequestedAmount": "요청 금액",
   "detailsAskAboutOrder": "이 주문에 대해 문의하기",
   "detailsLoading": "불러오는 중",
-  "detailsPayBill": "청구서 결제하기"
+  "detailsPayBill": "청구서 결제하기",
+  "detailsShare": "공유",
+  "detailsViewInExplorer": "탐색기에서 보기"
 }

@@ -394,5 +394,7 @@
   "detailsDate": "Date",
   "detailsPayment": "Paiement Ark",
   "detailsPaymentSent": "Paiement Ark envoyé",
-  "detailsExpectedCredit": "Crédit attendu"
+  "detailsExpectedCredit": "Crédit attendu",
+  "detailsShare": "Partager",
+  "detailsViewInExplorer": "Voir dans l'explorateur"
 }

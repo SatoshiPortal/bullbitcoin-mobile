@@ -1467,5 +1467,7 @@
   "detailsRequestedAmount": "অনুরোধ করা পরিমাণ",
   "detailsAskAboutOrder": "এই অর্ডার সম্পর্কে জিজ্ঞাসা করুন",
   "detailsLoading": "লোড হচ্ছে",
-  "detailsPayBill": "বিল পরিশোধ করুন"
+  "detailsPayBill": "বিল পরিশোধ করুন",
+  "detailsShare": "শেয়ার করুন",
+  "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন"
 }

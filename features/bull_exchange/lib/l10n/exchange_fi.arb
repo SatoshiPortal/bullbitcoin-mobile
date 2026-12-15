@@ -962,5 +962,7 @@
   "detailsRequestedAmount": "Pyydetty summa",
   "detailsAskAboutOrder": "Kysy tästä toimeksiannosta",
   "detailsLoading": "Ladataan",
-  "detailsPayBill": "Maksa lasku"
+  "detailsPayBill": "Maksa lasku",
+  "detailsShare": "Jaa",
+  "detailsViewInExplorer": "Näytä selaimessa"
 }

@@ -910,5 +910,7 @@
   "detailsRequestedAmount": "Պահանջված գումար",
   "detailsAskAboutOrder": "Հարցնել այս պատվերի մասին",
   "detailsLoading": "Բեռնվում է",
-  "detailsPayBill": "Վճարել հաշիվը"
+  "detailsPayBill": "Վճարել հաշիվը",
+  "detailsShare": "Կիսվել",
+  "detailsViewInExplorer": "Դիտել հետախույզում"
 }

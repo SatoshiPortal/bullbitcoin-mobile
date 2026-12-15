@@ -3,5 +3,7 @@
   "detailsDate": "Tarehe",
   "detailsPayment": "Malipo ya Ark",
   "detailsPaymentSent": "Malipo ya Ark yametumwa",
-  "detailsExpectedCredit": "Kiasi kinachotarajiwa kuingia"
+  "detailsExpectedCredit": "Kiasi kinachotarajiwa kuingia",
+  "detailsShare": "Shiriki",
+  "detailsViewInExplorer": "Tazama kwenye kivinjari"
 }

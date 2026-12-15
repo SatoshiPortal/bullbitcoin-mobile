@@ -3,5 +3,7 @@
   "detailsDate": "تاریخ",
   "detailsPayment": "پرداخت Ark",
   "detailsPaymentSent": "پرداخت Ark ارسال شد",
-  "detailsExpectedCredit": "واریز مورد انتظار"
+  "detailsExpectedCredit": "واریز مورد انتظار",
+  "detailsShare": "اشتراک‌گذاری",
+  "detailsViewInExplorer": "مشاهده در اکسپلورر"
 }

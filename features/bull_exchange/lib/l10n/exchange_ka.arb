@@ -910,5 +910,7 @@
   "detailsRequestedAmount": "მოთხოვნილი თანხა",
   "detailsAskAboutOrder": "იკითხეთ ამ შეკვეთის შესახებ",
   "detailsLoading": "იტვირთება",
-  "detailsPayBill": "გადაიხადეთ ანგარიში"
+  "detailsPayBill": "გადაიხადეთ ანგარიში",
+  "detailsShare": "გაზიარება",
+  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში"
 }

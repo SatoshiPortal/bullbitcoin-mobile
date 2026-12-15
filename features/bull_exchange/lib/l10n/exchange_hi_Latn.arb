@@ -1467,5 +1467,7 @@
   "detailsRequestedAmount": "Maangi gayi raqam",
   "detailsAskAboutOrder": "Is order ke baare mein poochhein",
   "detailsLoading": "Load ho raha hai",
-  "detailsPayBill": "Bill ka bhugtan karein"
+  "detailsPayBill": "Bill ka bhugtan karein",
+  "detailsShare": "Share karein",
+  "detailsViewInExplorer": "Explorer mein dekho"
 }
