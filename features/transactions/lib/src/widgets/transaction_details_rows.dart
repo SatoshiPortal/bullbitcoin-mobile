@@ -152,15 +152,15 @@ class TransactionDetailsRowsView extends StatelessWidget {
                 LnSendSwap(:final refundAddress) => refundAddress,
                 _ => null,
               }
-        : swap?.receiveAddress ??
-              tx?.orderSwapDestinationAddress ??
-              tx?.toAddress ??
-              pending?.recipient;
+        : orderSwap != null
+        ? tx?.orderSwapDestinationAddress
+        : swap?.receiveAddress ?? tx?.toAddress ?? pending?.recipient;
     final Network? addressNetwork = switch (swap) {
       ChainSwap() when !model.isRefund =>
         swap.type == SwapType.bitcoinToLiquid
-            ? LiquidNetwork.fromName(swap.network.env.name)
-            : BitcoinNetwork.fromName(swap.network.env.name),
+            ? LiquidNetwork.tryFromName(swap.network.env.name)
+            : BitcoinNetwork.tryFromName(swap.network.env.name),
+      _ when orderSwap != null => tx?.orderSwapDestinationNetwork,
       _ => explorer,
     };
     final payjoinUri = switch (payjoin) {
