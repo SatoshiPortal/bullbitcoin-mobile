@@ -160,7 +160,9 @@ export 'src/chrome/bull_transaction_details_page.dart';
 // Buttons.
 export 'src/buttons/bull_advanced_options_link.dart'
     show BullAdvancedOptionsLink;
+export 'src/buttons/bull_action_stack.dart';
 export 'src/buttons/bull_button.dart';
+export 'src/buttons/bull_text_link.dart';
 export 'src/buttons/bull_receive_send_buttons.dart';
 export 'src/buttons/bull_inline_buttons.dart';
 export 'src/buttons/bull_sync_button.dart';
@@ -248,7 +250,10 @@ export 'src/data_display/bull_options_tag.dart';
 export 'src/data_display/bull_price_card.dart';
 export 'src/data_display/bull_qr_code.dart';
 export 'src/data_display/bull_section_header.dart';
+export 'src/data_display/bull_amount_hero.dart';
+export 'src/data_display/bull_copy_value.dart';
 export 'src/data_display/bull_status_block.dart';
+export 'src/data_display/bull_transaction_format.dart';
 export 'src/data_display/bull_settings_entry_item.dart';
 export 'src/data_display/bull_settings_entry_tile.dart';
 export 'src/data_display/bull_server_tile.dart';
