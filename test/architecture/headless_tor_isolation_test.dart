@@ -19,7 +19,9 @@ void main() {
     const entries = [
       'lib/background_entrypoint.dart',
       'lib/background_bootstrap.dart',
+      'lib/background_swap_claims.dart',
       'features/ark/lib/src/ark_background_setup.dart',
+      'packages/swaps/lib/src/background_swap_claims.dart',
     ];
     const markers = ['package:bull_tor/', 'TorLocator', 'OnionCore'];
 
