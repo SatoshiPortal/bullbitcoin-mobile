@@ -19,6 +19,40 @@ const _canceled = RefreshIndicatorStatus.canceled;
 const _done = RefreshIndicatorStatus.done;
 
 void main() {
+  for (final physics in <ScrollPhysics>[
+    const ClampingScrollPhysics(),
+    const BouncingScrollPhysics(),
+  ]) {
+    testWidgets('$physics: reversing inside a long list does not arm', (
+      tester,
+    ) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      final statuses = <RefreshIndicatorStatus?>[];
+      var calls = 0;
+      await _mount(
+        tester,
+        controller: controller,
+        physics: physics,
+        onStatusChange: statuses.add,
+        onRefresh: () async => calls++,
+      );
+      final touch = await tester.startGesture(const Offset(200, 380));
+      await touch.moveBy(const Offset(0, -30));
+      await touch.moveBy(const Offset(0, -250));
+      await tester.pump();
+      await touch.moveBy(const Offset(0, 200));
+      await tester.pump();
+      expect(controller.offset, greaterThan(0));
+      expect(statuses, [_drag]);
+      expect(_mark, findsNothing);
+      await touch.up();
+      await tester.pumpAndSettle();
+      expect(calls, 0);
+      expect(statuses, [_drag, _canceled, null]);
+    });
+  }
+
   testWidgets('a fast callback resolves show before its full visual loop', (
     tester,
   ) async {
