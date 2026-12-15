@@ -1,0 +1,487 @@
+import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:exchange/exchange.dart';
+import 'package:primitives/primitives.dart';
+import 'package:swaps/order_swaps.dart';
+import 'package:swaps/swaps.dart';
+
+import 'entities/transaction.dart';
+import 'entities/wallet_transaction.dart';
+import 'transaction_settlement.dart';
+
+enum DetailsSign { credit, debit, none }
+
+enum DetailsQualifier {
+  expectedCredit,
+  destinationCredit,
+  destinationQuoteRefundPending,
+  refundCredit,
+  fundingSent,
+  fundingRefundPending,
+  requested,
+  requestExpired,
+  notFundedExpired,
+}
+
+enum TransactionPaymentLeg { source, destination, refund, unfunded }
+
+/// A magnitude and an explicit direction, not a signed number. In particular,
+/// a quote can describe the direction of a leg without recording a settlement.
+typedef DetailsAmount = ({
+  num magnitude,
+  String currency,
+  DetailsSign sign,
+  DetailsQualifier? qualifier,
+});
+
+enum DetailsOrderLeg { payin, payout }
+
+enum DetailsFee {
+  transaction,
+  lockup,
+  claim,
+  refund,
+  server,
+  service,
+  network,
+  payjoinContribution,
+}
+
+typedef DetailsFeeAmount = ({DetailsFee fee, int sats});
+
+final class TransactionFeeGroup {
+  final List<DetailsFeeAmount> lines;
+  final bool standaloneLockup;
+
+  TransactionFeeGroup(
+    List<DetailsFeeAmount> lines, {
+    this.standaloneLockup = false,
+  }) : lines = List.unmodifiable(lines);
+
+  int get totalSat => lines.fold(0, (sum, line) => sum + line.sats);
+  bool get singleNetwork =>
+      lines.length == 1 &&
+      (standaloneLockup || lines.first.fee == DetailsFee.transaction);
+}
+
+/// Wallet-relative payment read model shared by Details and Status. An absent
+/// amount is unknown, not zero. For an observed amount, [signedActualAmountSat]
+/// is available independently of the localized qualifier used by a screen.
+final class TransactionPaymentProjection {
+  final Transaction? transaction;
+  final WalletTransaction? settlement;
+  final WalletTransaction? resolvedRefund;
+  final int? resolvedClaimSat;
+
+  const TransactionPaymentProjection(
+    this.transaction, {
+    this.settlement,
+    this.resolvedRefund,
+    this.resolvedClaimSat,
+  });
+
+  WalletTransaction? get _settlementCredit =>
+      settlementTargetOf(transaction)?.matchingCredit(settlement);
+
+  WalletTransaction? get _payjoinWalletTransaction {
+    final tx = transaction;
+    final session = tx?.payjoin;
+    if (tx == null || session == null) return null;
+    final candidate =
+        tx.walletTransaction ??
+        settlementTargetOf(tx)?.matchingTransaction(settlement);
+    return candidate != null &&
+            candidate.walletId == session.walletId &&
+            candidate.isOutgoing == (session is PayjoinSenderSession)
+        ? candidate
+        : null;
+  }
+
+  WalletTransaction? get refundTransaction {
+    if (!isRefund) return null;
+    final target = settlementTargetOf(transaction);
+    return target?.matchingCredit(resolvedRefund) ??
+        _settlementCredit ??
+        target?.matchingCredit(transaction?.walletTransaction);
+  }
+
+  bool get isInternalTransfer => switch (transaction?.swap) {
+    ChainSwap(:final receiveWalletId) => receiveWalletId != null,
+    _ =>
+      transaction?.orderSwap?.sourceWalletId != null &&
+          transaction?.orderSwap?.destinationWalletId != null,
+  };
+
+  TransactionPaymentLeg get selectedLeg {
+    final tx = transaction;
+    if (isRefund ||
+        tx?.orderSwap?.localStatus == OrderSwapLocalStatus.refunded) {
+      return TransactionPaymentLeg.refund;
+    }
+    if (isExpiredUnfundedBuy) return TransactionPaymentLeg.unfunded;
+    if (tx?.swap case ChainSwap(:final receiveWalletId)) {
+      return receiveWalletId == null
+          ? TransactionPaymentLeg.source
+          : TransactionPaymentLeg.destination;
+    }
+    if (tx?.orderSwap case final record?) {
+      return record.sourceWalletId != null && record.destinationWalletId == null
+          ? TransactionPaymentLeg.source
+          : TransactionPaymentLeg.destination;
+    }
+    if (tx?.order != null) {
+      return orderHeroLeg == DetailsOrderLeg.payin
+          ? TransactionPaymentLeg.source
+          : TransactionPaymentLeg.destination;
+    }
+    return tx?.isOutgoing == true
+        ? TransactionPaymentLeg.source
+        : TransactionPaymentLeg.destination;
+  }
+
+  int? get signedActualAmountSat {
+    final value = amount;
+    if (value == null || value.currency != 'sats' || isEstimate) return null;
+    return value.sign == DetailsSign.debit
+        ? -value.magnitude.toInt()
+        : value.magnitude.toInt();
+  }
+
+  bool get isEstimate => switch (amount?.qualifier) {
+    DetailsQualifier.expectedCredit ||
+    DetailsQualifier.destinationQuoteRefundPending ||
+    DetailsQualifier.requested ||
+    DetailsQualifier.requestExpired ||
+    DetailsQualifier.notFundedExpired => true,
+    DetailsQualifier.fundingSent ||
+    DetailsQualifier.fundingRefundPending => _observedSourceDebit == null,
+    _ => transaction?.swap is LnSendSwap && _observedSourceDebit == null,
+  };
+
+  bool get isExpiredUnfundedBuy => switch (transaction?.order) {
+    final BuyOrder order =>
+      order.isExpired() &&
+          transaction?.walletTransaction == null &&
+          (order.payinStatus == OrderPayinStatus.awaitingPayment ||
+              order.payinStatus == OrderPayinStatus.notStarted) &&
+          order.payoutStatus == OrderPayoutStatus.notStarted,
+    _ => false,
+  };
+
+  bool canAccelerateWallet({required bool isLocallySigned}) {
+    final walletTx = transaction?.walletTransaction;
+    return walletTx != null &&
+        walletTx.isOutgoing &&
+        !walletTx.isConfirmed &&
+        walletTx.isRbf &&
+        walletTx.isBitcoin &&
+        isLocallySigned &&
+        transaction?.isSwap != true;
+  }
+
+  DetailsOrderLeg get orderHeroLeg => switch (transaction?.order) {
+    SellOrder() || WithdrawOrder() => DetailsOrderLeg.payin,
+    BuyOrder() when isExpiredUnfundedBuy => DetailsOrderLeg.payin,
+    _ => DetailsOrderLeg.payout,
+  };
+
+  /// Amount spent on the original lockup, not the debit/credit of whichever
+  /// wallet opened this route. A rescued swap may not know the source amount.
+  int? get sourceDebitSat {
+    final swap = transaction?.swap;
+    if (swap
+        case ChainSwap(:final paymentAmount) ||
+            LnSendSwap(:final paymentAmount)) {
+      return _observedSourceDebit ?? _positive(paymentAmount);
+    }
+    final record = transaction?.orderSwap;
+    if (record == null) return null;
+    return _observedSourceDebit ??
+        record.order?.payinAmountSat.toInt() ??
+        (record.isInAmountFixed
+                ? record.requestedAmountSat
+                : record.quotedCounterpartAmountSat)
+            ?.toInt();
+  }
+
+  /// Total amount the sender's wallet lost on the negotiated Payjoin, or
+  /// null when no negotiated proposal was observed. Details itemizes it.
+  int? get payjoinSenderDebitSat {
+    final sender = _settledSender;
+    return sender == null ? null : sender.amountSat + sender.feeSat;
+  }
+
+  int? get _observedSourceDebit {
+    final tx = transaction?.walletTransaction;
+    if (tx == null || !tx.isOutgoing) return null;
+    final swap = transaction?.swap;
+    final record = transaction?.orderSwap;
+    final (walletId, txId) = switch (swap) {
+      ChainSwap(:final sendWalletId, :final sendTxid) ||
+      LnSendSwap(
+        :final sendWalletId,
+        :final sendTxid,
+      ) => (sendWalletId, sendTxid),
+      _ => (record?.sourceWalletId, record?.canonicalWalletTransactionId),
+    };
+    return tx.walletId == walletId && tx.txId == txId ? tx.amountSat : null;
+  }
+
+  bool get isRefund => switch (transaction?.swap) {
+    final swap? => swap.swapRefunded || swap.refundTxId != null,
+    _ => false,
+  };
+
+  int? get originalDestinationQuoteSat {
+    final swap = transaction?.swap;
+    if (swap is! ChainSwap || swap.recovered) return null;
+    // A refund fee replaces the claim fee in aggregate fees. It must not
+    // change the original destination quote reconstructed for the sheet.
+    final original = swap.copyWith(fees: swap.fees?.copyWith(refundFee: null));
+    return _positive(original.receieveAmount);
+  }
+
+  List<TransactionFeeGroup> feeGroups({int? pendingFeeSat}) {
+    final swap = transaction?.swap;
+    final lines = _fees;
+    final lockup = !isRefund && (swap is ChainSwap || swap is LnSendSwap)
+        ? lines.where((line) => line.fee == DetailsFee.lockup).firstOrNull
+        : null;
+    final remaining = [
+      ...lines.where((line) => line != lockup),
+      if (pendingFeeSat != null && pendingFeeSat >= 0)
+        (fee: DetailsFee.transaction, sats: pendingFeeSat),
+    ];
+    return [
+      if (lockup != null) TransactionFeeGroup([lockup], standaloneLockup: true),
+      if (remaining.isNotEmpty) TransactionFeeGroup(remaining),
+    ];
+  }
+
+  /// Keep paid and quoted components distinct. A refund does not pay the swap
+  /// service or claim cost, and a rescued swap has no trustworthy fee quote.
+  List<DetailsFeeAmount> get _fees {
+    final tx = transaction;
+    final walletTx = _payjoinWalletTransaction ?? tx?.walletTransaction;
+    final swap = tx?.swap;
+    final recorded = swap?.fees;
+    if (swap != null) {
+      final actualLockupFee =
+          walletTx?.isOutgoing == true && walletTx?.txId == swap.sendTxId
+          ? walletTx?.feeSat
+          : null;
+      if (isRefund) {
+        return [
+          if (_positive(recorded?.lockupFee ?? actualLockupFee) case final fee?)
+            (fee: DetailsFee.lockup, sats: fee),
+          if (_positive(recorded?.refundFee ?? refundTransaction?.feeSat)
+              case final fee?)
+            (fee: DetailsFee.refund, sats: fee),
+        ];
+      }
+      if (swap.recovered) {
+        final serviceFee = recorded?.boltzFee;
+        final debit = sourceDebitSat;
+        final credit = _swapDestinationCredit;
+        return [
+          if (_positive(serviceFee) case final fee?)
+            (fee: DetailsFee.service, sats: fee),
+          if (debit != null && credit != null && serviceFee != null)
+            if (_positive(debit - credit - serviceFee) case final fee?)
+              (fee: DetailsFee.network, sats: fee),
+        ];
+      }
+      return [
+        if (_positive(recorded?.lockupFee ?? actualLockupFee) case final fee?)
+          (fee: DetailsFee.lockup, sats: fee),
+        if (_positive(recorded?.claimFee) case final fee?)
+          (fee: DetailsFee.claim, sats: fee),
+        if (_positive(recorded?.serverNetworkFees) case final fee?)
+          (fee: DetailsFee.server, sats: fee),
+        if (_positive(
+              recorded?.boltzPercent != null
+                  ? recorded?.boltzFeeFromPercent(swap.amountSat)
+                  : recorded?.boltzFee,
+            )
+            case final fee?)
+          (fee: DetailsFee.service, sats: fee),
+      ];
+    }
+    return [
+      if (walletTx?.isOutgoing == true || walletTx?.isLiquid == true)
+        if (_nonNegative(_settledSender?.feeSat ?? walletTx?.feeSat)
+            case final fee?)
+          (fee: DetailsFee.transaction, sats: fee),
+      if (_positive(
+            tx?.copyWith(walletTransaction: walletTx).payjoinFeeContributionSat,
+          )
+          case final fee?)
+        (fee: DetailsFee.payjoinContribution, sats: fee),
+    ];
+  }
+
+  ({int amountSat, int feeSat})? get _settledSender {
+    final tx = transaction;
+    final payjoin = tx?.payjoin;
+    final walletTx = _payjoinWalletTransaction;
+    if (tx == null ||
+        payjoin is! PayjoinSenderSession ||
+        walletTx == null ||
+        walletTx.txId != payjoin.txId) {
+      return null;
+    }
+    final senderFee = tx
+        .copyWith(walletTransaction: walletTx)
+        .payjoinSenderFeeSat;
+    return senderFee == null
+        ? null
+        : (amountSat: payjoin.amountSat, feeSat: senderFee);
+  }
+
+  int? get _swapDestinationCredit =>
+      _settlementCredit?.amountSat ??
+      resolvedClaimSat ??
+      _linkedDestinationCredit;
+
+  int? get lightningInvoiceSat => transaction?.swap is LnReceiveSwap
+      ? _nonNegative(transaction?.swap?.sendAmount)
+      : null;
+
+  int? get lightningCreditSat =>
+      transaction?.swap is LnReceiveSwap ? _swapDestinationCredit : null;
+
+  int? get _linkedDestinationCredit {
+    final tx = transaction?.walletTransaction;
+    if (tx == null || !tx.isIncoming) return null;
+    final target = settlementTargetOf(transaction);
+    if (target != null) return target.matchingCredit(tx)?.amountSat;
+    final id = switch (transaction?.swap) {
+      ChainSwap(:final receiveWalletId) => receiveWalletId,
+      LnReceiveSwap(:final receiveWalletId) => receiveWalletId,
+      _ => transaction?.orderSwap?.destinationWalletId,
+    };
+    return id == tx.walletId ? tx.amountSat : null;
+  }
+
+  DetailsAmount? get amount {
+    final tx = transaction;
+    if (tx == null) return null;
+    final walletTx = tx.walletTransaction;
+    final swap = tx.swap;
+    if (swap != null) {
+      if (isRefund) {
+        return _sats(
+          refundTransaction?.amountSat,
+          DetailsSign.credit,
+          DetailsQualifier.refundCredit,
+        );
+      }
+      final claim = _swapDestinationCredit;
+      return switch (swap) {
+        ChainSwap() when selectedLeg == TransactionPaymentLeg.source => _sats(
+          sourceDebitSat,
+          DetailsSign.debit,
+          _observedSourceDebit == null ? DetailsQualifier.requested : null,
+        ),
+        ChainSwap() => _sats(
+          claim ?? (swap.recovered ? null : _nonNegative(swap.receieveAmount)),
+          DetailsSign.credit,
+          claim != null
+              ? DetailsQualifier.destinationCredit
+              : swap.nextAction == SwapAction.refund
+              ? DetailsQualifier.destinationQuoteRefundPending
+              : DetailsQualifier.expectedCredit,
+        ),
+        LnReceiveSwap() => _sats(
+          claim ?? _nonNegative(swap.receieveAmount),
+          DetailsSign.credit,
+          claim == null ? DetailsQualifier.expectedCredit : null,
+        ),
+        LnSendSwap() => _sats(
+          sourceDebitSat,
+          DetailsSign.debit,
+          swap.nextAction == SwapAction.refund
+              ? DetailsQualifier.fundingRefundPending
+              : swap.swapCompleted
+              ? null
+              : swap.sendTxId != null
+              ? DetailsQualifier.fundingSent
+              : DetailsQualifier.requested,
+        ),
+      };
+    }
+    if (tx.orderSwap case final record?) {
+      if (record.localStatus == OrderSwapLocalStatus.refunded) return null;
+      if (selectedLeg == TransactionPaymentLeg.source) {
+        return _sats(
+          sourceDebitSat,
+          DetailsSign.debit,
+          _observedSourceDebit == null ? DetailsQualifier.requested : null,
+        );
+      }
+      final credit = _settlementCredit?.amountSat ?? _linkedDestinationCredit;
+      return _sats(
+        credit ??
+            record.order?.payoutAmountSat.toInt() ??
+            (record.isInAmountFixed
+                    ? record.quotedCounterpartAmountSat
+                    : record.requestedAmountSat)
+                ?.toInt(),
+        DetailsSign.credit,
+        credit != null
+            ? DetailsQualifier.destinationCredit
+            : DetailsQualifier.expectedCredit,
+      );
+    }
+    if (tx.order case final order?) {
+      final (amount, currency) = orderHeroLeg == DetailsOrderLeg.payin
+          ? (order.payinAmount, order.payinCurrency)
+          : (order.payoutAmount, order.payoutCurrency);
+      final signedMagnitude = currency == 'BTC' || currency == 'LBTC'
+          ? ConvertAmount.btcToSats(amount)
+          : amount;
+      return (
+        magnitude: signedMagnitude.abs(),
+        currency: currency == 'BTC' || currency == 'LBTC' ? 'sats' : currency,
+        sign: isExpiredUnfundedBuy
+            ? DetailsSign.none
+            : order.isIncoming && signedMagnitude >= 0
+            ? DetailsSign.credit
+            : DetailsSign.debit,
+        qualifier: isExpiredUnfundedBuy
+            ? DetailsQualifier.notFundedExpired
+            : !order.isCompleted()
+            ? DetailsQualifier.requested
+            : null,
+      );
+    }
+    final settled = _payjoinWalletTransaction ?? walletTx ?? _settlementCredit;
+    if (settled != null) {
+      return _sats(
+        _settledSender?.amountSat ?? settled.amountSat,
+        settled.isIncoming ? DetailsSign.credit : DetailsSign.debit,
+        null,
+      );
+    }
+    final payjoin = tx.payjoin;
+    return _sats(
+      payjoin?.amountSat,
+      payjoin is PayjoinSenderSession ? DetailsSign.debit : DetailsSign.credit,
+      tx.displayPayjoinStatus == PayjoinStatus.expired
+          ? DetailsQualifier.requestExpired
+          : DetailsQualifier.requested,
+    );
+  }
+}
+
+int? _positive(int? sat) => sat != null && sat > 0 ? sat : null;
+int? _nonNegative(int? sat) => sat != null && sat >= 0 ? sat : null;
+
+DetailsAmount? _sats(int? sat, DetailsSign sign, DetailsQualifier? qualifier) =>
+    sat == null
+    ? null
+    : (
+        magnitude: sat.abs(),
+        currency: 'sats',
+        sign: sign,
+        qualifier: qualifier,
+      );
