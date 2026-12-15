@@ -1205,5 +1205,7 @@
   "detailsRequestedAmount": "অনুৰোধ কৰা পৰিমাণ",
   "detailsAskAboutOrder": "এই অৰ্ডাৰৰ বিষয়ে সোধক",
   "detailsLoading": "লোড হৈ আছে",
-  "detailsPayBill": "বিল পৰিশোধ কৰক"
+  "detailsPayBill": "বিল পৰিশোধ কৰক",
+  "detailsShare": "শ্বেয়াৰ কৰক",
+  "detailsViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক"
 }

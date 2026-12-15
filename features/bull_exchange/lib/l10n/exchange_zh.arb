@@ -962,5 +962,7 @@
   "detailsRequestedAmount": "请求金额",
   "detailsAskAboutOrder": "咨询此订单",
   "detailsLoading": "正在加载",
-  "detailsPayBill": "支付账单"
+  "detailsPayBill": "支付账单",
+  "detailsShare": "分享",
+  "detailsViewInExplorer": "在浏览器中查看"
 }

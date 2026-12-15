@@ -3,5 +3,7 @@
   "detailsDate": "Ամսաթիվ",
   "detailsPayment": "Վճարում Ark-ով",
   "detailsPaymentSent": "Վճարումն ուղարկվել է Ark-ով",
-  "detailsExpectedCredit": "Ակնկալվող մուտք"
+  "detailsExpectedCredit": "Ակնկալվող մուտք",
+  "detailsShare": "Կիսվել",
+  "detailsViewInExplorer": "Դիտել հետախույզում"
 }

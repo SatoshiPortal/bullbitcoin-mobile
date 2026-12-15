@@ -3,5 +3,7 @@
   "detailsDate": "თარიღი",
   "detailsPayment": "გადახდა Ark-ით",
   "detailsPaymentSent": "გადახდა Ark-ით გაიგზავნა",
-  "detailsExpectedCredit": "მოსალოდნელი ჩარიცხვა"
+  "detailsExpectedCredit": "მოსალოდნელი ჩარიცხვა",
+  "detailsShare": "გაზიარება",
+  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში"
 }

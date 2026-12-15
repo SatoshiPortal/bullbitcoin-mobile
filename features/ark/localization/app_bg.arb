@@ -3,5 +3,7 @@
   "detailsDate": "Дата",
   "detailsPayment": "Плащане през Ark",
   "detailsPaymentSent": "Изпратено плащане през Ark",
-  "detailsExpectedCredit": "Очаквано постъпление"
+  "detailsExpectedCredit": "Очаквано постъпление",
+  "detailsShare": "Споделяне",
+  "detailsViewInExplorer": "Виж в експлорър"
 }

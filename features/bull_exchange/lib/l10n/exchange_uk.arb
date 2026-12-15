@@ -962,5 +962,7 @@
   "detailsRequestedAmount": "Запитана сума",
   "detailsAskAboutOrder": "Запитати про цей ордер",
   "detailsLoading": "Завантаження",
-  "detailsPayBill": "Оплатити рахунок"
+  "detailsPayBill": "Оплатити рахунок",
+  "detailsShare": "Поділитися",
+  "detailsViewInExplorer": "Переглянути в оглядачі"
 }

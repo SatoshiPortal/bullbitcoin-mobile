@@ -3,5 +3,7 @@
   "detailsDate": "Data",
   "detailsPayment": "Pagamento Ark",
   "detailsPaymentSent": "Pagamento Ark enviado",
-  "detailsExpectedCredit": "Crédito esperado"
+  "detailsExpectedCredit": "Crédito esperado",
+  "detailsShare": "Partilhar",
+  "detailsViewInExplorer": "Ver no explorador"
 }

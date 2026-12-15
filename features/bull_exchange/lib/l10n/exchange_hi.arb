@@ -1467,5 +1467,7 @@
   "detailsRequestedAmount": "अनुरोधित राशि",
   "detailsAskAboutOrder": "इस ऑर्डर के बारे में पूछें",
   "detailsLoading": "लोड हो रहा है",
-  "detailsPayBill": "बिल का भुगतान करें"
+  "detailsPayBill": "बिल का भुगतान करें",
+  "detailsShare": "शेयर करें",
+  "detailsViewInExplorer": "एक्सप्लोरर में देखें"
 }
