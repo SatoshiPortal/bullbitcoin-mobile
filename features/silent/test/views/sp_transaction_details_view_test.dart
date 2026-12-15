@@ -66,7 +66,11 @@ SpPayment _payment({
   }
 }
 
-Widget _buildPage(SpCubit cubit, SpPayment payment) => MaterialApp(
+Widget _buildPage(
+  SpCubit cubit,
+  SpPayment payment, {
+  Future<void> Function(BuildContext, String)? shareIdentifier,
+}) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
     ...SilentLocalizations.localizationsDelegates,
@@ -84,7 +88,10 @@ Widget _buildPage(SpCubit cubit, SpPayment payment) => MaterialApp(
   ),
   home: BlocProvider<SpCubit>.value(
     value: cubit,
-    child: SpTransactionDetailsView(payment: payment),
+    child: SpTransactionDetailsView(
+      payment: payment,
+      shareIdentifier: shareIdentifier,
+    ),
   ),
 );
 
@@ -180,15 +187,36 @@ void main() {
     expect(find.text('Fee'), findsOneWidget);
   });
 
-  testWidgets('shows close button', (tester) async {
+  testWidgets('shows the back chevron', (tester) async {
     await tester.pumpWidget(_buildPage(cubit, incomingPayment));
 
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is BullGlyph && widget.shape == BullGlyphShape.close,
+        (widget) => widget is BullGlyph && widget.shape == BullGlyphShape.back,
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('keeps sharing in the txid sheet and out of the top bar', (
+    tester,
+  ) async {
+    final shared = <String>[];
+    final payment = incomingPayment.copyWith(network: BitcoinNetwork.regtest);
+    await tester.pumpWidget(
+      _buildPage(
+        cubit,
+        payment,
+        shareIdentifier: (_, value) async => shared.add(value),
+      ),
+    );
+    expect(find.byTooltip('Back'), findsOneWidget);
+    expect(find.byTooltip('Share'), findsNothing);
+    await tester.tap(find.text(bullShortIdentifier(payment.txid)));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    await tester.tap(find.text('SHARE'));
+    expect(shared, [payment.txid]);
   });
 
   testWidgets('opens the full txid in an identifier sheet', (tester) async {

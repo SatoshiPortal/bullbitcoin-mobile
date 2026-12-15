@@ -132,7 +132,9 @@ class _MockActions {
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
 
-  static final actions = TransactionUiActions(
+  static TransactionUiActions actions({
+    Future<void> Function(BuildContext, String)? shareIdentifier,
+  }) => TransactionUiActions(
     openExchange: (_) => exchanges++,
     openWalletHome: (context) {
       homes++;
@@ -141,6 +143,7 @@ class _MockActions {
     refreshWallets: (_) async {},
     accelerateOrder: (_, _) => const SizedBox.shrink(),
     showReceipt: (_, _) {},
+    shareIdentifier: shareIdentifier,
     accelerateWalletTransaction: (_, _) {},
     orderSwapUnderReview: (_) => const SizedBox.shrink(),
     addressViewer: (address, {required style, required color}) {
@@ -191,6 +194,7 @@ void main() {
     AppThemeType theme = AppThemeType.dark,
     EdgeInsets? safeInsets,
     TransactionStatusCubit? statusOverride,
+    Future<void> Function(BuildContext, String)? shareIdentifier,
   }) async {
     details = _FakeDetailsCubit(
       detailsState ??
@@ -216,7 +220,7 @@ void main() {
             ),
           ],
           child: TransactionDetailsView(
-            actions: _MockActions.actions,
+            actions: _MockActions.actions(shareIdentifier: shareIdentifier),
             pollSettlement:
                 pollOverride ??
                 (walletId, {required isActive}) async {
@@ -299,6 +303,103 @@ void main() {
   );
 
   final detailsBody = find.byType(TransactionDetailsBody);
+
+  for (final fromHistory in [false, true]) {
+    testWidgets('shares a txid only from its sheet (history=$fromHistory)', (
+      tester,
+    ) async {
+      final shared = <String>[];
+      final txid = '01234567' * 8;
+      await pump(
+        tester,
+        transaction: Transaction(
+          walletTransaction: walletTx(txid)
+              .copyWith(network: BitcoinNetwork.regtest),
+        ),
+        animationsEnabled: false,
+        fromHistory: fromHistory,
+        shareIdentifier: (_, value) async => shared.add(value),
+      );
+      if (fromHistory) {
+        await tester.tap(find.byType(TransactionHistoryEntry));
+        await tester.pumpAndSettle();
+      }
+      final header = find.byType(TransactionDetailsTopBar);
+      expect(header, findsOneWidget);
+      expect(
+        find.descendant(of: header, matching: find.byTooltip('Share')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: header,
+          matching: find.byTooltip(fromHistory ? 'Close' : 'Back'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(bullShortIdentifier(txid)));
+      await tester.pumpAndSettle();
+      expect(find.byType(BullIdentifierSheet), findsOneWidget);
+      await tester.tap(find.text('SHARE'));
+      expect(shared, [txid]);
+    });
+  }
+
+  testWidgets('shares the reviewed address from its identifier sheet', (
+    tester,
+  ) async {
+    final shared = <String>[];
+    const address = 'bc1qreviewedrecipientaddress';
+    await pump(
+      tester,
+      query: '?walletId=w1&returnHome=true&view=details',
+      extra: PendingBroadcast(
+        walletId: 'w1',
+        isLiquid: false,
+        recipient: address,
+      ),
+      detailsState: const TransactionDetailsState(),
+      shareIdentifier: (_, value) async => shared.add(value),
+    );
+    expect(find.byTooltip('Share'), findsNothing);
+    await tester.tap(find.text(bullShortIdentifier(address)));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    await tester.tap(find.text('SHARE'));
+    expect(shared, [address]);
+  });
+
+  testWidgets('an order reference copies directly without a share action', (
+    tester,
+  ) async {
+    final shared = <String>[];
+    final copied = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.arguments case {'text': final String value}
+          when call.method == 'Clipboard.setData') {
+        copied.add(value);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final order = buyOrder().copyWith(orderNumber: 645320791);
+    await pump(
+      tester,
+      animationsEnabled: false,
+      transaction: Transaction(order: order),
+      shareIdentifier: (_, value) async => shared.add(value),
+    );
+    expect(find.byTooltip('Share'), findsNothing);
+    await tester.tap(find.text(order.orderNumber.toString()));
+    await tester.pump();
+    expect(copied, [order.orderNumber.toString()]);
+    expect(shared, isEmpty);
+    expect(find.byType(BullIdentifierSheet), findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+  });
 
   for (final isOrder in [false, true]) {
     testWidgets(
