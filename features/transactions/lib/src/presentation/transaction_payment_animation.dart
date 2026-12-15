@@ -10,6 +10,7 @@ import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
+import 'package:transactions/src/presentation/transaction_details_model.dart';
 
 import '../../generated/l10n/transactions_localizations.dart';
 
@@ -125,7 +126,13 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
     return _payjoin(transaction, payjoin, labels, confirmed: confirmed);
   }
   final order = transaction.order;
-  if (order is BuyOrder) return _buy(order, labels);
+  if (order is BuyOrder) {
+    return _buy(
+      order,
+      labels,
+      isExpiredUnfunded: TransactionDetailsModel(state).isExpiredUnfundedBuy,
+    );
+  }
   if (order != null) {
     return _payinOrder(
       order,
@@ -492,8 +499,9 @@ String _payjoinStatus(
 
 TransactionPaymentAnimation _buy(
   BuyOrder order,
-  TransactionsLocalizations labels,
-) {
+  TransactionsLocalizations labels, {
+  required bool isExpiredUnfunded,
+}) {
   final lightning = buyPaymentNetwork(order) == BullPaymentNetwork.lightning;
   final steps = [
     labels.paymentStatusOrderPlaced,
@@ -506,6 +514,7 @@ TransactionPaymentAnimation _buy(
   ];
   final progress = buyOrderPaymentProgress(steps: steps, order: order);
   final phase = buyOrderPaymentPhase(order);
+  final showExpired = isExpiredUnfunded && phase == BullPaymentPhase.failed;
   final funded = _orderPayinObserved(order) || order.transactionId != null;
   final showUnfundedFiat =
       phase == BullPaymentPhase.failed && _orderPayinPending(order);
@@ -514,14 +523,18 @@ TransactionPaymentAnimation _buy(
     direction: BullPaymentDirection.incoming,
     phase: phase,
     progress: progress,
-    status: _status(progress, phase, labels),
+    status: showExpired
+        ? labels.paymentStatusExpired
+        : _status(progress, phase, labels),
     title: labels.paymentTitleBuy,
     amountSat: showUnfundedFiat ? null : _orderDisplaySats(order),
     fiatAmount: showUnfundedFiat
         ? _positiveFiat(order.payinAmount, order.payinCurrency)
         : null,
     amountIsFunded: funded,
-    amountQualifier: !funded && _orderPayinPending(order)
+    amountQualifier: showExpired
+        ? labels.txDetailsNotFundedExpired
+        : !funded && _orderPayinPending(order)
         ? labels.paymentAmountUnfunded
         : null,
   );
