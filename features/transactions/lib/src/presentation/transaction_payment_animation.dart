@@ -62,13 +62,65 @@ final class TransactionPaymentAnimation {
     this.amountQualifier,
     int? refundCreditSat,
     bool? amountIsCredit,
+    bool amountIsActual = false,
     this.amountIsFunded = true,
-  }) : amountSat = amountSat != null && amountSat > 0 ? amountSat : null,
-       refundCreditSat = refundCreditSat != null && refundCreditSat > 0
+  }) : amountSat =
+           amountSat != null &&
+               (amountSat > 0 || (amountSat == 0 && amountIsActual))
+           ? amountSat
+           : null,
+       refundCreditSat = refundCreditSat != null && refundCreditSat >= 0
            ? refundCreditSat
            : null,
        amountIsCredit =
            amountIsCredit ?? direction == BullPaymentDirection.incoming;
+
+  /// Binds payment facts to the scene without changing its visual direction
+  /// or using a confirmation as proof of an amount.
+  factory TransactionPaymentAnimation._forPayment({
+    required TransactionPaymentProjection payment,
+    required TransactionsLocalizations labels,
+    required BullPaymentNetwork network,
+    required BullPaymentDirection direction,
+    required BullPaymentPhase phase,
+    required BullPaymentProgress progress,
+    String? status,
+    String? fallbackChipLabel,
+    String? explanation,
+  }) {
+    final amount = payment.selectedLeg == TransactionPaymentLeg.refund
+        ? null
+        : payment.amount;
+    final sats = amount != null && amount.currency == 'sats'
+        ? amount.magnitude.toInt()
+        : null;
+    final isEstimate = amount != null && payment.isEstimate;
+    return TransactionPaymentAnimation(
+      network: network,
+      direction: direction,
+      phase: phase,
+      progress: progress,
+      status: status ?? _status(progress, phase, labels),
+      fallbackChipLabel: fallbackChipLabel,
+      explanation: explanation,
+      amountSat: sats,
+      amountIsCredit: amount?.sign == DetailsSign.credit,
+      amountIsFunded: amount?.sign != DetailsSign.none,
+      amountIsActual: !isEstimate,
+      refundCreditSat: payment.refundTransaction?.amountSat,
+      amountQualifier: isEstimate && sats != null && sats > 0
+          ? switch (amount.qualifier) {
+              DetailsQualifier.expectedCredit =>
+                labels.paymentAmountExpectedCredit,
+              DetailsQualifier.destinationQuoteRefundPending =>
+                labels.txDetailsDestinationQuoteRefundPending,
+              DetailsQualifier.requestExpired =>
+                labels.paymentAmountRequestedNotReceived,
+              _ => labels.txDetailsRequested,
+            }
+          : null,
+    );
+  }
 }
 
 /// Maps the transaction on screen to its payment animation, or null when it has
@@ -104,25 +156,27 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   final confirmed = observed?.isConfirmed ?? false;
   final orderSwap = transaction.orderSwap;
   if (orderSwap != null) {
-    return _orderSwap(transaction, labels, confirmed: confirmed);
+    return _orderSwap(payment, labels, confirmed: confirmed);
   }
   final swap = transaction.swap;
   if (swap != null) {
-    final amount = swap.recovered
-        ? state.swapClaimedAmountSat
-        : transaction.swapDisplayAmountSat;
     return _boltzSwap(
       swap,
       labels,
+      payment: payment,
       confirmed: confirmed,
       observed: observed,
-      amountSat: amount,
-      refundCreditSat: payment.refundTransaction?.amountSat,
     );
   }
   final payjoin = transaction.payjoin;
   if (payjoin != null) {
-    return _payjoin(transaction, payjoin, labels, confirmed: confirmed);
+    return _payjoin(
+      transaction,
+      payjoin,
+      labels,
+      payment: payment,
+      confirmed: confirmed,
+    );
   }
   final order = transaction.order;
   if (order is BuyOrder) {
@@ -230,11 +284,11 @@ TransactionPaymentAnimation? _wallet(
 }
 
 TransactionPaymentAnimation? _orderSwap(
-  Transaction transaction,
+  TransactionPaymentProjection payment,
   TransactionsLocalizations labels, {
   required bool confirmed,
 }) {
-  final record = transaction.orderSwap;
+  final record = payment.transaction?.orderSwap;
   // A swap paid from outside the app starts with a payin this app never sees.
   if (record == null || record.sourceWalletId == null) return null;
   final observable = orderSwapPayoutObservable(record);
@@ -254,37 +308,22 @@ TransactionPaymentAnimation? _orderSwap(
     confirmed: confirmed,
   );
   final phase = orderSwapDetailsPhase(record: record, confirmed: confirmed);
-  final creditsDestination = record.destinationWalletId != null;
-  final amount = creditsDestination
-      ? record.order?.payoutAmountSat ??
-            (record.isInAmountFixed
-                ? record.quotedCounterpartAmountSat
-                : record.requestedAmountSat)
-      : record.order?.payinAmountSat ??
-            (record.isInAmountFixed
-                ? record.requestedAmountSat
-                : record.quotedCounterpartAmountSat);
-  return TransactionPaymentAnimation(
+  return TransactionPaymentAnimation._forPayment(
+    payment: payment,
+    labels: labels,
     network: BullPaymentNetwork.exchange,
     direction: BullPaymentDirection.outgoing,
     phase: phase,
     progress: progress,
-    status: _status(progress, phase, labels),
-    amountSat: amount?.toInt(),
-    amountIsCredit: creditsDestination,
-    amountQualifier: creditsDestination && phase == BullPaymentPhase.sending
-        ? labels.paymentAmountExpectedCredit
-        : null,
   );
 }
 
 TransactionPaymentAnimation _boltzSwap(
   Swap swap,
   TransactionsLocalizations labels, {
+  required TransactionPaymentProjection payment,
   required bool confirmed,
   required WalletTransaction? observed,
-  required int? amountSat,
-  required int? refundCreditSat,
 }) {
   switch (swap) {
     case LnReceiveSwap():
@@ -312,15 +351,13 @@ TransactionPaymentAnimation _boltzSwap(
         hasReceiveTxid: hasReceiveTxid,
         confirmed: confirmed,
       );
-      return TransactionPaymentAnimation(
+      return TransactionPaymentAnimation._forPayment(
+        payment: payment,
+        labels: labels,
         network: BullPaymentNetwork.lightning,
         direction: BullPaymentDirection.incoming,
         phase: phase,
         progress: progress,
-        status: _status(progress, phase, labels),
-        amountSat:
-            observed?.amountSat ??
-            (hasReceiveTxid ? swap.receieveAmount : null),
       );
     case LnSendSwap():
       final steps = [
@@ -329,25 +366,8 @@ TransactionPaymentAnimation _boltzSwap(
         labels.paymentStatusInvoicePaid,
         labels.paymentStatusCompleted,
       ];
-      return _boltzSend(
-        swap,
-        steps,
-        labels,
-        amountSat: amountSat,
-        refundCreditSat: refundCreditSat,
-      );
+      return _boltzSend(swap, steps, labels, payment);
     case ChainSwap():
-      final received = switch (observed) {
-        final transaction? when transaction.isIncoming => transaction.amountSat,
-        _ when swap.recovered => amountSat,
-        _ => null,
-      };
-      final destinationAmount = received ?? swap.receieveAmount;
-      final creditDestination =
-          swap.receiveWalletId != null && !swap.status.hasFailed;
-      final qualifier = creditDestination && received == null
-          ? labels.paymentAmountExpectedCredit
-          : null;
       if (swapReceiveObservable(swap)) {
         final steps = [
           labels.paymentStatusSendingLockup,
@@ -371,16 +391,13 @@ TransactionPaymentAnimation _boltzSwap(
           order: null,
           receiveTransaction: observed,
         );
-        return TransactionPaymentAnimation(
+        return TransactionPaymentAnimation._forPayment(
+          payment: payment,
+          labels: labels,
           network: BullPaymentNetwork.boltz,
           direction: BullPaymentDirection.outgoing,
           phase: phase,
           progress: progress,
-          status: _status(progress, phase, labels),
-          amountSat: creditDestination ? destinationAmount : amountSat,
-          refundCreditSat: refundCreditSat,
-          amountIsCredit: creditDestination,
-          amountQualifier: qualifier,
         );
       }
       final steps = [
@@ -389,33 +406,25 @@ TransactionPaymentAnimation _boltzSwap(
         labels.paymentStatusClaimable,
         labels.paymentStatusClaimBroadcast,
       ];
-      return _boltzSend(
-        swap,
-        steps,
-        labels,
-        amountSat: amountSat,
-        refundCreditSat: refundCreditSat,
-      );
+      return _boltzSend(swap, steps, labels, payment);
   }
 }
 
 TransactionPaymentAnimation _boltzSend(
   Swap swap,
   List<String> steps,
-  TransactionsLocalizations labels, {
-  required int? amountSat,
-  required int? refundCreditSat,
-}) {
+  TransactionsLocalizations labels,
+  TransactionPaymentProjection payment,
+) {
   final progress = boltzPaymentProgress(steps: steps, swap: swap);
   final phase = boltzPaymentPhase(swap) ?? BullPaymentPhase.sending;
-  return TransactionPaymentAnimation(
+  return TransactionPaymentAnimation._forPayment(
+    payment: payment,
+    labels: labels,
     network: BullPaymentNetwork.boltz,
     direction: BullPaymentDirection.outgoing,
     phase: phase,
     progress: progress,
-    status: _status(progress, phase, labels),
-    amountSat: amountSat,
-    refundCreditSat: refundCreditSat,
   );
 }
 
@@ -423,6 +432,7 @@ TransactionPaymentAnimation _payjoin(
   Transaction transaction,
   PayjoinSession payjoin,
   TransactionsLocalizations labels, {
+  required TransactionPaymentProjection payment,
   required bool confirmed,
 }) {
   final status = transaction.displayPayjoinStatus ?? payjoin.status;
@@ -442,7 +452,9 @@ TransactionPaymentAnimation _payjoin(
     );
     final phase = receivePayjoinPhase(status: status, confirmed: confirmed);
     final fellBack = status == PayjoinStatus.aborted;
-    return TransactionPaymentAnimation(
+    return TransactionPaymentAnimation._forPayment(
+      payment: payment,
+      labels: labels,
       network: BullPaymentNetwork.payjoin,
       direction: BullPaymentDirection.incoming,
       phase: phase,
@@ -451,10 +463,6 @@ TransactionPaymentAnimation _payjoin(
       fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
       explanation: fellBack
           ? labels.transactionPayjoinReceiveFallbackStandard
-          : null,
-      amountSat: payjoin.amountSat,
-      amountQualifier: status == PayjoinStatus.expired
-          ? labels.paymentAmountRequestedNotReceived
           : null,
     );
   }
@@ -467,7 +475,9 @@ TransactionPaymentAnimation _payjoin(
   final progress = payjoinPaymentProgress(steps: steps, status: status);
   final phase = payjoinPaymentPhase(status, confirmed: confirmed);
   final fellBack = status == PayjoinStatus.aborted;
-  return TransactionPaymentAnimation(
+  return TransactionPaymentAnimation._forPayment(
+    payment: payment,
+    labels: labels,
     network: BullPaymentNetwork.payjoin,
     direction: BullPaymentDirection.outgoing,
     phase: phase,
@@ -475,7 +485,6 @@ TransactionPaymentAnimation _payjoin(
     status: _payjoinStatus(progress, phase, status, labels),
     fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
     explanation: fellBack ? labels.transactionPayjoinFallbackBroadcast : null,
-    amountSat: payjoin.amountSat,
   );
 }
 
