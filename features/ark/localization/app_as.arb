@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Ark পৰিশোধ পঠোৱা হৈছে",
   "detailsExpectedCredit": "আশা কৰা জমা",
   "detailsShare": "শ্বেয়াৰ কৰক",
-  "detailsViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক"
+  "detailsViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক",
+  "txDetailsFeeDetails": "মাচুলৰ বিৱৰণ",
+  "txDetailsTotalFees": "মুঠ ফি",
+  "txDetailsFeeExplanation": "দেখুওৱা মাচুল এই পৰিশোধৰ।",
+  "txDetailsNetworkFee": "নেটৱৰ্ক মাচুল",
+  "txDetailsFees": "মাচুল"
 }

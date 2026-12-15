@@ -1422,5 +1422,25 @@
   "detailsViewInExplorer": "View in explorer",
   "@detailsViewInExplorer": {
     "description": "Address identifier sheet action: view in a block explorer."
+  },
+  "txDetailsFeeDetails": "Fee details",
+  "@txDetailsFeeDetails": {
+    "description": "Title of the fee breakdown sheet"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "@txDetailsTotalFees": {
+    "description": "Total of all listed fee components"
+  },
+  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
+  "@txDetailsFeeExplanation": {
+    "description": "Explanation for the fee breakdown sheet"
+  },
+  "txDetailsNetworkFee": "Network fee",
+  "@txDetailsNetworkFee": {
+    "description": "Mining fee for the network transaction"
+  },
+  "txDetailsFees": "Fees",
+  "@txDetailsFees": {
+    "description": "Single row for the known fees of an Ark payment"
   }
 }

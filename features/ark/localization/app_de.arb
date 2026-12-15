@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Ark-Zahlung gesendet",
   "detailsExpectedCredit": "Erwartete Gutschrift",
   "detailsShare": "Teilen",
-  "detailsViewInExplorer": "Im Explorer anzeigen"
+  "detailsViewInExplorer": "Im Explorer anzeigen",
+  "txDetailsFeeDetails": "Gebührendetails",
+  "txDetailsTotalFees": "Gesamtgebühren",
+  "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
+  "txDetailsNetworkFee": "Netzwerkgebühren",
+  "txDetailsFees": "Gebühren"
 }
