@@ -163,6 +163,7 @@ Future<void> reconcileIosRefreshSchedule(
     ?legacyDelivery,
     BackgroundTask.walletsSync,
     BackgroundTask.logsPrune,
+    BackgroundTask.swapsClaim,
   }) {
     await scheduler.cancelByUniqueName(task.id);
   }

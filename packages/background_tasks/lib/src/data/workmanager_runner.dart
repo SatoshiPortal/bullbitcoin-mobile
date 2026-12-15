@@ -102,8 +102,9 @@ Future<bool> _mapBackgroundTaskResult(
   // Acknowledge unknown and obsolete work without opening wallet resources.
   if (task == null || task == BackgroundTask.swapsSync) return true;
   final platform = targetPlatform ?? BackgroundTaskPlatform.current;
-  if (task == BackgroundTask.backgroundRefresh &&
-      platform != BackgroundTaskPlatform.ios) {
+  final isIos = platform == BackgroundTaskPlatform.ios;
+  if ((task == BackgroundTask.backgroundRefresh && !isIos) ||
+      (task == BackgroundTask.swapsClaim && isIos)) {
     return true;
   }
   final invocation = (
@@ -114,8 +115,7 @@ Future<bool> _mapBackgroundTaskResult(
     final legacyRefresh =
         task == BackgroundTask.walletsSync || task == BackgroundTask.logsPrune;
     final iosRefresh =
-        platform == BackgroundTaskPlatform.ios &&
-        (legacyRefresh || task == BackgroundTask.backgroundRefresh);
+        isIos && (legacyRefresh || task == BackgroundTask.backgroundRefresh);
     if (iosRefresh && (legacyRefresh || !rolloutEnabled)) {
       await reconcileIosRefreshSchedule(
         scheduler ?? WorkmanagerScheduler(),
@@ -153,10 +153,22 @@ Future<bool> _runIosRefresh(
     mayStart: mayAdmit,
   );
   if (!prune.closed) return false;
-  final retry = prune.result.shouldRetry;
+  var retry = prune.result.shouldRetry;
   if (!mayAdmit()) return !retry;
 
   const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
+  if ((await intervals.read()).frequency == null || !mayAdmit()) {
+    return !retry;
+  }
+  final claims = await _runRefreshJob(
+    BackgroundTask.swapsClaim,
+    bootstrap,
+    mayStart: mayAdmit,
+  );
+  if (!claims.closed) return false;
+  retry = retry || claims.result.shouldRetry;
+  if (!mayAdmit()) return !retry;
+
   const attempts = WalletAttemptRepository();
   final frequency = (await intervals.read()).frequency;
   if (frequency == null) return !retry;
