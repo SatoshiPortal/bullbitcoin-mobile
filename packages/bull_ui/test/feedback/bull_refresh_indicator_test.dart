@@ -128,7 +128,10 @@ void main() {
       final start = tester.getTopLeft(find.byKey(_row));
       final touch = await _pull(tester);
       expect(statuses, [_drag, _armed]);
-      expect(tester.getTopLeft(find.byKey(_row)).dy, closeTo(start.dy, .5));
+      expect(
+        tester.getTopLeft(find.byKey(_row)).dy - start.dy,
+        greaterThan(80),
+      );
       expect(refreshes, 0);
       if (physics is BouncingScrollPhysics) {
         expect(
@@ -508,7 +511,7 @@ void main() {
     expect(focus.hasPrimaryFocus, isTrue);
   });
 
-  testWidgets('plain bouncing leaves a pinned header and body in place', (
+  testWidgets('plain bouncing moves the header and body down together', (
     tester,
   ) async {
     const header = ValueKey('header');
@@ -531,8 +534,9 @@ void main() {
     final base = tester.getRect(heading);
     final baseRow = tester.getRect(row);
     final touch = await _pull(tester);
-    expect(tester.getRect(heading), base);
-    expect(tester.getTopLeft(row).dy, closeTo(baseRow.top, .1));
+    final shift = tester.getTopLeft(heading).dy - base.top;
+    expect(shift, greaterThan(80));
+    expect(tester.getTopLeft(row).dy - baseRow.top, closeTo(shift, .1));
     expect(_mark, findsOneWidget);
     await touch.up(timeStamp: _release);
     await tester.pumpAndSettle();
@@ -581,6 +585,7 @@ void main() {
         final base = tester.getRect(heading);
         final baseRow = tester.getTopLeft(row).dy;
         final scrollExtent = position.maxScrollExtent;
+        final viewportExtent = position.viewportDimension;
         final touch = await _pull(tester);
         final shift = tester.getTopLeft(row).dy - baseRow;
         expect(shift, greaterThan(80));
@@ -588,7 +593,13 @@ void main() {
           tester.getTopLeft(heading).dy - base.top,
           closeTo(shift * .25, .1),
         );
-        expect(position.maxScrollExtent - scrollExtent, closeTo(shift, .1));
+        expect(
+          position.maxScrollExtent -
+              scrollExtent +
+              position.viewportDimension -
+              viewportExtent,
+          closeTo(shift, .1),
+        );
         expect(tester.getSize(heading).height, base.height);
         final mark = tester.getRect(_mark);
         expect(
