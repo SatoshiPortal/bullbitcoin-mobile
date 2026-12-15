@@ -4,9 +4,17 @@ Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncE
 
 ## Runs
 
-`workmanager_runner.dart` builds and closes each selected job separately, including after a partial startup. Android schedules separate wallet sync and daily log pruning. iOS schedules only `background-refresh`, with a 15-minute earliest-begin hint. Each delivery checks the background log size and then admits wallet sync if the persisted interval is enabled and the last admitted attempt is due. The jobs share one admission budget. A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh and runs the same jobs once.
+`workmanager_runner.dart` builds and closes each selected job separately, including after a partial startup.
+Android schedules separate wallet sync and daily log pruning.
+iOS schedules only `background-refresh`, with a 15-minute earliest-begin hint.
+Each admitted delivery prunes logs first, then runs wallet sync only if it is still due at admission under the latest interval.
+Setup and cleanup count toward the shared 20-second admission budget.
 
-iOS restores the saved development wallet handler, but also registers a delivery-only `logs-prune` fallback: v6.10.0 could leave a pending request without handler metadata. A legacy request can survive if the headless Dart callback never starts to cancel it.
+A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh and runs that same composite once: prune first, then wallet if due.
+iOS restores the saved development wallet handler and explicitly registers a delivery-only `logs-prune` fallback for pending v6.10.0 requests without handler metadata.
+In v6.10.0 the Dart callback lived in `lib/core/background_tasks/handler.dart`, and the plugin starts its engine with the remembered callback name and library URI (`BackgroundWorker.swift`).
+A legacy delivery before the first foreground launch after upgrade may therefore fail to reach Dart and leave a rearmed request pending.
+The first successful foreground start registers the current Dart callback and reconciles the pending requests.
 
 Wallet sync never opens a Tor route. After storage admission, an enabled external Tor proxy or any active onion Electrum endpoint on a network in the background wallet catalog causes the whole run to be acknowledged without opening the queue or notification store.
 

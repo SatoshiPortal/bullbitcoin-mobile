@@ -23,11 +23,13 @@ import workmanager_apple
       GeneratedPluginRegistrant.register(with: registry)
     }
 
+    // UIScene attaches plugins after launch; register before restoring saved handlers so the refresh captures its 900 s delay.
     WorkmanagerPlugin.registerPeriodicTask(
       withIdentifier: "com.bullbitcoin.mobile.background-refresh-id",
       earliestBeginInSeconds: NSNumber(value: 900)
     )
     WorkmanagerPlugin.registerLaunchHandlers()
+    // v6.10.0 could leave a pending logs-prune request without saved handler metadata.
     WorkmanagerPlugin.registerPeriodicTask(
       withIdentifier: "com.bullbitcoin.mobile.logs-prune-id",
       earliestBeginInSeconds: NSNumber(value: 900)
