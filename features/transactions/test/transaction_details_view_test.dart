@@ -132,25 +132,24 @@ class _MockActions {
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
 
-  static TransactionUiActions actions({
-    Future<void> Function(BuildContext, String)? shareIdentifier,
-  }) => TransactionUiActions(
-    openExchange: (_) => exchanges++,
-    openWalletHome: (context) {
-      homes++;
-      context.go('/home');
-    },
-    refreshWallets: (_) async {},
-    accelerateOrder: (_, _) => const SizedBox.shrink(),
-    showReceipt: (_, _) {},
-    shareIdentifier: shareIdentifier,
-    accelerateWalletTransaction: (_, _) {},
-    orderSwapUnderReview: (_) => const SizedBox.shrink(),
-    addressViewer: (address, {required style, required color}) {
-      viewed.add(address);
-      return Text(address, style: style.copyWith(color: color));
-    },
-  );
+  static TransactionUiActions actions({BullShareIdentifier? shareIdentifier}) =>
+      TransactionUiActions(
+        openExchange: (_) => exchanges++,
+        openWalletHome: (context) {
+          homes++;
+          context.go('/home');
+        },
+        refreshWallets: (_) async {},
+        accelerateOrder: (_, _) => const SizedBox.shrink(),
+        showReceipt: (_, _) {},
+        shareIdentifier: shareIdentifier,
+        accelerateWalletTransaction: (_, _) {},
+        orderSwapUnderReview: (_) => const SizedBox.shrink(),
+        addressViewer: (address, {required style, required color}) {
+          viewed.add(address);
+          return Text(address, style: style.copyWith(color: color));
+        },
+      );
 }
 
 void main() {
@@ -194,7 +193,7 @@ void main() {
     AppThemeType theme = AppThemeType.dark,
     EdgeInsets? safeInsets,
     TransactionStatusCubit? statusOverride,
-    Future<void> Function(BuildContext, String)? shareIdentifier,
+    BullShareIdentifier? shareIdentifier,
   }) async {
     details = _FakeDetailsCubit(
       detailsState ??
@@ -318,7 +317,10 @@ void main() {
         ),
         animationsEnabled: false,
         fromHistory: fromHistory,
-        shareIdentifier: (_, value) async => shared.add(value),
+        shareIdentifier: (_, value) async {
+          shared.add(value);
+          return const Ok(null);
+        },
       );
       if (fromHistory) {
         await tester.tap(find.byType(TransactionHistoryEntry));
@@ -359,7 +361,10 @@ void main() {
         recipient: address,
       ),
       detailsState: const TransactionDetailsState(),
-      shareIdentifier: (_, value) async => shared.add(value),
+      shareIdentifier: (_, value) async {
+        shared.add(value);
+        return const Ok(null);
+      },
     );
     expect(find.byTooltip('Share'), findsNothing);
     await tester.tap(find.text(bullShortIdentifier(address)));
@@ -390,7 +395,10 @@ void main() {
       tester,
       animationsEnabled: false,
       transaction: Transaction(order: order),
-      shareIdentifier: (_, value) async => shared.add(value),
+      shareIdentifier: (_, value) async {
+        shared.add(value);
+        return const Ok(null);
+      },
     );
     expect(find.byTooltip('Share'), findsNothing);
     await tester.tap(find.text(order.orderNumber.toString()));

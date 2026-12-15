@@ -3,6 +3,7 @@ import 'dart:io' show File;
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
+import 'package:bull_ui/bull_ui.dart' show BullIdentifierShare;
 import 'package:sync/setup.dart'
     show
         ElectrumSync,
@@ -36,8 +37,7 @@ import 'package:provisioning/provisioning.dart';
 import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
-import 'package:material_ui/material_ui.dart'
-    show AssetImage, BuildContext, Image;
+import 'package:material_ui/material_ui.dart' show AssetImage, Image;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
 import 'package:labels/labels.dart';
@@ -54,11 +54,6 @@ import 'package:fees_feature/fees_feature.dart' show FeesFeature;
 import 'package:swaps/order_swaps.dart';
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:flutter/rendering.dart' show RenderBox;
-
-import 'dart:ui' show Offset;
-
 import 'package:mempool/mempool.dart';
 import 'package:fees/fees.dart';
 import 'package:exchange/exchange.dart' show Exchange, ExchangePlatform;
@@ -143,21 +138,6 @@ Future<void> refreshMountedWallets({bool user = false}) async {
 }
 
 class AppLocator {
-  static Future<void> _shareIdentifier(
-    BuildContext context,
-    String value,
-  ) async {
-    final box = context.findRenderObject();
-    await SharePlus.instance.share(
-      ShareParams(
-        text: value,
-        sharePositionOrigin: box is RenderBox && box.hasSize
-            ? box.localToGlobal(Offset.zero) & box.size
-            : null,
-      ),
-    );
-  }
-
   static Future<void> startWalletsAfterUnlock(GetIt locator) async {
     final startup = locator<ForegroundWalletStartup>();
     startup.confirmUnlock();
@@ -525,7 +505,7 @@ class AppLocator {
     final silent = AppRouter.mountSilent(
       locator: locator,
       readDefaultFingerprint: readSilentDefaultFromInventory(inventory),
-      shareIdentifier: _shareIdentifier,
+      shareIdentifier: BullIdentifierShare.share,
     );
     locator.registerSingleton<SilentFeature>(
       silent,
@@ -623,7 +603,7 @@ class AppLocator {
             context,
             initialMessage: draft,
           ),
-          shareIdentifier: _shareIdentifier,
+          shareIdentifier: BullIdentifierShare.share,
           watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(

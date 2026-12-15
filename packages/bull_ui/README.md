@@ -46,6 +46,8 @@ Use `BullAmountHero` with an unsigned display magnitude and a `BullAmountSign`; 
 
 Place `BullActionStack` in the page or sheet footer for one filled primary action followed by outlined alternatives. Open `BullIdentifierSheet`, `BullFeeSheet`, and `BullNoteSheet` through `BullBottomSheet.show`. Use `BullNoteRow` for a note that can be copied or deleted, but not edited.
 
+`BullIdentifierShare` anchors the native SharePlus sheet to the initiating view and returns a recoverable failure without logging or retaining the identifier. `BullIdentifierSheet` itself still takes callbacks so atlas scenes can render without invoking platform actions.
+
 `BullDetailsSkeleton` and `BullStatusSkeleton` own their scrolling content and pin inert button placeholders. Give them a bounded body, such as `BullPageShell(scrollable: false)`, with the same horizontal padding and safe area as the resolved page.
 
 ## Import surface

@@ -13,7 +13,7 @@ import '../sp_router.dart';
 
 class SpTransactionDetailsView extends StatelessWidget {
   final SpPayment payment;
-  final Future<void> Function(BuildContext, String)? shareIdentifier;
+  final BullShareIdentifier? shareIdentifier;
   final String? Function(BuildContext, int)? watchFiat;
 
   const SpTransactionDetailsView({
@@ -47,6 +47,12 @@ class SpTransactionDetailsView extends StatelessWidget {
         network != null &&
         NetworkCapabilities.supports(network, NetworkCapability.publicExplorer);
     final shortened = bullShortIdentifier(identifier);
+    void showFailure() {
+      if (context.mounted) {
+        BullSnackBar.show(context, message: loc.oopsSomethingWentWrong);
+      }
+    }
+
     return SpTransactionPage(
       title: payment.direction == SpPaymentDirection.selfSend
           ? loc.silentSelfSend
@@ -121,19 +127,32 @@ class SpTransactionDetailsView extends StatelessWidget {
             explorerLabel: hasExplorer ? loc.viewerViewInExplorer : null,
             onExplorer: hasExplorer
                 ? () async {
-                    final result = await context
-                        .read<MempoolLinks>()
-                        .transaction(identifier, network: network);
-                    if (result case Ok(:final value)) {
-                      await launchUrl(
-                        value,
-                        mode: LaunchMode.externalApplication,
-                      );
+                    try {
+                      final result = await context
+                          .read<MempoolLinks>()
+                          .transaction(identifier, network: network);
+                      if (result case Ok(:final value)) {
+                        if (await launchUrl(
+                          value,
+                          mode: LaunchMode.externalApplication,
+                        )) {
+                          return;
+                        }
+                      }
+                    } on Exception {
+                      // The platform error can include the identifier.
                     }
+                    showFailure();
                   }
                 : null,
             shareLabel: share == null ? null : loc.silentShare,
-            onShare: share == null ? null : () => share(context, identifier),
+            onShare: share == null
+                ? null
+                : () async {
+                    if (await share(context, identifier) case Err()) {
+                      showFailure();
+                    }
+                  },
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
@@ -106,7 +107,7 @@ class SpRouter {
     required String exitRedirectPath,
     required Widget Function(BuildContext, int) balanceBuilder,
     required Widget Function(BuildContext) settingsIconBuilder,
-    Future<void> Function(BuildContext, String)? shareIdentifier,
+    BullShareIdentifier? shareIdentifier,
     String? Function(BuildContext, int)? watchFiat,
   }) => ShellRoute(
     builder: (context, state, child) {
