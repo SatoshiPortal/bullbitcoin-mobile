@@ -155,8 +155,11 @@ What it shows: the fifteen flows with their entry counts on the left, a search
 field filtering the entries by id, title or path, the entries of the selected
 flow in the middle, and the selected entry in a 390x844 phone frame on the
 right. The frame scales down with the window. A status dot colours each entry
-by its manifest `status`. The three panes assume a desktop-width window; the
-phone body keeps its 390x844 proportions whatever the window height.
+by its manifest `status`. At or above 900 px the three panes stay side by side;
+below 900 px the viewer switches to a single-pane drill-down (`flows` →
+`entries` → `detail`) with a back bar, opening directly on `detail` when
+launched with `?entry=<id>`. The phone body keeps its 390x844 proportions
+whatever the window height.
 
 ### Deep-linking to an entry
 
