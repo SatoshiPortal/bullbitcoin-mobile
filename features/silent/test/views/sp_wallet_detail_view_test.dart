@@ -1,5 +1,9 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullTransactionListItem, bullUiLocalizationsDelegate;
+    show
+        BullRefreshIndicator,
+        BullRefreshIndicatorState,
+        BullTransactionListItem,
+        bullUiLocalizationsDelegate;
 
 import 'dart:async';
 
@@ -382,5 +386,47 @@ void main() {
     await tester.pump();
 
     expect(find.byType(LinearProgressIndicator), findsWidgets);
+  });
+
+  testWidgets('a pull shows just one line during scan and header validation', (
+    tester,
+  ) async {
+    final notifications = StreamController<SpNotification>.broadcast();
+    addTearDown(notifications.close);
+    when(() => harness.watchUsecase.execute())
+        .thenAnswer((_) => notifications.stream);
+    when(() => loadUsecase.execute()).thenAnswer(
+      (_) async => Ok<SpWalletData, SilentFailure>(
+        _walletData(isScanning: true, lastScannedHeight: 800000),
+      ),
+    );
+    await cubit.load();
+    await pumpPage(tester);
+    notifications.add(
+      const SpHeaderProgressStarted(
+        phase: SpHeaderValidationPhase.initialSync,
+        start: 800000,
+        end: 801000,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final progress = find.byType(LinearProgressIndicator);
+    expect(
+      tester
+          .widgetList<LinearProgressIndicator>(progress)
+          .where((bar) => bar.value != 1),
+      hasLength(2),
+    );
+    final shown = tester
+        .state<BullRefreshIndicatorState>(find.byType(BullRefreshIndicator))
+        .show();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(progress, findsOneWidget);
+    expect(tester.widget<LinearProgressIndicator>(progress).value, 1);
+    await tester.pumpAndSettle();
+    await shown;
   });
 }
