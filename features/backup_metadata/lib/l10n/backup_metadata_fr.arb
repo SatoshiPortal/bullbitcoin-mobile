@@ -377,5 +377,6 @@
   "failureBusy": "Une autre fenêtre BULL sauvegarde les données. Réessayez dans un instant.",
   "metadataBackupAlertTitle": "La sauvegarde des métadonnées demande votre attention",
   "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde.",
-  "statusOff": "Désactivée"
+  "statusOff": "Désactivée",
+  "restoreUnmatchedAccounts": "{count, plural, one{1 compte de cette archive ne correspond à aucun portefeuille de ce téléphone et n’a pas été restauré.} other{{count} comptes de cette archive ne correspondent à aucun portefeuille de ce téléphone et n’ont pas été restaurés.}}"
 }

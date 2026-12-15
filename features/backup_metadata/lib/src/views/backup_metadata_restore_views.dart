@@ -319,6 +319,9 @@ class BackupMetadataRestoreResultView extends StatelessWidget {
 
   /// Fields of the file ignored because they looked like secrets.
   final int excluded;
+
+  /// Accounts of the archive that match no wallet on this phone.
+  final int unmatchedAccounts;
   final VoidCallback onDone;
 
   /// Runs the restore again, writing only what is still missing.
@@ -339,6 +342,7 @@ class BackupMetadataRestoreResultView extends StatelessWidget {
     this.secretsFailed = false,
     this.registryRefused = false,
     this.excluded = 0,
+    this.unmatchedAccounts = 0,
     this.onRetry,
   });
 
@@ -348,7 +352,11 @@ class BackupMetadataRestoreResultView extends StatelessWidget {
     final stepFailed = labelsStepFailed || secretsFailed || registryRefused;
     final freezesOpen = coinsPending > 0 || coinsFailed > 0;
     final incomplete =
-        labelsRejected > 0 || freezesOpen || stepFailed || excluded > 0;
+        labelsRejected > 0 ||
+        freezesOpen ||
+        stepFailed ||
+        excluded > 0 ||
+        unmatchedAccounts > 0;
     return BackupPage(
       title: '',
       onBack: null,
@@ -369,6 +377,8 @@ class BackupMetadataRestoreResultView extends StatelessWidget {
             if (registryRefused) _warning(l10n.restoreRegistryRefused),
             if (labelsStepFailed) _warning(l10n.restoreLabelsFailed),
             if (excluded > 0) _warning(l10n.restoreFilteredFields(excluded)),
+            if (unmatchedAccounts > 0)
+              _warning(l10n.restoreUnmatchedAccounts(unmatchedAccounts)),
             if (labelsRejected > 0)
               _warning(l10n.labelsRejected(labelsRejected)),
             if (coinsPending > 0) _warning(l10n.freezePending(coinsPending)),
