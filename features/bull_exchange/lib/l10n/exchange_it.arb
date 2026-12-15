@@ -989,5 +989,6 @@
   "detailsLoading": "Caricamento",
   "detailsPayBill": "Paga la fattura",
   "detailsShare": "Condividi",
-  "detailsViewInExplorer": "Visualizza nell'explorer"
+  "detailsViewInExplorer": "Visualizza nell'explorer",
+  "sendReviewFees": "Commissioni"
 }

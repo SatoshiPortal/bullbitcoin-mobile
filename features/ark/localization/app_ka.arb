@@ -5,5 +5,10 @@
   "detailsPaymentSent": "გადახდა Ark-ით გაიგზავნა",
   "detailsExpectedCredit": "მოსალოდნელი ჩარიცხვა",
   "detailsShare": "გაზიარება",
-  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში"
+  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში",
+  "sendReviewFees": "საკომისიოები",
+  "sendTotalDebited": "ჯამური ჩამოჭრა",
+  "txDetailsFeeDetails": "საკომისიოს დეტალები",
+  "txDetailsTotalFees": "ჯამური საკომისიო",
+  "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის."
 }

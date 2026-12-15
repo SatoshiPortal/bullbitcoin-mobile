@@ -6,15 +6,17 @@ import 'package:primitives/primitives.dart';
 import 'presentation/ark_l10n.dart';
 
 /// Locale-aware satoshi text, preserving the integer without floating conversion.
-String formatArkSats(BuildContext context, Sats amount) {
+String formatArkSats(BuildContext context, Sats amount) =>
+    context.loc.walletBalance(formatArkSatsMagnitude(context, amount));
+
+String formatArkSatsMagnitude(BuildContext context, Sats amount) {
   final separator = NumberFormat.decimalPattern(
     Localizations.localeOf(context).toString(),
   ).symbols.GROUP_SEP;
-  final value = amount.value.toString().replaceAllMapped(
+  return amount.value.toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
     (_) => separator,
   );
-  return context.loc.walletBalance(value);
 }
 
 bool arkAmountsVisible(BuildContext context) {

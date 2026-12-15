@@ -3938,5 +3938,9 @@
   "detailsViewInExplorer": "View in explorer",
   "@detailsViewInExplorer": {
     "description": "Address identifier sheet action: view in a block explorer."
+  },
+  "sendReviewFees": "Fees",
+  "@sendReviewFees": {
+    "description": "Confirmation: label for the fee breakdown link"
   }
 }

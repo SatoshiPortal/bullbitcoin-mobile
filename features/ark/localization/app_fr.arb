@@ -396,5 +396,10 @@
   "detailsPaymentSent": "Paiement Ark envoyé",
   "detailsExpectedCredit": "Crédit attendu",
   "detailsShare": "Partager",
-  "detailsViewInExplorer": "Voir dans l'explorateur"
+  "detailsViewInExplorer": "Voir dans l'explorateur",
+  "sendReviewFees": "Frais",
+  "sendTotalDebited": "Débit total",
+  "txDetailsFeeDetails": "Détail des frais",
+  "txDetailsTotalFees": "Total des frais",
+  "txDetailsFeeExplanation": "Les frais affichés sont ceux de ce paiement."
 }

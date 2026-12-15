@@ -8,8 +8,10 @@ import '../domain/ark_display_data_port.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_operation_cubit.dart';
+import '../presentation/ark_operation_review_amounts.dart';
 import '../presentation/ark_operation_status_l10n.dart';
 import '../ark_amount.dart';
+import '../ark_review.dart';
 
 /// The parent's explicit Review action starts load before mounting this page.
 /// Replace the injected owner on every full configuration/request change.
@@ -170,57 +172,20 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
         reviewed != null &&
         _payment(owner) &&
         reviewed.quote.kind == ArkOperationKind.payment;
+    final quote = reviewed?.quote;
+    final canConfirm = quote != null && _hasReviewFacts(owner, quote);
+    final observation = widget.displayData;
+    final price = observation?.account == account ? observation?.price : null;
     return ArkOperationReviewPage(
       data: ArkOperationReviewData(
         loading:
             state is ArkOperationLoading || state is ArkOperationSubmitting,
         unavailable: state is ArkOperationReview && reviewed == null,
         failure: failed?.failure.toTranslated(context),
-        canConfirm: reviewed != null && _hasReviewFacts(owner, reviewed.quote),
+        canConfirm: canConfirm,
         rows: [
-          if (reviewed != null && !payment) ...[
-            ArkInformationRowData(
-              label: l10n.amount,
-              displayValue: reviewed.quote.amount.value.toString(),
-            ),
-            ArkInformationRowData(
-              label: _exitProgress(owner, reviewed.quote)
-                  ? l10n.exitProgressEstimatedFee
-                  : l10n.feeInSats,
-              displayValue: reviewed.quote.fee.value.toString(),
-            ),
-            if (_exitProgress(owner, reviewed.quote) ||
-                owner.request is ArkEmergencyExitQuoteRequest) ...[
-              ArkInformationRowData(
-                label: l10n.exitProgressFeeRate,
-                displayValue:
-                    reviewed.quote.feeRate?.satsPerVbyte.toString() ??
-                    l10n.unknown,
-              ),
-              ArkInformationRowData(
-                label: l10n.exitProgressReserveExposure,
-                displayValue:
-                    reviewed.quote.confirmedReserveExposure?.value.toString() ??
-                    l10n.unknown,
-              ),
-            ],
-            if (reviewed.quote.maxClaimFee case final maximum?)
-              ArkInformationRowData(
-                label: l10n.exitMaximumClaimFee,
-                displayValue: maximum.value.toString(),
-              ),
-            ArkInformationRowData(
-              label: l10n.netInSats,
-              displayValue: reviewed.quote.net.value.toString(),
-            ),
-            if (reviewed.quote.destination case final destination?)
-              ArkInformationRowData(
-                label: l10n.destination,
-                displayValue: destination,
-              ),
-            for (final id in reviewed.quote.selectedIds)
-              ArkInformationRowData(label: l10n.id, displayValue: id),
-          ],
+          if (quote != null && !payment)
+            ..._operationRows(context, owner, quote, canConfirm: canConfirm),
         ],
       ),
       copy: ArkOperationReviewCopy(
@@ -228,13 +193,36 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
         title: _payment(owner) ? l10n.send : l10n.review,
         review: l10n.review,
         unavailable: l10n.unavailable,
+        loadingLabel: l10n.loading,
       ),
       header: [
-        if (reviewed != null)
+        if (quote != null)
           if (payment)
-            ..._paymentReview(context, owner, reviewed.quote)
-          else if (_hasReviewFacts(owner, reviewed.quote))
-            _quoteHero(context, owner, reviewed.quote),
+            ...arkPaymentReview(
+              context,
+              quote,
+              price,
+              destinationKind: switch (owner.request) {
+                ArkPaymentQuoteRequest(:final destination) => destination.kind,
+                _ => null,
+              },
+            )
+          else if (canConfirm) ...[
+            BullAmountHero(
+              amount: formatArkSatsMagnitude(context, quote.net),
+              unit: l10n.satsUnit,
+              sign: quote.reviewNetIsCredit
+                  ? BullAmountSign.credit
+                  : BullAmountSign.none,
+              status: switch (quote.kind) {
+                ArkOperationKind.emergencyExit ||
+                ArkOperationKind.exitProgress => l10n.operationEstimatedNet,
+                _ => l10n.netInSats,
+              },
+              fiat: arkFiatText(context, quote.net, price),
+            ),
+            const Gap(BullSpacing.lg),
+          ],
       ],
       onBack: () => Navigator.pop(context),
       onRetry: failed == null ? null : () => _retry(owner, account, failed),
@@ -244,134 +232,84 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
     );
   }
 
-  Widget _quoteHero(
+  List<Widget> _operationRows(
     BuildContext context,
     ArkOperationCubit owner,
-    ArkQuote quote,
-  ) {
+    ArkQuote quote, {
+    required bool canConfirm,
+  }) {
     final l10n = arkLocalizationsOf(context);
-    final observation = widget.displayData;
-    final matched = observation?.account == owner.account ? observation : null;
-    final estimated =
-        quote.kind == ArkOperationKind.emergencyExit ||
-        quote.kind == ArkOperationKind.exitProgress;
-    return Container(
-      padding: const EdgeInsets.all(BullSpacing.lg),
-      margin: const EdgeInsets.only(bottom: BullSpacing.md),
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Column(
-        children: [
-          BullText(
-            estimated ? l10n.operationEstimatedNet : l10n.netInSats,
-            role: BullTextRole.label,
-            color: context.bull.textMuted,
-          ),
-          const Gap(BullSpacing.sm),
-          BullText(
-            formatArkSats(context, quote.net),
-            role: BullTextRole.headline,
-            textAlign: TextAlign.center,
-          ),
-          ArkFiatAmount(amount: quote.net, price: matched?.price),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _paymentReview(
-    BuildContext context,
-    ArkOperationCubit owner,
-    ArkQuote quote,
-  ) {
-    final l10n = arkLocalizationsOf(context);
-    final observation = widget.displayData;
-    final price = observation?.account == owner.account
-        ? observation?.price
-        : null;
+    final progress = _exitProgress(owner, quote);
+    final exit = owner.request is ArkEmergencyExitQuoteRequest;
+    final rate = quote.feeRate;
+    final claimFee = quote.claimFee;
+    final feeLabel = progress ? l10n.exitProgressEstimatedFee : l10n.feeInSats;
     return [
-      const Gap(BullSpacing.md),
-      Center(
-        child: Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: context.bull.surfaceContainerHighest,
-          ),
-          child: ExcludeSemantics(
-            child: BullIcon(
-              BullIcons.arrowUpward,
-              size: 28,
-              color: context.bull.text,
-            ),
-          ),
+      if (quote.reviewNetIsCredit) arkReviewRow(l10n.fromLabel, l10n.title),
+      if (quote.destination case final destination?)
+        arkReviewDestination(
+          context,
+          l10n.destination,
+          destination,
+          quote.destinationKind ??
+              (exit || owner.request is ArkClaimQuoteRequest
+                  ? ArkDestinationKind.bitcoin
+                  : null),
+          quote.account.network,
+        ),
+      arkReviewRow(
+        l10n.amount,
+        arkReviewAmount(
+          context,
+          quote.amount,
+          quote.reviewNetIsCredit ? BullAmountSign.debit : BullAmountSign.none,
         ),
       ),
-      const Gap(BullSpacing.md),
-      Semantics(
-        header: true,
-        child: BullText(
-          l10n.confirmSend,
-          role: BullTextRole.body,
-          textAlign: TextAlign.center,
-        ),
-      ),
-      const Gap(BullSpacing.xs),
-      BullText(
-        formatArkSats(context, quote.net),
-        role: BullTextRole.headline,
-        fontWeight: FontWeight.w700,
-        textAlign: TextAlign.center,
-      ),
-      const Gap(BullSpacing.lg),
-      BullDetailsTable(
-        items: [
-          BullDetailsTableItem(label: l10n.fromLabel, displayValue: l10n.title),
-          BullDetailsTableItem(
-            label: l10n.toLabel,
-            displayValue: quote.destination ?? l10n.unknown,
-            copyValue: quote.destination,
-            copiedMessage: l10n.copied,
-            displayWidget: BullText(
-              quote.destination ?? l10n.unknown,
-              role: BullTextRole.body,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      arkReviewFees(
+        context,
+        totalLabel: switch ((exit, progress)) {
+          (true, _) => l10n.exitEstimatedTotalFees,
+          (_, true) => feeLabel,
+          _ => null,
+        },
+        estimated: exit || progress,
+        total: quote.reviewTotalFee,
+        lines: [
+          if (claimFee != null) ...[
+            BullFeeLine(
+              label: l10n.exitBroadcastFees,
+              value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
             ),
-          ),
-          BullDetailsTableItem(
-            label: l10n.amountLabel,
-            displayValue: formatArkSats(context, quote.net),
-            displayWidget: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                BullText(
-                  formatArkSats(context, quote.net),
-                  role: BullTextRole.body,
-                  fontWeight: FontWeight.w500,
-                ),
-                ArkFiatAmount(
-                  amount: quote.net,
-                  price: price,
-                  approximate: true,
-                ),
-              ],
+            BullFeeLine(
+              label: l10n.exitClaimFee,
+              value: arkReviewAmount(context, claimFee, BullAmountSign.debit),
             ),
-          ),
-          BullDetailsTableItem(
-            label: l10n.networkFees,
-            displayValue: formatArkSats(context, quote.fee),
-          ),
-          if (quote.amount != quote.net)
-            BullDetailsTableItem(
-              label: l10n.totalLabel,
-              displayValue: formatArkSats(context, quote.amount),
+          ] else
+            BullFeeLine(
+              label: feeLabel,
+              value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
+            ),
+          if (rate != null)
+            BullFeeLine(
+              label: l10n.exitProgressFeeRate,
+              value: rate.satsPerVbyte.toString(),
             ),
         ],
+        explanation: claimFee == null
+            ? ''
+            : '${l10n.exitBroadcastFeesNote} ${l10n.exitClaimFeeNote}',
       ),
+      if (progress || exit) ...[
+        if (rate == null) arkReviewRow(l10n.exitProgressFeeRate, l10n.unknown),
+        arkReviewRow(
+          l10n.exitProgressReserveExposure,
+          quote.confirmedReserveExposure?.value.toString() ?? l10n.unknown,
+        ),
+      ],
+      if (quote.maxClaimFee case final maximum?)
+        arkReviewRow(l10n.exitMaximumClaimFee, maximum.value.toString()),
+      if (!canConfirm) arkReviewRow(l10n.netInSats, quote.net.value.toString()),
+      for (final id in quote.selectedIds) arkReviewCopy(context, l10n.id, id),
     ];
   }
 }

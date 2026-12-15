@@ -15,6 +15,7 @@ import '../ark_amount.dart';
 import 'ark_board_amount_view.dart';
 import '../ark_payment_progress_policy.dart';
 import '../ark_payment_views.dart';
+import '../ark_review.dart';
 
 class ArkBoardView extends StatefulWidget {
   final ArkBoardCubit cubit;
@@ -203,10 +204,19 @@ class _ArkBoardViewState extends State<ArkBoardView> {
     return ArkBoardPage(
       data: ArkBoardData(
         title: l10n.boardToArk,
+        loadingLabel: l10n.loading,
         busy: busy,
         review: ArkBoardReviewData(
-          title: l10n.boardConfirmTitle,
-          amount: formatArkSats(context, p.fundingAmount),
+          amount: formatArkSatsMagnitude(context, p.net),
+          unit: l10n.satsUnit,
+          fiat: arkFiatText(
+            context,
+            p.net,
+            widget.displayData?.account == owner.config.id
+                ? widget.displayData?.price
+                : null,
+            approximate: true,
+          ),
           confirm: reviewed.failure is ArkReviewExpiredFailure && !busy
               ? l10n.retry
               : l10n.confirm,
@@ -220,7 +230,6 @@ class _ArkBoardViewState extends State<ArkBoardView> {
             ? widget.displayData
             : null,
       ),
-      icon: widget.confirmIcon,
       onBack: () => Navigator.pop(context),
       onConfirm: busy || _animations == null
           ? null
@@ -454,11 +463,11 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         return ArkBoardPage(
           data: ArkBoardData(
             title: arkLocalizationsOf(context).boardToArk,
+            loadingLabel: arkLocalizationsOf(context).loading,
             busy: false,
             review: null,
           ),
           facts: const [],
-          icon: null,
           onBack: () => Navigator.pop(context),
           onConfirm: null,
         );
@@ -488,29 +497,26 @@ List<Widget> boardFacts(
   ArkDisplayData? displayData,
 ) {
   final l10n = arkLocalizationsOf(context);
-  final fiat = arkFiatText(context, p.fundingAmount, displayData?.price);
   return [
-    ArkReviewFact(
-      label: l10n.fromLabel,
-      value: _boardSourceName(context, p, displayData),
+    arkReviewRow(l10n.fromLabel, _boardSourceName(context, p, displayData)),
+    arkReviewRow(l10n.toLabel, l10n.title),
+    arkReviewFees(
+      context,
+      total: p.totalFee,
+      lines: [
+        BullFeeLine(
+          label: l10n.networkFees,
+          value: arkReviewAmount(context, p.minerFee, BullAmountSign.debit),
+        ),
+        BullFeeLine(
+          label: l10n.boardArkFee,
+          value: arkReviewAmount(context, p.arkFee, BullAmountSign.debit),
+        ),
+      ],
     ),
-    ArkReviewFact(label: l10n.toLabel, value: l10n.title),
-    ArkReviewFact(
-      label: l10n.amountLabel,
-      value: formatArkSats(context, p.fundingAmount),
-      detail: fiat == null ? null : '~$fiat',
-    ),
-    ArkReviewFact(
-      label: l10n.networkFees,
-      value: formatArkSats(context, p.minerFee),
-    ),
-    ArkReviewFact(
-      label: l10n.boardArkFee,
-      value: formatArkSats(context, p.arkFee),
-    ),
-    ArkReviewFact(
-      label: l10n.boardArkReceives,
-      value: formatArkSats(context, p.net),
+    arkReviewRow(
+      l10n.sendTotalDebited,
+      arkReviewAmount(context, p.sourceDebit, BullAmountSign.debit),
     ),
   ];
 }

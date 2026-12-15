@@ -41,6 +41,7 @@ final class ArkPaymentCopy {
   final String balanceLabel;
   final String maxAmount;
   final String maxPaymentUnavailable;
+  final String loadingLabel;
 
   const ArkPaymentCopy({
     required this.send,
@@ -61,6 +62,7 @@ final class ArkPaymentCopy {
     required this.balanceLabel,
     required this.maxAmount,
     required this.maxPaymentUnavailable,
+    required this.loadingLabel,
   });
 }
 
@@ -94,16 +96,53 @@ class ArkPaymentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (data.step == ArkPaymentPageStep.submitting) {
+      return BullPageShell(
+        title: copy.send,
+        onBack: onBack,
+        scrollable: false,
+        body: BullDetailsSkeleton(
+          loadingLabel: copy.loadingLabel,
+          actionCount: 1,
+        ),
+      );
+    }
+    if (data.step == ArkPaymentPageStep.review) {
+      return BullPageShell(
+        title: copy.send,
+        onBack: onBack,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (data.unavailable)
+              BullNotice(
+                body: copy.unavailable,
+                tone: BullNoticeTone.error,
+                tinted: true,
+              ),
+            ...review,
+          ],
+        ),
+        footer: switch ((data.unavailable, review.isNotEmpty)) {
+          (true, _) => BullActionStack(
+            primary: BullStackAction(label: copy.retry, onPressed: onRetry),
+          ),
+          (false, true) => BullActionStack(
+            primary: BullStackAction(
+              label: copy.confirm,
+              onPressed: onContinue,
+            ),
+          ),
+          _ => null,
+        },
+      );
+    }
     return BullScaffold(
       backgroundColor: context.bull.background,
-      bottomNavigationBar:
-          (data.step == ArkPaymentPageStep.review && review.isNotEmpty) ||
-              data.step == ArkPaymentPageStep.amount
+      bottomNavigationBar: data.step == ArkPaymentPageStep.amount
           ? _footer(
               BullButton.primary(
-                label: data.step == ArkPaymentPageStep.review
-                    ? copy.confirm
-                    : copy.continueAction,
+                label: copy.continueAction,
                 onPressed: onContinue,
               ),
             )
@@ -116,26 +155,7 @@ class ArkPaymentPage extends StatelessWidget {
             Expanded(
               child: data.step == ArkPaymentPageStep.address
                   ? _addressForm()
-                  : data.step == ArkPaymentPageStep.amount
-                  ? _amountForm(context)
-                  : data.step == ArkPaymentPageStep.submitting
-                  ? const Center(child: BullLoader.large())
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.all(BullSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (data.unavailable)
-                            // The app's error state, retried by editing.
-                            BullErrorState(
-                              message: copy.unavailable,
-                              retryLabel: copy.retry,
-                              onRetry: onRetry,
-                            ),
-                          ...review,
-                        ],
-                      ),
-                    ),
+                  : _amountForm(context),
             ),
           ],
         ),

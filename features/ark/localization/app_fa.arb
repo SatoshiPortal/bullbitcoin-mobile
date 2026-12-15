@@ -5,5 +5,10 @@
   "detailsPaymentSent": "پرداخت Ark ارسال شد",
   "detailsExpectedCredit": "واریز مورد انتظار",
   "detailsShare": "اشتراک‌گذاری",
-  "detailsViewInExplorer": "مشاهده در اکسپلورر"
+  "detailsViewInExplorer": "مشاهده در اکسپلورر",
+  "sendReviewFees": "کارمزدها",
+  "sendTotalDebited": "مجموع برداشت",
+  "txDetailsFeeDetails": "جزئیات کارمزد",
+  "txDetailsTotalFees": "مجموع هزینه ها",
+  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند."
 }

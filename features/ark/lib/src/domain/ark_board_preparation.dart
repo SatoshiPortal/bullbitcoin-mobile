@@ -39,4 +39,5 @@ final class ArkBoardPreparation {
   });
 
   Sats get sourceDebit => Sats(fundingAmount.value + minerFee.value);
+  Sats get totalFee => Sats(minerFee.value + arkFee.value);
 }

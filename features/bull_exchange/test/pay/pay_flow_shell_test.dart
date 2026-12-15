@@ -12,7 +12,8 @@ import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.da
 import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart'
+    show BullDetailsTableItem, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -132,6 +133,26 @@ void main() {
   testWidgets('the recipient comes first', (tester) async {
     await _pump(tester, payRecipientState);
     expect(find.byType(RecipientPickView), findsOneWidget);
+  });
+
+  testWidgets('the review names an unnamed source wallet by its network', (
+    tester,
+  ) async {
+    final labels = await _pump(tester, payReviewState);
+    expect(find.text(labels.payPayFromWallet), findsOneWidget);
+    expect(find.text(labels.sellBitcoinOnChain), findsOneWidget);
+    expect(find.text(payAppWallet.walletId), findsNothing);
+    final labelsInReview = tester.widgetList<BullDetailsTableItem>(
+      find.descendant(
+        of: find.byType(QuoteReviewView),
+        matching: find.byType(BullDetailsTableItem),
+      ),
+    );
+    expect(
+      labelsInReview.map((row) => row.label),
+      contains(labels.payRecipientName),
+    );
+    expect(labelsInReview.every((row) => row.mutedLabel), isTrue);
   });
 
   testWidgets('the description is sent to the amount step', (tester) async {

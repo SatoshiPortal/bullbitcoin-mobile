@@ -964,5 +964,6 @@
   "detailsLoading": "Загрузка",
   "detailsPayBill": "Оплатить счёт",
   "detailsShare": "Поделиться",
-  "detailsViewInExplorer": "Посмотреть в обозревателе"
+  "detailsViewInExplorer": "Посмотреть в обозревателе",
+  "sendReviewFees": "Комиссии"
 }

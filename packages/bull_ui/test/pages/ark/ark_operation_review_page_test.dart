@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,13 +17,14 @@ void main() {
           unavailable: false,
           canConfirm: true,
           failure: null,
-          rows: [ArkInformationRowData(label: 'Fee', displayValue: '40 sats')],
+          rows: [BullDetailsTableItem(label: 'Fee', displayValue: '40 sats')],
         ),
         copy: const ArkOperationReviewCopy(
           title: 'Review',
           review: 'Retry review',
           confirm: 'Confirm',
           unavailable: 'Unavailable',
+          loadingLabel: 'Loading Ark',
         ),
         header: const [],
         onBack: () {},
@@ -32,7 +34,7 @@ void main() {
     );
     expect(find.text('40 sats'), findsOneWidget);
     expect(find.bySemanticsLabel('Confirm'), findsOneWidget);
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.bySemanticsLabel('Confirm'));
     expect(actions, 1);
   });
 }

@@ -118,9 +118,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('900 sats'), findsWidgets);
-      expect(find.text('100 sats'), findsOneWidget);
-      expect(find.widgetWithText(BullButton, 'Confirm'), findsOneWidget);
+      final debit = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(
+        (debit.amount, debit.unit, debit.sign),
+        ('900', 'sats', BullAmountSign.debit),
+      );
+      expect(find.text('+900 sats'), findsNothing);
+      expect(find.text('−1,000 sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('Fees: −100 sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('Confirm'), findsOneWidget);
       expect(rig.client.calls, ['quote']);
     },
   );
