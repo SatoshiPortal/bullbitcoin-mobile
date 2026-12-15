@@ -903,6 +903,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       registryRefused: secrets?.derivationsRefused ?? false,
       labelsStepFailed: report.labelsFailure != null,
       excluded: report.excluded,
+      unmatchedAccounts: report.unmatchedAccounts,
       onDone: done,
       onRetry: report.isPartial || count((o) => o != FreezeOutcome.applied) > 0
           ? () {
