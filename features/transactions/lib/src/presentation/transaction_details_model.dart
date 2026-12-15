@@ -251,6 +251,12 @@ final class TransactionDetailsModel {
     return _positive(original.receieveAmount);
   }
 
+  DetailsFeeAmount? get separateLockupFee {
+    final swap = transaction?.swap;
+    if (isRefund || (swap is! ChainSwap && swap is! LnSendSwap)) return null;
+    return fees.where((fee) => fee.fee == DetailsFee.lockup).firstOrNull;
+  }
+
   /// Keep paid and quoted components distinct. A refund does not pay the swap
   /// service or claim cost, and a rescued swap has no trustworthy fee quote.
   List<DetailsFeeAmount> get fees {
@@ -301,7 +307,7 @@ final class TransactionDetailsModel {
       ];
     }
     return [
-      if (walletTx?.isOutgoing == true)
+      if (walletTx?.isOutgoing == true || walletTx?.isLiquid == true)
         if (_positive(tx?.payjoinSenderFeeSat ?? walletTx?.feeSat)
             case final fee?)
           (fee: DetailsFee.transaction, sats: fee),
