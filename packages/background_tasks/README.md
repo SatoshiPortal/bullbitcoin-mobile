@@ -4,7 +4,9 @@ Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncE
 
 ## Runs
 
-`workmanager_runner.dart` builds and closes each selected job separately, including after a partial startup. Android schedules separate wallet sync and daily log pruning. iOS schedules only the published `logs-prune` identifier, with a 15-minute earliest-begin hint. Each delivery checks the background log size and then admits wallet sync if the persisted interval is enabled and the last admitted attempt is due. The jobs share one admission budget. A leftover iOS `wallets-sync` delivery from a development installation cancels the occurrence the plugin just rearmed and only checks for due wallet work.
+`workmanager_runner.dart` builds and closes each selected job separately, including after a partial startup. Android schedules separate wallet sync and daily log pruning. iOS schedules only `background-refresh`, with a 15-minute earliest-begin hint. Each delivery checks the background log size and then admits wallet sync if the persisted interval is enabled and the last admitted attempt is due. The jobs share one admission budget. A leftover iOS `wallets-sync` or `logs-prune` delivery cancels the occurrence the plugin just rearmed, requests the new refresh and runs the same jobs once.
+
+iOS restores the saved development wallet handler, but also registers a delivery-only `logs-prune` fallback: v6.10.0 could leave a pending request without handler metadata. A legacy request can survive if the headless Dart callback never starts to cancel it.
 
 Wallet sync never opens a Tor route. After storage admission, an enabled external Tor proxy or any active onion Electrum endpoint on a network in the background wallet catalog causes the whole run to be acknowledged without opening the queue or notification store.
 

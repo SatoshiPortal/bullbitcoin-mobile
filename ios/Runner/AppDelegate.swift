@@ -24,10 +24,14 @@ import workmanager_apple
     }
 
     WorkmanagerPlugin.registerPeriodicTask(
-      withIdentifier: "com.bullbitcoin.mobile.logs-prune-id",
+      withIdentifier: "com.bullbitcoin.mobile.background-refresh-id",
       earliestBeginInSeconds: NSNumber(value: 900)
     )
     WorkmanagerPlugin.registerLaunchHandlers()
+    WorkmanagerPlugin.registerPeriodicTask(
+      withIdentifier: "com.bullbitcoin.mobile.logs-prune-id",
+      earliestBeginInSeconds: NSNumber(value: 900)
+    )
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

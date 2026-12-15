@@ -81,7 +81,7 @@ Future<void> applyBackgroundTaskSchedule({
   await _serializeSchedule(() async {
     if (generation != _scheduleGeneration) return;
     if (target == BackgroundTaskPlatform.ios) {
-      await _applyIosRefreshSchedule(platform, enabled: enabled);
+      await reconcileIosRefreshSchedule(platform, enabled: enabled);
       return;
     }
     final interval = await intervals.read();
@@ -115,13 +115,20 @@ Future<void> applyBackgroundTaskSchedule({
   });
 }
 
-Future<void> _applyIosRefreshSchedule(
+Future<void> reconcileIosRefreshSchedule(
   BackgroundTaskSchedulerPort scheduler, {
   required bool enabled,
+  BackgroundTask? legacyDelivery,
 }) async {
-  await scheduler.cancelByUniqueName(BackgroundTask.walletsSync.id);
+  for (final task in {
+    ?legacyDelivery,
+    BackgroundTask.walletsSync,
+    BackgroundTask.logsPrune,
+  }) {
+    await scheduler.cancelByUniqueName(task.id);
+  }
   await _cancelObsoleteTasks(scheduler);
-  const refresh = BackgroundTask.logsPrune;
+  const refresh = BackgroundTask.backgroundRefresh;
   if (!enabled) {
     await scheduler.cancelByUniqueName(refresh.id);
     log.config('Background scheduling disabled by rollout gate');

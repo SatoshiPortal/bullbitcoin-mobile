@@ -21,4 +21,4 @@ export 'src/domain/wallet_sync_job_claim.dart';
 export 'src/data/logger_background_task_logger.dart';
 export 'src/data/shared_preferences_background_sync_interval_repository.dart';
 export 'src/data/workmanager_runner.dart';
-export 'src/data/workmanager_scheduler.dart';
+export 'src/data/workmanager_scheduler.dart' hide reconcileIosRefreshSchedule;

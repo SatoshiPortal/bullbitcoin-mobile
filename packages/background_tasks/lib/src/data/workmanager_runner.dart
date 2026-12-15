@@ -12,9 +12,11 @@ import '../domain/background_task.dart';
 import '../domain/background_task_execution_result.dart';
 import '../domain/background_tasks_failure.dart';
 import '../domain/ports/background_task_logger_port.dart';
+import '../domain/ports/background_task_scheduler_port.dart';
 import '../domain/repositories/background_sync_interval_repository.dart';
 import 'shared_preferences_background_sync_interval_repository.dart';
 import 'wallet_attempt_repository.dart';
+import 'workmanager_scheduler.dart';
 
 /// iOS ends a refresh task after about 30 s, Android a worker after 10 min;
 /// the budget leaves room for startup and for delivering notifications.
@@ -66,30 +68,38 @@ Future<bool> mapBackgroundTaskResult(
   BackgroundTaskPlatform? targetPlatform,
   Stopwatch? clock,
   DateTime Function()? now,
-  Future<void> Function(String)? cancelByUniqueName,
+  BackgroundTaskSchedulerPort? scheduler,
+  bool rolloutEnabled = backgroundSyncEnabled,
 }) async {
   final task = BackgroundTask.resolve(taskName);
   // Acknowledge unknown and obsolete work without opening wallet resources.
   if (task == null || task == BackgroundTask.swapsSync) return true;
   final platform = targetPlatform ?? BackgroundTaskPlatform.current;
+  if (task == BackgroundTask.backgroundRefresh &&
+      platform != BackgroundTaskPlatform.ios) {
+    return true;
+  }
   final invocation = (
     clock: clock ?? (Stopwatch()..start()),
     budget: _runBudget(platform),
   );
   try {
+    final legacyRefresh =
+        task == BackgroundTask.walletsSync || task == BackgroundTask.logsPrune;
     final iosRefresh =
         platform == BackgroundTaskPlatform.ios &&
-        (task == BackgroundTask.walletsSync ||
-            task == BackgroundTask.logsPrune);
-    if (iosRefresh &&
-        (task == BackgroundTask.walletsSync || !backgroundSyncEnabled)) {
-      await (cancelByUniqueName ?? Workmanager().cancelByUniqueName)(task.id);
-      if (!backgroundSyncEnabled) return true;
+        (legacyRefresh || task == BackgroundTask.backgroundRefresh);
+    if (iosRefresh && (legacyRefresh || !rolloutEnabled)) {
+      await reconcileIosRefreshSchedule(
+        scheduler ?? WorkmanagerScheduler(),
+        enabled: rolloutEnabled,
+        legacyDelivery: legacyRefresh ? task : null,
+      );
+      if (!rolloutEnabled) return true;
     }
     return await runZoned(() async {
       if (iosRefresh) {
         return _runIosRefresh(
-          task,
           bootstrap,
           mayAdmit: () => invocation.clock.elapsed < invocation.budget,
           now: now ?? DateTime.now,
@@ -105,18 +115,14 @@ Future<bool> mapBackgroundTaskResult(
 }
 
 Future<bool> _runIosRefresh(
-  BackgroundTask task,
   BackgroundTaskBootstrap bootstrap, {
   required bool Function() mayAdmit,
   required DateTime Function() now,
 }) async {
   if (!mayAdmit()) return true;
-  var retry = false;
-  if (task == BackgroundTask.logsPrune) {
-    final prune = await _runRefreshJob(BackgroundTask.logsPrune, bootstrap);
-    if (!prune.closed) return false;
-    retry = prune.result.shouldRetry;
-  }
+  final prune = await _runRefreshJob(BackgroundTask.logsPrune, bootstrap);
+  if (!prune.closed) return false;
+  final retry = prune.result.shouldRetry;
   if (!mayAdmit()) return !retry;
 
   const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
