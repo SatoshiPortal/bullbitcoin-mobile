@@ -79,6 +79,8 @@ class SwapStorage {
   // leave the custody boundary; a refused read never becomes an absent value.
   T _value<T>(Result<T, SecretFailure> result) => switch (result) {
     Ok(:final value) => value,
+    Err(failure: BackgroundKeychainRefusedFailure()) =>
+      throw const SwapKeychainRefusedException(),
     Err(:final failure) => throw Exception(
       'Swap keychain: ${failure.runtimeType}',
     ),

@@ -71,7 +71,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   final NetworkEnv _environment;
   final ElectrumRunner _electrum;
   final NewAddressFor _newAddressFor;
-  final WalletTxLookup _walletTx;
+  final WalletTxLookup? _walletTx;
   final WalletTxsLookup _walletTxs;
   final FastestFee _fastestFee;
   final WalletsList _wallets;
@@ -147,7 +147,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required ElectrumRunner electrum,
     required LockupChain lockupChain,
     required NewAddressFor newAddressFor,
-    required WalletTxLookup walletTx,
+    required WalletTxLookup? walletTx,
     required WalletTxsLookup walletTxs,
     required FastestFee fastestFee,
     required WalletsList wallets,
@@ -2581,11 +2581,15 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               if (!cooperative) return await sizedFee(cooperative: false);
               try {
                 return await sizedFee(cooperative: true);
+              } on SwapKeychainRefusedException {
+                rethrow;
               } catch (_) {
                 return await sizedFee(cooperative: false);
               }
             } catch (e) {
-              if (e is SwapsFailure) rethrow;
+              if (e is SwapsFailure || e is SwapKeychainRefusedException) {
+                rethrow;
+              }
               if (storedFee == null) rethrow;
               swapsLog.warning(
                 'SWAPS: live claim fee unavailable for ${swap.id} '
@@ -2621,7 +2625,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                 electrum: connection,
               );
             } catch (e) {
-              if (e is SwapsFailure) rethrow;
+              if (e is SwapsFailure || e is SwapKeychainRefusedException) {
+                rethrow;
+              }
               // A cooperative failure can carry text Boltz wrote, after it
               // was sent the preimage. Only the script path, which never
               // asks Boltz, may conclude that the lockup is not there.
@@ -2667,16 +2673,14 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       );
       return Ok(txid);
     } catch (e) {
-      if (e is SwapsFailure) rethrow;
+      if (e is SwapsFailure || e is SwapKeychainRefusedException) rethrow;
       if (_isLockupNotVisible(e)) {
         swapsLog.fine(
           'SWAPS: claim for ${swap.id} found no lockup on the electrum server',
         );
       }
-      // The script-path-only (zero-Boltz) retry must not fall back to the
-      // outspend recovery or re-subscribe over the Boltz websocket, both of
-      // which contact the Boltz API. Surface the failure.
-      if (scriptPathOnly) {
+      // Recovery needs a wallet to verify the spend and contacts Boltz.
+      if (scriptPathOnly || _walletTx == null) {
         await swapsLog.flush();
         throw SwapsException(
           'claim failed for ${swap.id}: ${_errorMessage(e)}',
@@ -3063,6 +3067,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     Swap swap, {
     required bool isClaim,
   }) async {
+    final walletTx = _walletTx;
+    if (walletTx == null) return null;
     try {
       final walletId = switch (swap) {
         ChainSwap() => isClaim ? swap.receiveWalletId : swap.sendWalletId,
@@ -3112,7 +3118,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       for (final candidate in outspends) {
         final txid = candidate.txid;
         if (txid == null) continue;
-        final tx = await _walletTx(txid, walletId: walletId);
+        final tx = await walletTx(txid, walletId: walletId);
         if (tx == null) continue;
         if (!tx.isIncoming) {
           swapsLog.fine(
@@ -3199,6 +3205,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   bool _isServerFailure(Object error) {
+    if (error is SwapKeychainRefusedException) return false;
     final message = _errorMessage(error).toLowerCase();
     if (_isNonFinalError(error)) return false;
     if (message.contains('missingorspent')) return false;

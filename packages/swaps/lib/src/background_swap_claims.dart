@@ -16,7 +16,12 @@ import 'data/swap_store_impl.dart';
 import 'domain/entities/swap.dart';
 import 'domain/entities/swap_failure.dart';
 import 'log.dart';
-import 'util.dart' show LockupBroadcast, LockupChain, SwapsException;
+import 'util.dart'
+    show
+        LockupBroadcast,
+        LockupChain,
+        SwapKeychainRefusedException,
+        SwapsException;
 
 /// What a background claim pass leaves behind.
 enum BackgroundSwapClaimsOutcome {
@@ -125,7 +130,7 @@ final class BackgroundSwapClaims {
             lockupChain: const _NoLockupChain(),
             newAddressFor: (_) async =>
                 const Err(SwapsUnexpectedFailure('No wallet in background')),
-            walletTx: (_, {required walletId}) async => null,
+            walletTx: null,
             walletTxs: (_, {bool sync = false}) async => null,
             fastestFee: fastestSwapFee(
               (network) => Fees.estimateWithElectrum(
@@ -187,6 +192,8 @@ final class BackgroundSwapClaims {
         } else {
           swapsLog.fine('SWAPS: background claim of $id broadcast');
         }
+      } on SwapKeychainRefusedException {
+        swapsLog.fine('SWAPS: background claim left to the foreground');
       } catch (error) {
         if (error is Error) rethrow;
         swapsLog.warning(

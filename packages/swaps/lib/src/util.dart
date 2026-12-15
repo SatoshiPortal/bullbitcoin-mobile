@@ -159,6 +159,10 @@ final class SwapAmbiguousIdentityException implements Exception {
   const SwapAmbiguousIdentityException();
 }
 
+final class SwapKeychainRefusedException implements Exception {
+  const SwapKeychainRefusedException();
+}
+
 class SwapsException implements Exception {
   final String message;
 
