@@ -95,12 +95,12 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                 : const EdgeInsets.fromLTRB(24, 8, 24, 24),
             // Keep the phone's route barriers from hiding the chrome
             // painted before it in the viewer's semantics container.
-            child: KeyedSubtree(
-              key: _phoneKey,
-              child: Semantics(
-                container: true,
-                child: AtlasPhoneFrame(
-                  fitWidth: widget.fitWidth,
+            child: Semantics(
+              container: true,
+              child: AtlasPhoneFrame(
+                fitWidth: widget.fitWidth,
+                child: KeyedSubtree(
+                  key: _phoneKey,
                   child: KeyedSubtree(
                     key: ValueKey(entry.id),
                     child: _frameOf(entry),
