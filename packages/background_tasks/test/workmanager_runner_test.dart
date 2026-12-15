@@ -212,6 +212,9 @@ void main() {
     late bool pruneSetupFails;
     late bool pruneConsumesBudget;
     late bool walletAdmitted;
+    late bool walletRetries;
+    late bool walletCleanupFails;
+    late Duration walletSetupTime;
     late BackgroundSyncInterval? intervalDuringWalletSetup;
     const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
     const attempts = WalletAttemptRepository();
@@ -237,6 +240,9 @@ void main() {
       pruneSetupFails = false;
       pruneConsumesBudget = false;
       walletAdmitted = true;
+      walletRetries = false;
+      walletCleanupFails = false;
+      walletSetupTime = Duration.zero;
       intervalDuringWalletSetup = null;
       bootstrap = (task) => BackgroundTaskRunner.forTask(
         task: task,
@@ -263,7 +269,11 @@ void main() {
           },
           BackgroundTask.walletsSync: (resources) async {
             events.add('open wallet');
-            resources.onClose(() => events.add('close wallet'));
+            resources.onClose(() {
+              events.add('close wallet');
+              if (walletCleanupFails) throw Exception('wallet cleanup');
+            });
+            now = now.add(walletSetupTime);
             final change = intervalDuringWalletSetup;
             if (change != null) {
               expect(await intervals.write(change), isA<Ok>());
@@ -276,7 +286,9 @@ void main() {
                 }
                 if (admission case Ok(value: true)) events.add('wallet');
               }
-              return const BackgroundTaskExecutionResult.success();
+              return walletRetries
+                  ? const BackgroundTaskExecutionResult.retry()
+                  : const BackgroundTaskExecutionResult.success();
             };
           },
         },
@@ -347,6 +359,74 @@ void main() {
       expect(await wake(), isTrue);
       expect(events, contains('wallet'));
     });
+
+    test(
+      'a retryable wallet attempt can run again at the same delivery time',
+      () async {
+        walletRetries = true;
+        expect(await wake(), isFalse);
+        expect(events, contains('wallet'));
+
+        events.clear();
+        walletRetries = false;
+        expect(await wake(), isTrue);
+        expect(events, contains('wallet'));
+      },
+    );
+
+    test('failed wallet cleanup restores the previous attempt', () async {
+      final previous = now.subtract(const Duration(hours: 2));
+      expect(await attempts.record(previous), isA<Ok>());
+      walletCleanupFails = true;
+
+      expect(await wake(), isFalse);
+      expect(events, containsAllInOrder(['wallet', 'close wallet']));
+      expect(
+        await attempts.read(),
+        isA<Ok<DateTime?, BackgroundTasksFailure>>().having(
+          (result) => result.value,
+          'last attempt',
+          previous,
+        ),
+      );
+    });
+
+    test(
+      'wallet is due at the next 15-minute delivery despite setup time',
+      () async {
+        expect(
+          await intervals.write(BackgroundSyncInterval.minutes15),
+          isA<Ok>(),
+        );
+        final firstDelivery = now;
+        walletSetupTime = const Duration(seconds: 5);
+        expect(await wake(), isTrue);
+        final firstStamp = await attempts.read();
+
+        events.clear();
+        final secondDelivery = firstDelivery.add(const Duration(minutes: 15));
+        now = secondDelivery;
+        walletSetupTime = const Duration(seconds: 2);
+        expect(await wake(), isTrue);
+        expect(events, contains('wallet'));
+        expect(
+          firstStamp,
+          isA<Ok<DateTime?, BackgroundTasksFailure>>().having(
+            (result) => result.value,
+            'last attempt',
+            firstDelivery,
+          ),
+        );
+        expect(
+          await attempts.read(),
+          isA<Ok<DateTime?, BackgroundTasksFailure>>().having(
+            (result) => result.value,
+            'last attempt',
+            secondDelivery,
+          ),
+        );
+      },
+    );
 
     test(
       'budget exhaustion prevents wallet setup but still closes logs',
