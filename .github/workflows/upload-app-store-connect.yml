@@ -129,22 +129,17 @@ jobs:
 
       - name: Install pinned Rust toolchains
         timeout-minutes: 10
-        env:
-          RUSTUP_CONCURRENT_DOWNLOADS: "1"
-          RUSTUP_LOG: "rustup=debug"
         run: |
           set -x
           type -a rustup
           rustup --version
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup component add --toolchain "$RUST_VERSION" clippy rustfmt
-          rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios
-          rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios-sim
+          rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim
 
           rustup toolchain install "$BDK_RUST_VERSION" --profile minimal
           rustup component add --toolchain "$BDK_RUST_VERSION" clippy rustfmt
-          rustup target add --toolchain "$BDK_RUST_VERSION" aarch64-apple-ios
-          rustup target add --toolchain "$BDK_RUST_VERSION" aarch64-apple-ios-sim
+          rustup target add --toolchain "$BDK_RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim
 
           # Cargokit requests `rustup run stable` directly, which otherwise
           # bypasses RUSTUP_TOOLCHAIN and floats every six weeks. bdk_dart's
