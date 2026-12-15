@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Malipo ya Ark yametumwa",
   "detailsExpectedCredit": "Kiasi kinachotarajiwa kuingia",
   "detailsShare": "Shiriki",
-  "detailsViewInExplorer": "Tazama kwenye kivinjari"
+  "detailsViewInExplorer": "Tazama kwenye kivinjari",
+  "txDetailsFeeDetails": "Maelezo ya ada",
+  "txDetailsTotalFees": "Jumla ya ada",
+  "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
+  "txDetailsNetworkFee": "Ada za mtandao",
+  "txDetailsFees": "Ada"
 }

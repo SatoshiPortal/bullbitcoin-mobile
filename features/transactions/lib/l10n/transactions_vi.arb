@@ -281,6 +281,10 @@
   "txDetailsFromWallet": "Từ {wallet}",
   "txDetailsOriginalFunding": "Tiền nạp ban đầu",
   "txDetailsRecipientAmount": "Số tiền của người nhận",
-  "txDetailsEstimatedNetworkFee": "Phí mạng ước tính",
-  "txDetailsEstimatedSwapFees": "Phí hoán đổi ước tính"
+  "txDetailsFees": "Phí",
+  "txDetailsEstimatedTotalFees": "Tổng phí ước tính",
+  "txDetailsTotalDebit": "Tổng ghi nợ",
+  "txDetailsNetworkFee": "Phí mạng",
+  "txDetailsLockupAmount": "Số tiền bị khóa",
+  "txDetailsUnconfidentialAddress": "Địa chỉ không bảo mật"
 }

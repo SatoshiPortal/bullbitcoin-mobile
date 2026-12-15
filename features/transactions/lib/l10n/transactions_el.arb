@@ -787,6 +787,10 @@
   "txDetailsFromWallet": "Από το {wallet}",
   "txDetailsOriginalFunding": "Αρχική χρηματοδότηση",
   "txDetailsRecipientAmount": "Ποσό παραλήπτη",
-  "txDetailsEstimatedNetworkFee": "Εκτιμώμενη χρέωση δικτύου",
-  "txDetailsEstimatedSwapFees": "Εκτιμώμενες χρεώσεις ανταλλαγής"
+  "txDetailsFees": "Χρεώσεις",
+  "txDetailsEstimatedTotalFees": "Εκτιμώμενες συνολικές προμήθειες",
+  "txDetailsTotalDebit": "Συνολική χρέωση",
+  "txDetailsNetworkFee": "Network χρεώσεις",
+  "txDetailsLockupAmount": "Δεσμευμένο ποσό",
+  "txDetailsUnconfidentialAddress": "Μη εμπιστευτική διεύθυνση"
 }

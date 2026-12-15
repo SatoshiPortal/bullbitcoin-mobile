@@ -116,12 +116,12 @@ void main() {
       TransactionDetailsState(transaction: Transaction(swap: swap)),
     );
     expect(model.payment.originalDestinationQuoteSat, 99464);
-    final group = model.payment.feeGroups().single;
-    expect(group.lines, [
+    final summary = model.payment.feeSummary();
+    expect(summary?.lines, [
       (fee: DetailsFee.lockup, sats: 160),
       (fee: DetailsFee.refund, sats: 600),
     ]);
-    expect(group.standaloneLockup, isFalse);
+    expect(summary?.totalSat, 760);
     expect(model.hero, isNull);
   });
 
@@ -137,10 +137,14 @@ void main() {
     final model = TransactionDetailsModel(
       TransactionDetailsState(transaction: Transaction(swap: swap)),
     );
-    final [lockup, remaining] = model.payment.feeGroups();
-    expect(lockup.lines.single, (fee: DetailsFee.lockup, sats: 160));
-    expect(lockup.standaloneLockup, isTrue);
-    expect(remaining.totalSat, 536);
+    final summary = model.payment.feeSummary();
+    expect(summary?.lines, [
+      (fee: DetailsFee.lockup, sats: 160),
+      (fee: DetailsFee.claim, sats: 184),
+      (fee: DetailsFee.server, sats: 100),
+      (fee: DetailsFee.service, sats: 252),
+    ]);
+    expect(summary?.totalSat, 696);
   });
 
   test('a confirmed Liquid credit exposes a known network fee', () {
@@ -161,7 +165,7 @@ void main() {
       ),
     );
     expect(model.hero?.sign, DetailsSign.credit);
-    expect(model.payment.feeGroups().single.lines, [
+    expect(model.payment.feeSummary()?.lines, [
       (fee: DetailsFee.transaction, sats: 26),
     ]);
   });

@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Platba přes Ark odeslána",
   "detailsExpectedCredit": "Očekávané připsání",
   "detailsShare": "Sdílet",
-  "detailsViewInExplorer": "Zobrazit v prohlížeči"
+  "detailsViewInExplorer": "Zobrazit v prohlížeči",
+  "txDetailsFeeDetails": "Podrobnosti o poplatcích",
+  "txDetailsTotalFees": "Celkové poplatky",
+  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
+  "txDetailsNetworkFee": "Síťové poplatky",
+  "txDetailsFees": "Poplatky"
 }

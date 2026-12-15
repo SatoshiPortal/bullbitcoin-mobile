@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show Sats;
 
 import '../domain/ark_display_data_port.dart';
+import '../domain/ark_fee_breakdown.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_payment_cubit.dart';
 import '../presentation/ark_failure_l10n.dart';
@@ -472,7 +473,11 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
         value: operation?.status.toTranslated(context) ?? l10n.loading,
       ),
       if (quote != null && quote.fee != Sats.zero)
-        ArkDetailsFee(label: l10n.networkFees, fee: quote.fee),
+        ArkDetailsFee(
+          breakdown: ArkFeeBreakdown([
+            (kind: ArkFeeKind.network, amount: quote.fee),
+          ]),
+        ),
     ];
   }
 

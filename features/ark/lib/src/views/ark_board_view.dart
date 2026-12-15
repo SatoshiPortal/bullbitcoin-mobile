@@ -6,6 +6,7 @@ import 'package:bull_ui/pages.dart';
 
 import '../domain/ark_board_preparation.dart';
 import '../domain/ark_display_data_port.dart';
+import '../domain/ark_fee_breakdown.dart';
 import '../presentation/ark_board_cubit.dart';
 import '../domain/ark_failure.dart';
 import '../presentation/ark_failure_l10n.dart';
@@ -338,10 +339,20 @@ class _ArkBoardViewState extends State<ArkBoardView> {
           value: operation?.status.toTranslated(context) ?? l10n.loading,
         ),
         if (confirmed != null) ...[
-          if (confirmed.minerFee.value > BigInt.zero)
-            ArkDetailsFee(label: l10n.networkFees, fee: confirmed.minerFee),
-          if (confirmed.arkFee.value > BigInt.zero)
-            ArkDetailsFee(label: l10n.boardArkFee, fee: confirmed.arkFee),
+          if (confirmed.minerFee.value > BigInt.zero ||
+              confirmed.arkFee.value > BigInt.zero)
+            ArkDetailsFee(
+              breakdown: ArkFeeBreakdown([
+                (kind: ArkFeeKind.network, amount: confirmed.minerFee),
+                (kind: ArkFeeKind.boarding, amount: confirmed.arkFee),
+              ]),
+              afterTotal: [
+                BullFeeLine(
+                  label: l10n.boardTotalDebit,
+                  value: arkDetailsDebit(context, confirmed.sourceDebit),
+                ),
+              ],
+            ),
           ArkReviewFact(
             label: l10n.amountToMove,
             value: arkDetailsDebit(context, confirmed.fundingAmount),
