@@ -17,6 +17,7 @@ class BullPullableBody extends StatelessWidget {
     this.showProgress = true,
     this.slowPlane,
     this.pinSlowPlane = false,
+    this.markColor,
   });
 
   /// Forwarded to [BullRefreshIndicator.showProgress].
@@ -38,6 +39,9 @@ class BullPullableBody extends StatelessWidget {
   /// Whether [slowPlane] pins to the leading edge while scrolling.
   final bool pinSlowPlane;
 
+  /// Overrides the default contrasting mark colour for a custom backdrop.
+  final Color? markColor;
+
   /// Optional footer pinned to the bottom of the viewport.
   final Widget? bottomChild;
 
@@ -53,6 +57,7 @@ class BullPullableBody extends StatelessWidget {
       onRefresh: onRefresh,
       showProgress: showProgress,
       slowPlane: slowPlane,
+      markColor: markColor,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -61,7 +66,7 @@ class BullPullableBody extends StatelessWidget {
             const BullRefreshGapSliver(),
           ],
           // A leading pinned header already cancels native iOS displacement.
-          // The refresh shell keeps this header stationary in plain mode too.
+          // Restore that displacement so it follows the rest of the body.
           for (var i = 0; i < slivers.length; i++)
             if (slivers[i] case PinnedHeaderSliver(:final child?, :final key)
                 when i == 0 && slowPlane == null)
@@ -74,7 +79,7 @@ class BullPullableBody extends StatelessWidget {
             hasScrollBody: false,
             child: footer == null
                 ? const SizedBox.shrink()
-                : Column(children: [const Spacer(), footer]),
+                : BullRefreshFooter(child: footer),
           ),
         ],
       ),

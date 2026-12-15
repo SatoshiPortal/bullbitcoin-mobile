@@ -13,8 +13,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Pull-to-refresh feedback for a single scrollable filling the viewport.
 ///
-/// The mark overlays the stationary content unless [slowPlane] is supplied by
-/// `BullPullableBody` to reveal it in a gap after the scroll header.
+/// The mark occupies temporary space above the content, or below the header
+/// when a slow plane is supplied by `BullPullableBody`.
 class BullRefreshIndicator extends StatefulWidget {
   /// Use this key (or [key]) to call [BullRefreshIndicatorState.show].
   final GlobalKey<BullRefreshIndicatorState>? indicatorKey;
@@ -25,6 +25,9 @@ class BullRefreshIndicator extends StatefulWidget {
   final bool showProgress;
 
   final Widget child;
+
+  /// Overrides the default contrasting ink when the gap has a custom backdrop.
+  final Color? markColor;
 
   /// A header placed by `BullPullableBody` inside its scrollable.
   final Widget? slowPlane;
@@ -42,6 +45,7 @@ class BullRefreshIndicator extends StatefulWidget {
     this.showProgress = true,
     required this.child,
     this.slowPlane,
+    this.markColor,
     this.notificationPredicate = defaultScrollNotificationPredicate,
     this.onStatusChange,
   }) : assert(key == null || indicatorKey == null),
@@ -512,7 +516,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     };
   }
 
-  Widget _feedback(ColorScheme colors, double gap) {
+  Widget _feedback(ColorScheme colors, Color markColor, double gap) {
     final reveal =
         !_reducedMotion &&
         (_pulling || _status == RefreshIndicatorStatus.canceled);
@@ -545,8 +549,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                         child: CustomPaint(
                           key: const ValueKey('bull-refresh-mark'),
                           painter: BullRefreshMark(
-                            color: colors.onSurface.withValues(
-                              alpha: colors.onSurface.a * fit,
+                            color: markColor.withValues(
+                              alpha: markColor.a * fit,
                             ),
                             ink: _ink,
                           ),
@@ -591,21 +595,29 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     final label = MaterialLocalizations.of(context)
         .refreshIndicatorSemanticLabel;
     final refreshing = _status == RefreshIndicatorStatus.refresh;
-    final colors = Theme.of(context).colorScheme;
-    final top = MediaQuery.paddingOf(context).top;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final background =
+        Scaffold.maybeOf(context)?.widget.backgroundColor ??
+        theme.scaffoldBackgroundColor;
+    final markColor =
+        widget.markColor ??
+        (ThemeData.estimateBrightnessForColor(background) ==
+                ThemeData.estimateBrightnessForColor(colors.surface)
+            ? colors.onSurface
+            : colors.onInverseSurface);
     final slowPlane = widget.slowPlane;
+    final inset = slowPlane == null
+        ? math.min(_offset, MediaQuery.paddingOf(context).top)
+        : 0.0;
     final slowOffset = slowPlane == null ? 0.0 : _offset * .25;
-    final gap = _offset - slowOffset;
-    final feedback = _feedback(colors, gap);
+    final gap = _offset - slowOffset - inset;
+    final feedback = _feedback(colors, markColor, gap);
     final scrollable = BullRefreshScope(
       suppressProgress:
           _ownsProgress ||
           (BullRefreshScope.of(context)?.suppressProgress ?? false),
-      child: Transform.translate(
-        // Native bouncing has already displaced the viewport contents.
-        offset: Offset(0, -_nativePull),
-        child: widget.child,
-      ),
+      child: widget.child,
     );
 
     return Semantics(
@@ -627,17 +639,23 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
               onPointerCancel: (_) => _cancelPull(),
               child: ClipRect(
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    _RefreshPlanes(
-                      header: slowPlane,
-                      offset: slowPlane == null ? 0 : _offset,
-                      nativePull: _nativePull,
-                      mark: slowPlane == null ? null : feedback,
-                      child: scrollable,
+                    Positioned.fill(
+                      // Compensate native bouncing in layout, not paint. Keep
+                      // the lower edge inside the viewport's hit-test bounds.
+                      top: (slowPlane == null ? _offset : 0) - _nativePull,
+                      child: _RefreshPlanes(
+                        header: slowPlane,
+                        offset: slowPlane == null ? 0 : _offset,
+                        nativePull: _nativePull,
+                        mark: slowPlane == null ? null : feedback,
+                        child: scrollable,
+                      ),
                     ),
                     if (slowPlane == null)
                       Positioned(
-                        top: top,
+                        top: inset,
                         left: 0,
                         right: 0,
                         height: gap,
@@ -697,6 +715,22 @@ class BullRefreshGapSliver extends StatelessWidget {
           child: planes.mark,
         ),
       ),
+    );
+  }
+}
+
+/// Keeps the end of a fill-remaining footer in view during native bounce.
+class BullRefreshFooter extends StatelessWidget {
+  final Widget child;
+
+  const BullRefreshFooter({required this.child, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final planes = context.dependOnInheritedWidgetOfExactType<_RefreshPlanes>();
+    return Padding(
+      padding: EdgeInsets.only(bottom: planes?.nativePull ?? 0),
+      child: Column(children: [const Spacer(), child]),
     );
   }
 }
