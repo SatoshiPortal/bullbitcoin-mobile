@@ -376,8 +376,10 @@ void main() {
     BackupContent? content,
     BackupGroup? group,
     String? locationName,
+    int unmatchedAccounts = 0,
   }) => DiscoveredBackup(
     group: group ?? repository.group,
+    unmatchedAccounts: unmatchedAccounts,
     destination: BackupDestination.googleDrive,
     locationName: locationName,
     storedAt: DateTime.utc(2026, 11, 1),
@@ -1985,6 +1987,24 @@ void main() {
       await tapText(tester, l10n.restore);
       expect(find.text(l10n.restoreFilteredFields(0)), findsNothing);
     });
+
+    testWidgets(
+      'accounts missing from this phone are not reported as filtered',
+      (tester) async {
+        repository.found = [backup(unmatchedAccounts: 2)];
+        await pump(tester);
+        await tapText(tester, l10n.restoreBackup);
+        await tapText(tester, l10n.googleDrive);
+        await continueLocation(tester);
+        await tapText(tester, 'Savings');
+        await tapText(tester, l10n.continueAction);
+        await tapText(tester, l10n.restore);
+
+        expect(find.text(l10n.restoredPartialTitle), findsOneWidget);
+        expect(find.text(l10n.restoreUnmatchedAccounts(2)), findsOneWidget);
+        expect(find.textContaining('recovery phrase'), findsNothing);
+      },
+    );
 
     testWidgets('filtered reference and text never appear in restore pages', (
       tester,
