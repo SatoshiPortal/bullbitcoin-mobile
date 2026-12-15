@@ -161,12 +161,13 @@ class WalletHistoryDatasource {
         ?address.standardAddress,
       ],
     };
-    bool isWallet(sync.LiquidTxOut out) =>
+    bool isReceiveAddress(sync.LiquidTxOut out) =>
         used.contains(out.standardAddress) ||
         used.contains(out.confidentialAddress);
     final result = <WalletTransactionModel>[];
     for (final tx in transactions) {
       if (toAddress != null &&
+          !tx.externalOutputs.any((output) => output.address == toAddress) &&
           !tx.outputs.any(
             (output) =>
                 output.standardAddress == toAddress ||
@@ -184,7 +185,7 @@ class WalletHistoryDatasource {
           TransactionInputModel.liquid(
             txId: tx.txid,
             vin: vin,
-            isOwn: isToSelf || isWallet(tx.inputs[vin]),
+            isOwn: true,
             value: tx.inputs[vin].valueSat,
             scriptPubkey: tx.inputs[vin].scriptPubkey,
             previousTxId: tx.inputs[vin].outpoint.txId,
@@ -192,17 +193,15 @@ class WalletHistoryDatasource {
           ),
       ];
       final outputs = <TransactionOutputModel>[];
-      for (var vout = 0; vout < tx.outputs.length; vout++) {
-        final output = tx.outputs[vout];
-        final owned = isWallet(output);
-        if (isToSelf && !owned) {
+      for (final output in tx.outputs) {
+        if (isToSelf && !isReceiveAddress(output)) {
           changeAmountInToSelf += output.valueSat.toInt();
         }
         outputs.add(
           TransactionOutputModel.liquid(
             txId: tx.txid,
-            vout: vout,
-            isOwn: isToSelf || owned,
+            vout: output.outpoint.vout,
+            isOwn: true,
             value: output.valueSat,
             scriptPubkey: output.scriptPubkey,
             address: output.confidentialAddress,
@@ -213,6 +212,21 @@ class WalletHistoryDatasource {
           .map((output) => output.value?.toInt() ?? 0)
           .fold(0, (int a, b) => a + b);
       final toDestination = sumOutputs - changeAmountInToSelf;
+      if (!isToSelf) {
+        outputs.addAll(
+          tx.externalOutputs.map(
+            (output) => TransactionOutputModel.liquid(
+              txId: tx.txid,
+              vout: output.vout,
+              isOwn: false,
+              value: null,
+              scriptPubkey: output.scriptPubkey,
+              address: output.address,
+            ),
+          ),
+        );
+        outputs.sort((first, second) => first.vout.compareTo(second.vout));
+      }
       // LWK lists only this wallet's outputs and cannot list change
       // addresses, so a redeposit to an unlisted address of the wallet has
       // no recognised destination. With a single L-BTC output, that output
