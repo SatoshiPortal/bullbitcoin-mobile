@@ -8,9 +8,9 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
+import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
-import 'package:transactions/src/presentation/transaction_details_model.dart';
 
 import '../../generated/l10n/transactions_localizations.dart';
 
@@ -93,15 +93,14 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
 }) {
   final transaction = state.transaction;
   if (transaction == null) return null;
-  final target = settlementTargetOf(transaction);
-  // Only an observation of the very settlement transaction counts.
-  final observed =
-      target != null &&
-          settlement != null &&
-          settlement.walletId == target.walletId &&
-          settlement.txId == target.txId
-      ? settlement
-      : null;
+  final payment = TransactionPaymentProjection(
+    transaction,
+    settlement: settlement,
+    resolvedClaimSat: state.swapClaimedAmountSat,
+    resolvedRefund: state.swapRefundTransaction,
+  );
+  final observed = settlementTargetOf(transaction)
+      ?.matchingTransaction(settlement);
   final confirmed = observed?.isConfirmed ?? false;
   final orderSwap = transaction.orderSwap;
   if (orderSwap != null) {
@@ -118,7 +117,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
       confirmed: confirmed,
       observed: observed,
       amountSat: amount,
-      refundCreditSat: state.swapRefundTransaction?.amountSat,
+      refundCreditSat: payment.refundTransaction?.amountSat,
     );
   }
   final payjoin = transaction.payjoin;
@@ -127,11 +126,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   final order = transaction.order;
   if (order is BuyOrder) {
-    return _buy(
-      order,
-      labels,
-      isExpiredUnfunded: TransactionDetailsModel(state).isExpiredUnfundedBuy,
-    );
+    return _buy(order, labels, isExpiredUnfunded: payment.isExpiredUnfundedBuy);
   }
   if (order != null) {
     return _payinOrder(
