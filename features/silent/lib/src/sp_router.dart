@@ -106,6 +106,8 @@ class SpRouter {
     required String exitRedirectPath,
     required Widget Function(BuildContext, int) balanceBuilder,
     required Widget Function(BuildContext) settingsIconBuilder,
+    Future<void> Function(BuildContext, String)? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiat,
   }) => ShellRoute(
     builder: (context, state, child) {
       // The SP session lives in the SpAccountRepository (lazySingleton); the
@@ -145,7 +147,11 @@ class SpRouter {
         path: SpRoute.spTransactionDetails.path,
         redirect: (context, state) => spTransactionDetailsRedirect(state.extra),
         builder: (context, state) => switch (state.extra) {
-          final SpPayment payment => SpTransactionDetailsView(payment: payment),
+          final SpPayment payment => SpTransactionDetailsView(
+            payment: payment,
+            shareIdentifier: shareIdentifier,
+            watchFiat: watchFiat,
+          ),
           _ => const SpCoinsView(),
         },
       ),
