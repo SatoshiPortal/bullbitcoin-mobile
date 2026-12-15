@@ -64,7 +64,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "स्वैप की स्थिति",
+  "transactionDetailLabelTransferStatus": "ट्रांसफ़र की स्थिति",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -116,7 +116,7 @@
   "@transactionSwapProgressClaim": {
     "description": "Swap progress step: claim"
   },
-  "transactionDetailLabelTransferId": "स्वैप ID",
+  "transactionDetailLabelTransferId": "ट्रांसफ़र आईडी",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },

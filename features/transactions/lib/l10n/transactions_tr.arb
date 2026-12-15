@@ -63,7 +63,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "Takas durumu",
+  "transactionDetailLabelTransferStatus": "Transfer durumu",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -115,7 +115,7 @@
   "@transactionSwapProgressClaim": {
     "description": "Swap progress step: claim"
   },
-  "transactionDetailLabelTransferId": "Takas ID",
+  "transactionDetailLabelTransferId": "Transfer kimliği",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },
