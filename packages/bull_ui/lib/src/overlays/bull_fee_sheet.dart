@@ -20,6 +20,7 @@ final class BullFeeSheet extends StatelessWidget {
   final String title;
   final List<BullFeeLine> rows;
   final BullFeeLine total;
+  final List<BullFeeLine> afterTotal;
   final String explanation;
 
   const BullFeeSheet({
@@ -28,6 +29,7 @@ final class BullFeeSheet extends StatelessWidget {
     required this.rows,
     required this.total,
     required this.explanation,
+    this.afterTotal = const [],
   });
 
   @override
@@ -59,13 +61,25 @@ final class BullFeeSheet extends StatelessWidget {
             height: BullSizes.borderHairline,
             color: colors.outlineVariant,
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: BullSpacing.md),
-            child: Text(
-              explanation,
-              style: context.bullType.body.copyWith(color: colors.textMuted),
+          for (final row in afterTotal) ...[
+            BullDetailsTableItem(
+              label: row.label,
+              displayValue: row.value,
+              mutedLabel: true,
             ),
-          ),
+            Divider(
+              height: BullSizes.borderHairline,
+              color: colors.outlineVariant,
+            ),
+          ],
+          if (explanation.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: BullSpacing.md),
+              child: Text(
+                explanation,
+                style: context.bullType.body.copyWith(color: colors.textMuted),
+              ),
+            ),
         ],
       ),
     );
