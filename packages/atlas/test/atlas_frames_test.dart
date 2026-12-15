@@ -1501,7 +1501,8 @@ void main() {
     await tester.tap(find.widgetWithText(BullButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap/confirm');
-    expect(find.text('124,081 sats'), findsOneWidget);
+    expect(find.text('+124,481'), findsOneWidget);
+    expect(find.text('−125,400 sats'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap');
@@ -1518,7 +1519,7 @@ void main() {
       tester,
       frameOf('move-swap-confirm')(entryOf('move-swap-confirm')),
     );
-    await tester.tap(find.widgetWithText(BullButton, 'Confirm'));
+    await tester.tap(find.widgetWithText(BullButton, 'CONFIRM'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/swap/demo-btc-liquid');
     await tester.tap(find.text('Back'));

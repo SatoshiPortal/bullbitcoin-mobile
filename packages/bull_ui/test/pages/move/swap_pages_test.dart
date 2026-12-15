@@ -2,10 +2,15 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullDetailsSkeleton,
         BullDetailsTableItem,
+        BullFeeLine,
+        BullFeeSheet,
+        BullNotice,
         BullPickerItem,
         BullUiLocalizations,
         bullUiLocalizationsDelegates;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +25,51 @@ Future<void> _checkActions(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
+
+SwapConfirmPage _internalReview({
+  bool confirming = false,
+  VoidCallback? onConfirm,
+}) => SwapConfirmPage(
+  title: 'Confirm Swap',
+  transferLabel: 'Internal Swap',
+  amount: '100,000 sats',
+  confirming: confirming,
+  onBack: () {},
+  details: const SizedBox.shrink(),
+  actionLabel: 'Confirm',
+  onAction: onConfirm,
+  internalReview: const (
+    amount: '99,549',
+    unit: 'SATS',
+    amountsHidden: false,
+    fiat: null,
+    qualifier: 'Expected credit',
+    fromLabel: 'From Bitcoin Wallet',
+    debit: '−100,017 sats',
+    toLabel: 'To',
+    destination: 'Instant Payment Wallet',
+    idLabel: 'Swap ID',
+    id: 'demo-swap-id-0123456789',
+    copiedMessage: 'Copied to clipboard',
+    feesLabel: 'Fees',
+    fees: BullFeeSheet(
+      title: 'Fee details',
+      rows: [
+        BullFeeLine(label: 'Lockup network fee', value: '−17 sats'),
+        BullFeeLine(label: 'Receive network fee', value: '−23 sats'),
+        BullFeeLine(label: 'Server network fees', value: '−178 sats'),
+        BullFeeLine(label: 'Swap fee', value: '−250 sats'),
+      ],
+      total: BullFeeLine(label: 'Total fees', value: '−468 sats'),
+      afterTotal: [
+        BullFeeLine(label: 'Expected credit', value: '+99,549 sats'),
+      ],
+      explanation: 'Fee amounts shown are for this payment.',
+    ),
+    loadingLabel: 'Loading',
+    warnings: <BullNotice>[],
+  ),
+);
 
 void main() {
   void testPage(String name, Future<void> Function(WidgetTester) body) {
@@ -126,6 +176,81 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Confirm'));
     expect(confirmed, isTrue);
     await _checkActions(tester);
+  });
+
+  testPage(
+    'internal swap reviews the credit, copies the full ID and opens fees',
+    (tester) async {
+      final clipboard = <Object?>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') clipboard.add(call.arguments);
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+      var confirmed = false;
+      await tester.pumpWidget(
+        _app(_internalReview(onConfirm: () => confirmed = true)),
+      );
+      expect(find.text('+99,549'), findsOneWidget);
+      expect(find.text('−100,017 sats'), findsOneWidget);
+      expect(find.text('Instant Payment Wallet'), findsOneWidget);
+      expect(find.text('Send Amount'), findsNothing);
+      expect(find.text('Receive Amount'), findsNothing);
+      expect(find.text('Swap fee'), findsNothing);
+      expect(find.byIcon(Icons.copy), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Confirm Swap')),
+        isSemantics(isHeader: true),
+      );
+      final id = find.bySemanticsLabel('Swap ID: demo-sw…3456789');
+      final fees = find.bySemanticsLabel('Fees: −468 sats');
+      for (final control in [id, fees, find.bySemanticsLabel('Confirm')]) {
+        expect(
+          tester.getSemantics(control),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+      }
+      await _checkActions(tester);
+      await tester.tap(id);
+      await tester.pumpAndSettle();
+      expect(clipboard, [
+        {'text': 'demo-swap-id-0123456789'},
+      ]);
+      expect(find.text('Copied to clipboard'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(BullFeeSheet), findsNothing);
+      await tester.tap(fees);
+      await tester.pumpAndSettle();
+      expect(find.byType(BullFeeSheet), findsOneWidget);
+      final total = find.text('Total fees');
+      final settlement = find.text('+99,549 sats');
+      expect(
+        tester.getTopLeft(settlement).dy,
+        greaterThan(tester.getTopLeft(total).dy),
+      );
+      expect(find.text('−17 sats'), findsOneWidget);
+      expect(find.text('−23 sats'), findsOneWidget);
+      expect(find.text('−178 sats'), findsOneWidget);
+      expect(find.text('−250 sats'), findsOneWidget);
+      Navigator.of(tester.element(settlement)).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Confirm'));
+      expect(confirmed, isTrue);
+    },
+  );
+
+  testPage('internal swap confirmation uses an inert loading skeleton', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_internalReview(confirming: true)));
+    expect(find.byType(BullDetailsSkeleton), findsOneWidget);
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(find.bySemanticsLabel('Confirm'), findsNothing);
   });
 
   testPage('settings names the fallback switch and delegates changes', (

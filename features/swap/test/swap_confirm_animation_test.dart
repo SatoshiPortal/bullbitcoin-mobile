@@ -51,6 +51,7 @@ void main() {
     WidgetTester tester, {
     required bool? animations,
     bool reduced = false,
+    bool hideAmounts = false,
   }) async {
     final bloc = _MockTransferBloc();
     final states = StreamController<TransferState>.broadcast();
@@ -66,6 +67,7 @@ void main() {
       receiveWalletId: 'receive-wallet',
       paymentAddress: 'address',
       paymentAmount: 1000,
+      fees: const SwapFees(lockupFee: 17, claimFee: 23, boltzFee: 2),
     ) as ChainSwap;
     var state = TransferState(
       fromWallet: SwapWallet(
@@ -74,6 +76,14 @@ void main() {
           network: BitcoinNetwork.testnet,
         ),
         BigInt.from(10000),
+        false,
+      ),
+      toWallet: SwapWallet(
+        walletRegistrationForTesting(
+          id: 'receive-wallet',
+          network: LiquidNetwork.testnet,
+        ),
+        null,
         false,
       ),
       swap: swap,
@@ -117,7 +127,15 @@ void main() {
           ),
           child: DefaultAssetBundle(
             bundle: _AppAssets(),
-            child: child ?? const SizedBox.shrink(),
+            child: BullAmountScope(
+              snapshot: BullAmountSnapshot(
+                unit: BitcoinUnit.sats,
+                hideAmounts: hideAmounts,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
         routerConfig: router,
@@ -135,12 +153,33 @@ void main() {
     );
   }
 
-  BullButton confirmButton(WidgetTester tester) => tester.widget<BullButton>(
-    find.ancestor(
-      of: find.text(swapCopy('en').coreScreensConfirmButton),
-      matching: find.byType(BullButton),
-    ),
+  Finder buttonWithLabel(String label) => find.byWidgetPredicate(
+    (widget) => widget is BullButton && widget.label == label,
   );
+
+  BullButton confirmButton(WidgetTester tester) => tester.widget<BullButton>(
+    buttonWithLabel(swapCopy('en').coreScreensConfirmButton),
+  );
+
+  testWidgets('internal review keeps hidden amounts out of the UI', (
+    tester,
+  ) async {
+    await pumpConfirm(tester, animations: true, hideAmounts: true);
+    await tester.pumpAndSettle();
+    expect(find.text('+975'), findsNothing);
+    expect(find.text('−1,017 sats'), findsNothing);
+    final fees = tester.widget<BullTextLink>(
+      find.byWidgetPredicate(
+        (widget) => widget is BullTextLink && widget.text.endsWith(' sats'),
+      ),
+    );
+    expect(fees.text, '** sats');
+    fees.onTap();
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+    expect(sheet.total.value, '** sats');
+    expect(sheet.afterTotal.single.value, '** sats');
+  });
 
   testWidgets('confirmation never plays a payment transition', (tester) async {
     final rig = await pumpConfirm(tester, animations: true);
@@ -240,12 +279,9 @@ void main() {
     expect(find.text('View status'), findsNothing);
     expect(find.text('View details'), findsNothing);
     final button = tester.widget<BullButton>(
-      find.ancestor(
-        of: find.text(copy.swapContinueButton),
-        matching: find.byType(BullButton),
-      ),
+      buttonWithLabel(copy.swapContinueButton),
     );
-    expect(find.text(copy.swapContinueButton), findsOneWidget);
+    expect(buttonWithLabel(copy.swapContinueButton), findsOneWidget);
     button.onPressed();
     await tester.pumpAndSettle();
     expect(rig.opened, hasLength(1));
@@ -255,13 +291,7 @@ void main() {
   testWidgets('unknown preference: confirmation waits for it', (tester) async {
     final rig = await pumpConfirm(tester, animations: null);
     await tester.pumpAndSettle();
-    final copy = swapCopy('en');
-    BullButton button() => tester.widget<BullButton>(
-      find.ancestor(
-        of: find.text(copy.coreScreensConfirmButton),
-        matching: find.byType(BullButton),
-      ),
-    );
+    BullButton button() => confirmButton(tester);
     button().onPressed();
     await tester.pump();
     verifyNever(() => rig.bloc.add(const TransferEvent.confirmed()));
