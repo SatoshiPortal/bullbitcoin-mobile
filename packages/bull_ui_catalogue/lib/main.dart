@@ -163,10 +163,7 @@ flutter.ThemeData _catalogueShellTheme() {
     hoverColor: ink.withValues(alpha: 0.08),
     focusColor: ink.withValues(alpha: 0.14),
   );
-  return shell.copyWith(
-    textTheme: shell.textTheme.apply(bodyColor: ink, displayColor: ink),
-    iconTheme: shell.iconTheme.copyWith(color: ink),
-  );
+  return shell.copyWith(iconTheme: shell.iconTheme.copyWith(color: ink));
 }
 
 class _CatalogueHome extends StatelessWidget {
