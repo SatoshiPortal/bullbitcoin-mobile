@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Платіж через Ark надіслано",
   "detailsExpectedCredit": "Очікуване зарахування",
   "detailsShare": "Поділитися",
-  "detailsViewInExplorer": "Переглянути в оглядачі"
+  "detailsViewInExplorer": "Переглянути в оглядачі",
+  "txDetailsFeeDetails": "Деталі комісій",
+  "txDetailsTotalFees": "Загальна вартість",
+  "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
+  "txDetailsNetworkFee": "Мережеві збори",
+  "txDetailsFees": "Комісії"
 }

@@ -5,5 +5,10 @@
   "detailsPaymentSent": "Pagamento Ark inviato",
   "detailsExpectedCredit": "Accredito previsto",
   "detailsShare": "Condividi",
-  "detailsViewInExplorer": "Visualizza nell'explorer"
+  "detailsViewInExplorer": "Visualizza nell'explorer",
+  "txDetailsFeeDetails": "Dettaglio delle commissioni",
+  "txDetailsTotalFees": "Commissioni totali",
+  "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento.",
+  "txDetailsNetworkFee": "Commissioni di rete",
+  "txDetailsFees": "Commissioni"
 }

@@ -124,7 +124,15 @@ void main() {
         expect(hero.amount, '7,000');
         expect(hero.sign, BullAmountSign.debit);
         expect(find.text(bullShortIdentifier(address)), findsOneWidget);
-        expect(find.text('−521 sats'), findsOneWidget);
+        expect(find.text('Fees'), findsOneWidget);
+        await tester.tap(find.text('−521 sats'));
+        await tester.pumpAndSettle();
+        final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+        expect(sheet.rows.single.value, '−521 sats');
+        expect(sheet.total.label, 'Total fees');
+        expect(sheet.total.value, '−521 sats');
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
       }
     },
   );
@@ -310,8 +318,8 @@ void main() {
         expect(row.any((item) => item.label.startsWith('Amount ')), isFalse);
         // Exits pay on-chain, which Bark does not record as a movement fee.
         final feeShown = !incoming && data[i].kind != ArkMovementKind.exit;
-        expect(row.any((item) => item.label == 'Transaction fee'), feeShown);
-        if (feeShown) expect(value(row, 'Transaction fee'), '1$i sats');
+        expect(row.any((item) => item.label == 'Fees'), feeShown);
+        if (feeShown) expect(value(row, 'Fees'), '1$i sats');
         if (data[i].status == ArkMovementStatus.unknown) {
           expect(row.any((item) => item.label == 'Status'), isFalse);
         } else {
@@ -362,7 +370,7 @@ void main() {
           'Transaction ID',
           'Amount received',
           'Date',
-          'Transaction fee',
+          'Fees',
         ]) {
           expect(row.any((item) => item.label == label), false);
         }
@@ -528,7 +536,7 @@ void main() {
       'From wallet',
       'Address',
       'Status',
-      'Transaction fee',
+      'Fees',
     ]);
     expect(
       row.singleWhere((item) => item.label == 'Address').displayValue,

@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
+import 'domain/ark_fee_breakdown.dart';
 import 'presentation/ark_l10n.dart';
 
 /// Locale-aware satoshi text, preserving the integer without floating conversion.
@@ -38,16 +39,22 @@ String arkDetailsDebit(BuildContext context, Sats amount) =>
     ? bullSignedAmount(formatArkSats(context, amount), BullAmountSign.debit)
     : context.loc.hiddenAmount;
 
-/// An observed or quoted fee, with no fabricated fee breakdown.
+/// One fee link for all known components of an Ark payment.
 class ArkDetailsFee extends StatelessWidget {
-  final String label;
-  final Sats fee;
+  final ArkFeeBreakdown breakdown;
+  final List<BullFeeLine> afterTotal;
 
-  const ArkDetailsFee({super.key, required this.label, required this.fee});
+  const ArkDetailsFee({
+    super.key,
+    required this.breakdown,
+    this.afterTotal = const [],
+  });
 
   @override
   Widget build(BuildContext context) {
-    final value = arkDetailsDebit(context, fee);
+    if (breakdown.components.isEmpty) return const SizedBox.shrink();
+    final label = context.loc.txDetailsFees;
+    final value = arkDetailsDebit(context, breakdown.total);
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
@@ -56,18 +63,44 @@ class ArkDetailsFee extends StatelessWidget {
         text: value,
         textAlign: TextAlign.end,
         semanticsLabel: '$label: $value',
-        onTap: () => BullBottomSheet.show<void>(
-          context: context,
-          child: BullFeeSheet(
-            title: label,
-            rows: const [],
-            total: BullFeeLine(label: label, value: value),
-            explanation: '',
-          ),
-        ),
+        onTap: () =>
+            showArkDetailsFees(context, breakdown, afterTotal: afterTotal),
       ),
     );
   }
+}
+
+Future<void> showArkDetailsFees(
+  BuildContext context,
+  ArkFeeBreakdown breakdown, {
+  String Function(Sats)? formatFee,
+  List<BullFeeLine> afterTotal = const [],
+}) {
+  final loc = context.loc;
+  final display = formatFee ?? (value) => arkDetailsDebit(context, value);
+  return BullBottomSheet.show<void>(
+    context: context,
+    child: BullFeeSheet(
+      title: loc.txDetailsFeeDetails,
+      rows: [
+        for (final component in breakdown.components)
+          BullFeeLine(
+            label: switch (component.kind) {
+              ArkFeeKind.network => loc.txDetailsNetworkFee,
+              ArkFeeKind.boarding => loc.boardArkFee,
+              ArkFeeKind.transaction => loc.movementFee,
+            },
+            value: display(component.amount),
+          ),
+      ],
+      total: BullFeeLine(
+        label: loc.txDetailsTotalFees,
+        value: display(breakdown.total),
+      ),
+      afterTotal: afterTotal,
+      explanation: loc.txDetailsFeeExplanation,
+    ),
+  );
 }
 
 /// A display equivalent from the host's network-scoped price observation.
