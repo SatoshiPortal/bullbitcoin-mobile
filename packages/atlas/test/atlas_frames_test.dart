@@ -15,6 +15,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullFadingLinearProgress,
         BullPaymentViewSwitch,
+        BullQuickActionBar,
         BullReceiveSendButtons,
         BullRefreshIndicator,
         BullRefreshIndicatorState;
@@ -106,6 +107,27 @@ void main() {
       await shown;
     });
   }
+
+  testWidgets('wallet home pull clears the quick action card shadow', (
+    tester,
+  ) async {
+    const id = 'home-wallet';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final drag = await tester.startGesture(const Offset(190, 380));
+    await drag.moveBy(const Offset(0, 24));
+    for (var i = 0; i < 20; i++) {
+      await drag.moveBy(const Offset(0, 4));
+      await tester.pump(const Duration(milliseconds: 12));
+    }
+    final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+    final card = find.byType(BullQuickActionBar);
+    expect(
+      tester.getTopLeft(mark).dy,
+      greaterThan(tester.getBottomLeft(card).dy + 6),
+    );
+    await drag.cancel();
+    await tester.pumpAndSettle();
+  });
 
   test('every page frame is keyed by a manifest route with a path', () {
     expect(
