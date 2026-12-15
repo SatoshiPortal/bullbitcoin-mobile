@@ -197,34 +197,30 @@ Widget? payinDoneMessage(
   );
 }
 
-/// "Pay from wallet": the app wallet's label, or the setup wallets' names.
-Widget? payinWalletRow(
+/// Name the source without exposing the internal wallet ID.
+Widget payinWalletRow(
   BuildContext context, {
   required String label,
   required PayinSource source,
   required String secureBitcoinWallet,
   required String instantPayments,
-}) => switch (source) {
-  PayinFromAppWallet(label: final name?) => BullDetailsTableItem(
-    label: label,
-    displayValue: name,
-    mutedLabel: true,
-  ),
-  PayinFromAppWallet(isDefault: true, :final rail) => BullDetailsTableItem(
-    label: label,
-    mutedLabel: true,
-    displayValue: rail == BtcNetwork.liquid
-        ? instantPayments
-        : secureBitcoinWallet,
-  ),
-  PayinFromAppWallet() => null,
-  PayinFromExternal(:final rail) => BullDetailsTableItem(
-    label: label,
-    mutedLabel: true,
-    displayValue: context.loc.sellFromExternalWallet(switch (rail) {
+}) => BullDetailsTableItem(
+  label: label,
+  mutedLabel: true,
+  displayValue: switch (source) {
+    PayinFromAppWallet(label: final name?) when name.trim().isNotEmpty => name,
+    PayinFromAppWallet(isDefault: true, :final rail) =>
+      rail == BtcNetwork.liquid ? instantPayments : secureBitcoinWallet,
+    PayinFromAppWallet(:final rail) => _reviewRailLabel(context, rail),
+    PayinFromExternal(:final rail) => context.loc.sellFromExternalWallet(
+      _reviewRailLabel(context, rail),
+    ),
+  },
+);
+
+String _reviewRailLabel(BuildContext context, BtcNetwork rail) =>
+    switch (rail) {
       BtcNetwork.bitcoin => context.loc.sellBitcoinOnChain,
       BtcNetwork.liquid => context.loc.sellLiquidNetwork,
       BtcNetwork.lightning => context.loc.sellLightningNetwork,
-    }),
-  ),
-};
+    };

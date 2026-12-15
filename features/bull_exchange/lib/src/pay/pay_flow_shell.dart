@@ -368,7 +368,7 @@ List<Page<void>> payPagesFor(
                   methodLabel: context.loc.payRecipientType,
                   nameLabel: context.loc.payRecipientName,
                 ),
-                ?payinWalletRow(
+                payinWalletRow(
                   context,
                   label: context.loc.payPayFromWallet,
                   source: request.source,
