@@ -468,6 +468,32 @@ void main() {
   });
 
   test(
+    'a listed Drive object whose content changed is neither skipped nor kept',
+    () async {
+      await enable();
+      for (var revision = 0; revision < 3; revision++) {
+        labels.revision = revision;
+        await run();
+      }
+      expect(storage.created, 3);
+      final oldest = storage.objects.keys.singleWhere(
+        (object) => object.id == '1',
+      );
+      final newest = storage.objects.keys.singleWhere(
+        (object) => object.id == '3',
+      );
+      // Same identifier, still listed as durable, different content.
+      storage.objects[newest] = Uint8List.fromList([1, 2, 3]);
+
+      await run();
+
+      expect(storage.created, 4, reason: 'the damaged copy is rewritten');
+      expect(storage.deleted, isEmpty, reason: 'no valid copy is pruned');
+      expect(storage.objects.keys, contains(oldest));
+    },
+  );
+
+  test(
     'a new generation reserves one path and seals exactly under it',
     () async {
       await enable();
