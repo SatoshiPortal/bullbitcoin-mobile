@@ -70,6 +70,7 @@ class PayjoinSenderRecovery extends StatelessWidget {
         ],
         if (showRetry && paused && payjoin.canRetryProposal)
           BullButton.secondary(
+            uppercase: true,
             onPressed: retrying
                 ? null
                 : () => context
