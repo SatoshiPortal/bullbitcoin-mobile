@@ -93,6 +93,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   Duration _springAge = Duration.zero;
   var _reducedMotion = false;
   var _closing = false;
+  var _atLeadingEdge = true;
+  var _showGap = true;
   var _offset = 0.0;
   var _raw = 0.0;
   var _viewport = 1.0;
@@ -185,21 +187,26 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
 
   /// Starts a refresh without a gesture. Calls share the same future while
   /// work is pending, not while the completed work's visual hold plays out.
+  /// Away from the leading edge, only the progress line is shown, if enabled.
   /// With animations enabled, the callback waits for the entrance animation,
   /// so a disabled [TickerMode] delays the start until the ticker is unmuted.
   /// Disposing the indicator releases callers without cancelling their work.
-  Future<void> show() => mounted ? _startRefresh(0) : Future<void>.value();
+  Future<void> show() => mounted
+      ? _startRefresh(0, showGap: _atLeadingEdge)
+      : Future<void>.value();
 
   /// Starts a programmatic refresh from a callback that does not await work.
   /// Reports refresh errors to [FlutterError] instead of returning them.
   void requestRefresh() => _reportRefreshErrors(show());
 
-  Future<void> _startRefresh(double velocity) {
+  Future<void> _startRefresh(double velocity, {required bool showGap}) {
     if (_pending case final pending?) return pending.future;
     final completion = Completer<void>();
     _pending = completion;
     _closing = false;
-    _springTo(_holdDistance, velocity);
+    _showGap = showGap;
+    if (!showGap) _offset = 0;
+    _springTo(showGap ? _holdDistance : 0, velocity);
     _setStatus(RefreshIndicatorStatus.snap);
     if (_reducedMotion) _enterRefresh();
     _syncTicker();
@@ -243,9 +250,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       _setStatus(null);
     }
   }
-
-  void _requestRefresh([double velocity = 0]) =>
-      _reportRefreshErrors(_startRefresh(velocity));
 
   void _reportRefreshErrors(Future<void> work) {
     unawaited(
@@ -335,7 +339,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       final velocity = _spring?.dx(_springAge.inMicroseconds / 1e6) ?? 0;
       // Close around the fading line, then remove its last sliver of space.
       // Trim the mark and its spacing with the gap, not the line's thickness.
-      final lineFootprint = widget.showProgress && !_reducedMotion
+      final lineFootprint = _showGap && widget.showProgress && !_reducedMotion
           ? _lineHeight / (widget._slowPlane == null ? 1 : .75)
           : 0.0;
       _springTo(lineFootprint, velocity);
@@ -368,6 +372,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       return false;
     }
     final down = metrics.axisDirection == AxisDirection.down;
+    _atLeadingEdge = _isAtLeadingEdge(metrics);
     final outside = math.max(
       0.0,
       down
@@ -381,6 +386,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                     _pending == null)) &&
             (down ? metrics.extentBefore : metrics.extentAfter) == 0) {
       _pullSource = notification.context;
+      _showGap = true;
       _dragGeneration++;
       _direction = metrics.axisDirection;
       _nativePull = outside;
@@ -457,6 +463,20 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     return false;
   }
 
+  bool _onMetrics(ScrollMetricsNotification notification) {
+    if (notification.metrics.axis == Axis.vertical &&
+        widget.notificationPredicate(notification.asScrollUpdate())) {
+      _atLeadingEdge = _isAtLeadingEdge(notification.metrics);
+    }
+    return false;
+  }
+
+  bool _isAtLeadingEdge(ScrollMetrics metrics) =>
+      (metrics.axisDirection == AxisDirection.down
+          ? metrics.extentBefore
+          : metrics.extentAfter) ==
+      0;
+
   void _move(double distance, DragUpdateDetails details) {
     final time = details.sourceTimeStamp;
     if (_dragTime case final previous? when time != null) {
@@ -481,7 +501,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     final handoff =
         _rubber * velocity.clamp(-8000.0, 8000.0) / (denominator * denominator);
     if (_status == RefreshIndicatorStatus.armed) {
-      _requestRefresh(handoff);
+      _reportRefreshErrors(_startRefresh(handoff, showGap: true));
     } else {
       _cancelPull(handoff);
     }
@@ -613,23 +633,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                   top: top + paintHeight + lineSpacing,
                   left: 0,
                   right: 0,
-                  child: BullRefreshScope(
-                    suppressProgress: false,
-                    child: _reducedMotion
-                        ? SizedBox(
-                            height: _lineHeight,
-                            child: _lineTriggered
-                                ? ColoredBox(color: colors.primary)
-                                : null,
-                          )
-                        : BullFadingLinearProgress(
-                            trigger: _lineTriggered,
-                            height: _lineHeight,
-                            foregroundColor: colors.primary,
-                            value: 1,
-                            duration: _lineFadeTime,
-                          ),
-                  ),
+                  child: _progressLine(colors),
                 ),
             ],
           ),
@@ -637,6 +641,22 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       ),
     );
   }
+
+  Widget _progressLine(ColorScheme colors) => BullRefreshScope(
+    suppressProgress: false,
+    child: _reducedMotion
+        ? SizedBox(
+            height: _lineHeight,
+            child: _lineTriggered ? ColoredBox(color: colors.primary) : null,
+          )
+        : BullFadingLinearProgress(
+            trigger: _lineTriggered,
+            height: _lineHeight,
+            foregroundColor: colors.primary,
+            value: 1,
+            duration: _lineFadeTime,
+          ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -673,12 +693,16 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       explicitChildNodes: true,
       label: label,
       customSemanticsActions: {
-        CustomSemanticsAction(label: label): _requestRefresh,
+        CustomSemanticsAction(label: label): requestRefresh,
       },
       role: refreshing ? SemanticsRole.loadingSpinner : null,
       liveRegion: refreshing,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
+      child: NotificationListener<Notification>(
+        onNotification: (notification) => switch (notification) {
+          ScrollNotification() => _onScroll(notification),
+          ScrollMetricsNotification() => _onMetrics(notification),
+          _ => false,
+        },
         child: NotificationListener<OverscrollIndicatorNotification>(
           onNotification: _onOverscrollIndicator,
           child: ScrollConfiguration(
@@ -697,19 +721,29 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                         header: slowPlane,
                         offset: slowPlane == null ? 0 : _offset,
                         nativePull: _nativePull,
-                        mark: slowPlane == null || _status == null
+                        mark: slowPlane == null || _status == null || !_showGap
                             ? null
                             : feedback,
                         child: scrollable,
                       ),
                     ),
-                    if (slowPlane == null)
+                    if (slowPlane == null && _showGap)
                       Positioned(
                         top: inset,
                         left: 0,
                         right: 0,
                         height: gap,
                         child: feedback,
+                      ),
+                    if (!_showGap && _ownsProgress)
+                      Positioned(
+                        key: const ValueKey('bull-refresh-progress'),
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: IgnorePointer(
+                          child: ExcludeSemantics(child: _progressLine(colors)),
+                        ),
                       ),
                   ],
                 ),
