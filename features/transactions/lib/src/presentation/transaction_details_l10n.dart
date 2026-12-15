@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../domain/transaction_payment_projection.dart' show DetailsQualifier;
 import 'order_l10n.dart';
 import 'transaction_details_model.dart';
 import 'transactions_localizations_x.dart';

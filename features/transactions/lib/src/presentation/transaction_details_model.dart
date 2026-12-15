@@ -9,14 +9,6 @@ import '../domain/transaction_label_policy.dart';
 import '../domain/transaction_payment_projection.dart';
 import 'blocs/transaction_details/transaction_details_cubit.dart';
 
-export '../domain/transaction_payment_projection.dart'
-    show
-        DetailsAmount,
-        DetailsFee,
-        DetailsOrderLeg,
-        DetailsQualifier,
-        DetailsSign;
-
 enum DetailsTitle {
   bitcoinPayment,
   liquidPayment,

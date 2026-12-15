@@ -11,7 +11,8 @@ import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../domain/transaction_payment_projection.dart' show TransactionFeeGroup;
+import '../domain/transaction_payment_projection.dart'
+    show DetailsFee, DetailsOrderLeg, DetailsSign, TransactionFeeGroup;
 import '../presentation/order_l10n.dart';
 import '../presentation/order_payment_method_l10n.dart';
 import '../presentation/order_swap_status_l10n.dart';

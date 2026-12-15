@@ -9,6 +9,8 @@ import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 
 import '../domain/payjoin_receiver_outcome.dart';
+import '../domain/transaction_payment_projection.dart'
+    show DetailsAmount, DetailsQualifier, DetailsSign;
 import '../presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import '../presentation/order_l10n.dart';
 import '../presentation/swap_l10n_x.dart';
