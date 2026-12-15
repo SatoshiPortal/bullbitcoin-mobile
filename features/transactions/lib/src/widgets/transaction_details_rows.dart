@@ -142,16 +142,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
             _ => null,
           };
     final source = labelFor(sourceId);
-    final address = model.isRefund
-        ? walletTx?.toAddress ??
-              switch (swap) {
-                ChainSwap(:final refundAddress) ||
-                LnSendSwap(:final refundAddress) => refundAddress,
-                _ => null,
-              }
-        : orderSwap != null
-        ? tx?.orderSwapDestinationAddress
-        : swap?.receiveAddress ?? tx?.toAddress ?? pending?.recipient;
+    final address = model.recipientAddress;
     final Network? addressNetwork = switch (swap) {
       ChainSwap() when !model.isRefund =>
         swap.type == SwapType.bitcoinToLiquid
@@ -349,7 +340,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
         _copy(context, loc.txDetailsLightningInvoice, invoice),
         if (swap case LnSendSwap(:final preimage?))
           _copy(context, loc.transactionLabelPreimage, preimage),
-        if (walletTx?.toAddressLabels case final addressLabels?)
+        if (walletTx?.toAddressLabels case final addressLabels?
+            when address == walletTx?.toAddress)
           for (final label in addressLabels)
             _copy(
               context,

@@ -229,6 +229,41 @@ final class TransactionPaymentProjection {
             ?.toInt();
   }
 
+  /// The reviewed confidential address is available on the live send route.
+  /// History can recover only the standard address of an external Liquid output.
+  String? recipientAddress({
+    String? reviewedRecipient,
+    String? reviewedWalletId,
+    String? reviewedTxId,
+  }) {
+    final tx = transaction;
+    final swap = tx?.swap;
+    if (isRefund) {
+      return refundTransaction?.toAddress ??
+          switch (swap) {
+            ChainSwap(:final refundAddress) ||
+            LnSendSwap(:final refundAddress) => refundAddress,
+            _ => null,
+          };
+    }
+    if (swap is LnSendSwap) return null; // The recipient is the invoice.
+    if (tx?.orderSwap != null) return tx?.orderSwapDestinationAddress;
+    final walletTx = tx?.walletTransaction;
+    final matchesReview =
+        walletTx?.isOutgoing == true &&
+        walletTx?.walletId == reviewedWalletId &&
+        walletTx?.txId == reviewedTxId;
+    if (swap case ChainSwap(:final receiveAddress, :final receiveWalletId)) {
+      return receiveAddress ??
+          (walletTx?.isIncoming == true && walletTx?.walletId == receiveWalletId
+              ? walletTx?.toAddress
+              : null);
+    }
+    return swap?.receiveAddress ??
+        (tx == null || matchesReview ? reviewedRecipient : null) ??
+        tx?.toAddress;
+  }
+
   /// Total amount the sender's wallet lost on the negotiated Payjoin, or
   /// null when no negotiated proposal was observed. Details itemizes it.
   int? get payjoinSenderDebitSat {

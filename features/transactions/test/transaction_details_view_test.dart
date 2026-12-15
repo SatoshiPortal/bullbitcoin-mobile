@@ -596,6 +596,80 @@ void main() {
     expect(shared, [address]);
   });
 
+  testWidgets(
+    'Liquid Details copies the external recipient, never the change',
+    (tester) async {
+      const standard = 'ert1recipientstandardaddress';
+      const confidential = 'el1reviewedconfidentialaddress';
+      const change = 'el1walletchangeaddress';
+      final copied = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.arguments case {'text': final String value}
+            when call.method == 'Clipboard.setData') {
+          copied.add(value);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      final payment = Transaction(
+        walletTransaction: walletTx('tx', walletId: 'w1').copyWith(
+          network: LiquidNetwork.regtest,
+          outputs: [
+            TransactionOutput.liquid(
+              txId: 'tx',
+              vout: 0,
+              isOwn: true,
+              value: BigInt.from(8000),
+              scriptPubkey: 'change-script',
+              address: change,
+            ),
+            const TransactionOutput.liquid(
+              txId: 'tx',
+              vout: 1,
+              isOwn: false,
+              value: null,
+              scriptPubkey: 'recipient-script',
+              address: standard,
+            ),
+          ],
+        ),
+      );
+      final pending = PendingBroadcast(
+        walletId: 'w1',
+        isLiquid: true,
+        recipient: confidential,
+      )..broadcast('tx');
+      for (final (extra, address) in [
+        (null, standard),
+        (pending, confidential),
+      ]) {
+        await pump(
+          tester,
+          transaction: payment,
+          animationsEnabled: false,
+          query: '?walletId=w1&view=details',
+          extra: extra,
+          shareIdentifier: (_, _) async => const Ok(null),
+        );
+        expect(find.text(bullShortIdentifier(change)), findsNothing);
+        await tester.tap(find.text(bullShortIdentifier(address)));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+              .value,
+          address,
+        );
+        await tester.tap(find.text('COPY'));
+        await tester.pumpAndSettle();
+      }
+      expect(copied, [standard, confidential]);
+    },
+  );
+
   testWidgets('an order reference copies directly without a share action', (
     tester,
   ) async {
