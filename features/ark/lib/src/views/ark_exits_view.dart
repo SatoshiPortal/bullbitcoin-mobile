@@ -378,7 +378,6 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         exitServerOnline: l10n.exitServerOnline,
         exitServerOffline: l10n.exitServerOffline,
         exitSendOnChain: l10n.exitSendOnChain,
-        refresh: l10n.refresh,
         exitDone: l10n.exitDone,
         claimTxid: l10n.claimTxid,
         copied: l10n.copied,

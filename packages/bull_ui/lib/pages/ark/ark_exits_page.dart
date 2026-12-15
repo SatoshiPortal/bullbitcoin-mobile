@@ -31,7 +31,6 @@ final class ArkExitsCopy {
   final String exitServerOnline;
   final String exitServerOffline;
   final String exitSendOnChain;
-  final String refresh;
   final String exitDone;
   final String claimTxid;
   final String copied;
@@ -49,7 +48,6 @@ final class ArkExitsCopy {
     required this.exitServerOnline,
     required this.exitServerOffline,
     required this.exitSendOnChain,
-    required this.refresh,
     required this.exitDone,
     required this.claimTxid,
     required this.copied,
@@ -125,30 +123,24 @@ class ArkExitsPage extends StatelessWidget {
               ),
             ),
             Expanded(
-              // Pull to refresh, as on the app's wallets.
-              child: Semantics(
-                customSemanticsActions: {
-                  CustomSemanticsAction(label: copy.refresh): () => onRefresh(),
-                },
-                child: BullRefreshIndicator(
-                  onRefresh: onRefresh,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(
-                      BullSpacing.md,
-                      BullSpacing.zero,
-                      BullSpacing.md,
-                      BullSpacing.md,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (detail == null)
-                          ..._home(context)
-                        else
-                          ..._details(context, detail),
-                      ],
-                    ),
+              child: BullRefreshIndicator(
+                onRefresh: onRefresh,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    BullSpacing.md,
+                    BullSpacing.zero,
+                    BullSpacing.md,
+                    BullSpacing.md,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (detail == null)
+                        ..._home(context)
+                      else
+                        ..._details(context, detail),
+                    ],
                   ),
                 ),
               ),

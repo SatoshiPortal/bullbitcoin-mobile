@@ -25,7 +25,6 @@ void main() {
             send: 'Send',
             title: 'Ark',
             walletArkSettings: 'Ark settings',
-            refresh: 'Refresh',
             unavailable: 'Unavailable',
             tryAgain: 'Try again',
           ),

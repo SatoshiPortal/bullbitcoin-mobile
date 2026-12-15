@@ -23,7 +23,6 @@ final class ArkAccountCopy {
   final String send;
   final String title;
   final String walletArkSettings;
-  final String refresh;
   final String unavailable;
   final String tryAgain;
 
@@ -32,7 +31,6 @@ final class ArkAccountCopy {
     required this.send,
     required this.title,
     required this.walletArkSettings,
-    required this.refresh,
     required this.unavailable,
     required this.tryAgain,
   });
@@ -106,59 +104,52 @@ class ArkAccountPage extends StatelessWidget {
               onAction: onSettings,
             ),
             Expanded(
-              // Pull-to-refresh, as on the app's wallets; the named semantics
-              // action keeps refresh reachable without the gesture.
-              child: Semantics(
-                customSemanticsActions: {
-                  CustomSemanticsAction(label: copy.refresh): () => onRefresh(),
-                },
-                child: BullRefreshIndicator(
-                  onRefresh: onRefresh,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: BullSpacing.sm),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (data.hasSnapshot) _hero(context),
-                        const Gap(BullSpacing.xs),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BullSpacing.md,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ?_qualifier(context),
-                              // A failed refresh keeps the data shown; the
-                              // note above says when it is only the last one.
-                              // No data at all: the app's error state.
-                              if (!data.hasSnapshot && !data.loading)
-                                BullErrorState(
-                                  message: copy.unavailable,
-                                  retryLabel: copy.tryAgain,
-                                  onRetry: onRetry,
-                                ),
-                              if (data.hasSnapshot) ...[
-                                if (data.attention case final attention?)
-                                  BullInfoCard(
-                                    description: attention,
-                                    tagColor: context.bull.tertiary,
-                                    bgColor: context.bull.warningContainer,
-                                    onTap: onVtxos,
-                                  )
-                                else
-                                  const SizedBox.shrink(),
-                                const Gap(BullSpacing.md),
-                                // Like the app's wallets: unsettled funds show
-                                // as Pending in the list, not in a frame.
-                                ?activity,
-                              ],
-                            ],
-                          ),
+              child: BullRefreshIndicator(
+                onRefresh: onRefresh,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: BullSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (data.hasSnapshot) _hero(context),
+                      const Gap(BullSpacing.xs),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: BullSpacing.md,
                         ),
-                      ],
-                    ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ?_qualifier(context),
+                            // A failed refresh keeps the data shown; the
+                            // note above says when it is only the last one.
+                            // No data at all: the app's error state.
+                            if (!data.hasSnapshot && !data.loading)
+                              BullErrorState(
+                                message: copy.unavailable,
+                                retryLabel: copy.tryAgain,
+                                onRetry: onRetry,
+                              ),
+                            if (data.hasSnapshot) ...[
+                              if (data.attention case final attention?)
+                                BullInfoCard(
+                                  description: attention,
+                                  tagColor: context.bull.tertiary,
+                                  bgColor: context.bull.warningContainer,
+                                  onTap: onVtxos,
+                                )
+                              else
+                                const SizedBox.shrink(),
+                              const Gap(BullSpacing.md),
+                              // Like the app's wallets: unsettled funds show
+                              // as Pending in the list, not in a frame.
+                              ?activity,
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

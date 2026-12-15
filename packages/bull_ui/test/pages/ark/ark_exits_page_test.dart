@@ -31,7 +31,6 @@ void main() {
           exitServerOnline: 'Server online',
           exitServerOffline: 'Server offline',
           exitSendOnChain: 'Send on-chain',
-          refresh: 'Refresh',
           exitDone: 'Done',
           claimTxid: 'Claim transaction ID',
           copied: 'Copied',
