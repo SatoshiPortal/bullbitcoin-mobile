@@ -280,5 +280,7 @@
   "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento.",
   "txDetailsFromWallet": "De {wallet}",
   "txDetailsOriginalFunding": "Financiamento original",
-  "txDetailsRecipientAmount": "Montante do destinatário"
+  "txDetailsRecipientAmount": "Montante do destinatário",
+  "txDetailsEstimatedNetworkFee": "Taxa de rede estimada",
+  "txDetailsEstimatedSwapFees": "Taxas de swap estimadas"
 }

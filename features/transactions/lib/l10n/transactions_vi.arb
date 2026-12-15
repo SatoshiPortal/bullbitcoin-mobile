@@ -277,5 +277,7 @@
   "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này.",
   "txDetailsFromWallet": "Từ {wallet}",
   "txDetailsOriginalFunding": "Tiền nạp ban đầu",
-  "txDetailsRecipientAmount": "Số tiền của người nhận"
+  "txDetailsRecipientAmount": "Số tiền của người nhận",
+  "txDetailsEstimatedNetworkFee": "Phí mạng ước tính",
+  "txDetailsEstimatedSwapFees": "Phí hoán đổi ước tính"
 }

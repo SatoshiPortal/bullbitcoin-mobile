@@ -730,5 +730,7 @@
   "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
   "txDetailsFromWallet": "От {wallet}",
   "txDetailsOriginalFunding": "Първоначално финансиране",
-  "txDetailsRecipientAmount": "Сума за получателя"
+  "txDetailsRecipientAmount": "Сума за получателя",
+  "txDetailsEstimatedNetworkFee": "Прогнозна мрежова такса",
+  "txDetailsEstimatedSwapFees": "Прогнозни такси за суап"
 }

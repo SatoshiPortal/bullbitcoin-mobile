@@ -44,6 +44,7 @@ enum DetailsFee {
   service,
   network,
   payjoinContribution,
+  swap,
 }
 
 typedef DetailsFeeAmount = ({DetailsFee fee, int sats});
@@ -51,10 +52,12 @@ typedef DetailsFeeAmount = ({DetailsFee fee, int sats});
 final class TransactionFeeGroup {
   final List<DetailsFeeAmount> lines;
   final bool standaloneLockup;
+  final bool isEstimate;
 
   TransactionFeeGroup(
     List<DetailsFeeAmount> lines, {
     this.standaloneLockup = false,
+    this.isEstimate = false,
   }) : lines = List.unmodifiable(lines);
 
   int get totalSat => lines.fold(0, (sum, line) => sum + line.sats);
@@ -159,10 +162,7 @@ final class TransactionPaymentProjection {
       DetailsQualifier.notFundedExpired => true,
       DetailsQualifier.fundingSent ||
       DetailsQualifier.fundingRefundPending => _observedSourceDebit == null,
-      _ =>
-        transaction?.swap is LnSendSwap &&
-            !isRefund &&
-            _observedSourceDebit == null,
+      _ => false,
     };
   }
 
@@ -210,8 +210,8 @@ final class TransactionPaymentProjection {
     _ => DetailsOrderLeg.payout,
   };
 
-  /// Amount spent on the original lockup, not the debit/credit of whichever
-  /// wallet opened this route. A rescued swap may not know the source amount.
+  /// Principal spent on the original lockup, excluding the wallet's mining fee.
+  /// A rescued swap may not know the source amount.
   int? get sourceDebitSat {
     final swap = transaction?.swap;
     if (swap
@@ -271,7 +271,9 @@ final class TransactionPaymentProjection {
     return sender == null ? null : sender.amountSat + sender.feeSat;
   }
 
-  int? get _observedSourceDebit {
+  int? get _observedSourceDebit => _sourceFundingTransaction?.amountSat;
+
+  WalletTransaction? get _sourceFundingTransaction {
     final tx = transaction?.walletTransaction;
     if (tx == null || !tx.isOutgoing) return null;
     final swap = transaction?.swap;
@@ -284,7 +286,7 @@ final class TransactionPaymentProjection {
       ) => (sendWalletId, sendTxid),
       _ => (record?.sourceWalletId, record?.canonicalWalletTransactionId),
     };
-    return tx.walletId == walletId && tx.txId == txId ? tx.amountSat : null;
+    return tx.walletId == walletId && tx.txId == txId ? tx : null;
   }
 
   bool get isRefund => switch (transaction?.swap) {
@@ -313,8 +315,23 @@ final class TransactionPaymentProjection {
         (fee: DetailsFee.transaction, sats: pendingFeeSat),
     ];
     return [
-      if (lockup != null) TransactionFeeGroup([lockup], standaloneLockup: true),
-      if (remaining.isNotEmpty) TransactionFeeGroup(remaining),
+      if (lockup != null)
+        TransactionFeeGroup(
+          [lockup],
+          standaloneLockup: true,
+          isEstimate:
+              swap is LnSendSwap &&
+              _sourceFundingTransaction == null &&
+              swap.sendTxId == null,
+        ),
+      if (remaining.isNotEmpty)
+        TransactionFeeGroup(
+          remaining,
+          isEstimate:
+              !isRefund &&
+              swap is LnSendSwap &&
+              _observedLightningSwapFee == null,
+        ),
     ];
   }
 
@@ -326,13 +343,10 @@ final class TransactionPaymentProjection {
     final swap = tx?.swap;
     final recorded = swap?.fees;
     if (swap != null) {
-      final actualLockupFee =
-          walletTx?.isOutgoing == true && walletTx?.txId == swap.sendTxId
-          ? walletTx?.feeSat
-          : null;
+      final actualLockupFee = _sourceFundingTransaction?.feeSat;
       if (isRefund) {
         return [
-          if (_positive(recorded?.lockupFee ?? actualLockupFee) case final fee?)
+          if (_positive(actualLockupFee ?? recorded?.lockupFee) case final fee?)
             (fee: DetailsFee.lockup, sats: fee),
           if (_positive(recorded?.refundFee ?? refundTransaction?.feeSat)
               case final fee?)
@@ -351,9 +365,7 @@ final class TransactionPaymentProjection {
               (fee: DetailsFee.network, sats: fee),
         ];
       }
-      return [
-        if (_positive(recorded?.lockupFee ?? actualLockupFee) case final fee?)
-          (fee: DetailsFee.lockup, sats: fee),
+      final providerFees = [
         if (_positive(recorded?.claimFee) case final fee?)
           (fee: DetailsFee.claim, sats: fee),
         if (_positive(recorded?.serverNetworkFees) case final fee?)
@@ -365,6 +377,18 @@ final class TransactionPaymentProjection {
             )
             case final fee?)
           (fee: DetailsFee.service, sats: fee),
+      ];
+      final observed = _observedLightningSwapFee;
+      return [
+        if (_positive(actualLockupFee ?? recorded?.lockupFee) case final fee?)
+          (fee: DetailsFee.lockup, sats: fee),
+        // A schedule can round individual costs differently from the funded
+        // lockup. Keep its breakdown only when it reconciles to the paid debit.
+        if (observed == null ||
+            providerFees.fold(0, (sum, line) => sum + line.sats) == observed)
+          ...providerFees
+        else if (observed > 0)
+          (fee: DetailsFee.swap, sats: observed),
       ];
     }
     return [
@@ -406,6 +430,20 @@ final class TransactionPaymentProjection {
   int? get lightningInvoiceSat => transaction?.swap is LnReceiveSwap
       ? _nonNegative(transaction?.swap?.sendAmount)
       : null;
+
+  int? get lightningSendRecipientSat => switch (transaction?.swap) {
+    final LnSendSwap swap => _positive(swap.amountSat),
+    _ => null,
+  };
+
+  int? get _observedLightningSwapFee {
+    if (transaction?.swap?.swapCompleted != true) return null;
+    final recipient = lightningSendRecipientSat;
+    final funded = _observedSourceDebit;
+    return recipient == null || funded == null
+        ? null
+        : _nonNegative(funded - recipient);
+  }
 
   int? get lightningCreditSat =>
       transaction?.swap is LnReceiveSwap ? _swapDestinationCredit : null;
@@ -457,16 +495,15 @@ final class TransactionPaymentProjection {
           DetailsSign.credit,
           claim == null ? DetailsQualifier.expectedCredit : null,
         ),
-        LnSendSwap() => _sats(
+        LnSendSwap() when swap.nextAction == SwapAction.refund => _sats(
           sourceDebitSat,
           DetailsSign.debit,
-          swap.nextAction == SwapAction.refund
-              ? DetailsQualifier.fundingRefundPending
-              : swap.swapCompleted
-              ? null
-              : swap.sendTxId != null
-              ? DetailsQualifier.fundingSent
-              : DetailsQualifier.requested,
+          DetailsQualifier.fundingRefundPending,
+        ),
+        LnSendSwap() => _sats(
+          lightningSendRecipientSat,
+          DetailsSign.debit,
+          swap.swapCompleted ? null : DetailsQualifier.requested,
         ),
       };
     }

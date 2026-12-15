@@ -349,5 +349,7 @@
   "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის.",
   "txDetailsFromWallet": "საფულიდან {wallet}",
   "txDetailsOriginalFunding": "თავდაპირველი დაფინანსება",
-  "txDetailsRecipientAmount": "მიმღების თანხა"
+  "txDetailsRecipientAmount": "მიმღების თანხა",
+  "txDetailsEstimatedNetworkFee": "ქსელის სავარაუდო საკომისიო",
+  "txDetailsEstimatedSwapFees": "გაცვლის სავარაუდო საკომისიო"
 }

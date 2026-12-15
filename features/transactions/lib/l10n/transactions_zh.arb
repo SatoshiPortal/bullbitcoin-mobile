@@ -278,5 +278,7 @@
   "txDetailsFeeExplanation": "所示费用属于这笔付款。",
   "txDetailsFromWallet": "来自 {wallet}",
   "txDetailsOriginalFunding": "初始资金",
-  "txDetailsRecipientAmount": "收款人金额"
+  "txDetailsRecipientAmount": "收款人金额",
+  "txDetailsEstimatedNetworkFee": "预估网络费用",
+  "txDetailsEstimatedSwapFees": "预估兑换费用"
 }

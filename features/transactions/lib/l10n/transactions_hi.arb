@@ -794,5 +794,7 @@
   "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
   "txDetailsFromWallet": "{wallet} से",
   "txDetailsOriginalFunding": "मूल फंडिंग",
-  "txDetailsRecipientAmount": "प्राप्तकर्ता की राशि"
+  "txDetailsRecipientAmount": "प्राप्तकर्ता की राशि",
+  "txDetailsEstimatedNetworkFee": "अनुमानित नेटवर्क शुल्क",
+  "txDetailsEstimatedSwapFees": "अनुमानित स्वैप शुल्क"
 }
