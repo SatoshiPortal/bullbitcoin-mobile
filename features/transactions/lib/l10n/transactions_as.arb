@@ -293,5 +293,6 @@
   "txDetailsEstimatedTotalFees": "আনুমানিক মুঠ মাচুল",
   "txDetailsTotalDebit": "মুঠ ডেবিট",
   "txDetailsNetworkFee": "নেটৱৰ্ক মাচুল",
-  "txDetailsLockupAmount": "লকআপৰ পৰিমাণ"
+  "txDetailsLockupAmount": "লকআপৰ পৰিমাণ",
+  "txDetailsUnconfidentialAddress": "অগোপন ঠিকনা"
 }

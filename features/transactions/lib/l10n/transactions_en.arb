@@ -1372,5 +1372,9 @@
   "txDetailsLockupAmount": "Lockup amount",
   "@txDetailsLockupAmount": {
     "description": "Amount locked in the swap, excluding the wallet mining fee"
+  },
+  "txDetailsUnconfidentialAddress": "Unconfidential address",
+  "@txDetailsUnconfidentialAddress": {
+    "description": "Standard Liquid address recovered from the transaction when the confidential address is not known"
   }
 }

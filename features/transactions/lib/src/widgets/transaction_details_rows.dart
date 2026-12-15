@@ -238,7 +238,9 @@ class TransactionDetailsRowsView extends StatelessWidget {
           ),
         _identifier(
           context,
-          loc.transactionDetailLabelAddress,
+          payment.isUnconfidentialRecipient(address)
+              ? loc.txDetailsUnconfidentialAddress
+              : loc.transactionDetailLabelAddress,
           address,
           network: order == null ? addressNetwork : null,
         ),

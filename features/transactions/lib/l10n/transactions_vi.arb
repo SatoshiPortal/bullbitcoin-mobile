@@ -282,5 +282,6 @@
   "txDetailsEstimatedTotalFees": "Tổng phí ước tính",
   "txDetailsTotalDebit": "Tổng ghi nợ",
   "txDetailsNetworkFee": "Phí mạng",
-  "txDetailsLockupAmount": "Số tiền bị khóa"
+  "txDetailsLockupAmount": "Số tiền bị khóa",
+  "txDetailsUnconfidentialAddress": "Địa chỉ không bảo mật"
 }

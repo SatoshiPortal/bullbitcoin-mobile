@@ -789,5 +789,6 @@
   "txDetailsEstimatedTotalFees": "ค่าธรรมเนียมรวมโดยประมาณ",
   "txDetailsTotalDebit": "ยอดหักรวม",
   "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
-  "txDetailsLockupAmount": "จำนวนที่ถูกล็อก"
+  "txDetailsLockupAmount": "จำนวนที่ถูกล็อก",
+  "txDetailsUnconfidentialAddress": "ที่อยู่แบบไม่เป็นความลับ"
 }

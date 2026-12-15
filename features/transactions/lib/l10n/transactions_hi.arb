@@ -799,5 +799,6 @@
   "txDetailsEstimatedTotalFees": "अनुमानित कुल शुल्क",
   "txDetailsTotalDebit": "कुल डेबिट",
   "txDetailsNetworkFee": "नेटवर्क शुल्क",
-  "txDetailsLockupAmount": "लॉक की गई राशि"
+  "txDetailsLockupAmount": "लॉक की गई राशि",
+  "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता"
 }

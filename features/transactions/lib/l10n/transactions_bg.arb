@@ -735,5 +735,6 @@
   "txDetailsEstimatedTotalFees": "Прогнозни общи такси",
   "txDetailsTotalDebit": "Обща сума за дебитиране",
   "txDetailsNetworkFee": "Такси за мрежата",
-  "txDetailsLockupAmount": "Заключена сума"
+  "txDetailsLockupAmount": "Заключена сума",
+  "txDetailsUnconfidentialAddress": "Неконфиденциален адрес"
 }
