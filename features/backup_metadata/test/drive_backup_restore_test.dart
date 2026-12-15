@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
+import 'package:backup_metadata/src/domain/entities/drive_restore_scope.dart';
+import 'package:backup_metadata/src/domain/repositories/drive_backup_repository.dart';
 import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
 import 'package:backup_storage/backup_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -228,6 +230,37 @@ void main() {
         storage.discoveries,
         1,
         reason: 'standalone discovery still chooses',
+      );
+    },
+  );
+
+  test(
+    'an authenticated archive with a filtered field restores partially',
+    () async {
+      await writeCopy();
+      final target = await recovered();
+      final usecase = RestoreFromDriveUsecase(
+        _FilteredFieldRepository(target.engine.repository),
+        target.engine.labelsPort,
+        target.engine.secretsPort,
+      );
+      final result = valueOf(
+        await usecase.execute(
+          account: account.id,
+          recoveredParent: target.parent,
+          network: network,
+          provisioningSession: valueOf(
+            await target.engine.phone.inventory.backupSession(),
+          ),
+        ),
+      );
+      expect(
+        result,
+        isA<DriveBackupPartiallyRestored>().having(
+          (result) => result.cause,
+          'cause',
+          isA<BackupMetadataIncompatibleFailure>(),
+        ),
       );
     },
   );
@@ -757,4 +790,60 @@ final class _RestoreSecrets extends Fake implements BackupSecretsPort {
     afterRestore?.call();
     return result;
   }
+}
+
+/// The repository's own match, with one field the restore-side sanitizer
+/// filtered out of the authenticated archive.
+final class _FilteredFieldRepository implements DriveBackupRepository {
+  final DriveBackupRepository _inner;
+
+  _FilteredFieldRepository(this._inner);
+
+  @override
+  Future<Result<DriveRestoreMatch?, BackupMetadataFailure>> findDriveRestore({
+    required String account,
+    required Fingerprint recoveredParent,
+    required BitcoinNetwork network,
+    required BackupSession provisioningSession,
+  }) async => switch (await _inner.findDriveRestore(
+    account: account,
+    recoveredParent: recoveredParent,
+    network: network,
+    provisioningSession: provisioningSession,
+  )) {
+    Ok(value: final match?) => Ok((
+      backup: DiscoveredBackup(
+        group: match.backup.group,
+        destination: match.backup.destination,
+        storedAt: match.backup.storedAt,
+        content: BackupContent(
+          labels: match.backup.content.labels,
+          wallets: match.backup.content.wallets,
+          derivations: match.backup.content.derivations,
+          silentAccount: match.backup.content.silentAccount,
+          excluded: 1,
+        ),
+        scope: match.backup.scope,
+      ),
+      scope: match.scope,
+      unmatchedAccounts: match.unmatchedAccounts,
+      close: match.close,
+    )),
+    final other => other,
+  };
+
+  @override
+  Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
+    String account,
+  ) => _inner.inspectDriveBackup(account);
+
+  @override
+  Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
+  configureDriveBackup(DriveBackupPlan plan) =>
+      _inner.configureDriveBackup(plan);
+
+  @override
+  Future<Result<DriveBackupCreation, BackupMetadataFailure>> runForDrive(
+    DriveBackupPlan configured,
+  ) => _inner.runForDrive(configured);
 }
