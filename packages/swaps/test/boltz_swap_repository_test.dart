@@ -188,6 +188,8 @@ void main() {
     when(() => storage.store(any())).thenAnswer((inv) async {
       stores.add(inv.positionalArguments.first as SwapModel);
     });
+    when(() => storage.fetch(any(), any()))
+        .thenAnswer((_) async => stores.lastOrNull);
     // The by-id write lock is a pass-through here: run the closure.
     when(() => storage.mutateAny<Swap>(any(), any(), any())).thenAnswer(
       (inv) => (inv.positionalArguments[2] as Future<Swap> Function())(),
@@ -1297,6 +1299,17 @@ void main() {
   });
 
   group('verifyCompletions', () {
+    setUp(() {
+      when(
+        () => storage.reopenSettlement(
+          any(),
+          any(),
+          isClaim: any(named: 'isClaim'),
+          verifiedTxid: any(named: 'verifiedTxid'),
+        ),
+      ).thenAnswer((_) async => true);
+    });
+
     test(
       'cache-first: a claim found in the cache causes no sync and no write',
       () async {
@@ -1352,9 +1365,6 @@ void main() {
             chainModel(status: 'completed', receiveTxid: 'bogus-claim'),
           ],
         );
-        when(() => storage.fetchUnique(any(), any())).thenAnswer(
-          (_) async => chainModel(status: 'completed', receiveTxid: 'bogus'),
-        );
         walletTxs['some-other-tx'] = const SwapWalletTx(
           txId: 'some-other-tx',
           isIncoming: true,
@@ -1362,11 +1372,14 @@ void main() {
 
         await repo().verifyCompletions();
 
-        final stored =
-            verify(() => storage.store(captureAny())).captured.last
-                as SwapModel;
-        expect(stored.status, SwapStatus.claimable.name);
-        expect(stored.toEntity().nextAction, SwapAction.claim);
+        verify(
+          () => storage.reopenSettlement(
+            LiquidNetwork.mainnet,
+            chainModel().id,
+            isClaim: true,
+            verifiedTxid: 'bogus-claim',
+          ),
+        ).called(1);
       },
     );
 
@@ -1402,15 +1415,16 @@ void main() {
           networks: any(named: 'networks'),
         ),
       ).thenAnswer((_) async => [chainModel(status: 'completed')]);
-      when(() => storage.fetchUnique(any(), any()))
-          .thenAnswer((_) async => chainModel(status: 'completed'));
-
       await repo().verifyCompletions();
 
-      final stored =
-          verify(() => storage.store(captureAny())).captured.last as SwapModel;
-      expect(stored.status, SwapStatus.claimable.name);
-      expect(stored.toEntity().nextAction, SwapAction.claim);
+      verify(
+        () => storage.reopenSettlement(
+          LiquidNetwork.mainnet,
+          chainModel().id,
+          isClaim: true,
+          verifiedTxid: null,
+        ),
+      ).called(1);
     });
 
     test('retracts a reverse completion whose claim vanished — reopens '
@@ -1436,8 +1450,6 @@ void main() {
           networks: any(named: 'networks'),
         ),
       ).thenAnswer((_) async => [reverse]);
-      when(() => storage.fetchUnique(any(), any()))
-          .thenAnswer((_) async => reverse);
       walletTxs['unrelated'] = const SwapWalletTx(
         txId: 'unrelated',
         isIncoming: true,
@@ -1445,11 +1457,14 @@ void main() {
 
       await repo().verifyCompletions();
 
-      final stored =
-          verify(() => storage.store(captureAny())).captured.last as SwapModel;
-      expect(stored.status, SwapStatus.claimable.name);
-      expect((stored as LnReceiveSwapModel).receiveTxid, isNull);
-      expect(stored.claimFees, 0);
+      verify(
+        () => storage.reopenSettlement(
+          BitcoinNetwork.mainnet,
+          reverse.id,
+          isClaim: true,
+          verifiedTxid: 'evicted-claim',
+        ),
+      ).called(1);
     });
 
     test('never touches an MRH direct payment', () async {
