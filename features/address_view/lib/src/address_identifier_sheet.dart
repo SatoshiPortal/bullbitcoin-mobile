@@ -1,0 +1,66 @@
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mempool/mempool.dart';
+import 'package:primitives/primitives.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Shows an exact on-chain address without exposing a truncated value to
+/// clipboard, sharing or explorer actions. A null network keeps it local.
+abstract final class AddressIdentifierSheet {
+  static Future<void> show(
+    BuildContext context, {
+    required String title,
+    required String address,
+    required Network? network,
+    required String copyLabel,
+    required String copiedMessage,
+    required String shareLabel,
+    required String explorerLabel,
+    required String failureMessage,
+  }) {
+    final supportsExplorer =
+        network != null &&
+        NetworkCapabilities.supports(network, NetworkCapability.publicExplorer);
+    void showFailure() {
+      if (context.mounted) BullSnackBar.show(context, message: failureMessage);
+    }
+
+    return BullBottomSheet.show<void>(
+      context: context,
+      child: BullIdentifierSheet(
+        title: title,
+        value: address,
+        copyLabel: copyLabel,
+        copiedMessage: copiedMessage,
+        shareLabel: shareLabel,
+        onShare: () async {
+          if (await BullIdentifierShare.share(context, address) case Err()) {
+            showFailure();
+          }
+        },
+        explorerLabel: supportsExplorer ? explorerLabel : null,
+        onExplorer: supportsExplorer
+            ? () async {
+                final link = await context.read<MempoolLinks>().address(
+                  address,
+                  network: network,
+                );
+                if (link case Ok(:final value)) {
+                  try {
+                    if (await launchUrl(
+                      value,
+                      mode: LaunchMode.externalApplication,
+                    )) {
+                      return;
+                    }
+                  } on Exception {
+                    // A platform exception must not disclose the address.
+                  }
+                }
+                showFailure();
+              }
+            : null,
+      ),
+    );
+  }
+}
