@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -268,6 +270,43 @@ void main() {
       );
     }
   });
+
+  testWidgets(
+    'fee sheet keeps the original quote label on one line at 402 dp',
+    (tester) async {
+      final font = [
+        File('../../assets/fonts/GolosText.ttf'),
+        File('assets/fonts/GolosText.ttf'),
+      ].firstWhere((file) => file.existsSync());
+      await tester.runAsync(
+        () =>
+            (FontLoader('Golos Text')..addFont(
+                  Future.value(ByteData.sublistView(font.readAsBytesSync())),
+                ))
+                .load(),
+      );
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _openSheet(
+        tester,
+        const BullFeeSheet(
+          title: 'Fee details',
+          rows: [
+            BullFeeLine(
+              label: 'Original destination quote',
+              value: '99,464 sats',
+            ),
+          ],
+          total: BullFeeLine(label: 'Total fees', value: '−760 sats'),
+          explanation: '',
+        ),
+      );
+      final quote = tester.getSize(find.text('Original destination quote'));
+      final total = tester.getSize(find.text('Total fees'));
+      expect(quote.height, total.height);
+    },
+  );
 
   testWidgets('the Status hero uses compact amount and unit roles', (
     tester,
