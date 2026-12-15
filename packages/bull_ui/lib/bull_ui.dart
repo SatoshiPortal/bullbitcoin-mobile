@@ -275,6 +275,8 @@ export 'src/overlays/bull_bottom_sheet.dart';
 export 'src/overlays/bull_confirm_dialog.dart';
 export 'src/overlays/bull_dialog.dart';
 export 'src/overlays/bull_disclosure_sheet.dart';
+export 'src/overlays/bull_fee_sheet.dart';
+export 'src/overlays/bull_identifier_sheet.dart';
 export 'src/overlays/bull_instructions_sheet.dart';
 export 'src/overlays/bull_picker_sheet.dart';
 export 'src/overlays/bull_sheet_content.dart';

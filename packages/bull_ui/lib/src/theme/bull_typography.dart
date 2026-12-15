@@ -118,6 +118,12 @@ class BullTypography extends ThemeExtension<BullTypography> {
   TextStyle get mono =>
       label.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
+  /// Full identifiers use equally wide glyphs so split lines align.
+  TextStyle get identifier => body.copyWith(
+    fontFamily: 'monospace',
+    fontFamilyFallback: const ['Menlo', 'Courier New'],
+  );
+
   /// Resolves the scale once at the theme boundary, before projecting it.
   ///
   /// Material must not fill missing properties from slot-specific defaults:
