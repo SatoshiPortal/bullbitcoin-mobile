@@ -22,6 +22,42 @@ final class ToAddress extends ChainSwapDestination {
   const ToAddress(this.address);
 }
 
+/// Paying source for a Bitcoin -> Liquid Boltz chain swap.
+sealed class ChainSwapPayer {
+  const ChainSwapPayer();
+}
+
+/// Lockup paid by a wallet in the app's inventory.
+final class FromWallet extends ChainSwapPayer {
+  final String walletId;
+
+  const FromWallet(this.walletId);
+
+  @override
+  bool operator ==(Object other) =>
+      other is FromWallet && other.walletId == walletId;
+
+  @override
+  int get hashCode => walletId.hashCode;
+}
+
+/// Lockup paid externally with an explicit Bitcoin refund address.
+final class FromExternal extends ChainSwapPayer {
+  final String id;
+  final String refundAddress;
+
+  const FromExternal(this.id, {required this.refundAddress});
+
+  @override
+  bool operator ==(Object other) =>
+      other is FromExternal &&
+      other.id == id &&
+      other.refundAddress == refundAddress;
+
+  @override
+  int get hashCode => Object.hash(id, refundAddress);
+}
+
 /// The pairs Boltz serves. Each create checks the amount against Boltz's
 /// limits and verifies the wallet is on the pair's chain before anything
 /// is created.
@@ -64,6 +100,7 @@ abstract interface class BoltzSwaps {
     required String sendWalletId,
     required int amountSat,
     required ChainSwapDestination destination,
+    ChainSwapPayer? payer,
   });
 
   Future<Result<ChainSwap, SwapsFailure>> createLiquidToBitcoinSwap({

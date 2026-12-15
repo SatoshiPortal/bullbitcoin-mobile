@@ -290,11 +290,13 @@ class SwitchableSwapEngine implements SwapStore, SwapResolver, BoltzSwaps {
     required String sendWalletId,
     required int amountSat,
     required ChainSwapDestination destination,
+    ChainSwapPayer? payer,
   }) => _create(
     (provider) => provider.createBitcoinToLiquidSwap(
       sendWalletId: sendWalletId,
       amountSat: amountSat,
       destination: destination,
+      payer: payer,
     ),
   );
 

@@ -77,6 +77,12 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   final WalletsList _wallets;
   final SwapMasterKeySource _swapMasterKeySource;
   final LockupChain _lockupChain;
+  final bool Function(String walletId)? _isExternalPayer;
+  final Set<String> _externalPayers = <String>{};
+
+  bool _isExternal(String walletId) =>
+      _externalPayers.contains(walletId) ||
+      (_isExternalPayer?.call(walletId) ?? false);
 
   /// Serializes swap creation so two concurrent creations can never compute
   /// the same key index from a stale table scan.
@@ -104,7 +110,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required this._wallets,
     required this._swapMasterKeySource,
     required this._lockupChain,
-  }) {
+    bool Function(String walletId)? isExternalPayer,
+  }) : _isExternalPayer = isExternalPayer {
     if (_boltz.environment != _environment) {
       throw ArgumentError('Swap engine and storage network differ');
     }
@@ -152,6 +159,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required FastestFee fastestFee,
     required WalletsList wallets,
     required SwapMasterKeySource swapMasterKeySource,
+    bool Function(String walletId)? isExternalPayer,
   }) => BoltzSwapRepository(
     boltz: BoltzDatasource(
       url: url,
@@ -171,6 +179,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     fastestFee: fastestFee,
     wallets: wallets,
     swapMasterKeySource: swapMasterKeySource,
+    isExternalPayer: isExternalPayer,
   );
 
   /// Closes the backend connection; the provider is unusable afterwards.
@@ -435,6 +444,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required ElectrumConnection lbtcElectrum,
     String? receiveWalletId,
     String? externalRecipientAddress,
+    String? refundAddress,
   }) async {
     return _withCreationLock(() async {
       final index = await _reserveSwapKeyIndex(2);
@@ -448,6 +458,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           lbtcElectrum: lbtcElectrum,
           receiveWalletId: receiveWalletId,
           externalRecipientAddress: externalRecipientAddress,
+          refundAddress: refundAddress,
         ),
       );
 
@@ -2366,11 +2377,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required String sendWalletId,
     required int amountSat,
     required ChainSwapDestination destination,
+    ChainSwapPayer? payer,
   }) => _createChain(
     type: SwapType.bitcoinToLiquid,
     sendWalletId: sendWalletId,
     amountSat: amountSat,
     destination: destination,
+    payer: payer ?? FromWallet(sendWalletId),
   );
 
   @override
@@ -2383,6 +2396,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     sendWalletId: sendWalletId,
     amountSat: amountSat,
     destination: destination,
+    payer: FromWallet(sendWalletId),
   );
 
   Future<Result<ChainSwap, SwapsFailure>> _createChain({
@@ -2390,9 +2404,25 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required String sendWalletId,
     required int amountSat,
     required ChainSwapDestination destination,
+    required ChainSwapPayer payer,
   }) => _guard(() async {
     final fromLiquid = type == SwapType.liquidToBitcoin;
-    await _requireWallet(sendWalletId, isLiquid: fromLiquid);
+    final (payerId, refundAddress) = switch (payer) {
+      FromWallet(:final walletId) => (walletId, null),
+      FromExternal(:final id, :final refundAddress) => () {
+        if (fromLiquid) {
+          throw SwapsException('External payer requires Bitcoin to Liquid');
+        }
+        if (refundAddress.trim().isEmpty) {
+          throw SwapsException('Refund address is required for external payer');
+        }
+        _externalPayers.add(id);
+        return (id, refundAddress);
+      }(),
+    };
+    if (payer is FromWallet) {
+      await _requireWallet(payerId, isLiquid: fromLiquid);
+    }
     if (destination case ToWallet(:final walletId)) {
       await _requireWallet(walletId, isLiquid: !fromLiquid);
     }
@@ -2407,7 +2437,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     return _created(
       fromLiquid
           ? _boltzCreateLiquidToBitcoinSwap(
-              sendWalletId: sendWalletId,
+              sendWalletId: payerId,
               amountSat: amountSat,
               btcElectrum: btcElectrum,
               lbtcElectrum: lbtcElectrum,
@@ -2415,12 +2445,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               externalRecipientAddress: externalRecipientAddress,
             )
           : _boltzCreateBitcoinToLiquidSwap(
-              sendWalletId: sendWalletId,
+              sendWalletId: payerId,
               amountSat: amountSat,
               btcElectrum: btcElectrum,
               lbtcElectrum: lbtcElectrum,
               receiveWalletId: receiveWalletId,
               externalRecipientAddress: externalRecipientAddress,
+              refundAddress: refundAddress,
             ),
     );
   }, classify: classifySwapCreationFailure);
@@ -2724,6 +2755,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     final String refundAddress;
     if (knownAddress != null) {
       refundAddress = knownAddress;
+    } else if (swap is ChainSwap && _isExternal(sendWalletId)) {
+      throw SwapsException(
+        'swap ${swap.id} external payer missing refund address',
+      );
     } else {
       switch (await _newAddressFor(sendWalletId)) {
         case Ok(:final value):
@@ -3070,6 +3105,12 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         LnSendSwap() => swap.sendWalletId,
       };
       if (walletId == null) return null;
+      if (!isClaim && swap is ChainSwap && _isExternal(walletId)) {
+        swapsLog.fine(
+          'SWAPS: ${swap.id} outspend lookup skipped — external payer $walletId',
+        );
+        return null;
+      }
 
       final isLiquid = switch (swap) {
         ChainSwap() =>
@@ -3389,6 +3430,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           continue;
         }
         if (walletId == null) continue;
+        if (!isClaim && swap is ChainSwap && _isExternal(walletId)) {
+          swapsLog.fine(
+            'SWAPS: ${swap.id} completion verification skipped — '
+            'external payer $walletId',
+          );
+          continue;
+        }
         try {
           var txs = await _walletTxs(walletId);
           if (txs == null || txs.any((tx) => tx.txId == proofTxid)) continue;

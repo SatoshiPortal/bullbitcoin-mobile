@@ -94,6 +94,7 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
     required Future<SwapWalletTx?> Function(String, {required String walletId})
     walletTx,
     required Future<List<SwapWalletTx>> Function(String, {bool sync}) walletTxs,
+    bool Function(String walletId)? isExternalPayer,
     @visibleForTesting
     RegtestProfile? Function() regtestProfileResolver =
         RegtestProfile.fromBuildEnvironment,
@@ -167,6 +168,7 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
               },
           wallets: ({required environment}) => wallets(environment),
           swapMasterKeySource: keySource.swapMasterKey,
+          isExternalPayer: isExternalPayer,
         ),
       );
     }

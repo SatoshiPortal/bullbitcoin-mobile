@@ -15,6 +15,7 @@ class SwapEngineSetup {
   static Future<Result<void, SwapsFailure>> open(
     GetIt locator, {
     required WalletInventory inventory,
+    bool Function(String walletId)? isExternalPayer,
   }) async {
     final opened = await Swaps.open(
       database: locator<BoltzSwapsDatabase>(),
@@ -23,6 +24,7 @@ class SwapEngineSetup {
       electrum: locator<ElectrumServersPort>(),
       connections: locator<WalletConnectionPort>(),
       fees: locator<Fees>(),
+      isExternalPayer: isExternalPayer,
       wallets: (environment) async => [
         for (final wallet in await _wallets(inventory, environment))
           SwapWalletInfo(

@@ -1096,6 +1096,7 @@ class BoltzDatasource {
     required ElectrumConnection lbtcElectrum,
     String? receiveWalletId,
     String? externalRecipientAddress,
+    String? refundAddress,
   }) async {
     final attempt = SwapCreationAttempt();
     try {
@@ -1145,6 +1146,7 @@ class BoltzDatasource {
         paymentAddress: chainSwap.scriptAddress,
         paymentAmount: chainSwap.outAmount.toInt(),
         receiveAddress: externalRecipientAddress,
+        refundAddress: refundAddress,
         expectedOnchainAmount: chainSwap.expectedOnchainAmount?.toInt(),
         boltzFees:
             (chainFees.btcToLbtcFees.percentage * amountSat / 100).ceil()
