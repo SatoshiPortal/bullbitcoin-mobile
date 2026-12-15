@@ -237,10 +237,37 @@ void main() {
     });
   }
 
-  testWidgets('a drag starting away from the edge cannot refresh', (
+  for (final physics in const [
+    ClampingScrollPhysics(),
+    BouncingScrollPhysics(),
+  ]) {
+    testWidgets('$physics: adopts a continuing drag after reaching the edge', (
+      tester,
+    ) async {
+      final controller = ScrollController(initialScrollOffset: 40);
+      addTearDown(controller.dispose);
+      final statuses = <RefreshIndicatorStatus?>[];
+      var calls = 0;
+      await _mount(
+        tester,
+        controller: controller,
+        physics: physics,
+        onStatusChange: statuses.add,
+        onRefresh: () async => calls++,
+      );
+      final touch = await _pull(tester, distance: 450);
+      await touch.up(timeStamp: _release);
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+      expect(controller.offset, 0);
+      expect(statuses, [_drag, _armed, _snap, _refresh, _done, null]);
+    });
+  }
+
+  testWidgets('only the portion beyond the edge counts toward arming', (
     tester,
   ) async {
-    final controller = ScrollController(initialScrollOffset: 160);
+    final controller = ScrollController(initialScrollOffset: 410);
     addTearDown(controller.dispose);
     final statuses = <RefreshIndicatorStatus?>[];
     var calls = 0;
@@ -254,8 +281,31 @@ void main() {
     await touch.up(timeStamp: _release);
     await tester.pumpAndSettle();
     expect(controller.offset, 0);
-    expect(statuses, isEmpty);
     expect(calls, 0);
+    expect(statuses, [_drag, _canceled, null]);
+  });
+
+  testWidgets('a new pull can start during the progress fade', (tester) async {
+    final statuses = <RefreshIndicatorStatus?>[];
+    var calls = 0;
+    await _mount(
+      tester,
+      onRefresh: () async => calls++,
+      onStatusChange: statuses.add,
+      showProgress: true,
+    );
+    final state = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    unawaited(state.show());
+    await _pumpSnap(tester);
+    await tester.pump(const Duration(milliseconds: 950));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(statuses.last, _done);
+    final pull = await _pull(tester, distance: 450);
+    await pull.up(timeStamp: _release);
+    await tester.pumpAndSettle();
+    expect(calls, 2);
   });
 
   for (final axis in Axis.values) {
@@ -711,6 +761,7 @@ Future<void> _mount(
   Locale locale = const Locale('en'),
   bool reducedMotion = false,
   bool shortContent = false,
+  bool showProgress = false,
 }) => tester.pumpWidget(
   MaterialApp(
     locale: locale,
@@ -727,7 +778,7 @@ Future<void> _mount(
               onNotification: onScroll,
               child: BullRefreshIndicator(
                 key: indicatorKey,
-                showProgress: false,
+                showProgress: showProgress,
                 onStatusChange: onStatusChange,
                 onRefresh: onRefresh,
                 child:
