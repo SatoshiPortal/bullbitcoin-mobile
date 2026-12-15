@@ -1,10 +1,10 @@
 # background_tasks
 
-Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncEnabled = false`: nothing is scheduled and the headless entry builds nothing until device validation enables it, on Android and iOS only.
+Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncEnabled`, on Android and iOS only.
 
 ## Runs
 
-`workmanager_runner.dart` receives the task WorkManager resolved, builds only that task (`BackgroundTaskRunner.forTask`), runs it and closes its resources in reverse order, even after a partial startup. Unknown and obsolete tasks are acknowledged without building anything. The published names and ids (`wallets-sync`, `bitcoin-sync`, `liquid-sync`, `swaps-sync`, `logs-prune`) and the app's entry point `backgroundTasksHandler` in `lib/background_entrypoint.dart` are fixed.
+`workmanager_runner.dart` builds and closes each selected job separately, including after a partial startup. Android schedules separate wallet sync and daily log pruning. iOS schedules only the published `logs-prune` identifier, with a 15-minute earliest-begin hint. Each delivery checks the background log size and then admits wallet sync if the persisted interval is enabled and the last admitted attempt is due. The jobs share one admission budget. A leftover iOS `wallets-sync` delivery from a development installation cancels the occurrence the plugin just rearmed and only checks for due wallet work.
 
 Wallet sync never opens a Tor route. After storage admission, an enabled external Tor proxy or any active onion Electrum endpoint on a network in the background wallet catalog causes the whole run to be acknowledged without opening the queue or notification store.
 

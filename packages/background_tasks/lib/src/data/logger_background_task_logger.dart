@@ -2,11 +2,14 @@ import 'dart:io' show Directory;
 
 import 'package:bull_logger/bull_logger.dart';
 
+import '../background_rollout.dart';
 import '../domain/background_task_execution_result.dart';
 import '../domain/ports/background_task_logger_port.dart';
 import 'workmanager_runner.dart' show BackgroundTaskHandler;
 
 final class LoggerBackgroundTaskLogger implements BackgroundTaskLoggerPort {
+  static Logger? _backgroundLogger;
+
   final Logger logger;
   const LoggerBackgroundTaskLogger(this.logger);
 
@@ -15,12 +18,18 @@ final class LoggerBackgroundTaskLogger implements BackgroundTaskLoggerPort {
       LoggerBackgroundTaskLogger(log);
 
   static Future<LoggerBackgroundTaskLogger> open(Directory directory) async {
-    await initializeLogging(directory: directory, background: true);
+    if (!identical(log, _backgroundLogger) || log.dir.path != directory.path) {
+      await initializeLogging(directory: directory, background: true);
+      _backgroundLogger = log;
+    }
     return current;
   }
 
   BackgroundTaskHandler get prune => () async {
-    await logger.prune();
+    await logger.prune(
+      propagateFailure:
+          BackgroundTaskPlatform.current == BackgroundTaskPlatform.ios,
+    );
     return const BackgroundTaskExecutionResult.success();
   };
 

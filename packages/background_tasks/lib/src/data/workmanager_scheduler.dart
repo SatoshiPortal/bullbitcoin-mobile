@@ -70,22 +70,22 @@ Future<void> applyBackgroundTaskSchedule({
   required BackgroundSyncIntervalRepository intervals,
   bool enabled = false,
   BackgroundTaskSchedulerPort? scheduler,
+  BackgroundTaskPlatform? targetPlatform,
 }) async {
   final generation = ++_scheduleGeneration;
-  final mobile = Platform.isAndroid || Platform.isIOS;
+  final target = targetPlatform ?? BackgroundTaskPlatform.current;
+  final mobile = target != BackgroundTaskPlatform.unsupported;
   if (scheduler == null && !mobile) return;
   final platform = scheduler ?? WorkmanagerScheduler();
   await platform.initialize(dispatcher);
   await _serializeSchedule(() async {
     if (generation != _scheduleGeneration) return;
-    final interval = await intervals.read();
-    for (final obsolete in [
-      BackgroundTask.swapsSync,
-      BackgroundTask.bitcoinSync,
-      BackgroundTask.liquidSync,
-    ]) {
-      await platform.cancelByUniqueName(obsolete.id);
+    if (target == BackgroundTaskPlatform.ios) {
+      await _applyIosRefreshSchedule(platform, enabled: enabled);
+      return;
     }
+    final interval = await intervals.read();
+    await _cancelObsoleteTasks(platform);
     if (!enabled) {
       await platform.cancelByUniqueName(BackgroundTask.walletsSync.id);
       await platform.cancelByUniqueName(BackgroundTask.logsPrune.id);
@@ -101,9 +101,6 @@ Future<void> applyBackgroundTaskSchedule({
         taskName: BackgroundTask.walletsSync.name,
         requiresNetwork: true,
         frequency: frequency,
-        // iOS ignores the frequency: the delay is its "not before" hint, saved by the plugin (workmanager_apple 0.9.11) on each submit.
-        // A background run reschedules with the delay registered at launch: the one saved last session, or none on a fresh install.
-        initialDelay: Platform.isIOS ? frequency : null,
       );
     }
     if (mobile) {
@@ -116,6 +113,39 @@ Future<void> applyBackgroundTaskSchedule({
     }
     log.config('Background sync interval applied=${interval.name}');
   });
+}
+
+Future<void> _applyIosRefreshSchedule(
+  BackgroundTaskSchedulerPort scheduler, {
+  required bool enabled,
+}) async {
+  await scheduler.cancelByUniqueName(BackgroundTask.walletsSync.id);
+  await _cancelObsoleteTasks(scheduler);
+  const refresh = BackgroundTask.logsPrune;
+  if (!enabled) {
+    await scheduler.cancelByUniqueName(refresh.id);
+    log.config('Background scheduling disabled by rollout gate');
+    return;
+  }
+  const delay = Duration(minutes: 15);
+  await scheduler.registerPeriodic(
+    uniqueName: refresh.id,
+    taskName: refresh.name,
+    frequency: delay,
+    requiresNetwork: false,
+    initialDelay: delay,
+  );
+  log.config('iOS background refresh requested');
+}
+
+Future<void> _cancelObsoleteTasks(BackgroundTaskSchedulerPort scheduler) async {
+  for (final task in [
+    BackgroundTask.swapsSync,
+    BackgroundTask.bitcoinSync,
+    BackgroundTask.liquidSync,
+  ]) {
+    await scheduler.cancelByUniqueName(task.id);
+  }
 }
 
 Future<void> _serializeSchedule(Future<void> Function() action) async {

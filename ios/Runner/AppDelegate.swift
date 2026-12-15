@@ -23,20 +23,11 @@ import workmanager_apple
       GeneratedPluginRegistrant.register(with: registry)
     }
 
-    // BGTaskScheduler only delivers a task to a relaunched app if its launch
-    // handler is registered before `didFinishLaunching` returns. Under the
-    // UIScene lifecycle plugins register later (on scene connection), so the
-    // plugin's own re-registration comes too late; workmanager_apple asks
-    // scene apps to call this here.
+    WorkmanagerPlugin.registerPeriodicTask(
+      withIdentifier: "com.bullbitcoin.mobile.logs-prune-id",
+      earliestBeginInSeconds: NSNumber(value: 900)
+    )
     WorkmanagerPlugin.registerLaunchHandlers()
-
-    // A fresh install has no saved tasks, so register the ones Dart schedules on iOS (they must be in Info.plist).
-    for identifier in [
-      "com.bullbitcoin.mobile.wallets-sync-id",
-      "com.bullbitcoin.mobile.logs-prune-id",
-    ] {
-      WorkmanagerPlugin.registerPeriodicTask(withIdentifier: identifier)
-    }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

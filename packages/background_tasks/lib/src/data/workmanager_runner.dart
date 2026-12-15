@@ -1,24 +1,32 @@
-import 'package:legacy_storage/coordination.dart';
-
 import 'dart:async';
-import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart' show log;
+import 'package:legacy_storage/coordination.dart';
+import 'package:meta/meta.dart';
+import 'package:primitives/primitives.dart';
 import 'package:workmanager/workmanager.dart';
 
+import '../background_rollout.dart';
 import '../domain/background_sync_interval.dart';
 import '../domain/background_task.dart';
 import '../domain/background_task_execution_result.dart';
+import '../domain/background_tasks_failure.dart';
 import '../domain/ports/background_task_logger_port.dart';
 import '../domain/repositories/background_sync_interval_repository.dart';
+import 'shared_preferences_background_sync_interval_repository.dart';
+import 'wallet_attempt_repository.dart';
 
 /// iOS ends a refresh task after about 30 s, Android a worker after 10 min;
 /// the budget leaves room for startup and for delivering notifications.
-final backgroundRunBudget = Platform.isIOS
-    ? const Duration(seconds: 20)
-    : const Duration(minutes: 8);
+final backgroundRunBudget = _runBudget(BackgroundTaskPlatform.current);
 
-final Object _invocationClockKey = Object();
+Duration _runBudget(BackgroundTaskPlatform platform) => switch (platform) {
+  BackgroundTaskPlatform.ios => const Duration(seconds: 20),
+  _ => const Duration(minutes: 8),
+};
+
+final _invocationKey = Object();
+final _walletAttemptKey = Object();
 
 typedef BackgroundTaskHandler =
     Future<BackgroundTaskExecutionResult> Function();
@@ -28,44 +36,146 @@ typedef BackgroundTaskSetup = Future<BackgroundTaskHandler> Function(
 typedef BackgroundTaskBootstrap = Future<BackgroundTaskRunner> Function(
   BackgroundTask task,
 );
+typedef _WalletAttempt =
+    Future<Result<bool, BackgroundTasksFailure>> Function();
+typedef _TaskRun = ({BackgroundTaskExecutionResult result, bool closed});
 
 /// The shell owns the top-level entry point and supplies a fresh bootstrap for
 /// every isolate. No package singleton is shared across WorkManager isolates.
-void runWorkmanagerTaskDispatcher(BackgroundTaskBootstrap bootstrap) {
-  Workmanager().executeTask(
-    (taskName, _) => mapBackgroundTaskResult(taskName, bootstrap),
-  );
+void runWorkmanagerTaskDispatcher(
+  Future<BackgroundTaskRunner> Function(
+    BackgroundTask task, {
+    required Stopwatch clock,
+  })
+  bootstrap,
+) {
+  Workmanager().executeTask((taskName, _) {
+    final clock = Stopwatch()..start();
+    return mapBackgroundTaskResult(
+      taskName,
+      (task) => bootstrap(task, clock: clock),
+      clock: clock,
+    );
+  });
 }
 
-/// What WorkManager receives: false asks it to retry the task later.
+/// False asks Android to retry and marks the iOS refresh unsuccessful.
 Future<bool> mapBackgroundTaskResult(
   String taskName,
-  BackgroundTaskBootstrap bootstrap,
-) async {
+  BackgroundTaskBootstrap bootstrap, {
+  BackgroundTaskPlatform? targetPlatform,
+  Stopwatch? clock,
+  DateTime Function()? now,
+  Future<void> Function(String)? cancelByUniqueName,
+}) async {
   final task = BackgroundTask.resolve(taskName);
   // Acknowledge unknown and obsolete work without opening wallet resources.
   if (task == null || task == BackgroundTask.swapsSync) return true;
+  final platform = targetPlatform ?? BackgroundTaskPlatform.current;
+  final invocation = (
+    clock: clock ?? (Stopwatch()..start()),
+    budget: _runBudget(platform),
+  );
   try {
-    // Startup counts against the OS window too. Consumers check admission at
-    // stage boundaries; expiration never abandons an admitted native Future.
-    final result = await runZoned(
-      () async => (await bootstrap(task)).run(task),
-      zoneValues: {_invocationClockKey: Stopwatch()..start()},
-    );
-    return !result.shouldRetry;
+    final iosRefresh =
+        platform == BackgroundTaskPlatform.ios &&
+        (task == BackgroundTask.walletsSync ||
+            task == BackgroundTask.logsPrune);
+    if (iosRefresh &&
+        (task == BackgroundTask.walletsSync || !backgroundSyncEnabled)) {
+      await (cancelByUniqueName ?? Workmanager().cancelByUniqueName)(task.id);
+      if (!backgroundSyncEnabled) return true;
+    }
+    return await runZoned(() async {
+      if (iosRefresh) {
+        return _runIosRefresh(
+          task,
+          bootstrap,
+          mayAdmit: () => invocation.clock.elapsed < invocation.budget,
+          now: now ?? DateTime.now,
+        );
+      }
+      final result = await (await bootstrap(task)).run(task);
+      return !result.shouldRetry;
+    }, zoneValues: {_invocationKey: invocation});
   } catch (error) {
-    log.warning('Background startup failed type=${error.runtimeType}');
-    await log.flush();
+    await _logStartupFailure(error);
     return false;
   }
+}
+
+Future<bool> _runIosRefresh(
+  BackgroundTask task,
+  BackgroundTaskBootstrap bootstrap, {
+  required bool Function() mayAdmit,
+  required DateTime Function() now,
+}) async {
+  if (!mayAdmit()) return true;
+  var retry = false;
+  if (task == BackgroundTask.logsPrune) {
+    final prune = await _runRefreshJob(BackgroundTask.logsPrune, bootstrap);
+    if (!prune.closed) return false;
+    retry = prune.result.shouldRetry;
+  }
+  if (!mayAdmit()) return !retry;
+
+  const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
+  const attempts = WalletAttemptRepository();
+  final frequency = (await intervals.read()).frequency;
+  if (frequency == null) return !retry;
+  final read = await attempts.read();
+  if (read case Err()) return false;
+  if (read case Ok(value: final DateTime lastAttempt)) {
+    final elapsed = now().difference(lastAttempt);
+    if (!elapsed.isNegative && elapsed < frequency) return !retry;
+  }
+  if (!mayAdmit()) return !retry;
+
+  Future<Result<bool, BackgroundTasksFailure>> admitWalletAttempt() async {
+    try {
+      if (await intervals.read() == BackgroundSyncInterval.off || !mayAdmit()) {
+        return const Ok(false);
+      }
+    } on Exception {
+      return const Err(BackgroundSyncIntervalFailure());
+    }
+    return (await attempts.record(now())).map((_) => true);
+  }
+
+  final wallet = await runZoned(
+    () => _runRefreshJob(BackgroundTask.walletsSync, bootstrap),
+    zoneValues: {_walletAttemptKey: admitWalletAttempt},
+  );
+  return !retry && !wallet.result.shouldRetry;
+}
+
+Future<_TaskRun> _runRefreshJob(
+  BackgroundTask task,
+  BackgroundTaskBootstrap bootstrap,
+) async {
+  try {
+    return await (await bootstrap(task))._run(task);
+  } on Exception catch (error) {
+    await _logStartupFailure(error);
+    return (
+      result: const BackgroundTaskExecutionResult.retry(),
+      closed: error is! _UnclosedBackgroundAdmission,
+    );
+  }
+}
+
+Future<void> _logStartupFailure(Object error) async {
+  log.warning('Background startup failed type=${error.runtimeType}');
+  await log.flush();
 }
 
 /// Resources acquired by one selected headless task, never the app locator.
 /// Register cleanup immediately after acquisition, before the next await.
 final class BackgroundTaskResources {
   final List<FutureOr<void> Function()> _cleanup = [];
-  final Stopwatch _clock =
-      Zone.current[_invocationClockKey] as Stopwatch? ?? (Stopwatch()..start());
+  final _invocation =
+      Zone.current[_invocationKey] as ({Stopwatch clock, Duration budget})? ??
+      (clock: Stopwatch()..start(), budget: backgroundRunBudget);
   bool _closed = false;
   final LifecycleAdmission? _admission;
 
@@ -77,11 +187,18 @@ final class BackgroundTaskResources {
   };
 
   Duration get remainingBudget {
-    final remaining = backgroundRunBudget - _clock.elapsed;
+    final remaining = _invocation.budget - _invocation.clock.elapsed;
     return remaining.isNegative ? Duration.zero : remaining;
   }
 
   bool get mayAdmitNextStage => !_closed && remainingBudget > Duration.zero;
+
+  @useResult
+  Future<Result<bool, BackgroundTasksFailure>> admitWalletAttempt() async {
+    final admit = Zone.current[_walletAttemptKey] as _WalletAttempt?;
+    if (admit == null) return const Ok(true);
+    return mayAdmitNextStage ? admit() : const Ok(false);
+  }
 
   void onClose(FutureOr<void> Function() dispose) {
     if (_closed) throw StateError('Background resources already closed');
@@ -171,13 +288,21 @@ final class BackgroundTaskRunner {
       try {
         await resources.close();
       } catch (_) {
-        // Preserve the original startup failure after attempting every close.
+        if (admission?.isOpen == true && error is Exception) {
+          Error.throwWithStackTrace(
+            const _UnclosedBackgroundAdmission(),
+            stack,
+          );
+        }
       }
       Error.throwWithStackTrace(error, stack);
     }
   }
 
-  Future<BackgroundTaskExecutionResult> run(BackgroundTask task) async {
+  Future<BackgroundTaskExecutionResult> run(BackgroundTask task) async =>
+      (await _run(task)).result;
+
+  Future<_TaskRun> _run(BackgroundTask task) async {
     late BackgroundTaskExecutionResult result;
     final stopwatch = Stopwatch()..start();
     try {
@@ -209,9 +334,12 @@ final class BackgroundTaskRunner {
       await onFinished?.call();
     } catch (error) {
       _warning('Background task cleanup failed type=${error.runtimeType}');
-      return const BackgroundTaskExecutionResult.retry();
+      return (
+        result: const BackgroundTaskExecutionResult.retry(),
+        closed: false,
+      );
     }
-    return result;
+    return (result: result, closed: true);
   }
 
   void _fine(String message) {
@@ -225,4 +353,8 @@ final class BackgroundTaskRunner {
       logger.write(BackgroundLogLevel.warning, message);
     } catch (_) {}
   }
+}
+
+final class _UnclosedBackgroundAdmission implements Exception {
+  const _UnclosedBackgroundAdmission();
 }
