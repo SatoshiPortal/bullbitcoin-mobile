@@ -33,6 +33,7 @@ ChainSwap chain({
   String? receiveWalletId,
   String? receiveTxid,
   String? sendTxid = 'lockup',
+  SwapFees? fees,
 }) => Swap.chain(
   id: 'chain',
   keyIndex: 0,
@@ -46,6 +47,7 @@ ChainSwap chain({
   paymentAmount: 1000,
   sendTxid: sendTxid,
   receiveTxid: receiveTxid,
+  fees: fees,
 ) as ChainSwap;
 
 void main() {
@@ -76,6 +78,7 @@ void main() {
       expect(pending.progress.sentStep, 1);
       expect(pending.progress.hasReachedSent, isTrue);
       expect(pending.amountSat, 1000);
+      expect(pending.amountIsCredit, isFalse);
       expect(pending.status, 'Pending in the mempool');
 
       final confirmed = transactionPaymentAnimation(
@@ -103,6 +106,7 @@ void main() {
       expect(pending.progress.sentStep, 0);
       expect(pending.progress.hasReachedSent, isTrue);
       expect(pending.amountSat, 1000);
+      expect(pending.amountIsCredit, isTrue);
       expect(pending.phase, BullPaymentPhase.sending);
       final confirmed = transactionPaymentAnimation(
         state(
@@ -173,18 +177,41 @@ void main() {
 
     test('a chain swap to an app wallet ends on the observed claim', () {
       final transaction = Transaction(
-        swap: chain(receiveWalletId: 'receiver', receiveTxid: 'claim'),
+        swap: chain(
+          receiveWalletId: 'receiver',
+          receiveTxid: 'claim',
+          fees: const SwapFees(claimFee: 10),
+        ),
       );
       final waiting = transactionPaymentAnimation(state(transaction), labels)!;
       expect(waiting.progress.steps.last, 'Confirmed');
       expect(waiting.phase, BullPaymentPhase.sending);
-      expect(waiting.amountSat, 1000);
+      expect(waiting.amountSat, 990);
+      expect(waiting.amountIsCredit, isTrue);
+      expect(waiting.amountQualifier, labels.paymentAmountExpectedCredit);
+      expect(waiting.direction, BullPaymentDirection.outgoing);
       final done = transactionPaymentAnimation(
         state(transaction),
         labels,
-        settlement: walletTx('claim', confirmed: true, walletId: 'receiver'),
+        settlement: walletTx(
+          'claim',
+          confirmed: true,
+          walletId: 'receiver',
+          incoming: true,
+        ).copyWith(amountSat: 985),
       )!;
       expect(done.phase, BullPaymentPhase.success);
+      expect(done.amountSat, 985);
+      expect(done.amountIsCredit, isTrue);
+      expect(done.amountQualifier, isNull);
+    });
+
+    test('an internal transfer does not guess its destination credit', () {
+      final animation = transactionPaymentAnimation(
+        state(Transaction(swap: chain(receiveWalletId: 'receiver'))),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
     });
 
     test('a chain swap with no funding broadcast stays on the lockup send', () {
@@ -471,6 +498,8 @@ void main() {
       )!;
       expect(animation.progress.steps.last, 'Completed');
       expect(animation.phase, BullPaymentPhase.success);
+      expect(animation.amountSat, 1000);
+      expect(animation.amountIsCredit, isFalse);
     });
 
     test('a swap paid from outside the app has no animation', () {
@@ -491,7 +520,7 @@ void main() {
       final animation = transactionPaymentAnimation(
         state(
           Transaction(
-            orderSwap: orderSwap(),
+            orderSwap: orderSwap(destinationWalletId: 'destination'),
             walletTransaction: walletTx('payin'),
           ),
         ),
@@ -499,6 +528,8 @@ void main() {
       )!;
       expect(animation.progress.steps.first, 'Sending payin');
       expect(animation.amountSat, 990);
+      expect(animation.amountIsCredit, isTrue);
+      expect(animation.direction, BullPaymentDirection.outgoing);
     });
   });
 
@@ -522,6 +553,8 @@ void main() {
       ]);
       expect(animation.progress.completed, 1);
       expect(animation.phase, BullPaymentPhase.sending);
+      expect(animation.amountIsCredit, isTrue);
+      expect(animation.amountIsFunded, isTrue);
     });
 
     test('a Lightning payout has three statuses and completes', () {
@@ -540,6 +573,24 @@ void main() {
       expect(animation.progress.exchange?.wallet, BullExchangeWallet.lightning);
       expect(animation.progress.steps.length, 3);
       expect(animation.phase, BullPaymentPhase.success);
+    });
+
+    test('an expired unfunded buy shows its fiat quote, not a credit', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            order: buyOrder().copyWith(
+              orderStatus: OrderStatus.expired,
+              payinStatus: OrderPayinStatus.awaitingPayment,
+              payoutStatus: OrderPayoutStatus.notStarted,
+            ),
+          ),
+        ),
+        labels,
+      );
+      expect(animation?.amountSat, isNull);
+      expect(animation?.fiatAmount, (value: 100, currency: 'CAD'));
+      expect(animation?.amountIsFunded, isFalse);
     });
   });
 
@@ -646,6 +697,26 @@ void main() {
         'Recipient paid',
       ]);
       expect(animation.progress.completed, 1);
+      expect(animation.fiatAmount, (value: 100, currency: 'CRC'));
+      expect(animation.amountIsCredit, isFalse);
+      expect(animation.amountIsFunded, isTrue);
+    });
+
+    test('an expired unfunded fiat quote has no debit sign', () {
+      final animation = transactionPaymentAnimation(
+        state(
+          Transaction(
+            order: fiatOnlyPayOrder().copyWith(
+              orderStatus: OrderStatus.expired,
+              payinStatus: OrderPayinStatus.awaitingPayment,
+              payoutStatus: OrderPayoutStatus.notStarted,
+            ),
+          ),
+        ),
+        labels,
+      );
+      expect(animation?.fiatAmount, (value: 100, currency: 'CRC'));
+      expect(animation?.amountIsFunded, isFalse);
     });
   });
 
