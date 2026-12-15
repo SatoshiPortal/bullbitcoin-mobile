@@ -1451,5 +1451,18 @@
   "recipientsErrorFieldsRefused": "ข้อมูลบางส่วนไม่ได้รับการยอมรับ: {fields}",
   "exchangeAmountSwitchUnit": "ป้อนจำนวนเป็น {unit}",
   "sellFromExternalWallet": "{network} (กระเป๋าอื่น)",
-  "sellMaxUnavailable": "ไม่สามารถคำนวณจำนวนสูงสุดของกระเป๋านี้ได้ โปรดป้อนจำนวนแทน"
+  "sellMaxUnavailable": "ไม่สามารถคำนวณจำนวนสูงสุดของกระเป๋านี้ได้ โปรดป้อนจำนวนแทน",
+  "detailsDate": "วันที่",
+  "detailsOrderId": "รหัสคำสั่ง",
+  "detailsBoughtBitcoin": "ซื้อบิตคอยน์แล้ว",
+  "detailsBitcoinPurchase": "ซื้อบิตคอยน์",
+  "detailsSoldBitcoin": "ขายบิตคอยน์แล้ว",
+  "detailsBitcoinSale": "ขายบิตคอยน์",
+  "detailsBillPayment": "ชำระบิล",
+  "detailsWithdrawal": "ถอนเงิน",
+  "detailsLimitOrder": "คำสั่งจำกัดราคา",
+  "detailsRequestedAmount": "ยอดที่ขอ",
+  "detailsAskAboutOrder": "สอบถามเกี่ยวกับคำสั่งนี้",
+  "detailsLoading": "กำลังโหลด",
+  "detailsPayBill": "ชำระบิล"
 }

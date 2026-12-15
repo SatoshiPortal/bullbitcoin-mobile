@@ -1454,5 +1454,18 @@
   "recipientsErrorFieldsRefused": "कुछ जानकारी स्वीकार नहीं की गई: {fields}",
   "exchangeAmountSwitchUnit": "राशि {unit} में दर्ज करें",
   "sellFromExternalWallet": "{network} (दूसरा वॉलेट)",
-  "sellMaxUnavailable": "इस वॉलेट की अधिकतम राशि का पता नहीं चल सका। इसके बजाय राशि दर्ज करें।"
+  "sellMaxUnavailable": "इस वॉलेट की अधिकतम राशि का पता नहीं चल सका। इसके बजाय राशि दर्ज करें।",
+  "detailsDate": "दिनांक",
+  "detailsOrderId": "ऑर्डर आईडी",
+  "detailsBoughtBitcoin": "बिटकॉइन खरीदा गया",
+  "detailsBitcoinPurchase": "बिटकॉइन खरीद",
+  "detailsSoldBitcoin": "बिटकॉइन बेचा गया",
+  "detailsBitcoinSale": "बिटकॉइन बिक्री",
+  "detailsBillPayment": "बिल भुगतान",
+  "detailsWithdrawal": "निकासी",
+  "detailsLimitOrder": "लिमिट ऑर्डर",
+  "detailsRequestedAmount": "अनुरोधित राशि",
+  "detailsAskAboutOrder": "इस ऑर्डर के बारे में पूछें",
+  "detailsLoading": "लोड हो रहा है",
+  "detailsPayBill": "बिल का भुगतान करें"
 }

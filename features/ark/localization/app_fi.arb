@@ -1,0 +1,7 @@
+{
+  "@@locale": "fi",
+  "detailsDate": "Päivämäärä",
+  "detailsPayment": "Ark-maksu",
+  "detailsPaymentSent": "Ark-maksu lähetetty",
+  "detailsExpectedCredit": "Odotettu hyvitys"
+}

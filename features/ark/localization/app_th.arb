@@ -1,0 +1,7 @@
+{
+  "@@locale": "th",
+  "detailsDate": "วันที่",
+  "detailsPayment": "การชำระผ่าน Ark",
+  "detailsPaymentSent": "ส่งการชำระผ่าน Ark แล้ว",
+  "detailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ"
+}

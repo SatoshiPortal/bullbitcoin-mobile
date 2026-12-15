@@ -1,0 +1,7 @@
+{
+  "@@locale": "ru",
+  "detailsDate": "Дата",
+  "detailsPayment": "Платёж через Ark",
+  "detailsPaymentSent": "Платёж через Ark отправлен",
+  "detailsExpectedCredit": "Ожидаемое зачисление"
+}
