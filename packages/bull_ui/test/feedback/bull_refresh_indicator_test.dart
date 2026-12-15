@@ -19,6 +19,56 @@ const _canceled = RefreshIndicatorStatus.canceled;
 const _done = RefreshIndicatorStatus.done;
 
 void main() {
+  testWidgets('a fast callback resolves show before its full visual loop', (
+    tester,
+  ) async {
+    final statuses = <RefreshIndicatorStatus?>[];
+    var resolved = false;
+    await _mount(tester, onRefresh: () async {}, onStatusChange: statuses.add);
+    final state = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    final shown = state.show();
+    unawaited(shown.then<void>((_) => resolved = true));
+    await _pumpSnap(tester);
+    expect(resolved, isTrue);
+    await shown;
+    expect(statuses, [_snap, _refresh]);
+    expect(state.show(), same(shown));
+
+    await tester.pump(const Duration(milliseconds: 949));
+    expect(statuses.last, _refresh);
+    expect(_mark, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(statuses.last, _done);
+    await tester.pumpAndSettle();
+    expect(statuses, [_snap, _refresh, _done, null]);
+    expect(_mark, findsNothing);
+  });
+
+  testWidgets('a slow callback does not add a second visual hold', (
+    tester,
+  ) async {
+    final work = Completer<void>();
+    final statuses = <RefreshIndicatorStatus?>[];
+    await _mount(
+      tester,
+      onRefresh: () => work.future,
+      onStatusChange: statuses.add,
+    );
+    final touch = await _pull(tester);
+    await touch.up(timeStamp: _release);
+    await _pumpSnap(tester);
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(statuses.last, _refresh);
+    expect(_mark, findsOneWidget);
+    work.complete();
+    await tester.pump();
+    expect(statuses.last, _done);
+    await tester.pumpAndSettle();
+    expect(statuses, [_drag, _armed, _snap, _refresh, _done, null]);
+  });
+
   for (final physics in <ScrollPhysics>[
     const ClampingScrollPhysics(),
     const BouncingScrollPhysics(),
