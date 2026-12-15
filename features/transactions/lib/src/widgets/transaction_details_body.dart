@@ -61,14 +61,6 @@ class TransactionDetailsBody extends StatelessWidget {
     final swap = state.swap;
     final order = tx?.order;
     final payjoin = tx?.payjoin;
-    final shareValue =
-        model.refundTransaction?.txId ??
-        (walletTx?.txId ??
-            tx?.swap?.txId ??
-            tx?.order?.orderId ??
-            tx?.orderSwap?.orderId ??
-            tx?.orderSwap?.localId);
-    final share = actions.shareIdentifier;
     final title = pending != null
         ? pending.isLiquid
               ? loc.txDetailsLiquidPayment
@@ -153,9 +145,6 @@ class TransactionDetailsBody extends StatelessWidget {
           title: title,
           onClose: onClose,
           fromHistory: fromHistory,
-          onShare: share == null || shareValue == null || shareValue.isEmpty
-              ? null
-              : () => share(context, shareValue),
         ),
         bottom: state.retryingSwap || state.isBroadcastingPayjoinOriginalTx
             ? const PreferredSize(
@@ -364,14 +353,12 @@ class TransactionDetailsTopBar extends StatelessWidget {
   final String title;
   final bool fromHistory;
   final VoidCallback? onClose;
-  final VoidCallback? onShare;
 
   const TransactionDetailsTopBar({
     super.key,
     required this.title,
     required this.fromHistory,
     this.onClose,
-    this.onShare,
   });
 
   @override
@@ -383,18 +370,8 @@ class TransactionDetailsTopBar extends StatelessWidget {
         BullTopBar(
           title: title,
           onBack: fromHistory ? null : close,
-          trailing: onShare != null || (fromHistory && close != null)
-              ? SizedBox.square(
-                  dimension: BullSizes.touchTarget,
-                  child: onShare == null
-                      ? null
-                      : IconButton(
-                          tooltip: context.loc.txDetailsShare,
-                          onPressed: onShare,
-                          color: context.bull.text,
-                          icon: const Icon(Icons.ios_share),
-                        ),
-                )
+          trailing: fromHistory && close != null
+              ? const SizedBox.square(dimension: BullSizes.touchTarget)
               : null,
         ),
         if (fromHistory && close != null)
