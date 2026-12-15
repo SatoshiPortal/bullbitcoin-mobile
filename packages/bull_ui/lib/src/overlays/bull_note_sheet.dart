@@ -6,12 +6,16 @@ import '../theme/bull_tokens.dart';
 import 'bull_bottom_sheet.dart';
 import 'bull_sheet_content.dart';
 
-/// Empty note editor for adding a note. Open with [BullBottomSheet.show].
+/// Empty, single-line note editor. Open with [BullBottomSheet.show].
+///
+/// The keyboard's Done action and the footer both submit a nonblank note.
 final class BullNoteSheet extends StatefulWidget {
   final String title;
   final String inputLabel;
   final String saveLabel;
   final ValueChanged<String> onSave;
+
+  /// Visible placeholder. Defaults to the localized [inputLabel].
   final String? hintText;
 
   const BullNoteSheet({
@@ -30,9 +34,13 @@ final class BullNoteSheet extends StatefulWidget {
 final class _BullNoteSheetState extends State<BullNoteSheet> {
   String _value = '';
 
+  void _save(String value) {
+    final note = value.trim();
+    if (note.isNotEmpty) widget.onSave(note);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final trimmed = _value.trim();
     return BullSheetContent(
       title: widget.title,
       body: Padding(
@@ -41,15 +49,15 @@ final class _BullNoteSheetState extends State<BullNoteSheet> {
           value: _value,
           onChanged: (value) => setState(() => _value = value),
           semanticLabel: widget.inputLabel,
-          hint: widget.hintText,
-          minLines: 3,
-          maxLines: 5,
+          hint: widget.hintText ?? widget.inputLabel,
+          maxLines: 1,
+          onDone: _save,
         ),
       ),
       footer: BullActionStack(
         primary: BullStackAction(
           label: widget.saveLabel,
-          onPressed: trimmed.isEmpty ? null : () => widget.onSave(trimmed),
+          onPressed: _value.trim().isEmpty ? null : () => _save(_value),
         ),
       ),
     );
