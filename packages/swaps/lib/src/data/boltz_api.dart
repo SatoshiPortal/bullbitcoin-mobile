@@ -30,6 +30,8 @@ import 'package:dio/dio.dart';
 import 'package:rust_bindings/boltz.dart' hide Network;
 import 'package:rust_bindings/boltz.dart' as boltz;
 
+const defaultSwapReconciliationTimeout = Duration(seconds: 30);
+
 typedef BoltzWebSocketFactory = BoltzWebSocket Function(
   String boltzUrl, {
   Map<String, String>? headers,
@@ -1708,19 +1710,22 @@ class BoltzDatasource {
   /// Fetches each swap's current status over REST and runs it through the same
   /// mapping pipeline as websocket events, so recovery never depends on Boltz
   /// replaying events missed while disconnected.
-  Future<void> reconcileSwaps(List<String> swapIds) {
+  Future<void> reconcileSwaps(
+    List<String> swapIds, {
+    Duration timeout = defaultSwapReconciliationTimeout,
+  }) {
     if (_disposed) return Future<void>.value();
     final active = _reconcileWork;
     if (active != null) return active;
     late final Future<void> work;
-    work = _reconcileSwaps(swapIds).whenComplete(() {
+    work = _reconcileSwaps(swapIds, timeout).whenComplete(() {
       if (identical(_reconcileWork, work)) _reconcileWork = null;
     });
     _reconcileWork = work;
     return work;
   }
 
-  Future<void> _reconcileSwaps(List<String> swapIds) async {
+  Future<void> _reconcileSwaps(List<String> swapIds, Duration timeout) async {
     // Refresh only between owned passes. Overlapping callers join the active
     // pass and supply their current membership on their next normal call.
     final ids = swapIds.toSet();
@@ -1730,7 +1735,7 @@ class BoltzDatasource {
     }
     final pending = _reconcileQueue.toList();
     final cancellation = CancelToken();
-    final deadline = Timer(const Duration(seconds: 30), () {
+    final deadline = Timer(timeout, () {
       cancellation.cancel('status reconciliation deadline');
     });
     try {

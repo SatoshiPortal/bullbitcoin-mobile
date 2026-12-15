@@ -2026,8 +2026,11 @@ void main() {
           networks: any(named: 'networks'),
         ),
       ).thenAnswer((_) async => [pending]);
-      when(() => boltz.reconcileSwaps(['pendingSwap1']))
-          .thenAnswer((_) async {});
+      when(
+        () => boltz.reconcileSwaps([
+          'pendingSwap1',
+        ], timeout: const Duration(seconds: 30)),
+      ).thenAnswer((_) async {});
       when(() => storage.fetchUnique(any(), 'pendingSwap1'))
           .thenAnswer((_) async => pending);
 
@@ -2045,7 +2048,11 @@ void main() {
           'pendingSwap1',
         ),
       );
-      verify(() => boltz.reconcileSwaps(['pendingSwap1'])).called(1);
+      verify(
+        () => boltz.reconcileSwaps([
+          'pendingSwap1',
+        ], timeout: const Duration(seconds: 30)),
+      ).called(1);
       verifyNever(() => boltz.decodeInvoice(any()));
     });
 
@@ -2056,8 +2063,11 @@ void main() {
           networks: any(named: 'networks'),
         ),
       ).thenAnswer((_) async => [lnSend('pendingSwap1')]);
-      when(() => boltz.reconcileSwaps(['pendingSwap1']))
-          .thenAnswer((_) async {});
+      when(
+        () => boltz.reconcileSwaps([
+          'pendingSwap1',
+        ], timeout: const Duration(seconds: 30)),
+      ).thenAnswer((_) async {});
       when(() => storage.fetchUnique(any(), 'pendingSwap1'))
           .thenAnswer((_) async => lnSend('pendingSwap1', status: 'paid'));
 

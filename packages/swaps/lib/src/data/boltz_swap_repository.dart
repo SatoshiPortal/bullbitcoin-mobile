@@ -1093,8 +1093,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
   /// Polls each swap's current status over REST and routes it through the
   /// same status pipeline as websocket events.
-  Future<void> reconcileSwaps(List<String> swapIds) =>
-      _boltz.reconcileSwaps(swapIds);
+  Future<void> reconcileSwaps(
+    List<String> swapIds, {
+    Duration timeout = defaultSwapReconciliationTimeout,
+  }) => _boltz.reconcileSwaps(swapIds, timeout: timeout);
 
   void unsubscribeFromSwaps(List<String> swapIds) {
     _boltz.unsubscribeToSwaps(swapIds);

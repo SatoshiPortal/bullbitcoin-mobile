@@ -82,7 +82,8 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
   }
   resources.onClose(claims.close);
   return () async => switch (await claims.run(
-    mayContinue: () => resources.mayAdmitNextStage,
+    remaining: () =>
+        resources.mayAdmitNextStage ? resources.remainingBudget : Duration.zero,
   )) {
     BackgroundSwapClaimsOutcome.done =>
       const BackgroundTaskExecutionResult.success(),

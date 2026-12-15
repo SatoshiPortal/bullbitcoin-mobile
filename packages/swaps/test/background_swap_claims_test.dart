@@ -318,7 +318,7 @@ void main() {
       await storage.store(receive(receiveTxid: 'claim-txid'));
 
       expect(
-        await claims.run(mayContinue: () => true),
+        await claims.run(remaining: () => const Duration(seconds: 40)),
         BackgroundSwapClaimsOutcome.done,
       );
     });
@@ -328,7 +328,7 @@ void main() {
       await storage.store(receive());
 
       expect(
-        await claims.run(mayContinue: () => true),
+        await claims.run(remaining: () => const Duration(seconds: 40)),
         BackgroundSwapClaimsOutcome.retry,
       );
       expect(keychain.readKeys, isNotEmpty);
@@ -348,7 +348,7 @@ void main() {
         keychain.entries[legacyKey] = 'legacy-blob';
 
         expect(
-          await claims.run(mayContinue: () => true),
+          await claims.run(remaining: () => const Duration(seconds: 40)),
           BackgroundSwapClaimsOutcome.done,
         );
         expect(keychain.readKeys, contains(legacyKey));
@@ -360,7 +360,7 @@ void main() {
       await storage.store(receive());
 
       expect(
-        await claims.run(mayContinue: () => false),
+        await claims.run(remaining: () => Duration.zero),
         BackgroundSwapClaimsOutcome.retry,
       );
       expect(boltzRequests, 0);

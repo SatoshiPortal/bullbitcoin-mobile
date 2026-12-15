@@ -6,6 +6,7 @@ import 'package:preferences/preferences.dart' show Preferences;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show SwapKeychain;
 
+import 'data/boltz_api.dart' show defaultSwapReconciliationTimeout;
 import 'data/boltz_swap_repository.dart';
 import 'data/db/boltz_swaps_database.dart' show BoltzSwapsDatabase;
 import 'data/db/drift_swap_row_store.dart';
@@ -46,6 +47,8 @@ enum BackgroundSwapClaimsOutcome {
 /// records the spending transaction when it next resolves the swap: funds
 /// are never at risk, at worst one attempt is wasted.
 final class BackgroundSwapClaims {
+  static const _claimReserve = Duration(seconds: 10);
+
   final BoltzSwapRepository _boltz;
   final SwapStoreImpl _store;
 
@@ -156,10 +159,10 @@ final class BackgroundSwapClaims {
     return const Ok(null);
   }
 
-  /// Refreshes the claim-side swaps from Boltz, then claims those now due,
-  /// one at a time while [mayContinue] admits the next.
+  /// Refreshes claim-side swaps when there is time left over after reserving
+  /// one claim, then rechecks [remaining] immediately before each claim.
   Future<BackgroundSwapClaimsOutcome> run({
-    required bool Function() mayContinue,
+    required Duration Function() remaining,
   }) async {
     final List<Swap> ongoing;
     switch (await _store.ongoing()) {
@@ -176,14 +179,28 @@ final class BackgroundSwapClaims {
         if (claimSide(swap)) swap.id,
     ];
     if (ids.isEmpty) return BackgroundSwapClaimsOutcome.done;
-    if (!mayContinue()) return BackgroundSwapClaimsOutcome.retry;
-    await _boltz.reconcileSwaps(ids);
+    final reconciliationBudget = remaining() - _claimReserve;
+    final reconciled = reconciliationBudget > Duration.zero;
+    if (reconciled) {
+      await _boltz.reconcileSwaps(
+        ids,
+        timeout: reconciliationBudget < defaultSwapReconciliationTimeout
+            ? reconciliationBudget
+            : defaultSwapReconciliationTimeout,
+      );
+    }
     var outcome = BackgroundSwapClaimsOutcome.done;
     for (final id in ids) {
-      if (!mayContinue()) return BackgroundSwapClaimsOutcome.retry;
       try {
         final swap = await _boltz.getSwap(swapId: id);
-        if (!claimSide(swap) || swap.nextAction != SwapAction.claim) continue;
+        if (!claimSide(swap)) continue;
+        if (swap.nextAction != SwapAction.claim) {
+          if (!reconciled) outcome = BackgroundSwapClaimsOutcome.retry;
+          continue;
+        }
+        if (remaining() < _claimReserve) {
+          return BackgroundSwapClaimsOutcome.retry;
+        }
         if (await _boltz.claim(swap) case Err(:final failure)) {
           swapsLog.warning(
             'SWAPS: background claim of $id failed (${failure.runtimeType})',
