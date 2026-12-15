@@ -1,0 +1,615 @@
+import 'dart:async';
+import 'dart:ui' show SemanticsAction, SemanticsRole;
+
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/animations/bull_refresh_mark.dart';
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, PointerScrollEvent;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _list = ValueKey('list');
+const _row = ValueKey('first row');
+const _release = Duration(milliseconds: 225);
+const _snap = RefreshIndicatorStatus.snap;
+const _refresh = RefreshIndicatorStatus.refresh;
+const _drag = RefreshIndicatorStatus.drag;
+const _armed = RefreshIndicatorStatus.armed;
+const _canceled = RefreshIndicatorStatus.canceled;
+const _done = RefreshIndicatorStatus.done;
+
+void main() {
+  for (final physics in <ScrollPhysics>[
+    const ClampingScrollPhysics(),
+    const BouncingScrollPhysics(),
+  ]) {
+    testWidgets('$physics: arms and runs once on release', (tester) async {
+      final statuses = <RefreshIndicatorStatus?>[];
+      final work = Completer<void>();
+      final notes = <ScrollNotification>[];
+      var refreshes = 0;
+      await _mount(
+        tester,
+        physics: physics,
+        onStatusChange: statuses.add,
+        onScroll: (note) {
+          notes.add(note);
+          return false;
+        },
+        onRefresh: () {
+          refreshes++;
+          return work.future;
+        },
+      );
+
+      final start = tester.getTopLeft(find.byKey(_row));
+      final touch = await _pull(tester);
+      expect(statuses, [_drag, _armed]);
+      expect(tester.getTopLeft(find.byKey(_row)).dy, closeTo(start.dy, .5));
+      expect(refreshes, 0);
+      if (physics is BouncingScrollPhysics) {
+        expect(
+          notes.whereType<ScrollUpdateNotification>().any(
+            (event) => event.metrics.pixels < 0 && event.dragDetails != null,
+          ),
+          isTrue,
+        );
+      } else {
+        expect(
+          notes.whereType<OverscrollNotification>().any(
+            (event) => event.overscroll < 0 && event.dragDetails != null,
+          ),
+          isTrue,
+        );
+      }
+      await touch.up(timeStamp: _release);
+      await _pumpSnap(tester);
+      expect(statuses, [_drag, _armed, _snap, _refresh]);
+      expect(refreshes, 1);
+      final ignored = await _pull(tester);
+      await ignored.up(timeStamp: _release);
+      expect(statuses, [_drag, _armed, _snap, _refresh]);
+      expect(refreshes, 1);
+
+      work.complete();
+      await tester.pumpAndSettle();
+      expect(statuses, [_drag, _armed, _snap, _refresh, _done, null]);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+  }
+
+  testWidgets('a drag starting away from the edge cannot refresh', (
+    tester,
+  ) async {
+    final controller = ScrollController(initialScrollOffset: 160);
+    addTearDown(controller.dispose);
+    final statuses = <RefreshIndicatorStatus?>[];
+    var calls = 0;
+    await _mount(
+      tester,
+      controller: controller,
+      onStatusChange: statuses.add,
+      onRefresh: () async => calls++,
+    );
+    final touch = await _pull(tester, distance: 450);
+    await touch.up(timeStamp: _release);
+    await tester.pumpAndSettle();
+    expect(controller.offset, 0);
+    expect(statuses, isEmpty);
+    expect(calls, 0);
+  });
+
+  for (final axis in Axis.values) {
+    testWidgets('ignores nested $axis scroll notifications', (tester) async {
+      final statuses = <RefreshIndicatorStatus?>[];
+      final notes = <ScrollNotification>[];
+      await _mount(
+        tester,
+        onStatusChange: statuses.add,
+        onScroll: (note) {
+          notes.add(note);
+          return false;
+        },
+        onRefresh: () async => fail('Nested scrolling is not refresh'),
+        child: ListView(
+          key: _list,
+          children: [
+            SizedBox(
+              height: 420,
+              child: ListView.builder(
+                scrollDirection: axis,
+                itemExtent: 80,
+                itemCount: 20,
+                itemBuilder: (_, i) => Text('Nested $i'),
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.drag(
+        find.text('Nested 0'),
+        axis == Axis.vertical ? const Offset(0, 330) : const Offset(330, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(notes.any((n) => n.depth == 1 && n.metrics.axis == axis), isTrue);
+      expect(statuses, isEmpty);
+    });
+  }
+
+  testWidgets('ignores horizontal scrolling at depth zero', (tester) async {
+    final statuses = <RefreshIndicatorStatus?>[];
+    final notes = <ScrollNotification>[];
+    await _mount(
+      tester,
+      onStatusChange: statuses.add,
+      onScroll: (note) {
+        notes.add(note);
+        return false;
+      },
+      onRefresh: () async => fail('Horizontal scrolling is not refresh'),
+      child: ListView.builder(
+        key: _list,
+        scrollDirection: Axis.horizontal,
+        itemExtent: 80,
+        itemCount: 20,
+        itemBuilder: (_, i) => Text('Column $i'),
+      ),
+    );
+    await tester.drag(find.byKey(_list), const Offset(340, 0));
+    await tester.pumpAndSettle();
+    expect(
+      notes.whereType<OverscrollNotification>().any(
+        (note) => note.depth == 0 && note.metrics.axis == Axis.horizontal,
+      ),
+      isTrue,
+    );
+    expect(statuses, isEmpty);
+  });
+
+  testWidgets('keeps arm through reversal until below the disarm threshold', (
+    tester,
+  ) async {
+    final statuses = <RefreshIndicatorStatus?>[];
+    await _mount(
+      tester,
+      onStatusChange: statuses.add,
+      onRefresh: () async => fail('Disarmed pull refreshed'),
+    );
+    final touch = await tester.startGesture(const Offset(200, 140));
+    // At 600 dp viewport height, these offsets (after drag slop) produce
+    // approximately 90, 70, then 53 dp of rubber-band displacement.
+    await touch.moveBy(const Offset(0, 18));
+    await touch.moveBy(const Offset(0, 193));
+    expect(statuses, [_drag, _armed]);
+    await touch.moveBy(const Offset(0, -48));
+    expect(statuses, [_drag, _armed]);
+    await touch.moveBy(const Offset(0, -40));
+    expect(statuses, [_drag, _armed, _drag]);
+    await touch.up();
+    await tester.pumpAndSettle();
+    expect(statuses, [_drag, _armed, _drag, _canceled, null]);
+  });
+
+  testWidgets(
+    'ending an unarmed short-content drag cancels and suppresses glow',
+    (tester) async {
+      final statuses = <RefreshIndicatorStatus?>[];
+      final indicators = <OverscrollIndicatorNotification>[];
+      await _mount(
+        tester,
+        shortContent: true,
+        onStatusChange: statuses.add,
+        onRefresh: () async => fail('Unarmed pull refreshed'),
+        onOverscrollIndicator: (notification) {
+          indicators.add(notification);
+          return false;
+        },
+      );
+      final touch = await _pull(tester, distance: 95);
+      expect(statuses, [_drag]);
+      expect(indicators, isEmpty);
+      // From the real viewport, the leading decoration is vetoed while dragging
+      // but the opposite edge still bubbles.
+      final source = tester.element(find.byType(Scrollable));
+      final leading = OverscrollIndicatorNotification(leading: true);
+      leading.dispatch(source);
+      expect(leading.accepted, isFalse);
+      final trailing = OverscrollIndicatorNotification(leading: false);
+      trailing.dispatch(source);
+      expect(trailing.accepted, isTrue);
+      expect(indicators, [trailing]);
+      await touch.up(timeStamp: _release);
+      await tester.pumpAndSettle();
+      expect(statuses, [_drag, _canceled, null]);
+    },
+  );
+
+  testWidgets('mouse drag works on short content, but the wheel does not', (
+    tester,
+  ) async {
+    final statuses = <RefreshIndicatorStatus?>[];
+    var calls = 0;
+    await _mount(
+      tester,
+      shortContent: true,
+      onStatusChange: statuses.add,
+      onRefresh: () async => calls++,
+    );
+    tester.binding.handlePointerEvent(
+      const PointerScrollEvent(
+        position: Offset(200, 140),
+        scrollDelta: Offset(0, -420),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(statuses, isEmpty);
+    expect(calls, 0);
+    final mouse = await _pull(tester, kind: PointerDeviceKind.mouse);
+    await mouse.up(timeStamp: _release);
+    await tester.pumpAndSettle();
+    expect(statuses, [_drag, _armed, _snap, _refresh, _done, null]);
+    expect(calls, 1);
+  });
+
+  testWidgets('show joins snap and refresh and propagates the callback error', (
+    tester,
+  ) async {
+    final key = GlobalKey<BullRefreshIndicatorState>();
+    final statuses = <RefreshIndicatorStatus?>[];
+    final work = Completer<void>();
+    final error = StateError('Failed to refresh');
+    var calls = 0;
+    await _mount(
+      tester,
+      indicatorKey: key,
+      onStatusChange: statuses.add,
+      onRefresh: () {
+        calls++;
+        return work.future;
+      },
+    );
+    final state = tester.state<BullRefreshIndicatorState>(find.byKey(key));
+    final future = state.show();
+    final failure = expectLater(future, throwsA(same(error)));
+    expect(state.show(), same(future));
+    expect(statuses, [_snap]);
+    expect(calls, 0);
+    await _pumpSnap(tester);
+    expect(state.show(), same(future));
+    expect(statuses, [_snap, _refresh]);
+    expect(calls, 1);
+    work.completeError(error);
+    await failure;
+    await tester.pumpAndSettle();
+    expect(statuses, [_snap, _refresh, _done, null]);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final duringRefresh in [false, true]) {
+    testWidgets('dispose releases show callers (refreshing: $duringRefresh)', (
+      tester,
+    ) async {
+      final work = Completer<void>();
+      var calls = 0;
+      await _mount(
+        tester,
+        onRefresh: () {
+          calls++;
+          return work.future;
+        },
+      );
+      final state = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      final future = state.show();
+      if (duringRefresh) await _pumpSnap(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await future;
+      expect(calls, duringRefresh ? 1 : 0);
+      if (duringRefresh) work.completeError(StateError('Late result'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+  }
+
+  testWidgets(
+    'translated semantics action starts a static reduced-motion mark',
+    (tester) async {
+      final work = Completer<void>();
+      final statuses = <RefreshIndicatorStatus?>[];
+      var calls = 0;
+      await _mount(
+        tester,
+        locale: const Locale('fr'),
+        reducedMotion: true,
+        onStatusChange: statuses.add,
+        onRefresh: () {
+          calls++;
+          return work.future;
+        },
+      );
+      final localizations = MaterialLocalizations.of(
+        tester.element(find.byType(BullRefreshIndicator)),
+      );
+      final label = localizations.refreshIndicatorSemanticLabel;
+      expect(label, isNot('Refresh'));
+      final target = find.bySemanticsLabel(label);
+      expect(target, findsOneWidget);
+      final node = tester.getSemantics(target);
+      final action = CustomSemanticsAction.getIdentifier(
+        CustomSemanticsAction(label: label),
+      );
+      expect(node.getSemanticsData().customSemanticsActionIds, [action]);
+      node.owner?.performAction(node.id, SemanticsAction.customAction, action);
+      await tester.pump();
+      expect(calls, 1);
+      expect(statuses, [_snap, _refresh]);
+      expect(_painter(tester).ink, BullRefreshMark.solid);
+      expect(
+        tester.getSemantics(target).getSemanticsData().role,
+        SemanticsRole.loadingSpinner,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(_painter(tester).ink, BullRefreshMark.solid);
+      expect(tester.binding.transientCallbackCount, 0);
+      work.complete();
+      await tester.pumpAndSettle();
+      expect(statuses, [_snap, _refresh, _done, null]);
+      expect(_mark, findsNothing);
+    },
+  );
+
+  testWidgets(
+    'mark facets loop at the reference times and recompose on completion',
+    (tester) async {
+      final work = Completer<void>();
+      await _mount(tester, onRefresh: () => work.future);
+      final state = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      final finished = state.show();
+      await _pumpSnap(tester);
+      expect(_painter(tester).ink, (tl: 0.0, tr: 1.0, bl: 1.0, br: 1.0));
+      expect(
+        _painter(tester).color,
+        Theme.of(tester.element(_mark)).colorScheme.onSurface,
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(_painter(tester).ink, (tl: 0.0, tr: 0.0, bl: 1.0, br: 1.0));
+      await tester.pump(const Duration(milliseconds: 100));
+      final at160 = _painter(tester).ink;
+      expect(at160.tl, closeTo(.6, .01));
+      expect((at160.tr, at160.bl, at160.br), (0, 0, 0));
+      await tester.pump(const Duration(milliseconds: 90));
+      expect(_painter(tester).ink, (tl: 1.0, tr: 1.0, bl: 0.0, br: 0.0));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(_painter(tester).ink, BullRefreshMark.solid);
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(_painter(tester).ink.tl, 0);
+      work.complete();
+      await finished;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(_painter(tester).ink.tl, closeTo(.5, .01));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(_painter(tester).ink, BullRefreshMark.solid);
+      await tester.pumpAndSettle();
+      expect(_mark, findsNothing);
+    },
+  );
+
+  testWidgets('refresh preserves the focused text input', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final work = Completer<void>();
+    await _mount(
+      tester,
+      onRefresh: () => work.future,
+      child: ListView(
+        key: _list,
+        children: [TextField(focusNode: focus, autofocus: true)],
+      ),
+    );
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+    final state = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    final refresh = state.show();
+    await _pumpSnap(tester);
+    expect(focus.hasPrimaryFocus, isTrue);
+    work.complete();
+    await refresh;
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('plain bouncing leaves a pinned header and body in place', (
+    tester,
+  ) async {
+    const header = ValueKey('header');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: Scaffold(
+          body: BullPullableBody(
+            onRefresh: () async {},
+            slivers: const [
+              PinnedHeaderSliver(child: SizedBox(key: header, height: 64)),
+              SliverToBoxAdapter(child: SizedBox(key: _row, height: 600)),
+            ],
+          ),
+        ),
+      ),
+    );
+    final heading = find.byKey(header);
+    final row = find.byKey(_row);
+    final base = tester.getRect(heading);
+    final baseRow = tester.getRect(row);
+    final touch = await _pull(tester);
+    expect(tester.getRect(heading), base);
+    expect(tester.getTopLeft(row).dy, closeTo(baseRow.top, .1));
+    expect(_mark, findsOneWidget);
+    await touch.up(timeStamp: _release);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(heading), base);
+    expect(tester.getRect(row), baseRow);
+  });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets(
+      '$platform: parallax opens a gap without altering pinned header geometry',
+      (tester) async {
+        final work = Completer<void>();
+        const header = ValueKey('header');
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(platform: platform),
+            home: Scaffold(
+              body: BullPullableBody(
+                showProgress: false,
+                onRefresh: () => work.future,
+                slowPlane: const SizedBox(
+                  key: header,
+                  height: 64,
+                  child: Text('Header'),
+                ),
+                pinSlowPlane: true,
+                slivers: [
+                  SliverList.builder(
+                    itemCount: 30,
+                    itemBuilder: (_, i) => SizedBox(
+                      key: i == 0 ? _row : null,
+                      height: 58,
+                      child: Text('Row $i'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        final heading = find.byKey(header);
+        final row = find.byKey(_row);
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+        final base = tester.getRect(heading);
+        final baseRow = tester.getTopLeft(row).dy;
+        final scrollExtent = position.maxScrollExtent;
+        final touch = await _pull(tester);
+        final shift = tester.getTopLeft(row).dy - baseRow;
+        expect(shift, greaterThan(80));
+        expect(
+          tester.getTopLeft(heading).dy - base.top,
+          closeTo(shift * .25, .1),
+        );
+        expect(position.maxScrollExtent - scrollExtent, closeTo(shift, .1));
+        expect(tester.getSize(heading).height, base.height);
+        final mark = tester.getRect(_mark);
+        expect(
+          mark.center.dy,
+          inExclusiveRange(tester.getBottomLeft(heading).dy, baseRow + shift),
+        );
+
+        await touch.up(timeStamp: _release);
+        await _pumpSnap(tester);
+        await tester.pump(const Duration(milliseconds: 650));
+        position.jumpTo(235);
+        await tester.pump();
+        expect(tester.getRect(heading).top, closeTo(base.top + 15, .1));
+        expect(tester.getSize(heading).height, base.height);
+        work.complete();
+        await tester.pumpAndSettle();
+        expect(tester.getRect(heading), base);
+        expect(position.maxScrollExtent, scrollExtent);
+        expect(position.pixels, 235);
+      },
+    );
+  }
+}
+
+Future<void> _mount(
+  WidgetTester tester, {
+  required RefreshCallback onRefresh,
+  ValueChanged<RefreshIndicatorStatus?>? onStatusChange,
+  GlobalKey<BullRefreshIndicatorState>? indicatorKey,
+  NotificationListenerCallback<ScrollNotification>? onScroll,
+  NotificationListenerCallback<OverscrollIndicatorNotification>?
+  onOverscrollIndicator,
+  ScrollPhysics? physics,
+  ScrollController? controller,
+  Widget? child,
+  Locale locale = const Locale('en'),
+  bool reducedMotion = false,
+  bool shortContent = false,
+}) => tester.pumpWidget(
+  MaterialApp(
+    locale: locale,
+    supportedLocales: [locale],
+    localizationsDelegates: bullUiLocalizationsDelegates,
+    theme: ThemeData(platform: TargetPlatform.android, useMaterial3: false),
+    home: Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: reducedMotion),
+        child: Scaffold(
+          body: NotificationListener<OverscrollIndicatorNotification>(
+            onNotification: onOverscrollIndicator,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: onScroll,
+              child: BullRefreshIndicator(
+                indicatorKey: indicatorKey,
+                showProgress: false,
+                onStatusChange: onStatusChange,
+                onRefresh: onRefresh,
+                child:
+                    child ??
+                    ListView.builder(
+                      key: _list,
+                      physics: physics,
+                      controller: controller,
+                      itemCount: shortContent ? 1 : 24,
+                      itemExtent: 56,
+                      itemBuilder: (_, i) =>
+                          Text('Row $i', key: i == 0 ? _row : null),
+                    ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+Future<TestGesture> _pull(
+  WidgetTester tester, {
+  double distance = 320,
+  PointerDeviceKind kind = PointerDeviceKind.touch,
+}) async {
+  final touch = await tester.startGesture(const Offset(200, 140), kind: kind);
+  for (var i = 1; i <= 5; i++) {
+    await touch.moveBy(
+      Offset(0, distance / 5),
+      timeStamp: Duration(milliseconds: i * 40),
+    );
+    await tester.pump(const Duration(milliseconds: 40));
+  }
+  return touch;
+}
+
+Future<void> _pumpSnap(WidgetTester tester) async {
+  // Bouncing begins the snap on the first ballistic update.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 16));
+  await tester.pump(const Duration(milliseconds: 16));
+  await tester.pump(const Duration(milliseconds: 96));
+}
+
+Finder get _mark => find.byWidgetPredicate(
+  (widget) => widget is CustomPaint && widget.painter is BullRefreshMark,
+);
+
+BullRefreshMark _painter(WidgetTester tester) =>
+    tester.widget<CustomPaint>(_mark).painter as BullRefreshMark;
