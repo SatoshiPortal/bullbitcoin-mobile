@@ -447,6 +447,45 @@ void main() {
     },
   );
 
+  testWidgets('a plain pull keeps recipient search focused', (tester) async {
+    final updates = StreamController<RecipientsState>.broadcast();
+    addTearDown(updates.close);
+    await pumpList(tester, updates: updates.stream);
+    final field = find.byType(EditableText);
+    await tester.enterText(field, 'Satoshi');
+    await tester.pump();
+    final focus = tester.widget<EditableText>(field).focusNode;
+    final before = tester.getRect(field);
+    expect(focus.hasFocus, isTrue);
+    final row = find.text('Satoshi Nakamoto');
+    final rowTop = tester.getTopLeft(row).dy;
+    final touch = await tester.startGesture(tester.getCenter(row));
+    for (var i = 1; i <= 6; i++) {
+      await touch.moveBy(
+        const Offset(0, 46),
+        timeStamp: Duration(milliseconds: i * 40),
+      );
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(tester.getTopLeft(row).dy - rowTop, greaterThan(80));
+    await touch.up(timeStamp: const Duration(milliseconds: 280));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
+    final line = find.byType(LinearProgressIndicator);
+    expect(line, findsOneWidget);
+    expect(tester.getBottomLeft(line).dy, lessThan(tester.getTopLeft(row).dy));
+    expect(tester.widget<EditableText>(field).focusNode, same(focus));
+    expect(focus.hasFocus, isTrue);
+    expect(tester.widget<EditableText>(field).controller.text, 'Satoshi');
+    expect(tester.getRect(field), before);
+    verify(() => bloc.add(const RecipientsEvent.refreshed())).called(1);
+    updates.add(bloc.state);
+    await tester.pumpAndSettle();
+    expect(focus.hasFocus, isTrue);
+    expect(tester.getTopLeft(row).dy, rowTop);
+  });
+
   testWidgets(
     'callback list accepts backend-supplied non-EUR rows with unknown ownership',
     (tester) async {

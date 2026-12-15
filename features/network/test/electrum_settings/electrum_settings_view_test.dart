@@ -2,6 +2,8 @@ import 'dart:async';
 
 import '../fixtures.dart';
 
+import 'package:electrum/electrum.dart';
+import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
@@ -18,9 +20,10 @@ class _MockTorSettingsCubit extends Mock implements TorSettingsCubit {}
 Future<ElectrumSettingsBloc> _pumpScreen(
   WidgetTester tester, {
   Stream<ElectrumSettingsState>? updates,
+  ElectrumSettingsState state = const ElectrumSettingsState(),
 }) async {
   final electrumBloc = _MockElectrumSettingsBloc();
-  when(() => electrumBloc.state).thenReturn(const ElectrumSettingsState());
+  when(() => electrumBloc.state).thenReturn(state);
   when(
     () => electrumBloc.stream,
   ).thenAnswer((_) => updates ?? const Stream<ElectrumSettingsState>.empty());
@@ -88,5 +91,52 @@ void main() {
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('dragging a custom server reorders without refreshing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bloc = await _pumpScreen(
+      tester,
+      state: const ElectrumSettingsState(
+        customServers: [
+          ElectrumServerViewModel(
+            url: 'ssl://one.example.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 0,
+          ),
+          ElectrumServerViewModel(
+            url: 'ssl://two.example.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 1,
+          ),
+        ],
+      ),
+    );
+    final first = find.byKey(const ValueKey('ssl://one.example.com:50002'));
+    final last = find.byKey(const ValueKey('ssl://two.example.com:50002'));
+    final start = tester.getCenter(first);
+    final travel = tester.getBottomLeft(last).dy - start.dy + 10;
+    final touch = await tester.startGesture(start);
+    await tester.pump(const Duration(milliseconds: 650));
+    for (var i = 0; i < 8; i++) {
+      await touch.moveBy(Offset(0, travel / 8));
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await tester.pump(const Duration(milliseconds: 350));
+    await touch.up();
+    await tester.pumpAndSettle();
+    expect(
+      verify(() => bloc.add(captureAny())).captured.single,
+      isA<ElectrumCustomServersPrioritized>()
+          .having((event) => event.movedFromListIndex, 'old index', 0)
+          .having((event) => event.movedToListIndex, 'new index', 2),
+    );
+    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsNothing);
   });
 }
