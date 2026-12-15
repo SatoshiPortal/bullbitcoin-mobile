@@ -477,4 +477,97 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'narrow viewport opens ?entry= directly on detail and drills back',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Direct detail view: phone frame visible, flow rail and entry list hidden.
+      expect(find.byType(ReceiveQrPage), findsOneWidget);
+      expect(find.byType(AtlasFlowRail), findsNothing);
+      expect(find.byType(AtlasEntryList), findsNothing);
+
+      // Back button meets the 48x48 minimum touch target with semantic label.
+      final backToReceive = find.byTooltip('Back to Receive');
+      expect(backToReceive, findsOneWidget);
+      final backSize = tester.getSize(backToReceive);
+      expect(backSize.width, greaterThanOrEqualTo(48));
+      expect(backSize.height, greaterThanOrEqualTo(48));
+
+      // Back to the entry list of the active flow.
+      await tester.tap(backToReceive);
+      await tester.pump();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+      expect(find.text('Receive · 5 entries'), findsOneWidget);
+      expect(find.byType(AtlasFramePane), findsNothing);
+
+      // Picking another entry opens its detail.
+      await tester.tap(find.text('Receive liquid'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(AtlasFramePane), findsOneWidget);
+      expect(find.byType(AtlasEntryList), findsNothing);
+
+      // Back to entries, then back to flows.
+      await tester.tap(find.byTooltip('Back to Receive'));
+      await tester.pump();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back to flows'));
+      await tester.pump();
+      expect(find.byType(AtlasFlowRail), findsOneWidget);
+      expect(find.byType(AtlasEntryList), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('1440px viewport keeps the three-column layout', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const AtlasApp(initialEntryId: 'receive-bitcoin'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(AtlasFlowRail), findsOneWidget);
+    expect(find.byType(AtlasEntryList), findsOneWidget);
+    expect(find.byType(AtlasFramePane), findsOneWidget);
+    expect(find.byTooltip('Back to Receive'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('layout switches cleanly across the 900px breakpoint', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(899, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const AtlasApp(initialEntryId: 'receive-bitcoin'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(AtlasFramePane), findsOneWidget);
+    expect(find.byType(AtlasFlowRail), findsNothing);
+    expect(find.byType(AtlasEntryList), findsNothing);
+
+    tester.view.physicalSize = const Size(900, 900);
+    await tester.pump();
+
+    expect(find.byType(AtlasFlowRail), findsOneWidget);
+    expect(find.byType(AtlasEntryList), findsOneWidget);
+    expect(find.byType(AtlasFramePane), findsOneWidget);
+    expect(find.byTooltip('Back to Receive'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
