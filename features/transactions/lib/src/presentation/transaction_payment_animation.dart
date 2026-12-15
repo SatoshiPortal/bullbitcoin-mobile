@@ -524,7 +524,7 @@ TransactionPaymentAnimation _buy(
     phase: phase,
     progress: progress,
     status: showExpired
-        ? labels.paymentStatusExpired
+        ? labels.coreSwapsStatusExpired
         : _status(progress, phase, labels),
     title: labels.paymentTitleBuy,
     amountSat: showUnfundedFiat ? null : _orderDisplaySats(order),
