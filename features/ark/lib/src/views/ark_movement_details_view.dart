@@ -1,3 +1,4 @@
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -7,10 +8,13 @@ import 'package:primitives/primitives.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_movement_l10n.dart';
 import '../ark_amount.dart';
+import '../domain/resolve_ark_movement_address_usecase.dart';
 
 /// One observed Ark movement, without inventing a settlement or a date.
 class ArkMovementDetailsView extends StatelessWidget {
   final ArkMovement movement;
+  final ResolveArkMovementAddressUsecase resolveAddress;
+  final BullShareIdentifier shareIdentifier;
 
   /// Leaves straight for the app's home, as after a finished flow; without
   /// it, closing returns to the previous page.
@@ -20,6 +24,8 @@ class ArkMovementDetailsView extends StatelessWidget {
     super.key,
     required this.movement,
     this.onClose,
+    this.resolveAddress = const ResolveArkMovementAddressUsecase(),
+    this.shareIdentifier = BullIdentifierShare.share,
   });
 
   /// Boards and Lightning receipts add to Ark, exits leave it; a payment can
@@ -35,12 +41,26 @@ class ArkMovementDetailsView extends StatelessWidget {
     },
   };
 
-  ArkMovementDetailRowData _copyable(String label, String value) =>
-      ArkMovementDetailRowData(
-        label: label,
-        displayValue: bullShortIdentifier(value),
-        copyValue: value,
-      );
+  Future<void> _openDestination(BuildContext context, String address) async {
+    final destination = await resolveAddress.execute(address);
+    if (!context.mounted) return;
+    final loc = context.loc;
+    if (destination == null) {
+      await copyWithFeedback(context, address, loc.copied);
+      return;
+    }
+    await AddressIdentifierSheet.show(
+      context,
+      title: loc.movementAddress,
+      address: address,
+      network: destination.explorer,
+      copyLabel: loc.copy,
+      copiedMessage: loc.copied,
+      shareLabel: loc.detailsShare,
+      explorerLabel: loc.detailsViewInExplorer,
+      failureMessage: loc.operationFailed,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +129,16 @@ class ArkMovementDetailsView extends StatelessWidget {
                     copyLabel: l10n.copy,
                     copiedMessage: l10n.copied,
                     splitTransactionId: true,
+                    shareLabel: l10n.detailsShare,
+                    onShare: () async {
+                      final result = await shareIdentifier(context, txid);
+                      if (result is Err && context.mounted) {
+                        BullSnackBar.show(
+                          context,
+                          message: l10n.operationFailed,
+                        );
+                      }
+                    },
                   ),
                 ),
               ),
@@ -121,7 +151,12 @@ class ArkMovementDetailsView extends StatelessWidget {
                   : l10n.movementFromWallet,
               displayValue: l10n.title,
             ),
-            if (address != null) _copyable(l10n.movementAddress, address),
+            if (address != null && address.isNotEmpty)
+              ArkMovementDetailRowData(
+                label: l10n.movementAddress,
+                displayValue: bullShortIdentifier(address),
+                onTap: () => _openDestination(context, address),
+              ),
             if (movement.status != ArkMovementStatus.unknown)
               ArkMovementDetailRowData(
                 label: l10n.movementStatus,
