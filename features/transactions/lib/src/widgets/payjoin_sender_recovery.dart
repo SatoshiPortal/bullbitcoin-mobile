@@ -31,11 +31,13 @@ class PayjoinSenderRecovery extends StatelessWidget {
   /// animation already states the payment status, and the reason belongs to the
   /// details beside the retry.
   final bool showReason;
+  final bool showRetry;
 
   const PayjoinSenderRecovery({
     super.key,
     required this.payjoin,
     this.showReason = true,
+    this.showRetry = true,
   });
 
   @override
@@ -66,7 +68,7 @@ class PayjoinSenderRecovery extends StatelessWidget {
           ),
           const Gap(16),
         ],
-        if (paused && payjoin.canRetryProposal)
+        if (showRetry && paused && payjoin.canRetryProposal)
           BullButton.secondary(
             onPressed: retrying
                 ? null

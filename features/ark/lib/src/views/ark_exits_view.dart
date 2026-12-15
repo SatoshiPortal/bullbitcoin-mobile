@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart'
 import 'package:primitives/primitives.dart';
 
 import '../domain/ark_exit_candidates.dart';
+import '../domain/ark_display_data_port.dart';
 
 import '../../generated/l10n/ark_localizations.dart';
 import '../presentation/ark_l10n.dart';
@@ -21,6 +22,7 @@ class ArkExitsView extends StatefulWidget {
   final VoidCallback onReviewExit;
   final VoidCallback? onRefresh;
   final VoidCallback? onSendOnChain;
+  final ArkDisplayData? displayData;
 
   /// How much the Secure Bitcoin wallet must receive before started exits
   /// can pay their next fees; null when they are not waiting for it.
@@ -35,6 +37,7 @@ class ArkExitsView extends StatefulWidget {
     required this.onReviewExit,
     this.onRefresh,
     this.onSendOnChain,
+    this.displayData,
     this.waitingForFunds,
     this.readPaymentAnimations,
   });
@@ -328,10 +331,20 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       ),
       status: label,
       statusTag: label,
+      useStatusCaption: true,
       // Claimed VTXOs without individual observations contribute no known value.
       amount: exit.amount == Sats.zero
           ? null
-          : BullAmount(magnitude: exit.amount, interactive: false),
+          : BullAmount.statusHero(
+              magnitude: exit.amount,
+              sign: BullAmountSign.debit,
+              fiatEquivalent: arkFiatText(
+                context,
+                exit.amount,
+                widget.displayData?.price,
+                approximate: true,
+              ),
+            ),
       explanation: _steps(context, exit)
           ?.where((step) => step.state == ArkExitStepState.current)
           .firstOrNull
