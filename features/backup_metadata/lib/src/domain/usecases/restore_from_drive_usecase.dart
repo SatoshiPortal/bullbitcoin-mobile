@@ -73,6 +73,7 @@ final class RestoreFromDriveUsecase {
       return Err(cause ?? const BackupMetadataUnexpectedFailure());
     }
     if (backup.content.labels.skippedCount > 0 ||
+        backup.content.excluded > 0 ||
         (secretReport?.derivationsRefused ?? false) ||
         (labelsReport?.labelsRejected.isNotEmpty ?? false) ||
         (labelsReport?.freezes.values.any(
