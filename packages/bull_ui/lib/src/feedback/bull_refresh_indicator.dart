@@ -399,7 +399,11 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
               _move(0, dragDetails);
             }
           } else {
-            _move(directionSign * (scrollDelta ?? 0), dragDetails);
+            // With clamping physics an in-list update cannot add pull. Only
+            // overscroll can do that. Movement away from the edge can still
+            // spend existing pull so reversing disarms the gesture smoothly.
+            final distance = directionSign * (scrollDelta ?? 0);
+            if (distance < 0 && _raw > 0) _move(distance, dragDetails);
           }
         } else if (_pulling) {
           _release(_velocity);
