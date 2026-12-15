@@ -31,7 +31,7 @@ import 'domain/swap_watcher.dart';
 import 'log.dart';
 import 'swap_engine_switcher.dart';
 import 'switchable_swap_engine.dart';
-import 'util.dart' show SwapWalletInfo, SwapWalletTx, SwapsException;
+import 'util.dart' show SwapWalletInfo, SwapWalletTx;
 
 /// Automatic swap settings in the canonical swap store.
 ///
@@ -150,21 +150,7 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
           newAddressFor: newAddressFor,
           walletTx: walletTx,
           walletTxs: walletTxs,
-          fastestFee:
-              ({
-                required txSize,
-                required isLiquid,
-                required environment,
-              }) async {
-                final Network network = isLiquid
-                    ? LiquidNetwork.fromName(environment.name)
-                    : BitcoinNetwork.fromName(environment.name);
-                return switch (await fees.estimate(network)) {
-                  Ok(:final value) =>
-                    value.toAbsolute(txSize).fastest.value.toInt(),
-                  Err() => throw SwapsException('Fee estimation unavailable'),
-                };
-              },
+          fastestFee: fastestSwapFee(fees.estimate),
           wallets: ({required environment}) => wallets(environment),
           swapMasterKeySource: keySource.swapMasterKey,
         ),

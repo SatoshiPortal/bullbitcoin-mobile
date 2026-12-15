@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:electrum/setup.dart' show ElectrumServersPort;
+import 'package:electrum/electrum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart';
@@ -30,7 +30,11 @@ class _Keychain extends FakeSecureStoragePlatform {
 
 class _Preferences extends Mock implements Preferences {}
 
-class _Electrum extends Mock implements ElectrumServersPort {}
+class _Electrum extends Mock implements Electrum {}
+
+class _Servers extends Mock implements ElectrumServers {}
+
+class _Options extends Mock implements ElectrumServerOptions {}
 
 class _Log extends Mock implements SwapsLog {}
 
@@ -101,16 +105,34 @@ void main() {
       );
       final db = BoltzSwapsDatabase(NativeDatabase.memory());
       addTearDown(db.close);
+      final electrum = _Electrum();
+      final servers = _Servers();
+      final options = _Options();
+      when(() => electrum.servers).thenReturn(servers);
+      when(() => servers.options).thenReturn(options);
+      for (final network in [
+        ElectrumServerNetwork.bitcoinMainnet,
+        ElectrumServerNetwork.liquidMainnet,
+      ]) {
+        when(() => servers.hasActiveOnionServer(network: network))
+            .thenAnswer((_) async => const Ok(false));
+        when(() => options.fetch(network: network)).thenAnswer(
+          (_) async => Ok(
+            ElectrumOptions(
+              stopGap: 20,
+              timeout: 5,
+              retry: 5,
+              validateDomain: true,
+              network: network,
+            ),
+          ),
+        );
+      }
       return BackgroundSwapClaims.open(
-        database: db,
+        openDatabase: () async => db,
         keychain: ReproKeychainBackend().capability,
         preferences: preferences,
-        electrum: _Electrum(),
-        fastestFee: ({
-          required txSize,
-          required isLiquid,
-          required environment,
-        }) async => 1,
+        openElectrum: () async => electrum,
       );
     }
 
