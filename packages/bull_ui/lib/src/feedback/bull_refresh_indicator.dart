@@ -524,11 +524,20 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     final height = width / BullRefreshMark.aspectRatio;
     final lineHeight = widget.showProgress ? _lineHeight : 0.0;
     final spacing = widget.showProgress ? _lineSpacing : 0.0;
-    final fit = _closing || _status == RefreshIndicatorStatus.canceled
-        ? ((gap - lineHeight) / (height + spacing)).clamp(0.0, 1.0)
-        : 1.0;
+    final fixedLineHeight =
+        _lineTriggered || _status == RefreshIndicatorStatus.done
+        ? math.min(lineHeight, gap)
+        : 0.0;
+    final flexibleLineHeight = lineHeight - fixedLineHeight;
+    final fit =
+        ((gap - fixedLineHeight) / (height + spacing + flexibleLineHeight))
+            .clamp(0.0, 1.0);
     final paintHeight = height * fit;
-    final top = (gap - paintHeight - spacing * fit - lineHeight) / 2;
+    final top =
+        (gap -
+            fixedLineHeight -
+            (height + spacing + flexibleLineHeight) * fit) /
+        2;
     return IgnorePointer(
       child: ExcludeSemantics(
         child: ClipRect(
