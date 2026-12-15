@@ -119,7 +119,50 @@ void main() {
       (fee: DetailsFee.lockup, sats: 160),
       (fee: DetailsFee.refund, sats: 600),
     ]);
+    expect(model.separateLockupFee, isNull);
     expect(model.hero, isNull);
+  });
+
+  test('the send network fee is distinct from a forward transfer fee', () {
+    final swap = (transfer as ChainSwap).copyWith(
+      fees: const SwapFees(
+        lockupFee: 160,
+        boltzFee: 252,
+        serverNetworkFees: 100,
+        claimFee: 184,
+      ),
+    );
+    final model = TransactionDetailsModel(
+      TransactionDetailsState(transaction: Transaction(swap: swap)),
+    );
+    expect(model.separateLockupFee, (fee: DetailsFee.lockup, sats: 160));
+    expect(
+      model.fees
+          .where((fee) => fee != model.separateLockupFee)
+          .fold(0, (total, fee) => total + fee.sats),
+      536,
+    );
+  });
+
+  test('a confirmed Liquid credit exposes a known network fee', () {
+    final walletTx =
+        _tx(
+          'liquid',
+          'liquid-credit',
+          1000000,
+          WalletTransactionDirection.incoming,
+        ).copyWith(
+          network: LiquidNetwork.testnet,
+          status: WalletTransactionStatus.confirmed,
+          feeSat: 26,
+        );
+    final model = TransactionDetailsModel(
+      TransactionDetailsState(
+        transaction: Transaction(walletTransaction: walletTx),
+      ),
+    );
+    expect(model.hero?.sign, DetailsSign.credit);
+    expect(model.fees, [(fee: DetailsFee.transaction, sats: 26)]);
   });
 
   test('an expired unfunded buy uses the unsigned fiat pay-in, not payout', () {
