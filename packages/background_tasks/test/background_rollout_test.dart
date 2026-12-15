@@ -49,6 +49,22 @@ class Scheduler implements BackgroundTaskSchedulerPort {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test('iOS submits at most one periodic request', () async {
+    final scheduler = Scheduler();
+    await applyBackgroundTaskSchedule(
+      dispatcher: () {},
+      intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
+      scheduler: scheduler,
+      targetPlatform: BackgroundTaskPlatform.ios,
+      enabled: true,
+    );
+    expect(
+      scheduler.registered.length,
+      lessThanOrEqualTo(1),
+      reason: 'Submitted: ${scheduler.registered}',
+    );
+  });
+
   test(
     'iOS cancels both legacy IDs before submitting the new refresh',
     () async {

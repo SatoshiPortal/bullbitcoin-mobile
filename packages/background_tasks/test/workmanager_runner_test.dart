@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:legacy_storage/coordination.dart';
 import 'package:background_tasks/background_tasks.dart';
+import 'package:background_tasks/src/data/wallet_attempt_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:primitives/primitives.dart';
@@ -179,8 +180,12 @@ void main() {
     late Future<BackgroundTaskRunner> Function(BackgroundTask) bootstrap;
     late bool pruneFails;
     late bool pruneCleanupFails;
+    late bool pruneSetupFails;
     late bool pruneConsumesBudget;
     late bool walletAdmitted;
+    late BackgroundSyncInterval? intervalDuringWalletSetup;
+    const intervals = SharedPreferencesBackgroundSyncIntervalRepository();
+    const attempts = WalletAttemptRepository();
 
     Future<bool> wake({String? taskName, bool rolloutEnabled = true}) =>
         mapBackgroundTaskResult(
@@ -200,8 +205,10 @@ void main() {
       now = DateTime.utc(2026, 12, 15);
       pruneFails = false;
       pruneCleanupFails = false;
+      pruneSetupFails = false;
       pruneConsumesBudget = false;
       walletAdmitted = true;
+      intervalDuringWalletSetup = null;
       bootstrap = (task) => BackgroundTaskRunner.forTask(
         task: task,
         logger: _Logger(),
@@ -215,6 +222,7 @@ void main() {
                 throw const LifecycleException('resources_still_open');
               }
             });
+            if (pruneSetupFails) throw const FileSystemException('setup');
             return () async {
               events.add('prune');
               if (pruneConsumesBudget) {
@@ -227,10 +235,17 @@ void main() {
           BackgroundTask.walletsSync: (resources) async {
             events.add('open wallet');
             resources.onClose(() => events.add('close wallet'));
+            final change = intervalDuringWalletSetup;
+            if (change != null) {
+              expect(await intervals.write(change), isA<Ok>());
+            }
             return () async {
               if (walletAdmitted) {
-                expect(await resources.admitWalletAttempt(), isA<Ok>());
-                events.add('wallet');
+                final admission = await resources.admitWalletAttempt();
+                if (admission case Err()) {
+                  return const BackgroundTaskExecutionResult.retry();
+                }
+                if (admission case Ok(value: true)) events.add('wallet');
               }
               return const BackgroundTaskExecutionResult.success();
             };
@@ -319,6 +334,69 @@ void main() {
       expect(events, ['open logs', 'prune', 'close logs']);
     });
 
+    test('failed cleanup during prune setup stops the refresh', () async {
+      pruneSetupFails = true;
+      pruneCleanupFails = true;
+      expect(await wake(), isFalse);
+      expect(events, ['open logs', 'close logs']);
+    });
+
+    test(
+      'prune setup failure with confirmed cleanup still allows wallet work',
+      () async {
+        pruneSetupFails = true;
+        expect(await wake(), isFalse);
+        expect(events, [
+          'open logs',
+          'close logs',
+          'open wallet',
+          'wallet',
+          'close wallet',
+        ]);
+      },
+    );
+
+    test(
+      'a longer interval during setup skips and does not record wallet work',
+      () async {
+        expect(
+          await intervals.write(BackgroundSyncInterval.minutes15),
+          isA<Ok>(),
+        );
+        final lastAttempt = now.subtract(const Duration(hours: 1));
+        expect(await attempts.record(lastAttempt), isA<Ok>());
+        intervalDuringWalletSetup = BackgroundSyncInterval.hours24;
+
+        expect(await wake(), isTrue);
+        expect(events, containsAllInOrder(['open wallet', 'close wallet']));
+        expect(events, isNot(contains('wallet')));
+        expect(
+          await attempts.read(),
+          isA<Ok<DateTime?, BackgroundTasksFailure>>().having(
+            (result) => result.value,
+            'last attempt',
+            lastAttempt,
+          ),
+        );
+      },
+    );
+
+    test('Off during setup skips and does not record wallet work', () async {
+      intervalDuringWalletSetup = BackgroundSyncInterval.off;
+
+      expect(await wake(), isTrue);
+      expect(events, containsAllInOrder(['open wallet', 'close wallet']));
+      expect(events, isNot(contains('wallet')));
+      expect(
+        await attempts.read(),
+        isA<Ok<DateTime?, BackgroundTasksFailure>>().having(
+          (result) => result.value,
+          'last attempt',
+          isNull,
+        ),
+      );
+    });
+
     test(
       'prune failure does not skip a due wallet after successful cleanup',
       () async {
@@ -336,7 +414,7 @@ void main() {
       BackgroundTask.logsPrune,
     ]) {
       test(
-        '${legacy.name} cancels its rearm and runs the composite job',
+        '${legacy.name} cancels its rearm and runs prune then the due wallet',
         () async {
           scheduler.pending.add(legacy.id);
           expect(await wake(taskName: legacy.id), isTrue);
