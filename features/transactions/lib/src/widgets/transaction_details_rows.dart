@@ -183,8 +183,9 @@ class TransactionDetailsRowsView extends StatelessWidget {
       _ => orderSwap?.order?.lightningInvoice,
     };
     final counterpartTxId = state.swapCounterpartTxId;
+    final separateLockup = model.separateLockupFee;
     final fees = [
-      ...model.fees,
+      ...model.fees.where((fee) => fee != separateLockup),
       if (pending?.feeSat case final fee? when fee > 0)
         (fee: DetailsFee.transaction, sats: fee),
     ];
@@ -376,6 +377,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
               label.label,
               shorten: false,
             ),
+        if (separateLockup case final lockup?)
+          _feeRow(context, [lockup], standaloneLockup: true),
         if (fees.isNotEmpty) _feeRow(context, fees),
       ],
     );
@@ -482,11 +485,27 @@ class TransactionDetailsRowsView extends StatelessWidget {
     ];
   }
 
-  Widget _feeRow(BuildContext context, List<DetailsFeeAmount> fees) {
+  Widget _feeRow(
+    BuildContext context,
+    List<DetailsFeeAmount> fees, {
+    bool standaloneLockup = false,
+  }) {
     final loc = context.loc;
+    final lightningReceive = model.transaction?.swap is LnReceiveSwap;
+    final singleNetwork =
+        fees.length == 1 &&
+        (standaloneLockup || fees.first.fee == DetailsFee.transaction);
+    final invoiceSats = lightningReceive
+        ? model.transaction?.swap?.sendAmount
+        : null;
+    final lightningCredit = lightningReceive
+        ? model.state.walletTransaction
+        : null;
     final total = fees.fold(0, (sum, line) => sum + line.sats);
     final formattedTotal = _sats(context, total, BullAmountSign.debit);
-    final label = model.isRefund
+    final label = standaloneLockup
+        ? loc.transactionLabelSendNetworkFees
+        : model.isRefund
         ? loc.txDetailsTotalFees
         : model.transaction?.swap != null
         ? loc.transactionDetailLabelSwapFees
@@ -504,7 +523,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
           child: BullFeeSheet(
             title: loc.txDetailsFeeDetails,
             rows: [
-              if (model.sourceDebitSat case final source?)
+              if (model.sourceDebitSat case final source?
+                  when !standaloneLockup)
                 BullFeeLine(
                   label: loc.txDetailsOriginalFunding,
                   value: _sats(context, source, BullAmountSign.debit),
@@ -515,10 +535,25 @@ class TransactionDetailsRowsView extends StatelessWidget {
                   label: loc.txDetailsDestinationQuote,
                   value: _sats(context, quote),
                 ),
-              for (final fee in fees)
+              if (invoiceSats case final value? when value > 0)
                 BullFeeLine(
-                  label: _feeLabel(context, fee.fee),
-                  value: _sats(context, fee.sats, BullAmountSign.debit),
+                  label: loc.transactionDetailLabelPayinAmount,
+                  value: _sats(context, value),
+                ),
+              if (!singleNetwork)
+                for (final fee in fees)
+                  BullFeeLine(
+                    label: _feeLabel(context, fee.fee),
+                    value: _sats(context, fee.sats, BullAmountSign.debit),
+                  ),
+              if (lightningCredit case final credit? when credit.isIncoming)
+                BullFeeLine(
+                  label: loc.txDetailsReceived,
+                  value: _sats(
+                    context,
+                    credit.amountSat,
+                    BullAmountSign.credit,
+                  ),
                 ),
               if (model.refundTransaction case final refund?
                   when model.isRefund)
@@ -532,10 +567,16 @@ class TransactionDetailsRowsView extends StatelessWidget {
                 ),
             ],
             total: BullFeeLine(
-              label: loc.txDetailsTotalFees,
+              label: singleNetwork
+                  ? standaloneLockup
+                        ? loc.txDetailsLockupNetworkFee
+                        : loc.transactionLabelNetworkFees
+                  : loc.txDetailsTotalFees,
               value: formattedTotal,
             ),
-            explanation: model.isRefund
+            explanation: singleNetwork
+                ? ''
+                : model.isRefund
                 ? loc.txDetailsRefundFeeExplanation
                 : fees.any((fee) => fee.fee == DetailsFee.payjoinContribution)
                 ? loc.transactionPayjoinFeeContributionExplanation
