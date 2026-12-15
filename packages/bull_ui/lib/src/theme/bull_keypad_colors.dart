@@ -36,26 +36,26 @@ class BullKeypadColors extends ThemeExtension<BullKeypadColors> {
     required this.disabledGlyph,
   });
 
-  /// Bull's keypad on a light theme.
+  /// Bull's keypad on a light paper theme.
   static const light = BullKeypadColors(
-    panel: Color(0xFFBBBBBB),
+    panel: Color(0xFFD8D5CC),
     key: Color(0xFFFFFFFF),
-    onKey: Color(0xFF000000),
-    functionKey: Color(0xFF969696),
-    onFunctionKey: Color(0xFF000000),
-    onFunctionKeyDisabled: Color(0xFF5E5E5E),
-    disabledGlyph: Color(0xFF969696),
+    onKey: Color(0xFF15171C),
+    functionKey: Color(0xFFBDB9AE),
+    onFunctionKey: Color(0xFF15171C),
+    onFunctionKeyDisabled: Color(0xFF6B6C70),
+    disabledGlyph: Color(0xFFA3A29C),
   );
 
-  /// Bull's keypad on a dark theme.
+  /// Bull's keypad on a dark OLED theme (WCAG contrast matched to [light]).
   static const dark = BullKeypadColors(
-    panel: Color(0xFF3C3C3E),
+    panel: Color(0xFF2A2A2D),
     key: Color(0xFF000000),
-    onKey: Color(0xFFFFFFFF),
-    functionKey: Color(0xFF58585A),
-    onFunctionKey: Color(0xFFFFFFFF),
-    onFunctionKeyDisabled: Color(0xFF8E8E93),
-    disabledGlyph: Color(0xFF58585A),
+    onKey: Color(0xFFEEEDE9),
+    functionKey: Color(0xFF3E3E42),
+    onFunctionKey: Color(0xFFEFEEEA),
+    onFunctionKeyDisabled: Color(0xFF80807C),
+    disabledGlyph: Color(0xFF4F4F4E),
   );
 
   /// [light] or [dark] for [brightness].

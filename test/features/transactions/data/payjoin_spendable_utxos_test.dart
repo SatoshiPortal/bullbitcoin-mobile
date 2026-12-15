@@ -47,15 +47,22 @@ void main() {
             ],
           ),
         ),
-        (_) async => BitcoinSpendStatus.ready,
         inventory,
         const ArkFundingSigningGuard(authority: null),
+        captureOwnership: (_) async =>
+            throw StateError('no ownership capture expected'),
+        annotatePayjoin: (
+          _,
+          _, {
+          required expectedLifecycle,
+          catalogueIsCurrent,
+        }) async => throw StateError('no payjoin annotation expected'),
       );
 
   Future<List<Outpoint>> candidates(Set<Outpoint> frozenOutpoints) async => [
-    for (final utxo in await build(
+    for (final utxo in (await build(
       frozenOutpoints,
-    ).spendableUtxos(walletId: walletId, network: network))
+    ).spendableUtxos(walletId: walletId, network: network)).coins)
       utxo.outpoint,
   ];
 

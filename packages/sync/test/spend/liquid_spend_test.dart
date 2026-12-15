@@ -1,6 +1,6 @@
 import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sync/src/data/write/spend/native_spend.dart';
+import 'package:sync/src/writer/spend/native_spend.dart';
 import 'package:sync/sync.dart';
 
 // The LWK library is not built for unit tests: this fake records the builder

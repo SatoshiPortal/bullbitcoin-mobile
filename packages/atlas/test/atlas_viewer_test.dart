@@ -15,13 +15,93 @@ import 'package:flutter_test/flutter_test.dart';
 /// Smoke coverage for the dev viewer: it must start without the app bootstrap
 /// and render both the placeholder pipeline and the one real frame.
 void main() {
-  Future<void> pumpViewer(WidgetTester tester) async {
+  Future<void> pumpViewer(WidgetTester tester, {String? initialEntryId}) async {
     tester.view.physicalSize = const Size(1600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const AtlasApp());
+    await tester.pumpWidget(AtlasApp(initialEntryId: initialEntryId));
     await tester.pump();
   }
+
+  group('atlasEntryIdFromUri', () {
+    test('extracts the entry id from the query string', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/?entry=receive-bitcoin',
+          ),
+        ),
+        'receive-bitcoin',
+      );
+    });
+
+    test('decodes a percent-encoded entry id', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/?entry=receive%2Dbitcoin',
+          ),
+        ),
+        'receive-bitcoin',
+      );
+    });
+
+    test('ignores query parameters inside the fragment', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/#/?entry=home-wallet',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('returns null on invalid percent-encoding without throwing', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?entry=%FF'),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?other=%FF'),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse(
+            'https://example.com/bullbitcoin-mobile/atlas/?other=%FF&entry=receive-bitcoin',
+          ),
+        ),
+        'receive-bitcoin',
+      );
+    });
+
+    test('returns null when absent or blank', () {
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/'),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?entry='),
+        ),
+        isNull,
+      );
+      expect(
+        atlasEntryIdFromUri(
+          Uri.parse('https://example.com/bullbitcoin-mobile/atlas/?entry=%20'),
+        ),
+        isNull,
+      );
+      expect(atlasEntryIdFromUri(Uri.parse('file:///packages/atlas/')), isNull);
+    });
+  });
 
   group('atlasEntryAt', () {
     test('matches a path segment for segment', () {
@@ -82,9 +162,13 @@ void main() {
       expect(find.text(flow), findsOneWidget, reason: flow);
     }
 
-    await tester.tap(find.byTooltip('Switch to the dark theme'));
+    expect(
+      Theme.of(tester.element(find.text('App atlas'))).brightness,
+      Brightness.dark,
+    );
+    await tester.tap(find.byTooltip('Switch to the light theme'));
     await tester.pump();
-    expect(find.byTooltip('Switch to the light theme'), findsOneWidget);
+    expect(find.byTooltip('Switch to the dark theme'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -111,8 +195,8 @@ void main() {
 
       expect(find.semantics.byLabel('App atlas'), findsOne);
       expect(
-        tester.getSemantics(find.byTooltip('Switch to the dark theme')),
-        isSemantics(tooltip: 'Switch to the dark theme', hasTapAction: true),
+        tester.getSemantics(find.byTooltip('Switch to the light theme')),
+        isSemantics(tooltip: 'Switch to the light theme', hasTapAction: true),
       );
       final flow = tester.getSemantics(find.text('Home'));
       expect(flow.label, startsWith('Home'));
@@ -328,4 +412,69 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('initialEntryId opens the matching flow and entry', (
+    tester,
+  ) async {
+    await pumpViewer(tester, initialEntryId: 'receive-bitcoin');
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+      'receive',
+    );
+    expect(find.text('Receive · 5 entries'), findsOneWidget);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+    expect(find.textContaining('Unknown entry'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'an unknown initialEntryId falls back to the default entry with a notice',
+    (tester) async {
+      await pumpViewer(tester, initialEntryId: 'no-such-entry');
+
+      expect(
+        tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+        'start',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AtlasFramePane),
+          matching: find.text('App unlock (PIN)'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Unknown entry "no-such-entry" — showing the default entry.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byTooltip('Dismiss'));
+      await tester.pump();
+      expect(find.textContaining('Unknown entry'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'omitting initialEntryId opens the default entry without notice',
+    (tester) async {
+      await pumpViewer(tester);
+
+      expect(
+        tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+        'start',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AtlasFramePane),
+          matching: find.text('App unlock (PIN)'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Unknown entry'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

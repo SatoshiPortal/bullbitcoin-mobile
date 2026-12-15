@@ -9,6 +9,7 @@ import 'package:background_tasks/wallet_jobs.dart';
 import 'package:notifications/notifications.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class Gateway implements LocalNotificationPort {
@@ -58,7 +59,7 @@ void main() {
     SyncCompletion completion(Set<String> incoming) => SyncCompletion(
       SyncMode.revealedScripts,
       Duration.zero,
-      revision: WalletRevision(key: key, generation: 1, revision: 2),
+      revision: testRevision(key: key, generation: 1, revision: 2),
       incomingTxids: incoming,
     );
     expect(
@@ -95,11 +96,11 @@ void main() {
     SyncCompletion seen(Set<String> incoming) => SyncCompletion(
       SyncMode.revealedScripts,
       Duration.zero,
-      revision: WalletRevision(key: key, generation: 1, revision: 1),
+      revision: testRevision(key: key, generation: 1, revision: 1),
       incomingTxids: incoming,
     );
     BackgroundSyncOutcome found(Set<String>? incoming) => BackgroundSyncOutcome(
-      revision: WalletRevision(key: key, generation: 1, revision: 2),
+      revision: testRevision(key: key, generation: 1, revision: 2),
       incomingTxids: incoming,
       completedAt: DateTime.utc(2026),
     );
@@ -138,7 +139,7 @@ void main() {
         final completion = SyncCompletion(
           SyncMode.revealedScripts,
           Duration.zero,
-          revision: WalletRevision(
+          revision: testRevision(
             key: WalletKey(id: 'private-wallet', network: network),
             generation: 1,
             revision: 1,

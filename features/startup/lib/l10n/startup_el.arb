@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Χάρη στο αντίγραφο ασφαλείας σας, τα χρήματά σας είναι ασφαλή.\nΔοκιμάστε πρώτα να επανεκκινήσετε την εφαρμογή· αν εξακολουθεί να αποτυγχάνει, επανεγκαταστήστε την και επαναφέρετε με το αντίγραφο ασφαλείας σας.",
+  "appInitErrorHasBackupMessage": "Χάρη στο αντίγραφο ασφαλείας σας, τα χρήματά σας είναι ασφαλή. Δοκιμάστε πρώτα να επανεκκινήσετε την εφαρμογή· αν εξακολουθεί να αποτυγχάνει, επανεγκαταστήστε την και επαναφέρετε με το αντίγραφο ασφαλείας σας.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Μη διαγράψετε την εφαρμογή.\nΕπικοινωνήστε με την ομάδα υποστήριξης για μια προσπάθεια διάσωσης.",
+  "appInitErrorNoBackupMessage": "Μη διαγράψετε την εφαρμογή. Επικοινωνήστε με την ομάδα υποστήριξης για μια προσπάθεια διάσωσης.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -65,9 +65,14 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Επικοινωνήστε με την υποστήριξη στο app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Εξαγωγή",
   "logsExportedMessage": "Τα αρχεία καταγραφής εξήχθησαν επιτυχώς",
   "logsExportFailedMessage": "Αποτυχία εξαγωγής αρχείων καταγραφής",
   "deleteLogsTitle": "Διαγραφή αρχείων καταγραφής",
-  "logsDeletedMessage": "Τα αρχεία καταγραφής διαγράφηκαν"
+  "logsDeletedMessage": "Τα αρχεία καταγραφής διαγράφηκαν",
+  "appInitErrorMoreOptionsButton": "Άλλες επιλογές",
+  "appInitErrorExportLogsSubtitle": "Αποθήκευση ως αρχείο",
+  "appInitErrorLogsSheetTitle": "Αρχεία καταγραφής",
+  "appInitErrorExportLogsButton": "Εξαγωγή αρχείων καταγραφής",
+  "inventoryUnreadableExplanation": "Δεν είναι δυνατή η ανάγνωση του χώρου αποθήκευσης των πορτοφολιών σας σε αυτή τη συσκευή. Τίποτα δεν διαγράφηκε ούτε αντικαταστάθηκε.",
+  "inventoryUnreadableNextSteps": "Δοκιμάστε ξανά ή επικοινωνήστε με την υποστήριξη προτού απεγκαταστήσετε την εφαρμογή ή αλλάξετε οτιδήποτε σε αυτό το τηλέφωνο."
 }

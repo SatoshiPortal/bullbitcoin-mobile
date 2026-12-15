@@ -44,6 +44,9 @@ class _MemoryQuickActionsStorage implements QuickActionsStorage {
 }
 
 void main() {
+  // BullTopBar renders titles in uppercase but preserves their semantic casing.
+  Finder barTitle(String text) => find.text(text.toUpperCase());
+
   for (final environment in Environment.values) {
     testWidgets('empty ${environment.name} keeps its recovery destinations', (
       tester,
@@ -151,10 +154,10 @@ void main() {
         expect(find.text('Encrypted vault'), findsNothing);
       } else {
         expect(
-          find.text(environment == Environment.regtest ? 'Regtest' : 'Testnet'),
+          barTitle(environment == Environment.regtest ? 'Regtest' : 'Testnet'),
           findsOneWidget,
         );
-        expect(find.text('Import Mnemonic'), findsOneWidget);
+        expect(find.text('Import a wallet'), findsOneWidget);
         if (environment == Environment.regtest) {
           expect(find.text('Encrypted vault'), findsOneWidget);
           await tester.tap(find.text('Encrypted vault'));
@@ -166,7 +169,7 @@ void main() {
         } else {
           expect(find.text('Encrypted vault'), findsNothing);
         }
-        await tester.tap(find.text('Import Mnemonic'));
+        await tester.tap(find.text('Import a wallet'));
         await tester.pumpAndSettle();
         expect(find.text('Physical target'), findsOneWidget);
       }

@@ -3,12 +3,11 @@ import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 
 /// Authorized wallet choices and receive addresses for exchange payouts.
 final class ExchangePayoutWallets {
   final WalletInventory _inventory;
-  final WalletNativeLifecycle _native;
+  final WalletLifecycleCapability _native;
 
   const ExchangePayoutWallets(this._inventory, this._native);
 

@@ -712,7 +712,6 @@
   "sellReplaceByFeeActivated": "Замініть активоване",
   "sellSelectCoinsManually": "Виберіть монети вручну",
   "sellDone": "Сонце",
-  "sellBitcoinAmount": "Обсяг торгів",
   "sellCopyInvoice": "Статус на сервери",
   "sellShowQrCode": "Показати QR-код",
   "sellQrCode": "QR-код",
@@ -947,5 +946,8 @@
   "recipientsValidationDebitCard": "Номер дебетової картки складається з 16 цифр",
   "recipientsErrorFieldRefused": "Біржа не прийняла це значення",
   "recipientsErrorCheckFields": "Деякі дані не прийнято. Перевірте позначені вище поля.",
-  "recipientsErrorFieldsRefused": "Деякі дані не прийнято: {fields}"
+  "recipientsErrorFieldsRefused": "Деякі дані не прийнято: {fields}",
+  "exchangeAmountSwitchUnit": "Ввести суму в {unit}",
+  "sellFromExternalWallet": "{network} (інший гаманець)",
+  "sellMaxUnavailable": "Не вдалося розрахувати максимум для цього гаманця. Введіть суму вручну."
 }

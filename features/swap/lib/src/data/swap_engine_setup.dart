@@ -7,7 +7,7 @@ import 'package:preferences/preferences.dart' as settings;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:swaps/swaps.dart';
-import 'package:sync/sync.dart' show WalletConnectionPort;
+import 'package:sync/setup.dart' show WalletConnectionPort;
 
 /// Opens the Boltz engine over the authorized inventory and registers the
 /// engine capabilities still resolved through the service locator.

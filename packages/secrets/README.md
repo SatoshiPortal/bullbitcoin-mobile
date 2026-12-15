@@ -70,7 +70,7 @@ Secret
 |   |-- xpub(network:, scriptType:, [accountIndex: 0]) -> String
 |   `-- swapKey(network:) -> SwapMasterKey
 |-- sign
-|   |-- psbt(psbt, network:, scriptType:, [accountIndex: 0]) -> String
+|   |-- psbt(psbt, network:, scriptType:, [accountIndex: 0], [remainsAuthorized:]) -> String
 |   `-- pset(pset, network:) -> String
 |-- verify
 |   |-- passphrase(candidate) -> bool

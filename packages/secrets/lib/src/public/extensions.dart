@@ -125,17 +125,22 @@ extension type const SecretBip85._(Secret _secret) {
 /// Signatures. The mnemonic never crosses this boundary.
 extension type const SecretSigning._(Secret _secret) {
   /// Signs a PSBT. See [Secret.signPsbt].
+  ///
+  /// [remainsAuthorized] can only narrow the handle's session. It must be a
+  /// synchronous check without I/O and is checked around loading and signing.
   @useResult
   Future<Result<String, SecretFailure>> psbt(
     String psbt, {
     required BitcoinNetwork network,
     required ScriptType scriptType,
     int accountIndex = 0,
+    bool Function()? remainsAuthorized,
   }) => _secret.signPsbt(
     psbt,
     network: network,
     scriptType: scriptType,
     accountIndex: accountIndex,
+    remainsAuthorized: remainsAuthorized,
   );
 
   /// Signs a PSET.

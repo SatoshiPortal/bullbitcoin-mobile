@@ -1,24 +1,32 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullButton, BullButtonSize, BullFadingLinearProgress;
+import 'package:bull_tor/tor.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show Icons, LinearProgressIndicator;
 
 import '../../network_l10n.dart';
 
-import 'package:bull_ui/bull_ui.dart' show Gap, BullTypographyX;
-import 'package:material_ui/material_ui.dart';
-import 'package:bull_tor/tor.dart';
-
-class TorConnectionStatusCard extends StatelessWidget {
+final class TorConnectionStatusCard extends StatelessWidget {
   final TorConnectionState connection;
   final String? routeLabel;
   final bool external;
+  final TorTransportMode mode;
+  final VoidCallback? onConnect;
   final VoidCallback? onRetry;
+  final VoidCallback? onRetryOrbot;
+  final String? proxyAttemptLabel;
+  final bool proxyAttemptChecking;
 
   const TorConnectionStatusCard({
     super.key,
     required this.connection,
     this.routeLabel,
     this.external = false,
+    this.mode = TorTransportMode.automatic,
+    this.onConnect,
     this.onRetry,
+    this.onRetryOrbot,
+    this.proxyAttemptLabel,
+    this.proxyAttemptChecking = false,
   });
 
   /// Whether the blockage looks like the network filtering Tor traffic.
@@ -53,11 +61,6 @@ class TorConnectionStatusCard extends StatelessWidget {
     TorUnavailable() => _VisualStatus.offline,
     TorUninitialized() || TorStopped() => _VisualStatus.unknown,
   };
-
-  bool get _showRetry =>
-      external &&
-      onRetry != null &&
-      (_status == _VisualStatus.offline || _status == _VisualStatus.unknown);
 
   /// The one reason both lines below come from, so the title and the
   /// explanation can never disagree.
@@ -110,81 +113,78 @@ class TorConnectionStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            Text(
-              external
-                  ? context.loc.torSettingsLocalProxyStatus
-                  : context.loc.torSettingsConnectionStatus,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const Gap(16),
-            Row(
-              children: [
-                _StatusIndicator(status: _status),
-                const Gap(12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Text(
-                        _getStatusTitle(context),
-                        style: context.bullType.body
-                            .copyWith(fontWeight: FontWeight.w500)
-                            .copyWith(fontWeight: .w600),
-                      ),
-                      const Gap(4),
-                      Text(
-                        _getStatusDescription(context),
-                        style: context.bullType.label
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .copyWith(
-                              color: context.bull.onSurface.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                      ),
-                      if (routeLabel case final label?) ...[
-                        const Gap(4),
-                        Text(
-                          label,
-                          style: context.bullType.label.copyWith(
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const Gap(12),
-            BullFadingLinearProgress(
-              trigger: _status == _VisualStatus.connecting,
-              backgroundColor: context.bull.surface,
-              foregroundColor: context.bull.warning,
-            ),
-            if (_showRetry) ...[
-              const Gap(12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: BullButton.secondary(
-                  label: context.loc.torSettingsRetry,
-                  onPressed: onRetry,
-                  size: BullButtonSize.small,
-                  compact: true,
-                ),
-              ),
-            ],
-          ],
-        ),
+    final loc = context.loc;
+    final status = _status;
+    final (icon, tone) = switch (status) {
+      _VisualStatus.online => (
+        Icons.check_circle_outline,
+        BullStatusTone.success,
       ),
+      _VisualStatus.connecting => (
+        Icons.hourglass_empty,
+        BullStatusTone.warning,
+      ),
+      _VisualStatus.offline => (Icons.error_outline, BullStatusTone.error),
+      _VisualStatus.unknown => (Icons.info_outline, BullStatusTone.neutral),
+    };
+    final (label, callback) = switch (status) {
+      _VisualStatus.unknown when external => (loc.torSettingsVerify, onRetry),
+      _VisualStatus.unknown => (loc.torSettingsConnect, onConnect),
+      _VisualStatus.offline => (loc.torSettingsRetry, onRetry),
+      _VisualStatus.online => (loc.torSettingsRetryOrbot, onRetryOrbot),
+      _VisualStatus.connecting => (null, null),
+    };
+    final progress = switch (connection) {
+      TorConnecting(:final progress?) when progress > 0 =>
+        progress.clamp(0.0, 1.0).toDouble(),
+      _ => null,
+    };
+    final hasDiagnostic = switch (_cause) {
+      _FixedCause(
+        reason: _Reason.censored ||
+            _Reason.offline ||
+            _Reason.noInternetOrBlocked ||
+            _Reason.clockSkewed,
+      ) =>
+        true,
+      _ => false,
+    };
+    final statusDescription =
+        routeLabel == null ||
+            status == _VisualStatus.offline ||
+            (!external && status == _VisualStatus.connecting && hasDiagnostic)
+        ? _getStatusDescription(context)
+        : null;
+    final details = [
+      ?statusDescription,
+      ?routeLabel,
+      if (!external &&
+          status == _VisualStatus.offline &&
+          mode == TorTransportMode.direct &&
+          (_looksCensored || _noInternetOrBlocked))
+        loc.torSettingsSnowflakeAdvice,
+      ?proxyAttemptLabel,
+    ];
+    return BullStatusBlock(
+      icon: icon,
+      tone: tone,
+      title: _getStatusTitle(context),
+      description: details.isEmpty ? null : details.join('\n'),
+      progress: status == _VisualStatus.connecting || proxyAttemptChecking
+          ? LinearProgressIndicator(
+              value: progress,
+              minHeight: BullSizes.borderHairline,
+              backgroundColor: context.bull.surface,
+              color: context.bull.warning,
+            )
+          : null,
+      action: label != null && callback != null
+          ? BullButton.secondary(
+              label: label,
+              uppercase: true,
+              onPressed: callback,
+            )
+          : null,
     );
   }
 
@@ -225,17 +225,14 @@ class TorConnectionStatusCard extends StatelessWidget {
     };
   }
 
-  String _getStatusDescription(BuildContext context) {
+  String? _getStatusDescription(BuildContext context) {
     if (external) {
       return switch (_status) {
-        _VisualStatus.online =>
-          context.loc.torSettingsExternalProxyReachableDescription,
-        _VisualStatus.connecting =>
-          context.loc.torSettingsExternalProxyCheckingDescription,
+        _VisualStatus.online ||
+        _VisualStatus.connecting ||
+        _VisualStatus.unknown => null,
         _VisualStatus.offline =>
           context.loc.torSettingsExternalProxyUnavailableDescription,
-        _VisualStatus.unknown =>
-          context.loc.torSettingsExternalProxyNotCheckedDescription,
       };
     }
     return switch (_cause) {
@@ -258,58 +255,8 @@ class TorConnectionStatusCard extends StatelessWidget {
         context.loc.torSettingsDescConnected,
       _FixedCause(reason: _Reason.connecting) =>
         context.loc.torSettingsDescConnecting,
-      _FixedCause(reason: _Reason.unknown) =>
-        context.loc.torSettingsEmbeddedStatusUnknownDescription,
+      _FixedCause(reason: _Reason.unknown) => null,
     };
-  }
-}
-
-class _StatusIndicator extends StatelessWidget {
-  const _StatusIndicator({required this.status});
-
-  final _VisualStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _getStatusColor(context, status);
-
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        shape: .circle,
-        color: color.withValues(alpha: 0.1),
-      ),
-      child: Center(
-        child: Icon(_getStatusIcon(status), color: color, size: 24),
-      ),
-    );
-  }
-
-  Color _getStatusColor(BuildContext context, _VisualStatus status) {
-    switch (status) {
-      case _VisualStatus.online:
-        return context.bull.success;
-      case _VisualStatus.connecting:
-        return context.bull.warning;
-      case _VisualStatus.offline:
-        return context.bull.error;
-      case _VisualStatus.unknown:
-        return context.bull.onSurface.withValues(alpha: 0.5);
-    }
-  }
-
-  IconData _getStatusIcon(_VisualStatus status) {
-    switch (status) {
-      case _VisualStatus.online:
-        return Icons.check_circle;
-      case _VisualStatus.connecting:
-        return Icons.hourglass_empty;
-      case _VisualStatus.offline:
-        return Icons.cancel;
-      case _VisualStatus.unknown:
-        return Icons.help_outline;
-    }
   }
 }
 

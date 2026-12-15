@@ -3,7 +3,7 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/pay/widgets/sinpe_receipt_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullBottomSheet, BullShapesX, Gap, BullTypographyX;
+    show BullBottomSheet, Gap, BullTypographyX;
 import 'package:go_router/go_router.dart';
 
 Future<void> showSinpeReceiptBottomSheet(
@@ -20,14 +20,7 @@ Future<void> showSinpeReceiptBottomSheet(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Gap(12),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.appColors.outline.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(context.bullShapes.dot),
-                ),
-              ),
+
               const Gap(16),
               Row(
                 children: [

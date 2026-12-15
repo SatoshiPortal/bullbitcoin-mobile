@@ -2,13 +2,13 @@ import 'package:primitives/primitives.dart'
     show Failure, Fingerprint, Ok, Result;
 import 'package:secrets/secrets.dart' show SeedReferencePort;
 import 'package:swaps/swaps.dart' show Swap, SwapStore, SwapsFailure;
-import 'package:sync/sync.dart' show SyncFailure, WalletKey;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart'
+    show SyncFailure, WalletKey, WalletLifecycleCapability;
 
 /// A native lifecycle that never touches a store. Calls are recorded so a test
 /// can prove which stage of the deletion ran, and failure outcomes are scripted
 /// per call.
-final class FakeNativeLifecycle implements WalletNativeLifecycle {
+final class FakeNativeLifecycle implements WalletLifecycleCapability {
   final List<WalletKey> deleted = [];
   final List<WalletKey> catalogDeletedKeys = [];
 

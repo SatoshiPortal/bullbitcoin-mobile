@@ -6,6 +6,7 @@ import 'package:bull_logger/bull_logger.dart' show log;
 import 'package:crypto/crypto.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/protocol.dart' show WalletRevisionStorageV1;
 import 'package:sync/sync.dart';
 
 import '../domain/ports/background_task_logger_port.dart';
@@ -178,7 +179,7 @@ final class SqliteWalletSyncJobQueueRepository
       var insertionOrder = max(timestamp, (latestInsertion ?? 0) + 1);
       for (final job in current) {
         final id = _id(job.key);
-        final revision = '${job.generation}:${job.revision}';
+        final revision = WalletRevisionStorageV1.token(job);
         ids.add(id);
         _database.execute(
           '''INSERT INTO wallet_sync_jobs
@@ -385,7 +386,7 @@ final class SqliteWalletSyncJobQueueRepository
         [
           failedRevision == null
               ? null
-              : '${failedRevision.generation}:${failedRevision.revision}',
+              : WalletRevisionStorageV1.token(failedRevision),
           attempts,
           permanent ? 1 : 0,
           now().toUtc().add(_backoff(attempts)).microsecondsSinceEpoch,

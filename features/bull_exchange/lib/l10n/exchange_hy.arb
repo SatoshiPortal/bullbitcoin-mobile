@@ -678,7 +678,6 @@
   "sellReplaceByFeeActivated": "Replace-by-fee-ն ակտիվացված է",
   "sellSelectCoinsManually": "Ընտրել մետաղադրամները ձեռքով",
   "sellDone": "Պատրաստ է",
-  "sellBitcoinAmount": "Bitcoin-ի գումար",
   "sellCopyInvoice": "Պատճենել ապրանքագիրը",
   "sellShowQrCode": "Ցուցադրել QR կոդը",
   "sellQrCode": "QR կոդ",
@@ -895,5 +894,8 @@
   "recipientsValidationDebitCard": "Դեբետային քարտի համարն ունի 16 թվանշան",
   "recipientsErrorFieldRefused": "Բորսան չընդունեց այս արժեքը",
   "recipientsErrorCheckFields": "Որոշ տվյալներ չընդունվեցին։ Ստուգեք վերևում նշված դաշտերը։",
-  "recipientsErrorFieldsRefused": "Որոշ տվյալներ չընդունվեցին՝ {fields}"
+  "recipientsErrorFieldsRefused": "Որոշ տվյալներ չընդունվեցին՝ {fields}",
+  "exchangeAmountSwitchUnit": "Մուտքագրեք գումարը {unit}-ով",
+  "sellFromExternalWallet": "{network} (այլ դրամապանակ)",
+  "sellMaxUnavailable": "Չհաջողվեց հաշվել այս դրամապանակի առավելագույնը։ Մուտքագրեք գումարը։"
 }

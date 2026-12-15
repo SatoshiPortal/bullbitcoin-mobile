@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:electrum/electrum.dart';
 import 'package:electrum/setup.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, Err, NetworkEnv, Ok, ScriptType;
+    show BitcoinNetwork, Err, NetworkEnv, Ok, Result, ScriptType;
 import 'package:preferences/preferences.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:secrets/secrets.dart';
@@ -19,14 +19,22 @@ class CheckWalletStatusUsecase {
     this._serversPort,
     this._secrets, {
     Future<({BigInt satoshis, int transactions})> Function({
-          required String externalDescriptor,
-          required String internalDescriptor,
-          required BitcoinNetwork network,
-          required ElectrumConnection electrumServer,
-        })
-        prescan =
-        _prescan,
-  }) : _dryScan = prescan;
+      required String externalDescriptor,
+      required String internalDescriptor,
+      required BitcoinNetwork network,
+      required ElectrumConnection electrumServer,
+    })?
+    prescan,
+    Future<Result<({BigInt confirmedSat, int transactions}), sync.SyncFailure>>
+    Function({
+      required String externalDescriptor,
+      required String internalDescriptor,
+      required BitcoinNetwork network,
+      required sync.WalletConnection connection,
+    })?
+    prescanWallet,
+  }) : _dryScan = prescan,
+       _prescanWallet = prescanWallet ?? sync.prescanBitcoinWallet;
   final Preferences _settingsRepository;
   final ElectrumServersPort _serversPort;
   final Future<({BigInt satoshis, int transactions})> Function({
@@ -34,8 +42,18 @@ class CheckWalletStatusUsecase {
     required String internalDescriptor,
     required BitcoinNetwork network,
     required ElectrumConnection electrumServer,
-  })
+  })?
   _dryScan;
+  final Future<
+    Result<({BigInt confirmedSat, int transactions}), sync.SyncFailure>
+  >
+  Function({
+    required String externalDescriptor,
+    required String internalDescriptor,
+    required BitcoinNetwork network,
+    required sync.WalletConnection connection,
+  })
+  _prescanWallet;
   final Secrets _secrets;
 
   /// Derives the descriptors of all [scriptTypes] in one call, then starts one scan per script type.
@@ -119,7 +137,7 @@ class CheckWalletStatusUsecase {
               network.env,
               isLiquid: false,
             ),
-            operation: (connection) => _dryScan(
+            operation: (connection) => (_dryScan ?? _prescan)(
               externalDescriptor: descriptors.external,
               internalDescriptor: descriptors.internal,
               network: network,
@@ -149,13 +167,13 @@ class CheckWalletStatusUsecase {
     }
   }
 
-  static Future<({BigInt satoshis, int transactions})> _prescan({
+  Future<({BigInt satoshis, int transactions})> _prescan({
     required String externalDescriptor,
     required String internalDescriptor,
     required BitcoinNetwork network,
     required ElectrumConnection electrumServer,
   }) async {
-    final scanned = await sync.prescanBitcoinWallet(
+    final scanned = await _prescanWallet(
       externalDescriptor: externalDescriptor,
       internalDescriptor: internalDescriptor,
       network: network,
@@ -173,7 +191,7 @@ class CheckWalletStatusUsecase {
         satoshis: value.confirmedSat,
         transactions: value.transactions,
       ),
-      Err(:final failure) => throw sync.WalletSnapshotException(failure),
+      Err(:final failure) => throw _PrescanSyncException(failure.logCode),
     };
   }
 
@@ -182,6 +200,15 @@ class CheckWalletStatusUsecase {
     unawaited(scan.then<void>((_) {}, onError: (Object _) {}));
     return scan;
   }
+}
+
+final class _PrescanSyncException implements Exception {
+  final String code;
+
+  const _PrescanSyncException(this.code);
+
+  @override
+  String toString() => 'PrescanSyncException($code)';
 }
 
 class CheckWalletStatusException implements Exception {

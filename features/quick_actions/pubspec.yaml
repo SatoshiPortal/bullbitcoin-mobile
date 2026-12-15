@@ -5,8 +5,8 @@ version: 0.0.1
 resolution: workspace
 
 environment:
-  sdk: "3.14.2"
-  flutter: "3.50.2"
+  sdk: "3.14.3"
+  flutter: "3.50.3"
 
 dependencies:
   shared_preferences: ^2.3.0

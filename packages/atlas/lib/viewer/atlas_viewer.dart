@@ -20,11 +20,15 @@ class AtlasViewer extends StatefulWidget {
   const AtlasViewer({
     required this.themeType,
     required this.onToggleTheme,
+    this.initialEntryId,
     super.key,
   });
 
   final AppThemeType themeType;
   final VoidCallback onToggleTheme;
+
+  /// Optional manifest entry id to select on startup.
+  final String? initialEntryId;
 
   @override
   State<AtlasViewer> createState() => _AtlasViewerState();
@@ -40,16 +44,34 @@ class _AtlasViewerState extends State<AtlasViewer> {
   }();
 
   final _search = TextEditingController();
-  late String _flow = _flows.isEmpty ? '' : _flows.keys.first;
-  late String? _selectedId = atlasEntries.isEmpty
-      ? null
-      : atlasEntries.first.id;
+  late String _flow;
+  late String? _selectedId;
+  String? _unknownEntryId;
 
   /// The entry the phone is showing, which differs from [_selectedId] once the
   /// reviewer navigates inside the phone: the phone keeps its own page mounted,
   /// and the rail and the list follow what it displays.
   String? _shownId;
   var _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final requested = widget.initialEntryId?.trim();
+    final initial = requested == null || requested.isEmpty
+        ? null
+        : _entryById(requested);
+    if (initial != null) {
+      _flow = initial.flow;
+      _selectedId = initial.id;
+    } else {
+      _flow = _flows.isEmpty ? '' : _flows.keys.first;
+      _selectedId = atlasEntries.isEmpty ? null : atlasEntries.first.id;
+      if (requested != null && requested.isNotEmpty) {
+        _unknownEntryId = requested;
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -91,6 +113,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
           ? null
           : entries.first.id;
       _shownId = _selectedId;
+      _unknownEntryId = null;
     });
   }
 
@@ -101,6 +124,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
     // flow: clearing the field then shows that flow rather than an unrelated
     // one.
     _flow = entry.flow;
+    _unknownEntryId = null;
   });
 
   /// Follows a navigation made inside the phone.
@@ -144,6 +168,11 @@ class _AtlasViewerState extends State<AtlasViewer> {
             onToggleTheme: widget.onToggleTheme,
           ),
           Divider(height: 1, color: colors.border),
+          if (_unknownEntryId case final entryId?)
+            _UnknownEntryBanner(
+              entryId: entryId,
+              onDismiss: () => setState(() => _unknownEntryId = null),
+            ),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,6 +322,48 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _UnknownEntryBanner extends StatelessWidget {
+  const _UnknownEntryBanner({required this.entryId, required this.onDismiss});
+
+  final String entryId;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(bottom: BorderSide(color: colors.border)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline, size: 16, color: colors.textMuted),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Unknown entry "$entryId" — showing the default entry.',
+                style: context.bullType.caption.copyWith(
+                  color: colors.textMuted,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Dismiss',
+              visualDensity: VisualDensity.compact,
+              iconSize: 16,
+              onPressed: onDismiss,
+              icon: Icon(Icons.close, color: colors.textMuted),
+            ),
+          ],
+        ),
       ),
     );
   }

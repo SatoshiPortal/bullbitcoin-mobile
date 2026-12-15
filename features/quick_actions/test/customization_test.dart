@@ -170,7 +170,7 @@ void main() {
   });
 
   for (final locale in ['en', 'fr']) {
-    testWidgets('two sections and a filled secondary reset in $locale', (
+    testWidgets('two sections and an outlined secondary reset in $locale', (
       tester,
     ) async {
       final storage = MemoryStorage();
@@ -191,7 +191,8 @@ void main() {
       expect(find.text('These favorites appear in More'), findsNothing);
       expect(storage.value, isNull);
       final reset = tester.widget<BullButton>(find.byType(BullButton));
-      expect(reset.outlined, isFalse);
+      expect(reset.label, l10n.reset);
+      expect(reset.outlined, isTrue);
       final resetDecoration =
           tester
                   .widget<Container>(
@@ -204,7 +205,11 @@ void main() {
                   )
                   .decoration
               as BoxDecoration;
-      expect(resetDecoration.color, testBullTheme.secondary);
+      expect(resetDecoration.color, testBullTheme.transparent);
+      expect(
+        resetDecoration.border,
+        Border.all(color: testBullTheme.text, width: 1.5),
+      );
       expect(
         tester.getRect(find.text(l10n.reset)).bottom,
         lessThanOrEqualTo(

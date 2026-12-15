@@ -40,7 +40,7 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "درگاه SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -73,15 +73,15 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "torSettingsSaveButton": "Save",
+  "torSettingsSaveButton": "ذخیره",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "torSettingsConnectionStatus": "وضعیت اتصال",
+  "torSettingsConnectionStatus": "اتصال",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
-  "torSettingsStatusConnected": "آماده",
+  "torSettingsStatusConnected": "Tor آماده است",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -89,11 +89,7 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "torSettingsStatusDisconnected": "عدم اتصال",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
-  "torSettingsStatusUnknown": "وضعیت ناشناخته",
+  "torSettingsStatusUnknown": "Tor هنوز متصل نیست",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "Tor نتوانست به شبکه برسد. این معمولاً یعنی اتصال در حال فیلتر شدن است.",
   "torSettingsBootstrapProgress": "در حال اتصال… {percent}%",
   "torSettingsEmbeddedTitle": "Tor داخلی",
-  "torSettingsEmbeddedDescription": "Tor داخلی توسط RecoverBull و سرورهای Bitcoin Electrum با نشانی .onion استفاده می‌شود. سایر ترافیک برنامه مستقیم می‌ماند.",
+  "torSettingsEmbeddedDescription": "برای RecoverBull و سرورهای Bitcoin Electrum با آدرس .onion از Tor استفاده می‌شود. بقیه ترافیک Bull مستقیم می‌ماند.",
   "torSettingsTransportMode": "روش اتصال",
   "torSettingsModeAutomatic": "خودکار",
   "torSettingsModeDirect": "مستقیم",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "این شبکه به اینترنت دسترسی ندارد یا Tor را مسدود می‌کند.",
   "torSettingsExternalProxyUnavailableDescription": "Bull نتوانست به پراکسی SOCKS5 پیکربندی‌شده وصل شود.",
   "serverEncrypted": "رمزگذاری‌شده",
-  "serverUnencrypted": "رمزگذاری‌نشده"
+  "serverUnencrypted": "رمزگذاری‌نشده",
+  "torSettingsOptions": "تنظیمات",
+  "torSettingsAdvanced": "پیشرفته",
+  "torSettingsExternalProxyTitle": "پراکسی خارجی (Orbot)",
+  "torSettingsProxySelected": "انتخاب شده",
+  "torSettingsProxyNotSelected": "انتخاب نشده",
+  "torSettingsModeRecommended": "خودکار · پیشنهادی",
+  "torSettingsConnect": "اتصال",
+  "torSettingsVerify": "بررسی",
+  "torSettingsRetryOrbot": "تلاش دوباره با Orbot",
+  "torSettingsSnowflakeAdvice": "در بخش «پیشرفته» Snowflake را امتحان کنید.",
+  "torSettingsOrbotVpnNote": "حالت VPN در Orbot می‌تواند تمام ترافیک برنامه را از طریق Tor عبور دهد.",
+  "torSettingsProxyKeptPort": "درگاه قبلی: {port}",
+  "torSettingsHelp": "راهنما",
+  "onionConnecting": "در حال اتصال",
+  "onionVerifying": "در حال بررسی",
+  "onionConnected": "متصل",
+  "onionProblem": "مشکل",
+  "onionConnectingTitle": "در حال اتصال به Tor",
+  "onionVerifyingTitle": "در حال بررسی سرورهایتان",
+  "onionVerified": "سرورها تأیید شدند",
+  "onionVerifiedDescription": "سرورهایتان از طریق Tor در دسترس‌اند.",
+  "onionNotChecked": "سرورهایتان هنوز بررسی نشده‌اند.",
+  "onionVerificationFailed": "بررسی سرورهایتان ممکن نشد",
+  "onionWrongNetwork": "شبکهٔ نادرست",
+  "onionUnreachable": "دور از دسترس",
+  "onionEditServer": "ویرایش سرور",
+  "onionUseDefault": "استفاده از سرور پیش‌فرض Bull Bitcoin",
+  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید."
 }

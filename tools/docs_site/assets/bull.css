@@ -1,0 +1,326 @@
+/* BULL Developer Docs — shared stylesheet (MAQUETTE Tokens A + C) */
+
+@font-face {
+  font-family: "Golos Text";
+  src: url("./fonts/GolosText.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("./fonts/BebasNeue-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --paper: #000000;
+  --paper-2: #181A20;
+  --card: #14161B;
+  --surface-container: #1E2026;
+  --surface-selected: #2A2C34;
+  --ink: #F5F4F0;
+  --ink-2: #D2D0CA;
+  --muted: #95958F;
+  --rule: #26282F;
+  --rule-2: #3E4048;
+  --red: #C50909;
+  --on-red: #FFFFFF;
+  --red-press: #A00707;
+  --red-tx: #FF5A4E;
+  --amber: #E39B2E;
+  --amber-wash: #33270F;
+  --green: #4CC27A;
+  --green-wash: #13291C;
+  --blue: #5C8AE6;
+  --font-body: "Golos Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bebas Neue", "Golos Text", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --topbar-min-h: 52px;
+  --topbar-h: var(--topbar-min-h);
+  --gutter: 20px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #F5F4F0;
+  --paper-2: #EBE9E3;
+  --card: #FFFFFF;
+  --surface-container: #EBE9E3;
+  --surface-selected: #D8D5CC;
+  --ink: #15171C;
+  --ink-2: #3A3C42;
+  --muted: #6B6C70;
+  --rule: #D8D5CC;
+  --rule-2: #BDB9AE;
+  --red: #C50909;
+  --on-red: #FFFFFF;
+  --red-press: #A00707;
+  --red-tx: #C50909;
+  --amber: #A65F00;
+  --amber-wash: #F8ECD6;
+  --green: #1D7A45;
+  --green-wash: #DFEFE4;
+  --blue: #1F4FB8;
+}
+
+/* Common Top Navigation Bar */
+#bull-topbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  min-height: var(--topbar-min-h);
+  z-index: 2147483647 !important;
+  background: var(--card);
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.43;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px var(--gutter);
+  gap: 8px 16px;
+  box-sizing: border-box;
+}
+
+#bull-topbar * {
+  box-sizing: border-box;
+}
+
+#bull-topbar .bt-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bt-brand {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 2px;
+  border-radius: 4px;
+}
+
+.bt-brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--red);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.bt-brand:hover {
+  color: var(--red-tx);
+}
+
+#bull-topbar a:focus-visible,
+#bull-topbar button:focus-visible,
+.bull-flutter-header a:focus-visible,
+.home-shortcuts a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#bull-topbar .bt-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  overflow: visible;
+}
+
+#bull-topbar .bt-nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+
+#bull-topbar .bt-nav a:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+#bull-topbar .bt-nav a.bt-active {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--red);
+  border-radius: 4px 4px 0 0;
+}
+
+#bull-topbar .bt-theme-btn,
+#bull-topbar .bt-menu-btn {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.43;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#bull-topbar .bt-menu-btn {
+  display: none;
+  min-height: 40px;
+}
+
+@media (max-width: 42rem) {
+  #bull-topbar {
+    flex-wrap: nowrap;
+    padding-block: 5px;
+  }
+  #bull-topbar .bt-menu-btn { display: block; }
+  #bull-topbar .bt-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: var(--gutter);
+    width: min(16rem, calc(100% - 2 * var(--gutter)));
+    max-height: calc(100dvh - var(--topbar-h));
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--card);
+    border: 1px solid var(--rule-2);
+    border-radius: 4px;
+  }
+  #bull-topbar .bt-menu-btn[aria-expanded="true"] + .bt-nav {
+    display: grid;
+    gap: 4px;
+  }
+  #bull-topbar .bt-nav a,
+  #bull-topbar .bt-nav button {
+    min-height: 44px;
+  }
+  #bull-topbar .bt-nav a { display: flex; align-items: center; }
+}
+
+body.bull-flutter-shell {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.bull-flutter-header {
+  min-height: var(--topbar-min-h);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 16px;
+  padding: 5px var(--gutter);
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: .875rem;
+}
+
+#bull-flutter-host { position: relative; flex: 1 1 auto; min-height: 0; }
+#launch-status { position: absolute; z-index: 1; inset-inline: var(--gutter); }
+
+.home-shortcuts { margin-top: 2rem; }
+.home-shortcuts h2 {
+  font: 400 1.875rem/1.05 var(--font-display);
+  margin: 0 0 .5rem;
+}
+.home-shortcuts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-shortcuts a { color: var(--red-tx); display: inline-block; padding-block: 6px; }
+
+#bull-topbar .bt-theme-btn:hover {
+  border-color: var(--rule-2);
+  background: var(--surface-container);
+  color: var(--ink);
+}
+
+#bull-topbar .bt-theme-btn:active {
+  background: var(--surface-selected);
+}
+
+body.bull-has-topbar {
+  padding-top: var(--topbar-h);
+}
+
+.docs-discovery {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 2rem var(--gutter);
+}
+
+/* Mermaid diagram container & dark-safe scrollbars */
+.bull-mermaid-wrap {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-color: var(--rule-2) var(--paper-2);
+  scrollbar-width: thin;
+}
+
+.bull-mermaid-wrap svg {
+  display: block;
+}
+
+pre,
+.bull-mermaid-wrap {
+  scrollbar-color: var(--rule-2) var(--paper-2);
+  scrollbar-width: thin;
+}
+
+pre::-webkit-scrollbar,
+.bull-mermaid-wrap::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+pre::-webkit-scrollbar-track,
+.bull-mermaid-wrap::-webkit-scrollbar-track {
+  background: var(--paper-2);
+}
+
+pre::-webkit-scrollbar-thumb,
+.bull-mermaid-wrap::-webkit-scrollbar-thumb {
+  background: var(--rule-2);
+  border-radius: 4px;
+}

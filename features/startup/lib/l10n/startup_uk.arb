@@ -36,7 +36,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Завдяки резервній копії ваші кошти в безпеці.\nСпочатку спробуйте перезапустити застосунок; якщо він усе ще не запускається, перевстановіть його та відновіть за допомогою резервної копії.",
+  "appInitErrorHasBackupMessage": "Завдяки резервній копії ваші кошти в безпеці. Спочатку спробуйте перезапустити застосунок. Якщо він усе ще не запускається, перевстановіть його й відновіть гаманець із резервної копії.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -44,7 +44,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Не видаляйте застосунок.\nЗв'яжіться з нашою командою підтримки, щоб спробувати відновлення.",
+  "appInitErrorNoBackupMessage": "Не видаляйте застосунок. Зверніться до нашої служби підтримки, щоб ми могли спробувати відновити ваш гаманець.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -57,7 +57,12 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Звʼяжіться з підтримкою за адресою app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Експорт",
   "logsExportedMessage": "Журнали успішно експортовано",
-  "logsExportFailedMessage": "Не вдалося експортувати журнали"
+  "logsExportFailedMessage": "Не вдалося експортувати журнали",
+  "appInitErrorMoreOptionsButton": "Інші варіанти",
+  "appInitErrorExportLogsSubtitle": "Зберегти у файл",
+  "appInitErrorLogsSheetTitle": "Журнали",
+  "appInitErrorExportLogsButton": "Експортувати журнали",
+  "inventoryUnreadableExplanation": "На цьому пристрої не вдається прочитати сховище з вашими гаманцями. Нічого не було видалено або замінено.",
+  "inventoryUnreadableNextSteps": "Спробуйте ще раз або зверніться до служби підтримки, перш ніж видаляти застосунок чи щось змінювати на цьому телефоні."
 }

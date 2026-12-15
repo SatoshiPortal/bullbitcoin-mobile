@@ -328,12 +328,7 @@ void main() {
         }
         await pump(tester, value, dark: dark);
         if (scene == 'amount') {
-          final expectedBorder = dark
-              ? const Color(0xFF58585A)
-              : const Color(0xFFC9CACD);
-          final expectedFill = dark
-              ? const Color(0xFF1C1C1E)
-              : const Color(0xFFF5F5F5);
+          final colors = tester.element(find.byType(SendView)).appColors;
           for (final field in [
             find.byType(BullBorderedTile).first,
             find.byType(BullAmountInput),
@@ -348,12 +343,12 @@ void main() {
                 .map((widget) => widget.decoration)
                 .whereType<BoxDecoration>();
             expect(
-              decorations.any(
-                (decoration) =>
-                    decoration.color == expectedFill &&
-                    decoration.border is Border &&
-                    (decoration.border! as Border).top.color == expectedBorder,
-              ),
+              decorations.any((decoration) {
+                final border = decoration.border;
+                return decoration.color == colors.surface &&
+                    border is Border &&
+                    border.top.color == colors.border;
+              }),
               isTrue,
               reason: 'To and amount fields must share actual theme surface and border',
             );

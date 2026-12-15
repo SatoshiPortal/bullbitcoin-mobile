@@ -19,8 +19,7 @@ import 'package:signers/storage.dart';
 import 'package:spend/spend.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
-import 'package:sync/sync.dart' show SyncFailure, WalletKey;
-import 'package:sync/write.dart';
+import 'package:sync/sync.dart' show Sync, SyncFailure, WalletKey;
 import 'package:transactions/transactions.dart' show Transactions;
 
 import 'autoswap/autoswap_watcher.dart';
@@ -107,7 +106,7 @@ abstract interface class SwapFeature implements SwapActivity {
     required Swaps swaps,
     required OrderSwaps orders,
     required WalletInventory inventory,
-    required WalletNativeRuntime sync,
+    required Sync sync,
     required Future<Result<void, SyncFailure>> Function(WalletKey) synchronize,
     required Stream<WalletKey> finished,
     required SignerDevices Function() signerDevices,

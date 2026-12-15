@@ -10,10 +10,16 @@ class StatisticsConsentSwitch extends StatefulWidget {
   const StatisticsConsentSwitch({
     super.key,
     this.showRestartNotice = false,
+    this.title,
+    this.subtitle,
     this.contentPadding = EdgeInsets.zero,
   });
 
   final bool showRestartNotice;
+
+  /// Overrides the settings copy (the wizard presents its own wording).
+  final String? title;
+  final String? subtitle;
   final EdgeInsetsGeometry? contentPadding;
 
   @override
@@ -63,8 +69,9 @@ class _StatisticsConsentSwitchState extends State<StatisticsConsentSwitch> {
         MergeSemantics(
           child: BullSettingsEntryItem(
             icon: Icons.bar_chart,
-            title: context.loc.statisticsConsentTitle,
-            subtitle: context.loc.statisticsConsentDescription,
+            title: widget.title ?? context.loc.statisticsConsentTitle,
+            subtitle:
+                widget.subtitle ?? context.loc.statisticsConsentDescription,
             contentPadding: widget.contentPadding,
             trailing: BullSwitch(
               value: snapshot.data ?? false,

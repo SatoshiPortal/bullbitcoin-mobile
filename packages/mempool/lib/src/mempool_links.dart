@@ -13,7 +13,7 @@ class MempoolLinks {
     String? fragment,
   }) {
     final details = network is BitcoinNetwork && fragment != null
-        ? '?showDetails=true#$fragment'
+        ? '#$fragment'
         : '';
     return _link('tx/${Uri.encodeComponent(txid)}$details', network);
   }

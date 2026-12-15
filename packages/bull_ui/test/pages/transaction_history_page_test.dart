@@ -80,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.getSemantics(find.text('Transactions')),
+      tester.getSemantics(find.bySemanticsLabel('Transactions')),
       isSemantics(label: 'Transactions', isHeader: true),
     );
     expect(

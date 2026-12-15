@@ -31,7 +31,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Gracias a tu copia de seguridad, tus fondos están a salvo.\nPrimero intenta reiniciar la app; si sigue fallando, reinstálala y recupera con tu copia de seguridad.",
+  "appInitErrorHasBackupMessage": "Gracias a tu copia de seguridad, tus fondos están a salvo. Primero intenta reiniciar la app. Si sigue fallando, reinstálala y restaura tu billetera con la copia de seguridad.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -39,7 +39,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "No elimines la aplicación.\nContacta con nuestro equipo de soporte para intentar un rescate.",
+  "appInitErrorNoBackupMessage": "No elimines la app. Contacta con nuestro equipo de soporte para intentar recuperar tu billetera.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -52,14 +52,12 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Contacta con soporte en app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Exportar",
   "logsExportedMessage": "Registros exportados correctamente",
   "logsExportFailedMessage": "Error al exportar los registros",
   "appStartupMissingSecretMessage": "Este dispositivo ya no guarda la frase de recuperación de tu billetera. Vuelve a introducirla para recuperar tu billetera.",
   "appStartupRestoreSecretButton": "Introducir mi frase de recuperación",
   "appStartupRestoreMismatch": "Esta frase de recuperación pertenece a otra billetera. Introduce la frase de la billetera de este dispositivo.",
   "inventoryUnreadableTitle": "No se pueden abrir tus billeteras",
-  "inventoryUnreadableMessage": "No se puede leer el almacenamiento de tus billeteras en este dispositivo. No se borró ni se sustituyó nada. Inténtalo de nuevo o contacta con el soporte antes de desinstalar la app o cambiar algo en este dispositivo.",
   "inventoryUnreadableQuitButton": "Salir",
   "setupStorage": "Almacenamiento",
   "setupInventory": "Inventario de la cartera",
@@ -83,5 +81,11 @@
   "setupOwnerMempool": "Mempool",
   "setupOwnerElectrum": "Electrum",
   "setupOwnerLabels": "Etiquetas",
-  "setupOwnerExchange": "Casa de cambio"
+  "setupOwnerExchange": "Casa de cambio",
+  "appInitErrorMoreOptionsButton": "Más opciones",
+  "appInitErrorExportLogsSubtitle": "Guárdalos en un archivo",
+  "appInitErrorLogsSheetTitle": "Registros",
+  "appInitErrorExportLogsButton": "Exportar registros",
+  "inventoryUnreadableExplanation": "No se puede leer el almacenamiento de tus billeteras en este dispositivo. No se borró ni se sustituyó nada.",
+  "inventoryUnreadableNextSteps": "Inténtalo de nuevo o contacta con el soporte antes de desinstalar la app o cambiar algo en este teléfono."
 }

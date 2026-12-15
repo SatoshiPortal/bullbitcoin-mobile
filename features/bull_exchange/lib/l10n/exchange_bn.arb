@@ -1009,10 +1009,6 @@
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellBitcoinAmount": "Bitcoin পরিমাণ",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellBalanceWillBeCredited": "আপনার লেনদেন অনচেইনে 1টি নিশ্চিতকরণ পাওয়ার পর আপনার অ্যাকাউন্ট ব্যালেন্স জমা হবে।",
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
@@ -1455,5 +1451,8 @@
   "recipientsValidationDebitCard": "ডেবিট কার্ড নম্বরে 16টি অঙ্ক থাকে",
   "recipientsErrorFieldRefused": "এক্সচেঞ্জ এই মানটি গ্রহণ করেনি",
   "recipientsErrorCheckFields": "কিছু তথ্য গ্রহণ করা হয়নি। উপরে চিহ্নিত ক্ষেত্রগুলো যাচাই করুন।",
-  "recipientsErrorFieldsRefused": "কিছু তথ্য গ্রহণ করা হয়নি: {fields}"
+  "recipientsErrorFieldsRefused": "কিছু তথ্য গ্রহণ করা হয়নি: {fields}",
+  "exchangeAmountSwitchUnit": "{unit}-এ পরিমাণ লিখুন",
+  "sellFromExternalWallet": "{network} (অন্য ওয়ালেট)",
+  "sellMaxUnavailable": "এই ওয়ালেটের সর্বোচ্চ পরিমাণ হিসাব করা যায়নি। পরিবর্তে একটি পরিমাণ লিখুন।"
 }

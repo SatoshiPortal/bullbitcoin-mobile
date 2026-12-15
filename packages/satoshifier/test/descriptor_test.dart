@@ -376,6 +376,101 @@ void main() {
         throwsA(isA<String>()),
       );
     });
+
+    test('parse([origin]zpub): normalizes SLIP-132 zpub to xpub', () {
+      final d = Descriptor.parse(
+        '[${TestValue.walletMasterFingerprint}/84h/0h/0h]${TestValue.zpub}',
+      );
+      expect(d.operand, ScriptOperand.wpkh);
+      expect(d.derivation, Derivation.bip84);
+      expect(d.network, Network.bitcoinMainnet);
+      expect(d.pubkey, TestValue.zpubToXpub);
+      expect(
+        d.external,
+        'wpkh([${TestValue.walletMasterFingerprint}/84h/0h/0h]${TestValue.zpubToXpub}/0/*)',
+      );
+    });
+
+    test('parse([origin]ypub): normalizes SLIP-132 ypub to xpub', () {
+      final d = Descriptor.parse(
+        '[${TestValue.walletMasterFingerprint}/49h/0h/0h]${TestValue.ypub}',
+      );
+      expect(d.operand, ScriptOperand.shwpkh);
+      expect(d.derivation, Derivation.bip49);
+      expect(d.network, Network.bitcoinMainnet);
+      expect(d.pubkey, TestValue.ypubToXpub);
+      expect(
+        d.external,
+        'sh(wpkh([${TestValue.walletMasterFingerprint}/49h/0h/0h]${TestValue.ypubToXpub}/0/*))',
+      );
+    });
+
+    test('parse([origin]vpub): normalizes SLIP-132 vpub to tpub', () {
+      final d = Descriptor.parse(
+        '[${TestValue.walletMasterFingerprint}/84h/1h/0h]${TestValue.xpubToVpub}',
+      );
+      expect(d.operand, ScriptOperand.wpkh);
+      expect(d.derivation, Derivation.bip84);
+      expect(d.network, Network.bitcoinTestnet);
+      expect(d.pubkey, TestValue.xpubToTpub);
+      expect(
+        d.external,
+        'wpkh([${TestValue.walletMasterFingerprint}/84h/1h/0h]${TestValue.xpubToTpub}/0/*)',
+      );
+    });
+
+    test('parse([origin]upub): normalizes SLIP-132 upub to tpub', () {
+      final d = Descriptor.parse(
+        '[${TestValue.walletMasterFingerprint}/49h/1h/0h]${TestValue.xpubToUpub}',
+      );
+      expect(d.operand, ScriptOperand.shwpkh);
+      expect(d.derivation, Derivation.bip49);
+      expect(d.network, Network.bitcoinTestnet);
+      expect(d.pubkey, TestValue.xpubToTpub);
+      expect(
+        d.external,
+        'sh(wpkh([${TestValue.walletMasterFingerprint}/49h/1h/0h]${TestValue.xpubToTpub}/0/*))',
+      );
+    });
+
+    test('parse([origin]zpub): rejects SLIP-132 purpose mismatch', () {
+      expect(
+        () => Descriptor.parse(
+          '[${TestValue.walletMasterFingerprint}/49h/0h/0h]${TestValue.zpub}',
+        ),
+        throwsA(anything),
+      );
+      expect(
+        () => Descriptor.parse(
+          '[${TestValue.walletMasterFingerprint}/44h/0h/0h]${TestValue.zpub}',
+        ),
+        throwsA(anything),
+      );
+    });
+
+    test('parse([origin]xpub): rejects extra derivation path components', () {
+      expect(
+        () => Descriptor.parse(
+          '[${TestValue.walletMasterFingerprint}/84h/0h/0h/0]${TestValue.xpub}',
+        ),
+        throwsA(anything),
+      );
+    });
+
+    test('parse([origin]xpub): rejects unhardened origin components', () {
+      expect(
+        () => Descriptor.parse(
+          '[${TestValue.walletMasterFingerprint}/84h/0h/5]${TestValue.xpub}',
+        ),
+        throwsA(anything),
+      );
+      expect(
+        () => Descriptor.parse(
+          '[${TestValue.walletMasterFingerprint}/84h/0/0h]${TestValue.xpub}',
+        ),
+        throwsA(anything),
+      );
+    });
   });
 
   test('Parse an external descriptor', () {

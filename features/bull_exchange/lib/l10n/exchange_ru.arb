@@ -709,7 +709,6 @@
   "sellPriceWillRefreshIn": "Цена освежится ",
   "sellArsBalance": "Баланс ARS",
   "sellPayFromWallet": "Платить за кошелек",
-  "sellBitcoinAmount": "Bitcoin сумма",
   "sellBalanceWillBeCredited": "Ваш баланс счета будет зачислен после того, как ваша транзакция получит 1 подтверждение onchain.",
   "copyDialogButton": "Копировать",
   "payQrCode": "Код QR",
@@ -947,5 +946,8 @@
   "recipientsValidationDebitCard": "Номер дебетовой карты состоит из 16 цифр",
   "recipientsErrorFieldRefused": "Биржа не приняла это значение",
   "recipientsErrorCheckFields": "Некоторые данные не были приняты. Проверьте отмеченные выше поля.",
-  "recipientsErrorFieldsRefused": "Некоторые данные не были приняты: {fields}"
+  "recipientsErrorFieldsRefused": "Некоторые данные не были приняты: {fields}",
+  "exchangeAmountSwitchUnit": "Ввести сумму в {unit}",
+  "sellFromExternalWallet": "{network} (другой кошелёк)",
+  "sellMaxUnavailable": "Не удалось рассчитать максимум для этого кошелька. Введите сумму вручную."
 }

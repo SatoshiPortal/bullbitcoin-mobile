@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart';
-import 'package:sync/src/data/runtime/foreground_lifetime.dart';
+import 'package:sync/src/revision/foreground_lifetime.dart';
 import 'package:sync/sync.dart';
 
 import '../../secrets/test/support/view_fixture.dart';

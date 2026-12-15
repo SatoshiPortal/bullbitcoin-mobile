@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'wallet_history_events.dart';
 
-import 'package:sync/sync.dart' show WalletRevisionState;
+import 'package:sync/sync.dart' show WalletRevision;
 
 enum TransactionHistoryUpdate { syncing, reload }
 
@@ -15,7 +15,7 @@ final class WatchTransactionReloadsUsecase {
   Stream<TransactionHistoryUpdate> execute() {
     late final StreamController<TransactionHistoryUpdate> controller;
     StreamSubscription<bool>? activity;
-    StreamSubscription<WalletRevisionState>? revisions;
+    StreamSubscription<WalletRevision>? revisions;
     StreamSubscription<void>? finishes;
     Timer? timer;
     var active = false;

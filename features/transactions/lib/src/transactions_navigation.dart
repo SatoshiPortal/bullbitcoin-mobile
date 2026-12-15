@@ -2,6 +2,7 @@ import 'package:exchange/exchange.dart' show Order;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:transactions/src/domain/entities/transaction.dart';
 
 enum TransactionsRoute {
   transactions('/transactions'),
@@ -41,6 +42,42 @@ final class TransactionDetailsTarget {
   final String? _walletId;
   final Order? _order;
 
+  /// What the caller already shows of the transaction, rendered at once while
+  /// the details load the rest.
+  final Transaction? _transaction;
+
+  /// The details of [transaction] as a list shows it, opened on what the list
+  /// already holds; null when it names nothing the details can open.
+  static TransactionDetailsTarget? of(Transaction transaction) {
+    final target = switch (transaction) {
+      Transaction(orderSwap: final swap?) => TransactionDetailsTarget.orderSwap(
+        swap.localId,
+      ),
+      Transaction(walletTransaction: final walletTx?) =>
+        TransactionDetailsTarget.wallet(
+          walletTx.txId,
+          walletId: walletTx.walletId,
+        ),
+      Transaction(swap: final swap?) => TransactionDetailsTarget.swap(
+        swap.id,
+        walletId: swap.walletId,
+      ),
+      Transaction(payjoin: final payjoin?) => TransactionDetailsTarget.payjoin(
+        payjoin.id,
+      ),
+      Transaction(order: final order?) => TransactionDetailsTarget.order(order),
+      _ => null,
+    };
+    if (target == null || target._order != null) return target;
+    return TransactionDetailsTarget._(
+      target._route,
+      target._parameter,
+      target._id,
+      target._walletId,
+      transaction,
+    );
+  }
+
   const TransactionDetailsTarget.wallet(String txId, {required String walletId})
     : this._(TransactionsRoute.transactionDetails, 'txId', txId, walletId);
 
@@ -79,13 +116,15 @@ final class TransactionDetailsTarget {
       _parameter = 'orderId',
       _id = order.orderId,
       _walletId = null,
-      _order = order;
+      _order = order,
+      _transaction = null;
 
   const TransactionDetailsTarget._(
     this._route,
     this._parameter,
     this._id, [
     this._walletId,
+    this._transaction,
   ]) : _order = null;
 
   Map<String, String> _query({
@@ -106,7 +145,7 @@ final class TransactionDetailsTarget {
     if (isLiquid == null ||
         walletId == null ||
         _route != TransactionsRoute.transactionDetails) {
-      return null;
+      return _transaction;
     }
     return (txId: _id, walletId: walletId, isLiquid: isLiquid);
   }

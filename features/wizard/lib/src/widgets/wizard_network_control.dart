@@ -1,7 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullPickerChip, BullPickerItem, BullSettingsEntryItem, BullSwitch;
+    show
+        BullListGroup,
+        BullPickerChip,
+        BullPickerItem,
+        BullSectionHeader,
+        BullSettingsEntryItem,
+        BullSwitch,
+        Gap,
+        BullSpacing;
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:settings/settings.dart'
@@ -17,9 +24,13 @@ class WizardNetworkControl extends StatelessWidget {
     required this.logo,
     required this.unlocked,
     required this.onToggled,
+    this.size = 48,
   });
 
   final ImageProvider logo;
+
+  /// Rendered width of the logo, preserving the image's aspect ratio.
+  final double size;
   final bool unlocked;
 
   /// Fired when the seven taps are reached, to unlock or lock again.
@@ -34,7 +45,15 @@ class WizardNetworkControl extends StatelessWidget {
           ? loc.settingsSuperuserModeDisabledMessage
           : loc.settingsSuperuserModeUnlockedMessage,
       onRequiredTaps: onToggled,
-      child: Image(image: logo, width: 127, height: 127),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Image(image: logo, width: size),
+        ),
+      ),
     );
   }
 }
@@ -62,8 +81,8 @@ Future<bool> confirmDeveloperNetwork(BuildContext context) async {
   return accepted == true;
 }
 
-/// The Screen Privacy and Network rows appended to the settings step once the
-/// superuser mode is unlocked. A pre-initialization choice; no application
+/// The Screen Privacy and Network section appended to the settings step once
+/// the superuser mode is unlocked. A pre-initialization choice; no application
 /// services are opened here.
 class WizardSuperuserOptions extends StatelessWidget {
   const WizardSuperuserOptions({
@@ -73,6 +92,7 @@ class WizardSuperuserOptions extends StatelessWidget {
     required this.network,
     required this.onNetworkPicked,
     required this.allowDeveloperNetwork,
+    required this.title,
     @visibleForTesting
     this.regtestProfileResolver = RegtestProfile.fromBuildEnvironment,
   });
@@ -84,60 +104,66 @@ class WizardSuperuserOptions extends StatelessWidget {
 
   /// Hides the network row where the build does not allow another network.
   final bool allowDeveloperNetwork;
+
+  /// Section header naming the superuser rows.
+  final String title;
   final RegtestProfile? Function() regtestProfileResolver;
 
   @override
   Widget build(BuildContext context) {
     final loc = SettingsLocalizations.of(context);
-    final divider = Divider(height: 1, color: context.appColors.border);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        divider,
-        MergeSemantics(
-          child: Semantics(
-            identifier: 'wizard.screen_privacy',
-            child: BullSettingsEntryItem(
-              icon: Icons.visibility_off_outlined,
-              title: loc.settingsScreenPrivacyTitle,
-              contentPadding: EdgeInsets.zero,
-              trailing: BullSwitch(
-                value: screenPrivacy,
-                onChanged: onScreenPrivacyPicked,
+        const Gap(BullSpacing.lg),
+        BullSectionHeader(title: title),
+        BullListGroup(
+          children: [
+            MergeSemantics(
+              child: Semantics(
+                identifier: 'wizard.screen_privacy',
+                child: BullSettingsEntryItem(
+                  icon: Icons.visibility_off_outlined,
+                  title: loc.settingsScreenPrivacyTitle,
+                  contentPadding: EdgeInsets.zero,
+                  trailing: BullSwitch(
+                    value: screenPrivacy,
+                    onChanged: onScreenPrivacyPicked,
+                  ),
+                ),
               ),
             ),
-          ),
+            if (allowDeveloperNetwork)
+              Semantics(
+                identifier: 'wizard.network.selector',
+                child: BullSettingsEntryItem(
+                  icon: Icons.lan_outlined,
+                  title: loc.networkSelectorTitle,
+                  contentPadding: EdgeInsets.zero,
+                  trailing: BullPickerChip<Environment>(
+                    tooltip: loc.networkSelectorTitle,
+                    value: network,
+                    items: [
+                      BullPickerItem(
+                        value: Environment.mainnet,
+                        label: loc.electrumMainnet,
+                      ),
+                      BullPickerItem(
+                        value: Environment.testnet,
+                        label: loc.electrumTestnet,
+                      ),
+                      if (regtestProfileResolver() != null)
+                        BullPickerItem(
+                          value: Environment.regtest,
+                          label: loc.electrumRegtest,
+                        ),
+                    ],
+                    onChanged: onNetworkPicked,
+                  ),
+                ),
+              ),
+          ],
         ),
-        if (allowDeveloperNetwork) ...[
-          divider,
-          Semantics(
-            identifier: 'wizard.network.selector',
-            child: BullSettingsEntryItem(
-              icon: Icons.lan_outlined,
-              title: loc.networkSelectorTitle,
-              contentPadding: EdgeInsets.zero,
-              trailing: BullPickerChip<Environment>(
-                tooltip: loc.networkSelectorTitle,
-                value: network,
-                items: [
-                  BullPickerItem(
-                    value: Environment.mainnet,
-                    label: loc.electrumMainnet,
-                  ),
-                  BullPickerItem(
-                    value: Environment.testnet,
-                    label: loc.electrumTestnet,
-                  ),
-                  if (regtestProfileResolver() != null)
-                    BullPickerItem(
-                      value: Environment.regtest,
-                      label: loc.electrumRegtest,
-                    ),
-                ],
-                onChanged: onNetworkPicked,
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }

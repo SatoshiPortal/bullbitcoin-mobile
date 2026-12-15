@@ -44,7 +44,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Unlock Bull'), findsOneWidget);
+    expect(find.text('UNLOCK BULL'), findsOneWidget);
     expect(find.text('Enter your PIN'), findsOneWidget);
 
     await tester.tap(find.text('3'));

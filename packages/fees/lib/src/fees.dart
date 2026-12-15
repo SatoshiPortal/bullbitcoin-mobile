@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:mempool/mempool.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/sync.dart' show WalletConnectionPort;
+import 'package:sync/setup.dart' show WalletConnectionPort;
 
 import 'data/electrum_fee_source.dart';
 import 'data/mempool_fees_datasource.dart';

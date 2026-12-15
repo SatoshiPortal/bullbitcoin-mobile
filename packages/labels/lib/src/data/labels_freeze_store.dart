@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:labels/labels_table.dart';
 import 'package:labels/labels_table.drift.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 import 'labels_freeze_store.drift.dart';

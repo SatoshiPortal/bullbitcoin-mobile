@@ -52,7 +52,7 @@ void main() {
               await gate?.future;
             }
             if (discover && failDiscovery) {
-              throw const WalletSnapshotException(SyncConnectionFailure());
+              throw const SyncConnectionFailure();
             }
           },
     );

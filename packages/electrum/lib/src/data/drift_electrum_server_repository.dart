@@ -27,6 +27,24 @@ class DriftElectrumServerRepository implements ElectrumServerRepository {
   }
 
   @override
+  Future<Result<void, ElectrumFailure>> replaceCustom(
+    ElectrumServer server, {
+    required String previousUrl,
+  }) async {
+    try {
+      final replaced = await _datasource.replaceCustom(
+        ElectrumServerModel.fromEntity(server),
+        previousUrl: previousUrl,
+        network: server.network,
+      );
+      return replaced ? const Ok(null) : const Err(ElectrumSaveFailure());
+    } on Exception {
+      log.warning('Failed to replace custom Electrum server');
+      return const Err(ElectrumSaveFailure());
+    }
+  }
+
+  @override
   Future<Result<List<ElectrumServer>, ElectrumFailure>> reorderCustomServers({
     required ElectrumServerNetwork network,
     required List<String> urls,

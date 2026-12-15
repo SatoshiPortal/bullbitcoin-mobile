@@ -11,7 +11,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Ձեր կրկնօրինակի շնորհիվ ձեր միջոցները անվտանգ են։\nՍկզբում փորձեք վերագործարկել հավելվածը. եթե այն դեռևս չի աշխատում, վերատեղադրեք այն և վերականգնեք ձեր կրկնօրինակի միջոցով։",
+  "appInitErrorHasBackupMessage": "Ձեր կրկնօրինակի շնորհիվ ձեր միջոցները անվտանգ են։ Սկզբում փորձեք վերագործարկել հավելվածը. եթե այն դեռևս չի աշխատում, վերատեղադրեք այն և վերականգնեք ձեր կրկնօրինակի միջոցով։",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -19,7 +19,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Մի ջնջեք հավելվածը։\nԿապվեք մեր աջակցության թիմի հետ՝ փրկության փորձ կատարելու համար։",
+  "appInitErrorNoBackupMessage": "Մի ջնջեք հավելվածը։ Դիմեք մեր աջակցման թիմին, որպեսզի փորձենք վերականգնել ձեր դրամապանակը։",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -33,7 +33,6 @@
   },
   "appStartupErrorMessage": "Հավելվածը չհաջողվեց գործարկել։ Փորձեք ամբողջությամբ փակել և նորից բացել այն։ Եթե սխալը շարունակվում է, կապվեք աջակցության հետ և կիսվեք ձեր լոգերով։",
   "appStartupContactSupportMessage": "Կապվեք աջակցության հետ app.bullbitcoin.com/support հասցեով",
-  "logsShareOptionExport": "Արտահանել",
   "logsExportedMessage": "Մատյանները հաջողությամբ արտահանվեցին",
   "logsExportFailedMessage": "Մատյանների արտահանումը ձախողվեց",
   "retry": "Կրկին փորձել",
@@ -43,5 +42,11 @@
   "errorSharingLogsMessage": "Սխալ մատյաններով կիսվելիս․ {error}",
   "appStartupErrorTitle": "Գործարկման սխալ",
   "appStartupContactSupportButton": "Կապվել աջակցության հետ",
-  "coreScreensPageNotFound": "Էջը չի գտնվել"
+  "coreScreensPageNotFound": "Էջը չի գտնվել",
+  "appInitErrorMoreOptionsButton": "Այլ տարբերակներ",
+  "appInitErrorExportLogsSubtitle": "Պահպանել որպես ֆայլ",
+  "appInitErrorLogsSheetTitle": "Մատյաններ",
+  "appInitErrorExportLogsButton": "Արտահանել մատյանները",
+  "inventoryUnreadableExplanation": "Այս սարքում հնարավոր չէ կարդալ ձեր դրամապանակները պարունակող պահոցը։ Ոչինչ չի ջնջվել կամ փոխարինվել։",
+  "inventoryUnreadableNextSteps": "Նորից փորձեք կամ դիմեք աջակցման ծառայությանը՝ նախքան հավելվածը հեռացնելը կամ այս հեռախոսում որևէ բան փոխելը։"
 }

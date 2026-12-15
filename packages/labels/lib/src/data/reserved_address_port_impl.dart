@@ -1,6 +1,7 @@
 import 'package:labels/src/domain/labels_repository_port.dart';
 import 'package:labels/src/domain/primitive/label_system.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 final class ReservedAddressPortImpl implements ReservedAddressPort {

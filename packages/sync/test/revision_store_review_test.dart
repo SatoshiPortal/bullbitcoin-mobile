@@ -3,9 +3,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/revision/sqlite_wallet_revision_reader.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 
 void main() {
   test('revision watch stays silent until a new stamp is committed', () async {
@@ -34,7 +37,6 @@ void main() {
     stamps.clear();
 
     final previous = store.record(key);
-    store.onPendingWrite = reader.invalidatePublication;
     store.begin(key, WriteIntent.load);
     expect(
       (await reader.read(
@@ -49,7 +51,6 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     final noOp = stamps.toList();
 
-    store.onPendingWrite = null;
     store.begin(key, WriteIntent.sync);
     expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
     await Future<void>.delayed(Duration.zero);
@@ -61,7 +62,10 @@ void main() {
     stamps.clear();
 
     final committed = store.finish(key);
-    expect(committed.stamp.revision, greaterThan(initial.revision));
+    expect(
+      internalWalletRevisionNumbers(committed.stamp).revision,
+      greaterThan(internalWalletRevisionNumbers(initial).revision),
+    );
     expect(await reader.read(key), isA<Ok<WalletRevisionState, SyncFailure>>());
     await Future<void>.delayed(Duration.zero);
     expect(stamps, [committed.stamp]);
@@ -126,12 +130,10 @@ void main() {
           observer.select('SELECT revision FROM revisions').single['revision'],
           2,
         );
-        expect(
-          (await reader.read(
-            key,
-          ) as Ok<WalletRevisionState, SyncFailure>).value.stamp.revision,
-          2,
-        );
+        final readState = (await reader.read(
+          key,
+        ) as Ok<WalletRevisionState, SyncFailure>).value;
+        expect(internalWalletRevisionNumbers(readState.stamp).revision, 2);
       } finally {
         observer.close();
         await reader.close();
@@ -190,4 +192,36 @@ void main() {
       }
     },
   );
+
+  test('v1 revision store without local_broadcasts is rejected with RevisionStoreUnavailable', () {
+    final directory = Directory.systemTemp.createTempSync('revision-v1-');
+    final path = '${directory.path}/revisions.sqlite';
+    final legacyDb = sqlite3.open(path);
+    try {
+      legacyDb.execute('''CREATE TABLE revisions (
+          wallet TEXT NOT NULL, network TEXT NOT NULL,
+          generation INTEGER NOT NULL, revision INTEGER NOT NULL,
+          lifecycle TEXT NOT NULL, intent TEXT, candidate INTEGER,
+          issued INTEGER, needs_sync INTEGER NOT NULL DEFAULT 0,
+          initialized_schema INTEGER NOT NULL DEFAULT 0,
+          descriptor_hash TEXT, liquid_cache_path TEXT,
+          sync_failed INTEGER NOT NULL DEFAULT 0,
+          PRIMARY KEY(wallet, network))''');
+      legacyDb.userVersion = 1;
+    } finally {
+      legacyDb.close();
+    }
+    try {
+      expect(
+        () => RevisionStoreDatasource.openForeground(path),
+        throwsA(isA<RevisionStoreUnavailable>()),
+      );
+      expect(
+        () => RevisionStoreDatasource.openExisting(path),
+        throwsA(isA<RevisionStoreUnavailable>()),
+      );
+    } finally {
+      directory.deleteSync(recursive: true);
+    }
+  });
 }

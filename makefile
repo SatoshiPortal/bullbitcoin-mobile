@@ -55,7 +55,7 @@ format-check:
 	@bash -c 'set -o pipefail; git ls-files "*.dart" | grep -vE "\.(g|freezed|gr|config|mocks|steps)\.dart$$|/generated/" | while IFS= read -r file; do if [ -f "$$file" ]; then printf "%s\n" "$$file"; fi; done | xargs -r -n 100 fvm dart format --output=none --set-exit-if-changed'
 
 # The only typed-in font sizes outside BullTypography.standard: the Bebas Neue brand wordmarks, sized by their splash layout and marked "Brand wordmark" at the call site.
-FONT_SIZE_ALLOWLIST := ^(packages/bull_ui/lib/pages/onboarding/onboarding_splash_page|features/wizard/lib/src/widgets/welcome_step|features/bull_exchange/lib/src/views/exchange_landing_view(_v2)?)\.dart:[0-9]+: *fontSize: [0-9]+, // Brand wordmark
+FONT_SIZE_ALLOWLIST := ^(packages/bull_ui/lib/src/chrome/bull_launch_shell|features/bull_exchange/lib/src/views/exchange_landing_view(_v2)?)\.dart:[0-9]+: *fontSize: [0-9]+, // Brand wordmark
 BULL_KEYPAD_FILES := packages/bull_ui/lib/src/inputs/bull_keypad.dart packages/bull_ui/lib/src/inputs/bull_mnemonic_keyboard.dart packages/bull_ui/lib/src/inputs/bull_pin_pad.dart
 
 bull-ui-check: typography-check
@@ -169,6 +169,23 @@ atlas-web:
 	@cd packages/atlas && fvm flutter build web --release
 	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
 
+.PHONY: atlas-web-site catalogue-web catalogue-registry-check
+# Only the Pages jobs override the launchers, using the verified SDK on PATH.
+SITE_FLUTTER ?= fvm flutter
+SITE_DART ?= fvm dart
+SITE_BASE_PATH ?= /bullbitcoin-mobile/
+SITE_REVISION ?= $(shell git rev-parse HEAD)
+
+atlas-web-site:
+	@cd packages/atlas && $(SITE_FLUTTER) build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href "$(SITE_BASE_PATH)atlas/$(SITE_REVISION)/"
+
+catalogue-web:
+	@cd packages/bull_ui_catalogue && $(SITE_FLUTTER) build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href "$(SITE_BASE_PATH)catalogue/$(SITE_REVISION)/"
+
+# Run after the normal workspace code generation, not in the Pages build.
+catalogue-registry-check:
+	@git diff --exit-code HEAD -- packages/bull_ui_catalogue/lib/main.directories.g.dart
+
 # The atlas tests guard cross-package state that the app's own unit tests do
 # not: the manifest against the app routing table, the committed registry
 # against the manifest, the viewer against its fixtures. `make unit-test`
@@ -178,7 +195,7 @@ atlas-test:
 	@echo "🗺️  Route atlas tests (manifest, registry, viewer)"
 	@cd packages/atlas && fvm flutter test
 
-checks: app-icons-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
+checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
 
 # Supply-chain regression gate: every external GitHub Actions `uses:` reference
 # must stay pinned to a full commit SHA (mutable tags can be repointed).
@@ -223,7 +240,7 @@ build-runner-watch:
 	@cd "$(if $(MEMBER),$(MEMBER),.)" && fvm dart run build_runner watch $(if $(MEMBER),,--workspace) --force-jit
 
 # Flutter prints this configuration reminder for every catalog.
-gen-l10n = bash -o pipefail -c 'fvm flutter gen-l10n | awk "$$1"' -- \
+gen-l10n = bash -o pipefail -c '$(SITE_FLUTTER) gen-l10n | awk "$$1"' -- \
 	'$$0 == "Because l10n.yaml exists, the options defined there will be used instead." { next } \
 	 $$0 == "To use the command line arguments, delete the l10n.yaml file in the Flutter project." { skip_blank = 1; next } \
 	 skip_blank && !NF { next } \
@@ -287,7 +304,7 @@ novlang-translations:
 # the app's native build hooks.
 .PHONY: novlang-bridge
 novlang-bridge:
-	@fvm dart tools/novlang_bridge.dart
+	@$(SITE_DART) tools/novlang_bridge.dart
 
 .PHONY: recoverbull-translations
 recoverbull-translations:
@@ -697,6 +714,25 @@ app-icons: app-icons-deps
 app-icons-check: app-icons-deps
 	@cd tools/app_icons && fvm dart analyze --fatal-infos
 	@fvm dart --packages=tools/app_icons/.dart_tool/package_config.json tools/app_icons/bin/generate.dart --help
+
+.PHONY: docs-site docs-site-deps docs-site-check docs-site-e2e
+# CI installs this isolated tool's exact Dart SDK without Flutter or FVM.
+DOCS_SITE_DART ?= fvm dart
+
+docs-site-deps:
+	@$(DOCS_SITE_DART) pub --directory=tools/docs_site get --enforce-lockfile
+
+docs-site: docs-site-deps
+	@$(DOCS_SITE_DART) --packages=tools/docs_site/.dart_tool/package_config.json tools/docs_site/bin/docs_site.dart $(DOCS_SITE_ARGS)
+
+# Intentionally stays offline; on a cold pub cache run docs-site-deps first.
+docs-site-check:
+	@$(DOCS_SITE_DART) pub --directory=tools/docs_site get --offline --enforce-lockfile
+	@cd tools/docs_site && $(DOCS_SITE_DART) analyze --fatal-infos
+	@cd tools/docs_site && $(DOCS_SITE_DART) test --exclude-tags e2e
+
+docs-site-e2e: docs-site-deps
+	@cd tools/docs_site && $(DOCS_SITE_DART) test --tags e2e --concurrency=1
 
 .PHONY: typography-check
 typography-check:

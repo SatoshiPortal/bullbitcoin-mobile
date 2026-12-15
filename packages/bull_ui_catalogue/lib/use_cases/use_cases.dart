@@ -1146,6 +1146,69 @@ m.Widget bullPullableBodyUseCase(m.BuildContext context) {
 // Overlays (rendered inline so they show without a launch action)
 // ---------------------------------------------------------------------------
 
+@widgetbook.UseCase(name: 'Collapsing title', type: BullPageShell)
+m.Widget bullPageShellUseCase(m.BuildContext context) => BullPageShell(
+  collapsingTitle: 'Before you start',
+  body: m.Column(
+    crossAxisAlignment: m.CrossAxisAlignment.stretch,
+    children: [
+      const BullText('Scroll until the large heading leaves the page.'),
+      for (var i = 1; i <= 20; i++)
+        m.Padding(
+          padding: const m.EdgeInsets.symmetric(vertical: BullSpacing.sm),
+          child: BullText('Setup detail $i'),
+        ),
+    ],
+  ),
+  footerActions: [BullButton.primary(label: 'Continue', onPressed: () {})],
+);
+
+@widgetbook.UseCase(name: 'Default', type: BullGuidanceBlock)
+m.Widget bullGuidanceBlockUseCase(m.BuildContext context) => _frame(
+  context,
+  BullGuidanceBlock(
+    icon: m.Icons.shield_outlined,
+    title: 'Have a backup?',
+    message: context.knobs.string(
+      label: 'Message',
+      initialValue: 'Keep your backup somewhere safe.',
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Scrolling form', type: BullSheetContent)
+m.Widget bullSheetContentUseCase(m.BuildContext context) => _frame(
+  context,
+  BullButton.primary(
+    label: 'Open sheet',
+    onPressed: () => BullBottomSheet.show<void>(
+      context: context,
+      child: m.Builder(
+        builder: (context) => BullSheetContent(
+          title: 'Edit server',
+          body: m.Column(
+            crossAxisAlignment: m.CrossAxisAlignment.stretch,
+            children: [
+              const m.TextField(
+                decoration: m.InputDecoration(labelText: 'Server address'),
+              ),
+              for (var i = 1; i <= 12; i++)
+                m.Padding(
+                  padding: const m.EdgeInsets.all(BullSpacing.sm),
+                  child: BullText('Connection detail $i'),
+                ),
+            ],
+          ),
+          footer: BullButton.primary(
+            label: 'Save',
+            onPressed: () => m.Navigator.pop(context),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
 @widgetbook.UseCase(name: 'Inline', type: BullBottomSheet)
 m.Widget bullBottomSheetUseCase(m.BuildContext context) {
   return _frame(

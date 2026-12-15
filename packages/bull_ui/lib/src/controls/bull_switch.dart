@@ -1,12 +1,12 @@
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Themed on/off switch.
+/// Themed on/off switch (prototype `.sw`).
 ///
-/// Off reads as off at a glance: a hollow track ringed in [BullTheme.outline]
-/// around a grey thumb carrying a cross. On fills the track with
-/// [BullTheme.primary] around a white thumb carrying a check. The app's
-/// `SwitchThemeData` is [themeData], so every Material [Switch] looks alike.
+/// A plain pill: a grey [BullTheme.textMuted] track when off, a
+/// [BullTheme.primary] track when on, and the same white thumb in both
+/// states, with no glyph and no outline. The app's `SwitchThemeData` is
+/// [themeData], so every Material [Switch] looks alike.
 class BullSwitch extends StatelessWidget {
   const BullSwitch({
     super.key,
@@ -39,21 +39,19 @@ class BullSwitch extends StatelessWidget {
     bool on(Set<WidgetState> states) => states.contains(WidgetState.selected);
     return SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith(
+        // The outline token is too faint on paper and OLED backgrounds to
+        // identify the off pill or distinguish its white thumb in light mode.
         (states) =>
-            faded(states, on(states) ? colors.primary : colors.transparent),
+            faded(states, on(states) ? colors.primary : colors.textMuted),
       ),
-      trackOutlineColor: WidgetStateProperty.resolveWith(
-        (states) => faded(states, on(states) ? colors.primary : colors.outline),
-      ),
-      trackOutlineWidth: const WidgetStatePropertyAll(2),
+      trackOutlineColor: WidgetStatePropertyAll(colors.transparent),
+      trackOutlineWidth: const WidgetStatePropertyAll(0),
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) =>
-            faded(states, on(states) ? colors.onPrimary : colors.textMuted),
+        (states) => faded(states, colors.onPrimaryFixed),
       ),
-      thumbIcon: WidgetStateProperty.resolveWith(
-        (states) => on(states)
-            ? Icon(Icons.check, color: faded(states, colors.primary))
-            : Icon(Icons.close, color: faded(states, colors.background)),
+      // An invisible glyph keeps Material's full-size thumb in both states.
+      thumbIcon: WidgetStatePropertyAll(
+        Icon(Icons.circle, color: colors.transparent),
       ),
       padding: EdgeInsets.zero,
       overlayColor: WidgetStatePropertyAll(colors.transparent),

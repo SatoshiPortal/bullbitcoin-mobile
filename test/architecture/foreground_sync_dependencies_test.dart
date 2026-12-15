@@ -37,7 +37,7 @@ const _allowedTargets = <String, String>{
   'bull_exchange': 'address_view bitcoin_price coins fees transactions',
   'coins': 'address_view bitcoin_price',
   'network': 'recoverbull silent',
-  'onboarding': 'mnemonic_entry network recoverbull settings wallet_import',
+  'onboarding': 'mnemonic_entry recoverbull wallet_import',
   'overview': 'bitcoin_price quick_actions silent startup swap',
   'receive': 'address_view label_editor signers transactions',
   'scanning': 'signers',

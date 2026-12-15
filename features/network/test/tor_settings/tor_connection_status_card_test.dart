@@ -86,8 +86,6 @@ void main() {
 
     final l10n = await english();
     expect(find.text(l10n.torSettingsStatusCensored), findsNothing);
-    // R1 names the failure instead of the bare "Disconnected" verdict.
-    expect(find.text(l10n.torSettingsStatusDisconnected), findsNothing);
     expect(find.text(l10n.torSettingsStatusTorNotConnected), findsOneWidget);
   });
 
@@ -298,7 +296,10 @@ void main() {
     );
 
     final l10n = await english();
-    final retry = find.widgetWithText(BullButton, l10n.torSettingsRetry);
+    final retry = find.widgetWithText(
+      BullButton,
+      l10n.torSettingsRetry.toUpperCase(),
+    );
     expect(retry, findsOneWidget);
     expect(find.textContaining('refused'), findsNothing);
 

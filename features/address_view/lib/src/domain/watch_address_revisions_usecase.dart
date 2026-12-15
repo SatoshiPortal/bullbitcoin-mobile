@@ -6,16 +6,16 @@ import 'resolve_address_wallet_usecase.dart';
 /// Invalidates the address projection without scheduling a network read.
 final class WatchAddressRevisionsUsecase {
   final ResolveAddressWalletUsecase _resolveWallet;
-  final Stream<WalletRevisionState> _changes;
+  final Stream<WalletRevision> _changes;
 
   const WatchAddressRevisionsUsecase(this._resolveWallet, this._changes);
 
   Stream<void> execute(String id) => _changes
-      .where((change) => change.stamp.key.id == id)
+      .where((change) => change.key.id == id)
       .asyncMap((change) async {
         final wallet = await _resolveWallet.execute(id);
         return switch (wallet) {
-          Ok(:final value) => value == change.stamp.key,
+          Ok(:final value) => value == change.key,
           Err() => false,
         };
       })

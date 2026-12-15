@@ -117,9 +117,11 @@ class BullTransactionListItem extends StatelessWidget {
   /// nothing once the scaled line fills the target (from about 2×).
   static double _noteOverlap(BuildContext context) {
     final body = context.bullType.body;
-    final fontSize = body.fontSize ?? 16.0;
-    final line =
-        MediaQuery.textScalerOf(context).scale(fontSize) * (body.height ?? 1.5);
+    const standard = BullTypography.standard;
+    final fontSize = body.fontSize ?? standard.body.fontSize;
+    final height = body.height ?? standard.body.height;
+    if (fontSize == null || height == null) return 0;
+    final line = MediaQuery.textScalerOf(context).scale(fontSize) * height;
     final spare = kMinInteractiveDimension - line;
     return spare > 0 ? spare / 4 : 0.0;
   }

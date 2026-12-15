@@ -3,7 +3,6 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullBottomSheet,
         BullButton,
-        BullShapesX,
         BullText,
         BullTextRole,
         BullThemeX,
@@ -136,14 +135,6 @@ class _ChangeAddressesNotice extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.bull.outline.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(context.bullShapes.dot),
-              ),
-            ),
             const Gap(24),
             Semantics(
               header: true,

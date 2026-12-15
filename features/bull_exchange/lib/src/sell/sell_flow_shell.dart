@@ -6,7 +6,6 @@ import 'package:bull_exchange/src/payin/spend_options_section.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
-import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/done_handoff.dart';
 import 'package:bull_exchange/src/payin/order_details_handoff.dart';
 import 'package:bull_exchange/src/payin/views/payin_view.dart';
@@ -30,14 +29,22 @@ import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 /// The sell flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
 class SellFlowShell extends StatefulWidget {
-  const SellFlowShell({super.key, required this.ui, required this.openOrder});
+  const SellFlowShell({
+    super.key,
+    required this.ui,
+    required this.openOrder,
+    required this.unit,
+  });
 
   final ExchangePayinUi ui;
+
+  /// The user's bitcoin unit, for the amount field.
+  final Stream<BitcoinUnit> unit;
 
   /// Opens an order's transaction details, where the payment continues.
   final void Function(BuildContext context, Order order) openOrder;
@@ -55,6 +62,9 @@ class _SellFlowShellState extends State<SellFlowShell> {
   late final OrderDetailsHandoff _handoff = OrderDetailsHandoff.of(
     () => context,
   );
+
+  late final StreamSubscription<BitcoinUnit> _units;
+  BitcoinUnit _unit = BitcoinUnit.btc;
 
   void _visible(bool visible) {
     final bloc = context.read<SellFlowBloc>();
@@ -79,10 +89,14 @@ class _SellFlowShellState extends State<SellFlowShell> {
   void initState() {
     super.initState();
     _lifecycle;
+    _units = widget.unit.listen((unit) {
+      if (mounted) setState(() => _unit = unit);
+    });
   }
 
   @override
   void dispose() {
+    unawaited(_units.cancel());
     _lifecycle.dispose();
     super.dispose();
   }
@@ -112,7 +126,6 @@ class _SellFlowShellState extends State<SellFlowShell> {
             }
           case SellLoading() ||
               SellAmount() ||
-              SellSource() ||
               SellPayoutPick() ||
               SellRecipient() ||
               SellRequirements() ||
@@ -127,6 +140,7 @@ class _SellFlowShellState extends State<SellFlowShell> {
         final pages = sellPagesFor(
           state,
           ui: widget.ui,
+          unit: _unit,
           // Details opened on Confirm already follow the payment.
           openOrder: (context, order) {
             if (!_handoff.isOpen) widget.openOrder(context, order);
@@ -156,7 +170,6 @@ class _SellFlowShellState extends State<SellFlowShell> {
 }
 
 const _amountKey = ValueKey('sell-amount');
-const _sourceKey = ValueKey('sell-source');
 const _payoutKey = ValueKey('sell-payout');
 const _recipientKey = ValueKey('sell-recipient');
 const _requirementKey = ValueKey('sell-requirement');
@@ -168,6 +181,7 @@ const _endKey = ValueKey('sell-end');
 List<Page<void>> sellPagesFor(
   SellFlowState state, {
   required ExchangePayinUi ui,
+  BitcoinUnit unit = BitcoinUnit.btc,
   required void Function(BuildContext context, Order order) openOrder,
   required void Function(SellFlowEvent event) onEvent,
   required DateTime Function() now,
@@ -178,7 +192,6 @@ List<Page<void>> sellPagesFor(
     SellOrdering(:final spend) => spend,
     SellLoading() ||
     SellAmount() ||
-    SellSource() ||
     SellPayoutPick() ||
     SellRecipient() ||
     SellRequirements() ||
@@ -221,69 +234,75 @@ List<Page<void>> sellPagesFor(
     () => onEvent(const SellDonePressed()),
   );
 
-  List<Page<void>> amountPages(SellOpen open, AmountEntryState amount) =>
-      switch (amount) {
-        final AmountEditing editing => [
-          page(
-            _amountKey,
-            SellAmountView(open: open, editing: editing, onEvent: onEvent),
-          ),
-        ],
-        AmountKycDetour() => [
-          status(
-            _amountKey,
-            headline: (context) => context.loc.sellKycPendingTitle,
-            message: (context) => context.loc.sellKycPendingDescription,
-            actions: (context) => [
-              FlowAction(context.loc.sellCompleteKYC, () {
-                unawaited(
-                  context
-                      .push<void>(BullExchangeNavigation.kycPath)
-                      .then((_) => onEvent(const SellKycReturned())),
-                );
-              }),
-              back(context),
-            ],
-          ),
-        ],
-        AmountNoMarket() ||
-        AmountFundingDetour() ||
-        AmountDone() ||
-        AmountSessionRejected() => [status(_amountKey, busy: true)],
-      };
-  List<Page<void>> enteredPages(SellOpen open, EnteredAmount amount) =>
-      amountPages(
-        open,
-        AmountEditing(
-          draft: amount.draft,
-          quote: RateReady(amount.rate),
-          context: open.context.amountContext,
-        ),
-      );
-  List<Page<void>> sourcePages(SellOpen open, EnteredAmount amount) => [
-    ...enteredPages(open, amount),
-    page(
-      _sourceKey,
-      Builder(
-        builder: (context) => PayinSourceView(
-          title: context.loc.sellTitle,
-          ui: ui,
-          onPicked: (source) => onEvent(SellSourcePicked(source)),
-          onBack: () => onEvent(const SellBackPressed()),
+  List<Page<void>> amountPages(
+    SellOpen open,
+    AmountEntryState amount,
+    PayinSource? source, {
+    bool maxUnavailable = false,
+  }) => switch (amount) {
+    final AmountEditing editing => [
+      page(
+        _amountKey,
+        SellAmountView(
+          open: open,
+          editing: editing,
+          source: source,
+          maxUnavailable: maxUnavailable,
+          unit: unit,
+          onEvent: onEvent,
         ),
       ),
+    ],
+    AmountKycDetour() => [
+      status(
+        _amountKey,
+        headline: (context) => context.loc.sellKycPendingTitle,
+        message: (context) => context.loc.sellKycPendingDescription,
+        actions: (context) => [
+          FlowAction(context.loc.sellCompleteKYC, () {
+            unawaited(
+              context
+                  .push<void>(BullExchangeNavigation.kycPath)
+                  .then((_) => onEvent(const SellKycReturned())),
+            );
+          }),
+          back(context),
+        ],
+      ),
+    ],
+    AmountNoMarket() ||
+    AmountFundingDetour() ||
+    AmountDone() ||
+    AmountSessionRejected() => [status(_amountKey, busy: true)],
+  };
+  List<Page<void>> enteredPages(
+    SellOpen open,
+    EnteredAmount amount,
+    PayinSource source,
+  ) => amountPages(
+    open,
+    AmountEditing(
+      draft: amount.draft,
+      quote: RateReady(amount.rate),
+      context: open.context.amountContext,
     ),
-  ];
-  List<Page<void>> payoutPages(SellOpen open, EnteredAmount amount) => [
-    ...sourcePages(open, amount),
+    source,
+  );
+  List<Page<void>> payoutPages(
+    SellOpen open,
+    EnteredAmount amount,
+    PayinSource source,
+  ) => [
+    ...enteredPages(open, amount, source),
     page(_payoutKey, SellPayoutView(onEvent: onEvent)),
   ];
   List<Page<void>> recipientPages(
     SellOpen open,
-    EnteredAmount amount, {
+    EnteredAmount amount,
+    PayinSource source, {
     Recipient? refused,
   }) => [
-    ...payoutPages(open, amount),
+    ...payoutPages(open, amount, source),
     page(
       _recipientKey,
       Builder(
@@ -300,8 +319,12 @@ List<Page<void>> sellPagesFor(
   ];
   List<Page<void>> orderBase(SellOpen open, SellRequest request) =>
       switch (request.payout) {
-        SellToBalance() => payoutPages(open, request.amount),
-        SellToRecipient() => recipientPages(open, request.amount),
+        SellToBalance() => payoutPages(open, request.amount, request.source),
+        SellToRecipient() => recipientPages(
+          open,
+          request.amount,
+          request.source,
+        ),
       };
 
   return switch (state) {
@@ -314,28 +337,40 @@ List<Page<void>> sellPagesFor(
       ),
     ],
     SellLoading() => [status(_amountKey, busy: true)],
-    SellAmount(:final open, :final amount) => amountPages(open, amount),
-    SellSource(:final open, :final amount) => sourcePages(open, amount),
-    SellPayoutPick(:final open, :final amount) => payoutPages(open, amount),
-    SellRecipient(:final open, :final amount, :final refused) => recipientPages(
+    SellAmount(
+      :final open,
+      :final amount,
+      :final source,
+      :final maxUnavailable,
+    ) =>
+      amountPages(open, amount, source, maxUnavailable: maxUnavailable),
+    SellPayoutPick(:final open, :final amount, :final source) => payoutPages(
       open,
       amount,
-      refused: refused,
+      source,
     ),
-    SellRequirements(:final open, :final amount, :final requirements) => [
-      ...recipientPages(open, amount),
-      page(
-        _requirementKey,
-        Builder(
-          builder: (context) => PayoutRequirementView(
-            title: context.loc.sellTitle,
-            running: requirements,
-            onEvent: (event) => onEvent(SellRequirementsChanged(event)),
-            onBack: () => onEvent(const SellBackPressed()),
+    SellRecipient(:final open, :final amount, :final source, :final refused) =>
+      recipientPages(open, amount, source, refused: refused),
+    SellRequirements(
+      :final open,
+      :final amount,
+      :final source,
+      :final requirements,
+    ) =>
+      [
+        ...recipientPages(open, amount, source),
+        page(
+          _requirementKey,
+          Builder(
+            builder: (context) => PayoutRequirementView(
+              title: context.loc.sellTitle,
+              running: requirements,
+              onEvent: (event) => onEvent(SellRequirementsChanged(event)),
+              onBack: () => onEvent(const SellBackPressed()),
+            ),
           ),
         ),
-      ),
-    ],
+      ],
     // Creating the order keeps the page that asked for it, then the review.
     SellOrdering(:final open, :final request, :final order, :final spend) =>
       stepPages(orderBase(open, request), switch (order) {

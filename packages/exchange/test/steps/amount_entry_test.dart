@@ -109,7 +109,7 @@ _Next _to(
 
 const _toEurLoading = _Next(
   AmountEditing(
-    draft: AmountDraft(market: _eur, text: '100'),
+    draft: AmountDraft(market: _eur),
     quote: RateLoading(_eur),
     context: _ctx,
   ),
@@ -157,7 +157,12 @@ final _table = <AmountEntryState, List<_Next?>>{
     _to(_editing(_d.copyWith(text: '250'), const RateReady(_rate))),
     _to(
       _editing(
-        const AmountDraft(market: _cad, unit: AmountUnit.bitcoin),
+        // 100 CAD at 50 000 CAD/BTC, converted.
+        const AmountDraft(
+          market: _cad,
+          text: '0.002',
+          unit: AmountUnit.bitcoin,
+        ),
         const RateReady(_rate),
       ),
     ),
@@ -723,5 +728,89 @@ void main() {
       {for (final state in seen) state.runtimeType},
       {for (final state in _states) state.runtimeType},
     );
+  });
+
+  group('switching the unit converts the amount', () {
+    AmountDraft toggled(AmountEditing state) =>
+        (transitionAmountEntry(_buy, state, const AmountUnitToggled()).state
+                as AmountEditing)
+            .draft;
+
+    test('fiat to bitcoin at the rate, to the sat', () {
+      // 100 CAD at 50 000 CAD/BTC.
+      final draft = toggled(_ready);
+      expect(draft.unit, AmountUnit.bitcoin);
+      expect(draft.text, '0.002');
+    });
+
+    test('bitcoin back to fiat, down to the cent', () {
+      final bitcoin = AmountEditing(
+        draft: _d.copyWith(text: '0.00123456', unit: AmountUnit.bitcoin),
+        quote: const RateReady(_rate),
+        context: _ctx,
+      );
+      final draft = toggled(bitcoin);
+      expect(draft.unit, AmountUnit.fiat);
+      // 0.00123456 BTC is 61.728 CAD: rounded down.
+      expect(draft.text, '61.72');
+    });
+
+    test('rounding down keeps a balance-sized amount within it', () {
+      // 1 234 567 CRC at 51 234 567 CRC/BTC is 2 409 636.8 sats: rounded
+      // up, 2 409 637 sats would be worth 1 234 567.08 CRC, over the balance.
+      const crc = ExchangeCatalog.crc;
+      const rate = MarketRate(crc, 51234567);
+      final draft = toggled(
+        const AmountEditing(
+          draft: AmountDraft(market: crc, text: '1234567'),
+          quote: RateReady(rate),
+          context: _ctx,
+        ),
+      );
+      expect(draft.text, '0.02409636');
+      final back = double.parse(draft.text) * rate.fiatPerBitcoin;
+      expect(back, lessThanOrEqualTo(1234567));
+    });
+
+    test('nothing to convert, or no rate yet, leaves it empty', () {
+      expect(
+        toggled(
+          AmountEditing(
+            draft: _d.copyWith(text: ''),
+            quote: const RateReady(_rate),
+            context: _ctx,
+          ),
+        ).text,
+        '',
+      );
+      expect(toggled(_loading).text, '');
+    });
+
+    test('an amount worth less than a cent leaves it empty, not zero', () {
+      // 1 sat at 50 000 CAD/BTC is 0.0005 CAD.
+      expect(
+        toggled(
+          AmountEditing(
+            draft: _d.copyWith(text: '0.00000001', unit: AmountUnit.bitcoin),
+            quote: const RateReady(_rate),
+            context: _ctx,
+          ),
+        ).text,
+        '',
+      );
+    });
+  });
+
+  group('Max', () {
+    test('in fiat, the balance itself', () {
+      expect(maxDraftText(1234.5, _d, const RateReady(_rate)), '1234.50');
+    });
+
+    test('in bitcoin, the bitcoin the balance buys, rounded down', () {
+      final draft = _d.copyWith(unit: AmountUnit.bitcoin);
+      // 100.01 CAD at 50 000 CAD/BTC is 200 020 sats.
+      expect(maxDraftText(100.01, draft, const RateReady(_rate)), '0.0020002');
+      expect(maxDraftText(100, draft, const RateLoading(_cad)), isNull);
+    });
   });
 }

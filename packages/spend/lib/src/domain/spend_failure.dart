@@ -55,11 +55,7 @@ final class SpendSigningRefusedFailure extends SpendFailure {
 
 final class SpendUnavailableFailure extends SpendFailure {
   final bool busy;
-  final bool replacementPending;
-  const SpendUnavailableFailure({
-    this.busy = false,
-    this.replacementPending = false,
-  });
+  const SpendUnavailableFailure({this.busy = false});
 }
 
 final class SpendBuildRefusedFailure extends SpendFailure {

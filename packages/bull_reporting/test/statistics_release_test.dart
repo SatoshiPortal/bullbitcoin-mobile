@@ -22,6 +22,25 @@ final class CountingNetwork implements StatisticsNetwork {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('an invalid consent marker is still prior-install evidence', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'statistics-marker-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => directory.path);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    final statistics = Statistics.instance;
+    expect(await statistics.hasStoredConsentMarker(), isFalse);
+    await File('${directory.path}/statistics_consent.v1')
+        .writeAsString('invalid');
+    expect(await statistics.hasStoredConsentMarker(), isTrue);
+    expect(await statistics.initialize(), isFalse);
+  });
+
   test(
     'finishing setup waits for the consent write and can retry a failed write',
     () async {

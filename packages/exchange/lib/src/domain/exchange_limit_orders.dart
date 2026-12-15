@@ -47,6 +47,13 @@ abstract interface class ExchangeLimitOrders {
   Future<Result<List<LimitOrder>, ExchangeFailure>> cancelAll();
   @useResult
   Future<Result<LimitOrderRate, ExchangeFailure>> getRate(String currencyCode);
+
+  /// The rate bitcoin is sold at for [currencyCode]: its user price is what
+  /// a sell order pays per bitcoin, where [getRate]'s is what a buy costs.
+  @useResult
+  Future<Result<LimitOrderRate, ExchangeFailure>> getSellRate(
+    String currencyCode,
+  );
 }
 
 final class ExchangeLimitOrdersImpl implements ExchangeLimitOrders {
@@ -58,6 +65,8 @@ final class ExchangeLimitOrdersImpl implements ExchangeLimitOrders {
   final Future<Result<LimitOrder, ExchangeFailure>> Function(String) _cancel;
   final Future<Result<List<LimitOrder>, ExchangeFailure>> Function() _cancelAll;
   final Future<Result<LimitOrderRate, ExchangeFailure>> Function(String) _rate;
+  final Future<Result<LimitOrderRate, ExchangeFailure>> Function(String)
+  _sellRate;
 
   const ExchangeLimitOrdersImpl({
     required this._list,
@@ -67,6 +76,7 @@ final class ExchangeLimitOrdersImpl implements ExchangeLimitOrders {
     required this._cancel,
     required this._cancelAll,
     required this._rate,
+    required this._sellRate,
   });
 
   @override
@@ -87,4 +97,8 @@ final class ExchangeLimitOrdersImpl implements ExchangeLimitOrders {
   Future<Result<LimitOrderRate, ExchangeFailure>> getRate(
     String currencyCode,
   ) => _rate(currencyCode);
+  @override
+  Future<Result<LimitOrderRate, ExchangeFailure>> getSellRate(
+    String currencyCode,
+  ) => _sellRate(currencyCode);
 }

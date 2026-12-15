@@ -445,7 +445,7 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "SOCKS5 port",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -478,15 +478,15 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "torSettingsSaveButton": "Save",
+  "torSettingsSaveButton": "Sahejein",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "torSettingsConnectionStatus": "Connection Status",
+  "torSettingsConnectionStatus": "Jodne ki sthiti",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
-  "torSettingsStatusConnected": "Taiyaar",
+  "torSettingsStatusConnected": "Tor taiyaar hai",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -494,11 +494,7 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "torSettingsStatusDisconnected": "Disconnected",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
-  "torSettingsStatusUnknown": "Status Unknown",
+  "torSettingsStatusUnknown": "Tor abhi juda nahi hai",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -522,7 +518,7 @@
   "torSettingsDescCensored": "Tor network tak nahi pahunch paaya. Aksar iska matlab hai ki connection filter ho raha hai.",
   "torSettingsBootstrapProgress": "Connect ho raha hai… {percent}%",
   "torSettingsEmbeddedTitle": "Embedded Tor",
-  "torSettingsEmbeddedDescription": "Embedded Tor ka istemal RecoverBull aur Bitcoin Electrum ke .onion servers karte hain. App ka baaki traffic seedha rehta hai.",
+  "torSettingsEmbeddedDescription": "Tor ka istemaal RecoverBull aur Bitcoin Electrum ke .onion servers ke liye hota hai. Bull ka baaki traffic seedha jaata hai.",
   "torSettingsTransportMode": "Connection ka tarika",
   "torSettingsModeAutomatic": "Automatic",
   "torSettingsModeDirect": "Direct",
@@ -537,5 +533,33 @@
   "torSettingsDescNoInternetOrBlocked": "Is network mein internet nahin hai, ya yeh Tor ko block karta hai.",
   "torSettingsExternalProxyUnavailableDescription": "Bull configured SOCKS5 proxy se connect nahin kar saka.",
   "serverEncrypted": "Encrypted",
-  "serverUnencrypted": "Encrypted nahi"
+  "serverUnencrypted": "Encrypted nahi",
+  "torSettingsOptions": "Judaav ke vikalp",
+  "torSettingsAdvanced": "Atirikt vikalp",
+  "torSettingsExternalProxyTitle": "Baahari proxy (Orbot)",
+  "torSettingsProxySelected": "Chuna gaya",
+  "torSettingsProxyNotSelected": "Nahin chuna gaya",
+  "torSettingsModeRecommended": "Apne aap · sujhaaya gaya",
+  "torSettingsConnect": "Judein",
+  "torSettingsVerify": "Jaanchein",
+  "torSettingsRetryOrbot": "Orbot phir azmaayein",
+  "torSettingsSnowflakeAdvice": "“Atirikt vikalp” mein Snowflake aazmaayein.",
+  "torSettingsOrbotVpnNote": "Orbot ka VPN mode app ka saara traffic Tor se bhej sakta hai.",
+  "torSettingsProxyKeptPort": "Rakha gaya port: {port}",
+  "torSettingsHelp": "Madad",
+  "onionConnecting": "Connect ho raha hai",
+  "onionVerifying": "Verify ho raha hai",
+  "onionConnected": "Connect ho gaya",
+  "onionProblem": "Dikkat",
+  "onionConnectingTitle": "Tor se connect ho raha hai",
+  "onionVerifyingTitle": "Aapke server verify ho rahe hain",
+  "onionVerified": "Server verify ho gaye",
+  "onionVerifiedDescription": "Tor se aapke server tak pahunch sakte hain.",
+  "onionNotChecked": "Aapke server check nahi hue hain.",
+  "onionVerificationFailed": "Aapke server verify nahi ho sake",
+  "onionWrongNetwork": "Galat network",
+  "onionUnreachable": "Pahunch nahi hai",
+  "onionEditServer": "Server badlein",
+  "onionUseDefault": "Bull Bitcoin ka default server use karein",
+  "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein."
 }

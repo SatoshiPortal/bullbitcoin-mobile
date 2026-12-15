@@ -3,8 +3,8 @@ import 'package:primitives/primitives.dart'
     show BitcoinNetwork, Err, ScriptType;
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import 'initialization_result.dart';
 
@@ -13,7 +13,7 @@ Future<WalletKey> openFundedTestnetWallet({
   required String mnemonic,
   required Secrets secrets,
   required SecretsInventory inventory,
-  required WalletNativeLifecycle native,
+  required WalletLifecycleCapability native,
 }) async {
   final words = mnemonic.split(' ');
   const language = Language.english;
@@ -79,7 +79,7 @@ Future<WalletKey> openFundedTestnetWallet({
 }
 
 Future<Wallet> syncFundedTestnetWallet(WalletKey key) async {
-  final native = locator<WalletNativeRuntime>();
+  final native = locator<Sync>();
   requireValue(await native.initialize(), 'initialize Sync');
   final descriptor = requireValue(
     await locator<WalletCatalogPort>().find(key),
@@ -89,6 +89,9 @@ Future<Wallet> syncFundedTestnetWallet(WalletKey key) async {
     await locator<ElectrumSync>().execute(descriptor),
     'sync the fixture wallet',
   );
-  requireValue(await native.refresh(key), 'publish the synced fixture wallet');
+  requireValue(
+    await native.refreshLocalState(key),
+    'publish the synced fixture wallet',
+  );
   return requireValue(await native.loadWallet(key), 'load the fixture wallet');
 }

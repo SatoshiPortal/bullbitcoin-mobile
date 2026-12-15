@@ -1,4 +1,5 @@
 import 'package:preferences/preferences.dart';
+import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/domain/usecase/mark_wizard_complete_usecase.dart';
 import 'package:wizard/src/domain/usecase/notification_permission_usecase.dart';
@@ -24,13 +25,30 @@ part 'wizard_state.dart';
 class WizardBloc extends Bloc<WizardEvent, WizardState> {
   WizardBloc({
     bool initialReportingConsent = false,
+    bool initialStatisticsConsent = false,
+    bool defaultConsentToOn = false,
+    WizardChoices? pendingChoices,
     required this._savePending,
     required this._markComplete,
     required this._readBackgroundTasks,
     required this._notificationPermission,
   }) : super(
          WizardState(
-           choices: WizardChoices(reportingConsent: initialReportingConsent),
+           choices:
+               pendingChoices?.copyWithSilent(
+                 reportingConsent:
+                     pendingChoices.reportingConsent ?? initialReportingConsent,
+                 statisticsConsent: initialStatisticsConsent,
+               ) ??
+               (defaultConsentToOn
+                   ? const WizardChoices().copyWith(
+                       reportingConsent: const ConsentValue(true),
+                       statisticsConsent: true,
+                     )
+                   : WizardChoices(
+                       reportingConsent: initialReportingConsent,
+                       statisticsConsent: initialStatisticsConsent,
+                     )),
          ),
        ) {
     on<_WizardStarted>(_onStarted);
@@ -55,6 +73,9 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
           choices: state.choices.copyWith(
             network: event.network,
             clearNetwork: event.network == null,
+            clearServers:
+                (event.network ?? Environment.mainnet) !=
+                (state.choices.network ?? Environment.mainnet),
             screenPrivacy: !_manualPrivacy && event.network != null
                 ? false
                 : null,
@@ -75,6 +96,37 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
       );
     });
     on<_WizardConsentPicked>(_onConsentPicked);
+    on<_WizardStatisticsConsentPicked>(
+      (event, emit) => emit(
+        state.copyWith(
+          choices: state.choices.copyWith(statisticsConsent: event.enabled),
+        ),
+      ),
+    );
+    on<_WizardElectrumServerPicked>(
+      (event, emit) => emit(
+        state.copyWith(
+          choices: state.choices.copyWith(
+            electrumServer: WizardServerChoice.tryCreate(
+              event.url,
+              enableSsl: event.enableSsl,
+            ),
+          ),
+        ),
+      ),
+    );
+    on<_WizardMempoolServerPicked>(
+      (event, emit) => emit(
+        state.copyWith(
+          choices: state.choices.copyWith(
+            mempoolServer: WizardServerChoice.tryCreate(
+              event.url,
+              enableSsl: event.enableSsl,
+            ),
+          ),
+        ),
+      ),
+    );
     on<_WizardThemeDetected>(_onThemeDetected);
     on<_WizardExchangeConfirmed>(
       (event, emit) => emit(
@@ -187,6 +239,13 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
       return;
     }
     emit(state.copyWith(completion: WizardCompletion.saving));
+    // Asked once on Continue, before the wizard hands over to the app.
+    if (event.requestNotifications && !state.notificationsAllowed) {
+      _emitNotifications(
+        emit,
+        await _notificationPermission.execute(request: true),
+      );
+    }
     try {
       await _savePending.execute(state.choices);
       await _markComplete.execute();

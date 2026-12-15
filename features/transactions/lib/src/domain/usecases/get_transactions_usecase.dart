@@ -38,6 +38,7 @@ class GetTransactionsUsecase {
   Future<Result<TransactionHistory, TransactionFailure>> execute({
     String? walletId,
     bool sync = false,
+    bool includeExchangeOrders = true,
   }) async {
     try {
       final SettingsEntity settings;
@@ -56,7 +57,10 @@ class GetTransactionsUsecase {
       );
       final List<Order> orders;
       final ExchangeOrdersInHistory exchangeOrdersRead;
-      if (supportsExchange) {
+      if (supportsExchange && !includeExchangeOrders) {
+        orders = const <Order>[];
+        exchangeOrdersRead = const ExchangeOrdersPending();
+      } else if (supportsExchange) {
         final exchangeOrders = _exchange.orders(
           environment.requireHistoricalTestnet()
               ? ExchangeEnvironment.testnet

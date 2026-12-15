@@ -1053,10 +1053,6 @@
   "@sellDone": {
     "description": "Button to close bottom sheet"
   },
-  "sellBitcoinAmount": "Bitcoin raashi",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellCopyInvoice": "Invoice copy karo",
   "@sellCopyInvoice": {
     "description": "Button to copy invoice"
@@ -1455,5 +1451,8 @@
   "recipientsValidationDebitCard": "Debit card number mein 16 digits hote hain",
   "recipientsErrorFieldRefused": "Exchange ne yeh value accept nahi ki",
   "recipientsErrorCheckFields": "Kuch details accept nahi hui. Upar mark kiye gaye fields check karein.",
-  "recipientsErrorFieldsRefused": "Kuch details accept nahi hui: {fields}"
+  "recipientsErrorFieldsRefused": "Kuch details accept nahi hui: {fields}",
+  "exchangeAmountSwitchUnit": "Rashi {unit} mein darj karein",
+  "sellFromExternalWallet": "{network} (doosra wallet)",
+  "sellMaxUnavailable": "Is wallet ki adhiktam rashi ka pata nahi chal saka. Iske bajaye rashi darj karein."
 }

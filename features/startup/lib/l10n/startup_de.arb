@@ -20,7 +20,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Dank deiner Sicherung ist dein Guthaben sicher.\nVersuche zuerst, die App neu zu starten. Wenn sie weiterhin nicht startet, installiere sie neu und stelle sie mit deiner Sicherung wieder her.",
+  "appInitErrorHasBackupMessage": "Dank deiner Sicherung ist dein Guthaben sicher. Versuche zuerst, die App neu zu starten. Wenn sie weiterhin nicht startet, installiere sie neu und stelle deine Wallet aus deiner Sicherung wieder her.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -28,7 +28,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Lösche die App nicht.\nKontaktiere unser Kundenbetreuungsteam, um einen Rettungsversuch zu starten.",
+  "appInitErrorNoBackupMessage": "Lösche die App nicht. Kontaktiere den Support, damit wir versuchen können, deine Wallet wiederherzustellen.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -45,10 +45,15 @@
   "logsDeletedMessage": "Logs gelöscht",
   "appInitErrorTitle": "App konnte nicht gestartet werden",
   "appInitErrorShareLogsButton": "Logs übermitteln",
-  "logsShareOptionExport": "Exportieren",
   "logsExportedMessage": "Protokolle (Logs)erfolgreich exportiert",
   "logsExportFailedMessage": "Export der Protokolle (Logs) fehlgeschlagen",
   "appStartupMissingSecretMessage": "Dieses Gerät enthält die Seedphrase deiner Wallet nicht mehr. Gib sie erneut ein, um deine Wallet zurückzuerhalten.",
   "appStartupRestoreSecretButton": "Meine Seedphrase eingeben",
-  "appStartupRestoreMismatch": "Diese Seedphrase gehört zu einer anderen Wallet. Gib die Phrase der Wallet auf diesem Gerät ein."
+  "appStartupRestoreMismatch": "Diese Seedphrase gehört zu einer anderen Wallet. Gib die Phrase der Wallet auf diesem Gerät ein.",
+  "appInitErrorMoreOptionsButton": "Weitere Optionen",
+  "appInitErrorExportLogsSubtitle": "Als Datei speichern",
+  "appInitErrorLogsSheetTitle": "Logs",
+  "appInitErrorExportLogsButton": "Logs exportieren",
+  "inventoryUnreadableExplanation": "Der Speicher mit deinen Wallets kann auf diesem Gerät nicht gelesen werden. Es wurde nichts gelöscht oder ersetzt.",
+  "inventoryUnreadableNextSteps": "Versuche es erneut oder kontaktiere den Support, bevor du die App deinstallierst oder etwas an diesem Telefon änderst."
 }

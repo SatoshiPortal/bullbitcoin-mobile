@@ -153,9 +153,7 @@ void main() {
       <String, String>{},
     ),
   ]) {
-    testWidgets('$label opens its typed route without forcing Details', (
-      tester,
-    ) async {
+    testWidgets('$label opens its typed route on the details', (tester) async {
       GoRouterState? destination;
       final router = GoRouter(
         routes: [
@@ -203,7 +201,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(destination?.name, expectedRoute.name);
       expect(destination?.pathParameters, path);
-      expect(destination?.uri.queryParameters, query);
+      expect(destination?.uri.queryParameters, {...query, 'view': 'details'});
+      // The details render what the row already holds while they load.
+      expect(
+        destination?.extra,
+        expectedRoute == TransactionsRoute.orderTransactionDetails
+            ? transaction.order
+            : transaction,
+      );
     });
   }
 

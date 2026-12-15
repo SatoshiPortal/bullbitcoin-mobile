@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Díky vaší záloze jsou vaše prostředky v bezpečí.\nNejprve zkuste restartovat aplikaci; pokud stále selhává, přeinstalujte ji a obnovte pomocí zálohy.",
+  "appInitErrorHasBackupMessage": "Díky vaší záloze jsou vaše prostředky v bezpečí. Nejprve zkuste restartovat aplikaci; pokud stále selhává, přeinstalujte ji a obnovte pomocí zálohy.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Aplikaci nemazejte.\nKontaktujte náš tým podpory pro pokus o záchranu.",
+  "appInitErrorNoBackupMessage": "Aplikaci nemažte. Obraťte se na náš tým podpory, abychom se pokusili peněženku obnovit.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -65,9 +65,14 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Kontaktujte podporu na app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Exportovat",
   "logsExportedMessage": "Záznamy byly úspěšně exportovány",
   "logsExportFailedMessage": "Export záznamů se nezdařil",
   "deleteLogsTitle": "Smazat logy",
-  "logsDeletedMessage": "Logy smazány"
+  "logsDeletedMessage": "Logy smazány",
+  "appInitErrorMoreOptionsButton": "Další možnosti",
+  "appInitErrorExportLogsSubtitle": "Uložit do souboru",
+  "appInitErrorLogsSheetTitle": "Protokoly",
+  "appInitErrorExportLogsButton": "Exportovat protokoly",
+  "inventoryUnreadableExplanation": "Úložiště s vašimi peněženkami na tomto zařízení nelze přečíst. Nic nebylo odstraněno ani nahrazeno.",
+  "inventoryUnreadableNextSteps": "Než aplikaci odinstalujete nebo na tomto telefonu něco změníte, zkuste to znovu nebo kontaktujte podporu."
 }

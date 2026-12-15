@@ -5,6 +5,7 @@ import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 const psbt =
     'cHNidP8BAFICAAAAAQECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gAAAAAAD9////'
@@ -32,7 +33,7 @@ void main() {
     'chainSource': 'https://example.test',
   });
   WalletRevision stamp(int revision) =>
-      WalletRevision(key: key, generation: 1, revision: revision);
+      testRevision(key: key, generation: 1, revision: revision);
 
   Future<Result<void, SyncFailure>> begin({
     String operation = 'reserve-account',
@@ -42,7 +43,7 @@ void main() {
     accountIdentity: 'account',
     sourceParent: parent,
     key: key,
-    generation: 1,
+    lifecycle: testLifecycle(key: key, generation: 1),
     context: requestContext ?? context,
   );
 
@@ -111,7 +112,7 @@ void main() {
             accountIdentity: 'account',
             sourceParent: parent,
             key: key,
-            generation: 1,
+            lifecycle: testLifecycle(key: key, generation: 1),
             context: context,
           ),
         ]);
@@ -198,13 +199,7 @@ void main() {
         receivedSat: 0,
         isExplicitlyRbf: false,
       );
-      ok(
-        await store.observe(
-          key,
-          WalletTransactions.ready(ChainTransactionList([tx]), stamp(3)),
-          admittedRevision: stamp(3),
-        ),
-      );
+      ok(await store.observe(key, [tx], admittedRevision: stamp(3)));
       final after = ok(await store.readExitReserveRequest('reserve-account'));
       expect(after?.state, 'confirmed');
       expect(after?.confirmed, true);

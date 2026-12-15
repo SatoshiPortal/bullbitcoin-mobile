@@ -7,9 +7,9 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:startup/startup.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
 
@@ -199,12 +199,12 @@ void main() {
             const Err(PreferencesReadFailure('private disk diagnostic')),
       );
       final offline = _Offline();
-      final runtime = WalletNativeRuntime.open(
+      final runtime = openSync(
         catalog: NoCatalog(),
         reserved: _Reserved(),
         inputReservations: _InputReservations(),
         deleteCatalogEntry: (_) async => const Ok(null),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: offline,
           documentsDirectory: () async => dir.path,
           readRevision: (_) async => const Err(SyncNotFoundFailure()),

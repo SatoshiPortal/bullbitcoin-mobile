@@ -30,11 +30,14 @@ class BullKeyboardActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The disabled package widget would still observe window metrics and
+    // re-publish MediaQuery on platforms with no accessory.
+    if (Theme.of(context).platform != TargetPlatform.iOS) return child;
     final done = onDone;
     return KeyboardActions(
       onDismissed: done == null ? null : (_) => done(),
       dismissOnTapOutside: done == null,
-      enabled: Theme.of(context).platform == TargetPlatform.iOS,
+      enabled: true,
       navigation: nextFocus ? KeyboardNavigation.auto : KeyboardNavigation.none,
       ensureVisible: !disableScroll,
       doneText: doneText,

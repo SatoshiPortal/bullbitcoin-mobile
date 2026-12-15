@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart';
 
 import 'ark_funding_test_fixture.dart';
 
@@ -65,7 +66,7 @@ void main() {
         accountIdentity: 'public-account',
         sourceParent: Fingerprint('00112233'),
         key: fundingKey,
-        generation: 1,
+        lifecycle: testLifecycle(key: fundingKey, generation: 1),
         context: 'public-context',
       ),
     );
@@ -261,7 +262,7 @@ void main() {
           accountIdentity: 'other',
           sourceParent: request.sourceParent,
           key: request.key,
-          generation: request.generation,
+          lifecycle: request.lifecycle,
           context: request.context,
         ),
         (
@@ -269,7 +270,7 @@ void main() {
           accountIdentity: request.accountIdentity,
           sourceParent: Fingerprint('ffeeddcc'),
           key: request.key,
-          generation: request.generation,
+          lifecycle: request.lifecycle,
           context: request.context,
         ),
         (
@@ -277,7 +278,7 @@ void main() {
           accountIdentity: request.accountIdentity,
           sourceParent: request.sourceParent,
           key: WalletKey(id: 'alias', network: BitcoinNetwork.regtest),
-          generation: request.generation,
+          lifecycle: request.lifecycle,
           context: request.context,
         ),
         (
@@ -285,7 +286,7 @@ void main() {
           accountIdentity: request.accountIdentity,
           sourceParent: request.sourceParent,
           key: request.key,
-          generation: 2,
+          lifecycle: testLifecycle(key: request.key, generation: 2),
           context: request.context,
         ),
         (
@@ -293,7 +294,7 @@ void main() {
           accountIdentity: request.accountIdentity,
           sourceParent: request.sourceParent,
           key: request.key,
-          generation: request.generation,
+          lifecycle: request.lifecycle,
           context: 'changed',
         ),
       ];
@@ -309,7 +310,7 @@ void main() {
       expect(
         await fixture.store.closeNeverPrepared(
           expected: request,
-          admittedRevision: WalletRevision(
+          admittedRevision: testRevision(
             key: fundingKey,
             generation: 2,
             revision: 1,
@@ -320,7 +321,7 @@ void main() {
       expect(
         await fixture.store.closeNeverPrepared(
           expected: request,
-          admittedRevision: WalletRevision(
+          admittedRevision: testRevision(
             key: WalletKey(id: 'alias', network: BitcoinNetwork.regtest),
             generation: 1,
             revision: 1,

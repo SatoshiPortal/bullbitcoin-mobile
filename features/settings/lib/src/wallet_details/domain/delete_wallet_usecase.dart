@@ -7,8 +7,7 @@ import 'package:secrets/storage.dart';
 import 'package:signers/storage.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
-import 'package:sync/sync.dart' show WalletKey;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show WalletKey, WalletLifecycleCapability;
 
 import 'wallet_details_failure.dart';
 
@@ -18,7 +17,7 @@ import 'wallet_details_failure.dart';
 /// signer-device association is removed only after the deletion is confirmed.
 class DeleteWalletUsecase {
   final SecretsInventory _inventory;
-  final WalletNativeLifecycle _native;
+  final WalletLifecycleCapability _native;
   final SwapStore _swaps;
   final OrderSwaps _orders;
   final SeedReferences _references;

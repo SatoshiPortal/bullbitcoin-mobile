@@ -32,10 +32,9 @@ import 'package:legacy_storage/app_database.dart' show SqliteDatabase;
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart';
 import 'package:fees/fees.dart';
-import 'package:sync/sync.dart'
-    show Balances, SyncReason, WalletCatalogPort, WalletKey;
-import 'package:sync/write.dart'
-    show ForegroundWalletSynchronization, WalletNativeRuntime;
+import 'package:sync/setup.dart'
+    show ForegroundWalletSynchronization, WalletCatalogPort;
+import 'package:sync/sync.dart' show Balances, Sync, SyncReason, WalletKey;
 import 'package:secrets/storage.dart' show SecretsInventory, SessionAuthority;
 import 'package:bb_mobile/wallet_inventory_setup.dart';
 import 'package:bull_recoverbull/migration.dart';
@@ -175,13 +174,13 @@ void _report(String line) {
 
 Future<Balances> _sourceBalances(String walletId) async {
   final wallet = _ok(
-    await locator<WalletNativeRuntime>().wallet(
+    await locator<Sync>().wallet(
       WalletKey(id: walletId, network: BitcoinNetwork.regtest),
     ),
     'open source wallet',
   );
   _ok(await wallet.load(), 'load source balances');
-  return _ok(wallet.balances.now.latest, 'read source balances');
+  return wallet.snapshot?.balances ?? fail('Source balances not published');
 }
 
 void main() {
@@ -381,7 +380,7 @@ void main() {
         inventory: locator<SecretsInventory>(),
         boardFunding: () => arkBoardFundingBinding(
           authority: locator<SqliteArkFundingReservations>(),
-          runtime: locator<WalletNativeRuntime>(),
+          runtime: locator<Sync>(),
           inventory: locator<SecretsInventory>(),
           synchronize: (key) =>
               locator<ForegroundWalletSynchronization>().executeKey(

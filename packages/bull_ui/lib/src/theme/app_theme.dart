@@ -5,6 +5,7 @@ import '../controls/bull_switch.dart';
 import 'app_colors.dart';
 import 'bull_header_style.dart';
 import 'bull_shapes.dart';
+import 'bull_sheet_border.dart';
 import 'bull_theme.dart';
 import 'bull_typography.dart';
 import 'bull_ui_extensions.dart';
@@ -18,6 +19,7 @@ BullTheme _bullThemeFrom(AppColors colors) {
     onPrimary: colors.onPrimary,
     primaryFixed: colors.primaryFixed,
     onPrimaryFixed: colors.onPrimaryFixed,
+    primaryText: colors.primaryText,
     secondary: colors.secondary,
     onSecondary: colors.onSecondary,
     secondaryFixed: colors.secondaryFixed,
@@ -27,6 +29,9 @@ BullTheme _bullThemeFrom(AppColors colors) {
     onTertiary: colors.onTertiary,
     tertiaryContainer: colors.tertiaryContainer,
     bitcoinOrange: colors.bitcoinOrange,
+    liquidTeal: colors.liquidTeal,
+    torPurple: colors.torPurple,
+    arkSlate: colors.arkSlate,
     actionButton: colors.actionButton,
     onActionButton: colors.onActionButton,
     cardBorder: colors.cardBorder,
@@ -40,7 +45,9 @@ BullTheme _bullThemeFrom(AppColors colors) {
     inverseSurface: colors.inverseSurface,
     cardBackground: colors.cardBackground,
     text: colors.text,
+    textSecondary: colors.textSecondary,
     textMuted: colors.textMuted,
+    onSurfaceInkMuted: colors.onSurfaceInkMuted,
     border: colors.border,
     outline: colors.outline,
     outlineVariant: colors.outlineVariant,
@@ -48,11 +55,15 @@ BullTheme _bullThemeFrom(AppColors colors) {
     onError: colors.onError,
     errorContainer: colors.errorContainer,
     success: colors.success,
+    successContainer: colors.successContainer,
     warning: colors.warning,
     warningContainer: colors.warningContainer,
     info: colors.info,
     scrim: colors.scrim,
     overlay: colors.overlay,
+    sheetBackground: colors.sheetBackground,
+    sheetEdge: colors.sheetEdge,
+    sheetScrim: colors.sheetScrim,
     transparent: colors.transparent,
     surfaceFixed: colors.surfaceFixed,
     onSurfaceFixed: colors.onSurfaceFixed,
@@ -86,21 +97,11 @@ class AppTheme {
       ),
       brightness: brightness,
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: brightness == Brightness.light
-            ? colors.background
-            : colors.surface,
-        modalBackgroundColor: brightness == Brightness.light
-            ? colors.background
-            : colors.surface,
-        modalBarrierColor: colors.scrim.withValues(
-          alpha: brightness == Brightness.light ? 0.45 : 0.60,
-        ),
+        backgroundColor: bullTheme.sheetBackground,
+        modalBackgroundColor: bullTheme.sheetBackground,
+        modalBarrierColor: bullTheme.sheetScrim,
         constraints: const BoxConstraints(minWidth: double.infinity),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(shapes.sheet),
-          ),
-        ),
+        shape: BullSheetBorder(radius: shapes.sheet, edge: bullTheme.sheetEdge),
         clipBehavior: Clip.antiAlias,
         elevation: 0,
         modalElevation: 0,
@@ -112,7 +113,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: colors.surface,
+        fillColor: colors.cardBackground,
         border: WidgetStateInputBorder.resolveWith(
           (states) => OutlineInputBorder(
             borderRadius: BorderRadius.circular(shapes.input),

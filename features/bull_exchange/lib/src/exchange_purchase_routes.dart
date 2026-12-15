@@ -4,7 +4,7 @@ import 'package:fees/fees.dart';
 import 'package:flutter/widgets.dart';
 import 'package:preferences/preferences.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show WalletLifecycleCapability;
 
 import 'exchange_payout_field.dart';
 
@@ -13,7 +13,7 @@ typedef ExchangePurchaseHost = ({
   Preferences Function() preferences,
   AmountDisplayPreferencesReader Function() displayPreferences,
   WalletInventory Function() inventory,
-  WalletNativeLifecycle Function() native,
+  WalletLifecycleCapability Function() native,
   Fees Function() fees,
   PayjoinSessions Function() payjoinSessions,
   PayjoinReceiver Function() payjoinReceiver,

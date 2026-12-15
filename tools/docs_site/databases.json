@@ -1,0 +1,291 @@
+{
+  "cutoverEvidence": "packages/legacy_storage/lib/src/coordinator.dart",
+  "databases": [
+    {
+      "id": "secrets",
+      "class": "SecretsDatabase",
+      "source": "packages/secrets/lib/src/data/secrets_database.dart",
+      "exports": "packages/secrets/lib/src/data/schemas/secrets_database",
+      "group": "Wallet identity",
+      "encrypted": true,
+      "devicePath": "support/databases/secrets.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "signers",
+      "class": "SignerDevicesDatabase",
+      "source": "features/signers/lib/src/data/signer_devices.dart",
+      "exports": "features/signers/lib/src/data/schemas/signer_devices_database",
+      "group": "Wallet identity",
+      "encrypted": true,
+      "devicePath": "support/databases/signers.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "recoverbull",
+      "class": "RecoverBullDatabase",
+      "source": "features/recoverbull/lib/src/data/database/recoverbull_database.dart",
+      "exports": "features/recoverbull/lib/src/data/database/schemas/recoverbull_database",
+      "group": "Wallet identity",
+      "encrypted": true,
+      "devicePath": "support/databases/recoverbull.sqlite",
+      "standalonePath": "documents/recoverbull.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "boltz-swaps",
+      "class": "BoltzSwapsDatabase",
+      "source": "packages/swaps/lib/src/data/db/boltz_swaps_database.dart",
+      "exports": "packages/swaps/lib/src/data/db/schemas/boltz_swaps_database",
+      "group": "Payments",
+      "encrypted": true,
+      "devicePath": "support/databases/swaps.sqlite",
+      "standalonePath": "documents/boltz_swaps.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "order-swaps",
+      "class": "OrderSwapsDatabase",
+      "source": "packages/swaps/lib/src/orders/data/order_swaps_database.dart",
+      "exports": "packages/swaps/lib/src/orders/data/schemas/order_swaps_database",
+      "group": "Payments",
+      "encrypted": true,
+      "devicePath": "support/databases/order_swaps.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "payjoin",
+      "class": "PayjoinDatabase",
+      "source": "packages/bull_payjoin/lib/src/data/payjoin_database.dart",
+      "exports": "packages/bull_payjoin/lib/src/data/schemas/payjoin_database",
+      "group": "Payments",
+      "encrypted": true,
+      "devicePath": "support/databases/payjoin.sqlite",
+      "standalonePath": "documents/payjoin.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "labels",
+      "class": "LabelsDatabase",
+      "source": "packages/labels/lib/src/data/labels_database.dart",
+      "exports": "packages/labels/lib/src/data/schemas/labels_database",
+      "group": "Payments",
+      "encrypted": true,
+      "devicePath": "support/databases/labels.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "electrum",
+      "class": "ElectrumDatabase",
+      "source": "packages/electrum/lib/src/data/electrum_database.dart",
+      "exports": "packages/electrum/lib/src/data/schemas/electrum_database",
+      "group": "Network and prices",
+      "encrypted": true,
+      "devicePath": "support/databases/electrum.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "mempool",
+      "class": "MempoolDatabase",
+      "source": "packages/mempool/lib/src/data/mempool_database.dart",
+      "exports": "packages/mempool/lib/src/data/schemas/mempool_database",
+      "group": "Network and prices",
+      "encrypted": true,
+      "devicePath": "support/databases/mempool.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "pricer",
+      "class": "PricerDatabase",
+      "source": "packages/bull_pricer/lib/src/data/pricer_database.dart",
+      "noExport": "disposable-cache",
+      "group": "Network and prices",
+      "encrypted": false,
+      "devicePath": "documents/pricer.sqlite",
+      "cutover": "none"
+    },
+    {
+      "id": "preferences",
+      "class": "PreferencesDatabase",
+      "source": "packages/preferences/lib/src/data/preferences_database.dart",
+      "exports": "packages/preferences/lib/src/data/schemas/preferences_database",
+      "group": "App",
+      "encrypted": true,
+      "devicePath": "support/databases/preferences.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "announcements",
+      "class": "AnnouncementsDatabase",
+      "source": "features/announcements/lib/src/data/announcements_database.dart",
+      "exports": "features/announcements/lib/src/data/schemas/announcements_database",
+      "group": "App",
+      "encrypted": true,
+      "devicePath": "support/databases/announcements.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "exchange",
+      "class": "ExchangeDatabase",
+      "source": "packages/exchange/lib/src/data/storage/exchange_database.dart",
+      "exports": "packages/exchange/lib/src/data/storage/schemas/exchange_database",
+      "group": "App",
+      "encrypted": true,
+      "devicePath": "support/databases/exchange.sqlite",
+      "cutover": "owner"
+    },
+    {
+      "id": "legacy",
+      "class": "SqliteDatabase",
+      "source": "packages/legacy_storage/lib/src/app_database/sqlite_database.dart",
+      "exports": "packages/legacy_storage/lib/src/app_database/schemas/bull_database",
+      "group": "Legacy",
+      "encrypted": false,
+      "devicePath": "documents/bullbitcoin_sqlite.sqlite",
+      "cutover": "source"
+    }
+  ],
+  "references": [
+    {
+      "from": "signers.wallet_signer_devices.wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "features/signers/lib/src/data/signer_devices.dart",
+      "note": "The signer projection preserves the legacy wallet ID."
+    },
+    {
+      "from": "recoverbull.recoverbull_wallet_backups.wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "features/recoverbull/lib/src/data/database/wallet_backup_import.dart",
+      "note": "The import preserves the legacy wallet ID."
+    },
+    {
+      "from": "recoverbull.recoverbull_wallet_backups.secret_fingerprint",
+      "to": "secrets.wallets.secret_fingerprint",
+      "status": "established",
+      "evidence": "features/recoverbull/lib/src/data/database/wallet_backup_import.dart",
+      "supportingEvidence": "packages/secrets/lib/src/data/inventory_import.dart",
+      "note": "Both imports derive this value from the legacy master fingerprint for local signers; the Secrets import copies only admitted wallets. Neither import compares the two databases."
+    },
+    {
+      "from": "recoverbull.recoverbull_backup_status.fingerprint",
+      "to": "secrets.wallets.secret_fingerprint",
+      "status": "established",
+      "evidence": "features/recoverbull/lib/src/data/recoverbull_wallet_adapter.dart",
+      "note": "The wallet adapter looks up backup status using the wallet fingerprint."
+    },
+    {
+      "from": "boltz-swaps.swaps.receive_wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "packages/swaps/lib/src/data/db/boltz_cutover.dart",
+      "note": "The import checks the receiving wallet against the legacy wallet partition."
+    },
+    {
+      "from": "boltz-swaps.swaps.send_wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "packages/swaps/lib/src/data/db/boltz_cutover.dart",
+      "note": "The import checks the sending wallet against the legacy wallet partition."
+    },
+    {
+      "from": "boltz-swaps.auto_swap.recipient_wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "packages/swaps/lib/src/data/db/boltz_cutover.dart",
+      "note": "The import checks that the recipient is an admitted wallet."
+    },
+    {
+      "from": "order-swaps.order_swaps.source_wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "packages/swaps/lib/src/orders/data/order_swaps_store.dart",
+      "note": "The import checks source wallet ownership."
+    },
+    {
+      "from": "order-swaps.order_swaps.destination_wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "packages/swaps/lib/src/orders/data/order_swaps_store.dart",
+      "note": "The import checks destination wallet ownership."
+    },
+    {
+      "from": "labels.labels.origin",
+      "to": "secrets.wallets.id",
+      "status": "established",
+      "evidence": "packages/labels/lib/src/domain/bip329_wallet_origin.dart",
+      "note": "Wallet-owned labels use the wallet ID as their origin; not all labels have a wallet origin."
+    },
+    {
+      "from": "order-swaps.order_swaps.source_wallet_id",
+      "to": "labels.labels.origin",
+      "status": "established",
+      "evidence": "features/swap/lib/src/domain/usecases/apply_completed_order_swap_labels_usecase.dart",
+      "note": "The completed outgoing order uses the source wallet as the transaction label origin."
+    },
+    {
+      "from": "order-swaps.order_swaps.destination_wallet_id",
+      "to": "labels.labels.origin",
+      "status": "established",
+      "evidence": "features/swap/lib/src/domain/usecases/apply_completed_order_swap_labels_usecase.dart",
+      "note": "The completed incoming order uses the destination wallet as the transaction label origin."
+    },
+    {
+      "from": "payjoin.payjoin_senders.wallet_id",
+      "to": "labels.labels.origin",
+      "status": "established",
+      "evidence": "packages/labels/lib/src/data/payjoin_labels_adapter.dart",
+      "note": "The engine passes the completed sender session's wallet ID to the label adapter, which stores it as origin."
+    },
+    {
+      "from": "payjoin.payjoin_receivers.wallet_id",
+      "to": "labels.labels.origin",
+      "status": "established",
+      "evidence": "packages/labels/lib/src/data/payjoin_labels_adapter.dart",
+      "note": "The engine passes the completed receiver session's wallet ID to the label adapter, which stores it as origin."
+    },
+    {
+      "from": "exchange.exchange_basic_auth.settings_id",
+      "to": "legacy.settings.id",
+      "status": "established",
+      "evidence": "packages/exchange/lib/src/data/storage/exchange_credential_import.dart",
+      "note": "The import preserves the historical settings row ID."
+    },
+    {
+      "from": "payjoin.payjoin_senders.wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "inferred",
+      "evidence": "packages/labels/lib/src/data/payjoin_labels_adapter.dart",
+      "note": "Payjoin passes a wallet ID to the label adapter; the session column is not enforced across databases."
+    },
+    {
+      "from": "payjoin.payjoin_receivers.wallet_id",
+      "to": "secrets.wallets.id",
+      "status": "inferred",
+      "evidence": "packages/labels/lib/src/data/payjoin_labels_adapter.dart",
+      "note": "Payjoin passes a wallet ID to the label adapter; the session column is not enforced across databases."
+    },
+    {
+      "from": "preferences.recoverbull_permission_overrides.server_url",
+      "to": "recoverbull.recoverbull_state.server",
+      "status": "inferred",
+      "evidence": "features/settings/lib/src/data/recoverbull_settings_adapter.dart",
+      "note": "Both records identify a key server by URL; no join or coupled write is enforced."
+    },
+    {
+      "from": "labels.labels.reference",
+      "to": "electrum.transactions.txid",
+      "status": "inferred",
+      "evidence": "packages/labels/lib/labels_table.dart",
+      "note": "Transaction labels can refer to the same txid as the Electrum cache; other label types have different identifiers."
+    },
+    {
+      "from": "order-swaps.order_swaps.bitcoin_transaction_id",
+      "to": "electrum.transactions.txid",
+      "status": "inferred",
+      "evidence": "packages/swaps/lib/src/orders/data/order_swaps_table.dart",
+      "note": "The txid may be present in the Electrum cache or a native wallet store."
+    }
+  ]
+}

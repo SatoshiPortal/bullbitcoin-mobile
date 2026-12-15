@@ -7,3 +7,17 @@ sealed class WizardFailure extends Failure {
 final class WizardStorageFailure extends WizardFailure {
   const WizardStorageFailure() : super('Wizard storage unavailable');
 }
+
+enum WizardServerProbeFailureKind {
+  unreachable,
+  tls,
+  wrongNetwork,
+  invalidProtocol,
+  timeout,
+}
+
+final class WizardServerProbeFailure extends WizardFailure {
+  final WizardServerProbeFailureKind kind;
+
+  const WizardServerProbeFailure(this.kind) : super(null);
+}

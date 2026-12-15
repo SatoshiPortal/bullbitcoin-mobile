@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:background_tasks/background_tasks.dart';
 import 'package:background_tasks/wallet_jobs.dart' show WalletPaymentObserver;
 import 'package:bull_ark/ark_wallet_setup.dart';
@@ -15,9 +17,8 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 import 'package:settings/settings.dart' show LanguageExtension;
 import 'package:signers/storage.dart' show SignerDevices;
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 /// Composes the native wallet runtime, account provisioning and custody
 /// references from their owners' published entry points.
@@ -25,16 +26,8 @@ void registerNativeRuntime(
   GetIt locator, {
   required OverviewSynchronization Function() overview,
 }) {
-  locator.registerLazySingleton<BroadcastObservationFollowUp>(
-    () => BroadcastObservationFollowUp(
-      spendStatus: (id) => locator<WalletNativeRuntime>().spendStatusOf(id),
-      pollWallet: (id, {required isActive}) =>
-          overview().coordinator.pollWallet(id, isActive: isActive),
-    ),
-    dispose: (followUp) => followUp.dispose(),
-  );
   locator.registerLazySingleton<WalletProvisioning>(() {
-    final native = locator<WalletNativeRuntime>();
+    final native = locator<Sync>();
     return WalletProvisioning.open(
       inventory: locator<SecretsInventory>(),
       native: native,
@@ -58,20 +51,25 @@ void registerNativeRuntime(
     ),
   );
 
-  locator.registerLazySingleton<WalletNativeRuntime>(
-    () => WalletNativeRuntime.open(
+  locator.registerLazySingleton<Sync>(
+    () => openSync(
       catalog: locator<WalletCatalogPort>(),
       reserved: locator<ReservedAddressPort>(),
       inputReservations: locator<InputReservationPort>(),
       deleteCatalogEntry: SecretsWalletCatalog.removal(
         locator<SecretsInventory>(),
       ),
-      sync: locator<ElectrumSync>(),
       documentsDirectory: () async =>
           (await getApplicationDocumentsDirectory()).path,
       freezes: locator<FreezeStorePort>(),
       connections: locator<WalletConnectionPort>(),
-      broadcastObservation: locator<BroadcastObservationFollowUp>(),
+      collectIncoming: backgroundSyncAvailable,
+      onCompletion: backgroundSyncAvailable
+          ? locator<WalletPaymentObserver>().recordCompletion
+          : null,
+      onBroadcastAccepted: (key) => unawaited(
+        overview().coordinator.pollWallet(key.id, isActive: () => true),
+      ),
       fundingReservations: locator.isRegistered<SqliteArkFundingReservations>()
           ? locator<SqliteArkFundingReservations>()
           : null,
@@ -81,18 +79,7 @@ void registerNativeRuntime(
   locator.registerLazySingleton<WalletCatalogPort>(
     () => SecretsWalletCatalog.foreground(locator<SecretsInventory>()),
   );
-  locator.registerLazySingleton<ElectrumSync>(
-    () => ElectrumSync(
-      readRevision: (key) => locator<WalletNativeRuntime>().readRevision(key),
-      connections: locator<WalletConnectionPort>(),
-      collectIncoming: backgroundSyncAvailable,
-      onCompletion: backgroundSyncAvailable
-          ? locator<WalletPaymentObserver>().recordCompletion
-          : null,
-      documentsDirectory: () async =>
-          (await getApplicationDocumentsDirectory()).path,
-    ),
-  );
+  locator.registerLazySingleton<ElectrumSync>(() => locator<Sync>().electrum);
   if (backgroundSyncAvailable) {
     locator.registerLazySingleton<PaymentNotificationStore>(
       () => PaymentNotificationStore(
@@ -118,7 +105,7 @@ void registerNativeRuntime(
   locator.registerLazySingleton<ForegroundWalletSynchronization>(
     () => ForegroundWalletSynchronization(
       locator<ElectrumSync>(),
-      native: locator<WalletNativeRuntime>(),
+      native: locator<Sync>(),
     ),
   );
   locator.registerLazySingleton<ParentCustodyAdmissionPort>(

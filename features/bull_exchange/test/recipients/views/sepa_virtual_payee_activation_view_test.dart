@@ -73,40 +73,29 @@ void main() {
   ) async {
     final loc = await pumpView(tester, withReturnHome: true);
     await emit(tester, const Err(RecipientsNetworkFailure()));
-    final colors = tester.element(find.byType(BullButton).first).bull;
-    final fills = [
-      for (final element in find.byType(BullButton).evaluate())
-        (tester
-                    .widget<Container>(
-                      find
-                          .descendant(
-                            of: find.byWidget(element.widget),
-                            matching: find.byType(Container),
-                          )
-                          .first,
-                    )
-                    .decoration
-                as BoxDecoration)
-            .color,
-    ];
-    expect(fills.where((color) => color == colors.primary), hasLength(1));
-    final returnHome = find.ancestor(
-      of: find.text(loc.recipientsReturnHome),
-      matching: find.byType(BullButton),
-    );
-    final fill =
+    final buttons = find.byType(BullButton);
+    final colors = tester.element(buttons.first).bull;
+    BoxDecoration decoration(Finder button) =>
         tester
                 .widget<Container>(
                   find
-                      .descendant(
-                        of: returnHome,
-                        matching: find.byType(Container),
-                      )
+                      .descendant(of: button, matching: find.byType(Container))
                       .first,
                 )
                 .decoration
             as BoxDecoration;
-    expect(fill.color, colors.secondary);
+    Finder buttonWithLabel(String label) =>
+        find.ancestor(of: find.text(label), matching: buttons);
+
+    final primaryButtons = buttons.evaluate().where(
+      (element) =>
+          decoration(find.byWidget(element.widget)).color == colors.primary,
+    );
+    expect(primaryButtons, hasLength(1));
+    expect(decoration(buttonWithLabel(loc.retry)).color, colors.primary);
+    final returnHome = decoration(buttonWithLabel(loc.recipientsReturnHome));
+    expect(returnHome.color, colors.transparent);
+    expect(returnHome.border, Border.all(color: colors.text, width: 1.5));
   });
 
   testWidgets('an initially active recipient shows Continue', (tester) async {

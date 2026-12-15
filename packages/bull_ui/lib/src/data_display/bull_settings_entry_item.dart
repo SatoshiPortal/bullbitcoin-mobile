@@ -1,6 +1,8 @@
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
+import 'package:bull_ui/src/theme/bull_glyph.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A settings-list row: leading icon, title, trailing chevron.
@@ -79,7 +81,7 @@ class BullSettingsEntryItem extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: context.bullType.body
-            .copyWith(fontWeight: FontWeight.w500)
+            .copyWith(fontWeight: FontWeight.w600)
             .copyWith(color: textColor ?? colors.onSurface),
       ),
       subtitle: subtitle == null
@@ -88,11 +90,18 @@ class BullSettingsEntryItem extends StatelessWidget {
               subtitle!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: context.bullType.label
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(color: colors.textMuted),
+              style: context.bullType.caption.copyWith(color: colors.textMuted),
             ),
-      trailing: trailing ?? const Icon(Icons.chevron_right),
+      trailing:
+          trailing ??
+          BullGlyph(
+            BullGlyphShape.chevronRight,
+            size: 20,
+            color: colors.textMuted,
+          ),
+      // Field Manual row rhythm: 22 dp glyphs, 12 dp to the text.
+      minLeadingWidth: 22,
+      horizontalTitleGap: BullSpacing.sm + BullSpacing.xs,
       onTap: onTap,
       onLongPress: onLongPress,
     );

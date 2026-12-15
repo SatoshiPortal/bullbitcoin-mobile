@@ -67,11 +67,11 @@ final class BalanceStartupProbe {
   void invalidate() => _increment('invalidations');
   void attempt() => _increment('attempted');
 
-  /// [ok] marks the first published or loaded value for the wallet, not the
-  /// first UI frame that renders it: the harness measures the data path.
-  void completed(bool ok, {required bool liquid}) {
-    _increment(ok ? 'retained' : 'refused');
-    if (!ok) return;
+  void refused() => _increment('refused');
+
+  /// Marks a handle's first publication, not the first UI frame that renders it.
+  void published({required bool liquid}) {
+    _increment('retained');
     _increment(liquid ? 'liquidRetained' : 'bitcoinRetained');
     final network = liquid ? 'liquid' : 'bitcoin';
     if (_ready.containsKey('${network}ReadyMs')) return;

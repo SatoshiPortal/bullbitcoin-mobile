@@ -20,6 +20,9 @@ import '../../../../features/signers/test/verify_address_route_expectations.dart
 class _Receive extends Mock implements ReceiveBloc {}
 
 void main() {
+  // BullTopBar renders titles in uppercase but preserves their semantic casing.
+  Finder barTitle(String text) => find.text(text.toUpperCase());
+
   for (final ledger in [true, false]) {
     testWidgets(
       'named ${ledger ? 'Ledger' : 'BitBox'} verification passes the request to the mounted route',
@@ -93,7 +96,7 @@ void main() {
         final loc = await SignersLocalizations.delegate.load(
           const Locale('en'),
         );
-        final title = find.text(
+        final title = barTitle(
           ledger ? loc.ledgerVerifyTitle : loc.bitboxActionVerifyAddressTitle,
         );
         expect(title, findsOneWidget);

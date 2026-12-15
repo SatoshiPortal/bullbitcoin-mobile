@@ -10,13 +10,12 @@ import 'package:secrets/storage.dart' show RegisteredWallet;
 import 'package:secrets/testing.dart' show FakeSecureStoragePlatform;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 
 import '../../../support/inventory_fixture.dart';
 
 class _Labels extends Mock implements Labels {}
 
-class _Native extends Mock implements WalletNativeLifecycle {}
+class _Native extends Mock implements WalletLifecycleCapability {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

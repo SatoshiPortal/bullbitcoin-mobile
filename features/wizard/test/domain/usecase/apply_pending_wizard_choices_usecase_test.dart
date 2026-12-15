@@ -2,6 +2,7 @@ import 'package:background_tasks/background_tasks.dart';
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/repository/wizard_repository.dart';
 import 'package:wizard/src/domain/usecase/apply_pending_wizard_choices_usecase.dart';
 import 'package:primitives/primitives.dart';
@@ -102,6 +103,36 @@ void main() {
 
     verify(() => wizard.readPending()).called(1);
     verifyNoMoreInteractions(wizard);
+    verifyZeroInteractions(settings);
+  });
+
+  test('startup defers all staged network privacy choices', () async {
+    final pending = const WizardChoices().copyWith(
+      electrumServer: WizardServerChoice.tryCreate(
+        'electrum.example:50001',
+        enableSsl: false,
+      ),
+      mempoolServer: WizardServerChoice.tryCreate(
+        'mempool.example',
+        enableSsl: true,
+      ),
+    );
+    when(() => wizard.readPending()).thenAnswer((_) async => pending);
+
+    expect(await usecase.execute(), isA<Ok<void, PreferencesFailure>>());
+    verifyNever(() => wizard.clearPending());
+    final kept =
+        verify(() => wizard.savePending(captureAny())).captured.single
+            as WizardChoices;
+    expect(kept.touched, {
+      WizardField.electrumServer,
+      WizardField.mempoolServer,
+    });
+    expect(kept.electrumServer?.url, 'electrum.example:50001');
+    expect(kept.electrumServer?.enableSsl, isFalse);
+    expect(kept.mempoolServer?.url, 'mempool.example');
+    expect(kept.mempoolServer?.enableSsl, isTrue);
+    verify(() => wizard.markComplete()).called(1);
     verifyZeroInteractions(settings);
   });
 

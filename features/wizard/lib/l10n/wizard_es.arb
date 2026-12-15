@@ -1,47 +1,45 @@
 {
   "@@locale": "es",
   "settingsLanguageTitle": "Idioma",
-  "onboardingBullBitcoin": "Bull Bitcoin",
   "onboardingOwnYourMoney": "Sea dueño de su dinero",
-  "onboardingSplashDescription": "Billetera Bitcoin con custodia propia soberana y servicio de intercambio exclusivo de Bitcoin.",
   "getStartedButton": "Empezar",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
   },
   "wizardSkipButton": "Omitir",
-  "wizardPageIndicator": "PÁGINA {current} / {total}",
-  "wizardNextButton": "Siguiente",
-  "wizardCustomizeTitle": "Personaliza tu experiencia",
-  "wizardCustomizeBody": "Usa BULL a tu manera con estos ajustes.",
   "wizardCustomizeDefaultCurrency": "Moneda predeterminada",
   "wizardMissionTitle": "Apoya la misión de Bull",
   "wizardMissionBody1": "Para ayudarnos a mejorar nuestro software y garantizar el más alto nivel de seguridad, privacidad y usabilidad, tu aplicación puede enviarnos informes de errores que nos permiten detectar problemas y solucionarlos rápidamente en nuestras próximas actualizaciones. También se pueden enviar registros de diagnóstico.",
   "wizardMissionBody2": "Estos registros son anónimos, no están vinculados a tu dirección IP y nunca comparten información sobre tus transacciones o tu identidad. Son puramente técnicos y no te ponen en riesgo. Nos resulta muy útil y no te cuesta nada.",
-  "wizardJourneyTitle": "Avanza en tu camino",
-  "wizardJourneyBody": "Si eres nuevo en la billetera BULL, aquí tienes algunas funciones que puedes aprovechar para mejorar tu privacidad, seguridad y experiencia de usuario.",
-  "wizardJourneyTip1": "Añade un PIN de seguridad para desbloquear tu billetera",
-  "wizardJourneyTip2": "Prueba la copia de seguridad cifrada del cofre",
-  "wizardJourneyTip3": "Conéctate a tu propio nodo Bitcoin",
-  "wizardJourneyTip4": "Conéctate a tu propio explorador Mempool",
-  "wizardJourneyTip5": "Intercambia entre Bitcoin y Liquid sin KYC",
-  "wizardJourneyTip6": "Personaliza tus ajustes de autoswap",
-  "wizardJourneyTip7": "Cambia entre Bitcoin (BTC) y Satoshis (sats)",
-  "wizardJourneyTip8": "Crea transacciones air-gap para tu billetera hardware",
-  "@wizardPageIndicator": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "settingsDarkModeTitle": "Modo oscuro",
-  "backgroundTasksTitle": "Tareas en segundo plano",
-  "blockedInSystemSettings": "Bloqueado en los ajustes del sistema",
-  "notificationsTitle": "Notificaciones",
-  "wizardBackgroundTasksDescription": "Comprueba pagos con la app cerrada.",
-  "wizardNotificationsDescription": "Entérate cuando llega un pago.",
-  "wizardSaveFailed": "No se pudieron guardar tus preferencias."
+  "wizardSaveFailed": "No se pudieron guardar tus preferencias.",
+  "wizardSetupTitle": "Antes de empezar",
+  "wizardSetupBody": "La app funciona mejor con estos ajustes. Puedes cambiarlos en cualquier momento en Ajustes.",
+  "wizardHelpImproveSection": "Ayuda a mejorar Bull",
+  "wizardWhyWeAsk": "Por qué lo pedimos",
+  "wizardGotIt": "Entendido",
+  "wizardContinueButton": "Continuar",
+  "wizardSuperuserSection": "Superusuario",
+  "wizardPrivacySection": "Privacidad",
+  "wizardNetworkPrivacyTitle": "Privacidad de red",
+  "wizardNetworkPrivacySubtitle": "Tus propios servidores",
+  "wizardElectrumTitle": "Servidor Electrum personalizado",
+  "wizardMempoolTitle": "Servidor Mempool personalizado",
+  "wizardDefaultServerValue": "Bull Bitcoin (predeterminado)",
+  "wizardUsageStatisticsTitle": "Estadísticas de uso",
+  "wizardUsageStatisticsSubtitle": "Una señal diaria para contar los usuarios activos",
+  "wizardCrashReportsTitle": "Informes de fallos",
+  "wizardCrashReportsSubtitle": "Anónimos, sin datos de tus pagos",
+  "wizardServerSheetHint": "Dirección",
+  "wizardServerUrlEmpty": "Introduce la dirección del servidor.",
+  "wizardServerUrlInvalid": "Esta dirección no parece correcta.",
+  "wizardSaveButton": "Guardar",
+  "wizardElectrumHint": "server.example.com:50002",
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Comprobando la conexión…",
+  "wizardServerUnreachable": "No se pudo conectar con el servidor. Comprueba la dirección e inténtalo de nuevo.",
+  "wizardServerTlsFailed": "No se pudo establecer una conexión segura con este servidor.",
+  "wizardServerWrongNetwork": "Este servidor está en otra red de Bitcoin.",
+  "wizardServerNotElectrum": "No parece ser un servidor Electrum.",
+  "wizardServerNotMempool": "No parece ser un servidor Mempool.",
+  "wizardServerTimedOut": "El servidor no respondió a tiempo. Inténtalo de nuevo."
 }

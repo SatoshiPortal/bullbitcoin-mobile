@@ -4,17 +4,9 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
-  },
   "onboardingOwnYourMoney": "Own your Money",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
-  },
-  "onboardingSplashDescription": "Sovereign self custody Bitcoin wallet and Bitcoin-only exchange service.",
-  "@onboardingSplashDescription": {
-    "description": "Description of the app displayed in onboarding splash screen"
   },
   "getStartedButton": "Get started",
   "@getStartedButton": {
@@ -23,30 +15,6 @@
   "wizardSkipButton": "Skip",
   "@wizardSkipButton": {
     "description": "Top-right action in the install/upgrade wizard that finishes it immediately with current selections"
-  },
-  "wizardPageIndicator": "PAGE {current} / {total}",
-  "@wizardPageIndicator": {
-    "description": "Eyebrow label above each wizard page title indicating progress",
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "wizardNextButton": "Next",
-  "@wizardNextButton": {
-    "description": "Primary action that advances the wizard to the next page"
-  },
-  "wizardCustomizeTitle": "Customize your experience",
-  "@wizardCustomizeTitle": {
-    "description": "Title of the wizard's settings/customize page"
-  },
-  "wizardCustomizeBody": "Use BULL on your own terms with these settings.",
-  "@wizardCustomizeBody": {
-    "description": "Subtitle on the wizard's settings/customize page"
   },
   "wizardCustomizeDefaultCurrency": "Default currency",
   "@wizardCustomizeDefaultCurrency": {
@@ -64,70 +32,126 @@
   "@wizardMissionBody2": {
     "description": "Second explanatory paragraph on the wizard error-reporting page"
   },
-  "wizardJourneyTitle": "Progress on your journey",
-  "@wizardJourneyTitle": {
-    "description": "Title of the wizard's final tips page"
-  },
-  "wizardJourneyBody": "If you are new to BULL wallet, here are a few features you can take advantage of to improve your privacy, security and user experience.",
-  "@wizardJourneyBody": {
-    "description": "Intro paragraph on the wizard journey/tips page"
-  },
-  "wizardJourneyTip1": "Add a security PIN to unlock your wallet",
-  "@wizardJourneyTip1": {
-    "description": "Tip 1 on the wizard journey page"
-  },
-  "wizardJourneyTip2": "Try the encrypted vault backup",
-  "@wizardJourneyTip2": {
-    "description": "Tip 2 on the wizard journey page"
-  },
-  "wizardJourneyTip3": "Connect to your own Bitcoin node",
-  "@wizardJourneyTip3": {
-    "description": "Tip 3 on the wizard journey page"
-  },
-  "wizardJourneyTip4": "Connect to your own Mempool explorer",
-  "@wizardJourneyTip4": {
-    "description": "Tip 4 on the wizard journey page"
-  },
-  "wizardJourneyTip5": "Swap between Bitcoin and Liquid with no KYC",
-  "@wizardJourneyTip5": {
-    "description": "Tip 5 on the wizard journey page"
-  },
-  "wizardJourneyTip6": "Customize your autoswap settings",
-  "@wizardJourneyTip6": {
-    "description": "Tip 6 on the wizard journey page"
-  },
-  "wizardJourneyTip7": "Switch between Bitcoin (BTC) and Satoshis (sats)",
-  "@wizardJourneyTip7": {
-    "description": "Tip 7 on the wizard journey page"
-  },
-  "wizardJourneyTip8": "Create air-gapped transactions for your hardware wallet",
-  "@wizardJourneyTip8": {
-    "description": "Tip 8 on the wizard journey page"
-  },
-  "settingsDarkModeTitle": "Dark Mode",
-  "@settingsDarkModeTitle": {
-    "description": "App settings switch: on uses the dark theme, off the light theme."
-  },
-  "backgroundTasksTitle": "Background Tasks",
-  "@backgroundTasksTitle": {
-    "description": "Switch that lets the app check for payments while it is closed."
-  },
-  "blockedInSystemSettings": "Blocked in system settings",
-  "@blockedInSystemSettings": {
-    "description": "Shown under a switch when the system refused the permission."
-  },
-  "notificationsTitle": "Notifications",
-  "@notificationsTitle": {
-    "description": "Switch for the system permission to show payment notifications."
-  },
-  "wizardBackgroundTasksDescription": "Check payments while closed.",
-  "@wizardBackgroundTasksDescription": {
-    "description": "Short line under the background tasks switch of the wizard."
-  },
-  "wizardNotificationsDescription": "Know when a payment arrives.",
-  "@wizardNotificationsDescription": {
-    "description": "Short line under the notifications switch of the wizard."
-  },
   "wizardSaveFailed": "Couldn’t save your preferences.",
-  "@wizardSaveFailed": {}
+  "@wizardSaveFailed": {},
+  "wizardSetupTitle": "Before you start",
+  "@wizardSetupTitle": {
+    "description": "Title of the wizard settings page"
+  },
+  "wizardSetupBody": "The app works best with these. Change them any time in Settings.",
+  "@wizardSetupBody": {
+    "description": "Subtitle under the wizard settings page title"
+  },
+  "wizardHelpImproveSection": "Help improve Bull",
+  "@wizardHelpImproveSection": {
+    "description": "Section header for usage statistics and crash reports consents"
+  },
+  "wizardWhyWeAsk": "Why we ask",
+  "@wizardWhyWeAsk": {
+    "description": "Link opening the explanation of why statistics and crash reports are requested"
+  },
+  "wizardGotIt": "Got it",
+  "@wizardGotIt": {
+    "description": "Button closing the explanation sheet"
+  },
+  "wizardContinueButton": "Continue",
+  "@wizardContinueButton": {
+    "description": "Button finishing the wizard settings page"
+  },
+  "wizardSuperuserSection": "Superuser",
+  "@wizardSuperuserSection": {
+    "description": "Section header for the superuser rows unlocked by seven logo taps"
+  },
+  "wizardPrivacySection": "Privacy",
+  "@wizardPrivacySection": {
+    "description": "Section header for network privacy in the wizard"
+  },
+  "wizardNetworkPrivacyTitle": "Network privacy",
+  "@wizardNetworkPrivacyTitle": {
+    "description": "Switch revealing custom Electrum and Mempool server options"
+  },
+  "wizardNetworkPrivacySubtitle": "Your own servers",
+  "@wizardNetworkPrivacySubtitle": {
+    "description": "Subtitle of the network privacy switch: users can configure their own servers"
+  },
+  "wizardElectrumTitle": "Custom Electrum server",
+  "@wizardElectrumTitle": {
+    "description": "Row opening the custom Electrum server option"
+  },
+  "wizardMempoolTitle": "Custom Mempool server",
+  "@wizardMempoolTitle": {
+    "description": "Row opening the custom Mempool server option. Capitalize Mempool to match Electrum in the adjacent row."
+  },
+  "wizardDefaultServerValue": "Bull Bitcoin (default)",
+  "@wizardDefaultServerValue": {
+    "description": "Shown when the default Bull Bitcoin server is used"
+  },
+  "wizardUsageStatisticsTitle": "Usage statistics",
+  "@wizardUsageStatisticsTitle": {
+    "description": "Prototype label for the usage statistics consent"
+  },
+  "wizardUsageStatisticsSubtitle": "A daily signal that counts active users",
+  "@wizardUsageStatisticsSubtitle": {
+    "description": "Prototype subtitle for the usage statistics consent"
+  },
+  "wizardCrashReportsTitle": "Crash reports",
+  "@wizardCrashReportsTitle": {
+    "description": "Prototype label for the crash report consent"
+  },
+  "wizardCrashReportsSubtitle": "Anonymous, never your payments",
+  "@wizardCrashReportsSubtitle": {
+    "description": "Prototype subtitle for the crash report consent"
+  },
+  "wizardServerSheetHint": "Address",
+  "@wizardServerSheetHint": {
+    "description": "Label of the server address field"
+  },
+  "wizardElectrumHint": "server.example.com:50002",
+  "@wizardElectrumHint": {
+    "description": "Placeholder for a custom Electrum server address"
+  },
+  "wizardMempoolHint": "mempool.example.com",
+  "@wizardMempoolHint": {
+    "description": "Placeholder for a custom mempool server address"
+  },
+  "wizardServerUrlEmpty": "Enter a server address.",
+  "@wizardServerUrlEmpty": {
+    "description": "Validation error when the address field is empty"
+  },
+  "wizardServerUrlInvalid": "That address does not look right.",
+  "@wizardServerUrlInvalid": {
+    "description": "Validation error when the address cannot be parsed"
+  },
+  "wizardSaveButton": "Save",
+  "@wizardSaveButton": {
+    "description": "Primary action of the wizard's server sheet"
+  },
+  "wizardServerChecking": "Checking connection…",
+  "@wizardServerChecking": {
+    "description": "Disabled save action while checking a custom server connection"
+  },
+  "wizardServerUnreachable": "Couldn’t reach the server. Check the address and try again.",
+  "@wizardServerUnreachable": {
+    "description": "Could not connect to the server entered in the wizard"
+  },
+  "wizardServerTlsFailed": "Couldn’t establish a secure connection to this server.",
+  "@wizardServerTlsFailed": {
+    "description": "The entered server did not establish a secure TLS connection"
+  },
+  "wizardServerWrongNetwork": "This server is on a different Bitcoin network.",
+  "@wizardServerWrongNetwork": {
+    "description": "The server does not serve the selected Bitcoin network"
+  },
+  "wizardServerNotElectrum": "This doesn’t look like an Electrum server.",
+  "@wizardServerNotElectrum": {
+    "description": "The server did not respond like an Electrum server"
+  },
+  "wizardServerNotMempool": "This doesn’t look like a Mempool server.",
+  "@wizardServerNotMempool": {
+    "description": "The server did not respond like a Mempool server"
+  },
+  "wizardServerTimedOut": "The server didn’t respond in time. Try again.",
+  "@wizardServerTimedOut": {
+    "description": "The server check exceeded its time limit"
+  }
 }

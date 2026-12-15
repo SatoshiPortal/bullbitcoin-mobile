@@ -17,6 +17,7 @@ import 'electrum_settings/electrum_settings_router.dart';
 import 'mempool_settings/create_mempool_settings_cubit.dart';
 import 'mempool_settings/router.dart';
 import 'network_navigation.dart';
+import 'privacy/network_privacy.dart';
 import 'status_check/domain/check_all_service_status_usecase.dart';
 import 'status_check/domain/check_service_status_usecase.dart';
 import 'status_check/domain/read_wallet_network_usecase.dart';
@@ -47,6 +48,7 @@ final class NetworkFeature {
     required Silent silent,
   }) {
     setupTorSettings(services, preferences);
+    setupNetworkPrivacy(services, preferences);
     final wallets = ReadWalletNetworkUsecase(
       inventory,
       preferences,

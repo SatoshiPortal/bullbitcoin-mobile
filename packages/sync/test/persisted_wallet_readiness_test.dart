@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/read/persisted_wallet_readiness.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/store_identity.dart';
+import 'package:sync/src/revision/persisted_wallet_readiness.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/store_identity.dart';
 
 void main() {
   test('LWK tagged hash matches the pinned native regression vector', () {

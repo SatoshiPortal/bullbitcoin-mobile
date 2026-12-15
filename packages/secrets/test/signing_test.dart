@@ -202,6 +202,30 @@ void main() {
         }
       },
     );
+
+    test(
+      'remainsAuthorized authorizes when true and aborts signing when false',
+      () async {
+        final fixture = _witnessPsbt();
+        var authorized = true;
+        final signed = await secret.sign.psbt(
+          fixture.psbt,
+          network: BitcoinNetwork.mainnet,
+          scriptType: ScriptType.bip84,
+          remainsAuthorized: () => authorized,
+        );
+        expect(ok(signed), isNotEmpty);
+
+        authorized = false;
+        final refused = await secret.sign.psbt(
+          fixture.psbt,
+          network: BitcoinNetwork.mainnet,
+          scriptType: ScriptType.bip84,
+          remainsAuthorized: () => authorized,
+        );
+        expect(err(refused), isA<UseSecretFailure>());
+      },
+    );
   });
 }
 

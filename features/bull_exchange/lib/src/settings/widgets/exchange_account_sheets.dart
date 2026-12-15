@@ -147,14 +147,6 @@ class _AccountNotice extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colors.outline.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(context.bullShapes.dot),
-              ),
-            ),
             const Gap(BullSpacing.lg),
             BullIcon(icon, size: BullSpacing.xxl, color: colors.primary),
             const Gap(BullSpacing.md),

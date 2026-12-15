@@ -1,5 +1,8 @@
 import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 
 /// Real durable host boundary for sync's admission tests. It deliberately
@@ -55,12 +58,14 @@ CREATE TABLE IF NOT EXISTS inputs (
         'SELECT * FROM operations WHERE protocol=? AND session=?',
         [owner.protocol, owner.session],
       );
+      final generation = internalWalletRevisionNumbers(spend.revision)
+          .generation;
       if (old.isNotEmpty) {
         final row = old.single;
         final same =
             row['wallet'] == key.id &&
             row['network'] == network.name &&
-            row['generation'] == spend.revision.generation &&
+            row['generation'] == generation &&
             row['encoded'] == spend.encoded &&
             row['txid'] == txid &&
             row['context'] == context;
@@ -81,7 +86,7 @@ CREATE TABLE IF NOT EXISTS inputs (
         owner.session,
         key.id,
         network.name,
-        spend.revision.generation,
+        generation,
         spend.encoded,
         txid,
         context,

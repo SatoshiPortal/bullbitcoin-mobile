@@ -45,6 +45,17 @@ void main() {
     expect(cubit.state.feeSat, isNull);
   });
 
+  test('failed re-preparation cannot submit the previous preview', () async {
+    await cubit.load();
+    expect(cubit.state.hasPreview, isTrue);
+
+    spend.preparationFailure = const SpendUnavailableFailure();
+    await cubit.load();
+    expect(cubit.state.preview, isNull);
+    await cubit.consolidate();
+    expect(spend.submitted, isEmpty);
+  });
+
   test('keeps preview when count is unavailable', () async {
     spend.count = const Err(SpendUnavailableFailure());
     await cubit.load();

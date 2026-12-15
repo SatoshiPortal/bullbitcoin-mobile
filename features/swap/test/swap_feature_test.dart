@@ -17,6 +17,9 @@ class _MockSwapServerSettings extends Mock implements SwapServerSettings {}
 
 class _MockBoltzSwaps extends Mock implements BoltzSwaps {}
 
+// BullTopBar renders its title in uppercase.
+Finder _barTitle(String text) => find.text(text.toUpperCase());
+
 void main() {
   test('resolves existing locale variants and falls back to English', () {
     expect(SwapNavigation.settingsTitle('es_MX'), 'Intercambios');
@@ -99,7 +102,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(router.namedLocation('swapSettings'), '/swap-settings');
-        expect(find.text('Swaps'), findsOneWidget);
+        expect(_barTitle('Swaps'), findsOneWidget);
         final toggle = find.bySemanticsLabel('Fallback swap provider');
         expect(toggle, findsOneWidget);
         expect(

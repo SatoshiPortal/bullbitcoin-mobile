@@ -344,6 +344,9 @@ BackupGroup _group(
   ambiguous: ambiguous,
 );
 
+// BullTopBar renders its title in uppercase, independently of the semantics label.
+Finder barTitle(String text) => find.text(text.toUpperCase());
+
 void main() {
   late _Repository repository;
   late _Labels labels;
@@ -497,7 +500,7 @@ void main() {
       await accessible(tester);
 
       await tapText(tester, l10n.createBackup);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
       expect(find.text(l10n.googleDrive), findsOneWidget);
       expect(find.text(l10n.iCloud), findsNothing);
       expect(find.text(l10n.customLocation), findsNothing);
@@ -526,7 +529,7 @@ void main() {
       await pump(tester);
       await createToConfirm(tester);
 
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
       expect(find.text('user@example.test'), findsOneWidget);
       expect(find.text('Savings'), findsOneWidget);
       expect(find.text(l10n.savesWhileOpen), findsOneWidget);
@@ -562,7 +565,7 @@ void main() {
       expect(repository.calls, isNot(contains('include')));
       expect(repository.calls, contains('discard'));
       expect(repository.destination, isNull);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
     });
 
     testWidgets('an interrupted turn-on starts again from the intro', (
@@ -585,7 +588,7 @@ void main() {
 
       expect(repository.calls, isNot(contains('run')));
       expect(repository.calls, isNot(contains('include')));
-      expect(find.text(l10n.confirmTitle), findsNothing);
+      expect(barTitle(l10n.confirmTitle), findsNothing);
       expect(
         find.text('${l10n.authFailed(l10n.googleDrive)} ${l10n.noLocationYet}'),
         findsOneWidget,
@@ -619,7 +622,7 @@ void main() {
       expect(find.text(l10n.successTitle), findsNothing);
 
       await tapText(tester, l10n.changeLocation);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
     });
 
     testWidgets('Back from the wallets discards the unconfirmed edits', (
@@ -705,7 +708,7 @@ void main() {
         // The wallets are bound to the same authorization: no second stage.
         expect(repository.calls, ['status', 'stage', 'status', 'stageGroups']);
         expect(repository.stagedGroups, {'g'});
-        expect(find.text(l10n.confirmTitle), findsOneWidget);
+        expect(barTitle(l10n.confirmTitle), findsOneWidget);
         expect(repository.included, isEmpty);
 
         await tapText(tester, l10n.turnOn);
@@ -731,7 +734,7 @@ void main() {
         repository.calls.where((call) => call == 'stageGroups'),
         hasLength(2),
       );
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
     });
 
     testWidgets('a wallet-only edit stays non-interactive', (tester) async {
@@ -783,7 +786,7 @@ void main() {
         findsOneWidget,
       );
       await tapText(tester, l10n.back);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
     });
 
     testWidgets('a stale binding is reported and nothing is confirmed', (
@@ -795,7 +798,7 @@ void main() {
       await tapText(tester, l10n.googleDrive);
       await continueLocation(tester);
       await tapText(tester, l10n.continueAction);
-      expect(find.text(l10n.confirmTitle), findsNothing);
+      expect(barTitle(l10n.confirmTitle), findsNothing);
       expect(find.text(l10n.failureScopeChanged), findsOneWidget);
       expect(repository.included, isEmpty);
       await tester.pump(const Duration(seconds: 4));
@@ -867,7 +870,7 @@ void main() {
       await tester.pump();
       // The discard is pending: the page stays and takes no other action.
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
-      expect(find.text(l10n.whereToSave), findsNothing);
+      expect(barTitle(l10n.whereToSave), findsNothing);
       await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
       await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
       await tester.pump();
@@ -876,7 +879,7 @@ void main() {
 
       gate.complete();
       await tester.pumpAndSettle();
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
 
       // Continue now authorizes again instead of hanging on a busy cubit.
       repository.discardGate = null;
@@ -924,12 +927,12 @@ void main() {
 
         gate.complete();
         await tester.pumpAndSettle();
-        expect(find.text(l10n.confirmTitle), findsOneWidget);
+        expect(barTitle(l10n.confirmTitle), findsOneWidget);
         await tapBack(tester);
         await tapBack(tester);
         expect(repository.calls, contains('discard'));
         expect(repository.staged, isNull, reason: 'nothing stays staged');
-        expect(find.text(l10n.whereToSave), findsOneWidget);
+        expect(barTitle(l10n.whereToSave), findsOneWidget);
       },
     );
 
@@ -940,12 +943,12 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.changeWallets);
       await tapText(tester, l10n.continueAction);
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
       final gate = repository.discardGate = Completer<void>();
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pump();
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
       await tester.tap(find.byTooltip('Back'), warnIfMissed: false);
       await tester.pump();
       expect(repository.calls.where((call) => call == 'discard'), hasLength(1));
@@ -955,7 +958,7 @@ void main() {
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       repository.discardGate = null;
       await tapText(tester, l10n.continueAction);
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
     });
   });
 
@@ -994,7 +997,7 @@ void main() {
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       await tapText(tester, l10n.continueAction);
       expect(find.text('you@example.com'), findsWidgets);
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
       handle.dispose();
     });
 
@@ -1027,7 +1030,7 @@ void main() {
       await tapBack(tester);
       expect(repository.calls, contains('discard'));
       expect(repository.staged, isNull);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
     });
 
     testWidgets('a folder has no account step', (tester) async {
@@ -1204,7 +1207,7 @@ void main() {
       // Unlocked: the discard succeeds and only then does the page close.
       repository.discardFailure = null;
       await tapBack(tester);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
       expect(repository.staged, isNull);
     });
 
@@ -1218,7 +1221,7 @@ void main() {
 
       repository.discardFailure = null;
       await tapBack(tester);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
       expect(repository.staged, isNull);
     });
 
@@ -1244,7 +1247,7 @@ void main() {
 
       repository.discardFailure = null;
       await tapBack(tester);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
     });
 
     testWidgets('a wallet-only confirmation stays while its discard fails', (
@@ -1254,13 +1257,13 @@ void main() {
       await pump(tester);
       await tapText(tester, l10n.changeWallets);
       await tapText(tester, l10n.continueAction);
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
       repository.discardFailure = const BackupMetadataNotReadyFailure();
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 4));
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
 
       repository.discardFailure = null;
       await tapBack(tester);
@@ -1291,7 +1294,7 @@ void main() {
 
       repository.stageGroupsFailure = null;
       await tapText(tester, l10n.continueAction);
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
       expect(
         repository.calls.where((call) => call == 'stageGroups'),
         hasLength(2),
@@ -1318,7 +1321,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.calls, contains('discard'));
       expect(repository.staged, isNull);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
     });
   });
 
@@ -1342,7 +1345,7 @@ void main() {
       await accessible(tester);
 
       await tapText(tester, l10n.chooseLocationAgain);
-      expect(find.text(l10n.whereToSave), findsOneWidget);
+      expect(barTitle(l10n.whereToSave), findsOneWidget);
       expect(repository.reselects, [false], reason: 'still no picker');
 
       // Only the user's explicit choice of a location authorizes.
@@ -1426,7 +1429,7 @@ void main() {
         expect(find.text(l10n.actionNeeded), findsOneWidget);
         await tapText(tester, l10n.reconnect(l10n.googleDrive));
         expect(repository.reselects, [true]);
-        expect(find.text(l10n.confirmTitle), findsOneWidget);
+        expect(barTitle(l10n.confirmTitle), findsOneWidget);
         await tapBack(tester);
         expect(repository.calls, isNot(contains('run')));
       });
@@ -1444,7 +1447,7 @@ void main() {
         findsOneWidget,
       );
       await tapText(tester, l10n.reconnect(l10n.googleDrive));
-      expect(find.text(l10n.confirmTitle), findsOneWidget);
+      expect(barTitle(l10n.confirmTitle), findsOneWidget);
       expect(repository.calls, isNot(contains('run')));
     });
 
@@ -1589,7 +1592,7 @@ void main() {
     testWidgets('on a new phone restore needs no activation', (tester) async {
       await pump(tester);
       await tapText(tester, l10n.restoreBackup);
-      expect(find.text(l10n.restoreFromTitle), findsOneWidget);
+      expect(barTitle(l10n.restoreFromTitle), findsOneWidget);
       // Nothing is preselected: Continue is disabled.
       await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
       await tester.pumpAndSettle();
@@ -1629,11 +1632,11 @@ void main() {
       await tapText(tester, l10n.restoreBackup);
       await tapText(tester, l10n.googleDrive);
       await continueLocation(tester);
-      expect(find.text(l10n.restoreNoneTitle), findsOneWidget);
+      expect(barTitle(l10n.restoreNoneTitle), findsOneWidget);
       expect(find.text(l10n.restoreNone(l10n.googleDrive)), findsOneWidget);
       await accessible(tester);
       await tapText(tester, l10n.chooseAnotherLocation);
-      expect(find.text(l10n.restoreFromTitle), findsOneWidget);
+      expect(barTitle(l10n.restoreFromTitle), findsOneWidget);
     });
 
     testWidgets(
@@ -1644,7 +1647,7 @@ void main() {
         await tapText(tester, l10n.restoreBackup);
         await tapText(tester, l10n.googleDrive);
         await continueLocation(tester);
-        expect(find.text(l10n.restoreCheckFailedTitle), findsOneWidget);
+        expect(barTitle(l10n.restoreCheckFailedTitle), findsOneWidget);
         expect(find.text(l10n.restoreCheckFailed), findsOneWidget);
         await accessible(tester);
       },
@@ -1662,7 +1665,7 @@ void main() {
       await continueLocation(tester);
       await tapText(tester, 'Joint account');
       await tapText(tester, l10n.continueAction);
-      expect(find.text(l10n.restoreCantTitle), findsOneWidget);
+      expect(barTitle(l10n.restoreCantTitle), findsOneWidget);
       expect(find.text(l10n.restoreCant), findsOneWidget);
     });
 
@@ -1673,15 +1676,15 @@ void main() {
       await tapText(tester, l10n.restoreBackup);
       await tapText(tester, l10n.googleDrive);
       await continueLocation(tester);
-      expect(find.text(l10n.backupsFound), findsOneWidget);
+      expect(barTitle(l10n.backupsFound), findsOneWidget);
       // Nothing is selected, so there is no preview to open.
       await tester.tap(find.text(l10n.continueAction), warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.text(l10n.restorePreviewTitle), findsNothing);
+      expect(barTitle(l10n.restorePreviewTitle), findsNothing);
       await accessible(tester);
       await tapText(tester, 'Savings');
       await tapText(tester, l10n.continueAction);
-      expect(find.text(l10n.restorePreviewTitle), findsOneWidget);
+      expect(barTitle(l10n.restorePreviewTitle), findsOneWidget);
     }
 
     testWidgets('the header names the picked folder', (tester) async {
@@ -1734,7 +1737,7 @@ void main() {
     ) async {
       await toPreview(tester);
       await tapBack(tester);
-      expect(find.text(l10n.backupsFound), findsOneWidget);
+      expect(barTitle(l10n.backupsFound), findsOneWidget);
       expect(
         repository.calls.where((c) => c.startsWith('discover')),
         hasLength(1),
@@ -2067,7 +2070,7 @@ void main() {
     on();
     await pump(tester, locale: const Locale('fr'));
     expect(find.text(french.statusUpToDate), findsOneWidget);
-    expect(find.text(french.metadataBackupBar), findsOneWidget);
+    expect(barTitle(french.metadataBackupBar), findsOneWidget);
     await accessible(tester);
   });
 

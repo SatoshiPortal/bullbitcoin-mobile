@@ -12,11 +12,17 @@ class ErrorReportingConsentTile extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
+    this.title,
+    this.subtitle,
     this.contentPadding = EdgeInsets.zero,
   });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
+
+  /// Overrides the settings copy (the wizard presents its own wording).
+  final String? title;
+  final String? subtitle;
   final EdgeInsetsGeometry? contentPadding;
 
   @override
@@ -24,8 +30,8 @@ class ErrorReportingConsentTile extends StatelessWidget {
     child: BullSettingsEntryItem(
       icon: Icons.bug_report_outlined,
       contentPadding: contentPadding,
-      title: context.loc.errorReportingConsentTitle,
-      subtitle: context.loc.errorReportingConsentDescription,
+      title: title ?? context.loc.errorReportingConsentTitle,
+      subtitle: subtitle ?? context.loc.errorReportingConsentDescription,
       trailing: BullSwitch(value: value, onChanged: onChanged),
     ),
   );

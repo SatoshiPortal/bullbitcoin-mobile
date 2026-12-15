@@ -53,7 +53,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Aapke backup ki wajah se aapke funds safe hain.\nPehle app restart karke dekhein, agar phir bhi fail ho toh reinstall karein aur apne backup se recover karein.",
+  "appInitErrorHasBackupMessage": "Backup ki badolat aapki rakam mehfooz hai. Pehle app dobara chala kar dekhein. Agar phir bhi na chale, app dobara install karein aur backup se apna wallet wapas paayein.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -61,7 +61,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "App ko delete na karein.\nRescue ke liye hamari support team se contact karein.",
+  "appInitErrorNoBackupMessage": "App na hataayein. Wallet wapas paane ki koshish ke liye hamari sahaayata team se sampark karein.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -74,7 +74,12 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "app.bullbitcoin.com/support par support se contact karo",
-  "logsShareOptionExport": "Export karein",
   "logsExportedMessage": "Logs safaltaapoorvak export kiye gaye",
-  "logsExportFailedMessage": "Logs export karne mein vifal"
+  "logsExportFailedMessage": "Logs export karne mein vifal",
+  "appInitErrorMoreOptionsButton": "Aur vikalp",
+  "appInitErrorExportLogsSubtitle": "File ke roop mein save karein",
+  "appInitErrorLogsSheetTitle": "App ke logs",
+  "appInitErrorExportLogsButton": "Logs export karein",
+  "inventoryUnreadableExplanation": "Is device par aapke wallets wala storage padha nahi ja sakta. Kuch bhi hataya ya replace nahi kiya gaya hai.",
+  "inventoryUnreadableNextSteps": "App uninstall karne ya is phone par kuch bhi badalne se pehle dobara koshish karein ya support se sampark karein."
 }

@@ -1009,10 +1009,6 @@
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellBitcoinAmount": "Bitcoin ποσό Bitcoin",
-  "@sellBitcoinAmount": {
-    "description": "Label for Bitcoin amount"
-  },
   "sellBalanceWillBeCredited": "Η ισορροπία λογαριασμού σας θα πιστωθεί αφού η συναλλαγή σας λάβει 1 επιβεβαίωση onchain.",
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
@@ -1452,5 +1448,8 @@
   "recipientsValidationDebitCard": "Ο αριθμός χρεωστικής κάρτας έχει 16 ψηφία",
   "recipientsErrorFieldRefused": "Το ανταλλακτήριο δεν δέχτηκε αυτή την τιμή",
   "recipientsErrorCheckFields": "Ορισμένα στοιχεία δεν έγιναν δεκτά. Ελέγξτε τα επισημασμένα πεδία παραπάνω.",
-  "recipientsErrorFieldsRefused": "Ορισμένα στοιχεία δεν έγιναν δεκτά: {fields}"
+  "recipientsErrorFieldsRefused": "Ορισμένα στοιχεία δεν έγιναν δεκτά: {fields}",
+  "exchangeAmountSwitchUnit": "Εισάγετε το ποσό σε {unit}",
+  "sellFromExternalWallet": "{network} (άλλο πορτοφόλι)",
+  "sellMaxUnavailable": "Δεν ήταν δυνατός ο υπολογισμός του μέγιστου ποσού αυτού του πορτοφολιού. Εισάγετε ένα ποσό."
 }

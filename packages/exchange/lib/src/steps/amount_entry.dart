@@ -930,7 +930,7 @@ AmountEntryNext transitionAmountEntry(
         ? StepNext(
             AmountEditing(
               draft: draft.copyWith(
-                text: '',
+                text: _convertedText(draft, quote),
                 unit: switch (draft.unit) {
                   AmountUnit.fiat => AmountUnit.bitcoin,
                   AmountUnit.bitcoin => AmountUnit.fiat,
@@ -962,7 +962,9 @@ AmountEntryNext transitionAmountEntry(
     market != draft.market && amountMarkets(policy, context).contains(market)
         ? StepNext(
             AmountEditing(
-              draft: draft.copyWith(market: market),
+              // An amount (a Max included) belongs to the market it was
+              // entered for: a new one starts from zero.
+              draft: draft.copyWith(market: market, text: ''),
               quote: RateLoading(market),
               context: context,
             ),
@@ -1131,3 +1133,56 @@ AmountEntryNext transitionAmountEntry(
   ) =>
     StepNext.stay(state),
 };
+
+/// The text Max enters for a [fiat] balance, in the unit [draft] is typed
+/// in: the balance itself in fiat, or the bitcoin it buys at [quote]'s rate
+/// rounded down to the sat (never worth more than the balance). Null in
+/// bitcoin with no rate for the draft's market yet.
+String? maxDraftText(double fiat, AmountDraft draft, RateQuote quote) {
+  final currency = draft.market.currency;
+  final balance = fiat.toStringAsFixed(currency.decimals);
+  if (draft.unit == AmountUnit.fiat) return balance;
+  final bitcoin = _convertedText(
+    draft.copyWith(text: balance, unit: AmountUnit.fiat),
+    quote,
+  );
+  return bitcoin.isEmpty ? null : bitcoin;
+}
+
+/// [draft]'s amount in the other unit at [quote]'s rate, rounded down (to
+/// the sat, or to the currency's decimals) so that it is never worth more
+/// than what was entered: a Max over the balance stays within it. Empty
+/// when there is no amount, no rate for the draft's market, or nothing left
+/// after rounding.
+String _convertedText(AmountDraft draft, RateQuote quote) {
+  final amount = double.tryParse(draft.text);
+  if (amount == null || amount <= 0) return '';
+  final rate = switch (quote) {
+    RateReady(:final rate) when rate.market == draft.market =>
+      rate.fiatPerBitcoin,
+    RateReady() || RateLoading() || RateFailed() => null,
+  };
+  if (rate == null || rate <= 0) return '';
+  switch (draft.unit) {
+    case AmountUnit.fiat:
+      final sats = _floor(amount / rate * _satsPerBitcoin);
+      if (sats <= 0) return '';
+      return _trimmed((sats / _satsPerBitcoin).toStringAsFixed(8));
+    case AmountUnit.bitcoin:
+      final decimals = draft.market.currency.decimals;
+      var scale = 1;
+      for (var i = 0; i < decimals; i++) {
+        scale *= 10;
+      }
+      final units = _floor(amount * rate * scale);
+      if (units <= 0) return '';
+      return (units / scale).toStringAsFixed(decimals);
+  }
+}
+
+/// Rounds down, forgiving the float error of a product that is exact on
+/// paper (100 / 50 000 × 10⁸ must give 200 000, not 199 999).
+int _floor(double value) => (value + 1e-6).floor();
+
+String _trimmed(String decimal) =>
+    decimal.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');

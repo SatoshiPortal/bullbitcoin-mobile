@@ -9,7 +9,6 @@ import '../../../../features/send/test/payment/testing/send_spend_test_double.da
         SignBitcoinTxUsecase,
         InsufficientFundsException,
         NoSpendableUtxoException,
-        WalletSpendBlockedException,
         CategorizedBroadcastException,
         BroadcastFailureCategory;
 
@@ -37,7 +36,6 @@ import 'dart:typed_data';
 import 'package:spend/legacy_exceptions.dart';
 import 'package:fees/fees.dart';
 import 'package:preferences/preferences.dart';
-import 'package:sync/sync.dart' show BitcoinSpendStatus;
 import 'package:address_view/address_view.dart';
 import 'package:send/send.dart';
 import 'package:address_view/payment_destination.dart';
@@ -49,6 +47,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' hide Network, ScriptType;
+
+final class _WalletSpendBlockedException implements Exception {
+  const _WalletSpendBlockedException();
+}
 
 abstract interface class _ValidateBitcoinSelection {
   Future<Result<void, SpendFailure>> execute({
@@ -208,7 +210,7 @@ void main() {
   late _MockPrepareLiquid prepareLiquid;
   late _MockSignLiquid signLiquid;
   late _MockBroadcastLiquid broadcastLiquid;
-  late BitcoinSpendStatus spendStatus;
+  late Result<void, SwapFailure> spendAdmission;
   late _MockAdmission admission;
   late _MockBroadcastBitcoin broadcastBitcoin;
   BitcoinSpendPreview? preview;
@@ -295,16 +297,14 @@ void main() {
     prepareLiquid = _MockPrepareLiquid();
     signLiquid = _MockSignLiquid();
     broadcastLiquid = _MockBroadcastLiquid();
-    spendStatus = BitcoinSpendStatus.ready;
+    spendAdmission = const Ok(null);
     admission = _MockAdmission();
     when(() => admission.execute(any())).thenAnswer((invocation) async {
       expect(
         (invocation.positionalArguments.single as native.WalletKey).id,
         'wallet-1',
       );
-      return spendStatus == BitcoinSpendStatus.ready
-          ? const Ok(null)
-          : Err(SwapSpendBlockedFailure(spendStatus));
+      return spendAdmission;
     });
     broadcastBitcoin = _MockBroadcastBitcoin();
     preview = null;
@@ -698,9 +698,7 @@ void main() {
             network: BitcoinNetwork.testnet,
             walletId: any(named: 'walletId'),
           ),
-        ).thenThrow(
-          const WalletSpendBlockedException(BitcoinSpendStatus.pending),
-        );
+        ).thenThrow(const _WalletSpendBlockedException());
         bloc.emit(
           TransferState(
             fromWallet: _wallet(),
@@ -758,7 +756,7 @@ void main() {
   }
 
   test('blocked source refuses before creating an exchange order', () async {
-    spendStatus = BitcoinSpendStatus.pending;
+    spendAdmission = const Err(SwapSpendBlockedFailure());
     when(() => getReceiveAddress.receiveAddress(walletId: 'wallet-1'))
         .thenAnswer(
           (_) async => Ok(
@@ -934,7 +932,7 @@ void main() {
   test(
     'blocked confirmation preserves prepared payin and permits a later edit',
     () async {
-      spendStatus = BitcoinSpendStatus.unavailable;
+      spendAdmission = const Err(SwapSpendBlockedFailure());
       when(() => orders.markBroadcastUnknown('local-1', requireReady: true))
           .thenAnswer(
             (_) async => Ok(
@@ -975,7 +973,7 @@ void main() {
       expect(bloc.state.orderSwap, same(preparedBitcoin));
       expect(bloc.state.signedPsbt, 'signed-psbt');
 
-      spendStatus = BitcoinSpendStatus.ready;
+      spendAdmission = const Ok(null);
       when(
         () => prepareBitcoin.execute(
           walletId: 'wallet-1',
@@ -1051,7 +1049,7 @@ void main() {
         selectedInputs: any(named: 'selectedInputs'),
         replaceByFee: any(named: 'replaceByFee'),
       ),
-    ).thenThrow(const WalletSpendBlockedException(BitcoinSpendStatus.pending));
+    ).thenThrow(const _WalletSpendBlockedException());
     bloc.emit(
       TransferState(
         fromWallet: _wallet(balanceSat: BigInt.from(2000)),
@@ -1079,9 +1077,7 @@ void main() {
           selectedInputs: any(named: 'selectedInputs'),
           replaceByFee: any(named: 'replaceByFee'),
         ),
-      ).thenThrow(
-        const WalletSpendBlockedException(BitcoinSpendStatus.pending),
-      );
+      ).thenThrow(const _WalletSpendBlockedException());
       bloc.emit(
         TransferState(
           fromWallet: _wallet(),
@@ -1566,7 +1562,7 @@ void main() {
     },
   );
 
-  test('freezing a selected coin invalidates the staged PSBT', () async {
+  test('a known empty candidate list invalidates the staged PSBT', () async {
     final selected = native.BitcoinCoin(
       outpoint: (txId: 'selected-tx', vout: 2),
       scriptPubkey: Uint8List(0),
@@ -1575,9 +1571,8 @@ void main() {
       keychain: native.Keychain.external,
       confirmations: 0,
     );
-    final frozen = selected.withFrozen(true);
     when(() => getUtxos.execute(_wallet().key))
-        .thenAnswer((_) async => Ok(native.CoinList([frozen])));
+        .thenAnswer((_) async => Ok(native.CoinList([])));
     bloc.emit(
       TransferState(
         fromWallet: _wallet(),
@@ -1591,8 +1586,48 @@ void main() {
     await pumpEventQueue();
 
     expect(bloc.state.signedPsbt, isEmpty);
+    expect(bloc.state.utxos, isEmpty);
     expect(bloc.state.selectedUtxos, [selected]);
     expect(bloc.state.buildTransactionException, isNotNull);
+  });
+
+  test('an unavailable candidate list clears the staged PSBT without pretending to be empty', () async {
+    final selected = native.BitcoinCoin(
+      outpoint: (txId: 'selected-tx', vout: 2),
+      scriptPubkey: Uint8List(0),
+      amountSat: BigInt.from(30000),
+      address: 'tb1qselected',
+      keychain: native.Keychain.external,
+      confirmations: 0,
+    );
+    when(() => getUtxos.execute(_wallet().key))
+        .thenAnswer((_) async => const Err(native.SyncBusyFailure()));
+    bloc.emit(
+      TransferState(
+        fromWallet: _wallet(),
+        selectedUtxos: [selected],
+        utxos: [selected],
+        signedPsbt: 'old-signed-psbt',
+      ),
+    );
+    bloc.add(const TransferEvent.loadUtxos());
+    await pumpEventQueue();
+    expect(bloc.state.utxos, isNull);
+    expect(bloc.state.signedPsbt, isEmpty);
+    expect(bloc.state.buildTransactionException, isNotNull);
+    bloc.add(const TransferEvent.utxosSelected([]));
+    bloc.add(const TransferEvent.confirmed());
+    await pumpEventQueue();
+    expect(bloc.state.selectedUtxos, [selected]);
+    expect(bloc.state.signedPsbt, isEmpty);
+    verifyNever(
+      () => broadcastBitcoin.execute(
+        'old-signed-psbt',
+        isPsbt: true,
+        network: BitcoinNetwork.testnet,
+        walletId: 'wallet-1',
+      ),
+    );
   });
 
   test(
@@ -3943,12 +3978,8 @@ final class _SwapSpend extends FakeSpend {
           _ => const SpendBuildRefusedFailure(),
         },
       );
-    } on WalletSpendBlockedException catch (blocked) {
-      return Err(
-        SpendUnavailableFailure(
-          busy: blocked.status == BitcoinSpendStatus.busy,
-        ),
-      );
+    } on _WalletSpendBlockedException {
+      return const Err(SpendUnavailableFailure());
     } on InsufficientFundsException {
       return const Err(SpendInsufficientFundsFailure());
     } on NoSpendableUtxoException {
@@ -4035,16 +4066,12 @@ final class _SwapSpend extends FakeSpend {
 
   Future<Result<SpendBroadcastReceipt, SpendFailure>> _send(
     Future<String> Function() action, {
-    required bool guarded,
+    required bool durable,
   }) async {
     try {
-      return Ok((txid: await action(), guarded: guarded, durable: guarded));
-    } on WalletSpendBlockedException catch (blocked) {
-      return Err(
-        SpendUnavailableFailure(
-          busy: blocked.status == BitcoinSpendStatus.busy,
-        ),
-      );
+      return Ok((txid: await action(), durable: durable));
+    } on _WalletSpendBlockedException {
+      return const Err(SpendUnavailableFailure());
     } on BroadcastTransactionException catch (error) {
       return Err(switch (BroadcastFailureCategory.of(error)) {
         BroadcastFailureCategory.rejected =>
@@ -4053,7 +4080,7 @@ final class _SwapSpend extends FakeSpend {
           ),
         BroadcastFailureCategory.authorization =>
           const SpendDeveloperAuthorizationFailure(),
-        BroadcastFailureCategory.connection when !guarded =>
+        BroadcastFailureCategory.connection when !durable =>
           const SpendBroadcastConnectionFailure(),
         _ => const SpendBroadcastOutcomeUnknownFailure(),
       });
@@ -4073,14 +4100,14 @@ final class _SwapSpend extends FakeSpend {
         isPsbt: true,
         walletId: source.id,
       ),
-      guarded: true,
+      durable: true,
     );
   }
 
   @override
   Future<Result<SpendBroadcastReceipt, SpendFailure>> broadcastLiquid(
     SignedLiquidSpend signed,
-  ) => _send(() => liquidBroadcast.execute(signed.signedPset), guarded: false);
+  ) => _send(() => liquidBroadcast.execute(signed.signedPset), durable: false);
 
   @override
   Future<Result<SpendBroadcastReceipt, SpendFailure>> resumeBitcoinPayin({

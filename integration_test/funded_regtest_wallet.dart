@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 import 'initialization_result.dart';
 
@@ -49,7 +49,7 @@ Future<Wallet> fundedRegtestWallet() async {
     ),
     'derive fixture descriptors',
   );
-  final native = locator<WalletNativeRuntime>();
+  final native = locator<Sync>();
   final inventory = locator<SecretsInventory>();
   requireValue(await native.prepareCreate(key), 'prepare fixture wallet');
   requireValue(
@@ -101,12 +101,14 @@ Future<Wallet> fundedRegtestWallet() async {
       await locator<ElectrumSync>().execute(descriptor),
       'sync fixture wallet',
     );
-    requireValue(await native.refresh(key), 'publish fixture wallet');
+    requireValue(await native.refreshLocalState(key), 'publish fixture wallet');
     final wallet = requireValue(
       await native.loadWallet(key),
       'load fixture wallet',
     );
-    final coins = requireValue(wallet.coins.now.latest, 'read fixture coins');
+    final coins =
+        wallet.snapshot?.coins?.all ??
+        (throw StateError('Fixture coins not published'));
     if (coins
             .whereType<BitcoinCoin>()
             .where((coin) => coin.confirmations > 0)

@@ -52,7 +52,7 @@
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
   },
-  "torSettingsStatusConnected": "Pronto",
+  "torSettingsStatusConnected": "O Tor está pronto",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -64,7 +64,7 @@
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
   },
-  "torSettingsConnectionStatus": "Estado de conexão",
+  "torSettingsConnectionStatus": "Conexão",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -271,10 +271,6 @@
       }
     }
   },
-  "torSettingsStatusDisconnected": "Desconectado",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
   "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
@@ -303,7 +299,7 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "torSettingsProxyPort": "Porto Proxy de Tor",
+  "torSettingsProxyPort": "Porta SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -323,7 +319,7 @@
   "@electrumConfirm": {
     "description": "Confirm button label in advanced options"
   },
-  "torSettingsStatusUnknown": "Estado Desconhecido",
+  "torSettingsStatusUnknown": "O Tor ainda não está conectado",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "O Tor não conseguiu alcançar a rede. Isso costuma indicar que a conexão está sendo filtrada.",
   "torSettingsBootstrapProgress": "Conectando… {percent}%",
   "torSettingsEmbeddedTitle": "Tor integrado",
-  "torSettingsEmbeddedDescription": "O Tor integrado é usado pelo RecoverBull e pelos servidores Bitcoin Electrum .onion. O restante do tráfego do app continua direto.",
+  "torSettingsEmbeddedDescription": "O Tor é usado para o RecoverBull e para os servidores Electrum de Bitcoin com endereço .onion. O restante do tráfego do app não passa pelo Tor.",
   "torSettingsTransportMode": "Método de conexão",
   "torSettingsModeAutomatic": "Automático",
   "torSettingsModeDirect": "Direta",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "Esta rede não tem acesso à internet ou bloqueia o Tor.",
   "torSettingsExternalProxyUnavailableDescription": "O Bull não conseguiu se conectar ao proxy SOCKS5 configurado.",
   "serverEncrypted": "Criptografado",
-  "serverUnencrypted": "Não criptografado"
+  "serverUnencrypted": "Não criptografado",
+  "torSettingsOptions": "Configurações",
+  "torSettingsAdvanced": "Avançado",
+  "torSettingsExternalProxyTitle": "Proxy externo (Orbot)",
+  "torSettingsProxySelected": "Selecionado",
+  "torSettingsProxyNotSelected": "Não selecionado",
+  "torSettingsModeRecommended": "Automático · recomendado",
+  "torSettingsConnect": "Conectar",
+  "torSettingsVerify": "Verificar",
+  "torSettingsRetryOrbot": "Repetir com Orbot",
+  "torSettingsSnowflakeAdvice": "Experimente Snowflake em Avançado.",
+  "torSettingsOrbotVpnNote": "O modo VPN do Orbot pode encaminhar todo o tráfego do app pelo Tor.",
+  "torSettingsProxyKeptPort": "Porta mantida: {port}",
+  "torSettingsHelp": "Ajuda",
+  "onionConnecting": "Conectando",
+  "onionVerifying": "Verificando",
+  "onionConnected": "Conectado",
+  "onionProblem": "Problema",
+  "onionConnectingTitle": "Conectando ao Tor",
+  "onionVerifyingTitle": "Verificando seus servidores",
+  "onionVerified": "Servidores verificados",
+  "onionVerifiedDescription": "Seus servidores estão acessíveis pelo Tor.",
+  "onionNotChecked": "Seus servidores ainda não foram verificados.",
+  "onionVerificationFailed": "Não foi possível verificar seus servidores",
+  "onionWrongNetwork": "Rede incorreta",
+  "onionUnreachable": "Inacessível",
+  "onionEditServer": "Editar servidor",
+  "onionUseDefault": "Usar o servidor padrão da Bull Bitcoin",
+  "onionEditFailed": "Insira um endereço .onion válido e tente novamente."
 }

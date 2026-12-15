@@ -35,14 +35,6 @@ class WalletDeletionFailedSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colors.outline.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(context.bullShapes.dot),
-              ),
-            ),
             const Gap(24),
             BullIcon(BullIcons.errorOutline, size: 36, color: colors.error),
             const Gap(16),

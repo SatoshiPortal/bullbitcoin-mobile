@@ -45,6 +45,9 @@ import 'ark_operations_test.dart' show account, Provisioner;
 import 'ark_operation_review_view_test.dart' show reviewed;
 import 'ark_account_view_test.dart' as account_test;
 
+// BullTopBar renders titles in uppercase.
+Finder _barTitle(String title) => find.text(title.toUpperCase());
+
 // Test-only scripted boundary. No runtime/default adapter is supplied by this suite.
 class Registry implements ArkAccountRegistryRepository {
   @override
@@ -676,7 +679,7 @@ void main() {
     );
     await frame(tester);
     expect(find.byType(ArkRenewSheet), findsNothing);
-    expect(find.text('VTXO details'), findsOneWidget);
+    expect(_barTitle('VTXO details'), findsOneWidget);
     expect(r.client.calls.where((c) => c == 'submit'), isEmpty);
   });
   testWidgets('a quote for other VTXOs can never be renewed from the sheet', (

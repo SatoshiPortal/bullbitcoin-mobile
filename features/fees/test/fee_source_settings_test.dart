@@ -8,6 +8,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
+// BullTopBar renders its title in uppercase.
+Finder _barTitle(String text) => find.text(text.toUpperCase());
+
 void main() {
   testWidgets('opens the mounted route and selects the saved fee source', (
     tester,
@@ -21,7 +24,7 @@ void main() {
       await tester.tap(find.text('Open settings'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Bitcoin fee source'), findsOneWidget);
+      expect(_barTitle('Bitcoin fee source'), findsOneWidget);
       expect(_selected(tester, 'Electrum'), Tristate.isTrue);
 
       await tester.tap(find.text('Mempool'));

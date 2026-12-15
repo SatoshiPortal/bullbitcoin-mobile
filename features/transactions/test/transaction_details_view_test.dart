@@ -33,6 +33,9 @@ import 'package:transactions/testing.dart';
 
 import 'presentation/animation_fixtures.dart';
 
+// BullTopBar renders its title in uppercase.
+Finder _barTitle(String text) => find.text(text.toUpperCase());
+
 class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
     implements TransactionDetailsCubit {
   _FakeDetailsCubit(super.initialState);
@@ -893,17 +896,13 @@ void main() {
   group('initial view', () {
     for (final transactionFirst in [true, false]) {
       testWidgets(
-        'history Status waits without painting Details (transaction first=$transactionFirst)',
+        'Status waits without painting Details (transaction first=$transactionFirst)',
         (tester) async {
           await pump(
             tester,
-            fromHistory: true,
             animationsEnabled: null,
             detailsState: const TransactionDetailsState(),
           );
-          await tester.tap(find.byType(TransactionHistoryEntry));
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 500));
           expect(find.byType(TransactionDetailsView), findsOneWidget);
           final detailsPage = find.byType(BullTransactionDetailsPage);
           final scene = find.byType(BullPaymentTransition);
@@ -939,7 +938,7 @@ void main() {
     }
 
     testWidgets(
-      'history tap routes to the wallet transaction and opens Status',
+      'history tap routes to the wallet transaction and opens Details',
       (tester) async {
         await pump(tester, fromHistory: true);
         await tester.tap(find.byType(TransactionHistoryEntry));
@@ -950,9 +949,14 @@ void main() {
         final destination = GoRouterState.of(tester.element(screen));
         expect(destination.pathParameters, {'txId': 'tx'});
         expect(destination.uri.queryParameters['walletId'], 'wallet');
+        expect(destination.uri.queryParameters['view'], 'details');
+        expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
+        expect(find.byType(BullPaymentTransition), findsNothing);
+        expect(selected(tester, 'Details'), isTrue);
+        // The payment status stays one tap away.
+        await tester.tap(button('Status'));
+        await tester.pump();
         expect(find.byType(BullPaymentTransition), findsOneWidget);
-        expect(selected(tester, 'Status'), isTrue);
-        expect(destination.uri.queryParameters.containsKey('view'), isFalse);
       },
     );
 
@@ -1262,7 +1266,7 @@ void main() {
       await pump(tester);
       expect(button('Status'), findsOneWidget);
       expect(button('Details'), findsOneWidget);
-      expect(find.text('Transaction details'), findsNothing);
+      expect(_barTitle('Transaction details'), findsNothing);
 
       await tester.tap(button('Details'));
       await tester.pump();
@@ -1425,7 +1429,12 @@ void main() {
       tester,
     ) async {
       await pump(tester, query: '?view=details&returnHome=true');
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullGlyph && widget.shape == BullGlyphShape.close,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);
     });
@@ -1462,7 +1471,7 @@ void main() {
             expect(find.byType(BackButton), findsNothing);
             final statusTitle = find.descendant(
               of: bar,
-              matching: find.text(incoming ? 'Receive' : 'Send'),
+              matching: _barTitle(incoming ? 'Receive' : 'Send'),
             );
             expect(statusTitle, findsOneWidget);
             final darkForeground = AppTheme.themeData(AppThemeType.dark)
@@ -1503,7 +1512,7 @@ void main() {
             await tester.pump();
             final detailsTitle = find.descendant(
               of: bar,
-              matching: find.byType(Text),
+              matching: _barTitle('Transaction details'),
             );
             expect(tester.getRect(close), statusClose);
             expect(

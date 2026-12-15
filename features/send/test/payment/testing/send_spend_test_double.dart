@@ -5,7 +5,6 @@ import 'package:spend/legacy_exceptions.dart';
 import 'package:coins/coins.dart';
 import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
-import 'package:sync/sync.dart' show BitcoinSpendStatus;
 import 'package:fees/fees.dart';
 import 'package:primitives/primitives.dart';
 import 'package:spend/spend.dart';
@@ -237,7 +236,7 @@ final class SendSpendTestDouble extends FakeSpend {
       signed.signedPset,
       network: wallet.network,
     );
-    return Ok((txid: txid, guarded: false, durable: false));
+    return Ok((txid: txid, durable: false));
   }
 
   @override
@@ -285,9 +284,7 @@ final class SendSpendTestDouble extends FakeSpend {
         }),
       };
     } on WalletSpendBlockedException catch (error) {
-      return Err(
-        SpendUnavailableFailure(busy: error.status == BitcoinSpendStatus.busy),
-      );
+      return Err(SpendUnavailableFailure(busy: error.busy));
     } on InsufficientFundsException {
       return const Err(SpendInsufficientFundsFailure());
     } on NoSpendableUtxoException {
@@ -399,11 +396,9 @@ final class SendSpendTestDouble extends FakeSpend {
         isPsbt: state.signedBitcoinTx == null,
         walletId: wallet.id,
       );
-      return Ok((txid: txid, guarded: true, durable: true));
+      return Ok((txid: txid, durable: true));
     } on WalletSpendBlockedException catch (error) {
-      return Err(
-        SpendUnavailableFailure(busy: error.status == BitcoinSpendStatus.busy),
-      );
+      return Err(SpendUnavailableFailure(busy: error.busy));
     } on BroadcastTransactionException catch (error) {
       return Err(switch (BroadcastFailureCategory.of(error)) {
         BroadcastFailureCategory.rejected =>

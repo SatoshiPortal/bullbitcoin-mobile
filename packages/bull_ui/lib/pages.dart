@@ -262,7 +262,7 @@ export 'pages/settings/settings_list_page.dart' show SettingsListPage;
 export 'pages/settings/settings_search_page.dart'
     show SettingsSearchPage, SettingsSearchResult;
 export 'pages/settings/tor_settings_page.dart'
-    show TorProxySection, TorSettingsPage;
+    show TorSettingsContent, TorSettingsPage;
 export 'pages/tools/bip85_page.dart' show Bip85Page;
 export 'pages/tools/fee_source_page.dart' show FeeSourcePage;
 export 'pages/tools/labels_page.dart' show LabelsPage;

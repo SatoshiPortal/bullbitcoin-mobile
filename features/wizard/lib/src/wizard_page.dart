@@ -1,23 +1,8 @@
-/// Vertical space reserved at the bottom of the SafeArea for the
-/// floating chrome (dots and navigation button). Step layouts
-/// add this much bottom padding to their scrollable so the last item
-/// can settle right above the chrome at max-scroll instead of being
-/// hidden behind it.
-const double kWizardChromeHeight = 140;
-
-/// The 4 fixed pages of the install/upgrade wizard, in render order.
-/// Used by `WizardView` to gate chrome (header, dots, navigation button) and by each step widget to forward its position to
-/// `WizardStepLayout`'s eyebrow.
+/// The pages of the install/upgrade wizard, in render order: the brand
+/// welcome (`w-welcome`), then the single settings page (`w-setup`).
 enum WizardPage {
   welcome,
-  customize,
-  mission,
-  journey;
-
-  /// 1-indexed step number for the user-facing "PAGE x / total" eyebrow.
-  int get number => index + 1;
-
-  static int get total => values.length;
+  setup;
 
   bool get isFirst => index == 0;
   bool get isLast => index == values.length - 1;

@@ -44,7 +44,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "أموالك آمنة بفضل نسختك الاحتياطية.\nحاول إعادة تشغيل التطبيق أولاً، وإذا استمر الفشل، أعد تثبيته واسترجع محفظتك باستخدام نسختك الاحتياطية.",
+  "appInitErrorHasBackupMessage": "أموالك آمنة بفضل نسختك الاحتياطية. حاول إعادة تشغيل التطبيق أولاً، وإذا استمر الفشل، أعد تثبيته واسترجع محفظتك باستخدام نسختك الاحتياطية.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -52,7 +52,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "لا تحذف التطبيق.\nاتصل بفريق الدعم لمحاولة الإنقاذ.",
+  "appInitErrorNoBackupMessage": "لا تحذف التطبيق. اتصل بفريق الدعم لمحاولة الإنقاذ.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -65,9 +65,14 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "تواصل مع الدعم على app.bullbitcoin.com/support",
-  "logsShareOptionExport": "تصدير",
   "logsExportedMessage": "تم تصدير السجلات بنجاح",
   "logsExportFailedMessage": "فشل تصدير السجلات",
   "deleteLogsTitle": "حذف السجلات",
-  "logsDeletedMessage": "تم حذف السجلات"
+  "logsDeletedMessage": "تم حذف السجلات",
+  "appInitErrorMoreOptionsButton": "خيارات أخرى",
+  "appInitErrorExportLogsSubtitle": "حفظها كملف",
+  "appInitErrorLogsSheetTitle": "السجلات",
+  "appInitErrorExportLogsButton": "تصدير السجلات",
+  "inventoryUnreadableExplanation": "لا يمكن قراءة وحدة التخزين التي تضم محافظك على هذا الجهاز. لم يُحذف أو يُستبدل أي شيء.",
+  "inventoryUnreadableNextSteps": "أعد المحاولة أو اتصل بالدعم قبل إلغاء تثبيت التطبيق أو تغيير أي شيء على هذا الهاتف."
 }
