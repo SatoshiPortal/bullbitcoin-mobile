@@ -1,9 +1,12 @@
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/src/bull_exchange_feature.dart';
+import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
+import 'package:bull_exchange/src/limit_orders/views/limit_order_details_view.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/testing.dart';
+import 'package:exchange/steps.dart' show ReadProblemMissing;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,5 +69,39 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
     expect(find.text('LO-1'), findsOneWidget);
+  });
+
+  testWidgets('a missing limit order pins Retry without order facts', (
+    tester,
+  ) async {
+    final events = <LimitDetailsEvent>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: const [
+          ...ExchangeLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
+        home: Builder(
+          builder: (context) => limitDetailsPageFor(
+            context,
+            const DetailsFailed(
+              limitSession,
+              'missing',
+              1,
+              ReadProblemMissing(),
+            ),
+            events.add,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('This limit order could not be found.'), findsOneWidget);
+    expect(find.text('Order number'), findsNothing);
+    expect(find.text('ASK ABOUT THIS ORDER'), findsNothing);
+    final retry = find.text('RETRY');
+    expect(tester.getBottomLeft(retry).dy, greaterThan(500));
+    await tester.tap(retry);
+    expect(events, [isA<DetailsRetryPressed>()]);
   });
 }
