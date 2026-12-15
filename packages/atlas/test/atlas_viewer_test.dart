@@ -572,12 +572,13 @@ void main() {
     expect(find.byType(AtlasEntryList), findsNothing);
 
     // Navigate inside the phone before resizing.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AtlasPhoneFrame),
-        matching: find.text('Receive'),
-      ),
+    final receiveInPhone = find.descendant(
+      of: find.byType(AtlasPhoneFrame),
+      matching: find.text('Receive'),
     );
+    await tester.ensureVisible(receiveInPhone);
+    await tester.pumpAndSettle();
+    await tester.tap(receiveInPhone);
     await tester.pumpAndSettle();
     expect(find.byType(ReceiveQrPage), findsOneWidget);
 
@@ -630,12 +631,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AtlasPhoneFrame),
-          matching: find.text('Receive'),
-        ),
+      final receiveInPhone = find.descendant(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.text('Receive'),
       );
+      await tester.ensureVisible(receiveInPhone);
+      await tester.pumpAndSettle();
+      await tester.tap(receiveInPhone);
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveQrPage), findsOneWidget);
 
@@ -685,6 +687,129 @@ void main() {
         ),
       );
       expect(backButton.focusNode?.hasFocus, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'narrow viewport fits phone frame to width, scrolls vertically, and compacts header',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Header is compact: title and theme toggle remain, count subtitle hidden.
+      expect(find.text('App atlas'), findsOneWidget);
+      expect(find.byTooltip('Switch to the light theme'), findsOneWidget);
+      expect(find.textContaining('routing-table'), findsNothing);
+
+      // Phone frame fits available width (scale >= 0.85, never upscaled).
+      final frameSize = tester.getSize(find.byType(AtlasPhoneFrame));
+      final scale = frameSize.width / AtlasPhoneFrame.size.width;
+      expect(scale, greaterThanOrEqualTo(0.85));
+      expect(scale, lessThanOrEqualTo(1.0));
+      expect(
+        frameSize.height,
+        moreOrLessEquals(AtlasPhoneFrame.size.height * scale, epsilon: 1.0),
+      );
+
+      // Detail pane scrolls vertically so the bottom of the frame can be reached.
+      final scrollable = find.ancestor(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scrollable, findsOneWidget);
+      final beforeTop = tester.getTopLeft(find.byType(AtlasPhoneFrame)).dy;
+      await tester.drag(scrollable, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      final afterTop = tester.getTopLeft(find.byType(AtlasPhoneFrame)).dy;
+      expect(afterTop, lessThan(beforeTop));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'wide viewport keeps the full phone frame visible without scrolling',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Header keeps its subtitle on wide viewports.
+      expect(find.textContaining('routing-table'), findsOneWidget);
+
+      // Full phone frame fits within the 900px viewport height.
+      final frameRect = tester.getRect(find.byType(AtlasPhoneFrame));
+      expect(frameRect.bottom, lessThanOrEqualTo(900));
+      expect(
+        find.ancestor(
+          of: find.byType(AtlasPhoneFrame),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'detail header wraps badges below a long title at 420px pane width without truncating it',
+    (tester) async {
+      const longTitle = 'Lightning invoice payment request';
+      const entry = AtlasEntry(
+        id: 'receive-bitcoin',
+        flow: 'receive',
+        title: longTitle,
+        kind: 'route',
+        path: '/receive/lightning/invoice',
+        source: 'synthetic',
+        status: 'covered',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          home: const Scaffold(
+            body: SizedBox(
+              width: 420,
+              height: 800,
+              child: AtlasFramePane(entry: entry, shown: entry),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final titleFinder = find.descendant(
+        of: find.byType(AtlasFramePane),
+        matching: find.text(longTitle),
+      );
+      expect(titleFinder, findsOneWidget);
+
+      final titleWidget = tester.widget<Text>(titleFinder);
+      final titleBox = tester.renderObject<RenderBox>(titleFinder);
+      final painter = TextPainter(
+        text: TextSpan(text: longTitle, style: titleWidget.style),
+        textDirection: TextDirection.ltr,
+        maxLines: titleWidget.maxLines,
+      )..layout(maxWidth: titleBox.size.width);
+      expect(painter.didExceedMaxLines, isFalse);
+
+      // Badges wrap below the title/path instead of squeezing the title.
+      final titleRect = tester.getRect(titleFinder);
+      final badgeRect = tester.getRect(find.text('real frame'));
+      expect(badgeRect.top, greaterThanOrEqualTo(titleRect.bottom));
       expect(tester.takeException(), isNull);
     },
   );
