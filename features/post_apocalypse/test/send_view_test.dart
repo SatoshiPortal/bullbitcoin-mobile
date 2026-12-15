@@ -388,6 +388,7 @@ void main() {
     Environment environment = Environment.regtest,
     bool failSync = false,
     String initialLocation = '/wallet',
+    bool openSend = true,
     PostApocalypseStatefulSigning Function()? statefulSigning,
     _Electrum? electrum,
     int? balanceSat,
@@ -469,7 +470,7 @@ void main() {
         routerConfig: router,
       ),
     );
-    if (initialLocation == '/wallet') {
+    if (initialLocation == '/wallet' && openSend) {
       await t.tap(find.text('Wallet Home'));
       await t.pumpAndSettle();
     } else {
@@ -2200,5 +2201,103 @@ void main() {
     await t.tap(find.widgetWithText(BullButton, 'Send'));
     await pumpUntilFound(t, find.text('PAYMENT SENT'), settle: false);
     expect(wallet.lastBroadcastPath, SpendPath.ecc);
+  });
+
+  group('PostApocalypseNavigation.pay locked review mode', () {
+    testWidgets(
+      'opens directly at Review with fixed recipient and amount, no Edit or Send all, and Back returns null',
+      (t) async {
+        final (_, wallet, _, _) = await mountRouter(
+          t,
+          nextApoc: const ApocalypseState(
+            applies: true,
+            on: false,
+            lastSeen: 0,
+          ),
+          balanceSat: 100000,
+          openSend: false,
+        );
+        final ctx = t.element(find.text('Wallet Home'));
+        String? outcome = 'unset';
+        unawaited(
+          PostApocalypseNavigation.pay(
+            ctx,
+            address: _regtestAddr,
+            amountSat: BigInt.from(40000),
+          ).then((value) => outcome = value),
+        );
+        await pumpUntilFound(t, find.byType(PaymentReviewPage));
+
+        expect(find.text('Review payment'), findsOneWidget);
+        expect(find.text(_regtestAddr), findsOneWidget);
+        expect(find.textContaining('40,000'), findsOneWidget);
+        expect(find.text('Edit'), findsNothing);
+        expect(find.text('Send all'), findsNothing);
+        expect(find.text('Who are you paying?'), findsNothing);
+        expect(wallet.lastAddress, _regtestAddr);
+        expect(wallet.lastAmount, BigInt.from(40000));
+        expect(wallet.events, ['refresh', 'prepare:ecc']);
+
+        await t.tap(find.byTooltip('Back'));
+        await pumpUntilFound(t, find.text('Wallet Home'));
+        expect(outcome, isNull);
+        expect(wallet.broadcastRawHexes, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'fee/advanced settings in extra re-prepares, uses SHRINCS when canary is on, and pops with txid without sent screen',
+      (t) async {
+        final (_, wallet, _, _) = await mountRouter(
+          t,
+          nextApoc: const ApocalypseState(applies: true, on: true, lastSeen: 1),
+          fees: _Fees(
+            Ok(
+              FeeOptions(
+                fastest: const RelativeFee(10 * 250),
+                economic: const RelativeFee(4 * 250),
+                slow: const RelativeFee(2 * 250),
+                minRelay: const RelativeFee(1 * 250),
+              ),
+            ),
+          ),
+          balanceSat: 100000,
+          openSend: false,
+        );
+        final ctx = t.element(find.text('Wallet Home'));
+        String? outcome;
+        unawaited(
+          PostApocalypseNavigation.pay(
+            ctx,
+            address: _regtestAddr,
+            amountSat: BigInt.from(50000),
+          ).then((value) => outcome = value),
+        );
+        await pumpUntilFound(t, find.byType(PaymentReviewPage));
+
+        expect(wallet.events, ['refresh', 'prepare:stateless']);
+        expect(find.textContaining('Advanced settings'), findsOneWidget);
+
+        await t.tap(find.textContaining('Advanced settings'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Economy'));
+        await t.tap(find.byTooltip('Close'));
+        await t.pumpAndSettle();
+
+        expect(wallet.events, [
+          'refresh',
+          'prepare:stateless',
+          'refresh',
+          'prepare:stateless',
+        ]);
+        expect(wallet.lastFeeRate, BigInt.from(4));
+
+        await t.tap(find.widgetWithText(BullButton, 'Send'));
+        await pumpUntilFound(t, find.text('Wallet Home'), settle: false);
+        expect(outcome, wallet.txid);
+        expect(wallet.lastBroadcastPath, SpendPath.stateless);
+        expect(find.text('PAYMENT SENT'), findsNothing);
+      },
+    );
   });
 }

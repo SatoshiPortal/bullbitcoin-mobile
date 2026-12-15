@@ -454,4 +454,35 @@ void main() {
       expect(await facade.anotherPhoneSigned(), isFalse);
     },
   );
+
+  test('source exposes TransferSource identity, balance, fresh refund address, and synchronize', () async {
+    final res = await secrets.import(words: words, language: Language.english);
+    inv.list = [reg((res as Ok<Secret, SecretFailure>).value.id)];
+    expect(await facade.activate(), isA<Ok<void, PostApocalypseFailure>>());
+
+    final TransferSource src = facade.source(env.env.bitcoinNetwork);
+    expect(
+      (src.id, src.label, src.network),
+      ('post_apocalypse', 'Post-Apocalypse wallet', env.env.bitcoinNetwork),
+    );
+    expect(await src.balanceSat(), BigInt.from(1750));
+    expect(wallet.syncCalls, 1);
+    wallet.currentBalance = HashcoverBalance(
+      confirmedSat: BigInt.from(75000),
+      pendingSat: BigInt.from(5000),
+    );
+    await src.synchronize();
+    expect(wallet.syncCalls, 2);
+    expect(await src.balanceSat(), BigInt.from(80000));
+    expect(wallet.syncCalls, 3);
+
+    final refund1 = await src.refundAddress();
+    final refund2 = await src.refundAddress();
+    expect(refund1, 'bc1pfirst');
+    expect(refund2, 'bc1psecond');
+
+    env.env = Environment.mainnet;
+    expect(await src.refundAddress(), isNull);
+    expect(await src.balanceSat(), isNull);
+  });
 }

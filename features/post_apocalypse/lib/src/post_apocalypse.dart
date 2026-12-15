@@ -1,13 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:hashcover/hashcover.dart';
+import 'package:material_ui/material_ui.dart' show BuildContext;
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:swap_feature/swap_feature.dart' show TransferDestination;
+import 'package:swap_feature/swap_feature.dart'
+    show TransferDestination, TransferSource;
 
 import 'data/post_apocalypse_storage.dart';
 import 'domain/post_apocalypse_failure.dart';
 import 'post_apocalypse_electrum.dart';
+import 'post_apocalypse_feature.dart' show PostApocalypseNavigation;
 
 /// Public Post-Apocalypse facade registered in the app service locator.
 abstract interface class PostApocalypse {
@@ -231,6 +234,9 @@ final class PostApocalypseCapability implements PostApocalypse {
   TransferDestination destination(BitcoinNetwork network) =>
       _PostApocalypseDestination(this, network);
 
+  TransferSource source(BitcoinNetwork network) =>
+      _PostApocalypseSource(this, network);
+
   void _recordHandedOut(String address) => _handedOut.add(address);
 
   @override
@@ -250,20 +256,16 @@ final class PostApocalypseCapability implements PostApocalypse {
   }
 }
 
-final class _PostApocalypseDestination implements TransferDestination {
+abstract class _PostApocalypseTransferPeer {
   final PostApocalypseCapability _pa;
-  @override
   final BitcoinNetwork network;
 
-  const _PostApocalypseDestination(this._pa, this.network);
+  const _PostApocalypseTransferPeer(this._pa, this.network);
 
-  @override
   String get id => 'post_apocalypse';
 
-  @override
   String get label => 'Post-Apocalypse wallet';
 
-  @override
   Future<BigInt?> balanceSat() async {
     switch (await _pa.syncedWallet()) {
       case Err():
@@ -280,7 +282,6 @@ final class _PostApocalypseDestination implements TransferDestination {
     }
   }
 
-  @override
   Future<String?> nextReceiveAddress() async {
     switch (await _pa.wallet()) {
       case Err():
@@ -299,8 +300,31 @@ final class _PostApocalypseDestination implements TransferDestination {
     }
   }
 
-  @override
   Future<void> synchronize() async {
     await _pa.syncedWallet();
   }
+}
+
+final class _PostApocalypseDestination extends _PostApocalypseTransferPeer
+    implements TransferDestination {
+  const _PostApocalypseDestination(super.pa, super.network);
+}
+
+final class _PostApocalypseSource extends _PostApocalypseTransferPeer
+    implements TransferSource {
+  const _PostApocalypseSource(super.pa, super.network);
+
+  @override
+  Future<String?> refundAddress() => nextReceiveAddress();
+
+  @override
+  Future<String?> pay(
+    BuildContext context, {
+    required String address,
+    required BigInt amountSat,
+  }) => PostApocalypseNavigation.pay(
+    context,
+    address: address,
+    amountSat: amountSat,
+  );
 }

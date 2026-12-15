@@ -36,6 +36,7 @@ class SendView extends StatefulWidget {
     required this.homePath,
     this.fees,
     this.statefulSigning,
+    this.locked,
   });
 
   final PostApocalypse facade;
@@ -46,6 +47,7 @@ class SendView extends StatefulWidget {
   final String homePath;
   final Fees? fees;
   final PostApocalypseStatefulSigning Function()? statefulSigning;
+  final ({String address, BigInt amountSat})? locked;
 
   @override
   State<SendView> createState() => _SendViewState();
@@ -108,6 +110,7 @@ class _SendViewState extends State<SendView> {
   bool _feeRateEdited = false;
   bool _busy = false;
   bool _canSignStateful = false;
+  bool _canStatefulChecked = false;
   bool _useStateless = false;
   String? _errorMessage;
   _PreparedPayment? _prepared;
@@ -115,10 +118,21 @@ class _SendViewState extends State<SendView> {
   String? _txid;
   bool _showingStatus = true;
 
+  bool get _locked => widget.locked != null;
+
   @override
   void initState() {
     super.initState();
     widget.apocalypse.state.addListener(_onApocalypseChanged);
+    if (widget.locked case (:final address, :final amountSat)) {
+      _address = address;
+      _amountSat = amountSat;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _loadFeeEstimate();
+        if (mounted) await _onReview();
+      });
+      return;
+    }
     unawaited(_loadFeeEstimate());
     unawaited(_loadBalance());
   }
@@ -299,26 +313,36 @@ class _SendViewState extends State<SendView> {
         !_matchesBitcoinNetwork(parsed.network, network)) {
       return _fail(l10n.invalidAddressError);
     }
-    var canStateful = false;
-    final signing = widget.statefulSigning?.call();
-    if (signing != null) {
-      final wallet = await _syncWallet();
-      if (!mounted) return;
-      if (wallet != null) {
-        canStateful = await signing.canSignStateful(
-          network: network,
-          wallet: wallet,
-        );
-        if (!mounted) return;
-      }
-    }
+    final canStateful = await _checkCanSignStateful(
+      await _syncWallet(),
+      network: network,
+    );
+    if (!mounted) return;
     setState(() {
       _busy = false;
       _recipientReady = true;
+      _canStatefulChecked = true;
       _canSignStateful = canStateful;
       if (!canStateful) _useStateless = false;
       _errorMessage = null;
     });
+  }
+
+  Future<bool> _checkCanSignStateful(
+    HashcoverWallet? wallet, {
+    BitcoinNetwork? network,
+  }) async {
+    final signing = widget.statefulSigning?.call();
+    if (signing == null || wallet == null) return false;
+    final net = switch (network) {
+      final n? => n,
+      null => switch (await widget.activeEnvironment.readActiveEnvironment()) {
+        Ok(:final value) => value.bitcoinNetwork,
+        Err() => null,
+      },
+    };
+    if (net == null || !mounted) return false;
+    return signing.canSignStateful(network: net, wallet: wallet);
   }
 
   Future<void> _pasteAddress() async {
@@ -429,6 +453,13 @@ class _SendViewState extends State<SendView> {
     if (!mounted) return;
     if (wallet == null) return _fail(l10n.sendFailedError);
 
+    if (_locked && !_canStatefulChecked) {
+      _canStatefulChecked = true;
+      _canSignStateful = await _checkCanSignStateful(wallet);
+      if (!mounted) return;
+      if (!_canSignStateful) _useStateless = false;
+    }
+
     final prepared = await _preparePayment(
       wallet: wallet,
       address: address,
@@ -459,6 +490,10 @@ class _SendViewState extends State<SendView> {
     if (!mounted) return;
     switch (res) {
       case Ok(:final value):
+        if (_locked) {
+          _close(context, value);
+          return;
+        }
         setState(() {
           _busy = false;
           _signed = null;
@@ -588,17 +623,17 @@ class _SendViewState extends State<SendView> {
     });
   }
 
-  void _close(BuildContext context) {
+  void _close(BuildContext context, [String? result]) {
     final router = GoRouter.maybeOf(context);
     if (router != null) {
       if (router.canPop()) {
-        router.pop();
-      } else {
+        router.pop(result);
+      } else if (!_locked) {
         router.go(widget.homePath);
       }
       return;
     }
-    Navigator.of(context).maybePop();
+    Navigator.of(context).maybePop(result);
   }
 
   List<String> _steps(PostApocalypseLocalizations l) => [
@@ -726,9 +761,13 @@ class _SendViewState extends State<SendView> {
     }
   }
 
+  String _settingsLabel(PostApocalypseLocalizations l10n) =>
+      '${l10n.advancedSettingsTitle} · ${_feeInfo(l10n, _selectedFee).name} · $_effectiveFeeRate ${l10n.customFeeUnitSatPerVb}';
+
   Future<void> _openSettings(BuildContext context) async {
     final l10n = context.paLoc;
     var custom = false;
+    var changed = false;
     var raw = '${_customFeeRate ?? _effectiveFeeRate}';
     VoidCallback? refreshSheet;
     void onApoc() => refreshSheet?.call();
@@ -773,6 +812,7 @@ class _SendViewState extends State<SendView> {
                             _signed = null;
                             _useStateless = v;
                           });
+                          changed = true;
                           setLocal(() {});
                         },
                       ),
@@ -789,6 +829,7 @@ class _SendViewState extends State<SendView> {
                   _selectedFee = f;
                   _feeRateEdited = true;
                 });
+                changed = true;
                 setLocal(() {});
               },
               onCustomFeeEdit: _selectedFee == FeeSelection.custom
@@ -832,6 +873,7 @@ class _SendViewState extends State<SendView> {
                       _customFeeRate = parsed;
                       _feeRateEdited = true;
                     });
+                    changed = true;
                     setLocal(() => custom = false);
                   }
                 : null,
@@ -842,6 +884,7 @@ class _SendViewState extends State<SendView> {
       refreshSheet = null;
       widget.apocalypse.state.removeListener(onApoc);
     });
+    if (mounted && _locked && changed) unawaited(_onReview());
   }
 
   @override
@@ -852,9 +895,47 @@ class _SendViewState extends State<SendView> {
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && !_busy) _backToForm();
+          if (!didPop && !_busy) {
+            _locked ? _close(context) : _backToForm();
+          }
         },
         child: _buildReview(context, l10n, draft),
+      );
+    }
+    if (_locked) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !_busy) _close(context);
+        },
+        child: Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                BullTopBar(
+                  title: l10n.reviewPaymentTitle,
+                  onBack: () {
+                    if (!_busy) _close(context);
+                  },
+                ),
+                Expanded(
+                  child: Center(
+                    child: _errorMessage == null
+                        ? const CircularProgressIndicator()
+                        : Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: BullInfoCard(
+                              description: _errorMessage ?? '',
+                              tagColor: context.bull.error,
+                              bgColor: context.bull.errorContainer,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
     final ready = _recipientReady;
@@ -956,8 +1037,7 @@ class _SendViewState extends State<SendView> {
         fromLabel: l10n.fromLabel,
         wallet: BullBorderedTile(child: Text(l10n.walletTitle, style: body)),
         maxLabel: BullUiLocalizations.of(context).amountMax,
-        settingsLabel:
-            '${l10n.advancedSettingsTitle} · ${_feeInfo(l10n, _selectedFee).name} · $_effectiveFeeRate ${l10n.customFeeUnitSatPerVb}',
+        settingsLabel: _settingsLabel(l10n),
         continueLabel: l10n.continueButton,
         recipientReady: ready,
         isBusy: _busy,
@@ -1030,10 +1110,16 @@ class _SendViewState extends State<SendView> {
         ),
         null => null,
       },
+      extra: _locked
+          ? BullSettingsEntryTile(
+              label: _settingsLabel(l10n),
+              onPressed: _busy ? null : () => _openSettings(context),
+            )
+          : null,
       confirmLabel: _busy ? l10n.sendingButton : l10n.sendButton,
       confirming: _busy,
       onBack: () {
-        if (!_busy) _backToForm();
+        if (!_busy) _locked ? _close(context) : _backToForm();
       },
       onConfirm: _busy ? null : _onSend,
     );

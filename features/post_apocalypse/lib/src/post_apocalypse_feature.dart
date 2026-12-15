@@ -8,7 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart';
-import 'package:swap_feature/swap_feature.dart' show TransferDestination;
+import 'package:swap_feature/swap_feature.dart'
+    show TransferDestination, TransferSource;
 
 import 'activate_view.dart';
 import 'data/post_apocalypse_storage.dart';
@@ -43,6 +44,15 @@ abstract final class PostApocalypseNavigation {
   static Future<void> openSettings(BuildContext c) =>
       c.pushNamed<void>(settingsName);
   static Future<void> openSend(BuildContext c) => c.pushNamed<void>(sendName);
+
+  static Future<String?> pay(
+    BuildContext c, {
+    required String address,
+    required BigInt amountSat,
+  }) => c.pushNamed<String?>(
+    sendName,
+    extra: (address: address, amountSat: amountSat),
+  );
   static String settingsTitle(String locale) =>
       postApocalypseLocalizationsForLanguage(locale).settingsTitle;
 }
@@ -162,7 +172,7 @@ GoRoute postApocalypseSendRoute({
 }) => GoRoute(
   name: PostApocalypseNavigation.sendName,
   path: PostApocalypseNavigation.sendPath,
-  builder: (context, _) => Localizations.override(
+  builder: (context, state) => Localizations.override(
     context: context,
     delegates: const [postApocalypseLocalizationsDelegate],
     child: SendView(
@@ -174,6 +184,13 @@ GoRoute postApocalypseSendRoute({
       homePath: homePath,
       fees: fees,
       statefulSigning: statefulSigning,
+      locked: switch (state.extra) {
+        (:final String address, :final BigInt amountSat) => (
+          address: address,
+          amountSat: amountSat,
+        ),
+        _ => null,
+      },
     ),
   ),
 );
@@ -253,6 +270,8 @@ final class PostApocalypseFeature {
   /// Transfer destination targeting the active Post-Apocalypse wallet.
   TransferDestination destination(BitcoinNetwork network) =>
       _cap.destination(network);
+
+  TransferSource source(BitcoinNetwork network) => _cap.source(network);
 
   Future<void> refresh() =>
       Future.wait([_cap.refresh(), _defaultReceive.refresh()]);
