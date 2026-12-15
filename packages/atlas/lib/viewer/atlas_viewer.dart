@@ -284,13 +284,19 @@ class _AtlasViewerState extends State<AtlasViewer> {
                     ),
                   ],
                 );
+                final isNarrow =
+                    constraints.maxWidth < AtlasViewer.narrowBreakpoint;
                 final detailPane = AtlasPhoneLocation(
                   key: _detailPaneKey,
                   onLocation: _followLocation,
-                  child: AtlasFramePane(entry: _selected, shown: _shown),
+                  child: AtlasFramePane(
+                    entry: _selected,
+                    shown: _shown,
+                    fitWidth: isNarrow,
+                  ),
                 );
 
-                if (constraints.maxWidth < AtlasViewer.narrowBreakpoint) {
+                if (isNarrow) {
                   final entriesLabel = searching
                       ? 'Filtered results'
                       : atlasFlowLabel(_flow);
