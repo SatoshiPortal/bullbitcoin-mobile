@@ -188,6 +188,28 @@ void main() {
   );
 
   test(
+    'a listing still loading is incomplete and never an empty folder',
+    () async {
+      final session = await select();
+      await create(session);
+      platform.files['second.json'] = bytes;
+      platform.loadingListings = 2;
+      final loading = ok(
+        await session.listBounded(mimeType: mimeType, maxObjects: 10),
+      );
+      expect(loading.truncated, isTrue);
+      expect(
+        _failure(await session.list(mimeType: mimeType)),
+        isA<BackupStorageUnavailableFailure>(),
+      );
+      final complete = ok(
+        await session.listBounded(mimeType: mimeType, maxObjects: 10),
+      );
+      expect(complete.truncated, isFalse);
+    },
+  );
+
+  test(
     'round trip verifies bytes, applies literal prefix and filters extension',
     () async {
       final session = await select();
@@ -931,6 +953,7 @@ final class _FolderPlatform {
   var _leaseCount = 0;
   String selection = 'first';
   String? tokenOverride;
+  int loadingListings = 0;
   bool corruptWrites = false;
   String? nextError;
   Completer<void>? releaseGate;
@@ -992,17 +1015,24 @@ final class _FolderPlatform {
       case 'inspect':
         return {'id': account, 'name': account};
       case 'list':
+        if (loadingListings > 0) {
+          loadingListings--;
+          throw PlatformException(code: 'unavailable');
+        }
         return [
           for (final name in files.keys) {'id': name, 'name': name},
         ];
       case 'listBounded':
         final limit = args['maxObjects'] as int;
+        // A provider still loading answers with a partial page.
+        final loading = loadingListings > 0;
+        if (loading) loadingListings--;
         return {
           'objects': [
-            for (final name in files.keys.take(limit))
+            for (final name in files.keys.take(loading ? 1 : limit))
               {'id': name, 'name': name},
           ],
-          'truncated': files.length > limit,
+          'truncated': loading || files.length > limit,
         };
       case 'create':
         final name = args['name'] as String;
