@@ -130,23 +130,30 @@ Future<bool> _runIosRefresh(
   const attempts = WalletAttemptRepository();
   final frequency = (await intervals.read()).frequency;
   if (frequency == null) return !retry;
-  final read = await attempts.read();
-  if (read case Err()) return false;
-  if (read case Ok(value: final DateTime lastAttempt)) {
-    final elapsed = now().difference(lastAttempt);
-    if (!elapsed.isNegative && elapsed < frequency) return !retry;
+  final DateTime? lastAttempt;
+  switch (await attempts.read()) {
+    case Ok(:final value):
+      lastAttempt = value;
+    case Err():
+      return false;
   }
-  if (!mayAdmit()) return !retry;
+  if (!mayAdmit() || !_walletAttemptDue(lastAttempt, now(), frequency)) {
+    return !retry;
+  }
 
   Future<Result<bool, BackgroundTasksFailure>> admitWalletAttempt() async {
+    final Duration? latestFrequency;
     try {
-      if (await intervals.read() == BackgroundSyncInterval.off || !mayAdmit()) {
-        return const Ok(false);
-      }
+      latestFrequency = (await intervals.read()).frequency;
     } on Exception {
       return const Err(BackgroundSyncIntervalFailure());
     }
-    return (await attempts.record(now())).map((_) => true);
+    if (latestFrequency == null || !mayAdmit()) return const Ok(false);
+    final startedAt = now();
+    if (!_walletAttemptDue(lastAttempt, startedAt, latestFrequency)) {
+      return const Ok(false);
+    }
+    return (await attempts.record(startedAt)).map((_) => true);
   }
 
   final wallet = await runZoned(
@@ -154,6 +161,16 @@ Future<bool> _runIosRefresh(
     zoneValues: {_walletAttemptKey: admitWalletAttempt},
   );
   return !retry && !wallet.result.shouldRetry;
+}
+
+bool _walletAttemptDue(
+  DateTime? lastAttempt,
+  DateTime now,
+  Duration frequency,
+) {
+  if (lastAttempt == null) return true;
+  final elapsed = now.difference(lastAttempt);
+  return elapsed.isNegative || elapsed >= frequency;
 }
 
 Future<_TaskRun> _runRefreshJob(
