@@ -19,6 +19,9 @@ final class FakeFolderPlatform {
   /// Throws once on the named method, as the native side would.
   final Map<String, String> failures = {};
 
+  /// Modification times by file name; unlisted files share one default.
+  final Map<String, int> modifiedMs = {};
+
   String _accountOf(String token) =>
       'docs:${Uri.parse(token).pathSegments.last}';
 
@@ -78,7 +81,7 @@ final class FakeFolderPlatform {
               'id': entry.key,
               'name': entry.key,
               'size': entry.value.length,
-              'modifiedMs': 1700000000000,
+              'modifiedMs': modifiedMs[entry.key] ?? 1700000000000,
             },
         ];
         return limit == null

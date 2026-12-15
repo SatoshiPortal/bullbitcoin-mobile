@@ -419,6 +419,65 @@ void main() {
     expect(platform.persisted, isEmpty);
   });
 
+  for (final newestIsOurs in [true, false]) {
+    test(
+      'a folder with more than 32 copies of other groups is '
+      '${newestIsOurs ? 'restored from the newest copy' : 'reported incomplete when ours may be unread'}',
+      () async {
+        final copy = await writeCopy(label: 'Ours');
+        final target = await recovered();
+        final platform = FakeFolderPlatform();
+        final files = platform.files(platform.tree);
+        final bytes = storage.objects[copy];
+        if (bytes == null) fail('Expected a test copy');
+        files['bull-data-ours.bullmeta'] = bytes;
+        platform.modifiedMs['bull-data-ours.bullmeta'] = newestIsOurs
+            ? 1700000100000
+            : 1600000000000;
+        for (var i = 0; i < 32; i++) {
+          files['bull-data-other-$i.bullmeta'] = Uint8List.fromList([i, 1, 2]);
+          platform.modifiedMs['bull-data-other-$i.bullmeta'] = 1700000000000;
+        }
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+        messenger.setMockMethodCallHandler(channel, platform.invoke);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        final backend = FolderBackupStorage(
+          BackupFolderGrantStore(target.engine.store),
+        );
+        final folder = valueOf(
+          await backend.selectVaultFolder(writable: false),
+        );
+        addTearDown(folder.close);
+        final restoreFolder = RestoreFromFolderUsecase(
+          target.engine.repository,
+          restoreUsecase(target.engine),
+        );
+        final provisioningSession = valueOf(
+          await target.engine.phone.inventory.backupSession(),
+        );
+        final result = await restoreFolder.execute(
+          folder: folder,
+          recoveredParent: target.parent,
+          network: network,
+          provisioningSession: provisioningSession,
+        );
+        if (newestIsOurs) {
+          expect(
+            result.fold((value) => value.copies.length, (failure) => failure),
+            1,
+          );
+        } else {
+          expect(
+            result.fold((_) => null, (failure) => failure),
+            isA<BackupMetadataScanIncompleteFailure>(),
+          );
+        }
+      },
+    );
+  }
+
   for (final belongsToRecoveredParent in [true, false]) {
     test(
       'restores Bitcoin and only attributable Liquid labels ($belongsToRecoveredParent)',
