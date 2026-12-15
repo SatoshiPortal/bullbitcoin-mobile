@@ -40,6 +40,8 @@ class _Options extends Mock implements ElectrumServerOptions {}
 
 class _Log extends Mock implements SwapsLog {}
 
+class _BudgetRepository extends Mock implements BoltzSwapRepository {}
+
 class _ClaimElectrum extends ReproElectrumBackend {
   int recoveryChecks = 0;
 
@@ -366,5 +368,134 @@ void main() {
       expect(boltzRequests, 0);
       expect(keychain.readKeys, isEmpty);
     });
+
+    test('9.999 seconds is not enough to admit a claim', () async {
+      await storage.store(receive());
+      const remaining = Duration(milliseconds: 9999);
+
+      expect(
+        await claims.run(remaining: () => remaining),
+        BackgroundSwapClaimsOutcome.retry,
+      );
+      expect(boltzRequests, 0);
+      expect(keychain.readKeys, isEmpty);
+    });
+  });
+
+  group('budget', () {
+    late SwapStorage storage;
+    late _BudgetRepository repository;
+    late BackgroundSwapClaims claims;
+    late Duration budget;
+    late Duration elapsed;
+    late Duration readCost;
+    late Duration claimCost;
+    late List<Duration> timeouts;
+    late List<String> admitted;
+
+    setUpAll(() {
+      registerFallbackValue(receive().toEntity());
+      registerFallbackValue(Duration.zero);
+    });
+    setUp(() {
+      final db = BoltzSwapsDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      storage = SwapStorage(
+        rows: DriftSwapRowStore(db),
+        secrets: ReproKeychainBackend().capability,
+      );
+      repository = _BudgetRepository();
+      claims = BackgroundSwapClaims.over(
+        repository,
+        SwapStoreImpl(storage: storage, environment: NetworkEnv.mainnet),
+      );
+      budget = const Duration(seconds: 16);
+      elapsed = readCost = claimCost = Duration.zero;
+      timeouts = [];
+      admitted = [];
+      when(
+        () => repository.reconcileSwaps(any(), timeout: any(named: 'timeout')),
+      ).thenAnswer((call) async {
+        timeouts.add(call.namedArguments[#timeout] as Duration);
+      });
+      when(() => repository.getSwap(swapId: any(named: 'swapId')))
+          .thenAnswer((call) async {
+            elapsed += readCost;
+            final id = call.namedArguments[#swapId] as String;
+            final model = await storage.fetch(BitcoinNetwork.mainnet, id);
+            if (model == null) fail('Missing local swap $id');
+            return model.toEntity();
+          });
+      when(() => repository.claim(any())).thenAnswer((call) async {
+        final swap = call.positionalArguments.single as Swap;
+        admitted.add(swap.id);
+        elapsed += claimCost;
+        return const Ok('claim-txid');
+      });
+    });
+
+    Future<BackgroundSwapClaimsOutcome> run() =>
+        claims.run(remaining: () => budget - elapsed);
+
+    test('16 seconds leaves 6 seconds for reconciliation', () async {
+      await storage.store(receive());
+
+      expect(await run(), BackgroundSwapClaimsOutcome.done);
+      expect(timeouts, [const Duration(seconds: 6)]);
+      expect(admitted, hasLength(1));
+    });
+
+    test('background reconciliation is capped at 30 seconds', () async {
+      budget = const Duration(minutes: 1);
+      await storage.store(receive());
+
+      expect(await run(), BackgroundSwapClaimsOutcome.done);
+      expect(timeouts, [const Duration(seconds: 30)]);
+    });
+
+    test('rechecks the reserve after reading the current swap', () async {
+      readCost = const Duration(milliseconds: 6001);
+      await storage.store(receive());
+
+      expect(await run(), BackgroundSwapClaimsOutcome.retry);
+      expect(timeouts, [const Duration(seconds: 6)]);
+      expect(admitted, isEmpty);
+    });
+
+    test(
+      'exactly 10 seconds admits a local claim without reconciliation',
+      () async {
+        budget = const Duration(seconds: 10);
+        await storage.store(receive());
+
+        expect(await run(), BackgroundSwapClaimsOutcome.done);
+        expect(timeouts, isEmpty);
+        expect(admitted, hasLength(1));
+      },
+    );
+
+    test(
+      'a pending local candidate retries when reconciliation was skipped',
+      () async {
+        budget = const Duration(seconds: 10);
+        await storage.store(receive(status: 'pending'));
+
+        expect(await run(), BackgroundSwapClaimsOutcome.retry);
+        expect(timeouts, isEmpty);
+        expect(admitted, isEmpty);
+      },
+    );
+
+    test(
+      'the second claim is refused after the first spends the reserve',
+      () async {
+        claimCost = const Duration(seconds: 7);
+        await storage.store(receive());
+        await storage.store(receive(id: 'R00000000002'));
+
+        expect(await run(), BackgroundSwapClaimsOutcome.retry);
+        expect(admitted, hasLength(1));
+      },
+    );
   });
 }

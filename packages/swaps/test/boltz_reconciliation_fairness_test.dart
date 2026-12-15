@@ -254,6 +254,33 @@ void main() {
     );
   });
 
+  test('a shorter reconciliation deadline aborts its in-flight request', () {
+    final transport = _Transport();
+    transport.run(
+      () => fakeAsync((clock) {
+        final rows = _Rows();
+        final datasource = _datasource(rows);
+        var done = false;
+        unawaited(
+          datasource
+              .reconcileSwaps(['b', 'c'], timeout: const Duration(seconds: 6))
+              .then((_) => done = true),
+        );
+        _flush(clock);
+        clock.elapse(const Duration(milliseconds: 5999));
+        expect(done, isFalse);
+        expect(transport.aborted, isEmpty);
+        clock.elapse(const Duration(milliseconds: 1));
+        _flush(clock);
+        expect(done, isTrue);
+        expect(transport.aborted, ['/swap/b']);
+        expect(transport.requested, ['/swap/b']);
+        expect(rows.stored, isEmpty);
+        datasource.dispose();
+      }),
+    );
+  });
+
   test(
     'stable outstanding swaps eventually reconcile d within bounded passes',
     () {
