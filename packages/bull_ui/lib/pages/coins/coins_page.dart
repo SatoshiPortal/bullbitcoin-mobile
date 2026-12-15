@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import 'coins_selection_bar.dart';
 import 'coins_summary_bar.dart';
@@ -327,40 +324,29 @@ class _UtxoList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      customSemanticsActions: {
-        CustomSemanticsAction(
-          label: MaterialLocalizations.of(context)
-              .refreshIndicatorSemanticLabel,
-        ): () =>
-            unawaited(view.onRefresh()),
-      },
-      child: BullRefreshIndicator(
-        onRefresh: view.onRefresh,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: view.coins.length,
-          itemBuilder: (context, index) {
-            final coin = view.coins[index];
-            final open = view.onOpenCoin;
-            return UtxoTile(
-              key: ValueKey(coin.id),
-              data: coin,
-              selecting: view.selecting,
-              selectLabel: view.copy.selectCoin,
-              freezeLabel: view.copy.freeze,
-              unfreezeLabel: view.copy.unfreeze,
-              frozenLabel: view.copy.frozen,
-              onLongPress: () => view.onSelect(coin.id),
-              onToggle: () => view.onToggle(coin.id),
-              onSwipeAction: () => view.onCoinFreezeToggle(context, coin.id),
-              onOpen: open == null ? null : () => open(coin.id),
-              onCopied: () => view.onAddressCopied(context),
-            );
-          },
-        ),
+    return BullRefreshIndicator(
+      onRefresh: view.onRefresh,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: view.coins.length,
+        itemBuilder: (context, index) {
+          final coin = view.coins[index];
+          final open = view.onOpenCoin;
+          return UtxoTile(
+            key: ValueKey(coin.id),
+            data: coin,
+            selecting: view.selecting,
+            selectLabel: view.copy.selectCoin,
+            freezeLabel: view.copy.freeze,
+            unfreezeLabel: view.copy.unfreeze,
+            frozenLabel: view.copy.frozen,
+            onLongPress: () => view.onSelect(coin.id),
+            onToggle: () => view.onToggle(coin.id),
+            onSwipeAction: () => view.onCoinFreezeToggle(context, coin.id),
+            onOpen: open == null ? null : () => open(coin.id),
+            onCopied: () => view.onAddressCopied(context),
+          );
+        },
       ),
     );
   }

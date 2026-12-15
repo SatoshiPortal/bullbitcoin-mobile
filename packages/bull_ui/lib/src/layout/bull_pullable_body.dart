@@ -15,20 +15,28 @@ class BullPullableBody extends StatelessWidget {
     this.bottomChild,
     this.bottomInset = 0,
     this.showProgress = true,
+    this.slowPlane,
+    this.pinSlowPlane = false,
   });
 
   /// Forwarded to [BullRefreshIndicator.showProgress].
   final bool showProgress;
 
-  /// Forwarded to the inner [BullRefreshIndicator]; use a
-  /// `GlobalKey<RefreshIndicatorState>` to call `.show()` programmatically.
-  final Key? indicatorKey;
+  /// Provides access to [BullRefreshIndicatorState.show].
+  final GlobalKey<BullRefreshIndicatorState>? indicatorKey;
 
   /// Invoked on pull-to-refresh.
   final RefreshCallback onRefresh;
 
   /// The screen content slivers.
   final List<Widget> slivers;
+
+  /// An optional header above [slivers] that moves more slowly than the body
+  /// during a pull. The refresh mark appears in the gap after the header.
+  final Widget? slowPlane;
+
+  /// Whether [slowPlane] pins to the leading edge while scrolling.
+  final bool pinSlowPlane;
 
   /// Optional footer pinned to the bottom of the viewport.
   final Widget? bottomChild;
@@ -39,21 +47,34 @@ class BullPullableBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final footer = bottomChild;
     return BullRefreshIndicator(
       indicatorKey: indicatorKey,
       onRefresh: onRefresh,
       showProgress: showProgress,
+      slowPlane: slowPlane,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          ...slivers,
+          if (slowPlane != null) ...[
+            BullRefreshHeaderSliver(pinned: pinSlowPlane),
+            const BullRefreshGapSliver(),
+          ],
+          // A leading pinned header already cancels native iOS displacement.
+          // The refresh shell keeps this header stationary in plain mode too.
+          for (var i = 0; i < slivers.length; i++)
+            if (slivers[i] case PinnedHeaderSliver(:final child?, :final key)
+                when i == 0 && slowPlane == null)
+              BullRefreshHeaderSliver(key: key, pinned: true, child: child)
+            else
+              slivers[i],
           if (bottomInset > 0)
             SliverToBoxAdapter(child: SizedBox(height: bottomInset)),
           SliverFillRemaining(
             hasScrollBody: false,
-            child: bottomChild == null
+            child: footer == null
                 ? const SizedBox.shrink()
-                : Column(children: [const Spacer(), bottomChild!]),
+                : Column(children: [const Spacer(), footer]),
           ),
         ],
       ),

@@ -1,86 +1,587 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show SemanticsRole;
+
+import 'package:bull_ui/src/animations/bull_refresh_mark.dart';
 import 'package:bull_ui/src/feedback/bull_fading_linear_progress.dart';
-import 'package:flutter/gestures.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/physics.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
-class _PullToRefreshScrollBehavior extends MaterialScrollBehavior {
-  const _PullToRefreshScrollBehavior();
-
-  @override
-  Set<PointerDeviceKind> get dragDevices => const {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.trackpad,
-    PointerDeviceKind.unknown,
-  };
-}
-
-/// Pull-to-refresh wrapper.
+/// Pull-to-refresh feedback for a single scrollable filling the viewport.
 ///
-/// No spinner: while the refresh runs, a thin line runs along the top edge of
-/// the body, just under the top bar, or under the status bar when the body
-/// reaches behind it. The [child] must be a single scrollable
-/// that fills the viewport so the gesture is accepted from anywhere on the
-/// screen.
+/// The mark overlays the stationary content unless [slowPlane] is supplied by
+/// `BullPullableBody` to reveal it in a gap after the scroll header.
 class BullRefreshIndicator extends StatefulWidget {
+  /// Use this key (or [key]) to call [BullRefreshIndicatorState.show].
+  final GlobalKey<BullRefreshIndicatorState>? indicatorKey;
+
+  final RefreshCallback onRefresh;
+
+  /// Whether to draw the thin progress line alongside the animated mark.
+  final bool showProgress;
+
+  final Widget child;
+
+  /// A header placed by `BullPullableBody` inside its scrollable.
+  final Widget? slowPlane;
+
+  /// Selects scroll notifications, matching the outer viewport by default.
+  final ScrollNotificationPredicate notificationPredicate;
+
+  /// Reports each transition, including `null` when the indicator is idle.
+  final ValueChanged<RefreshIndicatorStatus?>? onStatusChange;
+
   const BullRefreshIndicator({
-    super.key,
+    Key? key,
     this.indicatorKey,
     required this.onRefresh,
     this.showProgress = true,
     required this.child,
-  });
-
-  /// Forwarded to the inner [RefreshIndicator]; use a
-  /// `GlobalKey<RefreshIndicatorState>` to call `.show()` programmatically.
-  final Key? indicatorKey;
-
-  /// Invoked when the user pulls to refresh.
-  final RefreshCallback onRefresh;
-
-  /// Whether the line is drawn. Off when the screen already shows its own
-  /// progress, as the wallet cards do on home.
-  final bool showProgress;
-
-  /// The scrollable content.
-  final Widget child;
+    this.slowPlane,
+    this.notificationPredicate = defaultScrollNotificationPredicate,
+    this.onStatusChange,
+  }) : assert(key == null || indicatorKey == null),
+       super(key: indicatorKey ?? key);
 
   @override
-  State<BullRefreshIndicator> createState() => _BullRefreshIndicatorState();
+  BullRefreshIndicatorState createState() => BullRefreshIndicatorState();
 }
 
-class _BullRefreshIndicatorState extends State<BullRefreshIndicator> {
-  bool _refreshing = false;
+class BullRefreshIndicatorState extends State<BullRefreshIndicator>
+    with SingleTickerProviderStateMixin {
+  static const _armDistance = 80.0;
+  static const _disarmDistance = 64.0;
+  static const _holdDistance = 60.0;
+  static const _rubber = .55;
+  static const _snapTime = Duration(milliseconds: 72);
+  static const _recomposeTime = Duration(milliseconds: 100);
+  static final _springDescription = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 380,
+    ratio: .9,
+  );
 
-  Future<void> _onRefresh() async {
-    setState(() => _refreshing = true);
-    try {
-      await widget.onRefresh();
-    } finally {
-      if (mounted) setState(() => _refreshing = false);
+  late final Ticker _ticker;
+  late ScrollBehavior _scrollBehavior;
+  RefreshIndicatorStatus? _status;
+  Completer<void>? _pending;
+  SpringSimulation? _spring;
+  Duration _lastTick = Duration.zero;
+  Duration _phaseAge = Duration.zero;
+  Duration _springAge = Duration.zero;
+  var _reducedMotion = false;
+  var _closing = false;
+  var _offset = 0.0;
+  var _raw = 0.0;
+  var _viewport = 1.0;
+  var _nativePull = 0.0;
+  var _springTarget = 0.0;
+  var _velocity = 0.0;
+  Duration? _dragTime;
+  BuildContext? _pullSource;
+  AxisDirection _direction = AxisDirection.down;
+  BullRefreshInk _terminalInk = BullRefreshMark.solid;
+
+  bool get _pulling =>
+      _status == RefreshIndicatorStatus.drag ||
+      _status == RefreshIndicatorStatus.armed;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final behavior = ScrollConfiguration.of(context);
+    _scrollBehavior = behavior.copyWith(
+      dragDevices: {
+        ...behavior.dragDevices,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.unknown,
+      },
+      physics: const AlwaysScrollableScrollPhysics().applyTo(
+        behavior.getScrollPhysics(context),
+      ),
+    );
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    if (reducedMotion != _reducedMotion) {
+      _reducedMotion = reducedMotion;
+      _syncTicker();
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ScrollConfiguration(
-      behavior: const _PullToRefreshScrollBehavior(),
-      child: Stack(
-        children: [
-          RefreshIndicator.noSpinner(
-            key: widget.indicatorKey,
-            onRefresh: _onRefresh,
-            child: widget.child,
+  void dispose() {
+    _ticker.dispose();
+    _pending?.complete();
+    _pending = null;
+    super.dispose();
+  }
+
+  /// Starts a refresh without a gesture. Calls made during snap or refresh
+  /// share the same future, which completes with the callback's result.
+  /// Disposing the indicator releases callers without cancelling their work.
+  Future<void> show() => mounted ? _startRefresh(0) : Future<void>.value();
+
+  Future<void> _startRefresh(double velocity) {
+    if (_pending case final pending?) return pending.future;
+    final completion = Completer<void>();
+    _pending = completion;
+    _closing = false;
+    _springTo(_holdDistance, velocity);
+    _setStatus(RefreshIndicatorStatus.snap);
+    if (_reducedMotion) _enterRefresh();
+    _syncTicker();
+    return completion.future;
+  }
+
+  void _enterRefresh() {
+    if (_pending case final completion?) {
+      _setStatus(RefreshIndicatorStatus.refresh);
+      unawaited(_performRefresh(completion));
+    }
+  }
+
+  Future<void> _performRefresh(Completer<void> completion) async {
+    try {
+      await widget.onRefresh();
+      if (!completion.isCompleted) completion.complete();
+    } catch (error, stack) {
+      if (!completion.isCompleted) completion.completeError(error, stack);
+    } finally {
+      if (mounted) {
+        _pending = null;
+        _terminalInk = _ink;
+        _setStatus(RefreshIndicatorStatus.done);
+        if (_reducedMotion && _status == RefreshIndicatorStatus.done) {
+          _springTo(0, 0);
+          _setStatus(null);
+        }
+        _syncTicker();
+      }
+    }
+  }
+
+  void _requestRefresh([double velocity = 0]) {
+    unawaited(
+      _startRefresh(velocity).catchError((Object error, StackTrace stack) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stack,
+            library: 'bull_ui',
           ),
-          if (widget.showProgress)
-            Positioned(
-              top: MediaQuery.paddingOf(context).top,
-              left: 0,
-              right: 0,
-              child: BullFadingLinearProgress(trigger: _refreshing),
+        );
+      }),
+    );
+  }
+
+  void _setStatus(RefreshIndicatorStatus? status) {
+    if (_status == status) {
+      setState(() {});
+      return;
+    }
+    setState(() {
+      _status = status;
+      _phaseAge = Duration.zero;
+    });
+    widget.onStatusChange?.call(status);
+  }
+
+  void _springTo(double target, double velocity) {
+    _springAge = Duration.zero;
+    _springTarget = target;
+    if (_reducedMotion || (_offset == target && velocity == 0)) {
+      _offset = target;
+      _spring = null;
+    } else {
+      _spring = SpringSimulation(
+        _springDescription,
+        _offset,
+        target,
+        velocity,
+        tolerance: const Tolerance(distance: .4, velocity: 6),
+        snapToEnd: true,
+      );
+    }
+  }
+
+  void _syncTicker() {
+    final active =
+        _spring != null ||
+        _status == RefreshIndicatorStatus.snap ||
+        _status == RefreshIndicatorStatus.done ||
+        (_status == RefreshIndicatorStatus.refresh && !_reducedMotion);
+    if (active && !_ticker.isActive) {
+      _lastTick = Duration.zero;
+      _ticker.start();
+    } else if (!active && _ticker.isActive) {
+      _ticker.stop();
+    }
+  }
+
+  void _tick(Duration elapsed) {
+    final step = elapsed - _lastTick;
+    _lastTick = elapsed;
+    _phaseAge += step;
+    _springAge += step;
+    if (_spring case final spring?) {
+      final seconds = _springAge.inMicroseconds / 1e6;
+      if (_reducedMotion || spring.isDone(seconds)) {
+        _offset = _springTarget;
+        _spring = null;
+      } else {
+        _offset = math.max(0, spring.x(seconds));
+      }
+    }
+    if (_status == RefreshIndicatorStatus.snap &&
+        (_reducedMotion || _phaseAge >= _snapTime)) {
+      _enterRefresh();
+    } else if (_status == RefreshIndicatorStatus.done &&
+        !_closing &&
+        (_reducedMotion || _phaseAge >= _recomposeTime)) {
+      _closing = true;
+      final velocity = _spring?.dx(_springAge.inMicroseconds / 1e6) ?? 0;
+      _springTo(0, velocity);
+    }
+    if (_spring == null &&
+        (_status == RefreshIndicatorStatus.canceled ||
+            (_status == RefreshIndicatorStatus.done && _closing))) {
+      _setStatus(null);
+    } else {
+      setState(() {});
+    }
+    _syncTicker();
+  }
+
+  // Unlike Material's indicator, arming is based on rubber-band displacement
+  // in dp and can be reversed. On bouncing scrollables the first ballistic
+  // update signals release; ScrollEnd is only sent after the rebound.
+  bool _onScroll(ScrollNotification notification) {
+    final metrics = notification.metrics;
+    if (metrics.axis != Axis.vertical ||
+        !widget.notificationPredicate(notification)) {
+      return false;
+    }
+    final down = metrics.axisDirection == AxisDirection.down;
+    final outside = math.max(
+      0.0,
+      down
+          ? metrics.minScrollExtent - metrics.pixels
+          : metrics.pixels - metrics.maxScrollExtent,
+    );
+    if (notification case ScrollStartNotification(dragDetails: final details?)
+        when (_status == null || _status == RefreshIndicatorStatus.canceled) &&
+            (down ? metrics.extentBefore : metrics.extentAfter) == 0) {
+      _pullSource = notification.context;
+      _direction = metrics.axisDirection;
+      _nativePull = outside;
+      _viewport = math.max(1, metrics.viewportDimension);
+      final visibleRatio = (_offset / _viewport).clamp(0.0, .998);
+      _raw = _viewport * visibleRatio / (_rubber * (1 - visibleRatio));
+      _spring = null;
+      _closing = false;
+      _velocity = 0;
+      _dragTime = details.sourceTimeStamp;
+      _setStatus(RefreshIndicatorStatus.drag);
+      _syncTicker();
+      return false;
+    }
+    if (!identical(_pullSource, notification.context) ||
+        metrics.axisDirection != _direction ||
+        _pullSource == null) {
+      return false;
+    }
+
+    final directionSign = down ? -1.0 : 1.0;
+    switch (notification) {
+      case OverscrollNotification(:final dragDetails, :final overscroll):
+        if (_pulling) {
+          if (dragDetails case final details?) {
+            _move(directionSign * overscroll, details);
+          } else {
+            _release(_velocity);
+          }
+        }
+      case ScrollUpdateNotification(:final dragDetails, :final scrollDelta):
+        final previousOutside = _nativePull;
+        _nativePull = outside;
+        if (_pulling && dragDetails != null) {
+          if (outside > 0 || previousOutside > 0) {
+            // Bouncing physics has already applied friction to scrollDelta.
+            // Use the input delta, restricted to the portion outside the edge.
+            final moved = (scrollDelta ?? 0).abs();
+            final edgeDelta = outside - previousOutside;
+            final portion = moved == 0
+                ? 0.0
+                : (edgeDelta.abs() / moved).clamp(0.0, 1.0);
+            final input = dragDetails.primaryDelta ?? dragDetails.delta.dy;
+            _move(input == 0 ? edgeDelta : input * portion, dragDetails);
+            if (outside == 0) {
+              _raw = 0;
+              _move(0, dragDetails);
+            }
+          } else {
+            _move(directionSign * (scrollDelta ?? 0), dragDetails);
+          }
+        } else if (_pulling) {
+          _release(_velocity);
+        } else if (outside != previousOutside) {
+          setState(() {});
+        }
+      case ScrollEndNotification(:final dragDetails):
+        _nativePull = outside;
+        if (_pulling) _release(dragDetails?.primaryVelocity ?? _velocity);
+        if (outside == 0) _pullSource = null;
+      default:
+        break;
+    }
+    return false;
+  }
+
+  void _move(double distance, DragUpdateDetails details) {
+    final time = details.sourceTimeStamp;
+    if (_dragTime case final previous? when time != null) {
+      final seconds = (time - previous).inMicroseconds / 1e6;
+      if (seconds > 0) _velocity = (distance / seconds).clamp(-8000.0, 8000.0);
+    }
+    _dragTime = time;
+    _raw = math.max(0, _raw + distance);
+    _offset = _viewport * (1 - 1 / (1 + _rubber * _raw / _viewport));
+    final threshold = _status == RefreshIndicatorStatus.armed
+        ? _disarmDistance
+        : _armDistance;
+    _setStatus(
+      _offset >= threshold
+          ? RefreshIndicatorStatus.armed
+          : RefreshIndicatorStatus.drag,
+    );
+  }
+
+  void _release(double velocity) {
+    final denominator = 1 + _rubber * _raw / _viewport;
+    final handoff =
+        _rubber * velocity.clamp(-8000.0, 8000.0) / (denominator * denominator);
+    if (_status == RefreshIndicatorStatus.armed) {
+      _requestRefresh(handoff);
+    } else {
+      _springTo(0, handoff);
+      _setStatus(RefreshIndicatorStatus.canceled);
+      if (_spring == null) _setStatus(null);
+      _syncTicker();
+    }
+  }
+
+  bool _onOverscrollIndicator(OverscrollIndicatorNotification notification) {
+    if (_pulling &&
+        notification.depth == 0 &&
+        notification.leading == (_direction == AxisDirection.down)) {
+      notification.disallowIndicator();
+      return true;
+    }
+    return false;
+  }
+
+  double get _progress => _status == RefreshIndicatorStatus.armed
+      ? 1
+      : (_offset / _armDistance).clamp(0.0, 1.0);
+
+  BullRefreshInk get _ink {
+    if (_reducedMotion) return BullRefreshMark.solid;
+    return switch (_status) {
+      RefreshIndicatorStatus.drag ||
+      RefreshIndicatorStatus.armed ||
+      RefreshIndicatorStatus.canceled => BullRefreshMark.pullInk(_progress),
+      RefreshIndicatorStatus.refresh => BullRefreshMark.loopInk(_phaseAge),
+      RefreshIndicatorStatus.done => BullRefreshMark.recompose(
+        _terminalInk,
+        (_phaseAge.inMicroseconds / _recomposeTime.inMicroseconds).clamp(
+          0.0,
+          1.0,
+        ),
+      ),
+      _ => BullRefreshMark.solid,
+    };
+  }
+
+  Widget _mark(Color color, double gap) {
+    final reveal =
+        !_reducedMotion &&
+        (_pulling || _status == RefreshIndicatorStatus.canceled);
+    final width = 42 * (reveal ? .88 + .12 * _progress : 1.0);
+    final height = width / BullRefreshMark.aspectRatio;
+    final fit = _closing || _status == RefreshIndicatorStatus.canceled
+        ? (gap / height).clamp(0.0, 1.0)
+        : 1.0;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: ClipRect(
+          child: OverflowBox(
+            minWidth: width * fit,
+            maxWidth: width * fit,
+            minHeight: height * fit,
+            maxHeight: height * fit,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: BullRefreshMark(
+                  color: color.withValues(alpha: color.a * fit),
+                  ink: _ink,
+                ),
+              ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final label = MaterialLocalizations.of(context)
+        .refreshIndicatorSemanticLabel;
+    final refreshing = _status == RefreshIndicatorStatus.refresh;
+    final colors = Theme.of(context).colorScheme;
+    final top = MediaQuery.paddingOf(context).top;
+    final slowPlane = widget.slowPlane;
+    final slowOffset = slowPlane == null ? 0.0 : _offset * .25;
+    final gap = _offset - slowOffset;
+    final mark = gap > .1 ? _mark(colors.onSurface, gap) : null;
+    final scrollable = Transform.translate(
+      // Native bouncing has already displaced the viewport contents.
+      offset: Offset(0, -_nativePull),
+      child: widget.child,
+    );
+
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: label,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: label): _requestRefresh,
+      },
+      role: refreshing ? SemanticsRole.loadingSpinner : null,
+      liveRegion: refreshing,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: NotificationListener<OverscrollIndicatorNotification>(
+          onNotification: _onOverscrollIndicator,
+          child: ScrollConfiguration(
+            behavior: _scrollBehavior,
+            child: ClipRect(
+              child: Stack(
+                children: [
+                  _RefreshPlanes(
+                    header: slowPlane,
+                    offset: slowPlane == null ? 0 : _offset,
+                    nativePull: _nativePull,
+                    mark: slowPlane == null ? null : mark,
+                    child: scrollable,
+                  ),
+                  if (slowPlane == null && mark != null)
+                    Positioned(
+                      top: top,
+                      left: 0,
+                      right: 0,
+                      height: gap,
+                      child: mark,
+                    ),
+                  if (widget.showProgress && (!_reducedMotion || refreshing))
+                    Positioned(
+                      top: top,
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: _reducedMotion
+                              ? SizedBox(
+                                  height: 1.5,
+                                  child: ColoredBox(color: colors.primary),
+                                )
+                              : BullFadingLinearProgress(trigger: refreshing),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Places the slow plane inside the viewport while keeping sliver geometry
+/// independent of the visual translation.
+class BullRefreshHeaderSliver extends StatelessWidget {
+  final bool pinned;
+  final Widget? child;
+
+  const BullRefreshHeaderSliver({required this.pinned, this.child, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final planes = context.dependOnInheritedWidgetOfExactType<_RefreshPlanes>();
+    final content = child ?? planes?.header;
+    if (content == null) return const SliverToBoxAdapter();
+    final slowOffset = child == null ? (planes?.offset ?? 0) * .25 : 0.0;
+    final nativePull = pinned ? planes?.nativePull ?? 0 : 0.0;
+    final header = Transform.translate(
+      // Unlike ordinary slivers, a pinned header does not receive the native
+      // top displacement. Undo the viewport's compensation for this header.
+      offset: Offset(0, slowOffset + nativePull),
+      child: content,
+    );
+    return pinned
+        ? PinnedHeaderSliver(child: header)
+        : SliverToBoxAdapter(child: header);
+  }
+}
+
+/// Reserves the pull gap after the slow plane without changing its pin extent.
+class BullRefreshGapSliver extends StatelessWidget {
+  const BullRefreshGapSliver({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final planes = context.dependOnInheritedWidgetOfExactType<_RefreshPlanes>();
+    if (planes == null) return const SliverToBoxAdapter();
+    return SliverToBoxAdapter(
+      child: SizedBox(
+        height: planes.offset,
+        child: Padding(
+          padding: EdgeInsets.only(top: planes.offset * .25),
+          child: planes.mark,
+        ),
+      ),
+    );
+  }
+}
+
+class _RefreshPlanes extends InheritedWidget {
+  final Widget? header;
+  final double offset;
+  final double nativePull;
+  final Widget? mark;
+
+  const _RefreshPlanes({
+    required this.header,
+    required this.offset,
+    required this.nativePull,
+    required this.mark,
+    required super.child,
+  });
+
+  @override
+  bool updateShouldNotify(_RefreshPlanes oldWidget) =>
+      header != oldWidget.header ||
+      offset != oldWidget.offset ||
+      nativePull != oldWidget.nativePull ||
+      mark != oldWidget.mark;
 }

@@ -44,18 +44,7 @@ class ExchangeDashboardPage extends StatelessWidget {
         BullPullableBody(
           onRefresh: onRefresh,
           slivers: [
-            PinnedHeaderSliver(
-              child: Semantics(
-                container: true,
-                customSemanticsActions: {
-                  CustomSemanticsAction(
-                    label: MaterialLocalizations.of(context)
-                        .refreshIndicatorSemanticLabel,
-                  ): onRefresh,
-                },
-                child: top,
-              ),
-            ),
+            PinnedHeaderSliver(child: top),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -236,21 +236,21 @@ void main() {
     );
     expect(find.text('250.00 CAD'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsOneWidget);
-    final balance = tester.getSemantics(find.byType(ExchangeDashboardTop));
-    final refreshActionIds =
-        balance.getSemanticsData().customSemanticsActionIds ?? const <int>[];
-    expect(
-      refreshActionIds.map((id) => CustomSemanticsAction.getAction(id)?.label),
-      contains('Refresh'),
+    final action = CustomSemanticsAction.getIdentifier(
+      const CustomSemanticsAction(label: 'Refresh'),
     );
-    final refreshActionId = refreshActionIds.singleWhere(
-      (id) => CustomSemanticsAction.getAction(id)?.label == 'Refresh',
+    final refresh = find.semantics.byPredicate(
+      (node) =>
+          node.getSemanticsData().customSemanticsActionIds?.contains(action) ??
+          false,
     );
-    balance.owner?.performAction(
-      balance.id,
+    expect(refresh, findsOne);
+    tester.semantics.performAction(
+      refresh,
       SemanticsAction.customAction,
-      refreshActionId,
+      args: action,
     );
+    await tester.pumpAndSettle();
     expect(refreshes, 1);
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Deposit'));

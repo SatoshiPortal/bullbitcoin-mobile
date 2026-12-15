@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 /// Shows foreground work without turning an automatic refresh into a pull.
 class WalletRefreshBody extends StatefulWidget {
@@ -37,7 +34,7 @@ class WalletRefreshBody extends StatefulWidget {
 }
 
 class _WalletRefreshBodyState extends State<WalletRefreshBody> {
-  final _indicatorKey = GlobalKey<RefreshIndicatorState>();
+  final _indicatorKey = GlobalKey<BullRefreshIndicatorState>();
   bool _showingExistingRefresh = false;
 
   @override
@@ -58,7 +55,7 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
       final indicator = _indicatorKey.currentState;
       if (indicator == null) return;
       // show() invokes onRefresh after its entrance animation. Keep this flag
-      // until the entire indicator cycle ends, including that delayed callback.
+      // until that delayed callback completes.
       _showingExistingRefresh = true;
       try {
         await indicator.show();
@@ -69,22 +66,12 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    customSemanticsActions: {
-      CustomSemanticsAction(
-        label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
-      ): () =>
-          unawaited(_indicatorKey.currentState?.show()),
-    },
-    child: BullPullableBody(
-      indicatorKey: _indicatorKey,
-      onRefresh: () => _showingExistingRefresh
-          ? widget.waitForRefresh()
-          : widget.onRefresh(),
-      bottomInset: widget.bottomInset,
-      showProgress: widget._showProgress,
-      slivers: widget.slivers,
-    ),
+  Widget build(BuildContext context) => BullPullableBody(
+    indicatorKey: _indicatorKey,
+    onRefresh: () =>
+        _showingExistingRefresh ? widget.waitForRefresh() : widget.onRefresh(),
+    bottomInset: widget.bottomInset,
+    showProgress: widget._showProgress,
+    slivers: widget.slivers,
   );
 }

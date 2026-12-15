@@ -14,7 +14,7 @@ class SettingsServerFixture extends StatefulWidget {
 }
 
 class _SettingsServerFixtureState extends State<SettingsServerFixture> {
-  final indicator = GlobalKey<RefreshIndicatorState>();
+  final indicator = GlobalKey<BullRefreshIndicatorState>();
   String chain = 'Bitcoin';
 
   void _previewOnly() => BullSnackBar.show(

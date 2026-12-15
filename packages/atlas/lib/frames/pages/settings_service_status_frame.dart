@@ -25,7 +25,7 @@ class _ServiceFixture extends StatefulWidget {
 }
 
 class _ServiceFixtureState extends State<_ServiceFixture> {
-  final indicator = GlobalKey<RefreshIndicatorState>();
+  final indicator = GlobalKey<BullRefreshIndicatorState>();
   String checked = '09:43';
 
   @override

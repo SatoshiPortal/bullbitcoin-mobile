@@ -15,7 +15,7 @@ import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bull_exchange/src/recipients/presentation/virtual_iban_onboarding_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullSegmented, BullShimmerBox;
+    show BullButton, BullRefreshIndicator, BullSegmented, BullShimmerBox;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -432,7 +432,7 @@ void main() {
       await tester.tap(find.text('Satoshi Nakamoto'));
       await tester.pump();
       final refresh = tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .widget<BullRefreshIndicator>(find.byType(BullRefreshIndicator))
           .onRefresh();
       await tester.pump();
       expect(

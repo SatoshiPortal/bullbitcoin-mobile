@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -234,16 +232,7 @@ class TransactionHistoryPage extends StatelessWidget {
         backgroundColor: context.bull.onPrimary,
         elevation: 0,
       ),
-      body: Semantics(
-        customSemanticsActions: {
-          CustomSemanticsAction(
-            label: MaterialLocalizations.of(context)
-                .refreshIndicatorSemanticLabel,
-          ): () =>
-              unawaited(onRefresh()),
-        },
-        child: body,
-      ),
+      body: body,
     );
   }
 }
