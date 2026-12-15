@@ -242,6 +242,15 @@ final class TransactionDetailsModel {
     _ => false,
   };
 
+  int? get originalDestinationQuoteSat {
+    final swap = transaction?.swap;
+    if (swap is! ChainSwap || swap.recovered) return null;
+    // A refund fee replaces the claim fee in aggregate fees. It must not
+    // change the original destination quote reconstructed for the sheet.
+    final original = swap.copyWith(fees: swap.fees?.copyWith(refundFee: null));
+    return _positive(original.receieveAmount);
+  }
+
   /// Keep paid and quoted components distinct. A refund does not pay the swap
   /// service or claim cost, and a rescued swap has no trustworthy fee quote.
   List<DetailsFeeAmount> get fees {
