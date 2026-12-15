@@ -706,7 +706,17 @@ class TransactionDetailsRowsView extends StatelessWidget {
                       }
                     },
               shareLabel: share == null ? null : loc.txDetailsShare,
-              onShare: share == null ? null : () => share(context, value),
+              onShare: share == null
+                  ? null
+                  : () async {
+                      if (await share(context, value) case Err()
+                          when context.mounted) {
+                        BullSnackBar.show(
+                          context,
+                          message: loc.transactionDetailLoadError,
+                        );
+                      }
+                    },
             ),
           );
         },

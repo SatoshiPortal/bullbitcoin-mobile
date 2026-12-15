@@ -11,6 +11,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullGlyph,
         BullGlyphShape,
         BullIdentifierSheet,
+        BullShareIdentifier,
         BullThemeX,
         bullShortIdentifier,
         bullUiLocalizationsDelegate;
@@ -69,7 +70,7 @@ SpPayment _payment({
 Widget _buildPage(
   SpCubit cubit,
   SpPayment payment, {
-  Future<void> Function(BuildContext, String)? shareIdentifier,
+  BullShareIdentifier? shareIdentifier,
 }) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
@@ -207,7 +208,10 @@ void main() {
       _buildPage(
         cubit,
         payment,
-        shareIdentifier: (_, value) async => shared.add(value),
+        shareIdentifier: (_, value) async {
+          shared.add(value);
+          return const Ok(null);
+        },
       ),
     );
     expect(find.byTooltip('Back'), findsOneWidget);
