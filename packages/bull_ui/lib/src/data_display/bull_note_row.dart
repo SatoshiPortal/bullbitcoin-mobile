@@ -15,7 +15,7 @@ final class BullNoteRow extends StatelessWidget {
   final String deleteLabel;
   final VoidCallback onDelete;
   final String copiedMessage;
-  final String? copyLabel;
+  final String copyLabel;
   final String? label;
 
   const BullNoteRow({
@@ -24,7 +24,7 @@ final class BullNoteRow extends StatelessWidget {
     required this.deleteLabel,
     required this.onDelete,
     required this.copiedMessage,
-    this.copyLabel,
+    required this.copyLabel,
     this.label,
   });
 
@@ -50,8 +50,7 @@ final class BullNoteRow extends StatelessWidget {
             label: note,
             onLongPress: copy,
             customSemanticsActions: {
-              if (copyLabel case final text?)
-                CustomSemanticsAction(label: text): copy,
+              CustomSemanticsAction(label: copyLabel): copy,
             },
             child: Material(
               type: MaterialType.transparency,

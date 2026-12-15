@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -321,6 +322,18 @@ void main() {
     await tester.longPress(noteText);
     await tester.pump();
     expect(writes, [note]);
+    await _dismissFeedback(tester);
+    final copyAction = CustomSemanticsAction.getIdentifier(
+      const CustomSemanticsAction(label: 'Copy note'),
+    );
+    final noteNode = find.semantics.byLabel(note);
+    tester.semantics.performAction(
+      noteNode,
+      SemanticsAction.customAction,
+      args: copyAction,
+    );
+    await tester.pump();
+    expect(writes, [note, note]);
     await _dismissFeedback(tester);
     await tester.tap(find.byTooltip('Delete invoice note'));
     expect(deletes, 1);
