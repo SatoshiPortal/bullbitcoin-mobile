@@ -11,6 +11,8 @@ String bullSignedAmount(String magnitude, BullAmountSign sign) =>
       BullAmountSign.none => magnitude,
     };
 
-/// Shortens a long identifier to its first and last seven characters.
+/// Shortens an ASCII identifier longer than 15 characters to its first and last seven characters.
+///
+/// Do not use for arbitrary Unicode text: the cut points are UTF-16 code units, not grapheme clusters.
 String bullShortIdentifier(String value) =>
     StringFormatting.truncateMiddle(value, head: 7, tail: 7, placeholder: '…');
