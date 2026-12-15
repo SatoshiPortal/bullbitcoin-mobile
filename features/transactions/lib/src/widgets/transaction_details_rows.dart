@@ -56,18 +56,26 @@ String detailsFiatMagnitude(BuildContext context, num value, String currency) =>
     ).format(value).trim();
 
 String detailsFiatAmount(BuildContext context, num value, String currency) =>
-    NumberFormat.simpleCurrency(
-      locale: bullDateLocale(context),
-      name: currency,
-      decimalDigits: 2,
-    ).format(value);
+    switch (currency) {
+      'CAD' || 'USD' => NumberFormat.currency(
+        locale: bullDateLocale(context),
+        name: currency,
+        symbol: currency == 'CAD' ? r'C$' : r'US$',
+        decimalDigits: 2,
+      ).format(value),
+      _ => NumberFormat.simpleCurrency(
+        locale: bullDateLocale(context),
+        name: currency,
+        decimalDigits: 2,
+      ).format(value),
+    };
 
 String _sats(
   BuildContext context,
   int value, [
   BullAmountSign sign = BullAmountSign.none,
 ]) => detailsAmountsHidden(context)
-    ? '••• ${BitcoinUnit.sats.code}'
+    ? '${BullUiLocalizations.of(context).amountHidden} ${BitcoinUnit.sats.code}'
     : '${bullSignedAmount(detailsSatsMagnitude(context, value.abs()), sign)} ${BitcoinUnit.sats.code}';
 
 class TransactionDetailsRowsView extends StatelessWidget {
@@ -185,8 +193,15 @@ class TransactionDetailsRowsView extends StatelessWidget {
         order?.orderNumber.toString() ??
         orderSwap?.order?.orderNumber.toString();
     final distinctOrderTime = order?.completedAt ?? order?.sentAt;
-    final formatter = DateFormat.yMMMd(bullDateLocale(context)).add_jm();
-    String date(DateTime time) => formatter.format(time.toLocal());
+    final locale = bullDateLocale(context);
+    final formatter = DateFormat.yMMMd(locale).add_jm();
+    String date(DateTime time) {
+      final local = time.toLocal();
+      return Localizations.localeOf(context).languageCode == 'en'
+          ? '${DateFormat.yMMMd(locale).format(local)}, ${DateFormat.jm(locale).format(local)}'
+          : formatter.format(local);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -341,7 +356,11 @@ class TransactionDetailsRowsView extends StatelessWidget {
         if (model.isRefund && swap?.sendTxId != txId)
           _identifier(
             context,
-            loc.transactionDetailLabelTransactionId,
+            switch (explorer) {
+              BitcoinNetwork() => loc.transactionDetailLabelBitcoinTxId,
+              LiquidNetwork() => loc.transactionDetailLabelLiquidTxId,
+              _ => loc.transactionDetailLabelTransactionId,
+            },
             swap?.sendTxId,
             network: explorer,
             transactionId: true,
@@ -386,7 +405,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
         return _sats(context, ConvertAmount.btcToSats(value.toDouble()));
       }
       return detailsAmountsHidden(context)
-          ? '••• $currency'
+          ? '${BullUiLocalizations.of(context).amountHidden} $currency'
           : '${detailsFiatMagnitude(context, value, currency)} $currency';
     }
 
@@ -490,8 +509,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
                   label: loc.txDetailsOriginalFunding,
                   value: _sats(context, source, BullAmountSign.debit),
                 ),
-              if (model.transaction?.swap?.receieveAmount case final quote?
-                  when model.isRefund && quote > 0)
+              if (model.originalDestinationQuoteSat case final quote?
+                  when model.isRefund)
                 BullFeeLine(
                   label: loc.txDetailsDestinationQuote,
                   value: _sats(context, quote),

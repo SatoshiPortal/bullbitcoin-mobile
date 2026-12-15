@@ -219,13 +219,6 @@ class TransactionDetailsBody extends StatelessWidget {
                   actions.orderSwapUnderReview(orderSwap),
                 if (walletTx != null && walletTx.labels.isNotEmpty) ...[
                   const Gap(BullSpacing.md),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      loc.transactionNotesLabel,
-                      style: context.bullType.label,
-                    ),
-                  ),
                   for (final label in walletTx.labels)
                     if (LabelSystem.isSystemLabel(label.label))
                       BullCopyValue(
@@ -237,6 +230,7 @@ class TransactionDetailsBody extends StatelessWidget {
                       BullNoteRow(
                         key: ValueKey(label.id),
                         note: label.label,
+                        label: loc.transactionNoteHint,
                         deleteLabel: MaterialLocalizations.of(context)
                             .deleteButtonTooltip,
                         onDelete: () => _deleteNote(context, label),
@@ -282,6 +276,11 @@ class TransactionDetailsBody extends StatelessWidget {
     final payjoinFailure = state.payjoinProposalRetryFailure;
     final messages = [
       ?waitingMessage,
+      if (model.transaction?.isOngoingSwap == true) ...[
+        loc.transactionSwapDoNotUninstall,
+        if (model.transaction?.isChainSwap == true)
+          loc.transactionSwapOpenWithin24h,
+      ],
       if (swap != null && !model.isRefund && !swap.swapCompleted)
         swap.getDisplayMessage(context),
       if (swapFailure != null) swapFailure.toTranslated(context),
@@ -392,6 +391,7 @@ class TransactionDetailsTopBar extends StatelessWidget {
                       : IconButton(
                           tooltip: context.loc.txDetailsShare,
                           onPressed: onShare,
+                          color: context.bull.text,
                           icon: const Icon(Icons.ios_share),
                         ),
                 )
@@ -406,6 +406,7 @@ class TransactionDetailsTopBar extends StatelessWidget {
               child: IconButton(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: close,
+                color: context.bull.text,
                 icon: const BullGlyph(BullGlyphShape.close),
               ),
             ),
@@ -440,7 +441,7 @@ class _DetailsHeroState extends State<_DetailsHero> {
         ? _override?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
         : scope?.snapshot.unit ?? BitcoinUnit.sats;
     final magnitude = hidden
-        ? '•••'
+        ? BullUiLocalizations.of(context).amountHidden
         : sats == null
         ? detailsFiatAmount(context, amount.magnitude, amount.currency)
         : detailsSatsMagnitude(context, sats, unit: unit);
