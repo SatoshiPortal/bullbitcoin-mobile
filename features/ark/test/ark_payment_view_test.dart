@@ -11,13 +11,17 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
         BullAmountHero,
+        BullAmountSign,
         BullAmountSnapshot,
         BullCopyValue,
         BullButton,
+        BullDetailsTableItem,
+        BullIdentifierSheet,
         BullInputText,
         BullPaymentTransition,
         BullPaymentDestinationInput,
         BullTopBar,
+        BullTextLink,
         SizedBox,
         ValueChanged,
         ValueKey,
@@ -39,6 +43,13 @@ Map<String, String> details(WidgetTester tester) => {
     find.byType(ArkReviewFact),
   ))
     fact.label: fact.value,
+  for (final row in tester.widgetList<BullDetailsTableItem>(
+    find.byType(BullDetailsTableItem),
+  ))
+    if (row.displayValue case final value?)
+      row.label: value
+    else if (row.displayWidget case BullTextLink(:final text))
+      row.label: text,
   for (final address in tester.widgetList<ArkReviewAddress>(
     find.byType(ArkReviewAddress),
   ))
@@ -51,7 +62,9 @@ Future<void> frame(WidgetTester tester) async {
 }
 
 BullButton action(WidgetTester tester, String label) {
-  final finder = find.widgetWithText(BullButton, label);
+  final finder = find.byWidgetPredicate(
+    (widget) => widget is BullButton && widget.label == label,
+  );
   expect(finder, findsOneWidget, reason: 'Explicit $label action');
   return tester.widget<BullButton>(finder);
 }
@@ -374,11 +387,40 @@ void main() {
       expect(details(tester), {
         'From': 'Ark',
         'To': destination,
-        'Amount': '900 sats',
-        'Network fees': '100 sats',
+        'Amount': '+900 sats',
+        'Network fees': '−100 sats',
       });
+      final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect((hero.amount, hero.sign), ('1,000', BullAmountSign.debit));
       expect(find.widgetWithText(BullButton, 'Continue'), findsNothing);
       expect(r.ids, 0);
+    },
+  );
+
+  testWidgets(
+    'Ark recipient opens its full shareable address without an explorer',
+    (tester) async {
+      final r = PaymentRig();
+      await r.ready();
+      await tester.pumpWidget(app(page(r)));
+      await frame(tester);
+      final recipient = tester.widget<ArkReviewAddress>(
+        find.byType(ArkReviewAddress),
+      );
+      final addressLink = find.descendant(
+        of: find.byWidget(recipient),
+        matching: find.byType(BullTextLink),
+      );
+      expect(tester.getSize(addressLink).height, greaterThanOrEqualTo(48));
+      await tester.tap(addressLink);
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.value, destination);
+      expect(sheet.onShare, isNotNull);
+      expect(sheet.onExplorer, isNull);
+      expect(r.client.calls, ['quote']);
     },
   );
   testWidgets(
@@ -407,7 +449,7 @@ void main() {
       oldField('9999');
       await frame(tester);
       expect(r.cubit.state, isA<ArkPaymentReview>());
-      expect(details(tester)['Amount'], '1,900 sats');
+      expect(details(tester)['Amount'], '+1,900 sats');
       cancelAction(tester)();
       await frame(tester);
       expect(input(tester, 1).value, '2000');

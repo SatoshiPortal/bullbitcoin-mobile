@@ -21,9 +21,12 @@ import 'package:bull_ui/pages.dart' show ArkReviewFact;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
+        BullAmountHero,
         BullAmountSnapshot,
+        BullAmountSign,
         BullButton,
         BullDetailsTable,
+        BullDetailsSkeleton,
         BullFadingLinearProgress,
         BullFeeSheet,
         BullIcons,
@@ -75,7 +78,11 @@ class Rig {
 }
 
 BullButton button(WidgetTester tester, String label) =>
-    tester.widget<BullButton>(find.widgetWithText(BullButton, label));
+    tester.widget<BullButton>(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == label,
+      ),
+    );
 
 Future<void> review(
   WidgetTester tester,
@@ -165,12 +172,17 @@ void main() {
       expect(row('From', 'On-chain wallet'), findsOneWidget);
       expect(find.text('source-wallet'), findsNothing);
       expect(row('To', 'Ark'), findsOneWidget);
-      expect(row('Amount', '1,000 sats'), findsOneWidget);
-      // Each fee on its own row, as in the app's send confirmation.
-      expect(row('Network fees', '100 sats'), findsOneWidget);
-      expect(row('Ark boarding fee', '10 sats'), findsOneWidget);
-      expect(row('Receive amount', '990 sats'), findsOneWidget);
-      expect(find.byType(BullDetailsTable), findsNothing);
+      expect(row('Total debited', '−1,100 sats'), findsOneWidget);
+      final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect((hero.amount, hero.sign), ('990', BullAmountSign.credit));
+      expect(find.byType(BullDetailsTable), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Fees: −110 sats'));
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+      expect(sheet.total.value, '−110 sats');
+      expect(sheet.rows.map((row) => row.value), ['−100 sats', '−10 sats']);
+      Navigator.of(tester.element(find.byType(BullFeeSheet))).pop();
+      await tester.pumpAndSettle();
       expect(find.textContaining('Fee priority'), findsNothing);
       expect(find.textContaining('pays Bitcoin miners'), findsNothing);
       expect(find.text('Economy'), findsNothing);
@@ -439,12 +451,12 @@ void main() {
     });
   }
 
-  testWidgets('busy Board shows a loader and no actions', (tester) async {
+  testWidgets('busy Board shows a skeleton and no actions', (tester) async {
     final rig = Rig();
     rig.cubit.emit(const ArkBoardBusy());
     await tester.pumpWidget(app(rig.screen));
     await tester.pump();
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(BullDetailsSkeleton), findsOneWidget);
     expect(find.byType(BullButton), findsNothing);
   });
 
@@ -459,7 +471,8 @@ void main() {
       ),
     );
     await tester.pumpWidget(app(rig.screen));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(BullSuccessScreen), findsNothing);
     expect(find.widgetWithText(BullButton, 'Refresh'), findsNothing);
     expect(
