@@ -984,5 +984,7 @@
   "detailsRequestedAmount": "Angeforderter Betrag",
   "detailsAskAboutOrder": "Zu diesem Auftrag nachfragen",
   "detailsLoading": "Lädt",
-  "detailsPayBill": "Rechnung bezahlen"
+  "detailsPayBill": "Rechnung bezahlen",
+  "detailsShare": "Teilen",
+  "detailsViewInExplorer": "Im Explorer anzeigen"
 }

@@ -12,10 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mempool/mempool.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart'
     show PaymentAnimationPreferencesReader, PreferencesFailure;
-import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Network, Ok, Result;
+import 'package:secrets/secrets.dart' show WalletSigner;
+import 'package:secrets/testing.dart' show walletRegistrationForTesting;
 import 'package:swaps/order_swaps.dart'
     show OrderSwapLocalStatus, OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
@@ -119,6 +123,8 @@ class _FakeStatusCubit extends Cubit<TransactionStatusState>
 class _MockWatchSettlement extends Mock
     implements WatchSettlementTransactionUsecase {}
 
+class _MockMempoolLinks extends Mock implements MempoolLinks {}
+
 class _AnimationsOn implements PaymentAnimationPreferencesReader {
   @override
   Future<Result<bool, PreferencesFailure>> readShowPaymentAnimations() async =>
@@ -132,25 +138,24 @@ class _MockActions {
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
 
-  static TransactionUiActions actions({
-    Future<void> Function(BuildContext, String)? shareIdentifier,
-  }) => TransactionUiActions(
-    openExchange: (_) => exchanges++,
-    openWalletHome: (context) {
-      homes++;
-      context.go('/home');
-    },
-    refreshWallets: (_) async {},
-    accelerateOrder: (_, _) => const SizedBox.shrink(),
-    showReceipt: (_, _) {},
-    shareIdentifier: shareIdentifier,
-    accelerateWalletTransaction: (_, _) {},
-    orderSwapUnderReview: (_) => const SizedBox.shrink(),
-    addressViewer: (address, {required style, required color}) {
-      viewed.add(address);
-      return Text(address, style: style.copyWith(color: color));
-    },
-  );
+  static TransactionUiActions actions({BullShareIdentifier? shareIdentifier}) =>
+      TransactionUiActions(
+        openExchange: (_) => exchanges++,
+        openWalletHome: (context) {
+          homes++;
+          context.go('/home');
+        },
+        refreshWallets: (_) async {},
+        accelerateOrder: (_, _) => const SizedBox.shrink(),
+        showReceipt: (_, _) {},
+        shareIdentifier: shareIdentifier,
+        accelerateWalletTransaction: (_, _) {},
+        orderSwapUnderReview: (_) => const SizedBox.shrink(),
+        addressViewer: (address, {required style, required color}) {
+          viewed.add(address);
+          return Text(address, style: style.copyWith(color: color));
+        },
+      );
 }
 
 void main() {
@@ -194,7 +199,9 @@ void main() {
     AppThemeType theme = AppThemeType.dark,
     EdgeInsets? safeInsets,
     TransactionStatusCubit? statusOverride,
-    Future<void> Function(BuildContext, String)? shareIdentifier,
+    BullShareIdentifier? shareIdentifier,
+    MempoolLinks? mempoolLinks,
+    bool showAmounts = false,
   }) async {
     details = _FakeDetailsCubit(
       detailsState ??
@@ -274,15 +281,34 @@ void main() {
       MaterialApp.router(
         locale: locale,
         routerConfig: router,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-            disableAnimations: reducedMotion,
-            padding: safeInsets,
-            viewPadding: safeInsets,
-          ),
-          child: child ?? const SizedBox.shrink(),
-        ),
+        builder: (context, child) {
+          final content = MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reducedMotion,
+              padding: safeInsets,
+              viewPadding: safeInsets,
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
+          final amounts = showAmounts
+              ? BullAmountScope(
+                  snapshot: const BullAmountSnapshot(
+                    unit: BitcoinUnit.sats,
+                    hideAmounts: false,
+                    isReady: true,
+                  ),
+                  writeUnit: (_) async => false,
+                  child: content,
+                )
+              : content;
+          return mempoolLinks == null
+              ? amounts
+              : RepositoryProvider<MempoolLinks>.value(
+                  value: mempoolLinks,
+                  child: amounts,
+                );
+        },
         theme: AppTheme.themeData(theme),
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
@@ -304,6 +330,201 @@ void main() {
 
   final detailsBody = find.byType(TransactionDetailsBody);
 
+  testWidgets('Add note is filled above outlined acceleration', (tester) async {
+    await pump(
+      tester,
+      query: '?walletId=wallet&view=details',
+      animationsEnabled: false,
+      detailsState: TransactionDetailsState(
+        wallet: walletRegistrationForTesting(
+          id: 'wallet',
+          network: BitcoinNetwork.testnet,
+          signer: WalletSigner.local,
+        ),
+        transaction: Transaction(
+          walletTransaction: walletTx('tx').copyWith(isRbf: true),
+        ),
+      ),
+    );
+    final add = button('Add note');
+    final accelerate = button('Speed up');
+    expect(tester.widget<BullButton>(add).outlined, isFalse);
+    expect(tester.widget<BullButton>(accelerate).outlined, isTrue);
+    expect(
+      tester.getRect(add).bottom,
+      lessThan(tester.getRect(accelerate).top),
+    );
+  });
+
+  testWidgets('orders show only their creation date', (tester) async {
+    final created = DateTime(2026, 12, 1, 9);
+    await pump(
+      tester,
+      query: '?view=details',
+      animationsEnabled: false,
+      transaction: Transaction(
+        order: buyOrder().copyWith(
+          createdAt: created,
+          sentAt: DateTime(2026, 12, 2, 9),
+          completedAt: DateTime(2026, 12, 3, 9),
+        ),
+      ),
+    );
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.textContaining('Dec 1, 2026'), findsOneWidget);
+    expect(find.textContaining('Dec 2, 2026'), findsNothing);
+    expect(find.textContaining('Dec 3, 2026'), findsNothing);
+    expect(find.text('Completed at'), findsNothing);
+  });
+
+  testWidgets('external swap heroes debit the funding leg', (tester) async {
+    final boltz = Swap.chain(
+      id: 'external',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLiquid,
+      status: SwapStatus.completed,
+      network: BitcoinNetwork.testnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'source',
+      paymentAddress: 'lockup',
+      paymentAmount: 1000,
+      expectedOnchainAmount: 992,
+      fees: const SwapFees(claimFee: 3),
+    );
+    for (final payment in [
+      Transaction(swap: boltz),
+      Transaction(orderSwap: orderSwap()),
+      Transaction(orderSwap: orderSwap(out: OrderSwapNetwork.lightning)),
+    ]) {
+      await pump(
+        tester,
+        transaction: payment,
+        animationsEnabled: false,
+        showAmounts: true,
+      );
+      final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(hero.sign, BullAmountSign.debit);
+      expect(hero.amount, '1,000');
+    }
+  });
+
+  testWidgets('a settled Payjoin sender shows principal and own fee share', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      animationsEnabled: false,
+      showAmounts: true,
+      transaction: Transaction(
+        payjoin: senderSession(PayjoinStatus.proposed, txId: 'proposal'),
+        walletTransaction: walletTx(
+          'proposal',
+          confirmed: true,
+        ).copyWith(amountSat: 49980, feeSat: 120),
+      ),
+    );
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect(hero.sign, BullAmountSign.debit);
+    expect(hero.amount, '50,000');
+    expect(find.text('−100 sats'), findsOneWidget);
+  });
+
+  for (final (source, payout, historical, explorer)
+      in <(OrderSwapNetwork, OrderSwapNetwork, Network, Network?)>[
+        (
+          OrderSwapNetwork.bitcoin,
+          OrderSwapNetwork.liquid,
+          BitcoinNetwork.testnet,
+          LiquidNetwork.testnet,
+        ),
+        (
+          OrderSwapNetwork.liquid,
+          OrderSwapNetwork.bitcoin,
+          LiquidNetwork.mainnet,
+          BitcoinNetwork.mainnet,
+        ),
+        (
+          OrderSwapNetwork.bitcoin,
+          OrderSwapNetwork.liquid,
+          BitcoinNetwork.regtest,
+          null,
+        ),
+      ]) {
+    testWidgets(
+      'order-swap payout opens the correct explorer for $historical',
+      (tester) async {
+        const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(launcher, (_) async => true);
+        addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+        final record = orderSwap(
+          input: source,
+          out: payout,
+          network: historical,
+        );
+        final links = _MockMempoolLinks();
+        if (explorer != null) {
+          when(
+            () => links.address(record.destination, network: explorer),
+          ).thenAnswer(
+            (_) async => Ok(
+              Uri.https('explorer.example', '/address/${record.destination}'),
+            ),
+          );
+        }
+        await pump(
+          tester,
+          animationsEnabled: false,
+          transaction: Transaction(orderSwap: record),
+          shareIdentifier: (_, _) async => const Ok(null),
+          mempoolLinks: links,
+        );
+        await tester.tap(find.text(record.destination));
+        await tester.pumpAndSettle();
+        final sheet = tester.widget<BullIdentifierSheet>(
+          find.byType(BullIdentifierSheet),
+        );
+        expect(sheet.value, record.destination);
+        if (explorer == null) {
+          expect(sheet.onExplorer, isNull);
+        } else {
+          await tester.tap(button('View in explorer'));
+          await tester.pumpAndSettle();
+          verify(() => links.address(record.destination, network: explorer))
+              .called(1);
+        }
+      },
+    );
+  }
+
+  testWidgets('a Lightning payout never shows its payin address', (
+    tester,
+  ) async {
+    const fundingAddress = 'payin-address';
+    final record = orderSwap(out: OrderSwapNetwork.lightning);
+    await pump(
+      tester,
+      animationsEnabled: false,
+      transaction: Transaction(
+        orderSwap: record,
+        walletTransaction: walletTx('payin', walletId: 'source').copyWith(
+          outputs: [
+            TransactionOutput.bitcoin(
+              txId: 'payin',
+              vout: 0,
+              isOwn: false,
+              scriptPubkey: Uint8List(0),
+              address: fundingAddress,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text(fundingAddress), findsNothing);
+    expect(find.text(record.destination), findsOneWidget);
+    expect(find.text('Lightning invoice'), findsOneWidget);
+  });
+
   for (final fromHistory in [false, true]) {
     testWidgets('shares a txid only from its sheet (history=$fromHistory)', (
       tester,
@@ -318,7 +539,10 @@ void main() {
         ),
         animationsEnabled: false,
         fromHistory: fromHistory,
-        shareIdentifier: (_, value) async => shared.add(value),
+        shareIdentifier: (_, value) async {
+          shared.add(value);
+          return const Ok(null);
+        },
       );
       if (fromHistory) {
         await tester.tap(find.byType(TransactionHistoryEntry));
@@ -359,7 +583,10 @@ void main() {
         recipient: address,
       ),
       detailsState: const TransactionDetailsState(),
-      shareIdentifier: (_, value) async => shared.add(value),
+      shareIdentifier: (_, value) async {
+        shared.add(value);
+        return const Ok(null);
+      },
     );
     expect(find.byTooltip('Share'), findsNothing);
     await tester.tap(find.text(bullShortIdentifier(address)));
@@ -390,7 +617,10 @@ void main() {
       tester,
       animationsEnabled: false,
       transaction: Transaction(order: order),
-      shareIdentifier: (_, value) async => shared.add(value),
+      shareIdentifier: (_, value) async {
+        shared.add(value);
+        return const Ok(null);
+      },
     );
     expect(find.byTooltip('Share'), findsNothing);
     await tester.tap(find.text(order.orderNumber.toString()));
@@ -869,9 +1099,13 @@ void main() {
     final retry = find.widgetWithText(BullButton, 'RETRY');
     final details = find.widgetWithText(BullButton, 'DETAILS');
     final stack = tester.widget<BullActionStack>(find.byType(BullActionStack));
-    expect(stack.primary.label, 'Retry');
-    expect(stack.secondary.single.label, 'Details');
-    expect(tester.getRect(retry).bottom, lessThan(tester.getRect(details).top));
+    expect(stack.primary.label, 'Details');
+    expect(stack.secondary, isEmpty);
+    expect(tester.widget<BullButton>(details).outlined, isFalse);
+    expect(retry, findsNothing);
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullButton>(retry).outlined, isFalse);
     await tester.tap(retry);
     await tester.pump();
     expect(polls, hasLength(4));
@@ -1974,9 +2208,7 @@ void main() {
       expect(find.text('Payjoin timed out'), findsNothing);
     });
 
-    testWidgets('a paused sender explains its proposal and retries it', (
-      tester,
-    ) async {
+    testWidgets('a paused sender can retry only from Details', (tester) async {
       final now = DateTime.now();
       await pump(
         tester,
@@ -2008,6 +2240,20 @@ void main() {
       );
       final retry = find.descendant(of: page, matching: button('Retry'));
       expect(retry, findsOneWidget);
+      expect(tester.widget<BullButton>(retry).outlined, isTrue);
+
+      await tester.tap(button('Status'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(button('Retry'), findsNothing);
+      expect(tester.widget<BullButton>(button('Details')).outlined, isFalse);
+      expect(
+        tester.widget<BullActionStack>(find.byType(BullActionStack)).secondary,
+        isEmpty,
+      );
+      await tester.tap(button('Details'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       await tester.tap(retry);
       await tester.pump();

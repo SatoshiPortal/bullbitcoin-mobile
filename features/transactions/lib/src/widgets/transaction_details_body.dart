@@ -9,6 +9,8 @@ import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 
 import '../domain/payjoin_receiver_outcome.dart';
+import '../domain/transaction_payment_projection.dart'
+    show DetailsAmount, DetailsQualifier, DetailsSign;
 import '../presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import '../presentation/order_l10n.dart';
 import '../presentation/swap_l10n_x.dart';
@@ -79,8 +81,6 @@ class TransactionDetailsBody extends StatelessWidget {
               ));
     final askAboutOrder = actions.askAboutOrder;
     final actionList = [
-      if (retryWaiting case final retry?)
-        BullStackAction(label: loc.retry, onPressed: retry),
       if (swap != null && swap.requiresAction)
         BullStackAction(
           label: swap.nextAction == SwapAction.refund
@@ -97,6 +97,13 @@ class TransactionDetailsBody extends StatelessWidget {
                   }
                 },
         ),
+      if (model.canAddNote)
+        BullStackAction(
+          label: loc.transactionDetailAddNote,
+          onPressed: () => _addNote(context),
+        ),
+      if (retryWaiting case final retry?)
+        BullStackAction(label: loc.retry, onPressed: retry),
       if (payjoin is PayjoinSenderSession && payjoin.canRetryProposal)
         BullStackAction(
           label: loc.retry,
@@ -109,11 +116,6 @@ class TransactionDetailsBody extends StatelessWidget {
           label: loc.transactionDetailAccelerate,
           onPressed: () =>
               actions.accelerateWalletTransaction(context, walletTx),
-        ),
-      if (model.canAddNote)
-        BullStackAction(
-          label: loc.transactionDetailAddNote,
-          onPressed: () => _addNote(context),
         ),
       if (onStatus case final showStatus?)
         BullStackAction(
@@ -199,9 +201,7 @@ class TransactionDetailsBody extends StatelessWidget {
                 if (notices != null) ...[const Gap(BullSpacing.md), notices],
                 if (payjoin != null)
                   BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
-                if (order is BuyOrder &&
-                    order.bitcoinAddress != null &&
-                    order.sentAt == null)
+                if (order is BuyOrder && model.payment.canAccelerateBuy)
                   actions.accelerateOrder(context, order.orderId),
                 if (tx?.orderSwap case final orderSwap?
                     when tx?.isOngoingSwap == true)

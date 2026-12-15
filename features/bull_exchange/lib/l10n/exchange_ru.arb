@@ -962,5 +962,7 @@
   "detailsRequestedAmount": "Запрошенная сумма",
   "detailsAskAboutOrder": "Спросить об этом ордере",
   "detailsLoading": "Загрузка",
-  "detailsPayBill": "Оплатить счёт"
+  "detailsPayBill": "Оплатить счёт",
+  "detailsShare": "Поделиться",
+  "detailsViewInExplorer": "Посмотреть в обозревателе"
 }

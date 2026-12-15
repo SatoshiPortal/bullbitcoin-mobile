@@ -4,6 +4,7 @@ import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
+import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
 
@@ -63,8 +64,8 @@ void main() {
       expect(source.hero, destination.hero);
       expect(source.hero?.magnitude, 99000);
       expect(source.hero?.sign, DetailsSign.credit);
-      expect(source.sourceDebitSat, 100000);
-      expect(destination.sourceDebitSat, 100000);
+      expect(source.payment.sourceDebitSat, 100000);
+      expect(destination.payment.sourceDebitSat, 100000);
     },
   );
 
@@ -114,12 +115,13 @@ void main() {
     final model = TransactionDetailsModel(
       TransactionDetailsState(transaction: Transaction(swap: swap)),
     );
-    expect(model.originalDestinationQuoteSat, 99464);
-    expect(model.fees, [
+    expect(model.payment.originalDestinationQuoteSat, 99464);
+    final group = model.payment.feeGroups().single;
+    expect(group.lines, [
       (fee: DetailsFee.lockup, sats: 160),
       (fee: DetailsFee.refund, sats: 600),
     ]);
-    expect(model.separateLockupFee, isNull);
+    expect(group.standaloneLockup, isFalse);
     expect(model.hero, isNull);
   });
 
@@ -135,13 +137,10 @@ void main() {
     final model = TransactionDetailsModel(
       TransactionDetailsState(transaction: Transaction(swap: swap)),
     );
-    expect(model.separateLockupFee, (fee: DetailsFee.lockup, sats: 160));
-    expect(
-      model.fees
-          .where((fee) => fee != model.separateLockupFee)
-          .fold(0, (total, fee) => total + fee.sats),
-      536,
-    );
+    final [lockup, remaining] = model.payment.feeGroups();
+    expect(lockup.lines.single, (fee: DetailsFee.lockup, sats: 160));
+    expect(lockup.standaloneLockup, isTrue);
+    expect(remaining.totalSat, 536);
   });
 
   test('a confirmed Liquid credit exposes a known network fee', () {
@@ -162,7 +161,9 @@ void main() {
       ),
     );
     expect(model.hero?.sign, DetailsSign.credit);
-    expect(model.fees, [(fee: DetailsFee.transaction, sats: 26)]);
+    expect(model.payment.feeGroups().single.lines, [
+      (fee: DetailsFee.transaction, sats: 26),
+    ]);
   });
 
   test('an expired unfunded buy uses the unsigned fiat pay-in, not payout', () {

@@ -6,6 +6,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
 import 'package:transactions/src/domain/usecases/get_wallet_transaction_usecase.dart';
+import 'package:transactions/src/domain/usecases/resolve_swap_settlement_usecase.dart';
 import 'package:transactions/src/domain/usecases/retry_payjoin_proposal_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_wallet_transaction_by_tx_id_usecase.dart';
 import 'package:labels/labels.dart' show Label, LabelSystem;
@@ -59,6 +60,9 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   final GetTransactionWalletUsecase _getTransactionWalletUsecase;
   final GetTransactionsByTxIdUsecase _getTransactionsByTxIdUsecase;
   final GetWalletTransactionUsecase _getWalletTransactionUsecase;
+  late final _resolveSwapSettlement = ResolveSwapSettlementUsecase(
+    _getWalletTransactionUsecase,
+  );
   final GetTransactionOrderSwapUsecase _getTransactionOrderSwapUsecase;
   final WatchWalletTransactionByTxIdUsecase
   _watchWalletTransactionByTxIdUsecase;
@@ -442,11 +446,13 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
       }
     }
 
-    final swapRefundTransaction = await _refundForSwap(
+    final (
+      claimSat: swapClaimedAmountSat,
+      refund: swapRefundTransaction,
+    ) = await _resolveSwapSettlement.execute(
       swap,
       linked: transaction.walletTransaction,
     );
-    final swapClaimedAmountSat = await _claimedAmountForSwap(swap);
     if (stale()) return;
     emit(
       state.copyWith(
@@ -544,54 +550,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
             unawaited(_syncWallet(walletId));
           }
         });
-  }
-
-  /// Forward (claim) leg: `receiveTxId` in the receive wallet.
-  Future<int?> _claimedAmountForSwap(Swap? swap) async {
-    if (swap is! ChainSwap || swap.refundTxId != null) return null;
-    final receiveTxId = swap.receiveTxId;
-    final receiveWalletId = swap.receiveWalletId;
-    if (receiveTxId == null || receiveWalletId == null) return null;
-    return (await _swapCredit(receiveTxId, receiveWalletId))?.amountSat;
-  }
-
-  /// Refund leg: the refund spends the lockup back to the SOURCE (send) chain,
-  /// so the returned amount is the refund tx's incoming amount in the send
-  /// wallet (lockup minus the refund tx fee).
-  Future<WalletTransaction?> _refundForSwap(
-    Swap? swap, {
-    WalletTransaction? linked,
-  }) async {
-    final refundTxId = swap?.refundTxId;
-    if (refundTxId == null) return null;
-    final source = switch (swap) {
-      ChainSwap(:final sendWalletId) ||
-      LnSendSwap(:final sendWalletId) => sendWalletId,
-      _ => null,
-    };
-    if (source == null) return null;
-    if (linked != null &&
-        linked.walletId == source &&
-        linked.txId == refundTxId &&
-        linked.isIncoming) {
-      return linked;
-    }
-    return _swapCredit(refundTxId, source);
-  }
-
-  /// Best-effort lookup: a missing amount is rendered as unknown rather than
-  /// failing the screen, so the failure is discarded deliberately here.
-  Future<WalletTransaction?> _swapCredit(String txId, String walletId) async {
-    final result = await _getWalletTransactionUsecase.execute(
-      txId: txId,
-      walletId: walletId,
-    );
-    return switch (result) {
-      Ok(value: final WalletTransaction tx)
-          when tx.walletId == walletId && tx.txId == txId && tx.isIncoming =>
-        tx,
-      _ => null,
-    };
   }
 
   Future<void> initBySwapId(String swapId, {required String walletId}) async {
@@ -699,8 +657,8 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
       }
     }
 
-    final swapRefundTransaction = await _refundForSwap(swap);
-    final swapClaimedAmountSat = await _claimedAmountForSwap(swap);
+    final (claimSat: swapClaimedAmountSat, refund: swapRefundTransaction) =
+        await _resolveSwapSettlement.execute(swap);
     if (_superseded(generation)) return;
     emit(
       state.copyWith(

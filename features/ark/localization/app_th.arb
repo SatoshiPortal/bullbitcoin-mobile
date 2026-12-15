@@ -3,5 +3,7 @@
   "detailsDate": "วันที่",
   "detailsPayment": "การชำระผ่าน Ark",
   "detailsPaymentSent": "ส่งการชำระผ่าน Ark แล้ว",
-  "detailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ"
+  "detailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ",
+  "detailsShare": "แชร์",
+  "detailsViewInExplorer": "ดูในเอ็กซ์พลอเรอร์"
 }

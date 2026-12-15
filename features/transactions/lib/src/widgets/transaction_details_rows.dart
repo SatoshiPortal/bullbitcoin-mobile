@@ -11,6 +11,8 @@ import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../domain/transaction_payment_projection.dart'
+    show DetailsFee, DetailsOrderLeg, DetailsSign, TransactionFeeGroup;
 import '../presentation/order_l10n.dart';
 import '../presentation/order_payment_method_l10n.dart';
 import '../presentation/order_swap_status_l10n.dart';
@@ -113,15 +115,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
         pending?.txId.value;
     final Network? explorer =
         model.refundTransaction?.network ??
-        (swap != null && model.isRefund
-            ? swap.isLiquid
-                  ? LiquidNetwork.fromName(swap.network.env.name)
-                  : BitcoinNetwork.fromName(swap.network.env.name)
-            : tx?.explorerNetwork);
-    final isInternal =
-        swap is ChainSwap && swap.receiveWalletId != null ||
-        orderSwap?.sourceWalletId != null &&
-            orderSwap?.destinationWalletId != null;
+        (model.isRefund ? tx?.swapRefundNetwork : tx?.explorerNetwork);
+    final payment = model.payment;
     final registeredWallet = state.wallet;
     final counterpart = swap?.recovered == true
         ? null
@@ -154,15 +149,15 @@ class TransactionDetailsRowsView extends StatelessWidget {
                 LnSendSwap(:final refundAddress) => refundAddress,
                 _ => null,
               }
-        : swap?.receiveAddress ??
-              tx?.orderSwapDestinationAddress ??
-              tx?.toAddress ??
-              pending?.recipient;
+        : orderSwap != null
+        ? tx?.orderSwapDestinationAddress
+        : swap?.receiveAddress ?? tx?.toAddress ?? pending?.recipient;
     final Network? addressNetwork = switch (swap) {
       ChainSwap() when !model.isRefund =>
         swap.type == SwapType.bitcoinToLiquid
-            ? LiquidNetwork.fromName(swap.network.env.name)
-            : BitcoinNetwork.fromName(swap.network.env.name),
+            ? LiquidNetwork.tryFromName(swap.network.env.name)
+            : BitcoinNetwork.tryFromName(swap.network.env.name),
+      _ when orderSwap != null => tx?.orderSwapDestinationNetwork,
       _ => explorer,
     };
     final payjoinUri = switch (payjoin) {
@@ -183,17 +178,10 @@ class TransactionDetailsRowsView extends StatelessWidget {
       _ => orderSwap?.order?.lightningInvoice,
     };
     final counterpartTxId = state.swapCounterpartTxId;
-    final separateLockup = model.separateLockupFee;
-    final fees = [
-      ...model.fees.where((fee) => fee != separateLockup),
-      if (pending?.feeSat case final fee? when fee > 0)
-        (fee: DetailsFee.transaction, sats: fee),
-    ];
     final statusLabel = loc.transactionDetailLabelStatus;
     final orderRef =
         order?.orderNumber.toString() ??
         orderSwap?.order?.orderNumber.toString();
-    final distinctOrderTime = order?.completedAt ?? order?.sentAt;
     final locale = bullDateLocale(context);
     final formatter = DateFormat.yMMMd(locale).add_jm();
     String date(DateTime time) {
@@ -225,14 +213,14 @@ class TransactionDetailsRowsView extends StatelessWidget {
           _copy(context, swapIdLabel, swapId)
         else if (_present(payjoinUri))
           _copy(context, loc.txDetailsPayjoinUri, payjoinUri),
-        if (isInternal || model.isRefund) ...[
+        if (payment.isInternalTransfer || model.isRefund) ...[
           if (!model.isRefund)
             _text(
               context,
               loc.transactionDetailLabelToWallet,
               labelFor(targetId),
             ),
-          if (model.sourceDebitSat case final debit?)
+          if (payment.sourceDebitSat case final debit?)
             _text(
               context,
               source == null
@@ -277,15 +265,6 @@ class TransactionDetailsRowsView extends StatelessWidget {
           if (_present(txId))
             _copy(context, loc.transactionDetailLabelOrderNumber, orderRef),
           ..._orderRows(context, order),
-          if (distinctOrderTime != null &&
-              date(distinctOrderTime) != date(order.createdAt))
-            _text(
-              context,
-              order.completedAt == null
-                  ? loc.txDetailsSent
-                  : loc.transactionDetailLabelCompletedAt,
-              date(distinctOrderTime),
-            ),
         ],
         if (_present(txId) && _present(swapId))
           _copy(context, swapIdLabel, swapId),
@@ -378,9 +357,8 @@ class TransactionDetailsRowsView extends StatelessWidget {
               label.label,
               shorten: false,
             ),
-        if (separateLockup case final lockup?)
-          _feeRow(context, [lockup], standaloneLockup: true),
-        if (fees.isNotEmpty) _feeRow(context, fees),
+        for (final fees in payment.feeGroups(pendingFeeSat: pending?.feeSat))
+          _feeRow(context, fees),
       ],
     );
   }
@@ -486,25 +464,12 @@ class TransactionDetailsRowsView extends StatelessWidget {
     ];
   }
 
-  Widget _feeRow(
-    BuildContext context,
-    List<DetailsFeeAmount> fees, {
-    bool standaloneLockup = false,
-  }) {
+  Widget _feeRow(BuildContext context, TransactionFeeGroup group) {
     final loc = context.loc;
-    final lightningReceive = model.transaction?.swap is LnReceiveSwap;
-    final singleNetwork =
-        fees.length == 1 &&
-        (standaloneLockup || fees.first.fee == DetailsFee.transaction);
-    final invoiceSats = lightningReceive
-        ? model.transaction?.swap?.sendAmount
-        : null;
-    final lightningCredit = lightningReceive
-        ? model.state.walletTransaction
-        : null;
-    final total = fees.fold(0, (sum, line) => sum + line.sats);
-    final formattedTotal = _sats(context, total, BullAmountSign.debit);
-    final label = standaloneLockup
+    final payment = model.payment;
+    final fees = group.lines;
+    final formattedTotal = _sats(context, group.totalSat, BullAmountSign.debit);
+    final label = group.standaloneLockup
         ? loc.transactionLabelSendNetworkFees
         : model.isRefund
         ? loc.txDetailsTotalFees
@@ -524,24 +489,24 @@ class TransactionDetailsRowsView extends StatelessWidget {
           child: BullFeeSheet(
             title: loc.txDetailsFeeDetails,
             rows: [
-              if (model.sourceDebitSat case final source?
-                  when !standaloneLockup)
+              if (payment.sourceDebitSat case final source?
+                  when !group.standaloneLockup)
                 BullFeeLine(
                   label: loc.txDetailsOriginalFunding,
                   value: _sats(context, source, BullAmountSign.debit),
                 ),
-              if (model.originalDestinationQuoteSat case final quote?
+              if (payment.originalDestinationQuoteSat case final quote?
                   when model.isRefund)
                 BullFeeLine(
                   label: loc.txDetailsDestinationQuote,
                   value: _sats(context, quote),
                 ),
-              if (invoiceSats case final value? when value > 0)
+              if (payment.lightningInvoiceSat case final value?)
                 BullFeeLine(
                   label: loc.transactionDetailLabelPayinAmount,
                   value: _sats(context, value),
                 ),
-              if (!singleNetwork)
+              if (!group.singleNetwork)
                 for (final fee in fees)
                   BullFeeLine(
                     label: _feeLabel(context, fee.fee),
@@ -549,14 +514,10 @@ class TransactionDetailsRowsView extends StatelessWidget {
                   ),
             ],
             afterTotal: [
-              if (lightningCredit case final credit? when credit.isIncoming)
+              if (payment.lightningCreditSat case final credit?)
                 BullFeeLine(
                   label: loc.txDetailsReceived,
-                  value: _sats(
-                    context,
-                    credit.amountSat,
-                    BullAmountSign.credit,
-                  ),
+                  value: _sats(context, credit, BullAmountSign.credit),
                 ),
               if (model.refundTransaction case final refund?
                   when model.isRefund)
@@ -570,14 +531,14 @@ class TransactionDetailsRowsView extends StatelessWidget {
                 ),
             ],
             total: BullFeeLine(
-              label: singleNetwork
-                  ? standaloneLockup
+              label: group.singleNetwork
+                  ? group.standaloneLockup
                         ? loc.txDetailsLockupNetworkFee
                         : loc.transactionLabelNetworkFees
                   : loc.txDetailsTotalFees,
               value: formattedTotal,
             ),
-            explanation: singleNetwork
+            explanation: group.singleNetwork
                 ? ''
                 : model.isRefund
                 ? loc.txDetailsRefundFeeExplanation
@@ -706,7 +667,17 @@ class TransactionDetailsRowsView extends StatelessWidget {
                       }
                     },
               shareLabel: share == null ? null : loc.txDetailsShare,
-              onShare: share == null ? null : () => share(context, value),
+              onShare: share == null
+                  ? null
+                  : () async {
+                      if (await share(context, value) case Err()
+                          when context.mounted) {
+                        BullSnackBar.show(
+                          context,
+                          message: loc.transactionDetailLoadError,
+                        );
+                      }
+                    },
             ),
           );
         },

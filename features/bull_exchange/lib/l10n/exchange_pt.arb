@@ -962,5 +962,7 @@
   "detailsRequestedAmount": "Montante solicitado",
   "detailsAskAboutOrder": "Perguntar sobre esta ordem",
   "detailsLoading": "A carregar",
-  "detailsPayBill": "Pagar fatura"
+  "detailsPayBill": "Pagar fatura",
+  "detailsShare": "Partilhar",
+  "detailsViewInExplorer": "Ver no explorador"
 }

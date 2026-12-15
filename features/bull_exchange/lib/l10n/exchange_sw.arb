@@ -910,5 +910,7 @@
   "detailsRequestedAmount": "Kiasi kilichoombwa",
   "detailsAskAboutOrder": "Uliza kuhusu agizo hili",
   "detailsLoading": "Inapakia",
-  "detailsPayBill": "Lipa bili"
+  "detailsPayBill": "Lipa bili",
+  "detailsShare": "Shiriki",
+  "detailsViewInExplorer": "Tazama kwenye kivinjari"
 }

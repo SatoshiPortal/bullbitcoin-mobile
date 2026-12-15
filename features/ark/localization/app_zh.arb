@@ -3,5 +3,7 @@
   "detailsDate": "日期",
   "detailsPayment": "Ark 付款",
   "detailsPaymentSent": "Ark 付款已发送",
-  "detailsExpectedCredit": "预计到账"
+  "detailsExpectedCredit": "预计到账",
+  "detailsShare": "分享",
+  "detailsViewInExplorer": "在浏览器中查看"
 }

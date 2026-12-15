@@ -3,5 +3,7 @@
   "detailsDate": "Datum",
   "detailsPayment": "Ark-Zahlung",
   "detailsPaymentSent": "Ark-Zahlung gesendet",
-  "detailsExpectedCredit": "Erwartete Gutschrift"
+  "detailsExpectedCredit": "Erwartete Gutschrift",
+  "detailsShare": "Teilen",
+  "detailsViewInExplorer": "Im Explorer anzeigen"
 }

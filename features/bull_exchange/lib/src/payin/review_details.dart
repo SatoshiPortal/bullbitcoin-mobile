@@ -1,3 +1,4 @@
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -6,11 +7,13 @@ import 'package:bull_ui/bull_ui.dart'
         BullAsyncStatusState,
         BullCopyValue,
         BullDetailsTableItem,
+        BullTextLink,
         BullTypographyX,
         bullShortIdentifier;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart';
 
 /// The deposit a payin from [source] goes to: showing it is the user's way
 /// to notice if it ever changed under them.
@@ -20,12 +23,56 @@ Widget? payinDepositRow(
   required Order order,
   required PayinSource source,
 }) => switch (source.rail.rail.depositOf(order)) {
-  DepositGiven(:final target) => _copyable(context, label, switch (target) {
-    OnchainDeposit(:final address) || LiquidDeposit(:final address) => address,
-    LightningInvoiceDeposit(:final invoice) => invoice,
-  }),
+  DepositGiven(target: OnchainDeposit(:final address)) => _address(
+    context,
+    label,
+    address,
+    order.isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet,
+  ),
+  DepositGiven(target: LiquidDeposit(:final address)) => _address(
+    context,
+    label,
+    address,
+    order.isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet,
+  ),
+  DepositGiven(target: LightningInvoiceDeposit(:final invoice)) => _copyable(
+    context,
+    label,
+    invoice,
+  ),
   DepositNotGiven() || DepositOnOtherRail() => null,
 };
+
+BullDetailsTableItem _address(
+  BuildContext context,
+  String label,
+  String address,
+  Network network,
+) {
+  final loc = context.loc;
+  final shortened = bullShortIdentifier(address);
+  return BullDetailsTableItem(
+    label: label,
+    mutedLabel: true,
+    singleLineLabel: true,
+    displayWidget: BullTextLink(
+      text: shortened,
+      semanticsLabel: '$label: $shortened',
+      textAlign: TextAlign.end,
+      onTap: () => AddressIdentifierSheet.show(
+        context,
+        title: label,
+        address: address,
+        network: network,
+        copyLabel: loc.copyDialogButton,
+        copiedMessage: loc.copiedToClipboard,
+        shareLabel: loc.detailsShare,
+        explorerLabel: loc.detailsViewInExplorer,
+        failureMessage: loc.oopsSomethingWentWrong,
+      ),
+    ),
+  );
+}
 
 BullDetailsTableItem _copyable(
   BuildContext context,

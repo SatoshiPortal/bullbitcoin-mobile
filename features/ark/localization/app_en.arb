@@ -1414,5 +1414,13 @@
   "detailsExpectedCredit": "Expected credit",
   "@detailsExpectedCredit": {
     "description": "A label in transaction details"
+  },
+  "detailsShare": "Share",
+  "@detailsShare": {
+    "description": "Identifier sheet action: share the full value."
+  },
+  "detailsViewInExplorer": "View in explorer",
+  "@detailsViewInExplorer": {
+    "description": "Address identifier sheet action: view in a block explorer."
   }
 }

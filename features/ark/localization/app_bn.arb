@@ -3,5 +3,7 @@
   "detailsDate": "তারিখ",
   "detailsPayment": "Ark পেমেন্ট",
   "detailsPaymentSent": "Ark পেমেন্ট পাঠানো হয়েছে",
-  "detailsExpectedCredit": "প্রত্যাশিত জমা"
+  "detailsExpectedCredit": "প্রত্যাশিত জমা",
+  "detailsShare": "শেয়ার করুন",
+  "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন"
 }

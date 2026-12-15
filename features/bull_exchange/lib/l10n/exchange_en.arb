@@ -3930,5 +3930,13 @@
   "detailsPayBill": "Pay bill",
   "@detailsPayBill": {
     "description": "Title of the reviewed bill payment before sending"
+  },
+  "detailsShare": "Share",
+  "@detailsShare": {
+    "description": "Identifier sheet action: share the full value."
+  },
+  "detailsViewInExplorer": "View in explorer",
+  "@detailsViewInExplorer": {
+    "description": "Address identifier sheet action: view in a block explorer."
   }
 }

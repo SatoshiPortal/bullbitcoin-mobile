@@ -987,5 +987,7 @@
   "detailsRequestedAmount": "Importo richiesto",
   "detailsAskAboutOrder": "Chiedi informazioni su questo ordine",
   "detailsLoading": "Caricamento",
-  "detailsPayBill": "Paga la fattura"
+  "detailsPayBill": "Paga la fattura",
+  "detailsShare": "Condividi",
+  "detailsViewInExplorer": "Visualizza nell'explorer"
 }

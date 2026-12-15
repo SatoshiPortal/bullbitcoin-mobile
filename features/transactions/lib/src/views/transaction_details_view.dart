@@ -384,11 +384,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
     if (showingStatus) _statusHasOpened = true;
     final target = statusState.settlementTarget;
     final payjoin = detailsState.payjoin;
-    // The recovery of a Payjoin this wallet sends: the paused reason and its
-    // retry, and the imminent fallback countdown. The Send page owned them
-    // before the handoff; without them a paused proposal could never be
-    // retried from the only screen left. Kept in both views: the details open
-    // first while an action is pending, the status bottom still states it.
+    // Status keeps the fallback countdown; the recovery actions are on Details.
     final payjoinRecoveryBottom =
         payjoin is PayjoinSenderSession && payjoinSenderRecoveryVisible(payjoin)
         ? PayjoinSenderRecovery(
@@ -397,21 +393,10 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
             showRetry: false,
           )
         : null;
-    final statusActions = [
-      if (waiting && expired)
-        BullStackAction(label: context.loc.retry, onPressed: retryBroadcastSync)
-      else if (payjoin is PayjoinSenderSession && payjoin.canRetryProposal)
-        BullStackAction(
-          label: context.loc.retry,
-          onPressed: detailsState.isRetryingPayjoinProposal
-              ? null
-              : context.read<TransactionDetailsCubit>().retryPayjoinProposal,
-        ),
-      BullStackAction(
-        label: context.loc.paymentStatusViewDetails,
-        onPressed: () => _showStatus(false),
-      ),
-    ];
+    final detailsAction = BullStackAction(
+      label: context.loc.paymentStatusViewDetails,
+      onPressed: () => _showStatus(false),
+    );
 
     return BlocListener<TransactionDetailsCubit, TransactionDetailsState>(
       listenWhen: (previous, current) =>
@@ -504,10 +489,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                           ),
                           BullActionBarSurface(
                             onScene: true,
-                            child: BullActionStack(
-                              primary: statusActions.first,
-                              secondary: statusActions.skip(1).toList(),
-                            ),
+                            child: BullActionStack(primary: detailsAction),
                           ),
                         ],
                       )
