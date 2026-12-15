@@ -2,7 +2,8 @@ import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
-import 'package:exchange/exchange.dart' show BuyOrder, Order;
+import 'package:exchange/exchange.dart' show BuyOrder, Order, OrderPayinStatus;
+import 'package:primitives/primitives.dart' show ConvertAmount;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -32,8 +33,16 @@ final class TransactionPaymentAnimation {
   /// Localized context for the outcome, if there is any.
   final String? explanation;
 
-  /// Value to show in the payment scene, not the wallet's balance delta.
+  /// Magnitude to show in the payment scene, not the wallet's balance delta.
   final int? amountSat;
+  final ({num value, String currency})? fiatAmount;
+  final String? amountQualifier;
+
+  /// The caption can credit a destination while the scene animates a send.
+  final bool amountIsCredit;
+
+  /// An unfunded order can show its quoted amount without implying a debit.
+  final bool amountIsFunded;
 
   const TransactionPaymentAnimation({
     required this.network,
@@ -45,7 +54,13 @@ final class TransactionPaymentAnimation {
     this.fallbackChipLabel,
     this.explanation,
     int? amountSat,
-  }) : amountSat = amountSat != null && amountSat > 0 ? amountSat : null;
+    this.fiatAmount,
+    this.amountQualifier,
+    bool? amountIsCredit,
+    this.amountIsFunded = true,
+  }) : amountSat = amountSat != null && amountSat > 0 ? amountSat : null,
+       amountIsCredit =
+           amountIsCredit ?? direction == BullPaymentDirection.incoming;
 }
 
 /// Maps the transaction on screen to its payment animation, or null when it has
@@ -229,13 +244,27 @@ TransactionPaymentAnimation? _orderSwap(
     confirmed: confirmed,
   );
   final phase = orderSwapDetailsPhase(record: record, confirmed: confirmed);
+  final creditsDestination = record.destinationWalletId != null;
+  final amount = creditsDestination
+      ? record.order?.payoutAmountSat ??
+            (record.isInAmountFixed
+                ? record.quotedCounterpartAmountSat
+                : record.requestedAmountSat)
+      : record.order?.payinAmountSat ??
+            (record.isInAmountFixed
+                ? record.requestedAmountSat
+                : record.quotedCounterpartAmountSat);
   return TransactionPaymentAnimation(
     network: BullPaymentNetwork.exchange,
     direction: BullPaymentDirection.outgoing,
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
-    amountSat: record.order?.payoutAmountSat.toInt(),
+    amountSat: amount?.toInt(),
+    amountIsCredit: creditsDestination,
+    amountQualifier: creditsDestination && phase == BullPaymentPhase.sending
+        ? labels.paymentAmountExpectedCredit
+        : null,
   );
 }
 
@@ -278,7 +307,9 @@ TransactionPaymentAnimation _boltzSwap(
         phase: phase,
         progress: progress,
         status: _status(progress, phase, labels),
-        amountSat: observed?.amountSat,
+        amountSat:
+            observed?.amountSat ??
+            (hasReceiveTxid ? swap.receieveAmount : null),
       );
     case LnSendSwap():
       final steps = [
@@ -289,6 +320,17 @@ TransactionPaymentAnimation _boltzSwap(
       ];
       return _boltzSend(swap, steps, labels, amountSat);
     case ChainSwap():
+      final received = switch (observed) {
+        final transaction? when transaction.isIncoming => transaction.amountSat,
+        _ when swap.recovered => amountSat,
+        _ => null,
+      };
+      final destinationAmount = received ?? swap.receieveAmount;
+      final creditDestination =
+          swap.receiveWalletId != null && !swap.status.hasFailed;
+      final qualifier = creditDestination && received == null
+          ? labels.paymentAmountExpectedCredit
+          : null;
       if (swapReceiveObservable(swap)) {
         final steps = [
           labels.paymentStatusSendingLockup,
@@ -318,7 +360,9 @@ TransactionPaymentAnimation _boltzSwap(
           phase: phase,
           progress: progress,
           status: _status(progress, phase, labels),
-          amountSat: amountSat,
+          amountSat: creditDestination ? destinationAmount : amountSat,
+          amountIsCredit: creditDestination,
+          amountQualifier: qualifier,
         );
       }
       final steps = [
@@ -383,6 +427,9 @@ TransactionPaymentAnimation _payjoin(
           ? labels.transactionPayjoinReceiveFallbackStandard
           : null,
       amountSat: payjoin.amountSat,
+      amountQualifier: status == PayjoinStatus.expired
+          ? labels.paymentAmountRequestedNotReceived
+          : null,
     );
   }
   final steps = [
@@ -435,6 +482,9 @@ TransactionPaymentAnimation _buy(
   ];
   final progress = buyOrderPaymentProgress(steps: steps, order: order);
   final phase = buyOrderPaymentPhase(order);
+  final funded = _orderPayinObserved(order) || order.transactionId != null;
+  final showUnfundedFiat =
+      phase == BullPaymentPhase.failed && _orderPayinPending(order);
   return TransactionPaymentAnimation(
     network: BullPaymentNetwork.exchange,
     direction: BullPaymentDirection.incoming,
@@ -442,7 +492,14 @@ TransactionPaymentAnimation _buy(
     progress: progress,
     status: _status(progress, phase, labels),
     title: labels.paymentTitleBuy,
-    amountSat: _orderDisplaySats(order),
+    amountSat: showUnfundedFiat ? null : _orderDisplaySats(order),
+    fiatAmount: showUnfundedFiat
+        ? _positiveFiat(order.payinAmount, order.payinCurrency)
+        : null,
+    amountIsFunded: funded,
+    amountQualifier: !funded && _orderPayinPending(order)
+        ? labels.paymentAmountUnfunded
+        : null,
   );
 }
 
@@ -471,6 +528,12 @@ TransactionPaymentAnimation? _genericOrder(
     progress: progress,
     status: _status(progress, phase, labels),
     amountSat: _orderDisplaySats(order),
+    fiatAmount: _orderDisplayFiat(order),
+    amountIsCredit: order.isIncoming,
+    amountIsFunded: _orderPayinObserved(order),
+    amountQualifier: _orderPayinPending(order)
+        ? labels.paymentAmountUnfunded
+        : null,
   );
 }
 
@@ -527,11 +590,51 @@ TransactionPaymentAnimation? _payinOrder(
     title: kind == BullExchangeKind.sell
         ? labels.paymentTitleSell
         : labels.paymentTitlePay,
-    amountSat: _orderDisplaySats(order),
+    amountSat: wallet == null
+        ? _orderDisplaySats(order)
+        : _bitcoinPayinSats(order),
+    fiatAmount: wallet == null ? _orderDisplayFiat(order) : null,
+    amountIsFunded: payinSent || _orderPayinObserved(order),
+    amountQualifier: !payinSent && _orderPayinPending(order)
+        ? labels.paymentAmountUnfunded
+        : null,
   );
 }
 
 int? _orderDisplaySats(Order order) {
   final (value, unit) = order.amountAndCurrencyToDisplay();
   return unit == 'sats' && value.isFinite && value > 0 ? value.toInt() : null;
+}
+
+({num value, String currency})? _orderDisplayFiat(Order order) {
+  final (value, currency) = order.amountAndCurrencyToDisplay();
+  return _positiveFiat(value, currency);
+}
+
+({num value, String currency})? _positiveFiat(num value, String currency) =>
+    currency != 'sats' && currency.isNotEmpty && value.isFinite && value > 0
+    ? (value: value, currency: currency)
+    : null;
+
+bool _orderPayinObserved(Order order) =>
+    order.isPayoutCompleted ||
+    switch (order.payinStatus) {
+      OrderPayinStatus.completed ||
+      OrderPayinStatus.awaitingConfirmation ||
+      OrderPayinStatus.underReview => true,
+      _ => false,
+    };
+
+bool _orderPayinPending(Order order) =>
+    !order.isPayoutCompleted &&
+    (order.payinStatus == OrderPayinStatus.awaitingPayment ||
+        order.payinStatus == OrderPayinStatus.notStarted);
+
+int? _bitcoinPayinSats(Order order) {
+  final amount = order.payinAmount;
+  return switch (order.payinCurrency) {
+    'BTC' || 'LBTC' || 'L-BTC' when amount.isFinite && amount > 0 =>
+      ConvertAmount.btcToSats(amount),
+    _ => null,
+  };
 }

@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Очаквана сума по сметката получател",
+  "paymentAmountRequestedNotReceived": "Поискана сума · не е получена",
+  "paymentAmountUnfunded": "Няма постъпили средства",
   "oopsSomethingWentWrong": "Опа! Нещо се обърка",
   "coreSwapsStatusPending": "В очакване",
   "@coreSwapsStatusPending": {

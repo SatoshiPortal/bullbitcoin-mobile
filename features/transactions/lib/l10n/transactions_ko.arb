@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "대상 지갑에 입금될 예상 금액",
+  "paymentAmountRequestedNotReceived": "요청 금액 · 미수신",
+  "paymentAmountUnfunded": "자금 미입금",
   "transactionDetailLabelTransactionFee": "거래 수수료",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"

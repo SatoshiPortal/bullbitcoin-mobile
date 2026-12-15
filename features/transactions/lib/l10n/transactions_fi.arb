@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Kohteeseen odotettu hyvitys",
+  "paymentAmountRequestedNotReceived": "Pyydetty summa · ei vastaanotettu",
+  "paymentAmountUnfunded": "Ei rahoitettu",
   "@@locale": "fi",
   "receivePaymentNormally": "Vastaanota maksu normaalisti",
   "buyTitle": "Osta bitcoinia",

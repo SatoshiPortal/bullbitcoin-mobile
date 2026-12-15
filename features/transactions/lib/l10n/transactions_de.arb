@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Voraussichtliche Gutschrift am Ziel",
+  "paymentAmountRequestedNotReceived": "Angeforderter Betrag · nicht erhalten",
+  "paymentAmountUnfunded": "Nicht finanziert",
   "transactionDetailLabelTransactionFee": "Transaktionsgebühren",
   "transactionSwapDescLnSendPending": "Dein Swap wurde initiiert. Die On-Chain-Transaktion wird gesendet, um dein Guthaben zu sperren.",
   "transactionNoteHint": "Notiz",

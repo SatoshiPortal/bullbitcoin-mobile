@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Importo previsto a destinazione",
+  "paymentAmountRequestedNotReceived": "Importo richiesto · non ricevuto",
+  "paymentAmountUnfunded": "Fondi non ricevuti",
   "transactionDetailLabelTransactionFee": "Commissioni di rete",
   "transactionSwapDescLnSendPending": "Il tuo swap è stato avviato. Stiamo trasmettendo la transazione on-chain che avvia lo swap.",
   "transactionNoteHint": "Nota",

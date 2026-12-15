@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "مبلغ مورد انتظار برای واریز به مقصد",
+  "paymentAmountRequestedNotReceived": "مبلغ درخواستی · دریافت نشده",
+  "paymentAmountUnfunded": "وجهی واریز نشده",
   "transactionDetailLabelTransactionFee": "هزینه معاملات",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"

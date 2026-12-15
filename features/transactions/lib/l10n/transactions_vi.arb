@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Số tiền dự kiến ghi có vào ví đích",
+  "paymentAmountRequestedNotReceived": "Số tiền yêu cầu · chưa nhận",
+  "paymentAmountUnfunded": "Chưa nhận tiền",
   "oopsSomethingWentWrong": "Rất tiếc! Đã xảy ra lỗi",
   "transactionStatusPayjoinCompleted": "Payjoin đã hoàn tất",
   "viewerTapToCopy": "Nhấn để sao chép",

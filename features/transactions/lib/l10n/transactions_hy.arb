@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Ստացողին փոխանցվող ակնկալվող գումար",
+  "paymentAmountRequestedNotReceived": "Հայցված գումար · չի ստացվել",
+  "paymentAmountUnfunded": "Չի ֆինանսավորվել",
   "oopsSomethingWentWrong": "Ուպս։ Ինչ-որ բան սխալ գնաց",
   "transactionStatusPayjoinCompleted": "Payjoin ավարտված է",
   "viewerTapToCopy": "Հպեք պատճենելու համար",

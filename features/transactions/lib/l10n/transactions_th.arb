@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "ยอดที่คาดว่าจะเข้ากระเป๋าปลายทาง",
+  "paymentAmountRequestedNotReceived": "จำนวนที่ขอ · ยังไม่ได้รับ",
+  "paymentAmountUnfunded": "ยังไม่ได้รับเงิน",
   "transactionDetailLabelTransactionFee": "ค่าธรรมเนียม",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"

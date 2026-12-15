@@ -1,4 +1,16 @@
 {
+  "paymentAmountExpectedCredit": "Expected destination credit",
+  "@paymentAmountExpectedCredit": {
+    "description": "Qualifies the estimated amount to be credited to the destination wallet before settlement is observed"
+  },
+  "paymentAmountRequestedNotReceived": "Requested amount · not received",
+  "@paymentAmountRequestedNotReceived": {
+    "description": "Qualifies a requested amount that never arrived in an expired Payjoin receiver session"
+  },
+  "paymentAmountUnfunded": "Not funded",
+  "@paymentAmountUnfunded": {
+    "description": "Qualifies the unsigned quote for a payment order whose funds have not been received"
+  },
   "@@locale": "en",
   "coreSwapsStatusPending": "Pending",
   "@coreSwapsStatusPending": {
