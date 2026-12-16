@@ -1,0 +1,123 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _lightLogo = 'assets/logos/bb-logo-white.png';
+const _mark = 'assets/logos/bb-logo-small.png';
+const _settings = 'assets/icons/settings-line.png';
+const _encrypted = 'assets/misc/encrypted_vault.png';
+const _physical = 'assets/misc/physical_backup.png';
+
+void _noop() {}
+
+void main() {
+  for (final theme in AppThemeType.values) {
+    for (final (name, build, assets) in [
+      ('onboarding splash', _splash, [_lightLogo]),
+      ('wallet app bar', _wallet, [_mark, _settings]),
+      ('exchange landing', _landing, [_mark]),
+      ('exchange dashboard', _dashboard, [_mark, _settings]),
+      ('backup options', _backup, [_encrypted, _physical]),
+    ]) {
+      testWidgets('$name owns and loads its brand in $theme', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(390, 844);
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(theme: AppTheme.themeData(theme), home: build()),
+        );
+        for (final asset in assets) {
+          final images = tester.widgetList<Image>(find.byType(Image));
+          final provider = images
+              .map((image) => image.image)
+              .whereType<AssetImage>();
+          expect(
+            provider.where(
+              (image) => image.assetName == asset && image.package == 'bull_ui',
+            ),
+            hasLength(1),
+            reason: '$name must render $asset from bull_ui',
+          );
+          await tester.runAsync(() async {
+            final bytes = await rootBundle.load('packages/bull_ui/$asset');
+            expect(bytes.lengthInBytes, greaterThan(0));
+          });
+        }
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('the shared success animation is bundled', (tester) async {
+    await tester.runAsync(() async {
+      final bytes = await rootBundle.load(
+        'packages/bull_ui/assets/animations/success_tick.gif',
+      );
+      expect(bytes.lengthInBytes, greaterThan(0));
+    });
+  });
+}
+
+Widget _splash() => const OnboardingSplashPage(
+  loading: false,
+  headline: 'Own your money',
+  createLabel: 'Create wallet',
+  recoverLabel: 'Import wallet',
+  onCreate: _noop,
+  onRecover: _noop,
+);
+
+Widget _wallet() => const Scaffold(
+  appBar: WalletHomeAppBar(settingsTooltip: 'Settings', onOpenSettings: _noop),
+);
+
+Widget _landing() => const ExchangeLandingPage(
+  data: ExchangeLandingData(
+    brandName: 'BULL BITCOIN',
+    heading: 'Connect your exchange account',
+    benefits: ['Buy bitcoin'],
+    disclaimer: 'Terms apply',
+    signInLabel: 'Sign in',
+  ),
+  onSignIn: _noop,
+  onExit: _noop,
+);
+
+Widget _dashboard() => Scaffold(
+  body: ExchangeDashboardPage(
+    depositButton: 'Deposit',
+    withdrawButton: 'Withdraw',
+    settingsScreenTitle: 'Settings',
+    top: const SizedBox(height: 100),
+    announcements: const SizedBox(),
+    cards: const [],
+    onRefresh: () async {},
+    chartVisible: (_) => false,
+    onHideChart: (_) {},
+    onDeposit: _noop,
+    onWithdraw: _noop,
+    onExit: _noop,
+    onOpenSettings: _noop,
+  ),
+);
+
+Widget _backup() => const BackupOptionsPage(
+  title: 'Backup',
+  importanceWarning: 'Make a backup of your wallet.',
+  encrypted: BackupOptionData(
+    title: 'Encrypted',
+    description: 'Store an encrypted backup.',
+    onTap: _noop,
+  ),
+  physical: BackupOptionData(
+    title: 'Physical',
+    description: 'Write down the words.',
+    onTap: _noop,
+  ),
+  helpLabel: 'Help',
+  onBack: _noop,
+);
