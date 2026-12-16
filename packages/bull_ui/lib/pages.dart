@@ -260,7 +260,7 @@ export 'pages/settings/network_settings_page.dart'
 export 'pages/settings/payjoin_advanced_page.dart'
     show PayjoinAdvancedPage, PayjoinThreshold;
 export 'pages/settings/payjoin_settings_page.dart'
-    show PayjoinSettingsPage, PayjoinSwitchData;
+    show PayjoinDisclaimerContent, PayjoinSettingsPage, PayjoinSwitchData;
 export 'pages/settings/permissions_page.dart'
     show BackgroundPermissionsSection, PermissionConsentData, PermissionsPage;
 export 'pages/settings/quick_actions_settings_page.dart'

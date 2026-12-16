@@ -42,9 +42,16 @@ class _SettingsPayjoinFrameState extends State<SettingsPayjoinFrame> {
           _row('Sell and pay bills', setPageState),
         ],
         disclaimerLabel: 'Payjoin disclaimer',
-        onDisclaimer: () => BullSnackBar.show(
-          context,
-          message: 'The app displays the Payjoin disclaimer here.',
+        onDisclaimer: () => BullDialog.show<bool>(
+          context: context,
+          isDismissible: false,
+          builder: (dialogContext) => PayjoinDisclaimerContent(
+            title: 'Payjoin privacy disclaimer',
+            privacyGainExplanation: 'Payjoin improves on-chain privacy by breaking common-input-ownership heuristics between sender and receiver.',
+            directoryLeakExplanation: 'Payjoin v2 relays encrypted messages through a directory server; no transaction amounts or keys are revealed.',
+            okLabel: 'OK',
+            onAccept: () => Navigator.of(dialogContext).pop(true),
+          ),
         ),
         advancedLabel: 'Advanced Payjoin Settings',
         onAdvanced: values.values.any((value) => value)

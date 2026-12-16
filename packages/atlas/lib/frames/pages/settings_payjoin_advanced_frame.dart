@@ -19,6 +19,8 @@ class _SettingsPayjoinAdvancedFrameState
     extends State<SettingsPayjoinAdvancedFrame> {
   String minimum = '10000';
   String expiry = '30';
+  String? minimumError;
+  String? expiryError;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -32,19 +34,40 @@ class _SettingsPayjoinAdvancedFrameState
           description: 'Payjoin is declined below this amount, and the payment is received normally instead.',
           value: minimum,
           suffix: 'sats',
-          error: null,
-          onChanged: (value) => setPageState(() => minimum = value),
+          error: minimumError,
+          onChanged: (value) => setPageState(() {
+            minimum = value;
+            final parsed = int.tryParse(value);
+            minimumError = value.isEmpty
+                ? null
+                : (parsed == null || parsed < 1000 || parsed > 100000000)
+                ? 'Must be between 1000 and 100000000 sats'
+                : null;
+          }),
         ),
         expiry: (
           title: 'Session expiry',
           description: 'How long a payjoin session stays open before falling back to a normal payment.',
           value: expiry,
           suffix: 'min',
-          error: null,
-          onChanged: (value) => setPageState(() => expiry = value),
+          error: expiryError,
+          onChanged: (value) => setPageState(() {
+            expiry = value;
+            final parsed = int.tryParse(value);
+            expiryError = value.isEmpty
+                ? null
+                : (parsed == null || parsed < 1 || parsed > 1440)
+                ? 'Must be between 1 and 1440 minutes'
+                : null;
+          }),
         ),
         serversTitle: 'Servers',
-        servers: const ['https://payjoin.example', 'https://relay.example'],
+        servers: const [
+          'https://payjoin.example/ohttp-relay-1',
+          'https://payjoin.example/ohttp-relay-2',
+          'https://directory.example/pj-1',
+          'https://directory.example/pj-2',
+        ],
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       ),
     ),
