@@ -221,7 +221,8 @@ export 'pages/receive/receive_scaffold_page.dart'
     show ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
 export 'pages/send/broadcast_scan_qr_page.dart' show BroadcastScanQrPage;
-export 'pages/send/broadcast_signed_tx_page.dart' show BroadcastSignedTxPage;
+export 'pages/send/broadcast_signed_tx_page.dart'
+    show BroadcastSignedTxPage, BroadcastTransactionReview;
 export 'pages/send/consolidation_page.dart'
     show
         ConsolidationCopy,

@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../send_localizations.dart';
@@ -25,61 +26,38 @@ class TransactionReviewView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(BullSpacing.page),
-    child: BlocBuilder<TransactionReviewCubit, TransactionReviewState>(
-      builder: (context, state) => switch (state) {
-        TransactionReviewInitial() => const SizedBox.shrink(),
-        TransactionReviewLoading() => Semantics(
-          label: context.loc.coreScreensResolvingInputs,
-          liveRegion: true,
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: BullSpacing.md,
-            children: [
-              BullShimmerLine(width: 190, height: 44),
-              BullShimmerLine(),
-              BullShimmerLine(),
-              BullShimmerLine(),
-            ],
+  Widget build(BuildContext context) =>
+      BlocBuilder<TransactionReviewCubit, TransactionReviewState>(
+        builder: (context, state) => switch (state) {
+          TransactionReviewInitial() => const BroadcastTransactionReview(
+            initial: true,
           ),
-        ),
-        TransactionReviewLoaded(:final transaction) => _loaded(
-          context,
-          SignedReview(context, transaction),
-        ),
-        TransactionReviewErrorState(:final failure) => BullNotice(
-          body: failure.toTranslated(context),
-          tone: BullNoticeTone.error,
-          tinted: true,
-        ),
-      },
-    ),
-  );
+          TransactionReviewLoading() => BroadcastTransactionReview(
+            loading: true,
+            loadingLabel: context.loc.coreScreensResolvingInputs,
+          ),
+          TransactionReviewLoaded(:final transaction) => _loaded(
+            context,
+            SignedReview(context, transaction),
+          ),
+          TransactionReviewErrorState(:final failure) =>
+            BroadcastTransactionReview(
+              errorMessage: failure.toTranslated(context),
+            ),
+        },
+      );
 
-  Widget _loaded(BuildContext context, SignedReview review) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (topWidget case final widget?) ...[widget, const Gap(BullSpacing.md)],
-      review.hero(fiat: fiatAmount),
-      const Gap(BullSpacing.lg),
-      BullDetailsTable(
-        framed: false,
-        items: review.rows(fromLabel: fromLabel, toLabel: toLabel),
-      ),
-      ?feePriorityWidget,
-      if (review.transaction.outputsExceedInputs) ...[
-        const Gap(BullSpacing.md),
-        BullNotice(
-          body: context.loc.coreScreensOutputsExceedInputs,
-          tone: BullNoticeTone.error,
-          tinted: true,
-        ),
-      ],
-      if (!review.transaction.hasChange) ...[
-        const Gap(BullSpacing.md),
-        BullNotice(body: context.loc.coreScreensChangeOutputUnknown),
-      ],
-    ],
-  );
+  Widget _loaded(BuildContext context, SignedReview review) =>
+      BroadcastTransactionReview(
+        topWidget: topWidget,
+        hero: review.hero(fiat: fiatAmount),
+        rows: review.rows(fromLabel: fromLabel, toLabel: toLabel),
+        feePriorityWidget: feePriorityWidget,
+        outputsExceedInputsWarning: review.transaction.outputsExceedInputs
+            ? context.loc.coreScreensOutputsExceedInputs
+            : null,
+        changeOutputUnknownWarning: !review.transaction.hasChange
+            ? context.loc.coreScreensChangeOutputUnknown
+            : null,
+      );
 }

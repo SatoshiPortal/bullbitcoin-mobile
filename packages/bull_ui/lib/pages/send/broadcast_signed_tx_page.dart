@@ -167,3 +167,86 @@ class BroadcastSignedTxPage extends StatelessWidget {
     },
   );
 }
+
+/// Shared presentation for the signed-transaction review section.
+class BroadcastTransactionReview extends StatelessWidget {
+  final bool initial;
+  final bool loading;
+  final String loadingLabel;
+  final String? errorMessage;
+  final Widget? topWidget;
+  final Widget? hero;
+  final List<Widget> rows;
+  final Widget? feePriorityWidget;
+  final String? outputsExceedInputsWarning;
+  final String? changeOutputUnknownWarning;
+
+  const BroadcastTransactionReview({
+    super.key,
+    this.initial = false,
+    this.loading = false,
+    this.loadingLabel = '',
+    this.errorMessage,
+    this.topWidget,
+    this.hero,
+    this.rows = const [],
+    this.feePriorityWidget,
+    this.outputsExceedInputsWarning,
+    this.changeOutputUnknownWarning,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(BullSpacing.page),
+    child: initial
+        ? const SizedBox.shrink()
+        : loading
+        ? Semantics(
+            label: loadingLabel,
+            liveRegion: true,
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: BullSpacing.md,
+              children: [
+                BullShimmerLine(width: 190, height: 44),
+                BullShimmerLine(),
+                BullShimmerLine(),
+                BullShimmerLine(),
+              ],
+            ),
+          )
+        : errorMessage != null
+        ? BullNotice(
+            body: errorMessage ?? '',
+            tone: BullNoticeTone.error,
+            tinted: true,
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (topWidget case final widget?) ...[
+                widget,
+                const Gap(BullSpacing.md),
+              ],
+              if (hero case final heroWidget?) ...[
+                heroWidget,
+                const Gap(BullSpacing.lg),
+              ],
+              BullDetailsTable(framed: false, items: rows),
+              ?feePriorityWidget,
+              if (outputsExceedInputsWarning case final warning?) ...[
+                const Gap(BullSpacing.md),
+                BullNotice(
+                  body: warning,
+                  tone: BullNoticeTone.error,
+                  tinted: true,
+                ),
+              ],
+              if (changeOutputUnknownWarning case final warning?) ...[
+                const Gap(BullSpacing.md),
+                BullNotice(body: warning),
+              ],
+            ],
+          ),
+  );
+}
