@@ -36,6 +36,7 @@ import '../domain/usecases/delete_drive_vault_usecase.dart';
 import '../domain/usecases/export_drive_vault_usecase.dart';
 import '../domain/usecases/manage_vault_session_usecase.dart';
 import '../domain/usecases/restore_and_reactivate_drive_vault_data_usecase.dart';
+import '../domain/usecases/restore_and_reactivate_folder_vault_data_usecase.dart';
 import '../domain/usecases/restore_drive_vault_data_usecase.dart';
 import '../domain/usecases/restore_folder_vault_data_usecase.dart';
 
@@ -432,6 +433,12 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   bool get offersDriveData => _driveDataBackup != null && _dataAvailable();
 
   bool get offersFolderData => _folderDataBackup != null;
+
+  /// Whether a folder read for a recovery asks for write access, so that the
+  /// data backup can follow it there. A folder read only for its vault keeps
+  /// the read-only grant, as does every flow while the data backup is off.
+  bool get readFolderAsDataBackup =>
+      _folderDataBackup != null && _dataAvailable() && state.restoreDriveData;
   bool get hasPendingFolderSave => _session?.hasPendingFolderSave ?? false;
   bool get savedToFolder => _savedToFolder;
 
@@ -771,16 +778,34 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     VaultContext verified,
     EncryptedVault vault,
   ) async {
-    final result = await restore.execute(folder, verified);
-    if (_closing ||
-        isClosed ||
-        !identical(state.vault, vault) ||
-        !identical(_readFolder, folder) ||
-        !folder.isCurrent) {
-      return;
-    }
-    _folderRestoreSource = result.source;
-    emit(_copy(driveRestore: () => result.notice));
+    bool live() =>
+        !_closing &&
+        !isClosed &&
+        identical(state.vault, vault) &&
+        identical(_readFolder, folder) &&
+        folder.isCurrent;
+    final flight =
+        RestoreAndReactivateFolderVaultDataUsecase(
+          restore.execute,
+          _folderDataBackup,
+          () => _dataAvailable(),
+        ).execute(
+          folder,
+          verified,
+          onRestored: (notice, source) {
+            if (!live()) return;
+            _folderRestoreSource = source;
+            emit(_copy(driveRestore: () => notice));
+          },
+          onReactivating: () {
+            if (live()) emit(_copy(driveBackup: DriveVaultDataBackup.pending));
+          },
+        );
+    _dataFlight = flight;
+    final outcome = await flight;
+    if (!live()) return;
+    final backup = outcome.backup;
+    if (backup != null) emit(_copy(driveBackup: backup));
   }
 
   Future<void> _restoreDriveData(
