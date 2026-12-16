@@ -879,7 +879,7 @@
   "exchangeBitcoinWalletsCheckAgain": "Erneut prüfen",
   "exchangeBitcoinWalletsSessionEnded": "Du bist nicht mehr bei der Börse angemeldet. Melde dich erneut an, um deine Standard-Wallets zu bearbeiten.",
   "destinationExpectedType": "Gib eine gültige {type} ein oder scanne sie.",
-  "exchangeTradingUnavailable": "Börsenfunktionen sind nicht verfügbar.",
+  "exchangeTradingUnavailable": "Diese Funktionen sind nicht verfügbar.",
   "priceChartShowTooltip": "Preisdiagramm anzeigen",
   "recipientsErrorSaveOutcomeUnknown": "Wir konnten nicht feststellen, ob dieser Empfänger gespeichert wurde. Prüfe deine Empfänger, bevor du ihn erneut hinzufügst.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Aktivierungsstatus unbekannt",
