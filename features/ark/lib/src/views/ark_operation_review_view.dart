@@ -209,9 +209,11 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
             )
           else if (canConfirm) ...[
             BullAmountHero(
-              amount: formatArkSatsMagnitude(context, quote.net),
+              amount: arkAmountsVisible(context)
+                  ? formatArkSatsMagnitude(context, quote.net)
+                  : l10n.hiddenAmount,
               unit: l10n.satsUnit,
-              sign: quote.reviewNetIsCredit
+              sign: arkAmountsVisible(context) && quote.reviewNetIsCredit
                   ? BullAmountSign.credit
                   : BullAmountSign.none,
               status: switch (quote.kind) {

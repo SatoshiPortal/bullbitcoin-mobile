@@ -82,10 +82,12 @@ String arkReviewAmount(
   BuildContext context,
   Sats amount,
   BullAmountSign sign,
-) => bullSignedAmount(
-  formatArkSats(context, amount),
-  amount == Sats.zero ? BullAmountSign.none : sign,
-);
+) => arkAmountsVisible(context)
+    ? bullSignedAmount(
+        formatArkSats(context, amount),
+        amount == Sats.zero ? BullAmountSign.none : sign,
+      )
+    : context.loc.hiddenAmount;
 
 Widget arkReviewFees(
   BuildContext context, {
@@ -98,7 +100,7 @@ Widget arkReviewFees(
   final loc = context.loc;
   final label = loc.sendReviewFees;
   final value = arkReviewAmount(context, total, BullAmountSign.debit);
-  final text = estimated ? '≈ $value' : value;
+  final text = estimated && arkAmountsVisible(context) ? '≈ $value' : value;
   return BullDetailsTableItem(
     label: label,
     mutedLabel: true,
@@ -129,11 +131,14 @@ List<Widget> arkPaymentReview(
   ArkDestinationKind? destinationKind,
 }) {
   final loc = context.loc;
+  final visible = arkAmountsVisible(context);
   return [
     BullAmountHero(
-      amount: formatArkSatsMagnitude(context, quote.net),
+      amount: visible
+          ? formatArkSatsMagnitude(context, quote.net)
+          : loc.hiddenAmount,
       unit: loc.satsUnit,
-      sign: BullAmountSign.debit,
+      sign: visible ? BullAmountSign.debit : BullAmountSign.none,
       fiat: arkFiatText(context, quote.net, price, approximate: true),
     ),
     const Gap(BullSpacing.lg),
