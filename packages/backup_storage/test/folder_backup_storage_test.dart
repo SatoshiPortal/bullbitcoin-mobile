@@ -58,6 +58,110 @@ void main() {
     storageContract(() => storage, matchByExtension: true);
   });
 
+  test('discovery asks for read access rather than write access', () async {
+    platform.readOnly = true;
+    final discovery = ok(await storage.authorizeForDiscovery());
+    await discovery.close();
+    expect(await store.read(), isNull);
+    expect(await storage.authorize(interactive: true), isA<Err>());
+  });
+
+  test(
+    'native mutations receive the remaining Dart operation budget',
+    () async {
+      final session = await select();
+      final object = ok(
+        await session.create(
+          name: 'backup.bullmeta',
+          mimeType: mimeType,
+          bytes: bytes,
+        ),
+      );
+      ok(await session.delete(object));
+      expect(platform.mutationTimeouts, [
+        inInclusiveRange(1, 29500),
+        inInclusiveRange(1, 29500),
+      ]);
+    },
+  );
+
+  test(
+    'renewing a stale bookmark retains receipts and the configured account',
+    () async {
+      final session = await select();
+      final object = ok(
+        await session.create(
+          name: 'backup.bullmeta',
+          mimeType: mimeType,
+          bytes: bytes,
+        ),
+      );
+      platform.staleBookmark = true;
+      expect(ok(await session.read(object, maxBytes: bytes.length)), bytes);
+      expect(await store.read(), contains('"token":"renewed"'));
+      final restarted = FolderBackupStorage(store);
+      final reopened = ok(await restarted.authorize(interactive: false));
+      expect(reopened.account.id, session.account.id);
+      expect(
+        ok(await reopened.list(mimeType: mimeType)).single.durability,
+        Durability.durable,
+      );
+    },
+  );
+
+  test(
+    'a failed bookmark replacement leaves the existing grant intact',
+    () async {
+      final session = await select();
+      final before = await store.read();
+      platform.staleBookmark = true;
+      store.rejectWrites = true;
+      expect(
+        await session.list(mimeType: mimeType),
+        isA<Err<List<StoredObject>, BackupStorageFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<BackupStoragePermissionRevokedFailure>(),
+        ),
+      );
+      expect(await store.read(), before);
+    },
+  );
+
+  for (final (count, size, allowedReads) in [
+    (33, 4, 32),
+    (5, 4 * 1024 * 1024, 4),
+    (6, 3 * 1024 * 1024, 6),
+  ]) {
+    test('configured listing bounds receipt reads ($count × $size)', () async {
+      final session = await select();
+      final content = Uint8List(size);
+      for (var i = 0; i < count; i++) {
+        ok(
+          await session.create(
+            name: '$i.bullmeta',
+            mimeType: mimeType,
+            bytes: content,
+          ),
+        );
+      }
+      platform.calls.clear();
+      expect(
+        await session.list(mimeType: mimeType),
+        isA<Err<List<StoredObject>, BackupStorageFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<BackupStorageUnavailableFailure>(),
+        ),
+      );
+      expect(
+        platform.calls.where((call) => call == 'read'),
+        hasLength(allowedReads),
+      );
+      if (count == 6) expect(platform.readLimits.last, 1024 * 1024);
+    });
+  }
+
   test(
     'a vault selection persists only after verified write and adoption',
     () async {
@@ -1031,6 +1135,7 @@ BackupStorageFailure _failure<T>(Result<T, BackupStorageFailure> result) =>
 final class _Store implements FolderGrantStore {
   String? _state;
   Future<void> _tail = Future<void>.value();
+  bool rejectWrites = false;
 
   @override
   Future<T> exclusive<T>(Future<T> Function() operation) {
@@ -1044,12 +1149,15 @@ final class _Store implements FolderGrantStore {
 
   @override
   Future<void> write(String? state) async {
+    if (rejectWrites) throw const FormatException('Fake journal write failed');
     _state = state;
   }
 }
 
 final class _FolderPlatform {
   final calls = <String>[];
+  final readLimits = <int>[];
+  final mutationTimeouts = <int?>[];
   final grants = <String>{};
   final _folders = <String, Map<String, Uint8List>>{};
   final _accounts = <String, String>{};
@@ -1058,6 +1166,8 @@ final class _FolderPlatform {
   String selection = 'first';
   String? tokenOverride;
   String? bookmarkOnPersist;
+  bool staleBookmark = false;
+  bool readOnly = false;
   int loadingListings = 0;
   bool corruptWrites = false;
   String? nextError;
@@ -1089,6 +1199,10 @@ final class _FolderPlatform {
     }
     if (call.method == 'pick') {
       await pickGate?.future;
+      final args = call.arguments as Map<Object?, Object?>;
+      if (readOnly && args['purpose'] != 'discovery') {
+        throw PlatformException(code: 'permissionRevoked');
+      }
       final token = tokenOverride ?? selection;
       grants.add(token);
       _accounts[token] = selection;
@@ -1111,8 +1225,22 @@ final class _FolderPlatform {
     }
     final account = _accounts[token];
     if (account == null) throw StateError('Missing fake account');
+    if (staleBookmark && token == 'first') {
+      if (call.method != 'inspect') {
+        throw PlatformException(code: 'bookmarkStale');
+      }
+      if (args['accountId'] != account) {
+        throw PlatformException(code: 'permissionRevoked');
+      }
+      grants.add('renewed');
+      _accounts['renewed'] = account;
+      return {'id': account, 'name': account, 'renewedToken': 'renewed'};
+    }
     final files = _folders.putIfAbsent(account, () => {});
     final id = args['id'] as String?;
+    if (call.method == 'create' || call.method == 'delete') {
+      mutationTimeouts.add(args['timeoutMs'] as int?);
+    }
     switch (call.method) {
       case 'persistSelection':
         if (bookmarkOnPersist case final bookmark?) {
@@ -1151,6 +1279,7 @@ final class _FolderPlatform {
             : args['bytes'] as Uint8List;
         return {'id': name, 'name': name, 'size': files[name]?.length};
       case 'read':
+        readLimits.add(args['maxBytes'] as int);
         final bytes = files[id];
         if (bytes == null) throw PlatformException(code: 'notFound');
         if (bytes.length > (args['maxBytes'] as int)) {
