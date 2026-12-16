@@ -31,6 +31,8 @@ const _k1 =
     '0123456789abcdef0123456789abcdef0123456789abcdef'
     '0123456789abcdef0123456789abcdef0123456789abcdef';
 
+Finder _barTitle(String text) => find.text(text.toUpperCase());
+
 class _UnusedElectrum implements PostApocalypseElectrum {
   @override
   Future<Result<T, PostApocalypseFailure>> run<T>({
@@ -392,7 +394,7 @@ void main() {
       expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
       expect(find.byType(ReceiveQrPage), findsOneWidget);
       expect(find.byType(ReceiveNetworkPage), findsNothing);
-      expect(find.text('Receive'), findsOneWidget);
+      expect(_barTitle('Receive'), findsOneWidget);
       expect(wallet.nextAddressCalls, 1);
       expect(
         find.byWidgetPredicate(
@@ -1147,7 +1149,7 @@ void main() {
 
       expect(find.byType(TransactionDetailsPage), findsOneWidget);
       expect(find.byType(BullTransactionDetailsPage), findsOneWidget);
-      expect(find.text('Transaction details'), findsOneWidget);
+      expect(_barTitle('Transaction details'), findsOneWidget);
       expect(find.text('Add note'), findsNothing);
       expect(find.text('Send'), findsOneWidget);
       expect(find.text('Amount sent'), findsOneWidget);

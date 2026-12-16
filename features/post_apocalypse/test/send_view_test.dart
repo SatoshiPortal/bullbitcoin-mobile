@@ -37,6 +37,8 @@ const _k1 =
     '0123456789abcdef0123456789abcdef0123456789abcdef'
     '0123456789abcdef0123456789abcdef0123456789abcdef';
 
+Finder _barTitle(String text) => find.text(text.toUpperCase());
+
 class _Res extends Fake implements CounterReservation {
   final int _first, _count;
   bool _consumed = false;
@@ -545,8 +547,8 @@ void main() {
     expect(wallet.lastAmount, BigInt.from(10000));
     expect(wallet.lastFeeRate, BigInt.from(7));
 
+    expect(_barTitle('Review payment'), findsOneWidget);
     for (final s in [
-      'Review payment',
       'To',
       _regtestAddr,
       'You send',
@@ -718,7 +720,7 @@ void main() {
     await t.enterText(amountField, '10000');
     await t.pump();
     await t.tap(find.widgetWithText(BullButton, 'Continue'));
-    await pumpUntilFound(t, waitFor ?? find.text('Review payment'));
+    await pumpUntilFound(t, waitFor ?? _barTitle('Review payment'));
   }
 
   Future<_Wallet> mountWithService(
@@ -975,7 +977,7 @@ void main() {
       await t.pumpAndSettle();
 
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
-      await pumpUntilFound(t, find.text('Review payment'));
+      await pumpUntilFound(t, _barTitle('Review payment'));
       expect(find.text('Signature'), findsOneWidget);
       expect(find.text('Stateless SHRINCS'), findsOneWidget);
       expect(find.text('1,592 sats'), findsOneWidget);
@@ -1004,7 +1006,7 @@ void main() {
       await t.enterText(amountField, '10000');
       await t.pump();
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
-      await pumpUntilFound(t, find.text('Review payment'));
+      await pumpUntilFound(t, _barTitle('Review payment'));
       expect(find.text('Signature'), findsNothing);
     },
   );
@@ -1039,7 +1041,7 @@ void main() {
       await t.pumpAndSettle();
 
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
-      await pumpUntilFound(t, find.text('Review payment'));
+      await pumpUntilFound(t, _barTitle('Review payment'));
       expect(wallet.lastPath, SpendPath.stateless);
       expect(find.text('Signature'), findsOneWidget);
       expect(find.text('Stateless SHRINCS'), findsOneWidget);
@@ -1223,7 +1225,7 @@ void main() {
       await t.enterText(amountField, '10000');
       await t.pump();
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
-      await pumpUntilFound(t, find.text('Review payment'));
+      await pumpUntilFound(t, _barTitle('Review payment'));
       expect(wallet.counterStateCalls, counterChecksAtOpen);
       expect(wallet.lastPath, SpendPath.stateless);
       expect(wallet.events, ['refresh', 'prepare:stateless']);
@@ -1475,7 +1477,7 @@ void main() {
 
     for (var i = 0; i < 5; i++) {
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
-      await pumpUntilFound(t, find.text('Review payment'));
+      await pumpUntilFound(t, _barTitle('Review payment'));
       expect(wallet.reserveCalls, 0);
       await t.tap(find.byTooltip('Back'));
       await t.pumpAndSettle();
@@ -1609,7 +1611,7 @@ void main() {
       await t.enterText(amountField, '12000');
       await t.pump();
       await t.tap(find.widgetWithText(BullButton, 'Continue'));
-      await pumpUntilFound(t, find.text('Review payment'));
+      await pumpUntilFound(t, _barTitle('Review payment'));
 
       wallet.broadcastError = null;
       await t.tap(find.widgetWithText(BullButton, 'Send'));
@@ -2192,7 +2194,7 @@ void main() {
     await t.enterText(amountField, '10000');
     await t.pump();
     await t.tap(find.widgetWithText(BullButton, 'Continue'));
-    await pumpUntilFound(t, find.text('Review payment'));
+    await pumpUntilFound(t, _barTitle('Review payment'));
 
     expect(wallet.events, ['refresh', 'prepare:ecc']);
     expect(wallet.lastPath, SpendPath.ecc);
@@ -2228,7 +2230,7 @@ void main() {
         );
         await pumpUntilFound(t, find.byType(PaymentReviewPage));
 
-        expect(find.text('Review payment'), findsOneWidget);
+        expect(_barTitle('Review payment'), findsOneWidget);
         expect(find.text(_regtestAddr), findsOneWidget);
         expect(find.textContaining('40,000'), findsOneWidget);
         expect(find.text('Edit'), findsNothing);
