@@ -6,6 +6,7 @@ import 'package:swaps/swaps.dart'
         AutoswapUnsupportedNetworkFailure,
         SwapRouteOverride,
         SwapServer,
+        SwapServerCredentials,
         SwapsBoltzRejectedFailure;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -177,9 +178,10 @@ enum _SwapServerTestResult { answered, refused, unreachable }
 /// Tests the stored server and keeps the outcome on the page, next to the
 /// server it is about, until the next test.
 class _SwapServerTest extends StatefulWidget {
-  const _SwapServerTest({required this.server});
+  const _SwapServerTest({required this.server, required this.canTest});
 
   final SwapServer server;
+  final bool canTest;
 
   @override
   State<_SwapServerTest> createState() => _SwapServerTestState();
@@ -209,15 +211,15 @@ class _SwapServerTestState extends State<_SwapServerTest> {
   @override
   Widget build(BuildContext context) {
     final copy = context.swapCopyForLocale;
-    final result = _result;
+    final result = widget.canTest ? _result : null;
     return Column(
       crossAxisAlignment: .stretch,
       children: [
         BullButton.secondary(
           label: _testing ? copy.swapServerTesting : copy.swapServerTest,
-          onPressed: _testing ? null : _test,
+          onPressed: _testing || !widget.canTest ? null : _test,
         ),
-        if (_testing) ...[
+        if (_testing && widget.canTest) ...[
           const Gap(16),
           BullAsyncStatus.progress(
             label: widget.server.host,
@@ -343,9 +345,10 @@ class _SwapServerEditor extends StatefulWidget {
 }
 
 class _SwapServerEditorState extends State<_SwapServerEditor> {
-  late String _input = widget.initial.host == widget.defaultServer.host
+  String get _savedInput => widget.initial.host == widget.defaultServer.host
       ? ''
       : widget.initial.host;
+  late String _input = _savedInput;
   late String _username = widget.initial.credentials?.username ?? '';
   late String _password = widget.initial.credentials?.password ?? '';
   late bool _credentialsAreStored = widget.initial.credentials != null;
@@ -379,7 +382,15 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final saving = context.select((SwapSettingsCubit c) => c.state.saving);
+    final state = context.watch<SwapSettingsCubit>().state;
+    final saving = state.saving;
+    final canTest =
+        !saving &&
+        state.swapServerEnvironment == widget.environment &&
+        state.swapServer == widget.initial &&
+        _input == _savedInput &&
+        SwapServerCredentials.of(username: _username, password: _password) ==
+            widget.initial.credentials;
     final copy = context.swapCopyForLocale;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -472,7 +483,7 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
           onPressed: (saving) ? null : () => _save(''),
         ),
         const Gap(BullSpacing.sm),
-        _SwapServerTest(server: widget.initial),
+        _SwapServerTest(server: widget.initial, canTest: canTest),
       ],
     );
   }
