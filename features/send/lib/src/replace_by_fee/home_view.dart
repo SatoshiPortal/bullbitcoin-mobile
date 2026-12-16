@@ -1,6 +1,7 @@
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSupportButton;
 import 'package:fees/fees.dart';
+import 'package:fees_feature/fee_ui.dart' show feesCopy;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,9 +47,22 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
       builder: (context, state) {
         final cubit = context.read<ReplaceByFeeCubit>();
         final loc = context.loc;
+        final feeCopy = feesCopy(
+          Localizations.localeOf(context).toLanguageTag(),
+        );
         final failure = state.failure;
         final selected = state.newFeeRate;
         final fastest = state.fastestFeeRate;
+
+        RelativeFee? parseRate(String input) {
+          final rate = double.tryParse(input.trim());
+          return rate == null || !(rate * 250).isFinite
+              ? null
+              : NetworkFee.relativeFromSatPerVbyte(rate);
+        }
+
+        bool clearsFloor(RelativeFee rate) =>
+            rate.aboveMinRelay(floorSatPerKwu: state.minRelay?.satPerKwu);
 
         return ReplaceByFeePage(
           title: loc.replaceByFeeScreenTitle,
@@ -72,30 +86,38 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                   fastestSelected: selected.type == FeeType.fastest,
                   onSelectFastest: () => cubit.onChangeFee(fastest),
                   customFee: (
-                    title: loc.sendCustomFee,
-                    label: loc.coreScreensFeeRateLabel,
-                    hint: loc.coreScreensFeeRateLabel,
-                    suffix: 'sat/vB',
-                    initialValue: selected.feeRate.satPerVbyte.toStringAsFixed(
-                      2,
-                    ),
+                    title: feeCopy.sendCustomFee,
+                    hint: feeCopy.sendEnterRelativeFee,
+                    suffix: feeCopy.sendSatsPerVB,
+                    initialValue: selected.feeRate.satPerVbyte
+                        .toStringAsFixed(2)
+                        .replaceFirst(RegExp(r'\.?0+$'), ''),
                     selected: selected.type == FeeType.custom,
                     focusNode: _feeNode,
-                    warning: state.customFeeBelowFloor
-                        ? loc.replaceByFeeErrorFeeRateTooLow
-                        : null,
+                    warningFor: (input) {
+                      final rate = parseRate(input);
+                      if (rate == null) return null;
+                      if (!clearsFloor(rate)) {
+                        return (
+                          message: feeCopy.sendBelowMinFeeRateError,
+                          belowFloor: true,
+                        );
+                      }
+                      return rate.satPerKwu < 250
+                          ? (
+                              message: feeCopy.sendSubSatVbyteWarning,
+                              belowFloor: false,
+                            )
+                          : null;
+                    },
                     onChanged: (raw) {
-                      final rate = double.tryParse(raw.trim());
-                      final minRelay = state.minRelay?.satPerVbyte ?? 0;
-                      if (rate == null || rate < minRelay) {
+                      final rate = parseRate(raw);
+                      if (rate == null || !clearsFloor(rate)) {
                         cubit.markCustomFeeBelowFloor();
                         return;
                       }
                       cubit.onChangeFee(
-                        FeeEntity(
-                          type: FeeType.custom,
-                          feeRate: NetworkFee.relativeFromSatPerVbyte(rate),
-                        ),
+                        FeeEntity(type: FeeType.custom, feeRate: rate),
                       );
                     },
                   ),

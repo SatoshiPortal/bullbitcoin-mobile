@@ -4,13 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 typedef ReplaceByFeeCustomFeeData = ({
   String title,
-  String label,
   String hint,
   String suffix,
   String initialValue,
   bool selected,
   FocusNode? focusNode,
-  String? warning,
+  ({String message, bool belowFloor})? Function(String) warningFor,
   ValueChanged<String> onChanged,
 });
 
@@ -171,7 +170,10 @@ class _FastestTile extends StatelessWidget {
     selected: data.fastestSelected,
     child: InkWell(
       radius: 2,
-      onTap: data.onSelectFastest,
+      onTap: () {
+        FocusScope.of(context).unfocus();
+        data.onSelectFastest();
+      },
       child: Material(
         elevation: data.fastestSelected ? 4 : 1,
         borderRadius: BorderRadius.circular(context.bullShapes.card),
@@ -231,62 +233,101 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.data.initialValue,
   );
+  final FocusNode _localFocus = FocusNode();
+
+  FocusNode get _focusNode => widget.data.focusNode ?? _localFocus;
 
   @override
   void dispose() {
     _controller.dispose();
+    _localFocus.dispose();
     super.dispose();
   }
 
   void _selectAndValidate() {
-    widget.data.focusNode?.requestFocus();
+    _focusNode.requestFocus();
     widget.data.onChanged(_controller.text);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_focusNode, _controller]),
+    builder: (context, _) => _buildTile(context),
+  );
+
+  Widget _buildTile(BuildContext context) {
     final data = widget.data;
-    return Material(
-      elevation: data.selected ? 4 : 1,
-      borderRadius: BorderRadius.circular(context.bullShapes.card),
-      color: context.bull.onSecondary,
-      shadowColor: context.bull.secondary,
-      clipBehavior: Clip.hardEdge,
-      child: InkWell(
-        onTap: _selectAndValidate,
+    final selected = data.selected || _focusNode.hasFocus;
+    final warning = data.warningFor(_controller.text);
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(context.bullShapes.input),
+      borderSide: BorderSide(color: context.bull.border),
+    );
+    return InkWell(
+      radius: 2,
+      onTap: _selectAndValidate,
+      child: Material(
+        elevation: selected ? 4 : 1,
+        borderRadius: BorderRadius.circular(context.bullShapes.card),
+        color: context.bull.onSecondary,
+        shadowColor: context.bull.secondary,
+        clipBehavior: Clip.hardEdge,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(
-                    selected: data.selected,
-                    child: Text(
-                      data.title,
-                      style: context.bullType.subtitle.copyWith(
-                        fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Semantics(
+                      selected: selected,
+                      child: BullText(
+                        data.title,
+                        style: context.bullType.subtitle.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
+                  const Gap(8),
                   Icon(
                     Icons.radio_button_checked_outlined,
-                    color: data.selected
+                    color: selected
                         ? context.bull.primary
                         : context.bull.surface,
                   ),
                 ],
               ),
               const Gap(8),
-              TextField(
+              TextFormField(
                 controller: _controller,
-                focusNode: data.focusNode,
+                focusNode: _focusNode,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  BullAmountInputFormatter('sat/vByte', maxDecimals: 2),
+                ],
+                style: TextStyle(color: context.bull.onSurface),
                 decoration: InputDecoration(
-                  labelText: data.label,
+                  filled: true,
+                  fillColor: context.bull.surfaceContainer,
+                  border: border,
+                  enabledBorder: border,
+                  disabledBorder: border.copyWith(
+                    borderSide: BorderSide(
+                      color: context.bull.border.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   hintText: data.hint,
+                  hintStyle: context.bullType.body.copyWith(
+                    color: context.bull.onSurface,
+                  ),
                   suffixText: data.suffix,
+                  suffixStyle: context.bullType.body.copyWith(
+                    color: context.bull.onSurface,
+                  ),
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -294,12 +335,14 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
                 onTap: _selectAndValidate,
                 onChanged: data.onChanged,
               ),
-              if (data.warning case final warning?) ...[
+              if (warning case (:final message, :final belowFloor)) ...[
                 const Gap(8),
-                Text(
-                  warning,
+                BullText(
+                  message,
                   style: context.bullType.caption.copyWith(
-                    color: context.bull.error,
+                    color: belowFloor
+                        ? context.bull.error
+                        : context.bull.warning,
                   ),
                 ),
               ],

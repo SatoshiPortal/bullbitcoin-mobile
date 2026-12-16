@@ -876,48 +876,64 @@ void main() {
     expect(find.byType(WalletHomePage), findsOneWidget);
   });
 
-  testWidgets('fee replacement keeps broadcast inert and pops when linked', (
-    tester,
-  ) async {
-    final entry = entryOf('send-replace-by-fee');
-    await pumpFrame(tester, frameOf(entry.id)(entry));
-    expect(_location(tester), entry.path);
-    expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
-    await tester.tap(find.text('Fastest'));
-    await tester.pumpAndSettle();
-    final broadcast = find.widgetWithText(BullButton, 'Broadcast');
-    expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
-    await tester.tapAt(tester.getCenter(broadcast));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
+  testWidgets(
+    'fee replacement rejects invalid input and returns home on success',
+    (tester) async {
+      final entry = entryOf('send-replace-by-fee');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      expect(_location(tester), entry.path);
+      expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
+      final field = find.byType(TextField);
+      await tester.enterText(field, '0.05');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Fee rate must be at least 0.1 sat/vB.'),
+        findsOneWidget,
+      );
+      final broadcast = find.widgetWithText(BullButton, 'Broadcast');
+      await tester.ensureVisible(broadcast);
+      await tester.tap(broadcast);
+      await tester.pumpAndSettle();
+      expect(_location(tester), entry.path);
+      expect(find.textContaining('increase the fee rate'), findsOneWidget);
+      await tester.ensureVisible(find.text('Fastest'));
+      await tester.tap(find.text('Fastest'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
+      await tester.ensureVisible(broadcast);
+      await tester.tap(broadcast);
+      await tester.pumpAndSettle();
+      expect(_location(tester), entryOf('home-wallet').path);
+      expect(find.byType(WalletHomePage), findsOneWidget);
 
-    // The completed transaction fixture has no fee replacement action.
-    // Supply an entrance just for the nested router test.
-    final caller = entryOf('activity-transaction');
-    await tester.pumpWidget(const SizedBox.shrink());
-    await pumpFrame(
-      tester,
-      AtlasNavigableFrame(
-        entry: caller,
-        initialPathParameters: const {
-          'txId': '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-        },
-        builder: (context) => Scaffold(
-          body: TextButton(
-            onPressed: () => AtlasLink.open(context, entry.id),
-            child: const Text('Open fee replacement'),
+      // The completed transaction fixture has no fee replacement action.
+      // Supply an entrance just for the nested router test.
+      final caller = entryOf('activity-transaction');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pumpFrame(
+        tester,
+        AtlasNavigableFrame(
+          entry: caller,
+          initialPathParameters: const {
+            'txId': '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+          },
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => AtlasLink.open(context, entry.id),
+              child: const Text('Open fee replacement'),
+            ),
           ),
         ),
-      ),
-    );
-    final callerPath = _location(tester);
-    await tester.tap(find.text('Open fee replacement'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), callerPath);
-  });
+      );
+      final callerPath = _location(tester);
+      await tester.tap(find.text('Open fee replacement'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), entry.path);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), callerPath);
+    },
+  );
 
   testWidgets('send-payment frames the review at its manifest path', (
     tester,

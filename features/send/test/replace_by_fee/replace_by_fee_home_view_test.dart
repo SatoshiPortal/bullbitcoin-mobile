@@ -83,6 +83,14 @@ void main() {
     're-tapping custom fee card after invalid input keeps Broadcast refused',
     (tester) async {
       final bump = _MockBumpFeeUsecase();
+      when(
+        () => bump.execute(
+          walletId: any(named: 'walletId'),
+          txid: any(named: 'txid'),
+          newFeeRate: any(named: 'newFeeRate'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer((_) async => const Ok('replacement'));
       const tx = (
         walletId: 'w1',
         txId: 'tx1',
@@ -135,6 +143,7 @@ void main() {
       // Re-tapping the custom fee field must NOT clear the invalid flag.
       await tester.tap(find.byType(TextField));
       await tester.pump();
+      expect(cubit.state.customFeeBelowFloor, isTrue);
 
       await tester.tap(find.text('Broadcast'));
       await tester.pump();
