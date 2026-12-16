@@ -196,6 +196,10 @@ void main() {
     registerFallbackValue(const RelativeFee(1));
     registerFallbackValue(<BitcoinTransactionRecipient>[]);
     registerFallbackValue(<Outpoint>{});
+    registerFallbackValue(
+      SpendFixtures.preparedBitcoin(unsignedPsbt: 'u', fee: Sats.fromInt(1)),
+    );
+    registerFallbackValue(SpendFixtures.signedBitcoin('s'));
   });
 
   late _MockLoadPreferences loadPreferences;
@@ -1256,6 +1260,166 @@ void main() {
       expect(toItems.any((w) => w.isSource), isFalse);
       expect(toItems.any((w) => w.isDestination), isFalse);
       expect(toItems.map((w) => w.id).toSet(), {'lq-inst'});
+    },
+  );
+
+  test('post-apocalypse Migrate presets keep pair, reach Confirm, and use normal Spend path', () async {
+    sendingOff.value = true;
+    receivingOff.value = true;
+    stubSecureBitcoinMax();
+    when(() => spend.signBitcoin(prepared: any(named: 'prepared'))).thenAnswer(
+      (_) async =>
+          Ok(SpendFixtures.signedBitcoin('signed-migrate-psbt', txSize: 100)),
+    );
+    when(() => spend.broadcastBitcoin(any())).thenAnswer(
+      (_) async =>
+          const Ok((txid: 'btc-migrate-txid', guarded: true, durable: true)),
+    );
+
+    final bloc = createBloc(includeDestination: true);
+    addTearDown(bloc.close);
+    bloc.add(
+      const TransferEvent.started(
+        fromWalletId: 'btc-sec',
+        toWalletId: 'post_apocalypse',
+        max: true,
+        review: true,
+      ),
+    );
+    final ready = await bloc.stream.firstWhere((s) => !s.isStarting);
+
+    expect(ready.presetsApplied, isTrue);
+    expect(ready.fromWallet, btcWallet);
+    expect(ready.toWallet?.id, 'post_apocalypse');
+    expect(ready.toWallet?.isDestination, isTrue);
+    expect(ready.isSameChainTransfer, isTrue);
+    expect(ready.maxSelected, isTrue);
+    expect(ready.amount, '299000');
+    expect(ready.receiveAddress, 'bc1qpadest0000');
+    expect(ready.signedPsbt, 'signed-migrate-psbt');
+    expect(ready.isReadyToConfirm, isTrue);
+    expect(source.payCalls, isEmpty);
+    verify(
+      () => spend.prepareBitcoin(
+        walletId: 'btc-sec',
+        recipients: any(
+          named: 'recipients',
+          that: isA<List<BitcoinTransactionRecipient>>().having(
+            (r) => (r.single.address, r.single.amountSat),
+            'remainder to post_apocalypse',
+            ('bc1qpadest0000', null),
+          ),
+        ),
+        networkFee: any(named: 'networkFee'),
+        selectedInputs: any(named: 'selectedInputs'),
+        selectedOnly: any(named: 'selectedOnly'),
+        replaceByFee: any(named: 'replaceByFee'),
+      ),
+    ).called(1);
+    verify(() => spend.signBitcoin(prepared: any(named: 'prepared'))).called(1);
+
+    bloc.add(const TransferEvent.confirmed());
+    final broadcast = await bloc.stream.firstWhere((s) => s.txId.isNotEmpty);
+    expect(broadcast.txId, 'btc-migrate-txid');
+    expect(source.payCalls, isEmpty);
+    verify(() => spend.broadcastBitcoin(any())).called(1);
+  });
+
+  testWidgets(
+    'post-apocalypse From list still offers only Post-Apocalypse source',
+    (t) async {
+      sendingOff.value = true;
+      receivingOff.value = true;
+      final paSourceWallet = SwapWallet.source(source);
+      expect(paSourceWallet.canSendWhen(sendingOff: true), isTrue);
+      expect(btcWallet.canSendWhen(sendingOff: true), isFalse);
+      expect(liquidWallet.canSendWhen(sendingOff: true), isFalse);
+
+      await mountSwap(t);
+      final dd = t.widget<BullDropdown<SwapWallet>>(
+        find.descendant(
+          of: find.byType(SwapFromWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      expect(dd.items.map((e) => e.value.id).toSet(), {'post_apocalypse'});
+      expect(dd.items.every((e) => e.value.isSource), isTrue);
+    },
+  );
+
+  test(
+    'post-apocalypse refuses Secure Bitcoin to Instant payments pair',
+    () async {
+      sendingOff.value = true;
+      receivingOff.value = true;
+
+      final bloc = createBloc(includeDestination: true);
+      addTearDown(bloc.close);
+      bloc.add(
+        const TransferEvent.started(
+          fromWalletId: 'btc-sec',
+          toWalletId: 'lq-inst',
+          max: true,
+          review: true,
+        ),
+      );
+      final settled = await bloc.stream.firstWhere((s) => !s.isStarting);
+
+      expect(settled.presetsApplied, isFalse);
+      expect(settled.fromWallet?.id, 'post_apocalypse');
+      expect(settled.fromWallet?.isSource, isTrue);
+      expect(settled.toWallet?.id, 'lq-inst');
+      expect(settled.maxSelected, isFalse);
+      expect(settled.signedPsbt, isEmpty);
+      expect(settled.swap, isNull);
+      verifyNever(() => spend.signBitcoin(prepared: any(named: 'prepared')));
+
+      bloc.add(
+        TransferEvent.walletsChanged(
+          fromWallet: btcWallet,
+          toWallet: liquidWallet,
+        ),
+      );
+      await pumpEventQueue();
+      expect(bloc.state.fromWallet?.id, 'post_apocalypse');
+      expect(bloc.state.toWallet?.id, 'lq-inst');
+    },
+  );
+
+  test(
+    'mode flipping from normal to post-apocalypse keeps open Migrate pair',
+    () async {
+      stubSecureBitcoinMax();
+
+      final bloc = createBloc(includeDestination: true);
+      addTearDown(bloc.close);
+      bloc.add(
+        const TransferEvent.started(
+          fromWalletId: 'btc-sec',
+          toWalletId: 'post_apocalypse',
+          max: true,
+          review: false,
+        ),
+      );
+      final open = await bloc.stream.firstWhere((s) => !s.isStarting);
+      expect(open.presetsApplied, isTrue);
+      expect(open.fromWallet, btcWallet);
+      expect(open.toWallet?.id, 'post_apocalypse');
+      expect(open.toWallet?.isDestination, isTrue);
+      expect(open.maxSelected, isTrue);
+      expect(open.amount, '299000');
+
+      receivingOff.value = true;
+      sendingOff.value = true;
+      final flipped = await bloc.stream.firstWhere(
+        (s) => s.sendingOff && s.receivingOff,
+      );
+
+      expect(flipped.fromWallet, btcWallet);
+      expect(flipped.toWallet?.id, 'post_apocalypse');
+      expect(flipped.toWallet?.isDestination, isTrue);
+      expect(flipped.maxSelected, isTrue);
+      expect(flipped.amount, '299000');
     },
   );
 }

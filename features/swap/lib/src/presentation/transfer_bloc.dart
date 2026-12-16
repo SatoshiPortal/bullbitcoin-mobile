@@ -3005,15 +3005,27 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     }
     var from = state.fromWallet;
     var to = state.toWallet;
-    if (from == null || !_isAllowedSource(from, sendingOff: sendingOff)) {
-      (from, to) = _defaultPair(
-        state.wallets,
-        sendingOff: sendingOff,
-        receivingOff: receivingOff,
-      );
-    } else if (to == null ||
-        !to.canReceiveFrom(from, receivingOff: receivingOff)) {
-      to = _pickToFor(from, state.wallets, receivingOff: receivingOff);
+    final keepPair =
+        from != null &&
+        to != null &&
+        !state.sendToExternal &&
+        _isAllowedPair(
+          from,
+          to,
+          sendingOff: sendingOff,
+          receivingOff: receivingOff,
+        );
+    if (!keepPair) {
+      if (from == null || !_isAllowedSource(from, sendingOff: sendingOff)) {
+        (from, to) = _defaultPair(
+          state.wallets,
+          sendingOff: sendingOff,
+          receivingOff: receivingOff,
+        );
+      } else if (to == null ||
+          !to.canReceiveFrom(from, receivingOff: receivingOff)) {
+        to = _pickToFor(from, state.wallets, receivingOff: receivingOff);
+      }
     }
     final changed = from != state.fromWallet || to != state.toWallet;
     final clearSourceMax = (from?.isSource ?? false) && state.maxSelected;
@@ -3073,7 +3085,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     bool? sendingOff,
     bool? receivingOff,
   }) =>
-      _isAllowedSource(from, sendingOff: sendingOff) &&
+      (_isAllowedSource(from, sendingOff: sendingOff) ||
+          (from.isBitcoin && from.signsLocally && to.isDestination)) &&
       to.canReceiveFrom(from, receivingOff: receivingOff ?? state.receivingOff);
 
   Future<String?> _toReceiveAddress(SwapWallet wallet) async {
