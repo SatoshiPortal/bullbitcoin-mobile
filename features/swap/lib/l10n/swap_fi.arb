@@ -207,5 +207,6 @@
   "swapSettingsRouting": "Reititys",
   "swapSettingsProviderOverride": "Palveluntarjoajan valinta",
   "swapSettingsRecovery": "Palautus",
-  "swapSettingsRecover": "Palauta vaihto"
+  "swapSettingsRecover": "Palauta vaihto",
+  "swapSettingsRoutingRecoverySubtitle": "Reititys, palautus"
 }

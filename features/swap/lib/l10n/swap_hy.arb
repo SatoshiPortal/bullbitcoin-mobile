@@ -165,5 +165,6 @@
   "swapSettingsRouting": "Երթուղավորում",
   "swapSettingsProviderOverride": "Մատակարարի ընտրություն",
   "swapSettingsRecovery": "Վերականգնում",
-  "swapSettingsRecover": "Վերականգնել փոխանակումը"
+  "swapSettingsRecover": "Վերականգնել փոխանակումը",
+  "swapSettingsRoutingRecoverySubtitle": "Երթուղավորում, վերականգնում"
 }

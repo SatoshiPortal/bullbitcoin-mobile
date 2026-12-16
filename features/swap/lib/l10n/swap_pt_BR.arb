@@ -482,5 +482,6 @@
   "swapSettingsRouting": "Roteamento",
   "swapSettingsProviderOverride": "Forçar provedor",
   "swapSettingsRecovery": "Recuperação",
-  "swapSettingsRecover": "Recuperar um swap"
+  "swapSettingsRecover": "Recuperar um swap",
+  "swapSettingsRoutingRecoverySubtitle": "Roteamento, recuperação"
 }

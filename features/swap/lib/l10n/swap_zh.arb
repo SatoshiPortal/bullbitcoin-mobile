@@ -213,5 +213,6 @@
   "swapSettingsRouting": "路由",
   "swapSettingsProviderOverride": "指定服务商",
   "swapSettingsRecovery": "恢复",
-  "swapSettingsRecover": "恢复兑换"
+  "swapSettingsRecover": "恢复兑换",
+  "swapSettingsRoutingRecoverySubtitle": "路由和恢复"
 }

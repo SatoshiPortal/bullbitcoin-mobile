@@ -219,5 +219,6 @@
   "swapSettingsRouting": "Routing",
   "swapSettingsProviderOverride": "Anbieter festlegen",
   "swapSettingsRecovery": "Wiederherstellung",
-  "swapSettingsRecover": "Einen Swap wiederherstellen"
+  "swapSettingsRecover": "Einen Swap wiederherstellen",
+  "swapSettingsRoutingRecoverySubtitle": "Routing, Wiederherstellung"
 }

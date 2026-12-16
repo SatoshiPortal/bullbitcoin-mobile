@@ -482,5 +482,6 @@
   "swapSettingsRouting": "การกำหนดเส้นทาง",
   "swapSettingsProviderOverride": "ระบุผู้ให้บริการ",
   "swapSettingsRecovery": "การกู้คืน",
-  "swapSettingsRecover": "กู้คืนสวอป"
+  "swapSettingsRecover": "กู้คืนสวอป",
+  "swapSettingsRoutingRecoverySubtitle": "การกำหนดเส้นทาง การกู้คืน"
 }

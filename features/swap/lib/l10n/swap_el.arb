@@ -482,5 +482,6 @@
   "swapSettingsRouting": "Δρομολόγηση",
   "swapSettingsProviderOverride": "Επιβολή παρόχου",
   "swapSettingsRecovery": "Ανάκτηση",
-  "swapSettingsRecover": "Ανάκτηση ανταλλαγής"
+  "swapSettingsRecover": "Ανάκτηση ανταλλαγής",
+  "swapSettingsRoutingRecoverySubtitle": "Δρομολόγηση, ανάκτηση"
 }

@@ -207,5 +207,6 @@
   "swapSettingsRouting": "Маршрутизація",
   "swapSettingsProviderOverride": "Вибір провайдера",
   "swapSettingsRecovery": "Відновлення",
-  "swapSettingsRecover": "Відновити обмін"
+  "swapSettingsRecover": "Відновити обмін",
+  "swapSettingsRoutingRecoverySubtitle": "Маршрутизація, відновлення"
 }

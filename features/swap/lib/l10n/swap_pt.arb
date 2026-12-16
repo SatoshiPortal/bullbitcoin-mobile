@@ -207,5 +207,6 @@
   "swapSettingsRouting": "Encaminhamento",
   "swapSettingsProviderOverride": "Forçar fornecedor",
   "swapSettingsRecovery": "Recuperação",
-  "swapSettingsRecover": "Recuperar um swap"
+  "swapSettingsRecover": "Recuperar um swap",
+  "swapSettingsRoutingRecoverySubtitle": "Encaminhamento, recuperação"
 }

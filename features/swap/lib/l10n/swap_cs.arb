@@ -482,5 +482,6 @@
   "swapSettingsRouting": "Směrování",
   "swapSettingsProviderOverride": "Vynutit poskytovatele",
   "swapSettingsRecovery": "Obnovení",
-  "swapSettingsRecover": "Obnovit swap"
+  "swapSettingsRecover": "Obnovit swap",
+  "swapSettingsRoutingRecoverySubtitle": "Směrování, obnovení"
 }

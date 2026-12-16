@@ -441,5 +441,6 @@
   "swapSettingsRouting": "ৰাউটিং",
   "swapSettingsProviderOverride": "প্ৰদানকাৰী বাছনি",
   "swapSettingsRecovery": "পুনৰুদ্ধাৰ",
-  "swapSettingsRecover": "এটা swap পুনৰুদ্ধাৰ কৰক"
+  "swapSettingsRecover": "এটা swap পুনৰুদ্ধাৰ কৰক",
+  "swapSettingsRoutingRecoverySubtitle": "ৰাউটিং, পুনৰুদ্ধাৰ"
 }

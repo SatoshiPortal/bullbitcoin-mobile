@@ -482,5 +482,6 @@
   "swapSettingsRouting": "Yönlendirme",
   "swapSettingsProviderOverride": "Sağlayıcıyı sabitle",
   "swapSettingsRecovery": "Kurtarma",
-  "swapSettingsRecover": "Takas kurtar"
+  "swapSettingsRecover": "Takas kurtar",
+  "swapSettingsRoutingRecoverySubtitle": "Yönlendirme, kurtarma"
 }

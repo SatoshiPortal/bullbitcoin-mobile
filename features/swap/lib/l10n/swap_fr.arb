@@ -283,5 +283,6 @@
   "swapSettingsRouting": "Routage",
   "swapSettingsProviderOverride": "Imposer un fournisseur",
   "swapSettingsRecovery": "Récupération",
-  "swapSettingsRecover": "Récupérer un échange"
+  "swapSettingsRecover": "Récupérer un échange",
+  "swapSettingsRoutingRecoverySubtitle": "Routage, récupération"
 }

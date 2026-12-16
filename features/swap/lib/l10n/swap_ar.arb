@@ -482,5 +482,6 @@
   "swapSettingsRouting": "التوجيه",
   "swapSettingsProviderOverride": "تحديد المزوّد",
   "swapSettingsRecovery": "الاسترداد",
-  "swapSettingsRecover": "استرداد مبادلة"
+  "swapSettingsRecover": "استرداد مبادلة",
+  "swapSettingsRoutingRecoverySubtitle": "التوجيه، الاسترداد"
 }

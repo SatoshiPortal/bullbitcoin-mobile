@@ -165,5 +165,6 @@
   "swapSettingsRouting": "Uelekezaji",
   "swapSettingsProviderOverride": "Chagua mtoa huduma",
   "swapSettingsRecovery": "Urejeshaji",
-  "swapSettingsRecover": "Rejesha swap"
+  "swapSettingsRecover": "Rejesha swap",
+  "swapSettingsRoutingRecoverySubtitle": "Uelekezaji, urejeshaji"
 }

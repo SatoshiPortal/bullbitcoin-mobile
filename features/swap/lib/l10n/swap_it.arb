@@ -215,5 +215,6 @@
   "swapSettingsRouting": "Instradamento",
   "swapSettingsProviderOverride": "Imponi un fornitore",
   "swapSettingsRecovery": "Recupero",
-  "swapSettingsRecover": "Recupera uno swap"
+  "swapSettingsRecover": "Recupera uno swap",
+  "swapSettingsRoutingRecoverySubtitle": "Instradamento, recupero"
 }

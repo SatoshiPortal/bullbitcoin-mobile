@@ -485,5 +485,6 @@
   "swapSettingsRouting": "Routing",
   "swapSettingsProviderOverride": "Provider tay karein",
   "swapSettingsRecovery": "Recovery",
-  "swapSettingsRecover": "Swap recover karein"
+  "swapSettingsRecover": "Swap recover karein",
+  "swapSettingsRoutingRecoverySubtitle": "Routing, recovery"
 }

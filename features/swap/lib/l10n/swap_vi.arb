@@ -165,5 +165,6 @@
   "swapSettingsRouting": "Định tuyến",
   "swapSettingsProviderOverride": "Chỉ định nhà cung cấp",
   "swapSettingsRecovery": "Khôi phục",
-  "swapSettingsRecover": "Khôi phục một giao dịch hoán đổi"
+  "swapSettingsRecover": "Khôi phục một giao dịch hoán đổi",
+  "swapSettingsRoutingRecoverySubtitle": "Định tuyến, khôi phục"
 }

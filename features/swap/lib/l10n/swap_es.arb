@@ -294,5 +294,6 @@
   "swapSettingsRouting": "Enrutamiento",
   "swapSettingsProviderOverride": "Forzar proveedor",
   "swapSettingsRecovery": "Recuperación",
-  "swapSettingsRecover": "Recuperar un intercambio"
+  "swapSettingsRecover": "Recuperar un intercambio",
+  "swapSettingsRoutingRecoverySubtitle": "Enrutamiento y recuperación"
 }

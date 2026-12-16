@@ -485,5 +485,6 @@
   "swapSettingsRouting": "রাউটিং",
   "swapSettingsProviderOverride": "প্রদানকারী নির্বাচন",
   "swapSettingsRecovery": "পুনরুদ্ধার",
-  "swapSettingsRecover": "একটি সোয়াপ পুনরুদ্ধার করুন"
+  "swapSettingsRecover": "একটি সোয়াপ পুনরুদ্ধার করুন",
+  "swapSettingsRoutingRecoverySubtitle": "রাউটিং, পুনরুদ্ধার"
 }

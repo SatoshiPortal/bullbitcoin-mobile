@@ -485,5 +485,6 @@
   "swapSettingsRouting": "रूटिंग",
   "swapSettingsProviderOverride": "प्रदाता तय करें",
   "swapSettingsRecovery": "रिकवरी",
-  "swapSettingsRecover": "स्वैप रिकवर करें"
+  "swapSettingsRecover": "स्वैप रिकवर करें",
+  "swapSettingsRoutingRecoverySubtitle": "रूटिंग, रिकवरी"
 }

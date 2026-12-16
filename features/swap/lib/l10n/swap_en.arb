@@ -986,5 +986,9 @@
   "swapSettingsRecover": "Recover a swap",
   "@swapSettingsRecover": {
     "description": "Link to the swap recovery screen"
+  },
+  "swapSettingsRoutingRecoverySubtitle": "Routing, recovery",
+  "@swapSettingsRoutingRecoverySubtitle": {
+    "description": "Wallet settings subtitle where automatic swaps are unavailable"
   }
 }

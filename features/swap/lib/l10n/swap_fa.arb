@@ -482,5 +482,6 @@
   "swapSettingsRouting": "مسیریابی",
   "swapSettingsProviderOverride": "انتخاب اجباری ارائه‌دهنده",
   "swapSettingsRecovery": "بازیابی",
-  "swapSettingsRecover": "بازیابی مبادله"
+  "swapSettingsRecover": "بازیابی مبادله",
+  "swapSettingsRoutingRecoverySubtitle": "مسیریابی، بازیابی"
 }

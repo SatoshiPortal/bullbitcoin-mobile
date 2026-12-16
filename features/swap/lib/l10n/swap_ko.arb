@@ -482,5 +482,6 @@
   "swapSettingsRouting": "경로 설정",
   "swapSettingsProviderOverride": "제공업체 지정",
   "swapSettingsRecovery": "복구",
-  "swapSettingsRecover": "스왑 복구"
+  "swapSettingsRecover": "스왑 복구",
+  "swapSettingsRoutingRecoverySubtitle": "경로 설정, 복구"
 }

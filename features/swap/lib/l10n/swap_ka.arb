@@ -175,5 +175,6 @@
   "swapSettingsRouting": "მარშრუტიზაცია",
   "swapSettingsProviderOverride": "პროვაიდერის არჩევა",
   "swapSettingsRecovery": "აღდგენა",
-  "swapSettingsRecover": "სვაპის აღდგენა"
+  "swapSettingsRecover": "სვაპის აღდგენა",
+  "swapSettingsRoutingRecoverySubtitle": "მარშრუტიზაცია, აღდგენა"
 }

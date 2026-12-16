@@ -428,5 +428,6 @@
   "swapSettingsRouting": "Маршрутизиране",
   "swapSettingsProviderOverride": "Избор на доставчик",
   "swapSettingsRecovery": "Възстановяване",
-  "swapSettingsRecover": "Възстановяване на обмен"
+  "swapSettingsRecover": "Възстановяване на обмен",
+  "swapSettingsRoutingRecoverySubtitle": "Маршрутизиране, възстановяване"
 }
