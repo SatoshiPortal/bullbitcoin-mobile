@@ -11,7 +11,8 @@ import 'exchange_account_sheets.dart';
 import '../../exchange_l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:bull_ui/pages.dart' show ExchangeSettingsRows;
 
 class ExchangeAccountActions extends StatefulWidget {
   final bool showDeleteAccount;
@@ -75,12 +76,12 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
   @override
   Widget build(BuildContext context) {
     if (!widget.hasAccount(context)) return const SizedBox.shrink();
-    return Column(
-      children: [
+    return ExchangeSettingsRows(
+      entries: [
         if (widget.showDeleteAccount)
-          BullSettingsEntryItem(
+          (
             icon: Icons.delete_forever,
-            title: context.loc.exchangeSettingsDeleteAccountTitle,
+            label: context.loc.exchangeSettingsDeleteAccountTitle,
             onTap: _deletion is AccountDeletionRequesting
                 ? null
                 : () {
@@ -91,9 +92,9 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
                     );
                   },
           ),
-        BullSettingsEntryItem(
+        (
           icon: Icons.logout,
-          title: context.loc.exchangeSettingsLogOutTitle,
+          label: context.loc.exchangeSettingsLogOutTitle,
           onTap: () {
             ExchangeAccountSheets.confirmLogout(
               context,

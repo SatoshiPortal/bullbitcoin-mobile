@@ -29,6 +29,10 @@ abstract final class AtlasFixtureVariants {
       'loading': 'Loading',
       'failure': 'Load failure',
     },
+    'exchange-settings': {
+      'signed-in': 'Signed in',
+      'website-only': 'Website-only account',
+    },
   };
 
   static String of(BuildContext context, String entryId) {

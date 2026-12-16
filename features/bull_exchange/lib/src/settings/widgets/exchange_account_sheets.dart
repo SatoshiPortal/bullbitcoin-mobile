@@ -1,6 +1,7 @@
 import '../../exchange_l10n.dart';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart' show Builder, Icons;
 
 abstract final class ExchangeAccountSheets {
@@ -33,7 +34,7 @@ abstract final class ExchangeAccountSheets {
       child: Builder(
         builder: (context) {
           final loc = context.loc;
-          return _AccountNotice(
+          return ExchangeAccountNotice(
             icon: Icons.check_circle_outline,
             title: loc.deleteAccountSuccessTitle,
             description: loc.deleteAccountSuccessDescription,
@@ -87,33 +88,18 @@ abstract final class ExchangeAccountSheets {
               loc.logoutConfirmationLogout,
             ),
           };
-          return _AccountNotice(
+          return ExchangeAccountConfirmationSheet(
             icon: icon,
             title: title,
             description: description,
             descriptionMaxLines: maxLines,
-            actions: Row(
-              children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    size: BullButtonSize.small,
-                    label: cancel,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                const Gap(BullSpacing.sm),
-                Expanded(
-                  child: BullButton.primary(
-                    size: BullButtonSize.small,
-                    label: confirm,
-                    onPressed: () async {
-                      Navigator.of(context).pop();
-                      await onConfirm();
-                    },
-                  ),
-                ),
-              ],
-            ),
+            cancelLabel: cancel,
+            confirmLabel: confirm,
+            onCancel: () => Navigator.of(context).pop(),
+            onConfirm: () async {
+              Navigator.of(context).pop();
+              await onConfirm();
+            },
           );
         },
       ),
@@ -122,57 +108,3 @@ abstract final class ExchangeAccountSheets {
 }
 
 enum _Confirmation { deleteAccount, logout }
-
-class _AccountNotice extends StatelessWidget {
-  const _AccountNotice({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.descriptionMaxLines,
-    required this.actions,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final int descriptionMaxLines;
-  final Widget actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(BullSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Gap(BullSpacing.lg),
-            BullIcon(icon, size: BullSpacing.xxl, color: colors.primary),
-            const Gap(BullSpacing.md),
-            Semantics(
-              header: true,
-              child: BullText(
-                title,
-                role: BullTextRole.subtitle,
-                fontWeight: FontWeight.bold,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const Gap(BullSpacing.xs),
-            BullText(
-              description,
-              role: BullTextRole.body,
-              color: colors.secondary.withValues(alpha: 0.7),
-              textAlign: TextAlign.center,
-              maxLines: descriptionMaxLines,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const Gap(BullSpacing.lg),
-            actions,
-          ],
-        ),
-      ),
-    );
-  }
-}

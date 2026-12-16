@@ -180,7 +180,12 @@ export 'pages/exchange/exchange_landing_page.dart'
 export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;
 export 'pages/exchange/exchange_security_page.dart' show ExchangeSecurityPage;
 export 'pages/exchange/exchange_settings_page.dart'
-    show ExchangeSettingsEntry, ExchangeSettingsPage;
+    show
+        ExchangeAccountConfirmationSheet,
+        ExchangeAccountNotice,
+        ExchangeSettingsEntry,
+        ExchangeSettingsPage,
+        ExchangeSettingsRows;
 export 'pages/exchange/exchange_statistics_page.dart'
     show
         ExchangeBillerStat,

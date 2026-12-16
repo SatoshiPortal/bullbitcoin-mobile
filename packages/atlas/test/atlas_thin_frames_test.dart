@@ -91,10 +91,6 @@ const Set<_Violation> _allowedViolations = {
   ('backup_physical_test_frame.dart', 'Text', 'direct-layout-widget'),
   ('backup_recoverbull_frame.dart', '_SettingsFixture', 'private-visual-class'),
   ('coins_frame.dart', '_CoinsFixture', 'private-visual-class'),
-  ('exchange_settings_frame.dart', 'Column', 'direct-layout-widget'),
-  ('exchange_settings_frame.dart', 'Expanded', 'direct-layout-widget'),
-  ('exchange_settings_frame.dart', 'Padding', 'direct-layout-widget'),
-  ('exchange_settings_frame.dart', 'Row', 'direct-layout-widget'),
   (
     'import_hardware_frame.dart',
     '_ImportHardwareFixture',
