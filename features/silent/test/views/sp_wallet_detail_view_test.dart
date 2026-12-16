@@ -412,12 +412,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     final progress = find.byType(LinearProgressIndicator);
-    expect(
-      tester
-          .widgetList<LinearProgressIndicator>(progress)
-          .where((bar) => bar.value != 1),
-      hasLength(2),
-    );
+    expect(progress, findsNWidgets(2));
     final shown = tester
         .state<BullRefreshIndicatorState>(find.byType(BullRefreshIndicator))
         .show();
@@ -425,7 +420,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
     expect(progress, findsOneWidget);
-    expect(tester.widget<LinearProgressIndicator>(progress).value, 1);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('bull-refresh-progress')),
+        matching: progress,
+      ),
+      findsOneWidget,
+    );
+    expect(tester.widget<LinearProgressIndicator>(progress).value, isNull);
     await tester.pumpAndSettle();
     await shown;
   });
