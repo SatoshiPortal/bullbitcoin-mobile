@@ -112,6 +112,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   bool _allowFolderRestore = false;
   bool _recoveredFromPin = false;
   bool _savedToFolder = false;
+  bool _reactivatedInFolder = false;
   bool _driveRestoreStarted = false;
   Future<Object?>? _dataFlight;
   final bool Function() _dataAvailable;
@@ -445,6 +446,10 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
       _folderDataBackup != null && _dataAvailable() && state.restoreDriveData;
   bool get hasPendingFolderSave => _session?.hasPendingFolderSave ?? false;
   bool get savedToFolder => _savedToFolder;
+
+  /// Whether the data backup of this flow belongs to a folder: the vault was
+  /// saved there, or recovered from there and the backup followed it.
+  bool get dataBackupInFolder => _savedToFolder || _reactivatedInFolder;
 
   Future<BackupDestination?> localFolderDefault() async =>
       _folderDataBackup?.localDestination();
@@ -793,6 +798,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
         identical(state.vault, vault) &&
         identical(_readFolder, folder) &&
         folder.isCurrent;
+    _reactivatedInFolder = true;
     final flight =
         RestoreAndReactivateFolderVaultDataUsecase(
           restore.execute,
