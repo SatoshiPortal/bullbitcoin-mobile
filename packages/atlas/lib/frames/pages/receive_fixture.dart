@@ -321,9 +321,10 @@ class ReceiveOnchainFixture extends StatefulWidget {
 
 class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
   final _amount = TextEditingController();
+  final _confirmedSats = ValueNotifier<int?>(null);
   Timer? _confirmation;
-  int? _sats;
-  bool _showQr = true;
+  int? _draftSats;
+  bool _amountValid = true;
   String _note = '';
   bool _fresh = false;
 
@@ -336,7 +337,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
   };
 
   String _payload({required bool payjoinEnabled}) {
-    final amount = _sats;
+    final amount = _confirmedSats.value;
     final params = <String, String>{
       if (amount != null && amount > 0)
         'amount': Sats.fromInt(amount).toBitcoinText(BitcoinUnit.btc),
@@ -357,6 +358,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
   @override
   void dispose() {
     _confirmation?.cancel();
+    _confirmedSats.dispose();
     _amount.dispose();
     super.dispose();
   }
@@ -366,16 +368,18 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
     _confirmation?.cancel();
     final valid =
         entry.isValid && (entry.sats ?? BigInt.zero) <= Sats.maxBitcoinSupply;
-    final candidate = entry.sats?.toInt();
-    setState(() => _showQr = valid && (candidate ?? 0) == (_sats ?? 0));
-    if (!valid || _showQr) return;
+    final candidate = valid ? entry.sats?.toInt() : null;
+    setState(() {
+      _amountValid = valid;
+      _draftSats = candidate;
+    });
+    if (!valid || _amountConfirmed) return;
     _confirmation = Timer(const Duration(milliseconds: 300), () {
-      setState(() {
-        _sats = candidate;
-        _showQr = true;
-      });
+      setState(() => _confirmedSats.value = candidate);
     });
   }
+
+  bool get _amountConfirmed => (_draftSats ?? 0) == (_confirmedSats.value ?? 0);
 
   @override
   Widget build(BuildContext context) {
@@ -407,10 +411,17 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
               'https://explorer.example.invalid/${liquid ? 'liquid/' : ''}address/$address',
           onCopy: copyAndClose,
           onCopyLink: copyAndClose,
-          onOpenLink: (_) {},
+          onOpenLink: (_) {
+            // Simulate leaving the dialog without launching an external app.
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+          },
         );
       },
     );
+
+    String displayQrData() => _amountValid && _amountConfirmed
+        ? _payload(payjoinEnabled: payjoin)
+        : '';
 
     return receiveFixtureScaffold(
       context,
@@ -421,7 +432,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
       backEntryId: 'home-wallet',
       child: ReceiveQrPage(
         isLightning: false,
-        qrPayload: _showQr ? payload : '',
+        qrPayload: displayQrData(),
         enlargeLabel: 'Enlarge the QR code',
         addressLabel: 'Address',
         addressText: address,
@@ -434,13 +445,20 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
         ),
         onOpenAddress: openAddress,
         onCopyAddress: copyAddress,
-        onEnlarge: !_showQr
+        onEnlarge: !_amountValid
             ? null
-            : () => showReceiveFixtureQr(
+            : () => ReceiveEnlargedQrPage.show(
                 context,
-                data: payload,
-                caption:
-                    '${liquid ? 'Instant payments' : 'Secure Bitcoin'} · ${StringFormatting.truncateMiddle(address)}',
+                builder: (dialogContext) => ListenableBuilder(
+                  listenable: _confirmedSats,
+                  builder: (_, _) => ReceiveEnlargedQrPage(
+                    data: displayQrData(),
+                    caption:
+                        '${liquid ? 'Instant payments' : 'Secure Bitcoin'} · ${StringFormatting.truncateMiddle(address)}',
+                    closeLabel: 'Close',
+                    onClose: () => Navigator.of(dialogContext).pop(),
+                  ),
+                ),
               ),
         amountLabel: 'Amount',
         amountInput: ReceiveAmountField(
