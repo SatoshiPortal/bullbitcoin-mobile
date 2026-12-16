@@ -74,6 +74,12 @@ class TransactionHistoryRow extends StatelessWidget {
 
   const TransactionHistoryRow(this.data, {super.key});
 
+  static String _maskFiatLabel(String label, String hidden) {
+    final space = label.lastIndexOf(' ');
+    if (space <= 0 || space >= label.length - 1) return hidden;
+    return '$hidden ${label.substring(space + 1)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final status = BullTransactionStatusRow(
@@ -103,8 +109,11 @@ class TransactionHistoryRow extends StatelessWidget {
             style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           ),
           (_, _, final label?) => BullText(
-            BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? false
-                ? BullUiLocalizations.of(context).amountHidden
+            BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true
+                ? _maskFiatLabel(
+                    label,
+                    BullUiLocalizations.of(context).amountHidden,
+                  )
                 : label,
             style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           ),
