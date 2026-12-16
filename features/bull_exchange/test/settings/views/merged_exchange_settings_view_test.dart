@@ -144,6 +144,30 @@ void main() {
     expect(fixture.signIns, 1);
   });
 
+  testWidgets('a turn-off confirmation cannot sign out a replacement session', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    const replacement = ExchangeSession(
+      environment: _environment,
+      epoch: 2,
+      sessionId: 'replacement',
+    );
+    await fixture.mount(tester);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off Exchange?'), findsOneWidget);
+
+    fixture.emit(const ExchangeAccessSignedIn(replacement));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+
+    expect(fixture.disables, 0);
+    expect(fixture.access.signedInSession, replacement);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+  });
+
   for (final (access, text, enabled) in [
     (const ExchangeAccessResolving(), 'Loading', false),
     (
@@ -193,6 +217,21 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Turn off'));
     await tester.pumpAndSettle();
     expect(fixture.disables, 1);
+  });
+
+  testWidgets('retrying an unreadable credential does not request sign-out', (
+    tester,
+  ) async {
+    const unreadable = ExchangeAccessCredentialUnreadable(_environment);
+    final fixture = _AccessFixture(unreadable);
+    await fixture.mount(tester);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(fixture.retries, 1);
+    expect(fixture.disables, 0);
+    expect(fixture.access, unreadable);
+    expect(signIn, findsNothing);
   });
 
   testWidgets('finishing sign-out is single-flight with inactive recovery', (
