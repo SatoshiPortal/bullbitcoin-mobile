@@ -941,5 +941,21 @@
   "settings__settingsPayjoinExchangeSection_apple": "With the Bull Bitcoin account",
   "@settings__settingsPayjoinExchangeSection_apple": {
     "description": "Apple (App Store) wording for the root catalogue key settingsPayjoinExchangeSection."
+  },
+  "bull_exchange__exchangeSettingsTitle_apple": "Account",
+  "@bull_exchange__exchangeSettingsTitle_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeSettingsTitle."
+  },
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Account features",
+  "@bull_exchange__exchangeAccessSettingsLabel_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeAccessSettingsLabel."
+  },
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Turn off account features?",
+  "@bull_exchange__exchangeAccessDisableTitle_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeAccessDisableTitle."
+  },
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Your account credentials could not be read. Retry or reset account access.",
+  "@bull_exchange__exchangeAccessCredentialUnreadable_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeAccessCredentialUnreadable."
   }
 }

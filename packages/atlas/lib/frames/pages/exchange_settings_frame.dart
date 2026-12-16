@@ -1,113 +1,151 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:bull_ui/bull_ui.dart' show BullInfoTone;
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _Preview { signedIn, signedOut, disabled, unreadable }
 
 class ExchangeSettingsFrame extends StatelessWidget {
   final AtlasEntry entry;
+  final bool unreadable;
 
-  const ExchangeSettingsFrame({required this.entry, super.key});
+  const ExchangeSettingsFrame({
+    required this.entry,
+    this.unreadable = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeSettingsPage(
-      title: 'Exchange Settings',
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      entries: [
-        (
-          icon: Icons.account_circle,
-          label: 'Account Information',
-          onTap: () => AtlasLink.open(context, 'exchange-account-info'),
+    builder: (context) {
+      var preview = unreadable ? _Preview.unreadable : _Preview.signedIn;
+      return StatefulBuilder(
+        builder: (context, setState) => ExchangeSettingsPage(
+          title: 'Exchange',
+          switchTitle: 'Exchange features',
+          switchSubtitle: 'Turning this off signs you out',
+          enabled:
+              preview == _Preview.signedIn || preview == _Preview.signedOut,
+          onChanged: preview == _Preview.unreadable
+              ? null
+              : (enabled) async {
+                  if (enabled) {
+                    setState(() => preview = _Preview.signedOut);
+                    return;
+                  }
+                  final confirmed = await _confirmTurnOff(context);
+                  if (context.mounted && confirmed == true) {
+                    setState(() => preview = _Preview.disabled);
+                  }
+                },
+          onBack: () =>
+              AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+          notices: [
+            if (preview == _Preview.unreadable)
+              (
+                message:
+                    'Exchange access could not be read. Retry or reset it.',
+                tone: BullInfoTone.warning,
+                primary: (
+                  label: 'Retry',
+                  onPressed: () =>
+                      setState(() => preview = _Preview.unreadable),
+                ),
+                secondary: (
+                  label: 'Reset exchange access',
+                  onPressed: () async {
+                    final confirmed = await _confirmTurnOff(context);
+                    if (context.mounted && confirmed == true) {
+                      setState(() => preview = _Preview.disabled);
+                    }
+                  },
+                ),
+              ),
+          ],
+          signIn: preview == _Preview.signedOut
+              ? (
+                  label: 'Sign in or create an account',
+                  onPressed: () => AtlasLink.open(context, 'exchange-auth'),
+                )
+              : null,
+          sections: preview == _Preview.signedIn
+              ? _sections(context)
+              : const [],
         ),
-        (
-          icon: Icons.security,
-          label: 'Security Settings',
-          onTap: () => AtlasLink.open(context, 'exchange-security'),
-        ),
-        (icon: Icons.people, label: 'Recipients', onTap: () {}),
-        (icon: Icons.history, label: 'Transactions', onTap: () {}),
-        (
-          icon: Icons.currency_bitcoin,
-          label: 'Default Bitcoin Wallets',
-          onTap: () => AtlasLink.open(context, 'exchange-default-wallets'),
-        ),
-        (
-          icon: Icons.settings,
-          label: 'App Settings',
-          onTap: () => AtlasLink.open(context, 'exchange-app-settings'),
-        ),
-        (icon: Icons.upload_file, label: 'Secure File Upload', onTap: () {}),
-        (
-          icon: Icons.bar_chart,
-          label: 'Statistics',
-          onTap: () => AtlasLink.open(context, 'exchange-statistics'),
-        ),
-        (
-          icon: Icons.share,
-          label: 'Referrals',
-          onTap: () => AtlasLink.open(context, 'exchange-referrals'),
-        ),
-      ],
-      accountActions: BullSettingsEntryItem(
-        icon: Icons.logout,
-        title: 'Log Out',
-        onTap: () => _confirmLogout(context),
-      ),
-    ),
+      );
+    },
   );
 }
 
-// The real account screen offers Exchange Access through its failed logout
-// snackbar, not through an additional row in the settings list.
-Future<void> _confirmLogout(BuildContext context) async {
-  final confirmed = await BullBottomSheet.show<bool>(
-    context: context,
-    child: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(BullSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const BullIcon(Icons.logout, size: BullSpacing.xxl),
-            const Gap(BullSpacing.md),
-            Semantics(header: true, child: const BullText('Confirm Logout')),
-            const Gap(BullSpacing.xs),
-            const BullText(
-              'Are you sure you want to log out of your Bull Bitcoin account? You will need to log in again to access exchange features.',
-            ),
-            const Gap(BullSpacing.lg),
-            Builder(
-              builder: (sheetContext) => Row(
-                children: [
-                  Expanded(
-                    child: BullButton.secondary(
-                      label: 'Cancel',
-                      onPressed: () => Navigator.of(sheetContext).pop(false),
-                    ),
-                  ),
-                  const Gap(BullSpacing.sm),
-                  Expanded(
-                    child: BullButton.primary(
-                      label: 'Logout',
-                      onPressed: () => Navigator.of(sheetContext).pop(true),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+Future<bool?> _confirmTurnOff(BuildContext context) =>
+    ExchangeDisableSheet.show(
+      context,
+      title: 'Turn off Exchange?',
+      message: 'You will be signed out.',
+      cancel: 'Cancel',
+      turnOff: 'Turn off',
+    );
+
+List<ExchangeSettingsSection> _sections(BuildContext context) {
+  ExchangeSettingsEntry row(
+    String label,
+    IconData icon,
+    String destination, {
+    String? subtitle,
+  }) => (
+    label: label,
+    icon: icon,
+    subtitle: subtitle,
+    onTap: () => AtlasLink.open(context, destination),
+  );
+  return [
+    (
+      key: null,
+      title: 'Account',
+      entries: [
+        row(
+          'Account information',
+          Icons.account_circle_outlined,
+          'exchange-account-info',
         ),
-      ),
+        row(
+          'Security',
+          Icons.security,
+          'exchange-security',
+          subtitle: 'Password and 2FA on bullbitcoin.com',
+        ),
+        row('Statistics', Icons.bar_chart, 'exchange-statistics'),
+        row('Referrals', Icons.share_outlined, 'exchange-referrals'),
+      ],
     ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  BullSnackBar.show(
-    context,
-    message: 'Sign out didn\'t finish on this device.',
-    actionLabel: 'Finish signing out',
-    onAction: () => AtlasLink.open(context, 'exchange-access'),
-  );
+    (
+      key: null,
+      title: 'Payments',
+      entries: [
+        row('Recipients', Icons.people_outline, 'exchange-pay'),
+        row(
+          'Default Bitcoin wallets',
+          Icons.account_balance_wallet_outlined,
+          'exchange-default-wallets',
+        ),
+        row('Transactions', Icons.receipt_long_outlined, 'activity-exchange'),
+      ],
+    ),
+    (
+      key: null,
+      title: 'Account settings',
+      entries: [
+        row(
+          'Preferences',
+          Icons.settings_outlined,
+          'exchange-app-settings',
+          subtitle: 'Language, currency, email',
+        ),
+        row('Secure file upload', Icons.upload_file, 'exchange-secure-upload'),
+      ],
+    ),
+  ];
 }

@@ -6,9 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _exchangeHome = 'exchangeHome';
-
-enum _Sheet { deleteAccount, deleted, logout, signIn }
+enum _Sheet { deleteAccount, deleted }
 
 class _SheetObserver extends NavigatorObserver {
   int pops = 0;
@@ -51,25 +49,10 @@ void main() {
                         ),
                       _Sheet.deleted =>
                         ExchangeAccountSheets.showDeletionRequested(context),
-                      _Sheet.logout => ExchangeAccountSheets.confirmLogout(
-                        context,
-                        onConfirm: confirm,
-                      ),
-                      _Sheet.signIn => NotLoggedInBottomSheet.show(
-                        context,
-                        message: 'Sign in to continue',
-                        onSignIn: () => context.goNamed(_exchangeHome),
-                      ),
                     },
                   ),
                 ),
               ),
-            ),
-            GoRoute(
-              path: '/exchange',
-              name: _exchangeHome,
-              builder: (_, _) =>
-                  const Scaffold(body: Text('Exchange destination')),
             ),
           ],
         );
@@ -96,8 +79,7 @@ void main() {
 
         final cancelLabel = switch (action) {
           _Sheet.deleteAccount => loc.deleteAccountConfirmationCancel,
-          _Sheet.logout => loc.logoutConfirmationCancel,
-          _ => null,
+          _Sheet.deleted => null,
         };
         if (cancelLabel != null) {
           await tester.tap(find.text(cancelLabel));
@@ -116,16 +98,11 @@ void main() {
         final actionLabel = switch (action) {
           _Sheet.deleteAccount => loc.deleteAccountConfirmationDelete,
           _Sheet.deleted => loc.deleteAccountSuccessClose,
-          _Sheet.logout => loc.logoutConfirmationLogout,
-          _Sheet.signIn => loc.loginButton,
         };
         await tester.tap(find.widgetWithText(BullButton, actionLabel));
         await tester.pumpAndSettle();
         expect(sheet, findsNothing);
         expect(confirmations, cancelLabel == null ? 0 : 1);
-        if (action == _Sheet.signIn) {
-          expect(find.text('Exchange destination'), findsOneWidget);
-        }
       });
     }
   }

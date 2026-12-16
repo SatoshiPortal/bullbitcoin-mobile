@@ -15,7 +15,6 @@ import 'package:atlas/frames/pages/backup_seed_viewer_frame.dart';
 import 'package:atlas/frames/pages/backup_settings_frame.dart';
 import 'package:atlas/frames/pages/coins_frame.dart';
 import 'package:atlas/frames/pages/exchange_accelerate_frame.dart';
-import 'package:atlas/frames/pages/exchange_access_frame.dart';
 import 'package:atlas/frames/pages/exchange_account_info_frame.dart';
 import 'package:atlas/frames/pages/exchange_app_settings_frame.dart';
 import 'package:atlas/frames/pages/exchange_auth_frame.dart';
@@ -187,7 +186,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'move-swap-restore': (entry) => SwapRestoreFrame(entry: entry),
   'move-autoswap': (entry) => AutoSwapSettingsFrame(entry: entry),
   'exchange-buy-accelerate': (entry) => ExchangeAccelerateFrame(entry: entry),
-  'exchange-access': (entry) => ExchangeAccessFrame(entry: entry),
+  'exchange-access': (entry) => ExchangeSettingsFrame(entry: entry),
   'exchange-account-info': (entry) => ExchangeAccountInfoFrame(entry: entry),
   'exchange-app-settings': (entry) => ExchangeAppSettingsFrame(entry: entry),
   'exchange-auth': (entry) => ExchangeAuthFrame(entry: entry),

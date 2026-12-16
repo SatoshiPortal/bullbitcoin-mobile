@@ -201,10 +201,6 @@ class AppRouter {
   static final exchangeSettingsHost = ExchangeSettingsHost(
     networkOf: Settings.networkOf,
     isSuperuser: Settings.isSuperuserOf,
-    title: (context) => context.loc.settingsExchangeSettingsTitle,
-    signedOutMessage: (context) => context.loc.notLoggedInMessage,
-    accessDescription: (context) =>
-        context.loc.exchangeAccessSettingsDescription,
     accessFooter: (_) => Settings.exchangeTestnetCredentials(),
     onOpenRecipients: (context) => context.pushNamed(PayRoute.pay.name),
     onOpenTransactions: (context) =>

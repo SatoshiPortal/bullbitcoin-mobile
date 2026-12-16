@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Auto-Transfer-Einstellungen",
   "settings__settingsExchangeTitle_apple": "Konto",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Auto-Transfer",
-  "settings__settingsPayjoinExchangeSection_apple": "Mit dem Bull-Bitcoin-Konto"
+  "settings__settingsPayjoinExchangeSection_apple": "Mit dem Bull-Bitcoin-Konto",
+  "bull_exchange__exchangeSettingsTitle_apple": "Konto",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Kontofunktionen",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Kontofunktionen deaktivieren?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Deine Anmeldedaten konnten nicht gelesen werden. Versuche es erneut oder setze den Kontozugriff zurück."
 }

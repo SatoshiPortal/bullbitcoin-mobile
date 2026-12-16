@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Налаштування автопереказу",
   "settings__settingsExchangeTitle_apple": "Обліковий запис",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Автопереказ",
-  "settings__settingsPayjoinExchangeSection_apple": "З обліковим записом Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "З обліковим записом Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Обліковий запис",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Функції облікового запису",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Вимкнути функції облікового запису?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Не вдалося прочитати дані для входу в обліковий запис. Спробуйте ще раз або скиньте доступ до облікового запису."
 }

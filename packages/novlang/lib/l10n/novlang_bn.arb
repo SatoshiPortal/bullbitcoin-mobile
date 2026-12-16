@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "স্বয়ংক্রিয় ট্রান্সফার সেটিংস",
   "settings__settingsExchangeTitle_apple": "অ্যাকাউন্ট",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "অটো ট্রান্সফার",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin অ্যাকাউন্টসহ"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin অ্যাকাউন্টসহ",
+  "bull_exchange__exchangeSettingsTitle_apple": "অ্যাকাউন্ট",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "অ্যাকাউন্টের ফিচার",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "অ্যাকাউন্টের ফিচার বন্ধ করবেন?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "আপনার অ্যাকাউন্টের লগইন তথ্য পড়া যায়নি। আবার চেষ্টা করুন বা অ্যাকাউন্টের অ্যাক্সেস রিসেট করুন।"
 }

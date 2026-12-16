@@ -7,24 +7,42 @@ abstract final class ExchangeAccountSheets {
   static Future<void> confirmDeletion(
     BuildContext context, {
     required Future<void> Function() onConfirm,
-  }) {
-    return _showConfirmation(
-      context,
-      kind: _Confirmation.deleteAccount,
-      onConfirm: onConfirm,
-    );
-  }
-
-  static Future<void> confirmLogout(
-    BuildContext context, {
-    required Future<void> Function() onConfirm,
-  }) {
-    return _showConfirmation(
-      context,
-      kind: _Confirmation.logout,
-      onConfirm: onConfirm,
-    );
-  }
+  }) => BullBottomSheet.show<void>(
+    context: context,
+    child: Builder(
+      builder: (context) {
+        final loc = context.loc;
+        return _AccountNotice(
+          icon: Icons.delete_forever,
+          title: loc.deleteAccountConfirmationTitle,
+          description: loc.deleteAccountConfirmationDescription,
+          descriptionMaxLines: 5,
+          actions: Row(
+            children: [
+              Expanded(
+                child: BullButton.secondary(
+                  size: BullButtonSize.small,
+                  label: loc.deleteAccountConfirmationCancel,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+              const Gap(BullSpacing.sm),
+              Expanded(
+                child: BullButton.primary(
+                  size: BullButtonSize.small,
+                  label: loc.deleteAccountConfirmationDelete,
+                  onPressed: () async {
+                    Navigator.of(context).pop();
+                    await onConfirm();
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 
   static Future<void> showDeletionRequested(BuildContext context) {
     return BullBottomSheet.show<void>(
@@ -51,77 +69,7 @@ abstract final class ExchangeAccountSheets {
       ),
     );
   }
-
-  static Future<void> _showConfirmation(
-    BuildContext context, {
-    required _Confirmation kind,
-    required Future<void> Function() onConfirm,
-  }) {
-    return BullBottomSheet.show<void>(
-      context: context,
-      child: Builder(
-        builder: (context) {
-          final loc = context.loc;
-          final (
-            icon,
-            title,
-            description,
-            maxLines,
-            cancel,
-            confirm,
-          ) = switch (kind) {
-            _Confirmation.deleteAccount => (
-              Icons.delete_forever,
-              loc.deleteAccountConfirmationTitle,
-              loc.deleteAccountConfirmationDescription,
-              5,
-              loc.deleteAccountConfirmationCancel,
-              loc.deleteAccountConfirmationDelete,
-            ),
-            _Confirmation.logout => (
-              Icons.logout,
-              loc.logoutConfirmationTitle,
-              loc.logoutConfirmationDescription,
-              4,
-              loc.logoutConfirmationCancel,
-              loc.logoutConfirmationLogout,
-            ),
-          };
-          return _AccountNotice(
-            icon: icon,
-            title: title,
-            description: description,
-            descriptionMaxLines: maxLines,
-            actions: Row(
-              children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    size: BullButtonSize.small,
-                    label: cancel,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                const Gap(BullSpacing.sm),
-                Expanded(
-                  child: BullButton.primary(
-                    size: BullButtonSize.small,
-                    label: confirm,
-                    onPressed: () async {
-                      Navigator.of(context).pop();
-                      await onConfirm();
-                    },
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
 }
-
-enum _Confirmation { deleteAccount, logout }
 
 class _AccountNotice extends StatelessWidget {
   const _AccountNotice({

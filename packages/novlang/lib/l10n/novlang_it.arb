@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Impostazioni di trasferimento automatico",
   "settings__settingsExchangeTitle_apple": "Account",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Trasferimento automatico",
-  "settings__settingsPayjoinExchangeSection_apple": "Con l'account Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Con l'account Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Account",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Funzioni dell'account",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Disattivare le funzioni dell'account?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Impossibile leggere le credenziali dell'account. Riprova o ripristina l'accesso all'account."
 }

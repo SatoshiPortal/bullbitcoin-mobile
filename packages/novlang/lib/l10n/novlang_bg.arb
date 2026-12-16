@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Настройки за автоматично прехвърляне",
   "settings__settingsExchangeTitle_apple": "Сметка",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Автоматично прехвърляне",
-  "settings__settingsPayjoinExchangeSection_apple": "Със сметката в Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Със сметката в Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Сметка",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Функции на акаунта",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Да изключиш ли функциите на акаунта?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Данните ти за вход в акаунта не могат да бъдат прочетени. Опитай отново или нулирай достъпа."
 }

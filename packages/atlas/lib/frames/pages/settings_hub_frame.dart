@@ -39,9 +39,9 @@ class SettingsHubFrame extends StatelessWidget {
           onTap: () => AtlasLink.open(context, 'settings-wallet'),
         ),
         SettingsHubEntry(
-          title: 'Exchange Settings',
+          title: 'Exchange',
           icon: Icons.currency_exchange,
-          onTap: () => AtlasLink.open(context, 'exchange-settings'),
+          onTap: () => AtlasLink.open(context, 'exchange-access'),
         ),
         SettingsHubEntry(
           title: 'App Settings',

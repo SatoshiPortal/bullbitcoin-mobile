@@ -13,7 +13,7 @@ class ExchangeAppSettingsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ExchangeAppSettingsPage(
-      settingsAppSettingsTitle: 'App Settings',
+      settingsAppSettingsTitle: 'Preferences',
       preferredLanguageLabel: 'Preferred Language',
       defaultCurrencyLabel: 'Default Currency',
       validationWarning:
@@ -23,8 +23,7 @@ class ExchangeAppSettingsFrame extends StatelessWidget {
       emailNotificationsDescription:
           'Receive email notifications for orders and account updates',
       retryLabel: 'Retry',
-      onBack: () =>
-          AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       language: 'en',
       currency: 'CAD',

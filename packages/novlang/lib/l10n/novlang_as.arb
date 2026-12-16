@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "স্বয়ংক্ৰিয় ট্ৰান্সফাৰ ছেটিংছ",
   "settings__settingsExchangeTitle_apple": "একাউন্ট",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "স্বয়ংক্ৰিয় ট্ৰান্সফাৰ",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin একাউন্টৰ সৈতে"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin একাউন্টৰ সৈতে",
+  "bull_exchange__exchangeSettingsTitle_apple": "একাউন্ট",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "একাউণ্টৰ সুবিধাসমূহ",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "একাউণ্টৰ সুবিধাসমূহ বন্ধ কৰিবনে?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "আপোনাৰ একাউণ্টৰ প্ৰৱেশ তথ্য পঢ়িব পৰা নগ’ল। পুনৰ চেষ্টা কৰক বা একাউণ্টৰ প্ৰৱেশ পুনৰ ছেট কৰক।"
 }

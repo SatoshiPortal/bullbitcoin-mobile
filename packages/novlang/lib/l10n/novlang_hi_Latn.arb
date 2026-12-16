@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Auto Transfer Settings",
   "settings__settingsExchangeTitle_apple": "Account",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Auto Transfer",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin account ke saath"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin account ke saath",
+  "bull_exchange__exchangeSettingsTitle_apple": "Account",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Khate ki suvidhayein",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Khate ki suvidhayein band karein?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Aapke khate ki login jaankari padhi nahi ja saki. Phir koshish karein ya khate ka access reset karein."
 }

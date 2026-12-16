@@ -142,7 +142,6 @@ export 'pages/coins/freeze_confirm_dialog.dart' show FreezeConfirmDialog;
 export 'pages/coins/utxo_tile.dart' show CoinRowData;
 export 'pages/exchange/exchange_accelerate_page.dart'
     show ExchangeAcceleratePage;
-export 'pages/exchange/exchange_access_page.dart' show ExchangeAccessPage;
 export 'pages/exchange/exchange_account_info_page.dart'
     show ExchangeAccountField, ExchangeAccountInfoPage;
 export 'pages/exchange/exchange_app_settings_page.dart'
@@ -160,7 +159,13 @@ export 'pages/exchange/exchange_landing_page.dart'
 export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;
 export 'pages/exchange/exchange_security_page.dart' show ExchangeSecurityPage;
 export 'pages/exchange/exchange_settings_page.dart'
-    show ExchangeSettingsEntry, ExchangeSettingsPage;
+    show
+        ExchangeDisableSheet,
+        ExchangeSettingsAction,
+        ExchangeSettingsEntry,
+        ExchangeSettingsNotice,
+        ExchangeSettingsPage,
+        ExchangeSettingsSection;
 export 'pages/exchange/exchange_statistics_page.dart'
     show
         ExchangeBillerStat,

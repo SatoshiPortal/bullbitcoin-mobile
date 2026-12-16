@@ -26,15 +26,12 @@ void main() {
         ExchangeSettingsHost(
           networkOf: (_) => network,
           isSuperuser: (_) => false,
-          title: (_) => '',
-          signedOutMessage: (_) => '',
           onOpenRecipients: (_) {},
           onOpenTransactions: (_) {},
         ),
         exchange: () => exchange,
         preferences: () => throw StateError('Unexpected preferences'),
         homePath: '/wallet',
-        onExit: (_) {},
         payoutFields: (
           validate: (_, _) async => null,
           buildField: ({

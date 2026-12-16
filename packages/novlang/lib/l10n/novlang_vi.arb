@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Cài đặt chuyển tiền tự động",
   "settings__settingsExchangeTitle_apple": "Tài khoản",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Chuyển tiền tự động",
-  "settings__settingsPayjoinExchangeSection_apple": "Với tài khoản Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Với tài khoản Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Tài khoản",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Tính năng tài khoản",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Tắt tính năng tài khoản?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Không đọc được thông tin đăng nhập tài khoản của bạn. Hãy thử lại hoặc đặt lại quyền truy cập tài khoản."
 }

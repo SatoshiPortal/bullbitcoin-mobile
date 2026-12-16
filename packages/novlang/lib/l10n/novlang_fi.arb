@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Automaattisen siirron asetukset",
   "settings__settingsExchangeTitle_apple": "Tili",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Automaattinen siirto",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin -tilillä"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin -tilillä",
+  "bull_exchange__exchangeSettingsTitle_apple": "Tili",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Tilin toiminnot",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Poistetaanko tilin toiminnot käytöstä?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Tilin kirjautumistietoja ei voitu lukea. Yritä uudelleen tai nollaa tilin käyttöoikeus."
 }

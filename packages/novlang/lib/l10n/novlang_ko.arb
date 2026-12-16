@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "자동 이체 설정",
   "settings__settingsExchangeTitle_apple": "계정",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "자동 이체",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin 계정 사용 시"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin 계정 사용 시",
+  "bull_exchange__exchangeSettingsTitle_apple": "계정",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "계정 기능",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "계정 기능을 끄시겠어요?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "계정 인증 정보를 읽을 수 없습니다. 다시 시도하거나 계정 접근을 초기화하세요."
 }

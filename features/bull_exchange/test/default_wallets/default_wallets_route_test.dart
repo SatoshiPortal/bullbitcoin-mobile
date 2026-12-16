@@ -57,8 +57,6 @@ void main() {
         ExchangeSettingsHost(
           networkOf: (_) => environment?.networkEnv,
           isSuperuser: (_) => false,
-          title: (_) => '',
-          signedOutMessage: (_) => '',
           onOpenRecipients: (_) {},
           onOpenTransactions: (_) {},
           includeDefaultWallets: true,
@@ -66,7 +64,6 @@ void main() {
         exchange: () => exchange,
         preferences: () => preferences,
         homePath: '/wallet',
-        onExit: (_) {},
         payoutFields: (
           validate: (_, _) async => null,
           buildField: ({

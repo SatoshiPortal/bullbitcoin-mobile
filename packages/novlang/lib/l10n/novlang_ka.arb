@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "ავტომატური გადარიცხვის პარამეტრები",
   "settings__settingsExchangeTitle_apple": "ანგარიში",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "ავტომატური გადარიცხვა",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin ანგარიშით"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin ანგარიშით",
+  "bull_exchange__exchangeSettingsTitle_apple": "ანგარიში",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "ანგარიშის ფუნქციები",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "გამოირთოს ანგარიშის ფუნქციები?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "ანგარიშზე შესვლის მონაცემების წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გაანულეთ ანგარიშზე წვდომა."
 }

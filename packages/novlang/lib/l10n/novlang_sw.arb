@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "Mipangilio ya Uhamisho Kiotomatiki",
   "settings__settingsExchangeTitle_apple": "Akaunti",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Uhamisho Kiotomatiki",
-  "settings__settingsPayjoinExchangeSection_apple": "Na akaunti ya Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Na akaunti ya Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Akaunti",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Vipengele vya akaunti",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Ungependa kuzima vipengele vya akaunti?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Taarifa zako za kuingia kwenye akaunti hazikuweza kusomwa. Jaribu tena au weka upya ufikiaji wa akaunti."
 }

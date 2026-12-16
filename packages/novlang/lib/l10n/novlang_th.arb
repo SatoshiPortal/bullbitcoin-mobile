@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "การตั้งค่าการโอนอัตโนมัติ",
   "settings__settingsExchangeTitle_apple": "บัญชี",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "การโอนอัตโนมัติ",
-  "settings__settingsPayjoinExchangeSection_apple": "กับบัญชี Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "กับบัญชี Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "บัญชี",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "ฟีเจอร์บัญชี",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "ปิดฟีเจอร์บัญชีหรือไม่",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "ไม่สามารถอ่านข้อมูลเข้าสู่ระบบบัญชีของคุณได้ ลองอีกครั้งหรือรีเซ็ตการเข้าถึงบัญชี"
 }

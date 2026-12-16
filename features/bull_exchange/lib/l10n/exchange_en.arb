@@ -80,7 +80,7 @@
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
   },
-  "exchangeBitcoinWalletsTitle": "Default Bitcoin Wallets",
+  "exchangeBitcoinWalletsTitle": "Default Bitcoin wallets",
   "@exchangeBitcoinWalletsTitle": {
     "description": "Title for the default Bitcoin wallets section in exchange"
   },
@@ -128,7 +128,7 @@
   "@exchangeFileUploadTapToReupload": {
     "description": "Call-to-action shown when a rejected upload can be retried by tapping."
   },
-  "exchangeFileUploadTitle": "Secure File Upload",
+  "exchangeFileUploadTitle": "Secure file upload",
   "@exchangeFileUploadTitle": {
     "description": "Title for the secure file upload section in exchange"
   },
@@ -212,7 +212,7 @@
   "@exchangeSettingsReferralsTitle": {
     "description": "Title for the referrals section in exchange settings"
   },
-  "exchangeSettingsSecuritySettingsTitle": "Security Settings",
+  "exchangeSettingsSecuritySettingsTitle": "Security",
   "@exchangeSettingsSecuritySettingsTitle": {
     "description": "Title for the security settings section in exchange settings"
   },
@@ -427,7 +427,7 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "settingsAppSettingsTitle": "App Settings",
+  "settingsAppSettingsTitle": "Preferences",
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
@@ -439,7 +439,7 @@
   "@exchangeSupportChatLoadOlder": {
     "description": "Support chat: loads the previous page of the thread (CHAT-10: reachable even when the first page fits on screen)"
   },
-  "settingsAccountSettingsTitle": "Account Settings",
+  "settingsAccountSettingsTitle": "Account settings",
   "@settingsAccountSettingsTitle": {
     "description": "Title for the account settings screen (shown to non-superusers)"
   },
@@ -459,7 +459,7 @@
   "@exchangeAccessSettingsOffHint": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessSettingsOnHint": "Exchange features are enabled.",
+  "exchangeAccessSettingsOnHint": "Turning this off signs you out",
   "@exchangeAccessSettingsOnHint": {
     "description": "Optional exchange access or wallet quick action setting."
   },
@@ -467,15 +467,15 @@
   "@exchangeAccessSignIn": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessDisableTitle": "Disable exchange features?",
+  "exchangeAccessDisableTitle": "Turn off Exchange?",
   "@exchangeAccessDisableTitle": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessDisableBody": "This signs you out on this device. Existing orders, AutoBuy and recurring buys are not cancelled.",
+  "exchangeAccessDisableBody": "You will be signed out.",
   "@exchangeAccessDisableBody": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessDisableConfirm": "Sign out and disable",
+  "exchangeAccessDisableConfirm": "Turn off",
   "@exchangeAccessDisableConfirm": {
     "description": "Optional exchange access or wallet quick action setting."
   },
@@ -3942,5 +3942,29 @@
   "sendReviewFees": "Fees",
   "@sendReviewFees": {
     "description": "Confirmation: label for the fee breakdown link"
+  },
+  "exchangeSettingsTitle": "Exchange",
+  "@exchangeSettingsTitle": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsAccountGroup": "Account",
+  "@exchangeSettingsAccountGroup": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsPaymentsGroup": "Payments",
+  "@exchangeSettingsPaymentsGroup": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsSecuritySubtitle": "Password and 2FA on bullbitcoin.com",
+  "@exchangeSettingsSecuritySubtitle": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsPreferencesSubtitle": "Language, currency, email",
+  "@exchangeSettingsPreferencesSubtitle": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeAccessCredentialUnreadable": "Your Exchange credentials could not be read. Retry or reset Exchange access.",
+  "@exchangeAccessCredentialUnreadable": {
+    "description": "Exchange settings screen copy."
   }
 }

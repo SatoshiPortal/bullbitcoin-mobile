@@ -131,7 +131,7 @@ void main() {
     await settings.close();
   });
 
-  testWidgets('real manage route reaches account settings and security route', (
+  testWidgets('both Exchange settings routes open the same signed-in screen', (
     tester,
   ) async {
     final exchange = _Exchange();
@@ -222,24 +222,21 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    var context = tester.element(
-      find.byWidgetPredicate((widget) => widget is Navigator).first,
+    final loc = ExchangeLocalizations.of(
+      tester.element(find.byType(ExchangeSettingsView)),
     );
-    final accessTitle = ExchangeLocalizations.of(context)
-        .exchangeAccessSettingsTitle;
-    expect(barTitle(accessTitle), findsOneWidget);
-    await tester.tap(
-      find.text(ExchangeLocalizations.of(context).settingsAccountSettingsTitle),
-    );
-    await tester.pumpAndSettle();
-    context = tester.element(find.byType(ExchangeSettingsView));
-    await tester.tap(
-      find.text(
-        AppLocalizations.of(context).exchangeSettingsSecuritySettingsTitle,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Security destination'), findsOneWidget);
+    final security = find.text(loc.exchangeSettingsSecuritySettingsTitle);
+    for (final name in [
+      ExchangeAccessSettingsNavigation.name,
+      ExchangeSettingsRoute.home.name,
+    ]) {
+      router.goNamed(name);
+      await tester.pumpAndSettle();
+      expect(barTitle(loc.exchangeSettingsTitle), findsOneWidget);
+      await tester.tap(security);
+      await tester.pumpAndSettle();
+      expect(find.text('Security destination'), findsOneWidget);
+    }
     await tester.pumpWidget(const SizedBox.shrink());
     router.dispose();
     await settings.close();
@@ -396,7 +393,7 @@ void main() {
     await settings.close();
   });
 
-  testWidgets('Pay and exchange-only history push; disabling goes to Wallet', (
+  testWidgets('Pay and history push; turn-off stays in settings', (
     tester,
   ) async {
     final lifecycle = _Exchange();
@@ -406,8 +403,10 @@ void main() {
     when(() => exchangeBloc.state)
         .thenReturn(const ExchangeLoading(_testSession));
     ExchangeAccess current = const ExchangeAccessSignedIn(_testSession);
+    final changes = StreamController<ExchangeAccess>.broadcast();
+    addTearDown(changes.close);
     when(() => lifecycle.current).thenAnswer((_) => current);
-    when(lifecycle.watch).thenAnswer((_) => const Stream.empty());
+    when(lifecycle.watch).thenAnswer((_) => changes.stream);
     when(lifecycle.signOut).thenAnswer((_) async {
       current = const ExchangeAccessDisabled();
       return const Ok(null);
@@ -479,11 +478,28 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BullSwitch));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.exchangeAccessDisableConfirm));
+    await tester.tap(find.bySemanticsLabel(loc.exchangeAccessDisableConfirm));
     await tester.pumpAndSettle();
     verify(lifecycle.signOut).called(1);
-    expect(find.text('Wallet destination'), findsOneWidget);
-    expect(router.canPop(), isFalse);
+    expect(find.byType(ExchangeSettingsView), findsOneWidget);
+    expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+    expect(find.text(loc.exchangeAccessSignIn), findsNothing);
+
+    current = const ExchangeAccessSignedIn(_testSession);
+    changes.add(current);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(loc.exchangeSettingsRecipientsTitle));
+    await tester.pumpAndSettle();
+    expect(find.text('Pay destination'), findsOneWidget);
+    current = const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet);
+    changes.add(current);
+    await tester.pumpAndSettle();
+    expect(find.text('Pay destination'), findsNothing);
+    expect(find.text(loc.exchangeAccessSignIn), findsOneWidget);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/settings/exchange-access',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

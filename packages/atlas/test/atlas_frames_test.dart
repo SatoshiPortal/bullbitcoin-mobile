@@ -8,6 +8,7 @@ import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
+import 'package:atlas/frames/pages/exchange_settings_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -18,7 +19,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullQuickActionBar,
         BullReceiveSendButtons,
         BullRefreshIndicator,
-        BullRefreshIndicatorState;
+        BullRefreshIndicatorState,
+        BullSwitch;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -302,7 +304,7 @@ void main() {
     'move-swap-restore': SwapRestorePage,
     'move-autoswap': AutoSwapSettingsPage,
     'exchange-buy-accelerate': ExchangeAcceleratePage,
-    'exchange-access': ExchangeAccessPage,
+    'exchange-access': ExchangeSettingsPage,
     'exchange-account-info': ExchangeAccountInfoPage,
     'exchange-app-settings': ExchangeAppSettingsPage,
     'exchange-auth': ExchangeAuthPage,
@@ -1687,11 +1689,11 @@ void main() {
   });
 
   const exchangeSettingsLinks = {
-    'Account Information': 'exchange-account-info',
-    'App Settings': 'exchange-app-settings',
-    'Default Bitcoin Wallets': 'exchange-default-wallets',
+    'Account information': 'exchange-account-info',
+    'Preferences': 'exchange-app-settings',
+    'Default Bitcoin wallets': 'exchange-default-wallets',
     'Referrals': 'exchange-referrals',
-    'Security Settings': 'exchange-security',
+    'Security': 'exchange-security',
     'Statistics': 'exchange-statistics',
   };
   for (final MapEntry(key: label, value: id) in exchangeSettingsLinks.entries) {
@@ -1707,6 +1709,17 @@ void main() {
       expect(_location(tester), entry.path);
     });
   }
+
+  testWidgets('direct Exchange Preferences backs to the canonical route', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-app-settings');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/settings/exchange-access');
+    expect(find.byType(ExchangeSettingsPage), findsOneWidget);
+  });
 
   testWidgets('KYC previews loading, failure and the host-only slot', (
     tester,
@@ -1735,37 +1748,64 @@ void main() {
     expect(_location(tester), entry.path);
   });
 
-  testWidgets('exchange dashboard reaches auth through settings and access', (
+  testWidgets('exchange dashboard reaches auth through the merged settings', (
     tester,
   ) async {
     final dashboard = entryOf('exchange-dashboard');
-    final entry = entryOf('exchange-settings');
+    final entry = entryOf('exchange-access');
     await pumpFrame(tester, frameOf(dashboard.id)(dashboard));
     expect(find.byType(ExchangeDashboardToggleTile), findsNWidgets(2));
     expect(find.byType(ExchangeLimitOrdersCard), findsOneWidget);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
-    await tester.tap(find.text('Exchange Settings'));
+    await tester.tap(find.text('Exchange'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
-    await tester.ensureVisible(find.text('Log Out'));
-    await tester.tap(find.text('Log Out'));
+    final toggle = find.byType(BullSwitch);
+    expect(find.text('Log Out'), findsNothing);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Logout'));
+    await tester.tap(find.bySemanticsLabel('Cancel'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Finish signing out'));
+    expect(tester.widget<BullSwitch>(toggle).value, isTrue);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(_location(tester), '/settings/exchange-access');
+    expect(find.text('Turn off Exchange?'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullSwitch>(toggle).value, isFalse);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
     await tester.tap(find.text('Sign in or create an account'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/exchange/auth');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/settings/exchange-access');
+    expect(_location(tester), entry.path);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
+    expect(_location(tester), '/settings');
+  });
+
+  testWidgets('Exchange preview keeps unreadable distinct from signed out', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-access');
+    await pumpFrame(
+      tester,
+      ExchangeSettingsFrame(entry: entry, unreadable: true),
+    );
+    expect(
+      find.text('Exchange access could not be read. Retry or reset it.'),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<BullSwitch>(find.byType(BullSwitch)).onChanged,
+      isNull,
+    );
+    expect(find.text('Sign in or create an account'), findsNothing);
   });
 
   testWidgets('exchange dashboard links to limit order creation', (

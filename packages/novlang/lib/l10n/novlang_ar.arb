@@ -224,5 +224,9 @@
   "settings__autoswapSettingsTitle_apple": "إعدادات التحويل التلقائي",
   "settings__settingsExchangeTitle_apple": "الحساب",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "التحويل التلقائي",
-  "settings__settingsPayjoinExchangeSection_apple": "مع حساب Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "مع حساب Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "الحساب",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "ميزات الحساب",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "هل تريد إيقاف ميزات الحساب؟",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "تعذّرت قراءة بيانات اعتماد الحساب. أعد المحاولة أو أعد ضبط الوصول إلى الحساب."
 }
