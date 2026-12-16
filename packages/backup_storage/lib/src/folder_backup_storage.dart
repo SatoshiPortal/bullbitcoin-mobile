@@ -77,6 +77,42 @@ final class FolderBackupStorage implements BackupStorage {
     op: 'pickVaultFolder',
   );
 
+  /// Lets a folder opened to read a vault hold a Data backup, once the caller
+  /// verified what it read. It never touches the persisted grant: staging
+  /// still records it, as for a folder written by this app.
+  ///
+  /// Refused, with a typed failure, for a selection that is not writable, that
+  /// another storage or an earlier close made foreign, or in which no vault
+  /// was read. The check of the read itself belongs to the caller; this call
+  /// is made only after it.
+  Result<void, BackupStorageFailure> promoteAfterVerifiedRead(
+    FolderSelection folder,
+  ) {
+    if (!identical(folder._storage, this) || !folder.isCurrent) {
+      return const Err(
+        BackupStoragePromotionRefusedFailure(
+          FolderPromotionRefusal.differentSelection,
+        ),
+      );
+    }
+    if (!folder._writable) {
+      return const Err(
+        BackupStoragePromotionRefusedFailure(
+          FolderPromotionRefusal.notWritable,
+        ),
+      );
+    }
+    if (!folder._vaultRead) {
+      return const Err(
+        BackupStoragePromotionRefusedFailure(
+          FolderPromotionRefusal.readNotVerified,
+        ),
+      );
+    }
+    folder._promoted = true;
+    return const Ok(null);
+  }
+
   /// Records the already chosen tree as a pending grant under the same lock
   /// used by the Data backup registry. The caller still has to commit or
   /// discard this pick, then reconcile against its own durable selection.
@@ -668,6 +704,8 @@ final class FolderSelection extends _FolderView {
   final String _lease;
   final bool _writable;
   bool _vaultWritten = false;
+  bool _vaultRead = false;
+  bool _promoted = false;
 
   FolderSelection._(
     super._storage,
@@ -678,7 +716,19 @@ final class FolderSelection extends _FolderView {
   );
 
   bool get isCurrent => !_disposed;
-  bool get hasVerifiedVaultWrite => isCurrent && _vaultWritten;
+  bool get hasVerifiedVaultWrite => isCurrent && (_vaultWritten || _promoted);
+
+  @override
+  Future<Result<Uint8List, BackupStorageFailure>> read(
+    StoredObject object, {
+    required int maxBytes,
+  }) async {
+    final result = await super.read(object, maxBytes: maxBytes);
+    if (result is Ok && object.name.endsWith('_encrypted_vault.json')) {
+      _vaultRead = true;
+    }
+    return result;
+  }
 
   Future<Result<StorageListing, BackupStorageFailure>> listVaults() =>
       _listBounded(maxEntries, '_encrypted_vault.json');
