@@ -69,7 +69,7 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
               data.bitcoinUnit,
             ),
             feeThresholdInput: settings.feeThresholdPercent.toString(),
-            enabledToggle: settings.enabled,
+            enabledToggle: settings.hasConsent,
             alwaysBlock: settings.alwaysBlock,
             bitcoinUnit: data.bitcoinUnit,
             availableBitcoinWallets: data.bitcoinWallets,

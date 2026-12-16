@@ -31,7 +31,7 @@ class SwapSettingsView extends StatelessWidget {
     final autoSwapCubit = context.watch<AutoSwapSettingsCubit>();
     final autoSwap = autoSwapCubit.state;
     final saved = autoSwap.settings;
-    final enabled = saved?.enabled ?? false;
+    final enabled = saved?.hasConsent ?? false;
     final autoSwapFailure =
         autoSwap.failure ??
         autoSwap.amountThresholdFailure ??
