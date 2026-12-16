@@ -465,7 +465,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
     final formattedTotal = _sats(
       context,
       summary.totalSat,
-      BullAmountSign.debit,
+      summary.totalSat < 0 ? BullAmountSign.credit : BullAmountSign.debit,
     );
     final label = loc.txDetailsFees;
     return _DetailsRow(
@@ -482,7 +482,11 @@ class TransactionDetailsRowsView extends StatelessWidget {
               for (final fee in fees)
                 BullFeeLine(
                   label: _feeLabel(context, fee.fee),
-                  value: _sats(context, fee.sats, BullAmountSign.debit),
+                  value: _sats(
+                    context,
+                    fee.sats,
+                    fee.sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
+                  ),
                 ),
             ],
             afterTotal: [
@@ -554,6 +558,7 @@ class TransactionDetailsRowsView extends StatelessWidget {
       DetailsFee.swap => loc.transactionDetailLabelTransferFee,
       DetailsFee.payjoinContribution =>
         loc.transactionDetailLabelPayjoinFeeContribution,
+      DetailsFee.adjustment => loc.txDetailsFeeAdjustment,
     };
   }
 

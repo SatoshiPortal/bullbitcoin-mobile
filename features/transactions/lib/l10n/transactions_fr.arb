@@ -354,5 +354,6 @@
   "txDetailsTotalDebit": "Débit total",
   "txDetailsNetworkFee": "Frais de réseau",
   "txDetailsLockupAmount": "Montant verrouillé",
-  "txDetailsUnconfidentialAddress": "Adresse non confidentielle"
+  "txDetailsUnconfidentialAddress": "Adresse non confidentielle",
+  "txDetailsFeeAdjustment": "Ajustement des frais"
 }

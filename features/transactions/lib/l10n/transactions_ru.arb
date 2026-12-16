@@ -291,5 +291,6 @@
   "txDetailsTotalDebit": "Общая сумма списания",
   "txDetailsNetworkFee": "Сетевые сборы",
   "txDetailsLockupAmount": "Заблокированная сумма",
-  "txDetailsUnconfidentialAddress": "Неконфиденциальный адрес"
+  "txDetailsUnconfidentialAddress": "Неконфиденциальный адрес",
+  "txDetailsFeeAdjustment": "Корректировка комиссий"
 }

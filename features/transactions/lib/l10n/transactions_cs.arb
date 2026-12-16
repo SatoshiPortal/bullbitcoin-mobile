@@ -793,5 +793,6 @@
   "txDetailsTotalDebit": "Celková odepsaná částka",
   "txDetailsNetworkFee": "Síťové poplatky",
   "txDetailsLockupAmount": "Uzamčená částka",
-  "txDetailsUnconfidentialAddress": "Nedůvěrná adresa"
+  "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
+  "txDetailsFeeAdjustment": "Úprava poplatků"
 }

@@ -8,7 +8,7 @@ import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
 
-import 'animation_fixtures.dart' show buyOrder;
+import 'animation_fixtures.dart' show buyOrder, walletTx;
 
 void main() {
   final createdAt = DateTime.utc(2026, 12, 1);
@@ -146,6 +146,67 @@ void main() {
     ]);
     expect(summary?.totalSat, 696);
   });
+
+  for (final (type, sourceNetwork, destinationNetwork)
+      in <(SwapType, Network, Network)>[
+        (
+          SwapType.bitcoinToLiquid,
+          BitcoinNetwork.testnet,
+          LiquidNetwork.testnet,
+        ),
+        (
+          SwapType.liquidToBitcoin,
+          LiquidNetwork.testnet,
+          BitcoinNetwork.testnet,
+        ),
+      ]) {
+    for (final (credit, adjustment) in [(970, 10), (980, 0), (985, -5)]) {
+      test('$type reconciles fees to a $credit sat settlement', () {
+        final swap = (transfer as ChainSwap).copyWith(
+          type: type,
+          network: sourceNetwork,
+          paymentAmount: 1000,
+          fees: const SwapFees(
+            lockupFee: 16,
+            claimFee: 10,
+            serverNetworkFees: 4,
+            boltzFee: 6,
+          ),
+        );
+        final model = TransactionDetailsModel(
+          TransactionDetailsState(
+            transaction: Transaction(
+              swap: swap,
+              walletTransaction: walletTx(
+                'funding',
+                walletId: 'source',
+              ).copyWith(network: sourceNetwork, feeSat: 17),
+            ),
+          ),
+          settlement: walletTx(
+            'claim',
+            walletId: 'destination',
+            incoming: true,
+            confirmed: true,
+          ).copyWith(network: destinationNetwork, amountSat: credit),
+        );
+        final payment = model.payment;
+        final summary = payment.feeSummary();
+        expect(payment.detailsSourceDebitSat, 1017);
+        expect(payment.feeSettlementCreditSat, credit);
+        expect(summary, isNotNull);
+        expect(summary?.isEstimate, isFalse);
+        expect(summary?.totalSat, 1017 - credit);
+        expect(summary?.lines.map((line) => line.sats), [
+          17,
+          10,
+          4,
+          6,
+          if (adjustment != 0) adjustment,
+        ]);
+      });
+    }
+  }
 
   test('a confirmed Liquid credit exposes a known network fee', () {
     final walletTx =

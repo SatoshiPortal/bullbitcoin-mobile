@@ -818,5 +818,6 @@
   "txDetailsTotalDebit": "মোট ডেবিট",
   "txDetailsNetworkFee": "নেটওয়ার্ক ফি",
   "txDetailsLockupAmount": "লকআপের পরিমাণ",
-  "txDetailsUnconfidentialAddress": "অগোপন ঠিকানা"
+  "txDetailsUnconfidentialAddress": "অগোপন ঠিকানা",
+  "txDetailsFeeAdjustment": "ফি সমন্বয়"
 }

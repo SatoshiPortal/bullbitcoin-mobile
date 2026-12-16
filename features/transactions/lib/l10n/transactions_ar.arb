@@ -792,5 +792,6 @@
   "txDetailsTotalDebit": "إجمالي الخصم",
   "txDetailsNetworkFee": "رسوم الشبكة",
   "txDetailsLockupAmount": "مبلغ القفل",
-  "txDetailsUnconfidentialAddress": "عنوان غير سري"
+  "txDetailsUnconfidentialAddress": "عنوان غير سري",
+  "txDetailsFeeAdjustment": "تسوية الرسوم"
 }

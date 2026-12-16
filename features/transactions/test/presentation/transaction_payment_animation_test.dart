@@ -208,6 +208,25 @@ void main() {
     });
   });
 
+  for (final currency in ['BTC', 'LBTC', 'L-BTC']) {
+    test('Details and Status convert a $currency order amount to sats', () {
+      final order = fiatOnlyPayOrder().copyWith(
+        payoutAmount: 0.001,
+        payoutCurrency: currency,
+        payoutMethod: currency == 'BTC'
+            ? OrderPaymentMethod.bitcoin
+            : OrderPaymentMethod.liquid,
+      );
+      final transactionState = state(Transaction(order: order));
+      final details = TransactionDetailsModel(transactionState);
+      final status = transactionPaymentAnimation(transactionState, labels);
+
+      expect(details.hero?.currency, 'sats');
+      expect(details.hero?.magnitude, 100000);
+      expect(status?.amountSat, 100000);
+    });
+  }
+
   group('direct wallet transaction', () {
     test('an unresolved wallet amount is omitted from the payment scene', () {
       final wallet = walletTx('tx').copyWith(amountSat: 0);

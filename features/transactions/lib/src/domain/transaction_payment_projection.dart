@@ -35,6 +35,17 @@ typedef DetailsAmount = ({
 
 enum DetailsOrderLeg { payin, payout }
 
+(num, String) orderAmountInDisplayUnit(Order order, DetailsOrderLeg leg) {
+  final (amount, currency) = switch (leg) {
+    DetailsOrderLeg.payin => (order.payinAmount, order.payinCurrency),
+    DetailsOrderLeg.payout => (order.payoutAmount, order.payoutCurrency),
+  };
+  return switch (currency) {
+    'BTC' || 'LBTC' || 'L-BTC' => (ConvertAmount.btcToSats(amount), 'sats'),
+    _ => (amount, currency),
+  };
+}
+
 enum DetailsFee {
   transaction,
   lockup,
@@ -45,6 +56,7 @@ enum DetailsFee {
   network,
   payjoinContribution,
   swap,
+  adjustment,
 }
 
 typedef DetailsFeeAmount = ({DetailsFee fee, int sats});
@@ -56,7 +68,7 @@ final class TransactionFeeSummary {
   TransactionFeeSummary(List<DetailsFeeAmount> lines, {this.isEstimate = false})
     : lines = List.unmodifiable(lines);
 
-  int get totalSat => lines.fold(0, (sum, line) => sum + line.sats);
+  int get totalSat => _totalFeeSat(lines);
 }
 
 /// Wallet-relative payment read model shared by Details and Status. An absent
@@ -226,10 +238,13 @@ final class TransactionPaymentProjection {
   /// reduction. A refund sheet still describes its original lockup separately.
   int? get detailsSourceDebitSat {
     final swap = transaction?.swap;
-    if (swap is! ChainSwap || isRefund) return sourceDebitSat;
+    if (isRefund || (swap is! ChainSwap && !isInternalTransfer)) {
+      return sourceDebitSat;
+    }
     final principal = sourceDebitSat;
     final fee = _nonNegative(
-      _sourceFundingTransaction?.feeSat ?? swap.fees?.lockupFee,
+      _sourceFundingTransaction?.feeSat ??
+          (swap is ChainSwap ? swap.fees?.lockupFee : null),
     );
     return principal == null || fee == null ? null : principal + fee;
   }
@@ -330,11 +345,22 @@ final class TransactionPaymentProjection {
         lines.isEmpty) {
       lines.add((fee: DetailsFee.transaction, sats: pendingFeeSat));
     }
-    if (lines.isEmpty) return null;
     final hasUnfundedLockup =
         _sourceFundingTransaction == null &&
         swap?.sendTxId == null &&
         lines.any((line) => line.fee == DetailsFee.lockup);
+    if ((detailsSourceDebitSat, feeSettlementCreditSat)
+        case (final debit?, final credit?)
+        when swap is ChainSwap &&
+            !isRefund &&
+            (_sourceFundingTransaction != null || swap.sendTxId != null)) {
+      // The schedule can differ from the settled cost in either direction.
+      final adjustment = debit - credit - _totalFeeSat(lines);
+      if (adjustment != 0) {
+        lines.add((fee: DetailsFee.adjustment, sats: adjustment));
+      }
+    }
+    if (lines.isEmpty) return null;
     final hasQuotedLightningFees =
         !isRefund &&
         swap is LnSendSwap &&
@@ -420,8 +446,7 @@ final class TransactionPaymentProjection {
           (fee: DetailsFee.lockup, sats: fee),
         // A schedule can round individual costs differently from the funded
         // lockup. Keep its breakdown only when it reconciles to the paid debit.
-        if (observed == null ||
-            providerFees.fold(0, (sum, line) => sum + line.sats) == observed)
+        if (observed == null || _totalFeeSat(providerFees) == observed)
           ...providerFees
         else if (observed > 0)
           (fee: DetailsFee.swap, sats: observed),
@@ -446,6 +471,12 @@ final class TransactionPaymentProjection {
             OrderSwapLocalStatus.failed ||
             OrderSwapLocalStatus.refunded) {
       return null;
+    }
+    if (orderSwapLightningRecipientSat case final recipient?
+        when record.localStatus == OrderSwapLocalStatus.completed) {
+      if (_observedSourceDebit case final funded?) {
+        return _positive(funded - recipient);
+      }
     }
     final order = record.order;
     if (order == null) return null;
@@ -483,6 +514,21 @@ final class TransactionPaymentProjection {
     final LnSendSwap swap => _positive(swap.amountSat),
     _ => null,
   };
+
+  int? get orderSwapLightningRecipientSat => switch (transaction?.orderSwap) {
+    final record?
+        when record.sourceWalletId != null &&
+            record.outNetwork == OrderSwapNetwork.lightning =>
+      _orderSwapPayoutSat(record),
+    _ => null,
+  };
+
+  int? _orderSwapPayoutSat(OrderSwapRecord record) =>
+      (record.order?.payoutAmountSat ??
+              (record.isInAmountFixed
+                  ? record.quotedCounterpartAmountSat
+                  : record.requestedAmountSat))
+          ?.toInt();
 
   int? get _observedLightningSwapFee {
     if (transaction?.swap?.swapCompleted != true) return null;
@@ -555,6 +601,15 @@ final class TransactionPaymentProjection {
     if (tx.orderSwap case final record?) {
       if (record.localStatus == OrderSwapLocalStatus.refunded) return null;
       if (selectedLeg == TransactionPaymentLeg.source) {
+        if (record.outNetwork == OrderSwapNetwork.lightning) {
+          return _sats(
+            orderSwapLightningRecipientSat,
+            DetailsSign.debit,
+            record.localStatus == OrderSwapLocalStatus.completed
+                ? null
+                : DetailsQualifier.requested,
+          );
+        }
         return _sats(
           sourceDebitSat,
           DetailsSign.debit,
@@ -563,12 +618,7 @@ final class TransactionPaymentProjection {
       }
       final credit = _settlementCredit?.amountSat ?? _linkedDestinationCredit;
       return _sats(
-        credit ??
-            record.order?.payoutAmountSat.toInt() ??
-            (record.isInAmountFixed
-                    ? record.quotedCounterpartAmountSat
-                    : record.requestedAmountSat)
-                ?.toInt(),
+        credit ?? _orderSwapPayoutSat(record),
         DetailsSign.credit,
         credit != null
             ? DetailsQualifier.destinationCredit
@@ -576,15 +626,13 @@ final class TransactionPaymentProjection {
       );
     }
     if (tx.order case final order?) {
-      final (amount, currency) = orderHeroLeg == DetailsOrderLeg.payin
-          ? (order.payinAmount, order.payinCurrency)
-          : (order.payoutAmount, order.payoutCurrency);
-      final signedMagnitude = currency == 'BTC' || currency == 'LBTC'
-          ? ConvertAmount.btcToSats(amount)
-          : amount;
+      final (signedMagnitude, currency) = orderAmountInDisplayUnit(
+        order,
+        orderHeroLeg,
+      );
       return (
         magnitude: signedMagnitude.abs(),
-        currency: currency == 'BTC' || currency == 'LBTC' ? 'sats' : currency,
+        currency: currency,
         sign: isExpiredUnfundedBuy
             ? DetailsSign.none
             : order.isIncoming && signedMagnitude >= 0
@@ -618,6 +666,8 @@ final class TransactionPaymentProjection {
 
 int? _positive(int? sat) => sat != null && sat > 0 ? sat : null;
 int? _nonNegative(int? sat) => sat != null && sat >= 0 ? sat : null;
+int _totalFeeSat(List<DetailsFeeAmount> lines) =>
+    lines.fold(0, (sum, line) => sum + line.sats);
 
 DetailsAmount? _sats(int? sat, DetailsSign sign, DetailsQualifier? qualifier) =>
     sat == null
