@@ -2545,6 +2545,106 @@ void main() {
   }
 
   testWidgets(
+    'Bitcoin entry keeps its network choices through Lightning invoicing',
+    (tester) async {
+      await pumpFrame(
+        tester,
+        frameOf('receive-bitcoin')(entryOf('receive-bitcoin')),
+      );
+      await tester.tap(find.text('Lightning'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitcoin'), findsOneWidget);
+      expect(find.text('Liquid'), findsNothing);
+      await tester.enterText(find.byType(EditableText), '25000');
+      await tester.pump();
+      await tester.tap(find.text('Create invoice'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitcoin'), findsOneWidget);
+      expect(find.text('Liquid'), findsNothing);
+      await tester.tap(find.text('Bitcoin'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/receive/bitcoin');
+    },
+  );
+
+  testWidgets('the 1,000-sat invoice warns before exposing the QR', (
+    tester,
+  ) async {
+    final id = 'receive-lightning';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.enterText(find.byType(EditableText), '1000');
+    await tester.pump();
+    await tester.tap(find.text('Create invoice'));
+    await tester.pumpAndSettle();
+    final qr = find.bySemanticsLabel('Enlarge the QR code');
+    expect(qr, findsNothing);
+    expect(find.text('High fee warning'), findsOneWidget);
+    expect(
+      find.text('Total fee is 15.30% of the amount you are receiving'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Show invoice anyway'));
+    await tester.pumpAndSettle();
+    expect(qr, findsOneWidget);
+    expect(find.text('847 sats'), findsOneWidget);
+    expect(find.text('High fee warning'), findsOneWidget);
+  });
+
+  testWidgets('high provider fee variant uses the same invoice warning gate', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-lightning-qr');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {'receive-lightning-qr': 'high-fees'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(find.bySemanticsLabel('Enlarge the QR code'), findsNothing);
+    expect(
+      find.text('Total fee is 6.60% of the amount you are receiving'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'The swap provider charges 6.00% of the amount, more than usual.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Show invoice anyway'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Enlarge the QR code'), findsOneWidget);
+    expect(find.text('23,350 sats'), findsOneWidget);
+  });
+
+  testWidgets('direct Silent Payments receive has its wallet behind it', (
+    tester,
+  ) async {
+    final id = 'tools-sp-receive';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/sp-receive');
+    final back = find.byTooltip('Back');
+    expect(back, findsOneWidget);
+    await tester.tap(find.text('Taproot'));
+    await tester.pumpAndSettle();
+    for (final label in ['Generate address', 'Generate new address']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<SpReceivePage>(find.byType(SpReceivePage)).taprootAddress,
+        matches(RegExp(r'^bc1p[023456789acdefghjklmnpqrstuvwxyz]{58}$')),
+      );
+    }
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/sp-wallet-detail');
+    expect(find.byType(SpWalletDetailPage), findsOneWidget);
+  });
+
+  testWidgets(
     'Lightning creates the invoice directly and Edit returns to entry',
     (tester) async {
       final entry = entryOf('receive-lightning');
@@ -2695,6 +2795,25 @@ void main() {
         tester.getTopLeft(find.text('Payjoin')).dy,
         lessThan(tester.getTopLeft(find.text('New address')).dy),
       );
+      final message = find.descendant(
+        of: find.byType(ReceiveAdvancedSettingsSheet),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(message, '  Lunch  ');
+      await tester.pump();
+      await tester.enterText(message, 'x' * 51);
+      await tester.pump();
+      expect(find.text('Note must be 50 characters or fewer'), findsOneWidget);
+      await tester.enterText(message, 'Lunch/coffee');
+      await tester.pump();
+      expect(find.text('Note cannot contain the character /'), findsOneWidget);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      final originalAddress = tester
+          .widget<ReceiveQrPage>(find.byType(ReceiveQrPage))
+          .addressText;
+      await tester.tap(find.text('New address'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(BullSwitch));
       await tester.pumpAndSettle();
       expect(find.text('Payjoin disclaimer'), findsOneWidget);
@@ -2702,11 +2821,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
-      expect(find.text('Payjoin on'), findsOneWidget);
+      expect(find.text('Payjoin on · Message'), findsOneWidget);
       final page = tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
       final request = Uri.parse(page.qrPayload);
       expect(request.scheme, 'bitcoin');
       expect(request.path, page.addressText);
+      expect(request.path, isNot(originalAddress));
+      expect(request.queryParameters['message'], 'Lunch');
       expect(
         request.queryParameters['pj'],
         'https://payjoin.example.invalid/receive',
@@ -2717,15 +2838,112 @@ void main() {
       expect(find.byType(ReceiveAddressDetailDialog), findsOneWidget);
       expect(find.text('Payment URI'), findsOneWidget);
       expect(find.text('Tap to copy'), findsOneWidget);
+      expect(find.text('Copy link'), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ReceiveAddressDetailDialog),
+          matching: find.text('Address'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Copy link'), findsOneWidget);
+      await tester.tap(find.text('View in explorer'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReceiveAddressDetailDialog), findsOneWidget);
+      await tester.tap(find.text('Copy link'));
+      await tester.pumpAndSettle();
+      expect(copied, [
+        'https://explorer.example.invalid/address/${page.addressText}',
+      ]);
+      await tester.tap(find.bySemanticsLabel('Address'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Tap to copy'));
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveAddressDetailDialog), findsNothing);
       expect(find.text('Copied to clipboard'), findsOneWidget);
-      expect(copied, [page.qrPayload]);
+      expect(copied.last, page.qrPayload);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
     },
   );
+
+  testWidgets('Receive shares remembered Payjoin consent with Settings', (
+    tester,
+  ) async {
+    final id = 'receive-bitcoin';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.tap(find.text('Advanced settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BullSwitch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.byType(ReceivePayjoinTile));
+    await tester.pumpAndSettle();
+    expect(find.byType(PayjoinSettingsPage), findsOneWidget);
+    final receive = find
+        .ancestor(
+          of: find.text('Receive'),
+          matching: find.byType(MergeSemantics),
+        )
+        .first;
+    final receiveSwitch = find.descendant(
+      of: receive,
+      matching: find.byType(BullSwitch),
+    );
+    expect(tester.widget<BullSwitch>(receiveSwitch).value, isTrue);
+    await tester.tap(receiveSwitch);
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullSwitch>(receiveSwitch).value, isFalse);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReceiveAdvancedSettingsSheet), findsOneWidget);
+    final receiveTileSwitch = find.byType(BullSwitch);
+    expect(tester.widget<BullSwitch>(receiveTileSwitch).value, isFalse);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Advanced settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(receiveTileSwitch);
+    await tester.pumpAndSettle();
+    expect(find.text('OK'), findsNothing);
+    expect(tester.widget<BullSwitch>(receiveTileSwitch).value, isTrue);
+  });
+
+  testWidgets('on-chain QR waits for valid, confirmed amounts', (tester) async {
+    final id = 'receive-bitcoin';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final page = find.byType(ReceiveQrPage);
+    expect(tester.widget<ReceiveQrPage>(page).qrPayload, isNotEmpty);
+    await tester.enterText(find.byType(EditableText), '1000');
+    await tester.pump();
+    expect(tester.widget<ReceiveQrPage>(page).qrPayload, isEmpty);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      double.parse(
+        Uri.parse(tester.widget<ReceiveQrPage>(page).qrPayload)
+                .queryParameters['amount'] ??
+            '',
+      ),
+      0.00001,
+    );
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '2000',
+        selection: TextSelection.collapsed(offset: 4),
+        composing: TextRange(start: 0, end: 4),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.widget<ReceiveQrPage>(page).qrPayload, isEmpty);
+    expect(tester.widget<ReceiveQrPage>(page).onEnlarge, isNull);
+    await tester.enterText(find.byType(EditableText), '');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final restored = tester.widget<ReceiveQrPage>(page);
+    expect(restored.qrPayload, restored.addressText);
+  });
   testWidgets('swap reviews the fixture and returns to the original amount', (
     tester,
   ) async {
