@@ -33,6 +33,12 @@ abstract final class AtlasFixtureVariants {
   static String of(BuildContext context, String entryId, {String? fallback}) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<AtlasFixtureSelection>();
+    final reportFallback = scope?.onFallback;
+    if (fallback != null && reportFallback != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) reportFallback(entryId, fallback);
+      });
+    }
     return scope?.values[entryId] ??
         fallback ??
         labels[entryId]?.keys.first ??
@@ -51,10 +57,12 @@ abstract final class AtlasFixtureVariants {
 final class AtlasFixtureSelection extends InheritedWidget {
   final Map<String, String> values;
   final void Function(String entryId, String value) onSelected;
+  final void Function(String entryId, String value)? onFallback;
 
   const AtlasFixtureSelection({
     required this.values,
     required this.onSelected,
+    this.onFallback,
     required super.child,
     super.key,
   });

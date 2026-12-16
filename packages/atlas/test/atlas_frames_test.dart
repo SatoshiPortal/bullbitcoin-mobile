@@ -1911,11 +1911,13 @@ void main() {
     await tester.tap(find.text('Finish signing out'));
     await tester.pumpAndSettle();
     expect(find.text('Finish signing out'), findsOneWidget);
-    await tester.tap(find.text('Enabled'));
+    expect(find.text('Sign-out incomplete'), findsOneWidget);
+    await tester.tap(find.text('Sign-out incomplete'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Enabled').last);
     await tester.pumpAndSettle();
     expect(find.text('Finish signing out'), findsNothing);
+    expect(find.text('Exchange features'), findsOneWidget);
     expect(
       tester
           .widget<ExchangeAccessPage>(find.byType(ExchangeAccessPage))

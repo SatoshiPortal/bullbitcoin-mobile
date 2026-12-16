@@ -37,9 +37,15 @@ class AtlasFramePane extends StatefulWidget {
 class _AtlasFramePaneState extends State<AtlasFramePane> {
   final _phoneKey = GlobalKey();
   Map<String, String> _variants = const {};
+  Map<String, String> _fallbacks = const {};
 
   void _select(String entryId, String value) {
     setState(() => _variants = {..._variants, entryId: value});
+  }
+
+  void _reportFallback(String entryId, String value) {
+    if (!mounted || _fallbacks[entryId] == value) return;
+    setState(() => _fallbacks = {..._fallbacks, entryId: value});
   }
 
   @override
@@ -92,7 +98,10 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
             ),
           if (shown != null && options != null)
             DropdownButton<String>(
-              value: _variants[shown.id] ?? options.keys.first,
+              value:
+                  _variants[shown.id] ??
+                  _fallbacks[shown.id] ??
+                  options.keys.first,
               itemHeight: 48,
               items: [
                 for (final option in options.entries)
@@ -130,6 +139,7 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                     child: AtlasFixtureSelection(
                       values: _variants,
                       onSelected: _select,
+                      onFallback: _reportFallback,
                       child: _frameOf(entry),
                     ),
                   ),
