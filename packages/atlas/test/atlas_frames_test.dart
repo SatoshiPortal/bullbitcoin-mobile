@@ -1639,6 +1639,8 @@ void main() {
     final dashboard = entryOf('exchange-dashboard');
     final entry = entryOf('exchange-settings');
     await pumpFrame(tester, frameOf(dashboard.id)(dashboard));
+    expect(find.byType(ExchangeDashboardToggleTile), findsNWidgets(2));
+    expect(find.byType(ExchangeLimitOrdersCard), findsOneWidget);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');

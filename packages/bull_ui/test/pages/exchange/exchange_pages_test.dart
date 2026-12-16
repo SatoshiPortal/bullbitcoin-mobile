@@ -207,6 +207,8 @@ void main() {
     var deposits = 0;
     var withdrawals = 0;
     var refreshes = 0;
+    var activateDca = false;
+    var createOrders = 0;
     await _mount(
       tester,
       Scaffold(
@@ -221,7 +223,17 @@ void main() {
             chart: SizedBox.shrink(),
           ),
           announcements: const SizedBox.shrink(),
-          cards: const [],
+          cards: [
+            ExchangeDashboardToggleTile(
+              label: 'Activate Recurring Buy',
+              value: false,
+              onChanged: (value) => activateDca = value,
+            ),
+            ExchangeLimitOrdersCard.empty(
+              title: 'Limit orders',
+              onCreate: () => createOrders++,
+            ),
+          ],
           onRefresh: () async => refreshes++,
           chartVisible: (_) => false,
           onHideChart: (_) {},
@@ -234,6 +246,14 @@ void main() {
     );
     expect(find.text('250.00 CAD'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsOneWidget);
+    final recurringBuy = find.bySemanticsLabel('Activate Recurring Buy');
+    final limitOrders = find.bySemanticsLabel('Limit orders');
+    await tester.ensureVisible(recurringBuy);
+    await tester.tap(recurringBuy);
+    await tester.ensureVisible(limitOrders);
+    await tester.tap(limitOrders);
+    expect(activateDca, isTrue);
+    expect(createOrders, 1);
     final balance = tester.getSemantics(find.byType(ExchangeDashboardTop));
     final refreshActionIds =
         balance.getSemanticsData().customSemanticsActionIds ?? const <int>[];

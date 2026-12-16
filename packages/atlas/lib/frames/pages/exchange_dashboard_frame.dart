@@ -46,26 +46,17 @@ class ExchangeDashboardFrame extends StatelessWidget {
           ),
         ),
         cards: [
-          const _OffSwitch('Activate Recurring Buy'),
-          const _OffSwitch('Activate Auto-Buy'),
-          BullBorderedTile(
-            padding: const EdgeInsets.all(BullSpacing.md),
-            backgroundColor: context.bull.surface,
-            child: InkWell(
-              onTap: () {},
-              child: const SizedBox(
-                height: 48,
-                child: Row(
-                  children: [
-                    Icon(Icons.multiline_chart),
-                    Gap(12),
-                    Expanded(child: Text('Limit orders')),
-                    Icon(Icons.chevron_right),
-                  ],
-                ),
-              ),
-            ),
+          ExchangeDashboardToggleTile(
+            label: 'Activate Recurring Buy',
+            value: false,
+            onChanged: (_) => AtlasLink.open(context, 'exchange-dca'),
           ),
+          ExchangeDashboardToggleTile(
+            label: 'Activate Auto-Buy',
+            value: false,
+            onChanged: (_) => AtlasLink.open(context, 'exchange-auto-buy'),
+          ),
+          ExchangeLimitOrdersCard.empty(title: 'Limit orders', onCreate: () {}),
         ],
         announcements: const SizedBox.shrink(),
         onRefresh: () async {},
@@ -76,27 +67,6 @@ class ExchangeDashboardFrame extends StatelessWidget {
         onExit: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
         onOpenSettings: () => AtlasLink.open(context, 'settings-hub'),
       ),
-    ),
-  );
-}
-
-class _OffSwitch extends StatelessWidget {
-  final String label;
-
-  const _OffSwitch(this.label);
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    title: Row(
-      children: [
-        Expanded(child: ExcludeSemantics(child: Text(label))),
-        MergeSemantics(
-          child: Semantics(
-            label: label,
-            child: BullSwitch(value: false, onChanged: (_) {}),
-          ),
-        ),
-      ],
     ),
   );
 }

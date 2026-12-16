@@ -4,7 +4,8 @@ import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullConfirmDialog, BullSwitch, BullTypographyX, Gap;
+    show BullConfirmDialog, BullTypographyX, Gap;
+import 'package:bull_ui/pages.dart' show ExchangeDashboardToggleTile;
 
 class DcaListTile extends StatefulWidget {
   const DcaListTile({
@@ -61,56 +62,35 @@ class _DcaListTileState extends State<DcaListTile> {
     final label = widget.hasDcaActive
         ? context.loc.exchangeDcaDeactivateTitle
         : context.loc.exchangeDcaActivateTitle;
-    return ListTile(
-      title: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              mainAxisSize: .min,
-              children: [
-                ExcludeSemantics(child: Text(label)),
-                if (widget.hasDcaActive) ...[
-                  const Gap(4),
-                  TextButton(
-                    onPressed: () =>
-                        setState(() => _showSettings = !_showSettings),
-                    child: Text(
-                      _showSettings
-                          ? context.loc.exchangeDcaHideSettings
-                          : context.loc.exchangeDcaViewSettings,
-                      style: context.bullType.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: context.appColors.primary,
-                        decoration: TextDecoration.underline,
-                        decorationColor: context.appColors.primary,
-                      ),
-                    ),
+    return ExchangeDashboardToggleTile(
+      label: label,
+      value: widget.hasDcaActive,
+      onChanged: (value) {
+        if (value) {
+          widget.onActivate();
+        } else {
+          _confirmStopDca(context);
+        }
+      },
+      titleDetails: widget.hasDcaActive
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: TextButton(
+                onPressed: () => setState(() => _showSettings = !_showSettings),
+                child: Text(
+                  _showSettings
+                      ? context.loc.exchangeDcaHideSettings
+                      : context.loc.exchangeDcaViewSettings,
+                  style: context.bullType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: context.appColors.primary,
+                    decoration: TextDecoration.underline,
+                    decorationColor: context.appColors.primary,
                   ),
-                  const Gap(4),
-                ],
-              ],
-            ),
-          ),
-          MergeSemantics(
-            child: Semantics(
-              label: label,
-              child: BullSwitch(
-                value: widget.hasDcaActive,
-                onChanged: (value) {
-                  if (value) {
-                    // Activate DCA
-                    widget.onActivate();
-                  } else {
-                    // Deactivate DCA - show confirmation dialog
-                    _confirmStopDca(context);
-                  }
-                },
+                ),
               ),
-            ),
-          ),
-        ],
-      ),
+            )
+          : null,
       subtitle: widget.hasDcaActive && _showSettings && dca != null
           ? Padding(
               padding: const EdgeInsets.only(top: 8),
