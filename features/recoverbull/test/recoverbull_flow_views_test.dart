@@ -515,7 +515,6 @@ void main() {
         <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
           'restored': const Ok(data.DriveBackupRestored(counts)),
           'not found': const Ok(data.DriveBackupNotFound()),
-          'partial': const Ok(data.DriveBackupPartiallyRestored(counts, 1)),
         };
     for (final entry in results.entries) {
       test(
@@ -533,6 +532,24 @@ void main() {
         },
       );
     }
+
+    test('a partial restore never turns the data backup on', () async {
+      final inspected = <String>[];
+      final backup = reactivation(inspected: inspected);
+      final presentation = restoring(
+        const Ok(data.DriveBackupPartiallyRestored(counts, 1)),
+        backup.usecase,
+      );
+      addTearDown(presentation.close);
+      final cubit = await recover(presentation);
+      expect(inspected, isEmpty);
+      expect(backup.saved, isEmpty);
+      expect(cubit.state.driveBackup, DriveVaultDataBackup.notConfigured);
+      expect(
+        cubit.state.driveRestore?.status,
+        DriveVaultDataRestoreStatus.partial,
+      );
+    });
 
     test(
       'an active data backup elsewhere is reported and left unchanged',
