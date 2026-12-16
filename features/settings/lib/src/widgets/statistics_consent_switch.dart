@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_reporting/statistics.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullSettingsEntryItem, BullSnackBar, BullSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:settings/src/l10n.dart';
 
@@ -66,18 +66,13 @@ class _StatisticsConsentSwitchState extends State<StatisticsConsentSwitch> {
     builder: (context, snapshot) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        MergeSemantics(
-          child: BullSettingsEntryItem(
-            icon: Icons.bar_chart,
-            title: widget.title ?? context.loc.statisticsConsentTitle,
-            subtitle:
-                widget.subtitle ?? context.loc.statisticsConsentDescription,
-            contentPadding: widget.contentPadding,
-            trailing: BullSwitch(
-              value: snapshot.data ?? false,
-              onChanged: _writing ? null : _change,
-            ),
-          ),
+        PermissionConsentRow(
+          icon: Icons.bar_chart,
+          title: widget.title ?? context.loc.statisticsConsentTitle,
+          subtitle: widget.subtitle ?? context.loc.statisticsConsentDescription,
+          contentPadding: widget.contentPadding,
+          value: snapshot.data ?? false,
+          onChanged: _writing ? null : _change,
         ),
         if (_failedChoice case final choice?)
           Padding(

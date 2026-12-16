@@ -79,6 +79,9 @@ class _PayjoinSettingsViewState extends State<PayjoinSettingsView> {
 
     final loc = context.loc;
     return PayjoinSettingsPage(
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       title: loc.settingsPayjoinTitle,
       usersTitle: loc.settingsPayjoinUsersSection,
       exchangeTitle: loc.settingsPayjoinExchangeSection,

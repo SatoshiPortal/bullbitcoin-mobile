@@ -1,14 +1,17 @@
+import 'dart:io';
+
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show
+        Builder,
         Icons,
         MaterialApp,
         MaterialLocalizations,
-        MediaQueryData,
         Size,
         TextScaler,
         ThemeData;
@@ -46,6 +49,16 @@ Future<void> _checkTargets(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(() async {
+    final font = [
+      File('assets/fonts/GolosText.ttf'),
+      File('../../assets/fonts/GolosText.ttf'),
+    ].firstWhere((file) => file.existsSync());
+    await (FontLoader(
+      'Golos Text',
+    )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+  });
+
   _settingsTest('settings lists retain row semantics and delegate Back', (
     tester,
   ) async {
@@ -247,6 +260,7 @@ void main() {
       tester,
       TorSettingsPage(
         title: 'Tor Settings',
+        onBack: () {},
         panel: TorSettingsContent(
           connectionTitle: 'Connection',
           status: const Text('Ready'),
@@ -288,7 +302,10 @@ void main() {
           wrapLabel: 'Wrap all',
           collapseLabel: 'Collapse all',
           onToggleWrap: () => wraps++,
-          list: const Text('FINE · logs/demo.tsv'),
+          lineCount: 0,
+          lineAt: (_) => throw StateError('No log lines'),
+          emptyMessage: 'No logs',
+          onRefresh: () async {},
         ),
         onDelete: () {},
         onShare: () {},
@@ -390,10 +407,12 @@ void main() {
             refreshLabel: 'Refresh',
             onRefresh: () {},
             busy: false,
-            bottom: NetworkAddServerButton(
-              label: 'Custom Server',
-              semanticLabel: 'Add Custom Server',
-              onPressed: () => added = true,
+            bottom: NetworkServerBottomBar(
+              button: NetworkAddServerButton(
+                label: 'Custom Server',
+                semanticLabel: 'Add Custom Server',
+                onPressed: () => added = true,
+              ),
             ),
             body: NetworkServerBody(
               onRefresh: () async {},
@@ -402,21 +421,28 @@ void main() {
               onChainSelected: (_) {},
               advancedLabel: 'Advanced Options',
               onAdvanced: () => advanced = true,
-              children: const [
-                NetworkServerSection(
-                  title: 'Default Servers',
-                  servers: [
-                    (
-                      title: 'ssl://electrum.example:50002',
-                      status: NetworkServerStatus.online,
-                      statusLabel: 'Online',
-                      encrypted: true,
-                      badgeLabel: 'Encrypted',
-                      showDragHandle: true,
-                      disabled: false,
-                      disabledLabel: 'Not used',
-                      onDelete: null,
-                      deleteTooltip: null,
+              children: [
+                ElectrumServerListContent(
+                  defaultsTitle: 'Default Servers',
+                  customTitle: 'Custom Servers',
+                  defaultsNotice: 'Custom servers override defaults',
+                  reorderLabel: 'Drag to reorder',
+                  onReorder: (_, _) {},
+                  custom: const [],
+                  defaults: const [
+                    NetworkServerTile(
+                      server: (
+                        title: 'ssl://electrum.example:50002',
+                        status: NetworkServerStatus.online,
+                        statusLabel: 'Online',
+                        encrypted: true,
+                        badgeLabel: 'Encrypted',
+                        showDragHandle: true,
+                        disabled: false,
+                        disabledLabel: 'Not used',
+                        onDelete: null,
+                        deleteTooltip: null,
+                      ),
                     ),
                   ],
                 ),
@@ -463,23 +489,24 @@ void main() {
               active: false,
               onPressed: () {},
             ),
-            viewer: LogsList.lines(
+            viewer: LogsList(
               count: 'Showing 1 of 1 logs',
               expandAll: false,
               wrapLabel: 'Wrap all',
               collapseLabel: 'Collapse all',
               onToggleWrap: () {},
-              lines: [
-                (
-                  key: const ValueKey('09:42:14'),
-                  text: '09:42:14 [FINE] Sync completed',
-                  query: '',
-                  severityColor: const Color(0xFF00AA00),
-                  expandHint: 'Expand',
-                  collapseHint: 'Collapse',
-                  onCopy: () {},
-                ),
-              ],
+              onRefresh: () async {},
+              emptyMessage: 'No logs',
+              lineCount: 1,
+              lineAt: (_) => (
+                key: const ValueKey('09:42:14'),
+                text: '09:42:14 [FINE] Sync completed',
+                query: '',
+                severityColor: const Color(0xFF00AA00),
+                expandHint: 'Expand',
+                collapseHint: 'Collapse',
+                onCopy: () {},
+              ),
             ),
             onDelete: () {},
             onShare: () {},
@@ -493,7 +520,7 @@ void main() {
   }
 
   _settingsTest(
-    'network semantics, service status Row tree and 2.0 textScaler have no overflow',
+    'service status rows retain their order and fit at 2× text scale',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -503,62 +530,50 @@ void main() {
         MaterialApp(
           localizationsDelegates: bullUiLocalizationsDelegates,
           theme: AppTheme.themeData(AppThemeType.light),
-          home: MediaQuery(
-            data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-            child: NetworkSettingsPage(
-              title: 'Electrum Server',
-              refreshLabel: 'Refresh',
-              onRefresh: () {},
-              busy: false,
-              bottom: const NetworkAddServerButton(
-                label: 'Custom Server',
-                semanticLabel: 'Add Custom Server',
-                onPressed: null,
-              ),
-              body: NetworkServerBody(
-                onRefresh: () async {},
-                chains: const {'Bitcoin', 'Liquid'},
-                selectedChain: 'Bitcoin',
-                onChainSelected: (_) {},
-                children: const [
-                  NetworkServerSection(
-                    title: 'Default Servers',
-                    servers: [
-                      (
-                        title: 'ssl://electrum.example:50002',
-                        status: NetworkServerStatus.online,
-                        statusLabel: 'Online',
-                        encrypted: true,
-                        badgeLabel: 'Encrypted',
-                        showDragHandle: true,
-                        disabled: false,
-                        disabledLabel: 'Not used',
-                        onDelete: null,
-                        deleteTooltip: null,
-                      ),
-                    ],
-                  ),
-                ],
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2.0)),
+              child: NetworkSettingsPage(
+                title: 'Service Status',
+                refreshLabel: 'Refresh',
+                onRefresh: () {},
+                body: ServiceStatusBody(
+                  onRefresh: () async {},
+                  items: const [
+                    (
+                      label: 'Bitcoin Electrum',
+                      status: 'Online',
+                      indicator: ServiceIndicator.online,
+                    ),
+                    (
+                      label: 'Tor',
+                      status: 'Offline',
+                      indicator: ServiceIndicator.offline,
+                    ),
+                  ],
+                  lastChecked: 'Last checked: 09:43',
+                ),
               ),
             ),
           ),
         ),
       );
       expect(tester.takeException(), isNull);
+      final rows = find.byType(ServiceStatusRow);
       expect(
-        tester.getSemantics(find.text('Default Servers')),
-        matchesSemantics(label: 'Default Servers', isHeader: true),
+        tester.widgetList<ServiceStatusRow>(rows).map((row) => row.label),
+        ['Bitcoin Electrum', 'Tor'],
       );
       expect(
-        tester.getSemantics(find.bySemanticsLabel('Add Custom Server')),
-        matchesSemantics(
-          label: 'Add Custom Server',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: false,
-        ),
+        tester.getTopLeft(rows.first).dy,
+        lessThan(tester.getTopLeft(rows.last).dy),
       );
-      expect(PriceHistoryPage.formatPrice(126510.0), '126,510.00');
+      expect(find.text('Last checked: 09:43'), findsOneWidget);
     },
   );
+
+  test('chart price uses the active currency number format', () {
+    expect(formatChartPrice(126510.0), '126,510.00');
+  });
 }

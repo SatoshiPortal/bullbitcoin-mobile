@@ -74,10 +74,10 @@ class LogsList extends StatelessWidget {
   final String wrapLabel;
   final String collapseLabel;
   final VoidCallback onToggleWrap;
-  final Widget? list;
-  final List<LogLineData>? lines;
-  final Future<void> Function()? onRefresh;
-  final String? emptyMessage;
+  final int lineCount;
+  final LogLineData Function(int index) lineAt;
+  final Future<void> Function() onRefresh;
+  final String emptyMessage;
 
   const LogsList({
     super.key,
@@ -86,26 +86,14 @@ class LogsList extends StatelessWidget {
     required this.wrapLabel,
     required this.collapseLabel,
     required this.onToggleWrap,
-    required Widget this.list,
-  }) : lines = null,
-       onRefresh = null,
-       emptyMessage = null;
-
-  const LogsList.lines({
-    super.key,
-    required this.count,
-    required this.expandAll,
-    required this.wrapLabel,
-    required this.collapseLabel,
-    required this.onToggleWrap,
-    required List<LogLineData> this.lines,
-    this.onRefresh,
-    this.emptyMessage,
-  }) : list = null;
+    required this.lineCount,
+    required this.lineAt,
+    required this.onRefresh,
+    required this.emptyMessage,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final items = lines ?? const <LogLineData>[];
     return ColoredBox(
       color: context.bull.background,
       child: Padding(
@@ -131,41 +119,39 @@ class LogsList extends StatelessWidget {
               ],
             ),
             Expanded(
-              child:
-                  list ??
-                  BullRefreshIndicator(
-                    onRefresh: onRefresh ?? () async {},
-                    child: ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemCount: items.isEmpty ? 1 : items.length,
-                      itemBuilder: (context, index) {
-                        if (items.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 48),
-                            child: Text(
-                              emptyMessage ?? '',
-                              style: context.bullType.body.copyWith(
-                                color: context.bull.textMuted,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          );
-                        }
-                        final line = items[index];
-                        return LogLine(
-                          key: line.key,
-                          text: line.text,
-                          index: index,
-                          query: line.query,
-                          expandAll: expandAll,
-                          severityColor: line.severityColor,
-                          expandHint: line.expandHint,
-                          collapseHint: line.collapseHint,
-                          onCopy: line.onCopy,
-                        );
-                      },
-                    ),
-                  ),
+              child: BullRefreshIndicator(
+                onRefresh: onRefresh,
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: lineCount == 0 ? 1 : lineCount,
+                  itemBuilder: (context, index) {
+                    if (lineCount == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: Text(
+                          emptyMessage,
+                          style: context.bullType.body.copyWith(
+                            color: context.bull.textMuted,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    }
+                    final line = lineAt(index);
+                    return LogLine(
+                      key: line.key,
+                      text: line.text,
+                      index: index,
+                      query: line.query,
+                      expandAll: expandAll,
+                      severityColor: line.severityColor,
+                      expandHint: line.expandHint,
+                      collapseHint: line.collapseHint,
+                      onCopy: line.onCopy,
+                    );
+                  },
+                ),
+              ),
             ),
           ],
         ),

@@ -33,15 +33,15 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
       builder: (context, setPageState) => PermissionsPage(
         title: 'Permissions',
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-        consentItems: [
-          (
+        consents: [
+          PermissionConsentRow(
             icon: Icons.bar_chart,
             title: 'Share usage statistics',
             subtitle: 'A daily signal that counts active users.',
             value: statistics,
             onChanged: (value) => setPageState(() => statistics = value),
           ),
-          (
+          PermissionConsentRow(
             icon: Icons.bug_report_outlined,
             title: 'Send error reports',
             subtitle: 'Send anonymized error reports and diagnostic logs to help fix issues.',

@@ -70,44 +70,25 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
       wrapLabel: loc.logsViewerWrapAll,
       collapseLabel: loc.logsViewerCollapseAll,
       onToggleWrap: () => setState(() => _expandAll = !_expandAll),
-      list: _buildLogList(context, state),
+      onRefresh: () => _refreshLogs(context),
+      emptyMessage: state.entries.isEmpty
+          ? loc.logsViewerEmpty
+          : loc.logsViewerNoMatches,
+      lineCount: state.visibleEntries.length,
+      lineAt: (index) {
+        final entry = state.visibleEntries[index];
+        return (
+          key: ObjectKey(entry),
+          text: entry.displayText,
+          query: state.query,
+          severityColor: _colorForSeverity(context, entry.severity),
+          expandHint: loc.logsViewerExpandHint,
+          collapseHint: loc.logsViewerCollapseHint,
+          onCopy: () => _copyLogLine(context, entry),
+        );
+      },
     );
   }
-
-  Widget _buildLogList(BuildContext context, LogsState state) =>
-      BullRefreshIndicator(
-        onRefresh: () => _refreshLogs(context),
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: state.visibleEntries.isEmpty
-              ? 1
-              : state.visibleEntries.length,
-          itemBuilder: (context, index) {
-            if (state.visibleEntries.isEmpty) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 48),
-                child: Text(
-                  state.entries.isEmpty
-                      ? LogsLocalizations.of(context).logsViewerEmpty
-                      : LogsLocalizations.of(context).logsViewerNoMatches,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              );
-            }
-            final entry = state.visibleEntries[index];
-            return _LogLine(
-              key: ObjectKey(entry),
-              entry: entry,
-              index: index,
-              query: state.query,
-              expandAll: _expandAll,
-            );
-          },
-        ),
-      );
 
   Future<void> _refreshLogs(BuildContext context) async {
     final result = await context.read<LogsCubit>().refresh();
@@ -292,41 +273,14 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
   String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
 }
 
-class _LogLine extends StatelessWidget {
-  final LogEntry entry;
-  final int index;
-  final String query;
-  final bool expandAll;
-
-  const _LogLine({
-    required this.entry,
-    required this.index,
-    required this.query,
-    required this.expandAll,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) => LogLine(
-    text: entry.displayText,
-    index: index,
-    query: query,
-    expandAll: expandAll,
-    severityColor: _colorForSeverity(context, entry.severity),
-    expandHint: LogsLocalizations.of(context).logsViewerExpandHint,
-    collapseHint: LogsLocalizations.of(context).logsViewerCollapseHint,
-    onCopy: () => _copy(context),
-  );
-
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: entry.rawLine));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(LogsLocalizations.of(context).copiedToClipboardMessage),
-        ),
-      );
-    }
+Future<void> _copyLogLine(BuildContext context, LogEntry entry) async {
+  await Clipboard.setData(ClipboardData(text: entry.rawLine));
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(LogsLocalizations.of(context).copiedToClipboardMessage),
+      ),
+    );
   }
 }
 

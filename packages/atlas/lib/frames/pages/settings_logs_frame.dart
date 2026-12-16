@@ -48,7 +48,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
       builder: (context) => StatefulBuilder(
         builder: (context, setPageState) {
           final visible = warningOnly
-              ? rows.where((row) => row.$2 == 'WARNING')
+              ? rows.where((row) => row.$2 == 'WARNING').toList()
               : rows;
           return LogSettingsPage(
             title: 'Logs',
@@ -63,30 +63,32 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
             onShare: () => _previewOnly(context),
             onBack: () =>
                 AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-            viewer: LogsList.lines(
+            viewer: LogsList(
               count: 'Showing ${visible.length} of ${rows.length} logs',
               expandAll: wrap,
               wrapLabel: 'Wrap all',
               collapseLabel: 'Collapse all',
               onToggleWrap: () => setPageState(() => wrap = !wrap),
               emptyMessage: 'No logs match the current filters.',
-              lines: [
-                for (final (time, level, message, path) in visible)
-                  (
-                    key: ValueKey(time),
-                    text: '$time [$level] $message · $path',
-                    query: '',
-                    severityColor: switch (level) {
-                      'WARNING' => context.bull.warning,
-                      'FINE' => context.bull.success,
-                      _ => context.bull.textMuted,
-                    },
-                    expandHint: 'Tap a log to expand it. Long press to copy.',
-                    collapseHint: 'Tap to collapse. Long press to copy.',
-                    onCopy: () =>
-                        _copy(context, '$time [$level] $message · $path'),
-                  ),
-              ],
+              onRefresh: () async {},
+              lineCount: visible.length,
+              lineAt: (index) {
+                final (time, level, message, path) = visible[index];
+                return (
+                  key: ValueKey(time),
+                  text: '$time [$level] $message · $path',
+                  query: '',
+                  severityColor: switch (level) {
+                    'WARNING' => context.bull.warning,
+                    'FINE' => context.bull.success,
+                    _ => context.bull.textMuted,
+                  },
+                  expandHint: 'Tap a log to expand it. Long press to copy.',
+                  collapseHint: 'Tap to collapse. Long press to copy.',
+                  onCopy: () =>
+                      _copy(context, '$time [$level] $message · $path'),
+                );
+              },
             ),
           );
         },

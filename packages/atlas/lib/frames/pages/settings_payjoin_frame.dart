@@ -46,9 +46,9 @@ class _SettingsPayjoinFrameState extends State<SettingsPayjoinFrame> {
           context: context,
           isDismissible: false,
           builder: (dialogContext) => PayjoinDisclaimerContent(
-            title: 'Payjoin privacy disclaimer',
-            privacyGainExplanation: 'Payjoin improves on-chain privacy by breaking common-input-ownership heuristics between sender and receiver.',
-            directoryLeakExplanation: 'Payjoin v2 relays encrypted messages through a directory server; no transaction amounts or keys are revealed.',
+            title: 'Payjoin disclaimer',
+            privacyGainExplanation: 'Payjoin is a major privacy gain against blockchain analysis: it breaks the assumption that every input in a transaction belongs to the same person. The trade-off is a risk: accepting a payjoin reveals one of your UTXOs to your counterparty.',
+            directoryLeakExplanation: 'If your counterparty uses an older payjoin version (v1) rather than the current one (v2), that same UTXO may also be revealed to the payjoin directory — a third-party relay used to coordinate the payjoin.',
             okLabel: 'OK',
             onAccept: () => Navigator.of(dialogContext).pop(true),
           ),

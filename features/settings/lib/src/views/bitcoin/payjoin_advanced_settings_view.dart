@@ -141,6 +141,9 @@ class _PayjoinAdvancedSettingsViewState
   Widget build(BuildContext context) {
     final loc = context.loc;
     return PayjoinAdvancedPage(
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       title: loc.settingsPayjoinAdvancedTitle,
       doneLabel: loc.doneButton,
       minimum: (

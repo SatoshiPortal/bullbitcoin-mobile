@@ -4,7 +4,7 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, StateSetter, StatefulBuilder;
+    show Builder, Icons, StateSetter, StatefulBuilder;
 
 class SettingsTorFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -41,8 +41,7 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
           context,
           message: 'External links are not opened in the atlas.',
         ),
-        orbotVpnNote:
-            'Orbot VPN mode is not required; only the SOCKS5 proxy is used.',
+        orbotVpnNote: 'Orbot’s VPN mode can route all app traffic through Tor.',
         saveLabel: 'Save',
         initialExternal: _external,
         onSave: (external) => Navigator.pop(context, external),
@@ -57,17 +56,21 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
   ) async {
     final selection = await BullBottomSheet.show<String>(
       context: context,
-      child: BullPickerSheet(
-        title: 'Connection method',
-        options: const ['Automatic', 'Direct', 'Snowflake'],
-        isSelected: (value) => value == _mode,
-        label: (value) =>
-            value == 'Automatic' ? 'Automatic · recommended' : value,
-        subtitle: (value) => switch (value) {
-          'Direct' => 'Connects directly to Tor.',
-          'Snowflake' => 'Uses volunteer Snowflake proxies to reach Tor.',
-          _ => 'Tries Direct first and falls back to Snowflake if necessary.',
-        },
+      child: Builder(
+        builder: (sheetContext) => TorTransportSheet(
+          title: 'Connection method',
+          options: const ['Automatic', 'Direct', 'Snowflake'],
+          selected: _mode,
+          label: (value) =>
+              value == 'Automatic' ? 'Automatic · recommended' : value,
+          description: (value) => switch (value) {
+            'Direct' => 'Connects directly to the Tor network without a pluggable transport.',
+            'Snowflake' => 'Uses volunteer Snowflake proxies to reach Tor from a filtered network.',
+            _ => 'Tries a direct Tor connection first and uses Snowflake if the network appears to block Tor.',
+          },
+          onSelected: (value) => Navigator.pop(sheetContext, value),
+          onClose: () => Navigator.pop(sheetContext),
+        ),
       ),
     );
     if (mounted && selection != null) setPageState(() => _mode = selection);
@@ -82,27 +85,33 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         panel: TorSettingsContent(
           connectionTitle: 'Connection',
-          statusData: _external
-              ? (
-                  icon: Icons.info_outline,
-                  tone: BullStatusTone.neutral,
-                  title: 'Proxy not checked',
-                  description: 'Orbot · Port: 9050',
-                  action: (
-                    label: 'Verify',
-                    onPressed: () => BullSnackBar.show(
-                      context,
-                      message: 'Tor connections are not opened in the atlas.',
+          status: TorConnectionStatus(
+            data: _external
+                ? (
+                    icon: Icons.info_outline,
+                    tone: BullStatusTone.neutral,
+                    title: 'Proxy not checked',
+                    description: 'Orbot · Port: 9050',
+                    showProgress: false,
+                    progress: null,
+                    action: (
+                      label: 'Verify',
+                      onPressed: () => BullSnackBar.show(
+                        context,
+                        message: 'Tor connections are not opened in the atlas.',
+                      ),
                     ),
+                  )
+                : (
+                    icon: Icons.check_circle_outline,
+                    tone: BullStatusTone.success,
+                    title: 'Tor is ready',
+                    description: 'Active transport: Direct',
+                    showProgress: false,
+                    progress: null,
+                    action: null,
                   ),
-                )
-              : (
-                  icon: Icons.check_circle_outline,
-                  tone: BullStatusTone.success,
-                  title: 'Tor is ready',
-                  description: 'Active transport: Direct',
-                  action: null,
-                ),
+          ),
           settingsTitle: 'Settings',
           proxy: (
             title: 'External proxy (Orbot)',
@@ -118,7 +127,7 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
                   subtitle: 'Connection method · $_mode',
                   onTap: () => _chooseMode(context, setPageState),
                 ),
-          routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.',
+          routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other Bull traffic stays direct.',
         ),
       ),
     ),

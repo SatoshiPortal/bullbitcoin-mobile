@@ -1,17 +1,38 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef PermissionConsentData = ({
-  IconData icon,
-  String title,
-  String subtitle,
-  bool value,
-  ValueChanged<bool>? onChanged,
-});
+class PermissionConsentRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final EdgeInsetsGeometry? contentPadding;
+
+  const PermissionConsentRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.contentPadding,
+  });
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: BullSettingsEntryItem(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      contentPadding: contentPadding,
+      trailing: BullSwitch(value: value, onChanged: onChanged),
+    ),
+  );
+}
 
 class PermissionsPage extends StatelessWidget {
   final String title;
-  final List<PermissionConsentData> consentItems;
   final List<Widget> consents;
   final Widget? backgroundTasks;
   final VoidCallback? onBack;
@@ -19,7 +40,6 @@ class PermissionsPage extends StatelessWidget {
   const PermissionsPage({
     super.key,
     required this.title,
-    this.consentItems = const [],
     this.consents = const [],
     this.backgroundTasks,
     this.onBack,
@@ -36,22 +56,7 @@ class PermissionsPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final consent in consentItems)
-              MergeSemantics(
-                child: BullSettingsEntryItem(
-                  icon: consent.icon,
-                  title: consent.title,
-                  subtitle: consent.subtitle,
-                  trailing: BullSwitch(
-                    value: consent.value,
-                    onChanged: consent.onChanged,
-                  ),
-                ),
-              ),
-            ...consents,
-            ?backgroundTasks,
-          ],
+          children: [...consents, ?backgroundTasks],
         ),
       ),
     ),

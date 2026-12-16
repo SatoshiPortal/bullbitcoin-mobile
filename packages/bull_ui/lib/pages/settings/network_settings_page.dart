@@ -193,7 +193,6 @@ class ServiceStatusRow extends StatelessWidget {
 /// Pull-to-refresh server settings body with chain switcher, content children,
 /// and optional advanced-options link.
 class NetworkServerBody extends StatelessWidget {
-  final GlobalKey<RefreshIndicatorState>? indicatorKey;
   final Future<void> Function() onRefresh;
   final Set<String> chains;
   final String selectedChain;
@@ -209,7 +208,6 @@ class NetworkServerBody extends StatelessWidget {
     required this.selectedChain,
     required this.onChainSelected,
     required this.children,
-    this.indicatorKey,
     this.advancedLabel,
     this.onAdvanced,
   });
@@ -217,7 +215,6 @@ class NetworkServerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: BullPullableBody(
-      indicatorKey: indicatorKey,
       onRefresh: onRefresh,
       slivers: [
         SliverPadding(
@@ -262,90 +259,195 @@ typedef NetworkServerTileData = ({
   String? deleteTooltip,
 });
 
-/// Titled list of server entries inside [NetworkServerBody].
-class NetworkServerSection extends StatelessWidget {
-  final String title;
-  final List<NetworkServerTileData> servers;
-  final List<Widget> items;
+class NetworkServerTile extends StatelessWidget {
+  final NetworkServerTileData server;
 
-  const NetworkServerSection({
+  const NetworkServerTile({super.key, required this.server});
+
+  @override
+  Widget build(BuildContext context) => BullServerTile(
+    title: server.title,
+    statusColor: switch (server.status) {
+      NetworkServerStatus.online => context.bull.success,
+      NetworkServerStatus.offline => context.bull.warning,
+      NetworkServerStatus.checking ||
+      NetworkServerStatus.unknown => context.bull.textMuted,
+    },
+    statusLabel: server.statusLabel,
+    badgeLabel: server.badgeLabel,
+    badgeIsWarning: !server.encrypted,
+    showDragHandle: server.showDragHandle,
+    disabled: server.disabled,
+    disabledLabel: server.disabledLabel,
+    onDelete: server.onDelete,
+    deleteTooltip: server.deleteTooltip,
+  );
+}
+
+class ElectrumServerListContent extends StatelessWidget {
+  final String defaultsTitle;
+  final List<Widget> defaults;
+  final String customTitle;
+  final String defaultsNotice;
+  final String reorderLabel;
+  final List<Widget> custom;
+  final ReorderCallback onReorder;
+  final Widget? error;
+
+  const ElectrumServerListContent({
     super.key,
-    required this.title,
-    this.servers = const [],
-    this.items = const [],
+    required this.defaultsTitle,
+    required this.defaults,
+    required this.customTitle,
+    required this.defaultsNotice,
+    required this.reorderLabel,
+    required this.custom,
+    required this.onReorder,
+    this.error,
   });
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Gap(16),
-      Semantics(
-        container: true,
-        header: true,
-        child: Text(
-          title,
-          style: context.bullType.label.copyWith(
-            color: context.bull.onSurface.withValues(alpha: 0.7),
-          ),
+      _ServerListTitle(defaultsTitle),
+      const SizedBox(height: 8),
+      if (custom.isNotEmpty) ...[
+        BullInfoCard(
+          description: defaultsNotice,
+          tagColor: context.bull.tertiary,
+          bgColor: context.bull.tertiaryContainer,
         ),
-      ),
-      const Gap(8),
-      for (final server in servers) ...[
-        BullServerTile(
-          title: server.title,
-          statusColor: switch (server.status) {
-            NetworkServerStatus.online => context.bull.success,
-            NetworkServerStatus.offline => context.bull.warning,
-            NetworkServerStatus.checking ||
-            NetworkServerStatus.unknown => context.bull.textMuted,
-          },
-          statusLabel: server.statusLabel,
-          badgeLabel: server.badgeLabel,
-          badgeIsWarning: !server.encrypted,
-          showDragHandle: server.showDragHandle,
-          disabled: server.disabled,
-          disabledLabel: server.disabledLabel,
-          onDelete: server.onDelete,
-          deleteTooltip: server.deleteTooltip,
-        ),
-        const Gap(8),
+        const SizedBox(height: 8),
       ],
-      ...items,
+      for (final server in defaults)
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: server),
+      if (custom.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        _ServerListTitle(customTitle),
+        const SizedBox(height: 4),
+        Text(
+          reorderLabel,
+          style: context.bullType.label
+              .copyWith(fontWeight: FontWeight.w400)
+              .copyWith(color: context.bull.onSurface.withValues(alpha: 0.5)),
+        ),
+        const SizedBox(height: 8),
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          // The feature still expects the index before the removed item is adjusted.
+          // ignore: deprecated_member_use
+          onReorder: onReorder,
+          children: [
+            for (final row in custom)
+              Padding(
+                key: row.key,
+                padding: const EdgeInsets.only(bottom: 8),
+                child: row,
+              ),
+          ],
+        ),
+      ],
+      const Gap(16),
+      if (error case final widget?) ...[widget, const Gap(16)],
     ],
   );
 }
 
-/// Pinned bottom button to add a custom server.
+class MempoolServerListContent extends StatelessWidget {
+  final String defaultTitle;
+  final Widget? defaultServer;
+  final String customTitle;
+  final Widget? customServer;
+
+  const MempoolServerListContent({
+    super.key,
+    required this.defaultTitle,
+    required this.defaultServer,
+    required this.customTitle,
+    required this.customServer,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _ServerListTitle(defaultTitle),
+      const SizedBox(height: 8),
+      ?defaultServer,
+      if (customServer case final server?) ...[
+        const SizedBox(height: 16),
+        _ServerListTitle(customTitle),
+        const SizedBox(height: 8),
+        server,
+      ],
+    ],
+  );
+}
+
+class _ServerListTitle extends StatelessWidget {
+  final String title;
+
+  const _ServerListTitle(this.title);
+
+  @override
+  Widget build(BuildContext context) => Text(
+    title,
+    style: context.bullType.label.copyWith(
+      color: context.bull.onSurface.withValues(alpha: 0.7),
+    ),
+  );
+}
+
+/// The add button; the server page handles its pinned bottom placement.
 class NetworkAddServerButton extends StatelessWidget {
   final String label;
   final String semanticLabel;
   final VoidCallback? onPressed;
+  final bool? enabled;
 
   const NetworkAddServerButton({
     super.key,
     required this.label,
     required this.semanticLabel,
     required this.onPressed,
+    this.enabled,
   });
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Semantics(
-        label: semanticLabel,
-        button: true,
-        enabled: onPressed != null,
-        onTap: onPressed,
-        excludeSemantics: true,
-        child: BullButton.primary(
-          label: label,
-          iconData: Icons.add,
-          iconFirst: true,
-          onPressed: onPressed,
-        ),
-      ),
+  Widget build(BuildContext context) => Semantics(
+    label: semanticLabel,
+    button: true,
+    enabled: enabled,
+    onTap: onPressed,
+    excludeSemantics: true,
+    child: BullButton.primary(
+      label: label,
+      iconData: Icons.add,
+      iconFirst: true,
+      onPressed: onPressed,
     ),
   );
+}
+
+class NetworkServerBottomBar extends StatelessWidget {
+  final Widget button;
+
+  const NetworkServerBottomBar({super.key, required this.button});
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(padding: const EdgeInsets.all(16), child: button),
+  );
+}
+
+class NetworkServerListInset extends StatelessWidget {
+  final Widget child;
+
+  const NetworkServerListInset({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.only(top: 16), child: child);
 }

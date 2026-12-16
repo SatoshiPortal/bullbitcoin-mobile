@@ -44,6 +44,9 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
   @override
   Widget build(BuildContext context) {
     return NetworkSettingsPage(
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       title: context.loc.statusCheckTitle,
       refreshLabel: context.loc.statusCheckRefresh,
       onRefresh: () => _refreshIndicatorKey.currentState?.show(),

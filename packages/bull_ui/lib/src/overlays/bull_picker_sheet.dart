@@ -20,6 +20,7 @@ class BullPickerSheet<T> extends StatelessWidget {
     this.subtitle,
     this.isEnabled,
     this.onSelected,
+    this.onClose,
   });
 
   final String title;
@@ -29,6 +30,7 @@ class BullPickerSheet<T> extends StatelessWidget {
   final String? Function(T)? subtitle;
   final bool Function(T)? isEnabled;
   final void Function(BuildContext, T)? onSelected;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -53,7 +55,7 @@ class BullPickerSheet<T> extends StatelessWidget {
               ),
               IconButton(
                 tooltip: BullUiLocalizations.of(context).pickerClose,
-                onPressed: () => Navigator.pop(context),
+                onPressed: onClose ?? () => Navigator.pop(context),
                 icon: const BullGlyph(BullGlyphShape.close),
               ),
             ],

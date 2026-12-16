@@ -15,7 +15,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullFadingLinearProgress,
         BullPaymentViewSwitch,
-        BullReceiveSendButtons;
+        BullReceiveSendButtons,
+        BullThemeX;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -1285,6 +1286,219 @@ void main() {
     expect(_location(tester), entryOf('settings-wallet').path);
   });
 
+  testWidgets('Payjoin atlas discloses both UTXO risks and requires OK', (
+    tester,
+  ) async {
+    const id = 'settings-payjoin';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.tap(find.text('Payjoin disclaimer'));
+    await tester.pumpAndSettle();
+
+    final disclaimer = find.byType(PayjoinDisclaimerContent);
+    expect(disclaimer, findsOneWidget);
+    expect(find.textContaining('reveals one of your UTXOs'), findsOneWidget);
+    expect(
+      find.textContaining('revealed to the payjoin directory'),
+      findsOneWidget,
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(disclaimer, findsOneWidget);
+
+    final ok = find.text('OK');
+    await tester.ensureVisible(ok);
+    await tester.tap(ok);
+    await tester.pumpAndSettle();
+    expect(disclaimer, findsNothing);
+  });
+
+  testWidgets('Payjoin atlas rejects minimum amounts above the app ceiling', (
+    tester,
+  ) async {
+    const id = 'settings-payjoin-advanced';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final minimum = find.byType(TextField).first;
+    final error = find.text('Must be between 1000 and 21000000 sats');
+    await tester.enterText(minimum, '21000001');
+    await tester.pump();
+    expect(error, findsOneWidget);
+    await tester.enterText(minimum, '21000000');
+    await tester.pump();
+    expect(error, findsNothing);
+  });
+
+  for (final (id, heading, host) in [
+    ('settings-electrum', 'Default Servers', 'electrum.bullbitcoin.com:50002'),
+    ('settings-mempool', 'Default Server', 'mempool.space'),
+  ]) {
+    testWidgets('$id default server follows the app layout', (tester) async {
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      final tile = find.byType(NetworkServerTile);
+      final button = find.byType(NetworkAddServerButton);
+      final data = tester.widget<NetworkServerTile>(tile).server;
+      expect(
+        (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
+        (host, 'Online', 'Encrypted', false),
+      );
+      expect(tester.getRect(tile).left, 16);
+      expect(tester.getSize(tile).width, 358);
+      expect(
+        tester.getBottomLeft(find.text(heading)).dy + 8,
+        tester.getTopLeft(tile).dy,
+      );
+      expect(tester.getRect(button).left, 16);
+      expect(tester.getSize(button).width, 358);
+    });
+  }
+
+  testWidgets('service status atlas preserves the app row sequence', (
+    tester,
+  ) async {
+    const id = 'settings-service-status';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final rows = tester.widgetList<ServiceStatusRow>(
+      find.byType(ServiceStatusRow),
+    );
+    expect(rows.map((row) => row.label), [
+      'Internet connection',
+      'Bitcoin Electrum',
+      'Liquid Electrum',
+      'Payjoin',
+      'Exchange rates',
+      'Mempool',
+      'Tor',
+      'RecoverBull',
+    ]);
+    expect(rows.map((row) => row.status), [
+      'Online',
+      'Online',
+      'Online',
+      'Online',
+      'Online',
+      'Online',
+      'Offline',
+      'Online',
+    ]);
+    expect(find.text('Last checked: 09:43'), findsOneWidget);
+  });
+
+  testWidgets('price history atlas uses app price text and foreground', (
+    tester,
+  ) async {
+    const id = 'tools-price-history';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final price = find.text('130,500.00');
+    expect(
+      tester.widget<Text>(price).style?.color,
+      tester.element(price).bull.text,
+    );
+  });
+
+  testWidgets('logs atlas uses the app row order and severity colors', (
+    tester,
+  ) async {
+    const id = 'settings-logs';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.text('Showing 3 of 3 logs'), findsOneWidget);
+    final rows = tester.widgetList<LogLine>(find.byType(LogLine));
+    expect(rows.map((row) => row.text), [
+      '09:42:14 [FINE] Wallet sync completed · logs/bull-2026-12-09.tsv',
+      '09:43:02 [WARNING] Tor connection unavailable · logs/bull-2026-12-09.tsv',
+      '09:44:18 [CONFIG] Preferences loaded · logs/bull-2026-12-09.tsv',
+    ]);
+    final context = tester.element(find.byType(LogsList));
+    expect(rows.map((row) => row.severityColor), [
+      context.bull.success,
+      context.bull.warning,
+      context.bull.textMuted,
+    ]);
+  });
+
+  testWidgets('fee source atlas keeps the configured Electrum before Mempool', (
+    tester,
+  ) async {
+    const id = 'tools-fee-source';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final electrum = find.text(
+      'Estimates from your configured Electrum server.',
+    );
+    final mempool = find.text('Estimates from your configured Mempool server.');
+    expect(
+      tester.getTopLeft(electrum).dy,
+      lessThan(tester.getTopLeft(mempool).dy),
+    );
+    final page = tester.widget<FeeSourcePage>(find.byType(FeeSourcePage));
+    expect(page.options.map((option) => option.selected), [true, false]);
+  });
+
+  for (final (id, labels) in [
+    (
+      'settings-app',
+      [
+        'Language',
+        'Currency',
+        'Enter amounts in',
+        'Quick Actions',
+        'Security PIN',
+        'Tor Settings',
+        'Dark Mode',
+        'Screen Privacy',
+        'Payment animations',
+        'Permissions',
+      ],
+    ),
+    (
+      'settings-wallet',
+      [
+        'Payjoin',
+        'Ark',
+        'Auto Swap',
+        'Swaps',
+        'Swap Restore',
+        'Import Wallet',
+        'Electrum Server',
+        'Mempool Server',
+        'Bitcoin fee source',
+        'Broadcast Transaction',
+      ],
+    ),
+  ]) {
+    testWidgets('$id shares the app settings row sequence', (tester) async {
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      final rows = tester.widgetList<SettingsListRow>(
+        find.byType(SettingsListRow),
+      );
+      expect(rows.map((row) => row.title), labels);
+    });
+  }
+
+  testWidgets(
+    'permissions atlas preserves app consent and background sections',
+    (tester) async {
+      const id = 'settings-permissions';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      final row = find.widgetWithText(
+        PermissionConsentRow,
+        'Send error reports',
+      );
+      final consent = tester.widget<PermissionConsentRow>(row);
+      expect(
+        (consent.title, consent.subtitle, consent.value),
+        (
+          'Send error reports',
+          'Send anonymized error reports and diagnostic logs to help fix issues.',
+          false,
+        ),
+      );
+      expect(
+        tester.getTopLeft(row).dy,
+        lessThan(
+          tester.getTopLeft(find.byType(BackgroundPermissionsSection)).dy,
+        ),
+      );
+    },
+  );
+
   testWidgets('Settings search opens Logs and restores the query on Back', (
     tester,
   ) async {
@@ -1361,7 +1575,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Automatic · recommended'), findsOneWidget);
     expect(
-      find.text('Uses volunteer Snowflake proxies to reach Tor.'),
+      find.text(
+        'Uses volunteer Snowflake proxies to reach Tor from a filtered network.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.text('Snowflake'));
@@ -1371,6 +1587,10 @@ void main() {
     await tester.tap(find.text('External proxy (Orbot)'));
     await tester.pumpAndSettle();
     expect(find.text('SOCKS5 port'), findsOneWidget);
+    expect(
+      find.text('Orbot’s VPN mode can route all app traffic through Tor.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Orbot'));
     await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();

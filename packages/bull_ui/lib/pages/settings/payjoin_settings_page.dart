@@ -118,33 +118,36 @@ class PayjoinDisclaimerContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final textTheme = context.bullType;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: textTheme.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: colors.text),
-        ),
-        const Gap(8),
-        Text(
-          privacyGainExplanation,
-          style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const Gap(12),
-        Text(
-          directoryLeakExplanation,
-          style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const Gap(20),
-        BullButton.primary(
-          size: BullButtonSize.small,
-          label: okLabel,
-          onPressed: onAccept,
-        ),
-      ],
+    return PopScope(
+      canPop: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: textTheme.body
+                .copyWith(fontWeight: FontWeight.w500)
+                .copyWith(color: colors.text),
+          ),
+          const Gap(8),
+          Text(
+            privacyGainExplanation,
+            style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const Gap(12),
+          Text(
+            directoryLeakExplanation,
+            style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const Gap(20),
+          BullButton.primary(
+            size: BullButtonSize.small,
+            label: okLabel,
+            onPressed: onAccept,
+          ),
+        ],
+      ),
     );
   }
 }

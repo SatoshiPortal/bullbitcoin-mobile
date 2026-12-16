@@ -29,7 +29,7 @@ class SettingsWalletFrame extends StatelessWidget {
           ('Bitcoin fee source', Icons.tune, 'tools-fee-source'),
           ('Broadcast Transaction', Icons.satellite_alt, 'send-broadcast'),
         ])
-          BullSettingsEntryItem(
+          SettingsListRow(
             icon: icon,
             title: label,
             onTap: () => AtlasLink.open(context, id),

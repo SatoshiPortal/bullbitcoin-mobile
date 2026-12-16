@@ -40,8 +40,8 @@ class _SettingsPayjoinAdvancedFrameState
             final parsed = int.tryParse(value);
             minimumError = value.isEmpty
                 ? null
-                : (parsed == null || parsed < 1000 || parsed > 100000000)
-                ? 'Must be between 1000 and 100000000 sats'
+                : (parsed == null || parsed < 1000 || parsed > 21000000)
+                ? 'Must be between 1000 and 21000000 sats'
                 : null;
           }),
         ),

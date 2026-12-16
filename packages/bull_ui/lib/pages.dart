@@ -247,9 +247,13 @@ export 'pages/settings/log_settings_page.dart'
     show LogLine, LogLineData, LogSettingsPage, LogsFilterButton, LogsList;
 export 'pages/settings/network_settings_page.dart'
     show
+        ElectrumServerListContent,
+        MempoolServerListContent,
         NetworkAddServerButton,
+        NetworkServerBottomBar,
         NetworkServerBody,
-        NetworkServerSection,
+        NetworkServerListInset,
+        NetworkServerTile,
         NetworkServerStatus,
         NetworkServerTileData,
         NetworkSettingsPage,
@@ -262,7 +266,7 @@ export 'pages/settings/payjoin_advanced_page.dart'
 export 'pages/settings/payjoin_settings_page.dart'
     show PayjoinDisclaimerContent, PayjoinSettingsPage, PayjoinSwitchData;
 export 'pages/settings/permissions_page.dart'
-    show BackgroundPermissionsSection, PermissionConsentData, PermissionsPage;
+    show BackgroundPermissionsSection, PermissionConsentRow, PermissionsPage;
 export 'pages/settings/quick_actions_settings_page.dart'
     show QuickActionsEditor, QuickActionsSettingsPage;
 export 'pages/settings/settings_hub_page.dart'
@@ -273,27 +277,30 @@ export 'pages/settings/settings_hub_page.dart'
         SettingsHubPage;
 export 'pages/settings/settings_list_page.dart'
     show
-        SettingsLanguageRow,
+        SettingsLanguageControl,
         SettingsListPage,
-        SettingsNavigationRow,
-        SettingsPickerRow,
-        SettingsRowData,
-        SettingsSwitchRow;
+        SettingsListRow,
+        SettingsNamedControl,
+        SettingsPickerControl,
+        SettingsSwitchControl;
 export 'pages/settings/settings_search_page.dart'
     show SettingsSearchPage, SettingsSearchResult;
 export 'pages/settings/tor_settings_page.dart'
     show
         TorProxySheet,
+        TorConnectionStatus,
         TorRowData,
         TorSettingsContent,
         TorSettingsPage,
         TorStatusActionData,
-        TorStatusData;
+        TorStatusData,
+        TorTransportSheet;
 export 'pages/tools/bip85_page.dart' show Bip85Page;
 export 'pages/tools/fee_source_page.dart' show FeeSourcePage;
 export 'pages/tools/labels_page.dart' show LabelsPage;
 export 'pages/tools/merchant_map_page.dart' show MerchantMapPage;
 export 'pages/tools/price_history_page.dart' show PriceHistoryPage;
+export 'src/formatting/chart_price_format.dart' show formatChartPrice;
 export 'pages/tools/silent/sp_backend_form_section.dart'
     show SpBackendFieldData, SpBackendFormSection, SpBackendTestDisplay;
 export 'pages/tools/silent/sp_coins_page.dart' show SpCoinRowData, SpCoinsPage;

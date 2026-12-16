@@ -9,17 +9,14 @@ abstract final class PayjoinDisclaimerDialog {
     final accepted = await BullDialog.show<bool>(
       context: context,
       isDismissible: false,
-      builder: (dialogContext) => PopScope(
-        canPop: false,
-        child: PayjoinDisclaimerContent(
-          title: context.loc.settingsPayjoinDisclaimerTitle,
-          privacyGainExplanation:
-              context.loc.settingsPayjoinPrivacyGainExplanation,
-          directoryLeakExplanation:
-              context.loc.settingsPayjoinV1DirectoryLeakExplanation,
-          okLabel: context.loc.okButton,
-          onAccept: () => Navigator.of(dialogContext).pop(true),
-        ),
+      builder: (dialogContext) => PayjoinDisclaimerContent(
+        title: context.loc.settingsPayjoinDisclaimerTitle,
+        privacyGainExplanation:
+            context.loc.settingsPayjoinPrivacyGainExplanation,
+        directoryLeakExplanation:
+            context.loc.settingsPayjoinV1DirectoryLeakExplanation,
+        okLabel: context.loc.okButton,
+        onAccept: () => Navigator.of(dialogContext).pop(true),
       ),
     );
     return accepted ?? false;

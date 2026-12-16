@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show LinearProgressIndicator;
 
 typedef TorStatusActionData = ({String label, VoidCallback onPressed});
 
@@ -6,8 +7,10 @@ typedef TorStatusData = ({
   IconData icon,
   BullStatusTone tone,
   String title,
-  String description,
+  String? description,
   TorStatusActionData? action,
+  bool showProgress,
+  double? progress,
 });
 
 typedef TorRowData = ({String title, String? subtitle, VoidCallback onTap});
@@ -15,19 +18,19 @@ typedef TorRowData = ({String title, String? subtitle, VoidCallback onTap});
 final class TorSettingsPage extends StatelessWidget {
   final String title;
   final Widget panel;
-  final VoidCallback? onBack;
+  final VoidCallback onBack;
 
   const TorSettingsPage({
     super.key,
     required this.title,
     required this.panel,
-    this.onBack,
+    required this.onBack,
   });
 
   @override
   Widget build(BuildContext context) => BullPageShell(
     collapsingTitle: title,
-    onBack: onBack ?? () => Navigator.maybePop(context),
+    onBack: onBack,
     resizeToAvoidBottomInset: false,
     body: panel,
   );
@@ -36,8 +39,7 @@ final class TorSettingsPage extends StatelessWidget {
 /// Tor settings content shared by the full page, modal, and web atlas.
 final class TorSettingsContent extends StatelessWidget {
   final String connectionTitle;
-  final Widget? status;
-  final TorStatusData? statusData;
+  final Widget status;
   final String settingsTitle;
   final TorRowData proxy;
   final TorRowData? advanced;
@@ -46,33 +48,12 @@ final class TorSettingsContent extends StatelessWidget {
   const TorSettingsContent({
     super.key,
     required this.connectionTitle,
-    this.status,
-    this.statusData,
+    required this.status,
     required this.settingsTitle,
     required this.proxy,
     this.advanced,
     required this.routingNote,
-  }) : assert(status != null || statusData != null);
-
-  Widget _buildStatus() {
-    if (status case final widget?) return widget;
-    final data = statusData;
-    if (data == null) return const SizedBox.shrink();
-    return BullStatusBlock(
-      icon: data.icon,
-      tone: data.tone,
-      title: data.title,
-      description: data.description,
-      action: switch (data.action) {
-        final action? => BullButton.secondary(
-          label: action.label,
-          uppercase: true,
-          onPressed: action.onPressed,
-        ),
-        null => null,
-      },
-    );
-  }
+  });
 
   @override
   Widget build(BuildContext context) => Column(
@@ -84,7 +65,7 @@ final class TorSettingsContent extends StatelessWidget {
         showDivider: true,
       ),
       const Gap(BullSpacing.md),
-      _buildStatus(),
+      status,
       const Gap(BullSpacing.sm),
       BullSectionHeader(title: settingsTitle, showDivider: true),
       BullListGroup(
@@ -108,6 +89,68 @@ final class TorSettingsContent extends StatelessWidget {
         style: context.bullType.caption.copyWith(color: context.bull.textMuted),
       ),
     ],
+  );
+}
+
+final class TorConnectionStatus extends StatelessWidget {
+  final TorStatusData data;
+
+  const TorConnectionStatus({super.key, required this.data});
+
+  @override
+  Widget build(BuildContext context) => BullStatusBlock(
+    icon: data.icon,
+    tone: data.tone,
+    title: data.title,
+    description: data.description,
+    progress: data.showProgress
+        ? LinearProgressIndicator(
+            value: data.progress,
+            minHeight: BullSizes.borderHairline,
+            backgroundColor: context.bull.surface,
+            color: context.bull.warning,
+          )
+        : null,
+    action: switch (data.action) {
+      final action? => BullButton.secondary(
+        label: action.label,
+        uppercase: true,
+        onPressed: action.onPressed,
+      ),
+      null => null,
+    },
+  );
+}
+
+final class TorTransportSheet<T> extends StatelessWidget {
+  final String title;
+  final List<T> options;
+  final T selected;
+  final String Function(T) label;
+  final String Function(T) description;
+  final ValueChanged<T> onSelected;
+  final VoidCallback onClose;
+
+  const TorTransportSheet({
+    super.key,
+    required this.title,
+    required this.options,
+    required this.selected,
+    required this.label,
+    required this.description,
+    required this.onSelected,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullPickerSheet<T>(
+    title: title,
+    options: options,
+    isSelected: (option) => option == selected,
+    label: label,
+    subtitle: description,
+    onSelected: (_, option) => onSelected(option),
+    onClose: onClose,
   );
 }
 

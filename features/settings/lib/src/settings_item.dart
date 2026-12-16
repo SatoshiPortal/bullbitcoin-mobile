@@ -28,7 +28,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
+import 'package:bull_ui/pages.dart' show SettingsListRow;
 
 import 'settings_menu.dart';
 
@@ -158,7 +158,7 @@ class SettingsItem {
     Color? iconColor,
     Color? textColor,
   }) {
-    return BullSettingsEntryItem(
+    return SettingsListRow(
       icon: icon,
       leading: assetIcon(context, iconColor: iconColor),
       iconColor: iconColor,

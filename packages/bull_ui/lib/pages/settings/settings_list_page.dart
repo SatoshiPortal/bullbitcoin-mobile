@@ -1,143 +1,131 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class SettingsRowData {
+class SettingsListRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final Widget? leading;
+  final bool isSuperUser;
+  final Color? iconColor;
+  final Color? textColor;
 
-  const SettingsRowData({
+  const SettingsListRow({
+    super.key,
     required this.icon,
     required this.title,
     this.subtitle,
+    this.onTap,
+    this.trailing,
+    this.leading,
+    this.isSuperUser = false,
+    this.iconColor,
+    this.textColor,
   });
+
+  @override
+  Widget build(BuildContext context) => BullSettingsEntryItem(
+    icon: icon,
+    title: title,
+    subtitle: subtitle,
+    onTap: onTap,
+    trailing: trailing,
+    leading: leading,
+    isSuperUser: isSuperUser,
+    iconColor: iconColor,
+    textColor: textColor,
+  );
 }
 
-final class SettingsNavigationRow extends SettingsRowData {
-  final VoidCallback onTap;
-
-  const SettingsNavigationRow({
-    required super.icon,
-    required super.title,
-    super.subtitle,
-    required this.onTap,
-  });
-}
-
-final class SettingsSwitchRow extends SettingsRowData {
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  const SettingsSwitchRow({
-    required super.icon,
-    required super.title,
-    super.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-}
-
-final class SettingsLanguageRow<T> extends SettingsRowData {
+class SettingsLanguageControl<T> extends StatelessWidget {
   final T value;
-  final String tooltip;
   final List<BullPickerItem<T>> languages;
   final ValueChanged<T> onChanged;
 
-  const SettingsLanguageRow({
-    required super.icon,
-    required super.title,
+  const SettingsLanguageControl({
+    super.key,
     required this.value,
-    required this.tooltip,
     required this.languages,
     required this.onChanged,
   });
 
-  Widget _buildTile() => BullSettingsEntryItem(
-    icon: icon,
-    title: title,
-    trailing: BullLanguagePicker<T>(
-      value: value,
-      tooltip: tooltip,
-      languages: languages,
-      onChanged: onChanged,
-    ),
+  @override
+  Widget build(BuildContext context) => BullLanguagePicker<T>(
+    value: value,
+    languages: languages,
+    onChanged: onChanged,
   );
 }
 
-final class SettingsPickerRow<T> extends SettingsRowData {
+class SettingsPickerControl<T> extends StatelessWidget {
   final T value;
   final String tooltip;
   final List<BullPickerItem<T>> items;
   final ValueChanged<T> onChanged;
 
-  const SettingsPickerRow({
-    required super.icon,
-    required super.title,
+  const SettingsPickerControl({
+    super.key,
     required this.value,
     required this.tooltip,
     required this.items,
     required this.onChanged,
   });
 
-  Widget _buildTile() => BullSettingsEntryItem(
-    icon: icon,
-    title: title,
-    trailing: BullPickerChip<T>(
-      value: value,
-      tooltip: tooltip,
-      items: items,
-      onChanged: onChanged,
-    ),
+  @override
+  Widget build(BuildContext context) => BullPickerChip<T>(
+    value: value,
+    tooltip: tooltip,
+    items: items,
+    onChanged: onChanged,
   );
+}
+
+class SettingsSwitchControl extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final bool useMaterialSwitch;
+
+  const SettingsSwitchControl({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.useMaterialSwitch = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => useMaterialSwitch
+      ? Switch(value: value, onChanged: onChanged)
+      : BullSwitch(value: value, onChanged: onChanged);
+}
+
+class SettingsNamedControl extends StatelessWidget {
+  final String label;
+  final Widget child;
+
+  const SettingsNamedControl({
+    super.key,
+    required this.label,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => Semantics(label: label, child: child);
 }
 
 /// The common scrolling layout for the app and wallet settings lists.
 class SettingsListPage extends StatelessWidget {
   final String title;
-  final List<SettingsRowData> items;
   final List<Widget> rows;
   final VoidCallback? onBack;
 
   const SettingsListPage({
     super.key,
     required this.title,
-    this.items = const [],
-    this.rows = const [],
+    required this.rows,
     this.onBack,
   });
-
-  Widget _buildItem(SettingsRowData item) => switch (item) {
-    SettingsNavigationRow(
-      :final icon,
-      :final title,
-      :final subtitle,
-      :final onTap,
-    ) =>
-      BullSettingsEntryItem(
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        onTap: onTap,
-      ),
-    SettingsSwitchRow(
-      :final icon,
-      :final title,
-      :final subtitle,
-      :final value,
-      :final onChanged,
-    ) =>
-      BullSettingsEntryItem(
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        trailing: Semantics(
-          label: title,
-          child: BullSwitch(value: value, onChanged: onChanged),
-        ),
-      ),
-    final SettingsLanguageRow<dynamic> row => row._buildTile(),
-    final SettingsPickerRow<dynamic> row => row._buildTile(),
-  };
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -149,9 +137,7 @@ class SettingsListPage extends StatelessWidget {
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [for (final item in items) _buildItem(item), ...rows],
-          ),
+          child: Column(children: rows),
         ),
       ),
     ),

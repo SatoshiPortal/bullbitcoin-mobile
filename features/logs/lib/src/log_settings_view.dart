@@ -9,6 +9,7 @@ import 'log_viewer_widget.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show ModalRoute;
 
 class LogSettingsView extends StatelessWidget {
   const LogSettingsView({super.key});
@@ -22,6 +23,9 @@ final class _LogSettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LogSettingsPage(
+    onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+        ? () => Navigator.maybePop(context)
+        : null,
     title: LogsLocalizations.of(context).logSettingsLogsTitle,
     progress: BlocSelector<LogsCubit, LogsState, bool>(
       selector: (state) => state.status == LogsStatus.loading,

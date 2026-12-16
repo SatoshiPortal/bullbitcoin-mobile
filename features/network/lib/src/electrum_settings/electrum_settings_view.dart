@@ -6,7 +6,6 @@ import 'widgets/tor_proxy_error_banner.dart';
 import 'presentation/electrum_settings_bloc.dart';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart' show Gap;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -26,15 +25,13 @@ class ElectrumSettingsView extends StatelessWidget {
 
     return NetworkSettingsPage(
       title: context.loc.electrumTitle,
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       refreshLabel: context.loc.networkRefreshServers,
       onRefresh: isLoading ? null : reload,
       busy: isLoading,
-      bottom: const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: AddCustomServerButton(),
-        ),
-      ),
+      bottom: const NetworkServerBottomBar(button: AddCustomServerButton()),
       body: NetworkServerBody(
         onRefresh: () async {
           reload();
@@ -54,7 +51,10 @@ class ElectrumSettingsView extends StatelessWidget {
         },
         advancedLabel: context.loc.electrumAdvancedOptions,
         onAdvanced: () => SetAdvancedOptionsBottomSheet.show(context),
-        children: const [TorProxyErrorBanner(), Gap(16), DraggableServerList()],
+        children: const [
+          TorProxyErrorBanner(),
+          NetworkServerListInset(child: DraggableServerList()),
+        ],
       ),
     );
   }

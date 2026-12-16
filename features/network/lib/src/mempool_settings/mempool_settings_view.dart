@@ -36,18 +36,16 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
 
     return NetworkSettingsPage(
       title: context.loc.mempoolSettingsTitle,
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       refreshLabel: context.loc.networkRefreshServers,
       onRefresh: isBusy ? null : cubit.refresh,
       busy: isBusy,
       bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
         selector: (state) => !state.hasCustomServer,
         builder: (context, canAdd) => canAdd
-            ? const SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: AddCustomServerButton(),
-                ),
-              )
+            ? const NetworkServerBottomBar(button: AddCustomServerButton())
             : const SizedBox.shrink(),
       ),
       body: BlocBuilder<MempoolSettingsCubit, MempoolSettingsState>(
@@ -83,8 +81,7 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
                 ),
               ),
             ],
-            const SizedBox(height: 16),
-            const MempoolServerList(),
+            const NetworkServerListInset(child: MempoolServerList()),
           ],
         ),
       ),
