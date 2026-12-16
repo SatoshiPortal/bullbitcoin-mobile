@@ -14,6 +14,7 @@ import 'package:wizard/src/data/repository/wizard_repository_impl.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/repository/wizard_repository.dart';
+import 'package:wizard/src/domain/usecase/apply_pending_data_backup_usecase.dart';
 import 'package:wizard/src/domain/usecase/apply_pending_network_privacy_usecase.dart';
 import 'package:wizard/src/domain/usecase/apply_pending_wizard_choices_usecase.dart';
 import 'package:wizard/src/domain/usecase/is_wizard_complete_usecase.dart';
@@ -181,6 +182,24 @@ final class WizardFeature {
       return const Ok(null);
     } on Exception {
       log.warning('Wizard could not apply its pending choices');
+      return const Err(WizardStorageFailure());
+    }
+  }
+
+  /// Applies the Data backup switch staged in the wizard, once the module that
+  /// owns it is open. [apply] stores it and says whether it did; a choice that
+  /// could not be stored stays pending for the next launch.
+  Future<Result<void, WizardFailure>> applyPendingDataBackup({
+    required Future<bool> Function(bool enabled) apply,
+  }) async {
+    try {
+      await ApplyPendingDataBackupUsecase(
+        wizardRepository: _repository,
+        apply: apply,
+      ).execute();
+      return const Ok(null);
+    } on Exception {
+      log.warning('Wizard could not apply its pending data backup');
       return const Err(WizardStorageFailure());
     }
   }

@@ -10,6 +10,8 @@ sealed class WizardEvent with _$WizardEvent {
       _WizardNetworkPicked;
   const factory WizardEvent.screenPrivacyPicked(bool? enabled) =
       _WizardScreenPrivacyPicked;
+  const factory WizardEvent.dataBackupPicked(bool? enabled) =
+      _WizardDataBackupPicked;
   const factory WizardEvent.consentPicked(bool consent) = _WizardConsentPicked;
   const factory WizardEvent.statisticsConsentPicked(bool enabled) =
       _WizardStatisticsConsentPicked;

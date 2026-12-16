@@ -38,6 +38,8 @@ class WizardRepositoryImpl implements WizardRepository {
     final record = <String, Object?>{
       if (touched.contains(WizardField.screenPrivacy))
         'screenPrivacy': choices.screenPrivacy,
+      if (touched.contains(WizardField.dataBackup))
+        'dataBackup': choices.dataBackup,
       if (touched.contains(WizardField.network))
         'network': choices.network?.name,
       if (touched.contains(WizardField.language))
@@ -88,6 +90,7 @@ class WizardRepositoryImpl implements WizardRepository {
     final backgroundTasks = field<bool>('background');
     final network = field<String>('network');
     final screenPrivacy = field<bool>('screenPrivacy');
+    final dataBackup = field<bool>('dataBackup');
     final electrumUrl = field<String>('electrumUrl');
     final electrumSsl = field<bool>('electrumSsl');
     final mempoolUrl = field<String>('mempoolUrl');
@@ -100,13 +103,14 @@ class WizardRepositoryImpl implements WizardRepository {
         backgroundTasks == null &&
         network == null &&
         screenPrivacy == null &&
+        dataBackup == null &&
         electrumUrl == null &&
         mempoolUrl == null) {
       return null;
     }
     final pendingVersion = field<int>('version') ?? 0;
     if (pendingVersion != kCurrentWizardVersion) {
-      if (network != null || screenPrivacy != null) {
+      if (network != null || screenPrivacy != null || dataBackup != null) {
         throw const FormatException(
           'Pending advanced options version is unsupported',
         );
@@ -123,6 +127,7 @@ class WizardRepositoryImpl implements WizardRepository {
     if (backgroundTasks != null) touched.add(WizardField.backgroundTasks);
     if (network != null) touched.add(WizardField.network);
     if (screenPrivacy != null) touched.add(WizardField.screenPrivacy);
+    if (dataBackup != null) touched.add(WizardField.dataBackup);
     if (electrumUrl != null) touched.add(WizardField.electrumServer);
     if (mempoolUrl != null) touched.add(WizardField.mempoolServer);
     return WizardChoices(
@@ -130,6 +135,7 @@ class WizardRepositoryImpl implements WizardRepository {
       backgroundTasks: backgroundTasks ?? true,
       network: network == null ? null : Environment.fromName(network),
       screenPrivacy: screenPrivacy ?? true,
+      dataBackup: dataBackup ?? false,
       electrumServer: electrumUrl == null
           ? null
           : WizardServerChoice.tryCreate(

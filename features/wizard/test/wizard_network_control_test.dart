@@ -15,6 +15,14 @@ import 'package:wizard/src/widgets/wizard_network_control.dart';
 import 'test_branding.dart';
 import 'wizard_test_support.dart';
 
+final _dataBackupSwitch = find.descendant(
+  of: find.ancestor(
+    of: find.text('Data backup'),
+    matching: find.byType(ListTile),
+  ),
+  matching: find.byType(BullSwitch),
+);
+
 final _privacySwitch = find.descendant(
   of: find.ancestor(
     of: find.text('Screen Privacy'),
@@ -251,6 +259,10 @@ void main() {
             onScreenPrivacyPicked: (_) {},
             onNetworkPicked: (_) {},
             allowDeveloperNetwork: true,
+            dataBackup: false,
+            onDataBackupPicked: (_) {},
+            dataBackupTitle: 'Data backup',
+            dataBackupDetail: 'Detail',
             regtestProfileResolver: () => configured
                 ? RegtestProfile.forRegtest(host: 'stack', defines: const {})
                 : null,
@@ -308,5 +320,105 @@ void main() {
     expect(staged?.touched, isNot(contains(WizardField.network)));
     expect(staged?.screenPrivacy, isTrue);
     expect(staged?.touched, isNot(contains(WizardField.screenPrivacy)));
+  });
+
+  group('the Data backup option', () {
+    Future<FakeWizardRepository> developerNetwork(WidgetTester tester) async {
+      final repository = await _pump(tester);
+      await unlockSuperuser(tester);
+      await openSetup(tester);
+      await _revealSuperuserRows(tester);
+      return repository;
+    }
+
+    Future<void> chooseTestnet(WidgetTester tester) async {
+      await tester.tap(find.text('Mainnet'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Testnet'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          SettingsLocalizations.of(tester.element(find.text('Network')))
+              .settingsDevModeUnderstandButton,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Finder dataBackup() => find.bySemanticsLabel('Data backup');
+
+    testWidgets('is absent without superuser, then on mainnet', (tester) async {
+      await _pump(tester);
+      await openSetup(tester);
+      expect(find.text('Data backup'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await unlockSuperuser(tester);
+      await openSetup(tester);
+      await _revealSuperuserRows(tester);
+      expect(find.text('Network'), findsOneWidget);
+      expect(find.text('Data backup'), findsNothing);
+    });
+
+    testWidgets('appears with a developer network, named and with its state', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await developerNetwork(tester);
+      await chooseTestnet(tester);
+
+      expect(find.text('Data backup'), findsOneWidget);
+      expect(dataBackup(), findsWidgets);
+      expect(
+        tester.getSemantics(dataBackup().last).flagsCollection.isToggled,
+        Tristate.isFalse,
+      );
+      await tester.ensureVisible(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(dataBackup().last).flagsCollection.isToggled,
+        Tristate.isTrue,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('is staged for the module that owns it', (tester) async {
+      final repository = await developerNetwork(tester);
+      await chooseTestnet(tester);
+      await tester.ensureVisible(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+
+      final staged = await _finish(tester, repository);
+      expect(staged?.dataBackup, isTrue);
+      expect(staged?.touched, contains(WizardField.dataBackup));
+      expect(staged?.network, Environment.testnet);
+    });
+
+    testWidgets('is dropped when the network goes back to mainnet', (
+      tester,
+    ) async {
+      final repository = await developerNetwork(tester);
+      await chooseTestnet(tester);
+      await tester.ensureVisible(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Testnet'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mainnet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Data backup'), findsNothing);
+
+      final staged = await _finish(tester, repository);
+      expect(
+        staged?.touched ?? const <WizardField>{},
+        isNot(contains(WizardField.dataBackup)),
+      );
+    });
   });
 }
