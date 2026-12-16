@@ -2833,35 +2833,45 @@ void main() {
         'https://payjoin.example.invalid/receive',
       );
 
-      await tester.tap(find.bySemanticsLabel('Address'));
-      await tester.pumpAndSettle();
+      Future<void> openAddressDialog() async {
+        await tester.tap(find.bySemanticsLabel('Address'));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> selectAddressTab() async {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ReceiveAddressDetailDialog),
+            matching: find.text('Address'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await openAddressDialog();
       expect(find.byType(ReceiveAddressDetailDialog), findsOneWidget);
       expect(find.text('Payment URI'), findsOneWidget);
       expect(find.text('Tap to copy'), findsOneWidget);
       expect(find.text('Copy link'), findsNothing);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(ReceiveAddressDetailDialog),
-          matching: find.text('Address'),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await selectAddressTab();
       expect(find.text('Copy link'), findsOneWidget);
       await tester.tap(find.text('View in explorer'));
       await tester.pumpAndSettle();
-      expect(find.byType(ReceiveAddressDetailDialog), findsOneWidget);
+      expect(find.byType(ReceiveAddressDetailDialog), findsNothing);
+      expect(copied, isEmpty);
+      await openAddressDialog();
+      await selectAddressTab();
       await tester.tap(find.text('Copy link'));
       await tester.pumpAndSettle();
-      expect(copied, [
-        'https://explorer.example.invalid/address/${page.addressText}',
-      ]);
-      await tester.tap(find.bySemanticsLabel('Address'));
-      await tester.pumpAndSettle();
+      final explorerUrl =
+          'https://explorer.example.invalid/address/${page.addressText}';
+      expect(copied, [explorerUrl]);
+      await openAddressDialog();
       await tester.tap(find.text('Tap to copy'));
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveAddressDetailDialog), findsNothing);
       expect(find.text('Copied to clipboard'), findsOneWidget);
-      expect(copied.last, page.qrPayload);
+      expect(copied, [explorerUrl, page.qrPayload]);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
     },
@@ -2918,15 +2928,22 @@ void main() {
     await tester.enterText(find.byType(EditableText), '1000');
     await tester.pump();
     expect(tester.widget<ReceiveQrPage>(page).qrPayload, isEmpty);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      double.parse(
-        Uri.parse(tester.widget<ReceiveQrPage>(page).qrPayload)
-                .queryParameters['amount'] ??
-            '',
-      ),
-      0.00001,
-    );
+    expect(tester.widget<ReceiveQrPage>(page).onEnlarge, isNotNull);
+    await tester.tap(find.bySemanticsLabel('Enlarge the QR code'));
+    await tester.pump();
+    final enlarged = find.byType(ReceiveEnlargedQrPage);
+    expect(tester.widget<ReceiveEnlargedQrPage>(enlarged).data, isEmpty);
+    await tester.pump(const Duration(milliseconds: 299));
+    expect(tester.widget<ReceiveEnlargedQrPage>(enlarged).data, isEmpty);
+    await tester.pump(const Duration(milliseconds: 1));
+    final confirmedPayload = tester
+        .widget<ReceiveEnlargedQrPage>(enlarged)
+        .data;
+    expect(Uri.parse(confirmedPayload).queryParameters['amount'], '0.00001');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ReceiveQrPage>(page).qrPayload, confirmedPayload);
+    await tester.showKeyboard(find.byType(EditableText));
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(
         text: '2000',
