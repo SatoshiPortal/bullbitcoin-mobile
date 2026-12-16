@@ -439,7 +439,9 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                 guard folder.standardizedFileURL.path == root.standardizedFileURL.path else {
                     throw FolderError.unavailable
                 }
-                return try self.children(folder, limit: limit, deadline: deadline)
+                return try self.children(
+                    folder, limit: limit, deadline: deadline, includeLocalCandidates: !download
+                )
             }
             if download {
                 // Do not start a File Provider request inside the coordinator
@@ -467,10 +469,15 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         }
     }
 
-    private func children(_ folder: URL, limit: Int, deadline: Deadline) throws -> Page {
-        try verifyDirectory(folder)
-        // Directory download status does not describe its enumeration; use
-        // the coordinated directory listing and candidate-level checks.
+    private func children(
+        _ folder: URL, limit: Int, deadline: Deadline, includeLocalCandidates: Bool = false
+    ) throws -> Page {
+        let directory = try fileMetadata(folder)
+        guard directory.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR) else { throw FolderError.revoked }
+        // Ubiquity metadata on directories may be absent even after their
+        // entries are available. Only positive evidence of a placeholder
+        // stops an otherwise valid coordinated enumeration.
+        if directory.st_flags & UInt32(SF_DATALESS) != 0 { return Page(truncated: true) }
         var page = Page()
         var examined = 0
         var incomplete = false
@@ -499,8 +506,13 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                         try validateName(placeholder)
                         page.needsDownload(folder.appendingPathComponent(placeholder, isDirectory: false))
                     }
-                } else if candidate, try needsCloudDownload(url) {
+                } else if candidate, try needsCloudDownload(url, metadata: metadata) {
                     page.needsDownload(url)
+                    // Read-back by ID may still verify a fresh local write
+                    // before the provider has settled its download status.
+                    if includeLocalCandidates, metadata.st_flags & UInt32(SF_DATALESS) == 0 {
+                        page.objects.append(entry(name, metadata))
+                    }
                 } else {
                     page.objects.append(entry(name, metadata))
                 }
@@ -532,7 +544,8 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
             || (name.hasPrefix("bull-data-") && name.hasSuffix(".bullmeta"))
     }
 
-    private func needsCloudDownload(_ url: URL) throws -> Bool {
+    private func needsCloudDownload(_ url: URL, metadata: stat) throws -> Bool {
+        if metadata.st_flags & UInt32(SF_DATALESS) != 0 { return true }
         let values = try url.resourceValues(forKeys: [
             .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey
         ])
