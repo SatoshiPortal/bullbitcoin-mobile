@@ -173,7 +173,6 @@ const Set<_Violation> _allowedViolations = {
   ('receive_liquid_frame.dart', '_LiquidFixture', 'private-visual-class'),
   ('scan_watch_only_frame.dart', 'Center', 'direct-layout-widget'),
   ('scan_watch_only_frame.dart', '_ScannerFixture', 'private-visual-class'),
-  ('send_broadcast_frame.dart', '_BroadcastFixture', 'private-visual-class'),
   ('send_broadcast_scan_nfc_frame.dart', 'Center', 'direct-layout-widget'),
   ('send_broadcast_scan_nfc_frame.dart', 'Column', 'direct-layout-widget'),
   ('send_broadcast_scan_nfc_frame.dart', 'Icon', 'direct-layout-widget'),

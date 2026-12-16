@@ -1,10 +1,78 @@
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  for (final theme in AppThemeType.values) {
+    testWidgets('broadcast input actions work in $theme', (tester) async {
+      var cameras = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(theme),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: BroadcastSignedTxPage(
+            title: 'Broadcast signed transaction',
+            pasteHint: 'Paste a PSBT or transaction HEX',
+            cameraLabel: 'Camera',
+            nfcLabel: 'NFC',
+            pushTxLabel: 'PushTx',
+            broadcastLabel: 'Broadcast',
+            doneLabel: 'Done',
+            onBack: () {},
+            onPaste: (_) {},
+            onCamera: () => cameras++,
+            onNfc: null,
+            onScanPushTx: () {},
+            onDone: () {},
+          ),
+        ),
+      );
+      expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Camera')).dy,
+        lessThan(tester.getTopLeft(find.text('NFC')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('NFC')).dy,
+        lessThan(tester.getTopLeft(find.text('PushTx')).dy),
+      );
+      await tester.tap(find.text('Camera'));
+      expect(cameras, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('broadcast input fits large text in $theme', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(theme),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: BroadcastSignedTxPage(
+              title: 'Broadcast signed transaction',
+              pasteHint: 'Paste a PSBT or transaction HEX',
+              cameraLabel: 'Camera',
+              nfcLabel: 'NFC',
+              pushTxLabel: 'PushTx',
+              broadcastLabel: 'Broadcast',
+              doneLabel: 'Done',
+              onBack: () {},
+              onPaste: (_) {},
+              onCamera: () {},
+              onNfc: () {},
+              onScanPushTx: () {},
+              onDone: () {},
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   const copy = (
     title: 'Consolidate',
     description: 'Combine wallet outputs.',
