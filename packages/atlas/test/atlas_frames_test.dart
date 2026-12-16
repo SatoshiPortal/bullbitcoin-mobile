@@ -18,6 +18,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullReceiveSendButtons,
         BullThemeX;
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart'
+    show CustomSemanticsAction, SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1417,21 +1419,76 @@ void main() {
     ]);
   });
 
-  testWidgets('fee source atlas keeps the configured Electrum before Mempool', (
+  testWidgets('fee source atlas shows Mempool first and selected by default', (
     tester,
   ) async {
     const id = 'tools-fee-source';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
-    final electrum = find.text(
-      'Estimates from your configured Electrum server.',
-    );
-    final mempool = find.text('Estimates from your configured Mempool server.');
+    final electrum = find.text('Fee estimate from your Electrum server.');
+    final mempool = find.text('Live fee rates from your Mempool server.');
     expect(
-      tester.getTopLeft(electrum).dy,
-      lessThan(tester.getTopLeft(mempool).dy),
+      tester.getTopLeft(mempool).dy,
+      lessThan(tester.getTopLeft(electrum).dy),
     );
-    final page = tester.widget<FeeSourcePage>(find.byType(FeeSourcePage));
-    expect(page.options.map((option) => option.selected), [true, false]);
+    final page = find.byType(FeeSourcePage);
+    expect(
+      tester
+          .widget<FeeSourcePage>(page)
+          .options
+          .map((option) => option.selected),
+      [true, false],
+    );
+    await tester.tap(find.text('Electrum'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FeeSourcePage>(page)
+          .options
+          .map((option) => option.selected),
+      [false, true],
+    );
+  });
+
+  testWidgets(
+    'server fixture shows a simulator notice for unpersisted changes',
+    (tester) async {
+      const id = 'settings-electrum';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+      await tester.pumpAndSettle();
+      final notice = find.text('Server changes are not applied in the atlas.');
+      expect(
+        find.descendant(of: find.byType(SnackBar), matching: notice),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('quick actions fixture uses the app editor face and empty slot', (
+    tester,
+  ) async {
+    const id = 'settings-quick-actions';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final semantics = tester.ensureSemantics();
+    try {
+      final faces = find.byType(QuickActionsEditorFace);
+      expect(
+        tester
+            .widgetList<QuickActionsEditorFace>(faces)
+            .map((face) => face.label),
+        ['Pay', 'Swap', 'Map', 'More', 'History', 'Price', 'Support'],
+      );
+      final map = tester.getSemantics(find.bySemanticsLabel('Map'));
+      final move = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Move to More'),
+      );
+      expect(map.getSemanticsData().customSemanticsActionIds, contains(move));
+      map.owner?.performAction(map.id, SemanticsAction.customAction, move);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   for (final (id, labels) in [

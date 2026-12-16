@@ -15,7 +15,7 @@ class ToolsFeeSourceFrame extends StatefulWidget {
 }
 
 class _ToolsFeeSourceFrameState extends State<ToolsFeeSourceFrame> {
-  bool _electrum = true;
+  bool _electrum = false;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -27,18 +27,18 @@ class _ToolsFeeSourceFrameState extends State<ToolsFeeSourceFrame> {
         busy: false,
         options: [
           (
-            label: 'Electrum',
-            description: 'Estimates from your configured Electrum server.',
-            icon: BullIcons.accountTree,
-            selected: _electrum,
-            onTap: () => setPageState(() => _electrum = true),
-          ),
-          (
             label: 'Mempool',
-            description: 'Estimates from your configured Mempool server.',
+            description: 'Live fee rates from your Mempool server.',
             icon: BullIcons.showChart,
             selected: !_electrum,
             onTap: () => setPageState(() => _electrum = false),
+          ),
+          (
+            label: 'Electrum',
+            description: 'Fee estimate from your Electrum server.',
+            icon: BullIcons.accountTree,
+            selected: _electrum,
+            onTap: () => setPageState(() => _electrum = true),
           ),
         ],
       ),

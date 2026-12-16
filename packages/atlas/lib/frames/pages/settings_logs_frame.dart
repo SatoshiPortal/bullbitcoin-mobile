@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -19,15 +20,15 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
   bool wrap = false;
   bool warningOnly = false;
 
-  void _previewOnly(BuildContext context) => BullSnackBar.show(
+  void _previewOnly(BuildContext context) => showAtlasNotice(
     context,
-    message: 'These sample logs are not stored on this device.',
+    'These sample logs are not stored on this device.',
   );
 
   Future<void> _copy(BuildContext context, String row) async {
     await Clipboard.setData(ClipboardData(text: row));
     if (context.mounted) {
-      BullSnackBar.show(context, message: 'Copied to clipboard');
+      showAtlasNotice(context, 'Copied to clipboard');
     }
   }
 

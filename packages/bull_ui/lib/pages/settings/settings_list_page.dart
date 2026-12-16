@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/inputs/picker_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsListRow extends StatelessWidget {
@@ -41,7 +42,7 @@ class SettingsListRow extends StatelessWidget {
 
 class SettingsLanguageControl<T> extends StatelessWidget {
   final T value;
-  final List<BullPickerItem<T>> languages;
+  final List<PickerChoice<T>> languages;
   final ValueChanged<T> onChanged;
 
   const SettingsLanguageControl({
@@ -54,7 +55,7 @@ class SettingsLanguageControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BullLanguagePicker<T>(
     value: value,
-    languages: languages,
+    languages: pickerItemsOf(languages),
     onChanged: onChanged,
   );
 }
@@ -62,7 +63,7 @@ class SettingsLanguageControl<T> extends StatelessWidget {
 class SettingsPickerControl<T> extends StatelessWidget {
   final T value;
   final String tooltip;
-  final List<BullPickerItem<T>> items;
+  final List<PickerChoice<T>> items;
   final ValueChanged<T> onChanged;
 
   const SettingsPickerControl({
@@ -77,7 +78,7 @@ class SettingsPickerControl<T> extends StatelessWidget {
   Widget build(BuildContext context) => BullPickerChip<T>(
     value: value,
     tooltip: tooltip,
-    items: items,
+    items: pickerItemsOf(items),
     onChanged: onChanged,
   );
 }

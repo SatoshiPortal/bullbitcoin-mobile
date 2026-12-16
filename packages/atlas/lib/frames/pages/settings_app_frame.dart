@@ -36,8 +36,8 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             trailing: SettingsLanguageControl<String>(
               value: language,
               languages: const [
-                BullPickerItem(value: 'English (US)', label: 'English (US)'),
-                BullPickerItem(value: 'English (UK)', label: 'English (UK)'),
+                (value: 'English (US)', label: 'English (US)'),
+                (value: 'English (UK)', label: 'English (UK)'),
               ],
               onChanged: (value) => setPageState(() => language = value),
             ),
@@ -49,9 +49,9 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               value: currency,
               tooltip: 'Default fiat currency',
               items: const [
-                BullPickerItem(value: 'CAD', label: '🇨🇦 CAD'),
-                BullPickerItem(value: 'USD', label: '🇺🇸 USD'),
-                BullPickerItem(value: 'EUR', label: '🇪🇺 EUR'),
+                (value: 'CAD', label: '🇨🇦 CAD'),
+                (value: 'USD', label: '🇺🇸 USD'),
+                (value: 'EUR', label: '🇪🇺 EUR'),
               ],
               onChanged: (value) => setPageState(() => currency = value),
             ),
@@ -63,8 +63,8 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               value: fiat,
               tooltip: 'Enter amounts in',
               items: [
-                const BullPickerItem(value: false, label: 'Bitcoin'),
-                BullPickerItem(value: true, label: currency),
+                (value: false, label: 'Bitcoin'),
+                (value: true, label: currency),
               ],
               onChanged: (value) => setPageState(() => fiat = value),
             ),

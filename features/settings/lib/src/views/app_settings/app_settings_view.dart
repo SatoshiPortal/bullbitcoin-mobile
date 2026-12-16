@@ -14,7 +14,7 @@ import 'package:settings/src/widgets/screen_capture_protection_switch.dart';
 import 'package:settings/src/widgets/testnet_mode_switch.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_pricer/bull_pricer.dart' show SupportedCurrency;
-import 'package:bull_ui/bull_ui.dart' show BullPickerItem, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,7 +38,7 @@ class AppSettingsView extends StatelessWidget {
         value: currentLanguage,
         languages: [
           for (final language in Language.values)
-            BullPickerItem(value: language, label: language.label),
+            (value: language, label: language.label),
         ],
         onChanged: (lang) {
           context.read<SettingsCubit>().changeLanguage(lang);
@@ -57,7 +57,7 @@ class AppSettingsView extends StatelessWidget {
                 value: currency,
                 items: [
                   for (final code in availableCurrencies)
-                    BullPickerItem(
+                    (
                       value: code,
                       label:
                           '${SupportedCurrency.tryFromCode(code)?.flag ?? ''} $code',

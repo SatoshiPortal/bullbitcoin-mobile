@@ -42,16 +42,13 @@ class _SettingsPayjoinFrameState extends State<SettingsPayjoinFrame> {
           _row('Sell and pay bills', setPageState),
         ],
         disclaimerLabel: 'Payjoin disclaimer',
-        onDisclaimer: () => BullDialog.show<bool>(
+        onDisclaimer: () => PayjoinDisclaimerContent.show(
           context: context,
-          isDismissible: false,
-          builder: (dialogContext) => PayjoinDisclaimerContent(
-            title: 'Payjoin disclaimer',
-            privacyGainExplanation: 'Payjoin is a major privacy gain against blockchain analysis: it breaks the assumption that every input in a transaction belongs to the same person. The trade-off is a risk: accepting a payjoin reveals one of your UTXOs to your counterparty.',
-            directoryLeakExplanation: 'If your counterparty uses an older payjoin version (v1) rather than the current one (v2), that same UTXO may also be revealed to the payjoin directory — a third-party relay used to coordinate the payjoin.',
-            okLabel: 'OK',
-            onAccept: () => Navigator.of(dialogContext).pop(true),
-          ),
+          title: 'Payjoin disclaimer',
+          privacyGainExplanation: 'Payjoin is a major privacy gain against blockchain analysis: it breaks the assumption that every input in a transaction belongs to the same person. The trade-off is a risk: accepting a payjoin reveals one of your UTXOs to your counterparty.',
+          directoryLeakExplanation: 'If your counterparty uses an older payjoin version (v1) rather than the current one (v2), that same UTXO may also be revealed to the payjoin directory — a third-party relay used to coordinate the payjoin.',
+          okLabel: 'OK',
+          onAccept: (dialogContext) => Navigator.of(dialogContext).pop(true),
         ),
         advancedLabel: 'Advanced Payjoin Settings',
         onAdvanced: values.values.any((value) => value)

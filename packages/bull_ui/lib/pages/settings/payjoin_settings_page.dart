@@ -114,6 +114,25 @@ class PayjoinDisclaimerContent extends StatelessWidget {
     required this.onAccept,
   });
 
+  static Future<bool?> show({
+    required BuildContext context,
+    required String title,
+    required String privacyGainExplanation,
+    required String directoryLeakExplanation,
+    required String okLabel,
+    required void Function(BuildContext) onAccept,
+  }) => BullDialog.show<bool>(
+    context: context,
+    isDismissible: false,
+    builder: (dialogContext) => PayjoinDisclaimerContent(
+      title: title,
+      privacyGainExplanation: privacyGainExplanation,
+      directoryLeakExplanation: directoryLeakExplanation,
+      okLabel: okLabel,
+      onAccept: () => onAccept(dialogContext),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;

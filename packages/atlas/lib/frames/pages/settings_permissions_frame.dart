@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -21,9 +22,9 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
   bool background = true;
   bool notifications = false;
 
-  void _openSystemSettings(BuildContext context) => BullSnackBar.show(
+  void _openSystemSettings(BuildContext context) => showAtlasNotice(
     context,
-    message: 'System settings are only available on the device.',
+    'System settings are only available on the device.',
   );
 
   @override

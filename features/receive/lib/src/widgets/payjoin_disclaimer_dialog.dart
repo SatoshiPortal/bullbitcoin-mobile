@@ -6,18 +6,14 @@ import 'package:bull_ui/pages.dart';
 /// Passive Payjoin privacy disclosure shared by settings and receive.
 abstract final class PayjoinDisclaimerDialog {
   static Future<bool> show(BuildContext context) async {
-    final accepted = await BullDialog.show<bool>(
+    final accepted = await PayjoinDisclaimerContent.show(
       context: context,
-      isDismissible: false,
-      builder: (dialogContext) => PayjoinDisclaimerContent(
-        title: context.loc.settingsPayjoinDisclaimerTitle,
-        privacyGainExplanation:
-            context.loc.settingsPayjoinPrivacyGainExplanation,
-        directoryLeakExplanation:
-            context.loc.settingsPayjoinV1DirectoryLeakExplanation,
-        okLabel: context.loc.okButton,
-        onAccept: () => Navigator.of(dialogContext).pop(true),
-      ),
+      title: context.loc.settingsPayjoinDisclaimerTitle,
+      privacyGainExplanation: context.loc.settingsPayjoinPrivacyGainExplanation,
+      directoryLeakExplanation:
+          context.loc.settingsPayjoinV1DirectoryLeakExplanation,
+      okLabel: context.loc.okButton,
+      onAccept: (dialogContext) => Navigator.of(dialogContext).pop(true),
     );
     return accepted ?? false;
   }

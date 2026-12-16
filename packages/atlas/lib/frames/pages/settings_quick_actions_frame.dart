@@ -71,7 +71,7 @@ class _SettingsQuickActionsFixtureState
     required bool primary,
   }) {
     final (label, icon) = action;
-    final face = _face(label, icon);
+    final face = QuickActionsEditorFace(label: label, icon: icon);
     return Semantics(
       label: label,
       customSemanticsActions: {
@@ -85,23 +85,13 @@ class _SettingsQuickActionsFixtureState
       child: ExcludeSemantics(
         child: LongPressDraggable<(String, IconData)>(
           data: action,
-          feedback: SizedBox(width: size, child: face),
+          feedback: QuickActionsEditorFeedback(width: size, child: face),
           childWhenDragging: Opacity(opacity: 0.3, child: face),
           child: face,
         ),
       ),
     );
   }
-
-  Widget _face(String label, IconData icon, {bool outlined = false}) =>
-      AbsorbPointer(
-        child: BullQuickAction(
-          label: label,
-          icon: icon,
-          onPressed: () {},
-          outlined: outlined,
-        ),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -128,16 +118,12 @@ class _SettingsQuickActionsFixtureState
             if (i < home.length)
               _tile(home[i], cell, primary: true)
             else
-              Container(
-                height: BullQuickAction.height,
-                decoration: BoxDecoration(
-                  border: Border.all(color: context.bull.border),
-                  borderRadius: BorderRadius.circular(
-                    context.bullShapes.button,
-                  ),
-                ),
-              ),
-          _face('More', BullIcons.moreHoriz, outlined: true),
+              const QuickActionsEditorEmptySlot(),
+          const QuickActionsEditorFace(
+            label: 'More',
+            icon: BullIcons.moreHoriz,
+            outlined: true,
+          ),
         ],
         more: (_, cell) => [
           for (final action in _actions)

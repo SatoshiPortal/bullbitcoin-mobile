@@ -51,7 +51,10 @@ class SettingsHubFrame extends StatelessWidget {
         SettingsHubEntry(
           title: 'Service Status',
           icon: Icons.monitor_heart_outlined,
-          health: SettingsEntryHealth.unhealthy,
+          leading: const SettingsHealthIcon(
+            icon: Icons.monitor_heart_outlined,
+            health: SettingsEntryHealth.unhealthy,
+          ),
           onTap: () => AtlasLink.open(context, 'settings-service-status'),
         ),
       ],

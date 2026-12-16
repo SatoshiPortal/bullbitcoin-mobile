@@ -123,9 +123,9 @@ final class TorProxyWidget extends StatelessWidget {
     TorSettingsCubit cubit,
   ) async {
     final mode = cubit.state.transportMode;
-    final result = await BullBottomSheet.show<TorTransportMode>(
-      context: context,
-      child: Builder(
+    final result = await showTorSettingsSheet<TorTransportMode>(
+      context,
+      Builder(
         builder: (sheetContext) => TorTransportSheet(
           title: context.loc.torSettingsTransportMode,
           options: TorTransportMode.values,

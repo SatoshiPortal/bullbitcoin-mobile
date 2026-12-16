@@ -143,7 +143,7 @@ class _QuickActionsCustomizationViewState
         for (var slot = 0; slot < QuickActionsLayout.maximumHomeActions; slot++)
           slot < editor.home.length
               ? _tile(context, editor, editor.home[slot], cell)
-              : _emptySlot(context),
+              : const QuickActionsEditorEmptySlot(),
         _moreTile(context, editor),
       ],
       more: (context, cell) => [
@@ -189,7 +189,10 @@ class _QuickActionsCustomizationViewState
     final items = editor.items;
     final index = items.indexOf(action);
     final onHome = editor.home.contains(action);
-    final face = _face(action.label(l10n), action.icon);
+    final face = QuickActionsEditorFace(
+      label: action.label(l10n),
+      icon: action.icon,
+    );
     return Semantics(
       key: ValueKey(action.id),
       container: true,
@@ -217,7 +220,7 @@ class _QuickActionsCustomizationViewState
             key: ValueKey('quick-action-tile-${action.id}'),
             data: action,
             maxSimultaneousDrags: saving ? 0 : 1,
-            feedback: SizedBox(
+            feedback: QuickActionsEditorFeedback(
               key: const ValueKey('quick-action-drag-feedback'),
               width: width,
               child: _highlighted(context, face),
@@ -235,7 +238,11 @@ class _QuickActionsCustomizationViewState
   /// Home's fixed More cell: never draggable; a drop on it moves to More.
   Widget _moreTile(BuildContext context, QuickActionsEditorLayout editor) {
     final l10n = QuickActionsLocalizations.of(context);
-    final face = _face(l10n.more, BullIcons.moreHoriz, outlined: true);
+    final face = QuickActionsEditorFace(
+      label: l10n.more,
+      icon: BullIcons.moreHoriz,
+      outlined: true,
+    );
     return Semantics(
       key: const ValueKey('quick-actions-more-tile'),
       container: true,
@@ -252,30 +259,11 @@ class _QuickActionsCustomizationViewState
     );
   }
 
-  /// Taps are inert in the editor; only the long-press drag is live.
-  Widget _face(String label, IconData icon, {bool outlined = false}) =>
-      AbsorbPointer(
-        child: BullQuickAction(
-          label: label,
-          icon: icon,
-          outlined: outlined,
-          onPressed: () {},
-        ),
-      );
-
   Widget _highlighted(BuildContext context, Widget child) => Container(
     foregroundDecoration: BoxDecoration(
       border: Border.all(color: context.bull.primary, width: 2),
       borderRadius: BorderRadius.circular(context.bullShapes.button),
     ),
     child: child,
-  );
-
-  Widget _emptySlot(BuildContext context) => Container(
-    height: BullQuickAction.height,
-    decoration: BoxDecoration(
-      border: Border.all(color: context.bull.border),
-      borderRadius: BorderRadius.circular(context.bullShapes.button),
-    ),
   );
 }

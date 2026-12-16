@@ -52,8 +52,8 @@ class _ToolsPriceHistoryFrameState extends State<ToolsPriceHistoryFrame> {
             currencyFlag: _currency == 'CAD' ? '🇨🇦' : '🇺🇸',
             currencyLabel: 'Fiat currency',
             currencies: const [
-              BullPickerItem(value: 'CAD', label: '🇨🇦 CAD'),
-              BullPickerItem(value: 'USD', label: '🇺🇸 USD'),
+              (value: 'CAD', label: '🇨🇦 CAD'),
+              (value: 'USD', label: '🇺🇸 USD'),
             ],
             foreground: context.bull.text,
             selection: context.bull.text,

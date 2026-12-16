@@ -268,7 +268,12 @@ export 'pages/settings/payjoin_settings_page.dart'
 export 'pages/settings/permissions_page.dart'
     show BackgroundPermissionsSection, PermissionConsentRow, PermissionsPage;
 export 'pages/settings/quick_actions_settings_page.dart'
-    show QuickActionsEditor, QuickActionsSettingsPage;
+    show
+        QuickActionsEditor,
+        QuickActionsEditorEmptySlot,
+        QuickActionsEditorFace,
+        QuickActionsEditorFeedback,
+        QuickActionsSettingsPage;
 export 'pages/settings/settings_hub_page.dart'
     show
         SettingsEntryHealth,
@@ -294,13 +299,15 @@ export 'pages/settings/tor_settings_page.dart'
         TorSettingsPage,
         TorStatusActionData,
         TorStatusData,
-        TorTransportSheet;
+        TorTransportSheet,
+        showTorSettingsSheet;
 export 'pages/tools/bip85_page.dart' show Bip85Page;
 export 'pages/tools/fee_source_page.dart' show FeeSourcePage;
 export 'pages/tools/labels_page.dart' show LabelsPage;
 export 'pages/tools/merchant_map_page.dart' show MerchantMapPage;
 export 'pages/tools/price_history_page.dart' show PriceHistoryPage;
 export 'src/formatting/chart_price_format.dart' show formatChartPrice;
+export 'src/inputs/picker_choice.dart' show PickerChoice;
 export 'pages/tools/silent/sp_backend_form_section.dart'
     show SpBackendFieldData, SpBackendFormSection, SpBackendTestDisplay;
 export 'pages/tools/silent/sp_coins_page.dart' show SpCoinRowData, SpCoinsPage;

@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -23,23 +24,23 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
     BuildContext context,
     StateSetter setPageState,
   ) async {
-    final selection = await BullBottomSheet.show<bool>(
-      context: context,
-      child: TorProxySheet(
+    final selection = await showTorSettingsSheet<bool>(
+      context,
+      TorProxySheet(
         title: 'External proxy (Orbot)',
         embeddedLabel: 'Embedded Tor',
         externalLabel: 'Orbot',
         portTitle: 'SOCKS5 port',
         portSubtitle: '9050',
-        onEditPort: () => BullSnackBar.show(
+        onEditPort: () => showAtlasNotice(
           context,
-          message: 'Proxy port editing is not persisted in the atlas.',
+          'Proxy port editing is not persisted in the atlas.',
         ),
         helpTitle: 'Help',
         learnAboutOrbotLabel: 'Learn about Orbot',
-        onLearnAboutOrbot: () => BullSnackBar.show(
+        onLearnAboutOrbot: () => showAtlasNotice(
           context,
-          message: 'External links are not opened in the atlas.',
+          'External links are not opened in the atlas.',
         ),
         orbotVpnNote: 'Orbot’s VPN mode can route all app traffic through Tor.',
         saveLabel: 'Save',
@@ -54,9 +55,9 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
     BuildContext context,
     StateSetter setPageState,
   ) async {
-    final selection = await BullBottomSheet.show<String>(
-      context: context,
-      child: Builder(
+    final selection = await showTorSettingsSheet<String>(
+      context,
+      Builder(
         builder: (sheetContext) => TorTransportSheet(
           title: 'Connection method',
           options: const ['Automatic', 'Direct', 'Snowflake'],
@@ -96,9 +97,9 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
                     progress: null,
                     action: (
                       label: 'Verify',
-                      onPressed: () => BullSnackBar.show(
+                      onPressed: () => showAtlasNotice(
                         context,
-                        message: 'Tor connections are not opened in the atlas.',
+                        'Tor connections are not opened in the atlas.',
                       ),
                     ),
                   )

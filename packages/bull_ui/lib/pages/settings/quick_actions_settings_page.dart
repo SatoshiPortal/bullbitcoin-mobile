@@ -153,3 +153,54 @@ class QuickActionsEditor extends StatelessWidget {
     ),
   );
 }
+
+/// Inert face used while arranging actions rather than running them.
+class QuickActionsEditorFace extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool outlined;
+
+  const QuickActionsEditorFace({
+    super.key,
+    required this.label,
+    required this.icon,
+    this.outlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => AbsorbPointer(
+    child: BullQuickAction(
+      label: label,
+      icon: icon,
+      outlined: outlined,
+      onPressed: () {},
+    ),
+  );
+}
+
+class QuickActionsEditorEmptySlot extends StatelessWidget {
+  const QuickActionsEditorEmptySlot({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: BullQuickAction.height,
+    decoration: BoxDecoration(
+      border: Border.all(color: context.bull.border),
+      borderRadius: BorderRadius.circular(context.bullShapes.button),
+    ),
+  );
+}
+
+class QuickActionsEditorFeedback extends StatelessWidget {
+  final double width;
+  final Widget child;
+
+  const QuickActionsEditorFeedback({
+    super.key,
+    required this.width,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => SizedBox(width: width, child: child);
+}

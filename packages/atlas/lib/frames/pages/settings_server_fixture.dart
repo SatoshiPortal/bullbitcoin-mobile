@@ -1,6 +1,7 @@
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_notice.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullSnackBar, BuildContext, State, StatefulWidget, Widget;
+    show BuildContext, State, StatefulWidget, Widget;
 import 'package:bull_ui/pages.dart';
 
 class SettingsServerFixture extends StatefulWidget {
@@ -23,10 +24,8 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     if (mounted) setState(() => busy = false);
   }
 
-  void _previewOnly() => BullSnackBar.show(
-    context,
-    message: 'Server changes are not applied in the atlas.',
-  );
+  void _previewOnly() =>
+      showAtlasNotice(context, 'Server changes are not applied in the atlas.');
 
   @override
   Widget build(BuildContext context) {

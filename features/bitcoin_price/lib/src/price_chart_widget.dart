@@ -119,7 +119,7 @@ class PriceChartWidget extends StatelessWidget {
             currencyLabel: copy.fiatCurrencySettingsLabel,
             currencies: [
               for (final code in currencies)
-                BullPickerItem(
+                (
                   value: code,
                   label:
                       '${SupportedCurrency.tryFromCode(code)?.flag ?? ''} $code',

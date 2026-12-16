@@ -19,9 +19,9 @@ final class TorProxyBottomSheet extends StatefulWidget {
     BuildContext context, {
     required bool external,
     required int port,
-  }) => BullBottomSheet.show<(bool, int)>(
-    context: context,
-    child: TorProxyBottomSheet(external: external, port: port),
+  }) => showTorSettingsSheet<(bool, int)>(
+    context,
+    TorProxyBottomSheet(external: external, port: port),
   );
 
   @override

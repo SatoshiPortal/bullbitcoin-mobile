@@ -1,6 +1,10 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show LinearProgressIndicator;
 
+/// Uses the same modal chrome for both Tor settings sheets.
+Future<T?> showTorSettingsSheet<T>(BuildContext context, Widget content) =>
+    BullBottomSheet.show<T>(context: context, child: content);
+
 typedef TorStatusActionData = ({String label, VoidCallback onPressed});
 
 typedef TorStatusData = ({

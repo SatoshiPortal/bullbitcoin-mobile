@@ -42,8 +42,8 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
           tooltip: context.loc.amountInputTitle,
           value: settings.startAmountsInFiat,
           items: [
-            BullPickerItem(value: false, label: context.loc.amountInputBitcoin),
-            BullPickerItem(value: true, label: settings.currencyCode),
+            (value: false, label: context.loc.amountInputBitcoin),
+            (value: true, label: settings.currencyCode),
           ],
           onChanged: (fiat) {
             if (fiat == settings.startAmountsInFiat) return;
