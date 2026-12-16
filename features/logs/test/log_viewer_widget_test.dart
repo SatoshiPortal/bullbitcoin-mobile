@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/domain/log_entry.dart';
 import 'package:bull_logs/src/domain/repositories/logs_repository.dart';
@@ -67,6 +68,71 @@ final class _FlakyRepository implements LogsRepository {
 }
 
 void main() {
+  testWidgets('log settings renders the same rows as the atlas fixture', (
+    tester,
+  ) async {
+    final entries = [
+      for (final (time, level, severity, message) in const [
+        (
+          '2026-12-09T09:44:18Z',
+          'CONFIG',
+          LogSeverity.config,
+          'Preferences loaded',
+        ),
+        (
+          '2026-12-09T09:43:02Z',
+          'WARNING',
+          LogSeverity.warning,
+          'Tor connection unavailable',
+        ),
+        (
+          '2026-12-09T09:42:14Z',
+          'FINE',
+          LogSeverity.fine,
+          'Wallet sync completed',
+        ),
+      ])
+        LogEntry(
+          rawLine: '$time\t$level\t$message',
+          timestamp: null,
+          rawLevel: level,
+          severity: severity,
+          displayText: '$time | $level | $message',
+        ),
+    ];
+    final repository = _Repository(entries);
+    final cubit = LogsCubit(
+      LoadLogsUsecase(repository),
+      DeleteLogsUsecase(repository),
+      ShareLogsUsecase(repository),
+      ExportLogsUsecase(repository),
+      const FilterLogsUsecase(),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: [LogsLocalizations.delegate],
+        home: BlocProvider.value(value: cubit, child: const LogSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 3 of 3 logs'), findsOneWidget);
+    final rows = tester.widgetList<LogLine>(find.byType(LogLine));
+    expect(rows.map((row) => row.text), [
+      '2026-12-09T09:44:18Z | CONFIG | Preferences loaded',
+      '2026-12-09T09:43:02Z | WARNING | Tor connection unavailable',
+      '2026-12-09T09:42:14Z | FINE | Wallet sync completed',
+    ]);
+    final context = tester.element(find.byType(LogsList));
+    expect(rows.map((row) => row.severityColor), [
+      context.bull.textMuted,
+      context.bull.warning,
+      context.bull.success,
+    ]);
+  });
+
   testWidgets('retries an initial read failure through an accessible action', (
     tester,
   ) async {

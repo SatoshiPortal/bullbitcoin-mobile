@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/inputs/picker_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'price_chart.dart';
@@ -24,7 +25,7 @@ class PriceHistoryPage extends StatelessWidget {
     required String currency,
     required String currencyFlag,
     required String currencyLabel,
-    required List<BullPickerItem<String>> currencies,
+    required List<PickerChoice<String>> currencies,
     required Color foreground,
     required Color selection,
     required ValueChanged<int> onSelect,
@@ -47,7 +48,7 @@ class PriceHistoryPage extends StatelessWidget {
                 currency: currency,
                 currencyFlag: currencyFlag,
                 currencyLabel: currencyLabel,
-                currencies: currencies,
+                currencies: pickerItemsOf(currencies),
                 onCurrencyChanged: onCurrencyChanged,
                 foregroundColor: foreground,
               ),

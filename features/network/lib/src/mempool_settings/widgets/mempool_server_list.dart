@@ -4,8 +4,7 @@ import 'mempool_server_item.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullConfirmDialog, BullTypographyX;
+import 'package:bull_ui/pages.dart';
 
 class MempoolServerList extends StatelessWidget {
   const MempoolServerList({super.key});
@@ -16,45 +15,30 @@ class MempoolServerList extends StatelessWidget {
       builder: (context, state) {
         final defaultServer = state.defaultServer;
         final customServer = state.customServer;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.loc.mempoolSettingsDefaultServer,
-              style: context.bullType.label.copyWith(
-                color: context.bull.onSurface.withValues(alpha: 0.7),
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (defaultServer != null)
-              MempoolServerItem(
-                row: defaultServer,
-                disabled: customServer != null,
-              ),
-            if (customServer != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                context.loc.mempoolSettingsCustomServer,
-                style: context.bullType.label.copyWith(
-                  color: context.bull.onSurface.withValues(alpha: 0.7),
+        return MempoolServerListContent(
+          defaultTitle: context.loc.mempoolSettingsDefaultServer,
+          defaultServer: defaultServer == null
+              ? null
+              : MempoolServerItem(
+                  row: defaultServer,
+                  disabled: customServer != null,
                 ),
-              ),
-              const SizedBox(height: 8),
-              MempoolServerItem(
-                row: customServer,
-                onDelete: state.isProcessing
-                    ? null
-                    : () => _showDeleteConfirmation(context),
-              ),
-            ],
-          ],
+          customTitle: context.loc.mempoolSettingsCustomServer,
+          customServer: customServer == null
+              ? null
+              : MempoolServerItem(
+                  row: customServer,
+                  onDelete: state.isProcessing
+                      ? null
+                      : () => _showDeleteConfirmation(context),
+                ),
         );
       },
     );
   }
 
   Future<void> _showDeleteConfirmation(BuildContext context) async {
-    final confirmed = await BullConfirmDialog.show(
+    final confirmed = await confirmSettingsChange(
       context,
       title: context.loc.mempoolCustomServerDeleteTitle,
       message: context.loc.mempoolCustomServerDeleteMessage,

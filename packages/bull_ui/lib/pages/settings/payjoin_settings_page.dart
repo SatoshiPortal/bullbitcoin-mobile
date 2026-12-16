@@ -96,3 +96,77 @@ class PayjoinSettingsPage extends StatelessWidget {
     ),
   );
 }
+
+/// Passive Payjoin privacy disclosure shared by settings, receive, and atlas.
+class PayjoinDisclaimerContent extends StatelessWidget {
+  final String title;
+  final String privacyGainExplanation;
+  final String directoryLeakExplanation;
+  final String okLabel;
+  final VoidCallback onAccept;
+
+  const PayjoinDisclaimerContent({
+    super.key,
+    required this.title,
+    required this.privacyGainExplanation,
+    required this.directoryLeakExplanation,
+    required this.okLabel,
+    required this.onAccept,
+  });
+
+  static Future<bool?> show({
+    required BuildContext context,
+    required String title,
+    required String privacyGainExplanation,
+    required String directoryLeakExplanation,
+    required String okLabel,
+    required void Function(BuildContext) onAccept,
+  }) => BullDialog.show<bool>(
+    context: context,
+    isDismissible: false,
+    builder: (dialogContext) => PayjoinDisclaimerContent(
+      title: title,
+      privacyGainExplanation: privacyGainExplanation,
+      directoryLeakExplanation: directoryLeakExplanation,
+      okLabel: okLabel,
+      onAccept: () => onAccept(dialogContext),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final textTheme = context.bullType;
+    return PopScope(
+      canPop: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: textTheme.body
+                .copyWith(fontWeight: FontWeight.w500)
+                .copyWith(color: colors.text),
+          ),
+          const Gap(8),
+          Text(
+            privacyGainExplanation,
+            style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const Gap(12),
+          Text(
+            directoryLeakExplanation,
+            style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const Gap(20),
+          BullButton.primary(
+            size: BullButtonSize.small,
+            label: okLabel,
+            onPressed: onAccept,
+          ),
+        ],
+      ),
+    );
+  }
+}

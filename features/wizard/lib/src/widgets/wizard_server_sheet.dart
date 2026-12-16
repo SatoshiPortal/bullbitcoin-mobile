@@ -1,9 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show FocusScope, ModalRoute;
-import 'package:electrum/electrum.dart'
-    show ElectrumServerUrl, ElectrumUrlParser;
-import 'package:mempool/mempool.dart' show MempoolUrlParser;
-import 'package:primitives/primitives.dart' show BitcoinNetwork, Err;
+import 'package:electrum/electrum.dart' show ElectrumServerUrl;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, ElectrumUrlParser, Err, MempoolUrlParser;
 import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
 import 'package:wizard/src/domain/wizard_failure.dart';
 import 'package:wizard/src/presentation/wizard_server_probe_failure_l10n.dart';

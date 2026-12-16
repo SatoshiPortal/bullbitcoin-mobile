@@ -6,13 +6,7 @@ import 'widgets/tor_proxy_error_banner.dart';
 import 'presentation/electrum_settings_bloc.dart';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullAdvancedOptionsLink,
-        BullPullableBody,
-        BullRefreshIndicatorState,
-        BullSegmented,
-        Gap;
+import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -39,60 +33,39 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
 
     return NetworkSettingsPage(
       title: context.loc.electrumTitle,
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       refreshLabel: context.loc.networkRefreshServers,
       onRefresh: isLoading
           ? null
           : () => _indicator.currentState?.requestRefresh(),
       busy: isLoading,
-      bottom: const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: AddCustomServerButton(),
-        ),
-      ),
-      body: SafeArea(
-        child: BullPullableBody(
-          indicatorKey: _indicator,
-          onRefresh: () async {
-            reload();
-            await bloc.stream.firstWhere((state) => !state.isLoadingData);
-          },
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  BullSegmented(
-                    height: 48,
-                    fitLabels: true,
-                    items: {
-                      context.loc.electrumNetworkBitcoin,
-                      context.loc.electrumNetworkLiquid,
-                    },
-                    initialValue: context.loc.electrumNetworkBitcoin,
-                    onSelected: (value) {
-                      context.read<ElectrumSettingsBloc>().add(
-                        ElectrumSettingsLoaded(
-                          isLiquid: value == context.loc.electrumNetworkLiquid,
-                        ),
-                      );
-                    },
-                  ),
-                  const TorProxyErrorBanner(),
-                  const Gap(16),
-                  const DraggableServerList(),
-                ]),
-              ),
+      bottom: const NetworkServerBottomBar(button: AddCustomServerButton()),
+      body: NetworkServerBody(
+        indicatorKey: _indicator,
+        onRefresh: () async {
+          reload();
+          await bloc.stream.firstWhere((state) => !state.isLoadingData);
+        },
+        chains: {
+          context.loc.electrumNetworkBitcoin,
+          context.loc.electrumNetworkLiquid,
+        },
+        selectedChain: context.loc.electrumNetworkBitcoin,
+        onChainSelected: (value) {
+          context.read<ElectrumSettingsBloc>().add(
+            ElectrumSettingsLoaded(
+              isLiquid: value == context.loc.electrumNetworkLiquid,
             ),
-          ],
-          bottomChild: Padding(
-            padding: const EdgeInsets.all(16),
-            child: BullAdvancedOptionsLink(
-              label: context.loc.electrumAdvancedOptions,
-              onPressed: () => SetAdvancedOptionsBottomSheet.show(context),
-            ),
-          ),
-        ),
+          );
+        },
+        advancedLabel: context.loc.electrumAdvancedOptions,
+        onAdvanced: () => SetAdvancedOptionsBottomSheet.show(context),
+        children: const [
+          TorProxyErrorBanner(),
+          NetworkServerListInset(child: DraggableServerList()),
+        ],
       ),
     );
   }

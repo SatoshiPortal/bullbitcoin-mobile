@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:bull_ui/pages.dart';
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +15,8 @@ class ScreenCaptureProtectionSwitch extends StatelessWidget {
         .state
         .screenCaptureProtectionEnabled;
 
-    return Switch(
+    return SettingsSwitchControl(
+      useMaterialSwitch: true,
       value: isEnabled,
       onChanged: (value) async {
         // Await the toggle so the message follows the actual state change: for

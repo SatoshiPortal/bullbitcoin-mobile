@@ -62,7 +62,7 @@ void main() {
     ),
     (
       'settings-logs',
-      find.byKey(const ValueKey('09:42:14')),
+      find.byKey(const ValueKey('2026-12-09T09:42:14Z')),
       find.text('Logs'),
     ),
   ]) {

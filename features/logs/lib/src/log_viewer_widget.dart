@@ -71,41 +71,24 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
       collapseLabel: loc.logsViewerCollapseAll,
       onToggleWrap: () => setState(() => _expandAll = !_expandAll),
       onRefresh: () => _refreshLogs(context),
-      list: _buildLogList(context, state),
+      emptyMessage: state.entries.isEmpty
+          ? loc.logsViewerEmpty
+          : loc.logsViewerNoMatches,
+      lineCount: state.visibleEntries.length,
+      lineAt: (index) {
+        final entry = state.visibleEntries[index];
+        return (
+          key: ObjectKey(entry),
+          text: entry.displayText,
+          query: state.query,
+          severityColor: _colorForSeverity(context, entry.severity),
+          expandHint: loc.logsViewerExpandHint,
+          collapseHint: loc.logsViewerCollapseHint,
+          onCopy: () => _copyLogLine(context, entry),
+        );
+      },
     );
   }
-
-  Widget _buildLogList(BuildContext context, LogsState state) =>
-      ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: state.visibleEntries.isEmpty
-            ? 1
-            : state.visibleEntries.length,
-        itemBuilder: (context, index) {
-          if (state.visibleEntries.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 48),
-              child: Text(
-                state.entries.isEmpty
-                    ? LogsLocalizations.of(context).logsViewerEmpty
-                    : LogsLocalizations.of(context).logsViewerNoMatches,
-                style: context.bullType.body.copyWith(
-                  color: context.bull.textMuted,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            );
-          }
-          final entry = state.visibleEntries[index];
-          return _LogLine(
-            key: ObjectKey(entry),
-            entry: entry,
-            index: index,
-            query: state.query,
-            expandAll: _expandAll,
-          );
-        },
-      );
 
   Future<void> _refreshLogs(BuildContext context) async {
     final result = await context.read<LogsCubit>().refresh();
@@ -118,9 +101,9 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
 
 Future<void> showLogsFilterSheet(BuildContext context) async {
   final cubit = context.read<LogsCubit>();
-  await BullBottomSheet.show<void>(
-    context: context,
-    child: BlocProvider.value(value: cubit, child: const _LogsFilterSheet()),
+  await showLogsSettingsSheet(
+    context,
+    BlocProvider.value(value: cubit, child: const _LogsFilterSheet()),
   );
 }
 
@@ -132,8 +115,6 @@ final class _LogsFilterSheet extends StatefulWidget {
 }
 
 final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
-  static const _searchDebounceDuration = Duration(milliseconds: 120);
-
   late final LogsCubit _cubit;
   late final TextEditingController _searchController;
   Timer? _searchDebounce;
@@ -168,69 +149,33 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
       final availableSeverities = state.entries
           .map((entry) => entry.severity)
           .toSet();
-      return AnimatedPadding(
-        duration: const Duration(milliseconds: 150),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: context.bull.textMuted,
-                    borderRadius: BorderRadius.circular(context.bullShapes.dot),
-                  ),
-                ),
+      final loc = LogsLocalizations.of(context);
+      final (start, end) = (state.startDate, state.endDate);
+      return LogsFilterContent(
+        severities: [
+          for (final severity in LogSeverity.values)
+            if (severity != LogSeverity.unknown &&
+                availableSeverities.contains(severity))
+              (
+                id: severity.name,
+                label: severity.name.toUpperCase(),
+                selected: state.severities.contains(severity),
+                color: _colorForSeverity(context, severity),
+                onToggle: () => _cubit.toggleSeverity(severity),
               ),
-              const Gap(16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: LogSeverity.values
-                    .where(
-                      (severity) =>
-                          severity != LogSeverity.unknown &&
-                          availableSeverities.contains(severity),
-                    )
-                    .map(
-                      (severity) =>
-                          _buildSeverityChip(context, state, severity),
-                    )
-                    .toList(),
-              ),
-              const Gap(12),
-              Row(
-                children: [
-                  Expanded(child: _buildDateButton(context, state)),
-                  if (state.startDate != null || state.endDate != null) ...[
-                    const Gap(4),
-                    IconButton(
-                      tooltip: LogsLocalizations.of(context)
-                          .logsViewerClearFilter,
-                      onPressed: () =>
-                          context.read<LogsCubit>().setDateRange(null, null),
-                      icon: Icon(Icons.clear, color: context.bull.primary),
-                    ),
-                  ],
-                ],
-              ),
-              const Gap(12),
-              BullInputText(
-                uiKey: const ValueKey('logs-search'),
-                controller: _searchController,
-                value: _pendingQuery,
-                onChanged: _onQueryChanged,
-                hint: LogsLocalizations.of(context).logsViewerSearchHint,
-              ),
-            ],
-          ),
-        ),
+        ],
+        dateLabel: start != null && end != null
+            ? '${_formatDate(start)} - ${_formatDate(end)}'
+            : loc.logsViewerFilterByDate,
+        onDate: () => _selectDateRange(context, state),
+        clearDateLabel: loc.logsViewerClearFilter,
+        onClearDate: start != null || end != null
+            ? () => _cubit.setDateRange(null, null)
+            : null,
+        controller: _searchController,
+        query: _pendingQuery,
+        onQuery: _onQueryChanged,
+        searchHint: loc.logsViewerSearchHint,
       );
     },
   );
@@ -238,38 +183,10 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
   void _onQueryChanged(String query) {
     _pendingQuery = query;
     _searchDebounce?.cancel();
-    _searchDebounce = Timer(_searchDebounceDuration, () {
+    _searchDebounce = Timer(logsSearchDebounceDuration, () {
       if (mounted) _cubit.setQuery(_pendingQuery);
     });
   }
-
-  Widget _buildSeverityChip(
-    BuildContext context,
-    LogsState state,
-    LogSeverity severity,
-  ) {
-    final selected = state.severities.contains(severity);
-    final color = _colorForSeverity(context, severity);
-    return BullFilterChip.selectable(
-      key: ValueKey('log-severity-${severity.name}'),
-      label: severity.name.toUpperCase(),
-      selected: selected,
-      selectionColor: color,
-      onSelected: (_) => context.read<LogsCubit>().toggleSeverity(severity),
-    );
-  }
-
-  Widget _buildDateButton(
-    BuildContext context,
-    LogsState state,
-  ) => BullButton.secondary(
-    size: BullButtonSize.small,
-    width: double.infinity,
-    label: state.startDate != null && state.endDate != null
-        ? '${_formatDate(state.startDate!)} - ${_formatDate(state.endDate!)}'
-        : LogsLocalizations.of(context).logsViewerFilterByDate,
-    onPressed: () => _selectDateRange(context, state),
-  );
 
   Future<void> _selectDateRange(BuildContext context, LogsState state) async {
     final range = await showDateRangePicker(
@@ -290,41 +207,14 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
   String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
 }
 
-class _LogLine extends StatelessWidget {
-  final LogEntry entry;
-  final int index;
-  final String query;
-  final bool expandAll;
-
-  const _LogLine({
-    required this.entry,
-    required this.index,
-    required this.query,
-    required this.expandAll,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) => LogLine(
-    text: entry.displayText,
-    index: index,
-    query: query,
-    expandAll: expandAll,
-    severityColor: _colorForSeverity(context, entry.severity),
-    expandHint: LogsLocalizations.of(context).logsViewerExpandHint,
-    collapseHint: LogsLocalizations.of(context).logsViewerCollapseHint,
-    onCopy: () => _copy(context),
-  );
-
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: entry.rawLine));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(LogsLocalizations.of(context).copiedToClipboardMessage),
-        ),
-      );
-    }
+Future<void> _copyLogLine(BuildContext context, LogEntry entry) async {
+  await Clipboard.setData(ClipboardData(text: entry.rawLine));
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(LogsLocalizations.of(context).copiedToClipboardMessage),
+      ),
+    );
   }
 }
 
@@ -342,67 +232,26 @@ Color _colorForSeverity(BuildContext context, LogSeverity severity) =>
     };
 
 Future<void> showConfirmDeleteLogsBottomSheet(BuildContext context) async {
-  await BullBottomSheet.show(
-    context: context,
-    child: Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.3,
-      ),
-      color: context.bull.background,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            const Gap(16),
-            Text(
-              LogsLocalizations.of(context).logsViewerDeleteTitle,
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w500)
-                  .copyWith(color: context.bull.onSurface),
-            ),
-            const Gap(16),
-            Text(
-              LogsLocalizations.of(context).logsViewerDeleteConfirmation,
-              style: context.bullType.body.copyWith(
-                color: context.bull.onSurface,
-              ),
-            ),
-            const Gap(16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                BullButton.primary(
-                  size: BullButtonSize.small,
-                  onPressed: () async {
-                    final result = await context.read<LogsCubit>().delete();
-                    if (!context.mounted) return;
-                    context.pop();
-                    switch (result) {
-                      case Ok():
-                        BullSnackBar.show(
-                          context,
-                          message: LogsLocalizations.of(context)
-                              .logsDeletedMessage,
-                        );
-                      case Err(:final failure):
-                        BullSnackBar.show(
-                          context,
-                          message: failure.toTranslated(context),
-                        );
-                    }
-                  },
-                  label: LogsLocalizations.of(context).logsViewerDeleteButton,
-                ),
-                BullButton.secondary(
-                  size: BullButtonSize.small,
-                  onPressed: context.pop,
-                  label: LogsLocalizations.of(context).logsViewerCancelButton,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+  final loc = LogsLocalizations.of(context);
+  await showLogsSettingsSheet(
+    context,
+    LogsDeleteContent(
+      title: loc.logsViewerDeleteTitle,
+      message: loc.logsViewerDeleteConfirmation,
+      deleteLabel: loc.logsViewerDeleteButton,
+      cancelLabel: loc.logsViewerCancelButton,
+      onCancel: context.pop,
+      onDelete: () async {
+        final result = await context.read<LogsCubit>().delete();
+        if (!context.mounted) return;
+        context.pop();
+        switch (result) {
+          case Ok():
+            showSettingsFeedback(context, message: loc.logsDeletedMessage);
+          case Err(:final failure):
+            BullSnackBar.show(context, message: failure.toTranslated(context));
+        }
+      },
     ),
   );
 }

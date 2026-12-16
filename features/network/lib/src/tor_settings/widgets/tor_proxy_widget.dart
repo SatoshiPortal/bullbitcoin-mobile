@@ -4,6 +4,7 @@ import 'package:bull_tor/tor.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart' show Builder;
 
 import '../../network_l10n.dart';
 import '../presentation/tor_settings_cubit.dart';
@@ -84,7 +85,7 @@ final class TorProxyWidget extends StatelessWidget {
         onRetryOrbot: !external && failedAttempt ? retryProxy : null,
       ),
       settingsTitle: loc.torSettingsOptions,
-      proxy: BullListRow(
+      proxy: (
         title: loc.torSettingsExternalProxyTitle,
         subtitle:
             '${external ? loc.torSettingsProxySelected : loc.torSettingsProxyNotSelected} · ${loc.torSettingsPortDisplay(state.torProxyPort)}',
@@ -92,7 +93,7 @@ final class TorProxyWidget extends StatelessWidget {
       ),
       advanced: external
           ? null
-          : BullListRow(
+          : (
               title: loc.torSettingsAdvanced,
               subtitle:
                   '${loc.torSettingsTransportMode} · ${_modeLabel(context, state.transportMode)}',
@@ -122,16 +123,20 @@ final class TorProxyWidget extends StatelessWidget {
     TorSettingsCubit cubit,
   ) async {
     final mode = cubit.state.transportMode;
-    final result = await BullBottomSheet.show<TorTransportMode>(
-      context: context,
-      child: BullPickerSheet(
-        title: context.loc.torSettingsTransportMode,
-        options: TorTransportMode.values,
-        isSelected: (value) => value == mode,
-        label: (value) => value == TorTransportMode.automatic
-            ? context.loc.torSettingsModeRecommended
-            : _modeLabel(context, value),
-        subtitle: (value) => _modeDescription(context, value),
+    final result = await showTorSettingsSheet<TorTransportMode>(
+      context,
+      Builder(
+        builder: (sheetContext) => TorTransportSheet(
+          title: context.loc.torSettingsTransportMode,
+          options: TorTransportMode.values,
+          selected: mode,
+          label: (value) => value == TorTransportMode.automatic
+              ? context.loc.torSettingsModeRecommended
+              : _modeLabel(context, value),
+          description: (value) => _modeDescription(context, value),
+          onSelected: (value) => Navigator.pop(sheetContext, value),
+          onClose: () => Navigator.pop(sheetContext),
+        ),
       ),
     );
     if (context.mounted && result != null && !cubit.state.useTorProxy) {

@@ -14,8 +14,7 @@ import 'package:settings/src/widgets/screen_capture_protection_switch.dart';
 import 'package:settings/src/widgets/testnet_mode_switch.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_pricer/bull_pricer.dart' show SupportedCurrency;
-import 'package:bull_ui/bull_ui.dart'
-    show BullLanguagePicker, BullPickerChip, BullPickerItem, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -35,11 +34,11 @@ class AppSettingsView extends StatelessWidget {
     final items = settingsItemsOf(context);
 
     Widget? trailingFor(SettingsItemId id) => switch (id) {
-      SettingsItemId.language => BullLanguagePicker<Language>(
+      SettingsItemId.language => SettingsLanguageControl<Language>(
         value: currentLanguage,
         languages: [
           for (final language in Language.values)
-            BullPickerItem(value: language, label: language.label),
+            (value: language, label: language.label),
         ],
         onChanged: (lang) {
           context.read<SettingsCubit>().changeLanguage(lang);
@@ -53,12 +52,12 @@ class AppSettingsView extends StatelessWidget {
                 availableCurrencies == null ||
                 availableCurrencies.isEmpty
             ? null
-            : BullPickerChip<String>(
+            : SettingsPickerControl<String>(
                 tooltip: context.loc.currencySettingsDefaultFiatCurrencyLabel,
                 value: currency,
                 items: [
                   for (final code in availableCurrencies)
-                    BullPickerItem(
+                    (
                       value: code,
                       label:
                           '${SupportedCurrency.tryFromCode(code)?.flag ?? ''} $code',
@@ -85,7 +84,7 @@ class AppSettingsView extends StatelessWidget {
         SettingsItemId.theme ||
         SettingsItemId.screenPrivacy ||
         SettingsItemId.paymentAnimations ||
-        SettingsItemId.devMode when trailing != null => Semantics(
+        SettingsItemId.devMode when trailing != null => SettingsNamedControl(
           label: item.title,
           child: trailing,
         ),
@@ -104,6 +103,9 @@ class AppSettingsView extends StatelessWidget {
         message: context.loc.settingsDevModeSpRevokeFailed,
       ),
       child: SettingsListPage(
+        onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+            ? () => Navigator.maybePop(context)
+            : null,
         title: context.loc.settingsAppSettingsTitle,
         rows: [
           for (final item in items.inSection(SettingsItemSection.app)) ...[

@@ -2,7 +2,7 @@ import '../../network_l10n.dart';
 import 'add_custom_server_bottom_sheet.dart';
 import '../presentation/electrum_settings_bloc.dart';
 
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,19 +20,10 @@ class AddCustomServerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The visible label is short; the accessible name stays explicit and
-    // keeps the tap action the excluded button would otherwise carry.
-    return Semantics(
-      label: context.loc.electrumAddCustomServer,
-      button: true,
-      onTap: () => _add(context),
-      excludeSemantics: true,
-      child: BullButton.primary(
-        label: context.loc.mempoolSettingsCustomServer,
-        iconData: Icons.add,
-        iconFirst: true,
-        onPressed: () => _add(context),
-      ),
+    return NetworkAddServerButton(
+      label: context.loc.mempoolSettingsCustomServer,
+      semanticLabel: context.loc.electrumAddCustomServer,
+      onPressed: () => _add(context),
     );
   }
 }

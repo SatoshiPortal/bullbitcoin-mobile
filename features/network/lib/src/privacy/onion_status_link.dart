@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bull_tor/tor.dart' show TorTransport;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:electrum/electrum.dart' show ElectrumUrlParser;
+import 'package:primitives/primitives.dart' show ElectrumUrlParser;
 import 'package:material_ui/material_ui.dart'
     show
         AlignmentDirectional,
