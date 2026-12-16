@@ -18,5 +18,7 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Selecione a taxa de rede",
-  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós."
+  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós.",
+  "electrumDescription": "Estimativa da taxa do seu servidor Electrum.",
+  "mempoolDescription": "Taxas em tempo real do seu servidor Mempool."
 }
