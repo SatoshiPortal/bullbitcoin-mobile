@@ -35,7 +35,11 @@ class ExchangeSettingsView extends StatefulWidget {
   final Stream<bool> Function() sessionChanges;
   final String Function(BuildContext) title;
   final String Function(BuildContext) signedOutMessage;
-  final Widget Function(bool showDeleteAccount) buildAccountActions;
+  final Widget Function(
+    bool showDeleteAccount,
+    Widget Function(List<ExchangeSettingsEntry>?) builder,
+  )
+  buildAccountActions;
 
   @override
   State<ExchangeSettingsView> createState() => _ExchangeSettingsViewState();
@@ -83,67 +87,72 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         void pushWhenLoggedIn(ExchangeSettingsRoute route) =>
             openWhenLoggedIn(() => context.pushNamed(route.name));
 
-        return ExchangeSettingsPage(
-          title: widget.title(context),
-          accountActions: widget.buildAccountActions(widget.websiteOnly),
-          entries: [
-            if (!widget.websiteOnly) ...[
-              (
-                icon: Icons.account_circle,
-                label: context.loc.exchangeSettingsAccountInformationTitle,
-                onTap: () =>
-                    pushWhenLoggedIn(ExchangeSettingsRoute.accountInfo),
-              ),
-              (
-                icon: Icons.security,
-                label: context.loc.exchangeSettingsSecuritySettingsTitle,
-                onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.security),
-              ),
-              (
-                icon: Icons.people,
-                label: context.loc.exchangeSettingsRecipientsTitle,
-                onTap: () => openWhenLoggedIn(widget.onOpenRecipients),
-              ),
-              (
-                icon: Icons.history,
-                label: context.loc.exchangeSettingsTransactionsTitle,
-                onTap: () => openWhenLoggedIn(widget.onOpenTransactions),
-              ),
-              (
-                icon: Icons.currency_bitcoin,
-                label: context.loc.exchangeBitcoinWalletsTitle,
-                onTap: () => openWhenLoggedIn(widget.onOpenDefaultWallets),
-              ),
-              (
-                icon: Icons.settings,
-                label: context.loc.settingsAppSettingsTitle,
-                onTap: () =>
-                    pushWhenLoggedIn(ExchangeSettingsRoute.preferences),
-              ),
-              (
-                icon: Icons.upload_file,
-                label: context.loc.exchangeFileUploadTitle,
-                onTap: () =>
-                    pushWhenLoggedIn(ExchangeSettingsRoute.secureFileUpload),
-              ),
-              (
-                icon: Icons.bar_chart,
-                label: context.loc.exchangeStatisticsTitle,
-                onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.statistics),
-              ),
-              (
-                icon: Icons.share,
-                label: context.loc.exchangeSettingsReferralsTitle,
-                onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.referrals),
-              ),
-              if (!isLoggedIn)
+        return widget.buildAccountActions(
+          widget.websiteOnly,
+          (actions) => ExchangeSettingsPage(
+            title: widget.title(context),
+            accountActions: actions,
+            entries: [
+              if (!widget.websiteOnly) ...[
                 (
-                  icon: Icons.login,
-                  label: context.loc.exchangeSettingsLogInTitle,
-                  onTap: () => BullExchangeNavigation.goToLanding(context),
+                  action: ExchangeSettingsAction.accountInformation,
+                  label: context.loc.exchangeSettingsAccountInformationTitle,
+                  onTap: () =>
+                      pushWhenLoggedIn(ExchangeSettingsRoute.accountInfo),
                 ),
+                (
+                  action: ExchangeSettingsAction.security,
+                  label: context.loc.exchangeSettingsSecuritySettingsTitle,
+                  onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.security),
+                ),
+                (
+                  action: ExchangeSettingsAction.recipients,
+                  label: context.loc.exchangeSettingsRecipientsTitle,
+                  onTap: () => openWhenLoggedIn(widget.onOpenRecipients),
+                ),
+                (
+                  action: ExchangeSettingsAction.transactions,
+                  label: context.loc.exchangeSettingsTransactionsTitle,
+                  onTap: () => openWhenLoggedIn(widget.onOpenTransactions),
+                ),
+                (
+                  action: ExchangeSettingsAction.defaultWallets,
+                  label: context.loc.exchangeBitcoinWalletsTitle,
+                  onTap: () => openWhenLoggedIn(widget.onOpenDefaultWallets),
+                ),
+                (
+                  action: ExchangeSettingsAction.appPreferences,
+                  label: context.loc.settingsAppSettingsTitle,
+                  onTap: () =>
+                      pushWhenLoggedIn(ExchangeSettingsRoute.preferences),
+                ),
+                (
+                  action: ExchangeSettingsAction.secureUpload,
+                  label: context.loc.exchangeFileUploadTitle,
+                  onTap: () =>
+                      pushWhenLoggedIn(ExchangeSettingsRoute.secureFileUpload),
+                ),
+                (
+                  action: ExchangeSettingsAction.statistics,
+                  label: context.loc.exchangeStatisticsTitle,
+                  onTap: () =>
+                      pushWhenLoggedIn(ExchangeSettingsRoute.statistics),
+                ),
+                (
+                  action: ExchangeSettingsAction.referrals,
+                  label: context.loc.exchangeSettingsReferralsTitle,
+                  onTap: () =>
+                      pushWhenLoggedIn(ExchangeSettingsRoute.referrals),
+                ),
+                if (!isLoggedIn)
+                  (
+                    action: ExchangeSettingsAction.signIn,
+                    label: context.loc.exchangeSettingsLogInTitle,
+                    onTap: () => BullExchangeNavigation.goToLanding(context),
+                  ),
+              ],
             ],
-          ],
+          ),
         );
       },
     );

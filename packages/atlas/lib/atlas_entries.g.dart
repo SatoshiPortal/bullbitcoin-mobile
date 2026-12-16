@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '98aa7559284e457ea697c6ec0840e053ba00542824f42ff0c3cfb01e9eeb4360';
+    '6af675057aa11d22ba2da5ebc8d2a28cd1adb485e3b07d92ad2e5554bd53c583';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1068,7 +1068,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/exchange/kyc',
     source: 'features/bull_exchange/lib/src/bull_exchange_feature.dart:272',
     status: 'covered',
-    note: 'Shows the native loading and failure states and labels the host webview slot. The external page itself is not rendered: it requires a platform webview.',
+    note: 'Shows the native loading and failure states. The external page is not rendered: it requires a platform webview.',
   ),
   AtlasEntry(
     id: 'exchange-landing',

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -181,30 +179,25 @@ class TransactionHistoryPage extends StatelessWidget {
     final notice = this.notice;
     final body = BullPullableBody(
       onRefresh: onRefresh,
-      slivers: [
-        SliverToBoxAdapter(
-          child: SingleChildScrollView(
-            scrollDirection: .horizontal,
-            // 3 + the 48 dp chip targets keep the 8 dp around each 38 dp chip.
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 3.0,
-            ),
-            child: Row(
-              children: [
-                for (final filter in filters)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: TransactionFilterChip(
-                      title: filter.title,
-                      isSelected: filter.isSelected,
-                      onTap: filter.onTap,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+      slowPlane: SingleChildScrollView(
+        scrollDirection: .horizontal,
+        // 3 + the 48 dp chip targets keep the 8 dp around each 38 dp chip.
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 3.0),
+        child: Row(
+          children: [
+            for (final filter in filters)
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: TransactionFilterChip(
+                  title: filter.title,
+                  isSelected: filter.isSelected,
+                  onTap: filter.onTap,
+                ),
+              ),
+          ],
         ),
+      ),
+      slivers: [
         SliverToBoxAdapter(
           child: BullFadingLinearProgress(
             trigger: isSyncing,
@@ -260,16 +253,7 @@ class TransactionHistoryPage extends StatelessWidget {
         backgroundColor: context.bull.onPrimary,
         elevation: 0,
       ),
-      body: Semantics(
-        customSemanticsActions: {
-          CustomSemanticsAction(
-            label: MaterialLocalizations.of(context)
-                .refreshIndicatorSemanticLabel,
-          ): () =>
-              unawaited(onRefresh()),
-        },
-        child: body,
-      ),
+      body: body,
     );
   }
 }

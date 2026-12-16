@@ -456,7 +456,7 @@ class TransactionDetailsViewPage extends StatelessWidget {
       ),
       null => null,
     };
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         forceMaterialTransparency: true,
@@ -468,7 +468,11 @@ class TransactionDetailsViewPage extends StatelessWidget {
         bottom: busy
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(4),
-                child: LinearProgressIndicator(),
+                child: BullFadingLinearProgress(
+                  trigger: true,
+                  height: 4,
+                  fadeIn: false,
+                ),
               )
             : null,
       ),
@@ -489,24 +493,29 @@ class TransactionDetailsViewPage extends StatelessWidget {
               ),
             ),
           ),
-          _ => BullRefreshIndicator(
-            onRefresh: onRefresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                BullSpacing.page,
-                BullSpacing.md,
-                BullSpacing.page,
-                BullSpacing.lg,
-              ),
-              children: [
-                if (heroWidget != null) ...[
-                  heroWidget,
-                  const Gap(BullSpacing.lg),
+          _ => ProgressIndicatorTheme(
+            data: ProgressIndicatorTheme.of(context)
+                .copyWith(color: context.bull.primaryText),
+            child: BullRefreshIndicator(
+              onRefresh: onRefresh,
+              fadeInProgress: false,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(
+                  BullSpacing.page,
+                  BullSpacing.md,
+                  BullSpacing.page,
+                  BullSpacing.lg,
+                ),
+                children: [
+                  if (heroWidget != null) ...[
+                    heroWidget,
+                    const Gap(BullSpacing.lg),
+                  ],
+                  TransactionDetailsRowsList(items: rows),
+                  ...extras,
                 ],
-                TransactionDetailsRowsList(items: rows),
-                ...extras,
-              ],
+              ),
             ),
           ),
         },
@@ -530,6 +539,7 @@ class TransactionDetailsViewPage extends StatelessWidget {
               ),
             ),
     );
+    return BullRefreshIndicator.shareProgress(child: scaffold);
   }
 }
 

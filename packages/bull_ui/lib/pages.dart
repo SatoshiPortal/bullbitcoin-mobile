@@ -143,7 +143,10 @@ export 'pages/exchange/exchange_account_info_page.dart'
     show ExchangeAccountField, ExchangeAccountInfoPage;
 export 'pages/exchange/exchange_app_settings_page.dart'
     show ExchangeAppSettingsPage;
-export 'pages/exchange/exchange_auth_page.dart' show ExchangeAuthPage;
+export 'pages/exchange/exchange_auth_page.dart'
+    show ExchangeAuthPage, ExchangeAuthLoginFailureDialog;
+export 'pages/exchange/external_web_content_preview.dart'
+    show ExternalWebContentPreview;
 export 'pages/exchange/exchange_dashboard_cards.dart'
     show ExchangeDashboardToggleTile, ExchangeLimitOrdersCard;
 export 'pages/exchange/exchange_dashboard_page.dart'
@@ -156,7 +159,16 @@ export 'pages/exchange/exchange_landing_page.dart'
 export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;
 export 'pages/exchange/exchange_security_page.dart' show ExchangeSecurityPage;
 export 'pages/exchange/exchange_settings_page.dart'
-    show ExchangeSettingsEntry, ExchangeSettingsPage;
+    show
+        ExchangeAccountConfirmationSheet,
+        ExchangeAccountConfirmationData,
+        ExchangeAccountConfirmation,
+        ExchangeAccountNotice,
+        ExchangeSettingsEntry,
+        ExchangeSettingsAction,
+        ExchangeSettingsPage,
+        ExchangeDeletionRequestedSheet,
+        ExchangeSignInRequiredSheet;
 export 'pages/exchange/exchange_statistics_page.dart'
     show
         ExchangeBillerStat,

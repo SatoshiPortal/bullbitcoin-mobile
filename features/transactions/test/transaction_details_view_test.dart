@@ -48,6 +48,7 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   _FakeDetailsCubit(super.initialState);
 
   int refreshes = 0;
+  Completer<void>? refreshGate;
   int payjoinRetries = 0;
   final savedNotes = <String>[];
   final deletedNotes = <int>[];
@@ -64,7 +65,10 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   canBroadcastPayjoinOriginalTx() async => const Ok(false);
 
   @override
-  Future<void> refresh() async => refreshes++;
+  Future<void> refresh() async {
+    refreshes++;
+    if (refreshGate case final gate?) await gate.future;
+  }
 
   @override
   Future<Result<Null, TransactionFailure>> saveTransactionLabel(
@@ -1962,6 +1966,68 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(details.refreshes, 1);
     });
+
+    for (final theme in [AppThemeType.light, AppThemeType.dark]) {
+      testWidgets('details use one readable refresh line in $theme', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          query: '?view=details',
+          theme: theme,
+          detailsState: TransactionDetailsState(
+            transaction: pendingSend(),
+            retryingSwap: true,
+          ),
+        );
+        final gate = Completer<void>();
+        details.refreshGate = gate;
+        final appBar = find.byType(AppBar);
+        final operationBar = find.descendant(
+          of: appBar,
+          matching: find.byType(LinearProgressIndicator),
+        );
+        expect(operationBar, findsOneWidget);
+
+        await tester.drag(find.byType(ListView), const Offset(0, 420));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump();
+        final line = find.byKey(const ValueKey('bull-refresh-progress'));
+        final bar = find.descendant(
+          of: line,
+          matching: find.byType(LinearProgressIndicator),
+        );
+        final fade = find.descendant(
+          of: line,
+          matching: find.byType(FadeTransition),
+        );
+        final context = tester.element(bar);
+        expect(details.refreshes, 1);
+        expect(
+          ProgressIndicatorTheme.of(context).color,
+          context.bull.primaryText,
+        );
+        expect(tester.widget<FadeTransition>(fade).opacity.value, 1);
+        expect(tester.getTopLeft(line).dy, tester.getBottomLeft(appBar).dy);
+        expect(operationBar, findsNothing);
+
+        gate.complete();
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          tester.widget<FadeTransition>(fade).opacity.value,
+          inExclusiveRange(0, 1),
+        );
+        expect(operationBar, findsNothing);
+        await tester.pump(const Duration(milliseconds: 550));
+        await tester.pump();
+        expect(operationBar, findsOneWidget);
+        details.emit(details.state.copyWith(retryingSwap: false));
+        await tester.pumpAndSettle();
+      });
+    }
 
     testWidgets('Status remains pinned below the details content', (
       tester,

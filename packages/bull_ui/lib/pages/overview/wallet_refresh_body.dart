@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 /// Shows foreground work without turning an automatic refresh into a pull.
 class WalletRefreshBody extends StatefulWidget {
@@ -9,8 +6,12 @@ class WalletRefreshBody extends StatefulWidget {
   final Future<void> Function() waitForRefresh;
   final Future<void> Function() onRefresh;
   final List<Widget> slivers;
+  final Widget? slowPlane;
+  final bool pinSlowPlane;
   final double bottomInset;
-  final bool _showProgress;
+
+  /// Whether the pull draws a global line instead of the page's progress bars.
+  final bool showProgress;
 
   const WalletRefreshBody({
     super.key,
@@ -18,26 +19,30 @@ class WalletRefreshBody extends StatefulWidget {
     required this.waitForRefresh,
     required this.onRefresh,
     required this.slivers,
+    this.slowPlane,
+    this.pinSlowPlane = false,
     this.bottomInset = 0,
-  }) : _showProgress = false;
+    this.showProgress = true,
+  });
 
-  /// Retains the standard progress line when the screen has no external pull
-  /// indicator to mirror.
+  /// Runs only the requested pull, without joining a foreground refresh.
   const WalletRefreshBody.pullOnly({
     super.key,
     required this.onRefresh,
     required this.slivers,
+    this.slowPlane,
   }) : isRefreshing = false,
        waitForRefresh = onRefresh,
-       bottomInset = 0,
-       _showProgress = true;
+       pinSlowPlane = false,
+       showProgress = true,
+       bottomInset = 0;
 
   @override
   State<WalletRefreshBody> createState() => _WalletRefreshBodyState();
 }
 
 class _WalletRefreshBodyState extends State<WalletRefreshBody> {
-  final _indicatorKey = GlobalKey<RefreshIndicatorState>();
+  final _indicatorKey = GlobalKey<BullRefreshIndicatorState>();
   bool _showingExistingRefresh = false;
 
   @override
@@ -58,10 +63,10 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
       final indicator = _indicatorKey.currentState;
       if (indicator == null) return;
       // show() invokes onRefresh after its entrance animation. Keep this flag
-      // until the entire indicator cycle ends, including that delayed callback.
+      // until that delayed callback completes.
       _showingExistingRefresh = true;
       try {
-        await indicator.show();
+        await indicator.show(showFeedback: false);
       } finally {
         _showingExistingRefresh = false;
       }
@@ -69,22 +74,14 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    customSemanticsActions: {
-      CustomSemanticsAction(
-        label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
-      ): () =>
-          unawaited(_indicatorKey.currentState?.show()),
-    },
-    child: BullPullableBody(
-      indicatorKey: _indicatorKey,
-      onRefresh: () => _showingExistingRefresh
-          ? widget.waitForRefresh()
-          : widget.onRefresh(),
-      bottomInset: widget.bottomInset,
-      showProgress: widget._showProgress,
-      slivers: widget.slivers,
-    ),
+  Widget build(BuildContext context) => BullPullableBody(
+    indicatorKey: _indicatorKey,
+    onRefresh: () =>
+        _showingExistingRefresh ? widget.waitForRefresh() : widget.onRefresh(),
+    bottomInset: widget.bottomInset,
+    slowPlane: widget.slowPlane,
+    pinSlowPlane: widget.pinSlowPlane,
+    showProgress: widget.showProgress,
+    slivers: widget.slivers,
   );
 }

@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -101,7 +102,7 @@ class _SpWalletFixtureState extends State<_SpWalletFixture> {
         ],
       },
       dayLabel: (_) => 'Today',
-      onRefresh: () async {},
+      onRefresh: simulateAtlasRefresh,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
       onSettings: () => AtlasLink.open(context, 'tools-sp-settings'),
       onScan: () => AtlasLink.open(context, 'tools-sp-scan'),

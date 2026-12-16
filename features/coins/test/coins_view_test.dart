@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:ui' show ImageByteFormat;
+
+import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullTopBar;
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
@@ -6,6 +11,7 @@ import 'package:coins/src/coins_route_view.dart';
 import 'package:coins/setup.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -15,6 +21,87 @@ import 'package:coins/testing.dart';
 class _MockCoinsCubit extends Mock implements CoinsCubit {}
 
 void main() {
+  testWidgets('the Coins refresh paints red above the opaque wallet summary', (
+    tester,
+  ) async {
+    const canvas = ValueKey('coins canvas');
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.reset);
+    final cubit = _MockCoinsCubit();
+    final work = Completer<void>();
+    final coin = walletUtxoFixture(
+      walletId: 'wallet',
+      txId: 'coin',
+      sats: 75000,
+    );
+    when(() => cubit.state).thenReturn(
+      CoinsState(walletId: 'wallet', status: CoinsStatus.ready, utxos: [coin]),
+    );
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    when(cubit.refresh).thenAnswer((_) => work.future);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: canvas,
+        child: MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light)
+              .copyWith(platform: TargetPlatform.android),
+          localizationsDelegates: [
+            CoinsLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: CoinsLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<CoinsCubit>.value(value: cubit),
+              BitcoinPriceFixture.prices(),
+            ],
+            child: CoinsView(onSend: (_) async {}, onSweep: (_) async {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, 360));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump(const Duration(milliseconds: 400));
+    final line = find.byKey(const ValueKey('bull-refresh-progress'));
+    final y = tester.getTopLeft(line).dy;
+    expect(y, tester.getBottomLeft(find.byType(BullTopBar)).dy);
+    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
+    verify(cubit.refresh).called(1);
+
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(canvas),
+    );
+    final redPixels = await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      try {
+        final pixels = await image.toByteData(format: ImageByteFormat.rawRgba);
+        if (pixels == null) fail('Expected the rendered Coins pixels');
+        var count = 0;
+        for (var row = y.floor(); row < y.ceil() + 2; row++) {
+          for (var col = 0; col < image.width; col++) {
+            final i = (row * image.width + col) * 4;
+            if (pixels.getUint8(i) - pixels.getUint8(i + 1) > 80 &&
+                pixels.getUint8(i + 1) < 100 &&
+                pixels.getUint8(i + 2) < 100) {
+              count++;
+            }
+          }
+        }
+        return count;
+      } finally {
+        image.dispose();
+      }
+    });
+    expect(redPixels, greaterThan(10));
+    work.complete();
+    await tester.pumpAndSettle();
+  });
+
   for (final isSweep in [false, true]) {
     final action = isSweep ? 'Sweep' : 'Send';
 

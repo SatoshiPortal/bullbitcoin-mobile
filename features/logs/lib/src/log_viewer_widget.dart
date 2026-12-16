@@ -70,43 +70,41 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
       wrapLabel: loc.logsViewerWrapAll,
       collapseLabel: loc.logsViewerCollapseAll,
       onToggleWrap: () => setState(() => _expandAll = !_expandAll),
+      onRefresh: () => _refreshLogs(context),
       list: _buildLogList(context, state),
     );
   }
 
   Widget _buildLogList(BuildContext context, LogsState state) =>
-      BullRefreshIndicator(
-        onRefresh: () => _refreshLogs(context),
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: state.visibleEntries.isEmpty
-              ? 1
-              : state.visibleEntries.length,
-          itemBuilder: (context, index) {
-            if (state.visibleEntries.isEmpty) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 48),
-                child: Text(
-                  state.entries.isEmpty
-                      ? LogsLocalizations.of(context).logsViewerEmpty
-                      : LogsLocalizations.of(context).logsViewerNoMatches,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                  textAlign: TextAlign.center,
+      ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: state.visibleEntries.isEmpty
+            ? 1
+            : state.visibleEntries.length,
+        itemBuilder: (context, index) {
+          if (state.visibleEntries.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              child: Text(
+                state.entries.isEmpty
+                    ? LogsLocalizations.of(context).logsViewerEmpty
+                    : LogsLocalizations.of(context).logsViewerNoMatches,
+                style: context.bullType.body.copyWith(
+                  color: context.bull.textMuted,
                 ),
-              );
-            }
-            final entry = state.visibleEntries[index];
-            return _LogLine(
-              key: ObjectKey(entry),
-              entry: entry,
-              index: index,
-              query: state.query,
-              expandAll: _expandAll,
+                textAlign: TextAlign.center,
+              ),
             );
-          },
-        ),
+          }
+          final entry = state.visibleEntries[index];
+          return _LogLine(
+            key: ObjectKey(entry),
+            entry: entry,
+            index: index,
+            query: state.query,
+            expandAll: _expandAll,
+          );
+        },
       );
 
   Future<void> _refreshLogs(BuildContext context) async {

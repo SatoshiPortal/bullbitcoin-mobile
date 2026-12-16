@@ -2,6 +2,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
@@ -146,7 +147,7 @@ class _ActivityTransactionDetailsFrameState
               title: title,
               onClose: close,
               fromHistory: true,
-              onRefresh: () async {},
+              onRefresh: simulateAtlasRefresh,
               hero: funding
                   ? (
                       magnitude: r'C$250.00',

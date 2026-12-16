@@ -12,7 +12,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullInfoCard,
         BullRefreshIndicator,
         CustomSemanticsAction,
-        SingleChildScrollView,
         BullTopBar,
         BullDetailsTable,
         BullDetailsTableItem,
@@ -203,10 +202,11 @@ void main() {
     final id = CustomSemanticsAction.getIdentifier(
       const CustomSemanticsAction(label: 'Refresh'),
     );
-    final node = tester.getSemantics(find.byType(SingleChildScrollView));
+    final node = tester.getSemantics(find.byType(BullRefreshIndicator));
     expect(node.getSemanticsData().customSemanticsActionIds, contains(id));
     node.owner?.performAction(node.id, SemanticsAction.customAction, id);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(client.calls, ['read', 'sync']);
     reply.complete(Ok(ArkPassOutcome(snapshot: observation())));
     await tester.pump();
@@ -238,6 +238,9 @@ void main() {
     await tester.pump();
     expect(find.text(historical), findsNothing);
     await cubit.refresh();
+    // Deliver the cubit's asynchronous notification before drawing one frame.
+    await tester.idle();
+    expect(tester.binding.hasScheduledFrame, isTrue);
     await tester.pump();
     expect((cubit.state as ArkViewFailed).lastObserved?.stale, false);
     expect(find.text(historical), findsOneWidget);
@@ -277,6 +280,8 @@ void main() {
               )
             : ArkObserved(foreign),
       );
+      await tester.idle();
+      expect(tester.binding.hasScheduledFrame, isTrue);
       await tester.pump();
       expect(amounts(tester), isEmpty);
       expect(find.text('1,234 sats'), findsNothing);

@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
@@ -82,7 +83,7 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
           itemsByDay: {if (rows.isNotEmpty) day: rows},
           onBack: () => AtlasLink.back(context),
           onExport: () => AtlasLink.open(context, 'activity-export'),
-          onRefresh: () async {},
+          onRefresh: simulateAtlasRefresh,
         );
       },
     ),

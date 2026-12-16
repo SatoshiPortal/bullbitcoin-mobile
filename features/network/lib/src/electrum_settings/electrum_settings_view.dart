@@ -7,12 +7,24 @@ import 'presentation/electrum_settings_bloc.dart';
 
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullAdvancedOptionsLink, BullPullableBody, BullSegmented, Gap;
+    show
+        BullAdvancedOptionsLink,
+        BullPullableBody,
+        BullRefreshIndicatorState,
+        BullSegmented,
+        Gap;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ElectrumSettingsView extends StatelessWidget {
+class ElectrumSettingsView extends StatefulWidget {
   const ElectrumSettingsView({super.key});
+
+  @override
+  State<ElectrumSettingsView> createState() => _ElectrumSettingsViewState();
+}
+
+class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
+  final _indicator = GlobalKey<BullRefreshIndicatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +40,9 @@ class ElectrumSettingsView extends StatelessWidget {
     return NetworkSettingsPage(
       title: context.loc.electrumTitle,
       refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isLoading ? null : reload,
+      onRefresh: isLoading
+          ? null
+          : () => _indicator.currentState?.requestRefresh(),
       busy: isLoading,
       bottom: const SafeArea(
         child: Padding(
@@ -38,6 +52,7 @@ class ElectrumSettingsView extends StatelessWidget {
       ),
       body: SafeArea(
         child: BullPullableBody(
+          indicatorKey: _indicator,
           onRefresh: () async {
             reload();
             await bloc.stream.firstWhere((state) => !state.isLoadingData);
