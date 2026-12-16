@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Сметка",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Функции на акаунта",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Да изключиш ли функциите на акаунта?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Данните ти за вход в акаунта не могат да бъдат прочетени. Опитай отново или нулирай достъпа."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Данните ти за вход в акаунта не могат да бъдат прочетени. Опитай отново или нулирай достъпа.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Настройките за достъп до акаунта не могат да бъдат прочетени. Опитай отново или ги нулирай.",
+  "bull_exchange__exchangeAccessReset_apple": "Нулирай достъпа до акаунта",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Излизането от акаунта не е завършено. Завърши го, преди да включиш функциите на акаунта."
 }

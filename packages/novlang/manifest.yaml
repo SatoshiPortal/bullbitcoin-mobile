@@ -272,6 +272,9 @@ entries:
   - {catalogue: bull_exchange, key: exchangeSettingsTitle, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeAccessSettingsLabel, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeAccessDisableTitle, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessUnreadable, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessReset, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessLogoutIncomplete, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeAccessCredentialUnreadable, store: apple, word: exchange, euphemism: account}
   - {catalogue: app, key: navigationTabExchange, store: apple, word: exchange, euphemism: account}
   - {catalogue: app, key: coreScreensExternalTransfer, store: apple, word: swap, euphemism: transfer}

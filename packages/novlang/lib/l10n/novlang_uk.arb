@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Обліковий запис",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Функції облікового запису",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Вимкнути функції облікового запису?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Не вдалося прочитати дані для входу в обліковий запис. Спробуйте ще раз або скиньте доступ до облікового запису."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Не вдалося прочитати дані для входу в обліковий запис. Спробуйте ще раз або скиньте доступ до облікового запису.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Не вдалося прочитати налаштування доступу до облікового запису. Спробуйте ще раз або скиньте налаштування.",
+  "bull_exchange__exchangeAccessReset_apple": "Скинути доступ до облікового запису",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Вихід з облікового запису не завершено. Завершіть вихід, перш ніж увімкнути функції облікового запису."
 }

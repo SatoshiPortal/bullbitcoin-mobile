@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Аккаунт",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Функции аккаунта",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Отключить функции аккаунта?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Не удалось прочитать данные для входа в аккаунт. Повторите попытку или сбросьте доступ к аккаунту."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Не удалось прочитать данные для входа в аккаунт. Повторите попытку или сбросьте доступ к аккаунту.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Не удалось прочитать настройки доступа к аккаунту. Повторите попытку или сбросьте настройки.",
+  "bull_exchange__exchangeAccessReset_apple": "Сбросить доступ к аккаунту",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Выход из аккаунта не завершён. Завершите его, прежде чем включать функции аккаунта."
 }

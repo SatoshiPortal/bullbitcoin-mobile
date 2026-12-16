@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Conta",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Recursos da conta",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Desativar os recursos da conta?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Não foi possível ler as credenciais da sua conta. Tente novamente ou redefina o acesso à conta."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Não foi possível ler as credenciais da sua conta. Tente novamente ou redefina o acesso à conta.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Não foi possível ler as configurações de acesso à conta. Tente novamente ou redefina as configurações.",
+  "bull_exchange__exchangeAccessReset_apple": "Redefinir o acesso à conta",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "A saída da conta não foi concluída. Termine de sair antes de ativar os recursos da conta."
 }

@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "একাউন্ট",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "একাউণ্টৰ সুবিধাসমূহ",
   "bull_exchange__exchangeAccessDisableTitle_apple": "একাউণ্টৰ সুবিধাসমূহ বন্ধ কৰিবনে?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "আপোনাৰ একাউণ্টৰ প্ৰৱেশ তথ্য পঢ়িব পৰা নগ’ল। পুনৰ চেষ্টা কৰক বা একাউণ্টৰ প্ৰৱেশ পুনৰ ছেট কৰক।"
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "আপোনাৰ একাউণ্টৰ প্ৰৱেশ তথ্য পঢ়িব পৰা নগ’ল। পুনৰ চেষ্টা কৰক বা একাউণ্টৰ প্ৰৱেশ পুনৰ ছেট কৰক।",
+  "bull_exchange__exchangeAccessUnreadable_apple": "একাউণ্টৰ প্ৰৱেশ ছেটিংছ পঢ়িব পৰা নগ’ল। পুনৰ চেষ্টা কৰক বা পুনৰ ছেট কৰক।",
+  "bull_exchange__exchangeAccessReset_apple": "একাউণ্টৰ প্ৰৱেশ পুনৰ ছেট কৰক",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "ছাইন আউট সম্পূৰ্ণ হোৱা নাই। একাউণ্টৰ সুবিধাসমূহ সক্ষম কৰাৰ আগতে ছাইন আউট সম্পূৰ্ণ কৰক।"
 }

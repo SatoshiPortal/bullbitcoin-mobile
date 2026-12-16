@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "खाता",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "खाते की सुविधाएँ",
   "bull_exchange__exchangeAccessDisableTitle_apple": "खाते की सुविधाएँ बंद करें?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "आपके खाते की लॉगिन जानकारी पढ़ी नहीं जा सकी। फिर से प्रयास करें या खाते की पहुँच रीसेट करें।"
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "आपके खाते की लॉगिन जानकारी पढ़ी नहीं जा सकी। फिर से प्रयास करें या खाते की पहुँच रीसेट करें।",
+  "bull_exchange__exchangeAccessUnreadable_apple": "खाते की पहुँच सेटिंग पढ़ी नहीं जा सकीं। फिर से प्रयास करें या उन्हें रीसेट करें।",
+  "bull_exchange__exchangeAccessReset_apple": "खाते की पहुँच रीसेट करें",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "साइन आउट पूरा नहीं हुआ है। खाते की सुविधाएँ चालू करने से पहले साइन आउट पूरा करें।"
 }

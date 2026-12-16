@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Account",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Khate ki suvidhayein",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Khate ki suvidhayein band karein?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Aapke khate ki login jaankari padhi nahi ja saki. Phir koshish karein ya khate ka access reset karein."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Aapke khate ki login jaankari padhi nahi ja saki. Phir koshish karein ya khate ka access reset karein.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Khate ki access settings padhi nahi ja sakin. Phir koshish karein ya unhein reset karein.",
+  "bull_exchange__exchangeAccessReset_apple": "Khate ka access reset karein",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Sign out poora nahi hua. Khate ki suvidhayein chalu karne se pehle sign out poora karein."
 }

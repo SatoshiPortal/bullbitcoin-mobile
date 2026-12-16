@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Conta",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Funcionalidades da conta",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Desativar as funcionalidades da conta?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Não foi possível ler as credenciais da tua conta. Tenta novamente ou repõe o acesso à conta."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Não foi possível ler as credenciais da tua conta. Tenta novamente ou repõe o acesso à conta.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Não foi possível ler as definições de acesso à conta. Tenta novamente ou repõe as definições.",
+  "bull_exchange__exchangeAccessReset_apple": "Repor o acesso à conta",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "O fim da sessão não foi concluído. Termina a sessão antes de ativar as funcionalidades da conta."
 }

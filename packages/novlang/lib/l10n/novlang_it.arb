@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Account",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Funzioni dell'account",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Disattivare le funzioni dell'account?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Impossibile leggere le credenziali dell'account. Riprova o ripristina l'accesso all'account."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Impossibile leggere le credenziali dell'account. Riprova o ripristina l'accesso all'account.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Impossibile leggere le impostazioni di accesso all'account. Riprova o ripristinale.",
+  "bull_exchange__exchangeAccessReset_apple": "Ripristina l'accesso all'account",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "La disconnessione non è stata completata. Completa la disconnessione prima di attivare le funzioni dell'account."
 }

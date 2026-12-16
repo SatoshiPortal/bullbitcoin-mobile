@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Tài khoản",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Tính năng tài khoản",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Tắt tính năng tài khoản?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Không đọc được thông tin đăng nhập tài khoản của bạn. Hãy thử lại hoặc đặt lại quyền truy cập tài khoản."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Không đọc được thông tin đăng nhập tài khoản của bạn. Hãy thử lại hoặc đặt lại quyền truy cập tài khoản.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Không đọc được cài đặt truy cập tài khoản. Hãy thử lại hoặc đặt lại cài đặt.",
+  "bull_exchange__exchangeAccessReset_apple": "Đặt lại quyền truy cập tài khoản",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Quá trình đăng xuất chưa hoàn tất. Hãy hoàn tất đăng xuất trước khi bật tính năng tài khoản."
 }

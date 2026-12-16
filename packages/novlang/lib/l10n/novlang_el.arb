@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Λογαριασμός",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Λειτουργίες λογαριασμού",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Απενεργοποίηση λειτουργιών λογαριασμού;",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Δεν ήταν δυνατή η ανάγνωση των στοιχείων σύνδεσής σου. Δοκίμασε ξανά ή επανάφερε την πρόσβαση στον λογαριασμό."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Δεν ήταν δυνατή η ανάγνωση των στοιχείων σύνδεσής σου. Δοκίμασε ξανά ή επανάφερε την πρόσβαση στον λογαριασμό.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων πρόσβασης στον λογαριασμό. Δοκίμασε ξανά ή επανάφερέ τες.",
+  "bull_exchange__exchangeAccessReset_apple": "Επαναφορά πρόσβασης στον λογαριασμό",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Η αποσύνδεση δεν ολοκληρώθηκε. Ολοκλήρωσε την αποσύνδεση πριν ενεργοποιήσεις τις λειτουργίες του λογαριασμού."
 }

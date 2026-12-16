@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "الحساب",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "ميزات الحساب",
   "bull_exchange__exchangeAccessDisableTitle_apple": "هل تريد إيقاف ميزات الحساب؟",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "تعذّرت قراءة بيانات اعتماد الحساب. أعد المحاولة أو أعد ضبط الوصول إلى الحساب."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "تعذّرت قراءة بيانات اعتماد الحساب. أعد المحاولة أو أعد ضبط الوصول إلى الحساب.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "تعذّرت قراءة إعدادات الوصول إلى الحساب. أعد المحاولة أو أعد ضبطها.",
+  "bull_exchange__exchangeAccessReset_apple": "إعادة ضبط الوصول إلى الحساب",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "لم يكتمل تسجيل الخروج. أكمل تسجيل الخروج قبل تفعيل ميزات الحساب."
 }

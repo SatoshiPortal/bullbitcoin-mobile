@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "บัญชี",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "ฟีเจอร์บัญชี",
   "bull_exchange__exchangeAccessDisableTitle_apple": "ปิดฟีเจอร์บัญชีหรือไม่",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "ไม่สามารถอ่านข้อมูลเข้าสู่ระบบบัญชีของคุณได้ ลองอีกครั้งหรือรีเซ็ตการเข้าถึงบัญชี"
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "ไม่สามารถอ่านข้อมูลเข้าสู่ระบบบัญชีของคุณได้ ลองอีกครั้งหรือรีเซ็ตการเข้าถึงบัญชี",
+  "bull_exchange__exchangeAccessUnreadable_apple": "ไม่สามารถอ่านการตั้งค่าการเข้าถึงบัญชีได้ ลองอีกครั้งหรือรีเซ็ตการตั้งค่า",
+  "bull_exchange__exchangeAccessReset_apple": "รีเซ็ตการเข้าถึงบัญชี",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "การออกจากระบบยังไม่เสร็จสิ้น ออกจากระบบให้เรียบร้อยก่อนเปิดฟีเจอร์บัญชี"
 }

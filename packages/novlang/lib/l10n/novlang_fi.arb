@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Tili",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Tilin toiminnot",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Poistetaanko tilin toiminnot käytöstä?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Tilin kirjautumistietoja ei voitu lukea. Yritä uudelleen tai nollaa tilin käyttöoikeus."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Tilin kirjautumistietoja ei voitu lukea. Yritä uudelleen tai nollaa tilin käyttöoikeus.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Tilin käyttöoikeusasetuksia ei voitu lukea. Yritä uudelleen tai nollaa ne.",
+  "bull_exchange__exchangeAccessReset_apple": "Nollaa tilin käyttöoikeus",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Uloskirjautuminen jäi kesken. Kirjaudu ulos ennen tilin toimintojen käyttöönottoa."
 }

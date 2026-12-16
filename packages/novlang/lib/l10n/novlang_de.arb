@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Konto",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Kontofunktionen",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Kontofunktionen deaktivieren?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Deine Anmeldedaten konnten nicht gelesen werden. Versuche es erneut oder setze den Kontozugriff zurück."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Deine Anmeldedaten konnten nicht gelesen werden. Versuche es erneut oder setze den Kontozugriff zurück.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Der Kontozugriff konnte nicht gelesen werden. Versuche es erneut oder setze ihn zurück.",
+  "bull_exchange__exchangeAccessReset_apple": "Kontozugriff zurücksetzen",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Deine Abmeldung ist noch nicht abgeschlossen. Schließe sie ab, bevor du die Kontofunktionen wieder aktivierst."
 }

@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Účet",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Funkce účtu",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Vypnout funkce účtu?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Přihlašovací údaje k účtu se nepodařilo načíst. Zkus to znovu nebo obnov přístup k účtu."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Přihlašovací údaje k účtu se nepodařilo načíst. Zkus to znovu nebo obnov přístup k účtu.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Nastavení přístupu k účtu se nepodařilo načíst. Zkus to znovu nebo nastavení obnov.",
+  "bull_exchange__exchangeAccessReset_apple": "Obnovit přístup k účtu",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Odhlášení není dokončeno. Dokonči je, než zapneš funkce účtu."
 }

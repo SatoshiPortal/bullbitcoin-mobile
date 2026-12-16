@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Hesap",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Hesap özellikleri",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Hesap özellikleri kapatılsın mı?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Hesap giriş bilgileriniz okunamadı. Tekrar deneyin veya hesap erişimini sıfırlayın."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Hesap giriş bilgileriniz okunamadı. Tekrar deneyin veya hesap erişimini sıfırlayın.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Hesap erişimi ayarları okunamadı. Tekrar deneyin veya ayarları sıfırlayın.",
+  "bull_exchange__exchangeAccessReset_apple": "Hesap erişimini sıfırla",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Oturum kapatma işlemi tamamlanmadı. Hesap özelliklerini açmadan önce oturumu kapatın."
 }

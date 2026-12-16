@@ -957,5 +957,17 @@
   "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Your account credentials could not be read. Retry or reset account access.",
   "@bull_exchange__exchangeAccessCredentialUnreadable_apple": {
     "description": "Apple (App Store) wording for Exchange settings key exchangeAccessCredentialUnreadable."
+  },
+  "bull_exchange__exchangeAccessUnreadable_apple": "Account access could not be read. Retry or reset it.",
+  "@bull_exchange__exchangeAccessUnreadable_apple": {
+    "description": "Exchange access recovery and navigation"
+  },
+  "bull_exchange__exchangeAccessReset_apple": "Reset account access",
+  "@bull_exchange__exchangeAccessReset_apple": {
+    "description": "Exchange access recovery and navigation"
+  },
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Sign-out is incomplete. Finish signing out before enabling account features.",
+  "@bull_exchange__exchangeAccessLogoutIncomplete_apple": {
+    "description": "Exchange access recovery and navigation"
   }
 }

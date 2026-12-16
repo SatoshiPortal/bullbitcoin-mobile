@@ -1,5 +1,6 @@
 import 'package:bb_mobile/generated/l10n/localization.dart';
 import 'package:bb_mobile/generated/novlang/novlang_app_localizations.dart';
+import 'package:bb_mobile/generated/novlang/novlang_bull_exchange_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_label_editor_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_swap_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,26 @@ Future<AppLocalizations> _load(NovlangPolicy policy, Locale locale) =>
 
 void main() {
   const en = Locale('en');
+
+  test('Apple uses account vocabulary for Exchange recovery', () async {
+    final apple = await NovlangExchangeLocalizationsDelegate(
+      NovlangPolicy.apple,
+    ).load(en);
+    final original = await NovlangExchangeLocalizationsDelegate(
+      NovlangPolicy.none,
+    ).load(en);
+
+    expect(
+      apple.exchangeAccessUnreadable,
+      'Account access could not be read. Retry or reset it.',
+    );
+    expect(apple.exchangeAccessReset, 'Reset account access');
+    expect(
+      apple.exchangeAccessLogoutIncomplete,
+      'Sign-out is incomplete. Finish signing out before enabling account features.',
+    );
+    expect(original.exchangeAccessReset, 'Reset exchange access');
+  });
 
   group('vocabulary per policy', () {
     test(

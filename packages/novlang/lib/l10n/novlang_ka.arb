@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "ანგარიში",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "ანგარიშის ფუნქციები",
   "bull_exchange__exchangeAccessDisableTitle_apple": "გამოირთოს ანგარიშის ფუნქციები?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "ანგარიშზე შესვლის მონაცემების წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გაანულეთ ანგარიშზე წვდომა."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "ანგარიშზე შესვლის მონაცემების წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გაანულეთ ანგარიშზე წვდომა.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "ანგარიშზე წვდომის პარამეტრების წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გაანულეთ ისინი.",
+  "bull_exchange__exchangeAccessReset_apple": "ანგარიშზე წვდომის განულება",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "ანგარიშიდან გამოსვლა არ დასრულებულა. დაასრულეთ გამოსვლა ანგარიშის ფუნქციების ჩართვამდე."
 }

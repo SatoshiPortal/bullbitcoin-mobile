@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Akaunti",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Vipengele vya akaunti",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Ungependa kuzima vipengele vya akaunti?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Taarifa zako za kuingia kwenye akaunti hazikuweza kusomwa. Jaribu tena au weka upya ufikiaji wa akaunti."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Taarifa zako za kuingia kwenye akaunti hazikuweza kusomwa. Jaribu tena au weka upya ufikiaji wa akaunti.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Mipangilio ya ufikiaji wa akaunti haikuweza kusomwa. Jaribu tena au iweke upya.",
+  "bull_exchange__exchangeAccessReset_apple": "Weka upya ufikiaji wa akaunti",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Kuondoka kwenye akaunti hakujakamilika. Kamilisha kuondoka kabla ya kuwasha vipengele vya akaunti."
 }

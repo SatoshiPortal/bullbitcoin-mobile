@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Հաշիվ",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Հաշվի գործառույթներ",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Անջատե՞լ հաշվի գործառույթները։",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Չհաջողվեց կարդալ հաշվի մուտքի տվյալները։ Կրկին փորձեք կամ վերակայեք հաշվի հասանելիությունը։"
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Չհաջողվեց կարդալ հաշվի մուտքի տվյալները։ Կրկին փորձեք կամ վերակայեք հաշվի հասանելիությունը։",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Չհաջողվեց կարդալ հաշվի հասանելիության կարգավորումները։ Կրկին փորձեք կամ վերակայեք դրանք։",
+  "bull_exchange__exchangeAccessReset_apple": "Վերակայել հաշվի հասանելիությունը",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Հաշվից դուրս գալը չի ավարտվել։ Ավարտեք այն նախքան հաշվի գործառույթները միացնելը։"
 }

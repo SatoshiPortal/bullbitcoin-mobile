@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "Compte",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "Fonctions du compte",
   "bull_exchange__exchangeAccessDisableTitle_apple": "Désactiver les fonctions du compte ?",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Impossible de lire vos identifiants de compte. Réessayez ou réinitialisez l’accès au compte."
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Impossible de lire vos identifiants de compte. Réessayez ou réinitialisez l’accès au compte.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Impossible de lire les réglages d’accès au compte. Réessayez ou réinitialisez-les.",
+  "bull_exchange__exchangeAccessReset_apple": "Réinitialiser l’accès au compte",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "La déconnexion n’est pas terminée. Terminez-la avant d’activer les fonctions du compte."
 }

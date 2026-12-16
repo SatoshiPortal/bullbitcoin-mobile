@@ -228,5 +228,8 @@
   "bull_exchange__exchangeSettingsTitle_apple": "账户",
   "bull_exchange__exchangeAccessSettingsLabel_apple": "账户功能",
   "bull_exchange__exchangeAccessDisableTitle_apple": "关闭账户功能？",
-  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "无法读取你的账户登录凭据。请重试或重置账户访问权限。"
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "无法读取你的账户登录凭据。请重试或重置账户访问权限。",
+  "bull_exchange__exchangeAccessUnreadable_apple": "无法读取账户访问设置。请重试或重置设置。",
+  "bull_exchange__exchangeAccessReset_apple": "重置账户访问权限",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "退出登录尚未完成。请先完成退出登录，再开启账户功能。"
 }
