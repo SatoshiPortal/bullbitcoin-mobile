@@ -16,6 +16,7 @@ class AutoSwapSettingsFrame extends StatefulWidget {
 
 class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
   bool _enabled = true;
+  bool _btc = false;
   String _target = '50000';
   String _maximum = '150000';
   String _fee = '1.5';
@@ -25,46 +26,62 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
-      builder: (context, setPageState) => AutoSwapSettingsPage(
-        title: 'Auto Swap Settings',
-        doneLabel: 'Done',
-        onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-        loading: false,
-        enabled: _enabled,
-        enabledLabel: 'Enable Auto Swap',
-        onEnabledChanged: (value) => setPageState(() => _enabled = value),
-        targetBalanceData: (
-          label: 'Target Instant Wallet Balance',
-          value: _target,
-          unit: 'sats',
-          description: 'Your instant payment wallet balance will return to this target balance after an autoswap.',
-          onChanged: (value) => setPageState(() => _target = value),
-        ),
-        triggerBalanceData: (
-          label: 'Maximum Instant Wallet Balance',
-          value: _maximum,
-          unit: 'sats',
-          description: 'Autoswap will trigger when your balance goes above this maximum balance.',
-          onChanged: (value) => setPageState(() => _maximum = value),
-        ),
-        maximumFeeData: (
-          label: 'Max Swap Fee',
-          value: _fee,
-          unit: '%',
-          description: 'If total swap fee is above the set percentage, the auto-swap will be blocked',
-          onChanged: (value) => setPageState(() => _fee = value),
-        ),
-        walletData: (
-          label: 'Recipient Bitcoin Wallet',
-          value: _wallet,
-          items: const [
-            BullPickerItem(value: 'savings', label: 'Bitcoin Wallet'),
-            BullPickerItem(value: 'reserve', label: 'Bitcoin Reserve'),
-          ],
-          description: 'Choose which Bitcoin wallet will receive the transferred funds (required)',
-          onChanged: (value) => setPageState(() => _wallet = value),
-        ),
-      ),
+      builder: (context, setPageState) {
+        final unit = _btc ? 'BTC' : 'sats';
+        return AutoSwapSettingsPage(
+          title: 'Auto Swap Settings',
+          doneLabel: 'Done',
+          onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
+          loading: false,
+          enabled: _enabled,
+          enabledLabel: 'Enable Auto Swap',
+          onEnabledChanged: (value) => setPageState(() => _enabled = value),
+          targetBalance: (
+            label: 'Target Instant Wallet Balance',
+            value: _target,
+            unit: unit,
+            onToggleUnit: () => setPageState(() => _btc = !_btc),
+            error: null,
+            description: 'Your instant payment wallet balance will return to this target balance after an autoswap.',
+            focusNode: null,
+            onChanged: (value) => setPageState(() => _target = value),
+          ),
+          triggerBalance: (
+            label: 'Maximum Instant Wallet Balance',
+            value: _maximum,
+            unit: unit,
+            onToggleUnit: () => setPageState(() => _btc = !_btc),
+            error: null,
+            description: 'Autoswap will trigger when your balance goes above this maximum balance.',
+            focusNode: null,
+            onChanged: (value) => setPageState(() => _maximum = value),
+          ),
+          maximumFee: (
+            label: 'Max Swap Fee',
+            value: _fee,
+            unit: '%',
+            onToggleUnit: null,
+            error: null,
+            description: 'If total swap fee is above the set percentage, the auto-swap will be blocked',
+            focusNode: null,
+            onChanged: (value) => setPageState(() => _fee = value),
+          ),
+          wallet: (
+            label: 'Recipient Bitcoin Wallet',
+            requiredLabel: _enabled ? '*' : null,
+            value: _wallet,
+            items: const [
+              BullPickerItem(value: 'savings', label: 'Bitcoin Wallet'),
+              BullPickerItem(value: 'reserve', label: 'Bitcoin Reserve'),
+            ],
+            hint: 'Select a Bitcoin wallet',
+            validator: null,
+            description: 'Choose which Bitcoin wallet will receive the transferred funds (required)',
+            descriptionIsError: false,
+            onChanged: (value) => setPageState(() => _wallet = value),
+          ),
+        );
+      },
     ),
   );
 }

@@ -390,19 +390,58 @@ void main() {
       enabled: enabled,
       enabledLabel: 'Enable Auto Swap',
       onEnabledChanged: (value) => changed = value,
-      targetBalance: const Text('50,000 sats'),
-      triggerBalance: const Text('150,000 sats'),
-      maximumFee: const Text('1.5%'),
-      wallet: const Text('Bitcoin wallet'),
+      targetBalance: (
+        label: 'Target Balance',
+        value: '50000',
+        unit: 'sats',
+        onToggleUnit: () {},
+        error: null,
+        description: 'Target description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      triggerBalance: (
+        label: 'Maximum Balance',
+        value: '150000',
+        unit: 'sats',
+        onToggleUnit: () {},
+        error: null,
+        description: 'Maximum description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      maximumFee: (
+        label: 'Max Swap Fee',
+        value: '1.5',
+        unit: '%',
+        onToggleUnit: null,
+        error: null,
+        description: 'Fee description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      wallet: (
+        label: 'Recipient Bitcoin Wallet',
+        requiredLabel: '*',
+        value: 'savings',
+        items: const [
+          BullPickerItem(value: 'savings', label: 'Bitcoin wallet'),
+        ],
+        hint: 'Select wallet',
+        validator: null,
+        description: 'Wallet description',
+        descriptionIsError: false,
+        onChanged: (_) {},
+      ),
     );
 
     await tester.pumpWidget(_app(page(false)));
-    expect(find.text('50,000 sats'), findsNothing);
+    expect(find.text('Target Balance'), findsNothing);
     final toggle = find.bySemanticsLabel('Enable Auto Swap');
     await tester.tap(toggle);
     expect(changed, isTrue);
     await tester.pumpWidget(_app(page(true)));
-    expect(find.text('50,000 sats'), findsOneWidget);
+    expect(find.text('Target Balance'), findsOneWidget);
     expect(
       tester.getSemantics(toggle),
       isSemantics(hasToggledState: true, isToggled: true),
