@@ -624,6 +624,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     final externalAddressToRevalidate = state.externalAddress;
     final sendToExternal = state.sendToExternal;
 
+    final clearSourceMax = newFromWallet.isSource && state.maxSelected;
     emit(
       state.copyWith(
         fromWallet: newFromWallet,
@@ -631,6 +632,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         // Since the from wallet is changed, there will be a new balance and thus a
         //  new max amount to calculate. Set to null while recalculating.
         maxAmountSat: null,
+        maxSelected: newFromWallet.isSource ? false : state.maxSelected,
+        amount: clearSourceMax ? '' : state.amount,
       ),
     );
     // SwapWallet swap invalidates every cached preview (different UTXOs +
@@ -750,6 +753,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   }
 
   void _onMaxSelected(TransferMaxSelected event, Emitter<TransferState> emit) {
+    if (state.fromWallet?.isSource == true) return;
     final max = state.maxAmountSat;
     if (max == null || max <= 0) return;
     _invalidateTransactionContract(emit);
@@ -798,11 +802,14 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       return;
     }
     final max = state.maxAmountSat;
-    if (state.maxSelected && (max == null || max <= 0)) return;
+    if (state.maxSelected &&
+        (state.fromWallet?.isSource == true || max == null || max <= 0)) {
+      return;
+    }
     final parsed = Sats.tryParseBitcoin(event.amount, state.bitcoinUnit);
     if (parsed == null || parsed.value == BigInt.zero) return;
     final inputAmountSat = parsed.value.toInt();
-    final isMaxSend = state.isMaxSelected;
+    final isMaxSend = state.isMaxSelected && state.fromWallet?.isSource != true;
     final conversion = state.amountConversion;
     final generation = ++_transactionGeneration;
     _preparingAmountGeneration = generation;
@@ -1100,13 +1107,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         : SwapType.bitcoinToLiquid;
 
     var paymentAmountSat = inputAmountSat;
-    if (isMaxSend && fromWallet.isSource) {
-      final maxAmountSat = fromWallet.balanceSat?.toInt();
-      if (maxAmountSat == null || maxAmountSat <= 0) {
-        throw InsufficientFundsSwapException();
-      }
-      paymentAmountSat = maxAmountSat;
-    } else if (isMaxSend) {
+    if (isMaxSend) {
       final networkFee =
           state.selectedFee ??
           (fromWallet.isLiquid
@@ -3015,6 +3016,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       to = _pickToFor(from, state.wallets, receivingOff: receivingOff);
     }
     final changed = from != state.fromWallet || to != state.toWallet;
+    final clearSourceMax = (from?.isSource ?? false) && state.maxSelected;
     emit(
       state.copyWith(
         sendingOff: sendingOff,
@@ -3022,6 +3024,8 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         fromWallet: from,
         toWallet: to,
         maxAmountSat: changed ? null : state.maxAmountSat,
+        maxSelected: (from?.isSource ?? false) ? false : state.maxSelected,
+        amount: clearSourceMax ? '' : state.amount,
       ),
     );
     if (!changed) return;
@@ -3097,10 +3101,10 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   Future<int?> getMaxAmountSat(SwapWallet fromWallet) async {
     _lastMaxFailure = null;
     try {
+      if (fromWallet.isSource) return null;
       final knownBalance = fromWallet.balanceSat;
       if (knownBalance == null) return null;
       if (knownBalance <= BigInt.zero) return 0;
-      if (fromWallet.isSource) return knownBalance.toInt();
       final networkFee = fromWallet.isLiquid
           ? state.liquidNetworkFees!.fastest
           : state.bitcoinNetworkFees!.fastest;
@@ -3174,9 +3178,9 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     required NetworkFee networkFee,
   }) async {
     _lastMaxFailure = null;
+    if (fromWallet.isSource) return null;
     final knownBalance = fromWallet.balanceSat;
     if (knownBalance == null) return null;
-    if (fromWallet.isSource) return knownBalance.toInt();
     int absoluteFees;
     if (!fromWallet.isLiquid) {
       final preparation = await _spend.prepareBitcoin(

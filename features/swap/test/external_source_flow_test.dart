@@ -8,6 +8,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:fees/fees.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart';
+import 'package:spend/testing.dart';
 import 'package:swap_feature/src/swap_feature.dart';
 import 'package:swap_feature/src/views/swap_confirm_view.dart';
 import 'package:swap_feature/src/widgets/swap_from_wallet_dropdown.dart';
@@ -192,6 +194,8 @@ void main() {
     registerFallbackValue(const ToWallet('lq-inst'));
     registerFallbackValue(const FromWallet('btc-sec'));
     registerFallbackValue(const RelativeFee(1));
+    registerFallbackValue(<BitcoinTransactionRecipient>[]);
+    registerFallbackValue(<Outpoint>{});
   });
 
   late _MockLoadPreferences loadPreferences;
@@ -391,13 +395,13 @@ void main() {
       GoRouter router,
     })
   >
-  mountSwap(WidgetTester t) async {
+  mountSwap(WidgetTester t, {ArkTransferFacade? ark}) async {
     t.view.physicalSize = const Size(1080, 2400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
 
     final openedDetails = <({String route, String? id, String? walletId})>[];
-    final arkLoad = LoadInternalArkTransferUsecase(() => null);
+    final arkLoad = LoadInternalArkTransferUsecase(() => ark);
     final router = GoRouter(
       initialLocation: '/',
       routes: [
@@ -835,6 +839,423 @@ void main() {
         ).failure,
         isA<SwapUnsupportedNetworkFailure>(),
       );
+    },
+  );
+
+  void stubSecureBitcoinMax() {
+    when(() => addressView.receiveAddress(walletId: 'btc-sec')).thenAnswer(
+      (_) async => Ok(
+        WalletAddress(
+          walletId: 'btc-sec',
+          index: 0,
+          address: 'bc1qsecure0001',
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      ),
+    );
+    when(
+      () => spend.prepareBitcoin(
+        walletId: 'btc-sec',
+        recipients: any(named: 'recipients'),
+        networkFee: any(named: 'networkFee'),
+        selectedInputs: any(named: 'selectedInputs'),
+        selectedOnly: any(named: 'selectedOnly'),
+        replaceByFee: any(named: 'replaceByFee'),
+      ),
+    ).thenAnswer(
+      (_) async => Ok(
+        SpendFixtures.preparedBitcoin(
+          unsignedPsbt: 'psbt',
+          fee: Sats.fromInt(1000),
+          txSize: 100,
+          isToSelf: true,
+          recipientAmountsSat: [Sats.fromInt(299000)],
+        ),
+      ),
+    );
+  }
+
+  testWidgets(
+    'Post-Apocalypse source returns null max and disables MAX on SwapView',
+    (t) async {
+      sendingOff.value = true;
+      receivingOff.value = true;
+      await mountSwap(t);
+
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+      final paSource = bloc.state.fromWallet;
+      expect(paSource?.isSource, isTrue);
+      expect(bloc.state.maxAmountSat, isNull);
+      if (paSource != null) {
+        expect(await bloc.getMaxAmountSat(paSource), isNull);
+      }
+      expect(
+        await bloc.getMaxAmountSat(
+          SwapWallet.source(_RecordingSource(balance: BigInt.zero)),
+        ),
+        isNull,
+      );
+
+      final maxButton = find.widgetWithText(BullButton, 'MAX');
+      expect(maxButton, findsOneWidget);
+      expect(t.widget<BullButton>(maxButton).disabled, isTrue);
+
+      await t.tap(maxButton, warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(bloc.state.amount, isEmpty);
+      expect(bloc.state.maxSelected, isFalse);
+    },
+  );
+
+  testWidgets(
+    'maxSelected leaves amount unchanged when From is Post-Apocalypse source',
+    (t) async {
+      sendingOff.value = true;
+      receivingOff.value = true;
+      await mountSwap(t);
+
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+      bloc.add(const TransferEvent.maxSelected());
+      await t.pumpAndSettle();
+      expect(bloc.state.amount, isEmpty);
+      expect(bloc.state.maxSelected, isFalse);
+
+      await t.enterText(find.byType(TextField).first, '50000');
+      await t.pumpAndSettle();
+      bloc.add(const TransferEvent.maxSelected());
+      await t.pumpAndSettle();
+      expect(bloc.state.amount, '50000');
+      expect(bloc.state.maxSelected, isFalse);
+      expect(bloc.state.receiveExactAmount, isTrue);
+    },
+  );
+
+  test('no swap is created for the whole balance when maxSelected or max preset is triggered on Post-Apocalypse source', () async {
+    final presetBloc = createBloc(includeDestination: false);
+    addTearDown(presetBloc.close);
+    presetBloc.add(
+      const TransferEvent.started(
+        fromWalletId: 'post_apocalypse',
+        toWalletId: 'lq-inst',
+        max: true,
+        review: true,
+      ),
+    );
+    final settled = await presetBloc.stream.firstWhere((s) => !s.isStarting);
+    expect(settled.maxAmountSat, isNull);
+    expect(settled.maxSelected, isFalse);
+    expect(settled.amount, isEmpty);
+    expect(settled.swap, isNull);
+    verifyNever(
+      () => createBtcToLbtc.execute(
+        sendWalletId: any(named: 'sendWalletId'),
+        amountSat: any(named: 'amountSat'),
+        destination: any(named: 'destination'),
+        payer: any(named: 'payer'),
+      ),
+    );
+
+    // Backstop: even with maxSelected state on an external source, swapCreated creates no swap.
+    sendingOff.value = true;
+    receivingOff.value = true;
+    final backstopBloc = createBloc();
+    addTearDown(backstopBloc.close);
+    backstopBloc.add(const TransferEvent.started());
+    await backstopBloc.stream.firstWhere(
+      (s) => !s.isStarting && s.wallets.isNotEmpty,
+    );
+    clearInteractions(orders);
+    backstopBloc.emit(
+      backstopBloc.state.copyWith(
+        maxSelected: true,
+        maxAmountSat: 200000,
+        amount: '200000',
+        receiveExactAmount: false,
+      ),
+    );
+    backstopBloc.add(const TransferEvent.swapCreated('200000'));
+    await pumpEventQueue();
+    expect(backstopBloc.state.swap, isNull);
+    verifyNever(
+      () => createBtcToLbtc.execute(
+        sendWalletId: any(named: 'sendWalletId'),
+        amountSat: any(named: 'amountSat'),
+        destination: any(named: 'destination'),
+        payer: any(named: 'payer'),
+      ),
+    );
+    verifyZeroInteractions(orders);
+  });
+
+  testWidgets(
+    'switching From or mode to Post-Apocalypse source clears an active app-wallet MAX',
+    (t) async {
+      stubSecureBitcoinMax();
+      await mountSwap(t);
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+
+      await t.tap(
+        find.descendant(
+          of: find.byType(SwapFromWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Secure Bitcoin').last);
+      await t.pumpAndSettle();
+
+      final maxButton = find.widgetWithText(BullButton, 'MAX');
+      expect(t.widget<BullButton>(maxButton).disabled, isFalse);
+      await t.tap(maxButton);
+      await t.pumpAndSettle();
+      expect(bloc.state.maxSelected, isTrue);
+      expect(bloc.state.amount, '299000');
+
+      await t.tap(
+        find.descendant(
+          of: find.byType(SwapFromWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Post-Apocalypse wallet').last);
+      await t.pumpAndSettle();
+      expect(bloc.state.fromWallet?.isSource, isTrue);
+      expect(bloc.state.maxAmountSat, isNull);
+      expect(bloc.state.maxSelected, isFalse);
+      expect(bloc.state.amount, isEmpty);
+      expect(t.widget<BullButton>(maxButton).disabled, isTrue);
+
+      // Switching back to Secure Bitcoin with MAX, then entering PA mode clears MAX.
+      await t.tap(
+        find.descendant(
+          of: find.byType(SwapFromWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Secure Bitcoin').last);
+      await t.pumpAndSettle();
+      await t.tap(maxButton);
+      await t.pumpAndSettle();
+      expect(bloc.state.maxSelected, isTrue);
+      expect(bloc.state.amount, '299000');
+
+      receivingOff.value = true;
+      sendingOff.value = true;
+      await t.pumpAndSettle();
+      expect(bloc.state.fromWallet?.isSource, isTrue);
+      expect(bloc.state.maxAmountSat, isNull);
+      expect(bloc.state.maxSelected, isFalse);
+      expect(bloc.state.amount, isEmpty);
+      expect(t.widget<BullButton>(maxButton).disabled, isTrue);
+    },
+  );
+
+  testWidgets(
+    'InternalTransferForm disables MAX for Post-Apocalypse source and excludes source from To list across modes',
+    (t) async {
+      final ark = _arkContext();
+      await mountSwap(t, ark: ArkTransferFacade(() async => Ok(ark)));
+      expect(find.byType(InternalTransferForm), findsOneWidget);
+
+      List<String> dropdownValues(String key) => t
+          .widget<BullDropdown<String>>(find.byKey(ValueKey(key)))
+          .items
+          .map((item) => item.value)
+          .toList();
+
+      Future<void> pickFrom(String label) async {
+        await t.tap(find.byKey(const ValueKey('transfer-from')));
+        await t.pumpAndSettle();
+        await t.tap(find.text(label).last);
+        await t.pumpAndSettle();
+      }
+
+      // Normal mode: only destination appears for Migrate from Secure Bitcoin.
+      await pickFrom('Secure Bitcoin');
+      final normalBtcTo = dropdownValues('transfer-to');
+      expect(normalBtcTo.where((id) => id == 'post_apocalypse').length, 1);
+
+      await pickFrom('Instant payments');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+
+      await pickFrom('Ark');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+
+      await pickFrom('Post-Apocalypse wallet');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+      final maxOnArkForm = find.widgetWithText(BullButton, 'MAX');
+      expect(maxOnArkForm, findsOneWidget);
+      expect(t.widget<BullButton>(maxOnArkForm).disabled, isTrue);
+      await t.tap(maxOnArkForm, warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(
+        t
+            .widget<TextField>(find.byKey(const ValueKey('transfer-amount')))
+            .controller
+            ?.text,
+        isEmpty,
+      );
+
+      // Preparation mode: Bitcoin receives off, only Migrate target for Secure Bitcoin.
+      receivingOff.value = true;
+      await t.pumpAndSettle();
+      await pickFrom('Secure Bitcoin');
+      final prepBtcTo = dropdownValues('transfer-to');
+      expect(prepBtcTo.where((id) => id == 'post_apocalypse').length, 1);
+      expect(prepBtcTo, isNot(contains('btc-sec')));
+
+      await pickFrom('Instant payments');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+      expect(dropdownValues('transfer-to'), isNot(contains('btc-sec')));
+
+      await pickFrom('Ark');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+
+      await pickFrom('Post-Apocalypse wallet');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+      expect(t.widget<BullButton>(maxOnArkForm).disabled, isTrue);
+
+      // Post-Apocalypse mode: only PA source (plus Ark) in From; never PA in To; MAX disabled.
+      sendingOff.value = true;
+      await t.pumpAndSettle();
+      expect(dropdownValues('transfer-from'), isNot(contains('btc-sec')));
+      expect(dropdownValues('transfer-from'), isNot(contains('lq-inst')));
+
+      await pickFrom('Ark');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+
+      await pickFrom('Post-Apocalypse wallet');
+      expect(dropdownValues('transfer-to'), isNot(contains('post_apocalypse')));
+      expect(t.widget<BullButton>(maxOnArkForm).disabled, isTrue);
+
+      // Typing an amount and continuing to SwapView keeps MAX disabled.
+      await t.enterText(
+        find.byKey(const ValueKey('transfer-amount')),
+        '100000',
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(BullButton, 'Continue'));
+      await t.pumpAndSettle();
+
+      expect(find.byType(SwapView), findsOneWidget);
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+      expect(bloc.state.fromWallet?.id, 'post_apocalypse');
+      expect(bloc.state.maxAmountSat, isNull);
+      expect(
+        t.widget<BullButton>(find.widgetWithText(BullButton, 'MAX')).disabled,
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets(
+    'To list never contains Post-Apocalypse source across normal, preparation, and post-apocalypse modes',
+    (t) async {
+      stubSecureBitcoinMax();
+      final paSourceWallet = SwapWallet.source(source);
+      final paDestWallet = SwapWallet.destination(_PaDestination());
+      for (final off in [false, true]) {
+        for (final from in [
+          btcWallet,
+          liquidWallet,
+          paSourceWallet,
+          paDestWallet,
+        ]) {
+          expect(
+            paSourceWallet.canReceiveFrom(from, receivingOff: off),
+            isFalse,
+          );
+          expect(
+            paDestWallet.canReceiveFrom(from, receivingOff: off),
+            from == btcWallet,
+          );
+        }
+      }
+
+      await mountSwap(t);
+
+      List<SwapWallet> dropdownItems(Type dropdownType) => t
+          .widget<BullDropdown<SwapWallet>>(
+            find.descendant(
+              of: find.byType(dropdownType),
+              matching: find.byType(BullDropdown<SwapWallet>),
+            ),
+          )
+          .items
+          .map((e) => e.value)
+          .toList();
+
+      Future<void> pickFrom(String label) async {
+        await t.tap(
+          find.descendant(
+            of: find.byType(SwapFromWalletDropdown),
+            matching: find.byType(BullDropdown<SwapWallet>),
+          ),
+        );
+        await t.pumpAndSettle();
+        await t.tap(find.text(label).last);
+        await t.pumpAndSettle();
+      }
+
+      // Normal mode: never source; only destination when From is Secure Bitcoin.
+      await pickFrom('Instant payments');
+      var toItems = dropdownItems(SwapToWalletDropdown);
+      expect(toItems.any((w) => w.isSource), isFalse);
+      expect(toItems.any((w) => w.isDestination), isFalse);
+      expect(toItems.map((w) => w.id).toSet(), {'btc-sec'});
+
+      await pickFrom('Secure Bitcoin');
+      toItems = dropdownItems(SwapToWalletDropdown);
+      expect(toItems.any((w) => w.isSource), isFalse);
+      expect(
+        toItems
+            .where((w) => w.id == 'post_apocalypse')
+            .map((w) => w.isDestination),
+        [true],
+      );
+
+      await pickFrom('Post-Apocalypse wallet');
+      toItems = dropdownItems(SwapToWalletDropdown);
+      expect(toItems.any((w) => w.isSource), isFalse);
+      expect(toItems.any((w) => w.isDestination), isFalse);
+      expect(toItems.map((w) => w.id).toSet(), {'btc-sec', 'lq-inst'});
+
+      // Preparation mode: never source; only destination when From is Secure Bitcoin.
+      receivingOff.value = true;
+      await t.pumpAndSettle();
+
+      await pickFrom('Instant payments');
+      toItems = dropdownItems(SwapToWalletDropdown);
+      expect(toItems.any((w) => w.isSource), isFalse);
+      expect(toItems.any((w) => w.isDestination), isFalse);
+      expect(toItems, isEmpty);
+
+      await pickFrom('Secure Bitcoin');
+      toItems = dropdownItems(SwapToWalletDropdown);
+      expect(toItems.any((w) => w.isSource), isFalse);
+      expect(
+        toItems
+            .where((w) => w.id == 'post_apocalypse')
+            .map((w) => w.isDestination),
+        [true],
+      );
+
+      await pickFrom('Post-Apocalypse wallet');
+      toItems = dropdownItems(SwapToWalletDropdown);
+      expect(toItems.any((w) => w.isSource), isFalse);
+      expect(toItems.any((w) => w.isDestination), isFalse);
+      expect(toItems.map((w) => w.id).toSet(), {'lq-inst'});
+
+      // Post-Apocalypse mode: only external source in From; never PA source or dest in To.
+      sendingOff.value = true;
+      await t.pumpAndSettle();
+      toItems = dropdownItems(SwapToWalletDropdown);
+      expect(toItems.any((w) => w.isSource), isFalse);
+      expect(toItems.any((w) => w.isDestination), isFalse);
+      expect(toItems.map((w) => w.id).toSet(), {'lq-inst'});
     },
   );
 }
