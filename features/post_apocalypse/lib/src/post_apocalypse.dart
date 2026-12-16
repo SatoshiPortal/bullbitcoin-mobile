@@ -1,3 +1,5 @@
+import 'package:apocalypse/apocalypse.dart';
+import 'package:fees/fees.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hashcover/hashcover.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
@@ -11,6 +13,15 @@ import 'data/post_apocalypse_storage.dart';
 import 'domain/post_apocalypse_failure.dart';
 import 'post_apocalypse_electrum.dart';
 import 'post_apocalypse_feature.dart' show PostApocalypseNavigation;
+import 'post_apocalypse_stateful_signing.dart';
+
+/// Rounds a [NetworkFee] preset to a clamped integer sat/vB rate.
+BigInt? presetFeeRateSatPerVb(NetworkFee? fee) => switch (fee) {
+  RelativeFee(:final satPerVbyte)
+      when satPerVbyte.isFinite && satPerVbyte > 0 =>
+    BigInt.from(satPerVbyte.ceil().clamp(1, 1000000)),
+  _ => null,
+};
 
 /// Public Post-Apocalypse facade registered in the app service locator.
 abstract interface class PostApocalypse {
@@ -40,6 +51,9 @@ final class PostApocalypseCapability implements PostApocalypse {
   final HashcoverWalletRepository _wallets;
   final PostApocalypsePreferencesRepository _prefs;
   final PostApocalypseElectrum _electrum;
+  final Apocalypse? _apocalypse;
+  final Fees? _fees;
+  final PostApocalypseStatefulSigning Function()? _statefulSigning;
   final ValueNotifier<bool> _activated = ValueNotifier<bool>(false);
   final ValueNotifier<int?> _balanceSat = ValueNotifier<int?>(null);
   final Set<String> _handedOut = <String>{};
@@ -52,6 +66,9 @@ final class PostApocalypseCapability implements PostApocalypse {
     required this._wallets,
     required this._prefs,
     required this._electrum,
+    this._apocalypse,
+    this._fees,
+    this._statefulSigning,
   });
 
   @override
@@ -313,6 +330,50 @@ final class _PostApocalypseDestination extends _PostApocalypseTransferPeer
 final class _PostApocalypseSource extends _PostApocalypseTransferPeer
     implements TransferSource {
   const _PostApocalypseSource(super.pa, super.network);
+
+  @override
+  Future<bool> canPay({required BigInt amountSat}) async {
+    final wallet = switch (await _pa.syncedWallet()) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    if (wallet == null) return true;
+    try {
+      final address = await wallet.nextAddress();
+      if (address.isEmpty) return true;
+      final active = await _pa._apocalypse?.sendingOffNow() ?? false;
+      final options = switch (await _pa._fees?.estimate(network)) {
+        Ok(:final value) => value,
+        _ => null,
+      };
+      final rate = presetFeeRateSatPerVb(options?.fastest) ?? BigInt.from(2);
+      final signing = active ? _pa._statefulSigning?.call() : null;
+      if (signing == null) {
+        await wallet.prepareSend(
+          address: address,
+          amountSat: amountSat,
+          feeRateSatPerVb: rate,
+          path: active ? SpendPath.stateless : SpendPath.ecc,
+        );
+        return true;
+      }
+      return switch (await signing.prepare(
+        network: network,
+        wallet: wallet,
+        address: address,
+        amountSat: amountSat,
+        feeRateSatPerVb: rate,
+      )) {
+        Ok() => true,
+        Err(:final failure) =>
+          failure.cause is! HashcoverError_InsufficientFunds,
+      };
+    } on HashcoverError_InsufficientFunds {
+      return false;
+    } on Exception {
+      return true;
+    }
+  }
 
   @override
   Future<String?> refundAddress() => nextReceiveAddress();

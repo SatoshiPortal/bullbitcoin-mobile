@@ -1152,6 +1152,11 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     }
     ChainSwapPayer? payer;
     if (fromWallet.source case final source?) {
+      final payable = await source.canPay(
+        amountSat: BigInt.from(paymentAmountSat),
+      );
+      if (generation != _transactionGeneration) return null;
+      if (!payable) throw InsufficientFundsSwapException();
       final refund = await source.refundAddress();
       if (generation != _transactionGeneration) return null;
       if (refund == null || refund.trim().isEmpty) {

@@ -211,18 +211,13 @@ class _SendViewState extends State<SendView> {
     _errorMessage = null;
   });
 
-  BigInt? _presetRate(NetworkFee? fee) => switch (fee) {
-    RelativeFee(:final satPerVbyte)
-        when satPerVbyte.isFinite && satPerVbyte > 0 =>
-      BigInt.from(satPerVbyte.ceil().clamp(1, 1000000)),
-    _ => null,
-  };
-
   BigInt get _effectiveFeeRate => switch (_selectedFee) {
-    FeeSelection.fastest => _presetRate(_feeOptions?.fastest) ?? BigInt.from(2),
+    FeeSelection.fastest =>
+      presetFeeRateSatPerVb(_feeOptions?.fastest) ?? BigInt.from(2),
     FeeSelection.economic =>
-      _presetRate(_feeOptions?.economic) ?? BigInt.from(2),
-    FeeSelection.slow => _presetRate(_feeOptions?.slow) ?? BigInt.from(1),
+      presetFeeRateSatPerVb(_feeOptions?.economic) ?? BigInt.from(2),
+    FeeSelection.slow =>
+      presetFeeRateSatPerVb(_feeOptions?.slow) ?? BigInt.from(1),
     FeeSelection.custom => _customFeeRate ?? BigInt.from(2),
   };
 

@@ -232,6 +232,9 @@ final class PostApocalypseFeature {
       wallets: wallets,
       prefs: prefs,
       electrum: electrum,
+      apocalypse: apocalypse,
+      fees: fees,
+      statefulSigning: statefulSigning,
     );
     final defaultReceive = PostApocalypseDefaultReceive(
       activeEnvironment: activeEnvironment,

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:apocalypse/apocalypse.dart';
+import 'package:fees/fees.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hashcover/hashcover.dart';
 import 'package:post_apocalypse/post_apocalypse.dart';
@@ -58,6 +60,50 @@ class _Electrum implements PostApocalypseElectrum {
   }
 }
 
+class _Prep extends Fake implements PreparedSend {
+  @override
+  final SpendPath path;
+  @override
+  BigInt amountSat;
+  @override
+  final BigInt feeSat;
+  @override
+  final int shrincsInputs;
+
+  _Prep(this.path, this.amountSat, this.feeSat, {this.shrincsInputs = 1});
+}
+
+class _Res extends Fake implements CounterReservation {
+  final int _first;
+  _Res(this._first);
+  @override
+  Future<BigInt> first() async => BigInt.from(_first);
+  @override
+  Future<BigInt> nextAfter() async => BigInt.from(_first + 1);
+}
+
+class _Apoc extends Fake implements Apocalypse {
+  bool active = false;
+  @override
+  Future<bool> sendingOffNow() async => active;
+}
+
+class _Fees extends Fake implements Fees {
+  Result<FeeOptions, FeesFailure> result = const Err(
+    FeeEstimateUnavailableFailure(),
+  );
+  BitcoinNetwork? lastNetwork;
+
+  @override
+  Future<Result<FeeOptions, FeesFailure>> estimate(
+    Network network, {
+    FeeSource? source,
+  }) async {
+    lastNetwork = network is BitcoinNetwork ? network : null;
+    return result;
+  }
+}
+
 class _W extends Fake implements HashcoverWallet {
   int syncCalls = 0;
   ElectrumConnection? lastSyncConnection;
@@ -77,6 +123,20 @@ class _W extends Fake implements HashcoverWallet {
   Object? onCounterStateError;
   Object? onTransactionsError;
   Object? onResumeCounterError;
+  final List<
+    ({
+      String address,
+      BigInt? amountSat,
+      BigInt feeRateSatPerVb,
+      SpendPath path,
+    })
+  >
+  prepareCalls = [];
+  BigInt Function(SpendPath path, BigInt feeRate)? prepareFee;
+  Object? prepareError;
+  int reserveCalls = 0;
+  int signCalls = 0;
+  BigInt? highestUsed;
 
   @override
   Future<void> sync_({required ElectrumConnection connection}) async {
@@ -95,6 +155,12 @@ class _W extends Fake implements HashcoverWallet {
   Future<String> shrincsPublicKeyHex() async => keyHex;
 
   @override
+  Future<BigInt> statefulCapacity() async => BigInt.from(256);
+
+  @override
+  Future<BigInt?> highestUsedCounter() async => highestUsed;
+
+  @override
   Future<CounterState> counterState() async {
     if (onCounterStateError case final err?) throw err;
     return state;
@@ -111,6 +177,50 @@ class _W extends Fake implements HashcoverWallet {
     if (onResumeCounterError case final err?) throw err;
     resumed.add(next);
     return state = CounterState.next(next);
+  }
+
+  @override
+  Future<PreparedSend> prepareSend({
+    required String address,
+    BigInt? amountSat,
+    required BigInt feeRateSatPerVb,
+    required SpendPath path,
+  }) async {
+    prepareCalls.add((
+      address: address,
+      amountSat: amountSat,
+      feeRateSatPerVb: feeRateSatPerVb,
+      path: path,
+    ));
+    if (prepareError case final err?) throw err;
+    final fee =
+        prepareFee?.call(path, feeRateSatPerVb) ??
+        feeRateSatPerVb * BigInt.from(150);
+    final total = currentBalance.confirmedSat + currentBalance.pendingSat;
+    final requested = amountSat ?? BigInt.zero;
+    if (requested + fee > total) {
+      throw const HashcoverError.insufficientFunds('insufficient funds');
+    }
+    return _Prep(path, requested, fee, shrincsInputs: path == .ecc ? 0 : 1);
+  }
+
+  @override
+  Future<CounterReservation> reserveCounters({
+    required PreparedSend prepared,
+  }) async {
+    reserveCalls++;
+    return _Res(0);
+  }
+
+  @override
+  Future<SignedTransaction> sign({
+    required PreparedSend prepared,
+    CounterReservation? reservation,
+    required String mnemonic,
+    String? passphrase,
+  }) async {
+    signCalls++;
+    return const SignedTransaction(rawTxHex: '00', txid: 'tx');
   }
 
   @override
@@ -484,5 +594,98 @@ void main() {
     env.env = Environment.mainnet;
     expect(await src.refundAddress(), isNull);
     expect(await src.balanceSat(), isNull);
+  });
+
+  test('source canPay checks ECC, stateful, and stateless fee headroom without handing out addresses, reserving counters, or signing', () async {
+    final res = await secrets.import(words: words, language: Language.english);
+    final secId = (res as Ok<Secret, SecretFailure>).value.id;
+    inv.list = [reg(secId)];
+    final apoc = _Apoc();
+    final fees = _Fees()
+      ..result = Ok(
+        FeeOptions(
+          fastest: NetworkFee.relativeFromSatPerVbyte(4.2),
+          economic: const RelativeFee(250),
+          slow: const RelativeFee(250),
+          minRelay: const RelativeFee(250),
+        ),
+      );
+    final stateful = PostApocalypseStatefulSigning(prefs: prefs);
+    final cpRoot = Directory.systemTemp.createTempSync('pa_cp_');
+    addTearDown(() => cpRoot.deleteSync(recursive: true));
+    final repo = HashcoverWalletRepository(
+      secrets: secrets,
+      supportDir: () async => cpRoot,
+      opener: (_, _, _, _) async => Ok(wallet),
+    );
+    final cap = PostApocalypseCapability(
+      env: env,
+      inv: inv,
+      wallets: repo,
+      prefs: prefs,
+      electrum: electrum,
+      apocalypse: apoc,
+      fees: fees,
+      statefulSigning: () => stateful,
+    );
+    await prefs.saveFingerprint(BitcoinNetwork.regtest, secId);
+
+    wallet.currentBalance = HashcoverBalance(
+      confirmedSat: BigInt.from(10000),
+      pendingSat: BigInt.zero,
+    );
+    wallet.addresses
+      ..clear()
+      ..addAll(List.filled(20, 'bcrt1pprobe'));
+    wallet.prepareFee = (path, rate) => switch (path) {
+      SpendPath.ecc => rate * BigInt.from(150),
+      SpendPath.stateful => rate * BigInt.from(300),
+      SpendPath.stateless => rate * BigInt.from(800),
+    };
+
+    final src = cap.source(BitcoinNetwork.regtest);
+
+    // ECC path when apocalypse is off; fastest 4.2 ceil -> 5 sat/vB => fee 750.
+    expect(await src.canPay(amountSat: BigInt.from(9250)), isTrue);
+    expect(await src.canPay(amountSat: BigInt.from(9251)), isFalse);
+    expect(fees.lastNetwork, BitcoinNetwork.regtest);
+    expect(
+      wallet.prepareCalls.map((c) => (c.path, c.feeRateSatPerVb)).toList(),
+      [(SpendPath.ecc, BigInt.from(5)), (SpendPath.ecc, BigInt.from(5))],
+    );
+    expect(cap.handedOut('bcrt1pprobe'), isFalse);
+
+    // Active mode with ready counter -> stateful prepare (fee 5 * 300 = 1500).
+    wallet.state = CounterState.next(BigInt.from(1));
+    apoc.active = true;
+    expect(await src.canPay(amountSat: BigInt.from(8500)), isTrue);
+    // 8501 fails stateful -> falls back to stateless (4000) -> still false.
+    expect(await src.canPay(amountSat: BigInt.from(8501)), isFalse);
+    expect(wallet.prepareCalls.last.path, SpendPath.stateless);
+
+    // Active mode without statefulSigning + fallback fee rate (2 sat/vB -> fee 1600).
+    final capStateless = PostApocalypseCapability(
+      env: env,
+      inv: inv,
+      wallets: repo,
+      prefs: prefs,
+      electrum: electrum,
+      apocalypse: apoc,
+    );
+    final srcStateless = capStateless.source(BitcoinNetwork.regtest);
+    expect(await srcStateless.canPay(amountSat: BigInt.from(8400)), isTrue);
+    expect(await srcStateless.canPay(amountSat: BigInt.from(8401)), isFalse);
+    expect(wallet.prepareCalls.last.path, SpendPath.stateless);
+    expect(wallet.prepareCalls.last.feeRateSatPerVb, BigInt.from(2));
+
+    // Non-insufficient-funds errors return true so the pay screen surfaces them.
+    wallet.prepareError = const HashcoverError.electrum('offline');
+    expect(await srcStateless.canPay(amountSat: BigInt.from(9999)), isTrue);
+    wallet.prepareError = null;
+    electrum.available = false;
+    expect(await src.canPay(amountSat: BigInt.from(9999)), isTrue);
+
+    expect(wallet.reserveCalls, 0);
+    expect(wallet.signCalls, 0);
   });
 }

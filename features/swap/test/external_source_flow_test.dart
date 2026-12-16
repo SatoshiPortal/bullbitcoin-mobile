@@ -18,6 +18,8 @@ import 'package:receive/receive.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:send/send.dart' show Consolidation;
+import 'package:spend/legacy_exceptions.dart'
+    show InsufficientFundsSwapException;
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
 import 'package:swap_feature/src/swap_feature.dart';
@@ -127,6 +129,9 @@ final class _RecordingSource implements TransferSource {
   String? nextRefundAddress = 'bc1qparefund0000';
   int refundAddressCalls = 0;
   int synchronizeCalls = 0;
+  bool canPayResult = true;
+  final List<BigInt> canPayCalls = [];
+  Future<bool> Function(BigInt amountSat)? onCanPay;
   final List<({String address, BigInt amountSat})> payCalls = [];
   Future<String?> Function(
     BuildContext context, {
@@ -150,6 +155,12 @@ final class _RecordingSource implements TransferSource {
   Future<String?> refundAddress() async {
     refundAddressCalls++;
     return nextRefundAddress;
+  }
+
+  @override
+  Future<bool> canPay({required BigInt amountSat}) {
+    canPayCalls.add(amountSat);
+    return onCanPay?.call(amountSat) ?? Future.value(canPayResult);
   }
 
   @override
@@ -1473,4 +1484,141 @@ void main() {
       expect(bloc.state.toWallet, liquidWallet);
     },
   );
+
+  test('TransferSource canPay false fails with InsufficientFundsSwapException before creating swap and canPay true creates swap', () async {
+    sendingOff.value = true;
+    receivingOff.value = true;
+    source.canPayResult = false;
+
+    final swap = Swap.chain(
+      id: 'swap-pa-canpay-1',
+      keyIndex: 1,
+      type: SwapType.bitcoinToLiquid,
+      status: SwapStatus.pending,
+      network: BitcoinNetwork.mainnet,
+      creationTime: DateTime.utc(2026, 7),
+      sendWalletId: 'post_apocalypse',
+      receiveWalletId: 'lq-inst',
+      paymentAddress: 'bc1qlockup0002',
+      paymentAmount: 100000,
+      refundAddress: 'bc1qparefund0000',
+      expectedOnchainAmount: 98500,
+      fees: const SwapFees(
+        boltzFee: 500,
+        lockupFee: 400,
+        claimFee: 100,
+        serverNetworkFees: 200,
+      ),
+    );
+    when(
+      () => createBtcToLbtc.execute(
+        sendWalletId: any(named: 'sendWalletId'),
+        amountSat: any(named: 'amountSat'),
+        destination: any(named: 'destination'),
+        payer: any(named: 'payer'),
+      ),
+    ).thenAnswer((_) async => Ok(swap as ChainSwap));
+
+    final bloc = createBloc();
+    addTearDown(bloc.close);
+    bloc.add(const TransferEvent.started());
+    await bloc.stream.firstWhere((s) => !s.isStarting && s.wallets.isNotEmpty);
+
+    // receiveExactAmount = true: paymentAmountSat includes Boltz fees (100800).
+    bloc.add(
+      TransferEvent.amountEntryChanged(
+        sats: BigInt.from(100000),
+        currencyCode: 'CAD',
+        text: '100000',
+        rate: 100000.0,
+        quotedAt: DateTime.utc(2026),
+        isValid: true,
+        isEdit: true,
+      ),
+    );
+    await bloc.stream.firstWhere(
+      (s) => s.amountEntryValid && s.amount == '100000',
+    );
+    final errExactFuture = bloc.stream.firstWhere((s) => !s.isCreatingSwap);
+    bloc.add(const TransferEvent.swapCreated('100000'));
+    final errExact = await errExactFuture;
+    expect(
+      errExact.swapCreationException,
+      isA<InsufficientFundsSwapException>(),
+    );
+    expect(source.canPayCalls, [BigInt.from(100800)]);
+    expect(source.refundAddressCalls, 0);
+    verifyNever(
+      () => createBtcToLbtc.execute(
+        sendWalletId: any(named: 'sendWalletId'),
+        amountSat: any(named: 'amountSat'),
+        destination: any(named: 'destination'),
+        payer: any(named: 'payer'),
+      ),
+    );
+
+    // receiveExactAmount = false: checks raw inputAmountSat (100000).
+    bloc.add(const TransferEvent.receiveExactAmountToggled(false));
+    await bloc.stream.firstWhere((s) => !s.receiveExactAmount);
+    final errSubtractFuture = bloc.stream.firstWhere((s) => !s.isCreatingSwap);
+    bloc.add(const TransferEvent.swapCreated('100000'));
+    final errSubtract = await errSubtractFuture;
+    expect(
+      errSubtract.swapCreationException,
+      isA<InsufficientFundsSwapException>(),
+    );
+    expect(source.canPayCalls, [BigInt.from(100800), BigInt.from(100000)]);
+    expect(source.refundAddressCalls, 0);
+    verifyNever(
+      () => createBtcToLbtc.execute(
+        sendWalletId: any(named: 'sendWalletId'),
+        amountSat: any(named: 'amountSat'),
+        destination: any(named: 'destination'),
+        payer: any(named: 'payer'),
+      ),
+    );
+
+    // Stale generation while awaiting canPay returns without emitting error.
+    final canPayEntered = Completer<void>();
+    final gate = Completer<bool>();
+    source.onCanPay = (_) {
+      canPayEntered.complete();
+      return gate.future;
+    };
+    bloc.add(const TransferEvent.swapCreated('100000'));
+    await canPayEntered.future;
+    bloc.add(const TransferEvent.amountEditingResumed());
+    await bloc.stream.firstWhere((s) => !s.isCreatingSwap);
+    gate.complete(false);
+    await pumpEventQueue();
+    expect(bloc.state.swapCreationException, isNull);
+    expect(source.refundAddressCalls, 0);
+    verifyNever(
+      () => createBtcToLbtc.execute(
+        sendWalletId: any(named: 'sendWalletId'),
+        amountSat: any(named: 'amountSat'),
+        destination: any(named: 'destination'),
+        payer: any(named: 'payer'),
+      ),
+    );
+
+    // canPay true proceeds to refundAddress and creates the swap as today.
+    source.onCanPay = null;
+    source.canPayResult = true;
+    bloc.add(const TransferEvent.swapCreated('100000'));
+    final created = await bloc.stream.firstWhere((s) => s.swap != null);
+    expect(created.swap, swap);
+    expect(source.refundAddressCalls, 1);
+    verify(
+      () => createBtcToLbtc.execute(
+        sendWalletId: 'post_apocalypse',
+        amountSat: 100000,
+        destination: any(named: 'destination'),
+        payer: const FromExternal(
+          'post_apocalypse',
+          refundAddress: 'bc1qparefund0000',
+        ),
+      ),
+    ).called(1);
+  });
 }

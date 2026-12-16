@@ -7,6 +7,7 @@ abstract interface class TransferSource {
   String get label;
   BitcoinNetwork get network;
   Future<BigInt?> balanceSat();
+  Future<bool> canPay({required BigInt amountSat});
   Future<String?> refundAddress();
   Future<void> synchronize();
   Future<String?> pay(
