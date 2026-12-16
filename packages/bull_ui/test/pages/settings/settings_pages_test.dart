@@ -398,10 +398,18 @@ void main() {
               children: const [
                 NetworkServerSection(
                   title: 'Default Servers',
-                  items: [
-                    BullSettingsEntryItem(
-                      icon: Icons.dns_outlined,
+                  servers: [
+                    (
                       title: 'ssl://electrum.example:50002',
+                      status: NetworkServerStatus.online,
+                      statusLabel: 'Online',
+                      encrypted: true,
+                      badgeLabel: 'Encrypted',
+                      showDragHandle: true,
+                      disabled: false,
+                      disabledLabel: 'Not used',
+                      onDelete: null,
+                      deleteTooltip: null,
                     ),
                   ],
                 ),

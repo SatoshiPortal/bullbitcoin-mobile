@@ -110,26 +110,32 @@ class ServiceStatusBody extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             const SizedBox(height: 16),
-            if (lastChecked case final checked?)
-              Center(
-                child: BullText(
-                  checked,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (lastChecked case final checked?)
+                  BullText(
+                    checked,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                    ),
+                    color: context.bull.onSurfaceVariant,
                   ),
-                  color: context.bull.onSurfaceVariant,
-                ),
-              ),
+              ],
+            ),
             if (outdatedMessage case final outdated?) ...[
               const SizedBox(height: 4),
-              Center(
-                child: BullText(
-                  outdated,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  BullText(
+                    outdated,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                    ),
+                    color: context.bull.warning,
                   ),
-                  color: context.bull.warning,
-                ),
+                ],
               ),
             ],
           ],
@@ -241,15 +247,32 @@ class NetworkServerBody extends StatelessWidget {
   );
 }
 
+enum NetworkServerStatus { online, offline, checking, unknown }
+
+typedef NetworkServerTileData = ({
+  String title,
+  NetworkServerStatus status,
+  String statusLabel,
+  bool encrypted,
+  String badgeLabel,
+  bool showDragHandle,
+  bool disabled,
+  String disabledLabel,
+  VoidCallback? onDelete,
+  String? deleteTooltip,
+});
+
 /// Titled list of server entries inside [NetworkServerBody].
 class NetworkServerSection extends StatelessWidget {
   final String title;
+  final List<NetworkServerTileData> servers;
   final List<Widget> items;
 
   const NetworkServerSection({
     super.key,
     required this.title,
-    required this.items,
+    this.servers = const [],
+    this.items = const [],
   });
 
   @override
@@ -257,13 +280,36 @@ class NetworkServerSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const Gap(16),
-      Text(
-        title,
-        style: context.bullType.label.copyWith(
-          color: context.bull.onSurface.withValues(alpha: 0.7),
+      Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: context.bullType.label.copyWith(
+            color: context.bull.onSurface.withValues(alpha: 0.7),
+          ),
         ),
       ),
       const Gap(8),
+      for (final server in servers) ...[
+        BullServerTile(
+          title: server.title,
+          statusColor: switch (server.status) {
+            NetworkServerStatus.online => context.bull.success,
+            NetworkServerStatus.offline => context.bull.warning,
+            NetworkServerStatus.checking ||
+            NetworkServerStatus.unknown => context.bull.textMuted,
+          },
+          statusLabel: server.statusLabel,
+          badgeLabel: server.badgeLabel,
+          badgeIsWarning: !server.encrypted,
+          showDragHandle: server.showDragHandle,
+          disabled: server.disabled,
+          disabledLabel: server.disabledLabel,
+          onDelete: server.onDelete,
+          deleteTooltip: server.deleteTooltip,
+        ),
+        const Gap(8),
+      ],
       ...items,
     ],
   );
@@ -289,6 +335,7 @@ class NetworkAddServerButton extends StatelessWidget {
       child: Semantics(
         label: semanticLabel,
         button: true,
+        enabled: onPressed != null,
         onTap: onPressed,
         excludeSemantics: true,
         child: BullButton.primary(

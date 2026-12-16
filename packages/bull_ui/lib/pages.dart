@@ -250,6 +250,8 @@ export 'pages/settings/network_settings_page.dart'
         NetworkAddServerButton,
         NetworkServerBody,
         NetworkServerSection,
+        NetworkServerStatus,
+        NetworkServerTileData,
         NetworkSettingsPage,
         ServiceIndicator,
         ServiceStatusBody,

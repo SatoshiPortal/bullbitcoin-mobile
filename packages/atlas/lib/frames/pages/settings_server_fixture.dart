@@ -1,7 +1,6 @@
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 class SettingsServerFixture extends StatefulWidget {
   final bool electrum;
@@ -52,8 +51,19 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
         children: [
           NetworkServerSection(
             title: electrum ? 'Default Servers' : 'Default Server',
-            items: [
-              BullSettingsEntryItem(icon: Icons.dns_outlined, title: host),
+            servers: [
+              (
+                title: host,
+                status: NetworkServerStatus.online,
+                statusLabel: 'Online',
+                encrypted: true,
+                badgeLabel: 'Encrypted',
+                showDragHandle: electrum,
+                disabled: false,
+                disabledLabel: 'Not used',
+                onDelete: null,
+                deleteTooltip: null,
+              ),
             ],
           ),
         ],
