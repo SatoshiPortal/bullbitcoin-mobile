@@ -57,8 +57,8 @@ void main() {
         ExchangeSettingsHost(
           networkOf: (_) => environment?.networkEnv,
           isSuperuser: (_) => false,
-          onOpenRecipients: (_) {},
-          onOpenTransactions: (_) {},
+          onOpenRecipients: (_) async {},
+          onOpenTransactions: (_) async {},
           includeDefaultWallets: true,
         ),
         exchange: () => exchange,

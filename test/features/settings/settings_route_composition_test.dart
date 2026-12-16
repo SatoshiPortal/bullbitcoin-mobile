@@ -68,8 +68,8 @@ void main() {
               : ExchangeSettingsHost(
                   networkOf: (_) => null,
                   isSuperuser: (_) => false,
-                  onOpenRecipients: (_) {},
-                  onOpenTransactions: (_) {},
+                  onOpenRecipients: (_) async {},
+                  onOpenTransactions: (_) async {},
                 ),
         );
         final children = AppRouter.settingsChildren(

@@ -26,8 +26,8 @@ void main() {
         ExchangeSettingsHost(
           networkOf: (_) => network,
           isSuperuser: (_) => false,
-          onOpenRecipients: (_) {},
-          onOpenTransactions: (_) {},
+          onOpenRecipients: (_) async {},
+          onOpenTransactions: (_) async {},
         ),
         exchange: () => exchange,
         preferences: () => throw StateError('Unexpected preferences'),

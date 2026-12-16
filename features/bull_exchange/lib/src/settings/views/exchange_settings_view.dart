@@ -20,9 +20,9 @@ class ExchangeSettingsView extends StatefulWidget {
   final Future<void> Function() onAuthenticate;
   final VoidCallback onSessionLostUnderAccountRoute;
   final Widget accountDeletion;
-  final VoidCallback onOpenRecipients;
-  final VoidCallback onOpenTransactions;
-  final VoidCallback onOpenDefaultWallets;
+  final Future<void> Function() onOpenRecipients;
+  final Future<void> Function() onOpenTransactions;
+  final Future<void> Function() onOpenDefaultWallets;
   final Widget? footer;
 
   const ExchangeSettingsView({
@@ -47,6 +47,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
   final _target = GlobalKey();
   bool _revealed = false;
   bool _confirming = false;
+  bool _accountRouteOpen = false;
 
   @override
   void didUpdateWidget(covariant ExchangeSettingsView oldWidget) {
@@ -80,29 +81,33 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
     }
   }
 
-  void _open(ExchangeSettingsItem item) => switch (item) {
-    ExchangeSettingsItem.information => unawaited(
-      ExchangeSettingsRoute.accountInfo.open(context),
-    ),
-    ExchangeSettingsItem.security => unawaited(
-      ExchangeSettingsRoute.security.open(context),
-    ),
-    ExchangeSettingsItem.statistics => unawaited(
-      ExchangeSettingsRoute.statistics.open(context),
-    ),
-    ExchangeSettingsItem.referrals => unawaited(
-      ExchangeSettingsRoute.referrals.open(context),
-    ),
-    ExchangeSettingsItem.preferences => unawaited(
-      ExchangeSettingsRoute.preferences.open(context),
-    ),
-    ExchangeSettingsItem.secureUpload => unawaited(
-      ExchangeSettingsRoute.secureFileUpload.open(context),
-    ),
-    ExchangeSettingsItem.recipients => widget.onOpenRecipients(),
-    ExchangeSettingsItem.defaultWallets => widget.onOpenDefaultWallets(),
-    ExchangeSettingsItem.transactions => widget.onOpenTransactions(),
-  };
+  Future<void> _open(ExchangeSettingsItem item) async {
+    if (_accountRouteOpen) return;
+    _accountRouteOpen = true;
+    try {
+      await switch (item) {
+        ExchangeSettingsItem.information =>
+          ExchangeSettingsRoute.accountInfo.open(context),
+        ExchangeSettingsItem.security => ExchangeSettingsRoute.security.open(
+          context,
+        ),
+        ExchangeSettingsItem.statistics =>
+          ExchangeSettingsRoute.statistics.open(context),
+        ExchangeSettingsItem.referrals => ExchangeSettingsRoute.referrals.open(
+          context,
+        ),
+        ExchangeSettingsItem.preferences =>
+          ExchangeSettingsRoute.preferences.open(context),
+        ExchangeSettingsItem.secureUpload =>
+          ExchangeSettingsRoute.secureFileUpload.open(context),
+        ExchangeSettingsItem.recipients => widget.onOpenRecipients(),
+        ExchangeSettingsItem.defaultWallets => widget.onOpenDefaultWallets(),
+        ExchangeSettingsItem.transactions => widget.onOpenTransactions(),
+      };
+    } finally {
+      _accountRouteOpen = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +134,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         // Account routes opened from here must not remain on screen after
         // invalidation. The merged settings screen itself can render the
         // new state in place (including after an explicit turn-off).
-        if (!_confirming && ModalRoute.of(context)?.isCurrent == false) {
+        if (_accountRouteOpen && ModalRoute.of(context)?.isCurrent == false) {
           widget.onSessionLostUnderAccountRoute();
         }
       },
@@ -267,7 +272,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
                         icon: _iconOf(item),
                         label: item.title(loc),
                         subtitle: item.subtitle(loc),
-                        onTap: busy ? null : () => _open(item),
+                        onTap: busy ? null : () => unawaited(_open(item)),
                       ),
                   ],
                 ),

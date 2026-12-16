@@ -41,6 +41,8 @@ final class _AccessFixture {
     bool websiteOnly = false,
     ExchangeSettingsGroup? initialGroup,
     Widget accountDeletion = const Text('Delete account'),
+    Widget footer = const Text('Host footer'),
+    VoidCallback? onSessionLostUnderAccountRoute,
   }) async {
     addTearDown(updates.close);
     final actions = (
@@ -83,12 +85,14 @@ final class _AccessFixture {
             onAuthenticate: () async {
               signIns++;
             },
-            onSessionLostUnderAccountRoute: () => fail('Settings is current'),
+            onSessionLostUnderAccountRoute:
+                onSessionLostUnderAccountRoute ??
+                () => fail('Settings is current'),
             accountDeletion: accountDeletion,
-            onOpenRecipients: () {},
-            onOpenTransactions: () {},
-            onOpenDefaultWallets: () {},
-            footer: const Text('Host footer'),
+            onOpenRecipients: () async {},
+            onOpenTransactions: () async {},
+            onOpenDefaultWallets: () async {},
+            footer: footer,
           ),
         ),
       ),
@@ -297,6 +301,54 @@ void main() {
     expect(signIn, findsNothing);
     expect(tester.widget<Switch>(toggle).onChanged, isNull);
   });
+
+  for (final fromDeletion in [true, false]) {
+    final label = fromDeletion ? 'Delete account' : 'Testnet credentials';
+    testWidgets('session loss does not redirect above the $label dialog', (
+      tester,
+    ) async {
+      final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+      var redirects = 0;
+      final opener = Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text('$label dialog'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          ),
+          child: Text(label),
+        ),
+      );
+
+      await fixture.mount(
+        tester,
+        websiteOnly: fromDeletion,
+        accountDeletion: fromDeletion ? opener : const SizedBox.shrink(),
+        footer: fromDeletion ? const SizedBox.shrink() : opener,
+        onSessionLostUnderAccountRoute: () => redirects++,
+      );
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      final dialogTitle = find.text('$label dialog');
+      expect(dialogTitle, findsOneWidget);
+
+      fixture.emit(const ExchangeAccessSignedOut(_environment));
+      await tester.pumpAndSettle();
+      expect(redirects, 0);
+      expect(dialogTitle, findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(dialogTitle, findsNothing);
+    });
+  }
 
   testWidgets('hidden deletion cannot take focus or be activated by keyboard', (
     tester,

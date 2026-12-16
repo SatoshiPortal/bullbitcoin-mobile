@@ -39,8 +39,8 @@ import 'widgets/exchange_account_actions.dart';
 final class ExchangeSettingsHost {
   final NetworkEnv? Function(BuildContext) networkOf;
   final bool Function(BuildContext) isSuperuser;
-  final void Function(BuildContext) onOpenRecipients;
-  final void Function(BuildContext) onOpenTransactions;
+  final Future<void> Function(BuildContext) onOpenRecipients;
+  final Future<void> Function(BuildContext) onOpenTransactions;
 
   /// Builds host entries listed below the exchange access controls.
   final Widget Function(BuildContext)? accessFooter;

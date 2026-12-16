@@ -202,7 +202,7 @@ class AppRouter {
     networkOf: Settings.networkOf,
     isSuperuser: Settings.isSuperuserOf,
     accessFooter: (_) => Settings.exchangeTestnetCredentials(),
-    onOpenRecipients: (context) => context.pushNamed(PayRoute.pay.name),
+    onOpenRecipients: (context) => context.pushNamed<void>(PayRoute.pay.name),
     onOpenTransactions: (context) =>
         TransactionsNavigation.openHistory(context, exchangeOnly: true),
     includeDefaultWallets: true,
