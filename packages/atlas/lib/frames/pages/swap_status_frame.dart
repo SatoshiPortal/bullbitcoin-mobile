@@ -122,7 +122,7 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
               muted: false,
               fiat: fiat,
               status: qualifier,
-              statusTone: complete ? .success : .neutral,
+              statusTone: .neutral,
               onToggleUnit: () => refresh(() {
                 _unit = _unit == BitcoinUnit.sats
                     ? BitcoinUnit.btc
@@ -136,12 +136,16 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
                 singleLine: true,
               ),
               if (complete)
-                activityIdentifier(
-                  context,
-                  'Transaction ID',
-                  activitySampleTxId,
+                TransactionDetailsIdentifierRow(
+                  label: 'Transaction ID',
+                  value: activitySampleTxId,
+                  copyLabel: 'Copy',
+                  copiedMessage: activityCopiedMessage,
                   transactionId: true,
-                  hasExplorer: true,
+                  shareLabel: 'Share',
+                  onShare: () {},
+                  explorerLabel: 'View in explorer',
+                  onExplorer: () {},
                 )
               else
                 TransactionDetailsCopyRow(

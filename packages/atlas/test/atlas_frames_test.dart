@@ -3166,6 +3166,40 @@ void main() {
     });
   }
 
+  testWidgets('swap details do not launch system sharing or an explorer', (
+    tester,
+  ) async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final shares = <MethodCall>[];
+    const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+    messenger.setMockMethodCallHandler(shareChannel, (call) async {
+      shares.add(call);
+      return '';
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(shareChannel, null));
+
+    await pumpFrame(tester, frameOf('activity-swap')(entryOf('activity-swap')));
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
+    await tester.pumpAndSettle();
+    final txId = find.text(bullShortIdentifier(activitySampleTxId));
+    await tester.tap(txId);
+    await tester.pumpAndSettle();
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+
+    await tester.tap(
+      find.textContaining(RegExp(r'^Share$', caseSensitive: false)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.textContaining(RegExp(r'^View in explorer$', caseSensitive: false)),
+    );
+    await tester.pumpAndSettle();
+    expect(shares, isEmpty);
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    expect(_location(tester), '/transaction/swap/atlas-completed-swap');
+  });
+
   testWidgets('swap provider settings have no unrelated destinations', (
     tester,
   ) async {
