@@ -70,16 +70,8 @@ class _SettingsQuickActionsFixtureState
       .toList();
   var _revision = 0;
 
-  Future<void> _restore(BuildContext context) async {
+  void _restore(BuildContext context) {
     final overlay = Overlay.of(context, rootOverlay: true);
-    final confirmed = await confirmSettingsChange(
-      context,
-      title: 'Restore defaults?',
-      message: 'Replace your current quick actions with the default actions.',
-      confirmLabel: 'Restore defaults',
-      cancelLabel: 'Cancel',
-    );
-    if (!confirmed || !mounted) return;
     final previousHome = home;
     final previousMore = more;
     final revision = ++_revision;

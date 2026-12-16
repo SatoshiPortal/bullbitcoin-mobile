@@ -14,6 +14,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
+        BullConfirmDialog,
         BullFadingLinearProgress,
         BullPaymentViewSwitch,
         BullReceiveSendButtons,
@@ -1655,22 +1656,22 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       final faces = find.byType(QuickActionsEditorFace);
-      expect(
-        tester
-            .widgetList<QuickActionsEditorFace>(faces)
-            .map((face) => face.label),
-        [
-          'History',
-          'Swap',
-          'Support',
-          'More',
-          'Pay',
-          'Exchange',
-          'Hide',
-          'Price',
-          'Map',
-        ],
-      );
+      List<String> actionLabels() => tester
+          .widgetList<QuickActionsEditorFace>(faces)
+          .map((face) => face.label)
+          .toList();
+      final defaults = actionLabels();
+      expect(defaults, [
+        'History',
+        'Swap',
+        'Support',
+        'More',
+        'Pay',
+        'Exchange',
+        'Hide',
+        'Price',
+        'Map',
+      ]);
       final history = tester.getSemantics(find.bySemanticsLabel('History'));
       final move = CustomSemanticsAction.getIdentifier(
         const CustomSemanticsAction(label: 'Move to More'),
@@ -1689,16 +1690,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
+      final customized = actionLabels();
+      expect(customized, isNot(defaults));
       await tester.tap(find.text('Restore defaults'));
-      await tester.pumpAndSettle();
-      expect(find.text('Restore defaults?'), findsOneWidget);
-      await tester.tap(find.text('Restore defaults').last);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      expect(find.byType(BullConfirmDialog), findsNothing);
       expect(find.byType(QuickActionsEditorEmptySlot), findsNothing);
+      expect(actionLabels(), defaults);
+      await tester.pumpAndSettle();
       expect(find.text('Default actions restored.'), findsOneWidget);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
+      expect(actionLabels(), customized);
     } finally {
       semantics.dispose();
     }
