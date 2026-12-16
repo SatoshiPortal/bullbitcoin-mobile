@@ -688,6 +688,46 @@ void main() {
     },
   );
 
+  test(
+    'the folder choice is the one of before data backup while the flag is off',
+    () async {
+      var selects = 0;
+      var inspections = 0;
+      var available = false;
+      final cubit = setupDrive(
+        _Drive(),
+        null,
+        dataAvailable: () => available,
+        folderData: BackUpFolderVaultDataUsecase(
+          () async => null,
+          ({required writable}) async {
+            selects++;
+            return const Err(VaultStorageFailure());
+          },
+          (_) async {
+            inspections++;
+            return null;
+          },
+        ),
+      );
+      addTearDown(cubit.close);
+      expect(cubit.offersFolderData, isFalse);
+      expect(cubit.offersFolderRestore, isFalse);
+      expect(cubit.canChooseFolderCopy, isFalse);
+      expect(await cubit.selectVaultFolder(writable: true), isA<Err>());
+      expect(selects, 0);
+
+      available = true;
+      expect(cubit.offersFolderData, isTrue);
+      expect(await cubit.selectVaultFolder(writable: true), isA<Err>());
+      expect(selects, 1);
+
+      available = false;
+      expect(cubit.offersFolderData, isFalse);
+      expect(inspections, 0);
+    },
+  );
+
   testWidgets('a declined Drive connection is not cached and can be retried', (
     tester,
   ) async {
