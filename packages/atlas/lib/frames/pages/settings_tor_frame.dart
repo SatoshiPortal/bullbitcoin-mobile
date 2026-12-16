@@ -31,8 +31,21 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
         externalLabel: 'Orbot',
         portTitle: 'SOCKS5 port',
         portSubtitle: '9050',
+        onEditPort: () => BullSnackBar.show(
+          context,
+          message: 'Proxy port editing is not persisted in the atlas.',
+        ),
+        helpTitle: 'Help',
+        learnAboutOrbotLabel: 'Learn about Orbot',
+        onLearnAboutOrbot: () => BullSnackBar.show(
+          context,
+          message: 'External links are not opened in the atlas.',
+        ),
+        orbotVpnNote:
+            'Orbot VPN mode is not required; only the SOCKS5 proxy is used.',
         saveLabel: 'Save',
         initialExternal: _external,
+        onSave: (external) => Navigator.pop(context, external),
       ),
     );
     if (mounted && selection != null) setPageState(() => _external = selection);
@@ -69,29 +82,29 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         panel: TorSettingsContent(
           connectionTitle: 'Connection',
-          status: _external
-              ? BullStatusBlock(
+          statusData: _external
+              ? (
                   icon: Icons.info_outline,
                   tone: BullStatusTone.neutral,
                   title: 'Proxy not checked',
                   description: 'Orbot · Port: 9050',
-                  action: BullButton.secondary(
+                  action: (
                     label: 'Verify',
-                    uppercase: true,
                     onPressed: () => BullSnackBar.show(
                       context,
                       message: 'Tor connections are not opened in the atlas.',
                     ),
                   ),
                 )
-              : const BullStatusBlock(
+              : (
                   icon: Icons.check_circle_outline,
                   tone: BullStatusTone.success,
                   title: 'Tor is ready',
                   description: 'Active transport: Direct',
+                  action: null,
                 ),
           settingsTitle: 'Settings',
-          proxy: BullListRow(
+          proxy: (
             title: 'External proxy (Orbot)',
             subtitle: _external
                 ? 'Selected · Port: 9050'
@@ -100,7 +113,7 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
           ),
           advanced: _external
               ? null
-              : BullListRow(
+              : (
                   title: 'Advanced',
                   subtitle: 'Connection method · $_mode',
                   onTap: () => _chooseMode(context, setPageState),

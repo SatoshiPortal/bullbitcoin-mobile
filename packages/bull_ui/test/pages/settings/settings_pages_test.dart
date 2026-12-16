@@ -244,8 +244,9 @@ void main() {
           connectionTitle: 'Connection',
           status: const Text('Ready'),
           settingsTitle: 'Settings',
-          proxy: BullListRow(
+          proxy: (
             title: 'External proxy (Orbot)',
+            subtitle: null,
             onTap: () => opened = true,
           ),
           routingNote: 'Built-in routing',
@@ -414,20 +415,28 @@ void main() {
         expect((added, advanced), (true, true));
 
         await pumpThemed(
-          const BullScaffold(
+          BullScaffold(
             body: TorProxySheet(
               title: 'External proxy (Orbot)',
               embeddedLabel: 'Embedded Tor',
               externalLabel: 'Orbot',
               portTitle: 'SOCKS5 port',
               portSubtitle: '9050',
+              onEditPort: () {},
+              helpTitle: 'Help',
+              learnAboutOrbotLabel: 'Learn about Orbot',
+              onLearnAboutOrbot: () {},
+              orbotVpnNote: 'Orbot VPN mode is not required.',
               saveLabel: 'Save',
               initialExternal: false,
+              onSave: (_) {},
             ),
           ),
         );
         expect(find.text('Embedded Tor'), findsOneWidget);
         expect(find.text('Orbot'), findsOneWidget);
+        expect(find.text('Learn about Orbot'), findsOneWidget);
+        expect(find.text('Orbot VPN mode is not required.'), findsOneWidget);
 
         await pumpThemed(
           LogSettingsPage(

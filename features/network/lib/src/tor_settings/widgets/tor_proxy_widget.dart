@@ -84,7 +84,7 @@ final class TorProxyWidget extends StatelessWidget {
         onRetryOrbot: !external && failedAttempt ? retryProxy : null,
       ),
       settingsTitle: loc.torSettingsOptions,
-      proxy: BullListRow(
+      proxy: (
         title: loc.torSettingsExternalProxyTitle,
         subtitle:
             '${external ? loc.torSettingsProxySelected : loc.torSettingsProxyNotSelected} · ${loc.torSettingsPortDisplay(state.torProxyPort)}',
@@ -92,7 +92,7 @@ final class TorProxyWidget extends StatelessWidget {
       ),
       advanced: external
           ? null
-          : BullListRow(
+          : (
               title: loc.torSettingsAdvanced,
               subtitle:
                   '${loc.torSettingsTransportMode} · ${_modeLabel(context, state.transportMode)}',
