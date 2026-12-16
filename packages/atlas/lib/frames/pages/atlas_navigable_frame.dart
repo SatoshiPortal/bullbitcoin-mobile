@@ -3,9 +3,34 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_location.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullUiLocalizations, bullUiLocalizationsDelegates, BullTypographyX;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullUiLocalizations,
+        bullUiLocalizationsDelegates,
+        BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Provides the amount preferences that the real app installs above routes.
+/// Overlay content is mounted on a sibling route and needs its own scope.
+class AtlasAmountPreferences extends StatelessWidget {
+  const AtlasAmountPreferences({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => BullAmountScope(
+    snapshot: const BullAmountSnapshot(
+      unit: .sats,
+      hideAmounts: false,
+      isReady: true,
+      defaultCurrencyCode: 'USD',
+    ),
+    writeUnit: (_) async => true,
+    child: child,
+  );
+}
 
 /// Mounts a `bull_ui` page the way the app mounts its real route.
 ///

@@ -1,5 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:label_editor/label_editor.dart';
@@ -80,6 +81,9 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pump(tester);
 
+    expect(find.byType(ReceiveAdvancedSettingsSheet), findsOneWidget);
+    expect(find.byType(ReceivePayjoinTile), findsOneWidget);
+    expect(find.byType(ReceiveNewAddressTile), findsOneWidget);
     expect(find.text('Payjoin settings'), findsNothing);
     final payjoin = find.text('Payjoin');
     expect(payjoin, findsOneWidget);

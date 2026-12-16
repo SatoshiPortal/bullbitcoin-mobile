@@ -6,6 +6,7 @@ import 'package:atlas/frames/pages/activity_export_frame.dart';
 import 'package:atlas/frames/pages/activity_pending_frame.dart';
 import 'package:atlas/frames/pages/activity_transaction_details_frame.dart';
 import 'package:atlas/frames/pages/ark_frame.dart';
+import 'package:atlas/frames/pages/ark_receive_frame.dart';
 import 'package:atlas/frames/pages/autoswap_settings_frame.dart';
 import 'package:atlas/frames/pages/backup_data_frame.dart';
 import 'package:atlas/frames/pages/backup_options_frame.dart';
@@ -109,7 +110,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'ark-exits': (entry) => ArkFrame(entry: entry),
   'ark-info': (entry) => ArkFrame(entry: entry),
   'ark-pay': (entry) => ArkFrame(entry: entry),
-  'ark-receive': (entry) => ArkFrame(entry: entry),
+  'ark-receive': (entry) => ArkReceiveFrame(entry: entry),
   'ark-review': (entry) => ArkFrame(entry: entry),
   'ark-unavailable': (entry) => ArkFrame(entry: entry),
   'ark-vtxos': (entry) => ArkFrame(entry: entry),

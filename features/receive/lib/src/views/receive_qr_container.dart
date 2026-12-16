@@ -62,13 +62,12 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
       addressText: address,
       copyAddressLabel: loc.copyDialogButton,
       address: lightning
-          ? BullInvoiceViewer(
-              address,
+          ? ReceiveInvoicePreview(
+              data: address,
               title: loc.invoiceViewerTitle,
               copyLabel: loc.viewerTapToCopy,
               copiedMessage: loc.copiedToClipboard,
               clipboardText: clipboard,
-              style: addressStyle,
             )
           : AddressViewer(
               address,
@@ -77,7 +76,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
             ),
       onOpenAddress: () {
         if (lightning) {
-          BullInvoiceViewer.showDetail(
+          ReceiveInvoicePreview.showDetail(
             context,
             data: address,
             title: loc.invoiceViewerTitle,
@@ -123,15 +122,15 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
             )
           : null,
       onEditAmount: () => context.pop(),
-      onShowFees: () => BullBottomSheet.show<void>(
-        context: context,
+      onShowFees: () => ReceiveFeesSection.show(
+        context,
         child: BlocProvider.value(
           value: bloc,
           child: const ReceiveFeesContainer(),
         ),
       ),
       disclosure: state.wallet?.isLiquid == true
-          ? BullDisclosureLink(
+          ? ReceiveLiquidDisclosure(
               label: loc.receiveLiquidRiskDisclosureLabel,
               semanticLabel: loc.liquidRiskDisclosureSemanticLabel,
               title: loc.liquidRiskDisclosureTitle,
@@ -179,17 +178,14 @@ ReceiveAmountData? _optionalAmount(ReceiveState state, int? sats) =>
 
 void _copy(BuildContext context, String text) {
   Clipboard.setData(ClipboardData(text: text));
-  BullSnackBar.show(context, message: context.loc.copiedToClipboard);
+  showReceiveCopiedMessage(context, context.loc.copiedToClipboard);
 }
 
 Future<void> _showEnlargedQr(
   BuildContext context,
   ReceiveBloc bloc,
-) => BullDialog.show<void>(
-  context: context,
-  fullscreen: true,
-  padding: EdgeInsets.zero,
-  barrierColor: context.bull.scrim.withValues(alpha: 0.88),
+) => ReceiveEnlargedQrPage.show(
+  context,
   builder: (_) => BlocBuilder<ReceiveBloc, ReceiveState>(
     bloc: bloc,
     builder: (context, state) => ReceiveEnlargedQrPage(

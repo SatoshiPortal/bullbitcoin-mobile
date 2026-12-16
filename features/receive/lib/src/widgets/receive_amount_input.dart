@@ -6,8 +6,8 @@ import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:primitives/primitives.dart';
 
 class ReceiveAmountInput extends StatefulWidget {
   const ReceiveAmountInput({
@@ -73,12 +73,11 @@ class _ReceiveAmountInputState extends State<ReceiveAmountInput> {
           _amountController.text = canonical;
         }
       },
-      child: BullAmountInput(
+      child: ReceiveAmountField(
         key: ValueKey((state.walletAdmitted, state.wallet?.id, state.type)),
-        canonicalUnit: BitcoinUnit.sats,
         framed: widget.inCard,
         emptyEquivalent: widget.live ? context.loc.receiveOptional : null,
-        amountController: _amountController,
+        controller: _amountController,
         focusNode: widget.focusNode,
         readOnly: state.creatingSwap,
         isLiquid: state.type == ReceiveType.liquid,
@@ -86,7 +85,7 @@ class _ReceiveAmountInputState extends State<ReceiveAmountInput> {
         initialCurrencyCode: state.amountConversion?.currencyCode,
         currencies: [
           for (final currency in SupportedCurrency.values)
-            BullAmountCurrency(
+            (
               code: currency.code,
               decimals: currency.decimals,
               price: state.amountQuotes[currency]?.fiatAmount,
