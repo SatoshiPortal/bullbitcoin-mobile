@@ -862,6 +862,11 @@ final class FolderSelection extends _FolderView {
 
 final class _FolderSession extends _FolderView implements StorageSession {
   static const _extension = '.bullmeta';
+  static const _maxReceiptReads = 32;
+  static const _maxReceiptBytes = 16 * 1024 * 1024;
+  static const _receiptBudgetExhausted = _FolderFailure(
+    BackupStorageUnavailableFailure(),
+  );
 
   final String _scope;
   final _Slot _slot;
@@ -886,6 +891,8 @@ final class _FolderSession extends _FolderView implements StorageSession {
         });
     if (entries == null) throw const FormatException();
     final result = <StoredObject>[];
+    var reads = 0;
+    var remaining = _maxReceiptBytes;
     for (final entry in entries.cast<Map<Object?, Object?>>()) {
       final name = entry['name'] as String;
       if (!name.endsWith(_extension) ||
@@ -897,18 +904,26 @@ final class _FolderSession extends _FolderView implements StorageSession {
       var durability = Durability.pending;
       if (receipt != null) {
         if (expired()) throw TimeoutException('Folder listing expired');
+        if (reads == _maxReceiptReads || remaining == 0) {
+          throw _receiptBudgetExhausted;
+        }
+        reads++;
+        final limit = min(remaining, _FolderView._maxBackupBytes);
         try {
-          final bytes = await _read(
-            grant,
-            entry['id'] as String,
-            _FolderView._maxBackupBytes,
-          );
+          final bytes = await _read(grant, entry['id'] as String, limit);
+          remaining -= bytes.length;
           if (sha256.convert(bytes).toString() == receipt) {
             durability = Durability.durable;
           }
         } on PlatformException catch (error) {
           if (error.code == 'notFound') continue;
           if (error.code != 'tooLarge') rethrow;
+          // A provider may have streamed the whole budget before rejecting
+          // this file. Do not spend that budget again on a later receipt.
+          if (limit < _FolderView._maxBackupBytes) {
+            throw _receiptBudgetExhausted;
+          }
+          remaining -= limit;
         }
       }
       result.add(_object(entry, durability));
