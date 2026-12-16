@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "المبلغ المتوقع إضافته إلى الوجهة",
+  "paymentAmountRequestedNotReceived": "المبلغ المطلوب · لم يُستلم",
+  "paymentAmountUnfunded": "لم يُموَّل",
   "transactionDetailLabelTransactionFee": "رسوم المعاملات",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"

@@ -679,15 +679,19 @@ void main() {
           expect(transition.phase, BullPaymentPhase.success);
           expect(transition.fiat, isNull);
           expect(
-            find.descendant(of: scene, matching: find.text('0 sats')),
+            find.descendant(of: scene, matching: find.text('−0')),
             findsNothing,
           );
           expect(
-            find.descendant(of: scene, matching: find.text('1,900 sats')),
+            find.descendant(of: scene, matching: find.text('−1,900')),
             findsNothing,
           );
           expect(
-            find.descendant(of: scene, matching: find.text('2,000 sats')),
+            find.descendant(of: scene, matching: find.text('−2,000')),
+            amountsKnown ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.descendant(of: scene, matching: find.text('SATS')),
             amountsKnown ? findsOneWidget : findsNothing,
           );
           expect(

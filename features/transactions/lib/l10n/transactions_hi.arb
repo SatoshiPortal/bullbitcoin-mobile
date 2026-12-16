@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "गंतव्य पर जमा होने की अपेक्षित राशि",
+  "paymentAmountRequestedNotReceived": "अनुरोधित राशि · प्राप्त नहीं हुई",
+  "paymentAmountUnfunded": "धन जमा नहीं हुआ",
   "@@locale": "hi",
   "transactionDetailLabelTransactionFee": "लेनदेन शुल्क",
   "@transactionDetailLabelTransactionFee": {

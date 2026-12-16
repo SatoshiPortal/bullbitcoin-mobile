@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Importe previsto en el destino",
+  "paymentAmountRequestedNotReceived": "Importe solicitado · no recibido",
+  "paymentAmountUnfunded": "Sin fondos recibidos",
   "@@locale": "es",
   "coreSwapsStatusPending": "Pendiente",
   "coreSwapsStatusInProgress": "En progreso",

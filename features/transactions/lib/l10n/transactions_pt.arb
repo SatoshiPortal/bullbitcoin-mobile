@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Crédito previsto no destino",
+  "paymentAmountRequestedNotReceived": "Montante pedido · não recebido",
+  "paymentAmountUnfunded": "Sem fundos recebidos",
   "transactionDetailLabelTransactionFee": "Taxa de transação",
   "transactionSwapDescLnSendPending": "A tua troca foi iniciada. Estamos a transmitir a transação em cadeia para bloquear os seus fundos.",
   "transactionNoteHint": "Nota",

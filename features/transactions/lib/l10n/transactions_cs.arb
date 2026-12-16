@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Očekávaná částka k připsání",
+  "paymentAmountRequestedNotReceived": "Požadovaná částka · nepřijata",
+  "paymentAmountUnfunded": "Bez přijatých prostředků",
   "coreSwapsStatusInProgress": "Zpracovávám",
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"

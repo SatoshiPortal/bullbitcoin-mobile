@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Hedefe geçmesi beklenen tutar",
+  "paymentAmountRequestedNotReceived": "İstenen tutar · alınmadı",
+  "paymentAmountUnfunded": "Fon alınmadı",
   "transactionDetailLabelTransactionFee": "İşlem Ücreti",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"

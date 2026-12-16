@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "গন্তব্যে জমা হওয়ার প্রত্যাশিত পরিমাণ",
+  "paymentAmountRequestedNotReceived": "অনুরোধ করা পরিমাণ · পাওয়া যায়নি",
+  "paymentAmountUnfunded": "তহবিল জমা হয়নি",
   "@@locale": "bn",
   "transactionDetailLabelTransactionFee": "লেনদেন ফি",
   "@transactionDetailLabelTransactionFee": {

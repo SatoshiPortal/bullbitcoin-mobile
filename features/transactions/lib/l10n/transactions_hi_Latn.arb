@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Destination par jama hone ki ummeed wali raqam",
+  "paymentAmountRequestedNotReceived": "Maangi gayi raqam · nahi mili",
+  "paymentAmountUnfunded": "Paisa jama nahi hua",
   "@@locale": "hi_Latn",
   "coreSwapsStatusPending": "Baaki Hai",
   "@coreSwapsStatusPending": {

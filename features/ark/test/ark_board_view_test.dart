@@ -406,10 +406,11 @@ void main() {
       await review(tester, rig, hideAmounts: hideAmounts);
       button(tester, 'Confirm').onPressed();
       await tester.pump();
-      final transition = tester.widget<BullPaymentTransition>(
-        find.byType(BullPaymentTransition),
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+        find.textContaining('~0.99 CAD', findRichText: true),
+        hasPrice && !hideAmounts ? findsOneWidget : findsNothing,
       );
-      expect(transition.fiat, hasPrice && !hideAmounts ? '~1.00 CAD' : null);
     });
   }
 
@@ -591,8 +592,8 @@ void main() {
           .amount,
       isA<BullAmount>().having(
         (amount) => amount.magnitude,
-        'funding amount',
-        Sats.fromInt(1000),
+        'net credit',
+        Sats.fromInt(990),
       ),
     );
     expect(find.text('Confirm board'), findsNothing);

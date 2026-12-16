@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Ожидаемая сумма зачисления",
+  "paymentAmountRequestedNotReceived": "Запрошенная сумма · не получена",
+  "paymentAmountUnfunded": "Средства не поступили",
   "transactionDetailLabelTransactionFee": "Плата за операции",
   "transactionSwapDescLnSendPending": "Ваш обмен был инициирован. Мы транслируем сделку на цепочке, чтобы заблокировать ваши средства.",
   "transactionLabelPreimage": "Преимущество",

@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "მიმღებთან ჩასარიცხი სავარაუდო თანხა",
+  "paymentAmountRequestedNotReceived": "მოთხოვნილი თანხა · არ არის მიღებული",
+  "paymentAmountUnfunded": "დაფინანსება არ მიღებულა",
   "oopsSomethingWentWrong": "უპს! რაღაც ვერ მოხერხდა",
   "transactionNoteAddTitle": "შენიშვნის დამატება",
   "@transactionNoteAddTitle": {

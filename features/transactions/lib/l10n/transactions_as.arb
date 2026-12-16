@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "গন্তব্যত জমা হোৱাৰ সম্ভাব্য পৰিমাণ",
+  "paymentAmountRequestedNotReceived": "অনুৰোধ কৰা পৰিমাণ · পোৱা নাই",
+  "paymentAmountUnfunded": "ধন জমা হোৱা নাই",
   "coreSwapsStatusPending": "অপেক্ষাৰত",
   "coreSwapsStatusInProgress": "চলি আছে",
   "coreSwapsStatusCompleted": "সম্পন্ন হৈছে",

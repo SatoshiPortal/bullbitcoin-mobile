@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Αναμενόμενη πίστωση στον προορισμό",
+  "paymentAmountRequestedNotReceived": "Ζητούμενο ποσό · δεν ελήφθη",
+  "paymentAmountUnfunded": "Χωρίς χρηματοδότηση",
   "transactionNoteHint": "Σημείωση",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"

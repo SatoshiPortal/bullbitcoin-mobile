@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Kiasi kinachotarajiwa kufika",
+  "paymentAmountRequestedNotReceived": "Kiasi kilichoombwa · hakijapokelewa",
+  "paymentAmountUnfunded": "Fedha hazijapokelewa",
   "oopsSomethingWentWrong": "Lo! Hitilafu fulani imetokea",
   "transactionStatusPayjoinCompleted": "Payjoin imekamilika",
   "viewerTapToCopy": "Gusa kunakili",

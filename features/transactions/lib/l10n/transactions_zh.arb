@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "预计到账金额",
+  "paymentAmountRequestedNotReceived": "请求金额 · 未收到",
+  "paymentAmountUnfunded": "未收到资金",
   "transactionDetailLabelTransactionFee": "交易费",
   "transactionSwapDescLnSendPending": "您的宣誓就职。 我们正在广播链交易,以锁定你们的资金.",
   "transactionNoteHint": "说明",

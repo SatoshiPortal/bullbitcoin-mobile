@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Crédito previsto no destino",
+  "paymentAmountRequestedNotReceived": "Valor solicitado · não recebido",
+  "paymentAmountUnfunded": "Sem fundos recebidos",
   "transactionDetailLabelTransactionFee": "Taxa de transação",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"

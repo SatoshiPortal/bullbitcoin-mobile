@@ -1,11 +1,14 @@
+import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok, Result;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, Ok, Result;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart'
@@ -36,6 +39,20 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
     wallets.add(walletId);
     emit(state.copyWith(transaction: transaction));
   }
+
+  @override
+  void showOrder(Order order) =>
+      emit(state.copyWith(transaction: Transaction(order: order)));
+
+  @override
+  Future<void> initByOrderId(String orderId) async {}
+
+  void resolveRefund(ChainSwap swap, {WalletTransaction? receipt}) => emit(
+    state.copyWith(
+      transaction: Transaction(swap: swap),
+      swapRefundTransaction: receipt,
+    ),
+  );
 
   @override
   Future<void> initByWalletTxId(
@@ -139,6 +156,20 @@ void main() {
       MaterialApp.router(
         routerConfig: router,
         theme: AppTheme.themeData(AppThemeType.light),
+        builder: (_, child) => MultiBlocProvider(
+          providers: [
+            BitcoinPriceFixture.prices(currency: 'USD', bitcoinPrice: 60400),
+          ],
+          child: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => false,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
           bullUiLocalizationsDelegate,
@@ -149,6 +180,127 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pump();
     await tester.pump();
+  }
+
+  testWidgets('the real status route shows a compact signed amount and fiat', (
+    tester,
+  ) async {
+    final confirmed = Transaction(
+      walletTransaction: walletTx('tx', confirmed: true),
+    );
+    await pump(tester, (context) {
+      if (TransactionDetailsTarget.of(confirmed) case final target?) {
+        TransactionsNavigation.openDetails(
+          context,
+          target,
+          view: TransactionDetailsTab.status,
+        );
+      }
+    });
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+
+    expect(find.text('CONFIRMED'), findsOneWidget);
+    expect(find.text('−1,000'), findsOneWidget);
+    expect(find.textContaining(r'$0.60', findRichText: true), findsOneWidget);
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).compact,
+      isTrue,
+    );
+    final actions = tester.widget<BullActionStack>(
+      find.byType(BullActionStack),
+    );
+    expect(actions.primary.label, 'Details');
+    expect(actions.secondary, isEmpty);
+  });
+
+  testWidgets('Status shows only the matched refund credit, once received', (
+    tester,
+  ) async {
+    final pendingRefund = (swap.swap as ChainSwap).copyWith(
+      status: SwapStatus.refundable,
+      receiveWalletId: 'destination',
+      sendTxid: 'lockup',
+    );
+    await pump(tester, (context) {
+      final target = TransactionDetailsTarget.of(
+        Transaction(swap: pendingRefund),
+      );
+      if (target != null) {
+        TransactionsNavigation.openDetails(context, target);
+      }
+    });
+    // A pending recovery opens Details first; Status is still reachable.
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is BullButton && widget.label.toLowerCase() == 'status',
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(find.text('REFUND IN PROGRESS'), findsOneWidget);
+    expect(find.byType(BullAmountHero), findsNothing);
+
+    final refunded = pendingRefund.copyWith(
+      status: SwapStatus.refunded,
+      refundTxid: 'refund-tx',
+    );
+    details.resolveRefund(refunded);
+    await tester.pump();
+    expect(find.text('REFUNDED'), findsOneWidget);
+    expect(find.byType(BullAmountHero), findsNothing);
+
+    details.resolveRefund(
+      refunded,
+      receipt: walletTx('refund-tx', incoming: true).copyWith(amountSat: 950),
+    );
+    await tester.pump();
+    expect(find.text('+950'), findsOneWidget);
+    expect(find.text('−1,000'), findsNothing);
+    expect(find.text('+1,000'), findsNothing);
+    expect(find.textContaining(r'$0.57', findRichText: true), findsOneWidget);
+  });
+
+  for (final orderStatus in [
+    OrderStatus.expired,
+    OrderStatus.orderExpired,
+    OrderStatus.failed,
+  ]) {
+    testWidgets('Status distinguishes unfunded buy $orderStatus', (
+      tester,
+    ) async {
+      final order = buyOrder().copyWith(
+        orderStatus: orderStatus,
+        payinStatus: OrderPayinStatus.awaitingPayment,
+        payoutStatus: OrderPayoutStatus.notStarted,
+      );
+      await pump(tester, (context) {
+        TransactionsNavigation.openDetails(
+          context,
+          TransactionDetailsTarget.order(order),
+        );
+      });
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+
+      final expired = order.isExpired();
+      expect(find.text(expired ? 'EXPIRED' : 'FAILED'), findsOneWidget);
+      expect(
+        find.text(expired ? 'Not funded · Expired' : 'Not funded'),
+        findsOneWidget,
+      );
+      final amount = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(amount.amount, r'$100.00');
+      expect(amount.sign, BullAmountSign.none);
+      expect(amount.muted, isTrue);
+      final renderedAmount = find.text(amount.amount);
+      expect(
+        tester.widget<Text>(renderedAmount).style?.color,
+        tester.element(renderedAmount).bull.textMuted,
+      );
+    });
   }
 
   for (final (label, transaction, load) in [

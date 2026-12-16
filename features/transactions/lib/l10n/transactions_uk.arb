@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "Очікувана сума зарахування",
+  "paymentAmountRequestedNotReceived": "Запитана сума · не отримано",
+  "paymentAmountUnfunded": "Кошти не надійшли",
   "coreSwapsStatusPending": "Закінчення",
   "coreSwapsStatusInProgress": "Прогрес",
   "coreSwapsStatusCompleted": "Виконаний",

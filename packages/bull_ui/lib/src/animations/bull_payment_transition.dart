@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
 import '../../generated/l10n/bull_ui_localizations_en.dart';
+import '../data_display/bull_status_block.dart';
 import '../theme/app_theme.dart' show AppTheme, AppThemeType;
 import '../theme/bull_shapes.dart';
+import '../theme/bull_theme.dart';
 import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_animation.dart';
@@ -47,6 +49,10 @@ class BullPaymentTransition extends StatefulWidget {
   final Widget? amount;
   final String? fiat;
 
+  /// Transaction Status captions share the dark scene's ink and status tones.
+  /// Setup and other hosts keep their existing presentation.
+  final bool useStatusCaption;
+
   /// Optional localized information about the current observed status.
   final String? explanation;
 
@@ -70,6 +76,7 @@ class BullPaymentTransition extends StatefulWidget {
     required this.status,
     this.amount,
     this.fiat,
+    this.useStatusCaption = false,
     this.explanation,
     this.bottom,
     this.onBackdropTap,
@@ -239,6 +246,18 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.useStatusCaption) return _buildScene(context);
+    final theme = AppTheme.themeData(AppThemeType.dark);
+    final palette = Theme.of(context).extension<PaymentAnimationPalette>();
+    return Theme(
+      data: palette == null
+          ? theme
+          : theme.copyWith(extensions: [...theme.extensions.values, palette]),
+      child: Builder(builder: _buildScene),
+    );
+  }
+
+  Widget _buildScene(BuildContext context) {
     final l10n =
         Localizations.of<BullUiLocalizations>(context, BullUiLocalizations) ??
         BullUiLocalizationsEn();
@@ -272,12 +291,27 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
         explanation,
     };
     final amount =
-        !showIntro && (sent || successful || widget.progress?.sentStep == null)
+        !showIntro &&
+            (sent ||
+                successful ||
+                widget.progress?.sentStep == null ||
+                (widget.useStatusCaption && failed))
         ? widget.amount
         : null;
     final fiat = amount != null ? widget.fiat : null;
     final back = widget.onBack ?? widget.onBackdropTap;
     final type = context.bullType;
+    final headlineColor = widget.useStatusCaption
+        ? successful
+              ? BullStatusTone.success.textColor(context)
+              : failed
+              ? BullStatusTone.error.textColor(context)
+              : context.bull.text
+        : successful
+        ? palette.success
+        : failed
+        ? palette.failure
+        : palette.foreground;
     return Listener(
       behavior: HitTestBehavior.opaque,
       child: Material(
@@ -408,6 +442,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                   ],
                                   Semantics(
                                     label: headline,
+                                    header: widget.useStatusCaption,
                                     liveRegion: true,
                                     child: ExcludeSemantics(
                                       child: Text(
@@ -418,11 +453,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                           height: 1,
                                           letterSpacing: .4,
                                           fontWeight: FontWeight.w400,
-                                          color: successful
-                                              ? palette.success
-                                              : failed
-                                              ? palette.failure
-                                              : palette.foreground,
+                                          color: headlineColor,
                                         ),
                                       ),
                                     ),
