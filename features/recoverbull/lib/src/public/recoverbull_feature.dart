@@ -50,6 +50,7 @@ final class RecoverBullFeature {
     required ActiveEnvironmentReader activeEnvironment,
     required RecoverBullWalletBackups backups,
     BackupMetadata? dataBackup,
+    bool Function() dataBackupAvailable = _always,
   }) async {
     final runtime = await RecoverBullRuntime.open(
       secrets: secrets,
@@ -61,6 +62,7 @@ final class RecoverBullFeature {
       backups: backups,
       inventory: inventory,
       dataBackup: dataBackup,
+      dataBackupAvailable: dataBackupAvailable,
     );
     final vaults = SecretsVaultRepository(secrets, inventory);
     return RecoverBullFeature._(
@@ -176,3 +178,5 @@ final class RecoverBullFlowRequest {
   final domain.EncryptedVault? vault;
   const RecoverBullFlowRequest(this.flow, [this.vault]);
 }
+
+bool _always() => true;
