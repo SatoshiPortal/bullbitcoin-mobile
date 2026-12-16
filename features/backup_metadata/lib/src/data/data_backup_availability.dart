@@ -15,16 +15,16 @@ final class DataBackupAvailability {
   final ValueNotifier<bool> _effective = ValueNotifier(false);
   StreamSubscription<bool>? _subscription;
   bool _enabled = false;
-  late bool _developerOptions;
+  final ValueNotifier<bool> _developer = ValueNotifier(false);
 
   DataBackupAvailability(
     this._store, {
     required bool developerOptions,
     required Stream<bool> developerOptionsChanges,
   }) {
-    _developerOptions = developerOptions;
+    _developer.value = developerOptions;
     _subscription = developerOptionsChanges.listen((value) {
-      _developerOptions = value;
+      _developer.value = value;
       _publish();
     });
   }
@@ -35,7 +35,8 @@ final class DataBackupAvailability {
   /// The stored switch alone, as the settings row shows it.
   bool get enabled => _enabled;
 
-  bool get developerOptions => _developerOptions;
+  /// Whether the developer options are on, for the row that owns the switch.
+  ValueListenable<bool> get developerOptions => _developer;
 
   Future<void> load() async {
     _enabled = await _store.readFeatureEnabled();
@@ -48,10 +49,11 @@ final class DataBackupAvailability {
     _publish();
   }
 
-  void _publish() => _effective.value = _enabled && _developerOptions;
+  void _publish() => _effective.value = _enabled && _developer.value;
 
   Future<void> dispose() async {
     await _subscription?.cancel();
     _effective.dispose();
+    _developer.dispose();
   }
 }
