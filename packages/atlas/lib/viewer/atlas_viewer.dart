@@ -259,13 +259,18 @@ class _AtlasViewerState extends State<AtlasViewer> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  searching
-                      ? atlasCount(_visibleEntries.length, 'match', 'matches')
-                      : '${atlasFlowLabel(_flow)} · '
-                            '${atlasCount(_visibleEntries.length, 'entry', 'entries')}',
-                  style: context.bullType.caption.copyWith(
-                    color: colors.textMuted,
+                // The narrow entries pane has no navigation bar, so this caption
+                // heads the list it counts.
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    searching
+                        ? atlasCount(_visibleEntries.length, 'match', 'matches')
+                        : '${atlasFlowLabel(_flow)} · '
+                              '${atlasCount(_visibleEntries.length, 'entry', 'entries')}',
+                    style: context.bullType.caption.copyWith(
+                      color: colors.textMuted,
+                    ),
                   ),
                 ),
               ),

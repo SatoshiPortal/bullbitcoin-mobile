@@ -644,6 +644,32 @@ void main() {
     },
   );
 
+  testWidgets('the narrow entries pane keeps a heading over its list', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const AtlasApp(initialEntryId: 'receive-bitcoin'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.byTooltip('Back to Receive'));
+    await tester.pump();
+    await tester.pump();
+
+    // The entries pane drops the navigation bar, so its caption is what tells a
+    // screen reader which list this is.
+    expect(
+      tester.getSemantics(find.text('Receive · 5 entries')),
+      isSemantics(isHeader: true),
+    );
+
+    semantics.dispose();
+  });
+
   testWidgets('1440px viewport keeps the three-column layout', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
