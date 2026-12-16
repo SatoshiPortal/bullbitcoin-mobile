@@ -14,21 +14,5 @@ VoidCallback atlasIdentifierShare(BuildContext context, String value) =>
       }
     };
 
-/// The atlas uses synthetic identifiers, never an active wallet or its server.
-VoidCallback atlasIdentifierExplorer(
-  BuildContext context,
-  String value, {
-  required bool transactionId,
-}) => () async {
-  final page = transactionId ? 'tx' : 'address';
-  try {
-    if (await BullIdentifierExplorer.open(
-      Uri.https('mempool.space', '/$page/$value'),
-    )) {
-      return;
-    }
-  } on Exception {
-    // Report failure without including the identifier.
-  }
-  _showFailure(context);
-};
+/// Keeps the explorer button visible without navigating away from the atlas.
+void atlasIdentifierExplorer() {}

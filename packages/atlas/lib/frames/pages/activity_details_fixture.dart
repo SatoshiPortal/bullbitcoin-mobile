@@ -22,9 +22,7 @@ TransactionDetailsIdentifierRow activityIdentifier(
   shareLabel: 'Share',
   onShare: atlasIdentifierShare(context, value),
   explorerLabel: hasExplorer ? 'View in explorer' : null,
-  onExplorer: hasExplorer
-      ? atlasIdentifierExplorer(context, value, transactionId: transactionId)
-      : null,
+  onExplorer: hasExplorer ? atlasIdentifierExplorer : null,
 );
 
 TransactionDetailsFeeRow activityNetworkFee({required bool estimate}) =>

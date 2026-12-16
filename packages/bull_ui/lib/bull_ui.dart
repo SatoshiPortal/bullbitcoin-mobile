@@ -282,7 +282,6 @@ export 'src/overlays/bull_dialog.dart';
 export 'src/overlays/bull_disclosure_sheet.dart';
 export 'src/overlays/bull_fee_sheet.dart';
 export 'src/overlays/bull_identifier_sheet.dart';
-export 'src/overlays/bull_identifier_explorer.dart';
 export 'src/overlays/bull_identifier_share.dart';
 export 'src/data_display/copy_with_feedback.dart' show copyWithFeedback;
 export 'src/overlays/bull_instructions_sheet.dart';

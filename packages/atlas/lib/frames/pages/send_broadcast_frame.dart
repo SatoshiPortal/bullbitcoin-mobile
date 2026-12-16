@@ -33,9 +33,7 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     detail: detail,
     isTransactionId: transactionId,
     onShare: atlasIdentifierShare(context, value),
-    onExplore: transactionId
-        ? null
-        : atlasIdentifierExplorer(context, value, transactionId: false),
+    onExplore: transactionId ? null : atlasIdentifierExplorer,
   );
 
   static BroadcastReviewDetails _details(BuildContext context) => (

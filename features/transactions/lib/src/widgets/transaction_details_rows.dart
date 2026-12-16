@@ -9,6 +9,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/transaction_payment_projection.dart'
     show DetailsFee, DetailsOrderLeg, DetailsSign, TransactionFeeSummary;
@@ -593,7 +594,10 @@ class TransactionDetailsRowsBuilder {
                 (false, _, _) => await links.address(value, network: explorer),
               };
               if (result case Ok(:final value)) {
-                if (await BullIdentifierExplorer.open(value)) {
+                if (await launchUrl(
+                  value,
+                  mode: LaunchMode.externalApplication,
+                )) {
                   return;
                 }
               }
