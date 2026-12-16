@@ -41,6 +41,7 @@ void main() {
     BitcoinUnit unit = BitcoinUnit.sats,
     int balanceThresholdSats = 100000,
     int triggerBalanceSats = 250000,
+    bool showWarning = false,
     Stream<bool>? environmentTransitions,
   }) async {
     when(() => load.execute()).thenAnswer(
@@ -52,6 +53,7 @@ void main() {
           triggerBalanceSats: triggerBalanceSats,
           feeThresholdPercent: 3,
           recipientWalletId: 'btc',
+          showWarning: showWarning,
         ),
         bitcoinUnit: unit,
         bitcoinWallets: <SwapWallet>[_wallet],
@@ -106,6 +108,28 @@ void main() {
   });
 
   group('AutoSwapSettingsCubit saving', () {
+    test(
+      'editing a legacy unconfirmed form does not enable auto swap',
+      () async {
+        final cubit = await loadedCubit(showWarning: true);
+        cubit.onFeeThresholdChanged('4');
+        await cubit.updateSettings();
+
+        final saved =
+            verify(
+                  () => save.execute(
+                    captureAny(),
+                    network: LiquidNetwork.mainnet,
+                    canCommit: any(named: 'canCommit'),
+                  ),
+                ).captured.single
+                as AutoSwap;
+        expect(saved.enabled, isFalse);
+        expect(saved.feeThresholdPercent, 4);
+        await cubit.close();
+      },
+    );
+
     test('debounces edits across fields and cancels on pop', () {
       fakeAsync((clock) {
         late AutoSwapSettingsCubit cubit;
