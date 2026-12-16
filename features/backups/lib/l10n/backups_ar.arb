@@ -243,5 +243,15 @@
   "backupWarningLoseReasonLostPhone": "فقدان هاتفك",
   "backupWarningNoRecovery": "لا توجد طريقة لاستعادة محفظتك بدون نسخة احتياطية.",
   "backupWarningTitle": "انسخ محفظتك احتياطيًا الآن",
-  "backupSettingsAutomaticBackup": "النسخ الاحتياطي للبيانات"
+  "backupSettingsAutomaticBackup": "النسخ الاحتياطي للبيانات",
+  "backupSettingsMoneySection": "النسخ الاحتياطي للأموال",
+  "backupSettingsDataSection": "النسخ الاحتياطي للبيانات",
+  "settingsBackupTitle": "النسخ الاحتياطي",
+  "screenPrivacyUnavailable": "تعذّر تشغيل حماية الشاشة، لذلك يبقى هذا السر مخفيًا.",
+  "passphraseShow": "إظهار عبارة المرور",
+  "passphraseHide": "إخفاء عبارة المرور",
+  "passphraseWhitespaceWarning": "المسافات في البداية أو النهاية جزء من عبارة المرور.",
+  "passphraseBackupPrompt": "أدخل عبارة المرور للتحقق من نسختك الاحتياطية.",
+  "passphraseIncorrect": "عبارة المرور غير صحيحة.",
+  "passphraseWordsIncompleteWarning": "هذه الكلمات وحدها لا تستعيد هذه المحفظة. احتفظ بعبارة المرور منفصلة."
 }

@@ -43,5 +43,7 @@
   "wizardServerWrongNetwork": "Seva hii iko kwenye mtandao mwingine wa Bitcoin.",
   "wizardServerNotElectrum": "Hii haionekani kuwa seva ya Electrum.",
   "wizardServerNotMempool": "Hii haionekani kuwa seva ya Mempool.",
-  "wizardServerTimedOut": "Seva haikujibu kwa wakati. Jaribu tena."
+  "wizardServerTimedOut": "Seva haikujibu kwa wakati. Jaribu tena.",
+  "wizardDataBackupTitle": "Hifadhi nakala ya data",
+  "wizardDataBackupDetail": "Hutoa Hifadhi nakala ya data na kuhifadhi data yako katika hifadhi iliyosimbwa. Ya kijaribio."
 }

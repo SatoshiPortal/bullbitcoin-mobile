@@ -409,5 +409,7 @@
   "recoverbullDriveRestoreSkipped": "Abra Copia de seguridad de datos y elija Restaurar para buscar una copia coincidente.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} etiquetas}} y {walletNames, plural, one{{walletNames} nombre de billetera} other{{walletNames} nombres de billetera}}, de la última copia en Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Tu cartera se ha restaurado desde tu bóveda cifrada.",
-  "recoverbullDriveBackupChangeNotApplied": "No se aplicó el cambio en la copia de seguridad de datos"
+  "recoverbullDriveBackupChangeNotApplied": "No se aplicó el cambio en la copia de seguridad de datos",
+  "recoverbullTorTimedOut": "Tor no terminó de conectarse a tiempo. Puede que la red esté bloqueando Tor o que sea demasiado lenta.",
+  "recoverbullTorStorage": "Tor no pudo iniciarse en este dispositivo, y no es un problema de red. Reinicie Bull y vuelva a intentarlo."
 }

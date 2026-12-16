@@ -72,5 +72,15 @@
   "backupWarningLoseReasonLostPhone": "Կորցնեք ձեր հեռախոսը",
   "backupWarningNoRecovery": "Առանց պահուստային պատճենի ձեր դրամապանակը վերականգնելու որևէ միջոց չկա։",
   "backupWarningTitle": "ՀԻՄԱ ՊԱՀՈՒՍՏԱՎՈՐԵՔ ՁԵՐ ԴՐԱՄԱՊԱՆԱԿԸ",
-  "backupSettingsAutomaticBackup": "Տվյալների կրկնօրինակում"
+  "backupSettingsAutomaticBackup": "Տվյալների կրկնօրինակում",
+  "backupSettingsMoneySection": "Միջոցների պահուստավորում",
+  "backupSettingsDataSection": "Տվյալների կրկնօրինակում",
+  "settingsBackupTitle": "Պահուստ",
+  "screenPrivacyUnavailable": "Էկրանի պաշտպանությունը չհաջողվեց միացնել, ուստի այս գաղտնիքը մնում է թաքնված։",
+  "passphraseShow": "Ցուցադրել փասֆրազը",
+  "passphraseHide": "Թաքցնել փասֆրազը",
+  "passphraseWhitespaceWarning": "Սկզբի կամ վերջի բացատները ձեր փասֆրազի մասն են։",
+  "passphraseBackupPrompt": "Մուտքագրեք ձեր փասֆրազը՝ պահուստը ստուգելու համար։",
+  "passphraseIncorrect": "Սխալ փասֆրազ։",
+  "passphraseWordsIncompleteWarning": "Միայն այս բառերը չեն կարող վերականգնել այս դրամապանակը։ Պահեք փասֆրազը առանձին։"
 }

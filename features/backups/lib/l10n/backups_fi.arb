@@ -97,5 +97,15 @@
   "backupWarningLoseReasonLostPhone": "kadotat puhelimesi",
   "backupWarningNoRecovery": "Lompakkoasi ei voi palauttaa ilman varmuuskopiota.",
   "backupWarningTitle": "VARMUUSKOPIOI LOMPAKKOSI NYT",
-  "backupSettingsAutomaticBackup": "Tietojen varmuuskopiointi"
+  "backupSettingsAutomaticBackup": "Tietojen varmuuskopiointi",
+  "backupSettingsMoneySection": "Varojen varmuuskopiointi",
+  "backupSettingsDataSection": "Tietojen varmuuskopiointi",
+  "settingsBackupTitle": "Varmuuskopio",
+  "screenPrivacyUnavailable": "Näytönsuojausta ei voitu ottaa käyttöön, joten tämä salaisuus pysyy piilossa.",
+  "passphraseShow": "Näytä suojaussana",
+  "passphraseHide": "Piilota suojaussana",
+  "passphraseWhitespaceWarning": "Alussa tai lopussa olevat välilyönnit ovat osa suojaussanaasi.",
+  "passphraseBackupPrompt": "Anna suojaussanasi vahvistaaksesi varmuuskopion.",
+  "passphraseIncorrect": "Väärä suojaussana.",
+  "passphraseWordsIncompleteWarning": "Pelkät nämä sanat eivät palauta tätä lompakkoa. Säilytä suojaussana erikseen."
 }

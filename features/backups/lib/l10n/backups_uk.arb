@@ -96,5 +96,15 @@
   "backupWarningLoseReasonLostPhone": "Втратите телефон",
   "backupWarningNoRecovery": "Відновити гаманець без резервної копії неможливо.",
   "backupWarningTitle": "СТВОРІТЬ РЕЗЕРВНУ КОПІЮ ГАМАНЦЯ ЗАРАЗ",
-  "backupSettingsAutomaticBackup": "Резервне копіювання даних"
+  "backupSettingsAutomaticBackup": "Резервне копіювання даних",
+  "backupSettingsMoneySection": "Резервна копія коштів",
+  "backupSettingsDataSection": "Резервне копіювання даних",
+  "settingsBackupTitle": "Резервна копія",
+  "screenPrivacyUnavailable": "Не вдалося ввімкнути захист екрана, тому цей секрет залишається прихованим.",
+  "passphraseShow": "Показати парольну фразу",
+  "passphraseHide": "Приховати парольну фразу",
+  "passphraseWhitespaceWarning": "Пробіли на початку або в кінці входять до вашої парольної фрази.",
+  "passphraseBackupPrompt": "Введіть парольну фразу, щоб перевірити резервну копію.",
+  "passphraseIncorrect": "Неправильна парольна фраза.",
+  "passphraseWordsIncompleteWarning": "Лише ці слова не відновлять цей гаманець. Зберігайте парольну фразу окремо."
 }

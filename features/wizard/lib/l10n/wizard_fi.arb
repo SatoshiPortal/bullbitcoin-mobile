@@ -41,5 +41,7 @@
   "wizardServerWrongNetwork": "Tämä palvelin on toisessa Bitcoin-verkossa.",
   "wizardServerNotElectrum": "Tämä ei vaikuta olevan Electrum-palvelin.",
   "wizardServerNotMempool": "Tämä ei vaikuta olevan Mempool-palvelin.",
-  "wizardServerTimedOut": "Palvelin ei vastannut ajoissa. Yritä uudelleen."
+  "wizardServerTimedOut": "Palvelin ei vastannut ajoissa. Yritä uudelleen.",
+  "wizardDataBackupTitle": "Tietojen varmuuskopiointi",
+  "wizardDataBackupDetail": "Tarjoaa tietojen varmuuskopioinnin ja tietojesi tallentamisen salattuun holviin. Kokeellinen."
 }

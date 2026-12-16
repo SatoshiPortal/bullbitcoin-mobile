@@ -47,5 +47,7 @@
   "wizardServerWrongNetwork": "এই সার্ভারটি অন্য একটি বিটকয়েন নেটওয়ার্কে আছে।",
   "wizardServerNotElectrum": "এটি Electrum সার্ভার বলে মনে হচ্ছে না।",
   "wizardServerNotMempool": "এটি Mempool সার্ভার বলে মনে হচ্ছে না।",
-  "wizardServerTimedOut": "সার্ভার সময়মতো সাড়া দেয়নি। আবার চেষ্টা করুন।"
+  "wizardServerTimedOut": "সার্ভার সময়মতো সাড়া দেয়নি। আবার চেষ্টা করুন।",
+  "wizardDataBackupTitle": "ডেটা ব্যাকআপ",
+  "wizardDataBackupDetail": "ডেটা ব্যাকআপ এবং এনক্রিপ্টেড ভল্টে আপনার ডেটা সংরক্ষণের সুযোগ দেয়। পরীক্ষামূলক।"
 }

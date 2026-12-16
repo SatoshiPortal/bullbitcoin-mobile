@@ -243,5 +243,15 @@
   "backupWarningLoseReasonLostPhone": "گوشی‌تان را گم کنید",
   "backupWarningNoRecovery": "بدون نسخه پشتیبان هیچ راهی برای بازیابی کیف پول شما وجود ندارد.",
   "backupWarningTitle": "همین حالا از کیف پول خود پشتیبان بگیرید",
-  "backupSettingsAutomaticBackup": "پشتیبان گیری از داده ها"
+  "backupSettingsAutomaticBackup": "پشتیبان گیری از داده ها",
+  "backupSettingsMoneySection": "پشتیبان‌گیری از دارایی",
+  "backupSettingsDataSection": "پشتیبان گیری از داده ها",
+  "settingsBackupTitle": "پشتیبان",
+  "screenPrivacyUnavailable": "محافظت از صفحه روشن نشد، بنابراین این راز پنهان می‌ماند.",
+  "passphraseShow": "نمایش عبارت عبور",
+  "passphraseHide": "پنهان کردن عبارت عبور",
+  "passphraseWhitespaceWarning": "فاصله‌های ابتدا یا انتها بخشی از عبارت عبور شما هستند.",
+  "passphraseBackupPrompt": "برای تأیید پشتیبان خود عبارت عبور را وارد کنید.",
+  "passphraseIncorrect": "عبارت عبور نادرست است.",
+  "passphraseWordsIncompleteWarning": "این واژه‌ها به‌تنهایی نمی‌توانند این کیف پول را بازیابی کنند. عبارت عبور را جداگانه نگه دارید."
 }

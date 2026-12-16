@@ -244,5 +244,15 @@
   "backupWarningLoseReasonLostPhone": "আপনি আপনার ফোন হারালে",
   "backupWarningNoRecovery": "ব্যাকআপ ছাড়া আপনার ওয়ালেট পুনরুদ্ধার করার কোনো উপায় নেই।",
   "backupWarningTitle": "এখনই আপনার ওয়ালেট ব্যাকআপ করুন",
-  "backupSettingsAutomaticBackup": "ডেটা ব্যাকআপ"
+  "backupSettingsAutomaticBackup": "ডেটা ব্যাকআপ",
+  "backupSettingsMoneySection": "অর্থের ব্যাকআপ",
+  "backupSettingsDataSection": "ডেটা ব্যাকআপ",
+  "settingsBackupTitle": "ব্যাকআপ",
+  "screenPrivacyUnavailable": "স্ক্রিন সুরক্ষা চালু করা যায়নি, তাই এই গোপন তথ্য লুকানোই থাকে।",
+  "passphraseShow": "পাসফ্রেজ দেখান",
+  "passphraseHide": "পাসফ্রেজ লুকান",
+  "passphraseWhitespaceWarning": "শুরু বা শেষের ফাঁকা স্থান আপনার পাসফ্রেজের অংশ।",
+  "passphraseBackupPrompt": "আপনার ব্যাকআপ যাচাই করতে পাসফ্রেজ দিন।",
+  "passphraseIncorrect": "ভুল পাসফ্রেজ।",
+  "passphraseWordsIncompleteWarning": "একা এই শব্দগুলো এই ওয়ালেট পুনরুদ্ধার করতে পারে না। আপনার পাসফ্রেজ আলাদাভাবে রাখুন।"
 }

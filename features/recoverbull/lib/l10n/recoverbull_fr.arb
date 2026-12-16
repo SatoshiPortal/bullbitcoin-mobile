@@ -422,5 +422,7 @@
   "recoverbullServerUrl": "URL du serveur",
   "recoverbullKeyServerUnreachableTitle": "Serveur de clés inaccessible",
   "recoverbullKeyServerUnreachableBody": "La connexion via Tor a échoué. Vérifie ta connexion, change de serveur ou réessaie plus tard.",
-  "recoverbullSetUpVault": "Configurer le coffre"
+  "recoverbullSetUpVault": "Configurer le coffre",
+  "recoverbullTorTimedOut": "Tor n'a pas fini de se connecter à temps. Le réseau bloque peut-être Tor, ou il est trop lent.",
+  "recoverbullTorStorage": "Tor n'a pas pu démarrer sur cet appareil : ce n'est pas un problème de réseau. Redémarrez Bull et réessayez."
 }
