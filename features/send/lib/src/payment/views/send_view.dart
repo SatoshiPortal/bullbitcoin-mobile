@@ -2091,11 +2091,9 @@ class SendConfirmView extends StatelessWidget {
                       const _LiquidOnchainSendInfoSection()
                     else
                       const _OnchainTransactionReview(),
-                    // Every payment but a plain Liquid one warns about a high fee, right under its total.
-                    if ((isLnSwap || isChainSwap || !isLiquid) &&
-                        context.select(
-                          (SendCubit cubit) => cubit.state.showFeeWarning,
-                        )) ...[
+                    if (context.select(
+                      (SendCubit cubit) => cubit.state.showFeeWarning,
+                    )) ...[
                       const Gap(16),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
