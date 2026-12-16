@@ -53,7 +53,9 @@ class _SendReplaceByFeeFrameState extends State<SendReplaceByFeeFrame> {
               initialValue: _customRate,
               selected: !_fastest,
               focusNode: null,
-              onTap: () => setPageState(() => _fastest = false),
+              warning: !_fastest && (parsed == null || parsed < 2.0)
+                  ? 'Fee rate must be at least 2.0 sat/vB'
+                  : null,
               onChanged: (value) => setPageState(() {
                 _fastest = false;
                 _customRate = value;

@@ -10,7 +10,7 @@ typedef ReplaceByFeeCustomFeeData = ({
   String initialValue,
   bool selected,
   FocusNode? focusNode,
-  VoidCallback onTap,
+  String? warning,
   ValueChanged<String> onChanged,
 });
 
@@ -218,58 +218,95 @@ class _FastestTile extends StatelessWidget {
   );
 }
 
-class _CustomFeeTile extends StatelessWidget {
+class _CustomFeeTile extends StatefulWidget {
   const _CustomFeeTile({required this.data});
 
   final ReplaceByFeeCustomFeeData data;
 
   @override
-  Widget build(BuildContext context) => Material(
-    elevation: data.selected ? 4 : 1,
-    borderRadius: BorderRadius.circular(context.bullShapes.card),
-    color: context.bull.onSecondary,
-    shadowColor: context.bull.secondary,
-    clipBehavior: Clip.hardEdge,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  State<_CustomFeeTile> createState() => _CustomFeeTileState();
+}
+
+class _CustomFeeTileState extends State<_CustomFeeTile> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.data.initialValue,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _selectAndValidate() {
+    widget.data.focusNode?.requestFocus();
+    widget.data.onChanged(_controller.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.data;
+    return Material(
+      elevation: data.selected ? 4 : 1,
+      borderRadius: BorderRadius.circular(context.bullShapes.card),
+      color: context.bull.onSecondary,
+      shadowColor: context.bull.secondary,
+      clipBehavior: Clip.hardEdge,
+      child: InkWell(
+        onTap: _selectAndValidate,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                selected: data.selected,
-                child: Text(
-                  data.title,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w700,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Semantics(
+                    selected: data.selected,
+                    child: Text(
+                      data.title,
+                      style: context.bullType.subtitle.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.radio_button_checked_outlined,
+                    color: data.selected
+                        ? context.bull.primary
+                        : context.bull.surface,
+                  ),
+                ],
+              ),
+              const Gap(8),
+              TextField(
+                controller: _controller,
+                focusNode: data.focusNode,
+                decoration: InputDecoration(
+                  labelText: data.label,
+                  hintText: data.hint,
+                  suffixText: data.suffix,
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onTap: _selectAndValidate,
+                onChanged: data.onChanged,
+              ),
+              if (data.warning case final warning?) ...[
+                const Gap(8),
+                Text(
+                  warning,
+                  style: context.bullType.caption.copyWith(
+                    color: context.bull.error,
                   ),
                 ),
-              ),
-              Icon(
-                Icons.radio_button_checked_outlined,
-                color: data.selected
-                    ? context.bull.primary
-                    : context.bull.surface,
-              ),
+              ],
             ],
           ),
-          const Gap(8),
-          TextFormField(
-            initialValue: data.initialValue,
-            focusNode: data.focusNode,
-            decoration: InputDecoration(
-              labelText: data.label,
-              hintText: data.hint,
-              suffixText: data.suffix,
-            ),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onTap: data.onTap,
-            onChanged: data.onChanged,
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

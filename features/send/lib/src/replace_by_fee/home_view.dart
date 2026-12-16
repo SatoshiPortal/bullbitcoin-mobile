@@ -76,15 +76,14 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                     label: loc.coreScreensFeeRateLabel,
                     hint: loc.coreScreensFeeRateLabel,
                     suffix: 'sat/vB',
-                    initialValue: selected.feeRate.satPerVbyte.toString(),
+                    initialValue: selected.feeRate.satPerVbyte.toStringAsFixed(
+                      2,
+                    ),
                     selected: selected.type == FeeType.custom,
                     focusNode: _feeNode,
-                    onTap: () => cubit.onChangeFee(
-                      FeeEntity(
-                        type: FeeType.custom,
-                        feeRate: selected.feeRate,
-                      ),
-                    ),
+                    warning: state.customFeeBelowFloor
+                        ? loc.replaceByFeeErrorFeeRateTooLow
+                        : null,
                     onChanged: (raw) {
                       final rate = double.tryParse(raw.trim());
                       final minRelay = state.minRelay?.satPerVbyte ?? 0;
