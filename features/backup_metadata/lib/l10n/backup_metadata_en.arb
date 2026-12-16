@@ -20,6 +20,10 @@
       }
     }
   },
+  "dataBackupFlagTitle": "Data backup",
+  "dataBackupFlagDetail": "Offer Data backup, and saving your data with an encrypted vault. Experimental.",
+  "@dataBackupFlagTitle": {},
+  "@dataBackupFlagDetail": {},
   "restoreFilteredFields": "{count, plural, one{1 text field resembled secret material and was filtered when reading this archive.} other{{count} text fields resembled secret material and were filtered when reading this archive.}} An ordinary note can resemble a recovery phrase. This count does not include fields omitted before the archive was created.",
   "@restoreFilteredFields": {
     "placeholders": {

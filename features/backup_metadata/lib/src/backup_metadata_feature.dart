@@ -5,6 +5,7 @@ import 'package:silent/metadata.dart';
 import 'dart:io';
 
 import 'package:backup_storage/backup_storage.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:labels/labels.dart' show Labels;
@@ -18,6 +19,8 @@ import '../generated/l10n/backup_metadata_localizations.dart';
 import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
+import 'data/data_backup_availability.dart';
+import 'views/data_backup_flag_row.dart';
 import 'data/local_backup_attention.dart';
 import 'data/seed_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
@@ -109,6 +112,15 @@ final class BackupMetadataFeature {
   final BackupMetadataTrigger trigger;
   final BackupMetadata capability;
   final GetBackupSummaryUsecase _summary;
+  final DataBackupAvailability _availability;
+
+  /// Whether Data backup is offered in the app's screens. Only screens depend
+  /// on it: a configured backup keeps running when it is false.
+  ValueListenable<bool> get availability => _availability.listenable;
+
+  /// The one switch that offers Data backup, for the developer settings.
+  Widget developerSwitch(BuildContext context) =>
+      DataBackupFlagRow(availability: _availability);
 
   /// What the entry shows: off, or on with the last durable backup. Updated
   /// after every run and every change of the journey.
@@ -120,6 +132,7 @@ final class BackupMetadataFeature {
     this.trigger,
     this.capability,
     this._summary,
+    this._availability,
   );
 
   /// The entry's status line: off, or on with the last durable backup.
@@ -153,6 +166,8 @@ final class BackupMetadataFeature {
     required SilentMetadata silent,
     required Future<bool> Function(Fingerprint, BitcoinNetwork) backupVerified,
     required BackupAlertLocale alertLocale,
+    required bool Function() developerOptions,
+    required Stream<bool> developerOptionsChanges,
   }) {
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
     // The folder is offered on Android only: iOS has not been qualified on a
@@ -196,6 +211,11 @@ final class BackupMetadataFeature {
       attention: LocalBackupAttention(locale: alertLocale),
     );
     final summary = locator<GetBackupSummaryUsecase>();
+    final availability = DataBackupAvailability(
+      store,
+      developerOptions: developerOptions(),
+      developerOptionsChanges: developerOptionsChanges,
+    );
     late final BackupMetadataFeature feature;
     feature = BackupMetadataFeature._(
       locator,
@@ -218,7 +238,9 @@ final class BackupMetadataFeature {
         () => feature.refreshSummary(),
       ),
       summary,
+      availability,
     );
+    unawaited(availability.load());
     if (journal.existsSync()) unawaited(feature.refreshSummary());
     return feature;
   }
