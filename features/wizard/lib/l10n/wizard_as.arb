@@ -40,5 +40,7 @@
   "wizardServerWrongNetwork": "এই ছাৰ্ভাৰটো বেলেগ এটা বিটকইন নেটৱৰ্কত আছে।",
   "wizardServerNotElectrum": "এইটো Electrum ছাৰ্ভাৰ যেন নালাগে।",
   "wizardServerNotMempool": "এইটো Mempool ছাৰ্ভাৰ যেন নালাগে।",
-  "wizardServerTimedOut": "ছাৰ্ভাৰে সময়মতে সঁহাৰি নিদিলে। আকৌ চেষ্টা কৰক।"
+  "wizardServerTimedOut": "ছাৰ্ভাৰে সময়মতে সঁহাৰি নিদিলে। আকৌ চেষ্টা কৰক।",
+  "wizardDataBackupTitle": "ডাটা বেকআপ",
+  "wizardDataBackupDetail": "ডাটা বেকআপ আৰু আপোনাৰ ডাটা এনক্ৰিপ্টেড Vault-ত সংৰক্ষণৰ সুবিধা দিয়ে। পৰীক্ষামূলক।"
 }

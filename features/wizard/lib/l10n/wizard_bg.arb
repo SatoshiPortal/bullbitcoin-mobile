@@ -46,5 +46,7 @@
   "wizardServerWrongNetwork": "Този сървър е в друга биткойн мрежа.",
   "wizardServerNotElectrum": "Изглежда, че това не е Electrum сървър.",
   "wizardServerNotMempool": "Изглежда, че това не е Mempool сървър.",
-  "wizardServerTimedOut": "Сървърът не отговори навреме. Опитайте отново."
+  "wizardServerTimedOut": "Сървърът не отговори навреме. Опитайте отново.",
+  "wizardDataBackupTitle": "Архивиране на данни",
+  "wizardDataBackupDetail": "Предлага Архивиране на данни и запазване на данните ви в шифриран сейф. Експериментално."
 }
