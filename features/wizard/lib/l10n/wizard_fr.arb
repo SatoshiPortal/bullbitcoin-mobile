@@ -41,5 +41,7 @@
   "wizardServerWrongNetwork": "Ce serveur est sur un autre réseau Bitcoin.",
   "wizardServerNotElectrum": "Ce serveur ne semble pas être un serveur Electrum.",
   "wizardServerNotMempool": "Ce serveur ne semble pas être un serveur Mempool.",
-  "wizardServerTimedOut": "Le serveur n’a pas répondu à temps. Réessayez."
+  "wizardServerTimedOut": "Le serveur n’a pas répondu à temps. Réessayez.",
+  "wizardDataBackupTitle": "Sauvegarde des données",
+  "wizardDataBackupDetail": "Propose la sauvegarde des données, et son ajout au coffre chiffré. Expérimental."
 }

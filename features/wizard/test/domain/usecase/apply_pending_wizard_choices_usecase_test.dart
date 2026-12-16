@@ -70,6 +70,29 @@ void main() {
         .thenAnswer((_) async => const Ok(null));
   });
 
+  test(
+    'the data backup choice stays staged for the module that owns it',
+    () async {
+      const pending = WizardChoices(
+        screenPrivacy: false,
+        dataBackup: true,
+        touched: {WizardField.screenPrivacy, WizardField.dataBackup},
+      );
+      when(() => wizard.readPending()).thenAnswer((_) async => pending);
+      when(() => settings.setScreenCaptureProtectionEnabled(false))
+          .thenAnswer((_) async => const Ok(null));
+
+      expect(await usecase.execute(), isA<Ok>());
+
+      verifyNever(() => wizard.clearPending());
+      final saved =
+          verify(() => wizard.savePending(captureAny())).captured.single
+              as WizardChoices;
+      expect(saved.touched, {WizardField.dataBackup});
+      expect(saved.dataBackup, isTrue);
+    },
+  );
+
   test('privacy failure remains pending and can be retried', () async {
     const pending = WizardChoices(
       screenPrivacy: false,
