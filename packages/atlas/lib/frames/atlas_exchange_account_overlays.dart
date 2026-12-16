@@ -26,8 +26,8 @@ abstract final class AtlasExchangeAccountOverlays {
     required String message,
     required String actionLabel,
     required VoidCallback onAction,
-  }) => BullSnackBar.show(
-    context,
+  }) => BullSnackBar.showOnOverlay(
+    Overlay.of(context),
     message: message,
     actionLabel: actionLabel,
     onAction: onAction,

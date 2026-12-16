@@ -9,6 +9,7 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
+import 'package:atlas/viewer/atlas_phone_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -1641,6 +1642,28 @@ void main() {
     await tester.tap(find.text('Recipients'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('exchange-pay').path);
+  });
+
+  testWidgets('exchange sign-out feedback stays in the simulated phone', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-settings');
+    await pumpFrame(tester, AtlasFramePane(entry: entry));
+    await tester.ensureVisible(find.text('Log Out'));
+    await tester.tap(find.text('Log Out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    final toastAction = find.text('Finish signing out');
+    expect(toastAction, findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AtlasPhoneFrame), matching: toastAction),
+      findsOneWidget,
+    );
+    await tester.tap(toastAction);
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('exchange-access').path);
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('signed-out settings keeps sign-in behind account entries', (
