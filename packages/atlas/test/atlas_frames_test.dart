@@ -961,7 +961,13 @@ void main() {
       final history = entryOf('activity-list');
       await tester.pumpWidget(const SizedBox.shrink());
       await pumpFrame(tester, frameOf(history.id)(history));
-      await tester.tap(find.byKey(const ValueKey('sample-pending')));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is TransactionHistoryRow &&
+              widget.key == const ValueKey('sample-pending'),
+        ),
+      );
       await tester.pumpAndSettle();
       final callerPath = _location(tester);
       expect(callerPath, '/transaction/sample-pending');
