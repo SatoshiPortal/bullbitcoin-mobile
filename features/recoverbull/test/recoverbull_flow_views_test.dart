@@ -100,6 +100,7 @@ VaultFlowPresentation flow({
   ManageVaultSessionUsecase? session,
   RestoreDriveVaultDataUsecase? driveRestore,
   BackUpDriveVaultDataUsecase? driveBackup,
+  bool Function()? dataAvailable,
 }) => VaultFlowPresentation(
   VaultFlowCubit(
     const ManageBackupSettingsUsecase(null, RecoverBullStorageFullFailure()),
@@ -120,6 +121,7 @@ VaultFlowPresentation flow({
     unavailable: const RecoverBullStorageFullFailure(),
     driveDataRestore: driveRestore,
     driveDataBackup: driveBackup,
+    dataAvailable: dataAvailable,
     vault: EncryptedVault(
       id: '11' * 32,
       salt: '22' * 16,
@@ -417,6 +419,48 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await presentation.close();
     });
+  }
+
+  for (final stored in [true, false]) {
+    testWidgets(
+      'the recovery screen ${stored ? 'offers' : 'hides'} the data switch '
+      'when the Data backup flag is ${stored ? 'on' : 'off'}',
+      (tester) async {
+        usePhoneScreen(tester);
+        var flag = stored;
+        final presentation = flow(
+          driveRestore: RestoreDriveVaultDataUsecase(
+            ({
+              required readVaultAccount,
+              required recoveredParent,
+              required network,
+              required provisioningSession,
+            }) async => fail('Only the offer is looked at here'),
+          ),
+          dataAvailable: () => flag,
+        );
+        final cubit = presentation.cubit;
+        final vault = cubit.state.vault;
+        if (vault == null) fail('Expected fixture vault');
+        cubit.adoptSelectedVault(vault, driveAccount: drive);
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(recovery(presentation));
+        await tester.pumpAndSettle();
+        expect(
+          find.bySemanticsLabel('Also restore my data'),
+          stored ? findsWidgets : findsNothing,
+        );
+        if (stored) {
+          expect(cubit.offersDriveRestore, isTrue);
+          flag = false;
+          // Turned off meanwhile: no data operation may start any more.
+          expect(cubit.offersDriveRestore, isFalse);
+        }
+        handle.dispose();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await presentation.close();
+      },
+    );
   }
 
   test('unverified recovery never asks for Drive data', () async {
