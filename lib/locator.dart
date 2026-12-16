@@ -3,6 +3,7 @@ import 'dart:io' show File;
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
+import 'package:bull_ui/bull_ui.dart' show BullIdentifierShare;
 import 'package:sync/setup.dart'
     show
         ElectrumSync,
@@ -19,6 +20,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         AccelerateTransactionListTile,
         BullExchangeNavigation,
         BuyRoute,
+        ExchangeSupportChatNavigation,
         showSinpeReceiptBottomSheet;
 
 import 'package:backups/backups.dart';
@@ -35,7 +37,7 @@ import 'package:provisioning/provisioning.dart';
 import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
-import 'package:material_ui/material_ui.dart' show AssetImage, Image;
+import 'package:material_ui/material_ui.dart' show AssetImage;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
 import 'package:labels/labels.dart';
@@ -461,8 +463,9 @@ class AppLocator {
           unawaited(refreshMountedWallets());
           context.goNamed(WalletRoute.walletHome.name);
         },
-        logo: SuperuserTapUnlocker(
-          child: Image.asset(Assets.logos.bbLogoWhite.path, width: 48),
+        logoActivation: (context) => (
+          label: SettingsLocalizations.of(context).onboardingBullBitcoin,
+          onActivated: () => Settings.toggleSuperuserFromLogo(context),
         ),
         connectivity: locator.isRegistered<OnionSetup>()
             ? _onboardingConnectivity(
@@ -503,6 +506,7 @@ class AppLocator {
     final silent = AppRouter.mountSilent(
       locator: locator,
       readDefaultFingerprint: readSilentDefaultFromInventory(inventory),
+      shareIdentifier: BullIdentifierShare.share,
     );
     locator.registerSingleton<SilentFeature>(
       silent,
@@ -596,6 +600,12 @@ class AppLocator {
             ),
           ),
           showReceipt: showSinpeReceiptBottomSheet,
+          askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
+            context,
+            initialMessage: draft,
+          ),
+          shareIdentifier: BullIdentifierShare.share,
+          watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(
                 context,

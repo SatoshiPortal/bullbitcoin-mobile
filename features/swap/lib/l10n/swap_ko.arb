@@ -459,5 +459,20 @@
   "swapRestoreTitle": "스왑 복구",
   "networkFeatureUnavailable": "선택한 네트워크에서는 이 기능을 사용할 수 없습니다.",
   "walletSpendAwaitingObservation": "이 지갑이 동기화되어 네트워크에서 이전 결제를 확인할 때까지 송금할 수 없습니다. 지갑을 새로고침하거나 '누락된 거래 스캔'을 사용한 후 다시 시도하세요.",
-  "walletSpendBusy": "지갑이 사용 중입니다. 잠시 후 다시 시도하세요."
+  "walletSpendBusy": "지갑이 사용 중입니다. 잠시 후 다시 시도하세요.",
+  "swapRescueTransferId": "이체 ID",
+  "swapRescueTransferStatus": "이체 상태",
+  "txDetailsFromWallet": "{wallet}에서",
+  "txDetailsFeeDetails": "수수료 내역",
+  "txDetailsTotalFees": "총 수수료",
+  "txDetailsLockupNetworkFee": "잠금 네트워크 수수료",
+  "txDetailsRefundNetworkFee": "환불 네트워크 수수료",
+  "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",
+  "txDetailsExpectedCredit": "예상 입금액",
+  "txDetailsOriginalFunding": "최초 자금",
+  "txDetailsLoading": "불러오는 중",
+  "transactionLabelReceiveNetworkFee": "네트워크 수수료",
+  "transactionLabelServerNetworkFees": "서버 네트워크 요금",
+  "transactionDetailLabelTransferFee": "스왑 수수료",
+  "swapConfirmFees": "수수료"
 }

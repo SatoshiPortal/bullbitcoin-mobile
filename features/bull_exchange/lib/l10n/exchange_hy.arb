@@ -897,5 +897,21 @@
   "recipientsErrorFieldsRefused": "Որոշ տվյալներ չընդունվեցին՝ {fields}",
   "exchangeAmountSwitchUnit": "Մուտքագրեք գումարը {unit}-ով",
   "sellFromExternalWallet": "{network} (այլ դրամապանակ)",
-  "sellMaxUnavailable": "Չհաջողվեց հաշվել այս դրամապանակի առավելագույնը։ Մուտքագրեք գումարը։"
+  "sellMaxUnavailable": "Չհաջողվեց հաշվել այս դրամապանակի առավելագույնը։ Մուտքագրեք գումարը։",
+  "detailsDate": "Ամսաթիվ",
+  "detailsOrderId": "Պատվերի ID",
+  "detailsBoughtBitcoin": "Բիթքոյնը գնված է",
+  "detailsBitcoinPurchase": "Բիթքոյնի գնում",
+  "detailsSoldBitcoin": "Բիթքոյնը վաճառված է",
+  "detailsBitcoinSale": "Բիթքոյնի վաճառք",
+  "detailsBillPayment": "Հաշվի վճարում",
+  "detailsWithdrawal": "Կանխիկացում",
+  "detailsLimitOrder": "Սահմանային պատվեր",
+  "detailsRequestedAmount": "Պահանջված գումար",
+  "detailsAskAboutOrder": "Հարցնել այս պատվերի մասին",
+  "detailsLoading": "Բեռնվում է",
+  "detailsPayBill": "Վճարել հաշիվը",
+  "detailsShare": "Կիսվել",
+  "detailsViewInExplorer": "Դիտել հետախույզում",
+  "sendReviewFees": "Միջնորդավճարներ"
 }

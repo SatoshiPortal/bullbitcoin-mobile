@@ -23,8 +23,6 @@ void main() {
               chart: Center(child: Text('Chart')),
               showChart: true,
             ),
-            brand: const SizedBox.shrink(),
-            settingsIcon: const Icon(Icons.settings),
             announcements: const SizedBox.shrink(),
             cards: const [Text('First card')],
             onRefresh: simulateAtlasRefresh,

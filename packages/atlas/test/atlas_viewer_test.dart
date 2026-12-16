@@ -23,6 +23,41 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('wide layout leaves room for the phone and selects flows', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpViewer(tester);
+    tester.view.physicalSize = const Size(1200, 900);
+    await tester.pump();
+    expect(
+      tester.getSize(find.byType(AtlasFramePane)).width,
+      greaterThanOrEqualTo(870),
+    );
+    final selector = find.bySemanticsLabel(RegExp('Select flow'));
+    expect(selector, findsOneWidget);
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    final menuItem = find.byType(PopupMenuItem<String>).first;
+    expect(tester.getSize(menuItem).width, greaterThanOrEqualTo(284));
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Home · 1 entry'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('entry rows have at least 48 pixels of touch height', (
+    tester,
+  ) async {
+    await pumpViewer(tester);
+    final title = find.descendant(
+      of: find.byType(AtlasEntryList),
+      matching: find.text('App unlock (PIN)'),
+    );
+    final row = find.ancestor(of: title, matching: find.byType(InkWell)).first;
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+  });
+
   group('atlasEntryIdFromUri', () {
     test('extracts the entry id from the query string', () {
       expect(
@@ -142,6 +177,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.tap(find.byTooltip('Select flow'));
+    await tester.pumpAndSettle();
     for (final flow in const [
       'Start',
       'Home',
@@ -161,7 +198,21 @@ void main() {
     ]) {
       expect(find.text(flow), findsOneWidget, reason: flow);
     }
-
+    final rail = tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail));
+    for (final item in tester.widgetList<PopupMenuItem<String>>(
+      find.byType(PopupMenuItem<String>),
+    )) {
+      expect(rail.counts[item.value], isNotNull);
+      expect(
+        find.descendant(
+          of: find.byWidget(item),
+          matching: find.text('${rail.counts[item.value]}'),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.text('Start').last);
+    await tester.pumpAndSettle();
     expect(
       Theme.of(tester.element(find.text('App atlas'))).brightness,
       Brightness.dark,
@@ -198,8 +249,7 @@ void main() {
         tester.getSemantics(find.byTooltip('Switch to the light theme')),
         isSemantics(tooltip: 'Switch to the light theme', hasTapAction: true),
       );
-      final flow = tester.getSemantics(find.text('Home'));
-      expect(flow.label, startsWith('Home'));
+      final flow = tester.getSemantics(find.byTooltip('Select flow'));
       expect(flow, isSemantics(hasTapAction: true));
       final search = find.semantics.byLabel('Filter by id, title or path');
       expect(search, findsOne);
@@ -479,6 +529,22 @@ void main() {
   );
 
   testWidgets(
+    'selected flow label and indicator use primaryText in dark mode',
+    (tester) async {
+      await pumpViewer(tester);
+
+      final startText = tester.widget<Text>(find.text('Start · 6'));
+      expect(startText.style?.color, AppColors.dark.primaryText);
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.text('Start')).style?.color,
+        AppColors.dark.primaryText,
+      );
+    },
+  );
+
+  testWidgets(
     'narrow viewport opens ?entry= directly on detail and drills back',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -510,15 +576,10 @@ void main() {
       expect(find.byType(AtlasEntryList), findsOneWidget);
       expect(find.text('Receive · 5 entries'), findsOneWidget);
       expect(find.byType(AtlasFramePane), findsNothing);
-      final backToFlows = find.byTooltip('Back to flows');
-      expect(backToFlows, findsOneWidget);
-      final backButton = tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byIcon(Icons.arrow_back),
-          matching: find.byType(IconButton),
-        ),
-      );
-      expect(backButton.focusNode?.hasFocus, isTrue);
+      expect(find.byTooltip('Select flow'), findsOneWidget);
+      expect(find.byTooltip('Back to flows'), findsNothing);
+      final filter = tester.widget<TextField>(find.byType(TextField));
+      expect(filter.focusNode?.hasFocus, isTrue);
 
       // Picking another entry opens its detail.
       await tester.tap(find.text('Receive liquid'));
@@ -527,15 +588,17 @@ void main() {
       expect(find.byType(AtlasFramePane), findsOneWidget);
       expect(find.byType(AtlasEntryList), findsNothing);
 
-      // Back to entries, then back to flows.
+      // Back to entries, then select another flow.
       await tester.tap(find.byTooltip('Back to Receive'));
       await tester.pump();
-      expect(find.byType(AtlasEntryList), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Back to flows'));
       await tester.pump();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
       expect(find.byType(AtlasFlowRail), findsOneWidget);
-      expect(find.byType(AtlasEntryList), findsNothing);
+      expect(find.text('Home · 1 entry'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -572,12 +635,13 @@ void main() {
     expect(find.byType(AtlasEntryList), findsNothing);
 
     // Navigate inside the phone before resizing.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AtlasPhoneFrame),
-        matching: find.text('Receive'),
-      ),
+    final receiveInPhone = find.descendant(
+      of: find.byType(AtlasPhoneFrame),
+      matching: find.text('Receive'),
     );
+    await tester.ensureVisible(receiveInPhone);
+    await tester.pumpAndSettle();
+    await tester.tap(receiveInPhone);
     await tester.pumpAndSettle();
     expect(find.byType(ReceiveQrPage), findsOneWidget);
 
@@ -630,12 +694,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AtlasPhoneFrame),
-          matching: find.text('Receive'),
-        ),
+      final receiveInPhone = find.descendant(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.text('Receive'),
       );
+      await tester.ensureVisible(receiveInPhone);
+      await tester.pumpAndSettle();
+      await tester.tap(receiveInPhone);
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveQrPage), findsOneWidget);
 
@@ -665,26 +730,136 @@ void main() {
       await tester.pumpWidget(const AtlasApp());
       await tester.pump();
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AtlasFlowRail),
-          matching: find.text('Receive'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Receive').last);
+      await tester.pumpAndSettle();
 
       tester.view.physicalSize = const Size(899, 900);
       await tester.pump();
       await tester.pump();
 
-      final backButton = tester.widget<IconButton>(
+      expect(find.text('Receive · 5 entries'), findsOneWidget);
+      final filter = tester.widget<TextField>(find.byType(TextField));
+      expect(filter.focusNode?.hasFocus, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'narrow viewport fits phone frame to width, scrolls vertically, and compacts header',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Header is compact: title and theme toggle remain, count subtitle hidden.
+      expect(find.text('App atlas'), findsOneWidget);
+      expect(find.byTooltip('Switch to the light theme'), findsOneWidget);
+      expect(find.textContaining('routing-table'), findsNothing);
+
+      // Phone frame fits available width (scale >= 0.85, never upscaled).
+      final frameSize = tester.getSize(find.byType(AtlasPhoneFrame));
+      final scale = frameSize.width / AtlasPhoneFrame.size.width;
+      expect(scale, greaterThanOrEqualTo(0.85));
+      expect(scale, lessThanOrEqualTo(1.0));
+      expect(
+        frameSize.height,
+        moreOrLessEquals(AtlasPhoneFrame.size.height * scale, epsilon: 1.0),
+      );
+
+      // Detail pane scrolls vertically so the bottom of the frame can be reached.
+      final scrollable = find.ancestor(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scrollable, findsOneWidget);
+      final beforeTop = tester.getTopLeft(find.byType(AtlasPhoneFrame)).dy;
+      await tester.drag(scrollable, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      final afterTop = tester.getTopLeft(find.byType(AtlasPhoneFrame)).dy;
+      expect(afterTop, lessThan(beforeTop));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'wide viewport keeps the full phone frame visible without scrolling',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Header keeps its subtitle on wide viewports.
+      expect(find.textContaining('routing-table'), findsOneWidget);
+
+      // Full phone frame fits within the 900px viewport height.
+      final frameRect = tester.getRect(find.byType(AtlasPhoneFrame));
+      expect(frameRect.bottom, lessThanOrEqualTo(900));
+      expect(
         find.ancestor(
-          of: find.byIcon(Icons.arrow_back),
-          matching: find.byType(IconButton),
+          of: find.byType(AtlasPhoneFrame),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'detail header wraps badges below a long title at 420px pane width without truncating it',
+    (tester) async {
+      const longTitle = 'Lightning invoice payment request';
+      const entry = AtlasEntry(
+        id: 'receive-bitcoin',
+        flow: 'receive',
+        title: longTitle,
+        kind: 'route',
+        path: '/receive/lightning/invoice',
+        source: 'synthetic',
+        status: 'covered',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          home: const Scaffold(
+            body: SizedBox(
+              width: 420,
+              height: 800,
+              child: AtlasFramePane(entry: entry, shown: entry),
+            ),
+          ),
         ),
       );
-      expect(backButton.focusNode?.hasFocus, isFalse);
+      await tester.pump();
+
+      final titleFinder = find.descendant(
+        of: find.byType(AtlasFramePane),
+        matching: find.text(longTitle),
+      );
+      expect(titleFinder, findsOneWidget);
+
+      final titleWidget = tester.widget<Text>(titleFinder);
+      expect(titleWidget.maxLines, isNull);
+      expect(titleWidget.overflow, isNot(TextOverflow.ellipsis));
+
+      // Badges wrap below the title/path instead of squeezing the title.
+      final titleRect = tester.getRect(titleFinder);
+      final badgeRect = tester.getRect(find.text('real frame'));
+      expect(badgeRect.top, greaterThanOrEqualTo(titleRect.bottom));
       expect(tester.takeException(), isNull);
     },
   );

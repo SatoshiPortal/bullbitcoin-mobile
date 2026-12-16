@@ -10260,6 +10260,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  ExternalTxOut dco_decode_external_tx_out(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ExternalTxOut(
+      vout: dco_decode_u_32(arr[0]),
+      scriptPubkey: dco_decode_String(arr[1]),
+      address: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
   double dco_decode_f_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
@@ -10406,6 +10419,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   List<ChainSwap> dco_decode_list_chain_swap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_chain_swap).toList();
+  }
+
+  @protected
+  List<ExternalTxOut> dco_decode_list_external_tx_out(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_external_tx_out).toList();
   }
 
   @protected
@@ -11255,19 +11274,20 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   Tx dco_decode_tx(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return Tx(
       timestamp: dco_decode_opt_box_autoadd_u_32(arr[0]),
       kind: dco_decode_String(arr[1]),
       balances: dco_decode_list_balance(arr[2]),
       txid: dco_decode_String(arr[3]),
       outputs: dco_decode_list_tx_out(arr[4]),
-      inputs: dco_decode_list_tx_out(arr[5]),
-      fee: dco_decode_u_64(arr[6]),
-      height: dco_decode_opt_box_autoadd_u_32(arr[7]),
-      unblindedUrl: dco_decode_String(arr[8]),
-      vsize: dco_decode_usize(arr[9]),
+      externalOutputs: dco_decode_list_external_tx_out(arr[5]),
+      inputs: dco_decode_list_tx_out(arr[6]),
+      fee: dco_decode_u_64(arr[7]),
+      height: dco_decode_opt_box_autoadd_u_32(arr[8]),
+      unblindedUrl: dco_decode_String(arr[9]),
+      vsize: dco_decode_usize(arr[10]),
     );
   }
 
@@ -12252,6 +12272,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  ExternalTxOut sse_decode_external_tx_out(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_vout = sse_decode_u_32(deserializer);
+    var var_scriptPubkey = sse_decode_String(deserializer);
+    var var_address = sse_decode_String(deserializer);
+    return ExternalTxOut(
+      vout: var_vout,
+      scriptPubkey: var_scriptPubkey,
+      address: var_address,
+    );
+  }
+
+  @protected
   double sse_decode_f_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat32();
@@ -12441,6 +12474,20 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     var ans_ = <ChainSwap>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_chain_swap(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ExternalTxOut> sse_decode_list_external_tx_out(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ExternalTxOut>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_external_tx_out(deserializer));
     }
     return ans_;
   }
@@ -13546,6 +13593,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     var var_balances = sse_decode_list_balance(deserializer);
     var var_txid = sse_decode_String(deserializer);
     var var_outputs = sse_decode_list_tx_out(deserializer);
+    var var_externalOutputs = sse_decode_list_external_tx_out(deserializer);
     var var_inputs = sse_decode_list_tx_out(deserializer);
     var var_fee = sse_decode_u_64(deserializer);
     var var_height = sse_decode_opt_box_autoadd_u_32(deserializer);
@@ -13557,6 +13605,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       balances: var_balances,
       txid: var_txid,
       outputs: var_outputs,
+      externalOutputs: var_externalOutputs,
       inputs: var_inputs,
       fee: var_fee,
       height: var_height,
@@ -14938,6 +14987,17 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  void sse_encode_external_tx_out(
+    ExternalTxOut self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.vout, serializer);
+    sse_encode_String(self.scriptPubkey, serializer);
+    sse_encode_String(self.address, serializer);
+  }
+
+  @protected
   void sse_encode_f_32(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putFloat32(self);
@@ -15087,6 +15147,18 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_chain_swap(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_external_tx_out(
+    List<ExternalTxOut> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_external_tx_out(item, serializer);
     }
   }
 
@@ -16070,6 +16142,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     sse_encode_list_balance(self.balances, serializer);
     sse_encode_String(self.txid, serializer);
     sse_encode_list_tx_out(self.outputs, serializer);
+    sse_encode_list_external_tx_out(self.externalOutputs, serializer);
     sse_encode_list_tx_out(self.inputs, serializer);
     sse_encode_u_64(self.fee, serializer);
     sse_encode_opt_box_autoadd_u_32(self.height, serializer);

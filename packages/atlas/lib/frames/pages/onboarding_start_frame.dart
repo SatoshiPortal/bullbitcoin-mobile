@@ -15,11 +15,6 @@ class OnboardingStartFrame extends StatelessWidget {
     builder: (context) => OnboardingSplashPage(
       loading: false,
       headline: 'Own your Money',
-      logo: Icon(
-        Icons.currency_bitcoin,
-        size: 56,
-        color: Theme.of(context).colorScheme.onPrimary,
-      ),
       createLabel: 'Create wallet',
       recoverLabel: 'Import wallet',
       onCreate: () {},

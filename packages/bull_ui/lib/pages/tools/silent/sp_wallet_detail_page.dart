@@ -20,7 +20,6 @@ typedef SpActivityRow = ({
 
 class SpWalletDetailPage extends StatelessWidget {
   final SpWalletDetailCopy copy;
-  final Widget settingsIcon;
   final Widget balance;
   final bool isLoading;
   final Widget? scanProgress;
@@ -40,7 +39,6 @@ class SpWalletDetailPage extends StatelessWidget {
   const SpWalletDetailPage({
     super.key,
     required this.copy,
-    required this.settingsIcon,
     required this.balance,
     required this.isLoading,
     required this.historyByDay,
@@ -68,7 +66,12 @@ class SpWalletDetailPage extends StatelessWidget {
       ),
       actions: [
         IconButton(
-          icon: settingsIcon,
+          icon: Image(
+            image: BullBrandAssets.settings,
+            width: 24,
+            height: 24,
+            color: context.bull.onSurface,
+          ),
           tooltip: copy.settings,
           onPressed: onSettings,
         ),

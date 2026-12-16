@@ -949,5 +949,21 @@
   "recipientsErrorFieldsRefused": "Деякі дані не прийнято: {fields}",
   "exchangeAmountSwitchUnit": "Ввести суму в {unit}",
   "sellFromExternalWallet": "{network} (інший гаманець)",
-  "sellMaxUnavailable": "Не вдалося розрахувати максимум для цього гаманця. Введіть суму вручну."
+  "sellMaxUnavailable": "Не вдалося розрахувати максимум для цього гаманця. Введіть суму вручну.",
+  "detailsDate": "Дата",
+  "detailsOrderId": "Ідентифікатор ордера",
+  "detailsBoughtBitcoin": "Біткоїн куплено",
+  "detailsBitcoinPurchase": "Купівля біткоїна",
+  "detailsSoldBitcoin": "Біткоїн продано",
+  "detailsBitcoinSale": "Продаж біткоїна",
+  "detailsBillPayment": "Оплата рахунку",
+  "detailsWithdrawal": "Виведення коштів",
+  "detailsLimitOrder": "Лімітний ордер",
+  "detailsRequestedAmount": "Запитана сума",
+  "detailsAskAboutOrder": "Запитати про цей ордер",
+  "detailsLoading": "Завантаження",
+  "detailsPayBill": "Оплатити рахунок",
+  "detailsShare": "Поділитися",
+  "detailsViewInExplorer": "Переглянути в оглядачі",
+  "sendReviewFees": "Комісії"
 }

@@ -54,7 +54,6 @@ Widget _buildPage({required SpCubit cubit}) => MaterialApp(
     child: SpWalletDetailView(
       exitRedirectPath: '/exit-target',
       balanceBuilder: (context, amount) => Text('host balance $amount'),
-      settingsIconBuilder: (_) => const Icon(Icons.settings),
     ),
   ),
 );

@@ -1451,5 +1451,21 @@
   "recipientsErrorFieldsRefused": "일부 정보가 받아들여지지 않았습니다: {fields}",
   "exchangeAmountSwitchUnit": "{unit} 단위로 금액 입력",
   "sellFromExternalWallet": "{network} (다른 지갑)",
-  "sellMaxUnavailable": "이 지갑의 최대 금액을 계산할 수 없습니다. 금액을 직접 입력하세요."
+  "sellMaxUnavailable": "이 지갑의 최대 금액을 계산할 수 없습니다. 금액을 직접 입력하세요.",
+  "detailsDate": "날짜",
+  "detailsOrderId": "주문 ID",
+  "detailsBoughtBitcoin": "비트코인 구매 완료",
+  "detailsBitcoinPurchase": "비트코인 구매",
+  "detailsSoldBitcoin": "비트코인 판매 완료",
+  "detailsBitcoinSale": "비트코인 판매",
+  "detailsBillPayment": "청구서 결제",
+  "detailsWithdrawal": "출금",
+  "detailsLimitOrder": "지정가 주문",
+  "detailsRequestedAmount": "요청 금액",
+  "detailsAskAboutOrder": "이 주문에 대해 문의하기",
+  "detailsLoading": "불러오는 중",
+  "detailsPayBill": "청구서 결제하기",
+  "detailsShare": "공유",
+  "detailsViewInExplorer": "탐색기에서 보기",
+  "sendReviewFees": "수수료"
 }

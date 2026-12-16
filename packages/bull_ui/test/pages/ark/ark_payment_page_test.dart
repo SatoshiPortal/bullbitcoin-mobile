@@ -43,6 +43,7 @@ void main() {
             maxAmount: 'Max',
             maxPaymentUnavailable: 'Max unavailable',
             confirm: 'Confirm',
+            loadingLabel: 'Loading Ark',
           ),
           fiat: null,
           review: const [],

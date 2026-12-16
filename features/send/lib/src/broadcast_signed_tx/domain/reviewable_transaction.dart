@@ -1,4 +1,5 @@
 import 'package:sync/transactions.dart';
+import 'package:primitives/primitives.dart' show Network;
 
 /// The display/review aggregate for a transaction.
 ///
@@ -13,6 +14,7 @@ class ReviewableTransaction {
   /// For wallet-built txs: values come from the local DB.
   /// For external txs: values resolved by fetching parent txs via Electrum.
   final List<ResolvedInput> resolvedInputs;
+  final Network? network;
 
   /// The index of the change output, if known.
   /// Null for external transactions where we cannot identify change.
@@ -21,6 +23,7 @@ class ReviewableTransaction {
   const ReviewableTransaction({
     required this.transaction,
     required this.resolvedInputs,
+    this.network,
     this.changeOutputIndex,
   });
 

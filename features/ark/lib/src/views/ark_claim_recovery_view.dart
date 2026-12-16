@@ -7,6 +7,8 @@ import 'package:bull_ui/pages.dart';
 import '../presentation/ark_claim_recovery_cubit.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_l10n.dart';
+import '../ark_amount.dart';
+import '../ark_review.dart';
 
 class ArkClaimRecoveryView extends StatefulWidget {
   final ArkClaimRecoveryCubit cubit;
@@ -49,6 +51,7 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
+    final amountsVisible = arkAmountsVisible(context);
     final state = widget.cubit.state;
     final selection = switch (state) {
       ArkClaimRecoveryReady(:final selection) ||
@@ -60,30 +63,34 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
       data: ArkClaimRecoveryData(
         rows: [
           if (selection != null) ...[
-            ArkInformationRowData(
-              label: l10n.claimTxid,
-              displayValue: selection.summary.txid,
-              copyValue: selection.summary.txid,
-            ),
-            ArkInformationRowData(
+            arkReviewCopy(context, l10n.claimTxid, selection.summary.txid),
+            ArkReviewAddress(
               label: l10n.claimDestination,
-              displayValue: selection.summary.destination,
+              address: selection.summary.destination,
+              network: selection.account.network,
             ),
-            ArkInformationRowData(
-              label: l10n.netInSats,
-              displayValue: selection.summary.net.toString(),
+            arkReviewFees(
+              context,
+              total: selection.summary.fee,
+              lines: [
+                BullFeeLine(
+                  label: l10n.exitClaimFee,
+                  value: arkReviewAmount(
+                    context,
+                    selection.summary.fee,
+                    BullAmountSign.debit,
+                  ),
+                ),
+              ],
+              explanation: l10n.exitClaimFeeNote,
             ),
-            ArkInformationRowData(
-              label: l10n.feeInSats,
-              displayValue: selection.summary.fee.toString(),
+            arkReviewRow(
+              l10n.actualVtxos,
+              selection.operation.actualIds.length.toString(),
             ),
-            ArkInformationRowData(
-              label: l10n.actualVtxos,
-              displayValue: selection.operation.actualIds.length.toString(),
-            ),
-            ArkInformationRowData(
-              label: l10n.skippedVtxos,
-              displayValue: selection.operation.skippedIds.length.toString(),
+            arkReviewRow(
+              l10n.skippedVtxos,
+              selection.operation.skippedIds.length.toString(),
             ),
           ],
         ],
@@ -114,8 +121,20 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
         signedClaimRecovery: l10n.signedClaimRecovery,
         reannounceSignedClaim: l10n.reannounceSignedClaim,
         refresh: l10n.refresh,
-        copied: l10n.copied,
+        loadingLabel: l10n.loading,
       ),
+      hero: selection == null
+          ? null
+          : BullAmountHero(
+              amount: amountsVisible
+                  ? formatArkSatsMagnitude(context, selection.summary.net)
+                  : l10n.hiddenAmount,
+              unit: l10n.satsUnit,
+              sign: amountsVisible
+                  ? BullAmountSign.credit
+                  : BullAmountSign.none,
+              status: l10n.netInSats,
+            ),
       onBack: () => Navigator.pop(context),
       onConfirm:
           state is ArkClaimRecoveryReady || state is ArkClaimRecoverySubmitting

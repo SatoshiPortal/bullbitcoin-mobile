@@ -148,6 +148,8 @@ export 'pages/exchange/exchange_account_info_page.dart'
 export 'pages/exchange/exchange_app_settings_page.dart'
     show ExchangeAppSettingsPage;
 export 'pages/exchange/exchange_auth_page.dart' show ExchangeAuthPage;
+export 'pages/exchange/exchange_dashboard_cards.dart'
+    show ExchangeDashboardToggleTile, ExchangeLimitOrdersCard;
 export 'pages/exchange/exchange_dashboard_page.dart'
     show ExchangeDashboardTop, ExchangeDashboardPage;
 export 'pages/exchange/exchange_default_wallets_page.dart'
@@ -176,7 +178,8 @@ export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
 export 'pages/move/autoswap_settings_page.dart' show AutoSwapSettingsPage;
-export 'pages/move/swap_confirm_page.dart' show SwapConfirmPage;
+export 'pages/move/swap_confirm_page.dart'
+    show SwapConfirmInternalReview, SwapConfirmPage;
 export 'pages/move/swap_rescue_page.dart' show SwapRescuePage;
 export 'pages/move/swap_restore_page.dart'
     show SwapRestoreRowData, SwapRestorePage;

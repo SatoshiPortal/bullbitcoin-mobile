@@ -13,7 +13,9 @@ import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow_bloc.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_amount_view.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_review_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
+import 'package:bull_ui/bull_ui.dart'
+    show BullActionStack, BullAmountSign, BullStackAction;
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,13 +27,8 @@ import 'package:material_ui/material_ui.dart';
 /// answers (WD-2, WD-4: no page holds a bloc of its own or reads
 /// `state.extra`).
 class WithdrawFlowShell extends StatefulWidget {
-  const WithdrawFlowShell({
-    super.key,
-    required this.brandAsset,
-    required this.openOrder,
-  });
+  const WithdrawFlowShell({super.key, required this.openOrder});
 
-  final String brandAsset;
   final void Function(BuildContext, Order) openOrder;
 
   @override
@@ -93,7 +90,6 @@ class _WithdrawFlowShellState extends State<WithdrawFlowShell> {
         final bloc = context.read<WithdrawFlowBloc>();
         final pages = withdrawPagesFor(
           state,
-          brandAsset: widget.brandAsset,
           onEvent: bloc.add,
           openOrder: (order) => widget.openOrder(context, order),
         );
@@ -128,7 +124,6 @@ const _endKey = ValueKey('withdraw-end');
 /// The page stack of [state].
 List<Page<void>> withdrawPagesFor(
   WithdrawFlowState state, {
-  required String brandAsset,
   required void Function(WithdrawFlowEvent event) onEvent,
   required void Function(Order order) openOrder,
 }) {
@@ -290,7 +285,6 @@ List<Page<void>> withdrawPagesFor(
       page(
         _reviewKey,
         WithdrawReviewView(
-          brandAsset: brandAsset,
           recipient: recipient,
           order: order,
           confirm: null,
@@ -302,7 +296,6 @@ List<Page<void>> withdrawPagesFor(
       page(
         _reviewKey,
         WithdrawReviewView(
-          brandAsset: brandAsset,
           recipient: recipient,
           order: order,
           confirm: confirm,
@@ -314,16 +307,23 @@ List<Page<void>> withdrawPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => BullSuccessScreen(
-            title: context.loc.withdrawAmountTitle,
-            headline: context.loc.withdrawSuccessTitle,
+          builder: (context) => ExchangeOrderResult(
+            order: order,
+            title: context.loc.detailsWithdrawal,
+            status: context.loc.withdrawSuccessTitle,
+            amount: exchangeDetailsFiat(
+              context,
+              order.payinAmount,
+              order.payinCurrency,
+            ),
+            sign: BullAmountSign.debit,
             onClose: () => onEvent(const WithdrawDonePressed()),
-            actions: [
-              BullButton.secondary(
+            footer: BullActionStack(
+              primary: BullStackAction(
                 label: context.loc.withdrawSuccessOrderDetails,
                 onPressed: () => openOrder(order),
               ),
-            ],
+            ),
           ),
         ),
       ),

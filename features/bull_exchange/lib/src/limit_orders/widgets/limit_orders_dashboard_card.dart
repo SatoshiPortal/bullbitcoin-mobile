@@ -4,6 +4,7 @@ import 'package:bull_exchange/src/limit_orders/presentation/limit_orders_list.da
 import 'package:bull_exchange/src/limit_orders/presentation/limit_orders_list_bloc.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show ExchangeLimitOrdersCard;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,17 +17,16 @@ final class LimitOrdersDashboardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<LimitOrdersListBloc>().state;
-    return BullBorderedTile(
-      padding: const EdgeInsets.all(BullSpacing.md),
-      backgroundColor: context.bull.surface,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        child: _content(context, state),
-      ),
-    );
+    final content = _content(context, state);
+    return content == null
+        ? ExchangeLimitOrdersCard.empty(
+            title: context.loc.limitOrdersTitle,
+            onCreate: () => _openCreate(context),
+          )
+        : ExchangeLimitOrdersCard(content: content);
   }
 
-  Widget _content(BuildContext context, LimitOrdersListState state) {
+  Widget? _content(BuildContext context, LimitOrdersListState state) {
     final bloc = context.read<LimitOrdersListBloc>();
     Widget failed(String message) => Column(
       key: const ValueKey('error'),
@@ -59,25 +59,7 @@ final class LimitOrdersDashboardCard extends StatelessWidget {
       ),
       ListFailed() => failed(context.loc.limitOrdersLoadError),
       ListSignedOut() => failed(context.loc.limitOrdersAccountUnavailableError),
-      ListShown(orders: []) || ListCancellingAll(orders: []) => InkWell(
-        key: const ValueKey('inactive'),
-        onTap: () => _openCreate(context),
-        child: Row(
-          children: [
-            const Icon(Icons.multiline_chart),
-            const Gap(12),
-            Expanded(
-              child: Text(
-                context.loc.limitOrdersTitle,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            const Icon(Icons.chevron_right),
-          ],
-        ),
-      ),
+      ListShown(orders: []) || ListCancellingAll(orders: []) => null,
       ListShown(:final orders, :final problem) => _active(
         context,
         orders,

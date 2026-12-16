@@ -34,7 +34,6 @@ void main() {
             today: 'Today',
             yesterday: 'Yesterday',
           ),
-          settingsIcon: const Icon(Icons.settings),
           balance: const SizedBox(key: balance, height: 185),
           isLoading: true,
           scanStatus: 'Scan behind',

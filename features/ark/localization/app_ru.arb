@@ -1,0 +1,16 @@
+{
+  "@@locale": "ru",
+  "detailsDate": "Дата",
+  "detailsPayment": "Платёж через Ark",
+  "detailsPaymentSent": "Платёж через Ark отправлен",
+  "detailsExpectedCredit": "Ожидаемое зачисление",
+  "detailsShare": "Поделиться",
+  "detailsViewInExplorer": "Посмотреть в обозревателе",
+  "sendReviewFees": "Комиссии",
+  "sendTotalDebited": "Общая сумма списания",
+  "txDetailsFeeDetails": "Подробности о комиссиях",
+  "txDetailsTotalFees": "Итого, сборы",
+  "txDetailsFeeExplanation": "Показаны комиссии за этот платёж.",
+  "txDetailsNetworkFee": "Сетевые сборы",
+  "txDetailsFees": "Комиссии"
+}

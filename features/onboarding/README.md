@@ -1,6 +1,6 @@
 # Onboarding
 
-`OnboardingFeature.mount` owns the onboarding routes, splash and recovery screens. It creates or restores the default wallets through `provisioning` and records the verified physical backup in the RecoverBull backup facts of the restored network. The host supplies those capabilities, the logo, and the navigation that follows a ready wallet.
+`OnboardingFeature.mount` owns the onboarding routes, splash and recovery screens. It creates or restores the default wallets through `provisioning` and records the verified physical backup in the RecoverBull backup facts of the restored network. The host supplies those capabilities, optional developer-mode activation, and the navigation that follows a ready wallet. The shared splash page draws the logo.
 
 ## Dependencies
 

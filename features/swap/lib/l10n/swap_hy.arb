@@ -142,5 +142,20 @@
   "swapRestoreTitle": "Փոխանակման վերականգնում",
   "networkFeatureUnavailable": "Այս գործառույթն անհասանելի է ընտրված ցանցում։",
   "walletSpendAwaitingObservation": "Ծախսելն անհասանելի է, մինչև այս դրամապանակը համաժամեցվի և ցանցում տեսնի իր նախորդ վճարումները։ Թարմացրեք դրամապանակը կամ օգտագործեք «Սկանավորել բացակայող գործարքները», ապա կրկին փորձեք։",
-  "walletSpendBusy": "Դրամապանակը զբաղված է։ Կրկին փորձեք մի փոքր ուշ։"
+  "walletSpendBusy": "Դրամապանակը զբաղված է։ Կրկին փորձեք մի փոքր ուշ։",
+  "swapRescueTransferId": "Փոխանցման ID",
+  "swapRescueTransferStatus": "Փոխանցման կարգավիճակ",
+  "txDetailsFromWallet": "{wallet} դրամապանակից",
+  "txDetailsFeeDetails": "Միջնորդավճարների մանրամասներ",
+  "txDetailsTotalFees": "Ընդհանուր վճարներ",
+  "txDetailsLockupNetworkFee": "Կողպման ցանցային վճար",
+  "txDetailsRefundNetworkFee": "Վերադարձի ցանցային վճար",
+  "txDetailsFeeExplanation": "Ցուցադրված վճարները վերաբերում են այս գործարքին։",
+  "txDetailsExpectedCredit": "Ակնկալվող մուտք",
+  "txDetailsOriginalFunding": "Սկզբնական միջոցներ",
+  "txDetailsLoading": "Բեռնվում է",
+  "transactionLabelReceiveNetworkFee": "Ստացման ցանցի վճար",
+  "transactionLabelServerNetworkFees": "Սերվերի ցանցի վճարներ",
+  "transactionDetailLabelTransferFee": "Փոխանակման վճար",
+  "swapConfirmFees": "Միջնորդավճարներ"
 }

@@ -25,6 +25,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
     this.showPushTx = false,
     this.onSharePushTx,
     this.onBroadcast,
+    this.broadcastingLabel,
   });
 
   final String title;
@@ -46,6 +47,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
   final bool showPushTx;
   final VoidCallback? onSharePushTx;
   final VoidCallback? onBroadcast;
+  final String? broadcastingLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -147,27 +149,21 @@ class BroadcastSignedTxPage extends StatelessWidget {
     ),
   );
 
-  Widget _broadcastActions() => Row(
-    children: [
-      if (showPushTx)
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: BullButton.secondary(
-              label: pushTxLabel,
-              onPressed: onSharePushTx,
-            ),
-          ),
-        ),
-      Expanded(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: BullButton.primary(
-            label: broadcastLabel,
-            onPressed: onBroadcast,
-          ),
-        ),
+  Widget _broadcastActions() => Padding(
+    padding: const EdgeInsets.all(BullSpacing.page),
+    child: switch (broadcastingLabel) {
+      final label? => Semantics(
+        label: label,
+        liveRegion: true,
+        child: const BullShimmerLine(height: BullSizes.button),
       ),
-    ],
+      null => BullActionStack(
+        primary: BullStackAction(label: broadcastLabel, onPressed: onBroadcast),
+        secondary: [
+          if (showPushTx)
+            BullStackAction(label: pushTxLabel, onPressed: onSharePushTx),
+        ],
+      ),
+    },
   );
 }

@@ -5,14 +5,15 @@ import 'package:bull_ui/bull_ui.dart'
         BullPickerChip,
         BullPickerItem,
         BullSectionHeader,
+        BullSevenTapAction,
         BullSettingsEntryItem,
+        BullSnackBar,
         BullSwitch,
         Gap,
         BullSpacing;
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
-import 'package:settings/settings.dart'
-    show SettingsLocalizations, SevenTapUnlocker;
+import 'package:settings/settings.dart' show SettingsLocalizations;
 
 /// The welcome logo, whose seven taps toggle the superuser mode.
 ///
@@ -39,12 +40,18 @@ class WizardNetworkControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = SettingsLocalizations.of(context);
-    return SevenTapUnlocker(
+    return BullSevenTapAction(
       semanticsIdentifier: 'wizard.superuser.unlock',
-      tapsReachedMessage: unlocked
-          ? loc.settingsSuperuserModeDisabledMessage
-          : loc.settingsSuperuserModeUnlockedMessage,
-      onRequiredTaps: onToggled,
+      label: loc.onboardingBullBitcoin,
+      onActivated: () {
+        onToggled();
+        BullSnackBar.show(
+          context,
+          message: unlocked
+              ? loc.settingsSuperuserModeDisabledMessage
+              : loc.settingsSuperuserModeUnlockedMessage,
+        );
+      },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         child: Align(

@@ -1,4 +1,7 @@
 {
+  "paymentAmountExpectedCredit": "مبلغ مورد انتظار برای واریز به مقصد",
+  "paymentAmountRequestedNotReceived": "مبلغ درخواستی · دریافت نشده",
+  "paymentAmountUnfunded": "وجهی واریز نشده",
   "transactionDetailLabelTransactionFee": "هزینه معاملات",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
@@ -51,7 +54,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "وضعیت مبادله",
+  "transactionDetailLabelTransferStatus": "وضعیت انتقال",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -83,7 +86,7 @@
   "@transactionSwapProgressClaim": {
     "description": "Swap progress step: claim"
   },
-  "transactionDetailLabelTransferId": "شناسه مبادله",
+  "transactionDetailLabelTransferId": "شناسهٔ انتقال",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },
@@ -730,5 +733,66 @@
   "transactionListExchangeOrdersUnavailable": "بارگذاری سفارش‌های صرافی ممکن نشد.",
   "paymentTitleBuy": "خرید",
   "paymentTitleSell": "فروش",
-  "paymentTitlePay": "پرداخت"
+  "paymentTitlePay": "پرداخت",
+  "txDetailsTransfer": "جزئیات انتقال",
+  "txDetailsTransferRefunded": "انتقال بازپرداخت شد",
+  "txDetailsRefund": "بازپرداخت",
+  "txDetailsLightningReceive": "دریافت Lightning",
+  "txDetailsShare": "اشتراک‌گذاری",
+  "txDetailsCopy": "کپی رایت",
+  "txDetailsSave": "ذخیره",
+  "txDetailsLoading": "در حال بارگیری",
+  "txDetailsLightningInvoice": "کاهش فاکتور",
+  "txDetailsTotalFees": "مجموع هزینه ها",
+  "txDetailsStatusTitle": "وضعیت تراکنش",
+  "txDetailsDate": "تاریخ",
+  "txDetailsBitcoinPayment": "پرداخت بیت‌کوین",
+  "txDetailsLiquidPayment": "پرداخت از طریق لیکوئید",
+  "txDetailsIncomingPayment": "پرداخت ورودی",
+  "txDetailsSent": "ارسال شد",
+  "txDetailsReceived": "دریافت شد",
+  "txDetailsLightningPayment": "پرداخت لایتنینگ",
+  "txDetailsSentViaLightning": "از طریق لایتنینگ ارسال شد",
+  "txDetailsPayjoinRequest": "درخواست Payjoin",
+  "txDetailsPayjoinPaused": "Payjoin متوقف شده است",
+  "txDetailsPayjoinExpired": "درخواست Payjoin منقضی شد",
+  "txDetailsPayjoinSent": "از طریق Payjoin ارسال شد",
+  "txDetailsPayjoinReceived": "از طریق Payjoin دریافت شد",
+  "txDetailsBitcoinPurchase": "خرید بیت‌کوین",
+  "txDetailsBitcoinBuyExpired": "خرید بیت‌کوین منقضی شد",
+  "txDetailsBoughtBitcoin": "بیت‌کوین خریداری شد",
+  "txDetailsBitcoinSale": "فروش بیت‌کوین",
+  "txDetailsSoldBitcoin": "بیت‌کوین فروخته شد",
+  "txDetailsExchangeOrder": "سفارش صرافی",
+  "txDetailsExpectedCredit": "واریز مورد انتظار",
+  "txDetailsDestinationCredit": "به مقصد واریز شد",
+  "txDetailsDestinationQuoteRefundPending": "پیشنهاد اولیهٔ مقصد · بازپرداخت در انتظار",
+  "txDetailsRefundCredit": "مبلغ بازپرداخت‌شده",
+  "txDetailsFundingSent": "وجه ارسال شد",
+  "txDetailsFundingRefundPending": "وجه اولیه · بازپرداخت در انتظار",
+  "txDetailsRequested": "مبلغ درخواستی",
+  "txDetailsRequestExpired": "مبلغ درخواستی · منقضی شد و دریافت نشد",
+  "txDetailsNotFundedExpired": "تأمین مالی نشد · منقضی شد",
+  "txDetailsPayWith": "پرداخت با",
+  "txDetailsRetryClaim": "تلاش دوباره برای دریافت",
+  "txDetailsRetryRefund": "تلاش دوباره برای بازپرداخت",
+  "txDetailsAskAboutOrder": "دربارهٔ این سفارش بپرسید",
+  "txDetailsPayjoinUri": "نشانی Payjoin",
+  "txDetailsOrderId": "شناسهٔ سفارش",
+  "txDetailsFeeDetails": "جزئیات کارمزد",
+  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
+  "txDetailsRefundNetworkFee": "کارمزد شبکهٔ بازپرداخت",
+  "txDetailsRefundFeeExplanation": "برای بازپرداخت فقط کارمزد شبکهٔ قفل و بازپرداخت پرداخت شد.",
+  "txDetailsDestinationQuote": "پیشنهاد اولیهٔ مقصد",
+  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
+  "txDetailsFromWallet": "از {wallet}",
+  "txDetailsOriginalFunding": "وجه اولیه",
+  "txDetailsRecipientAmount": "مبلغ گیرنده",
+  "txDetailsFees": "کارمزدها",
+  "txDetailsEstimatedTotalFees": "مجموع کارمزد تخمینی",
+  "txDetailsTotalDebit": "مجموع برداشت",
+  "txDetailsNetworkFee": "هزینه های شبکه",
+  "txDetailsLockupAmount": "مبلغ قفل‌شده",
+  "txDetailsUnconfidentialAddress": "آدرس غیرمحرمانه",
+  "txDetailsFeeAdjustment": "تعدیل کارمزد"
 }

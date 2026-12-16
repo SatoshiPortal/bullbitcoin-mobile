@@ -95,7 +95,7 @@ void main() {
       );
       final context = tester.element(find.byType(ShowPsbtButton));
       final loc = SendLocalizations.of(context);
-      await tester.tap(find.text(loc.sendShowPsbt));
+      await tester.tap(find.text(loc.sendShowPsbt.toUpperCase()));
       await tester.pumpAndSettle();
       if (stale) {
         when(() => cubit.preparedBitcoin).thenReturn(

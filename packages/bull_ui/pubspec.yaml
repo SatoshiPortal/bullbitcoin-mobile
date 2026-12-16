@@ -24,6 +24,7 @@ dependencies:
   shimmer: ^4.0.0
   qr_flutter: ^4.1.0
   sensors_plus: 7.1.1
+  share_plus: ^13.3.1
   timeago: ^3.7.1
 
 dev_dependencies:
@@ -38,3 +39,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/animations/
+    - assets/icons/
+    - assets/logos/
+    - assets/misc/

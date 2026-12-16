@@ -7586,6 +7586,12 @@ const _: fn() = || {
         let _: u8 = ElectrumSettings.timeout;
     }
     {
+        let ExternalTxOut = None::<lwk::api::types::ExternalTxOut>.unwrap();
+        let _: u32 = ExternalTxOut.vout;
+        let _: String = ExternalTxOut.script_pubkey;
+        let _: String = ExternalTxOut.address;
+    }
+    {
         let Fees = None::<boltz::api::fees::Fees>.unwrap();
         let _: String = Fees.boltz_url;
     }
@@ -7838,6 +7844,7 @@ const _: fn() = || {
         let _: Vec<lwk::api::types::Balance> = Tx.balances;
         let _: String = Tx.txid;
         let _: Vec<lwk::api::types::TxOut> = Tx.outputs;
+        let _: Vec<lwk::api::types::ExternalTxOut> = Tx.external_outputs;
         let _: Vec<lwk::api::types::TxOut> = Tx.inputs;
         let _: u64 = Tx.fee;
         let _: Option<u32> = Tx.height;
@@ -8740,6 +8747,20 @@ impl SseDecode for bbqr::encode::Encoding {
     }
 }
 
+impl SseDecode for lwk::api::types::ExternalTxOut {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_vout = <u32>::sse_decode(deserializer);
+        let mut var_scriptPubkey = <String>::sse_decode(deserializer);
+        let mut var_address = <String>::sse_decode(deserializer);
+        return lwk::api::types::ExternalTxOut {
+            vout: var_vout,
+            script_pubkey: var_scriptPubkey,
+            address: var_address,
+        };
+    }
+}
+
 impl SseDecode for f32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -8967,6 +8988,18 @@ impl SseDecode for Vec<boltz::api::chain_swap::ChainSwap> {
             ans_.push(<boltz::api::chain_swap::ChainSwap>::sse_decode(
                 deserializer,
             ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<lwk::api::types::ExternalTxOut> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<lwk::api::types::ExternalTxOut>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -10240,6 +10273,8 @@ impl SseDecode for lwk::api::types::Tx {
         let mut var_balances = <Vec<lwk::api::types::Balance>>::sse_decode(deserializer);
         let mut var_txid = <String>::sse_decode(deserializer);
         let mut var_outputs = <Vec<lwk::api::types::TxOut>>::sse_decode(deserializer);
+        let mut var_externalOutputs =
+            <Vec<lwk::api::types::ExternalTxOut>>::sse_decode(deserializer);
         let mut var_inputs = <Vec<lwk::api::types::TxOut>>::sse_decode(deserializer);
         let mut var_fee = <u64>::sse_decode(deserializer);
         let mut var_height = <Option<u32>>::sse_decode(deserializer);
@@ -10251,6 +10286,7 @@ impl SseDecode for lwk::api::types::Tx {
             balances: var_balances,
             txid: var_txid,
             outputs: var_outputs,
+            external_outputs: var_externalOutputs,
             inputs: var_inputs,
             fee: var_fee,
             height: var_height,
@@ -11131,6 +11167,28 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<bbqr::encode::Encoding>>
     for bbqr::encode::Encoding
 {
     fn into_into_dart(self) -> FrbWrapper<bbqr::encode::Encoding> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<lwk::api::types::ExternalTxOut> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.vout.into_into_dart().into_dart(),
+            self.0.script_pubkey.into_into_dart().into_dart(),
+            self.0.address.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<lwk::api::types::ExternalTxOut>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<lwk::api::types::ExternalTxOut>>
+    for lwk::api::types::ExternalTxOut
+{
+    fn into_into_dart(self) -> FrbWrapper<lwk::api::types::ExternalTxOut> {
         self.into()
     }
 }
@@ -12474,6 +12532,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<lwk::api::types::Tx> {
             self.0.balances.into_into_dart().into_dart(),
             self.0.txid.into_into_dart().into_dart(),
             self.0.outputs.into_into_dart().into_dart(),
+            self.0.external_outputs.into_into_dart().into_dart(),
             self.0.inputs.into_into_dart().into_dart(),
             self.0.fee.into_into_dart().into_dart(),
             self.0.height.into_into_dart().into_dart(),
@@ -13260,6 +13319,15 @@ impl SseEncode for bbqr::encode::Encoding {
     }
 }
 
+impl SseEncode for lwk::api::types::ExternalTxOut {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.vout, serializer);
+        <String>::sse_encode(self.script_pubkey, serializer);
+        <String>::sse_encode(self.address, serializer);
+    }
+}
+
 impl SseEncode for f32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -13455,6 +13523,16 @@ impl SseEncode for Vec<boltz::api::chain_swap::ChainSwap> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <boltz::api::chain_swap::ChainSwap>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<lwk::api::types::ExternalTxOut> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <lwk::api::types::ExternalTxOut>::sse_encode(item, serializer);
         }
     }
 }
@@ -14476,6 +14554,7 @@ impl SseEncode for lwk::api::types::Tx {
         <Vec<lwk::api::types::Balance>>::sse_encode(self.balances, serializer);
         <String>::sse_encode(self.txid, serializer);
         <Vec<lwk::api::types::TxOut>>::sse_encode(self.outputs, serializer);
+        <Vec<lwk::api::types::ExternalTxOut>>::sse_encode(self.external_outputs, serializer);
         <Vec<lwk::api::types::TxOut>>::sse_encode(self.inputs, serializer);
         <u64>::sse_encode(self.fee, serializer);
         <Option<u32>>::sse_encode(self.height, serializer);
@@ -15375,6 +15454,16 @@ mod io {
             }
         }
     }
+    impl CstDecode<lwk::api::types::ExternalTxOut> for wire_cst_external_tx_out {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> lwk::api::types::ExternalTxOut {
+            lwk::api::types::ExternalTxOut {
+                vout: self.vout.cst_decode(),
+                script_pubkey: self.script_pubkey.cst_decode(),
+                address: self.address.cst_decode(),
+            }
+        }
+    }
     impl CstDecode<boltz::api::fees::Fees> for wire_cst_fees {
         // Codec=Cst (C-struct based), see doc to use other codecs
         fn cst_decode(self) -> boltz::api::fees::Fees {
@@ -15472,6 +15561,16 @@ mod io {
     impl CstDecode<Vec<boltz::api::chain_swap::ChainSwap>> for *mut wire_cst_list_chain_swap {
         // Codec=Cst (C-struct based), see doc to use other codecs
         fn cst_decode(self) -> Vec<boltz::api::chain_swap::ChainSwap> {
+            let vec = unsafe {
+                let wrap = flutter_rust_bridge::for_generated::box_from_leak_ptr(self);
+                flutter_rust_bridge::for_generated::vec_from_leak_ptr(wrap.ptr, wrap.len)
+            };
+            vec.into_iter().map(CstDecode::cst_decode).collect()
+        }
+    }
+    impl CstDecode<Vec<lwk::api::types::ExternalTxOut>> for *mut wire_cst_list_external_tx_out {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> Vec<lwk::api::types::ExternalTxOut> {
             let vec = unsafe {
                 let wrap = flutter_rust_bridge::for_generated::box_from_leak_ptr(self);
                 flutter_rust_bridge::for_generated::vec_from_leak_ptr(wrap.ptr, wrap.len)
@@ -16195,6 +16294,7 @@ mod io {
                 balances: self.balances.cst_decode(),
                 txid: self.txid.cst_decode(),
                 outputs: self.outputs.cst_decode(),
+                external_outputs: self.external_outputs.cst_decode(),
                 inputs: self.inputs.cst_decode(),
                 fee: self.fee.cst_decode(),
                 height: self.height.cst_decode(),
@@ -16565,6 +16665,20 @@ mod io {
         }
     }
     impl Default for wire_cst_electrum_settings {
+        fn default() -> Self {
+            Self::new_with_null_ptr()
+        }
+    }
+    impl NewWithNullPtr for wire_cst_external_tx_out {
+        fn new_with_null_ptr() -> Self {
+            Self {
+                vout: Default::default(),
+                script_pubkey: core::ptr::null_mut(),
+                address: core::ptr::null_mut(),
+            }
+        }
+    }
+    impl Default for wire_cst_external_tx_out {
         fn default() -> Self {
             Self::new_with_null_ptr()
         }
@@ -17158,6 +17272,7 @@ mod io {
                 balances: core::ptr::null_mut(),
                 txid: core::ptr::null_mut(),
                 outputs: core::ptr::null_mut(),
+                external_outputs: core::ptr::null_mut(),
                 inputs: core::ptr::null_mut(),
                 fee: Default::default(),
                 height: core::ptr::null_mut(),
@@ -20264,6 +20379,20 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_cst_new_list_external_tx_out(
+        len: i32,
+    ) -> *mut wire_cst_list_external_tx_out {
+        let wrap = wire_cst_list_external_tx_out {
+            ptr: flutter_rust_bridge::for_generated::new_leak_vec_ptr(
+                <wire_cst_external_tx_out>::new_with_null_ptr(),
+                len,
+            ),
+            len,
+        };
+        flutter_rust_bridge::for_generated::new_leak_box_ptr(wrap)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_rust_bindings_cst_new_list_lbtc_ln_swap(
         len: i32,
     ) -> *mut wire_cst_list_lbtc_ln_swap {
@@ -20672,6 +20801,13 @@ mod io {
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
+    pub struct wire_cst_external_tx_out {
+        vout: u32,
+        script_pubkey: *mut wire_cst_list_prim_u_8_strict,
+        address: *mut wire_cst_list_prim_u_8_strict,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
     pub struct wire_cst_fees {
         boltz_url: *mut wire_cst_list_prim_u_8_strict,
     }
@@ -20741,6 +20877,12 @@ mod io {
     #[derive(Clone, Copy)]
     pub struct wire_cst_list_chain_swap {
         ptr: *mut wire_cst_chain_swap,
+        len: i32,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_list_external_tx_out {
+        ptr: *mut wire_cst_external_tx_out,
         len: i32,
     }
     #[repr(C)]
@@ -21275,6 +21417,7 @@ mod io {
         balances: *mut wire_cst_list_balance,
         txid: *mut wire_cst_list_prim_u_8_strict,
         outputs: *mut wire_cst_list_tx_out,
+        external_outputs: *mut wire_cst_list_external_tx_out,
         inputs: *mut wire_cst_list_tx_out,
         fee: u64,
         height: *mut u32,

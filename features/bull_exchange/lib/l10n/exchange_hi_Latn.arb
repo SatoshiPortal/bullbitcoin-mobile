@@ -1454,5 +1454,21 @@
   "recipientsErrorFieldsRefused": "Kuch details accept nahi hui: {fields}",
   "exchangeAmountSwitchUnit": "Rashi {unit} mein darj karein",
   "sellFromExternalWallet": "{network} (doosra wallet)",
-  "sellMaxUnavailable": "Is wallet ki adhiktam rashi ka pata nahi chal saka. Iske bajaye rashi darj karein."
+  "sellMaxUnavailable": "Is wallet ki adhiktam rashi ka pata nahi chal saka. Iske bajaye rashi darj karein.",
+  "detailsDate": "Tareekh",
+  "detailsOrderId": "Order ki ID",
+  "detailsBoughtBitcoin": "Bitcoin kharida gaya",
+  "detailsBitcoinPurchase": "Bitcoin kharid",
+  "detailsSoldBitcoin": "Bitcoin becha gaya",
+  "detailsBitcoinSale": "Bitcoin bikri",
+  "detailsBillPayment": "Bill bhugtan",
+  "detailsWithdrawal": "Nikaasi",
+  "detailsLimitOrder": "Seema wala order",
+  "detailsRequestedAmount": "Maangi gayi raqam",
+  "detailsAskAboutOrder": "Is order ke baare mein poochhein",
+  "detailsLoading": "Load ho raha hai",
+  "detailsPayBill": "Bill ka bhugtan karein",
+  "detailsShare": "Share karein",
+  "detailsViewInExplorer": "Explorer mein dekho",
+  "sendReviewFees": "Fees"
 }

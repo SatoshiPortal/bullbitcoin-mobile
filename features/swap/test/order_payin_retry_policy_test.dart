@@ -1,8 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spend/spend.dart';
+import 'package:swap_feature/src/domain/usecases/read_prepared_transfer_fee_usecase.dart';
 import 'package:swap_feature/src/presentation/order_payin_retry_policy.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:swaps/order_swaps.dart';
+
+// Public transaction fixture with an input of 100,200 sats and an output of 100,000 sats.
+const _preparedPsbt =
+    'cHNidP8BAFICAAAAAQECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gAAAAAAD9////'
+    'AaCGAQAAAAAAFgAUIiIiIiIiIiIiIiIiIiIiIiIiIiIAAAAAAAEBH2iHAQAAAAAAFgAUMzMz'
+    'MzMzMzMzMzMzMzMzMzMzMzMAAA==';
 
 void main() {
   OrderSwapRecord record(
@@ -54,6 +61,22 @@ void main() {
   );
   final ready = record(OrderSwapLocalStatus.readyToBroadcast);
   final unknown = record(OrderSwapLocalStatus.broadcastUnknown);
+
+  for (final status in [ready.localStatus, unknown.localStatus]) {
+    test(
+      'recovers the prepared payin fee in a fresh review of $status',
+      () async {
+        final fee = await const ReadPreparedTransferFeeUsecase().execute(
+          record(status, signed: _preparedPsbt),
+        );
+        expect(fee, 200);
+        expect(
+          await const ReadPreparedTransferFeeUsecase().execute(record(status)),
+          isNull,
+        );
+      },
+    );
+  }
 
   test('only a first explicit rejection creates ephemeral evidence', () {
     expect(RejectedOrderPayin.fromFirstAttempt(ready, rejected), isNotNull);

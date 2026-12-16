@@ -459,5 +459,20 @@
   "swapRestoreTitle": "Restaurar swap",
   "networkFeatureUnavailable": "Este recurso não está disponível na rede selecionada.",
   "walletSpendAwaitingObservation": "Não é possível gastar até que esta carteira esteja sincronizada e tenha visto seus pagamentos anteriores na rede. Atualize a carteira ou use \"Buscar transações ausentes\" e tente novamente.",
-  "walletSpendBusy": "A carteira está ocupada. Tente novamente em instantes."
+  "walletSpendBusy": "A carteira está ocupada. Tente novamente em instantes.",
+  "swapRescueTransferId": "ID da transferência",
+  "swapRescueTransferStatus": "Status da transferência",
+  "txDetailsFromWallet": "De {wallet}",
+  "txDetailsFeeDetails": "Detalhes das taxas",
+  "txDetailsTotalFees": "Taxas totais",
+  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
+  "txDetailsRefundNetworkFee": "Taxa de rede do reembolso",
+  "txDetailsFeeExplanation": "As taxas exibidas são deste pagamento.",
+  "txDetailsExpectedCredit": "Crédito esperado",
+  "txDetailsOriginalFunding": "Valor original",
+  "txDetailsLoading": "Carregando",
+  "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
+  "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
+  "transactionDetailLabelTransferFee": "Taxa de swap",
+  "swapConfirmFees": "Taxas"
 }

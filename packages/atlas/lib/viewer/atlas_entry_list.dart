@@ -64,7 +64,8 @@ class _EntryRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.fromLTRB(14, 5, 12, 5),
         decoration: BoxDecoration(
           color: selected ? colors.surfaceContainerHighest : colors.transparent,
           border: Border(bottom: BorderSide(color: colors.border)),

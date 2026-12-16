@@ -136,11 +136,12 @@ class TransactionHistoryEntry extends StatelessWidget {
     if (target == null) return;
 
     // A row opened from the history is looked up, not followed: the details
-    // first, the payment status one tap away on the Status | Details bar.
+    // first, the payment status one tap away when it has a scene.
     await TransactionsNavigation.openDetails(
       context,
       target,
       view: TransactionDetailsTab.details,
+      fromHistory: true,
     );
     onDetailsClosed();
   }

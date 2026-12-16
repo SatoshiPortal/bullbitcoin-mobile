@@ -1451,5 +1451,21 @@
   "recipientsErrorFieldsRefused": "Některé údaje nebyly přijaty: {fields}",
   "exchangeAmountSwitchUnit": "Zadej částku v {unit}",
   "sellFromExternalWallet": "{network} (jiná peněženka)",
-  "sellMaxUnavailable": "Maximum této peněženky se nepodařilo zjistit. Zadej částku ručně."
+  "sellMaxUnavailable": "Maximum této peněženky se nepodařilo zjistit. Zadej částku ručně.",
+  "detailsDate": "Datum",
+  "detailsOrderId": "ID objednávky",
+  "detailsBoughtBitcoin": "Bitcoin zakoupen",
+  "detailsBitcoinPurchase": "Nákup bitcoinu",
+  "detailsSoldBitcoin": "Bitcoin prodán",
+  "detailsBitcoinSale": "Prodej bitcoinu",
+  "detailsBillPayment": "Úhrada účtu",
+  "detailsWithdrawal": "Výběr",
+  "detailsLimitOrder": "Limitní objednávka",
+  "detailsRequestedAmount": "Požadovaná částka",
+  "detailsAskAboutOrder": "Zeptat se na tuto objednávku",
+  "detailsLoading": "Načítání",
+  "detailsPayBill": "Zaplaťte účet",
+  "detailsShare": "Sdílet",
+  "detailsViewInExplorer": "Zobrazit v prohlížeči",
+  "sendReviewFees": "Poplatky"
 }

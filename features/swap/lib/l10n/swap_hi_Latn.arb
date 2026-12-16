@@ -462,5 +462,20 @@
   "swapRestoreTitle": "Swap Restore",
   "networkFeatureUnavailable": "Yeh feature chune gaye network par available nahi hai.",
   "walletSpendAwaitingObservation": "Jab tak yeh wallet sync hokar network par apne pichhle payments nahi dekh leta, tab tak spending available nahi hai. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir dobara try karein.",
-  "walletSpendBusy": "Wallet busy hai. Thodi der mein dobara try karein."
+  "walletSpendBusy": "Wallet busy hai. Thodi der mein dobara try karein.",
+  "swapRescueTransferId": "Transfer ID",
+  "swapRescueTransferStatus": "Transfer ki sthiti",
+  "txDetailsFromWallet": "{wallet} se",
+  "txDetailsFeeDetails": "Fees ki jaankari",
+  "txDetailsTotalFees": "Total fees",
+  "txDetailsLockupNetworkFee": "Lock karne ki network fees",
+  "txDetailsRefundNetworkFee": "Wapasi ki network fees",
+  "txDetailsFeeExplanation": "Dikhayi gayi fees is bhugtan ki hain.",
+  "txDetailsExpectedCredit": "Apekshit jama",
+  "txDetailsOriginalFunding": "Mool funding",
+  "txDetailsLoading": "Load ho raha hai",
+  "transactionLabelReceiveNetworkFee": "Prapt Network Fee",
+  "transactionLabelServerNetworkFees": "Server Network Fees",
+  "transactionDetailLabelTransferFee": "Swap Fee",
+  "swapConfirmFees": "Fees"
 }

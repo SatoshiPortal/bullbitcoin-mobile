@@ -1,5 +1,6 @@
 import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:swaps/order_swaps.dart';
+import 'package:swaps/swaps.dart';
 import 'package:signers/signers.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:fees/fees.dart';
@@ -153,6 +154,86 @@ void main() {
       ]) {
         expect(sendStepForOrderSwapStatus(status), SendStep.address);
       }
+    });
+  });
+
+  group('SendState.showFeeWarning counts the miner fee', () {
+    final chainSwap = Swap.chain(
+      id: 'chain',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLiquid,
+      status: SwapStatus.pending,
+      network: BitcoinNetwork.mainnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'w',
+      paymentAddress: 'address',
+      paymentAmount: 100000,
+      fees: const SwapFees(boltzFee: 1000),
+    ) as ChainSwap;
+
+    final lightningSwap = Swap.lnSend(
+      id: 'ln',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLightning,
+      status: SwapStatus.pending,
+      network: BitcoinNetwork.mainnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'w',
+      invoice: 'fixture-invoice',
+      paymentAddress: 'address',
+      paymentAmount: 100000,
+    ) as LnSendSwap;
+
+    const invoice = Bolt11PaymentRequest(
+      invoice: 'fixture-invoice',
+      amountSat: 98000,
+      paymentHash: 'hash',
+      expiresAt: 0,
+      isTestnet: false,
+    );
+
+    SendState chain({int? minerFee}) => SendState(
+      selectedWallet: SendWalletBitcoin(bitcoinWallet()),
+      chainSwap: chainSwap,
+      bitcoinAbsoluteFeesSat: minerFee,
+    );
+
+    SendState lightning({int? minerFee}) => SendState(
+      selectedWallet: SendWalletBitcoin(bitcoinWallet()),
+      lightningSwap: lightningSwap,
+      lightningInvoice: invoice,
+      bitcoinAbsoluteFeesSat: minerFee,
+    );
+
+    test('chain swap: swap fee alone stays under the threshold', () {
+      expect(chain().showFeeWarning, isFalse);
+      expect(chain(minerFee: 4000).showFeeWarning, isFalse);
+    });
+
+    test('chain swap: the funding miner fee tips it over', () {
+      final state = chain(minerFee: 4500);
+      expect(state.showFeeWarning, isTrue);
+      expect(state.getFeeAsPercentOfAmount(), closeTo(5.5, 0.001));
+    });
+
+    test('lightning swap: swap fee alone stays under the threshold', () {
+      expect(lightning().showFeeWarning, isFalse);
+      expect(lightning(minerFee: 2900).showFeeWarning, isFalse);
+    });
+
+    test('lightning swap: the funding miner fee tips it over', () {
+      final state = lightning(minerFee: 3100);
+      expect(state.showFeeWarning, isTrue);
+      expect(state.getFeeAsPercentOfAmount(), closeTo(5.2, 0.05));
+    });
+
+    test('plain Liquid send warns on a high miner fee', () {
+      final state = SendState(
+        selectedWallet: SendWalletBitcoin(liquidWallet()),
+        confirmedAmountSat: 10000,
+        liquidAbsoluteFees: 600,
+      );
+      expect(state.showFeeWarning, isTrue);
     });
   });
 

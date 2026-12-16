@@ -2234,7 +2234,7 @@
   "@withdrawConfirmButton": {
     "description": "Button to confirm withdrawal"
   },
-  "withdrawSuccessTitle": "Withdrawal Initiated",
+  "withdrawSuccessTitle": "Withdrawal initiated",
   "@withdrawSuccessTitle": {
     "description": "Title shown when withdrawal is successfully initiated"
   },
@@ -3012,7 +3012,7 @@
   "@sellCopBalance": {
     "description": "Display text for COP balance payout method"
   },
-  "sellPayinAmount": "Payin amount",
+  "sellPayinAmount": "Pay-in amount",
   "@sellPayinAmount": {
     "description": "Label for amount user pays in"
   },
@@ -3036,7 +3036,7 @@
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
   },
-  "sellFeePriority": "Fee Priority",
+  "sellFeePriority": "Fee priority",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
   },
@@ -3044,7 +3044,7 @@
   "@sellFastest": {
     "description": "Display text for fastest fee option"
   },
-  "sellAdvancedSettings": "Advanced Settings",
+  "sellAdvancedSettings": "Advanced settings",
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
@@ -3124,7 +3124,7 @@
   "@paySecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
   },
-  "payFeePriority": "Fee Priority",
+  "payFeePriority": "Fee priority",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
@@ -3136,7 +3136,7 @@
   "@payNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "payAdvancedSettings": "Advanced Settings",
+  "payAdvancedSettings": "Advanced settings",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
   },
@@ -3168,7 +3168,7 @@
   "@payQrCode": {
     "description": "Title for QR code bottom sheet"
   },
-  "paySinpeReceipt": "SINPE Receipt",
+  "paySinpeReceipt": "SINPE receipt",
   "@paySinpeReceipt": {
     "description": "Title for SINPE receipt bottom sheet"
   },
@@ -3878,5 +3878,69 @@
   "sellMaxUnavailable": "Couldn't work out this wallet's maximum. Enter an amount instead.",
   "@sellMaxUnavailable": {
     "description": "Shown under the sell amount when Max could not read the wallet's coins or the fee rate"
+  },
+  "detailsDate": "Date",
+  "@detailsDate": {
+    "description": "Transaction details: Date"
+  },
+  "detailsOrderId": "Order ID",
+  "@detailsOrderId": {
+    "description": "Transaction details: Order ID"
+  },
+  "detailsBoughtBitcoin": "Bought bitcoin",
+  "@detailsBoughtBitcoin": {
+    "description": "Transaction details: Bought bitcoin"
+  },
+  "detailsBitcoinPurchase": "Bitcoin purchase",
+  "@detailsBitcoinPurchase": {
+    "description": "Transaction details: Bitcoin purchase"
+  },
+  "detailsSoldBitcoin": "Sold bitcoin",
+  "@detailsSoldBitcoin": {
+    "description": "Transaction details: Sold bitcoin"
+  },
+  "detailsBitcoinSale": "Bitcoin sale",
+  "@detailsBitcoinSale": {
+    "description": "Transaction details: Bitcoin sale"
+  },
+  "detailsBillPayment": "Bill payment",
+  "@detailsBillPayment": {
+    "description": "Transaction details: Bill payment"
+  },
+  "detailsWithdrawal": "Withdrawal",
+  "@detailsWithdrawal": {
+    "description": "Transaction details: Withdrawal"
+  },
+  "detailsLimitOrder": "Limit order",
+  "@detailsLimitOrder": {
+    "description": "Transaction details: Limit order"
+  },
+  "detailsRequestedAmount": "Requested amount",
+  "@detailsRequestedAmount": {
+    "description": "Transaction details: Requested amount"
+  },
+  "detailsAskAboutOrder": "Ask about this order",
+  "@detailsAskAboutOrder": {
+    "description": "Transaction details: Ask about this order"
+  },
+  "detailsLoading": "Loading",
+  "@detailsLoading": {
+    "description": "Transaction details: Loading"
+  },
+  "detailsPayBill": "Pay bill",
+  "@detailsPayBill": {
+    "description": "Title of the reviewed bill payment before sending"
+  },
+  "detailsShare": "Share",
+  "@detailsShare": {
+    "description": "Identifier sheet action: share the full value."
+  },
+  "detailsViewInExplorer": "View in explorer",
+  "@detailsViewInExplorer": {
+    "description": "Address identifier sheet action: view in a block explorer."
+  },
+  "sendReviewFees": "Fees",
+  "@sendReviewFees": {
+    "description": "Confirmation: label for the fee breakdown link"
   }
 }

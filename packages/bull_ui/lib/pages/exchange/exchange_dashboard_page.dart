@@ -8,8 +8,6 @@ class ExchangeDashboardPage extends StatelessWidget {
   final String withdrawButton;
   final String settingsScreenTitle;
   final Widget top;
-  final Widget brand;
-  final Widget settingsIcon;
   final Widget announcements;
   final List<Widget> cards;
   final Future<void> Function() onRefresh;
@@ -25,8 +23,6 @@ class ExchangeDashboardPage extends StatelessWidget {
     required this.withdrawButton,
     required this.settingsScreenTitle,
     required this.top,
-    required this.brand,
-    required this.settingsIcon,
     required this.announcements,
     required this.cards,
     required this.onRefresh,
@@ -101,7 +97,13 @@ class ExchangeDashboardPage extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 centerTitle: true,
-                title: showChart ? null : brand,
+                title: showChart
+                    ? null
+                    : const Image(
+                        image: BullBrandAssets.mark,
+                        width: 40,
+                        height: 40,
+                      ),
                 leading: Padding(
                   // 48 dp targets keep the back arrow where it was at 16.
                   padding: EdgeInsets.only(left: showChart ? 16.0 : 4.0),
@@ -139,7 +141,12 @@ class ExchangeDashboardPage extends StatelessWidget {
                         IconButton(
                           tooltip: settingsScreenTitle,
                           onPressed: onOpenSettings,
-                          icon: settingsIcon,
+                          icon: Image(
+                            image: BullBrandAssets.settings,
+                            width: 32,
+                            height: 32,
+                            color: context.bull.onPrimary,
+                          ),
                         ),
                       ],
               );

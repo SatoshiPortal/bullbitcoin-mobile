@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show Sats;
 
 final class TransactionPaymentStatusData {
   const TransactionPaymentStatusData({
@@ -12,6 +13,11 @@ final class TransactionPaymentStatusData {
     this.fallbackChipLabel,
     this.explanation,
     this.amountSat,
+    this.amountSign,
+    this.fiatEquivalent,
+    this.fiatAmount,
+    this.amountQualifier,
+    this.refundCredit,
   });
 
   final BullPaymentNetwork network;
@@ -23,6 +29,13 @@ final class TransactionPaymentStatusData {
   final String? fallbackChipLabel;
   final String? explanation;
   final int? amountSat;
+  final BullAmountSign? amountSign;
+  final String? fiatEquivalent;
+  final String? fiatAmount;
+  final String? amountQualifier;
+
+  /// A refund's own amount, independent of the original payment amount.
+  final ({int sats, String? fiatEquivalent})? refundCredit;
 }
 
 /// The Status tab, from the observations already projected for the scene.
@@ -57,13 +70,82 @@ class TransactionPaymentStatus extends StatelessWidget {
     statusTag: data.status,
     fallbackChipLabel: data.fallbackChipLabel,
     explanation: data.explanation,
-    amount: switch ((data.amountSat, data.progress.refund)) {
-      (final sats?, null) => BullAmount.signedSats(sats, interactive: false),
-      _ => null,
+    useStatusCaption: true,
+    amount: switch (data.progress.refund) {
+      BullPaymentRefund.done => switch (data.refundCredit) {
+        final credit? => BullAmount.statusHero(
+          magnitude: Sats.fromInt(credit.sats),
+          sign: BullAmountSign.credit,
+          fiatEquivalent: credit.fiatEquivalent,
+        ),
+        null => null,
+      },
+      BullPaymentRefund.available => null,
+      null => switch ((data.amountSat, data.fiatAmount)) {
+        (final sats?, _) => BullAmount.statusHero(
+          magnitude: Sats.fromInt(sats),
+          sign: _sign,
+          fiatEquivalent: data.fiatEquivalent,
+          qualifier: data.amountQualifier,
+        ),
+        (_, final fiat?) => _FiatStatusAmount(
+          value: fiat,
+          sign: _sign,
+          qualifier: data.amountQualifier,
+        ),
+        _ => null,
+      },
     },
     bottom: bottom,
     onDone: () {},
   );
+
+  BullAmountSign get _sign =>
+      data.amountSign ??
+      (data.direction == BullPaymentDirection.incoming
+          ? BullAmountSign.credit
+          : BullAmountSign.debit);
+}
+
+class _FiatStatusAmount extends StatelessWidget {
+  const _FiatStatusAmount({
+    required this.value,
+    required this.sign,
+    required this.qualifier,
+  });
+
+  final String value;
+  final BullAmountSign sign;
+  final String? qualifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    final visible =
+        preferences != null && preferences.isReady && !preferences.hideAmounts;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BullAmountHero(
+          compact: true,
+          amount: visible
+              ? value
+              : BullUiLocalizations.of(context).amountHidden,
+          unit: null,
+          sign: visible ? sign : BullAmountSign.none,
+          muted: sign == BullAmountSign.none,
+        ),
+        if (qualifier case final note?)
+          Text(
+            note,
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 final class PendingTransactionData {

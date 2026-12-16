@@ -6,6 +6,7 @@ import 'package:bull_ui/pages.dart';
 
 import '../domain/ark_board_preparation.dart';
 import '../domain/ark_display_data_port.dart';
+import '../domain/ark_fee_breakdown.dart';
 import '../presentation/ark_board_cubit.dart';
 import '../domain/ark_failure.dart';
 import '../presentation/ark_failure_l10n.dart';
@@ -15,6 +16,7 @@ import '../ark_amount.dart';
 import 'ark_board_amount_view.dart';
 import '../ark_payment_progress_policy.dart';
 import '../ark_payment_views.dart';
+import '../ark_review.dart';
 
 class ArkBoardView extends StatefulWidget {
   final ArkBoardCubit cubit;
@@ -203,10 +205,19 @@ class _ArkBoardViewState extends State<ArkBoardView> {
     return ArkBoardPage(
       data: ArkBoardData(
         title: l10n.boardToArk,
+        loadingLabel: l10n.loading,
         busy: busy,
         review: ArkBoardReviewData(
-          title: l10n.boardConfirmTitle,
-          amount: formatArkSats(context, p.fundingAmount),
+          amount: formatArkSatsMagnitude(context, p.net),
+          unit: l10n.satsUnit,
+          fiat: arkFiatText(
+            context,
+            p.net,
+            widget.displayData?.account == owner.config.id
+                ? widget.displayData?.price
+                : null,
+            approximate: true,
+          ),
           confirm: reviewed.failure is ArkReviewExpiredFailure && !busy
               ? l10n.retry
               : l10n.confirm,
@@ -220,7 +231,6 @@ class _ArkBoardViewState extends State<ArkBoardView> {
             ? widget.displayData
             : null,
       ),
-      icon: widget.confirmIcon,
       onBack: () => Navigator.pop(context),
       onConfirm: busy || _animations == null
           ? null
@@ -315,8 +325,9 @@ class _ArkBoardViewState extends State<ArkBoardView> {
   Widget _views(Widget status, ArkOperation? operation) {
     if (_animations != true) return status;
     final confirmed = _confirmed;
+    final l10n = context.loc;
     return ArkPaymentViews(
-      title: context.loc.boardToArk,
+      title: l10n.boardToArk,
       showingStatus: !_showDetails,
       onShowingStatus: (status) {
         if (mounted) setState(() => _showDetails = !status);
@@ -325,13 +336,48 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         if (mounted) setState(() => _showDetails = false);
       },
       details: [
-        if (confirmed != null)
-          ...boardFacts(context, confirmed, widget.displayData),
+        if (confirmed != null) ...[
+          ArkReviewFact(
+            label: l10n.movementFromWallet,
+            value: _boardSourceName(context, confirmed, widget.displayData),
+          ),
+          ArkReviewFact(label: l10n.movementToWallet, value: l10n.title),
+        ],
         ArkReviewFact(
-          label: context.loc.movementStatus,
-          value: operation?.status.toTranslated(context) ?? context.loc.loading,
+          label: l10n.movementStatus,
+          value: operation?.status.toTranslated(context) ?? l10n.loading,
         ),
+        if (confirmed != null) ...[
+          if (confirmed.minerFee.value > BigInt.zero ||
+              confirmed.arkFee.value > BigInt.zero)
+            ArkDetailsFee(
+              breakdown: ArkFeeBreakdown([
+                (kind: ArkFeeKind.network, amount: confirmed.minerFee),
+                (kind: ArkFeeKind.boarding, amount: confirmed.arkFee),
+              ]),
+              afterTotal: [
+                BullFeeLine(
+                  label: l10n.boardTotalDebit,
+                  value: arkDetailsDebit(context, confirmed.sourceDebit),
+                ),
+              ],
+            ),
+          ArkReviewFact(
+            label: l10n.amountToMove,
+            value: arkDetailsDebit(context, confirmed.fundingAmount),
+          ),
+        ],
       ],
+      hero: confirmed == null
+          ? null
+          : ArkDetailsAmount(
+              amount: confirmed.net,
+              sign: BullAmountSign.credit,
+              price: widget.displayData?.price,
+              qualifier: operation?.status == ArkOperationStatus.succeeded
+                  ? null
+                  : l10n.detailsExpectedCredit,
+            ),
       status: status,
     );
   }
@@ -378,7 +424,10 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         pendingState: BullPaymentStepState.broadcast,
         steps: [fundingStatus, l10n.operationCompleted],
       );
-      final amount = _confirmed?.fundingAmount;
+      final amount = _confirmed?.net;
+      final funded =
+          operation?.status == ArkOperationStatus.pending ||
+          operation?.status == ArkOperationStatus.succeeded;
       return _views(
         BullPaymentTransition(
           network: BullPaymentNetwork.ark,
@@ -387,16 +436,21 @@ class _ArkBoardViewState extends State<ArkBoardView> {
           progress: progress,
           status: operation?.status.toTranslated(context) ?? fundingStatus,
           explanation: fundingStatus,
+          useStatusCaption: true,
           amount: amount == null
               ? null
-              : BullAmount(magnitude: amount, interactive: false),
-          fiat: amount == null
-              ? null
-              : arkFiatText(
-                  context,
-                  amount,
-                  widget.displayData?.price,
-                  approximate: true,
+              : BullAmount.statusHero(
+                  magnitude: amount,
+                  sign: funded ? BullAmountSign.credit : BullAmountSign.none,
+                  fiatEquivalent: arkFiatText(
+                    context,
+                    amount,
+                    widget.displayData?.price,
+                    approximate: true,
+                  ),
+                  qualifier: operation?.status == ArkOperationStatus.succeeded
+                      ? null
+                      : l10n.operationEstimatedNet,
                 ),
           onBackdropTap: dismiss,
           onDone: dismiss,
@@ -420,11 +474,11 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         return ArkBoardPage(
           data: ArkBoardData(
             title: arkLocalizationsOf(context).boardToArk,
+            loadingLabel: arkLocalizationsOf(context).loading,
             busy: false,
             review: null,
           ),
           facts: const [],
-          icon: null,
           onBack: () => Navigator.pop(context),
           onConfirm: null,
         );
@@ -447,49 +501,47 @@ class _ArkBoardViewState extends State<ArkBoardView> {
   }
 }
 
-/// Top bar, scrollable body and pinned bottom action shared by Board steps.
-/// The facts of a Board, as its review and its details both show them.
+/// Facts shown when reviewing a Board before submitting it.
 List<Widget> boardFacts(
   BuildContext context,
   ArkBoardPreparation p,
   ArkDisplayData? displayData,
 ) {
   final l10n = arkLocalizationsOf(context);
-  final fiat = arkFiatText(context, p.fundingAmount, displayData?.price);
   return [
-    ArkReviewFact(
-      label: l10n.fromLabel,
-      // The name is shown only for the wallet this spends from.
-      value: switch (displayData) {
-        ArkDisplayData(:final walletId, walletName: ArkDefaultSourceWallet())
-            when walletId == p.sourceWalletId =>
-          l10n.defaultBitcoinWalletLabel,
-        ArkDisplayData(
-          :final walletId,
-          walletName: ArkNamedSourceWallet(:final name),
-        )
-            when walletId == p.sourceWalletId && name.trim().isNotEmpty =>
-          name,
-        _ => l10n.boardSourceWallet,
-      },
+    arkReviewRow(l10n.fromLabel, _boardSourceName(context, p, displayData)),
+    arkReviewRow(l10n.toLabel, l10n.title),
+    arkReviewFees(
+      context,
+      total: p.totalFee,
+      lines: [
+        BullFeeLine(
+          label: l10n.networkFees,
+          value: arkReviewAmount(context, p.minerFee, BullAmountSign.debit),
+        ),
+        BullFeeLine(
+          label: l10n.boardArkFee,
+          value: arkReviewAmount(context, p.arkFee, BullAmountSign.debit),
+        ),
+      ],
     ),
-    ArkReviewFact(label: l10n.toLabel, value: l10n.title),
-    ArkReviewFact(
-      label: l10n.amountLabel,
-      value: formatArkSats(context, p.fundingAmount),
-      detail: fiat == null ? null : '~$fiat',
-    ),
-    ArkReviewFact(
-      label: l10n.networkFees,
-      value: formatArkSats(context, p.minerFee),
-    ),
-    ArkReviewFact(
-      label: l10n.boardArkFee,
-      value: formatArkSats(context, p.arkFee),
-    ),
-    ArkReviewFact(
-      label: l10n.boardArkReceives,
-      value: formatArkSats(context, p.net),
+    arkReviewRow(
+      l10n.sendTotalDebited,
+      arkReviewAmount(context, p.sourceDebit, BullAmountSign.debit),
     ),
   ];
 }
+
+String _boardSourceName(
+  BuildContext context,
+  ArkBoardPreparation preparation,
+  ArkDisplayData? display,
+) => switch (display) {
+  ArkDisplayData(:final walletId, walletName: ArkDefaultSourceWallet())
+      when walletId == preparation.sourceWalletId =>
+    context.loc.defaultBitcoinWalletLabel,
+  ArkDisplayData(:final walletId, walletName: ArkNamedSourceWallet(:final name))
+      when walletId == preparation.sourceWalletId && name.trim().isNotEmpty =>
+    name,
+  _ => context.loc.boardSourceWallet,
+};

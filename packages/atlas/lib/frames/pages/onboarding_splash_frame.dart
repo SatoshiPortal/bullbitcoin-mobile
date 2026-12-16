@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// The onboarding splash (`start-splash`, route `/onboarding/splash`), as a
 /// real frame.
 ///
-/// Copy is the app's English text. The logo is a stand-in for the brand asset
-/// the frame cannot ship; creating a wallet continues to the wallet home and
+/// Copy is the app's English text. Creating a wallet continues to wallet home and
 /// recovering one to the recovery options.
 class OnboardingSplashFrame extends StatelessWidget {
   const OnboardingSplashFrame({required this.entry, super.key});
@@ -21,11 +20,6 @@ class OnboardingSplashFrame extends StatelessWidget {
     builder: (context) => OnboardingSplashPage(
       loading: false,
       headline: 'Own your Money',
-      logo: const Icon(
-        Icons.currency_bitcoin,
-        size: 56,
-        color: Color(0xFFFFFFFF),
-      ),
       createLabel: 'Create wallet',
       recoverLabel: 'Import wallet',
       onCreate: () => AtlasLink.open(context, 'home-wallet'),

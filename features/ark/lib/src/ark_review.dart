@@ -1,87 +1,177 @@
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
+import 'package:ark/ark.dart';
+import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/painting.dart' show TextPainter;
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, Sats;
 
-/// The recipient row, as the app shows an address: one line, shortened in
-/// the middle to fit, dotted underline. A long press copies it whole.
+import 'ark_amount.dart';
+import 'presentation/ark_l10n.dart';
+
 class ArkReviewAddress extends StatelessWidget {
   final String label;
   final String address;
-  final String copiedMessage;
+  final BitcoinNetwork? network;
 
   const ArkReviewAddress({
     super.key,
     required this.label,
     required this.address,
-    required this.copiedMessage,
+    this.network,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = context.bull.secondary;
-    final style = context.bullType.body
-        .copyWith(fontWeight: FontWeight.w500)
-        .copyWith(
-          color: color,
-          decoration: TextDecoration.underline,
-          decorationStyle: TextDecorationStyle.dotted,
-          decorationColor: color.withAlpha(120),
-        );
-    void copy() {
-      Clipboard.setData(ClipboardData(text: address));
-      BullSnackBar.show(context, message: copiedMessage);
-    }
-
-    return BullConfirmationRow(
-      title: label,
-      verticalPadding: 0,
-      details: Semantics(
-        label: address,
-        excludeSemantics: true,
-        onLongPress: copy,
-        child: GestureDetector(
-          onLongPress: copy,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: LayoutBuilder(
-              builder: (context, constraints) => Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  _fit(address, style, constraints.maxWidth),
-                  style: style,
-                  maxLines: 1,
-                  overflow: TextOverflow.clip,
-                  textAlign: TextAlign.end,
-                ),
-              ),
-            ),
-          ),
+    final loc = context.loc;
+    final text = bullShortIdentifier(address);
+    return BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      displayWidget: BullTextLink(
+        text: text,
+        textAlign: TextAlign.end,
+        semanticsLabel: '$label: $text',
+        onTap: () => AddressIdentifierSheet.show(
+          context,
+          title: label,
+          address: address,
+          network: network,
+          copyLabel: loc.copy,
+          copiedMessage: loc.copied,
+          shareLabel: loc.detailsShare,
+          explorerLabel: loc.detailsViewInExplorer,
+          failureMessage: loc.unavailable,
         ),
       ),
     );
   }
+}
 
-  /// The longest middle-shortened form that fits [width] at [style].
-  static String _fit(String text, TextStyle style, double width) {
-    if (text.isEmpty || _width(text, style) <= width) return text;
-    const minSide = 5;
-    if (text.length <= minSide * 2) return text;
-    for (var side = (text.length - 1) ~/ 2; side >= minSide; side--) {
-      final shortened =
-          '${text.substring(0, side)}…${text.substring(text.length - side)}';
-      if (_width(shortened, style) <= width) return shortened;
-    }
-    return '${text.substring(0, minSide)}…${text.substring(text.length - minSide)}';
-  }
+Widget arkReviewCopy(BuildContext context, String label, String value) {
+  final text = bullShortIdentifier(value);
+  return BullDetailsTableItem(
+    label: label,
+    mutedLabel: true,
+    displayWidget: BullCopyValue(
+      value: value,
+      text: text,
+      textAlign: TextAlign.end,
+      semanticsLabel: '$label: $text',
+      copiedMessage: context.loc.copied,
+    ),
+  );
+}
 
-  static double _width(String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      maxLines: 1,
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
-  }
+Widget arkReviewDestination(
+  BuildContext context,
+  String label,
+  String value,
+  ArkDestinationKind? kind,
+  BitcoinNetwork network,
+) => kind == ArkDestinationKind.bolt11
+    ? arkReviewCopy(context, label, value)
+    : ArkReviewAddress(
+        label: label,
+        address: value,
+        network: kind == ArkDestinationKind.bitcoin ? network : null,
+      );
+
+BullDetailsTableItem arkReviewRow(String label, String value) =>
+    BullDetailsTableItem(label: label, displayValue: value, mutedLabel: true);
+
+String arkReviewAmount(
+  BuildContext context,
+  Sats amount,
+  BullAmountSign sign,
+) => arkAmountsVisible(context)
+    ? bullSignedAmount(
+        formatArkSats(context, amount),
+        amount == Sats.zero ? BullAmountSign.none : sign,
+      )
+    : context.loc.hiddenAmount;
+
+Widget arkReviewFees(
+  BuildContext context, {
+  required Sats total,
+  required List<BullFeeLine> lines,
+  String? totalLabel,
+  bool estimated = false,
+  String explanation = '',
+}) {
+  final loc = context.loc;
+  final label = loc.sendReviewFees;
+  final value = arkReviewAmount(context, total, BullAmountSign.debit);
+  final text = estimated && arkAmountsVisible(context) ? '≈ $value' : value;
+  return BullDetailsTableItem(
+    label: label,
+    mutedLabel: true,
+    displayWidget: BullTextLink(
+      text: text,
+      textAlign: TextAlign.end,
+      semanticsLabel: '$label: $text',
+      onTap: () => BullBottomSheet.show<void>(
+        context: context,
+        child: BullFeeSheet(
+          title: loc.txDetailsFeeDetails,
+          rows: lines,
+          total: BullFeeLine(
+            label: totalLabel ?? loc.txDetailsTotalFees,
+            value: value,
+          ),
+          explanation: explanation,
+        ),
+      ),
+    ),
+  );
+}
+
+List<Widget> arkPaymentReview(
+  BuildContext context,
+  ArkQuote quote,
+  BitcoinPrice? price, {
+  ArkDestinationKind? destinationKind,
+}) {
+  final loc = context.loc;
+  final visible = arkAmountsVisible(context);
+  return [
+    BullAmountHero(
+      amount: visible
+          ? formatArkSatsMagnitude(context, quote.net)
+          : loc.hiddenAmount,
+      unit: loc.satsUnit,
+      sign: visible ? BullAmountSign.debit : BullAmountSign.none,
+      fiat: arkFiatText(context, quote.net, price, approximate: true),
+    ),
+    const Gap(BullSpacing.lg),
+    BullDetailsTable(
+      framed: false,
+      items: [
+        arkReviewRow(loc.fromLabel, loc.title),
+        if (quote.destination case final value?)
+          arkReviewDestination(
+            context,
+            loc.toLabel,
+            value,
+            quote.destinationKind ?? destinationKind,
+            quote.account.network,
+          )
+        else
+          arkReviewRow(loc.toLabel, loc.unknown),
+        arkReviewFees(
+          context,
+          total: quote.fee,
+          lines: [
+            BullFeeLine(
+              label: loc.networkFees,
+              value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
+            ),
+          ],
+          explanation: loc.txDetailsFeeExplanation,
+        ),
+        arkReviewRow(
+          loc.sendTotalDebited,
+          arkReviewAmount(context, quote.amount, BullAmountSign.debit),
+        ),
+      ],
+    ),
+  ];
 }

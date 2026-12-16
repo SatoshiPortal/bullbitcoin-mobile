@@ -7,7 +7,8 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/spend_options_runner.dart';
 import 'package:bull_exchange/src/payin/spend_options_section.dart';
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, BullFeeSheet;
 import 'package:bull_ui/testing.dart';
 import 'package:fees/fees.dart';
 import 'package:fees_feature/fee_ui.dart';
@@ -48,6 +49,7 @@ Future<ExchangeLocalizations> _pump(
   bool payjoin = false,
   Stream<SpendOptionsState>? changes,
   void Function(SpendOptionsEvent)? onEvent,
+  (String, String)? reviewRate,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -66,6 +68,7 @@ Future<ExchangeLocalizations> _pump(
             exchangeRate: 50000,
             fiatCurrency: 'CAD',
             onEvent: onEvent ?? events.add,
+            reviewRate: reviewRate,
           ),
         ),
       ),
@@ -82,8 +85,17 @@ void main() {
     await _pump(tester, _ready, []);
     expect(find.text('Fee Priority'), findsOneWidget);
     expect(find.text('Fastest'), findsOneWidget);
-    expect(find.text('Network fees'), findsOneWidget);
+    expect(find.text('Fees'), findsOneWidget);
     expect(find.textContaining('352'), findsOneWidget);
+  });
+
+  testWidgets('Payjoin marks the preview fee as estimated only when enabled', (
+    tester,
+  ) async {
+    await _pump(tester, _ready.copyWith(payjoin: true), [], payjoin: true);
+    expect(find.bySemanticsLabel(RegExp('Fees: ≈ −352')), findsOneWidget);
+    await _pump(tester, _ready.copyWith(payjoin: false), [], payjoin: true);
+    expect(find.bySemanticsLabel(RegExp('Fees: −352')), findsOneWidget);
   });
 
   testWidgets('the fee priority opens the shared fee sheet', (tester) async {
@@ -94,6 +106,24 @@ void main() {
     expect(find.byType(FeeOptionsModal), findsOneWidget);
     expect(events, contains(isA<SpendPresetPreviewsRequested>()));
   });
+
+  testWidgets(
+    'the fee breakdown includes the quote rate without changing spend options',
+    (tester) async {
+      final events = <SpendOptionsEvent>[];
+      const rate = ('Exchange rate', r'$50,000.00 CAD');
+      await _pump(tester, _ready, events, reviewRate: rate);
+      expect(find.text(rate.$1), findsNothing);
+      await tester.tap(find.bySemanticsLabel(RegExp('Fees: −352')));
+      await tester.pumpAndSettle();
+      final fees = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+      expect(fees.total.value, contains('−352'));
+      expect(fees.total.label, 'Network fees');
+      expect(fees.afterTotal.single.label, rate.$1);
+      expect(fees.afterTotal.single.value, rate.$2);
+      expect(events, isEmpty);
+    },
+  );
 
   testWidgets('opening the fee sheet after a coin refusal never builds', (
     tester,
@@ -142,7 +172,7 @@ void main() {
       events,
     );
     expect(find.text('Fees unavailable'), findsOneWidget);
-    expect(find.text('Network fees'), findsNothing);
+    expect(find.text('Fees'), findsNothing);
     await tester.tap(find.text(labels.retry));
     expect(events.single, isA<SpendRetryPressed>());
   });

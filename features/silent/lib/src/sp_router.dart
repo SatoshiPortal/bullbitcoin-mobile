@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
@@ -105,7 +106,8 @@ class SpRouter {
     required void Function(BuildContext) openSend,
     required String exitRedirectPath,
     required Widget Function(BuildContext, int) balanceBuilder,
-    required Widget Function(BuildContext) settingsIconBuilder,
+    BullShareIdentifier? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiat,
   }) => ShellRoute(
     builder: (context, state, child) {
       // The SP session lives in the SpAccountRepository (lazySingleton); the
@@ -123,7 +125,6 @@ class SpRouter {
         builder: (context, state) => SpWalletDetailView(
           exitRedirectPath: exitRedirectPath,
           balanceBuilder: balanceBuilder,
-          settingsIconBuilder: settingsIconBuilder,
           onSend: () => openSend(context),
         ),
       ),
@@ -145,7 +146,11 @@ class SpRouter {
         path: SpRoute.spTransactionDetails.path,
         redirect: (context, state) => spTransactionDetailsRedirect(state.extra),
         builder: (context, state) => switch (state.extra) {
-          final SpPayment payment => SpTransactionDetailsView(payment: payment),
+          final SpPayment payment => SpTransactionDetailsView(
+            payment: payment,
+            shareIdentifier: shareIdentifier,
+            watchFiat: watchFiat,
+          ),
           _ => const SpCoinsView(),
         },
       ),

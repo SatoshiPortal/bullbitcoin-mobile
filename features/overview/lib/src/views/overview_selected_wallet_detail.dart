@@ -24,7 +24,8 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
     required this.defaultBitcoinLabel,
     required this.defaultLiquidLabel,
     required this.unavailableMessage,
-    required this.settings,
+    required this.settingsTooltip,
+    required this.onSettings,
     this.home,
     required this.scopeWalletHistory,
     required this.refreshPrice,
@@ -44,7 +45,8 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
   final String defaultBitcoinLabel;
   final String defaultLiquidLabel;
   final String unavailableMessage;
-  final Widget settings;
+  final String settingsTooltip;
+  final VoidCallback onSettings;
 
   /// Home's state, used only to tell a wallet being synced from a failure.
   final ValueListenable<OverviewHomeState>? home;
@@ -86,7 +88,8 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
             isLiquid: liquid,
             watchOnly: wallet?.signer == WalletSigner.none,
           ),
-          settings: settings,
+          settingsTooltip: settingsTooltip,
+          onSettings: onSettings,
           unavailableMessage: unavailableMessage,
           scopeHistory: (child) =>
               scopeWalletHistory(controller.walletId, child),

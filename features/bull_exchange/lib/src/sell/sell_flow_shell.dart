@@ -22,14 +22,15 @@ import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullDetailsTableItem, BullSuccessScreen;
+    show BullAmountHero, BullAmountSign, BullDetailsTableItem, bullSignedAmount;
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The sell flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
@@ -379,7 +380,30 @@ List<Page<void>> sellPagesFor(
           Builder(
             builder: (context) => QuoteReviewView(
               title: context.loc.sellTitle,
-              rows: sellReviewRows(context, quoted.order),
+              rows: [
+                (
+                  context.loc.sellPayoutAmount,
+                  bullSignedAmount(
+                    exchangeDetailsFiat(
+                      context,
+                      quoted.order.payoutAmount,
+                      quoted.order.payoutCurrency,
+                    ),
+                    BullAmountSign.credit,
+                  ),
+                ),
+              ],
+              orderReference: quoted.order.orderNumber.toString(),
+              hero: BullAmountHero(
+                amount: exchangeDetailsBitcoin(
+                  context,
+                  quoted.order.payinAmount,
+                  unit: unit,
+                ),
+                unit: unit.code.toUpperCase(),
+                status: context.loc.detailsRequestedAmount,
+                sign: BullAmountSign.debit,
+              ),
               deadline: quoted.order.confirmationDeadline,
               refreshLabel: context.loc.sellPriceWillRefreshIn,
               details: [
@@ -393,7 +417,8 @@ List<Page<void>> sellPagesFor(
                   SellToBalance() => [
                     BullDetailsTableItem(
                       label: context.loc.sellPayoutRecipient,
-                      displayValue: _balanceName(
+                      mutedLabel: true,
+                      displayValue: reviewBalanceLabel(
                         context,
                         request.amount.market.currency,
                       ),
@@ -406,7 +431,7 @@ List<Page<void>> sellPagesFor(
                     nameLabel: context.loc.sellPayoutRecipient,
                   ),
                 },
-                ?payinWalletRow(
+                payinWalletRow(
                   context,
                   label: context.loc.sellPayFromWallet,
                   source: request.source,
@@ -414,6 +439,7 @@ List<Page<void>> sellPagesFor(
                   instantPayments: context.loc.sellInstantPayments,
                 ),
                 SpendOptionsSection(
+                  reviewRate: payinReviewRate(context, quoted.order),
                   spend: spend,
                   changes: states.map(spendOf),
                   current: () => spendOf(current?.call() ?? state),
@@ -549,14 +575,25 @@ List<Page<void>> sellPagesFor(
           builder: (context) => ExchangeDoneHandoff(
             order: order,
             openOrder: openOrder,
-            child: BullSuccessScreen(
-              title: context.loc.sellTitle,
-              headline: context.loc.exchangePayinReceived,
+            child: ExchangeOrderResult(
+              order: order,
+              title: order.isCompleted()
+                  ? context.loc.detailsSoldBitcoin
+                  : context.loc.detailsBitcoinSale,
+              status: context.loc.exchangePayinReceived,
               onClose: () => onEvent(const SellDonePressed()),
-              amountLine: context.loc.sellYouSold(
-                FormatAmount.btc(order.payinAmount),
-                FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
+              amount: exchangeDetailsBitcoin(
+                context,
+                order.payinAmount,
+                unit: unit,
               ),
+              unit: unit.code.toUpperCase(),
+              fiat: exchangeDetailsFiat(
+                context,
+                order.payoutAmount,
+                order.payoutCurrency,
+              ),
+              sign: BullAmountSign.debit,
               message: payinDoneMessage(
                 context,
                 order,
@@ -584,35 +621,3 @@ List<Page<void>> sellPagesFor(
     SellClosed() => [status(_endKey)],
   };
 }
-
-/// The rows of a quoted sell or payment order.
-List<(String, String)> sellReviewRows(BuildContext context, Order order) => [
-  (context.loc.sellOrderNumber, '${order.orderNumber}'),
-  (context.loc.sellPayinAmount, '${order.payinAmount} ${order.payinCurrency}'),
-  (
-    context.loc.sellPayoutAmount,
-    FormatAmount.fiat(order.payoutAmount, order.payoutCurrency),
-  ),
-  if (_rateOf(order) case (final rate, final currency))
-    (context.loc.sellExchangeRate, FormatAmount.fiat(rate, currency)),
-];
-
-(double, String)? _rateOf(Order order) {
-  final (amount, currency) = order is SellOrder
-      ? (order.exchangeRateAmount, order.exchangeRateCurrency)
-      : order is FiatPaymentOrder
-      ? (order.exchangeRateAmount, order.exchangeRateCurrency)
-      : (null, null);
-  return amount == null ? null : (amount, currency ?? order.payoutCurrency);
-}
-
-String _balanceName(BuildContext context, FiatCurrency currency) =>
-    switch (currency) {
-      FiatCurrency.cad => context.loc.sellCadBalance,
-      FiatCurrency.crc => context.loc.sellCrcBalance,
-      FiatCurrency.eur => context.loc.sellEurBalance,
-      FiatCurrency.usd => context.loc.sellUsdBalance,
-      FiatCurrency.mxn => context.loc.sellMxnBalance,
-      FiatCurrency.ars => context.loc.sellArsBalance,
-      FiatCurrency.cop => context.loc.sellCopBalance,
-    };

@@ -23,5 +23,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "Kopioitu leikepöydälle"
+  "copiedToClipboard": "Kopioitu leikepöydälle",
+  "silentIncomingPayment": "Saapuva maksu",
+  "silentShare": "Jaa",
+  "silentTransactionStatus": "Tila",
+  "silentNetworkName": "Silent Payments"
 }

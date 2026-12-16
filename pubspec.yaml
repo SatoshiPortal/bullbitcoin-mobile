@@ -203,7 +203,6 @@ dependencies:
   drift: ^2.35.4
   sqlite3: ^3.5.2
   package_info_plus: ^10.2.2
-  share_plus: ^13.3.1
   bolt11_decoder:
     git:
       url: https://github.com/SatoshiPortal/dart_bolt11_decoder
@@ -300,7 +299,6 @@ flutter:
     - assets/icons/
     - assets/logos/
     - assets/backgrounds/
-    - assets/animations/
     - assets/misc/
 
   fonts:

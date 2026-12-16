@@ -459,5 +459,20 @@
   "swapRestoreTitle": "استعادة المبادلات",
   "networkFeatureUnavailable": "هذه الميزة غير متاحة على الشبكة المحددة.",
   "walletSpendAwaitingObservation": "الإنفاق غير متاح حتى تتم مزامنة هذه المحفظة وترى دفعاتها السابقة على الشبكة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم حاول مرة أخرى.",
-  "walletSpendBusy": "المحفظة مشغولة. حاول مرة أخرى بعد قليل."
+  "walletSpendBusy": "المحفظة مشغولة. حاول مرة أخرى بعد قليل.",
+  "swapRescueTransferId": "معرّف التحويل",
+  "swapRescueTransferStatus": "حالة التحويل",
+  "txDetailsFromWallet": "من {wallet}",
+  "txDetailsFeeDetails": "تفاصيل الرسوم",
+  "txDetailsTotalFees": "مجموع الرسوم",
+  "txDetailsLockupNetworkFee": "رسوم شبكة القفل",
+  "txDetailsRefundNetworkFee": "رسوم شبكة الاسترداد",
+  "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
+  "txDetailsExpectedCredit": "مبلغ متوقع إضافته",
+  "txDetailsOriginalFunding": "التمويل الأصلي",
+  "txDetailsLoading": "جارٍ التحميل",
+  "transactionLabelReceiveNetworkFee": "شبكة الاستقبال",
+  "transactionLabelServerNetworkFees": "شبكة السيرفر",
+  "transactionDetailLabelTransferFee": "رسوم المبادلة",
+  "swapConfirmFees": "الرسوم"
 }

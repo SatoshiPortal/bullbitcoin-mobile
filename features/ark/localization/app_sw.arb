@@ -1,0 +1,16 @@
+{
+  "@@locale": "sw",
+  "detailsDate": "Tarehe",
+  "detailsPayment": "Malipo ya Ark",
+  "detailsPaymentSent": "Malipo ya Ark yametumwa",
+  "detailsExpectedCredit": "Kiasi kinachotarajiwa kuingia",
+  "detailsShare": "Shiriki",
+  "detailsViewInExplorer": "Tazama kwenye kivinjari",
+  "sendReviewFees": "Ada",
+  "sendTotalDebited": "Jumla ya kiasi kitakachokatwa",
+  "txDetailsFeeDetails": "Maelezo ya ada",
+  "txDetailsTotalFees": "Jumla ya ada",
+  "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
+  "txDetailsNetworkFee": "Ada za mtandao",
+  "txDetailsFees": "Ada"
+}
