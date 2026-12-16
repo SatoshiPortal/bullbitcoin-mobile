@@ -371,11 +371,15 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     _publish(files: state.files);
   }
 
-  bool get offersDriveData => _driveDataBackup != null;
+  bool get offersDriveData => _driveDataBackup != null && _dataAvailable();
 
   Future<void> readDriveDataDefault(Object attempt) async {
     final data = _driveDataBackup;
-    if (data == null || state.busy || _closing || isClosed) {
+    if (data == null ||
+        !_dataAvailable() ||
+        state.busy ||
+        _closing ||
+        isClosed) {
       return;
     }
     if (identical(_driveSaveAttempt, attempt)) return;
@@ -418,9 +422,11 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   Future<bool> prepareDriveSave(Object attempt) async {
     final data = _driveDataBackup;
     bool admitted() => identical(_driveSaveAttempt, attempt);
-    if (data == null || state.busy || _closing || isClosed || !admitted()) {
-      return false;
-    }
+    if (data == null || state.busy || _closing || isClosed) return false;
+    // Data backup is off (or went off): the vault goes ahead without any
+    // data operation.
+    if (!_dataAvailable()) return true;
+    if (!admitted()) return false;
     if (state.driveOffer != null) return true;
     final offer = await _run(data.prepare, admitted: admitted);
     if (offer == null || _closing || isClosed || !admitted()) return false;
@@ -458,7 +464,8 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     final offer = provider == VaultProvider.googleDrive
         ? state.driveOffer
         : null;
-    final requested = offer != null && state.backUpDriveData;
+    final requested =
+        offer != null && state.backUpDriveData && _dataAvailable();
     // Consume the account choice. If creating fails before the vault is
     // sealed, the next Continue must connect again, even on this route.
     if (offer != null) emit(_copy(driveOffer: () => null));
@@ -502,7 +509,12 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     _publish(vault: completion.vault, completion: completion);
     final account = completion.writtenDriveAccount;
     final data = _driveDataBackup;
-    if (!requested || account == null || data == null || _closing || isClosed) {
+    if (!requested ||
+        account == null ||
+        data == null ||
+        !_dataAvailable() ||
+        _closing ||
+        isClosed) {
       return;
     }
     if (choice == null) {
@@ -537,7 +549,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   }
 
   bool get offersDriveRestore =>
-      _driveDataRestore != null && state.readDriveAccount != null;
+      _driveDataRestore != null &&
+      state.readDriveAccount != null &&
+      _dataAvailable();
 
   void setRestoreDriveData(bool enabled) {
     if (_closing ||
@@ -560,6 +574,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     if (_closing ||
         isClosed ||
         !state.restoreDriveData ||
+        !_dataAvailable() ||
         _driveRestoreStarted ||
         account == null ||
         restore == null ||
