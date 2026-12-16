@@ -815,5 +815,6 @@
   "txDetailsTotalDebit": "Kul debit",
   "txDetailsNetworkFee": "Network fees",
   "txDetailsLockupAmount": "Lock ki gayi rashi",
-  "txDetailsUnconfidentialAddress": "Gair-gopniya pata"
+  "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
+  "txDetailsFeeAdjustment": "Fees ka samayojan"
 }

@@ -736,5 +736,6 @@
   "txDetailsTotalDebit": "Обща сума за дебитиране",
   "txDetailsNetworkFee": "Такси за мрежата",
   "txDetailsLockupAmount": "Заключена сума",
-  "txDetailsUnconfidentialAddress": "Неконфиденциален адрес"
+  "txDetailsUnconfidentialAddress": "Неконфиденциален адрес",
+  "txDetailsFeeAdjustment": "Корекция на таксите"
 }

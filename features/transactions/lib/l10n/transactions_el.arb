@@ -789,5 +789,6 @@
   "txDetailsTotalDebit": "Συνολική χρέωση",
   "txDetailsNetworkFee": "Network χρεώσεις",
   "txDetailsLockupAmount": "Δεσμευμένο ποσό",
-  "txDetailsUnconfidentialAddress": "Μη εμπιστευτική διεύθυνση"
+  "txDetailsUnconfidentialAddress": "Μη εμπιστευτική διεύθυνση",
+  "txDetailsFeeAdjustment": "Προσαρμογή χρεώσεων"
 }

@@ -1376,5 +1376,9 @@
   "txDetailsUnconfidentialAddress": "Unconfidential address",
   "@txDetailsUnconfidentialAddress": {
     "description": "Standard Liquid address recovered from the transaction when the confidential address is not known"
+  },
+  "txDetailsFeeAdjustment": "Fee adjustment",
+  "@txDetailsFeeAdjustment": {
+    "description": "Transaction fee breakdown: signed difference between itemized fees and the cost observed from the wallet debit and credit"
   }
 }

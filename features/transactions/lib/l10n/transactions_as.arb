@@ -294,5 +294,6 @@
   "txDetailsTotalDebit": "মুঠ ডেবিট",
   "txDetailsNetworkFee": "নেটৱৰ্ক মাচুল",
   "txDetailsLockupAmount": "লকআপৰ পৰিমাণ",
-  "txDetailsUnconfidentialAddress": "অগোপন ঠিকনা"
+  "txDetailsUnconfidentialAddress": "অগোপন ঠিকনা",
+  "txDetailsFeeAdjustment": "মাচুলৰ সমন্বয়"
 }

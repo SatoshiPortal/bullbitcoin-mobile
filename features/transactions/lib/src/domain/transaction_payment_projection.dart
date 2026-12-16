@@ -45,6 +45,7 @@ enum DetailsFee {
   network,
   payjoinContribution,
   swap,
+  adjustment,
 }
 
 typedef DetailsFeeAmount = ({DetailsFee fee, int sats});
@@ -56,7 +57,7 @@ final class TransactionFeeSummary {
   TransactionFeeSummary(List<DetailsFeeAmount> lines, {this.isEstimate = false})
     : lines = List.unmodifiable(lines);
 
-  int get totalSat => lines.fold(0, (sum, line) => sum + line.sats);
+  int get totalSat => _totalFeeSat(lines);
 }
 
 /// Wallet-relative payment read model shared by Details and Status. An absent
@@ -333,11 +334,22 @@ final class TransactionPaymentProjection {
         lines.isEmpty) {
       lines.add((fee: DetailsFee.transaction, sats: pendingFeeSat));
     }
-    if (lines.isEmpty) return null;
     final hasUnfundedLockup =
         _sourceFundingTransaction == null &&
         swap?.sendTxId == null &&
         lines.any((line) => line.fee == DetailsFee.lockup);
+    if ((detailsSourceDebitSat, feeSettlementCreditSat)
+        case (final debit?, final credit?)
+        when swap is ChainSwap &&
+            !isRefund &&
+            (_sourceFundingTransaction != null || swap.sendTxId != null)) {
+      // The schedule can differ from the settled cost in either direction.
+      final adjustment = debit - credit - _totalFeeSat(lines);
+      if (adjustment != 0) {
+        lines.add((fee: DetailsFee.adjustment, sats: adjustment));
+      }
+    }
+    if (lines.isEmpty) return null;
     final hasQuotedLightningFees =
         !isRefund &&
         swap is LnSendSwap &&
@@ -423,8 +435,7 @@ final class TransactionPaymentProjection {
           (fee: DetailsFee.lockup, sats: fee),
         // A schedule can round individual costs differently from the funded
         // lockup. Keep its breakdown only when it reconciles to the paid debit.
-        if (observed == null ||
-            providerFees.fold(0, (sum, line) => sum + line.sats) == observed)
+        if (observed == null || _totalFeeSat(providerFees) == observed)
           ...providerFees
         else if (observed > 0)
           (fee: DetailsFee.swap, sats: observed),
@@ -646,6 +657,8 @@ final class TransactionPaymentProjection {
 
 int? _positive(int? sat) => sat != null && sat > 0 ? sat : null;
 int? _nonNegative(int? sat) => sat != null && sat >= 0 ? sat : null;
+int _totalFeeSat(List<DetailsFeeAmount> lines) =>
+    lines.fold(0, (sum, line) => sum + line.sats);
 
 DetailsAmount? _sats(int? sat, DetailsSign sign, DetailsQualifier? qualifier) =>
     sat == null

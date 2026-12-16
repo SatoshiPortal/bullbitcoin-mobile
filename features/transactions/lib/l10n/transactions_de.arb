@@ -295,5 +295,6 @@
   "txDetailsTotalDebit": "Gesamtbelastung",
   "txDetailsNetworkFee": "Netzwerkgebühren",
   "txDetailsLockupAmount": "Gesperrter Betrag",
-  "txDetailsUnconfidentialAddress": "Nicht vertrauliche Adresse"
+  "txDetailsUnconfidentialAddress": "Nicht vertrauliche Adresse",
+  "txDetailsFeeAdjustment": "Gebührenkorrektur"
 }

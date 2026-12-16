@@ -355,5 +355,6 @@
   "txDetailsTotalDebit": "ჯამური ჩამოჭრა",
   "txDetailsNetworkFee": "ქსელის საკომისიო",
   "txDetailsLockupAmount": "დაბლოკილი თანხა",
-  "txDetailsUnconfidentialAddress": "არაკონფიდენციალური მისამართი"
+  "txDetailsUnconfidentialAddress": "არაკონფიდენციალური მისამართი",
+  "txDetailsFeeAdjustment": "საკომისიოს კორექტირება"
 }
