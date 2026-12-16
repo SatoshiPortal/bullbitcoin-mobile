@@ -1,5 +1,6 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -139,108 +140,59 @@ class TransactionDetailsBody extends StatelessWidget {
         ),
     ];
     final notices = _notice(context);
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        forceMaterialTransparency: true,
-        flexibleSpace: TransactionDetailsTopBar(
-          title: title,
-          onClose: onClose,
-          fromHistory: fromHistory,
-        ),
-        bottom: state.retryingSwap || state.isBroadcastingPayjoinOriginalTx
-            ? const PreferredSize(
-                preferredSize: Size.fromHeight(4),
-                child: LinearProgressIndicator(),
-              )
-            : null,
-      ),
-      body: SafeArea(
-        bottom: actionList.isEmpty,
-        child: switch ((loading, failure)) {
-          (true, _) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
-            child: BullDetailsSkeleton(
-              loadingLabel: waitingMessage ?? loc.txDetailsLoading,
-            ),
-          ),
-          (_, final error?) when pending == null => Padding(
-            padding: const EdgeInsets.all(BullSpacing.lg),
-            child: Center(
-              child: BullErrorState(
-                message: error.toTranslated(context),
-                retryLabel: loc.retry,
-                onRetry: cubit.refresh,
-              ),
-            ),
-          ),
-          _ => BullRefreshIndicator(
-            onRefresh: cubit.refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                BullSpacing.page,
-                BullSpacing.md,
-                BullSpacing.page,
-                BullSpacing.lg,
-              ),
-              children: [
-                if (amount != null) ...[
-                  _DetailsHero(
-                    amount: amount,
-                    order: order,
-                    watchFiat: actions.watchFiatAmount,
-                  ),
-                  const Gap(BullSpacing.lg),
-                ],
-                TransactionDetailsRowsView(
-                  model: model,
-                  pending: pending,
-                  actions: actions,
-                ),
-                if (notices != null) ...[const Gap(BullSpacing.md), notices],
-                if (payjoin != null)
-                  BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
-                if (order is BuyOrder && model.payment.canAccelerateBuy)
-                  actions.accelerateOrder(context, order.orderId),
-                if (tx?.orderSwap case final orderSwap?
-                    when tx?.isOngoingSwap == true)
-                  actions.orderSwapUnderReview(orderSwap),
-                if (walletTx != null && walletTx.labels.isNotEmpty) ...[
-                  const Gap(BullSpacing.md),
-                  for (final label in walletTx.labels)
-                    if (LabelSystem.isSystemLabel(label.label))
-                      BullCopyValue(
-                        key: ValueKey(label.id),
-                        value: label.label,
-                        copiedMessage: loc.copiedToClipboard,
-                      )
-                    else
-                      BullNoteRow(
-                        key: ValueKey(label.id),
-                        note: label.label,
-                        label: loc.transactionNoteHint,
-                        deleteLabel: MaterialLocalizations.of(context)
-                            .deleteButtonTooltip,
-                        onDelete: () => _deleteNote(context, label),
-                        copiedMessage: loc.copiedToClipboard,
-                        copyLabel: loc.txDetailsCopy,
-                      ),
-                ],
-              ],
-            ),
-          ),
-        },
-      ),
-      bottomNavigationBar: actionList.isEmpty
+    return TransactionDetailsViewPage(
+      title: title,
+      onClose: onClose,
+      fromHistory: fromHistory,
+      busy: state.retryingSwap || state.isBroadcastingPayjoinOriginalTx,
+      loading: loading,
+      loadingLabel: waitingMessage ?? loc.txDetailsLoading,
+      errorMessage: pending == null ? failure?.toTranslated(context) : null,
+      retryLabel: loc.retry,
+      onRetry: cubit.refresh,
+      onRefresh: cubit.refresh,
+      hero: amount == null
           ? null
-          : BullActionBarSurface(
-              onScene: false,
-              child: BullActionStack(
-                primary: actionList.first,
-                secondary: actionList.skip(1).toList(),
-              ),
+          : _DetailsHero(
+              amount: amount,
+              order: order,
+              watchFiat: actions.watchFiatAmount,
             ),
+      rows: TransactionDetailsRowsView(
+        model: model,
+        pending: pending,
+        actions: actions,
+      ),
+      extras: [
+        if (notices != null) ...[const Gap(BullSpacing.md), notices],
+        if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
+        if (order is BuyOrder && model.payment.canAccelerateBuy)
+          actions.accelerateOrder(context, order.orderId),
+        if (tx?.orderSwap case final orderSwap? when tx?.isOngoingSwap == true)
+          actions.orderSwapUnderReview(orderSwap),
+        if (walletTx != null && walletTx.labels.isNotEmpty) ...[
+          const Gap(BullSpacing.md),
+          for (final label in walletTx.labels)
+            if (LabelSystem.isSystemLabel(label.label))
+              BullCopyValue(
+                key: ValueKey(label.id),
+                value: label.label,
+                copiedMessage: loc.copiedToClipboard,
+              )
+            else
+              BullNoteRow(
+                key: ValueKey(label.id),
+                note: label.label,
+                label: loc.transactionNoteHint,
+                deleteLabel: MaterialLocalizations.of(context)
+                    .deleteButtonTooltip,
+                onDelete: () => _deleteNote(context, label),
+                copiedMessage: loc.copiedToClipboard,
+                copyLabel: loc.txDetailsCopy,
+              ),
+        ],
+      ],
+      actions: actionList,
     );
   }
 
@@ -346,50 +298,6 @@ class TransactionDetailsBody extends StatelessWidget {
     if (result case Err(:final failure) when context.mounted) {
       BullSnackBar.show(context, message: failure.toTranslated(context));
     }
-  }
-}
-
-class TransactionDetailsTopBar extends StatelessWidget {
-  final String title;
-  final bool fromHistory;
-  final VoidCallback? onClose;
-
-  const TransactionDetailsTopBar({
-    super.key,
-    required this.title,
-    required this.fromHistory,
-    this.onClose,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final close = onClose;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        BullTopBar(
-          title: title,
-          onBack: fromHistory ? null : close,
-          trailing: fromHistory && close != null
-              ? const SizedBox.square(dimension: BullSizes.touchTarget)
-              : null,
-        ),
-        if (fromHistory && close != null)
-          PositionedDirectional(
-            start: 8,
-            bottom: 8,
-            child: SizedBox.square(
-              dimension: BullSizes.touchTarget,
-              child: IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: close,
-                color: context.bull.text,
-                icon: const BullGlyph(BullGlyphShape.close),
-              ),
-            ),
-          ),
-      ],
-    );
   }
 }
 

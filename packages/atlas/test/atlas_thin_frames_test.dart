@@ -73,12 +73,6 @@ const Set<_Violation> _allowedViolations = {
     '_AddressesFixture',
     'private-visual-class',
   ),
-  ('activity_pending_frame.dart', '_PendingFixture', 'private-visual-class'),
-  (
-    'activity_transaction_details_frame.dart',
-    '_TransactionFixture',
-    'private-visual-class',
-  ),
   ('ark_frame.dart', '_ArkFixture', 'private-visual-class'),
   ('backup_physical_test_frame.dart', 'Text', 'direct-layout-widget'),
   ('backup_recoverbull_frame.dart', '_SettingsFixture', 'private-visual-class'),

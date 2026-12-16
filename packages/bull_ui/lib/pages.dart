@@ -301,6 +301,11 @@ export 'pages/transactions/transaction_details_table.dart'
         TransactionDetailsId,
         TransactionDetailsRow,
         TransactionDetailsRows;
+export 'pages/transactions/transaction_details_view_page.dart'
+    show
+        TransactionDetailsHeroData,
+        TransactionDetailsTopBar,
+        TransactionDetailsViewPage;
 export 'pages/transactions/transaction_details_page.dart'
     show
         TransactionDetailsContent,
