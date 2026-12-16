@@ -76,6 +76,7 @@ void main() {
     );
 
     expect(find.byType(ReplaceByFeePage), findsOneWidget);
+    expect(find.text('12.0 sat/vB'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

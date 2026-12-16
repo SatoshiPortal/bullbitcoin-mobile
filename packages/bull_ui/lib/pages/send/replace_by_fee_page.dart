@@ -9,6 +9,7 @@ typedef ReplaceByFeeCustomFeeData = ({
   String initialValue,
   bool selected,
   FocusNode? focusNode,
+  String? Function(String) previewRateFor,
   ({String message, bool belowFloor})? Function(String) warningFor,
   ValueChanged<String> onChanged,
 });
@@ -259,6 +260,7 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
     final data = widget.data;
     final selected = data.selected || _focusNode.hasFocus;
     final warning = data.warningFor(_controller.text);
+    final preview = data.previewRateFor(_controller.text);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(context.bullShapes.input),
       borderSide: BorderSide(color: context.bull.border),
@@ -281,14 +283,23 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Semantics(
-                      selected: selected,
-                      child: BullText(
-                        data.title,
-                        style: context.bullType.subtitle.copyWith(
-                          fontWeight: FontWeight.w700,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          selected: selected,
+                          child: BullText(
+                            data.title,
+                            style: context.bullType.subtitle.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (preview != null) ...[
+                          const Gap(2),
+                          BullText(preview, style: context.bullType.caption),
+                        ],
+                      ],
                     ),
                   ),
                   const Gap(8),

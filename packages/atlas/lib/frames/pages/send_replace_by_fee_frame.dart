@@ -68,6 +68,12 @@ class _SendReplaceByFeeFrameState extends State<SendReplaceByFeeFrame> {
               initialValue: _customRate,
               selected: !_fastest,
               focusNode: null,
+              previewRateFor: (input) {
+                final rate = double.tryParse(input);
+                return rate == null || !(rate * 250).isFinite
+                    ? null
+                    : '${(rate * 250).round() / 250} sat/vB';
+              },
               warningFor: (input) {
                 final rate = double.tryParse(input);
                 if (rate == null || !rate.isFinite) return null;

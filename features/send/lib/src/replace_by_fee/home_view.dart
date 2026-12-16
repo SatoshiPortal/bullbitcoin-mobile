@@ -94,6 +94,12 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                         .replaceFirst(RegExp(r'\.?0+$'), ''),
                     selected: selected.type == FeeType.custom,
                     focusNode: _feeNode,
+                    previewRateFor: (input) {
+                      final rate = parseRate(input);
+                      return rate == null
+                          ? null
+                          : '${rate.satPerVbyte} ${feeCopy.sendSatsPerVB}';
+                    },
                     warningFor: (input) {
                       final rate = parseRate(input);
                       if (rate == null) return null;

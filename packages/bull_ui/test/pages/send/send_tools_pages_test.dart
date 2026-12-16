@@ -315,6 +315,7 @@ void main() {
               initialValue: '3',
               selected: !selected,
               focusNode: null,
+              previewRateFor: (input) => '${double.parse(input)} sat/vB',
               warningFor: (_) => null,
               onChanged: (_) {},
             ),
@@ -326,6 +327,12 @@ void main() {
     expect(find.text('Replace-by-fee'), findsOneWidget);
     expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
     expect(find.text('Custom fee'), findsOneWidget);
+    final title = find.text('Custom fee');
+    final rate = find.text('3.0 sat/vB');
+    final field = find.byType(TextField);
+    expect(rate, findsOneWidget);
+    expect(tester.getTopLeft(rate).dy - tester.getBottomLeft(title).dy, 2);
+    expect(tester.getTopLeft(field).dy - tester.getBottomLeft(rate).dy, 8);
     _expectEnabled(tester, 'Broadcast', false);
     await tester.tap(find.text('Fastest'));
     expect(fastest, 1);
