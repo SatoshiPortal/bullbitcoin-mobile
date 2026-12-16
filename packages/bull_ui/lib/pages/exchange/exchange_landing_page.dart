@@ -1,5 +1,3 @@
-import 'dart:ui' show kTextHeightNone;
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show AppBar, BackButton, Image, Scaffold;
@@ -60,9 +58,9 @@ class ExchangeLandingPage extends StatelessWidget {
                       const Gap(16),
                       BullText(
                         data.brandName,
-                        style: context.bullType.display.copyWith(
+                        style: TextStyle(
+                          fontFamily: BullTypography.brandFamily,
                           fontSize: 64, // Brand wordmark: match the landing layout, not a type role.
-                          height: kTextHeightNone,
                           color: context.bull.primary,
                         ),
                       ),

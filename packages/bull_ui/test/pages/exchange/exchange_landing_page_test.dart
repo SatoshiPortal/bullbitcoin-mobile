@@ -1,9 +1,52 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  for (final theme in AppThemeType.values) {
+    testWidgets('the native wordmark retains the original style in $theme', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(theme),
+          home: ExchangeLandingPage(
+            data: const ExchangeLandingData(
+              brandName: 'BULL BITCOIN',
+              heading: 'Connect your exchange account',
+              benefits: [],
+              disclaimer: 'Terms apply.',
+              signInLabel: 'Sign in',
+            ),
+            onSignIn: () {},
+            onExit: () {},
+          ),
+        ),
+      );
+      final wordmark = find.text('BULL BITCOIN');
+      final context = tester.element(wordmark);
+      final expected = TextStyle(
+        inherit: false,
+        fontFamily: 'Bebas Neue',
+        fontSize: 64,
+        color: context.bull.primary,
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0,
+        textBaseline: TextBaseline.alphabetic,
+        height: 1.4,
+        leadingDistribution: TextLeadingDistribution.even,
+      );
+      expect(
+        tester.renderObject<RenderParagraph>(wordmark).text.style,
+        expected,
+      );
+    });
+  }
+
   testWidgets('native landing names its controls and keeps sign-in fixed', (
     tester,
   ) async {
