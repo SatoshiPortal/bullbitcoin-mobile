@@ -139,6 +139,36 @@ void main() {
       ok(await storage.stageVaultFolder(folder, scope: 'wallet'));
     });
 
+    test(
+      'a bookmark returned at promotion survives closing the lease',
+      () async {
+        await seed();
+        platform.bookmarkOnPersist = 'durable-bookmark';
+        final folder = ok(await storage.selectVaultFolder(writable: true));
+        await readVault(folder);
+        expect(await store.read(), isNull);
+        expect(platform.grants, isEmpty);
+        ok(storage.promoteAfterVerifiedRead(folder));
+        final pending = ok(
+          await storage.stageVaultFolder(folder, scope: 'wallet'),
+        );
+        expect(await store.read(), contains('durable-bookmark'));
+        ok(
+          await storage.commitAuthorization(
+            scope: 'wallet',
+            pick: pending.account.pendingPick ?? '',
+          ),
+        );
+        await folder.close();
+        final restarted = FolderBackupStorage(store);
+        final configured = ok(
+          await restarted.authorize(interactive: false, scope: 'wallet'),
+        );
+        expect(configured.account.id, pending.account.id);
+        expect(platform.grants, {'durable-bookmark'});
+      },
+    );
+
     test('a read-only selection is refused', () async {
       await seed();
       final folder = ok(await storage.selectVaultFolder(writable: false));
@@ -1027,6 +1057,7 @@ final class _FolderPlatform {
   var _leaseCount = 0;
   String selection = 'first';
   String? tokenOverride;
+  String? bookmarkOnPersist;
   int loadingListings = 0;
   bool corruptWrites = false;
   String? nextError;
@@ -1084,6 +1115,11 @@ final class _FolderPlatform {
     final id = args['id'] as String?;
     switch (call.method) {
       case 'persistSelection':
+        if (bookmarkOnPersist case final bookmark?) {
+          grants.add(bookmark);
+          _accounts[bookmark] = account;
+          return bookmark;
+        }
         grants.add(token);
         return null;
       case 'inspect':
