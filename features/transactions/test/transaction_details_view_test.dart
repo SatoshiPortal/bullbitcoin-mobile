@@ -5,6 +5,7 @@ import 'dart:ui' show SemanticsAction;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:exchange/exchange.dart';
@@ -2774,6 +2775,11 @@ void main() {
       }
 
       // Received, waiting for the confirmation of the payjoin transaction.
+      expect(find.byType(TransactionDetailsStatusSwitcher), findsOneWidget);
+      expect(
+        find.byType(TransactionDetailsViewPage, skipOffstage: false),
+        findsOneWidget,
+      );
       expect(animation().phase, BullPaymentPhase.sending);
       expect(animation().progress?.completed, 2);
       expect(polls, ['wallet']);

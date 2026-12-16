@@ -3,7 +3,12 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_location.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullUiLocalizations, bullUiLocalizationsDelegates, BullTypographyX;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullUiLocalizations,
+        bullUiLocalizationsDelegates,
+        BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -165,13 +170,21 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
       // subscribing here keeps a linked page from creating one of its own.
       _router.routerDelegate.addListener(_reportLocation);
     }
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      theme: Theme.of(context),
-      locale: const Locale('en'),
-      localizationsDelegates: bullUiLocalizationsDelegates,
-      supportedLocales: BullUiLocalizations.supportedLocales,
-      routerConfig: _router,
+    return BullAmountScope(
+      snapshot: const BullAmountSnapshot(
+        unit: .sats,
+        hideAmounts: false,
+        isReady: true,
+      ),
+      writeUnit: (_) async => false,
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: Theme.of(context),
+        locale: const Locale('en'),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        routerConfig: _router,
+      ),
     );
   }
 

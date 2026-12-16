@@ -19,11 +19,7 @@ export 'pages/accounts/wallet_details_page.dart'
 export 'pages/activity/export_transactions_page.dart'
     show ExportDateFieldData, ExportTransactionsPage;
 export 'pages/activity/pending_transaction_page.dart'
-    show
-        PendingTransactionData,
-        PendingTransactionPage,
-        TransactionPaymentStatusData,
-        TransactionPaymentStatus;
+    show TransactionPaymentStatusData, TransactionPaymentStatus;
 export 'pages/ark/ark_account_page.dart'
     show ArkAccountCopy, ArkAccountData, ArkAccountPage;
 export 'pages/ark/ark_activity_page.dart'
@@ -189,7 +185,8 @@ export 'pages/import/import_script_type_page.dart'
 export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
-export 'pages/move/autoswap_settings_page.dart' show AutoSwapSettingsPage;
+export 'pages/move/autoswap_settings_page.dart'
+    show AutoSwapFieldData, AutoSwapSettingsPage, AutoSwapWalletFieldData;
 export 'pages/move/swap_confirm_page.dart'
     show SwapConfirmInternalReview, SwapConfirmPage;
 export 'pages/move/swap_rescue_page.dart' show SwapRescuePage;
@@ -236,7 +233,15 @@ export 'pages/receive/receive_scaffold_page.dart'
     show ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
 export 'pages/send/broadcast_scan_qr_page.dart' show BroadcastScanQrPage;
-export 'pages/send/broadcast_signed_tx_page.dart' show BroadcastSignedTxPage;
+export 'pages/send/nfc_session_sheet.dart'
+    show NfcSessionPolling, NfcSessionSheet;
+export 'pages/send/broadcast_signed_tx_page.dart'
+    show
+        BroadcastReviewHeroData,
+        BroadcastReviewDetails,
+        BroadcastReviewIdentifier,
+        BroadcastSignedTxPage,
+        BroadcastTransactionReview;
 export 'pages/send/consolidation_page.dart'
     show
         ConsolidationCopy,
@@ -254,7 +259,7 @@ export 'pages/signers/signer_action_layout.dart'
         SignerWalletType,
         SignerWalletTypeSheet;
 export 'pages/send/replace_by_fee_page.dart'
-    show ReplaceByFeeOptionsData, ReplaceByFeePage;
+    show ReplaceByFeeCustomFeeData, ReplaceByFeeOptionsData, ReplaceByFeePage;
 export 'pages/settings/log_settings_page.dart'
     show LogLine, LogSettingsPage, LogsFilterButton, LogsList;
 export 'pages/settings/network_settings_page.dart'
@@ -312,11 +317,24 @@ export 'pages/transactions/transaction_details_table.dart'
         TransactionDetailsId,
         TransactionDetailsRow,
         TransactionDetailsRows;
-export 'pages/transactions/transaction_details_page.dart'
+export 'pages/transactions/transaction_details_view_page.dart'
     show
-        TransactionDetailsContent,
-        TransactionDetailsPage,
-        TransactionDetailsWaitingPage;
+        TransactionDetailsAction,
+        TransactionDetailsCopyRow,
+        TransactionDetailsFeeRow,
+        TransactionDetailsIdentifierRow,
+        TransactionDetailsNote,
+        TransactionDetailsNotes,
+        TransactionDetailsNotice,
+        TransactionDetailsHeroData,
+        TransactionDetailsRowItem,
+        TransactionDetailsRowsList,
+        TransactionDetailsStatusSwitcher,
+        TransactionDetailsTextRow,
+        TransactionDetailsTopBar,
+        TransactionDetailsViewPage,
+        TransactionDetailsViewRow,
+        transactionDetailsBitcoinHero;
 export 'pages/transactions/transaction_history_page.dart'
     show
         TransactionHistoryDirection,
