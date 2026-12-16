@@ -301,8 +301,14 @@ export 'pages/transactions/transaction_details_table.dart'
 export 'pages/transactions/transaction_details_view_page.dart'
     show
         TransactionDetailsHeroData,
+        TransactionDetailsRowItem,
+        TransactionDetailsRowsList,
+        TransactionDetailsStatusSwitcher,
+        TransactionDetailsTextRow,
         TransactionDetailsTopBar,
-        TransactionDetailsViewPage;
+        TransactionDetailsViewPage,
+        TransactionDetailsViewRow,
+        TransactionDetailsWidgetRow;
 export 'pages/transactions/transaction_history_page.dart'
     show
         TransactionHistoryDirection,

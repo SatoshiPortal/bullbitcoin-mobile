@@ -1,13 +1,248 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../activity/pending_transaction_page.dart';
+
 typedef TransactionDetailsHeroData = ({
   String magnitude,
-  String unit,
+  String? unit,
   BullAmountSign sign,
-  String? caption,
+  bool muted,
+  String? fiat,
+  String? status,
+  BullStatusTone statusTone,
+  String? unitTooltip,
   VoidCallback? onToggleUnit,
 });
+
+sealed class TransactionDetailsRowItem {
+  final String label;
+  final bool wideLabel;
+
+  const TransactionDetailsRowItem({
+    required this.label,
+    this.wideLabel = false,
+  });
+}
+
+final class TransactionDetailsTextRow extends TransactionDetailsRowItem {
+  final String value;
+  final BullStatusTone? tone;
+  final bool singleLine;
+
+  const TransactionDetailsTextRow({
+    required super.label,
+    required this.value,
+    this.tone,
+    this.singleLine = false,
+    super.wideLabel = false,
+  });
+}
+
+final class TransactionDetailsWidgetRow extends TransactionDetailsRowItem {
+  final Widget value;
+
+  const TransactionDetailsWidgetRow({
+    required super.label,
+    required this.value,
+    super.wideLabel = false,
+  });
+}
+
+/// Shared row layout used by both app transaction details and atlas frames.
+class TransactionDetailsViewRow extends StatelessWidget {
+  final String label;
+  final Widget value;
+  final bool wideLabel;
+
+  const TransactionDetailsViewRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.wideLabel = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: context.bull.border)),
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: BullSizes.touchTarget),
+      child: Row(
+        children: [
+          Flexible(
+            flex: wideLabel ? 3 : 2,
+            fit: FlexFit.tight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.bullType.body.copyWith(
+                  color: context.bull.textMuted,
+                ),
+              ),
+            ),
+          ),
+          const Gap(BullSpacing.sm),
+          Flexible(
+            flex: wideLabel ? 2 : 3,
+            fit: FlexFit.tight,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: value,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class TransactionDetailsRowsList extends StatelessWidget {
+  final List<TransactionDetailsRowItem> items;
+
+  const TransactionDetailsRowsList({super.key, required this.items});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final item in items)
+        switch (item) {
+          TransactionDetailsTextRow(
+            :final label,
+            :final value,
+            :final tone,
+            :final singleLine,
+            :final wideLabel,
+          ) =>
+            TransactionDetailsViewRow(
+              label: label,
+              wideLabel: wideLabel,
+              value: Text(
+                value,
+                textAlign: TextAlign.end,
+                maxLines: singleLine ? 1 : null,
+                overflow: singleLine ? TextOverflow.ellipsis : null,
+                style: context.bullType.body.copyWith(
+                  color: tone?.textColor(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          TransactionDetailsWidgetRow(
+            :final label,
+            :final value,
+            :final wideLabel,
+          ) =>
+            TransactionDetailsViewRow(
+              label: label,
+              wideLabel: wideLabel,
+              value: value,
+            ),
+        },
+    ],
+  );
+}
+
+/// Shared IndexedStack switcher between payment status and transaction details,
+/// preserving scroll state and ticker mode across both app and atlas.
+class TransactionDetailsStatusSwitcher extends StatelessWidget {
+  final bool showingStatus;
+  final bool awaitingInitialStatus;
+  final String statusTitle;
+  final String loadingLabel;
+  final VoidCallback? onClose;
+  final TransactionPaymentStatusData? statusData;
+  final Widget? statusBottom;
+  final BullStackAction? detailsAction;
+  final Widget details;
+
+  const TransactionDetailsStatusSwitcher({
+    super.key,
+    required this.showingStatus,
+    required this.statusTitle,
+    required this.loadingLabel,
+    required this.details,
+    this.awaitingInitialStatus = false,
+    this.onClose,
+    this.statusData,
+    this.statusBottom,
+    this.detailsAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final showStatusTab = showingStatus || awaitingInitialStatus;
+    return IndexedStack(
+      sizing: StackFit.expand,
+      index: showStatusTab ? 0 : 1,
+      children: [
+        TickerMode(
+          enabled: showStatusTab,
+          child: awaitingInitialStatus
+              ? Scaffold(
+                  body: SafeArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height:
+                              (AppBarTheme.of(context).toolbarHeight ??
+                                  kToolbarHeight) +
+                              3,
+                          child: BullTopBar(
+                            title: statusTitle,
+                            onAction: onClose,
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: BullSpacing.page,
+                            ),
+                            child: BullStatusSkeleton(
+                              loadingLabel: loadingLabel,
+                              stepCount: 3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : switch (statusData) {
+                  final data? => Column(
+                    children: [
+                      Expanded(
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeBottom: true,
+                          child: TransactionPaymentStatus(
+                            data: data,
+                            onClose: onClose,
+                            bottom: statusBottom,
+                          ),
+                        ),
+                      ),
+                      if (detailsAction case final action?)
+                        BullActionBarSurface(
+                          onScene: true,
+                          child: BullActionStack(primary: action),
+                        ),
+                    ],
+                  ),
+                  null => const SizedBox.shrink(),
+                },
+        ),
+        TickerMode(enabled: !showStatusTab, child: details),
+      ],
+    );
+  }
+}
 
 /// Shared presentation shell for transaction details, orders, order swaps,
 /// Payjoin sessions, and pending broadcasts.
@@ -22,10 +257,8 @@ class TransactionDetailsViewPage extends StatelessWidget {
   final String? retryLabel;
   final VoidCallback? onRetry;
   final Future<void> Function() onRefresh;
-  final Widget? hero;
-  final TransactionDetailsHeroData? heroData;
-  final Widget? rows;
-  final List<BullDetailsTableItem> rowItems;
+  final TransactionDetailsHeroData? hero;
+  final List<TransactionDetailsRowItem> rows;
   final List<Widget> extras;
   final List<BullStackAction> actions;
 
@@ -42,27 +275,27 @@ class TransactionDetailsViewPage extends StatelessWidget {
     this.retryLabel,
     this.onRetry,
     this.hero,
-    this.heroData,
-    this.rows,
-    this.rowItems = const [],
+    this.rows = const [],
     this.extras = const [],
     this.actions = const [],
   });
 
   @override
   Widget build(BuildContext context) {
-    final heroWidget =
-        hero ??
-        switch (heroData) {
-          final data? => BullAmountHero(
-            amount: data.magnitude,
-            unit: data.unit,
-            sign: data.sign,
-            status: data.caption,
-          ),
-          null => null,
-        };
-    final rowsWidget = rows ?? BullDetailsTable(items: rowItems);
+    final heroWidget = switch (hero) {
+      final data? => BullAmountHero(
+        amount: data.magnitude,
+        unit: data.unit,
+        sign: data.sign,
+        muted: data.muted,
+        fiat: data.fiat,
+        status: data.status,
+        statusTone: data.statusTone,
+        unitTooltip: data.unitTooltip,
+        onUnitTap: data.onToggleUnit,
+      ),
+      null => null,
+    };
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -111,7 +344,7 @@ class TransactionDetailsViewPage extends StatelessWidget {
                   heroWidget,
                   const Gap(BullSpacing.lg),
                 ],
-                rowsWidget,
+                TransactionDetailsRowsList(items: rows),
                 ...extras,
               ],
             ),

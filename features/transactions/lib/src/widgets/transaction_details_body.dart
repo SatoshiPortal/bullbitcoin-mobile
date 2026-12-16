@@ -25,7 +25,7 @@ import 'broadcast_payjoin_original_tx_button.dart';
 import 'transaction_details_rows.dart';
 
 /// One scroll surface for the transaction facts and one pinned action stack.
-class TransactionDetailsBody extends StatelessWidget {
+class TransactionDetailsBody extends StatefulWidget {
   final TransactionDetailsModel model;
   final PendingBroadcast? pending;
   final TransactionUiActions actions;
@@ -46,6 +46,22 @@ class TransactionDetailsBody extends StatelessWidget {
     this.waitingMessage,
     this.retryWaiting,
   });
+
+  @override
+  State<TransactionDetailsBody> createState() => _TransactionDetailsBodyState();
+}
+
+class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
+  ({int generation, BitcoinUnit unit})? _unitOverride;
+
+  TransactionDetailsModel get model => widget.model;
+  PendingBroadcast? get pending => widget.pending;
+  TransactionUiActions get actions => widget.actions;
+  VoidCallback? get onClose => widget.onClose;
+  bool get fromHistory => widget.fromHistory;
+  VoidCallback? get onStatus => widget.onStatus;
+  String? get waitingMessage => widget.waitingMessage;
+  VoidCallback? get retryWaiting => widget.retryWaiting;
 
   @override
   Widget build(BuildContext context) {
@@ -151,18 +167,12 @@ class TransactionDetailsBody extends StatelessWidget {
       retryLabel: loc.retry,
       onRetry: cubit.refresh,
       onRefresh: cubit.refresh,
-      hero: amount == null
-          ? null
-          : _DetailsHero(
-              amount: amount,
-              order: order,
-              watchFiat: actions.watchFiatAmount,
-            ),
-      rows: TransactionDetailsRowsView(
+      hero: amount == null ? null : _heroData(context, amount, order),
+      rows: TransactionDetailsRowsBuilder(
         model: model,
         pending: pending,
         actions: actions,
-      ),
+      ).build(context),
       extras: [
         if (notices != null) ...[const Gap(BullSpacing.md), notices],
         if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
@@ -299,31 +309,17 @@ class TransactionDetailsBody extends StatelessWidget {
       BullSnackBar.show(context, message: failure.toTranslated(context));
     }
   }
-}
 
-class _DetailsHero extends StatefulWidget {
-  final DetailsAmount amount;
-  final Order? order;
-  final String? Function(BuildContext, int)? watchFiat;
-
-  const _DetailsHero({required this.amount, this.order, this.watchFiat});
-
-  @override
-  State<_DetailsHero> createState() => _DetailsHeroState();
-}
-
-class _DetailsHeroState extends State<_DetailsHero> {
-  ({int generation, BitcoinUnit unit})? _override;
-
-  @override
-  Widget build(BuildContext context) {
-    final amount = widget.amount;
-    final order = widget.order;
+  TransactionDetailsHeroData _heroData(
+    BuildContext context,
+    DetailsAmount amount,
+    Order? order,
+  ) {
     final scope = BullAmountScope.maybeOf(context);
     final hidden = detailsAmountsHidden(context);
     final sats = amount.currency == 'sats' ? amount.magnitude.toInt() : null;
-    final unit = _override?.generation == scope?.generation
-        ? _override?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
+    final unit = _unitOverride?.generation == scope?.generation
+        ? _unitOverride?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
         : scope?.snapshot.unit ?? BitcoinUnit.sats;
     final magnitude = hidden
         ? BullUiLocalizations.of(context).amountHidden
@@ -339,8 +335,8 @@ class _DetailsHeroState extends State<_DetailsHero> {
         order.orderStatus.toTranslated(context),
     ].join(' · ');
     final generation = scope?.generation;
-    return BullAmountHero(
-      amount: magnitude,
+    return (
+      magnitude: magnitude,
       unit: sats == null
           ? (hidden ? amount.currency : null)
           : unit.code.toUpperCase(),
@@ -348,7 +344,7 @@ class _DetailsHeroState extends State<_DetailsHero> {
       muted: amount.qualifier == DetailsQualifier.notFundedExpired,
       fiat: hidden || sats == null
           ? null
-          : widget.watchFiat?.call(context, sats),
+          : actions.watchFiatAmount?.call(context, sats),
       status: status.isEmpty ? null : status,
       statusTone: switch (order?.orderStatus) {
         OrderStatus.completed => BullStatusTone.success,
@@ -364,10 +360,10 @@ class _DetailsHeroState extends State<_DetailsHero> {
           : (unit == BitcoinUnit.btc
                 ? BitcoinUnit.sats.code
                 : BitcoinUnit.btc.code),
-      onUnitTap: sats == null || generation == null
+      onToggleUnit: sats == null || generation == null
           ? null
           : () => setState(() {
-              _override = (
+              _unitOverride = (
                 generation: generation,
                 unit: unit == BitcoinUnit.btc
                     ? BitcoinUnit.sats

@@ -91,112 +91,136 @@ class _ActivityTransactionDetailsFrameState
                 : 'activity-list',
           );
 
-          if (showingStatus) {
-            return TransactionPaymentStatus(
-              data: TransactionPaymentStatusData(
-                network: payjoin ? .payjoin : .bitcoin,
-                direction: incoming ? .incoming : .outgoing,
-                phase: pending ? .sending : .success,
-                progress: BullPaymentProgress(
-                  steps: steps,
-                  completed: payjoin ? 2 : 1,
-                  currentState: incoming && !pending ? .active : .broadcast,
-                  skippedAt: fallback ? 1 : null,
-                  sentStep: payjoin
-                      ? null
-                      : incoming
-                      ? 0
-                      : 1,
-                ),
-                status: pending ? 'Pending in the mempool' : steps.last,
-                fallbackChipLabel: fallback ? 'Without Payjoin' : null,
-                explanation: fallback
-                    ? 'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.'
-                    : null,
-                amountSat: sats,
-              ),
-              onClose: () => setPageState(() => _showingStatus = false),
-            );
-          }
-
-          return TransactionDetailsViewPage(
-            title: 'Transaction details',
+          return TransactionDetailsStatusSwitcher(
+            showingStatus: showingStatus,
+            statusTitle: 'Payment status',
+            loadingLabel: 'Loading details',
             onClose: close,
-            fromHistory: true,
-            onRefresh: () async {},
-            heroData: order
-                ? (
-                    magnitude: '250.00',
-                    unit: 'CAD',
-                    sign: BullAmountSign.none,
-                    caption: statusLabel,
-                    onToggleUnit: null,
-                  )
-                : (
-                    magnitude: sats.toString(),
-                    unit: 'sats',
-                    sign: incoming
-                        ? BullAmountSign.credit
-                        : BullAmountSign.debit,
-                    caption: statusLabel,
-                    onToggleUnit: null,
-                  ),
-            rowItems: order || orderSwap
-                ? [
-                    if (order)
-                      const BullDetailsTableItem(
-                        label: 'Order type',
-                        displayValue: 'Funding',
-                      ),
-                    const BullDetailsTableItem(
-                      label: 'Order number',
-                      displayValue: '10482',
+            statusData: canSwitch
+                ? TransactionPaymentStatusData(
+                    network: payjoin ? .payjoin : .bitcoin,
+                    direction: incoming ? .incoming : .outgoing,
+                    phase: pending ? .sending : .success,
+                    progress: BullPaymentProgress(
+                      steps: steps,
+                      completed: payjoin ? 2 : 1,
+                      currentState: incoming && !pending ? .active : .broadcast,
+                      skippedAt: fallback ? 1 : null,
+                      sentStep: payjoin
+                          ? null
+                          : incoming
+                          ? 0
+                          : 1,
                     ),
-                    if (orderSwap) ...[
-                      const BullDetailsTableItem(
-                        label: 'Payin amount',
-                        displayValue: '250 000 sats',
+                    status: pending ? 'Pending in the mempool' : steps.last,
+                    fallbackChipLabel: fallback ? 'Without Payjoin' : null,
+                    explanation: fallback
+                        ? 'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.'
+                        : null,
+                    amountSat: sats,
+                  )
+                : null,
+            detailsAction: BullStackAction(
+              label: 'View details',
+              onPressed: () => setPageState(() => _showingStatus = false),
+            ),
+            details: TransactionDetailsViewPage(
+              title: 'Transaction details',
+              onClose: close,
+              fromHistory: true,
+              onRefresh: () async {},
+              hero: order
+                  ? (
+                      magnitude: '250.00',
+                      unit: 'CAD',
+                      sign: BullAmountSign.none,
+                      muted: false,
+                      fiat: null,
+                      status: statusLabel,
+                      statusTone: BullStatusTone.neutral,
+                      unitTooltip: null,
+                      onToggleUnit: null,
+                    )
+                  : (
+                      magnitude: sats.toString(),
+                      unit: 'SATS',
+                      sign: incoming
+                          ? BullAmountSign.credit
+                          : BullAmountSign.debit,
+                      muted: false,
+                      fiat: null,
+                      status: statusLabel,
+                      statusTone: BullStatusTone.neutral,
+                      unitTooltip: null,
+                      onToggleUnit: null,
+                    ),
+              rows: order || orderSwap
+                  ? [
+                      if (order)
+                        const TransactionDetailsTextRow(
+                          label: 'Order type',
+                          value: 'Funding',
+                        ),
+                      const TransactionDetailsTextRow(
+                        label: 'Order number',
+                        value: '10482',
                       ),
-                      BullDetailsTableItem(
-                        label: 'Payout amount',
-                        displayValue: '$sats sats',
+                      if (orderSwap) ...[
+                        const TransactionDetailsTextRow(
+                          label: 'Payin amount',
+                          value: '250 000 sats',
+                        ),
+                        TransactionDetailsTextRow(
+                          label: 'Payout amount',
+                          value: '$sats sats',
+                        ),
+                      ] else ...[
+                        const TransactionDetailsTextRow(
+                          label: 'Payin amount',
+                          value: '250.00 CAD',
+                        ),
+                        const TransactionDetailsTextRow(
+                          label: 'Payout amount',
+                          value: '250.00 CAD',
+                        ),
+                        const TransactionDetailsTextRow(
+                          label: 'Payin method',
+                          value: 'Interac e-Transfer',
+                        ),
+                        const TransactionDetailsTextRow(
+                          label: 'Payout method',
+                          value: 'Balance',
+                        ),
+                      ],
+                    ]
+                  : [
+                      const TransactionDetailsTextRow(
+                        label: 'Transaction ID',
+                        value: _txId,
                       ),
-                    ] else ...[
-                      const BullDetailsTableItem(
-                        label: 'Payin amount',
-                        displayValue: '250.00 CAD',
-                      ),
-                      const BullDetailsTableItem(
-                        label: 'Payout amount',
-                        displayValue: '250.00 CAD',
-                      ),
-                      const BullDetailsTableItem(
-                        label: 'Payin method',
-                        displayValue: 'Interac e-Transfer',
-                      ),
-                      const BullDetailsTableItem(
-                        label: 'Payout method',
-                        displayValue: 'Balance',
+                      if (linkId == 'sample-savings')
+                        const TransactionDetailsTextRow(
+                          label: 'To wallet',
+                          value: 'Savings',
+                        ),
+                      if (incoming)
+                        TransactionDetailsTextRow(
+                          label: 'Amount received',
+                          value: '$sats sats',
+                        ),
+                      TransactionDetailsTextRow(
+                        label: 'Status',
+                        value: pending ? 'Pending' : statusLabel,
                       ),
                     ],
-                  ]
-                : [
-                    const BullDetailsTableItem(
-                      label: 'Transaction ID',
-                      displayValue: _txId,
-                    ),
-                    BullDetailsTableItem(
-                      label: 'Status',
-                      displayValue: statusLabel,
-                    ),
-                  ],
-            actions: [
-              if (canSwitch)
-                BullStackAction(
-                  label: 'View status',
-                  onPressed: () => setPageState(() => _showingStatus = true),
-                ),
-            ],
+              actions: [
+                if (canSwitch)
+                  BullStackAction(
+                    label: 'View status',
+                    onPressed: () => setPageState(() => _showingStatus = true),
+                  ),
+              ],
+            ),
           );
         },
       ),

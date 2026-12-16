@@ -25,56 +25,72 @@ class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
       builder: (context, setPageState) {
         void close() =>
             AtlasLink.back(context, fallbackEntryId: 'activity-list');
-        if (_showingStatus) {
-          return TransactionPaymentStatus(
-            data: TransactionPaymentStatusData(
-              network: .bitcoin,
-              direction: .outgoing,
-              phase: .sending,
-              progress: BullPaymentProgress(
-                steps: ['Signing', 'Broadcasted', 'Confirmed'],
-                completed: 1,
-                sentStep: 1,
-                currentState: .broadcast,
-              ),
-              status: _status,
-            ),
-            onClose: () => setPageState(() => _showingStatus = false),
-          );
-        }
-        return TransactionDetailsViewPage(
-          title: 'Bitcoin payment',
+        final motion =
+            !MediaQuery.disableAnimationsOf(context) &&
+            !MediaQuery.reduceMotionOf(context);
+        final showingStatus = motion && _showingStatus;
+        return TransactionDetailsStatusSwitcher(
+          showingStatus: showingStatus,
+          statusTitle: 'Payment status',
+          loadingLabel: 'Loading details',
           onClose: close,
-          fromHistory: false,
-          onRefresh: () async {},
-          heroData: (
-            magnitude: '125,000',
-            unit: 'sats',
-            sign: BullAmountSign.debit,
-            caption: 'Send',
-            onToggleUnit: null,
+          statusData: motion
+              ? TransactionPaymentStatusData(
+                  network: .bitcoin,
+                  direction: .outgoing,
+                  phase: .sending,
+                  progress: BullPaymentProgress(
+                    steps: ['Signing', 'Broadcasted', 'Confirmed'],
+                    completed: 1,
+                    sentStep: 1,
+                    currentState: .broadcast,
+                  ),
+                  status: _status,
+                )
+              : null,
+          detailsAction: BullStackAction(
+            label: 'View details',
+            onPressed: () => setPageState(() => _showingStatus = false),
           ),
-          rowItems: const [
-            BullDetailsTableItem(
-              label: 'From wallet',
-              displayValue: 'Secure Bitcoin',
+          details: TransactionDetailsViewPage(
+            title: 'Bitcoin payment',
+            onClose: close,
+            fromHistory: false,
+            onRefresh: () async {},
+            hero: const (
+              magnitude: '125,000',
+              unit: 'SATS',
+              sign: BullAmountSign.debit,
+              muted: false,
+              fiat: null,
+              status: 'Send',
+              statusTone: BullStatusTone.neutral,
+              unitTooltip: null,
+              onToggleUnit: null,
             ),
-            BullDetailsTableItem(
-              label: 'Amount sent',
-              displayValue: '125 000 sats',
-            ),
-            BullDetailsTableItem(
-              label: 'Transaction fee',
-              displayValue: '482 sats',
-            ),
-            BullDetailsTableItem(label: 'Status', displayValue: _status),
-          ],
-          actions: [
-            BullStackAction(
-              label: 'View status',
-              onPressed: () => setPageState(() => _showingStatus = true),
-            ),
-          ],
+            rows: const [
+              TransactionDetailsTextRow(
+                label: 'From wallet',
+                value: 'Secure Bitcoin',
+              ),
+              TransactionDetailsTextRow(
+                label: 'Amount sent',
+                value: '125 000 sats',
+              ),
+              TransactionDetailsTextRow(
+                label: 'Transaction fee',
+                value: '482 sats',
+              ),
+              TransactionDetailsTextRow(label: 'Status', value: _status),
+            ],
+            actions: [
+              if (motion)
+                BullStackAction(
+                  label: 'View status',
+                  onPressed: () => setPageState(() => _showingStatus = true),
+                ),
+            ],
+          ),
         );
       },
     ),
