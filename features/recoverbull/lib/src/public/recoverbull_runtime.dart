@@ -57,6 +57,10 @@ import '../presentation/backup_monitoring_cubit.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../presentation/vault_flow_presentation.dart';
 
+/// What a flow may offer of the data backup, read when the flow opens.
+T? whenDataBackupAvailable<T>(bool Function() available, T? offer) =>
+    available() ? offer : null;
+
 /// Private package composition, never exported to consumers or the shell.
 final class RecoverBullRuntime {
   final RecoverBullStorage _storage;
@@ -73,6 +77,7 @@ final class RecoverBullRuntime {
   final StartBackupMonitoringUsecase? coldStart;
   final BackUpDriveVaultDataUsecase? _dataBackup;
   final RestoreDriveVaultDataUsecase? _dataRestore;
+  final bool Function() _dataBackupAvailable;
 
   RecoverBullRuntime._(
     this._storage,
@@ -89,6 +94,7 @@ final class RecoverBullRuntime {
     this.coldStart,
     this._dataBackup,
     this._dataRestore,
+    this._dataBackupAvailable,
   );
 
   Future<Result<SecretBackupProjection, RecoverBullFailure>> backupProjection(
@@ -112,6 +118,7 @@ final class RecoverBullRuntime {
     required TorHttpClientFactory clients,
     required RecoverBullWalletBackups backups,
     BackupMetadata? dataBackup,
+    bool Function() dataBackupAvailable = _always,
   }) => openWithStorage(
     storage: RecoverBullStorage.borrowing(backups),
     secrets: secrets,
@@ -122,6 +129,7 @@ final class RecoverBullRuntime {
     clients: clients,
     permission: permission,
     dataBackup: dataBackup,
+    dataBackupAvailable: dataBackupAvailable,
   );
 
   static Future<RecoverBullRuntime> openWithStorage({
@@ -134,6 +142,7 @@ final class RecoverBullRuntime {
     required TorHttpClientFactory clients,
     required RecoverBullPermissionPort permission,
     BackupMetadata? dataBackup,
+    bool Function() dataBackupAvailable = _always,
   }) async {
     final vaults = SecretsVaultRepository(secrets, inventory);
     final drive = GoogleDriveRepositoryImpl(
@@ -210,6 +219,7 @@ final class RecoverBullRuntime {
                 provisioningSession: provisioningSession,
               );
             }),
+      dataBackupAvailable,
     );
   }
 
@@ -298,8 +308,14 @@ final class RecoverBullRuntime {
         operations.complete,
         unavailable: unavailable,
         vault: vault,
-        driveDataBackup: _dataBackup,
-        driveDataRestore: _dataRestore,
+        driveDataBackup: whenDataBackupAvailable(
+          _dataBackupAvailable,
+          _dataBackup,
+        ),
+        driveDataRestore: whenDataBackupAvailable(
+          _dataBackupAvailable,
+          _dataRestore,
+        ),
         tor: _routes.watch(),
         snowflakeAvailable: () => _routes.snowflakeAvailable,
       ),
@@ -322,3 +338,5 @@ final class RecoverBullRuntime {
     await _storage.dispose();
   }
 }
+
+bool _always() => true;
