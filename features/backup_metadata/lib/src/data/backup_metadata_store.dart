@@ -167,6 +167,28 @@ final class BackupMetadataStore {
     }
   });
 
+  /// Whether the user turned the Data backup feature on. Reading never
+  /// creates the journal: a journal that does not exist means off.
+  Future<bool> readFeatureEnabled() async {
+    if (!File(path).existsSync()) return false;
+    return _withFolderGrant((state) {
+      _createFeatureFlag(state);
+      return switch (state.select('SELECT enabled FROM feature_flag')) {
+        [final row] => row['enabled'] == 1,
+        _ => false,
+      };
+    });
+  }
+
+  Future<void> writeFeatureEnabled(bool enabled) => _withFolderGrant((state) {
+    _createFeatureFlag(state);
+    state.execute(
+      '''INSERT INTO feature_flag (id, enabled) VALUES (0, ?)
+         ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled''',
+      [enabled ? 1 : 0],
+    );
+  });
+
   Future<T> _withFolderGrant<T>(T Function(Database) action) async {
     await File(path).parent.create(recursive: true);
     final state = await _openWhenFree();
@@ -380,6 +402,12 @@ final class BackupMetadataStore {
     _createFolderGrant(state);
     _createMetadataPaths(state);
   }
+
+  void _createFeatureFlag(Database state) => state.execute('''
+    CREATE TABLE IF NOT EXISTS feature_flag (
+      id INTEGER PRIMARY KEY CHECK (id = 0), enabled INTEGER NOT NULL
+    )
+  ''');
 
   void _createFolderGrant(Database state) => state.execute('''
     CREATE TABLE IF NOT EXISTS folder_grant (

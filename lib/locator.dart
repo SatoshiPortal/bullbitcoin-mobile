@@ -122,6 +122,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:spend/setup.dart' show SpendCatalog;
 import 'package:spend/spend.dart' show Spend;
@@ -191,6 +192,9 @@ class AppLocator {
             Ok(:final value) => value?.locale,
             Err() => null,
           },
+      // Settings owns the flags; Data backup combines them with its own switch.
+      developerOptions: () => locator<Settings>().developerOptionsEnabled,
+      developerOptionsChanges: locator<Settings>().watchDeveloperOptions(),
     );
     feature.trigger.start();
     locator.registerSingleton<BackupMetadataFeature>(
@@ -564,6 +568,11 @@ class AppLocator {
         payjoin: locator<PayjoinPolicyAccess>(),
         backgroundSchedule: locator<BackgroundSchedule>(),
         notificationChannelId: PaymentNotifications.channelId,
+        developerSwitches: [
+          (context) => locator.isRegistered<BackupMetadataFeature>()
+              ? locator<BackupMetadataFeature>().developerSwitch(context)
+              : const SizedBox.shrink(),
+        ],
       ),
       dispose: (settings) => settings.close(),
     );
