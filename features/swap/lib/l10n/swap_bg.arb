@@ -420,5 +420,13 @@
   "transactionLabelReceiveNetworkFee": "Такса за мрежата при получаване.",
   "transactionLabelServerNetworkFees": "Сървърни такси за мрежата",
   "transactionDetailLabelTransferFee": "Такса за обмен",
-  "swapConfirmFees": "Такси"
+  "swapConfirmFees": "Такси",
+  "swapSettingsSubtitle": "Автоматичен обмен, маршрутизиране, възстановяване",
+  "swapSettingsAutoSwap": "Автоматичен обмен",
+  "swapSettingsAutoSwapDescription": "Премества средства от Instant (Liquid) към Bitcoin при висок баланс",
+  "swapSettingsAutoSwapSummary": "Над {trigger} → остават {target} · макс. {fee} · {wallet}",
+  "swapSettingsRouting": "Маршрутизиране",
+  "swapSettingsProviderOverride": "Избор на доставчик",
+  "swapSettingsRecovery": "Възстановяване",
+  "swapSettingsRecover": "Възстановяване на обмен"
 }

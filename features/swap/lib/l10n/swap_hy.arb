@@ -157,5 +157,13 @@
   "transactionLabelReceiveNetworkFee": "Ստացման ցանցի վճար",
   "transactionLabelServerNetworkFees": "Սերվերի ցանցի վճարներ",
   "transactionDetailLabelTransferFee": "Փոխանակման վճար",
-  "swapConfirmFees": "Միջնորդավճարներ"
+  "swapConfirmFees": "Միջնորդավճարներ",
+  "swapSettingsSubtitle": "Ավտոմատ փոխանակում, երթուղավորում, վերականգնում",
+  "swapSettingsAutoSwap": "Ավտոմատ փոխանակում",
+  "swapSettingsAutoSwapDescription": "Մնացորդի աճի դեպքում միջոցները տեղափոխիր Instant-ից (Liquid) դեպի Bitcoin",
+  "swapSettingsAutoSwapSummary": "{trigger}-ից բարձր → պահել {target} · առավելագույնը {fee} · {wallet}",
+  "swapSettingsRouting": "Երթուղավորում",
+  "swapSettingsProviderOverride": "Մատակարարի ընտրություն",
+  "swapSettingsRecovery": "Վերականգնում",
+  "swapSettingsRecover": "Վերականգնել փոխանակումը"
 }

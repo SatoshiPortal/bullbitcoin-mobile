@@ -474,5 +474,13 @@
   "transactionLabelReceiveNetworkFee": "Λήψη δικτύου Fee",
   "transactionLabelServerNetworkFees": "Δίκτυο server Fees",
   "transactionDetailLabelTransferFee": "Τέλος ανταλλαγής",
-  "swapConfirmFees": "Χρεώσεις"
+  "swapConfirmFees": "Χρεώσεις",
+  "swapSettingsSubtitle": "Αυτόματη ανταλλαγή, δρομολόγηση, ανάκτηση",
+  "swapSettingsAutoSwap": "Αυτόματη ανταλλαγή",
+  "swapSettingsAutoSwapDescription": "Μεταφορά χρημάτων από το Instant (Liquid) στο Bitcoin όταν αυξηθεί το υπόλοιπο",
+  "swapSettingsAutoSwapSummary": "Πάνω από {trigger} → κράτησε {target} · μέγ. {fee} · {wallet}",
+  "swapSettingsRouting": "Δρομολόγηση",
+  "swapSettingsProviderOverride": "Επιβολή παρόχου",
+  "swapSettingsRecovery": "Ανάκτηση",
+  "swapSettingsRecover": "Ανάκτηση ανταλλαγής"
 }

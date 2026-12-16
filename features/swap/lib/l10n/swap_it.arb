@@ -207,5 +207,13 @@
   "transactionLabelReceiveNetworkFee": "Commissione di rete per la ricezione",
   "transactionLabelServerNetworkFees": "Commissioni di rete del server",
   "transactionDetailLabelTransferFee": "Commissione di swap",
-  "swapConfirmFees": "Commissioni"
+  "swapConfirmFees": "Commissioni",
+  "swapSettingsSubtitle": "Swap automatico, instradamento, recupero",
+  "swapSettingsAutoSwap": "Swap automatico",
+  "swapSettingsAutoSwapDescription": "Sposta fondi da Instant (Liquid) a Bitcoin quando il saldo è alto",
+  "swapSettingsAutoSwapSummary": "Oltre {trigger} → mantieni {target} · max {fee} · {wallet}",
+  "swapSettingsRouting": "Instradamento",
+  "swapSettingsProviderOverride": "Imponi un fornitore",
+  "swapSettingsRecovery": "Recupero",
+  "swapSettingsRecover": "Recupera uno swap"
 }

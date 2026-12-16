@@ -433,5 +433,13 @@
   "transactionLabelReceiveNetworkFee": "গ্ৰহণ নেটৱৰ্ক মাচুল",
   "transactionLabelServerNetworkFees": "চাৰ্ভাৰ নেটৱৰ্ক মাচুল",
   "transactionDetailLabelTransferFee": "Swap ফী",
-  "swapConfirmFees": "মাচুল"
+  "swapConfirmFees": "মাচুল",
+  "swapSettingsSubtitle": "স্বয়ংক্ৰিয় swap, ৰাউটিং, পুনৰুদ্ধাৰ",
+  "swapSettingsAutoSwap": "স্বয়ংক্ৰিয় swap",
+  "swapSettingsAutoSwapDescription": "বেলেঞ্চ বাঢ়িলে Instant (Liquid)ৰ পৰা Bitcoinলৈ ধন স্থানান্তৰ কৰক",
+  "swapSettingsAutoSwapSummary": "{trigger}ৰ ওপৰত → {target} ৰাখক · সৰ্বাধিক {fee} · {wallet}",
+  "swapSettingsRouting": "ৰাউটিং",
+  "swapSettingsProviderOverride": "প্ৰদানকাৰী বাছনি",
+  "swapSettingsRecovery": "পুনৰুদ্ধাৰ",
+  "swapSettingsRecover": "এটা swap পুনৰুদ্ধাৰ কৰক"
 }

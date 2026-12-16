@@ -249,7 +249,7 @@
   "@autoswapSelectWalletError": {
     "description": "Validation error when trying to enable auto transfer without selecting a wallet"
   },
-  "autoswapSettingsTitle": "Auto Swap Settings",
+  "autoswapSettingsTitle": "Auto swap settings",
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
@@ -940,5 +940,51 @@
   "swapReviewViewInExplorer": "View in explorer",
   "@swapReviewViewInExplorer": {
     "description": "Open transfer destination address in its block explorer"
+  },
+  "swapSettingsSubtitle": "Auto swap, routing, recovery",
+  "@swapSettingsSubtitle": {
+    "description": "Subtitle of the Swaps row in Wallet settings"
+  },
+  "swapSettingsAutoSwap": "Auto swap",
+  "@swapSettingsAutoSwap": {
+    "description": "Auto swap section and switch label, also the editor title"
+  },
+  "swapSettingsAutoSwapDescription": "Move funds from Instant (Liquid) to Bitcoin when the balance gets large",
+  "@swapSettingsAutoSwapDescription": {
+    "description": "Explains the automatic Liquid to Bitcoin transfer"
+  },
+  "swapSettingsAutoSwapSummary": "Above {trigger} → keep {target} · max {fee} · {wallet}",
+  "@swapSettingsAutoSwapSummary": {
+    "description": "Published automatic swap thresholds, fee limit and recipient",
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      },
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSettingsRouting": "Routing",
+  "@swapSettingsRouting": {
+    "description": "Heading for swap routing settings"
+  },
+  "swapSettingsProviderOverride": "Provider override",
+  "@swapSettingsProviderOverride": {
+    "description": "Developer-only picker that pins swap routing to a provider"
+  },
+  "swapSettingsRecovery": "Recovery",
+  "@swapSettingsRecovery": {
+    "description": "Heading for swap recovery"
+  },
+  "swapSettingsRecover": "Recover a swap",
+  "@swapSettingsRecover": {
+    "description": "Link to the swap recovery screen"
   }
 }

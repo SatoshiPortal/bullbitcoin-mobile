@@ -474,5 +474,13 @@
   "transactionLabelReceiveNetworkFee": "รับค่าธรรมเนียมเครือข่าย",
   "transactionLabelServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "transactionDetailLabelTransferFee": "ค่าธรรมเนียม Swap",
-  "swapConfirmFees": "ค่าธรรมเนียม"
+  "swapConfirmFees": "ค่าธรรมเนียม",
+  "swapSettingsSubtitle": "สวอปอัตโนมัติ การกำหนดเส้นทาง การกู้คืน",
+  "swapSettingsAutoSwap": "สวอปอัตโนมัติ",
+  "swapSettingsAutoSwapDescription": "ย้ายเงินจาก Instant (Liquid) ไปยัง Bitcoin เมื่อยอดคงเหลือสูง",
+  "swapSettingsAutoSwapSummary": "เกิน {trigger} → คงเหลือ {target} · สูงสุด {fee} · {wallet}",
+  "swapSettingsRouting": "การกำหนดเส้นทาง",
+  "swapSettingsProviderOverride": "ระบุผู้ให้บริการ",
+  "swapSettingsRecovery": "การกู้คืน",
+  "swapSettingsRecover": "กู้คืนสวอป"
 }

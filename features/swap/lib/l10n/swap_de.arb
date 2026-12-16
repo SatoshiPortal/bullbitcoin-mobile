@@ -211,5 +211,13 @@
   "swapReviewQuoteAdjustment": "Anpassung des Angebots",
   "swapReviewTotalDebit": "Gesamtbelastung",
   "swapReviewShare": "Teilen",
-  "swapReviewViewInExplorer": "Im Explorer ansehen"
+  "swapReviewViewInExplorer": "Im Explorer ansehen",
+  "swapSettingsSubtitle": "Auto-Swap, Routing, Wiederherstellung",
+  "swapSettingsAutoSwap": "Auto-Swap",
+  "swapSettingsAutoSwapDescription": "Verschiebe Guthaben von Instant (Liquid) zu Bitcoin, wenn dein Guthaben steigt",
+  "swapSettingsAutoSwapSummary": "Über {trigger} → {target} behalten · max. {fee} · {wallet}",
+  "swapSettingsRouting": "Routing",
+  "swapSettingsProviderOverride": "Anbieter festlegen",
+  "swapSettingsRecovery": "Wiederherstellung",
+  "swapSettingsRecover": "Einen Swap wiederherstellen"
 }
