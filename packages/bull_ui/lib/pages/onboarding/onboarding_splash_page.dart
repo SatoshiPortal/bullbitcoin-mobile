@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/widgets.dart' show AlignmentDirectional, Image;
 
 /// The create-or-recover screen (`o-start`) as a pure page: the brand launch
 /// layout with its two ways in, and the provisioning scene over the whole
@@ -13,7 +14,6 @@ class OnboardingSplashPage extends StatelessWidget {
     super.key,
     required this.loading,
     required this.headline,
-    required this.logo,
     required this.createLabel,
     required this.recoverLabel,
     required this.onCreate,
@@ -23,6 +23,7 @@ class OnboardingSplashPage extends StatelessWidget {
     this.setupScene,
     this.actionsEnabled = true,
     this.connectivityFooter,
+    this.logoActivation,
   }) : assert(
          !provisioning || setupScene != null,
          'A provisioning screen has the scene that reports its progress',
@@ -46,8 +47,8 @@ class OnboardingSplashPage extends StatelessWidget {
   /// Brand wordmark above the actions.
   final String headline;
 
-  /// Brand glyph, at the top start corner.
-  final Widget logo;
+  /// Optional host behavior for the seven-tap brand gesture.
+  final ({String label, VoidCallback onActivated})? logoActivation;
 
   /// Label of the create-wallet action.
   final String createLabel;
@@ -64,12 +65,26 @@ class OnboardingSplashPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scene = setupScene;
     final busy = creating || loading;
+    const logo = SizedBox.square(
+      dimension: BullSpacing.xxl,
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: Image(image: BullBrandAssets.lightLogo, width: 48),
+      ),
+    );
+    final activation = logoActivation;
     return Stack(
       children: [
         ExcludeSemantics(
           excluding: provisioning,
           child: BullLaunchShell(
-            logo: logo,
+            logo: activation == null
+                ? logo
+                : BullSevenTapAction(
+                    label: activation.label,
+                    onActivated: activation.onActivated,
+                    child: logo,
+                  ),
             headline: headline,
             footer: busy
                 ? const _BusyLine()

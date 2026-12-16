@@ -37,7 +37,7 @@ import 'package:provisioning/provisioning.dart';
 import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
-import 'package:material_ui/material_ui.dart' show AssetImage, Image;
+import 'package:material_ui/material_ui.dart' show AssetImage;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
 import 'package:labels/labels.dart';
@@ -463,8 +463,9 @@ class AppLocator {
           unawaited(refreshMountedWallets());
           context.goNamed(WalletRoute.walletHome.name);
         },
-        logo: SuperuserTapUnlocker(
-          child: Image.asset(Assets.logos.bbLogoWhite.path, width: 48),
+        logoActivation: (context) => (
+          label: SettingsLocalizations.of(context).onboardingBullBitcoin,
+          onActivated: () => Settings.toggleSuperuserFromLogo(context),
         ),
         connectivity: locator.isRegistered<OnionSetup>()
             ? _onboardingConnectivity(

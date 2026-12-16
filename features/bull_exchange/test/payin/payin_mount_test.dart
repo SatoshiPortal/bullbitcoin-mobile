@@ -14,8 +14,6 @@ void main() {
           onExit: (_) => _unexpected(),
           onOpenSettings: (_) => _unexpected(),
           quickActions: (_) => _unexpected(),
-          brandAssetPath: '',
-          settingsAssetPath: '',
           payins: payins,
         );
 
@@ -37,8 +35,6 @@ void main() {
       ui: (
         walletCards: (_, _) => _unexpected(),
         openWalletHome: (_) => _unexpected(),
-        brandAsset: '',
-        successAsset: '',
       ),
     ));
     expect(withPayins.payRoute?.name, PayRoute.pay.name);

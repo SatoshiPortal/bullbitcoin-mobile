@@ -3,6 +3,7 @@ import 'presentation/bloc/background_preferences_cubit.dart';
 import 'background_setup.dart';
 import 'settings_item.dart';
 import 'settings_route.dart';
+import 'l10n.dart';
 import 'data/payjoin_disclaimer_repository_impl.dart';
 import 'widgets/error_reporting_switch.dart';
 import 'widgets/settings_failure_listener.dart';
@@ -58,6 +59,19 @@ part 'amount_preferences_binder.dart';
 
 /// Public settings contract consumed by other features.
 class Settings {
+  /// Toggles developer settings after the host's brand gesture activates.
+  static void toggleSuperuserFromLogo(BuildContext context) {
+    final cubit = context.read<SettingsCubit>();
+    final isSuperuser = cubit.state.isSuperuser ?? false;
+    unawaited(cubit.toggleSuperuserMode(!isSuperuser));
+    BullSnackBar.show(
+      context,
+      message: isSuperuser
+          ? context.loc.settingsSuperuserModeDisabledMessage
+          : context.loc.settingsSuperuserModeUnlockedMessage,
+    );
+  }
+
   /// Captures the active environment when a new account journey starts.
   static NetworkEnv? networkOf(BuildContext context) => context.select(
     (SettingsCubit cubit) => cubit.state.environment?.networkEnv,

@@ -28,19 +28,8 @@ class WalletHomeFrame extends StatelessWidget {
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: WalletHomeAppBar(
-          title: Semantics(
-            header: true,
-            label: 'Wallet home',
-            child: const Icon(Icons.account_balance_wallet_outlined),
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'Settings',
-              color: context.appColors.onPrimary,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => AtlasLink.open(context, 'settings-hub'),
-            ),
-          ],
+          settingsTooltip: 'Settings',
+          onOpenSettings: () => AtlasLink.open(context, 'settings-hub'),
         ),
         body: WalletHomePage(
           waitForRefresh: () async {},

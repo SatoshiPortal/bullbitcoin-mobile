@@ -78,6 +78,8 @@ Note the SDK overlap: Flutter also defines `abstract class Page<T>` (used by GoR
 
 The contract, in one paragraph: resolved data in, already-translated copy in, callbacks out, and any sealed content (a mnemonic, a PIN field, a fiat amount that depends on the price feature) passed as a `Widget` the caller builds. A page never reads a locator, a scope, a stream or a repository.
 
+Shared pages draw their fixed brand artwork from `BullBrandAssets`, so the app and atlas use the same package assets. Callers supply translated labels and actions, not alternative images for fixed marks.
+
 Everything under `lib/pages/` must compile for the browser, because the atlas renders these pages in a web build. `test/pages/dependencies_test.dart` restricts the packages a page may import, and CI runs `make atlas-web`, which compiles the atlas and therefore this whole directory for the web: that build is the check that proves portability, and the import guard is the fast local approximation. Add a page here only when the atlas has a frame for it; otherwise keep the view with its feature.
 
 ## Components

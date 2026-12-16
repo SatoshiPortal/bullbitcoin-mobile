@@ -2,7 +2,6 @@ import 'package:preferences/preferences.dart' show ActiveEnvironmentReader;
 import 'package:secrets/storage.dart';
 import 'package:bull_recoverbull/storage.dart';
 import 'package:backups/testing.dart';
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 
 import '../initialization_result.dart';
 
@@ -478,7 +477,6 @@ void registerPhysicalRecoveryTests() {
       ),
       walletImport: locator<ImportFeature>(),
       onWalletReady: (context) => context.goNamed(WalletRoute.walletHome.name),
-      logo: const SizedBox.shrink(),
     );
     final router = GoRouter(
       initialLocation: OnboardingNavigation.physicalRecoveryPath,
@@ -574,7 +572,7 @@ void registerPhysicalRecoveryTests() {
             value: selectedBloc,
             child: VerifyMnemonicView(
               onTestSucceeded: (_) {},
-              successImage: AssetImage(Assets.animations.successTick.path),
+              successImage: BullBrandAssets.success,
             ),
           ),
         ),
@@ -632,7 +630,7 @@ void registerReturnNavigationTest() {
           builder: (_, _) => BlocProvider.value(
             value: bloc,
             child: ShowMnemonicView(
-              successImage: AssetImage(Assets.animations.successTick.path),
+              successImage: BullBrandAssets.success,
               onTestSucceeded: (_) {},
               access: const _DeviceCancelUnlock(),
             ),

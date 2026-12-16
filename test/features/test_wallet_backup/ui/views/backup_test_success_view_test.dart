@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:backups/testing.dart';
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullBrandAssets;
 import 'package:overview/overview.dart' show OverviewCatalogueStatus;
 import 'package:overview/routes.dart';
 
@@ -36,7 +36,7 @@ void main() {
           GoRoute(
             path: '/',
             builder: (context, _) => BackupTestSuccessView(
-              successImage: AssetImage(Assets.animations.successTick.path),
+              successImage: BullBrandAssets.success,
               onContinue: () {
                 unawaited(home.controller.verifyBackup());
                 context.goNamed(WalletRoute.walletHome.name);

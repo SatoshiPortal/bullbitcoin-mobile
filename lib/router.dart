@@ -19,7 +19,6 @@ import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:backups/backups.dart';
 import 'package:bull_recoverbull/storage.dart';
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ark/ark_ui_setup.dart';
 import 'package:bull_exchange/bull_exchange.dart'
@@ -36,7 +35,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         SellRoute;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullShareIdentifier, BullSnackBar, BullSpacing, BullThemeX;
+    show BullBrandAssets, BullShareIdentifier, BullSnackBar, BullThemeX;
 import 'package:settings/settings.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_quick_actions/setup.dart';
@@ -101,29 +100,18 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// The main router of the app. It is the root of the routing tree and contains
 /// all the entry-level routes.
 class AppRouter {
-  static PreferredSizeWidget walletHomeAppBar() => WalletHomeAppBar(
-    title: SuperuserTapUnlocker(
-      child: SizedBox.square(
-        dimension: BullSpacing.xxl,
-        child: Center(
-          child: Assets.logos.bbLogoSmall.image(width: 40, height: 40),
+  static PreferredSizeWidget walletHomeAppBar() => PreferredSize(
+    preferredSize: const Size.fromHeight(kToolbarHeight),
+    child: Builder(
+      builder: (context) => WalletHomeAppBar(
+        settingsTooltip: context.loc.settingsScreenTitle,
+        onOpenSettings: () => SettingsNavigation.open(context),
+        logoActivation: (
+          label: SettingsLocalizations.of(context).onboardingBullBitcoin,
+          onActivated: () => Settings.toggleSuperuserFromLogo(context),
         ),
       ),
     ),
-    actions: [
-      Builder(
-        builder: (context) => IconButton(
-          tooltip: context.loc.settingsScreenTitle,
-          onPressed: () => SettingsNavigation.open(context),
-          icon: Image.asset(
-            Assets.icons.settingsLine.path,
-            width: 32,
-            height: 32,
-            color: context.appColors.onPrimary,
-          ),
-        ),
-      ),
-    ],
   );
 
   static Widget withBackupWarning(Widget child) =>
@@ -206,8 +194,8 @@ class AppRouter {
         onCurrencyChanged: Settings.changeDisplayCurrency,
       ),
     ),
-    settingsIconBuilder: (context) => Image.asset(
-      Assets.icons.settingsLine.path,
+    settingsIconBuilder: (context) => Image(
+      image: BullBrandAssets.settings,
       width: 24,
       height: 24,
       color: context.bull.onSurface,
@@ -372,8 +360,6 @@ class AppRouter {
     onExit: exitExchange,
     onOpenSettings: SettingsNavigation.open,
     quickActions: _exchangeQuickActions,
-    brandAssetPath: Assets.logos.bbLogoSmall.path,
-    settingsAssetPath: Assets.icons.settingsLine.path,
     settings: exchangeSettingsHost,
     purchases: (
       displayPreferences: () => locator<AmountDisplayPreferencesReader>(),
@@ -400,12 +386,7 @@ class AppRouter {
       payjoinSender: () => locator<PayjoinSender>(),
       payjoinSessions: () => locator<PayjoinSessions>(),
       labels: () => locator<Labels>(),
-      ui: (
-        walletCards: _payWalletCards,
-        openWalletHome: exitExchange,
-        brandAsset: Assets.logos.bbLogoSmall.path,
-        successAsset: Assets.animations.successTick.path,
-      ),
+      ui: (walletCards: _payWalletCards, openWalletHome: exitExchange),
     ),
   );
 
@@ -429,7 +410,7 @@ class AppRouter {
     electrum: locator<Electrum>(),
     environment: locator<ActiveEnvironmentReader>(),
     goToWalletHome: (context) => context.goNamed(WalletRoute.walletHome.name),
-    broadcastSuccessImage: AssetImage(Assets.animations.successTick.path),
+    broadcastSuccessImage: BullBrandAssets.success,
     missingWalletRedirect: WalletRoute.walletHome.path,
     selectBalanceSat: _selectBalanceSat,
     payment: () => (
@@ -559,15 +540,7 @@ class AppRouter {
               records: (_) => locator<RecoverBullWalletBackups>(),
               vaultStatus: (context) =>
                   locator<RecoverBullFacade>().status(context),
-              encryptedIcon: Image.asset(
-                Assets.misc.encryptedVault.path,
-                fit: .contain,
-              ),
-              physicalIcon: Image.asset(
-                Assets.misc.physicalBackup.path,
-                fit: .contain,
-              ),
-              successImage: AssetImage(Assets.animations.successTick.path),
+              successImage: BullBrandAssets.success,
               onTestSucceeded: _onBackupTestSucceeded,
               onExportTransactions: TransactionsNavigation.openExport,
               dataBackup: locator.isRegistered<BackupMetadataFeature>()

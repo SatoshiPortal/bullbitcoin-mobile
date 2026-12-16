@@ -6,7 +6,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDisclosureLink;
+import 'package:bull_ui/bull_ui.dart' show BullBrandAssets, BullDisclosureLink;
 import 'package:coins/coins.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -211,8 +211,8 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
         context,
         walletId: widget.walletId,
       ),
-      icon: Image.asset(
-        Assets.icons.settingsLine.path,
+      icon: Image(
+        image: BullBrandAssets.settings,
         width: 24,
         height: 24,
         color: context.appColors.onSurface,

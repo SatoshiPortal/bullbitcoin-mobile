@@ -45,16 +45,6 @@ class ExchangeDashboardFrame extends StatelessWidget {
             ],
           ),
         ),
-        brand: Icon(
-          Icons.currency_bitcoin,
-          color: context.bull.onPrimary,
-          size: 40,
-        ),
-        settingsIcon: Icon(
-          Icons.settings_outlined,
-          color: context.bull.onPrimary,
-          size: 32,
-        ),
         cards: [
           const _OffSwitch('Activate Recurring Buy'),
           const _OffSwitch('Activate Auto-Buy'),

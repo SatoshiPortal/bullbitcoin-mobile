@@ -28,7 +28,6 @@ class BackupOptionsFrame extends StatelessWidget {
         description:
             'Anonymous backup with strong encryption using your cloud.',
         tag: 'Easy and simple (1 minute)',
-        icon: const Icon(Icons.lock_outline),
         onTap: () => AtlasLink.open(context, 'backup-recoverbull'),
       ),
       physical: BackupOptionData(
@@ -37,7 +36,6 @@ class BackupOptionsFrame extends StatelessWidget {
             'Write down 12 words on a piece of paper. Keep them safe and make '
             'sure not to lose them.',
         tag: 'Trustless (take your time)',
-        icon: const Icon(Icons.description_outlined),
         onTap: () => AtlasLink.open(context, 'start-physical-recovery'),
       ),
       helpLabel: 'How to decide?',

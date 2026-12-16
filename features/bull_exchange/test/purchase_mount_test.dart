@@ -17,8 +17,6 @@ void main() {
         onExit: (_) {},
         onOpenSettings: (_) {},
         quickActions: (_) => const SizedBox.shrink(),
-        brandAssetPath: '',
-        settingsAssetPath: '',
         purchases: (
           displayPreferences: _unexpected,
           inventory: _unexpected,

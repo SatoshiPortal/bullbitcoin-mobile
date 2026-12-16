@@ -32,7 +32,6 @@ void main() {
       networkUnavailable: () async => false,
       showWebsiteOnly: (_) => false,
       unavailableRedirectPath: '/wallet',
-      brandAssetPath: 'unused',
       onExit: (_) {},
       limitOrders: () => exchange,
     );

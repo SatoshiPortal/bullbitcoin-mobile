@@ -220,8 +220,6 @@ void main() {
             showChart: false,
             chart: SizedBox.shrink(),
           ),
-          brand: const Icon(Icons.currency_bitcoin),
-          settingsIcon: const Icon(Icons.settings),
           announcements: const SizedBox.shrink(),
           cards: const [],
           onRefresh: () async => refreshes++,

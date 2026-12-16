@@ -16,8 +16,6 @@ export 'src/settings_menu.dart'
 export 'src/translation_warning_bottom_sheet.dart'
     show TranslationWarningBottomSheet;
 export 'src/settings_route.dart' show SettingsRoute;
-export 'src/widgets/superuser_tap_unlocker.dart'
-    show SuperuserTapUnlocker, SevenTapUnlocker;
 export 'src/widgets/error_reporting_switch.dart' show ErrorReportingConsentTile;
 export 'src/widgets/statistics_consent_switch.dart'
     show StatisticsConsentSwitch;

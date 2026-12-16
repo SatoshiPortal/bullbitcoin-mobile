@@ -20,13 +20,12 @@ void main() {
           theme: ThemeData(extensions: testBullExtensions),
           home: ExchangeLandingPage(
             data: const ExchangeLandingData(
+              brandName: 'BULL BITCOIN',
               heading: 'Connect your exchange account',
               benefits: ['Buy bitcoin', 'Set up recurring orders'],
               disclaimer: 'Availability depends on your country.',
               signInLabel: 'Sign in',
             ),
-            logo: const SizedBox(width: 120, height: 120),
-            wordmark: const Text('Exchange'),
             onSignIn: () => signIns++,
             onExit: () => exits++,
           ),
@@ -38,6 +37,8 @@ void main() {
         isSemantics(label: 'Connect your exchange account', isHeader: true),
       );
       expect(find.text('Buy bitcoin'), findsOneWidget);
+      final wordmark = tester.widget<Text>(find.text('BULL BITCOIN'));
+      expect(wordmark.style?.fontSize, 64);
       expect(find.text('Set up recurring orders'), findsOneWidget);
       final signIn = find.bySemanticsLabel('Sign in');
       final back = find.byTooltip('Back');

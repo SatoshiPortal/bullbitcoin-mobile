@@ -26,7 +26,6 @@ void main() {
     provisioning: provisioning,
     setupScene: scene,
     headline: 'Own your money',
-    logo: const SizedBox(key: Key('logo'), height: 48, width: 48),
     createLabel: 'Create wallet',
     recoverLabel: 'Recover wallet',
     onCreate: onCreate ?? () {},
@@ -54,7 +53,7 @@ void main() {
     expect(style?.letterSpacing, 0.2);
     expect(style?.height, 0.92);
     // The logo sits above the wordmark, which sits above the actions.
-    final logo = tester.getRect(find.byKey(const Key('logo')));
+    final logo = tester.getRect(find.byType(Image));
     final wordmark = tester.getRect(wordmarkText);
     final create = tester.getRect(find.text('CREATE WALLET'));
     final recover = tester.getRect(find.text('RECOVER WALLET'));

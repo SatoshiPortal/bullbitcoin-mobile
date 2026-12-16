@@ -1,14 +1,19 @@
+import 'dart:ui' show kTextHeightNone;
+
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show AppBar, BackButton, Scaffold;
+import 'package:material_ui/material_ui.dart'
+    show AppBar, BackButton, Image, Scaffold;
 
 /// Resolved, translated content for the native exchange landing.
 final class ExchangeLandingData {
+  final String brandName;
   final String heading;
   final List<String> benefits;
   final String disclaimer;
   final String signInLabel;
 
   const ExchangeLandingData({
+    required this.brandName,
     required this.heading,
     required this.benefits,
     required this.disclaimer,
@@ -19,15 +24,11 @@ final class ExchangeLandingData {
 /// The native landing, without the app's exit policy or authentication route.
 class ExchangeLandingPage extends StatelessWidget {
   final ExchangeLandingData data;
-  final Widget logo;
-  final Widget wordmark;
   final VoidCallback onSignIn;
   final VoidCallback onExit;
 
   const ExchangeLandingPage({
     required this.data,
-    required this.logo,
-    required this.wordmark,
     required this.onSignIn,
     required this.onExit,
     super.key,
@@ -51,9 +52,20 @@ class ExchangeLandingPage extends StatelessWidget {
                 Center(
                   child: Column(
                     children: [
-                      logo,
+                      const Image(
+                        image: BullBrandAssets.mark,
+                        width: 120,
+                        height: 120,
+                      ),
                       const Gap(16),
-                      wordmark,
+                      BullText(
+                        data.brandName,
+                        style: context.bullType.display.copyWith(
+                          fontSize: 64, // Brand wordmark: match the landing layout, not a type role.
+                          height: kTextHeightNone,
+                          color: context.bull.primary,
+                        ),
+                      ),
                       const Gap(12),
                       Semantics(
                         header: true,
