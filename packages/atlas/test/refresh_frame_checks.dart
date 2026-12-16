@@ -1,7 +1,7 @@
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicator;
+import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicator, BullTopBar;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +22,18 @@ Future<void> mountRefreshFrame(WidgetTester tester, String id) async {
     ),
   );
   await tester.pump();
+}
+
+Finder refreshChrome() {
+  final appBar = find.byType(AppBar);
+  return appBar.evaluate().isEmpty ? find.byType(BullTopBar) : appBar;
+}
+
+double refreshChromeBottom(WidgetTester tester) {
+  final chrome = refreshChrome();
+  return chrome.evaluate().isEmpty
+      ? tester.view.padding.top / tester.view.devicePixelRatio
+      : tester.getBottomLeft(chrome).dy;
 }
 
 Future<void> expectFrameRefresh(
@@ -86,11 +98,9 @@ Future<void> expectFrameRefresh(
   });
   expect(lines, hasLength(1));
   final line = find.byElementPredicate((element) => element == lines.single);
-  expect(tester.getSize(line), Size(tester.getSize(indicator).width, 1.5));
-  expect(
-    tester.getTopLeft(line).dy - tester.getBottomLeft(mark).dy,
-    closeTo(8, .1),
-  );
+  final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+  expect(tester.getSize(line), Size(width, 1.5));
+  expect(tester.getTopLeft(line).dy, closeTo(refreshChromeBottom(tester), .1));
   expect(tester.getBottomLeft(line).dy, lessThan(tester.getTopLeft(first).dy));
 
   if (settle) {

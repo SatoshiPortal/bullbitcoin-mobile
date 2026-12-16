@@ -412,7 +412,12 @@ void main() {
     await tester.pump();
     await tester.pump();
     final progress = find.byType(LinearProgressIndicator);
-    expect(progress, findsNWidgets(2));
+    final visible = find.byElementPredicate((element) {
+      if (element.widget is! LinearProgressIndicator) return false;
+      final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
+      return fade == null || fade.opacity.value > 0;
+    });
+    expect(visible, findsNWidgets(2));
     final shown = tester
         .state<BullRefreshIndicatorState>(find.byType(BullRefreshIndicator))
         .show();
@@ -420,6 +425,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
     expect(progress, findsOneWidget);
+    expect(visible, findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('bull-refresh-progress')),

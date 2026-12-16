@@ -25,6 +25,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../tool/atlas_paths.dart';
+import 'refresh_frame_checks.dart';
 
 /// Keeps the framed entries attached to real routes of the manifest.
 ///
@@ -69,11 +70,23 @@ void main() {
   for (final id in [
     'accounts-wallet',
     'activity-list',
+    'activity-exchange',
+    'accounts-coins',
+    'tools-sp-wallet-detail',
+    'ark-account',
+    'ark-exits',
+    'exchange-dashboard',
+    'activity-pending',
+    'activity-transaction',
     'settings-service-status',
+    'settings-logs',
+    'settings-electrum',
+    'settings-mempool',
   ]) {
-    testWidgets('$id shows one progress line directly below the bull', (
+    testWidgets('$id pins one animated progress line to the top bar', (
       tester,
     ) async {
+      tester.view.padding = const FakeViewPadding(top: 24);
       await pumpFrame(tester, frameOf(id)(entryOf(id)));
       final indicator = tester.state<BullRefreshIndicatorState>(
         find.byType(BullRefreshIndicator),
@@ -96,14 +109,29 @@ void main() {
       final mark = find.byKey(const ValueKey('bull-refresh-mark'));
       expect(mark, findsOneWidget);
       expect(
-        tester.getTopLeft(line).dy - tester.getBottomLeft(mark).dy,
-        closeTo(8, .1),
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
       );
       expect(tester.getSize(line), const Size(390, 1.5));
       final bar = tester.widget<LinearProgressIndicator>(line);
       expect(bar.value, isNull);
       expect(bar.color, isNull);
       expect(bar.backgroundColor, isNull);
+      final paint = find.descendant(
+        of: line,
+        matching: find.byType(CustomPaint),
+      );
+      final first = tester.widget<CustomPaint>(paint).painter;
+      if (first == null) fail('Expected the SDK progress painter');
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
+      );
+      expect(
+        tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
+        isTrue,
+      );
 
       await tester.pumpAndSettle();
       await shown;

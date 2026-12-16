@@ -48,25 +48,19 @@ void main() {
         ),
       ),
     );
-    final lines = find.byType(LinearProgressIndicator);
     // The overlay also installs a hidden line; only the loading bar is visible.
-    expect(
-      tester
-          .widgetList<LinearProgressIndicator>(lines)
-          .where((line) => line.value == null),
-      hasLength(1),
-    );
+    Iterable<Element> visibleLines() =>
+        find.byType(LinearProgressIndicator).evaluate().where((element) {
+          final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
+          return fade == null || fade.opacity.value > 0;
+        });
+    expect(visibleLines(), hasLength(1));
     await expectFrameRefresh(
       tester,
       first: find.text('Scan behind'),
       slow: find.byKey(balance),
       settle: false,
     );
-    expect(
-      tester
-          .widgetList<LinearProgressIndicator>(lines)
-          .where((line) => line.value == null),
-      hasLength(1),
-    );
+    expect(visibleLines(), hasLength(1));
   });
 }

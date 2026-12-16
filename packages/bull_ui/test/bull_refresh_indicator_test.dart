@@ -32,7 +32,7 @@ void main() {
     return refresh;
   }
 
-  testWidgets('a refresh shows a line attached to the mark, never a spinner', (
+  testWidgets('a refresh shows a pinned line, never a circular spinner', (
     tester,
   ) async {
     final refresh = await pull(tester);
@@ -42,9 +42,10 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     final mark = find.byKey(const ValueKey('bull-refresh-mark'));
     expect(
-      tester.getRect(line).top - tester.getRect(mark).bottom,
-      closeTo(8, .1),
+      tester.getTopLeft(line).dy,
+      tester.getTopLeft(find.byType(BullRefreshIndicator)).dy,
     );
+    expect(tester.getBottomLeft(line).dy, lessThan(tester.getTopLeft(mark).dy));
 
     refresh.complete();
     await tester.pumpAndSettle();
@@ -94,6 +95,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 1000));
       expect(lines, findsOneWidget);
+      expect(
+        tester.getTopLeft(lines).dy,
+        tester.getBottomLeft(find.byType(AppBar)).dy,
+      );
 
       work.complete();
       await finished;

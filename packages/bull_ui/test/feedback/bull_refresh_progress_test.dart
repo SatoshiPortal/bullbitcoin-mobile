@@ -5,6 +5,95 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  for (final offEdge in [false, true]) {
+    testWidgets(
+      '${offEdge ? 'off-edge show' : 'pull'} pins animated progress to the safe area until work completes',
+      (tester) async {
+        const padding = 24.0;
+        final key = GlobalKey<BullRefreshIndicatorState>();
+        final work = Completer<void>();
+        final controller = ScrollController(
+          initialScrollOffset: offEdge ? 200 : 0,
+        );
+        addTearDown(controller.dispose);
+        var calls = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(padding: const EdgeInsets.only(top: padding)),
+                  child: BullRefreshIndicator(
+                    key: key,
+                    onRefresh: () {
+                      calls++;
+                      return work.future;
+                    },
+                    child: ListView.builder(
+                      controller: controller,
+                      padding: EdgeInsets.zero,
+                      itemCount: 40,
+                      itemExtent: 56,
+                      itemBuilder: (_, index) => Text('Row $index'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        if (offEdge) {
+          unawaited(
+            tester.state<BullRefreshIndicatorState>(find.byKey(key)).show(),
+          );
+        } else {
+          await tester.drag(find.byType(ListView), const Offset(0, 360));
+        }
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pump(const Duration(milliseconds: 130));
+        expect(calls, 1);
+
+        final top = tester.getTopLeft(find.byKey(key)).dy + padding;
+        final line = find.byKey(const ValueKey('bull-refresh-progress'));
+        final bar = find.descendant(
+          of: line,
+          matching: find.byType(LinearProgressIndicator),
+        );
+        final paint = find.descendant(
+          of: bar,
+          matching: find.byType(CustomPaint),
+        );
+        final fade = find
+            .ancestor(of: bar, matching: find.byType(FadeTransition))
+            .first;
+        double opacity() => tester.widget<FadeTransition>(fade).opacity.value;
+        expect(tester.getTopLeft(line).dy, top);
+        expect(tester.widget<LinearProgressIndicator>(bar).value, isNull);
+        expect(opacity(), greaterThan(0));
+        final first = tester.widget<CustomPaint>(paint).painter;
+        if (first == null) fail('Expected SDK progress painter');
+        await tester.pump(const Duration(milliseconds: 130));
+        expect(tester.getTopLeft(line).dy, top);
+        expect(
+          tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
+          isTrue,
+        );
+        expect(opacity(), greaterThan(0));
+        final beforeCompletion = opacity();
+
+        work.complete();
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.getTopLeft(line).dy, top);
+        expect(opacity(), inExclusiveRange(0, beforeCompletion));
+        await tester.pumpAndSettle();
+      },
+    );
+  }
+
   testWidgets('the line fades around a pending refresh and stops ticking', (
     tester,
   ) async {
