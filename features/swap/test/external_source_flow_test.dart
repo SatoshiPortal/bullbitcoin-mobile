@@ -1460,6 +1460,79 @@ void main() {
   );
 
   testWidgets(
+    'turning on preparation while open on Instant payments switches to a usable pair with non-null To',
+    (t) async {
+      stubSecureBitcoinMax();
+      await mountSwap(t);
+
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+      expect(bloc.state.fromWallet, liquidWallet);
+      expect(bloc.state.toWallet, btcWallet);
+
+      receivingOff.value = true;
+      await t.pumpAndSettle();
+
+      final from = bloc.state.fromWallet;
+      final to = bloc.state.toWallet;
+      expect(bloc.state.receivingOff, isTrue);
+      expect(bloc.state.sendingOff, isFalse);
+      expect(from, btcWallet);
+      expect(to, isNotNull);
+      expect(to, liquidWallet);
+      expect(to?.canReceiveFrom(from, receivingOff: true), isTrue);
+      final toDd = t.widget<BullDropdown<SwapWallet>>(
+        find.descendant(
+          of: find.byType(SwapToWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      expect(toDd.value, liquidWallet);
+    },
+  );
+
+  testWidgets(
+    'turning on preparation while open keeps a pair that stays allowed',
+    (t) async {
+      await mountSwap(t);
+
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+
+      await t.tap(
+        find.descendant(
+          of: find.byType(SwapFromWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Post-Apocalypse wallet').last);
+      await t.pumpAndSettle();
+
+      await t.tap(
+        find.descendant(
+          of: find.byType(SwapToWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Instant payments').last);
+      await t.pumpAndSettle();
+
+      expect(bloc.state.fromWallet?.id, 'post_apocalypse');
+      expect(bloc.state.fromWallet?.isSource, isTrue);
+      expect(bloc.state.toWallet, liquidWallet);
+
+      receivingOff.value = true;
+      await t.pumpAndSettle();
+
+      expect(bloc.state.receivingOff, isTrue);
+      expect(bloc.state.sendingOff, isFalse);
+      expect(bloc.state.fromWallet?.id, 'post_apocalypse');
+      expect(bloc.state.fromWallet?.isSource, isTrue);
+      expect(bloc.state.toWallet, liquidWallet);
+    },
+  );
+
+  testWidgets(
     'normal mode opens Swap screen with default Liquid to Bitcoin pair',
     (t) async {
       await mountSwap(t);

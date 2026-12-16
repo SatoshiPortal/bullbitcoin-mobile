@@ -3038,6 +3038,13 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       } else if (to == null ||
           !to.canReceiveFrom(from, receivingOff: receivingOff)) {
         to = _pickToFor(from, state.wallets, receivingOff: receivingOff);
+        if (to == null) {
+          (from, to) = _defaultPair(
+            state.wallets,
+            sendingOff: sendingOff,
+            receivingOff: receivingOff,
+          );
+        }
       }
     }
     final changed = from != state.fromWallet || to != state.toWallet;
