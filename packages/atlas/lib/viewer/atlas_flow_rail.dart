@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'atlas_format.dart';
 
-/// The fifteen product flows, in manifest order, with their entry counts.
+/// The product flows in manifest order, with their entry counts.
 class AtlasFlowRail extends StatelessWidget {
   const AtlasFlowRail({
     required this.counts,
@@ -20,79 +20,61 @@ class AtlasFlowRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return ColoredBox(
-      color: colors.surfaceContainer,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Text(
-              'FLOWS',
-              style: context.bullType.caption.copyWith(
-                color: colors.textMuted,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
+    return Semantics(
+      label: 'Select flow',
+      child: PopupMenuButton<String>(
+        tooltip: 'Select flow',
+        position: PopupMenuPosition.under,
+        constraints: const BoxConstraints(minWidth: 284),
+        onSelected: onSelect,
+        itemBuilder: (context) => [
           for (final MapEntry(key: flow, value: count) in counts.entries)
-            _FlowTile(
-              label: atlasFlowLabel(flow),
-              count: count,
-              selected: flow == selected,
-              onTap: () => onSelect(flow),
+            PopupMenuItem(
+              value: flow,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      atlasFlowLabel(flow),
+                      style: context.bullType.body.copyWith(
+                        color: flow == selected
+                            ? colors.primaryText
+                            : colors.text,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$count',
+                    style: context.bullType.caption.copyWith(
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _FlowTile extends StatelessWidget {
-  const _FlowTile({
-    required this.label,
-    required this.count,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(
-              color: selected ? colors.primaryText : colors.transparent,
-              width: 3,
-            ),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainer,
+            borderRadius: BorderRadius.circular(context.bullShapes.input),
+            border: Border.all(color: colors.border),
           ),
-          color: selected ? colors.surfaceContainerHighest : colors.transparent,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: context.bullType.body.copyWith(
-                  color: selected ? colors.primaryText : colors.text,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${atlasFlowLabel(selected)} · ${counts[selected] ?? 0}',
+                  style: context.bullType.body.copyWith(
+                    color: colors.primaryText,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            Text(
-              '$count',
-              style: context.bullType.caption.copyWith(color: colors.textMuted),
-            ),
-          ],
+              Icon(Icons.expand_more, color: colors.textMuted),
+            ],
+          ),
         ),
       ),
     );
