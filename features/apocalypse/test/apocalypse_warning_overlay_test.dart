@@ -15,9 +15,7 @@ void main() {
     WidgetTester t, {
     bool active = true,
     bool hasOtherCoins = true,
-    bool backup = false,
     VoidCallback? onMigrate,
-    VoidCallback? onBackup,
     bool dismissed = false,
     VoidCallback? onDismiss,
   }) async {
@@ -36,11 +34,9 @@ void main() {
           body: ApocalypseWarningOverlay(
             active: active,
             hasOtherCoins: hasOtherCoins,
-            dataBackupEnabled: backup,
             dismissed: dismissed,
             onDismiss: onDismiss ?? () {},
             onMigrate: onMigrate,
-            onTurnOnDataBackup: onBackup ?? () {},
             child: const Text('Home content'),
           ),
         ),
@@ -50,33 +46,25 @@ void main() {
   }
 
   testWidgets(
-    'shown with all text when active with coins and hides backup when on',
+    'shown with warning text, Migrate and Not now when active with coins, and never shows Data backup claim',
     (t) async {
       var migrated = 0;
-      var openedBackup = 0;
-      await pumpOverlay(
-        t,
-        onMigrate: () => migrated++,
-        onBackup: () => openedBackup++,
-      );
+      await pumpOverlay(t, onMigrate: () => migrated++);
       for (final s in [
         title,
         'Your Post-Apocalypse wallet is safe: its payments now use post-quantum signatures.',
         'Coins in your other wallets are not safe. Sending from them is now off: migrate them to your Post-Apocalypse wallet.',
         'Migrate wallet',
         migrateCaption,
-        backupBody,
-        'Turn on Data backup',
         'Not now',
       ]) {
         expect(find.text(s), findsOneWidget);
       }
-      await t.tap(find.text('Migrate wallet'));
-      await t.tap(find.text('Turn on Data backup'));
-      expect((migrated, openedBackup), (1, 1));
-      await pumpOverlay(t, backup: true, onMigrate: () {});
-      expect(find.text('Turn on Data backup'), findsNothing);
       expect(find.text(backupBody), findsNothing);
+      expect(find.text('Turn on Data backup'), findsNothing);
+      expect(find.textContaining('Data backup'), findsNothing);
+      await t.tap(find.text('Migrate wallet'));
+      expect(migrated, 1);
     },
   );
 
@@ -89,6 +77,9 @@ void main() {
     expect(find.text(title), findsOneWidget);
     expect(find.text('Migrate wallet'), findsNothing);
     expect(find.text(migrateCaption), findsNothing);
+    expect(find.text(backupBody), findsNothing);
+    expect(find.text('Turn on Data backup'), findsNothing);
+    expect(find.text('Not now'), findsOneWidget);
   });
 
   test('shows only when active with other coins and not dismissed', () {

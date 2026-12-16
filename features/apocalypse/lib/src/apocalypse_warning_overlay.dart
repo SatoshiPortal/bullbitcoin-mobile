@@ -63,10 +63,8 @@ class ApocalypseSheetContent extends StatelessWidget {
 class ApocalypseWarningOverlay extends StatelessWidget {
   final bool active;
   final bool hasOtherCoins;
-  final bool dataBackupEnabled;
   final bool dismissed;
   final VoidCallback onDismiss;
-  final VoidCallback onTurnOnDataBackup;
   final VoidCallback? onMigrate;
   final Widget child;
 
@@ -74,10 +72,8 @@ class ApocalypseWarningOverlay extends StatelessWidget {
     super.key,
     required this.active,
     required this.hasOtherCoins,
-    required this.dataBackupEnabled,
     required this.dismissed,
     required this.onDismiss,
-    required this.onTurnOnDataBackup,
     this.onMigrate,
     required this.child,
   });
@@ -129,8 +125,6 @@ class ApocalypseWarningOverlay extends StatelessWidget {
                           paragraphs: [
                             (16.0, loc.apocalypseWarningSafeBody),
                             (8.0, loc.apocalypseWarningOtherWalletsBody),
-                            if (!dataBackupEnabled)
-                              (16.0, loc.apocalypseWarningDataBackupBody),
                           ],
                           actions: [
                             if (onMigrate case final migrate?) ...[
@@ -143,13 +137,6 @@ class ApocalypseWarningOverlay extends StatelessWidget {
                                 loc.apocalypseWarningMigrateCaption,
                                 style: context.bullType.caption,
                                 color: colors.textMuted,
-                              ),
-                              const Gap(12),
-                            ],
-                            if (!dataBackupEnabled) ...[
-                              BullButton.secondary(
-                                label: loc.apocalypseWarningDataBackupButton,
-                                onPressed: onTurnOnDataBackup,
                               ),
                               const Gap(12),
                             ],

@@ -5,8 +5,6 @@
   "apocalypseWarningOtherWalletsBody": "Coins in your other wallets are not safe. Sending from them is now off: migrate them to your Post-Apocalypse wallet.",
   "apocalypseWarningMigrateButton": "Migrate wallet",
   "apocalypseWarningMigrateCaption": "Uses the fastest fee: the move could be stolen until it confirms. You see the fee first.",
-  "apocalypseWarningDataBackupBody": "Turn on Data backup to pay lower fees from your Post-Apocalypse wallet.",
-  "apocalypseWarningDataBackupButton": "Turn on Data backup",
   "apocalypseWarningNotNow": "Not now",
   "apocalypseModeTitle": "Apocalypse mode",
   "apocalypseModeOnSubtitle": "Payments use post-quantum signatures; other wallets can't send.",

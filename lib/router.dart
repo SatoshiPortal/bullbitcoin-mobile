@@ -185,27 +185,20 @@ class AppRouter {
     final pa = locator.isRegistered<PostApocalypse>()
         ? locator<PostApocalypse>()
         : null;
-    final backup = locator.isRegistered<BackupMetadataFeature>()
-        ? locator<BackupMetadataFeature>().summary
-        : null;
     return ListenableBuilder(
       listenable: Listenable.merge([
         apocalypse.state,
         apocalypse.warningDismissed,
         overview,
         ?pa?.activated,
-        ?backup,
       ]),
       builder: (context, _) {
         final migrateWalletId = migrationSourceWalletId();
         return ApocalypseWarningOverlay(
           active: apocalypse.state.value.active,
           hasOtherCoins: overview.value.knownBalanceSat > 0,
-          dataBackupEnabled: backup?.value.enabled ?? false,
           dismissed: apocalypse.warningDismissed.value,
           onDismiss: apocalypse.dismissWarning,
-          onTurnOnDataBackup: () =>
-              unawaited(BackupsNavigation.openDataBackup(context)),
           onMigrate: migrateWalletId == null
               ? null
               : () => openPostApocalypseMigration(context, migrateWalletId),
