@@ -1420,4 +1420,57 @@ void main() {
       expect(flipped.amount, '299000');
     },
   );
+
+  testWidgets(
+    'preparation opens Swap screen with a non-null To that can receive from From',
+    (t) async {
+      stubSecureBitcoinMax();
+      receivingOff.value = true;
+      sendingOff.value = false;
+      when(() => loadWallets.execute(NetworkEnv.mainnet))
+          .thenAnswer((_) async => Ok([liquidWallet, btcWallet]));
+
+      await mountSwap(t);
+
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+      final from = bloc.state.fromWallet;
+      final to = bloc.state.toWallet;
+      expect(from, btcWallet);
+      expect(to, liquidWallet);
+      expect(to?.canReceiveFrom(from, receivingOff: true), isTrue);
+      final toDd = t.widget<BullDropdown<SwapWallet>>(
+        find.descendant(
+          of: find.byType(SwapToWalletDropdown),
+          matching: find.byType(BullDropdown<SwapWallet>),
+        ),
+      );
+      expect(toDd.value, liquidWallet);
+    },
+  );
+
+  testWidgets(
+    'normal mode opens Swap screen with default Liquid to Bitcoin pair',
+    (t) async {
+      await mountSwap(t);
+
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+      expect(bloc.state.fromWallet, liquidWallet);
+      expect(bloc.state.toWallet, btcWallet);
+    },
+  );
+
+  testWidgets(
+    'post-apocalypse opens Swap screen From the Post-Apocalypse source',
+    (t) async {
+      receivingOff.value = true;
+      sendingOff.value = true;
+
+      await mountSwap(t);
+
+      final bloc = t.element(find.byType(SwapBalanceRow)).read<TransferBloc>();
+      expect(bloc.state.fromWallet?.id, 'post_apocalypse');
+      expect(bloc.state.fromWallet?.isSource, isTrue);
+      expect(bloc.state.toWallet, liquidWallet);
+    },
+  );
 }

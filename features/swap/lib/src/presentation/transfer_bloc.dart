@@ -3084,7 +3084,16 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         : lq.where((w) => w.isDefault).firstOrNull ??
               lq.firstOrNull ??
               src.first;
-    return (from, _pickToFor(from, wallets, receivingOff: receivingOff));
+    final to = _pickToFor(from, wallets, receivingOff: receivingOff);
+    if (to != null || sendingOff) return (from, to);
+    for (final candidate in src) {
+      if (candidate == from) continue;
+      if (_pickToFor(candidate, wallets, receivingOff: receivingOff)
+          case final found?) {
+        return (candidate, found);
+      }
+    }
+    return (from, null);
   }
 
   bool _isAllowedPair(
