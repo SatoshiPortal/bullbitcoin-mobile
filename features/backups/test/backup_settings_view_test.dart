@@ -3,6 +3,7 @@ import 'package:backups/src/views/backup_settings_view.dart';
 import 'package:backups/backups.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ void main() {
     WidgetTester tester, {
     VoidCallback? open,
     Locale? locale,
+    ValueListenable<bool>? available,
   }) => tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -38,6 +40,7 @@ void main() {
         child: BackupSettingsView(
           onExportTransactions: () {},
           onOpenAutomaticBackup: open,
+          dataBackupAvailable: available,
         ),
       ),
     ),
@@ -51,6 +54,21 @@ void main() {
     expect(find.text('Data backup'), findsOneWidget);
     expect(find.text('Labels'), findsOneWidget);
     expect(find.text('Transaction History'), findsOneWidget);
+  });
+
+  testWidgets('data backup follows its availability, live', (tester) async {
+    final available = ValueNotifier(false);
+    addTearDown(available.dispose);
+    await pumpScreen(tester, open: () {}, available: available);
+    expect(entryWithTitle('Data backup'), findsNothing);
+
+    available.value = true;
+    await tester.pump();
+    expect(entryWithTitle('Data backup'), findsOneWidget);
+
+    available.value = false;
+    await tester.pump();
+    expect(entryWithTitle('Data backup'), findsNothing);
   });
 
   testWidgets('opens the supplied data backup action', (tester) async {
