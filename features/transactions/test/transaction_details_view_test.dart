@@ -377,7 +377,9 @@ void main() {
     expect(find.text('Completed at'), findsNothing);
   });
 
-  testWidgets('external swap heroes debit the funding leg', (tester) async {
+  testWidgets('external swap heroes debit the amount for the payout rail', (
+    tester,
+  ) async {
     final boltz = Swap.chain(
       id: 'external',
       keyIndex: 0,
@@ -391,10 +393,13 @@ void main() {
       expectedOnchainAmount: 992,
       fees: const SwapFees(claimFee: 3),
     );
-    for (final payment in [
-      Transaction(swap: boltz),
-      Transaction(orderSwap: orderSwap()),
-      Transaction(orderSwap: orderSwap(out: OrderSwapNetwork.lightning)),
+    for (final (payment, amount) in [
+      (Transaction(swap: boltz), '1,000'),
+      (Transaction(orderSwap: orderSwap()), '1,000'),
+      (
+        Transaction(orderSwap: orderSwap(out: OrderSwapNetwork.lightning)),
+        '990',
+      ),
     ]) {
       await pump(
         tester,
@@ -404,7 +409,7 @@ void main() {
       );
       final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
       expect(hero.sign, BullAmountSign.debit);
-      expect(hero.amount, '1,000');
+      expect(hero.amount, amount);
     }
   });
 
