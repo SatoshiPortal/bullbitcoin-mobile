@@ -224,7 +224,7 @@ class _ActivityTransactionDetailsFrameState
                     'Address',
                     activitySampleAddress,
                     transactionId: false,
-                    hasExplorer: true,
+                    hasExplorer: !order,
                   ),
                 if (!funding)
                   TransactionDetailsTextRow(

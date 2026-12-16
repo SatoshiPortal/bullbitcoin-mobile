@@ -6,6 +6,7 @@ import 'package:atlas/frames/atlas_desktop_only_frames.dart';
 import 'package:atlas/frames/atlas_frame.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/pages.dart';
@@ -16,7 +17,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTableItem,
         BullFadingLinearProgress,
         BullIdentifierSheet,
-        BullReceiveSendButtons;
+        BullReceiveSendButtons,
+        BullTextLink,
+        bullShortIdentifier;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -1228,6 +1231,46 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-savings');
+  });
+
+  testWidgets('only wallet transactions offer an address explorer action', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-transaction');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final details = find.byType(TransactionDetailsViewPage);
+    final router = GoRouter.of(tester.element(details));
+
+    for (final orderId in [null, 'atlas-buy', 'atlas-sell']) {
+      if (orderId != null) {
+        router.go(
+          AtlasLink.locationOf(
+            'activity-order',
+            pathParameters: {'orderId': orderId},
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      final address = find.widgetWithText(
+        BullTextLink,
+        bullShortIdentifier(activitySampleAddress),
+      );
+      await tester.ensureVisible(address);
+      await tester.tap(address);
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BullIdentifierSheet);
+      expect(
+        tester.widget<BullIdentifierSheet>(sheet).value,
+        activitySampleAddress,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text('VIEW IN EXPLORER')),
+        orderId == null ? findsOneWidget : findsNothing,
+        reason: orderId ?? 'Wallet transaction',
+      );
+      Navigator.of(tester.element(sheet)).pop();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('exchange history filters orders and returns from export', (
