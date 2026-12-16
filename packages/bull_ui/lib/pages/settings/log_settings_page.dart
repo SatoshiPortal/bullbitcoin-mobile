@@ -76,6 +76,8 @@ class LogsList extends StatelessWidget {
   final VoidCallback onToggleWrap;
   final Widget? list;
   final List<LogLineData>? lines;
+  final Future<void> Function()? onRefresh;
+  final String? emptyMessage;
 
   const LogsList({
     super.key,
@@ -85,7 +87,9 @@ class LogsList extends StatelessWidget {
     required this.collapseLabel,
     required this.onToggleWrap,
     required Widget this.list,
-  }) : lines = null;
+  }) : lines = null,
+       onRefresh = null,
+       emptyMessage = null;
 
   const LogsList.lines({
     super.key,
@@ -95,59 +99,79 @@ class LogsList extends StatelessWidget {
     required this.collapseLabel,
     required this.onToggleWrap,
     required List<LogLineData> this.lines,
+    this.onRefresh,
+    this.emptyMessage,
   }) : list = null;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: context.bull.background,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  count,
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(color: context.bull.textMuted),
+  Widget build(BuildContext context) {
+    final items = lines ?? const <LogLineData>[];
+    return ColoredBox(
+      color: context.bull.background,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    count,
+                    style: context.bullType.label
+                        .copyWith(fontWeight: FontWeight.w400)
+                        .copyWith(color: context.bull.textMuted),
+                  ),
                 ),
-              ),
-              BullViewerActionButton(
-                key: const ValueKey('logs-wrap-all'),
-                onTap: onToggleWrap,
-                icon: expandAll ? Icons.compress : Icons.wrap_text,
-                label: expandAll ? collapseLabel : wrapLabel,
-              ),
-            ],
-          ),
-          Expanded(
-            child:
-                list ??
-                ListView.builder(
-                  itemCount: lines?.length ?? 0,
-                  itemBuilder: (context, index) {
-                    final line = lines?[index];
-                    if (line == null) return const SizedBox.shrink();
-                    return LogLine(
-                      key: line.key,
-                      text: line.text,
-                      index: index,
-                      query: line.query,
-                      expandAll: expandAll,
-                      severityColor: line.severityColor,
-                      expandHint: line.expandHint,
-                      collapseHint: line.collapseHint,
-                      onCopy: line.onCopy,
-                    );
-                  },
+                BullViewerActionButton(
+                  key: const ValueKey('logs-wrap-all'),
+                  onTap: onToggleWrap,
+                  icon: expandAll ? Icons.compress : Icons.wrap_text,
+                  label: expandAll ? collapseLabel : wrapLabel,
                 ),
-          ),
-        ],
+              ],
+            ),
+            Expanded(
+              child:
+                  list ??
+                  BullRefreshIndicator(
+                    onRefresh: onRefresh ?? () async {},
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: items.isEmpty ? 1 : items.length,
+                      itemBuilder: (context, index) {
+                        if (items.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 48),
+                            child: Text(
+                              emptyMessage ?? '',
+                              style: context.bullType.body.copyWith(
+                                color: context.bull.textMuted,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          );
+                        }
+                        final line = items[index];
+                        return LogLine(
+                          key: line.key,
+                          text: line.text,
+                          index: index,
+                          query: line.query,
+                          expandAll: expandAll,
+                          severityColor: line.severityColor,
+                          expandHint: line.expandHint,
+                          collapseHint: line.collapseHint,
+                          onCopy: line.onCopy,
+                        );
+                      },
+                    ),
+                  ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class LogsFilterButton extends StatelessWidget {

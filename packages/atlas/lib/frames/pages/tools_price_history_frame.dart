@@ -42,7 +42,7 @@ class _ToolsPriceHistoryFrameState extends State<ToolsPriceHistoryFrame> {
               for (var index = 0; index < prices.length; index++)
                 (
                   price: prices[index],
-                  label: prices[index].toStringAsFixed(2),
+                  label: PriceHistoryPage.formatPrice(prices[index]),
                   date: _dates[index],
                 ),
             ],

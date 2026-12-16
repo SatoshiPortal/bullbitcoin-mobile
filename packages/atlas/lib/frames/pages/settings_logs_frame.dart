@@ -69,6 +69,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
               wrapLabel: 'Wrap all',
               collapseLabel: 'Collapse all',
               onToggleWrap: () => setPageState(() => wrap = !wrap),
+              emptyMessage: 'No logs match the current filters.',
               lines: [
                 for (final (time, level, message, path) in visible)
                   (

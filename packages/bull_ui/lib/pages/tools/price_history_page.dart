@@ -17,6 +17,21 @@ class PriceHistoryPage extends StatelessWidget {
   final VoidCallback onBack;
   final Widget chart;
 
+  /// Formats a fiat price with thousands separators and two decimals, matching
+  /// the app's currency chart display without requiring `package:intl`.
+  static String formatPrice(double price) {
+    final negative = price < 0;
+    final fixed = price.abs().toStringAsFixed(2);
+    final parts = fixed.split('.');
+    final whole = parts[0];
+    final grouped = StringBuffer();
+    for (var i = 0; i < whole.length; i++) {
+      if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
+      grouped.write(whole[i]);
+    }
+    return '${negative ? '-' : ''}$grouped.${parts[1]}';
+  }
+
   static Widget chartContent({
     required List<({double price, String label, String date})> points,
     required int? selectedIndex,

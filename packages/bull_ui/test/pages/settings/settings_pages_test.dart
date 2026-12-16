@@ -4,7 +4,14 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, MaterialApp, MaterialLocalizations, Size, ThemeData;
+    show
+        Icons,
+        MaterialApp,
+        MaterialLocalizations,
+        MediaQueryData,
+        Size,
+        TextScaler,
+        ThemeData;
 
 void _settingsTest(String description, WidgetTesterCallback body) {
   testWidgets(description, (tester) async {
@@ -480,7 +487,78 @@ void main() {
         );
         expect(find.text('Showing 1 of 1 logs'), findsOneWidget);
         expect(find.byType(LogLine), findsOneWidget);
+        expect(find.byType(BullRefreshIndicator), findsOneWidget);
       },
     );
   }
+
+  _settingsTest(
+    'network semantics, service status Row tree and 2.0 textScaler have no overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          theme: AppTheme.themeData(AppThemeType.light),
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
+            child: NetworkSettingsPage(
+              title: 'Electrum Server',
+              refreshLabel: 'Refresh',
+              onRefresh: () {},
+              busy: false,
+              bottom: const NetworkAddServerButton(
+                label: 'Custom Server',
+                semanticLabel: 'Add Custom Server',
+                onPressed: null,
+              ),
+              body: NetworkServerBody(
+                onRefresh: () async {},
+                chains: const {'Bitcoin', 'Liquid'},
+                selectedChain: 'Bitcoin',
+                onChainSelected: (_) {},
+                children: const [
+                  NetworkServerSection(
+                    title: 'Default Servers',
+                    servers: [
+                      (
+                        title: 'ssl://electrum.example:50002',
+                        status: NetworkServerStatus.online,
+                        statusLabel: 'Online',
+                        encrypted: true,
+                        badgeLabel: 'Encrypted',
+                        showDragHandle: true,
+                        disabled: false,
+                        disabledLabel: 'Not used',
+                        onDelete: null,
+                        deleteTooltip: null,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSemantics(find.text('Default Servers')),
+        matchesSemantics(label: 'Default Servers', isHeader: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Add Custom Server')),
+        matchesSemantics(
+          label: 'Add Custom Server',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+      );
+      expect(PriceHistoryPage.formatPrice(126510.0), '126,510.00');
+    },
+  );
 }
