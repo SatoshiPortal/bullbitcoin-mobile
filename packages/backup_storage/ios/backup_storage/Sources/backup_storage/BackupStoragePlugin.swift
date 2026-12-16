@@ -302,7 +302,8 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
 
     private func checkWritable(_ root: URL) throws {
         let values = try root.resourceValues(forKeys: [.isWritableKey])
-        guard values.isWritable != false else { throw FolderError.revoked }
+        // A missing capability is not evidence of a write grant.
+        guard values.isWritable == true else { throw FolderError.revoked }
     }
 
     private func validateName(_ name: String) throws {
@@ -548,7 +549,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         if native.domain == NSPOSIXErrorDomain {
             switch native.code {
             case Int(ENOSPC), Int(EDQUOT): return "quotaExceeded"
-            case Int(EACCES), Int(EPERM): return "permissionRevoked"
+            case Int(EACCES), Int(EPERM), Int(EROFS): return "permissionRevoked"
             case Int(ENOENT), Int(ELOOP), Int(EISDIR): return "notFound"
             default: break
             }
