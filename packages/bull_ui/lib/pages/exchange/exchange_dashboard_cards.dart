@@ -7,6 +7,7 @@ class ExchangeDashboardToggleTile extends StatelessWidget {
   final Widget control;
   final Widget? titleDetails;
   final Widget? subtitle;
+  final bool _labelOnControl;
 
   ExchangeDashboardToggleTile({
     super.key,
@@ -15,7 +16,8 @@ class ExchangeDashboardToggleTile extends StatelessWidget {
     required ValueChanged<bool>? onChanged,
     this.titleDetails,
     this.subtitle,
-  }) : control = MergeSemantics(
+  }) : _labelOnControl = true,
+       control = MergeSemantics(
          child: Semantics(
            label: label,
            child: BullSwitch(value: value, onChanged: onChanged),
@@ -27,11 +29,15 @@ class ExchangeDashboardToggleTile extends StatelessWidget {
     required this.label,
     required this.control,
     this.subtitle,
-  }) : titleDetails = null;
+  }) : titleDetails = null,
+       _labelOnControl = false;
 
   @override
   Widget build(BuildContext context) {
-    final name = ExcludeSemantics(child: Text(label));
+    final name = ExcludeSemantics(
+      excluding: _labelOnControl,
+      child: Text(label),
+    );
     final details = titleDetails;
     return ListTile(
       title: Row(

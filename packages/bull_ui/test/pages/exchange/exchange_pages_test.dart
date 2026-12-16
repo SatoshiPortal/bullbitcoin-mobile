@@ -41,6 +41,30 @@ void _testPage(String description, WidgetTesterCallback body) {
 }
 
 void main() {
+  for (final (name, control) in [
+    ('loading', const BullShimmerLine(width: 48)),
+    ('retry', const TextButton(onPressed: _noop, child: Text('Check again'))),
+  ]) {
+    _testPage('Auto-Buy announces its context while $name', (tester) async {
+      await _mount(
+        tester,
+        Scaffold(
+          body: ExchangeDashboardToggleTile.withControl(
+            label: 'Deactivate Auto-Buy',
+            control: control,
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Deactivate Auto-Buy'), findsOneWidget);
+      if (name == 'retry') {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Check again')),
+          isSemantics(label: 'Check again', isButton: true, hasTapAction: true),
+        );
+      }
+    });
+  }
+
   _testPage(
     'accelerate uses formatted values and separates wait from confirm',
     (tester) async {
