@@ -18,5 +18,7 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "নেটওয়ার্ক ফি নির্বাচন করুন",
-  "sendSubSatVbyteWarning": "1 sat/vB-এর কম হারের লেনদেন নিশ্চিত হতে বেশি সময় নিতে পারে এবং সব নোডে ছড়িয়ে নাও পড়তে পারে।"
+  "sendSubSatVbyteWarning": "1 sat/vB-এর কম হারের লেনদেন নিশ্চিত হতে বেশি সময় নিতে পারে এবং সব নোডে ছড়িয়ে নাও পড়তে পারে।",
+  "electrumDescription": "আপনার Electrum সার্ভার থেকে ফির আনুমানিক হিসাব।",
+  "mempoolDescription": "আপনার Mempool সার্ভার থেকে ফির হালনাগাদ হার।"
 }

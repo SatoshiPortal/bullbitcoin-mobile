@@ -18,5 +18,7 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Chọn phí mạng",
-  "sendSubSatVbyteWarning": "Giao dịch dưới 1 sat/vB có thể mất nhiều thời gian hơn để xác nhận và có thể không lan truyền đến tất cả các node."
+  "sendSubSatVbyteWarning": "Giao dịch dưới 1 sat/vB có thể mất nhiều thời gian hơn để xác nhận và có thể không lan truyền đến tất cả các node.",
+  "electrumDescription": "Phí ước tính từ máy chủ Electrum của bạn.",
+  "mempoolDescription": "Mức phí theo thời gian thực từ máy chủ Mempool của bạn."
 }

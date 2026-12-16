@@ -2,6 +2,7 @@ import 'package:fees/fees.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:primitives/primitives.dart';
 
 import 'domain/usecases/load_fee_source_usecase.dart';
 import 'domain/usecases/save_fee_source_usecase.dart';
@@ -16,7 +17,11 @@ final class FeesFeature {
 
   const FeesFeature._(this.routes);
 
-  factory FeesFeature.mount({required Fees Function() fees}) => FeesFeature._(
+  factory FeesFeature.mount({
+    required Fees Function() fees,
+    required Future<Result<BitcoinNetwork, Failure>> Function()
+    readBitcoinNetwork,
+  }) => FeesFeature._(
     List.unmodifiable([
       GoRoute(
         path: '/bitcoin-fee-source',
@@ -25,7 +30,7 @@ final class FeesFeature {
           create: (_) {
             final capability = fees();
             return FeeSourceCubit(
-              loadSource: LoadFeeSourceUsecase(capability),
+              loadSource: LoadFeeSourceUsecase(capability, readBitcoinNetwork),
               saveSource: SaveFeeSourceUsecase(capability),
             )..load();
           },

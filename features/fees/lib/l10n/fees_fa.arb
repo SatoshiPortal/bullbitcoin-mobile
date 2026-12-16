@@ -18,5 +18,7 @@
   "sendSats": "نشستن",
   "sendSatsPerVB": "نشستن/vB",
   "sendSelectNetworkFee": "انتخاب هزینه شبکه",
-  "sendSubSatVbyteWarning": "تراکنش‌های زیر ۱ ساتوشی/vB ممکن است تأیید طولانی‌تری داشته باشند و به همه‌ی گره‌ها منتشر نشوند."
+  "sendSubSatVbyteWarning": "تراکنش‌های زیر ۱ ساتوشی/vB ممکن است تأیید طولانی‌تری داشته باشند و به همه‌ی گره‌ها منتشر نشوند.",
+  "electrumDescription": "برآورد کارمزد از سرور Electrum شما.",
+  "mempoolDescription": "نرخ‌های لحظه‌ای کارمزد از سرور Mempool شما."
 }

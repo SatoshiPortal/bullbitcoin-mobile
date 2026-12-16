@@ -23,7 +23,7 @@ class FeeSourceView extends StatelessWidget {
           busy: busy,
           options: [
             if (state.source case final selected?)
-              for (final source in FeeSource.values)
+              for (final source in [FeeSource.mempool, FeeSource.electrum])
                 (
                   label: switch (source) {
                     FeeSource.electrum => copy.electrumLabel,
