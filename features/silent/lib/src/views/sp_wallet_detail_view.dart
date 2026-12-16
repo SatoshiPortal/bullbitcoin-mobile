@@ -5,6 +5,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullButtonSize,
+        BullFadingLinearProgress,
         BullShapesX,
         BullThemeX,
         BullTypographyX,
@@ -189,11 +190,12 @@ class _HeaderValidationCard extends StatelessWidget {
                     ],
                     if (!failed) ...[
                       const Gap(6),
-                      LinearProgressIndicator(
+                      BullFadingLinearProgress(
+                        trigger: true,
                         value: progress,
-                        minHeight: 3,
+                        height: 3,
                         backgroundColor: context.bull.surfaceContainerHighest,
-                        color: context.bull.success,
+                        foregroundColor: context.bull.success,
                       ),
                       const Gap(4),
                       Text(
@@ -255,10 +257,13 @@ class _SpScanStatusStrip extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LinearProgressIndicator(
+            BullFadingLinearProgress(
+              trigger: true,
               value: state.scanProgress,
+              height:
+                  Theme.of(context).progressIndicatorTheme.linearMinHeight ?? 4,
               backgroundColor: context.bull.surface,
-              color: context.bull.primary,
+              foregroundColor: context.bull.primary,
             ),
             const Gap(4),
             Text(

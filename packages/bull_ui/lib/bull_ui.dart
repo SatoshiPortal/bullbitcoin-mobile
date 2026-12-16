@@ -129,7 +129,7 @@ export 'package:material_ui/material_ui.dart'
         FormFieldValidator,
         MaterialPageRoute,
         RefreshCallback,
-        RefreshIndicatorState,
+        RefreshIndicatorStatus,
         TextTheme;
 export 'package:flutter/services.dart' show TextInputFormatter;
 export 'package:flutter/widgets.dart' show FocusNode;
@@ -210,7 +210,8 @@ export 'src/feedback/bull_error_state.dart';
 export 'src/feedback/bull_async_status.dart';
 export 'src/feedback/bull_fading_linear_progress.dart';
 export 'src/feedback/bull_reference_notice.dart';
-export 'src/feedback/bull_refresh_indicator.dart';
+export 'src/feedback/bull_refresh_indicator.dart'
+    show BullPullableBody, BullRefreshIndicator, BullRefreshIndicatorState;
 export 'src/feedback/bull_shimmer.dart';
 export 'src/feedback/bull_loader.dart';
 export 'src/feedback/bull_success_animation.dart';
@@ -225,7 +226,6 @@ export 'src/layout/bull_onchain_send_info_section.dart';
 export 'src/layout/bull_stream_value_builder.dart';
 export 'src/layout/bull_header_background.dart';
 export 'src/layout/bull_pattern_background.dart';
-export 'src/layout/bull_pullable_body.dart';
 export 'src/layout/bull_scrollable_column.dart';
 export 'src/layout/bull_stacked_page.dart';
 
