@@ -243,6 +243,8 @@ abstract interface class SwapFeature implements SwapActivity {
               walletRepository: wallets,
             ),
             saveAutoswapSettingsUsecase: SaveAutoswapSettingsUsecase(swaps),
+            environmentTransitions: preferences.environmentTransitions,
+            environmentChanging: preferences.isEnvironmentChanging,
           )..loadSettings(),
           child: const AutoSwapSettingsView(),
         ),

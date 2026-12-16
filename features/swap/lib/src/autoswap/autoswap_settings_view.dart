@@ -39,24 +39,36 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AutoSwapSettingsCubit>().state;
-    final cubit = context.read<AutoSwapSettingsCubit>();
+    final cubit = context.watch<AutoSwapSettingsCubit>();
+    final state = cubit.state;
     final copy = context.swapCopyForLocale;
-    return AutoSwapSettingsPage(
-      title: copy.autoswapSettingsTitle,
-      doneLabel: copy.doneButton,
-      loading: state.loading,
-      enabled: state.enabledToggle,
-      enabledLabel: copy.autoswapEnableToggleLabel,
-      onEnabledChanged: (value) {
-        cubit.onEnabledToggleChanged(value);
-        if (value) cubit.updateSettings();
+    return PopScope<void>(
+      canPop: !state.saving,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) {
+          cubit.leave();
+        } else if (state.saving &&
+            await cubit.leaveAfterCurrentWrite() &&
+            context.mounted) {
+          Navigator.of(context).pop();
+        }
       },
-      error: state.failure?.toTranslated(context),
-      targetBalance: _AmountThresholdField(focusNode: _amountNode),
-      triggerBalance: _TriggerBalanceField(focusNode: _triggerNode),
-      maximumFee: _FeeThresholdField(focusNode: _feeNode),
-      wallet: _WalletSelectionDropdown(),
+      child: AutoSwapSettingsPage(
+        title: copy.autoswapSettingsTitle,
+        doneLabel: copy.doneButton,
+        loading: state.loading,
+        enabled: state.enabledToggle,
+        enabledLabel: copy.autoswapEnableToggleLabel,
+        onEnabledChanged: (value) {
+          cubit.onEnabledToggleChanged(value);
+          if (value) cubit.updateSettings();
+        },
+        error: state.failure?.toTranslated(context),
+        targetBalance: _AmountThresholdField(focusNode: _amountNode),
+        triggerBalance: _TriggerBalanceField(focusNode: _triggerNode),
+        maximumFee: _FeeThresholdField(focusNode: _feeNode),
+        wallet: _WalletSelectionDropdown(),
+      ),
     );
   }
 }
@@ -102,11 +114,9 @@ class _AmountThresholdField extends StatelessWidget {
                   onTap: () {
                     context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit();
                     // Auto-save when unit changes
-                    Future.delayed(const Duration(milliseconds: 300), () {
-                      if (context.mounted) {
-                        context.read<AutoSwapSettingsCubit>().updateSettings();
-                      }
-                    });
+                    context.read<AutoSwapSettingsCubit>().scheduleSave(
+                      delay: const Duration(milliseconds: 300),
+                    );
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -133,14 +143,7 @@ class _AmountThresholdField extends StatelessWidget {
                             .onAmountThresholdChanged(value);
                         // Auto-save after a short delay to debounce rapid changes
                         // Only save if there's no validation error
-                        Future.delayed(const Duration(milliseconds: 500), () {
-                          if (context.mounted) {
-                            final cubit = context.read<AutoSwapSettingsCubit>();
-                            if (cubit.state.amountThresholdFailure == null) {
-                              cubit.updateSettings();
-                            }
-                          }
-                        });
+                        context.read<AutoSwapSettingsCubit>().scheduleSave();
                       }
                     : (_) {},
               ),
@@ -208,11 +211,9 @@ class _TriggerBalanceField extends StatelessWidget {
                 rightIcon: GestureDetector(
                   onTap: () {
                     context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit();
-                    Future.delayed(const Duration(milliseconds: 300), () {
-                      if (context.mounted) {
-                        context.read<AutoSwapSettingsCubit>().updateSettings();
-                      }
-                    });
+                    context.read<AutoSwapSettingsCubit>().scheduleSave(
+                      delay: const Duration(milliseconds: 300),
+                    );
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -237,13 +238,7 @@ class _TriggerBalanceField extends StatelessWidget {
                         context
                             .read<AutoSwapSettingsCubit>()
                             .onTriggerBalanceChanged(value);
-                        Future.delayed(const Duration(milliseconds: 500), () {
-                          if (context.mounted) {
-                            context
-                                .read<AutoSwapSettingsCubit>()
-                                .updateSettings();
-                          }
-                        });
+                        context.read<AutoSwapSettingsCubit>().scheduleSave();
                       }
                     : (_) {},
               ),
@@ -324,13 +319,7 @@ class _FeeThresholdField extends StatelessWidget {
                         context
                             .read<AutoSwapSettingsCubit>()
                             .onFeeThresholdChanged(value);
-                        Future.delayed(const Duration(milliseconds: 500), () {
-                          if (context.mounted) {
-                            context
-                                .read<AutoSwapSettingsCubit>()
-                                .updateSettings();
-                          }
-                        });
+                        context.read<AutoSwapSettingsCubit>().scheduleSave();
                       }
                     : (_) {},
               ),

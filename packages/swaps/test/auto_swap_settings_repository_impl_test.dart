@@ -68,4 +68,18 @@ void main() {
       const AutoSwap(enabled: false),
     );
   });
+
+  test('revoking an issued write rolls back the transaction', () async {
+    const previous = AutoSwap(enabled: false, balanceThresholdSats: 100000);
+    const edit = AutoSwap(enabled: false, balanceThresholdSats: 120000);
+    await repository.updateAutoSwapParams(LiquidNetwork.mainnet, previous);
+    var checks = 0;
+    await repository.updateAutoSwapParams(
+      LiquidNetwork.mainnet,
+      edit,
+      // Let the write reach SQLite but revoke it before the commit.
+      canCommit: () => ++checks < 3,
+    );
+    expect(await repository.getAutoSwapParams(LiquidNetwork.mainnet), previous);
+  });
 }
