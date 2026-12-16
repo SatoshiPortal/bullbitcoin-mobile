@@ -127,8 +127,8 @@ void main() {
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isTrue);
 
-      // Re-tapping the custom fee card must NOT clear the invalid flag.
-      await tester.tap(find.text('Custom Fee'));
+      // Re-tapping the custom fee field must NOT clear the invalid flag.
+      await tester.tap(find.byType(TextField));
       await tester.pump();
 
       await tester.tap(find.text('Broadcast'));
