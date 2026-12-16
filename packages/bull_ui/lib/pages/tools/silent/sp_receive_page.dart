@@ -25,7 +25,6 @@ class SpReceivePage extends StatefulWidget {
   final String taprootAddress;
   final bool isLoading;
   final VoidCallback? onGenerate;
-  final VoidCallback? onBack;
 
   const SpReceivePage({
     super.key,
@@ -34,7 +33,6 @@ class SpReceivePage extends StatefulWidget {
     required this.taprootAddress,
     required this.isLoading,
     required this.onGenerate,
-    this.onBack,
   });
 
   @override
@@ -49,9 +47,6 @@ class _SpReceivePageState extends State<SpReceivePage> {
     final copy = widget.copy;
     return Scaffold(
       appBar: AppBar(
-        leading: widget.onBack == null
-            ? null
-            : BackButton(onPressed: widget.onBack),
         title: Text(
           copy.title,
           style: context.bullType.subtitle.copyWith(

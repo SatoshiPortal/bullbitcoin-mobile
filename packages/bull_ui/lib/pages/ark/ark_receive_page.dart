@@ -1,4 +1,30 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+class ArkReceiveAmountField extends StatelessWidget {
+  final TextEditingController controller;
+  final bool readOnly;
+  final String equivalent;
+  final ValueChanged<String> onAmountChanged;
+
+  const ArkReceiveAmountField({
+    super.key,
+    required this.controller,
+    required this.readOnly,
+    required this.equivalent,
+    required this.onAmountChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullAmountInput(
+    canonicalUnit: BitcoinUnit.sats,
+    amountController: controller,
+    framed: true,
+    readOnly: readOnly,
+    amountEquivalent: equivalent,
+    onEntryChanged: (entry) => onAmountChanged(entry.sats?.toString() ?? ''),
+  );
+}
 
 final class ArkReceiveData {
   final bool lightning;

@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_location.dart';
+import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -11,6 +12,26 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Provides the amount preferences that the real app installs above routes.
+/// Overlay content is mounted on a sibling route and needs its own scope.
+class AtlasAmountPreferences extends StatelessWidget {
+  const AtlasAmountPreferences({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => BullAmountScope(
+    snapshot: const BullAmountSnapshot(
+      unit: .sats,
+      hideAmounts: false,
+      isReady: true,
+      defaultCurrencyCode: 'USD',
+    ),
+    writeUnit: (_) async => true,
+    child: child,
+  );
+}
 
 /// Mounts a `bull_ui` page the way the app mounts its real route.
 ///
@@ -35,6 +56,7 @@ class AtlasNavigableFrame extends StatefulWidget {
     required this.entry,
     required this.builder,
     this.initialPathParameters = const {},
+    this.initialParentEntryId,
     super.key,
   });
 
@@ -50,21 +72,30 @@ class AtlasNavigableFrame extends StatefulWidget {
   /// Fixture parameters for the entry point when this is not a linked frame.
   final Map<String, String> initialPathParameters;
 
+  /// The real page beneath a directly previewed route that the app pushes.
+  final String? initialParentEntryId;
+
   @override
   State<AtlasNavigableFrame> createState() => _AtlasNavigableFrameState();
 }
 
 class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   bool _ownsRouter = false;
+  final _payjoinDemo = AtlasPayjoinDemo();
   String? _reportedLocation;
   late final String _path = _pathOf(widget.entry);
+  String get _initialTarget => widget.initialPathParameters.isEmpty
+      ? _path
+      : AtlasLink.locationOf(
+          widget.entry.id,
+          pathParameters: widget.initialPathParameters,
+        );
+
   late final GoRouter _router = GoRouter(
-    initialLocation: widget.initialPathParameters.isEmpty
-        ? _path
-        : AtlasLink.locationOf(
-            widget.entry.id,
-            pathParameters: widget.initialPathParameters,
-          ),
+    initialLocation: switch (widget.initialParentEntryId) {
+      final parent? => AtlasLink.locationOf(parent),
+      null => _initialTarget,
+    },
     routes: _routes(),
     errorBuilder: (context, state) =>
         _UnframedLocation(location: state.uri.path),
@@ -156,6 +187,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   void dispose() {
     // A linked frame never creates a router of its own.
     if (_ownsRouter) _router.dispose();
+    _payjoinDemo.dispose();
     super.dispose();
   }
 
@@ -169,21 +201,29 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
       // The router is built lazily, so this is the first place it exists;
       // subscribing here keeps a linked page from creating one of its own.
       _router.routerDelegate.addListener(_reportLocation);
+      if (widget.initialParentEntryId != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _router.push<void>(_initialTarget);
+        });
+      }
     }
-    return BullAmountScope(
-      snapshot: const BullAmountSnapshot(
-        unit: .sats,
-        hideAmounts: false,
-        isReady: true,
-      ),
-      writeUnit: (_) async => false,
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        theme: Theme.of(context),
-        locale: const Locale('en'),
-        localizationsDelegates: bullUiLocalizationsDelegates,
-        supportedLocales: BullUiLocalizations.supportedLocales,
-        routerConfig: _router,
+    return AtlasPayjoinScope(
+      demo: AtlasPayjoinScope.maybeOf(context) ?? _payjoinDemo,
+      child: BullAmountScope(
+        snapshot: const BullAmountSnapshot(
+          unit: .sats,
+          hideAmounts: false,
+          isReady: true,
+        ),
+        writeUnit: (_) async => false,
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: Theme.of(context),
+          locale: const Locale('en'),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          routerConfig: _router,
+        ),
       ),
     );
   }

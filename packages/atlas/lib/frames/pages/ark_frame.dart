@@ -4,7 +4,6 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The Ark routes render from deterministic observations, never a native Ark
 /// client or a real payment. Only fixture editing and navigation live here.
@@ -33,8 +32,6 @@ class _ArkFixtureState extends State<_ArkFixture> {
   static const _address = 'atlas-ark-demo-address';
   final _amountController = TextEditingController();
   bool _enabled = true;
-  bool _lightning = false;
-  bool _invoice = false;
   bool _selectedOnly = false;
   bool _selected = false;
   bool _boardReview = false;
@@ -64,7 +61,6 @@ class _ArkFixtureState extends State<_ArkFixture> {
     'ark-exits' => _exits(),
     'ark-info' => _info(),
     'ark-pay' => _pay(),
-    'ark-receive' => _receive(),
     'ark-review' => _review(),
     'ark-vtxos' => _vtxos(),
     'ark-claim-recovery' || 'ark-unavailable' => ArkUnavailablePage(
@@ -562,41 +558,6 @@ class _ArkFixtureState extends State<_ArkFixture> {
       ArkPaymentPageStep.review => _demo,
       ArkPaymentPageStep.submitting => null,
     },
-  );
-
-  Widget _receive() => ArkReceivePage(
-    data: ArkReceiveData(
-      lightning: _lightning,
-      loading: false,
-      failure: null,
-      destination: !_lightning
-          ? _address
-          : _invoice
-          ? 'atlas-lightning-demo-invoice'
-          : null,
-      destinationLabel: _lightning ? 'Invoice' : 'Address',
-      qrLabel: _lightning ? 'Lightning invoice' : 'Ark address',
-    ),
-    copy: const ArkReceiveCopy(
-      receive: 'Receive',
-      receiveTabArk: 'Ark',
-      receiveTabLightning: 'Lightning',
-      amountLabel: 'Amount',
-      unavailable: 'Ark is unavailable. Try again.',
-      generate: 'Create request',
-    ),
-    amountInput: BullAmountInput(
-      canonicalUnit: BitcoinUnit.sats,
-      amountController: _amountController,
-      framed: true,
-      onEntryChanged: (entry) =>
-          setState(() => _amount = entry.sats?.toString() ?? ''),
-    ),
-    facts: null,
-    onBack: _back,
-    onSelect: (value) => setState(() => _lightning = value),
-    onCopy: (_) => _demo(),
-    onGenerate: _amount.isEmpty ? null : () => setState(() => _invoice = true),
   );
 
   Widget _review() => ArkOperationReviewPage(

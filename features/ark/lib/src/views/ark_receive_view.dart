@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:ark/ark.dart' show ArkDestinationKind;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, Sats;
+import 'package:primitives/primitives.dart' show Sats;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../domain/ark_display_data_port.dart';
@@ -109,12 +109,10 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
         generate: l10n.generate,
       ),
       amountInput: _lightning && destination == null
-          ? BullAmountInput(
-              canonicalUnit: BitcoinUnit.sats,
-              amountController: _amountController,
-              framed: true,
+          ? ArkReceiveAmountField(
+              controller: _amountController,
               readOnly: state is ArkReceiveLoading,
-              amountEquivalent: switch (BigInt.tryParse(_amount)) {
+              equivalent: switch (BigInt.tryParse(_amount)) {
                 final sats? when !sats.isNegative => switch (arkFiatText(
                   context,
                   Sats(sats),
@@ -127,8 +125,7 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
                 },
                 _ => '',
               },
-              onEntryChanged: (entry) {
-                final text = entry.sats?.toString() ?? '';
+              onAmountChanged: (text) {
                 if (text == _amount) return;
                 widget.cubit.edit();
                 setState(() => _amount = text);

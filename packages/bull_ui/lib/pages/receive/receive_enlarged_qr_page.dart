@@ -1,6 +1,18 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show WidgetBuilder;
 
 class ReceiveEnlargedQrPage extends StatelessWidget {
+  static Future<void> show(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) => BullDialog.show<void>(
+    context: context,
+    fullscreen: true,
+    padding: EdgeInsets.zero,
+    barrierColor: context.bull.scrim.withValues(alpha: 0.88),
+    builder: builder,
+  );
+
   const ReceiveEnlargedQrPage({
     super.key,
     required this.data,

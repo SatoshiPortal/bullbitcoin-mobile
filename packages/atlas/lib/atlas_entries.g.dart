@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '6af675057aa11d22ba2da5ebc8d2a28cd1adb485e3b07d92ad2e5554bd53c583';
+    'bc9e75664abac16b7e2937f7054150deff0f65735dd1ce5e8cca9cd4a4e1927c';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -103,16 +103,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'receive-lightning-amount',
-    flow: 'receive',
-    title: 'Lightning amount',
-    kind: 'route',
-    name: 'lightningAmount',
-    path: '/receive/lightning/amount',
-    source: 'features/receive/lib/src/receive_router.dart:248',
-    status: 'covered',
-  ),
-  AtlasEntry(
     id: 'receive-lightning-qr',
     flow: 'receive',
     title: 'Lightning invoice QR',
@@ -121,6 +111,17 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/receive/lightning/qr',
     source: 'features/receive/lib/src/receive_router.dart:238',
     status: 'covered',
+  ),
+  AtlasEntry(
+    id: 'receive-lightning-amount',
+    flow: 'receive',
+    title: 'Lightning amount',
+    kind: 'route',
+    name: 'lightningAmount',
+    path: '/receive/lightning/qr/amount',
+    source: 'features/receive/lib/src/receive_router.dart:248',
+    status: 'placeholder',
+    note: 'Declared but not opened by Receive. Edit amount pops the invoice to the original amount entry.',
   ),
   AtlasEntry(
     id: 'receive-liquid',

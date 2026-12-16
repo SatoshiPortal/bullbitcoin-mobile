@@ -72,7 +72,7 @@ export 'pages/ark/ark_operation_review_page.dart'
 export 'pages/ark/ark_payment_page.dart'
     show ArkPaymentCopy, ArkPaymentData, ArkPaymentPage, ArkPaymentPageStep;
 export 'pages/ark/ark_receive_page.dart'
-    show ArkReceiveCopy, ArkReceiveData, ArkReceivePage;
+    show ArkReceiveAmountField, ArkReceiveCopy, ArkReceiveData, ArkReceivePage;
 export 'pages/ark/ark_review_facts.dart'
     show ArkReviewFact, ArkReviewFacts, ArkReviewHeader;
 export 'pages/ark/ark_settings_page.dart'
@@ -219,7 +219,26 @@ export 'pages/overview/wallet_home_app_bar.dart' show WalletHomeAppBar;
 export 'pages/overview/wallet_home_top_section.dart' show WalletHomeTopSection;
 export 'pages/overview/wallet_home_page.dart' show WalletHomePage;
 export 'pages/overview/wallet_refresh_body.dart' show WalletRefreshBody;
+export 'pages/receive/receive_address_view.dart'
+    show
+        ReceiveAddressText,
+        ReceiveAddressDetailDialog,
+        ReceiveAddressDetailCopy;
+export 'pages/receive/receive_advanced_settings_sheet.dart'
+    show
+        ReceiveAdvancedSettingsTile,
+        ReceiveAdvancedSettingsSheet,
+        ReceiveWalletChoice,
+        ReceiveNewAddressTile,
+        ReceivePayjoinTile;
 export 'pages/receive/receive_amount_page.dart' show ReceiveAmountPage;
+export 'pages/receive/receive_controls.dart'
+    show
+        ReceiveAmountField,
+        ReceiveAmountQuote,
+        ReceiveInvoicePreview,
+        ReceiveLiquidDisclosure,
+        showReceiveCopiedMessage;
 export 'pages/receive/receive_enlarged_qr_page.dart' show ReceiveEnlargedQrPage;
 export 'pages/receive/receive_qr_page.dart'
     show
