@@ -271,5 +271,9 @@
   "transactionLabelReceiveNetworkFee": "Frais réseau de réception",
   "transactionLabelServerNetworkFees": "Frais réseau serveur",
   "transactionDetailLabelTransferFee": "Frais d'échange",
-  "swapConfirmFees": "Frais"
+  "swapConfirmFees": "Frais",
+  "swapReviewQuoteAdjustment": "Ajustement du devis",
+  "swapReviewTotalDebit": "Total débité",
+  "swapReviewShare": "Partager",
+  "swapReviewViewInExplorer": "Voir dans l’explorateur"
 }

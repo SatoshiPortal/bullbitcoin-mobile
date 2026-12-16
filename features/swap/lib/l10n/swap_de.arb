@@ -207,5 +207,9 @@
   "transactionLabelReceiveNetworkFee": "Netzwerkgebühren (Empfangen)",
   "transactionLabelServerNetworkFees": "Server-Netzwerkgebühren",
   "transactionDetailLabelTransferFee": "Swap-Gebühr",
-  "swapConfirmFees": "Gebühren"
+  "swapConfirmFees": "Gebühren",
+  "swapReviewQuoteAdjustment": "Anpassung des Angebots",
+  "swapReviewTotalDebit": "Gesamtbelastung",
+  "swapReviewShare": "Teilen",
+  "swapReviewViewInExplorer": "Im Explorer ansehen"
 }

@@ -924,5 +924,21 @@
   "swapConfirmFees": "Fees",
   "@swapConfirmFees": {
     "description": "Combined network and service fees on the swap confirmation screen"
+  },
+  "swapReviewQuoteAdjustment": "Quote adjustment",
+  "@swapReviewQuoteAdjustment": {
+    "description": "Difference between the quoted transfer cost and the itemized fees"
+  },
+  "swapReviewTotalDebit": "Total debit",
+  "@swapReviewTotalDebit": {
+    "description": "Total debited from the source wallet"
+  },
+  "swapReviewShare": "Share",
+  "@swapReviewShare": {
+    "description": "Share transfer destination address"
+  },
+  "swapReviewViewInExplorer": "View in explorer",
+  "@swapReviewViewInExplorer": {
+    "description": "Open transfer destination address in its block explorer"
   }
 }

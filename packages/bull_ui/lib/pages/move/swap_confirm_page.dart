@@ -10,11 +10,11 @@ typedef SwapConfirmInternalReview = ({
   String? fiat,
   String qualifier,
   String fromLabel,
-  String debit,
+  String? debit,
   String toLabel,
   String destination,
   String idLabel,
-  String id,
+  String? id,
   String copiedMessage,
   String feesLabel,
   BullFeeSheet? fees,
@@ -35,6 +35,9 @@ class SwapConfirmPage extends StatelessWidget {
   final VoidCallback? onAction;
   final ({String label, VoidCallback onPressed})? secondary;
   final SwapConfirmInternalReview? internalReview;
+  final BullAmountSign reviewSign;
+  final Widget? reviewDestination;
+  final List<Widget> reviewExtraRows;
 
   const SwapConfirmPage({
     super.key,
@@ -50,6 +53,9 @@ class SwapConfirmPage extends StatelessWidget {
     this.onAction,
     this.secondary,
     this.internalReview,
+    this.reviewSign = BullAmountSign.credit,
+    this.reviewDestination,
+    this.reviewExtraRows = const [],
   });
 
   @override
@@ -76,7 +82,7 @@ class SwapConfirmPage extends StatelessWidget {
       );
     }
 
-    final identifier = bullShortIdentifier(review.id);
+    final id = review.id;
     final fees = review.fees;
     return BullPageShell(
       title: title,
@@ -89,12 +95,12 @@ class SwapConfirmPage extends StatelessWidget {
             BullAmountHero(
               amount: amount,
               unit: review.unit,
-              sign: review.amountsHidden
-                  ? BullAmountSign.none
-                  : BullAmountSign.credit,
+              sign: review.amountsHidden ? BullAmountSign.none : reviewSign,
               fiat: review.fiat,
               status: review.qualifier,
-            ),
+            )
+          else
+            const Center(child: BullShimmerLine(width: 160, height: 40)),
           if (conversion case final text? when !review.amountsHidden)
             Padding(
               padding: const EdgeInsets.only(top: BullSpacing.xs),
@@ -110,18 +116,28 @@ class SwapConfirmPage extends StatelessWidget {
             framed: false,
             items: [
               _reviewRow(context, review.fromLabel, review.debit, wide: true),
-              _reviewRow(context, review.toLabel, review.destination),
-              BullDetailsTableItem(
-                label: review.idLabel,
-                mutedLabel: true,
-                displayWidget: BullCopyValue(
-                  value: review.id,
-                  text: identifier,
-                  semanticsLabel: '${review.idLabel}: $identifier',
-                  textAlign: .end,
-                  copiedMessage: review.copiedMessage,
+              if (reviewDestination case final destination?)
+                BullDetailsTableItem(
+                  label: review.toLabel,
+                  mutedLabel: true,
+                  displayWidget: destination,
+                )
+              else
+                _reviewRow(context, review.toLabel, review.destination),
+              if (id != null)
+                BullDetailsTableItem(
+                  label: review.idLabel,
+                  mutedLabel: true,
+                  displayWidget: BullCopyValue(
+                    value: id,
+                    text: bullShortIdentifier(id),
+                    semanticsLabel:
+                        '${review.idLabel}: ${bullShortIdentifier(id)}',
+                    textAlign: .end,
+                    copiedMessage: review.copiedMessage,
+                  ),
                 ),
-              ),
+              ...reviewExtraRows,
               if (fees != null)
                 BullDetailsTableItem(
                   label: review.feesLabel,
@@ -135,7 +151,9 @@ class SwapConfirmPage extends StatelessWidget {
                       child: fees,
                     ),
                   ),
-                ),
+                )
+              else
+                _reviewRow(context, review.feesLabel, null),
             ],
           ),
           Divider(height: BullSizes.borderHairline, color: context.bull.border),
@@ -168,17 +186,19 @@ class SwapConfirmPage extends StatelessWidget {
   Widget _reviewRow(
     BuildContext context,
     String label,
-    String value, {
+    String? value, {
     bool wide = false,
   }) => BullDetailsTableItem(
     label: label,
     mutedLabel: true,
     wideLabel: wide,
-    displayWidget: Text(
-      value,
-      textAlign: .end,
-      style: context.bullType.body.copyWith(fontWeight: FontWeight.w600),
-    ),
+    displayWidget: value == null
+        ? const BullShimmerLine()
+        : Text(
+            value,
+            textAlign: .end,
+            style: context.bullType.body.copyWith(fontWeight: FontWeight.w600),
+          ),
   );
 
   Widget _buildLegacy(BuildContext context) => Scaffold(

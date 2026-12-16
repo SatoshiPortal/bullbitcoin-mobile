@@ -1,4 +1,4 @@
-import 'package:address_view/address_view.dart' show AddressViewer;
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -7,6 +7,8 @@ import 'package:fees_feature/fee_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialLocalizations, ModalRoute, TimeOfDay;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, LiquidNetwork, Network;
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/routes.dart';
@@ -16,7 +18,6 @@ import '../presentation/swap_failure_l10n.dart';
 import '../presentation/transfer_bloc.dart';
 import '../presentation/transfer_confirm_error.dart';
 import '../swap_l10n.dart';
-import '../widgets/swap_confirmation_details.dart';
 
 class SwapConfirmView extends StatefulWidget {
   const SwapConfirmView({super.key});
@@ -151,7 +152,7 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
       transactionChangedMessage: copy.sendErrorTransactionChanged,
     );
     final conversion = state.confirmedConversion;
-    final internalReview = internalSwapReview(context, state);
+    final review = transferReview(context, state);
     return BlocListener<TransferBloc, TransferState>(
       listenWhen: (previous, current) =>
           (previous.isConfirming && !current.isConfirming) ||
@@ -175,7 +176,7 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
               : copy.coreScreensInternalTransfer,
           amount: state.formattedInputAmount,
           confirming: state.isConfirming,
-          onBack: internalReview != null && Navigator.canPop(context)
+          onBack: Navigator.canPop(context)
               ? () => Navigator.maybePop(context)
               : null,
           conversion: conversion == null
@@ -188,10 +189,15 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
                     alwaysUse24HourFormat: true,
                   ),
                 ),
-          details: internalReview == null
-              ? _details(context, state)
-              : const SizedBox.shrink(),
-          internalReview: internalReview,
+          details: const SizedBox.shrink(),
+          internalReview: review,
+          reviewSign: state.sendToExternal
+              ? BullAmountSign.debit
+              : BullAmountSign.credit,
+          reviewDestination: _externalDestination(context, state),
+          reviewExtraRows: [
+            if (state.isSameChainTransfer) _feePriority(context, state),
+          ],
           error: errorMessage == null
               ? null
               : (title: copy.sendErrorBuildFailed, message: errorMessage),
@@ -207,6 +213,7 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
                     state.isConfirming ||
                     state.fromWallet == null ||
                     state.showPaymentAnimations == null ||
+                    (state.orderSwap != null && state.absoluteFees == null) ||
                     (!state.isSameChainTransfer && swap == null)
               ? null
               : () => _confirm(state),
@@ -218,44 +225,54 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
     );
   }
 
-  Widget _details(BuildContext context, TransferState state) {
-    final from = state.fromWallet;
-    if (from == null) return const SizedBox.shrink();
+  Widget _feePriority(BuildContext context, TransferState state) {
     final copy = context.swapCopyForLocale;
-    final to = state.toWallet?.swapWalletLabel(context);
-    if (state.isSameChainTransfer) {
-      final rate = state.exchangeRate;
-      final currency = state.fiatCurrencyCode ?? 'CAD';
-      final fiat = rate == null
-          ? ''
-          : '${(state.inputAmountSat * rate / 100000000).toStringAsFixed(2)} $currency';
-      return BullOnchainSendInfoSection(
-        labels: copy.onchainSendLabels,
-        sendWalletLabel: from.swapWalletLabel(context),
-        addressBuilder: (style, color) =>
-            AddressViewer(to ?? '', style: style, color: color),
-        formattedBitcoinAmount: state.formattedInputAmount,
-        formattedFiatEquivalent: fiat,
-        absoluteFees: state.absoluteFeesFormatted,
-        selectedFeeOptionTitle: feeSelectionRowLabel(
-          context,
-          ui: FeeUi.standard,
-          selection: state.selectedFeeOption,
-          customFee: state.customFee,
-          fastestLabel: copy.sendFastFee,
-        ),
-        onFeePriorityTap: () => _openFees(context),
-      );
-    }
-    final swap = state.swap;
-    if (swap == null) return const SizedBox.shrink();
-    return SwapConfirmationDetails(
-      sendWalletLabel: from.swapWalletLabel(context),
-      receiveWalletLabel: state.sendToExternal ? null : to,
-      formattedBitcoinAmount: state.formattedInputAmount,
-      swap: swap,
-      fiatOf: state.formattedFiatOf,
-      showFeeWarnings: state.orderSwap == null,
+    final label = copy.coreScreensFeePriorityLabel;
+    final value = feeSelectionRowLabel(
+      context,
+      ui: FeeUi.standard,
+      selection: state.selectedFeeOption,
+      customFee: state.customFee,
+      fastestLabel: copy.sendFastFee,
+    );
+    return BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      displayWidget: BullTextLink(
+        text: value,
+        semanticsLabel: '$label: $value',
+        textAlign: .end,
+        onTap: () => _openFees(context),
+      ),
+    );
+  }
+
+  Widget? _externalDestination(BuildContext context, TransferState state) {
+    if (!state.sendToExternal) return null;
+    final copy = context.swapCopyForLocale;
+    final address = state.swap?.receiveAddress;
+    final from = state.fromWallet;
+    if (address == null || address.isEmpty || from == null) return null;
+    final label = copy.coreScreensToLabel;
+    final text = bullShortIdentifier(address);
+    final Network? network = from.isLiquid
+        ? BitcoinNetwork.tryFromName(from.network.env.name)
+        : LiquidNetwork.tryFromName(from.network.env.name);
+    return BullTextLink(
+      text: text,
+      textAlign: .end,
+      semanticsLabel: '$label: $text',
+      onTap: () => AddressIdentifierSheet.show(
+        context,
+        title: label,
+        address: address,
+        network: network,
+        copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+        copiedMessage: copy.copiedToClipboard,
+        shareLabel: copy.swapReviewShare,
+        explorerLabel: copy.swapReviewViewInExplorer,
+        failureMessage: copy.oopsSomethingWentWrong,
+      ),
     );
   }
 

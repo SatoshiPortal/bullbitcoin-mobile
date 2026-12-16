@@ -52,6 +52,8 @@ void main() {
     required bool? animations,
     bool reduced = false,
     bool hideAmounts = false,
+    bool sameChain = false,
+    bool external = false,
   }) async {
     final bloc = _MockTransferBloc();
     final states = StreamController<TransferState>.broadcast();
@@ -65,6 +67,7 @@ void main() {
       creationTime: DateTime.utc(2026),
       sendWalletId: 'wallet',
       receiveWalletId: 'receive-wallet',
+      receiveAddress: external ? 'liquid-external-destination' : null,
       paymentAddress: 'address',
       paymentAmount: 1000,
       fees: const SwapFees(lockupFee: 17, claimFee: 23, boltzFee: 2),
@@ -78,15 +81,23 @@ void main() {
         BigInt.from(10000),
         false,
       ),
-      toWallet: SwapWallet(
-        walletRegistrationForTesting(
-          id: 'receive-wallet',
-          network: LiquidNetwork.testnet,
-        ),
-        null,
-        false,
-      ),
-      swap: swap,
+      toWallet: external
+          ? null
+          : SwapWallet(
+              walletRegistrationForTesting(
+                id: 'receive-wallet',
+                network: sameChain
+                    ? BitcoinNetwork.testnet
+                    : LiquidNetwork.testnet,
+              ),
+              null,
+              false,
+            ),
+      swap: sameChain ? null : swap,
+      sendToExternal: external,
+      signedPsbt: sameChain ? 'prepared' : '',
+      preparedBitcoinRecipientSat: sameChain ? 975 : null,
+      bitcoinAbsoluteFeesSat: sameChain ? 17 : null,
       amount: '1000',
       showPaymentAnimations: animations,
     );
@@ -178,8 +189,45 @@ void main() {
     await tester.pumpAndSettle();
     final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
     expect(sheet.total.value, '** sats');
-    expect(sheet.afterTotal.single.value, '** sats');
+    expect(sheet.afterTotal.map((line) => line.value), [
+      '** sats',
+      '** sats',
+      '** sats',
+    ]);
   });
+
+  testWidgets('same-chain Move reviews the prepared credit and fee priority', (
+    tester,
+  ) async {
+    await pumpConfirm(tester, animations: true, sameChain: true);
+    await tester.pumpAndSettle();
+    expect(find.text('+975'), findsOneWidget);
+    expect(find.text('−992 sats'), findsOneWidget);
+    expect(
+      find.text(swapCopy('en').coreScreensFeePriorityLabel),
+      findsOneWidget,
+    );
+    expect(find.text('Transfer ID'), findsNothing);
+  });
+
+  testWidgets(
+    'external Move shows signed principal and a copy-only transfer ID',
+    (tester) async {
+      await pumpConfirm(tester, animations: true, external: true);
+      await tester.pumpAndSettle();
+      expect(find.text('−1,000'), findsOneWidget);
+      expect(find.text('Transfer ID'), findsOneWidget);
+      final identifier = tester.widget<BullCopyValue>(
+        find.byType(BullCopyValue),
+      );
+      expect(identifier.value, 'swap');
+      await tester.tap(
+        find.text(bullShortIdentifier('liquid-external-destination')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    },
+  );
 
   testWidgets('confirmation never plays a payment transition', (tester) async {
     final rig = await pumpConfirm(tester, animations: true);

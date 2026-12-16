@@ -910,6 +910,11 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             signedPsbt: signedPsbt,
             bitcoinSignature: signedPsbtAndTxSize,
             bitcoinAbsoluteFeesSat: bitcoinAbsoluteFeesSat,
+            preparedBitcoinRecipientSat: unsignedPsbtAndTxSize
+                .recipientAmountsSat
+                .firstOrNull
+                ?.value
+                .toInt(),
             bitcoinTxSize: signedPsbtAndTxSize.txSize,
             receiveAddress: receiveAddress,
             amount: event.amount,
@@ -2319,6 +2324,11 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             signedPsbt: signedPsbtAndTxSize.signedTransaction,
             bitcoinSignature: signedPsbtAndTxSize,
             bitcoinAbsoluteFeesSat: bitcoinAbsoluteFeesSat,
+            preparedBitcoinRecipientSat: unsignedPsbtAndTxSize
+                .recipientAmountsSat
+                .firstOrNull
+                ?.value
+                .toInt(),
             bitcoinTxSize: signedPsbtAndTxSize.txSize,
             buildTransactionException: null,
           ),

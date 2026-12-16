@@ -282,5 +282,9 @@
   "transactionLabelReceiveNetworkFee": "Tarifa de red de recepción",
   "transactionLabelServerNetworkFees": "Tarifas de red del servidor",
   "transactionDetailLabelTransferFee": "Comisión de intercambio",
-  "swapConfirmFees": "Comisiones"
+  "swapConfirmFees": "Comisiones",
+  "swapReviewQuoteAdjustment": "Ajuste de la cotización",
+  "swapReviewTotalDebit": "Débito total",
+  "swapReviewShare": "Compartir",
+  "swapReviewViewInExplorer": "Ver en el explorador"
 }
