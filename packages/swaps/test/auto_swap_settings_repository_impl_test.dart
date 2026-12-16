@@ -1,15 +1,36 @@
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:swaps/swaps.dart' show AutoSwap, BoltzSwapsDatabase;
 import 'package:swaps/src/data/auto_swap_settings_repository_impl.dart';
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final class _UpdateObserver extends QueryInterceptor {
+  int updatedRows = 0;
+
+  @override
+  Future<int> runUpdate(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    final rows = await executor.runUpdate(statement, args);
+    updatedRows += rows;
+    return rows;
+  }
+}
 
 void main() {
   late BoltzSwapsDatabase database;
   late AutoSwapSettingsRepositoryImpl repository;
+  late _UpdateObserver updates;
 
   setUp(() {
-    database = BoltzSwapsDatabase(NativeDatabase.memory());
+    updates = _UpdateObserver();
+    database = BoltzSwapsDatabase(
+      NativeDatabase.memory().interceptWith(updates),
+    );
     repository = AutoSwapSettingsRepositoryImpl(database);
   });
 
@@ -73,13 +94,14 @@ void main() {
     const previous = AutoSwap(enabled: false, balanceThresholdSats: 100000);
     const edit = AutoSwap(enabled: false, balanceThresholdSats: 120000);
     await repository.updateAutoSwapParams(LiquidNetwork.mainnet, previous);
-    var checks = 0;
+    final rowsBeforeEdit = updates.updatedRows;
     await repository.updateAutoSwapParams(
       LiquidNetwork.mainnet,
       edit,
-      // Let the write reach SQLite but revoke it before the commit.
-      canCommit: () => ++checks < 3,
+      // Revoke only after SQLite confirms the update modified a row.
+      canCommit: () => updates.updatedRows == rowsBeforeEdit,
     );
+    expect(updates.updatedRows - rowsBeforeEdit, 1);
     expect(await repository.getAutoSwapParams(LiquidNetwork.mainnet), previous);
   });
 }
