@@ -1708,6 +1708,9 @@ void main() {
     tester,
   ) async {
     const id = 'settings-mempool';
+    Iterable<String> serverTitles() => tester
+        .widgetList<NetworkServerTile>(find.byType(NetworkServerTile))
+        .map((tile) => tile.server.title);
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     await tester.tap(find.bySemanticsLabel('Add Custom Server'));
     await tester.pumpAndSettle();
@@ -1719,13 +1722,13 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Not Used'), findsOneWidget);
-    expect(find.bySemanticsLabel('mempool.example'), findsOneWidget);
+    expect(serverTitles(), ['mempool.bullbitcoin.com', 'mempool.example']);
     await tester.tap(find.byTooltip('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Delete Custom Server?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('mempool.example'), findsNothing);
+    expect(serverTitles(), ['mempool.bullbitcoin.com']);
     expect(find.text('Not Used'), findsNothing);
     expect(find.bySemanticsLabel('Add Custom Server'), findsOneWidget);
   });
