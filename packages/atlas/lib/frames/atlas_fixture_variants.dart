@@ -14,23 +14,9 @@ abstract final class AtlasFixtureVariants {
       'loading': 'Loading',
       'ready': 'Verification WebView',
     },
-    'exchange-default-wallets': {
-      'empty': 'No saved wallets',
-      'saved': 'Saved wallet',
-      'loading': 'Loading',
-      'failure': 'Load failure',
-      'saving': 'Saving an address',
-      'unverified': 'Unknown save outcome',
-    },
-    'exchange-dashboard': {
-      'ready': 'Account overview',
-      'limited': 'Limited verification',
-      'announcement': 'Announcement',
-      'loading': 'Loading',
-      'failure': 'Load failure',
-    },
     'exchange-settings': {
       'signed-in': 'Signed in',
+      'signed-out': 'Signed out',
       'website-only': 'Website-only account',
     },
   };

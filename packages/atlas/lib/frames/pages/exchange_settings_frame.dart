@@ -1,9 +1,9 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_exchange_account_overlays.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ExchangeSettingsFrame extends StatelessWidget {
@@ -15,8 +15,24 @@ class ExchangeSettingsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) {
-      final websiteOnly =
-          AtlasFixtureVariants.of(context, entry.id) == 'website-only';
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      final websiteOnly = variant == 'website-only';
+      final signedOut = variant == 'signed-out';
+      void signIn() => AtlasLink.open(context, 'exchange-landing');
+      void open([String? target]) {
+        if (signedOut) {
+          AtlasExchangeAccountOverlays.requireSignIn(
+            context,
+            title: 'You Are Not Logged in',
+            message: 'Please log in to your Bull Bitcoin account to access exchange settings.',
+            signInLabel: 'LOGIN',
+            onSignIn: signIn,
+          );
+        } else if (target != null) {
+          AtlasLink.open(context, target);
+        }
+      }
+
       return ExchangeSettingsPage(
         title: 'Exchange Settings',
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
@@ -24,102 +40,99 @@ class ExchangeSettingsFrame extends StatelessWidget {
             ? const []
             : [
                 (
-                  icon: Icons.account_circle,
+                  action: ExchangeSettingsAction.accountInformation,
                   label: 'Account Information',
-                  onTap: () => AtlasLink.open(context, 'exchange-account-info'),
+                  onTap: () => open('exchange-account-info'),
                 ),
                 (
-                  icon: Icons.security,
+                  action: ExchangeSettingsAction.security,
                   label: 'Security Settings',
-                  onTap: () => AtlasLink.open(context, 'exchange-security'),
+                  onTap: () => open('exchange-security'),
                 ),
-                (icon: Icons.people, label: 'Recipients', onTap: () {}),
-                (icon: Icons.history, label: 'Transactions', onTap: () {}),
                 (
-                  icon: Icons.currency_bitcoin,
+                  action: ExchangeSettingsAction.recipients,
+                  label: 'Recipients',
+                  onTap: open,
+                ),
+                (
+                  action: ExchangeSettingsAction.transactions,
+                  label: 'Transactions',
+                  onTap: () => open('activity-exchange'),
+                ),
+                (
+                  action: ExchangeSettingsAction.defaultWallets,
                   label: 'Default Bitcoin Wallets',
-                  onTap: () =>
-                      AtlasLink.open(context, 'exchange-default-wallets'),
+                  onTap: () => open('exchange-default-wallets'),
                 ),
                 (
-                  icon: Icons.settings,
+                  action: ExchangeSettingsAction.appPreferences,
                   label: 'App Settings',
-                  onTap: () => AtlasLink.open(context, 'exchange-app-settings'),
+                  onTap: () => open('exchange-app-settings'),
                 ),
                 (
-                  icon: Icons.upload_file,
+                  action: ExchangeSettingsAction.secureUpload,
                   label: 'Secure File Upload',
-                  onTap: () =>
-                      AtlasLink.open(context, 'exchange-secure-upload'),
+                  onTap: () => open('exchange-secure-upload'),
                 ),
                 (
-                  icon: Icons.bar_chart,
+                  action: ExchangeSettingsAction.statistics,
                   label: 'Statistics',
-                  onTap: () => AtlasLink.open(context, 'exchange-statistics'),
+                  onTap: () => open('exchange-statistics'),
                 ),
                 (
-                  icon: Icons.share,
+                  action: ExchangeSettingsAction.referrals,
                   label: 'Referrals',
-                  onTap: () => AtlasLink.open(context, 'exchange-referrals'),
+                  onTap: () => open('exchange-referrals'),
+                ),
+                if (signedOut)
+                  (
+                    action: ExchangeSettingsAction.signIn,
+                    label: 'Log In',
+                    onTap: signIn,
+                  ),
+              ],
+        accountActions: signedOut
+            ? null
+            : [
+                if (websiteOnly)
+                  (
+                    action: ExchangeSettingsAction.deletion,
+                    label: 'Delete Account',
+                    onTap: () => _confirmDeletion(context),
+                  ),
+                (
+                  action: ExchangeSettingsAction.signOut,
+                  label: 'Log Out',
+                  onTap: () => _confirmLogout(context),
                 ),
               ],
-        accountActions: ExchangeSettingsRows(
-          entries: [
-            if (websiteOnly)
-              (
-                icon: Icons.delete_forever,
-                label: 'Delete Account',
-                onTap: () => _confirmDeletion(context),
-              ),
-            (
-              icon: Icons.logout,
-              label: 'Log Out',
-              onTap: () => _confirmLogout(context),
-            ),
-          ],
-        ),
       );
     },
   );
 }
 
-Future<void> _confirmDeletion(BuildContext context) =>
-    BullBottomSheet.show<void>(
-      context: context,
-      child: Builder(
-        builder: (sheetContext) => ExchangeAccountConfirmationSheet(
-          icon: Icons.delete_forever,
-          title: 'Delete Account',
-          description: 'This will send an account deletion request to our support team. Your account will be deleted within 5 working days.',
-          descriptionMaxLines: 5,
-          cancelLabel: 'Cancel',
-          confirmLabel: 'Delete Account',
-          onCancel: () => Navigator.of(sheetContext).pop(),
-          onConfirm: () => Navigator.of(sheetContext).pop(),
-        ),
-      ),
-    );
+Future<void> _confirmDeletion(BuildContext context) async {
+  await AtlasExchangeAccountOverlays.confirm(context, (
+    kind: ExchangeAccountConfirmation.deletion,
+    title: 'Delete Account',
+    description: 'This will send an account deletion request to our support team. Your account will be deleted within 5 working days.',
+    cancelLabel: 'Cancel',
+    confirmLabel: 'Delete Account',
+  ));
+}
 
 // The real account screen offers Exchange Access through its failed logout
 // snackbar, not through an additional row in the settings list.
 Future<void> _confirmLogout(BuildContext context) async {
-  final confirmed = await BullBottomSheet.show<bool>(
-    context: context,
-    child: Builder(
-      builder: (sheetContext) => ExchangeAccountConfirmationSheet(
-        icon: Icons.logout,
-        title: 'Confirm Logout',
-        description: 'Are you sure you want to log out of your Bull Bitcoin account? You will need to log in again to access exchange features.',
-        descriptionMaxLines: 4,
-        cancelLabel: 'Cancel',
-        confirmLabel: 'Logout',
-        onCancel: () => Navigator.of(sheetContext).pop(false),
-        onConfirm: () => Navigator.of(sheetContext).pop(true),
-      ),
-    ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  BullSnackBar.show(
+  final confirmed = await AtlasExchangeAccountOverlays.confirm(context, (
+    kind: ExchangeAccountConfirmation.signOut,
+    title: 'Confirm Logout',
+    description: 'Are you sure you want to log out of your Bull Bitcoin account? You will need to log in again to access exchange features.',
+    cancelLabel: 'Cancel',
+    confirmLabel: 'Logout',
+  ));
+  if (!confirmed || !context.mounted) return;
+  AtlasExchangeAccountOverlays.showIncompleteSignOut(
     context,
     message: 'Sign out didn\'t finish on this device.',
     actionLabel: 'Finish signing out',

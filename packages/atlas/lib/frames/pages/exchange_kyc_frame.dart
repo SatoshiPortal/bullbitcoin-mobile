@@ -13,22 +13,22 @@ class ExchangeKycFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeDashboardSurface(
-      body: switch (AtlasFixtureVariants.of(context, entry.id)) {
-        'loading' => const ExchangeKycPage.loading(),
-        'ready' => const ExchangeKycPage.ready(
-          body: ExternalWebContentPreview(
-            message: 'External verification page is not rendered in the atlas.',
-          ),
-        ),
-        _ => ExchangeKycPage.failure(
-          message: 'Could not load verification. Tap to retry.',
-          onClose: () =>
-              AtlasLink.back(context, fallbackEntryId: 'exchange-dashboard'),
-          onRetry: () =>
-              AtlasFixtureVariants.select(context, entry.id, 'loading'),
-        ),
-      },
-    ),
+    builder: (context) {
+      final phase = switch (AtlasFixtureVariants.of(context, entry.id)) {
+        'loading' => ExchangeKycPhase.loading,
+        'ready' => ExchangeKycPhase.ready,
+        _ => ExchangeKycPhase.failure,
+      };
+      return ExchangeKycPage.preview(
+        phase: phase,
+        message: phase == ExchangeKycPhase.ready
+            ? 'External verification page is not rendered in the atlas.'
+            : 'Could not load verification. Tap to retry.',
+        onClose: () =>
+            AtlasLink.back(context, fallbackEntryId: 'exchange-dashboard'),
+        onRetry: () =>
+            AtlasFixtureVariants.select(context, entry.id, 'loading'),
+      );
+    },
   );
 }

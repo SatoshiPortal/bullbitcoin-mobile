@@ -1635,6 +1635,25 @@ void main() {
     expect(_location(tester), entry.path);
   });
 
+  testWidgets('signed-out settings keeps sign-in behind account entries', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-settings');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    await tester.tap(find.text('Signed in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Signed out').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Log Out'), findsNothing);
+    await tester.tap(find.text('Account Information'));
+    await tester.pumpAndSettle();
+    expect(find.text('You Are Not Logged in'), findsOneWidget);
+    await tester.ensureVisible(find.text('LOGIN'));
+    await tester.tap(find.text('LOGIN'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('exchange-landing').path);
+  });
+
   testWidgets('auth previews the native browsing state without a website', (
     tester,
   ) async {

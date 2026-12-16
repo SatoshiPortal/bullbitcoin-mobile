@@ -12,19 +12,22 @@ import '../../exchange_l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart' show ExchangeSettingsRows;
+import 'package:bull_ui/pages.dart'
+    show ExchangeSettingsAction, ExchangeSettingsEntry;
 
 class ExchangeAccountActions extends StatefulWidget {
   final bool showDeleteAccount;
   final Exchange Function() exchange;
   final String Function(BuildContext, ExchangeFailure) failureMessage;
   final bool Function(BuildContext) hasAccount;
+  final Widget Function(List<ExchangeSettingsEntry>?) builder;
 
   const ExchangeAccountActions({
     required this.showDeleteAccount,
     required this.exchange,
     required this.failureMessage,
     required this.hasAccount,
+    required this.builder,
     super.key,
   });
 
@@ -75,52 +78,50 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.hasAccount(context)) return const SizedBox.shrink();
-    return ExchangeSettingsRows(
-      entries: [
-        if (widget.showDeleteAccount)
-          (
-            icon: Icons.delete_forever,
-            label: context.loc.exchangeSettingsDeleteAccountTitle,
-            onTap: _deletion is AccountDeletionRequesting
-                ? null
-                : () {
-                    ExchangeAccountSheets.confirmDeletion(
-                      context,
-                      onConfirm: () async =>
-                          _addDeletion(const AccountDeletionConfirmed()),
-                    );
-                  },
-          ),
+    if (!widget.hasAccount(context)) return widget.builder(null);
+    return widget.builder([
+      if (widget.showDeleteAccount)
         (
-          icon: Icons.logout,
-          label: context.loc.exchangeSettingsLogOutTitle,
-          onTap: () {
-            ExchangeAccountSheets.confirmLogout(
-              context,
-              onConfirm: () async {
-                // A failed sign-out leaves access in SignOutIncomplete: the
-                // session is gone from this screen, which may close, so the
-                // message points to where the sign-out is finished (B18).
-                final overlay = Overlay.of(context, rootOverlay: true);
-                final router = GoRouter.of(context);
-                final loc = context.loc;
-                final result = await widget.exchange().signOut();
-                if (result case Err()) {
-                  BullSnackBar.showOnOverlay(
-                    overlay,
-                    message: loc.exchangeLogoutDidNotFinish,
-                    actionLabel: loc.exchangeAccessRetryLogout,
-                    onAction: () => router.pushNamed<void>(
-                      ExchangeAccessSettingsNavigation.name,
-                    ),
+          action: ExchangeSettingsAction.deletion,
+          label: context.loc.exchangeSettingsDeleteAccountTitle,
+          onTap: _deletion is AccountDeletionRequesting
+              ? null
+              : () {
+                  ExchangeAccountSheets.confirmDeletion(
+                    context,
+                    onConfirm: () async =>
+                        _addDeletion(const AccountDeletionConfirmed()),
                   );
-                }
-              },
-            );
-          },
+                },
         ),
-      ],
-    );
+      (
+        action: ExchangeSettingsAction.signOut,
+        label: context.loc.exchangeSettingsLogOutTitle,
+        onTap: () {
+          ExchangeAccountSheets.confirmLogout(
+            context,
+            onConfirm: () async {
+              // A failed sign-out leaves access in SignOutIncomplete: the
+              // session is gone from this screen, which may close, so the
+              // message points to where the sign-out is finished (B18).
+              final overlay = Overlay.of(context, rootOverlay: true);
+              final router = GoRouter.of(context);
+              final loc = context.loc;
+              final result = await widget.exchange().signOut();
+              if (result case Err()) {
+                BullSnackBar.showOnOverlay(
+                  overlay,
+                  message: loc.exchangeLogoutDidNotFinish,
+                  actionLabel: loc.exchangeAccessRetryLogout,
+                  onAction: () => router.pushNamed<void>(
+                    ExchangeAccessSettingsNavigation.name,
+                  ),
+                );
+              }
+            },
+          );
+        },
+      ),
+    ]);
   }
 }

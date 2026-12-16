@@ -150,31 +150,14 @@ export 'pages/exchange/exchange_app_settings_page.dart'
 export 'pages/exchange/exchange_auth_page.dart' show ExchangeAuthPage;
 export 'pages/exchange/external_web_content_preview.dart'
     show ExternalWebContentPreview;
-export 'pages/exchange/exchange_dashboard_announcements.dart'
-    show
-        ExchangeDashboardAnnouncement,
-        ExchangeDashboardAnnouncements,
-        ExchangeDashboardAnnouncementSheet;
 export 'pages/exchange/exchange_dashboard_cards.dart'
-    show
-        ExchangeDashboardToggleTile,
-        ExchangeDashboardVerificationCard,
-        ExchangeLimitOrdersCard;
+    show ExchangeDashboardToggleTile, ExchangeLimitOrdersCard;
 export 'pages/exchange/exchange_dashboard_page.dart'
-    show
-        ExchangeDashboardTop,
-        ExchangeDashboardPage,
-        ExchangeDashboardSurface,
-        ExchangeDashboardStatus;
+    show ExchangeDashboardTop, ExchangeDashboardPage;
 export 'pages/exchange/exchange_default_wallets_page.dart'
-    show
-        ExchangeDefaultWalletsEditor,
-        ExchangeDefaultWalletsPage,
-        ExchangeWalletAction,
-        ExchangeWalletField,
-        ExchangeWalletsLoading,
-        ExchangeWalletsMessage;
-export 'pages/exchange/exchange_kyc_page.dart' show ExchangeKycPage;
+    show ExchangeDefaultWalletsEditor, ExchangeDefaultWalletsPage;
+export 'pages/exchange/exchange_kyc_page.dart'
+    show ExchangeKycPage, ExchangeKycPhase;
 export 'pages/exchange/exchange_landing_page.dart'
     show ExchangeLandingData, ExchangeLandingPage;
 export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;
@@ -182,10 +165,13 @@ export 'pages/exchange/exchange_security_page.dart' show ExchangeSecurityPage;
 export 'pages/exchange/exchange_settings_page.dart'
     show
         ExchangeAccountConfirmationSheet,
+        ExchangeAccountConfirmationData,
+        ExchangeAccountConfirmation,
         ExchangeAccountNotice,
         ExchangeSettingsEntry,
+        ExchangeSettingsAction,
         ExchangeSettingsPage,
-        ExchangeSettingsRows;
+        ExchangeSignInRequiredSheet;
 export 'pages/exchange/exchange_statistics_page.dart'
     show
         ExchangeBillerStat,

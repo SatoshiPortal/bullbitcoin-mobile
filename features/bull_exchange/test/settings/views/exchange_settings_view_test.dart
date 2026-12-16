@@ -21,9 +21,9 @@ Widget _screen({required bool websiteOnly, required List<bool> actions}) =>
         sessionChanges: () => const Stream.empty(),
         title: (_) => 'Exchange settings',
         signedOutMessage: (_) => '',
-        buildAccountActions: (showDeleteAccount) {
+        buildAccountActions: (showDeleteAccount, builder) {
           actions.add(showDeleteAccount);
-          return const SizedBox.shrink();
+          return builder(null);
         },
       ),
     );

@@ -26,9 +26,8 @@ class ExchangeAuthFrame extends StatelessWidget {
               AtlasFixtureVariants.select(context, entry.id, 'loading'),
         ),
         'browsing' => const ExchangeAuthPage.browsing(
-          content: ExternalWebContentPreview(
-            message: 'External sign-in page is not rendered in the atlas.',
-          ),
+          hostContentLabel:
+              'External sign-in page is not rendered in the atlas.',
         ),
         _ => ExchangeAuthPage.unavailable(
           title: 'BULL Exchange',

@@ -11,7 +11,7 @@ abstract final class ExchangeAccountSheets {
   }) {
     return _showConfirmation(
       context,
-      kind: _Confirmation.deleteAccount,
+      kind: ExchangeAccountConfirmation.deletion,
       onConfirm: onConfirm,
     );
   }
@@ -22,7 +22,7 @@ abstract final class ExchangeAccountSheets {
   }) {
     return _showConfirmation(
       context,
-      kind: _Confirmation.logout,
+      kind: ExchangeAccountConfirmation.signOut,
       onConfirm: onConfirm,
     );
   }
@@ -55,7 +55,7 @@ abstract final class ExchangeAccountSheets {
 
   static Future<void> _showConfirmation(
     BuildContext context, {
-    required _Confirmation kind,
+    required ExchangeAccountConfirmation kind,
     required Future<void> Function() onConfirm,
   }) {
     return BullBottomSheet.show<void>(
@@ -63,38 +63,28 @@ abstract final class ExchangeAccountSheets {
       child: Builder(
         builder: (context) {
           final loc = context.loc;
-          final (
-            icon,
-            title,
-            description,
-            maxLines,
-            cancel,
-            confirm,
-          ) = switch (kind) {
-            _Confirmation.deleteAccount => (
-              Icons.delete_forever,
+          final (title, description, cancel, confirm) = switch (kind) {
+            ExchangeAccountConfirmation.deletion => (
               loc.deleteAccountConfirmationTitle,
               loc.deleteAccountConfirmationDescription,
-              5,
               loc.deleteAccountConfirmationCancel,
               loc.deleteAccountConfirmationDelete,
             ),
-            _Confirmation.logout => (
-              Icons.logout,
+            ExchangeAccountConfirmation.signOut => (
               loc.logoutConfirmationTitle,
               loc.logoutConfirmationDescription,
-              4,
               loc.logoutConfirmationCancel,
               loc.logoutConfirmationLogout,
             ),
           };
           return ExchangeAccountConfirmationSheet(
-            icon: icon,
-            title: title,
-            description: description,
-            descriptionMaxLines: maxLines,
-            cancelLabel: cancel,
-            confirmLabel: confirm,
+            data: (
+              kind: kind,
+              title: title,
+              description: description,
+              cancelLabel: cancel,
+              confirmLabel: confirm,
+            ),
             onCancel: () => Navigator.of(context).pop(),
             onConfirm: () async {
               Navigator.of(context).pop();
@@ -106,5 +96,3 @@ abstract final class ExchangeAccountSheets {
     );
   }
 }
-
-enum _Confirmation { deleteAccount, logout }

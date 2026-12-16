@@ -386,14 +386,20 @@ void main() {
         entries: [
           (
             label: 'Account information',
-            icon: Icons.person,
+            action: ExchangeSettingsAction.accountInformation,
             onTap: () => opens++,
           ),
         ],
-        accountActions: const Text('Account actions slot'),
+        accountActions: const [
+          (
+            label: 'Log out',
+            action: ExchangeSettingsAction.signOut,
+            onTap: _noop,
+          ),
+        ],
       ),
     );
-    expect(find.text('Account actions slot'), findsOneWidget);
+    expect(find.text('Log out'), findsOneWidget);
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Account information'));
     expect(opens, 1);
