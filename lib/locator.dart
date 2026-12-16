@@ -74,6 +74,7 @@ import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
         ElectrumServersPort,
+        ElectrumSetup,
         ReadElectrumPreferences,
         RegtestElectrumProfile;
 import 'package:bb_mobile/background_entrypoint.dart';
@@ -386,9 +387,17 @@ class AppLocator {
         mempool: locator<Mempool>(),
         readPreference: preferences.getString,
         writePreference: preferences.setString,
+        allowsDirectFees: locator<Electrum>().allowsDirectFees,
       );
     });
-    locator.registerSingleton(FeesFeature.mount(fees: () => locator<Fees>()));
+    locator.registerSingleton(
+      FeesFeature.mount(
+        fees: () => locator<Fees>(),
+        readBitcoinNetwork: () async =>
+            (await locator<ActiveEnvironmentReader>().readActiveEnvironment())
+                .map((environment) => environment.bitcoinNetwork),
+      ),
+    );
     final swaps = await SwapEngineSetup.open(
       locator,
       inventory: locator<SecretsInventory>(),

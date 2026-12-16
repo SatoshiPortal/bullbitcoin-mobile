@@ -189,6 +189,32 @@ extension ElectrumSetup on Electrum {
   ElectrumServersPort get integrationRunner => _runner;
 
   ElectrumDefaultsProvisioner get foregroundStorage => _provisioner;
+
+  /// Whether the current Bitcoin settings allow a direct alternative to
+  /// Electrum. Reads local policy only; never opens a connection or a Tor session.
+  Future<bool> allowsDirectFees(BitcoinNetwork bitcoin) async {
+    final network = switch (bitcoin) {
+      BitcoinNetwork.mainnet => ElectrumServerNetwork.bitcoinMainnet,
+      BitcoinNetwork.testnet => ElectrumServerNetwork.bitcoinTestnet,
+      BitcoinNetwork.regtest || BitcoinNetwork.signet => null,
+    };
+    if (network == null) return false;
+    final preferences = await servers._readPreferences();
+    if (preferences case Ok(:final value) when !value.useTorProxy) {
+      final options = await servers.options.fetch(network: network);
+      if (options case Ok(:final value) when value.socks5?.isNotEmpty != true) {
+        return (await servers._repository.fetchActiveServers(
+          network: network,
+        )).fold(
+          (active) =>
+              active.isNotEmpty &&
+              active.every((server) => !ElectrumServerUrl(server.url).isOnion),
+          (_) => false,
+        );
+      }
+    }
+    return false;
+  }
 }
 
 class ElectrumServers {

@@ -83,9 +83,7 @@ class PriceHistoryPage extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 child: Container(
-                  color: Theme.of(context).brightness == .dark
-                      ? context.bull.background
-                      : context.bull.surface,
+                  color: context.bull.background,
                   height: constraints.maxHeight < 320
                       ? 320
                       : constraints.maxHeight,

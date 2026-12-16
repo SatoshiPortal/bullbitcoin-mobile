@@ -37,6 +37,7 @@ void main() {
       final fees = Fees.open(
         connections: port,
         mempool: mempool,
+        allowsDirectFees: (_) async => false,
         readPreference: (_) async => null,
         writePreference: (_, _) async {},
       );
