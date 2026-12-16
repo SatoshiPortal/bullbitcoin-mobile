@@ -1,5 +1,6 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import '../../data/backup_metadata_repository_impl.dart';
 import '../backup_metadata_failure.dart';
@@ -14,8 +15,13 @@ final class BackUpToFolderUsecase {
   const BackUpToFolderUsecase(this._repository, this._run);
 
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspect(
-    FolderSelection folder,
-  ) => _repository.inspectDriveBackup(folder.account.id);
+    FolderSelection folder, {
+    BackupSession? provisioningSession,
+  }) => _repository.inspectDriveBackup(
+    folder.account.id,
+    provisioningSession: provisioningSession,
+    destination: BackupDestination.folder,
+  );
 
   Future<Result<DriveBackupCreation, BackupMetadataFailure>> execute(
     DriveBackupPlan plan,

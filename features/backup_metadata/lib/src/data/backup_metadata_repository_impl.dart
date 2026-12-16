@@ -1117,6 +1117,7 @@ final class BackupMetadataRepositoryImpl
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
     String account, {
     BackupSession? provisioningSession,
+    BackupDestination destination = BackupDestination.googleDrive,
   }) async {
     BackupSessionRef? opened;
     if (provisioningSession != null) {
@@ -1134,7 +1135,7 @@ final class BackupMetadataRepositoryImpl
         // account; only the creation flow expands it, with consent.
         final keeps =
             provisioningSession != null &&
-            revision.destination == BackupDestination.googleDrive &&
+            revision.destination == destination &&
             revision.account == account &&
             revision.groups.isNotEmpty;
         return (

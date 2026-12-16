@@ -111,13 +111,32 @@ final class BackupMetadata {
     _ => const BackupMetadataUnexpectedFailure(),
   };
 
+  /// With [provisioningSession], the offer belongs to a restore: it keeps a
+  /// narrower selection of the same folder and fails once the session ends.
   Future<Result<FolderBackupOffer, BackupMetadataFailure>> inspectFolderBackup(
-    FolderSelection folder,
-  ) async {
+    FolderSelection folder, {
+    BackupSession? provisioningSession,
+  }) async {
     if (!folder.isCurrent) return const Err(BackupMetadataStalePlanFailure());
-    final result = await _folderBackup.inspect(folder);
+    final result = await _folderBackup.inspect(
+      folder,
+      provisioningSession: provisioningSession,
+    );
     if (!folder.isCurrent) return const Err(BackupMetadataStalePlanFailure());
     return result.map((plan) => FolderBackupOffer._(folder, plan, this));
+  }
+
+  /// Lets a folder opened to read a vault hold the data backup, once the
+  /// caller verified the vault it read there. Refused for a read-only grant, a
+  /// foreign selection or a folder where nothing was read.
+  Result<void, BackupMetadataFailure> promoteVerifiedFolderRead(
+    FolderSelection folder,
+  ) {
+    final storage = _folderStorage;
+    if (storage == null) return const Err(BackupMetadataUnexpectedFailure());
+    return storage
+        .promoteAfterVerifiedRead(folder)
+        .mapErr((_) => const BackupMetadataUnexpectedFailure());
   }
 
   Future<Result<FolderBackupOutcome, BackupMetadataFailure>> backUpToFolder(
