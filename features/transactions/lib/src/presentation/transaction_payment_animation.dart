@@ -3,6 +3,7 @@ import 'package:bull_payjoin/bull_payjoin.dart'
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart' show BuyOrder, Order;
+import 'package:swaps/order_swaps.dart' show OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -242,7 +243,10 @@ TransactionPaymentAnimation? _orderSwap(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
-    amountSat: record.order?.payoutAmountSat.toInt(),
+    amountSat: record.outNetwork == OrderSwapNetwork.lightning
+        ? TransactionPaymentProjection(transaction)
+              .orderSwapLightningRecipientSat
+        : record.order?.payoutAmountSat.toInt(),
   );
 }
 
