@@ -1,4 +1,5 @@
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
@@ -14,7 +15,7 @@ class SettingsServerFixture extends StatefulWidget {
 }
 
 class _SettingsServerFixtureState extends State<SettingsServerFixture> {
-  final indicator = GlobalKey<RefreshIndicatorState>();
+  final indicator = GlobalKey<BullRefreshIndicatorState>();
   String chain = 'Bitcoin';
 
   void _previewOnly() => BullSnackBar.show(
@@ -57,7 +58,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
       body: SafeArea(
         child: BullPullableBody(
           indicatorKey: indicator,
-          onRefresh: () async {},
+          onRefresh: simulateAtlasRefresh,
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

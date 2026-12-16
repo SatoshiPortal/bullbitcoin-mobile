@@ -10,7 +10,12 @@ import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show Err, Ok, Result;
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullPullableBody, BullText, BullTypographyX;
+    show
+        BullPullableBody,
+        BullRefreshIndicatorState,
+        BullText,
+        BullThemeX,
+        BullTypographyX;
 
 class ServiceStatusView extends StatefulWidget {
   final NetworkStatus status;
@@ -22,7 +27,7 @@ class ServiceStatusView extends StatefulWidget {
 }
 
 class _ServiceStatusViewState extends State<ServiceStatusView> {
-  final _refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
+  final _refreshIndicatorKey = GlobalKey<BullRefreshIndicatorState>();
   late final StatusSession _session;
   late final Stream<Result<StatusSnapshot, NetworkFailure>> _updates;
 
@@ -31,9 +36,9 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
     super.initState();
     _session = widget.status.session();
     _updates = _session.watch();
-    // Show the RefreshIndicator spinner and trigger the first check
+    // Show refresh feedback while the first check runs.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshIndicatorKey.currentState?.show();
+      _refreshIndicatorKey.currentState?.requestRefresh();
     });
   }
 
@@ -48,7 +53,7 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
     return NetworkSettingsPage(
       title: context.loc.statusCheckTitle,
       refreshLabel: context.loc.statusCheckRefresh,
-      onRefresh: () => _refreshIndicatorKey.currentState?.show(),
+      onRefresh: () => _refreshIndicatorKey.currentState?.requestRefresh(),
       body: StreamBuilder<Result<StatusSnapshot, NetworkFailure>>(
         stream: _updates,
         builder: (context, update) {

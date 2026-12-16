@@ -19,7 +19,10 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullInfoCard,
         BullPaymentViewSwitch,
+        BullQuickActionBar,
         BullReceiveSendButtons,
+        BullRefreshIndicator,
+        BullRefreshIndicatorState,
         BullSettingsEntryItem,
         BullThemeX,
         BullTypographyX;
@@ -29,6 +32,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../tool/atlas_paths.dart';
+import 'refresh_frame_checks.dart';
 
 /// Keeps the framed entries attached to real routes of the manifest.
 ///
@@ -191,6 +195,99 @@ void main() {
     for (final label in ['USD', 'CAD', 'CRC', 'EUR', 'MXN', 'ARS', 'COP']) {
       expect(find.text(label, skipOffstage: false), findsWidgets);
     }
+  });
+
+  for (final id in [
+    'accounts-wallet',
+    'activity-list',
+    'activity-exchange',
+    'accounts-coins',
+    'tools-sp-wallet-detail',
+    'ark-account',
+    'ark-exits',
+    'exchange-dashboard',
+    'activity-pending',
+    'activity-transaction',
+    'settings-service-status',
+    'settings-logs',
+    'settings-electrum',
+    'settings-mempool',
+  ]) {
+    testWidgets('$id pins one animated progress line to the top bar', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(top: 24);
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      final shown = indicator.show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final lines = find.byType(LinearProgressIndicator).evaluate().where((
+        element,
+      ) {
+        final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
+        return fade == null || fade.opacity.value > 0;
+      });
+      expect(lines, hasLength(1));
+      final line = find.byElementPredicate(
+        (element) => element == lines.single,
+      );
+      final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+      expect(mark, findsOneWidget);
+      expect(
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
+      );
+      expect(tester.getSize(line), const Size(390, 1.5));
+      final bar = tester.widget<LinearProgressIndicator>(line);
+      expect(bar.value, isNull);
+      expect(bar.color, isNull);
+      expect(bar.backgroundColor, isNull);
+      final paint = find.descendant(
+        of: line,
+        matching: find.byType(CustomPaint),
+      );
+      final first = tester.widget<CustomPaint>(paint).painter;
+      if (first == null) fail('Expected the SDK progress painter');
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
+      );
+      expect(
+        tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
+        isTrue,
+      );
+
+      await tester.pumpAndSettle();
+      await shown;
+    });
+  }
+
+  testWidgets('wallet home pull clears the quick action card shadow', (
+    tester,
+  ) async {
+    const id = 'home-wallet';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final drag = await tester.startGesture(const Offset(190, 380));
+    await drag.moveBy(const Offset(0, 24));
+    for (var i = 0; i < 20; i++) {
+      await drag.moveBy(const Offset(0, 4));
+      await tester.pump(const Duration(milliseconds: 12));
+    }
+    final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+    final card = find.byType(BullQuickActionBar);
+    expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+    expect(
+      tester.getTopLeft(mark).dy,
+      greaterThan(tester.getBottomLeft(card).dy + 6),
+    );
+    await drag.cancel();
+    await tester.pumpAndSettle();
   });
 
   test('every page frame is keyed by a manifest route with a path', () {

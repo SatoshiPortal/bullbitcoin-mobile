@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show SemanticsAction, SemanticsFlags, Tristate;
 
 import 'package:bull_ui/pages.dart';
@@ -8,6 +9,181 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
+  testWidgets('home pull keeps wallet sync progress but has no global line', (
+    tester,
+  ) async {
+    final syncing = ValueNotifier(false);
+    addTearDown(syncing.dispose);
+    final work = Completer<void>();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => true,
+          child: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: syncing,
+              builder: (context, isSyncing, _) => WalletHomePage(
+                waitForRefresh: () async {},
+                onRefresh: () {
+                  syncing.value = true;
+                  return work.future;
+                },
+                headerBackgroundHeight: (_) => 80,
+                header: const SizedBox(height: 80),
+                wallets: WalletCardList(
+                  unavailableLabel: 'Balance unavailable',
+                  rows: [
+                    (
+                      tagColor: context.appColors.onTertiary,
+                      title: 'Bitcoin wallet',
+                      description: 'Bitcoin network',
+                      balanceSat: 21000,
+                      isSyncing: isSyncing,
+                      fiat: null,
+                    ),
+                  ],
+                ),
+                bottomActions: const SizedBox(height: 52),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final card = find.byType(WalletCard);
+    final top = tester.getTopLeft(card).dy;
+    final pull = await tester.startGesture(const Offset(200, 140));
+    await pull.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 40));
+    await pull.moveBy(const Offset(0, 230));
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(tester.getTopLeft(card).dy, greaterThan(top + 80));
+    await pull.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(syncing.value, isTrue);
+    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+    final progress = find.descendant(
+      of: card,
+      matching: find.byType(LinearProgressIndicator),
+    );
+    expect(progress, findsOneWidget);
+    expect(
+      tester
+          .element(progress)
+          .findAncestorWidgetOfExactType<FadeTransition>()
+          ?.opacity
+          .value,
+      greaterThan(0),
+    );
+    syncing.value = false;
+    work.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('home joins foreground refresh and moves only the pull planes', (
+    tester,
+  ) async {
+    final active = ValueNotifier(false);
+    addTearDown(active.dispose);
+    final foreground = Completer<void>();
+    var waits = 0;
+    var pulls = 0;
+    const headerKey = ValueKey('total band');
+    const walletsKey = ValueKey('wallet rows');
+    const actionsKey = ValueKey('payment actions');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        home: Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: active,
+            builder: (_, refreshing, _) => WalletHomePage(
+              isRefreshing: refreshing,
+              waitForRefresh: () {
+                waits++;
+                return foreground.future;
+              },
+              onRefresh: () async => pulls++,
+              headerBackgroundHeight: (_) => 80,
+              header: const SizedBox(key: headerKey, height: 80),
+              wallets: SizedBox(
+                key: walletsKey,
+                height: 650,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: BullFadingLinearProgress(trigger: refreshing),
+                ),
+              ),
+              bottomActions: const SizedBox(key: actionsKey, height: 52),
+            ),
+          ),
+        ),
+      ),
+    );
+    final header = find.byKey(headerKey);
+    final wallets = find.byKey(walletsKey);
+    final actions = find.byKey(actionsKey);
+    final headerAtRest = tester.getRect(header);
+    final walletsAtRest = tester.getRect(wallets);
+    final actionsAtRest = tester.getRect(actions);
+
+    active.value = true;
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 96));
+    expect(waits, 1);
+    expect(pulls, 0);
+    expect(tester.getRect(header), headerAtRest);
+    expect(tester.getRect(wallets), walletsAtRest);
+    expect(tester.getRect(actions), actionsAtRest);
+    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsNothing);
+    expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+    expect(
+      find.descendant(
+        of: wallets,
+        matching: find.byType(LinearProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+    active.value = false;
+    foreground.complete();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(header), headerAtRest);
+    expect(tester.getRect(wallets), walletsAtRest);
+
+    final drag = await tester.startGesture(const Offset(200, 160));
+    await drag.moveBy(const Offset(0, 60));
+    await drag.moveBy(const Offset(0, 250));
+    await tester.pump();
+    final displacement = tester.getTopLeft(wallets).dy - walletsAtRest.top;
+    expect(displacement, greaterThan(80));
+    expect(
+      tester.getTopLeft(header).dy - headerAtRest.top,
+      closeTo(displacement * .25, .1),
+    );
+    expect(tester.getRect(actions), actionsAtRest);
+    expect(pulls, 0);
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(waits, 1);
+    expect(pulls, 1);
+    expect(tester.getRect(header), headerAtRest);
+    expect(tester.getRect(wallets), walletsAtRest);
+    expect(tester.getRect(actions), actionsAtRest);
+  });
+
   testWidgets('home exposes wallet, privacy and named payment actions', (
     tester,
   ) async {

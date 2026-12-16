@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 
@@ -64,6 +65,7 @@ class _PendingFixtureState extends State<_PendingFixture> {
       PendingTransactionPage(
         data: const PendingTransactionData(title: 'Transaction details'),
         onClose: close,
+        onRefresh: simulateAtlasRefresh,
         status: BullText(
           'Send',
           style: context.bullType.subtitle.copyWith(
