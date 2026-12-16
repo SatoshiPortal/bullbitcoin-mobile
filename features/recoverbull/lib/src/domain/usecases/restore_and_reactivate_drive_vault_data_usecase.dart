@@ -53,7 +53,9 @@ final class RestoreAndReactivateDriveVaultDataUsecase {
         return (restore: restored, backup: DriveVaultDataBackup.notConfigured);
       case DriveVaultDataRestoreStatus.pending ||
           DriveVaultDataRestoreStatus.failed ||
-          DriveVaultDataRestoreStatus.skipped:
+          DriveVaultDataRestoreStatus.skipped ||
+          // Only a folder restore asks for a copy; a Drive one never does.
+          DriveVaultDataRestoreStatus.chooseCopy:
         return (restore: restored, backup: null);
     }
   }
