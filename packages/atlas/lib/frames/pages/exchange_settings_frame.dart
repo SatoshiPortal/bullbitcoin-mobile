@@ -139,11 +139,6 @@ Future<void> _confirmLogout(BuildContext context) async {
     message: 'Sign out didn\'t finish on this device.',
     actionLabel: 'Finish signing out',
     onAction: () {
-      AtlasFixtureVariants.select(
-        context,
-        'exchange-access',
-        'sign-out-incomplete',
-      );
       AtlasLink.open(
         context,
         'exchange-access',

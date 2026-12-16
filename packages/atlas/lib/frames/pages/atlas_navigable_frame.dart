@@ -66,33 +66,38 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   );
 
   List<RouteBase> _routes() {
-    if (widget.entry.id == 'exchange-settings') {
-      final parent = atlasEntryById('settings-hub');
-      final buildParent = atlasPageFrames['settings-hub'];
-      if (parent == null || buildParent == null) {
-        throw StateError('The exchange settings parent is not framed.');
-      }
-      return [
-        GoRoute(
-          path: _pathOf(parent),
-          builder: (context, _) => _LinkedPage(child: buildParent(parent)),
-          routes: [
-            GoRoute(
-              path: 'exchange-settings',
-              builder: (context, _) => widget.builder(context),
-            ),
-          ],
-        ),
-        ..._linkedRoutes(_path, excluded: {_pathOf(parent)}),
-      ];
+    final parent = atlasEntryById('settings-hub');
+    final settings = atlasEntryById('exchange-settings');
+    final buildParent = atlasPageFrames['settings-hub'];
+    final buildSettings = atlasPageFrames['exchange-settings'];
+    if (parent == null ||
+        settings == null ||
+        buildParent == null ||
+        buildSettings == null) {
+      throw StateError('The exchange settings route is not framed.');
     }
     return [
       GoRoute(
-        path: _path,
-        builder: (context, _) =>
-            _exchangeShell(widget.entry.id, widget.builder(context)),
+        path: _pathOf(parent),
+        builder: (context, _) => widget.entry.id == parent.id
+            ? widget.builder(context)
+            : _LinkedPage(child: buildParent(parent)),
+        routes: [
+          GoRoute(
+            path: 'exchange-settings',
+            builder: (context, _) => widget.entry.id == settings.id
+                ? widget.builder(context)
+                : _LinkedPage(child: buildSettings(settings)),
+          ),
+        ],
       ),
-      ..._linkedRoutes(_path),
+      if (widget.entry.id != parent.id && widget.entry.id != settings.id)
+        GoRoute(
+          path: _path,
+          builder: (context, _) =>
+              _exchangeShell(widget.entry.id, widget.builder(context)),
+        ),
+      ..._linkedRoutes(_path, excluded: {_pathOf(parent), _pathOf(settings)}),
     ];
   }
 

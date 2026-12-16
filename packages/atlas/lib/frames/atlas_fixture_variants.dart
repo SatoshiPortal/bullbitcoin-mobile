@@ -30,10 +30,13 @@ abstract final class AtlasFixtureVariants {
     },
   };
 
-  static String of(BuildContext context, String entryId) {
+  static String of(BuildContext context, String entryId, {String? fallback}) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<AtlasFixtureSelection>();
-    return scope?.values[entryId] ?? labels[entryId]?.keys.first ?? '';
+    return scope?.values[entryId] ??
+        fallback ??
+        labels[entryId]?.keys.first ??
+        '';
   }
 
   static void select(BuildContext context, String entryId, String value) {

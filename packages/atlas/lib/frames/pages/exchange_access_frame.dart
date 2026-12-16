@@ -15,10 +15,16 @@ class ExchangeAccessFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) {
-      final incomplete =
-          AtlasFixtureVariants.of(context, entry.id) == 'sign-out-incomplete' ||
+      final initialIncomplete =
           GoRouterState.of(context).uri.queryParameters['signOutIncomplete'] ==
-              'true';
+          'true';
+      final incomplete =
+          AtlasFixtureVariants.of(
+            context,
+            entry.id,
+            fallback: initialIncomplete ? 'sign-out-incomplete' : 'enabled',
+          ) ==
+          'sign-out-incomplete';
       return ExchangeAccessPage(
         settingsTitle: 'BULL Exchange',
         settingsLabel: 'Exchange features',
@@ -43,7 +49,7 @@ class ExchangeAccessFrame extends StatelessWidget {
         showExpiring: false,
         showError: false,
         signedIn: false,
-        enabled: true,
+        enabled: !incomplete,
         busy: false,
         activationAllowed: true,
         canChange: true,

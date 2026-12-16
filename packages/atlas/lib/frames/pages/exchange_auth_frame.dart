@@ -46,7 +46,7 @@ class ExchangeAuthFrame extends StatelessWidget {
           title: 'BULL Exchange',
           message: 'Trading is unavailable.',
           retryLabel: 'Retry',
-          onExit: exit,
+          onExit: () => context.go(AtlasLink.locationOf('home-wallet')),
           onRetry: () =>
               AtlasFixtureVariants.select(context, entry.id, 'loading'),
         ),
