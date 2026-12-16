@@ -19,6 +19,7 @@ enum WizardField {
   screenPrivacy,
   electrumServer,
   mempoolServer,
+  dataBackup,
 }
 
 /// Tagged variant for the `reportingConsent` parameter of
@@ -58,6 +59,7 @@ class WizardChoices {
     this.screenPrivacy = true,
     this.electrumServer,
     this.mempoolServer,
+    this.dataBackup = false,
     this.touched = const <WizardField>{},
   });
 
@@ -80,6 +82,11 @@ class WizardChoices {
   /// Custom servers staged in the wizard and applied after initialization.
   final WizardServerChoice? electrumServer;
   final WizardServerChoice? mempoolServer;
+
+  /// The Data backup switch of the developer options, applied after startup
+  /// to the module that owns it. Only offered to a superuser on a developer
+  /// network.
+  final bool dataBackup;
 
   /// Tracks which fields the user explicitly picked via the wizard's UI
   /// controls (theme/language/currency pickers, consent switches).
@@ -109,6 +116,8 @@ class WizardChoices {
     bool clearServers = false,
     bool clearElectrumServer = false,
     bool clearMempoolServer = false,
+    bool? dataBackup,
+    bool clearDataBackup = false,
   }) {
     final t = Set<WizardField>.from(touched);
     if (language != null) t.add(WizardField.language);
@@ -128,6 +137,8 @@ class WizardChoices {
     if (mempoolServer != null) t.add(WizardField.mempoolServer);
     if (clearElectrumServer) t.remove(WizardField.electrumServer);
     if (clearMempoolServer) t.remove(WizardField.mempoolServer);
+    if (dataBackup != null) t.add(WizardField.dataBackup);
+    if (clearDataBackup) t.remove(WizardField.dataBackup);
     if (clearServers) {
       t.removeAll({WizardField.electrumServer, WizardField.mempoolServer});
     }
@@ -144,6 +155,7 @@ class WizardChoices {
       mempoolServer: clearServers || clearMempoolServer
           ? null
           : mempoolServer ?? this.mempoolServer,
+      dataBackup: clearDataBackup ? false : dataBackup ?? this.dataBackup,
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency ?? this.defaultCurrency,
@@ -173,6 +185,7 @@ class WizardChoices {
       screenPrivacy: screenPrivacy,
       electrumServer: electrumServer,
       mempoolServer: mempoolServer,
+      dataBackup: dataBackup,
       language: language,
       themeMode: themeMode ?? this.themeMode,
       defaultCurrency: defaultCurrency,
