@@ -203,19 +203,42 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
 
         let selection: Selection?
         let root: URL
+        let stale: Bool
         if let lease {
             guard lease == token, let current = selections[lease] else { throw FolderError.revoked }
             selection = current
             root = current.url
+            stale = false
         } else {
             selection = nil
-            root = try resolveBookmark(token)
+            let resolved = try resolveBookmark(token)
+            root = resolved.url
+            stale = resolved.stale
         }
 
         return try withScope(root) {
-            let info = try inspect(root)
-            if call.method != "inspect", args["accountId"] as? String != info["id"] {
-                throw FolderError.revoked
+            var info = try inspect(root)
+            if call.method != "inspect" || stale {
+                guard args["accountId"] as? String == info["id"] else { throw FolderError.revoked }
+            }
+            if stale {
+                // The only effect of a stale operation is a renewal request.
+                // Dart retries just this channel call after committing the new token.
+                guard call.method == "inspect" else { throw FolderError.bookmarkStale }
+                try deadline.check()
+                do {
+                    let renewed = try bookmark(root)
+                    let resolved = try resolveBookmark(renewed)
+                    guard renewed != token, !resolved.stale else {
+                        throw FolderError.revoked
+                    }
+                    let renewedIdentity = try withScope(resolved.url) { try inspect(resolved.url)["id"] }
+                    guard renewedIdentity == info["id"] else { throw FolderError.revoked }
+                    info["renewedToken"] = renewed
+                } catch {
+                    throw FolderError.revoked
+                }
+                return info
             }
             switch call.method {
             case "inspect":
@@ -320,7 +343,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
             .base64EncodedString()
     }
 
-    private func resolveBookmark(_ token: String) throws -> URL {
+    private func resolveBookmark(_ token: String) throws -> (url: URL, stale: Bool) {
         guard let data = Data(base64Encoded: token) else { throw FolderError.revoked }
         var stale = false
         let root: URL
@@ -334,8 +357,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         } catch {
             throw FolderError.revoked
         }
-        guard !stale else { throw FolderError.revoked }
-        return root
+        return (root, stale)
     }
 
     private func withScope<T>(_ url: URL, operation: () throws -> T) throws -> T {
@@ -780,6 +802,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
 
     private enum FolderError: String, Error {
         case revoked = "permissionRevoked"
+        case bookmarkStale
         case notFound
         case tooLarge
         case unavailable

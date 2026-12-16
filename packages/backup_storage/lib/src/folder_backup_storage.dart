@@ -195,10 +195,7 @@ final class FolderBackupStorage implements BackupStorage {
       if (expired()) throw TimeoutException('Folder authorization expired');
       final grant = state.scopes[scope]?.configured;
       if (grant == null) throw _authorizationRequired;
-      final info = await _invokeMap('inspect', grant.token, {
-        'timeoutMs': expired.nativeTimeoutMs,
-      });
-      if (info['id'] != grant.accountId) throw _revoked;
+      final info = await _inspectGrant(state, grant, expired);
       return _FolderSession(
         this,
         scope,
@@ -207,6 +204,35 @@ final class FolderBackupStorage implements BackupStorage {
         info['name'] as String?,
       );
     });
+  }
+
+  Future<Map<Object?, Object?>> _inspectGrant(
+    _FolderState state,
+    _FolderGrant grant,
+    _FolderDeadline expired, {
+    bool renewalRequired = false,
+  }) async {
+    final info = await _invokeMap('inspect', grant.token, {
+      'accountId': grant.accountId,
+      'timeoutMs': expired.nativeTimeoutMs,
+    });
+    if (info['id'] != grant.accountId) throw _revoked;
+    final renewed = _renewedToken(info, grant.token);
+    if (renewed == null) {
+      if (renewalRequired) throw _revoked;
+      return info;
+    }
+    if (expired()) throw _revoked;
+    final previous = grant.token;
+    grant.token = renewed;
+    try {
+      // Under the grant-store lock: keep the slot, revision and receipts.
+      await _store.write(state.encode());
+    } on Exception {
+      grant.token = previous;
+      throw _revoked;
+    }
+    return info;
   }
 
   /// The user chooses outside every lock: the picker may stay open for
@@ -251,11 +277,12 @@ final class FolderBackupStorage implements BackupStorage {
     // The pick ran outside the lock: a release that completed since (the same
     // folder disconnected from another scope) would have revoked it.
     final info = await _invokeMap('inspect', token, {
+      'accountId': accountId,
       'timeoutMs': expired.nativeTimeoutMs,
     });
     if (info['id'] != accountId) throw _revoked;
     final grant = _FolderGrant(
-      token,
+      _renewedToken(info, token) ?? token,
       accountId,
       _newRevision(),
       configured?.accountId == accountId
@@ -526,7 +553,8 @@ final class FolderBackupStorage implements BackupStorage {
         'authorizationRequired' =>
           const BackupStorageAuthorizationRequiredFailure(),
         'cancelled' => const BackupStorageCancelledFailure(),
-        'permissionRevoked' => const BackupStoragePermissionRevokedFailure(),
+        'permissionRevoked' ||
+        'bookmarkStale' => const BackupStoragePermissionRevokedFailure(),
         'quotaExceeded' => const BackupStorageQuotaExceededFailure(),
         'notFound' => const BackupStorageNotFoundFailure(),
         'tooLarge' => const BackupStorageTooLargeFailure(),
@@ -548,6 +576,7 @@ final class FolderBackupStorage implements BackupStorage {
     'authorizationRequired',
     'cancelled',
     'permissionRevoked',
+    'bookmarkStale',
     'quotaExceeded',
     'notFound',
     'tooLarge',
@@ -640,11 +669,14 @@ abstract base class _FolderView implements StorageReadSession {
     String? namePrefix,
   }) => _run('list', (grant, expired, _) async {
     RangeError.checkValueInInterval(maxObjects, 1, 0x7fffffff, 'maxObjects');
-    final page = await _invokeMap('listBounded', grant.token, {
-      ..._arguments,
-      'maxObjects': maxObjects,
-      'timeoutMs': expired.nativeTimeoutMs,
-    });
+    final page = await grant.call(
+      (token) => _invokeMap('listBounded', token, {
+        'accountId': grant.accountId,
+        'lease': ?_lease,
+        'maxObjects': maxObjects,
+        'timeoutMs': expired.nativeTimeoutMs,
+      }),
+    );
     final entries = page['objects'] as List<Object?>;
     if (entries.length > maxObjects) throw const FormatException();
     final objects = <StoredObject>[];
@@ -697,17 +729,16 @@ abstract base class _FolderView implements StorageReadSession {
     if (maxBytes < 0) {
       throw const _FolderFailure(BackupStorageTooLargeFailure());
     }
-    final bytes = await FolderBackupStorage._channel.invokeMethod<Uint8List>(
-      'read',
-      {
-        'token': grant.token,
+    final bytes = await grant.call(
+      (token) => FolderBackupStorage._channel.invokeMethod<Uint8List>('read', {
+        'token': token,
         'accountId': grant.accountId,
         'id': id,
         'maxBytes': maxBytes,
         'maxObjects': ?maxObjects,
         'lease': ?_lease,
         'timeoutMs': expired.nativeTimeoutMs,
-      },
+      }),
     );
     if (bytes == null) throw const FormatException();
     if (bytes.length > maxBytes) {
@@ -916,12 +947,14 @@ final class _FolderSession extends _FolderView implements StorageSession {
     required String mimeType,
     String? namePrefix,
   }) => _run('list', (grant, expired, _) async {
-    final entries = await FolderBackupStorage._channel
-        .invokeListMethod<Object?>('list', {
-          'token': grant.token,
-          'accountId': grant.accountId,
-          'timeoutMs': expired.nativeTimeoutMs,
-        });
+    final entries = await grant.call(
+      (token) =>
+          FolderBackupStorage._channel.invokeListMethod<Object?>('list', {
+            'token': token,
+            'accountId': grant.accountId,
+            'timeoutMs': expired.nativeTimeoutMs,
+          }),
+    );
     if (entries == null) throw const FormatException();
     final result = <StoredObject>[];
     var reads = 0;
@@ -982,13 +1015,15 @@ final class _FolderSession extends _FolderView implements StorageSession {
       if (expected == null) {
         throw const _FolderFailure(BackupStorageTooLargeFailure());
       }
-      final entry = await _invokeMap('create', grant.token, {
-        'accountId': grant.accountId,
-        'name': name,
-        'mimeType': mimeType,
-        'bytes': expected,
-        'timeoutMs': expired.nativeTimeoutMs,
-      });
+      final entry = await grant.call(
+        (token) => _invokeMap('create', token, {
+          'accountId': grant.accountId,
+          'name': name,
+          'mimeType': mimeType,
+          'bytes': expected,
+          'timeoutMs': expired.nativeTimeoutMs,
+        }),
+      );
       if (expired()) throw TimeoutException('Folder write expired');
       final id = entry['id'] as String;
       final actual = await _read(grant, id, expected.length, expired);
@@ -1006,12 +1041,14 @@ final class _FolderSession extends _FolderView implements StorageSession {
   Future<Result<void, BackupStorageFailure>> delete(StoredObject object) =>
       _run('delete', (grant, expired, state) async {
         final id = _nativeId(object);
-        await FolderBackupStorage._channel.invokeMethod<void>('delete', {
-          'token': grant.token,
-          'accountId': grant.accountId,
-          'id': id,
-          'timeoutMs': expired.nativeTimeoutMs,
-        });
+        await grant.call(
+          (token) => FolderBackupStorage._channel.invokeMethod<void>('delete', {
+            'token': token,
+            'accountId': grant.accountId,
+            'id': id,
+            'timeoutMs': expired.nativeTimeoutMs,
+          }),
+        );
         if (grant.receipts.remove(id) != null) {
           await _storage._store.write(state.encode());
         }
@@ -1051,6 +1088,16 @@ final class _FolderSession extends _FolderView implements StorageSession {
     }
     if (_disposed) throw _authorizationRequired;
     if (expired()) throw TimeoutException('Folder operation expired');
+    current.renew = () async {
+      if (_disposed || expired()) throw _revoked;
+      await _storage._inspectGrant(
+        state,
+        current,
+        expired,
+        renewalRequired: true,
+      );
+      if (_disposed || expired()) throw _revoked;
+    };
     return operation(current, expired, state);
   });
 }
@@ -1225,12 +1272,26 @@ final class _ScopeGrants {
 }
 
 final class _FolderGrant {
-  final String token;
+  String token;
   final String accountId;
   final String revision;
   final Map<String, String> receipts;
+  Future<void> Function()? renew;
 
   _FolderGrant(this.token, this.accountId, this.revision, this.receipts);
+
+  Future<T> call<T>(Future<T> Function(String token) invoke) async {
+    try {
+      return await invoke(token);
+    } on PlatformException catch (error) {
+      final renew = this.renew;
+      if (error.code != 'bookmarkStale' || renew == null) rethrow;
+      await renew();
+      // Native reports bookmarkStale before any mutation. Never replay an
+      // entire higher-level operation (which may already have published).
+      return invoke(token);
+    }
+  }
 
   factory _FolderGrant.decode(Map<String, dynamic> data) => _FolderGrant(
     data['token'] as String,
@@ -1257,6 +1318,13 @@ const _authorizationRequired = _FolderFailure(
   BackupStorageAuthorizationRequiredFailure(),
 );
 const _revoked = _FolderFailure(BackupStoragePermissionRevokedFailure());
+
+String? _renewedToken(Map<Object?, Object?> info, String previous) {
+  final token = info['renewedToken'];
+  if (token == null) return null;
+  if (token is! String || token.isEmpty || token == previous) throw _revoked;
+  return token;
+}
 
 Future<Map<Object?, Object?>> _invokeMap(
   String method,
