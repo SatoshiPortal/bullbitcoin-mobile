@@ -74,7 +74,6 @@ const Set<_Violation> _allowedViolations = {
     'private-visual-class',
   ),
   ('activity_exchange_frame.dart', '_ExchangeFixture', 'private-visual-class'),
-  ('activity_export_frame.dart', '_ExportFixture', 'private-visual-class'),
   ('activity_pending_frame.dart', '_PendingFixture', 'private-visual-class'),
   (
     'activity_transaction_details_frame.dart',
