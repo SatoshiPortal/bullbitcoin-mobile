@@ -1,12 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'external_web_content_preview.dart';
-
 class ExchangeAuthPage extends StatelessWidget {
   final bool busy;
   final Widget? content;
-  final String? hostContentLabel;
   final String? error;
   final VoidCallback? onExit;
   final VoidCallback? onRetry;
@@ -15,7 +12,6 @@ class ExchangeAuthPage extends StatelessWidget {
   const ExchangeAuthPage.loading({super.key})
     : busy = true,
       content = null,
-      hostContentLabel = null,
       error = null,
       onExit = null,
       onRetry = null,
@@ -28,19 +24,14 @@ class ExchangeAuthPage extends StatelessWidget {
     super.key,
   }) : busy = false,
        content = null,
-       hostContentLabel = null,
        _unavailable = null;
 
-  const ExchangeAuthPage.browsing({
-    this.content,
-    this.hostContentLabel,
-    super.key,
-  }) : assert((content == null) != (hostContentLabel == null)),
-       busy = false,
-       error = null,
-       onExit = null,
-       onRetry = null,
-       _unavailable = null;
+  const ExchangeAuthPage.browsing({required this.content, super.key})
+    : busy = false,
+      error = null,
+      onExit = null,
+      onRetry = null,
+      _unavailable = null;
 
   const ExchangeAuthPage.unavailable({
     required String title,
@@ -52,12 +43,10 @@ class ExchangeAuthPage extends StatelessWidget {
   }) : _unavailable = (title: title, message: message, retryLabel: retryLabel),
        busy = false,
        content = null,
-       hostContentLabel = null,
        error = null;
 
   @override
   Widget build(BuildContext context) {
-    final hostContentLabel = this.hostContentLabel;
     if (_unavailable case final unavailable?) {
       return BullScaffold(
         body: SafeArea(
@@ -96,10 +85,7 @@ class ExchangeAuthPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                null =>
-                  hostContentLabel == null
-                      ? content ?? const SizedBox.shrink()
-                      : ExternalWebContentPreview(message: hostContentLabel),
+                null => content ?? const SizedBox.shrink(),
               },
             ),
           ],

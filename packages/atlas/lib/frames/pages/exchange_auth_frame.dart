@@ -18,9 +18,7 @@ class ExchangeAuthFrame extends StatelessWidget {
       void exit() =>
           AtlasLink.back(context, fallbackEntryId: 'exchange-access');
       final variant = AtlasFixtureVariants.of(context, entry.id);
-      const browsing = ExchangeAuthPage.browsing(
-        hostContentLabel: 'External sign-in page is not rendered in the atlas.',
-      );
+      const browsing = ExchangeAuthPage.browsing(content: Offstage());
       return switch (variant) {
         'loading' => const ExchangeAuthPage.loading(),
         'failure' => ExchangeAuthPage.failure(

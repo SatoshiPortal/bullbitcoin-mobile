@@ -1776,7 +1776,10 @@ void main() {
     await tester.tap(find.text('Sign-in WebView').last);
     await tester.pumpAndSettle();
     expect(find.text('Trading is unavailable.'), findsNothing);
-    expect(find.byType(ExternalWebContentPreview), findsOneWidget);
+    expect(
+      tester.widget<ExchangeAuthPage>(find.byType(ExchangeAuthPage)).content,
+      isA<Offstage>(),
+    );
     expect(_location(tester), entry.path);
   });
 
@@ -1814,7 +1817,10 @@ void main() {
     await tester.tap(find.descendant(of: dialog, matching: find.text('OK')));
     await tester.pumpAndSettle();
     expect(dialog, findsNothing);
-    expect(find.byType(ExternalWebContentPreview), findsOneWidget);
+    expect(
+      tester.widget<ExchangeAuthPage>(find.byType(ExchangeAuthPage)).content,
+      isA<Offstage>(),
+    );
   });
 
   testWidgets('website-only settings previews the deletion request notice', (
