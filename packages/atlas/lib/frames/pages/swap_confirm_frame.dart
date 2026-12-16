@@ -3,6 +3,8 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
 
 class SwapConfirmFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -12,50 +14,65 @@ class SwapConfirmFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
+    initialParentEntryId: 'move-swap',
     builder: (context) => SwapConfirmPage(
       title: 'Confirm Swap',
       transferLabel: 'Internal Swap',
       amount: '125,000 sats',
-      conversion: 'You entered 125.00 CAD · rate of 14:32',
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      details: const SizedBox.shrink(),
-      internalReview: const (
+      onBack: Navigator.canPop(context)
+          ? () => Navigator.maybePop(context)
+          : null,
+      internalReview: (
         amount: '124,481',
         unit: 'SATS',
         amountsHidden: false,
-        fiat: null,
+        fiat: FormatAmount.fiat(124.481, 'CAD'),
         qualifier: 'Expected credit',
-        fromLabel: 'From Bitcoin Wallet',
+        fromLabel: 'From Secure Bitcoin',
         debit: '−125,400 sats',
         toLabel: 'To',
-        destination: 'Instant Payment Wallet',
-        idLabel: 'Swap ID',
+        destination: 'Instant payments',
+        idLabel: 'Transfer ID',
         id: 'demo-btc-liquid',
         copiedMessage: 'Copied to clipboard',
         feesLabel: 'Fees',
-        fees: BullFeeSheet(
+        fees: const (
           title: 'Fee details',
           rows: [
-            BullFeeLine(label: 'Original funding', value: '−125,400 sats'),
-            BullFeeLine(label: 'Lockup network fee', value: '−400 sats'),
-            BullFeeLine(label: 'Receive network fee', value: '−23 sats'),
-            BullFeeLine(label: 'Server network fees', value: '−178 sats'),
-            BullFeeLine(label: 'Swap fee', value: '−318 sats'),
+            (label: 'Lockup network fee', value: '−400 sats'),
+            (label: 'Receive network fee', value: '−23 sats'),
+            (label: 'Server network fees', value: '−178 sats'),
+            (label: 'Swap fee', value: '−318 sats'),
           ],
-          total: BullFeeLine(label: 'Total fees', value: '−919 sats'),
+          total: (label: 'Total fees', value: '−919 sats'),
           afterTotal: [
-            BullFeeLine(label: 'Expected credit', value: '+124,481 sats'),
+            (label: 'Original funding', value: '−125,000 sats'),
+            (label: 'Total debit', value: '−125,400 sats'),
+            (label: 'Expected credit', value: '+124,481 sats'),
           ],
           explanation: 'Fee amounts shown are for this payment.',
         ),
         loadingLabel: 'Loading',
-        warnings: <BullNotice>[],
+        warnings: [],
       ),
       actionLabel: 'Confirm',
-      onAction: () => AtlasLink.open(
-        context,
-        'activity-swap',
-        pathParameters: {'swapId': 'demo-btc-liquid'},
+      onAction: () => context.go(
+        Uri.parse(
+              AtlasLink.locationOf(
+                'activity-swap',
+                pathParameters: {'swapId': 'demo-btc-liquid'},
+              ),
+            )
+            .replace(
+              queryParameters: {
+                'walletId': 'btc',
+                'returnHome': 'true',
+                if (MediaQuery.disableAnimationsOf(context) ||
+                    MediaQuery.reduceMotionOf(context))
+                  'view': 'details',
+              },
+            )
+            .toString(),
       ),
     ),
   );

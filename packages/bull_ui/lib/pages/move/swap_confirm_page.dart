@@ -3,6 +3,15 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show AppBar, BackButton, Divider, PreferredSize, Scaffold, Size;
 
+typedef SwapFeeLine = ({String label, String value});
+typedef SwapFeeDetails = ({
+  String title,
+  List<SwapFeeLine> rows,
+  SwapFeeLine total,
+  List<SwapFeeLine> afterTotal,
+  String explanation,
+});
+
 typedef SwapConfirmInternalReview = ({
   String? amount,
   String unit,
@@ -17,9 +26,9 @@ typedef SwapConfirmInternalReview = ({
   String? id,
   String copiedMessage,
   String feesLabel,
-  BullFeeSheet? fees,
+  SwapFeeDetails? fees,
   String loadingLabel,
-  List<BullNotice> warnings,
+  List<({String title, String body})> warnings,
 });
 
 class SwapConfirmPage extends StatelessWidget {
@@ -47,7 +56,7 @@ class SwapConfirmPage extends StatelessWidget {
     this.conversion,
     this.confirming = false,
     this.onBack,
-    required this.details,
+    this.details = const SizedBox.shrink(),
     this.error,
     required this.actionLabel,
     this.onAction,
@@ -148,7 +157,15 @@ class SwapConfirmPage extends StatelessWidget {
                     textAlign: .end,
                     onTap: () => BullBottomSheet.show<void>(
                       context: context,
-                      child: fees,
+                      child: BullFeeSheet(
+                        title: fees.title,
+                        rows: [for (final row in fees.rows) _feeLine(row)],
+                        total: _feeLine(fees.total),
+                        afterTotal: [
+                          for (final row in fees.afterTotal) _feeLine(row),
+                        ],
+                        explanation: fees.explanation,
+                      ),
                     ),
                   ),
                 )
@@ -159,7 +176,12 @@ class SwapConfirmPage extends StatelessWidget {
           Divider(height: BullSizes.borderHairline, color: context.bull.border),
           for (final warning in review.warnings) ...[
             const Gap(BullSpacing.md),
-            warning,
+            BullNotice(
+              title: warning.title,
+              body: warning.body,
+              tone: BullNoticeTone.warning,
+              tinted: true,
+            ),
           ],
           if (error case final error?) ...[
             const Gap(BullSpacing.md),
@@ -182,6 +204,9 @@ class SwapConfirmPage extends StatelessWidget {
       ),
     );
   }
+
+  BullFeeLine _feeLine(SwapFeeLine line) =>
+      BullFeeLine(label: line.label, value: line.value);
 
   Widget _reviewRow(
     BuildContext context,

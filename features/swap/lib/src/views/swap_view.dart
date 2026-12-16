@@ -4,13 +4,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        FormState,
-        Icon,
-        IconButton,
-        Icons,
-        Scrollable,
-        ScrollPositionAlignmentPolicy;
+    show FormState, Scrollable, ScrollPositionAlignmentPolicy;
 import 'package:send/send.dart';
 import 'package:spend/legacy_exceptions.dart';
 
@@ -106,29 +100,20 @@ class SwapPageState extends State<SwapView> {
         ),
         from: const SwapFromWalletDropdown(),
         to: state.sendToExternal
-            ? const Column(children: [Gap(12), SwapExternalAddressInput()])
-            : Column(
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: IconButton(
-                      tooltip: copy.swapReverseDirectionTooltip,
-                      icon: Icon(
-                        Icons.swap_vert,
-                        color: context.appColors.primary,
-                      ),
-                      onPressed: from != null && to != null
-                          ? () => bloc.add(
-                              TransferEvent.walletsChanged(
-                                fromWallet: to,
-                                toWallet: from,
-                              ),
-                            )
-                          : null,
-                    ),
-                  ),
-                  const SwapToWalletDropdown(),
-                ],
+            ? const SwapExternalDestinationFields(
+                address: SwapExternalAddressInput(),
+              )
+            : SwapDestinationFields(
+                reverseTooltip: copy.swapReverseDirectionTooltip,
+                onReverse: from != null && to != null
+                    ? () => bloc.add(
+                        TransferEvent.walletsChanged(
+                          fromWallet: to,
+                          toWallet: from,
+                        ),
+                      )
+                    : null,
+                wallet: const SwapToWalletDropdown(),
               ),
         amount: SwapAmountInput(
           amountController: _amountController,
@@ -182,9 +167,9 @@ class SwapPageState extends State<SwapView> {
         advanced: state.shouldShowAdvancedOptions
             ? (
                 label: copy.sendAdvancedOptions,
-                onPressed: () => BullBottomSheet.show(
-                  context: context,
-                  child: BlocProvider.value(
+                onPressed: () => SwapAdvancedOptionsContent.show(
+                  context,
+                  BlocProvider.value(
                     value: bloc,
                     child: const SwapAdvancedOptionsBottomSheet(),
                   ),

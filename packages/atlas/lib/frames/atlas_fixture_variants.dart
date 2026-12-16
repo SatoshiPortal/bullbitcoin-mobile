@@ -3,6 +3,11 @@ import 'package:material_ui/material_ui.dart';
 /// Fixture controls belong to the viewer, outside the simulated phone.
 abstract final class AtlasFixtureVariants {
   static const labels = {
+    'activity-swap': {
+      'pending': 'Sending lockup',
+      'completed': 'Confirmed',
+      'failed': 'Failed',
+    },
     'receive-lightning-qr': {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',

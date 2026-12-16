@@ -4,11 +4,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullDetailsSkeleton,
         BullBrandAssets,
-        BullDetailsTableItem,
-        BullFeeLine,
         BullFeeSheet,
-        BullNotice,
-        BullPickerItem,
         BullUiLocalizations,
         bullUiLocalizationsDelegates;
 import 'package:flutter/services.dart';
@@ -53,22 +49,20 @@ SwapConfirmPage _internalReview({
     id: 'demo-swap-id-0123456789',
     copiedMessage: 'Copied to clipboard',
     feesLabel: 'Fees',
-    fees: BullFeeSheet(
+    fees: (
       title: 'Fee details',
       rows: [
-        BullFeeLine(label: 'Lockup network fee', value: '−17 sats'),
-        BullFeeLine(label: 'Receive network fee', value: '−23 sats'),
-        BullFeeLine(label: 'Server network fees', value: '−178 sats'),
-        BullFeeLine(label: 'Swap fee', value: '−250 sats'),
+        (label: 'Lockup network fee', value: '−17 sats'),
+        (label: 'Receive network fee', value: '−23 sats'),
+        (label: 'Server network fees', value: '−178 sats'),
+        (label: 'Swap fee', value: '−250 sats'),
       ],
-      total: BullFeeLine(label: 'Total fees', value: '−468 sats'),
-      afterTotal: [
-        BullFeeLine(label: 'Expected credit', value: '+99,549 sats'),
-      ],
+      total: (label: 'Total fees', value: '−468 sats'),
+      afterTotal: [(label: 'Expected credit', value: '+99,549 sats')],
       explanation: 'Fee amounts shown are for this payment.',
     ),
     loadingLabel: 'Loading',
-    warnings: <BullNotice>[],
+    warnings: [],
   ),
 );
 
@@ -93,7 +87,6 @@ void main() {
       title: 'Swap',
       doneLabel: 'Done',
       description: 'Swap between wallets',
-      onBack: () {},
       transferMode: const (
         label: 'Internal Swap',
         value: false,
@@ -345,18 +338,26 @@ void main() {
         SwapRescuePage(
           title: 'Rescue swap',
           onBack: () {},
-          details: const [
-            BullDetailsTableItem(label: 'Route', displayValue: 'BTC → L-BTC'),
-          ],
+          details: const (
+            created: (label: 'Created', value: '2026-12-01 14:32'),
+            identifier: (
+              label: 'Transfer ID',
+              value: 'sample-id',
+              copiedMessage: 'Copied to clipboard',
+            ),
+            type: (label: 'Type', value: 'Cross-chain'),
+            status: (label: 'Transfer status', value: 'Pending'),
+            providerLockup: null,
+            ownLockup: null,
+            route: (label: 'Route', value: 'BTC → L-BTC'),
+          ),
           warning: (
             title: 'Amount could not be checked',
             description: 'Verify the amounts before restoring.',
           ),
           walletLabel: 'Restore to wallet',
           walletHint: 'Select a wallet',
-          wallets: const [
-            BullPickerItem(value: 'liquid', label: 'Liquid wallet'),
-          ],
+          wallets: const [(value: 'liquid', label: 'Liquid wallet')],
           wallet: 'liquid',
           onWalletChanged: (_) {},
           retry: (

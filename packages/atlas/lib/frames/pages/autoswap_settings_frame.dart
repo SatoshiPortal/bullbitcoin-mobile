@@ -84,7 +84,7 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
             items: const [
               (
                 value: 'savings',
-                label: 'Bitcoin Wallet',
+                label: 'Secure Bitcoin',
                 logo: AssetImage('assets/logos/bitcoin.png'),
               ),
               (
@@ -93,8 +93,12 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
                 logo: AssetImage('assets/logos/bitcoin.png'),
               ),
             ],
-            hint: 'Select a Bitcoin wallet',
-            validator: null,
+            hint: _enabled
+                ? 'Select a Bitcoin wallet *'
+                : 'Select a Bitcoin wallet',
+            validator: _enabled
+                ? (value) => value == null ? 'Select a Bitcoin wallet *' : null
+                : null,
             description: 'Choose which Bitcoin wallet will receive the transferred funds (required)',
             descriptionIsError: false,
             onChanged: (value) => setPageState(() => _wallet = value),

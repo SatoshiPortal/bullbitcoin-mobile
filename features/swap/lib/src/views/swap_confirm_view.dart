@@ -189,7 +189,6 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
                     alwaysUse24HourFormat: true,
                   ),
                 ),
-          details: const SizedBox.shrink(),
           internalReview: review,
           reviewSign: state.sendToExternal
               ? BullAmountSign.debit

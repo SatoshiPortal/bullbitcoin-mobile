@@ -444,6 +444,7 @@ void main() {
     'tools-sp-wallet-detail': SpWalletDetailPage,
     'move-swap': SwapPage,
     'move-swap-confirm': SwapConfirmPage,
+    'activity-swap': TransactionDetailsStatusSwitcher,
     'move-swap-settings': SwapSettingsPage,
     'move-swap-rescue': SwapRescuePage,
     'move-swap-restore': SwapRestorePage,
@@ -510,7 +511,13 @@ void main() {
       tester,
     ) async {
       await pumpFrame(tester, build(entryOf(id)));
-      if (id == 'tools-sp-receive') await tester.pumpAndSettle();
+      if (const {
+        'tools-sp-receive',
+        'move-swap',
+        'move-swap-confirm',
+      }.contains(id)) {
+        await tester.pumpAndSettle();
+      }
 
       final page = framedPage[id];
       expect(page, isNotNull, reason: '$id has no page to assert');
@@ -2965,7 +2972,43 @@ void main() {
     tester,
   ) async {
     await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
-    expect(find.text('Swap limits: 25,000–250,000 sats'), findsOneWidget);
+    await tester.pumpAndSettle();
+    final from = find.text('From');
+    final to = find.text('To');
+    final amount = find.text('Amount');
+    final balance = find.text('Available balance');
+    final feeMode = find.text('Subtract fees from amount');
+    final advanced = find.text('Advanced Options');
+    final proceed = find.widgetWithText(BullButton, 'Continue');
+    expect(find.text('Secure Bitcoin'), findsOneWidget);
+    expect(find.text('Instant payments'), findsOneWidget);
+    expect(find.text('340,000 sats'), findsOneWidget);
+    expect(find.textContaining('Swap limits:'), findsNothing);
+    for (final (above, below) in [
+      (from, to),
+      (to, amount),
+      (amount, balance),
+      (balance, feeMode),
+      (feeMode, advanced),
+      (advanced, proceed),
+    ]) {
+      expect(
+        tester.getTopLeft(above).dy,
+        lessThan(tester.getTopLeft(below).dy),
+      );
+    }
+    final footer = tester.getRect(proceed);
+    expect(footer.left, 16);
+    expect(footer.right, 374);
+    expect(footer.bottom, 828);
+    expect(footer.height, 52);
+    await tester.tap(advanced);
+    await tester.pumpAndSettle();
+    expect(find.text('Replace-by-fee activated'), findsOneWidget);
+    expect(find.text('Select coins manually'), findsOneWidget);
+    expect(find.textContaining('Network fee rate:'), findsNothing);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(BullButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap/confirm');
@@ -2974,35 +3017,112 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap');
-    expect(find.text('125000'), findsOneWidget);
+    expect(find.text('125,000'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
   });
 
-  testWidgets('swap confirmation links to the transaction placeholder', (
+  testWidgets('swap confirmation hands off to the real Status and Details', (
     tester,
   ) async {
     await pumpFrame(
       tester,
       frameOf('move-swap-confirm')(entryOf('move-swap-confirm')),
     );
+    await tester.pumpAndSettle();
+    final fees = find.bySemanticsLabel('Fees: −919 sats');
+    await tester.tap(fees);
+    await tester.pumpAndSettle();
+    final feeLabels = [
+      'Lockup network fee',
+      'Receive network fee',
+      'Server network fees',
+      'Swap fee',
+      'Total fees',
+      'Original funding',
+      'Total debit',
+    ];
+    for (var i = 1; i < feeLabels.length; i++) {
+      expect(
+        tester.getTopLeft(find.text(feeLabels[i - 1])).dy,
+        lessThan(tester.getTopLeft(find.text(feeLabels[i])).dy),
+      );
+    }
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(BullButton, 'CONFIRM'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(_location(tester), '/transaction/swap/demo-btc-liquid');
-    await tester.tap(find.text('Back'));
+    expect(find.byType(TransactionPaymentStatus), findsOneWidget);
+    final status = tester.widget<TransactionPaymentStatus>(
+      find.byType(TransactionPaymentStatus),
+    );
+    expect(status.data.status, 'Sending lockup');
+    expect(status.data.progress.completed, 0);
+    expect(status.data.progress.steps, [
+      'Sending lockup',
+      'Lockup sent',
+      'Claimable',
+      'Claim broadcast',
+      'Confirmed',
+    ]);
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
+    await tester.pump();
+    expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^Transfer details$', caseSensitive: false)),
+      findsOneWidget,
+    );
+    expect(find.text('Transfer status'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(TransactionDetailsViewPage),
+            matching: find.byTooltip('Back'),
+          )
+          .hitTestable(),
+    );
     await tester.pumpAndSettle();
-    expect(_location(tester), '/swap/confirm');
+    expect(_location(tester), '/wallet');
   });
 
-  testWidgets('swap settings opens autoswap in the phone and Back pops it', (
+  testWidgets('external transfer keeps the routed address editor in place', (
+    tester,
+  ) async {
+    await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
+    await tester.pumpAndSettle();
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.tap(find.bySemanticsLabel('Internal Swap'));
+    } finally {
+      semantics.dispose();
+    }
+    await tester.pumpAndSettle();
+    final address = find.byType(PaymentDestinationContent);
+    expect(address, findsOneWidget);
+    expect(find.text('Enter external wallet address'), findsOneWidget);
+    expect(find.byTooltip('Reverse direction'), findsNothing);
+    expect(
+      tester.getTopLeft(find.byType(SwapWalletField<String>)).dy,
+      lessThan(tester.getTopLeft(address).dy),
+    );
+    expect(
+      tester.getBottomLeft(address).dy,
+      lessThan(tester.getTopLeft(find.byType(SwapAmountField)).dy),
+    );
+  });
+
+  testWidgets('wallet settings opens autoswap and Back pops it', (
     tester,
   ) async {
     await pumpFrame(
       tester,
-      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+      frameOf('settings-wallet')(entryOf('settings-wallet')),
     );
-    await tester.tap(find.text('Auto Swap Settings'));
+    await tester.tap(find.text('Auto Swap'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/autoswap-settings');
     expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
@@ -3015,7 +3135,81 @@ void main() {
     expect(autoswap.triggerBalance.value, '0.0015');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/swap-settings');
+    expect(_location(tester), entryOf('settings-wallet').path);
+  });
+
+  for (final (fixture, label, completed, failedAt) in [
+    ('completed', 'Confirmed', 4, null),
+    ('failed', 'Failed', 1, 1),
+  ]) {
+    testWidgets('swap Status preserves the $fixture terminal projection', (
+      tester,
+    ) async {
+      final entry = entryOf('activity-swap');
+      await pumpFrame(
+        tester,
+        AtlasFixtureSelection(
+          values: {entry.id: fixture},
+          onSelected: (_, _) {},
+          child: frameOf(entry.id)(entry),
+        ),
+      );
+      final data = tester
+          .widget<TransactionPaymentStatus>(
+            find.byType(TransactionPaymentStatus),
+          )
+          .data;
+      expect(data.status, label);
+      expect(data.progress.completed, completed);
+      expect(data.progress.failedAt, failedAt);
+      expect(data.progress.steps.last, 'Confirmed');
+    });
+  }
+
+  testWidgets('swap provider settings have no unrelated destinations', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+    );
+    expect(find.text('Auto Swap Settings'), findsNothing);
+    expect(find.text('Swap Restore'), findsNothing);
+    final fallback = find.text('Fallback swap provider');
+    final server = find.text('Swap server');
+    final test = find.text('Test connection');
+    expect(
+      tester.getTopLeft(fallback).dy,
+      lessThan(tester.getTopLeft(server).dy),
+    );
+    expect(tester.getTopLeft(server).dy, lessThan(tester.getTopLeft(test).dy));
+    await tester.tap(test);
+    await tester.pumpAndSettle();
+    expect(find.text('Connected'), findsOneWidget);
+    expect(
+      find.text('The swap server accepted the request. Swaps can use it.'),
+      findsOneWidget,
+    );
+    await tester.tap(server);
+    await tester.pumpAndSettle();
+    final editor = find.byType(SwapServerEditorContent);
+    expect(editor, findsOneWidget);
+    final hostField = find.descendant(
+      of: editor,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.hintText == 'api.boltz.exchange/v2',
+      ),
+    );
+    expect(hostField, findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Username')).dy,
+      lessThan(tester.getTopLeft(find.text('Password')).dy),
+    );
+    await tester.tap(find.text('Reset to default'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SwapServerEditorContent), findsNothing);
   });
 
   testWidgets('restore and rescue keep their nested settings stack', (
@@ -3023,28 +3217,44 @@ void main() {
   ) async {
     await pumpFrame(
       tester,
-      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+      frameOf('settings-wallet')(entryOf('settings-wallet')),
     );
     await tester.tap(find.text('Swap Restore'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-restore');
-    await tester.tap(find.text('Cross Chain'));
+    await tester.tap(find.text('Cross-chain'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-rescue');
     final retry = find.widgetWithText(BullButton, 'CHECK THE AMOUNT AGAIN');
     expect(retry.hitTestable(), findsOneWidget);
+    expect(find.text('Amount could not be checked'), findsOneWidget);
     await tester.tap(retry);
     await tester.pumpAndSettle();
     expect(find.text('Amount is lower than expected'), findsOneWidget);
+    final details = [
+      'Created',
+      'Transfer ID',
+      'Type',
+      'Transfer status',
+      'Locked for you',
+      'You locked',
+      'Route',
+    ];
+    for (var i = 1; i < details.length; i++) {
+      expect(
+        tester.getTopLeft(find.text(details[i - 1])).dy,
+        lessThan(tester.getTopLeft(find.text(details[i])).dy),
+      );
+    }
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-restore');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/swap-settings');
+    expect(_location(tester), entryOf('settings-wallet').path);
   });
 
-  testWidgets('direct rescue entry backs through restore to swap settings', (
+  testWidgets('direct rescue entry backs through restore to wallet settings', (
     tester,
   ) async {
     await pumpFrame(
@@ -3056,7 +3266,7 @@ void main() {
     expect(_location(tester), '/settings/swap-restore');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/swap-settings');
+    expect(_location(tester), entryOf('settings-wallet').path);
   });
 
   const exchangeSettingsLinks = {
