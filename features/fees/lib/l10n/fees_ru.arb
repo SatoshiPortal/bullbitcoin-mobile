@@ -18,5 +18,7 @@
   "sendSats": "сидение",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Выберите сетевой сбор",
-  "sendSubSatVbyteWarning": "Транзакции со ставкой комиссии ниже 1 sat/vB могут дольше подтверждаться и не распространиться на все узлы сети."
+  "sendSubSatVbyteWarning": "Транзакции со ставкой комиссии ниже 1 sat/vB могут дольше подтверждаться и не распространиться на все узлы сети.",
+  "electrumDescription": "Оценка комиссии с вашего сервера Electrum.",
+  "mempoolDescription": "Актуальные ставки комиссии с вашего сервера Mempool."
 }

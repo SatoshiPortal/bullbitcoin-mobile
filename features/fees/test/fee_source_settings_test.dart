@@ -25,6 +25,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_barTitle('Bitcoin fee source'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Mempool')).dy,
+        lessThan(tester.getTopLeft(find.text('Electrum')).dy),
+      );
+      expect(
+        find.text('Live fee rates from your Mempool server.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Fee estimate from your Electrum server.'),
+        findsOneWidget,
+      );
       expect(_selected(tester, 'Electrum'), Tristate.isTrue);
       final electrum = find.text(
         'Estimates from your configured Electrum server.',
@@ -135,7 +147,10 @@ Tristate _selected(WidgetTester tester, String label) => tester
     .isSelected;
 
 Widget _settings(Fees fees, {Locale locale = const Locale('en')}) {
-  final feature = FeesFeature.mount(fees: () => fees);
+  final feature = FeesFeature.mount(
+    fees: () => fees,
+    readBitcoinNetwork: () async => const Ok(BitcoinNetwork.mainnet),
+  );
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -169,7 +184,9 @@ class _Fees implements Fees {
   _Fees({this.failRead = false, this.failWrite = false});
 
   @override
-  Future<Result<FeeSource, FeesFailure>> readSource() async {
+  Future<Result<FeeSource, FeesFailure>> readSource({
+    required BitcoinNetwork network,
+  }) async {
     reads++;
     if (failRead) {
       failRead = false;
