@@ -183,11 +183,6 @@ const Set<_Violation> _allowedViolations = {
   ('send_broadcast_scan_qr_frame.dart', 'Container', 'direct-layout-widget'),
   ('send_broadcast_scan_qr_frame.dart', 'Text', 'direct-layout-widget'),
   ('send_broadcast_scan_qr_frame.dart', '_QrFixture', 'private-visual-class'),
-  (
-    'send_consolidation_frame.dart',
-    '_ConsolidationFixture',
-    'private-visual-class',
-  ),
   ('send_replace_by_fee_frame.dart', 'Column', 'direct-layout-widget'),
   ('send_replace_by_fee_frame.dart', 'Icon', 'direct-layout-widget'),
   ('send_replace_by_fee_frame.dart', 'Padding', 'direct-layout-widget'),

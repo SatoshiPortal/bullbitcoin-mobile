@@ -89,6 +89,44 @@ void main() {
     done: 'Done',
   );
 
+  for (final theme in AppThemeType.values) {
+    testWidgets('consolidation review order and large text in $theme', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(theme),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: ConsolidationPage(
+              copy: copy,
+              status: ConsolidationPageStatus.review,
+              review: const (
+                amount: '612 000 sats',
+                fee: '960 sats',
+                outputs: 48,
+                transactions: 2,
+              ),
+              onBack: () {},
+              onSubmit: () {},
+            ),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Consolidate'), findsWidgets);
+      expect(find.text('Outputs'), findsOneWidget);
+      expect(find.text('Network fees'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Outputs')).dy,
+        lessThan(tester.getTopLeft(find.text('Network fees')).dy),
+      );
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+  }
+
   testWidgets('broadcast pins named input and review actions', (tester) async {
     final semantics = tester.ensureSemantics();
     var cameras = 0;
