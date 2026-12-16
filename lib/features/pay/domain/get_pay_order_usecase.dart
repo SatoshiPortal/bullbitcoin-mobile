@@ -26,7 +26,9 @@ class GetPayOrderUsecase {
       return Err(PayUnexpectedFailure('$e'));
     }
 
-    if (order is! FiatPaymentOrder) {
+    // A payout to the user's own account comes back labelled Sell.
+    final payment = order.asRecipientPayout;
+    if (payment == null) {
       log.severe(
         error:
             'Expected a FiatPaymentOrder for $orderId but received '
@@ -38,6 +40,6 @@ class GetPayOrderUsecase {
       );
     }
 
-    return Ok(order);
+    return Ok(payment);
   }
 }

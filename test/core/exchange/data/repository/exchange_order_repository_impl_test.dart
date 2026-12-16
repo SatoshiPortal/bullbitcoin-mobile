@@ -5,6 +5,7 @@ import 'package:bb_mobile/core/exchange/data/models/api_key_model.dart';
 import 'package:bb_mobile/core/exchange/data/models/order_model.dart';
 import 'package:bb_mobile/core/exchange/data/repository/exchange_order_repository_impl.dart';
 import 'package:bb_mobile/core/exchange/data/services/exchange_clock_offset.dart';
+import 'package:bb_mobile/core/exchange/domain/entity/order.dart';
 import 'package:bb_mobile/core/exchange/domain/entity/sepa_payment_processor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -191,6 +192,120 @@ void main() {
         ),
         throwsA(isA<BullBitcoinApiConfidentialSepaNotActivatedException>()),
       );
+    });
+  });
+
+  group('a payout to a recipient is one payment whatever its label', () {
+    // sellToRecipient answers "Fiat Payment" for a third party and "Sell
+    // Bitcoin" for one of the user's own accounts.
+    const toOwnAccount = {
+      'payinAmount': 0.001,
+      'payinCurrency': 'LBTC',
+      'payinMethod': 'Liquid Network',
+      'payoutAmount': 100,
+      'payoutCurrency': 'EUR',
+      'payoutMethod': 'SEPA Transfer (EUR)',
+    };
+
+    setUpAll(() {
+      registerFallbackValue(const FiatAmount(0));
+      registerFallbackValue(OrderBitcoinNetwork.liquid);
+      registerFallbackValue(FiatCurrency.eur);
+      registerFallbackValue(SepaPaymentProcessor.regular);
+    });
+
+    void stubCreatePayOrder(Map<String, dynamic> json) {
+      when(
+        () => api.createPayOrder(
+          apiKey: any(named: 'apiKey'),
+          orderAmount: any(named: 'orderAmount'),
+          recipientId: any(named: 'recipientId'),
+          network: any(named: 'network'),
+          paymentDescription: any(named: 'paymentDescription'),
+          usePayjoin: any(named: 'usePayjoin'),
+        ),
+      ).thenAnswer((_) async => OrderModel.fromJson(json));
+    }
+
+    Future<FiatPaymentOrder> placePayOrder() => repository.placePayOrder(
+      orderAmount: const FiatAmount(100),
+      recipientId: 'recipient-1',
+      network: OrderBitcoinNetwork.liquid,
+    );
+
+    test('placePayOrder reads a third-party Fiat Payment', () async {
+      stubCreatePayOrder(
+        orderJsonFixture(orderType: 'Fiat Payment', overrides: toOwnAccount),
+      );
+
+      expect((await placePayOrder()).orderType, OrderType.fiatPayment);
+    });
+
+    test('placePayOrder reads an own-account Sell', () async {
+      stubCreatePayOrder(
+        orderJsonFixture(orderType: 'Sell Bitcoin', overrides: toOwnAccount),
+      );
+
+      final order = await placePayOrder();
+
+      expect(order.orderId, 'order-1');
+      expect(order.orderType, OrderType.sell);
+      expect(order.payoutMethod, OrderPaymentMethod.sepa);
+    });
+
+    test('placePayOrder refuses a Sell to an in-app balance', () async {
+      stubCreatePayOrder(
+        orderJsonFixture(
+          orderType: 'Sell Bitcoin',
+          overrides: {...toOwnAccount, 'payoutMethod': 'EUR Balance'},
+        ),
+      );
+
+      await expectLater(placePayOrder(), throwsException);
+    });
+
+    test('refreshPayOrder reads an own-account Sell', () async {
+      when(
+        () => api.refreshOrder(
+          apiKey: any(named: 'apiKey'),
+          orderId: any(named: 'orderId'),
+        ),
+      ).thenAnswer(
+        (_) async => OrderModel.fromJson(
+          orderJsonFixture(orderType: 'Sell Bitcoin', overrides: toOwnAccount),
+        ),
+      );
+
+      final order = await repository.refreshPayOrder('order-1');
+
+      expect(order.orderType, OrderType.sell);
+    });
+
+    test('placeSellToRecipientOrderV2 reads an own-account Sell', () async {
+      when(
+        () => api.createSellOrder(
+          apiKey: any(named: 'apiKey'),
+          fiatCurrency: any(named: 'fiatCurrency'),
+          orderAmount: any(named: 'orderAmount'),
+          network: any(named: 'network'),
+          usePayjoin: any(named: 'usePayjoin'),
+          recipientId: any(named: 'recipientId'),
+          paymentProcessor: any(named: 'paymentProcessor'),
+        ),
+      ).thenAnswer(
+        (_) async => OrderModel.fromJson(
+          orderJsonFixture(orderType: 'Sell Bitcoin', overrides: toOwnAccount),
+        ),
+      );
+
+      final order = await repository.placeSellToRecipientOrderV2(
+        orderAmount: const FiatAmount(100),
+        recipientId: 'recipient-1',
+        paymentProcessor: SepaPaymentProcessor.regular,
+        network: OrderBitcoinNetwork.liquid,
+      );
+
+      expect(order.orderType, OrderType.sell);
     });
   });
 

@@ -678,6 +678,61 @@ sealed class Order with _$Order {
   /// than an external recipient.
   bool get isBalancePayout => payoutMethod.isBalance;
 
+  /// This order as a payment to an external recipient, or null when it is not
+  /// one.
+  ///
+  /// The exchange labels a payout to one of the user's own accounts as a sell
+  /// and a payout to a third party as a fiat payment, so a sell that pays out
+  /// to a recipient rather than to an in-app balance is the same payment. The
+  /// [orderType] stays the one the exchange sent.
+  FiatPaymentOrder? get asRecipientPayout => switch (this) {
+    final FiatPaymentOrder order => order,
+    final SellOrder order when !order.isBalancePayout => FiatPaymentOrder(
+      orderId: order.orderId,
+      orderType: order.orderType,
+      orderSubtype: order.orderSubtype,
+      message: order.message,
+      orderNumber: order.orderNumber,
+      payinAmount: order.payinAmount,
+      payinCurrency: order.payinCurrency,
+      payoutAmount: order.payoutAmount,
+      payoutCurrency: order.payoutCurrency,
+      exchangeRateAmount: order.exchangeRateAmount,
+      exchangeRateCurrency: order.exchangeRateCurrency,
+      payinMethod: order.payinMethod,
+      payoutMethod: order.payoutMethod,
+      orderStatus: order.orderStatus,
+      payinStatus: order.payinStatus,
+      payoutStatus: order.payoutStatus,
+      confirmationDeadline: order.confirmationDeadline,
+      createdAt: order.createdAt,
+      scheduledPayoutTime: order.scheduledPayoutTime,
+      lightningInvoice: order.lightningInvoice,
+      bitcoinAddress: order.bitcoinAddress,
+      bitcoinTransactionId: order.bitcoinTransactionId,
+      liquidAddress: order.liquidAddress,
+      liquidTransactionId: order.liquidTransactionId,
+      lightningAddress: order.lightningAddress,
+      lnUrl: order.lnUrl,
+      beneficiaryName: order.beneficiaryName,
+      beneficiaryLabel: order.beneficiaryLabel,
+      beneficiaryAccountNumber: order.beneficiaryAccountNumber,
+      beneficiaryETransferAddress: order.beneficiaryETransferAddress,
+      securityQuestion: order.securityQuestion,
+      securityAnswer: order.securityAnswer,
+      paymentDescription: order.paymentDescription,
+      completedAt: order.completedAt,
+      sentAt: order.sentAt,
+      payinAmountChanged: order.payinAmountChanged,
+      indexRateAmount: order.indexRateAmount,
+      indexRateCurrency: order.indexRateCurrency,
+      bip21URI: order.bip21URI,
+      payjoinDetails: order.payjoinDetails,
+      isTestnet: order.isTestnet,
+    ),
+    _ => null,
+  };
+
   bool isCompleted() => orderStatus == OrderStatus.completed;
   bool isProcessing() => orderStatus == OrderStatus.inProgress;
   bool isCancelled() => orderStatus == OrderStatus.canceled;

@@ -310,12 +310,12 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         usePayjoin: usePayjoin,
       );
 
-      // The API classifies bank payouts as Fiat Payment, including own-account Sell.
-      final order = orderModel.toEntity(
-        isTestnet: _isTestnet,
-        clockOffset: _clockOffset.offset,
-      );
-      if (order is! FiatPaymentOrder) {
+      // The API labels a payout to the user's own account as Sell and one to a
+      // third party as Fiat Payment; both are a recipient payout here.
+      final order = orderModel
+          .toEntity(isTestnet: _isTestnet, clockOffset: _clockOffset.offset)
+          .asRecipientPayout;
+      if (order == null) {
         throw const FormatException('Invalid EUR sell payout order type');
       }
       return order;
@@ -367,12 +367,13 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         usePayjoin: usePayjoin,
       );
 
-      final order =
-          orderModel.toEntity(
-                isTestnet: _isTestnet,
-                clockOffset: _clockOffset.offset,
-              )
-              as FiatPaymentOrder;
+      // A payout to the user's own account comes back labelled Sell.
+      final order = orderModel
+          .toEntity(isTestnet: _isTestnet, clockOffset: _clockOffset.offset)
+          .asRecipientPayout;
+      if (order == null) {
+        throw UnexpectedOrderTypeException('FiatPaymentOrder');
+      }
 
       return order;
     } on BullBitcoinApiMinAmountException {
@@ -575,12 +576,11 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         orderId: orderId,
       );
 
-      final order = orderModel.toEntity(
-        isTestnet: _isTestnet,
-        clockOffset: _clockOffset.offset,
-      );
+      final order = orderModel
+          .toEntity(isTestnet: _isTestnet, clockOffset: _clockOffset.offset)
+          .asRecipientPayout;
 
-      if (order is! FiatPaymentOrder) {
+      if (order == null) {
         throw UnexpectedOrderTypeException('FiatPaymentOrder');
       }
 

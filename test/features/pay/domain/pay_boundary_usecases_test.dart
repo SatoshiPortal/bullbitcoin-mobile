@@ -1,3 +1,4 @@
+import 'package:bb_mobile/core/exchange/data/models/order_model.dart';
 import 'package:bb_mobile/core/exchange/domain/entity/order.dart';
 import 'package:bb_mobile/core/exchange/domain/entity/user_summary.dart';
 import 'package:bb_mobile/core/exchange/domain/usecases/get_exchange_user_summary_usecase.dart';
@@ -33,7 +34,26 @@ class _MockCalculateBitcoinFees extends Mock
 class _MockLiquidWalletRepository extends Mock
     implements LiquidWalletRepository {}
 
-class _MockSellOrder extends Mock implements SellOrder {}
+Order _order({
+  required OrderType type,
+  required OrderPaymentMethod payoutMethod,
+}) => OrderModel.fromJson({
+  'orderId': 'order-1',
+  'orderType': type.value,
+  'orderNumber': 1,
+  'payinAmount': 0.001,
+  'payinCurrency': 'BTC',
+  'payoutAmount': 100.0,
+  'payoutCurrency': 'EUR',
+  'orderStatus': OrderStatus.inProgress.value,
+  'payinStatus': OrderPayinStatus.awaitingPayment.value,
+  'payoutStatus': OrderPayoutStatus.notStarted.value,
+  'createdAt': '2026-12-16T12:00:00.000Z',
+  'message': <String, dynamic>{'code': '', 'message': ''},
+  'payinMethod': OrderPaymentMethod.liquid.value,
+  'payoutMethod': payoutMethod.value,
+  'triggerType': 'MANUAL',
+}).toEntity(isTestnet: true);
 
 /// The shape these boundaries actually leak when left unwrapped.
 const _rawReason = 'DioException 500 apiKey=live_secret_abc';
@@ -73,13 +93,16 @@ void main() {
       );
     });
 
-    test('an order of the wrong type is refused, never cast', () async {
-      // The shared use-case returns the whole Order family; adopting a
-      // non-payment order here would show the wrong thing on the pay screens.
+    test('an order that is not a recipient payout is refused', () async {
+      // The shared use-case returns the whole Order family; adopting a sell to
+      // the in-app balance here would show the wrong thing on the pay screens.
       final orders = _MockGetOrder();
-      when(
-        () => orders.execute(orderId: any(named: 'orderId')),
-      ).thenAnswer((_) async => _MockSellOrder());
+      when(() => orders.execute(orderId: any(named: 'orderId'))).thenAnswer(
+        (_) async => _order(
+          type: OrderType.sell,
+          payoutMethod: OrderPaymentMethod.eurBalance,
+        ),
+      );
 
       final result = await GetPayOrderUsecase(
         getOrderUsecase: orders,
@@ -90,6 +113,27 @@ void main() {
         isA<PayUnexpectedFailure>(),
       );
     });
+
+    test(
+      'a payout to the user\'s own account, labelled Sell, is read',
+      () async {
+        final orders = _MockGetOrder();
+        when(() => orders.execute(orderId: any(named: 'orderId'))).thenAnswer(
+          (_) async => _order(
+            type: OrderType.sell,
+            payoutMethod: OrderPaymentMethod.sepa,
+          ),
+        );
+
+        final result = await GetPayOrderUsecase(
+          getOrderUsecase: orders,
+        ).execute(orderId: 'order-1');
+
+        final order = (result as Ok<FiatPaymentOrder, PayFailure>).value;
+        expect(order.orderId, 'order-1');
+        expect(order.orderType, OrderType.sell);
+      },
+    );
   });
 
   group('LoadPayNetworkFeesUsecase', () {
