@@ -18,5 +18,7 @@
   "sendSats": "čeština",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Vyberte poplatek za síť",
-  "sendSubSatVbyteWarning": "Transakce s poplatkem pod 1 sat/vB se mohou potvrzovat déle a nemusí se rozšířit na všechny uzly."
+  "sendSubSatVbyteWarning": "Transakce s poplatkem pod 1 sat/vB se mohou potvrzovat déle a nemusí se rozšířit na všechny uzly.",
+  "electrumDescription": "Odhad poplatku z vašeho serveru Electrum.",
+  "mempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool."
 }

@@ -18,5 +18,7 @@
   "sendSats": "satrançlar",
   "sendSatsPerVB": "satmak/vB",
   "sendSelectNetworkFee": "Ağ ücreti seçin",
-  "sendSubSatVbyteWarning": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir ve tüm düğümlere yayılmayabilir."
+  "sendSubSatVbyteWarning": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir ve tüm düğümlere yayılmayabilir.",
+  "electrumDescription": "Electrum sunucunuzdan alınan tahmini ücret.",
+  "mempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları."
 }

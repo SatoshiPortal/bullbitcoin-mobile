@@ -18,5 +18,7 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "აირჩიეთ ქსელის საკომისიო",
-  "sendSubSatVbyteWarning": "1 sat/vB-ზე ნაკლები ტრანზაქციების დადასტურებას მეტი დრო შეიძლება დასჭირდეს და შესაძლოა ყველა კვანძამდე არ გავრცელდეს."
+  "sendSubSatVbyteWarning": "1 sat/vB-ზე ნაკლები ტრანზაქციების დადასტურებას მეტი დრო შეიძლება დასჭირდეს და შესაძლოა ყველა კვანძამდე არ გავრცელდეს.",
+  "electrumDescription": "საკომისიოს შეფასება თქვენი Electrum სერვერიდან.",
+  "mempoolDescription": "საკომისიოს მიმდინარე განაკვეთები თქვენი Mempool სერვერიდან."
 }
