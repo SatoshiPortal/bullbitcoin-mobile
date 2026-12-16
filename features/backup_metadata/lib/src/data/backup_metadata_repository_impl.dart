@@ -2183,7 +2183,9 @@ final class BackupMetadataRepositoryImpl
         BackupStorageUnavailableFailure() => const _OperationFailure.unexpected(
           reason: BackupActionReason.unavailable,
         ),
-        BackupStorageNotFoundFailure() || BackupStorageUnexpectedFailure() =>
+        BackupStorageNotFoundFailure() ||
+        BackupStorageUnexpectedFailure() ||
+        BackupStoragePromotionRefusedFailure() =>
           const _OperationFailure.unexpected(),
       };
 }

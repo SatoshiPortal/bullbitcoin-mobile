@@ -104,6 +104,80 @@ void main() {
     },
   );
 
+  group('promotion of a folder read for recovery', () {
+    const name = '2026-12-13_example_encrypted_vault.json';
+
+    Future<void> seed() async {
+      final writer = ok(await storage.selectVaultFolder(writable: true));
+      ok(await writer.writeVault(name: name, bytes: bytes));
+      await writer.close();
+    }
+
+    Future<void> readVault(FolderSelection folder) async {
+      final object = ok(await folder.listVaults()).objects.single;
+      ok(await folder.read(object, maxBytes: bytes.length));
+    }
+
+    FolderPromotionRefusal? refusal(
+      Result<void, BackupStorageFailure> result,
+    ) => switch (result) {
+      Err(failure: BackupStoragePromotionRefusedFailure(:final reason)) =>
+        reason,
+      _ => null,
+    };
+
+    test('a writable selection promotes after reading a vault', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+      await readVault(folder);
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+
+      ok(storage.promoteAfterVerifiedRead(folder));
+
+      expect(folder.hasVerifiedVaultWrite, isTrue);
+      ok(await storage.stageVaultFolder(folder, scope: 'wallet'));
+    });
+
+    test('a read-only selection is refused', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: false));
+      await readVault(folder);
+      expect(
+        refusal(storage.promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.notWritable,
+      );
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+    });
+
+    test('a selection that read nothing is refused', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      ok(await folder.listVaults());
+      expect(
+        refusal(storage.promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.readNotVerified,
+      );
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+    });
+
+    test('another storage or a closed selection is refused', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      await readVault(folder);
+      expect(
+        refusal(FolderBackupStorage(_Store()).promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.differentSelection,
+      );
+      await folder.close();
+      expect(
+        refusal(storage.promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.differentSelection,
+      );
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+    });
+  });
+
   Future<StoredObject> create(StorageSession session) async => ok(
     await session.create(
       name: 'bull-data-one.bullmeta',
