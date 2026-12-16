@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart'
     show
         AppBar,
         Image,
+        ImageProvider,
         PreferredSize,
         Scaffold,
         ScrollViewKeyboardDismissBehavior,
@@ -20,7 +21,11 @@ typedef AutoSwapFieldData = ({
   ValueChanged<String> onChanged,
 });
 
-typedef AutoSwapWalletOption = ({String value, String label, bool isLiquid});
+typedef AutoSwapWalletOption = ({
+  String value,
+  String label,
+  ImageProvider logo,
+});
 
 typedef AutoSwapWalletFieldData = ({
   String label,
@@ -65,10 +70,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
   Widget _buildField(BuildContext context, AutoSwapFieldData data) {
     final toggleUnit = data.onToggleUnit;
     final unitBadge = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: toggleUnit == null ? 12 : 6,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: context.appColors.surface,
         borderRadius: BorderRadius.circular(context.bullShapes.badge),
@@ -105,6 +107,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
                       )
                     : null,
                 onRightTap: toggleUnit,
+                decorateRightAction: false,
                 rightActionLabel: toggleUnit == null
                     ? null
                     : data.unit == 'BTC'
@@ -165,13 +168,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
                 BullPickerItem(
                   value: item.value,
                   label: item.label,
-                  leading: Image.asset(
-                    item.isLiquid
-                        ? 'assets/logos/liquid.png'
-                        : 'assets/logos/bitcoin.png',
-                    width: 20,
-                    height: 20,
-                  ),
+                  leading: Image(image: item.logo, width: 20, height: 20),
                 ),
             ],
             value: data.value,

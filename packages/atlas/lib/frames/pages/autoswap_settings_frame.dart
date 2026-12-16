@@ -2,7 +2,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:material_ui/material_ui.dart' show AssetImage, StatefulBuilder;
 import 'package:primitives/primitives.dart';
 
 class AutoSwapSettingsFrame extends StatefulWidget {
@@ -82,8 +82,16 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
             requiredLabel: _enabled ? '*' : null,
             value: _wallet,
             items: const [
-              (value: 'savings', label: 'Bitcoin Wallet', isLiquid: false),
-              (value: 'reserve', label: 'Bitcoin Reserve', isLiquid: false),
+              (
+                value: 'savings',
+                label: 'Bitcoin Wallet',
+                logo: AssetImage('assets/logos/bitcoin.png'),
+              ),
+              (
+                value: 'reserve',
+                label: 'Bitcoin Reserve',
+                logo: AssetImage('assets/logos/bitcoin.png'),
+              ),
             ],
             hint: 'Select a Bitcoin wallet',
             validator: null,

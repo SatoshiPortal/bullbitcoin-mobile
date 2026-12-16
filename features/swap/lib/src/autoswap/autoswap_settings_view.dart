@@ -121,7 +121,11 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
             (
               value: wallet.id,
               label: wallet.swapWalletLabel(context),
-              isLiquid: wallet.isLiquid,
+              logo: AssetImage(
+                wallet.isLiquid
+                    ? 'assets/logos/liquid.png'
+                    : 'assets/logos/bitcoin.png',
+              ),
             ),
         ],
         validator: state.enabledToggle

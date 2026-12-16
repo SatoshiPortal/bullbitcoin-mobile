@@ -25,6 +25,7 @@ class BullInputText extends StatefulWidget {
     this.rightDecoration,
     this.onRightTap,
     this.rightActionLabel,
+    this.decorateRightAction = true,
     this.disabled = false,
     this.focusNode,
     this.onEnter,
@@ -81,6 +82,9 @@ class BullInputText extends StatefulWidget {
 
   /// Required accessible name when [onRightTap] owns the trailing action.
   final String? rightActionLabel;
+
+  /// False when the trailing action paints its own badge.
+  final bool decorateRightAction;
 
   /// Disables input when true.
   final bool disabled;
@@ -279,10 +283,13 @@ class _BullInputTextState extends State<BullInputText> {
           widget.rightActionLabel,
         )) {
           (final content?, final callback?, final label?) => Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: widget.decorateRightAction
+                ? const EdgeInsets.only(right: 8)
+                : const EdgeInsets.all(4),
             child: BullFieldAction(
               label: label,
               onPressed: () => callback(),
+              decorateChild: widget.decorateRightAction,
               child: content,
             ),
           ),

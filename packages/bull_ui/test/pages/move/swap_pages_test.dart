@@ -3,6 +3,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullDetailsSkeleton,
+        BullBrandAssets,
         BullDetailsTableItem,
         BullFeeLine,
         BullFeeSheet,
@@ -382,6 +383,7 @@ void main() {
   ) async {
     bool? changed;
     var unitChanges = 0;
+    String? walletChanged;
 
     Widget page(bool enabled) => AutoSwapSettingsPage(
       title: 'Auto Swap Settings',
@@ -423,13 +425,24 @@ void main() {
       wallet: (
         label: 'Recipient Bitcoin Wallet',
         requiredLabel: '*',
-        value: null,
-        items: const [],
+        value: 'savings',
+        items: const [
+          (
+            value: 'savings',
+            label: 'Bitcoin savings',
+            logo: BullBrandAssets.mark,
+          ),
+          (
+            value: 'reserve',
+            label: 'Bitcoin reserve',
+            logo: BullBrandAssets.mark,
+          ),
+        ],
         hint: 'Select wallet',
         validator: null,
         description: 'Wallet description',
         descriptionIsError: false,
-        onChanged: (_) {},
+        onChanged: (value) => walletChanged = value,
       ),
     );
 
@@ -440,6 +453,14 @@ void main() {
     expect(changed, isTrue);
     await tester.pumpWidget(_app(page(true)));
     expect(find.text('Target Balance'), findsOneWidget);
+    expect(find.text('Bitcoin savings'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bitcoin savings'));
+    await tester.tap(find.text('Bitcoin savings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bitcoin reserve'));
+    await tester.pumpAndSettle();
+    expect(walletChanged, 'reserve');
+    await tester.ensureVisible(find.text('Target Balance'));
     final unitSwitch = find.bySemanticsLabel('Show this amount in BTC').first;
     expect(
       tester.getSemantics(unitSwitch),
@@ -447,6 +468,16 @@ void main() {
     );
     final bounds = tester.getRect(unitSwitch);
     expect(bounds.size.shortestSide, greaterThanOrEqualTo(48));
+    final badge = find.descendant(
+      of: unitSwitch,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.padding ==
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+    );
+    expect(badge, findsOneWidget);
     await tester.tapAt(bounds.topLeft + const Offset(2, 2));
     expect(unitChanges, 1);
     expect(
