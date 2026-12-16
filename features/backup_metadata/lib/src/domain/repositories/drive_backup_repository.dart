@@ -48,6 +48,7 @@ abstract interface class DriveBackupRepository {
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
     String account, {
     BackupSession? provisioningSession,
+    BackupDestination destination,
   });
 
   @useResult
