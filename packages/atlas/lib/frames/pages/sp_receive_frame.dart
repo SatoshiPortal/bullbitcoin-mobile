@@ -11,6 +11,7 @@ class SpReceiveFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
+    initialParentEntryId: 'tools-sp-wallet-detail',
     builder: (_) => const SpReceiveFixture(),
   );
 }
@@ -51,8 +52,7 @@ class _SpReceiveFixtureState extends State<SpReceiveFixture> {
       0 => '',
       final n when n.isOdd =>
         'bc1p0e9sutev5p0whwkdqdzy6gw03m6g66zuullc4erh80u7qezneskq9pj5nq',
-      _ =>
-        'bc1pnwp2uqdpswejhy6tx090hxatzd4shy6twv40hqun9d9kkzem9yp6x2um5pp5238q',
+      _ => 'bc1p0e9sutev5p0whwkdqdzy6gw03m6g66zuullc4erh80u7qezneskq9pj5np',
     },
     isLoading: false,
     onGenerate: () => setState(() => _demoAddress++),

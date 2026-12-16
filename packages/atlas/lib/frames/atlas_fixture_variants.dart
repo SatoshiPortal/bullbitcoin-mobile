@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 /// Fixture controls belong to the viewer, outside the simulated phone.
 abstract final class AtlasFixtureVariants {
   static const labels = {
+    'receive-lightning-qr': {
+      'standard': 'Standard fees',
+      'high-fees': 'High provider fee',
+    },
     'settings-hub': {'signed-out': 'Signed out', 'signed-in': 'Signed in'},
     'exchange-auth': {
       'unavailable': 'Unavailable',

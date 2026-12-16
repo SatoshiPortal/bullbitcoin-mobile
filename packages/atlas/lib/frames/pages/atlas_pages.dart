@@ -40,7 +40,6 @@ import 'package:atlas/frames/pages/onboarding_start_frame.dart';
 import 'package:atlas/frames/pages/pin_settings_frame.dart';
 import 'package:atlas/frames/pages/pin_unlock_frame.dart';
 import 'package:atlas/frames/pages/receive_bitcoin_frame.dart';
-import 'package:atlas/frames/pages/receive_lightning_amount_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart';
 import 'package:atlas/frames/pages/receive_liquid_frame.dart';
@@ -123,8 +122,6 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'backup-options': (entry) => BackupOptionsFrame(entry: entry),
   'receive-bitcoin': (entry) => ReceiveBitcoinFrame(entry: entry),
   'receive-lightning': (entry) => ReceiveLightningFrame(entry: entry),
-  'receive-lightning-amount': (entry) =>
-      ReceiveLightningAmountFrame(entry: entry),
   'receive-lightning-qr': (entry) => ReceiveLightningQrFrame(entry: entry),
   'receive-liquid': (entry) => ReceiveLiquidFrame(entry: entry),
   'send-broadcast': (entry) => SendBroadcastFrame(entry: entry),

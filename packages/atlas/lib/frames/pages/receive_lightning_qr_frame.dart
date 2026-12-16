@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
@@ -15,19 +16,32 @@ class ReceiveLightningQrFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       AtlasNavigableFrame(entry: entry, builder: _buildInvoice);
-  static const _totalFee = 225;
+  static const _networkFee = 150;
   static const _reference = 'yM7sSpVKtFJ2';
 
   Widget _buildInvoice(BuildContext context) {
     final extra = GoRouterState.of(context).extra;
     final draft = extra is ReceiveLightningDraft
         ? extra
-        : (sats: receiveFixtureSats, note: 'Lunch');
+        : (
+            sats: receiveFixtureSats,
+            note: 'Lunch',
+            entryWallet: ReceiveEntryWallet.liquid,
+          );
     final payload = receiveInvoicePayload(draft.sats);
+    final highFees = AtlasFixtureVariants.of(context, entry.id) == 'high-fees';
+    // A fixed network charge plus the provider's proportional fee, rounded up.
+    final swapFee = highFees
+        ? (draft.sats * 6 / 100).ceil()
+        : (draft.sats / 400).ceil();
+    final totalFee = _networkFee + swapFee;
+    final totalPercent = (totalFee * 100 / draft.sats).toStringAsFixed(2);
+    final providerPercent = (swapFee * 100 / draft.sats).toStringAsFixed(2);
 
     return receiveFixtureScaffold(
       context,
       method: 'Lightning',
+      entryWallet: draft.entryWallet,
       backEntryId: 'receive-lightning',
       child: ReceiveQrPage(
         isLightning: true,
@@ -35,6 +49,22 @@ class ReceiveLightningQrFrame extends StatelessWidget {
         enlargeLabel: 'Enlarge the QR code',
         addressLabel: 'Invoice',
         addressText: payload,
+        warningId: '$_reference:${draft.sats}:$totalFee',
+        warnings: [
+          if (totalFee * 100 > draft.sats * 5)
+            (
+              title: 'High fee warning',
+              description:
+                  'Total fee is $totalPercent% of the amount you are receiving',
+            ),
+          if (swapFee > (draft.sats / 100).ceil())
+            (
+              title: 'Swap provider fee is high',
+              description:
+                  'The swap provider charges $providerPercent% of the amount, more than usual.',
+            ),
+        ],
+        showInvoiceAnywayLabel: 'Show invoice anyway',
         copyAddressLabel: 'Copy',
         address: ReceiveInvoicePreview(
           data: payload,
@@ -61,17 +91,25 @@ class ReceiveLightningQrFrame extends StatelessWidget {
         invoice: ReceiveInvoiceData(
           amount: receiveFixtureAmount(draft.sats),
           amountLabel: 'Amount',
-          fees: receiveFixtureAmount(_totalFee),
+          fees: receiveFixtureAmount(totalFee),
           feesLabel: 'Fees',
-          net: receiveFixtureAmount(draft.sats - _totalFee),
+          net: receiveFixtureAmount(draft.sats - totalFee),
           netLabel: 'You receive',
           editLabel: 'Edit amount',
           feeDetailsLabel: 'Fee details',
           noteLabel: 'Message',
           note: draft.note,
         ),
-        onEditAmount: () =>
-            AtlasLink.back(context, fallbackEntryId: 'receive-lightning'),
+        onEditAmount: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.replace(
+              AtlasLink.locationOf('receive-lightning'),
+              extra: draft.entryWallet,
+            );
+          }
+        },
         onShowFees: () => ReceiveFeesSection.show(
           context,
           child: AtlasAmountPreferences(
@@ -81,9 +119,12 @@ class ReceiveLightningQrFrame extends StatelessWidget {
                 onClose: () => Navigator.of(sheetContext).pop(),
                 pending: false,
                 fees: [
-                  (label: 'Total fee', amount: receiveFixtureAmount(_totalFee)),
-                  (label: 'Network fee', amount: receiveFixtureAmount(150)),
-                  (label: 'Swap fee', amount: receiveFixtureAmount(75)),
+                  (label: 'Total fee', amount: receiveFixtureAmount(totalFee)),
+                  (
+                    label: 'Network fee',
+                    amount: receiveFixtureAmount(_networkFee),
+                  ),
+                  (label: 'Swap fee', amount: receiveFixtureAmount(swapFee)),
                 ],
                 explanation: 'This fee will be deducted from the amount sent',
                 referenceLabel: 'Swap',

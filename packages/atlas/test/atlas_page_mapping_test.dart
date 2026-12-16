@@ -60,7 +60,6 @@ const Map<String, Type> _expectedPages = {
   // Receive
   'receive-bitcoin': ReceiveQrPage,
   'receive-lightning': ReceiveAmountPage,
-  'receive-lightning-amount': ReceiveAmountPage,
   'receive-lightning-qr': ReceiveQrPage,
   'receive-liquid': ReceiveQrPage,
 
@@ -213,6 +212,7 @@ void main() {
       if (build == null) return;
 
       await pumpFrame(tester, build(entryOf(id)));
+      if (id == 'tools-sp-receive') await tester.pumpAndSettle();
 
       expect(
         find.byType(expectedPage),

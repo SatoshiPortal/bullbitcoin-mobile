@@ -11,6 +11,6 @@ class ReceiveLightningFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => const ReceiveAmountFixture(editing: false),
+    builder: (_) => const ReceiveAmountFixture(),
   );
 }

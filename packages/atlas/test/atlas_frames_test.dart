@@ -400,7 +400,6 @@ void main() {
     'signers-show-psbt': ShowPsbtPage,
     'receive-bitcoin': ReceiveQrPage,
     'receive-lightning': ReceiveAmountPage,
-    'receive-lightning-amount': ReceiveAmountPage,
     'receive-lightning-qr': ReceiveQrPage,
     'receive-liquid': ReceiveQrPage,
     'send-broadcast': BroadcastSignedTxPage,
@@ -511,6 +510,7 @@ void main() {
       tester,
     ) async {
       await pumpFrame(tester, build(entryOf(id)));
+      if (id == 'tools-sp-receive') await tester.pumpAndSettle();
 
       final page = framedPage[id];
       expect(page, isNotNull, reason: '$id has no page to assert');
@@ -2584,21 +2584,11 @@ void main() {
   );
 
   testWidgets(
-    'the direct nested Lightning amount route returns to the invoice',
+    'the unused nested Lightning amount route has no interactive preview',
     (tester) async {
       final entry = entryOf('receive-lightning-amount');
-      await pumpFrame(tester, frameOf(entry.id)(entry));
-      expect(_location(tester), '/receive/lightning/qr/amount');
-      expect(find.byType(ReceiveAmountPage), findsOneWidget);
-      await tester.tap(find.text('Create invoice'));
-      await tester.pumpAndSettle();
-      expect(_location(tester), '/receive/lightning/qr');
-      expect(find.byType(ReceiveQrPage), findsOneWidget);
-      expect(find.text('Invoice'), findsOneWidget);
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(_location(tester), '/receive/lightning');
-      expect(find.byType(ReceiveAmountPage), findsOneWidget);
+      expect(entry.status, 'placeholder');
+      expect(atlasPageFrames, isNot(contains(entry.id)));
     },
   );
 

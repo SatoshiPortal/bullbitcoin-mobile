@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountInputValue, BullTypographyX;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +47,7 @@ ReceiveAmountData receiveFixtureAmount(int sats) => (
 Widget receiveFixtureScaffold(
   BuildContext context, {
   required String method,
+  required ReceiveEntryWallet entryWallet,
   required String backEntryId,
   required Widget child,
 }) => AtlasAmountPreferences(
@@ -51,9 +56,10 @@ Widget receiveFixtureScaffold(
     onBack: () => AtlasLink.back(context, fallbackEntryId: backEntryId),
     loading: false,
     networkSelection: ReceiveNetworkPage(
-      labels: method == 'Bitcoin'
-          ? const {'Bitcoin', 'Lightning'}
-          : const {'Lightning', 'Liquid'},
+      labels: switch (entryWallet) {
+        .bitcoin => const {'Bitcoin', 'Lightning'},
+        .liquid => const {'Lightning', 'Liquid'},
+      },
       selectedLabel: method,
       onSelected: (label) {
         if (label == method) return;
@@ -63,19 +69,23 @@ Widget receiveFixtureScaffold(
           'Liquid' => 'receive-liquid',
           _ => throw StateError('Unknown receive method: $label'),
         };
-        context.replace(AtlasLink.locationOf(entry));
+        context.replace(AtlasLink.locationOf(entry), extra: entryWallet);
       },
     ),
     child: child,
   ),
 );
 
-typedef ReceiveLightningDraft = ({int sats, String note});
+enum ReceiveEntryWallet { bitcoin, liquid }
+
+typedef ReceiveLightningDraft = ({
+  int sats,
+  String note,
+  ReceiveEntryWallet entryWallet,
+});
 
 class ReceiveAmountFixture extends StatefulWidget {
-  const ReceiveAmountFixture({required this.editing, super.key});
-
-  final bool editing;
+  const ReceiveAmountFixture({super.key});
 
   @override
   State<ReceiveAmountFixture> createState() => _ReceiveAmountFixtureState();
@@ -85,25 +95,8 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
   final _amount = TextEditingController();
   int? _sats;
   String _note = '';
-  bool _seeded = false;
   static const _min = 1000;
   static const _max = 1000000;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_seeded) return;
-    _seeded = true;
-    if (widget.editing) {
-      final routeExtra = GoRouterState.of(context).extra;
-      final draft = routeExtra is ReceiveLightningDraft
-          ? routeExtra
-          : (sats: receiveFixtureSats, note: 'Lunch');
-      _sats = draft.sats;
-      _note = draft.note;
-      _amount.text = '${draft.sats}';
-    }
-  }
 
   @override
   void dispose() {
@@ -114,10 +107,15 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
   @override
   Widget build(BuildContext context) {
     final sats = _sats;
+    final extra = GoRouterState.of(context).extra;
+    final entryWallet = extra is ReceiveEntryWallet
+        ? extra
+        : ReceiveEntryWallet.liquid;
     return receiveFixtureScaffold(
       context,
       method: 'Lightning',
-      backEntryId: widget.editing ? 'receive-lightning-qr' : 'home-wallet',
+      entryWallet: entryWallet,
+      backEntryId: 'home-wallet',
       child: ReceiveAmountPage(
         amountLabel: 'Amount',
         amountInput: ReceiveAmountField(
@@ -148,15 +146,10 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
         continueLabel: 'Create invoice',
         onContinue: sats != null && sats >= _min && sats <= _max
             ? () {
-                final draft = (sats: sats, note: _note);
-                final qr = AtlasLink.locationOf('receive-lightning-qr');
-                if (!widget.editing) {
-                  context.push(qr, extra: draft);
-                } else if (context.canPop()) {
-                  context.pop(draft);
-                } else {
-                  context.replace(qr, extra: draft);
-                }
+                context.push(
+                  AtlasLink.locationOf('receive-lightning-qr'),
+                  extra: (sats: sats, note: _note, entryWallet: entryWallet),
+                );
               }
             : null,
       ),
@@ -171,22 +164,21 @@ class ReceiveSettingsFixture extends StatelessWidget {
     required this.onMessageChanged,
     this.address,
     this.onNewAddress,
-    this.payjoin,
-    this.onPayjoinChanged,
+    this.showPayjoin = false,
   });
 
   final String note;
   final ValueChanged<String> onMessageChanged;
   final String? address;
   final String Function()? onNewAddress;
-  final bool? payjoin;
-  final ValueChanged<bool>? onPayjoinChanged;
+  final bool showPayjoin;
 
   @override
   Widget build(BuildContext context) => ReceiveAdvancedSettingsTile(
     label: 'Advanced settings',
     summary: [
-      if (payjoin == true) 'Payjoin on',
+      if (showPayjoin && AtlasPayjoinScope.of(context).receiveEnabled)
+        'Payjoin on',
       if (note.isNotEmpty) 'Message',
     ].join(' · '),
     onPressed: () => ReceiveAdvancedSettingsSheet.show(
@@ -196,8 +188,7 @@ class ReceiveSettingsFixture extends StatelessWidget {
         onMessageChanged: onMessageChanged,
         address: address,
         onNewAddress: onNewAddress,
-        payjoin: payjoin,
-        onPayjoinChanged: onPayjoinChanged,
+        showPayjoin: showPayjoin,
         onOpenPayjoinSettings: () =>
             AtlasLink.open(context, 'settings-payjoin'),
       ),
@@ -212,8 +203,7 @@ class ReceiveSettingsSheetFixture extends StatefulWidget {
     required this.onMessageChanged,
     required this.address,
     required this.onNewAddress,
-    required this.payjoin,
-    required this.onPayjoinChanged,
+    required this.showPayjoin,
     required this.onOpenPayjoinSettings,
   });
 
@@ -221,8 +211,7 @@ class ReceiveSettingsSheetFixture extends StatefulWidget {
   final ValueChanged<String> onMessageChanged;
   final String? address;
   final String Function()? onNewAddress;
-  final bool? payjoin;
-  final ValueChanged<bool>? onPayjoinChanged;
+  final bool showPayjoin;
   final VoidCallback onOpenPayjoinSettings;
 
   @override
@@ -235,8 +224,21 @@ class _ReceiveSettingsSheetFixtureState
   late final _message = TextEditingController(text: widget.note);
   final _focus = FocusNode();
   late var _address = widget.address;
-  late var _enabled = widget.payjoin;
-  late var _acknowledged = _enabled == true;
+  String? _messageError;
+
+  // Mirror Labels' NoteValidator without pulling the native storage stack
+  // into the web atlas. Only valid, trimmed edits reach the payment request.
+  String? _validateMessage(String value) {
+    if (value.trim().length > 50) return 'Note must be 50 characters or fewer';
+    final forbidden = RegExp(r'''[ùëç{}\[\]<>^*|\\/:;"'`~\n\t\r]''')
+        .firstMatch(value);
+    if (forbidden == null) return null;
+    final character = forbidden.group(0);
+    return switch (character) {
+      '\n' || '\t' || '\r' => 'Note cannot contain line breaks or tabs',
+      _ => 'Note cannot contain the character $character',
+    };
+  }
 
   @override
   void dispose() {
@@ -246,61 +248,48 @@ class _ReceiveSettingsSheetFixtureState
   }
 
   @override
-  Widget build(BuildContext context) => ReceiveAdvancedSettingsSheet(
-    title: 'Advanced settings',
-    onClose: () => Navigator.of(context).pop(),
-    messageLabel: 'Message to the recipient',
-    messageHint: 'Optional, visible to the payer',
-    message: _message,
-    messageFocus: _focus,
-    messageReadOnly: false,
-    onMessageChanged: widget.onMessageChanged,
-    suggestions: const [],
-    payjoin: _enabled == null
-        ? null
-        : ReceivePayjoinTile(
-            topGap: 0,
-            title: 'Payjoin',
-            subtitle: 'Applies to all your receives',
-            enabled: _enabled == true,
-            onChanged: (value) async {
-              if (value && !_acknowledged) {
-                _acknowledged = await _showPayjoinDisclaimer(context);
-                if (!_acknowledged || !mounted) return;
-              }
-              widget.onPayjoinChanged?.call(value);
-              setState(() => _enabled = value);
-            },
-            longPressHint: 'Payjoin settings',
-            onLongPress: () {
-              Navigator.of(context).pop();
-              widget.onOpenPayjoinSettings();
-            },
-          ),
-    newAddress: switch (_address) {
-      final address? => ReceiveNewAddressTile(
-        title: 'New address',
-        address: StringFormatting.truncateMiddle(address),
-        onTap: () {
-          setState(() => _address = widget.onNewAddress?.call());
-          showReceiveCopiedMessage(context, 'New address');
-        },
-      ),
-      null => null,
-    },
-  );
+  Widget build(BuildContext context) {
+    final payjoin = widget.showPayjoin ? AtlasPayjoinScope.of(context) : null;
+    return ReceiveAdvancedSettingsSheet(
+      title: 'Advanced settings',
+      onClose: () => Navigator.of(context).pop(),
+      messageLabel: 'Message to the recipient',
+      messageHint: 'Optional, visible to the payer',
+      message: _message,
+      messageFocus: _focus,
+      messageReadOnly: false,
+      messageError: _messageError,
+      onMessageChanged: (value) {
+        final error = _validateMessage(value);
+        setState(() => _messageError = error);
+        if (error == null) widget.onMessageChanged(value.trim());
+      },
+      suggestions: const [],
+      payjoin: payjoin == null
+          ? null
+          : ReceivePayjoinTile(
+              topGap: 0,
+              title: 'Payjoin',
+              subtitle: 'Applies to all your receives',
+              enabled: payjoin.receiveEnabled,
+              onChanged: (value) => payjoin.setReceiveEnabled(context, value),
+              longPressHint: 'Payjoin settings',
+              onLongPress: widget.onOpenPayjoinSettings,
+            ),
+      newAddress: switch (_address) {
+        final address? => ReceiveNewAddressTile(
+          title: 'New address',
+          address: StringFormatting.truncateMiddle(address),
+          onTap: () {
+            setState(() => _address = widget.onNewAddress?.call());
+            showReceiveCopiedMessage(context, 'New address');
+          },
+        ),
+        null => null,
+      },
+    );
+  }
 }
-
-Future<bool> _showPayjoinDisclaimer(BuildContext context) async =>
-    await PayjoinDisclaimerContent.show(
-      context: context,
-      title: 'Payjoin disclaimer',
-      privacyGainExplanation: 'Payjoin is a major privacy gain against blockchain analysis: it breaks the assumption that every input in a transaction belongs to the same person. The trade-off is a risk: accepting a payjoin reveals one of your UTXOs to your counterparty.',
-      directoryLeakExplanation: 'If your counterparty uses an older payjoin version (v1) rather than the current one (v2), that same UTXO may also be revealed to the payjoin directory — a third-party relay used to coordinate the payjoin.',
-      okLabel: 'OK',
-      onAccept: (dialogContext) => Navigator.of(dialogContext).pop(true),
-    ) ??
-    false;
 
 void copyReceiveFixture(BuildContext context, String value) {
   Clipboard.setData(ClipboardData(text: value));
@@ -332,9 +321,10 @@ class ReceiveOnchainFixture extends StatefulWidget {
 
 class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
   final _amount = TextEditingController();
+  Timer? _confirmation;
   int? _sats;
+  bool _showQr = true;
   String _note = '';
-  bool _payjoinEnabled = false;
   bool _fresh = false;
 
   // Mainnet shape and length, with intentionally invalid checksums.
@@ -345,7 +335,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
     (false, true) => 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mda',
   };
 
-  String get _payload {
+  String _payload({required bool payjoinEnabled}) {
     final amount = _sats;
     final params = <String, String>{
       if (amount != null && amount > 0)
@@ -353,8 +343,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
       if (_note.isNotEmpty) 'message': _note,
       if (widget.liquid && ((amount ?? 0) > 0 || _note.isNotEmpty))
         'assetid': AssetConstants.lbtcMainnet,
-      if (!widget.liquid && _payjoinEnabled)
-        'pj': 'https://payjoin.example.invalid/receive',
+      if (payjoinEnabled) 'pj': 'https://payjoin.example.invalid/receive',
     };
     return params.isEmpty
         ? _address
@@ -367,15 +356,33 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
 
   @override
   void dispose() {
+    _confirmation?.cancel();
     _amount.dispose();
     super.dispose();
+  }
+
+  void _updateAmount(BullAmountInputValue entry) {
+    if (!entry.isEdit) return;
+    _confirmation?.cancel();
+    final valid =
+        entry.isValid && (entry.sats ?? BigInt.zero) <= Sats.maxBitcoinSupply;
+    final candidate = entry.sats?.toInt();
+    setState(() => _showQr = valid && (candidate ?? 0) == (_sats ?? 0));
+    if (!valid || _showQr) return;
+    _confirmation = Timer(const Duration(milliseconds: 300), () {
+      setState(() {
+        _sats = candidate;
+        _showQr = true;
+      });
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final liquid = widget.liquid;
     final address = _address;
-    final payload = _payload;
+    final payjoin = !liquid && AtlasPayjoinScope.of(context).receiveEnabled;
+    final payload = _payload(payjoinEnabled: payjoin);
     void copyAddress() => copyReceiveFixture(context, payload);
     void openAddress() => ReceiveAddressDetailDialog.show(
       context,
@@ -396,7 +403,8 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
             copyLink: 'Copy link',
             viewInExplorer: 'View in explorer',
           ),
-          getExplorerUrl: () async => null,
+          getExplorerUrl: () async =>
+              'https://explorer.example.invalid/${liquid ? 'liquid/' : ''}address/$address',
           onCopy: copyAndClose,
           onCopyLink: copyAndClose,
           onOpenLink: (_) {},
@@ -407,10 +415,13 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
     return receiveFixtureScaffold(
       context,
       method: liquid ? 'Liquid' : 'Bitcoin',
+      entryWallet: liquid
+          ? ReceiveEntryWallet.liquid
+          : ReceiveEntryWallet.bitcoin,
       backEntryId: 'home-wallet',
       child: ReceiveQrPage(
         isLightning: false,
-        qrPayload: payload,
+        qrPayload: _showQr ? payload : '',
         enlargeLabel: 'Enlarge the QR code',
         addressLabel: 'Address',
         addressText: address,
@@ -423,12 +434,14 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
         ),
         onOpenAddress: openAddress,
         onCopyAddress: copyAddress,
-        onEnlarge: () => showReceiveFixtureQr(
-          context,
-          data: payload,
-          caption:
-              '${liquid ? 'Instant payments' : 'Secure Bitcoin'} · ${StringFormatting.truncateMiddle(address)}',
-        ),
+        onEnlarge: !_showQr
+            ? null
+            : () => showReceiveFixtureQr(
+                context,
+                data: payload,
+                caption:
+                    '${liquid ? 'Instant payments' : 'Secure Bitcoin'} · ${StringFormatting.truncateMiddle(address)}',
+              ),
         amountLabel: 'Amount',
         amountInput: ReceiveAmountField(
           controller: _amount,
@@ -438,23 +451,17 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
           emptyEquivalent: 'Optional',
           defaultCurrencyCode: 'USD',
           currencies: receiveQuotes,
-          onEntryChanged: (entry) {
-            if (entry.isValid) setState(() => _sats = entry.sats?.toInt());
-          },
+          onEntryChanged: _updateAmount,
         ),
         advancedSettings: ReceiveSettingsFixture(
           note: _note,
           onMessageChanged: (message) => setState(() => _note = message),
           address: address,
           onNewAddress: () {
-            setState(() {
-              _fresh = !_fresh;
-              _note = '';
-            });
+            setState(() => _fresh = !_fresh);
             return _address;
           },
-          payjoin: liquid ? null : _payjoinEnabled,
-          onPayjoinChanged: (value) => setState(() => _payjoinEnabled = value),
+          showPayjoin: !liquid,
         ),
       ),
     );
