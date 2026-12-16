@@ -9,4 +9,3 @@ export 'src/domain/entities/backup_status.dart';
 export 'src/domain/entities/backup_summary.dart';
 export 'src/domain/entities/discovered_backup.dart';
 export 'src/domain/entities/restore_report.dart';
-export 'src/domain/ports/backup_hashcover_source.dart';

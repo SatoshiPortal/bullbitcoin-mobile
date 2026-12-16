@@ -58,34 +58,6 @@ final class BackupSilentAccount {
   const BackupSilentAccount({required this.address, required this.scanFloor});
 }
 
-/// SHRINCS signing state carried for Post-Apocalypse recovery.
-final class BackupHashcoverState {
-  /// SHRINCS public key (96 lowercase hex characters).
-  final String key;
-
-  /// Next unused counter (0..65536); a value equal to the wallet's capacity means all used.
-  final int nextCounter;
-
-  /// Active stateful-signing phone ID (32 lowercase hex characters).
-  final String holder;
-
-  const BackupHashcoverState({
-    required this.key,
-    required this.nextCounter,
-    required this.holder,
-  });
-
-  @override
-  bool operator ==(Object other) =>
-      other is BackupHashcoverState &&
-      other.key == key &&
-      other.nextCounter == nextCounter &&
-      other.holder == holder;
-
-  @override
-  int get hashCode => Object.hash(key, nextCounter, holder);
-}
-
 /// Everything one group writes: labels and freezes, its public accounts and
 /// its BIP85 registry.
 final class BackupContent {
@@ -93,7 +65,6 @@ final class BackupContent {
   final List<BackupWallet> wallets;
   final List<BackupDerivation> derivations;
   final BackupSilentAccount? silentAccount;
-  final BackupHashcoverState? hashcover;
 
   /// Free-text fields left out because they looked like secret material. The
   /// count only: what they said is never kept.
@@ -104,7 +75,6 @@ final class BackupContent {
     required List<BackupWallet> wallets,
     required List<BackupDerivation> derivations,
     this.silentAccount,
-    this.hashcover,
     this.excluded = 0,
   }) : wallets = List.unmodifiable(wallets),
        derivations = List.unmodifiable(derivations);

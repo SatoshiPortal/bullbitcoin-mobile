@@ -4,7 +4,6 @@ import 'dart:collection';
 import 'package:primitives/primitives.dart';
 
 import '../backup_metadata_failure.dart';
-import '../entities/backup_content.dart';
 import '../entities/backup_status.dart';
 import '../ports/backup_secrets_port.dart';
 import '../repositories/backup_metadata_repository.dart';
@@ -27,19 +26,9 @@ final class RunBackupUsecase {
   final BackupMetadataRepository _repository;
   final BackupSecretsPort _secrets;
   final Queue<_PendingRun> _pending = Queue();
-  _PendingRun? _active;
   bool _running = false;
 
   RunBackupUsecase(this._repository, this._secrets);
-
-  /// The currently in-flight run, if any.
-  Future<Result<BackupRunStatus, BackupMetadataFailure>>? get activeRun =>
-      _active?.result.future;
-
-  BackupHashcoverState? confirmedHashcover(
-    BackupRunStatus status,
-    BitcoinNetwork network,
-  ) => _repository.confirmedHashcover(status, network);
 
   Future<Result<BackupRunStatus, BackupMetadataFailure>> execute({
     Future<void> Function()? afterRun,
@@ -68,7 +57,6 @@ final class RunBackupUsecase {
       return pending.result.future;
     }
     final pending = _PendingRun(session, afterRun, automatic: automatic);
-    _active = pending;
     _running = true;
     unawaited(_start(pending));
     return pending.result.future;
@@ -90,12 +78,9 @@ final class RunBackupUsecase {
       pending.result.completeError(error, stack);
     } finally {
       if (_pending.isEmpty) {
-        _active = null;
         _running = false;
       } else {
-        final next = _pending.removeFirst();
-        _active = next;
-        unawaited(_start(next));
+        unawaited(_start(_pending.removeFirst()));
       }
     }
   }

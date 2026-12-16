@@ -88,7 +88,6 @@ BackupContent sanitizeContent(BackupContent content) {
     wallets: wallets,
     derivations: derivations,
     silentAccount: content.silentAccount,
-    hashcover: content.hashcover,
     excluded: excluded,
   );
 }

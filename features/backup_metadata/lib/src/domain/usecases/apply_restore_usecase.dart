@@ -1,26 +1,17 @@
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart';
 
-import '../../data/backup_metadata_store.dart';
 import '../backup_metadata_failure.dart';
 import '../entities/discovered_backup.dart';
 import '../entities/restore_report.dart';
-import '../ports/backup_hashcover_source.dart';
 import '../ports/backup_labels_port.dart';
 import '../ports/backup_secrets_port.dart';
 
 final class ApplyRestoreUsecase {
   final BackupLabelsPort _labels;
   final BackupSecretsPort _secrets;
-  final BackupHashcoverSource? _hashcover;
-  final BackupMetadataStore? _store;
 
-  const ApplyRestoreUsecase(
-    this._labels,
-    this._secrets, {
-    this._hashcover,
-    this._store,
-  });
+  const ApplyRestoreUsecase(this._labels, this._secrets);
 
   /// Applies the Secrets part, then the Labels part, each only while the
   /// session of the discovery is still the live one, checked immediately
@@ -52,18 +43,6 @@ final class ApplyRestoreUsecase {
     if (secrets is Err<SecretsRestoreReport, BackupMetadataFailure> &&
         labels is Err<ApplyReport, BackupMetadataFailure>) {
       return Err(secrets.failure);
-    }
-    if (backup.content.hashcover case final hashcover?
-        when secrets is Ok && labels is Ok) {
-      if (!backup.scope.isCurrent) {
-        return const Err(BackupMetadataScopeChangedFailure());
-      }
-      await (_hashcover != null
-          ? _hashcover.restore(backup.group.network, hashcover)
-          : _store?.locked(
-              (s) async => s.setPreservedHashcover(backup.group.id, hashcover),
-              view: backup.scope.view,
-            ));
     }
     return Ok(
       RestoreReport(

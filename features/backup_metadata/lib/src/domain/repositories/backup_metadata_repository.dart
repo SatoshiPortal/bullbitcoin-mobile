@@ -4,7 +4,6 @@ import 'package:primitives/primitives.dart';
 
 import '../backup_metadata_failure.dart';
 import '../entities/backup_confirmation.dart';
-import '../entities/backup_content.dart';
 import '../entities/backup_status.dart';
 import '../entities/backup_summary.dart';
 import '../entities/discovered_backup.dart';
@@ -89,17 +88,4 @@ abstract interface class BackupMetadataRepository {
     required Set<String> groups,
     required bool deleteOwnedFiles,
   });
-
-  /// Reads the default Bitcoin wallet's latest backup file from the configured
-  /// destination and returns its hashcover state, or null when the file has none.
-  @useResult
-  Future<Result<BackupHashcoverState?, BackupMetadataFailure>>
-  readHashcoverState(BitcoinNetwork network);
-
-  /// Returns the hashcover state confirmed on [network] by the run that
-  /// produced [status], or null if none was confirmed.
-  BackupHashcoverState? confirmedHashcover(
-    BackupRunStatus status,
-    BitcoinNetwork network,
-  );
 }

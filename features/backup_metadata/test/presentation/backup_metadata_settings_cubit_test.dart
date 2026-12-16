@@ -119,16 +119,6 @@ final class _Repository implements BackupMetadataRepository {
   @override
   Future<Result<BackupSummary, BackupMetadataFailure>> summary() async =>
       const Ok(BackupSummary.off);
-
-  @override
-  BackupHashcoverState? confirmedHashcover(
-    BackupRunStatus status,
-    BitcoinNetwork network,
-  ) => null;
-
-  @override
-  Future<Result<BackupHashcoverState?, BackupMetadataFailure>>
-  readHashcoverState(BitcoinNetwork network) async => const Ok(null);
 }
 
 void main() {

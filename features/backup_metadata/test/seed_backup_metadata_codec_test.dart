@@ -344,6 +344,94 @@ void main() {
     expect(result?.derivations, hasLength(2));
   });
 
+  test('reads a v5 backup carrying a hashcover counter and preserves other content', () async {
+    const silentAddress =
+        'tsp1qqdpels3srq45dlezqvk20t3dlueftry6p5thc7msjm0s6jm3g84jzq5rxzzunfck6d45va2jcqxk429agt3e4klf3vzmcgp3zqthryhhqgnz4k3n';
+    const hashcoverKey =
+        '0123456789abcdef0123456789abcdef0123456789abcdef'
+        '0123456789abcdef0123456789abcdef0123456789abcdef';
+    const holder = 'abcdef0123456789abcdef0123456789';
+    final group = _group();
+    final source = _content(derivations: _children);
+    for (final silentAccount in [
+      null,
+      const BackupSilentAccount(address: silentAddress, scanFloor: 42),
+    ]) {
+      final baseline = BackupContent(
+        labels: source.labels,
+        wallets: source.wallets,
+        derivations: source.derivations,
+        silentAccount: silentAccount,
+      );
+      final doc = _document(await _prepare(group, baseline));
+      final bull = (doc['proprietary'] as Map)['bull'] as Map;
+      bull['v'] = 5;
+      bull['hashcover'] = {
+        'key': hashcoverKey,
+        'next_counter': 7,
+        'holder': holder,
+      };
+      final restored = _decode(group, _frame(doc));
+      expect(restored, isNotNull);
+      if (restored != null) {
+        expect(
+          restored.labels.records.map(
+            (r) => (
+              r.chain,
+              r.type,
+              r.ref,
+              r.label,
+              r.origin,
+              r.spendable,
+              r.walletId,
+            ),
+          ),
+          unorderedEquals(
+            baseline.labels.records.map(
+              (r) => (
+                r.chain,
+                r.type,
+                r.ref,
+                r.label,
+                r.origin,
+                r.spendable,
+                r.walletId,
+              ),
+            ),
+          ),
+        );
+        expect(
+          restored.wallets.single.walletId,
+          baseline.wallets.single.walletId,
+        );
+        expect(restored.wallets.single.label, baseline.wallets.single.label);
+        expect(
+          restored.wallets.single.birthday,
+          baseline.wallets.single.birthday,
+        );
+        expect(
+          restored.wallets.single.externalDescriptor,
+          baseline.wallets.single.externalDescriptor,
+        );
+        expect(
+          restored.wallets.single.internalDescriptor,
+          baseline.wallets.single.internalDescriptor,
+        );
+        expect(
+          restored.derivations.map(
+            (d) => (d.path, d.application, d.status, d.alias),
+          ),
+          baseline.derivations.map(
+            (d) => (d.path, d.application, d.status, d.alias),
+          ),
+        );
+        expect(restored.silentAccount?.address, silentAccount?.address);
+        expect(restored.silentAccount?.scanFloor, silentAccount?.scanFloor);
+        expect(restored.excluded, 0);
+      }
+    }
+  });
+
   test('rejects Liquid attribution outside the local Liquid wallets', () async {
     final group = _group();
     final doc = _document(await _prepare(group, _content()));

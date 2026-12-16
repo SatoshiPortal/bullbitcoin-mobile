@@ -18,7 +18,6 @@ import '../domain/entities/backup_status.dart';
 import '../domain/entities/backup_summary.dart';
 import '../domain/entities/discovered_backup.dart';
 import '../domain/ports/backup_attention_port.dart';
-import '../domain/ports/backup_hashcover_source.dart';
 import '../domain/ports/backup_inventory_port.dart';
 import '../domain/ports/backup_labels_port.dart';
 import '../domain/ports/backup_secrets_port.dart';
@@ -43,9 +42,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   /// Announces a claimed incident outside the journal guard. Null when the
   /// composition shows no alert.
   final BackupAttentionPort? _attention;
-  final BackupHashcoverSource? _hashcover;
-  final Expando<Map<BitcoinNetwork, BackupHashcoverState>> _confirmedHashcover =
-      Expando();
 
   /// The failures of the last automatic run, per view: a failure is logged
   /// when it first appears, not on every run that repeats it.
@@ -77,7 +73,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     required this._codec,
     required Iterable<BackupStorage> storages,
     this._attention,
-    this._hashcover,
     DateTime Function()? now,
   }) : _storages = {
          for (final storage in storages) storage.destination: storage,
@@ -188,7 +183,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
       }
       final listed = await _list(session);
       final groups = <BackupGroupStatus>[];
-      final confirmed = <BitcoinNetwork, BackupHashcoverState>{};
       var unattributedCount = 0;
       for (final group in inventory.groups) {
         if (!selection.groups.contains(group.id)) {
@@ -216,7 +210,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           generation: selection.generation,
         );
         LabelsSnapshot? snapshot;
-        BackupHashcoverState? hashcover;
         var excluded = 0;
         BackupMetadataFailure? failure;
         BackupActionReason? reason;
@@ -240,7 +233,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
               reason: BackupActionReason.incompleteCapture,
             );
           }
-          hashcover = await _readHashcoverForGroup(state, group);
           final content = sanitizeContent(
             BackupContent(
               labels: captured,
@@ -248,7 +240,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
                 await _secrets.silentAccount(live, group),
                 'silent.capture',
               ),
-              hashcover: hashcover,
               wallets: group.wallets,
               derivations: _value(
                 await _secrets.derivations(live, group),
@@ -332,20 +323,16 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           }
         }
         final latest = durable?.firstOrNull;
-        final pending =
-            digest == null ||
-            latest?.digest != digest ||
-            state.intent(scope) != null;
-        if (write && failure == null && !pending) {
-          _recordConfirmedHashcover(state, live, group, hashcover, confirmed);
-        }
         groups.add(
           BackupGroupStatus(
             group: group,
             included: true,
             lastDurableBackup: latest?.verifiedAt,
             previousVersionKept: (durable?.length ?? 0) > 1,
-            pendingChanges: pending,
+            pendingChanges:
+                digest == null ||
+                latest?.digest != digest ||
+                state.intent(scope) != null,
             skippedCount: snapshot?.skippedCount ?? 0,
             excluded: excluded,
             failure: failure,
@@ -353,7 +340,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           ),
         );
       }
-      final status = BackupRunStatus(
+      return BackupRunStatus(
         destination: destination,
         groups: List.unmodifiable(groups),
         unsupported: inventory.unsupported,
@@ -361,10 +348,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
         account: selection.account,
         accountName: selection.accountName,
       );
-      if (write && confirmed.isNotEmpty) {
-        _confirmedHashcover[status] = Map.unmodifiable(confirmed);
-      }
-      return status;
     } on _OperationFailure catch (error) {
       if (write) seen.add(_signature(error, destination));
       return BackupRunStatus(
@@ -541,7 +524,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
           wallets: content.wallets,
           derivations: [...content.derivations, reservation],
           silentAccount: content.silentAccount,
-          hashcover: content.hashcover,
           excluded: content.excluded,
         );
 
@@ -692,82 +674,6 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
     return durable.take(2).toList();
   }
 
-  Future<BackupHashcoverState?> _readHashcoverForGroup(
-    BackupMetadataState state,
-    BackupGroup group,
-  ) async {
-    final source = _hashcover;
-    if (source == null) return state.preservedHashcover(group.id);
-    if (!group.isDefault || group.isWatchOnly) return null;
-    try {
-      return await source.current(group.network);
-    } on Exception {
-      throw const _OperationFailure.unexpected(site: 'hashcover.current');
-    }
-  }
-
-  void _recordConfirmedHashcover(
-    BackupMetadataState state,
-    BackupSessionRef live,
-    BackupGroup group,
-    BackupHashcoverState? hc,
-    Map<BitcoinNetwork, BackupHashcoverState> confirmed,
-  ) {
-    if (hc != null) {
-      _admit(live);
-      state.setPreservedHashcover(group.id, hc);
-      if (group.isDefault && !group.isWatchOnly) confirmed[group.network] = hc;
-    } else if (_hashcover != null && group.isDefault && !group.isWatchOnly) {
-      _admit(live);
-      state.clearPreservedHashcover(group.id);
-    }
-  }
-
-  @override
-  BackupHashcoverState? confirmedHashcover(
-    BackupRunStatus status,
-    BitcoinNetwork network,
-  ) => _confirmedHashcover[status]?[network];
-
-  @override
-  Future<Result<BackupHashcoverState?, BackupMetadataFailure>>
-  readHashcoverState(BitcoinNetwork network) => _serializeInspection(
-    () => _locked((state, live) async {
-      _admit(live);
-      final sel = state.selection;
-      final dest = sel.destination;
-      final g = _value(
-        await _inventory.read(),
-        'inventory.read',
-      ).groups.where((g) => g.network == network && g.isDefault).firstOrNull;
-      final included = g != null && sel.groups.contains(g.id);
-      if (dest == null || sel.account == null || !included) {
-        throw _fail(const BackupMetadataNotReadyFailure());
-      }
-      if (g.ambiguous || g.isWatchOnly) {
-        throw _fail(const BackupMetadataIncompatibleFailure());
-      }
-      final s = await _authorize(dest, view: live.view, interactive: false);
-      try {
-        if (s.account.id != sel.account) {
-          throw _fail(const BackupMetadataAccountChangedFailure());
-        }
-        final found = await _discover(dest, live, s, onlyGroups: [g]);
-        final b = found.where((e) => e.group.id == g.id).firstOrNull;
-        if (b == null) throw _fail(const BackupMetadataIncompatibleFailure());
-        if (b.discoveryIncomplete) {
-          throw _fail(const BackupMetadataScanIncompleteFailure());
-        }
-        return b.content.hashcover;
-      } finally {
-        s.dispose();
-      }
-    }),
-  );
-
-  static _OperationFailure _fail(BackupMetadataFailure f) =>
-      _OperationFailure(f, BackupActionReason.unexpected);
-
   @override
   Future<Result<List<DiscoveredBackup>, BackupMetadataFailure>> discover(
     BackupDestination destination,
@@ -797,11 +703,9 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
   Future<List<DiscoveredBackup>> _discover(
     BackupDestination destination,
     BackupSessionRef live,
-    StorageReadSession session, {
-    List<BackupGroup>? onlyGroups,
-  }) async {
-    final sourceGroups =
-        onlyGroups ?? _value(await _inventory.read(), 'inventory.read').groups;
+    StorageReadSession session,
+  ) async {
+    final inventory = _value(await _inventory.read(), 'inventory.read');
     const maxObjects = 128;
     const maxDownloads = 32;
     const maxTotalBytes = 16 * 1024 * 1024;
@@ -830,7 +734,7 @@ final class BackupMetadataRepositoryImpl implements BackupMetadataRepository {
                           0,
                     ),
           );
-    final groups = sourceGroups
+    final groups = inventory.groups
         .where((group) => !group.isWatchOnly && !group.ambiguous)
         .toList();
     final eligibleParents = groups
