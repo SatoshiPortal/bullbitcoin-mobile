@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart';
 
 import '../activity/pending_transaction_page.dart';
 
@@ -16,6 +17,36 @@ typedef TransactionDetailsHeroData = ({
   String? unitTooltip,
   VoidCallback? onToggleUnit,
 });
+
+TransactionDetailsHeroData transactionDetailsBitcoinHero(
+  BuildContext context, {
+  required int sats,
+  required BitcoinUnit unit,
+  required BullAmountSign sign,
+  required bool muted,
+  required String? fiat,
+  required String? status,
+  required BullStatusTone statusTone,
+  required VoidCallback? onToggleUnit,
+}) {
+  final snapshot = BullAmountScope.maybeOf(context)?.snapshot;
+  final hidden = snapshot == null || !snapshot.isReady || snapshot.hideAmounts;
+  return (
+    magnitude: hidden
+        ? BullUiLocalizations.of(context).amountHidden
+        : bullSatsMagnitude(sats, unit, bullDateLocale(context)),
+    unit: unit.code.toUpperCase(),
+    sign: hidden ? BullAmountSign.none : sign,
+    muted: muted,
+    fiat: hidden ? null : fiat,
+    status: status,
+    statusTone: statusTone,
+    unitTooltip: unit == BitcoinUnit.btc
+        ? BitcoinUnit.sats.code
+        : BitcoinUnit.btc.code,
+    onToggleUnit: onToggleUnit,
+  );
+}
 
 sealed class TransactionDetailsRowItem {
   final String label;
@@ -49,6 +80,120 @@ final class TransactionDetailsWidgetRow extends TransactionDetailsRowItem {
     required this.value,
     super.wideLabel = false,
   });
+}
+
+final class TransactionDetailsIdentifierRow extends TransactionDetailsRowItem {
+  final String value;
+  final String copyLabel;
+  final String copiedMessage;
+  final bool transactionId;
+  final String? shareLabel;
+  final VoidCallback? onShare;
+  final String? explorerLabel;
+  final VoidCallback? onExplorer;
+
+  const TransactionDetailsIdentifierRow({
+    required super.label,
+    required this.value,
+    required this.copyLabel,
+    required this.copiedMessage,
+    required this.transactionId,
+    super.wideLabel,
+    this.shareLabel,
+    this.onShare,
+    this.explorerLabel,
+    this.onExplorer,
+  });
+
+  Widget _link(BuildContext context) {
+    final short = bullShortIdentifier(value);
+    return BullTextLink(
+      text: short,
+      textAlign: TextAlign.end,
+      semanticsLabel: '$label: $short',
+      onTap: () => BullBottomSheet.show<void>(
+        context: context,
+        child: BullIdentifierSheet(
+          title: label,
+          value: value,
+          copyLabel: copyLabel,
+          copiedMessage: copiedMessage,
+          splitTransactionId: transactionId,
+          shareLabel: shareLabel,
+          onShare: shareLabel == null
+              ? null
+              : onShare ?? () => BullIdentifierShare.share(context, value),
+          explorerLabel: explorerLabel,
+          onExplorer: onExplorer,
+        ),
+      ),
+    );
+  }
+}
+
+final class TransactionDetailsCopyRow extends TransactionDetailsRowItem {
+  final String value;
+  final String copiedMessage;
+  final bool shorten;
+
+  const TransactionDetailsCopyRow({
+    required super.label,
+    required this.value,
+    required this.copiedMessage,
+    this.shorten = true,
+  });
+
+  Widget _copy() {
+    final text = shorten ? bullShortIdentifier(value) : value;
+    return BullCopyValue(
+      value: value,
+      text: text,
+      semanticsLabel: '$label: $text',
+      textAlign: TextAlign.end,
+      copiedMessage: copiedMessage,
+    );
+  }
+}
+
+typedef TransactionDetailsFeeLine = ({String label, String value});
+
+final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
+  final String title;
+  final List<TransactionDetailsFeeLine> fees;
+  final TransactionDetailsFeeLine total;
+  final List<TransactionDetailsFeeLine> afterTotal;
+  final String explanation;
+
+  const TransactionDetailsFeeRow({
+    required super.label,
+    required this.title,
+    required this.fees,
+    required this.total,
+    required this.afterTotal,
+    required this.explanation,
+  });
+
+  Widget _link(BuildContext context) => BullTextLink(
+    text: total.value,
+    semanticsLabel: '$label: ${total.value}',
+    textAlign: TextAlign.end,
+    onTap: () => BullBottomSheet.show<void>(
+      context: context,
+      child: BullFeeSheet(
+        title: title,
+        rows: [
+          for (final row in fees)
+            BullFeeLine(label: row.label, value: row.value),
+        ],
+        total: BullFeeLine(label: total.label, value: total.value),
+        afterTotal: [
+          for (final row in afterTotal)
+            BullFeeLine(label: row.label, value: row.value),
+        ],
+        explanation: explanation,
+      ),
+    ),
+  );
 }
 
 /// Shared row layout used by both app transaction details and atlas frames.
@@ -145,6 +290,20 @@ class TransactionDetailsRowsList extends StatelessWidget {
               wideLabel: wideLabel,
               value: value,
             ),
+          final TransactionDetailsIdentifierRow row =>
+            TransactionDetailsViewRow(
+              label: row.label,
+              wideLabel: row.wideLabel,
+              value: row._link(context),
+            ),
+          final TransactionDetailsCopyRow row => TransactionDetailsViewRow(
+            label: row.label,
+            value: row._copy(),
+          ),
+          final TransactionDetailsFeeRow row => TransactionDetailsViewRow(
+            label: row.label,
+            value: row._link(context),
+          ),
         },
     ],
   );
@@ -287,6 +446,24 @@ class TransactionDetailsViewPage extends StatelessWidget {
     this.actions = const [],
   });
 
+  static Future<String?> editNote(
+    BuildContext context, {
+    required String title,
+    required String inputLabel,
+    required String saveLabel,
+  }) => BullBottomSheet.show<String>(
+    context: context,
+    avoidKeyboard: true,
+    child: Builder(
+      builder: (sheetContext) => BullNoteSheet(
+        title: title,
+        inputLabel: inputLabel,
+        saveLabel: saveLabel,
+        onSave: (note) => Navigator.of(sheetContext).pop(note),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final heroWidget = switch (hero) {
@@ -378,6 +555,54 @@ class TransactionDetailsViewPage extends StatelessWidget {
             ),
     );
   }
+}
+
+class TransactionDetailsNote extends StatelessWidget {
+  final String note;
+  final String label;
+  final String deleteLabel;
+  final VoidCallback onDelete;
+  final String copiedMessage;
+  final String copyLabel;
+
+  const TransactionDetailsNote({
+    super.key,
+    required this.note,
+    required this.label,
+    required this.deleteLabel,
+    required this.onDelete,
+    required this.copiedMessage,
+    required this.copyLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullNoteRow(
+    note: note,
+    label: label,
+    deleteLabel: deleteLabel,
+    onDelete: onDelete,
+    copiedMessage: copiedMessage,
+    copyLabel: copyLabel,
+  );
+}
+
+class TransactionDetailsNotice extends StatelessWidget {
+  final String message;
+  final BullNoticeTone tone;
+  final Widget? action;
+
+  const TransactionDetailsNotice({
+    super.key,
+    required this.message,
+    required this.tone,
+    this.action,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: BullSpacing.md),
+    child: BullNotice(body: message, tinted: true, tone: tone, action: action),
+  );
 }
 
 class TransactionDetailsTopBar extends StatelessWidget {

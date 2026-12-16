@@ -1,9 +1,11 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:primitives/primitives.dart';
 
 class ActivityPendingFrame extends StatefulWidget {
   const ActivityPendingFrame({required this.entry, super.key});
@@ -17,6 +19,7 @@ class ActivityPendingFrame extends StatefulWidget {
 class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
   static const _status = 'Pending in the mempool';
   bool _showingStatus = false;
+  BitcoinUnit _unit = BitcoinUnit.sats;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -46,6 +49,7 @@ class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
                     currentState: .broadcast,
                   ),
                   status: _status,
+                  amountSat: 125000,
                 )
               : null,
           detailsAction: (
@@ -57,31 +61,42 @@ class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
             onClose: close,
             fromHistory: false,
             onRefresh: () async {},
-            hero: const (
-              magnitude: '125,000',
-              unit: 'SATS',
+            hero: transactionDetailsBitcoinHero(
+              context,
+              sats: 125000,
+              unit: _unit,
               sign: BullAmountSign.debit,
               muted: false,
               fiat: null,
-              status: 'Send',
+              status: null,
               statusTone: BullStatusTone.neutral,
-              unitTooltip: null,
-              onToggleUnit: null,
+              onToggleUnit: () => setPageState(
+                () => _unit = _unit == BitcoinUnit.sats
+                    ? BitcoinUnit.btc
+                    : BitcoinUnit.sats,
+              ),
             ),
-            rows: const [
-              TransactionDetailsTextRow(
+            rows: [
+              activityIdentifier(
+                'Transaction ID',
+                activitySampleTxId,
+                transactionId: true,
+              ),
+              const TransactionDetailsTextRow(
                 label: 'From wallet',
                 value: 'Secure Bitcoin',
               ),
-              TransactionDetailsTextRow(
-                label: 'Amount sent',
-                value: '125 000 sats',
+              activityIdentifier(
+                'Address',
+                activitySampleAddress,
+                transactionId: false,
               ),
-              TransactionDetailsTextRow(
-                label: 'Transaction fee',
-                value: '482 sats',
+              const TransactionDetailsTextRow(
+                label: 'Status',
+                value: _status,
+                tone: BullStatusTone.warning,
               ),
-              TransactionDetailsTextRow(label: 'Status', value: _status),
+              activityNetworkFee(estimate: false),
             ],
             actions: [
               if (motion)

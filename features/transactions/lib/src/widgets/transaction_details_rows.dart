@@ -38,16 +38,7 @@ String detailsSatsMagnitude(
   BuildContext context,
   int sats, {
   BitcoinUnit unit = BitcoinUnit.sats,
-}) {
-  final locale = bullDateLocale(context);
-  if (unit == BitcoinUnit.sats) {
-    return NumberFormat.decimalPattern(locale).format(sats);
-  }
-  final format = NumberFormat.decimalPattern(locale)
-    ..minimumFractionDigits = 0
-    ..maximumFractionDigits = 8;
-  return format.format(ConvertAmount.satsToBtc(sats));
-}
+}) => bullSatsMagnitude(sats, unit, bullDateLocale(context));
 
 String detailsFiatMagnitude(BuildContext context, num value, String currency) =>
     NumberFormat.currency(
@@ -466,82 +457,63 @@ class TransactionDetailsRowsBuilder {
       summary.totalSat,
       summary.totalSat < 0 ? BullAmountSign.credit : BullAmountSign.debit,
     );
-    final label = loc.txDetailsFees;
-    return TransactionDetailsWidgetRow(
-      label: label,
-      value: BullTextLink(
-        text: formattedTotal,
-        semanticsLabel: '$label: $formattedTotal',
-        textAlign: TextAlign.end,
-        onTap: () => BullBottomSheet.show<void>(
-          context: context,
-          child: BullFeeSheet(
-            title: loc.txDetailsFeeDetails,
-            rows: [
-              for (final fee in fees)
-                BullFeeLine(
-                  label: _feeLabel(context, fee.fee),
-                  value: _sats(
-                    context,
-                    fee.sats,
-                    fee.sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
-                  ),
-                ),
-            ],
-            afterTotal: [
-              if (payment.sourceDebitSat case final source?)
-                BullFeeLine(
-                  label: model.transaction?.swap != null && !model.isRefund
-                      ? loc.txDetailsLockupAmount
-                      : loc.txDetailsOriginalFunding,
-                  value: _sats(context, source, BullAmountSign.debit),
-                ),
-              if (payment.lightningSendWalletDebitSat case final debit?)
-                BullFeeLine(
-                  label: loc.txDetailsTotalDebit,
-                  value: _sats(context, debit, BullAmountSign.debit),
-                ),
-              if (payment.originalDestinationQuoteSat case final quote?
-                  when model.isRefund)
-                BullFeeLine(
-                  label: loc.txDetailsDestinationQuote,
-                  value: _sats(context, quote),
-                ),
-              if (payment.lightningInvoiceSat case final value?)
-                BullFeeLine(
-                  label: loc.transactionDetailLabelPayinAmount,
-                  value: _sats(context, value),
-                ),
-              if (payment.feeSettlementCreditSat case final credit?)
-                BullFeeLine(
-                  label: loc.txDetailsReceived,
-                  value: _sats(context, credit, BullAmountSign.credit),
-                ),
-              if (model.refundTransaction case final refund?
-                  when model.isRefund)
-                BullFeeLine(
-                  label: loc.txDetailsRefundCredit,
-                  value: _sats(
-                    context,
-                    refund.amountSat,
-                    BullAmountSign.credit,
-                  ),
-                ),
-            ],
-            total: BullFeeLine(
-              label: summary.isEstimate
-                  ? loc.txDetailsEstimatedTotalFees
-                  : loc.txDetailsTotalFees,
-              value: formattedTotal,
+    return TransactionDetailsFeeRow(
+      label: loc.txDetailsFees,
+      title: loc.txDetailsFeeDetails,
+      fees: [
+        for (final fee in fees)
+          (
+            label: _feeLabel(context, fee.fee),
+            value: _sats(
+              context,
+              fee.sats,
+              fee.sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
             ),
-            explanation: model.isRefund
-                ? loc.txDetailsRefundFeeExplanation
-                : fees.any((fee) => fee.fee == DetailsFee.payjoinContribution)
-                ? loc.transactionPayjoinFeeContributionExplanation
-                : loc.txDetailsFeeExplanation,
           ),
-        ),
+      ],
+      afterTotal: [
+        if (payment.sourceDebitSat case final source?)
+          (
+            label: model.transaction?.swap != null && !model.isRefund
+                ? loc.txDetailsLockupAmount
+                : loc.txDetailsOriginalFunding,
+            value: _sats(context, source, BullAmountSign.debit),
+          ),
+        if (payment.lightningSendWalletDebitSat case final debit?)
+          (
+            label: loc.txDetailsTotalDebit,
+            value: _sats(context, debit, BullAmountSign.debit),
+          ),
+        if (payment.originalDestinationQuoteSat case final quote?
+            when model.isRefund)
+          (label: loc.txDetailsDestinationQuote, value: _sats(context, quote)),
+        if (payment.lightningInvoiceSat case final value?)
+          (
+            label: loc.transactionDetailLabelPayinAmount,
+            value: _sats(context, value),
+          ),
+        if (payment.feeSettlementCreditSat case final credit?)
+          (
+            label: loc.txDetailsReceived,
+            value: _sats(context, credit, BullAmountSign.credit),
+          ),
+        if (model.refundTransaction case final refund? when model.isRefund)
+          (
+            label: loc.txDetailsRefundCredit,
+            value: _sats(context, refund.amountSat, BullAmountSign.credit),
+          ),
+      ],
+      total: (
+        label: summary.isEstimate
+            ? loc.txDetailsEstimatedTotalFees
+            : loc.txDetailsTotalFees,
+        value: formattedTotal,
       ),
+      explanation: model.isRefund
+          ? loc.txDetailsRefundFeeExplanation
+          : fees.any((fee) => fee.fee == DetailsFee.payjoinContribution)
+          ? loc.transactionPayjoinFeeContributionExplanation
+          : loc.txDetailsFeeExplanation,
     );
   }
 
@@ -568,16 +540,11 @@ class TransactionDetailsRowsBuilder {
     bool shorten = true,
   }) {
     if (value == null || value.trim().isEmpty) return null;
-    final text = shorten ? bullShortIdentifier(value) : value;
-    return TransactionDetailsWidgetRow(
+    return TransactionDetailsCopyRow(
       label: label,
-      value: BullCopyValue(
-        value: value,
-        text: text,
-        semanticsLabel: '$label: $text',
-        textAlign: TextAlign.end,
-        copiedMessage: context.loc.copiedToClipboard,
-      ),
+      value: value,
+      shorten: shorten,
+      copiedMessage: context.loc.copiedToClipboard,
     );
   }
 
@@ -602,81 +569,56 @@ class TransactionDetailsRowsBuilder {
     if (!transactionId && explorer == null && share == null) {
       return _copy(context, label, value);
     }
-    final short = bullShortIdentifier(value);
     final loc = context.loc;
-    return TransactionDetailsWidgetRow(
+    return TransactionDetailsIdentifierRow(
       label: label,
+      value: value,
+      copyLabel: loc.txDetailsCopy,
+      copiedMessage: loc.copiedToClipboard,
+      transactionId: transactionId,
       wideLabel:
           label == loc.transactionDetailLabelLiquidTxId ||
           label == loc.transactionDetailLabelBitcoinTxId,
-      value: BullTextLink(
-        text: short,
-        textAlign: TextAlign.end,
-        semanticsLabel: '$label: $short',
-        onTap: () {
-          final links = explorer == null ? null : context.read<MempoolLinks>();
-          BullBottomSheet.show<void>(
-            context: context,
-            child: BullIdentifierSheet(
-              title: label,
-              value: value,
-              copyLabel: loc.txDetailsCopy,
-              copiedMessage: loc.copiedToClipboard,
-              explorerLabel: links == null ? null : loc.viewerViewInExplorer,
-              splitTransactionId: transactionId,
-              onExplorer: links == null || explorer == null
-                  ? null
-                  : () async {
-                      final result = switch ((
-                        transactionId,
-                        explorer,
-                        unblindedUrl,
-                      )) {
-                        (true, final LiquidNetwork liquid, final String path) =>
-                          await links.unblindedTransaction(
-                            path,
-                            network: liquid,
-                          ),
-                        (true, _, _) => await links.transaction(
-                          value,
-                          network: explorer,
-                        ),
-                        (false, _, _) => await links.address(
-                          value,
-                          network: explorer,
-                        ),
-                      };
-                      if (result case Ok(:final value)) {
-                        if (await launchUrl(
-                          value,
-                          mode: LaunchMode.externalApplication,
-                        )) {
-                          return;
-                        }
-                      }
-                      if (context.mounted) {
-                        BullSnackBar.show(
-                          context,
-                          message: loc.transactionDetailLoadError,
-                        );
-                      }
-                    },
-              shareLabel: share == null ? null : loc.txDetailsShare,
-              onShare: share == null
-                  ? null
-                  : () async {
-                      if (await share(context, value) case Err()
-                          when context.mounted) {
-                        BullSnackBar.show(
-                          context,
-                          message: loc.transactionDetailLoadError,
-                        );
-                      }
-                    },
-            ),
-          );
-        },
-      ),
+      explorerLabel: explorer == null ? null : loc.viewerViewInExplorer,
+      onExplorer: explorer == null
+          ? null
+          : () async {
+              final links = context.read<MempoolLinks>();
+              final result = switch ((transactionId, explorer, unblindedUrl)) {
+                (true, final LiquidNetwork liquid, final String path) =>
+                  await links.unblindedTransaction(path, network: liquid),
+                (true, _, _) => await links.transaction(
+                  value,
+                  network: explorer,
+                ),
+                (false, _, _) => await links.address(value, network: explorer),
+              };
+              if (result case Ok(:final value)) {
+                if (await launchUrl(
+                  value,
+                  mode: LaunchMode.externalApplication,
+                )) {
+                  return;
+                }
+              }
+              if (context.mounted) {
+                BullSnackBar.show(
+                  context,
+                  message: loc.transactionDetailLoadError,
+                );
+              }
+            },
+      shareLabel: share == null ? null : loc.txDetailsShare,
+      onShare: share == null
+          ? null
+          : () async {
+              if (await share(context, value) case Err() when context.mounted) {
+                BullSnackBar.show(
+                  context,
+                  message: loc.transactionDetailLoadError,
+                );
+              }
+            },
     );
   }
 

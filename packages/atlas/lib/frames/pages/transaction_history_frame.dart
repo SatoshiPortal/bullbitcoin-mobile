@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -21,7 +22,20 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
     (id: 'sample-receive', sats: 125000, status: '2 hours ago', pending: false),
     (id: 'sample-send', sats: -56000, status: '4 hours ago', pending: false),
   ];
-  static const _filters = ['All', 'Send', 'Receive'];
+  static const _filters = [
+    'All',
+    'Send',
+    'Receive',
+    'Swap',
+    'Payjoin',
+    'Sell',
+    'Buy',
+    'Withdraw',
+    'Pay',
+    'Funding',
+    'Reward',
+    'Refund',
+  ];
   int _filter = 0;
 
   @override
@@ -35,7 +49,7 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
         final byDay = <int, List<TransactionHistoryRowBuilder>>{};
         for (final fixture in _fixtures) {
           final outgoing = fixture.sats < 0;
-          if (_filter == 1 && !outgoing || _filter == 2 && outgoing) continue;
+          if (_filter != 0 && _filter != (outgoing ? 1 : 2)) continue;
           final day = fixture.pending ? pendingDay : today;
           (byDay[day.millisecondsSinceEpoch] ??= []).add(
             (context) => TransactionHistoryRowData(
@@ -51,7 +65,11 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
                 icon: fixture.pending ? null : Icons.check_circle,
                 stateLabel: fixture.pending ? null : 'Confirmed',
               ),
-              onTap: () => context.go('/transaction/${fixture.id}'),
+              onTap: () => AtlasLink.open(
+                context,
+                'activity-transaction',
+                pathParameters: {'txId': fixture.id},
+              ),
             ),
           );
         }
@@ -73,7 +91,7 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
           ],
           itemsByDay: byDay,
           onBack: () => context.go('/wallet'),
-          onExport: () => context.go('/transactions/export'),
+          onExport: () => AtlasLink.open(context, 'activity-export'),
           onRefresh: () async {},
         );
       },

@@ -26,8 +26,8 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
     'Refund',
   ];
   static const _orders = [
-    (type: 'Buy', amount: '150,000 sats', status: '2 hours ago'),
-    (type: 'Sell', amount: '125.00 CAD', status: '4 hours ago'),
+    (id: 'atlas-buy', type: 'Buy', sats: 150000, status: '2 hours ago'),
+    (id: 'atlas-sell', type: 'Sell', sats: 200000, status: '4 hours ago'),
   ];
   String _filter = 'All';
 
@@ -50,13 +50,17 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
                 direction: .exchange,
                 networkLabel: order.type,
                 networkColor: context.bull.border,
-                amountLabel: order.amount,
+                signedSats: order.sats,
                 status: TransactionHistoryStatusData(
                   order.status,
                   icon: Icons.check_circle,
                   stateLabel: 'Completed',
                 ),
-                onTap: () {},
+                onTap: () => AtlasLink.open(
+                  context,
+                  'activity-order',
+                  pathParameters: {'orderId': order.id},
+                ),
               ),
         ];
         return TransactionHistoryPage(

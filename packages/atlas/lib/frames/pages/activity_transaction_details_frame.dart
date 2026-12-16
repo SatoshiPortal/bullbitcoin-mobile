@@ -1,13 +1,12 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
-
-const _txId =
-    '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+import 'package:primitives/primitives.dart';
 
 class ActivityTransactionDetailsFrame extends StatefulWidget {
   const ActivityTransactionDetailsFrame({super.key, required this.entry});
@@ -22,6 +21,8 @@ class ActivityTransactionDetailsFrame extends StatefulWidget {
 class _ActivityTransactionDetailsFrameState
     extends State<ActivityTransactionDetailsFrame> {
   bool _showingStatus = false;
+  BitcoinUnit _unit = BitcoinUnit.sats;
+  String? _note;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +33,7 @@ class _ActivityTransactionDetailsFrameState
         'activity-order' => const {'orderId': 'atlas-order'},
         'activity-order-swap' => const {'localId': 'atlas-order-swap'},
         'activity-payjoin' => const {'payjoinId': 'atlas-payjoin'},
-        _ => const {'txId': _txId},
+        _ => const {'txId': activitySampleTxId},
       },
       builder: (context) => StatefulBuilder(
         builder: (context, setPageState) {
@@ -40,9 +41,14 @@ class _ActivityTransactionDetailsFrameState
           final orderSwap = entryId == 'activity-order-swap';
           final fallback = entryId == 'activity-payjoin';
           final payjoin = fallback || entryId == 'activity-payjoin-tx';
-          final linkId = GoRouterState.of(context).pathParameters['txId'];
+          final path = GoRouterState.of(context).pathParameters;
+          final linkId = path['txId'];
+          final buy = path['orderId'] == 'atlas-buy';
+          final sell = path['orderId'] == 'atlas-sell';
+          final funding = order && !buy && !sell;
           final incoming =
-              order ||
+              (order && !sell) ||
+              orderSwap ||
               const {
                 'sample-receive',
                 'sample-savings',
@@ -58,22 +64,34 @@ class _ActivityTransactionDetailsFrameState
             'sample-change' => 52000,
             'sample-pending' => 24000,
             'sample-send' => 56000,
-            _ => orderSwap ? 247500 : 250000,
+            _ =>
+              buy
+                  ? 150000
+                  : sell
+                  ? 200000
+                  : orderSwap
+                  ? 247500
+                  : 250000,
           };
-          final statusLabel = switch ((
-            order,
-            orderSwap,
-            payjoin,
-            fallback,
-            incoming,
-          )) {
-            (true, _, _, _, _) => 'Funding',
-            (_, true, _, _, _) => 'Completed',
-            (_, _, _, true, _) => null,
-            (_, _, true, _, _) => 'Payjoin completed',
-            (_, _, _, _, true) => 'Receive',
-            _ => 'Send',
+          final title = switch ((entryId, path['orderId'])) {
+            ('activity-order', 'atlas-buy') => 'Bought Bitcoin',
+            ('activity-order', 'atlas-sell') => 'Sold Bitcoin',
+            ('activity-order', _) => 'Funding',
+            ('activity-order-swap', _) => 'Transfer',
+            ('activity-payjoin-tx', _) => 'Payjoin sent',
+            _ when pending => 'Bitcoin payment',
+            _ when incoming => 'Received',
+            _ => 'Sent',
           };
+          final txId = linkId?.length == 64
+              ? linkId ?? activitySampleTxId
+              : activitySampleTxId;
+          final walletLabel = switch (linkId) {
+            'sample-savings' => 'Savings',
+            'sample-reserve' => 'Bitcoin Reserve',
+            _ => 'Secure Bitcoin',
+          };
+          final note = _note;
           final steps = payjoin
               ? const ['Requested', 'Proposed', 'Broadcasted', 'Confirmed']
               : incoming
@@ -125,108 +143,194 @@ class _ActivityTransactionDetailsFrameState
               onPressed: () => setPageState(() => _showingStatus = false),
             ),
             details: TransactionDetailsViewPage(
-              title: 'Transaction details',
+              title: title,
               onClose: close,
               fromHistory: true,
               onRefresh: () async {},
-              hero: order
+              hero: funding
                   ? (
-                      magnitude: '250.00',
-                      unit: 'CAD',
-                      sign: BullAmountSign.none,
+                      magnitude: r'C$250.00',
+                      unit: null,
+                      sign: BullAmountSign.credit,
                       muted: false,
                       fiat: null,
-                      status: statusLabel,
-                      statusTone: BullStatusTone.neutral,
+                      status: 'Completed',
+                      statusTone: BullStatusTone.success,
                       unitTooltip: null,
                       onToggleUnit: null,
                     )
-                  : (
-                      magnitude: sats.toString(),
-                      unit: 'SATS',
+                  : transactionDetailsBitcoinHero(
+                      context,
+                      sats: sats,
+                      unit: _unit,
                       sign: incoming
                           ? BullAmountSign.credit
                           : BullAmountSign.debit,
                       muted: false,
                       fiat: null,
-                      status: statusLabel,
-                      statusTone: BullStatusTone.neutral,
-                      unitTooltip: null,
-                      onToggleUnit: null,
+                      status: order
+                          ? 'Completed'
+                          : orderSwap
+                          ? 'Credited to destination'
+                          : null,
+                      statusTone: order
+                          ? BullStatusTone.success
+                          : BullStatusTone.neutral,
+                      onToggleUnit: () => setPageState(
+                        () => _unit = _unit == BitcoinUnit.sats
+                            ? BitcoinUnit.btc
+                            : BitcoinUnit.sats,
+                      ),
                     ),
-              rows: order || orderSwap
-                  ? [
-                      if (order)
-                        const TransactionDetailsTextRow(
-                          label: 'Order type',
-                          value: 'Funding',
-                        ),
-                      const TransactionDetailsTextRow(
-                        label: 'Order number',
-                        value: '10482',
-                      ),
-                      if (orderSwap) ...[
-                        const TransactionDetailsTextRow(
-                          label: 'Payin amount',
-                          value: '250 000 sats',
-                        ),
-                        TransactionDetailsTextRow(
-                          label: 'Payout amount',
-                          value: '$sats sats',
-                        ),
-                      ] else ...[
-                        const TransactionDetailsTextRow(
-                          label: 'Payin amount',
-                          value: '250.00 CAD',
-                        ),
-                        const TransactionDetailsTextRow(
-                          label: 'Payout amount',
-                          value: '250.00 CAD',
-                        ),
-                        const TransactionDetailsTextRow(
-                          label: 'Payin method',
-                          value: 'Interac e-Transfer',
-                        ),
-                        const TransactionDetailsTextRow(
-                          label: 'Payout method',
-                          value: 'Balance',
-                        ),
-                      ],
-                    ]
-                  : [
-                      const TransactionDetailsTextRow(
-                        label: 'Transaction ID',
-                        value: _txId,
-                      ),
-                      if (linkId == 'sample-savings')
-                        const TransactionDetailsTextRow(
-                          label: 'To wallet',
-                          value: 'Savings',
-                        ),
-                      if (incoming)
-                        TransactionDetailsTextRow(
-                          label: 'Amount received',
-                          value: '${_formatSats(sats)} sats',
-                        ),
-                      if (fallback)
-                        const TransactionDetailsTextRow(
-                          label: 'Payjoin status',
-                          value: 'Aborted',
-                          tone: BullStatusTone.error,
-                        )
-                      else
-                        TransactionDetailsTextRow(
-                          label: 'Status',
-                          value: pending
-                              ? 'Pending in the mempool'
-                              : (statusLabel ?? 'Confirmed'),
-                        ),
-                    ],
+              rows: [
+                if (!pending || order)
+                  const TransactionDetailsTextRow(
+                    label: 'Date',
+                    value: 'Dec 16, 2026, 9:41 AM',
+                    singleLine: true,
+                  ),
+                if (funding)
+                  const TransactionDetailsCopyRow(
+                    label: 'Order number',
+                    value: '10482',
+                    copiedMessage: activityCopiedMessage,
+                  )
+                else
+                  activityIdentifier(
+                    'Transaction ID',
+                    txId,
+                    transactionId: true,
+                  ),
+                if (orderSwap) ...[
+                  const TransactionDetailsTextRow(
+                    label: 'To wallet',
+                    value: 'Savings',
+                  ),
+                  const TransactionDetailsTextRow(
+                    label: 'From Secure Bitcoin',
+                    value: '−250,000 sats',
+                    wideLabel: true,
+                  ),
+                ] else if (!funding)
+                  TransactionDetailsTextRow(
+                    label: incoming ? 'To wallet' : 'From wallet',
+                    value: walletLabel,
+                  ),
+                if (!funding)
+                  activityIdentifier(
+                    'Address',
+                    activitySampleAddress,
+                    transactionId: false,
+                  ),
+                if (!funding)
+                  TransactionDetailsTextRow(
+                    label: 'Status',
+                    value: pending ? 'Pending' : 'Confirmed',
+                    tone: pending
+                        ? BullStatusTone.warning
+                        : BullStatusTone.success,
+                  ),
+                if (order || orderSwap) ...[
+                  if (!funding)
+                    const TransactionDetailsCopyRow(
+                      label: 'Order number',
+                      value: '10482',
+                      copiedMessage: activityCopiedMessage,
+                    ),
+                  if (order) ...[
+                    TransactionDetailsTextRow(
+                      label: 'Pay-in method',
+                      value: sell
+                          ? 'Bitcoin On-Chain'
+                          : 'Email Money Transfer (CAD)',
+                    ),
+                    TransactionDetailsTextRow(
+                      label: 'Payout method',
+                      value: buy ? 'Bitcoin On-Chain' : 'CAD Balance',
+                    ),
+                    TransactionDetailsTextRow(
+                      label: sell ? 'Recipient amount' : 'Pay-in amount',
+                      value: funding ? '250.00 CAD' : '125.00 CAD',
+                    ),
+                  ] else ...[
+                    const TransactionDetailsTextRow(
+                      label: 'Transfer status',
+                      value: 'Completed',
+                    ),
+                    const TransactionDetailsTextRow(
+                      label: 'Pay-in status',
+                      value: 'Completed',
+                    ),
+                    const TransactionDetailsTextRow(
+                      label: 'Payout status',
+                      value: 'Completed',
+                    ),
+                  ],
+                ],
+                if (payjoin) ...[
+                  const TransactionDetailsCopyRow(
+                    label: 'Payjoin URI',
+                    value: 'bitcoin:bc1qdemorecipient80x09rz369jmr5l5?amount=0.0025',
+                    copiedMessage: activityCopiedMessage,
+                  ),
+                  TransactionDetailsTextRow(
+                    label: 'Payjoin status',
+                    value: fallback ? 'Aborted' : 'Completed',
+                    tone: fallback
+                        ? BullStatusTone.error
+                        : BullStatusTone.success,
+                  ),
+                ],
+                if (!funding && !incoming) activityNetworkFee(estimate: false),
+              ],
+              extras: [
+                if (fallback)
+                  const TransactionDetailsNotice(
+                    message: 'Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.',
+                    tone: BullNoticeTone.warning,
+                  ),
+                if (note != null)
+                  TransactionDetailsNote(
+                    note: note,
+                    label: 'Note',
+                    deleteLabel: 'Delete',
+                    onDelete: () => setPageState(() => _note = null),
+                    copiedMessage: activityCopiedMessage,
+                    copyLabel: 'Copy',
+                  ),
+              ],
               actions: [
+                if (!funding)
+                  (
+                    label: 'Add note',
+                    onPressed: () async {
+                      final note = await TransactionDetailsViewPage.editNote(
+                        context,
+                        title: 'Add note',
+                        inputLabel: 'Note',
+                        saveLabel: 'Save',
+                      );
+                      if (note != null && context.mounted) {
+                        setPageState(() => _note = note);
+                      }
+                    },
+                  ),
+                if (linkId == 'sample-pending')
+                  (
+                    label: 'Speed up',
+                    onPressed: () =>
+                        AtlasLink.open(context, 'send-replace-by-fee'),
+                  ),
                 if (canSwitch)
                   (
                     label: 'View status',
                     onPressed: () => setPageState(() => _showingStatus = true),
+                  ),
+                if (order)
+                  (
+                    label: 'Ask about this order',
+                    onPressed: () =>
+                        AtlasLink.open(context, 'exchange-support-chat'),
                   ),
               ],
             ),
@@ -234,15 +338,5 @@ class _ActivityTransactionDetailsFrameState
         },
       ),
     );
-  }
-
-  static String _formatSats(int sats) {
-    final s = sats.toString();
-    final buf = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-    }
-    return buf.toString();
   }
 }

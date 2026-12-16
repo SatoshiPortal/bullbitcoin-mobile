@@ -958,27 +958,14 @@ void main() {
       expect(_location(tester), entryOf('home-wallet').path);
       expect(find.byType(WalletHomePage), findsOneWidget);
 
-      // The completed transaction fixture has no fee replacement action.
-      // Supply an entrance just for the nested router test.
-      final caller = entryOf('activity-transaction');
+      final history = entryOf('activity-list');
       await tester.pumpWidget(const SizedBox.shrink());
-      await pumpFrame(
-        tester,
-        AtlasNavigableFrame(
-          entry: caller,
-          initialPathParameters: const {
-            'txId': '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-          },
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => AtlasLink.open(context, entry.id),
-              child: const Text('Open fee replacement'),
-            ),
-          ),
-        ),
-      );
+      await pumpFrame(tester, frameOf(history.id)(history));
+      await tester.tap(find.byKey(const ValueKey('sample-pending')));
+      await tester.pumpAndSettle();
       final callerPath = _location(tester);
-      await tester.tap(find.text('Open fee replacement'));
+      expect(callerPath, '/transaction/sample-pending');
+      await tester.tap(find.text('SPEED UP'));
       await tester.pumpAndSettle();
       expect(_location(tester), entry.path);
       await tester.tap(find.byTooltip('Back'));
@@ -1039,6 +1026,7 @@ void main() {
     final page = find.byType(TransactionHistoryPage);
     expect(page, findsOneWidget);
     final router = GoRouter.of(tester.element(page));
+    expect(tester.widget<TransactionHistoryPage>(page).filters, hasLength(12));
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       '/transactions',
@@ -1054,7 +1042,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-pending');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
-    expect(find.text('Pending in the mempool'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
@@ -1068,14 +1056,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      router.routerDelegate.currentConfiguration.uri.path,
-      '/transaction/sample-receive',
-    );
+    expect(_location(tester), '/transaction/sample-receive');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
-    expect(find.text('Receive'), findsWidgets);
-    expect(find.text('Amount received'), findsOneWidget);
-    expect(find.text('125,000 sats'), findsOneWidget);
+    expect(find.text('RECEIVED'), findsOneWidget);
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(find.text('+125,000'), findsOneWidget);
+    await tester.tap(find.byTooltip('BTC'));
+    await tester.pumpAndSettle();
+    expect(find.text('+0.00125'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -1230,6 +1218,10 @@ void main() {
     expect(sell, findsNothing);
     expect(buy, findsOneWidget);
     await tester.tap(buy);
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/transaction/order/atlas-buy');
+    expect(find.text('BOUGHT BITCOIN'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transactions/exchange');
 

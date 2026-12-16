@@ -170,7 +170,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         actions: actions,
       ).build(context),
       extras: [
-        if (notices != null) ...[const Gap(BullSpacing.md), notices],
+        ?notices,
         if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
         if (order is BuyOrder && model.payment.canAccelerateBuy)
           actions.accelerateOrder(context, order.orderId),
@@ -186,7 +186,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 copiedMessage: loc.copiedToClipboard,
               )
             else
-              BullNoteRow(
+              TransactionDetailsNote(
                 key: ValueKey(label.id),
                 note: label.label,
                 label: loc.transactionNoteHint,
@@ -257,9 +257,8 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       _ => false,
     };
     if (messages.isEmpty && !countdownVisible) return null;
-    return BullNotice(
-      body: messages.join('\n\n'),
-      tinted: true,
+    return TransactionDetailsNotice(
+      message: messages.join('\n\n'),
       tone: isFailedSwap || swapFailure != null || payjoinFailure != null
           ? BullNoticeTone.error
           : BullNoticeTone.warning,
@@ -278,17 +277,11 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
   Future<void> _addNote(BuildContext context) async {
     final cubit = context.read<TransactionDetailsCubit>();
     final loc = context.loc;
-    final note = await BullBottomSheet.show<String>(
-      context: context,
-      avoidKeyboard: true,
-      child: Builder(
-        builder: (sheetContext) => BullNoteSheet(
-          title: loc.transactionNoteAddTitle,
-          inputLabel: loc.transactionNoteHint,
-          saveLabel: loc.txDetailsSave,
-          onSave: (note) => Navigator.of(sheetContext).pop(note),
-        ),
-      ),
+    final note = await TransactionDetailsViewPage.editNote(
+      context,
+      title: loc.transactionNoteAddTitle,
+      inputLabel: loc.transactionNoteHint,
+      saveLabel: loc.txDetailsSave,
     );
     if (note == null || !context.mounted) return;
     final result = await cubit.saveTransactionLabel(note);
@@ -317,11 +310,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     final unit = _unitOverride?.generation == scope?.generation
         ? _unitOverride?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
         : scope?.snapshot.unit ?? BitcoinUnit.sats;
-    final magnitude = hidden
-        ? BullUiLocalizations.of(context).amountHidden
-        : sats == null
-        ? detailsFiatAmount(context, amount.magnitude, amount.currency)
-        : detailsSatsMagnitude(context, sats, unit: unit);
     final status = [
       if (amount.qualifier case final qualifier?)
         qualifier.displayName(context),
@@ -331,41 +319,51 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         order.orderStatus.toTranslated(context),
     ].join(' · ');
     final generation = scope?.generation;
+    final tone = switch (order?.orderStatus) {
+      OrderStatus.completed => BullStatusTone.success,
+      OrderStatus.failed || OrderStatus.rejected => BullStatusTone.error,
+      OrderStatus.inProgress ||
+      OrderStatus.awaitingConfirmation ||
+      OrderStatus.expired ||
+      OrderStatus.orderExpired => BullStatusTone.warning,
+      _ => BullStatusTone.neutral,
+    };
+    final muted = amount.qualifier == DetailsQualifier.notFundedExpired;
+    final qualifier = status.isEmpty ? null : status;
+    if (sats != null) {
+      return transactionDetailsBitcoinHero(
+        context,
+        sats: sats,
+        unit: unit,
+        sign: detailsAmountSign(amount.sign),
+        muted: muted,
+        fiat: hidden ? null : actions.watchFiatAmount?.call(context, sats),
+        status: qualifier,
+        statusTone: tone,
+        onToggleUnit: generation == null
+            ? null
+            : () => setState(() {
+                _unitOverride = (
+                  generation: generation,
+                  unit: unit == BitcoinUnit.btc
+                      ? BitcoinUnit.sats
+                      : BitcoinUnit.btc,
+                );
+              }),
+      );
+    }
     return (
-      magnitude: magnitude,
-      unit: sats == null
-          ? (hidden ? amount.currency : null)
-          : unit.code.toUpperCase(),
+      magnitude: hidden
+          ? BullUiLocalizations.of(context).amountHidden
+          : detailsFiatAmount(context, amount.magnitude, amount.currency),
+      unit: hidden ? amount.currency : null,
       sign: hidden ? BullAmountSign.none : detailsAmountSign(amount.sign),
-      muted: amount.qualifier == DetailsQualifier.notFundedExpired,
-      fiat: hidden || sats == null
-          ? null
-          : actions.watchFiatAmount?.call(context, sats),
-      status: status.isEmpty ? null : status,
-      statusTone: switch (order?.orderStatus) {
-        OrderStatus.completed => BullStatusTone.success,
-        OrderStatus.failed || OrderStatus.rejected => BullStatusTone.error,
-        OrderStatus.inProgress ||
-        OrderStatus.awaitingConfirmation ||
-        OrderStatus.expired ||
-        OrderStatus.orderExpired => BullStatusTone.warning,
-        _ => BullStatusTone.neutral,
-      },
-      unitTooltip: sats == null
-          ? null
-          : (unit == BitcoinUnit.btc
-                ? BitcoinUnit.sats.code
-                : BitcoinUnit.btc.code),
-      onToggleUnit: sats == null || generation == null
-          ? null
-          : () => setState(() {
-              _unitOverride = (
-                generation: generation,
-                unit: unit == BitcoinUnit.btc
-                    ? BitcoinUnit.sats
-                    : BitcoinUnit.btc,
-              );
-            }),
+      muted: muted,
+      fiat: null,
+      status: qualifier,
+      statusTone: tone,
+      unitTooltip: null,
+      onToggleUnit: null,
     );
   }
 }
