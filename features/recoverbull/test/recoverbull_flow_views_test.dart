@@ -36,6 +36,7 @@ import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/views/password_input_view.dart';
+import 'package:bull_recoverbull/src/views/vault_data_backup_notice.dart';
 import 'package:bull_recoverbull/src/views/fetch_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/vault_completed_pages.dart';
@@ -641,6 +642,129 @@ void main() {
       },
     );
   }
+
+  group('the data backup notice names where the backup is kept', () {
+    Future<void> show(
+      WidgetTester tester,
+      DriveVaultDataBackup state, {
+      required bool folder,
+    }) async {
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: VaultDataBackupCallout(state: state, folder: folder),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final state in DriveVaultDataBackup.values) {
+      testWidgets('${state.name} in a folder never speaks of Drive', (
+        tester,
+      ) async {
+        await show(tester, state, folder: true);
+        expect(find.textContaining('Google Drive'), findsNothing);
+        expect(find.textContaining('this account'), findsNothing);
+      });
+    }
+
+    testWidgets('a verified copy is said to be in the folder', (tester) async {
+      await show(tester, DriveVaultDataBackup.verified, folder: true);
+      expect(find.text('Data backup is on'), findsOneWidget);
+      expect(
+        find.text(
+          'Data backup goes in the same folder. BULL keeps the 3 latest copies.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a verified copy is said to be in Google Drive', (
+      tester,
+    ) async {
+      await show(tester, DriveVaultDataBackup.verified, folder: false);
+      expect(find.textContaining('Google Drive'), findsOneWidget);
+    });
+
+    for (final state in [
+      DriveVaultDataBackup.notConfigured,
+      DriveVaultDataBackup.elsewhere,
+    ]) {
+      testWidgets('${state.name} says it is not on for this folder', (
+        tester,
+      ) async {
+        await show(tester, state, folder: true);
+        expect(
+          find.text('Data backup is not on for this folder'),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  test('a folder recovery marks the data backup as the folder\'s', () async {
+    const folderChannel = MethodChannel(
+      'com.bullbitcoin.backup_storage/folder',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(folderChannel, (call) async {
+      switch (call.method) {
+        case 'pickVaultFolder':
+          return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+        case 'closeSelection':
+          return null;
+        default:
+          throw StateError('Unexpected folder operation');
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(folderChannel, null));
+    final selected = await FolderBackupStorage(_NoGrantWrites())
+        .selectVaultFolder(writable: true);
+    final folder = switch (selected) {
+      Ok(:final value) => value,
+      Err() => fail('Expected a folder selection'),
+    };
+    addTearDown(folder.close);
+    final presentation = flow(
+      vaults: _PlainVaults(),
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+      folderRestore: RestoreFolderVaultDataUsecase(
+        ({
+          required folder,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async => const Err(data.BackupMetadataScanIncompleteFailure()),
+      ),
+    );
+    addTearDown(presentation.close);
+    final cubit = presentation.cubit;
+    final vault = cubit.state.vault;
+    if (vault == null) fail('Expected fixture vault');
+    cubit.adoptSelectedVault(
+      vault,
+      folder: folder,
+      folderVaults: [vault],
+      allowFolderRestore: true,
+    );
+    expect(cubit.dataBackupInFolder, isFalse);
+    await cubit.manual(
+      VaultKey('ab' * 32),
+      network,
+      capturedSettings: BackupSettings(
+        server: Uri.parse('http://backup.onion'),
+        permissionGranted: true,
+        monitoringEnabled: true,
+        generation: 0,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.dataBackupInFolder, isTrue);
+  });
 
   test('unverified recovery never asks for Drive data', () async {
     final presentation = flow(
