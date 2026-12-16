@@ -47,7 +47,17 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
     if (_leaving) return;
     _invalidateForm();
     final generation = _formGeneration;
-    emit(const AutoSwapSettingsState(loading: true));
+    emit(
+      state.copyWith(
+        loading: true,
+        saving: false,
+        successfullySaved: false,
+        failure: null,
+        amountThresholdFailure: null,
+        triggerBalanceFailure: null,
+        feeThresholdFailure: null,
+      ),
+    );
     if (_environmentChanging) return;
 
     final result = await _loadAutoswapSettingsUsecase.execute();
