@@ -892,6 +892,11 @@ void main() {
     await tester.tap(find.byTooltip('Show this amount in BTC'));
     await tester.pumpAndSettle();
     expect(find.text('−0.00125'), findsOneWidget);
+    await tester.tap(find.text('BROADCAST'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('home-wallet').path);
   });
 
   testWidgets('QR opens at its own path and closes to broadcast', (
