@@ -167,7 +167,13 @@ export 'pages/exchange/exchange_dashboard_page.dart'
         ExchangeDashboardSurface,
         ExchangeDashboardStatus;
 export 'pages/exchange/exchange_default_wallets_page.dart'
-    show ExchangeDefaultWalletsEditor, ExchangeDefaultWalletsPage;
+    show
+        ExchangeDefaultWalletsEditor,
+        ExchangeDefaultWalletsPage,
+        ExchangeWalletAction,
+        ExchangeWalletField,
+        ExchangeWalletsLoading,
+        ExchangeWalletsMessage;
 export 'pages/exchange/exchange_kyc_page.dart' show ExchangeKycPage;
 export 'pages/exchange/exchange_landing_page.dart'
     show ExchangeLandingData, ExchangeLandingPage;
