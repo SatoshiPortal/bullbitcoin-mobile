@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:backups/testing.dart';
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullBrandAssets;
 import 'package:overview/overview.dart' show OverviewCatalogueStatus;
 import 'package:overview/routes.dart';
 
@@ -10,6 +10,7 @@ import '../../../overview/support/overview_home_harness.dart';
 
 import 'package:bb_mobile/localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gif/gif.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,7 +37,7 @@ void main() {
           GoRoute(
             path: '/',
             builder: (context, _) => BackupTestSuccessView(
-              successImage: AssetImage(Assets.animations.successTick.path),
+              successImage: BullBrandAssets.success,
               onContinue: () {
                 unawaited(home.controller.verifyBackup());
                 context.goNamed(WalletRoute.walletHome.name);
@@ -62,6 +63,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       final success = find.byType(BackupTestSuccessView);
+      final gif = tester.widget<Gif>(
+        find.descendant(of: success, matching: find.byType(Gif)),
+      );
+      expect(gif.image, BullBrandAssets.success);
       final loc = AppLocalizations.of(tester.element(success));
       expect(find.text(loc.testBackupSuccessTitle), findsOneWidget);
       expect(home.backupReadsStarted, readsBefore);

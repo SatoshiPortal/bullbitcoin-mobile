@@ -42,8 +42,6 @@ final ExchangePayinUi _ui = (
     child: const Text('Pick Liquid wallet'),
   ),
   openWalletHome: (context) {},
-  brandAsset: 'assets/none.png',
-  successAsset: 'assets/none.png',
 );
 
 Future<ExchangeLocalizations> _pump(

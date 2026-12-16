@@ -39,3 +39,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/animations/
+    - assets/icons/
+    - assets/logos/
+    - assets/misc/

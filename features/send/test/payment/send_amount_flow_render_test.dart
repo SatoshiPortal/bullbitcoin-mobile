@@ -27,8 +27,6 @@ final _workspace = File('assets/fonts/GolosText.ttf').existsSync()
     ? '.'
     : '../..';
 
-late Uint8List _successBytes;
-
 class _Send extends Mock implements SendCubit {}
 
 void main() {
@@ -41,8 +39,6 @@ void main() {
     ),
   };
   setUpAll(() async {
-    _successBytes = await File('$_workspace/assets/animations/success_tick.gif')
-        .readAsBytes();
     await (FontLoader(
       'MaterialIcons',
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
@@ -153,7 +149,7 @@ void main() {
               openHome: (_) {},
               openCoins: (_, _) {},
               orderUnderReview: (_) => const SizedBox.shrink(),
-              successImage: MemoryImage(_successBytes),
+              successImage: BullBrandAssets.success,
               child: BlocProvider<SendCubit>.value(
                 value: send,
                 child: BullAmountScope(

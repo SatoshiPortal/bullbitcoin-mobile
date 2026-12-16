@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullBrandAssets,
         BullThemeX,
         BullText,
         BullButton,
@@ -14,12 +15,10 @@ import '../exchange_landing_copy.dart';
 
 class ExchangeLandingViewV2 extends StatelessWidget {
   final ExchangeLandingCopy copy;
-  final String brandAssetPath;
   final VoidCallback onExit;
 
   const ExchangeLandingViewV2({
     required this.copy,
-    required this.brandAssetPath,
     required this.onExit,
     super.key,
   });
@@ -49,7 +48,11 @@ class ExchangeLandingViewV2 extends StatelessWidget {
               Center(
                 child: Column(
                   children: [
-                    Image.asset(brandAssetPath, width: 120, height: 120),
+                    const Image(
+                      image: BullBrandAssets.mark,
+                      width: 120,
+                      height: 120,
+                    ),
                     const Gap(16),
                     BullText(
                       copy.brandName,

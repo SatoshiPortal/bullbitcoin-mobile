@@ -9,6 +9,9 @@ import 'package:go_router/go_router.dart';
 
 typedef OnboardingNetworkState = ({bool allowsWalletActions, bool hasOnion});
 
+typedef OnboardingLogoActivation =
+    ({String label, VoidCallback onActivated}) Function(BuildContext);
+
 /// A host-supplied admission signal and the network owner's status action.
 typedef OnboardingConnectivity = ({
   OnboardingNetworkState Function() current,
@@ -24,12 +27,12 @@ class OnboardingSplash extends StatelessWidget {
   const OnboardingSplash({
     super.key,
     required this.loading,
-    required this.logo,
+    this.logoActivation,
     this.connectivity,
   });
 
   final bool loading;
-  final Widget logo;
+  final OnboardingLogoActivation? logoActivation;
   final OnboardingConnectivity? connectivity;
 
   @override
@@ -59,7 +62,7 @@ class OnboardingSplash extends StatelessWidget {
           provisioning: provisioning,
           setupScene: const OnboardingSetupScene(),
           headline: context.loc.onboardingOwnYourMoney,
-          logo: logo,
+          logoActivation: logoActivation?.call(context),
           createLabel: context.loc.onboardingStartCreateWallet,
           recoverLabel: footer == null
               ? context.loc.onboardingStartImportWallet

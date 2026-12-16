@@ -1,9 +1,7 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart' show BullSevenTapAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:settings/settings.dart';
-import 'package:settings/testing.dart' show settingsTestLocalizationsDelegates;
 
 void main() {
   testWidgets('requires seven taps and exposes a stable identifier', (
@@ -13,15 +11,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: const [
-          bullUiLocalizationsDelegate,
-          ...settingsTestLocalizationsDelegates,
-        ],
         home: Scaffold(
-          body: SevenTapUnlocker(
+          body: BullSevenTapAction(
             semanticsIdentifier: 'wizard.superuser.unlock',
-            onRequiredTaps: () => unlocked++,
-            tapsReachedMessage: 'Unlocked',
+            label: 'Bull Bitcoin',
+            onActivated: () => unlocked++,
             child: const Text('Logo'),
           ),
         ),
@@ -29,7 +23,7 @@ void main() {
     );
     final semantics = tester.ensureSemantics();
     expect(
-      tester.getSemantics(find.byType(SevenTapUnlocker)).identifier,
+      tester.getSemantics(find.byType(BullSevenTapAction)).identifier,
       'wizard.superuser.unlock',
     );
     for (var tap = 0; tap < 6; tap++) {

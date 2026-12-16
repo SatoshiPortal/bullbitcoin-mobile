@@ -358,7 +358,6 @@ void main() {
           walletHomePath: '/wallet-home',
           openSend: (_) {},
           balanceBuilder: (_, _) => const SizedBox(),
-          settingsIconBuilder: (_) => const SizedBox(),
         ),
       );
       final preferences = PricePreferences();
@@ -523,7 +522,6 @@ void main() {
           records: (_) => throw StateError('Unexpected backup records'),
           walletImport: locator<ImportFeature>(),
           onWalletReady: (_) {},
-          logo: const SizedBox.shrink(),
         ),
       );
       final router = AppRouter.router;

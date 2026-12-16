@@ -47,8 +47,6 @@ List<RouteBase> _mountSettings(Exchange exchange) => BullExchangeFeature.mount(
   onExit: AppRouter.exitExchange,
   onOpenSettings: (_) {},
   quickActions: (_) => const SizedBox.shrink(),
-  brandAssetPath: 'unused',
-  settingsAssetPath: 'unused',
   settings: AppRouter.exchangeSettingsHost,
 ).settingsRoutes;
 
@@ -85,8 +83,6 @@ void main() {
           onExit: (_) {},
           onOpenSettings: (_) {},
           quickActions: (_) => const SizedBox.shrink(),
-          brandAssetPath: 'unused',
-          settingsAssetPath: 'unused',
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,
@@ -173,8 +169,6 @@ void main() {
         onExit: (_) {},
         onOpenSettings: (_) {},
         quickActions: (_) => const SizedBox.shrink(),
-        brandAssetPath: 'unused',
-        settingsAssetPath: 'unused',
         settings: AppRouter.exchangeSettingsHost,
       ).settingsRoutes,
       backupRoutes: const [],
@@ -276,8 +270,6 @@ void main() {
           onExit: (_) {},
           onOpenSettings: (_) {},
           quickActions: (_) => const SizedBox.shrink(),
-          brandAssetPath: 'unused',
-          settingsAssetPath: 'unused',
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,

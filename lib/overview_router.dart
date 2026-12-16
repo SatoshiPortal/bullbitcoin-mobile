@@ -5,7 +5,6 @@ import 'package:bull_ark/ark_ui.dart' show ArkHomeCard;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show BullDisclosureLink;
 import 'package:coins/coins.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -205,18 +204,10 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     defaultLiquidLabel: context.loc.globalDefaultLiquidWalletLabel,
     unavailableMessage: context.loc.walletLoadFailed,
     home: locator<OverviewHomeController>(),
-    settings: IconButton(
-      tooltip: context.loc.settingsWalletSettingsTitle,
-      onPressed: () => SettingsNavigation.openWalletDetails(
-        context,
-        walletId: widget.walletId,
-      ),
-      icon: Image.asset(
-        Assets.icons.settingsLine.path,
-        width: 24,
-        height: 24,
-        color: context.appColors.onSurface,
-      ),
+    settingsTooltip: context.loc.settingsWalletSettingsTitle,
+    onSettings: () => SettingsNavigation.openWalletDetails(
+      context,
+      walletId: widget.walletId,
     ),
     scopeWalletHistory: widget.scopeWalletHistory,
     refreshPrice: (context) => BitcoinPriceFeature.refresh(context),

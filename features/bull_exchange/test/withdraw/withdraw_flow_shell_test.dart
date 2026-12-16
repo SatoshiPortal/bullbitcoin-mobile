@@ -48,7 +48,6 @@ Future<ExchangeLocalizations> _pump(
         home: Navigator(
           pages: withdrawPagesFor(
             state,
-            brandAsset: 'assets/none.png',
             onEvent: (event) => events?.add(event),
             openOrder: (order) => opened?.add(order.orderId),
           ),
@@ -84,7 +83,6 @@ void main() {
     expect(creating, isA<WithdrawOrdering>());
     final pages = withdrawPagesFor(
       creating,
-      brandAsset: 'assets/none.png',
       onEvent: (_) {},
       openOrder: (_) {},
     );

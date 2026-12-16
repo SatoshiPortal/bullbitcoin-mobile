@@ -53,8 +53,6 @@ final class BackupsFeature {
       rb.VaultContext,
     )
     vaultStatus,
-    required Widget encryptedIcon,
-    required Widget physicalIcon,
     required ImageProvider successImage,
     required void Function(BuildContext) onTestSucceeded,
     required void Function(BuildContext) onExportTransactions,
@@ -95,8 +93,6 @@ final class BackupsFeature {
             ),
           backupOptionsRoute(
             copyOf: _copyOf,
-            encryptedIcon: encryptedIcon,
-            physicalIcon: physicalIcon,
             onStartPhysical: (context) =>
                 BackupsNavigation.openPhysical(context),
             onVerifyPhysical: (context) =>
@@ -147,8 +143,6 @@ TestWalletBackupBloc createBackupBloc(
 
 GoRoute backupOptionsRoute({
   required BackupsCopy Function(BuildContext) copyOf,
-  required Widget encryptedIcon,
-  required Widget physicalIcon,
   required void Function(BuildContext) onStartPhysical,
   required void Function(BuildContext) onVerifyPhysical,
 }) => GoRoute(
@@ -159,8 +153,6 @@ GoRoute backupOptionsRoute({
     return BackupOptionsView(
       copy: copyOf(context),
       verify: verify,
-      encryptedIcon: encryptedIcon,
-      physicalIcon: physicalIcon,
       onOpenPhysical: verify ? onVerifyPhysical : onStartPhysical,
     );
   },

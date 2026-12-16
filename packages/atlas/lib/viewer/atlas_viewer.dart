@@ -202,145 +202,145 @@ class _AtlasViewerState extends State<AtlasViewer> {
     final searching = _query.trim().isNotEmpty;
     return Scaffold(
       backgroundColor: colors.background,
-      body: Column(
-        children: [
-          _Header(
-            entryCount: atlasEntries.length,
-            flowCount: _flows.length,
-            themeType: widget.themeType,
-            onToggleTheme: widget.onToggleTheme,
-          ),
-          Divider(height: 1, color: colors.border),
-          if (_unknownEntryId case final entryId?)
-            _UnknownEntryBanner(
-              entryId: entryId,
-              onDismiss: () => setState(() => _unknownEntryId = null),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < AtlasViewer.narrowBreakpoint;
+          final flowRail = AtlasFlowRail(
+            counts: {
+              for (final MapEntry(key: flow, value: entries) in _flows.entries)
+                flow: entries.length,
+            },
+            selected: _flow,
+            onSelect: _selectFlow,
+          );
+          final entryColumn = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                child: TextField(
+                  controller: _search,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: 'Filter by id, title or path',
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                    suffixIcon: searching
+                        ? IconButton(
+                            tooltip: 'Clear filter',
+                            icon: const Icon(Icons.close, size: 18),
+                            onPressed: _clearSearch,
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                        context.bullShapes.input,
+                      ),
+                    ),
+                  ),
+                  style: context.bullType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  searching
+                      ? atlasCount(_visibleEntries.length, 'match', 'matches')
+                      : '${atlasFlowLabel(_flow)} · '
+                            '${atlasCount(_visibleEntries.length, 'entry', 'entries')}',
+                  style: context.bullType.caption.copyWith(
+                    color: colors.textMuted,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: AtlasEntryList(
+                  entries: _visibleEntries,
+                  selectedId: _shown?.id,
+                  onSelect: _selectEntry,
+                  showFlow: searching,
+                ),
+              ),
+            ],
+          );
+          final detailPane = AtlasPhoneLocation(
+            key: _detailPaneKey,
+            onLocation: _followLocation,
+            child: AtlasFramePane(
+              entry: _selected,
+              shown: _shown,
+              fitWidth: isNarrow,
             ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final flowRail = AtlasFlowRail(
-                  counts: {
-                    for (final MapEntry(key: flow, value: entries)
-                        in _flows.entries)
-                      flow: entries.length,
+          );
+
+          final Widget content;
+          if (isNarrow) {
+            final entriesLabel = searching
+                ? 'Filtered results'
+                : atlasFlowLabel(_flow);
+            final title = switch (_narrowPane) {
+              _NarrowPane.flows => 'Flows',
+              _NarrowPane.entries => entriesLabel,
+              _NarrowPane.detail =>
+                _shown?.title ?? _selected?.title ?? entriesLabel,
+            };
+            final backTooltip = switch (_narrowPane) {
+              _NarrowPane.detail => 'Back to $entriesLabel',
+              _NarrowPane.entries => 'Back to flows',
+              _NarrowPane.flows => null,
+            };
+            content = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _NarrowNavBar(
+                  title: title,
+                  backTooltip: backTooltip,
+                  backFocusNode: _narrowBackFocusNode,
+                  onBack: _narrowPane == _NarrowPane.flows ? null : _narrowBack,
+                ),
+                Expanded(
+                  child: switch (_narrowPane) {
+                    _NarrowPane.flows => flowRail,
+                    _NarrowPane.entries => entryColumn,
+                    _NarrowPane.detail => detailPane,
                   },
-                  selected: _flow,
-                  onSelect: _selectFlow,
-                );
-                final entryColumn = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-                      child: TextField(
-                        controller: _search,
-                        onChanged: (value) => setState(() => _query = value),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          hintText: 'Filter by id, title or path',
-                          prefixIcon: const Icon(Icons.search, size: 18),
-                          suffixIcon: searching
-                              ? IconButton(
-                                  tooltip: 'Clear filter',
-                                  icon: const Icon(Icons.close, size: 18),
-                                  onPressed: _clearSearch,
-                                )
-                              : null,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              context.bullShapes.input,
-                            ),
-                          ),
-                        ),
-                        style: context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Text(
-                        searching
-                            ? atlasCount(
-                                _visibleEntries.length,
-                                'match',
-                                'matches',
-                              )
-                            : '${atlasFlowLabel(_flow)} · '
-                                  '${atlasCount(_visibleEntries.length, 'entry', 'entries')}',
-                        style: context.bullType.caption.copyWith(
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: AtlasEntryList(
-                        entries: _visibleEntries,
-                        selectedId: _shown?.id,
-                        onSelect: _selectEntry,
-                        showFlow: searching,
-                      ),
-                    ),
-                  ],
-                );
-                final detailPane = AtlasPhoneLocation(
-                  key: _detailPaneKey,
-                  onLocation: _followLocation,
-                  child: AtlasFramePane(entry: _selected, shown: _shown),
-                );
+                ),
+              ],
+            );
+          } else {
+            content = Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(width: 208, child: flowRail),
+                VerticalDivider(width: 1, color: colors.border),
+                SizedBox(width: 380, child: entryColumn),
+                VerticalDivider(width: 1, color: colors.border),
+                Expanded(child: detailPane),
+              ],
+            );
+          }
 
-                if (constraints.maxWidth < AtlasViewer.narrowBreakpoint) {
-                  final entriesLabel = searching
-                      ? 'Filtered results'
-                      : atlasFlowLabel(_flow);
-                  final title = switch (_narrowPane) {
-                    _NarrowPane.flows => 'Flows',
-                    _NarrowPane.entries => entriesLabel,
-                    _NarrowPane.detail =>
-                      _shown?.title ?? _selected?.title ?? entriesLabel,
-                  };
-                  final backTooltip = switch (_narrowPane) {
-                    _NarrowPane.detail => 'Back to $entriesLabel',
-                    _NarrowPane.entries => 'Back to flows',
-                    _NarrowPane.flows => null,
-                  };
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _NarrowNavBar(
-                        title: title,
-                        backTooltip: backTooltip,
-                        backFocusNode: _narrowBackFocusNode,
-                        onBack: _narrowPane == _NarrowPane.flows
-                            ? null
-                            : _narrowBack,
-                      ),
-                      Expanded(
-                        child: switch (_narrowPane) {
-                          _NarrowPane.flows => flowRail,
-                          _NarrowPane.entries => entryColumn,
-                          _NarrowPane.detail => detailPane,
-                        },
-                      ),
-                    ],
-                  );
-                }
-
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(width: 208, child: flowRail),
-                    VerticalDivider(width: 1, color: colors.border),
-                    SizedBox(width: 380, child: entryColumn),
-                    VerticalDivider(width: 1, color: colors.border),
-                    Expanded(child: detailPane),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
+          return Column(
+            children: [
+              _Header(
+                entryCount: atlasEntries.length,
+                flowCount: _flows.length,
+                themeType: widget.themeType,
+                onToggleTheme: widget.onToggleTheme,
+                compact: isNarrow,
+              ),
+              Divider(height: 1, color: colors.border),
+              if (_unknownEntryId case final entryId?)
+                _UnknownEntryBanner(
+                  entryId: entryId,
+                  onDismiss: () => setState(() => _unknownEntryId = null),
+                ),
+              Expanded(child: content),
+            ],
+          );
+        },
       ),
     );
   }
@@ -352,18 +352,22 @@ class _Header extends StatelessWidget {
     required this.flowCount,
     required this.themeType,
     required this.onToggleTheme,
+    required this.compact,
   });
 
   final int entryCount;
   final int flowCount;
   final AppThemeType themeType;
   final VoidCallback onToggleTheme;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 14, 16, 14),
+      padding: compact
+          ? const EdgeInsets.fromLTRB(16, 6, 8, 6)
+          : const EdgeInsets.fromLTRB(24, 14, 16, 14),
       child: Row(
         children: [
           Icon(Icons.map_outlined, color: colors.primary),
@@ -378,16 +382,17 @@ class _Header extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                Text(
-                  '${atlasCount(entryCount, 'routing-table entry', 'routing-table entries')} · '
-                  '${atlasCount(flowCount, 'flow')} · '
-                  'generated from packages/atlas/manifest.yaml',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.bullType.caption.copyWith(
-                    color: colors.textMuted,
+                if (!compact)
+                  Text(
+                    '${atlasCount(entryCount, 'routing-table entry', 'routing-table entries')} · '
+                    '${atlasCount(flowCount, 'flow')} · '
+                    'generated from packages/atlas/manifest.yaml',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.bullType.caption.copyWith(
+                      color: colors.textMuted,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

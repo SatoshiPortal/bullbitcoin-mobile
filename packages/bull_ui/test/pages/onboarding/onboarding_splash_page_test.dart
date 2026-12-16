@@ -20,18 +20,94 @@ void main() {
     Widget? scene,
     void Function()? onCreate,
     void Function()? onRecover,
+    VoidCallback? onLogoActivated,
   }) => OnboardingSplashPage(
     loading: loading,
     creating: creating,
     provisioning: provisioning,
     setupScene: scene,
     headline: 'Own your money',
-    logo: const SizedBox(key: Key('logo'), height: 48, width: 48),
     createLabel: 'Create wallet',
     recoverLabel: 'Recover wallet',
     onCreate: onCreate ?? () {},
     onRecover: onRecover ?? () {},
+    logoActivation: onLogoActivated == null
+        ? null
+        : (label: 'Bull Bitcoin', onActivated: onLogoActivated),
   );
+
+  for (final (height, direction) in [
+    (844.0, TextDirection.ltr),
+    (360.0, TextDirection.ltr),
+    (360.0, TextDirection.rtl),
+  ]) {
+    testWidgets(
+      'larger logo tap area preserves the layout at $height $direction',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(390, height);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          app(
+            Directionality(
+              textDirection: direction,
+              child: BullLaunchShell(
+                // The 7116b2acb3 splash passed a width-only image; its wrapper
+                // didn't affect layout. The bundled PNG is unchanged.
+                logo: const Image(image: BullBrandAssets.lightLogo, width: 48),
+                headline: 'Own your money',
+                footer: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BullButton.primary(
+                      label: 'Create wallet',
+                      uppercase: true,
+                      onPressed: () {},
+                    ),
+                    const Gap(BullSpacing.sm),
+                    BullButton.onDark(
+                      label: 'Recover wallet',
+                      uppercase: true,
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final image = find.byType(Image);
+        await tester.runAsync(
+          () => precacheImage(BullBrandAssets.lightLogo, tester.element(image)),
+        );
+        await tester.pumpAndSettle();
+        final headline = find.text('OWN\nYOUR\nMONEY');
+        final oldLogo = tester.getRect(image);
+        expect(oldLogo.size, const Size(48, 27));
+        final oldHeadline = tester.getRect(headline);
+
+        var activations = 0;
+        await tester.pumpWidget(
+          app(
+            Directionality(
+              textDirection: direction,
+              child: splash(onLogoActivated: () => activations++),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getRect(image), oldLogo);
+        expect(tester.getRect(headline), oldHeadline);
+        final target = tester.getRect(find.byType(BullSevenTapAction));
+        expect(target, oldLogo.topLeft & const Size.square(48));
+        for (var tap = 0; tap < 7; tap++) {
+          await tester.tapAt(target.center + const Offset(0, 16));
+        }
+        expect(activations, 1);
+      },
+    );
+  }
 
   testWidgets('the launch layout: pattern, logo, wordmark, two ways in', (
     tester,
@@ -54,7 +130,7 @@ void main() {
     expect(style?.letterSpacing, 0.2);
     expect(style?.height, 0.92);
     // The logo sits above the wordmark, which sits above the actions.
-    final logo = tester.getRect(find.byKey(const Key('logo')));
+    final logo = tester.getRect(find.byType(Image));
     final wordmark = tester.getRect(wordmarkText);
     final create = tester.getRect(find.text('CREATE WALLET'));
     final recover = tester.getRect(find.text('RECOVER WALLET'));

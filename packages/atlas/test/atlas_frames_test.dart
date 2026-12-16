@@ -743,10 +743,15 @@ void main() {
 
     await tester.tap(find.byTooltip('Wallet settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Wallet addresses'));
+    expect(_location(tester), '/settings/wallet-details/atlas-btc');
+    expect(find.byType(WalletDetailsPage), findsOneWidget);
+    await tester.tap(find.text('Addresses'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc/addresses');
     expect(find.byType(AddressesPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/settings/wallet-details/atlas-btc');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet/atlas-btc');
@@ -1636,6 +1641,8 @@ void main() {
     final dashboard = entryOf('exchange-dashboard');
     final entry = entryOf('exchange-settings');
     await pumpFrame(tester, frameOf(dashboard.id)(dashboard));
+    expect(find.byType(ExchangeDashboardToggleTile), findsNWidgets(2));
+    expect(find.byType(ExchangeLimitOrdersCard), findsOneWidget);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
@@ -1659,6 +1666,20 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
+  });
+
+  testWidgets('exchange dashboard links to limit order creation', (
+    tester,
+  ) async {
+    final dashboard = entryOf('exchange-dashboard');
+    final createOrder = entryOf('exchange-limit-create');
+    await pumpFrame(tester, frameOf(dashboard.id)(dashboard));
+    final button = find.text('Limit orders');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(_location(tester), createOrder.path);
+    expect(find.text('Not framed by the atlas'), findsOneWidget);
   });
 
   testWidgets('exchange accelerate wait and Back return to the dashboard', (

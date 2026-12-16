@@ -63,30 +63,14 @@ class _WalletDetailFixtureState extends State<_WalletDetailFixture> {
           watchOnly: watchOnly,
         ),
         unavailableMessage: 'Balance unavailable',
-        settings: PopupMenuButton<String>(
-          tooltip: 'Wallet settings',
-          icon: const Icon(Icons.settings_outlined),
-          enabled: sats != null,
-          onSelected: (entryId) {
-            if (walletId == null) return;
-            AtlasLink.open(
-              context,
-              entryId,
-              pathParameters: {'walletId': walletId},
-            );
-          },
-          // These destinations are manifest links, not live settings actions.
-          itemBuilder: (_) => const [
-            PopupMenuItem(
-              value: 'accounts-settings-wallet',
-              child: Text('Wallet details'),
-            ),
-            PopupMenuItem(
-              value: 'accounts-addresses',
-              child: Text('Wallet addresses'),
-            ),
-          ],
-        ),
+        settingsTooltip: 'Wallet settings',
+        onSettings: walletId == null || sats == null
+            ? null
+            : () => AtlasLink.open(
+                context,
+                'accounts-settings-wallet',
+                pathParameters: {'walletId': walletId},
+              ),
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
         onRefresh: (_) => _refresh(),
         balanceCard: (_) => WalletDetailBalanceCard(

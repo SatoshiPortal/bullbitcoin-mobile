@@ -30,7 +30,8 @@ void main() {
                 isLiquid: liquid,
                 watchOnly: false,
               ),
-              settings: const SizedBox(),
+              settingsTooltip: 'Wallet settings',
+              onSettings: null,
               unavailableMessage: 'Unavailable',
               scopeHistory: (child) => _HistoryScope(child: child),
               onRefresh: (context) async {
@@ -98,7 +99,8 @@ void main() {
             isLiquid: false,
             watchOnly: false,
           ),
-          settings: const SizedBox(),
+          settingsTooltip: 'Wallet settings',
+          onSettings: null,
           unavailableMessage: 'Unavailable',
           scopeHistory: (child) {
             scoped = true;

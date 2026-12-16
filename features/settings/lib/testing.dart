@@ -58,7 +58,6 @@ export 'src/widgets/error_reporting_switch.dart';
 export 'src/widgets/exchange_testnet_basic_auth_dialog.dart';
 export 'src/widgets/screen_capture_protection_switch.dart';
 export 'src/widgets/settings_failure_listener.dart';
-export 'src/widgets/superuser_tap_unlocker.dart';
 export 'src/widgets/testnet_mode_switch.dart';
 
 const settingsTestLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[

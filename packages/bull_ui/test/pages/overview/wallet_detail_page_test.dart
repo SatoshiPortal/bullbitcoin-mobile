@@ -40,11 +40,8 @@ void main() {
               isLiquid: false,
               watchOnly: watchOnly,
             ),
-            settings: IconButton(
-              tooltip: 'Wallet settings',
-              onPressed: onSettings ?? () {},
-              icon: const Icon(Icons.settings_outlined),
-            ),
+            settingsTooltip: 'Wallet settings',
+            onSettings: onSettings ?? () {},
             unavailableMessage: 'Balance unavailable',
             onRefresh: (_) async => await onRefresh?.call(),
             balanceCard: (_) => Row(

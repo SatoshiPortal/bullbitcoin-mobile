@@ -106,7 +106,6 @@ class SpRouter {
     required void Function(BuildContext) openSend,
     required String exitRedirectPath,
     required Widget Function(BuildContext, int) balanceBuilder,
-    required Widget Function(BuildContext) settingsIconBuilder,
     BullShareIdentifier? shareIdentifier,
     String? Function(BuildContext, int)? watchFiat,
   }) => ShellRoute(
@@ -126,7 +125,6 @@ class SpRouter {
         builder: (context, state) => SpWalletDetailView(
           exitRedirectPath: exitRedirectPath,
           balanceBuilder: balanceBuilder,
-          settingsIconBuilder: settingsIconBuilder,
           onSend: () => openSend(context),
         ),
       ),

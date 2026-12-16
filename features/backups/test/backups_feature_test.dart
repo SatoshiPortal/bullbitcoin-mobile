@@ -17,8 +17,6 @@ void main() {
         optionsPath = GoRouterState.of(context).uri.path;
         return _copy;
       },
-      encryptedIcon: const SizedBox.shrink(),
-      physicalIcon: const SizedBox.shrink(),
       onStartPhysical: (_) => selected.add('start'),
       onVerifyPhysical: (_) => selected.add('verify'),
     );

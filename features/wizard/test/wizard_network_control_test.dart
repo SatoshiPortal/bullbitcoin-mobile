@@ -1,14 +1,13 @@
-import 'dart:io';
 import 'dart:ui' show SemanticsAction, Tristate;
 
-import 'package:bull_ui/bull_ui.dart' show BullPickerChip, BullSwitch;
+import 'package:bull_ui/bull_ui.dart'
+    show BullBrandAssets, BullPickerChip, BullSevenTapAction, BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
-import 'package:settings/settings.dart'
-    show SettingsLocalizations, SevenTapUnlocker;
+import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/wizard_view.dart';
 import 'package:wizard/src/widgets/wizard_network_control.dart';
@@ -69,9 +68,7 @@ void main() {
   testWidgets('the logo keeps its aspect ratio inside a 48 dp tap target', (
     tester,
   ) async {
-    final logo = MemoryImage(
-      File('../../assets/logos/bb-logo-white.png').readAsBytesSync(),
-    );
+    const logo = BullBrandAssets.lightLogo;
     await pumpWizard(
       tester,
       Scaffold(
@@ -87,7 +84,7 @@ void main() {
     await tester.pump();
 
     final target = find.descendant(
-      of: find.byType(SevenTapUnlocker),
+      of: find.byType(BullSevenTapAction),
       matching: find.byType(GestureDetector),
     );
     final semantics = tester.ensureSemantics();
