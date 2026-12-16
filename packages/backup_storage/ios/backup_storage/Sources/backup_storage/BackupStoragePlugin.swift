@@ -10,6 +10,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     private static let maxVaultBytes = 2 * 1024 * 1024
     private static let maxEnvelopeBytes = 4 * 1024 * 1024
     private static let maxTimeoutMs = 29_500
+    private static let maxDownloadRequests = 8
 
     private let io = DispatchQueue(label: "com.bullbitcoin.backup_storage.folder")
     private weak var registrar: FlutterPluginRegistrar?
@@ -397,29 +398,58 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         }
     }
 
-    private typealias Page = (objects: [Entry], truncated: Bool)
+    private struct Page {
+        var objects: [Entry] = []
+        var truncated = false
+        var downloads: [URL] = []
 
-    private func list(_ root: URL, limit: Int, deadline: Deadline) throws -> Page {
+        mutating func needsDownload(_ url: URL) {
+            truncated = true
+            if downloads.count < BackupStoragePlugin.maxDownloadRequests, !downloads.contains(url) {
+                downloads.append(url)
+            }
+        }
+    }
+
+    private func list(_ root: URL, limit: Int, deadline: Deadline, download: Bool = true) throws -> Page {
         do {
-            return try coordinate(root, writing: nil, deadline: deadline) { folder in
+            let page = try coordinate(root, writing: nil, deadline: deadline) { folder in
                 guard folder.standardizedFileURL.path == root.standardizedFileURL.path else {
                     throw FolderError.unavailable
                 }
                 return try self.children(folder, limit: limit, deadline: deadline)
             }
+            if download {
+                // Do not start a File Provider request inside the coordinator
+                // accessor, nor treat the request as proof of availability.
+                for url in page.downloads {
+                    try deadline.check()
+                    do {
+                        if (try fileMetadata(url).st_mode & mode_t(S_IFMT)) != mode_t(S_IFREG) {
+                            continue
+                        }
+                    } catch {
+                        if failureCode(error) != "notFound" { continue }
+                    }
+                    try deadline.check()
+                    try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+                }
+            }
+            return page
         } catch {
             try deadline.check()
             // A coordinator or provider that cannot list this folder has not
             // established absence. Keep permission errors distinct.
             if failureCode(error) == "permissionRevoked" { throw error }
-            return ([], true)
+            return Page(truncated: true)
         }
     }
 
     private func children(_ folder: URL, limit: Int, deadline: Deadline) throws -> Page {
         try verifyDirectory(folder)
-        if try isCloudPlaceholder(folder) { return ([], true) }
-        var objects: [Entry] = []
+        // Directory download status does not describe its enumeration; use
+        // the coordinated directory listing and candidate-level checks.
+        var page = Page()
         var examined = 0
         var incomplete = false
         guard let files = FileManager.default.enumerator(
@@ -427,34 +457,42 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
             includingPropertiesForKeys: nil,
             options: [.skipsSubdirectoryDescendants],
             errorHandler: { _, _ in incomplete = true; return false }
-        ) else { return ([], true) }
+        ) else { return Page(truncated: true) }
         while let next = files.nextObject() {
             try deadline.check()
-            guard examined < limit, let url = next as? URL else { return (objects, true) }
+            guard examined < limit, let url = next as? URL else {
+                page.truncated = true
+                return page
+            }
             examined += 1
+            let name = url.lastPathComponent
+            let placeholder = cloudPlaceholderName(name)
+            let candidate = isBackupCandidate(placeholder ?? name)
             do {
-                let name = url.lastPathComponent
                 try verifyDirectChild(url, root: folder, name: name)
                 let metadata = try fileMetadata(url)
-                let kind = metadata.st_mode & mode_t(S_IFMT)
-                guard kind == mode_t(S_IFREG) || kind == mode_t(S_IFDIR) else { continue }
-                if name.hasSuffix(".icloud") {
-                    incomplete = true
-                } else if try isCloudPlaceholder(url) {
-                    incomplete = true
-                } else if kind == mode_t(S_IFREG) {
-                    objects.append(entry(name, metadata))
+                guard metadata.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG) else { continue }
+                if let placeholder {
+                    if candidate {
+                        try validateName(placeholder)
+                        page.needsDownload(folder.appendingPathComponent(placeholder, isDirectory: false))
+                    }
+                } else if candidate, try needsCloudDownload(url) {
+                    page.needsDownload(url)
+                } else {
+                    page.objects.append(entry(name, metadata))
                 }
             } catch {
-                // A provider error or a raced removal does not establish an empty folder.
-                incomplete = true
+                // A metadata error for a relevant file is not proof of absence.
+                if candidate { page.truncated = true }
             }
         }
-        return (objects, incomplete)
+        page.truncated = page.truncated || incomplete
+        return page
     }
 
     private func child(_ root: URL, id: String, limit: Int, deadline: Deadline) throws -> Entry {
-        let page = try list(root, limit: limit, deadline: deadline)
+        let page = try list(root, limit: limit, deadline: deadline, download: false)
         guard let entry = page.objects.first(where: { $0.id == id }) else {
             throw page.truncated ? FolderError.unavailable : FolderError.notFound
         }
@@ -462,11 +500,21 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         return entry
     }
 
-    private func isCloudPlaceholder(_ url: URL) throws -> Bool {
+    private func cloudPlaceholderName(_ name: String) -> String? {
+        guard name.hasPrefix("."), name.hasSuffix(".icloud") else { return nil }
+        return String(name.dropFirst().dropLast(".icloud".count))
+    }
+
+    private func isBackupCandidate(_ name: String) -> Bool {
+        name.hasSuffix("_encrypted_vault.json")
+            || (name.hasPrefix("bull-data-") && name.hasSuffix(".bullmeta"))
+    }
+
+    private func needsCloudDownload(_ url: URL) throws -> Bool {
         let values = try url.resourceValues(forKeys: [
-            .isSymbolicLinkKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey
+            .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey
         ])
-        return values.isSymbolicLink != true && values.isUbiquitousItem == true
+        return values.isUbiquitousItem == true
             && values.ubiquitousItemDownloadingStatus != .current
     }
 
