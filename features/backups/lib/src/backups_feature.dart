@@ -1,7 +1,8 @@
 import 'package:access/access.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart' as rb;
 import 'package:bull_recoverbull/storage.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -46,6 +47,14 @@ final class BackupsFeature {
     Ok(:final value) => value,
     Err() => null,
   };
+
+  /// Where a data backup link goes while the entry is hidden: the settings it
+  /// would have been opened from. Null keeps the route.
+  @visibleForTesting
+  static String? redirectHiddenDataBackup({
+    required bool available,
+    required String location,
+  }) => available ? null : location.replaceFirst(RegExp(r'/data-backup$'), '');
 
   static BackupsFeature mount({
     required Secrets Function() secrets,
@@ -95,12 +104,10 @@ final class BackupsFeature {
               name: _dataBackupRoute,
               path: 'data-backup',
               // The entry points are hidden, and a stale deep link leaves too.
-              redirect: (context, state) => (dataBackupAvailable?.value ?? true)
-                  ? null
-                  : state.matchedLocation.replaceFirst(
-                      RegExp(r'/data-backup$'),
-                      '',
-                    ),
+              redirect: (context, state) => redirectHiddenDataBackup(
+                available: dataBackupAvailable?.value ?? true,
+                location: state.matchedLocation,
+              ),
               builder: (context, state) => dataBackup(
                 context,
                 restore: state.extra == _DataBackupIntent.restore,
