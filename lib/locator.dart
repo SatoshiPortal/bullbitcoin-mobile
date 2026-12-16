@@ -203,6 +203,12 @@ class AppLocator {
     );
   }
 
+  /// Stores the Data backup switch chosen in the wizard, which ran before this
+  /// module existed. Settings and Backups read the very same value.
+  static Future<bool> storeDataBackup(GetIt locator, bool enabled) async =>
+      locator.isRegistered<BackupMetadataFeature>() &&
+      await locator<BackupMetadataFeature>().setDataBackupEnabled(enabled);
+
   /// Foreground-only composition. Headless setup never opens this database.
   static Future<void> setupRecoverBull(GetIt locator) async {
     await SettingsRecoverBullBindings.setup(locator);
