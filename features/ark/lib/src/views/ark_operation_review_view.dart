@@ -8,7 +8,7 @@ import '../domain/ark_display_data_port.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_operation_cubit.dart';
-import '../presentation/ark_operation_review_amounts.dart';
+import '../domain/ark_operation_review_amounts.dart';
 import '../presentation/ark_operation_status_l10n.dart';
 import '../ark_amount.dart';
 import '../ark_review.dart';
