@@ -589,6 +589,16 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'BullPullableBody',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder:
+                _bull_ui_catalogue_use_cases_use_cases.bullPullableBodyUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'BullReferenceNotice',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -762,16 +772,6 @@ final directories = <_widgetbook.WidgetbookNode>[
           _widgetbook.WidgetbookUseCase(
             name: 'Default',
             builder: _bull_ui_catalogue_use_cases_use_cases.bullCarouselUseCase,
-          ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
-        name: 'BullPullableBody',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Default',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullPullableBodyUseCase,
           ),
         ],
       ),
