@@ -125,6 +125,11 @@ final class BackupMetadataFeature {
   /// wait: a flow reads this when it opens, never the unloaded default.
   Future<bool> resolveAvailability() => _availability.resolve();
 
+  /// Stores the Data backup switch, the one every consumer reads. False when
+  /// it could not be written, the last confirmed value then standing.
+  Future<bool> setDataBackupEnabled(bool enabled) async =>
+      await _availability.setEnabled(enabled) is Ok;
+
   /// Releases the availability's subscription and notifier, and the trigger.
   Future<void> dispose() async {
     await trigger.dispose();
