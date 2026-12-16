@@ -1,4 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
+    show BullRefreshLineAnchor;
 
 import 'coins_selection_bar.dart';
 import 'coins_summary_bar.dart';
@@ -87,7 +89,10 @@ class CoinsPage extends StatelessWidget {
       status == CoinsPageStatus.filteredEmpty;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BullRefreshLineAnchor(builder: _buildPage);
+
+  Widget _buildPage(Widget line) {
     final summary = this.summary;
     final selection = this.selection;
     return BullScaffold(
@@ -95,7 +100,7 @@ class CoinsPage extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            _TopChrome(view: this),
+            BullRefreshLineAnchor.below(_TopChrome(view: this), line),
             if (summary != null) CoinsSummaryBar(data: summary),
             if (!selecting && _ready) _SubHeader(view: this),
             Expanded(child: _Body(view: this)),

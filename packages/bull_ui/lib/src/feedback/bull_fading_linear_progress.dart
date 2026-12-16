@@ -11,6 +11,7 @@ class BullFadingLinearProgress extends StatelessWidget {
     this.foregroundColor,
     this.value,
     this.duration = const Duration(milliseconds: 1000),
+    this.onHidden,
   });
 
   /// When true the bar is shown; when false it fades out.
@@ -30,6 +31,9 @@ class BullFadingLinearProgress extends StatelessWidget {
 
   /// Fade animation duration.
   final Duration duration;
+
+  /// Called when a previously shown bar has faded out.
+  final VoidCallback? onHidden;
 
   @override
   Widget build(BuildContext context) =>
@@ -75,6 +79,7 @@ class _FadingLineState extends State<_FadingLine> {
         onEnd: () {
           if (!widget.progress.trigger && _tickerEnabled) {
             setState(() => _tickerEnabled = false);
+            widget.progress.onHidden?.call();
           }
         },
         child: TickerMode(

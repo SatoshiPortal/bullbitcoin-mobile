@@ -16,6 +16,83 @@ part 'bull_pullable_body.dart';
 
 enum _RefreshPresentation { gap, line, none }
 
+const _refreshLineHeight = 1.5;
+
+/// Anchors a descendant indicator's line to the bottom of its separate chrome.
+class BullRefreshLineAnchor extends StatefulWidget {
+  final Widget Function(Widget line) builder;
+
+  const BullRefreshLineAnchor({super.key, required this.builder});
+
+  /// Places [line] just below [bar] without extending the bar's layout.
+  static Widget below(Widget bar, Widget line) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      bar,
+      Positioned(bottom: -_refreshLineHeight, left: 0, right: 0, child: line),
+    ],
+  );
+
+  @override
+  State<BullRefreshLineAnchor> createState() => _BullRefreshLineAnchorState();
+}
+
+class _BullRefreshLineAnchorState extends State<BullRefreshLineAnchor> {
+  final _dock = _RefreshLineDock();
+
+  @override
+  void dispose() {
+    _dock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _RefreshLineAnchor(
+    dock: _dock,
+    child: widget.builder(
+      ValueListenableBuilder(
+        valueListenable: _dock,
+        builder: (_, entry, _) => entry == null
+            ? const SizedBox.shrink()
+            : SizedBox(
+                key: const ValueKey('bull-refresh-progress'),
+                child: entry.line,
+              ),
+      ),
+    ),
+  );
+}
+
+class _RefreshLineAnchor extends InheritedWidget {
+  final _RefreshLineDock dock;
+
+  const _RefreshLineAnchor({required this.dock, required super.child});
+
+  @override
+  bool updateShouldNotify(_RefreshLineAnchor oldWidget) =>
+      dock != oldWidget.dock;
+}
+
+class _RefreshLineDock extends ValueNotifier<({Object owner, Widget line})?> {
+  var _disposed = false;
+
+  _RefreshLineDock() : super(null);
+
+  void place(Object owner, Widget line) {
+    if (!_disposed) value = (owner: owner, line: line);
+  }
+
+  void clear(Object owner) {
+    if (!_disposed && identical(value?.owner, owner)) value = null;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
 /// Pull-to-refresh feedback for a single scrollable filling the viewport.
 ///
 /// The mark occupies temporary space above the content, or below the header
@@ -75,7 +152,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   static const _snapTime = Duration(milliseconds: 72);
   static const _recomposeTime = Duration(milliseconds: 100);
   static const _lineFadeTime = Duration(milliseconds: 1000);
-  static const _lineHeight = 1.5;
   static const _lineSpacing = 8.0;
   static final _springDescription = SpringDescription.withDampingRatio(
     mass: 1,
@@ -89,12 +165,16 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   RefreshIndicatorStatus? _status;
   Completer<void>? _pending;
   BullRefreshActivity? _sharedActivity;
+  _RefreshLineDock? _lineDock;
+  late String _lineLabel;
   SpringSimulation? _spring;
   Duration _lastTick = Duration.zero;
   Duration _phaseAge = Duration.zero;
   Duration _springAge = Duration.zero;
   var _reducedMotion = false;
   var _closing = false;
+  var _lineFading = false;
+  var _lineBuiltActive = false;
   bool? _atLeadingEdge;
   var _presentation = _RefreshPresentation.gap;
   var _offset = 0.0;
@@ -113,16 +193,17 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       _status == RefreshIndicatorStatus.drag ||
       _status == RefreshIndicatorStatus.armed;
 
-  bool get _lineTriggered =>
+  bool get _markAtRefresh =>
       _status == RefreshIndicatorStatus.snap ||
       _status == RefreshIndicatorStatus.refresh;
+
+  bool get _lineTriggered =>
+      _pending != null && _presentation != _RefreshPresentation.none;
 
   bool get _showGap => _presentation == _RefreshPresentation.gap;
 
   bool get _ownsProgress =>
-      widget.showProgress &&
-      _presentation != _RefreshPresentation.none &&
-      (_lineTriggered || _status == RefreshIndicatorStatus.done);
+      widget.showProgress && (_lineTriggered || _lineFading);
 
   @override
   void initState() {
@@ -133,6 +214,19 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _lineLabel = MaterialLocalizations.of(context)
+        .refreshIndicatorSemanticLabel;
+    final dock = context
+        .dependOnInheritedWidgetOfExactType<_RefreshLineAnchor>()
+        ?.dock;
+    if (_lineDock != dock) {
+      final previous = _lineDock;
+      _lineDock = dock;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (previous != _lineDock) previous?.clear(this);
+        if (mounted) _publishLine();
+      });
+    }
     final shared = BullRefreshScope.of(context)?.sharedActivity;
     if (_sharedActivity != shared) {
       final previous = _sharedActivity;
@@ -167,7 +261,10 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     super.didUpdateWidget(oldWidget);
     if (widget.showProgress != oldWidget.showProgress) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _sharedActivity?.setActive(this, _ownsProgress);
+        if (mounted) {
+          _sharedActivity?.setActive(this, _ownsProgress);
+          _publishLine();
+        }
       });
     }
   }
@@ -175,10 +272,12 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   @override
   void dispose() {
     final shared = _sharedActivity;
-    if (shared != null) {
+    final dock = _lineDock;
+    if (shared != null || dock != null) {
       // The page can outlive a scroll body removed during its build.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        shared.setActive(this, false);
+        shared?.setActive(this, false);
+        dock?.clear(this);
       });
     }
     _ticker.dispose();
@@ -219,6 +318,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     final completion = Completer<void>();
     _pending = completion;
     _closing = false;
+    _lineBuiltActive = false;
+    _lineFading = false;
     _presentation = presentation;
     if (!_showGap) _offset = 0;
     _springTo(_showGap ? _holdDistance : 0, velocity);
@@ -243,9 +344,14 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       if (!completion.isCompleted) completion.completeError(error, stack);
     } finally {
       if (mounted && identical(_pending, completion)) {
-        _pending = null;
-        // Release show() callers as soon as their work completes. Only the
-        // visual exit waits for one full loop, with no wait in reduced motion.
+        setState(() {
+          _pending = null;
+          _lineFading = widget.showProgress && _lineBuiltActive;
+        });
+        _sharedActivity?.setActive(this, _ownsProgress);
+        _publishLine();
+        // The line starts fading when work completes; only the mark waits for
+        // one full loop, with no wait in reduced motion.
         _finishWhenVisible();
         _syncTicker();
       }
@@ -273,11 +379,18 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
 
   void _closeGap(double velocity) {
     _closing = true;
-    // Trim the mark and spacing while the line finishes its own fade.
+    // Preserve the mark's established exit geometry as the gap closes.
     final lineFootprint = _showGap && widget.showProgress
-        ? _lineHeight / (widget._slowPlane == null ? 1 : .75)
+        ? _refreshLineHeight / (widget._slowPlane == null ? 1 : .75)
         : 0.0;
     _springTo(lineFootprint, velocity);
+  }
+
+  void _lineHidden() {
+    if (!_lineFading) return;
+    setState(() => _lineFading = false);
+    _sharedActivity?.setActive(this, _ownsProgress);
+    _publishLine();
   }
 
   void _reportRefreshErrors(Future<void> work) {
@@ -304,7 +417,18 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       _phaseAge = Duration.zero;
     });
     _sharedActivity?.setActive(this, _ownsProgress);
+    _publishLine();
     widget.onStatusChange?.call(status);
+  }
+
+  void _publishLine() {
+    final dock = _lineDock;
+    if (dock == null) return;
+    if (_ownsProgress) {
+      dock.place(this, _progressLine(_lineLabel));
+    } else {
+      dock.clear(this);
+    }
   }
 
   void _springTo(double target, double velocity) {
@@ -522,7 +646,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         0;
     final firstReport = _atLeadingEdge == null;
     _atLeadingEdge = atEdge;
-    if (firstReport && !atEdge && _showGap && _lineTriggered) {
+    if (firstReport && !atEdge && _showGap && _markAtRefresh) {
       // show() can run in the first post-frame callback, before the
       // scrollable reports its initial or restored offset. Correct the
       // feedback before the next frame can draw it.
@@ -622,7 +746,8 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         (_pulling || _status == RefreshIndicatorStatus.canceled);
     final width = 42 * (reveal ? .88 + .12 * _progress : 1.0);
     final height = width / BullRefreshMark.aspectRatio;
-    final lineHeight = widget.showProgress ? _lineHeight : 0.0;
+    // Keep the existing mark fit and parallax geometry when a line is enabled.
+    final lineHeight = widget.showProgress ? _refreshLineHeight : 0.0;
     final spacing = widget.showProgress ? _lineSpacing : 0.0;
     // A card's shadow can extend past the slow plane's layout bounds.
     final clearance = widget._slowPlane == null || _closing
@@ -630,10 +755,10 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         : math.min(BullSpacing.xs, gap * .25);
     final available = gap - clearance;
     final fixedLineHeight =
-        _lineTriggered || _status == RefreshIndicatorStatus.done
+        _markAtRefresh || _status == RefreshIndicatorStatus.done
         ? math.min(lineHeight, available)
         : 0.0;
-    final fixedSpacing = _lineTriggered
+    final fixedSpacing = _markAtRefresh
         ? math.min(spacing, available - fixedLineHeight)
         : 0.0;
     final flexibleSpacing = spacing - fixedSpacing;
@@ -685,14 +810,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                   ),
                 ),
               ),
-            if (widget.showProgress)
-              Positioned(
-                key: const ValueKey('bull-refresh-progress'),
-                top: top + paintHeight + lineSpacing,
-                left: 0,
-                right: 0,
-                child: _progressLine(),
-              ),
           ],
         ),
       ),
@@ -713,14 +830,26 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     );
   }
 
-  Widget _progressLine() => BullRefreshScope(
-    suppressProgress: false,
-    child: BullFadingLinearProgress(
-      trigger: _lineTriggered,
-      height: _lineHeight,
-      duration: _lineFadeTime,
-    ),
-  );
+  Widget _progressLine(String label) {
+    final triggered = _lineTriggered;
+    return _feedbackSemantics(
+      _showGap || !triggered ? null : label,
+      child: BullRefreshScope(
+        suppressProgress: false,
+        child: Builder(
+          builder: (_) {
+            if (triggered && _lineTriggered) _lineBuiltActive = true;
+            return BullFadingLinearProgress(
+              trigger: triggered,
+              height: _refreshLineHeight,
+              duration: _lineFadeTime,
+              onHidden: _lineHidden,
+            );
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -750,69 +879,70 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
           (BullRefreshScope.of(context)?.suppressProgress ?? false),
       child: widget.child,
     );
+    final progress = widget.showProgress && _lineDock == null
+        ? _progressLine(label)
+        : null;
 
+    final body = NotificationListener<Notification>(
+      onNotification: (notification) => switch (notification) {
+        ScrollNotification() => _onScroll(notification),
+        ScrollMetricsNotification() => _onMetrics(notification),
+        _ => false,
+      },
+      child: NotificationListener<OverscrollIndicatorNotification>(
+        onNotification: _onOverscrollIndicator,
+        child: ScrollConfiguration(
+          behavior: _scrollBehavior,
+          child: Listener(
+            onPointerCancel: (_) => _cancelPull(),
+            child: ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fill(
+                    // Compensate native bouncing in layout, not paint. Keep
+                    // the lower edge inside the viewport's hit-test bounds.
+                    top: (slowPlane == null ? _offset : 0) - _nativePull,
+                    child: _RefreshPlanes(
+                      header: slowPlane,
+                      offset: slowPlane == null ? 0 : _offset,
+                      nativePull: _nativePull,
+                      mark: slowPlane == null || _status == null || !_showGap
+                          ? null
+                          : feedback,
+                      child: scrollable,
+                    ),
+                  ),
+                  if (slowPlane == null && _showGap)
+                    Positioned(
+                      top: inset,
+                      left: 0,
+                      right: 0,
+                      height: gap,
+                      child: feedback,
+                    ),
+                  if (progress != null)
+                    Positioned(
+                      key: const ValueKey('bull-refresh-progress'),
+                      top: MediaQuery.paddingOf(context).top,
+                      left: 0,
+                      right: 0,
+                      child: progress,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
       customSemanticsActions: {
         CustomSemanticsAction(label: label): requestRefresh,
       },
-      child: NotificationListener<Notification>(
-        onNotification: (notification) => switch (notification) {
-          ScrollNotification() => _onScroll(notification),
-          ScrollMetricsNotification() => _onMetrics(notification),
-          _ => false,
-        },
-        child: NotificationListener<OverscrollIndicatorNotification>(
-          onNotification: _onOverscrollIndicator,
-          child: ScrollConfiguration(
-            behavior: _scrollBehavior,
-            child: Listener(
-              onPointerCancel: (_) => _cancelPull(),
-              child: ClipRect(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Positioned.fill(
-                      // Compensate native bouncing in layout, not paint. Keep
-                      // the lower edge inside the viewport's hit-test bounds.
-                      top: (slowPlane == null ? _offset : 0) - _nativePull,
-                      child: _RefreshPlanes(
-                        header: slowPlane,
-                        offset: slowPlane == null ? 0 : _offset,
-                        nativePull: _nativePull,
-                        mark: slowPlane == null || _status == null || !_showGap
-                            ? null
-                            : feedback,
-                        child: scrollable,
-                      ),
-                    ),
-                    if (slowPlane == null && _showGap)
-                      Positioned(
-                        top: inset,
-                        left: 0,
-                        right: 0,
-                        height: gap,
-                        child: feedback,
-                      ),
-                    if (!_showGap && _ownsProgress)
-                      Positioned(
-                        key: const ValueKey('bull-refresh-progress'),
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        child: _feedbackSemantics(
-                          label,
-                          child: _progressLine(),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      child: body,
     );
   }
 }

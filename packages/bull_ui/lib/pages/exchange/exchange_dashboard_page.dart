@@ -1,4 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
+    show BullRefreshLineAnchor;
 import 'package:material_ui/material_ui.dart';
 
 class ExchangeDashboardPage extends StatelessWidget {
@@ -38,7 +40,10 @@ class ExchangeDashboardPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BullRefreshLineAnchor(builder: (line) => _buildDashboard(context, line));
+
+  Widget _buildDashboard(BuildContext context, Widget line) {
     return Stack(
       children: [
         BullPullableBody(
@@ -92,7 +97,7 @@ class ExchangeDashboardPage extends StatelessWidget {
             builder: (context) {
               final showChart = chartVisible(context);
 
-              return AppBar(
+              final bar = AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 centerTitle: true,
@@ -138,6 +143,7 @@ class ExchangeDashboardPage extends StatelessWidget {
                         ),
                       ],
               );
+              return BullRefreshLineAnchor.below(bar, line);
             },
           ),
         ),
