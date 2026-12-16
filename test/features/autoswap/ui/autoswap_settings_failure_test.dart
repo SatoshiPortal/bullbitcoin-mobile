@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bull_ui/app_theme.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -6,7 +8,9 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:secrets/testing.dart';
 
 class MockLoadAutoswapSettingsUsecase extends Mock
     implements LoadAutoswapSettingsUsecase {}
@@ -18,10 +22,39 @@ void main() {
   late MockLoadAutoswapSettingsUsecase load;
   late MockSaveAutoswapSettingsUsecase save;
 
-  AutoSwapSettingsCubit buildCubit() => AutoSwapSettingsCubit(
-    loadAutoswapSettingsUsecase: load,
-    saveAutoswapSettingsUsecase: save,
-  );
+  AutoSwapSettingsCubit buildCubit({Stream<bool>? transitions}) =>
+      AutoSwapSettingsCubit(
+        loadAutoswapSettingsUsecase: load,
+        saveAutoswapSettingsUsecase: save,
+        environmentTransitions: transitions,
+      );
+
+  AutoswapSettingsData form(LiquidNetwork network) {
+    final mainnet = network == LiquidNetwork.mainnet;
+    final id = mainnet ? 'main-default' : 'test-default';
+    SwapWallet wallet(String id, String label) => SwapWallet(
+      walletRegistrationForTesting(
+        id: id,
+        label: label,
+        network: mainnet ? BitcoinNetwork.mainnet : BitcoinNetwork.testnet,
+      ),
+      null,
+      false,
+    );
+    return (
+      network: network,
+      settings: AutoSwap(showWarning: false, recipientWalletId: id),
+      bitcoinUnit: BitcoinUnit.sats,
+      bitcoinWallets: [
+        wallet(id, mainnet ? 'Main default' : 'Test default'),
+        wallet(
+          mainnet ? 'main-alternate' : 'test-alternate',
+          mainnet ? 'Main alternate' : 'Test alternate',
+        ),
+      ],
+      recipientWalletId: id,
+    );
+  }
 
   Widget app(Widget child) => MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
@@ -36,6 +69,131 @@ void main() {
     when(() => load.execute()).thenAnswer(
       (_) async => const Err(AutoswapSettingsUnavailableFailure('_Exception')),
     );
+  });
+  setUpAll(() {
+    registerFallbackValue(const AutoSwap());
+    registerFallbackValue(LiquidNetwork.mainnet);
+  });
+
+  testWidgets('a recipient picker open during a network change cannot save', (
+    tester,
+  ) async {
+    final transitions = StreamController<bool>.broadcast(sync: true);
+    addTearDown(transitions.close);
+    var network = LiquidNetwork.mainnet;
+    when(() => load.execute()).thenAnswer((_) async => Ok(form(network)));
+    when(
+      () => save.execute(
+        any(),
+        network: any(named: 'network'),
+        canCommit: any(named: 'canCommit'),
+      ),
+    ).thenAnswer((_) async => const Ok(null));
+    final cubit = buildCubit(transitions: transitions.stream);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      app(
+        BlocProvider.value(
+          value: cubit..loadSettings(),
+          child: const AutoSwapSettingsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Main default'));
+    await tester.pumpAndSettle();
+    final stale = find.text('Main alternate');
+    expect(stale, findsOneWidget);
+
+    transitions.add(true);
+    network = LiquidNetwork.testnet;
+    transitions.add(false);
+    await tester.pumpAndSettle();
+    await tester.tap(stale);
+    await tester.pumpAndSettle();
+
+    verifyZeroInteractions(save);
+    expect(cubit.state.selectedBitcoinWalletId, 'test-default');
+    await tester.tap(find.text('Test default'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test alternate'));
+    await tester.pumpAndSettle();
+    final picked =
+        verify(
+              () => save.execute(
+                captureAny(),
+                network: LiquidNetwork.testnet,
+                canCommit: any(named: 'canCommit'),
+              ),
+            ).captured.single
+            as AutoSwap;
+    expect(picked.recipientWalletId, 'test-alternate');
+  });
+
+  testWidgets('leaving the editor revokes and drains an active save', (
+    tester,
+  ) async {
+    when(() => load.execute())
+        .thenAnswer((_) async => Ok(form(LiquidNetwork.mainnet)));
+    final started = Completer<bool Function()>();
+    final settle = Completer<Result<void, AutoswapFailure>>();
+    when(
+      () => save.execute(
+        any(),
+        network: LiquidNetwork.mainnet,
+        canCommit: any(named: 'canCommit'),
+      ),
+    ).thenAnswer((invocation) {
+      started.complete(
+        invocation.namedArguments[#canCommit] as bool Function(),
+      );
+      return settle.future;
+    });
+    final cubit = buildCubit();
+    final router = GoRouter(
+      initialLocation: '/editor',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('Settings home')),
+          routes: [
+            GoRoute(
+              path: 'editor',
+              builder: (_, _) => BlocProvider.value(
+                value: cubit..loadSettings(),
+                child: const AutoSwapSettingsView(),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Main default'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Main alternate'));
+    await tester.pumpAndSettle();
+    expect(started.isCompleted, isTrue);
+    final canCommit = await started.future;
+    expect(canCommit(), isTrue);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(canCommit(), isFalse);
+    expect(find.byType(AutoSwapSettingsView), findsOneWidget);
+    settle.complete(const Ok(null));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings home'), findsOneWidget);
+    expect(cubit.state.successfullySaved, isFalse);
   });
 
   testWidgets('renders a shared failure on the settings screen', (
