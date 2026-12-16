@@ -1700,6 +1700,20 @@ void main() {
     expect(_location(tester), entry.path);
   });
 
+  testWidgets('retrying unavailable exchange auth shows loading', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-auth');
+    await pumpFrame(tester, AtlasFramePane(entry: entry));
+    final unavailable = find.text('Trading is unavailable.');
+    expect(unavailable, findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(unavailable, findsNothing);
+    final progress = find.byType(BullFadingLinearProgress);
+    expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
+  });
+
   testWidgets('exchange dashboard reaches auth through settings and access', (
     tester,
   ) async {

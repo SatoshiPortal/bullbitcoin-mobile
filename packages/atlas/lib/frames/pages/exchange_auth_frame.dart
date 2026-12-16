@@ -34,7 +34,8 @@ class ExchangeAuthFrame extends StatelessWidget {
           message: 'Trading is unavailable.',
           retryLabel: 'Retry',
           onExit: exit,
-          onRetry: () {},
+          onRetry: () =>
+              AtlasFixtureVariants.select(context, entry.id, 'loading'),
         ),
       };
     },
