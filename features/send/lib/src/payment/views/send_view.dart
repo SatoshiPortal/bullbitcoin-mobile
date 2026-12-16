@@ -2022,7 +2022,6 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final lightning = isLightningSwapReview(state);
     final chain =
         state.chainSwap != null || (state.lightningOrder != null && !lightning);
-    final liquid = state.selectedWallet?.isLiquid == true;
     return PaymentReviewPage(
       title: _sendFlowTitle(context),
       stepLabels: [
@@ -2044,7 +2043,6 @@ class _SendConfirmViewState extends State<SendConfirmView> {
       workingLabel: loading ? context.loc.txDetailsLoading : null,
       warning: _ReviewWarnings(
         state: state,
-        showNetworkFeeWarning: lightning || chain || !liquid,
         showProviderFeeWarning: lightning || chain,
         showSlowPaymentWarning: chain || (lightning && state.isSlowPayment),
       ),
@@ -2129,13 +2127,11 @@ class _SendError extends StatelessWidget {
 class _ReviewWarnings extends StatelessWidget {
   const _ReviewWarnings({
     required this.state,
-    this.showNetworkFeeWarning = true,
     this.showProviderFeeWarning = true,
     this.showSlowPaymentWarning = false,
   });
 
   final SendState state;
-  final bool showNetworkFeeWarning;
   final bool showProviderFeeWarning;
   final bool showSlowPaymentWarning;
 
@@ -2146,7 +2142,7 @@ class _ReviewWarnings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: BullSpacing.sm,
       children: [
-        if (showNetworkFeeWarning && state.showFeeWarning)
+        if (state.showFeeWarning)
           BullNotice(
             title: loc.sendHighFeeWarning,
             body: loc.sendHighFeeWarningDescription(

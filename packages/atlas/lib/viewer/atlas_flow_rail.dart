@@ -71,7 +71,7 @@ class _FlowTile extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             left: BorderSide(
-              color: selected ? colors.primary : colors.transparent,
+              color: selected ? colors.primaryText : colors.transparent,
               width: 3,
             ),
           ),
@@ -83,7 +83,7 @@ class _FlowTile extends StatelessWidget {
               child: Text(
                 label,
                 style: context.bullType.body.copyWith(
-                  color: selected ? colors.primary : colors.text,
+                  color: selected ? colors.primaryText : colors.text,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
