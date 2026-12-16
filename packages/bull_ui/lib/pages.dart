@@ -19,11 +19,7 @@ export 'pages/accounts/wallet_details_page.dart'
 export 'pages/activity/export_transactions_page.dart'
     show ExportDateFieldData, ExportTransactionsPage;
 export 'pages/activity/pending_transaction_page.dart'
-    show
-        PendingTransactionData,
-        PendingTransactionPage,
-        TransactionPaymentStatusData,
-        TransactionPaymentStatus;
+    show TransactionPaymentStatusData, TransactionPaymentStatus;
 export 'pages/ark/ark_account_page.dart'
     show ArkAccountCopy, ArkAccountData, ArkAccountPage;
 export 'pages/ark/ark_activity_page.dart'
@@ -306,11 +302,6 @@ export 'pages/transactions/transaction_details_view_page.dart'
         TransactionDetailsHeroData,
         TransactionDetailsTopBar,
         TransactionDetailsViewPage;
-export 'pages/transactions/transaction_details_page.dart'
-    show
-        TransactionDetailsContent,
-        TransactionDetailsPage,
-        TransactionDetailsWaitingPage;
 export 'pages/transactions/transaction_history_page.dart'
     show
         TransactionHistoryDirection,
