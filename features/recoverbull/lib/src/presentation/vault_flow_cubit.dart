@@ -594,15 +594,21 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     emit(_copy(driveRestore: () => result));
     // The user asked for both: an absent copy still leaves the backup on.
     final data = _driveDataBackup;
-    final restored = switch (result.status) {
-      DriveVaultDataRestoreStatus.restored ||
-      DriveVaultDataRestoreStatus.partial ||
-      DriveVaultDataRestoreStatus.notFound => true,
-      DriveVaultDataRestoreStatus.pending ||
-      DriveVaultDataRestoreStatus.failed ||
-      DriveVaultDataRestoreStatus.skipped => false,
-    };
-    if (data == null || !restored) return;
+    if (data == null) return;
+    switch (result.status) {
+      case DriveVaultDataRestoreStatus.restored ||
+          DriveVaultDataRestoreStatus.notFound:
+        break;
+      case DriveVaultDataRestoreStatus.partial:
+        // A copy of an incomplete state would become the newest and hide its
+        // source: the user turns the backup on after checking the result.
+        emit(_copy(driveBackup: DriveVaultDataBackup.notConfigured));
+        return;
+      case DriveVaultDataRestoreStatus.pending ||
+          DriveVaultDataRestoreStatus.failed ||
+          DriveVaultDataRestoreStatus.skipped:
+        return;
+    }
     emit(_copy(driveBackup: DriveVaultDataBackup.pending));
     final outcome = await data.reactivate(account);
     if (_closing || isClosed || !identical(state.vault, vault)) return;
