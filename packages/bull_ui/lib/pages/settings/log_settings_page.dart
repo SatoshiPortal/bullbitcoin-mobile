@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 class LogSettingsPage extends StatelessWidget {
   final String title;
-  final Widget progress;
+  final Widget? progress;
   final String deleteLabel;
   final String shareLabel;
   final Widget filter;
@@ -15,7 +15,7 @@ class LogSettingsPage extends StatelessWidget {
   const LogSettingsPage({
     super.key,
     required this.title,
-    required this.progress,
+    this.progress,
     required this.deleteLabel,
     required this.shareLabel,
     required this.filter,
@@ -36,7 +36,7 @@ class LogSettingsPage extends StatelessWidget {
       title: Text(title, style: TextStyle(color: context.bull.onSurface)),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
-        child: progress,
+        child: progress ?? const SizedBox(height: 3),
       ),
       actions: [
         IconButton(
@@ -58,13 +58,24 @@ class LogSettingsPage extends StatelessWidget {
   );
 }
 
+typedef LogLineData = ({
+  Key? key,
+  String text,
+  String query,
+  Color severityColor,
+  String expandHint,
+  String collapseHint,
+  VoidCallback onCopy,
+});
+
 class LogsList extends StatelessWidget {
   final String count;
   final bool expandAll;
   final String wrapLabel;
   final String collapseLabel;
   final VoidCallback onToggleWrap;
-  final Widget list;
+  final Widget? list;
+  final List<LogLineData>? lines;
 
   const LogsList({
     super.key,
@@ -73,8 +84,18 @@ class LogsList extends StatelessWidget {
     required this.wrapLabel,
     required this.collapseLabel,
     required this.onToggleWrap,
-    required this.list,
-  });
+    required Widget this.list,
+  }) : lines = null;
+
+  const LogsList.lines({
+    super.key,
+    required this.count,
+    required this.expandAll,
+    required this.wrapLabel,
+    required this.collapseLabel,
+    required this.onToggleWrap,
+    required List<LogLineData> this.lines,
+  }) : list = null;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -101,7 +122,28 @@ class LogsList extends StatelessWidget {
               ),
             ],
           ),
-          Expanded(child: list),
+          Expanded(
+            child:
+                list ??
+                ListView.builder(
+                  itemCount: lines?.length ?? 0,
+                  itemBuilder: (context, index) {
+                    final line = lines?[index];
+                    if (line == null) return const SizedBox.shrink();
+                    return LogLine(
+                      key: line.key,
+                      text: line.text,
+                      index: index,
+                      query: line.query,
+                      expandAll: expandAll,
+                      severityColor: line.severityColor,
+                      expandHint: line.expandHint,
+                      collapseHint: line.collapseHint,
+                      onCopy: line.onCopy,
+                    );
+                  },
+                ),
+          ),
         ],
       ),
     ),

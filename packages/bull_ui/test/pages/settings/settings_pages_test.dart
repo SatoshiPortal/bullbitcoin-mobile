@@ -1,3 +1,4 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -177,8 +178,10 @@ void main() {
     PayjoinThreshold threshold(String name, String? error) => (
       title: name,
       description: '$name description',
+      value: '10',
+      suffix: 'sats',
       error: error,
-      field: BullInputText(value: '10', semanticLabel: name, onChanged: (_) {}),
+      onChanged: (_) {},
     );
     await _pump(
       tester,
@@ -326,4 +329,141 @@ void main() {
     await tester.tap(button);
     expect(reset, isTrue);
   });
+
+  for (final themeType in AppThemeType.values) {
+    _settingsTest(
+      'service status, server body, tor proxy sheet and logs lines render in $themeType',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        Future<void> pumpThemed(Widget view) => tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            theme: AppTheme.themeData(themeType),
+            home: view,
+          ),
+        );
+
+        await pumpThemed(
+          NetworkSettingsPage(
+            title: 'Service Status',
+            refreshLabel: 'Refresh',
+            onRefresh: () {},
+            body: ServiceStatusBody(
+              onRefresh: () async {},
+              items: const [
+                (
+                  label: 'Bitcoin Electrum',
+                  status: 'Online',
+                  indicator: ServiceIndicator.online,
+                ),
+                (
+                  label: 'Tor',
+                  status: 'Offline',
+                  indicator: ServiceIndicator.offline,
+                ),
+              ],
+              lastChecked: 'Last checked: 09:43',
+              outdatedMessage: 'Results may be outdated',
+            ),
+          ),
+        );
+        expect(find.text('Bitcoin Electrum'), findsOneWidget);
+        expect(find.text('Last checked: 09:43'), findsOneWidget);
+        expect(find.text('Results may be outdated'), findsOneWidget);
+
+        var added = false;
+        var advanced = false;
+        await pumpThemed(
+          NetworkSettingsPage(
+            title: 'Electrum Server',
+            refreshLabel: 'Refresh',
+            onRefresh: () {},
+            busy: false,
+            bottom: NetworkAddServerButton(
+              label: 'Custom Server',
+              semanticLabel: 'Add Custom Server',
+              onPressed: () => added = true,
+            ),
+            body: NetworkServerBody(
+              onRefresh: () async {},
+              chains: const {'Bitcoin', 'Liquid'},
+              selectedChain: 'Bitcoin',
+              onChainSelected: (_) {},
+              advancedLabel: 'Advanced Options',
+              onAdvanced: () => advanced = true,
+              children: const [
+                NetworkServerSection(
+                  title: 'Default Servers',
+                  items: [
+                    BullSettingsEntryItem(
+                      icon: Icons.dns_outlined,
+                      title: 'ssl://electrum.example:50002',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+        expect(find.text('Default Servers'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+        await tester.tap(find.text('Advanced Options'));
+        expect((added, advanced), (true, true));
+
+        await pumpThemed(
+          const BullScaffold(
+            body: TorProxySheet(
+              title: 'External proxy (Orbot)',
+              embeddedLabel: 'Embedded Tor',
+              externalLabel: 'Orbot',
+              portTitle: 'SOCKS5 port',
+              portSubtitle: '9050',
+              saveLabel: 'Save',
+              initialExternal: false,
+            ),
+          ),
+        );
+        expect(find.text('Embedded Tor'), findsOneWidget);
+        expect(find.text('Orbot'), findsOneWidget);
+
+        await pumpThemed(
+          LogSettingsPage(
+            title: 'Logs',
+            deleteLabel: 'Delete',
+            shareLabel: 'Share',
+            filter: LogsFilterButton(
+              label: 'Filter logs',
+              active: false,
+              onPressed: () {},
+            ),
+            viewer: LogsList.lines(
+              count: 'Showing 1 of 1 logs',
+              expandAll: false,
+              wrapLabel: 'Wrap all',
+              collapseLabel: 'Collapse all',
+              onToggleWrap: () {},
+              lines: [
+                (
+                  key: const ValueKey('09:42:14'),
+                  text: '09:42:14 [FINE] Sync completed',
+                  query: '',
+                  severityColor: const Color(0xFF00AA00),
+                  expandHint: 'Expand',
+                  collapseHint: 'Collapse',
+                  onCopy: () {},
+                ),
+              ],
+            ),
+            onDelete: () {},
+            onShare: () {},
+          ),
+        );
+        expect(find.text('Showing 1 of 1 logs'), findsOneWidget);
+        expect(find.byType(LogLine), findsOneWidget);
+      },
+    );
+  }
 }

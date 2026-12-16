@@ -59,6 +59,86 @@ class NetworkSettingsPage extends StatelessWidget {
 
 enum ServiceIndicator { online, offline, muted }
 
+typedef ServiceStatusItemData = ({
+  String label,
+  String status,
+  ServiceIndicator indicator,
+});
+
+/// Pull-to-refresh body shared by the service status screen and web atlas.
+class ServiceStatusBody extends StatelessWidget {
+  final GlobalKey<RefreshIndicatorState>? indicatorKey;
+  final Future<void> Function() onRefresh;
+  final List<ServiceStatusItemData> items;
+  final String? error;
+  final String? lastChecked;
+  final String? outdatedMessage;
+
+  const ServiceStatusBody({
+    super.key,
+    required this.onRefresh,
+    required this.items,
+    this.indicatorKey,
+    this.error,
+    this.lastChecked,
+    this.outdatedMessage,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullPullableBody(
+    indicatorKey: indicatorKey,
+    onRefresh: onRefresh,
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        sliver: SliverList.list(
+          children: [
+            if (error case final message?) ...[
+              BullText(
+                message,
+                style: context.bullType.body,
+                color: context.bull.error,
+              ),
+              const SizedBox(height: 16),
+            ],
+            for (final item in items) ...[
+              ServiceStatusRow(
+                label: item.label,
+                status: item.status,
+                indicator: item.indicator,
+              ),
+              const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 16),
+            if (lastChecked case final checked?)
+              Center(
+                child: BullText(
+                  checked,
+                  style: context.bullType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                  ),
+                  color: context.bull.onSurfaceVariant,
+                ),
+              ),
+            if (outdatedMessage case final outdated?) ...[
+              const SizedBox(height: 4),
+              Center(
+                child: BullText(
+                  outdated,
+                  style: context.bullType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                  ),
+                  color: context.bull.warning,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
 class ServiceStatusRow extends StatelessWidget {
   final String label;
   final String status;
@@ -101,5 +181,123 @@ class ServiceStatusRow extends StatelessWidget {
         color: context.bull.onSurfaceVariant,
       ),
     ],
+  );
+}
+
+/// Pull-to-refresh server settings body with chain switcher, content children,
+/// and optional advanced-options link.
+class NetworkServerBody extends StatelessWidget {
+  final GlobalKey<RefreshIndicatorState>? indicatorKey;
+  final Future<void> Function() onRefresh;
+  final Set<String> chains;
+  final String selectedChain;
+  final ValueChanged<String> onChainSelected;
+  final List<Widget> children;
+  final String? advancedLabel;
+  final VoidCallback? onAdvanced;
+
+  const NetworkServerBody({
+    super.key,
+    required this.onRefresh,
+    required this.chains,
+    required this.selectedChain,
+    required this.onChainSelected,
+    required this.children,
+    this.indicatorKey,
+    this.advancedLabel,
+    this.onAdvanced,
+  });
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: BullPullableBody(
+      indicatorKey: indicatorKey,
+      onRefresh: onRefresh,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverList.list(
+            children: [
+              BullSegmented(
+                height: 48,
+                fitLabels: true,
+                items: chains,
+                initialValue: selectedChain,
+                onSelected: onChainSelected,
+              ),
+              ...children,
+            ],
+          ),
+        ),
+      ],
+      bottomChild: switch ((advancedLabel, onAdvanced)) {
+        (final label?, final action?) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: BullAdvancedOptionsLink(label: label, onPressed: action),
+        ),
+        _ => null,
+      },
+    ),
+  );
+}
+
+/// Titled list of server entries inside [NetworkServerBody].
+class NetworkServerSection extends StatelessWidget {
+  final String title;
+  final List<Widget> items;
+
+  const NetworkServerSection({
+    super.key,
+    required this.title,
+    required this.items,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Gap(16),
+      Text(
+        title,
+        style: context.bullType.label.copyWith(
+          color: context.bull.onSurface.withValues(alpha: 0.7),
+        ),
+      ),
+      const Gap(8),
+      ...items,
+    ],
+  );
+}
+
+/// Pinned bottom button to add a custom server.
+class NetworkAddServerButton extends StatelessWidget {
+  final String label;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+
+  const NetworkAddServerButton({
+    super.key,
+    required this.label,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Semantics(
+        label: semanticLabel,
+        button: true,
+        onTap: onPressed,
+        excludeSemantics: true,
+        child: BullButton.primary(
+          label: label,
+          iconData: Icons.add,
+          iconFirst: true,
+          onPressed: onPressed,
+        ),
+      ),
+    ),
   );
 }

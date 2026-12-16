@@ -1,8 +1,7 @@
 import 'package:atlas/frames/atlas_links.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show Icons, SliverList, SliverPadding;
+import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 class SettingsServerFixture extends StatefulWidget {
   final bool electrum;
@@ -37,62 +36,27 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
       onRefresh: () => indicator.currentState?.show(),
       busy: false,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      bottom: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Semantics(
-            label: 'Add Custom Server',
-            button: true,
-            onTap: _previewOnly,
-            excludeSemantics: true,
-            child: BullButton.primary(
-              label: 'Custom Server',
-              iconData: Icons.add,
-              iconFirst: true,
-              onPressed: _previewOnly,
-            ),
-          ),
-        ),
+      bottom: NetworkAddServerButton(
+        label: 'Custom Server',
+        semanticLabel: 'Add Custom Server',
+        onPressed: _previewOnly,
       ),
-      body: SafeArea(
-        child: BullPullableBody(
-          indicatorKey: indicator,
-          onRefresh: () async {},
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverList.list(
-                children: [
-                  BullSegmented(
-                    height: 48,
-                    fitLabels: true,
-                    items: const {'Bitcoin', 'Liquid'},
-                    initialValue: chain,
-                    onSelected: (value) => setState(() => chain = value),
-                  ),
-                  const Gap(16),
-                  Text(
-                    electrum ? 'Default Servers' : 'Default Server',
-                    style: context.bullType.label.copyWith(
-                      color: context.bull.onSurface.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  const Gap(8),
-                  BullSettingsEntryItem(icon: Icons.dns_outlined, title: host),
-                ],
-              ),
-            ),
-          ],
-          bottomChild: electrum
-              ? Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: BullAdvancedOptionsLink(
-                    label: 'Advanced Options',
-                    onPressed: _previewOnly,
-                  ),
-                )
-              : null,
-        ),
+      body: NetworkServerBody(
+        indicatorKey: indicator,
+        onRefresh: () async {},
+        chains: const {'Bitcoin', 'Liquid'},
+        selectedChain: chain,
+        onChainSelected: (value) => setState(() => chain = value),
+        advancedLabel: electrum ? 'Advanced Options' : null,
+        onAdvanced: electrum ? _previewOnly : null,
+        children: [
+          NetworkServerSection(
+            title: electrum ? 'Default Servers' : 'Default Server',
+            items: [
+              BullSettingsEntryItem(icon: Icons.dns_outlined, title: host),
+            ],
+          ),
+        ],
       ),
     );
   }

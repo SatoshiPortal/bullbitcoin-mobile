@@ -3,61 +3,45 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
+import 'package:material_ui/material_ui.dart'
+    show Icons, StateSetter, StatefulBuilder;
 
-class SettingsTorFrame extends StatelessWidget {
+class SettingsTorFrame extends StatefulWidget {
   final AtlasEntry entry;
 
   const SettingsTorFrame({required this.entry, super.key});
 
   @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: entry,
-    builder: (context) => const _TorFixture(),
-  );
+  State<SettingsTorFrame> createState() => _SettingsTorFrameState();
 }
 
-final class _TorFixture extends StatefulWidget {
-  const _TorFixture();
-
-  @override
-  State<_TorFixture> createState() => _TorFixtureState();
-}
-
-final class _TorFixtureState extends State<_TorFixture> {
+final class _SettingsTorFrameState extends State<SettingsTorFrame> {
   bool _external = false;
   String _mode = 'Automatic';
 
-  Future<void> _chooseProxy() async {
-    var draft = _external;
+  Future<void> _chooseProxy(
+    BuildContext context,
+    StateSetter setPageState,
+  ) async {
     final selection = await BullBottomSheet.show<bool>(
       context: context,
-      child: StatefulBuilder(
-        builder: (context, setDraft) => BullSheetContent(
-          title: 'External proxy (Orbot)',
-          body: Column(
-            children: [
-              for (final source in [false, true])
-                BullPickerRow(
-                  label: source ? 'Orbot' : 'Embedded Tor',
-                  selected: source == draft,
-                  onPressed: () => setDraft(() => draft = source),
-                ),
-              const BullListRow(title: 'SOCKS5 port', subtitle: '9050'),
-            ],
-          ),
-          footer: BullButton.primary(
-            label: 'Save',
-            uppercase: true,
-            onPressed: () => Navigator.pop(context, draft),
-          ),
-        ),
+      child: TorProxySheet(
+        title: 'External proxy (Orbot)',
+        embeddedLabel: 'Embedded Tor',
+        externalLabel: 'Orbot',
+        portTitle: 'SOCKS5 port',
+        portSubtitle: '9050',
+        saveLabel: 'Save',
+        initialExternal: _external,
       ),
     );
-    if (mounted && selection != null) setState(() => _external = selection);
+    if (mounted && selection != null) setPageState(() => _external = selection);
   }
 
-  Future<void> _chooseMode() async {
+  Future<void> _chooseMode(
+    BuildContext context,
+    StateSetter setPageState,
+  ) async {
     final selection = await BullBottomSheet.show<String>(
       context: context,
       child: BullPickerSheet(
@@ -73,52 +57,57 @@ final class _TorFixtureState extends State<_TorFixture> {
         },
       ),
     );
-    if (mounted && selection != null) setState(() => _mode = selection);
+    if (mounted && selection != null) setPageState(() => _mode = selection);
   }
 
   @override
-  Widget build(BuildContext context) => TorSettingsPage(
-    title: 'Tor Settings',
-    onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-    panel: TorSettingsContent(
-      connectionTitle: 'Connection',
-      status: _external
-          ? BullStatusBlock(
-              icon: Icons.info_outline,
-              tone: BullStatusTone.neutral,
-              title: 'Proxy not checked',
-              description: 'Orbot · Port: 9050',
-              action: BullButton.secondary(
-                label: 'Verify',
-                uppercase: true,
-                onPressed: () => BullSnackBar.show(
-                  context,
-                  message: 'Tor connections are not opened in the atlas.',
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: widget.entry,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setPageState) => TorSettingsPage(
+        title: 'Tor Settings',
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+        panel: TorSettingsContent(
+          connectionTitle: 'Connection',
+          status: _external
+              ? BullStatusBlock(
+                  icon: Icons.info_outline,
+                  tone: BullStatusTone.neutral,
+                  title: 'Proxy not checked',
+                  description: 'Orbot · Port: 9050',
+                  action: BullButton.secondary(
+                    label: 'Verify',
+                    uppercase: true,
+                    onPressed: () => BullSnackBar.show(
+                      context,
+                      message: 'Tor connections are not opened in the atlas.',
+                    ),
+                  ),
+                )
+              : const BullStatusBlock(
+                  icon: Icons.check_circle_outline,
+                  tone: BullStatusTone.success,
+                  title: 'Tor is ready',
+                  description: 'Active transport: Direct',
                 ),
-              ),
-            )
-          : const BullStatusBlock(
-              icon: Icons.check_circle_outline,
-              tone: BullStatusTone.success,
-              title: 'Tor is ready',
-              description: 'Active transport: Direct',
-            ),
-      settingsTitle: 'Settings',
-      proxy: BullListRow(
-        title: 'External proxy (Orbot)',
-        subtitle: _external
-            ? 'Selected · Port: 9050'
-            : 'Not selected · Port: 9050',
-        onTap: _chooseProxy,
+          settingsTitle: 'Settings',
+          proxy: BullListRow(
+            title: 'External proxy (Orbot)',
+            subtitle: _external
+                ? 'Selected · Port: 9050'
+                : 'Not selected · Port: 9050',
+            onTap: () => _chooseProxy(context, setPageState),
+          ),
+          advanced: _external
+              ? null
+              : BullListRow(
+                  title: 'Advanced',
+                  subtitle: 'Connection method · $_mode',
+                  onTap: () => _chooseMode(context, setPageState),
+                ),
+          routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.',
+        ),
       ),
-      advanced: _external
-          ? null
-          : BullListRow(
-              title: 'Advanced',
-              subtitle: 'Connection method · $_mode',
-              onTap: _chooseMode,
-            ),
-      routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.',
     ),
   );
 }

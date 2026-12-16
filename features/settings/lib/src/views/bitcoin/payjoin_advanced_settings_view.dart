@@ -6,7 +6,6 @@ import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show BullInputText;
 
 /// Payjoin advanced settings, on their own page (product decision
 /// 2026-07-26 — not an expand/collapse section): the minimum-receive-amount
@@ -41,10 +40,8 @@ class _PayjoinAdvancedSettingsViewState
   static final _maximumExpireMinutes =
       PayjoinPolicy.maximumSessionLifetime.inMinutes;
 
-  late final TextEditingController _minAmountController;
-  late final TextEditingController _expireController;
-  final FocusNode _minAmountNode = FocusNode();
-  final FocusNode _expireNode = FocusNode();
+  late String _minAmountText;
+  late String _expireText;
   Timer? _minAmountDebounce;
   Timer? _expireDebounce;
   int? _pendingMinAmount;
@@ -58,16 +55,12 @@ class _PayjoinAdvancedSettingsViewState
     super.initState();
     _settingsCubit = context.read<SettingsCubit>();
     final settings = _settingsCubit.state;
-    _minAmountController = TextEditingController(
-      text: settings.payjoinMinAmountSat.toString(),
-    );
-    _expireController = TextEditingController(
-      // Rounded: the previous screen took seconds, so a stored value is not
-      // always a whole number of minutes.
-      text: (settings.payjoinExpireAfterSec / Duration.secondsPerMinute)
-          .round()
-          .toString(),
-    );
+    _minAmountText = settings.payjoinMinAmountSat.toString();
+    // Rounded: the previous screen took seconds, so a stored value is not
+    // always a whole number of minutes.
+    _expireText = (settings.payjoinExpireAfterSec / Duration.secondsPerMinute)
+        .round()
+        .toString();
   }
 
   @override
@@ -82,14 +75,11 @@ class _PayjoinAdvancedSettingsViewState
     if (pendingExpireAfterSec != null) {
       unawaited(_settingsCubit.setPayjoinExpireAfterSec(pendingExpireAfterSec));
     }
-    _minAmountController.dispose();
-    _expireController.dispose();
-    _minAmountNode.dispose();
-    _expireNode.dispose();
     super.dispose();
   }
 
   void _onMinAmountChanged(String value) {
+    _minAmountText = value;
     _minAmountDebounce?.cancel();
     _pendingMinAmount = null;
     // An empty field is "still typing", not an invalid value: clear any
@@ -119,6 +109,7 @@ class _PayjoinAdvancedSettingsViewState
   }
 
   void _onExpireChanged(String value) {
+    _expireText = value;
     _expireDebounce?.cancel();
     _pendingExpireAfterSec = null;
     if (value.isEmpty) {
@@ -155,30 +146,18 @@ class _PayjoinAdvancedSettingsViewState
       minimum: (
         title: loc.settingsPayjoinMinAmountTitle,
         description: loc.settingsPayjoinMinAmountDescription,
+        value: _minAmountText,
+        suffix: loc.settingsPayjoinSatsUnit,
         error: _minAmountError,
-        field: BullInputText(
-          value: _minAmountController.text,
-          controller: _minAmountController,
-          focusNode: _minAmountNode,
-          semanticLabel: loc.settingsPayjoinMinAmountTitle,
-          digitsOnly: true,
-          suffixText: loc.settingsPayjoinSatsUnit,
-          onChanged: _onMinAmountChanged,
-        ),
+        onChanged: _onMinAmountChanged,
       ),
       expiry: (
         title: loc.settingsPayjoinExpireTitle,
         description: loc.settingsPayjoinExpireMinutesDescription,
+        value: _expireText,
+        suffix: loc.settingsPayjoinMinutesUnit,
         error: _expireError,
-        field: BullInputText(
-          value: _expireController.text,
-          controller: _expireController,
-          focusNode: _expireNode,
-          semanticLabel: loc.settingsPayjoinExpireTitle,
-          digitsOnly: true,
-          suffixText: loc.settingsPayjoinMinutesUnit,
-          onChanged: _onExpireChanged,
-        ),
+        onChanged: _onExpireChanged,
       ),
       serversTitle: loc.settingsPayjoinServersTitle,
       servers: [

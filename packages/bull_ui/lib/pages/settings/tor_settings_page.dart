@@ -62,3 +62,57 @@ final class TorSettingsContent extends StatelessWidget {
     ],
   );
 }
+
+/// Bottom sheet for choosing between embedded Tor and an external proxy.
+final class TorProxySheet extends StatefulWidget {
+  final String title;
+  final String embeddedLabel;
+  final String externalLabel;
+  final String portTitle;
+  final String portSubtitle;
+  final String saveLabel;
+  final bool initialExternal;
+
+  const TorProxySheet({
+    super.key,
+    required this.title,
+    required this.embeddedLabel,
+    required this.externalLabel,
+    required this.portTitle,
+    required this.portSubtitle,
+    required this.saveLabel,
+    required this.initialExternal,
+  });
+
+  @override
+  State<TorProxySheet> createState() => _TorProxySheetState();
+}
+
+final class _TorProxySheetState extends State<TorProxySheet> {
+  late bool _external = widget.initialExternal;
+
+  @override
+  Widget build(BuildContext context) => BullSheetContent(
+    title: widget.title,
+    body: Column(
+      children: [
+        BullPickerRow(
+          label: widget.embeddedLabel,
+          selected: !_external,
+          onPressed: () => setState(() => _external = false),
+        ),
+        BullPickerRow(
+          label: widget.externalLabel,
+          selected: _external,
+          onPressed: () => setState(() => _external = true),
+        ),
+        BullListRow(title: widget.portTitle, subtitle: widget.portSubtitle),
+      ],
+    ),
+    footer: BullButton.primary(
+      label: widget.saveLabel,
+      uppercase: true,
+      onPressed: () => Navigator.pop(context, _external),
+    ),
+  );
+}

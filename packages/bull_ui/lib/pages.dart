@@ -244,9 +244,17 @@ export 'pages/signers/signer_action_layout.dart'
 export 'pages/send/replace_by_fee_page.dart'
     show ReplaceByFeeOptionsData, ReplaceByFeePage;
 export 'pages/settings/log_settings_page.dart'
-    show LogLine, LogSettingsPage, LogsFilterButton, LogsList;
+    show LogLine, LogLineData, LogSettingsPage, LogsFilterButton, LogsList;
 export 'pages/settings/network_settings_page.dart'
-    show NetworkSettingsPage, ServiceIndicator, ServiceStatusRow;
+    show
+        NetworkAddServerButton,
+        NetworkServerBody,
+        NetworkServerSection,
+        NetworkSettingsPage,
+        ServiceIndicator,
+        ServiceStatusBody,
+        ServiceStatusItemData,
+        ServiceStatusRow;
 export 'pages/settings/payjoin_advanced_page.dart'
     show PayjoinAdvancedPage, PayjoinThreshold;
 export 'pages/settings/payjoin_settings_page.dart'
@@ -265,7 +273,7 @@ export 'pages/settings/settings_list_page.dart' show SettingsListPage;
 export 'pages/settings/settings_search_page.dart'
     show SettingsSearchPage, SettingsSearchResult;
 export 'pages/settings/tor_settings_page.dart'
-    show TorSettingsContent, TorSettingsPage;
+    show TorProxySheet, TorSettingsContent, TorSettingsPage;
 export 'pages/tools/bip85_page.dart' show Bip85Page;
 export 'pages/tools/fee_source_page.dart' show FeeSourcePage;
 export 'pages/tools/labels_page.dart' show LabelsPage;
