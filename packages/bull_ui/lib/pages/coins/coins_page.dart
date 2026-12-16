@@ -100,11 +100,25 @@ class CoinsPage extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            BullRefreshLineAnchor.below(_TopChrome(view: this), line),
-            if (summary != null) CoinsSummaryBar(data: summary),
-            if (!selecting && _ready) _SubHeader(view: this),
-            Expanded(child: _Body(view: this)),
-            if (!selecting && _ready) _FooterHint(text: copy.swipeHint),
+            _TopChrome(view: this),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Column(
+                    children: [
+                      if (summary != null) CoinsSummaryBar(data: summary),
+                      if (!selecting && _ready) _SubHeader(view: this),
+                      Expanded(child: _Body(view: this)),
+                      if (!selecting && _ready)
+                        _FooterHint(text: copy.swipeHint),
+                    ],
+                  ),
+                  // Paint on top of the opaque summary, not behind it.
+                  Positioned(top: 0, left: 0, right: 0, child: line),
+                ],
+              ),
+            ),
           ],
         ),
       ),
