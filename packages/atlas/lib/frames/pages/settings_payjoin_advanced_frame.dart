@@ -18,7 +18,7 @@ class SettingsPayjoinAdvancedFrame extends StatefulWidget {
 class _SettingsPayjoinAdvancedFrameState
     extends State<SettingsPayjoinAdvancedFrame> {
   String minimum = '10000';
-  String expiry = '30';
+  String expiry = '1440';
   String? minimumError;
   String? expiryError;
 
@@ -63,10 +63,10 @@ class _SettingsPayjoinAdvancedFrameState
         ),
         serversTitle: 'Servers',
         servers: const [
-          'https://payjoin.example/ohttp-relay-1',
-          'https://payjoin.example/ohttp-relay-2',
-          'https://directory.example/pj-1',
-          'https://directory.example/pj-2',
+          'https://pj.bullbitcoin.com',
+          'https://pj.bobspacebkk.com',
+          'https://payjoin.lab.vinteum.org',
+          'https://pj.pow.plan-b.foundation',
         ],
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       ),

@@ -29,11 +29,7 @@ final class _LogSettingsView extends StatelessWidget {
     title: LogsLocalizations.of(context).logSettingsLogsTitle,
     progress: BlocSelector<LogsCubit, LogsState, bool>(
       selector: (state) => state.status == LogsStatus.loading,
-      builder: (context, loading) => BullFadingLinearProgress(
-        trigger: loading,
-        backgroundColor: context.bull.background,
-        foregroundColor: context.bull.primary,
-      ),
+      builder: (context, loading) => LogsLoadProgress(loading: loading),
     ),
     deleteLabel: LogsLocalizations.of(context).logsViewerDeleteButton,
     onDelete: () => showConfirmDeleteLogsBottomSheet(context),

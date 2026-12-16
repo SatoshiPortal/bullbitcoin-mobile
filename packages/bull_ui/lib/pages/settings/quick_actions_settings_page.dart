@@ -178,6 +178,129 @@ class QuickActionsEditorFace extends StatelessWidget {
   );
 }
 
+class QuickActionsDropZone<T extends Object> extends StatelessWidget {
+  final Widget child;
+  final bool enabled;
+  final ValueChanged<T> onDrop;
+
+  const QuickActionsDropZone({
+    super.key,
+    required this.child,
+    required this.enabled,
+    required this.onDrop,
+  });
+
+  @override
+  Widget build(BuildContext context) => DragTarget<T>(
+    onWillAcceptWithDetails: (_) => enabled,
+    onAcceptWithDetails: (details) => onDrop(details.data),
+    builder: (_, _, _) => child,
+  );
+}
+
+class QuickActionsEditorTile<T extends Object> extends StatelessWidget {
+  final T action;
+  final String id;
+  final String label;
+  final String fullLabel;
+  final IconData icon;
+  final double width;
+  final bool enabled;
+  final Map<String, VoidCallback> actions;
+  final ValueChanged<T> onDrop;
+
+  const QuickActionsEditorTile({
+    super.key,
+    required this.action,
+    required this.id,
+    required this.label,
+    required this.fullLabel,
+    required this.icon,
+    required this.width,
+    required this.enabled,
+    required this.actions,
+    required this.onDrop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final face = QuickActionsEditorFace(label: label, icon: icon);
+    return Semantics(
+      key: ValueKey(id),
+      container: true,
+      label: fullLabel,
+      customSemanticsActions: {
+        if (enabled)
+          for (final item in actions.entries)
+            CustomSemanticsAction(label: item.key): item.value,
+      },
+      child: ExcludeSemantics(
+        child: DragTarget<T>(
+          onWillAcceptWithDetails: (_) => enabled,
+          onAcceptWithDetails: (details) => onDrop(details.data),
+          builder: (context, candidates, _) => LongPressDraggable<T>(
+            key: ValueKey('quick-action-tile-$id'),
+            data: action,
+            maxSimultaneousDrags: enabled ? 1 : 0,
+            feedback: QuickActionsEditorFeedback(
+              key: const ValueKey('quick-action-drag-feedback'),
+              width: width,
+              child: _highlighted(context, face),
+            ),
+            childWhenDragging: Opacity(opacity: 0.3, child: face),
+            child: candidates.any((candidate) => candidate != action)
+                ? _highlighted(context, face)
+                : face,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class QuickActionsEditorMoreTile<T extends Object> extends StatelessWidget {
+  final String label;
+  final bool enabled;
+  final ValueChanged<T> onDrop;
+
+  const QuickActionsEditorMoreTile({
+    super.key,
+    required this.label,
+    required this.enabled,
+    required this.onDrop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final face = QuickActionsEditorFace(
+      label: label,
+      icon: BullIcons.moreHoriz,
+      outlined: true,
+    );
+    return Semantics(
+      key: const ValueKey('quick-actions-more-tile'),
+      container: true,
+      label: label,
+      child: ExcludeSemantics(
+        child: DragTarget<T>(
+          onWillAcceptWithDetails: (_) => enabled,
+          onAcceptWithDetails: (details) => onDrop(details.data),
+          builder: (context, candidates, _) =>
+              candidates.isEmpty ? face : _highlighted(context, face),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _highlighted(BuildContext context, Widget child) => Container(
+  foregroundDecoration: BoxDecoration(
+    border: Border.all(color: context.bull.primary, width: 2),
+    borderRadius: BorderRadius.circular(context.bullShapes.button),
+  ),
+  child: child,
+);
+
 class QuickActionsEditorEmptySlot extends StatelessWidget {
   const QuickActionsEditorEmptySlot({super.key});
 

@@ -40,7 +40,13 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
             title: 'Share usage statistics',
             subtitle: 'A daily signal that counts active users.',
             value: statistics,
-            onChanged: (value) => setPageState(() => statistics = value),
+            onChanged: (value) {
+              setPageState(() => statistics = value);
+              showAtlasNotice(
+                context,
+                'Close and reopen the app to apply this change.',
+              );
+            },
           ),
           PermissionConsentRow(
             icon: Icons.bug_report_outlined,

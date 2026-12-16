@@ -19,6 +19,7 @@ export 'src/network_capabilities.dart';
 export 'src/outpoint.dart';
 export 'src/payment_network.dart';
 export 'src/regtest_profile.dart';
+export 'src/ranked_text_search.dart';
 export 'src/result.dart';
 export 'src/script_type.dart';
 export 'src/signer_entity.dart';

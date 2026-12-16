@@ -15,7 +15,7 @@ class SettingsAppFrame extends StatefulWidget {
 }
 
 class _SettingsAppFrameState extends State<SettingsAppFrame> {
-  String language = 'English (US)';
+  String language = 'English';
   String currency = 'CAD';
   bool fiat = false;
   bool darkMode = false;
@@ -35,9 +35,33 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             title: 'Language',
             trailing: SettingsLanguageControl<String>(
               value: language,
-              languages: const [
-                (value: 'English (US)', label: 'English (US)'),
-                (value: 'English (UK)', label: 'English (UK)'),
+              languages: [
+                for (final label in const [
+                  'English',
+                  'العربية',
+                  'Български',
+                  'বাংলা',
+                  'Čeština',
+                  'Deutsch',
+                  'Ελληνικά',
+                  'Español',
+                  'فارسی',
+                  'Suomi',
+                  'Français',
+                  'हिन्दी',
+                  'Hinglish',
+                  'Italiano',
+                  '한국어',
+                  'Português',
+                  'Português (Brasil)',
+                  'Русский',
+                  'ภาษาไทย',
+                  'Türkçe',
+                  'Українська',
+                  '简体中文',
+                  'অসমীয়া',
+                ])
+                  (value: label, label: label),
               ],
               onChanged: (value) => setPageState(() => language = value),
             ),

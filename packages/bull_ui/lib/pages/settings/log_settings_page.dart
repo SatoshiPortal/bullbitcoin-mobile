@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 class LogSettingsPage extends StatelessWidget {
   final String title;
-  final Widget? progress;
+  final Widget progress;
   final String deleteLabel;
   final String shareLabel;
   final Widget filter;
@@ -15,7 +15,7 @@ class LogSettingsPage extends StatelessWidget {
   const LogSettingsPage({
     super.key,
     required this.title,
-    this.progress,
+    required this.progress,
     required this.deleteLabel,
     required this.shareLabel,
     required this.filter,
@@ -36,7 +36,7 @@ class LogSettingsPage extends StatelessWidget {
       title: Text(title, style: TextStyle(color: context.bull.onSurface)),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
-        child: progress ?? const SizedBox(height: 3),
+        child: progress,
       ),
       actions: [
         IconButton(
@@ -55,6 +55,19 @@ class LogSettingsPage extends StatelessWidget {
       ],
     ),
     body: SafeArea(child: viewer),
+  );
+}
+
+class LogsLoadProgress extends StatelessWidget {
+  final bool loading;
+
+  const LogsLoadProgress({super.key, required this.loading});
+
+  @override
+  Widget build(BuildContext context) => BullFadingLinearProgress(
+    trigger: loading,
+    backgroundColor: context.bull.background,
+    foregroundColor: context.bull.primary,
   );
 }
 

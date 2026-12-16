@@ -1068,11 +1068,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Security PIN opens its frame and back returns to settings', (
+  testWidgets('Security PIN opens from App and Back returns to App', (
     tester,
   ) async {
     await pumpFrame(tester, frameOf('settings-hub')(entryOf('settings-hub')));
 
+    expect(find.text('Security PIN'), findsNothing);
+    await tester.tap(find.text('App'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Security PIN'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/pin-code');
@@ -1080,8 +1083,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/settings');
-    expect(find.byType(SettingsHubPage), findsOneWidget);
+    expect(_location(tester), entryOf('settings-app').path);
+    expect(find.byType(SettingsListPage), findsOneWidget);
   });
 
   testWidgets('the splash links to the wallet home and the recovery options', (
@@ -1232,6 +1235,32 @@ void main() {
     tester,
   ) async {
     await pumpFrame(tester, frameOf('settings-hub')(entryOf('settings-hub')));
+    final hub = tester.widget<SettingsHubPage>(find.byType(SettingsHubPage));
+    expect(hub.entries.map((entry) => entry.title), [
+      'App',
+      'Backup',
+      'Wallet',
+      'Exchange',
+      'Terms of Service',
+      'Service Status',
+      'Logs',
+      'Source code',
+    ]);
+    expect(hub.entries[1].icon, Icons.backup_outlined);
+    expect(hub.entries[5].icon, Icons.monitor_heart);
+    expect(hub.onCopyVersion, isNotNull);
+    final clipboard = <MethodCall>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') clipboard.add(call);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.tap(find.text('App version: 27.01.0'));
+    expect(clipboard.single.arguments, {'text': '27.01.0'});
 
     await tester.tap(find.text('Service Status'));
     await tester.pumpAndSettle();
@@ -1247,11 +1276,11 @@ void main() {
   });
 
   for (final (hubRow, parent, row, destination) in [
-    ('App Settings', 'settings-app', 'Permissions', 'settings-permissions'),
-    ('App Settings', 'settings-app', 'Tor Settings', 'settings-tor'),
-    ('App Settings', 'settings-app', 'Quick Actions', 'settings-quick-actions'),
-    ('Bitcoin', 'settings-wallet', 'Electrum Server', 'settings-electrum'),
-    ('Bitcoin', 'settings-wallet', 'Mempool Server', 'settings-mempool'),
+    ('App', 'settings-app', 'Permissions', 'settings-permissions'),
+    ('App', 'settings-app', 'Tor Settings', 'settings-tor'),
+    ('App', 'settings-app', 'Quick Actions', 'settings-quick-actions'),
+    ('Wallet', 'settings-wallet', 'Electrum Server', 'settings-electrum'),
+    ('Wallet', 'settings-wallet', 'Mempool Server', 'settings-mempool'),
   ]) {
     testWidgets('settings links $row and keeps the previous phone screen', (
       tester,
@@ -1275,7 +1304,7 @@ void main() {
     tester,
   ) async {
     await pumpFrame(tester, frameOf('settings-hub')(entryOf('settings-hub')));
-    await tester.tap(find.text('Bitcoin'));
+    await tester.tap(find.text('Wallet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Payjoin'));
     await tester.pumpAndSettle();
@@ -1317,6 +1346,48 @@ void main() {
     expect(disclaimer, findsNothing);
   });
 
+  testWidgets('enabling Payjoin receive asks for consent only the first time', (
+    tester,
+  ) async {
+    const id = 'settings-payjoin';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final page = find.byType(PayjoinSettingsPage);
+    bool receiveEnabled() =>
+        tester.widget<PayjoinSettingsPage>(page).users.last.enabled;
+    final receive = find.descendant(
+      of: find
+          .ancestor(
+            of: find.text('Receive'),
+            matching: find.byType(MergeSemantics),
+          )
+          .first,
+      matching: find.byType(Switch),
+    );
+    await tester.tap(receive);
+    await tester.pumpAndSettle();
+    expect(find.byType(PayjoinDisclaimerContent), findsOneWidget);
+    expect(
+      tester
+          .widget<PayjoinSettingsPage>(
+            find.byType(PayjoinSettingsPage, skipOffstage: false),
+          )
+          .users
+          .last
+          .enabled,
+      isFalse,
+    );
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(receiveEnabled(), isTrue);
+    await tester.tap(receive);
+    await tester.pumpAndSettle();
+    expect(receiveEnabled(), isFalse);
+    await tester.tap(receive);
+    await tester.pumpAndSettle();
+    expect(find.byType(PayjoinDisclaimerContent), findsNothing);
+    expect(receiveEnabled(), isTrue);
+  });
+
   testWidgets('Payjoin atlas rejects minimum amounts above the app ceiling', (
     tester,
   ) async {
@@ -1332,18 +1403,30 @@ void main() {
     expect(error, findsNothing);
   });
 
-  for (final (id, heading, host) in [
-    ('settings-electrum', 'Default Servers', 'electrum.bullbitcoin.com:50002'),
-    ('settings-mempool', 'Default Server', 'mempool.space'),
+  for (final (id, heading, hosts, liquid) in [
+    (
+      'settings-electrum',
+      'Default Servers',
+      ['fulcrum.bullbitcoin.com:50002', 'wes.bullbitcoin.com:50002'],
+      'les.bullbitcoin.com:995',
+    ),
+    (
+      'settings-mempool',
+      'Default Server',
+      ['mempool.bullbitcoin.com'],
+      'liquid.bullbitcoin.com',
+    ),
   ]) {
     testWidgets('$id default server follows the app layout', (tester) async {
       await pumpFrame(tester, frameOf(id)(entryOf(id)));
-      final tile = find.byType(NetworkServerTile);
+      final tiles = find.byType(NetworkServerTile);
+      final tile = tiles.first;
       final button = find.byType(NetworkAddServerButton);
-      final data = tester.widget<NetworkServerTile>(tile).server;
       expect(
-        (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
-        (host, 'Online', 'Encrypted', false),
+        tester
+            .widgetList<NetworkServerTile>(tiles)
+            .map((tile) => tile.server.title),
+        hosts,
       );
       expect(tester.getRect(tile).left, 16);
       expect(tester.getSize(tile).width, 358);
@@ -1353,6 +1436,9 @@ void main() {
       );
       expect(tester.getRect(button).left, 16);
       expect(tester.getSize(button).width, 358);
+      await tester.tap(find.text('Liquid'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<NetworkServerTile>(tiles).server.title, liquid);
     });
   }
 
@@ -1407,16 +1493,49 @@ void main() {
     expect(find.text('Showing 3 of 3 logs'), findsOneWidget);
     final rows = tester.widgetList<LogLine>(find.byType(LogLine));
     expect(rows.map((row) => row.text), [
-      '09:42:14 [FINE] Wallet sync completed · logs/bull-2026-12-09.tsv',
-      '09:43:02 [WARNING] Tor connection unavailable · logs/bull-2026-12-09.tsv',
-      '09:44:18 [CONFIG] Preferences loaded · logs/bull-2026-12-09.tsv',
+      '2026-12-09T09:44:18Z | CONFIG | Preferences loaded',
+      '2026-12-09T09:43:02Z | WARNING | Tor connection unavailable',
+      '2026-12-09T09:42:14Z | FINE | Wallet sync completed',
     ]);
     final context = tester.element(find.byType(LogsList));
     expect(rows.map((row) => row.severityColor), [
-      context.bull.success,
-      context.bull.warning,
       context.bull.textMuted,
+      context.bull.warning,
+      context.bull.success,
     ]);
+  });
+
+  testWidgets('logs filters, shares and deletes through the app sheets', (
+    tester,
+  ) async {
+    const id = 'settings-logs';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.tap(find.byTooltip('Filter logs'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogsFilterContent), findsOneWidget);
+    expect(find.text('Filter by Date'), findsOneWidget);
+    await tester.tap(find.text('WARNING'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 1 of 3 logs'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogsShareContent), findsOneWidget);
+    expect(find.text('Export'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    final confirm = find.byType(LogsDeleteContent);
+    expect(confirm, findsOneWidget);
+    await tester.tap(
+      find.descendant(of: confirm, matching: find.text('Delete')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No logs yet'), findsOneWidget);
   });
 
   testWidgets('fee source atlas shows Mempool first and selected by default', (
@@ -1461,6 +1580,29 @@ void main() {
         find.descendant(of: find.byType(SnackBar), matching: notice),
         findsOneWidget,
       );
+      final tiles = find.byType(NetworkServerTile);
+      final servers = tester
+          .widgetList<NetworkServerTile>(tiles)
+          .map((tile) => tile.server)
+          .toList();
+      expect(servers.map((server) => server.disabled), [
+        true,
+        true,
+        false,
+        false,
+      ]);
+      final list = tester.widget<ElectrumServerListContent>(
+        find.byType(ElectrumServerListContent),
+      );
+      list.onReorder(0, 2);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<NetworkServerTile>(tiles)
+            .map((tile) => tile.server.title)
+            .skip(2),
+        ['electrum-two.example:50002', 'electrum-one.example:50002'],
+      );
     },
   );
 
@@ -1476,14 +1618,34 @@ void main() {
         tester
             .widgetList<QuickActionsEditorFace>(faces)
             .map((face) => face.label),
-        ['Pay', 'Swap', 'Map', 'More', 'History', 'Price', 'Support'],
+        [
+          'History',
+          'Swap',
+          'Support',
+          'More',
+          'Pay',
+          'Exchange',
+          'Hide',
+          'Price',
+          'Map',
+        ],
       );
-      final map = tester.getSemantics(find.bySemanticsLabel('Map'));
+      final history = tester.getSemantics(find.bySemanticsLabel('History'));
       final move = CustomSemanticsAction.getIdentifier(
         const CustomSemanticsAction(label: 'Move to More'),
       );
-      expect(map.getSemanticsData().customSemanticsActionIds, contains(move));
-      map.owner?.performAction(map.id, SemanticsAction.customAction, move);
+      final moveDown = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Move down'),
+      );
+      expect(
+        history.getSemanticsData().customSemanticsActionIds,
+        containsAll([move, moveDown]),
+      );
+      history.owner?.performAction(
+        history.id,
+        SemanticsAction.customAction,
+        move,
+      );
       await tester.pumpAndSettle();
       expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
     } finally {
@@ -1643,6 +1805,7 @@ void main() {
     await tester.tap(find.text('Snowflake'));
     await tester.pumpAndSettle();
     expect(find.text('Connection method · Snowflake'), findsOneWidget);
+    expect(find.text('Active transport: Snowflake'), findsOneWidget);
 
     await tester.tap(find.text('External proxy (Orbot)'));
     await tester.pumpAndSettle();
@@ -1651,10 +1814,23 @@ void main() {
       find.text('Orbot’s VPN mode can route all app traffic through Tor.'),
       findsOneWidget,
     );
+    await tester.tap(find.text('SOCKS5 port'));
+    await tester.pumpAndSettle();
+    final port = find.byType(TorPortInputSheet);
+    final savePort = find.descendant(of: port, matching: find.text('SAVE'));
+    await tester.enterText(find.byType(TextFormField), '65536');
+    await tester.tap(savePort);
+    await tester.pumpAndSettle();
+    expect(find.text('Port must be between 1 and 65535'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '9150');
+    await tester.tap(savePort);
+    await tester.pumpAndSettle();
+    expect(find.text('9150'), findsOneWidget);
     await tester.tap(find.text('Orbot'));
     await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
     expect(find.text('Proxy not checked'), findsOneWidget);
+    expect(find.text('Orbot · Port: 9150'), findsOneWidget);
     expect(find.text('VERIFY'), findsOneWidget);
     expect(find.text('Advanced'), findsNothing);
   });
@@ -1919,22 +2095,13 @@ void main() {
     tester,
   ) async {
     final dashboard = entryOf('exchange-dashboard');
-    final entry = entryOf('exchange-settings');
     await pumpFrame(tester, frameOf(dashboard.id)(dashboard));
     expect(find.byType(ExchangeDashboardToggleTile), findsNWidgets(2));
     expect(find.byType(ExchangeLimitOrdersCard), findsOneWidget);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
-    await tester.tap(find.text('Exchange Settings'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
-    await tester.ensureVisible(find.text('Log Out'));
-    await tester.tap(find.text('Log Out'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Logout'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Finish signing out'));
+    await tester.tap(find.text('Exchange'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/exchange-access');
     await tester.tap(find.text('Sign in or create an account'));
@@ -1945,7 +2112,7 @@ void main() {
     expect(_location(tester), '/settings/exchange-access');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
+    expect(_location(tester), '/settings');
   });
 
   testWidgets('exchange dashboard links to limit order creation', (

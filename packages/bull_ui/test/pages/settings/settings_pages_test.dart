@@ -482,6 +482,7 @@ void main() {
         await pumpThemed(
           LogSettingsPage(
             title: 'Logs',
+            progress: const LogsLoadProgress(loading: false),
             deleteLabel: 'Delete',
             shareLabel: 'Share',
             filter: LogsFilterButton(

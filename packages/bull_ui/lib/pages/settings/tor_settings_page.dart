@@ -1,9 +1,106 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show LinearProgressIndicator;
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        Form,
+        FormState,
+        InputDecoration,
+        LinearProgressIndicator,
+        TextFormField;
 
 /// Uses the same modal chrome for both Tor settings sheets.
 Future<T?> showTorSettingsSheet<T>(BuildContext context, Widget content) =>
     BullBottomSheet.show<T>(context: context, child: content);
+
+typedef TorPortCopy = ({
+  String title,
+  String number,
+  String hint,
+  String helper,
+  String empty,
+  String invalid,
+  String range,
+  String done,
+  String save,
+});
+
+final class TorPortInputSheet extends StatefulWidget {
+  final int currentPort;
+  final TorPortCopy copy;
+  final ValueChanged<int> onSave;
+
+  const TorPortInputSheet({
+    super.key,
+    required this.currentPort,
+    required this.copy,
+    required this.onSave,
+  });
+
+  @override
+  State<TorPortInputSheet> createState() => _TorPortInputSheetState();
+}
+
+final class _TorPortInputSheetState extends State<TorPortInputSheet> {
+  final _formKey = GlobalKey<FormState>();
+  late final _controller = TextEditingController(
+    text: widget.currentPort.toString(),
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String? _validate(String? value) {
+    final copy = widget.copy;
+    if (value == null || value.isEmpty) return copy.empty;
+    final port = int.tryParse(value);
+    if (port == null) return copy.invalid;
+    if (port < 1 || port > 65535) return copy.range;
+    return null;
+  }
+
+  void _submit() {
+    if (_formKey.currentState?.validate() != true) return;
+    if (int.tryParse(_controller.text) case final port?) widget.onSave(port);
+  }
+
+  @override
+  Widget build(BuildContext context) => BullSheetContent(
+    title: widget.copy.title,
+    body: BullKeyboardActions(
+      doneText: widget.copy.done,
+      disableScroll: true,
+      onDone: _submit,
+      child: Form(
+        key: _formKey,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: BullSpacing.md),
+          child: TextFormField(
+            controller: _controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              labelText: widget.copy.number,
+              hintText: widget.copy.hint,
+              helperText: widget.copy.helper,
+            ),
+            validator: _validate,
+            onFieldSubmitted: (_) => _submit(),
+          ),
+        ),
+      ),
+    ),
+    footer: BullButton.primary(
+      label: widget.copy.save,
+      uppercase: true,
+      onPressed: _submit,
+    ),
+  );
+}
 
 typedef TorStatusActionData = ({String label, VoidCallback onPressed});
 

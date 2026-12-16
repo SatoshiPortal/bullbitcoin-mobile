@@ -172,11 +172,10 @@ class _QuickActionsCustomizationViewState
     QuickActionsEditorLayout editor, {
     required bool onHome,
     required Widget child,
-  }) => DragTarget<QuickAction>(
-    onWillAcceptWithDetails: (_) => !saving,
-    onAcceptWithDetails: (details) =>
-        _apply(editor.dropAtEnd(details.data, onHome: onHome)),
-    builder: (context, _, _) => child,
+  }) => QuickActionsDropZone<QuickAction>(
+    enabled: !saving,
+    onDrop: (action) => _apply(editor.dropAtEnd(action, onHome: onHome)),
+    child: child,
   );
 
   Widget _tile(
@@ -189,81 +188,33 @@ class _QuickActionsCustomizationViewState
     final items = editor.items;
     final index = items.indexOf(action);
     final onHome = editor.home.contains(action);
-    final face = QuickActionsEditorFace(
+    return QuickActionsEditorTile<QuickAction>(
+      action: action,
+      id: action.id,
       label: action.label(l10n),
+      fullLabel: action.fullLabel(l10n),
       icon: action.icon,
-    );
-    return Semantics(
-      key: ValueKey(action.id),
-      container: true,
-      label: action.fullLabel(l10n),
-      customSemanticsActions: {
-        if (!saving && index > 0)
-          CustomSemanticsAction(label: l10n.moveUp): () =>
-              _apply(editor.move(index, index - 1)),
-        if (!saving && index < items.length - 1)
-          CustomSemanticsAction(label: l10n.moveDown): () =>
-              _apply(editor.move(index, index + 1)),
-        if (!saving && !onHome)
-          CustomSemanticsAction(label: _moveToScreen(l10n)): () =>
-              _apply(editor.moveToHome(action)),
-        if (!saving && onHome)
-          CustomSemanticsAction(label: l10n.moveToMore): () =>
-              _apply(editor.moveToMore(action)),
+      enabled: !saving,
+      width: width,
+      onDrop: (source) => _apply(editor.dropOn(source, action)),
+      actions: {
+        if (index > 0) l10n.moveUp: () => _apply(editor.move(index, index - 1)),
+        if (index < items.length - 1)
+          l10n.moveDown: () => _apply(editor.move(index, index + 1)),
+        if (!onHome)
+          _moveToScreen(l10n): () => _apply(editor.moveToHome(action)),
+        if (onHome) l10n.moveToMore: () => _apply(editor.moveToMore(action)),
       },
-      child: ExcludeSemantics(
-        child: DragTarget<QuickAction>(
-          onWillAcceptWithDetails: (_) => !saving,
-          onAcceptWithDetails: (details) =>
-              _apply(editor.dropOn(details.data, action)),
-          builder: (context, candidates, _) => LongPressDraggable<QuickAction>(
-            key: ValueKey('quick-action-tile-${action.id}'),
-            data: action,
-            maxSimultaneousDrags: saving ? 0 : 1,
-            feedback: QuickActionsEditorFeedback(
-              key: const ValueKey('quick-action-drag-feedback'),
-              width: width,
-              child: _highlighted(context, face),
-            ),
-            childWhenDragging: Opacity(opacity: 0.3, child: face),
-            child: candidates.any((candidate) => candidate != action)
-                ? _highlighted(context, face)
-                : face,
-          ),
-        ),
-      ),
     );
   }
 
   /// Home's fixed More cell: never draggable; a drop on it moves to More.
   Widget _moreTile(BuildContext context, QuickActionsEditorLayout editor) {
     final l10n = QuickActionsLocalizations.of(context);
-    final face = QuickActionsEditorFace(
+    return QuickActionsEditorMoreTile<QuickAction>(
       label: l10n.more,
-      icon: BullIcons.moreHoriz,
-      outlined: true,
-    );
-    return Semantics(
-      key: const ValueKey('quick-actions-more-tile'),
-      container: true,
-      label: l10n.more,
-      child: ExcludeSemantics(
-        child: DragTarget<QuickAction>(
-          onWillAcceptWithDetails: (_) => !saving,
-          onAcceptWithDetails: (details) =>
-              _apply(editor.moveToMore(details.data)),
-          builder: (context, candidates, _) =>
-              candidates.isEmpty ? face : _highlighted(context, face),
-        ),
-      ),
+      enabled: !saving,
+      onDrop: (action) => _apply(editor.moveToMore(action)),
     );
   }
-
-  Widget _highlighted(BuildContext context, Widget child) => Container(
-    foregroundDecoration: BoxDecoration(
-      border: Border.all(color: context.bull.primary, width: 2),
-      borderRadius: BorderRadius.circular(context.bullShapes.button),
-    ),
-    child: child,
-  );
 }

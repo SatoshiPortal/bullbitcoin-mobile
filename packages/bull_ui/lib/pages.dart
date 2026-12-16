@@ -244,7 +244,19 @@ export 'pages/signers/signer_action_layout.dart'
 export 'pages/send/replace_by_fee_page.dart'
     show ReplaceByFeeOptionsData, ReplaceByFeePage;
 export 'pages/settings/log_settings_page.dart'
-    show LogLine, LogLineData, LogSettingsPage, LogsFilterButton, LogsList;
+    show
+        LogLine,
+        LogLineData,
+        LogSettingsPage,
+        LogsFilterButton,
+        LogsList,
+        LogsLoadProgress;
+export 'pages/settings/log_settings_sheets.dart'
+    show
+        LogsDeleteContent,
+        LogsFilterContent,
+        LogsShareContent,
+        showLogsSettingsSheet;
 export 'pages/settings/network_settings_page.dart'
     show
         ElectrumServerListContent,
@@ -269,10 +281,13 @@ export 'pages/settings/permissions_page.dart'
     show BackgroundPermissionsSection, PermissionConsentRow, PermissionsPage;
 export 'pages/settings/quick_actions_settings_page.dart'
     show
+        QuickActionsDropZone,
         QuickActionsEditor,
         QuickActionsEditorEmptySlot,
         QuickActionsEditorFace,
         QuickActionsEditorFeedback,
+        QuickActionsEditorMoreTile,
+        QuickActionsEditorTile,
         QuickActionsSettingsPage;
 export 'pages/settings/settings_hub_page.dart'
     show
@@ -293,6 +308,7 @@ export 'pages/settings/settings_search_page.dart'
 export 'pages/settings/tor_settings_page.dart'
     show
         TorProxySheet,
+        TorPortInputSheet,
         TorConnectionStatus,
         TorRowData,
         TorSettingsContent,

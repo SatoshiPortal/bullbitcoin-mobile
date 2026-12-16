@@ -5,7 +5,8 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:material_ui/material_ui.dart'
+    show DateTimeRange, StateSetter, StatefulBuilder, showDateRangePicker;
 
 class SettingsLogsFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -18,12 +19,120 @@ class SettingsLogsFrame extends StatefulWidget {
 
 class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
   bool wrap = false;
-  bool warningOnly = false;
+  final query = TextEditingController();
+  final severities = <String>{};
+  DateTimeRange? dates;
+  var rows = <(String, String, String)>[
+    ('2026-12-09T09:44:18Z', 'CONFIG', 'Preferences loaded'),
+    ('2026-12-09T09:43:02Z', 'WARNING', 'Tor connection unavailable'),
+    ('2026-12-09T09:42:14Z', 'FINE', 'Wallet sync completed'),
+  ];
 
-  void _previewOnly(BuildContext context) => showAtlasNotice(
+  @override
+  void dispose() {
+    query.dispose();
+    super.dispose();
+  }
+
+  Color _color(BuildContext context, String level) => switch (level) {
+    'WARNING' => context.bull.warning,
+    'FINE' => context.bull.success,
+    _ => context.bull.textMuted,
+  };
+
+  bool _inDates(String time) {
+    final range = dates;
+    if (range == null) return true;
+    final stamp = DateTime.parse(time).toLocal();
+    final day = DateTime(stamp.year, stamp.month, stamp.day);
+    return !day.isBefore(range.start) && !day.isAfter(range.end);
+  }
+
+  String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
+
+  Future<void> _filter(
+    BuildContext context,
+    StateSetter updatePage,
+  ) => showLogsSettingsSheet(
     context,
-    'These sample logs are not stored on this device.',
+    StatefulBuilder(
+      builder: (context, updateFilter) {
+        final range = dates;
+        void update(VoidCallback change) {
+          updatePage(change);
+          updateFilter(() {});
+        }
+
+        return LogsFilterContent(
+          severities: [
+            for (final level in const ['FINE', 'CONFIG', 'WARNING'])
+              if (rows.any((row) => row.$2 == level))
+                (
+                  id: level.toLowerCase(),
+                  label: level,
+                  selected: severities.contains(level),
+                  color: _color(context, level),
+                  onToggle: () => update(() {
+                    if (!severities.remove(level)) severities.add(level);
+                  }),
+                ),
+          ],
+          dateLabel: range == null
+              ? 'Filter by Date'
+              : '${_formatDate(range.start)} - ${_formatDate(range.end)}',
+          onDate: () async {
+            final result = await showDateRangePicker(
+              context: context,
+              firstDate: DateTime(2020),
+              lastDate: DateTime.now(),
+              initialDateRange: range,
+            );
+            if (context.mounted && result != null) update(() => dates = result);
+          },
+          clearDateLabel: 'Clear filter',
+          onClearDate: range == null ? null : () => update(() => dates = null),
+          controller: query,
+          query: query.text,
+          onQuery: (_) => update(() {}),
+          searchHint: 'Search logs',
+        );
+      },
+    ),
   );
+
+  Future<void> _delete(BuildContext context, StateSetter updatePage) =>
+      showLogsSettingsSheet(
+        context,
+        LogsDeleteContent(
+          title: 'Delete logs',
+          message: 'Are you sure you want to delete all logs? This action cannot be undone.',
+          deleteLabel: 'Delete',
+          cancelLabel: 'Cancel',
+          onDelete: () {
+            Navigator.pop(context);
+            updatePage(rows.clear);
+            showAtlasNotice(context, 'Logs deleted');
+          },
+          onCancel: () => Navigator.pop(context),
+        ),
+      );
+
+  Future<void> _share(BuildContext context) {
+    void preview(String action) {
+      Navigator.pop(context);
+      showAtlasNotice(context, '$action is simulated for sample logs.');
+    }
+
+    return showLogsSettingsSheet(
+      context,
+      LogsShareContent(
+        shareLabel: 'Share',
+        exportLabel: 'Export',
+        onShare: () => preview('Sharing'),
+        onExport: () => preview('Export'),
+      ),
+    );
+  }
 
   Future<void> _copy(BuildContext context, String row) async {
     await Clipboard.setData(ClipboardData(text: row));
@@ -34,34 +143,31 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
 
   @override
   Widget build(BuildContext context) {
-    const rows = [
-      ('09:42:14', 'FINE', 'Wallet sync completed', 'logs/bull-2026-12-09.tsv'),
-      (
-        '09:43:02',
-        'WARNING',
-        'Tor connection unavailable',
-        'logs/bull-2026-12-09.tsv',
-      ),
-      ('09:44:18', 'CONFIG', 'Preferences loaded', 'logs/bull-2026-12-09.tsv'),
-    ];
     return AtlasNavigableFrame(
       entry: widget.entry,
       builder: (context) => StatefulBuilder(
         builder: (context, setPageState) {
-          final visible = warningOnly
-              ? rows.where((row) => row.$2 == 'WARNING').toList()
-              : rows;
+          final needle = query.text.trim().toLowerCase();
+          final visible = [
+            for (final (time, level, message) in rows)
+              if ((severities.isEmpty || severities.contains(level)) &&
+                  _inDates(time) &&
+                  '$time $level $message'.toLowerCase().contains(needle))
+                (time, level, message),
+          ];
           return LogSettingsPage(
             title: 'Logs',
+            progress: const LogsLoadProgress(loading: false),
             deleteLabel: 'Delete',
             shareLabel: 'Share',
             filter: LogsFilterButton(
               label: 'Filter logs',
-              active: warningOnly,
-              onPressed: () => setPageState(() => warningOnly = !warningOnly),
+              active:
+                  severities.isNotEmpty || dates != null || needle.isNotEmpty,
+              onPressed: () => _filter(context, setPageState),
             ),
-            onDelete: () => _previewOnly(context),
-            onShare: () => _previewOnly(context),
+            onDelete: () => _delete(context, setPageState),
+            onShare: () => _share(context),
             onBack: () =>
                 AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
             viewer: LogsList(
@@ -70,24 +176,21 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
               wrapLabel: 'Wrap all',
               collapseLabel: 'Collapse all',
               onToggleWrap: () => setPageState(() => wrap = !wrap),
-              emptyMessage: 'No logs match the current filters.',
+              emptyMessage: rows.isEmpty
+                  ? 'No logs yet'
+                  : 'No logs match the active filters',
               onRefresh: () async {},
               lineCount: visible.length,
               lineAt: (index) {
-                final (time, level, message, path) = visible[index];
+                final (time, level, message) = visible[index];
                 return (
                   key: ValueKey(time),
-                  text: '$time [$level] $message · $path',
-                  query: '',
-                  severityColor: switch (level) {
-                    'WARNING' => context.bull.warning,
-                    'FINE' => context.bull.success,
-                    _ => context.bull.textMuted,
-                  },
+                  text: '$time | $level | $message',
+                  query: query.text,
+                  severityColor: _color(context, level),
                   expandHint: 'Tap a log to expand it. Long press to copy.',
                   collapseHint: 'Tap to collapse. Long press to copy.',
-                  onCopy: () =>
-                      _copy(context, '$time [$level] $message · $path'),
+                  onCopy: () => _copy(context, '$time\t$level\t$message'),
                 );
               },
             ),

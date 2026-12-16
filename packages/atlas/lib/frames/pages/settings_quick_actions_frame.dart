@@ -3,7 +3,6 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 class SettingsQuickActionsFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -29,67 +28,109 @@ class SettingsQuickActionsFixture extends StatefulWidget {
 
 class _SettingsQuickActionsFixtureState
     extends State<SettingsQuickActionsFixture> {
-  static const _wallet = <(String, IconData)>[
-    ('Pay', Icons.send),
-    ('Swap', Icons.swap_horiz),
-    ('Map', Icons.map_outlined),
-    ('History', Icons.history),
-    ('Price', Icons.show_chart),
-    ('Support', Icons.support_agent),
-  ];
-  static const _exchange = <(String, IconData)>[
-    ('Buy', Icons.add_circle_outline),
-    ('Sell', Icons.currency_exchange),
-    ('Pay', Icons.send),
-    ('History', Icons.history),
-    ('Support', Icons.support_agent),
-  ];
-  late List<(String, IconData)> home = _actions.take(3).toList();
-  List<(String, IconData)> get _actions =>
-      widget.exchange ? _exchange : _wallet;
+  static const _catalogue = <String, (String, String, IconData)>{
+    'pay': ('Pay', 'Pay', BullIcons.receiptLong),
+    'exchange': ('Exchange', 'Exchange', BullIcons.candlestickChart),
+    'toggleAmounts': ('Hide', 'Hide amounts', BullIcons.currencyBitcoin),
+    'support': ('Support', 'Support', BullIcons.supportAgent),
+    'priceHistory': ('Price', 'Price history', BullIcons.showChart),
+    'map': ('Map', 'Map', BullIcons.map),
+    'transfer': ('Swap', 'Swap', BullIcons.swapHoriz),
+    'history': ('History', 'History', BullIcons.history),
+    'buy': ('Buy', 'Buy', BullIcons.addCircleOutline),
+    'sell': ('Sell', 'Sell', BullIcons.sell),
+  };
+  List<String> get _defaults => widget.exchange
+      ? const ['buy', 'sell', 'pay']
+      : const ['history', 'transfer', 'support'];
+  List<String> get _moreOrder => widget.exchange
+      ? const [
+          'transfer',
+          'history',
+          'support',
+          'priceHistory',
+          'buy',
+          'sell',
+          'pay',
+        ]
+      : const [
+          'pay',
+          'exchange',
+          'toggleAmounts',
+          'support',
+          'priceHistory',
+          'map',
+          'transfer',
+          'history',
+        ];
 
-  void _move((String, IconData) action, {required bool toPrimary}) {
+  late List<String> home = _defaults;
+  late List<String> more = _moreOrder
+      .where((item) => !home.contains(item))
+      .toList();
+
+  List<String?> get _ordered => [...home, null, ...more];
+
+  void _move(int from, int to) {
+    if (from == to) return;
+    final order = _ordered;
+    final action = order.removeAt(from);
+    order.insert(to, action);
+    final boundary = order.indexOf(null);
+    final nextHome = order.take(boundary).whereType<String>().toList();
+    final nextMore = order.skip(boundary + 1).whereType<String>().toList();
+    if (nextHome.length > 3) {
+      final displaced = home.last;
+      nextHome.remove(displaced);
+      nextMore.insert(0, displaced);
+    }
     setState(() {
-      home.remove(action);
-      if (toPrimary) {
-        if (home.length == 3) home.removeLast();
-        home.add(action);
-      }
+      home = nextHome;
+      more = nextMore;
     });
   }
 
   Widget _zone(Widget child, {required bool toPrimary}) =>
-      DragTarget<(String, IconData)>(
-        builder: (_, _, _) => child,
-        onAcceptWithDetails: (details) =>
-            _move(details.data, toPrimary: toPrimary),
+      QuickActionsDropZone<String>(
+        enabled: true,
+        child: child,
+        onDrop: (action) => _move(
+          _ordered.indexOf(action),
+          toPrimary
+              ? home.length - (home.contains(action) ? 1 : 0)
+              : _ordered.length - 1,
+        ),
       );
 
-  Widget _tile(
-    (String, IconData) action,
-    double size, {
-    required bool primary,
-  }) {
-    final (label, icon) = action;
-    final face = QuickActionsEditorFace(label: label, icon: icon);
-    return Semantics(
+  Widget _tile(String action, double size) {
+    final data = _catalogue[action];
+    if (data == null) throw StateError('Unknown demo action: $action');
+    final (label, fullLabel, icon) = data;
+    final index = _ordered.indexOf(action);
+    final primary = home.contains(action);
+    return QuickActionsEditorTile<String>(
+      action: action,
+      id: action,
       label: label,
-      customSemanticsActions: {
-        CustomSemanticsAction(
-          label: primary
-              ? 'Move to More'
-              : (widget.exchange ? 'Move to Exchange' : 'Move to Home'),
-        ): () =>
-            _move(action, toPrimary: !primary),
+      fullLabel: fullLabel,
+      icon: icon,
+      width: size,
+      enabled: true,
+      actions: {
+        if (index > 0) 'Move up': () => _move(index, index - 1),
+        if (index < _ordered.length - 1)
+          'Move down': () => _move(index, index + 1),
+        if (primary) 'Move to More': () => _move(index, home.length),
+        if (!primary)
+          (widget.exchange ? 'Move to Exchange' : 'Move to Home'): () =>
+              _move(index, home.length),
       },
-      child: ExcludeSemantics(
-        child: LongPressDraggable<(String, IconData)>(
-          data: action,
-          feedback: QuickActionsEditorFeedback(width: size, child: face),
-          childWhenDragging: Opacity(opacity: 0.3, child: face),
-          child: face,
-        ),
-      ),
+      onDrop: (source) {
+        final from = _ordered.indexOf(source);
+        if (from < 0 || from == index) return;
+        final sameZone = home.contains(source) == primary;
+        _move(from, sameZone || from > index ? index : index - 1);
+      },
     );
   }
 
@@ -103,7 +144,10 @@ class _SettingsQuickActionsFixtureState
       resetLabel: 'Restore defaults',
       saving: false,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      onReset: () => setState(() => home = _actions.take(3).toList()),
+      onReset: () => setState(() {
+        home = _defaults;
+        more = _moreOrder.where((item) => !home.contains(item)).toList();
+      }),
       editor: QuickActionsEditor(
         hint:
             'Touch and hold an action to move it. $surface holds up to 3 actions.',
@@ -116,19 +160,20 @@ class _SettingsQuickActionsFixtureState
         primary: (context, cell) => [
           for (var i = 0; i < 3; i++)
             if (i < home.length)
-              _tile(home[i], cell, primary: true)
+              _tile(home[i], cell)
             else
               const QuickActionsEditorEmptySlot(),
-          const QuickActionsEditorFace(
+          QuickActionsEditorMoreTile<String>(
             label: 'More',
-            icon: BullIcons.moreHoriz,
-            outlined: true,
+            enabled: true,
+            onDrop: (action) {
+              if (home.contains(action)) {
+                _move(_ordered.indexOf(action), home.length);
+              }
+            },
           ),
         ],
-        more: (_, cell) => [
-          for (final action in _actions)
-            if (!home.contains(action)) _tile(action, cell, primary: false),
-        ],
+        more: (_, cell) => [for (final action in more) _tile(action, cell)],
         primaryZone: (child) => _zone(child, toPrimary: true),
         moreZone: (child) => _zone(child, toPrimary: false),
       ),

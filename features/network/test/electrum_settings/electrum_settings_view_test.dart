@@ -73,20 +73,31 @@ void main() {
       state: const ElectrumSettingsState(
         defaultServers: [
           ElectrumServerViewModel(
-            url: 'ssl://electrum.bullbitcoin.com:50002',
+            url: 'ssl://fulcrum.bullbitcoin.com:50002',
             network: ElectrumServerNetwork.bitcoinMainnet,
             status: ElectrumServerStatus.online,
             priority: 0,
           ),
+          ElectrumServerViewModel(
+            url: 'ssl://wes.bullbitcoin.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 1,
+          ),
         ],
       ),
     );
-    final tile = find.byType(NetworkServerTile);
+    final tiles = find.byType(NetworkServerTile);
+    final tile = tiles.first;
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
       (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
-      ('electrum.bullbitcoin.com:50002', 'Online', 'Encrypted', false),
+      ('fulcrum.bullbitcoin.com:50002', 'Online', 'Encrypted', false),
+    );
+    expect(
+      tester.widget<NetworkServerTile>(tiles.last).server.title,
+      'wes.bullbitcoin.com:50002',
     );
     expect(tester.getRect(tile).left, 16);
     expect(tester.getSize(tile).width, 358);

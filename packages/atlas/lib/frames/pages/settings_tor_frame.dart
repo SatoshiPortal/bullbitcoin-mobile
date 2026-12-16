@@ -19,36 +19,69 @@ class SettingsTorFrame extends StatefulWidget {
 final class _SettingsTorFrameState extends State<SettingsTorFrame> {
   bool _external = false;
   String _mode = 'Automatic';
+  int _port = 9050;
+  String _activeTransport = 'Direct';
 
   Future<void> _chooseProxy(
     BuildContext context,
     StateSetter setPageState,
   ) async {
-    final selection = await showTorSettingsSheet<bool>(
+    var draftPort = _port;
+    final selection = await showTorSettingsSheet<(bool, int)>(
       context,
-      TorProxySheet(
-        title: 'External proxy (Orbot)',
-        embeddedLabel: 'Embedded Tor',
-        externalLabel: 'Orbot',
-        portTitle: 'SOCKS5 port',
-        portSubtitle: '9050',
-        onEditPort: () => showAtlasNotice(
-          context,
-          'Proxy port editing is not persisted in the atlas.',
+      StatefulBuilder(
+        builder: (context, setSheetState) => TorProxySheet(
+          title: 'External proxy (Orbot)',
+          embeddedLabel: 'Embedded Tor',
+          externalLabel: 'Orbot',
+          portTitle: 'SOCKS5 port',
+          portSubtitle: '$draftPort',
+          onEditPort: () async {
+            final port = await showTorSettingsSheet<int>(
+              context,
+              Builder(
+                builder: (context) => TorPortInputSheet(
+                  currentPort: draftPort,
+                  copy: const (
+                    title: 'SOCKS5 port',
+                    number: 'Port Number',
+                    hint: '9050',
+                    helper: 'Common local SOCKS5 port: 9050',
+                    empty: 'Please enter a port number',
+                    invalid: 'Please enter a valid number',
+                    range: 'Port must be between 1 and 65535',
+                    done: 'Done',
+                    save: 'Save',
+                  ),
+                  onSave: (port) => Navigator.pop(context, port),
+                ),
+              ),
+            );
+            if (context.mounted && port != null) {
+              setSheetState(() => draftPort = port);
+            }
+          },
+          helpTitle: 'Help',
+          learnAboutOrbotLabel: 'Learn about Orbot',
+          onLearnAboutOrbot: () => showAtlasNotice(
+            context,
+            'External links are not opened in the atlas.',
+          ),
+          orbotVpnNote:
+              'Orbot’s VPN mode can route all app traffic through Tor.',
+          saveLabel: 'Save',
+          initialExternal: _external,
+          onSave: (external) => Navigator.pop(context, (external, draftPort)),
         ),
-        helpTitle: 'Help',
-        learnAboutOrbotLabel: 'Learn about Orbot',
-        onLearnAboutOrbot: () => showAtlasNotice(
-          context,
-          'External links are not opened in the atlas.',
-        ),
-        orbotVpnNote: 'Orbot’s VPN mode can route all app traffic through Tor.',
-        saveLabel: 'Save',
-        initialExternal: _external,
-        onSave: (external) => Navigator.pop(context, external),
       ),
     );
-    if (mounted && selection != null) setPageState(() => _external = selection);
+    if (mounted && selection != null) {
+      final (external, port) = selection;
+      setPageState(() {
+        _external = external;
+        _port = port;
+      });
+    }
   }
 
   Future<void> _chooseMode(
@@ -74,7 +107,13 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
         ),
       ),
     );
-    if (mounted && selection != null) setPageState(() => _mode = selection);
+    if (mounted && selection != null) {
+      setPageState(() {
+        _mode = selection;
+        // The fixture models successful bootstrap (Automatic succeeds on Direct).
+        _activeTransport = selection == 'Snowflake' ? 'Snowflake' : 'Direct';
+      });
+    }
   }
 
   @override
@@ -92,7 +131,7 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
                     icon: Icons.info_outline,
                     tone: BullStatusTone.neutral,
                     title: 'Proxy not checked',
-                    description: 'Orbot · Port: 9050',
+                    description: 'Orbot · Port: $_port',
                     showProgress: false,
                     progress: null,
                     action: (
@@ -107,7 +146,7 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
                     icon: Icons.check_circle_outline,
                     tone: BullStatusTone.success,
                     title: 'Tor is ready',
-                    description: 'Active transport: Direct',
+                    description: 'Active transport: $_activeTransport',
                     showProgress: false,
                     progress: null,
                     action: null,
@@ -117,8 +156,8 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
           proxy: (
             title: 'External proxy (Orbot)',
             subtitle: _external
-                ? 'Selected · Port: 9050'
-                : 'Not selected · Port: 9050',
+                ? 'Selected · Port: $_port'
+                : 'Not selected · Port: $_port',
             onTap: () => _chooseProxy(context, setPageState),
           ),
           advanced: _external

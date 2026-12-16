@@ -22,7 +22,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final server = MempoolServer.tryCreateCustom(
-      url: 'https://mempool.space',
+      url: 'https://mempool.bullbitcoin.com',
       network: BitcoinNetwork.mainnet,
     ).fold((server) => server, (failure) => fail('Invalid fixture: $failure'));
     final cubit = _MempoolSettings();
@@ -50,7 +50,7 @@ void main() {
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
       (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
-      ('mempool.space', 'Online', 'Encrypted', false),
+      ('mempool.bullbitcoin.com', 'Online', 'Encrypted', false),
     );
     expect(tester.getRect(tile).left, 16);
     expect(tester.getSize(tile).width, 358);

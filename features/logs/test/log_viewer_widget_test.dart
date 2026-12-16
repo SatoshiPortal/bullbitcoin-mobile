@@ -72,21 +72,32 @@ void main() {
     tester,
   ) async {
     final entries = [
-      for (final (level, severity, message) in const [
-        ('FINE', LogSeverity.fine, '09:42:14 [FINE] Wallet sync completed'),
+      for (final (time, level, severity, message) in const [
         (
+          '2026-12-09T09:44:18Z',
+          'CONFIG',
+          LogSeverity.config,
+          'Preferences loaded',
+        ),
+        (
+          '2026-12-09T09:43:02Z',
           'WARNING',
           LogSeverity.warning,
-          '09:43:02 [WARNING] Tor connection unavailable',
+          'Tor connection unavailable',
         ),
-        ('CONFIG', LogSeverity.config, '09:44:18 [CONFIG] Preferences loaded'),
+        (
+          '2026-12-09T09:42:14Z',
+          'FINE',
+          LogSeverity.fine,
+          'Wallet sync completed',
+        ),
       ])
         LogEntry(
-          rawLine: message,
+          rawLine: '$time\t$level\t$message',
           timestamp: null,
           rawLevel: level,
           severity: severity,
-          displayText: '$message · logs/bull-2026-12-09.tsv',
+          displayText: '$time | $level | $message',
         ),
     ];
     final repository = _Repository(entries);
@@ -110,15 +121,15 @@ void main() {
     expect(find.text('Showing 3 of 3 logs'), findsOneWidget);
     final rows = tester.widgetList<LogLine>(find.byType(LogLine));
     expect(rows.map((row) => row.text), [
-      '09:42:14 [FINE] Wallet sync completed · logs/bull-2026-12-09.tsv',
-      '09:43:02 [WARNING] Tor connection unavailable · logs/bull-2026-12-09.tsv',
-      '09:44:18 [CONFIG] Preferences loaded · logs/bull-2026-12-09.tsv',
+      '2026-12-09T09:44:18Z | CONFIG | Preferences loaded',
+      '2026-12-09T09:43:02Z | WARNING | Tor connection unavailable',
+      '2026-12-09T09:42:14Z | FINE | Wallet sync completed',
     ]);
     final context = tester.element(find.byType(LogsList));
     expect(rows.map((row) => row.severityColor), [
-      context.bull.success,
-      context.bull.warning,
       context.bull.textMuted,
+      context.bull.warning,
+      context.bull.success,
     ]);
   });
 
