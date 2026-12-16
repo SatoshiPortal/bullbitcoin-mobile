@@ -792,7 +792,7 @@
   "exchangeAccessSettingsOnHint": "Անջատելու դեպքում դուրս կգաք հաշվից",
   "exchangeAccessSignIn": "Մուտք գործել կամ ստեղծել հաշիվ",
   "exchangeAccessDisableTitle": "Անջատե՞լ բորսան։",
-  "exchangeAccessDisableBody": "Դուք դուրս կգաք հաշվից։",
+  "exchangeAccessDisableBody": "Դուք դուրս կգաք հաշվից։ Առկա պատվերները, AutoBuy-ը և կրկնվող գնումները չեն չեղարկվի։",
   "exchangeAccessDisableConfirm": "Անջատել",
   "exchangeTradingRetry": "Կրկին փորձել",
   "exchangeAccessUnreadable": "Չհաջողվեց կարդալ բորսայի հասանելիությունը։ Կրկին փորձեք կամ վերակայեք այն։",

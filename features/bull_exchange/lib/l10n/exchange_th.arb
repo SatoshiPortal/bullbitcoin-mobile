@@ -1346,7 +1346,7 @@
   "exchangeAccessSettingsOnHint": "การปิดฟีเจอร์นี้จะทำให้คุณออกจากระบบ",
   "exchangeAccessSignIn": "เข้าสู่ระบบหรือสร้างบัญชี",
   "exchangeAccessDisableTitle": "ปิดบริการซื้อขายหรือไม่",
-  "exchangeAccessDisableBody": "คุณจะออกจากระบบ",
+  "exchangeAccessDisableBody": "คุณจะออกจากระบบ คำสั่งที่มีอยู่ AutoBuy และการซื้อแบบประจำจะไม่ถูกยกเลิก",
   "exchangeAccessDisableConfirm": "ปิด",
   "exchangeTradingRetry": "ลองอีกครั้ง",
   "exchangeAccessUnreadable": "ไม่สามารถอ่านสิทธิ์เข้าถึงแพลตฟอร์มซื้อขายได้ โปรดลองอีกครั้งหรือรีเซ็ต",

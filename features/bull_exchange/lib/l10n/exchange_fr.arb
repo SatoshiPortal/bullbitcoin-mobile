@@ -110,7 +110,7 @@
   "exchangeAccessSettingsOnHint": "Si vous désactivez cette option, vous serez déconnecté",
   "exchangeAccessSignIn": "Se connecter ou créer un compte",
   "exchangeAccessDisableTitle": "Désactiver la plateforme d’échange ?",
-  "exchangeAccessDisableBody": "Vous serez déconnecté.",
+  "exchangeAccessDisableBody": "Vous serez déconnecté. Les ordres existants, AutoBuy et les achats récurrents ne sont pas annulés.",
   "exchangeAccessDisableConfirm": "Désactiver",
   "exchangeTradingRetry": "Réessayer",
   "exchangeAccessUnreadable": "Impossible de lire l’accès à la plateforme. Réessayez ou réinitialisez-le.",

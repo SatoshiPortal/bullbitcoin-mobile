@@ -1349,7 +1349,7 @@
   "exchangeAccessSettingsOnHint": "এটি বন্ধ করলে আপনি সাইন আউট হয়ে যাবেন",
   "exchangeAccessSignIn": "সাইন ইন করুন বা অ্যাকাউন্ট তৈরি করুন",
   "exchangeAccessDisableTitle": "এক্সচেঞ্জ বন্ধ করবেন?",
-  "exchangeAccessDisableBody": "আপনাকে সাইন আউট করা হবে।",
+  "exchangeAccessDisableBody": "আপনাকে সাইন আউট করা হবে। বিদ্যমান অর্ডার, AutoBuy ও পুনরাবৃত্ত ক্রয় বাতিল হবে না।",
   "exchangeAccessDisableConfirm": "বন্ধ করুন",
   "exchangeTradingRetry": "আবার চেষ্টা করুন",
   "exchangeAccessUnreadable": "এক্সচেঞ্জ অ্যাক্সেস পড়া যায়নি। আবার চেষ্টা করুন বা এটি রিসেট করুন।",

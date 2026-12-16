@@ -1170,7 +1170,7 @@
   "exchangeAccessSettingsOnHint": "Ако изключиш тази опция, ще излезеш от акаунта си",
   "exchangeAccessSignIn": "Вход или създаване на акаунт",
   "exchangeAccessDisableTitle": "Да изключиш ли борсата?",
-  "exchangeAccessDisableBody": "Ще излезеш от акаунта си.",
+  "exchangeAccessDisableBody": "Ще излезеш от акаунта си. Съществуващите поръчки, AutoBuy и периодичните покупки няма да бъдат отменени.",
   "exchangeAccessDisableConfirm": "Изключи",
   "exchangeTradingRetry": "Опитай отново",
   "exchangeAccessUnreadable": "Достъпът до борсата не можа да бъде прочетен. Опитайте отново или го нулирайте.",

@@ -1346,7 +1346,7 @@
   "exchangeAccessSettingsOnHint": "يؤدي إيقاف هذا الخيار إلى تسجيل خروجك",
   "exchangeAccessSignIn": "سجّل الدخول أو أنشئ حسابًا",
   "exchangeAccessDisableTitle": "هل تريد إيقاف التداول؟",
-  "exchangeAccessDisableBody": "سيتم تسجيل خروجك.",
+  "exchangeAccessDisableBody": "سيتم تسجيل خروجك. لن تُلغى الطلبات الحالية ولا AutoBuy ولا عمليات الشراء المتكررة.",
   "exchangeAccessDisableConfirm": "إيقاف",
   "exchangeTradingRetry": "إعادة المحاولة",
   "exchangeAccessUnreadable": "تعذّرت قراءة إعدادات الوصول إلى المنصة. أعد المحاولة أو أعد ضبطها.",

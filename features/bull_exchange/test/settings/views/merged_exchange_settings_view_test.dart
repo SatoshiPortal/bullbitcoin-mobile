@@ -113,7 +113,12 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.text('Turn off Exchange?'), findsOneWidget);
-    expect(find.text('You will be signed out.'), findsOneWidget);
+    expect(
+      find.text(
+        'You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.bySemanticsLabel('Cancel'));
     await tester.pumpAndSettle();
     expect(fixture.disables, 0);

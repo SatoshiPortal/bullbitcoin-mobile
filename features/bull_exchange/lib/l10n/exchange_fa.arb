@@ -1346,7 +1346,7 @@
   "exchangeAccessSettingsOnHint": "با غیرفعال کردن این گزینه از حساب خارج می‌شوید",
   "exchangeAccessSignIn": "ورود یا ساخت حساب",
   "exchangeAccessDisableTitle": "صرافی غیرفعال شود؟",
-  "exchangeAccessDisableBody": "از حساب خارج خواهید شد.",
+  "exchangeAccessDisableBody": "از حساب خارج خواهید شد. سفارش‌های موجود، AutoBuy و خریدهای دوره‌ای لغو نمی‌شوند.",
   "exchangeAccessDisableConfirm": "غیرفعال کردن",
   "exchangeTradingRetry": "تلاش دوباره",
   "exchangeAccessUnreadable": "تنظیمات دسترسی به صرافی خوانده نشد. دوباره تلاش کنید یا آن را بازنشانی کنید.",

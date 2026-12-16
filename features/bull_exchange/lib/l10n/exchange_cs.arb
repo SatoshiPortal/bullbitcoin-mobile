@@ -1346,7 +1346,7 @@
   "exchangeAccessSettingsOnHint": "Vypnutím se odhlásíš",
   "exchangeAccessSignIn": "Přihlásit se nebo vytvořit účet",
   "exchangeAccessDisableTitle": "Vypnout burzu?",
-  "exchangeAccessDisableBody": "Budeš odhlášen/a.",
+  "exchangeAccessDisableBody": "Budeš odhlášen/a. Stávající objednávky, AutoBuy a opakované nákupy se nezruší.",
   "exchangeAccessDisableConfirm": "Vypnout",
   "exchangeTradingRetry": "Zkusit znovu",
   "exchangeAccessUnreadable": "Přístup k burze se nepodařilo načíst. Zkuste to znovu nebo jej resetujte.",

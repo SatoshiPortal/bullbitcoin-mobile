@@ -1087,7 +1087,7 @@
   "exchangeAccessSettingsOnHint": "এইটো বন্ধ কৰিলে আপুনি ছাইন আউট হ’ব",
   "exchangeAccessSignIn": "ছাইন ইন কৰক বা একাউণ্ট খোলক",
   "exchangeAccessDisableTitle": "এক্সচেঞ্জ বন্ধ কৰিবনে?",
-  "exchangeAccessDisableBody": "আপোনাক ছাইন আউট কৰা হ’ব।",
+  "exchangeAccessDisableBody": "আপোনাক ছাইন আউট কৰা হ’ব। বৰ্তমানৰ অৰ্ডাৰ, AutoBuy আৰু নিয়মিত ক্ৰয়সমূহ বাতিল নহয়।",
   "exchangeAccessDisableConfirm": "বন্ধ কৰক",
   "exchangeTradingRetry": "পুনৰ চেষ্টা কৰক",
   "exchangeAccessUnreadable": "Exchange প্ৰৱেশৰ তথ্য পঢ়িব পৰা নগ'ল। পুনৰ চেষ্টা কৰক বা ইয়াক ৰিছেট কৰক।",

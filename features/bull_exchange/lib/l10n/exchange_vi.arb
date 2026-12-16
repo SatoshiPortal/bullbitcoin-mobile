@@ -792,7 +792,7 @@
   "exchangeAccessSettingsOnHint": "Tắt tính năng này sẽ đăng xuất bạn",
   "exchangeAccessSignIn": "Đăng nhập hoặc tạo tài khoản",
   "exchangeAccessDisableTitle": "Tắt sàn giao dịch?",
-  "exchangeAccessDisableBody": "Bạn sẽ được đăng xuất.",
+  "exchangeAccessDisableBody": "Bạn sẽ được đăng xuất. Các lệnh hiện có, AutoBuy và giao dịch mua định kỳ sẽ không bị hủy.",
   "exchangeAccessDisableConfirm": "Tắt",
   "exchangeTradingRetry": "Thử lại",
   "exchangeAccessUnreadable": "Không thể đọc quyền truy cập sàn giao dịch. Hãy thử lại hoặc đặt lại.",

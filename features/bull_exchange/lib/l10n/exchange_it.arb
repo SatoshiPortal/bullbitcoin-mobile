@@ -870,7 +870,7 @@
   "exchangeAccessSettingsOnHint": "Se disattivi questa opzione, verrai disconnesso",
   "exchangeAccessSignIn": "Accedi o crea un account",
   "exchangeAccessDisableTitle": "Disattivare l'Exchange?",
-  "exchangeAccessDisableBody": "Verrai disconnesso.",
+  "exchangeAccessDisableBody": "Verrai disconnesso. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati.",
   "exchangeAccessDisableConfirm": "Disattiva",
   "exchangeTradingRetry": "Riprova",
   "exchangeAccessUnreadable": "Impossibile leggere l'accesso all'exchange. Riprova o reimpostalo.",

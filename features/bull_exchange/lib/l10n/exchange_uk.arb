@@ -844,7 +844,7 @@
   "exchangeAccessSettingsOnHint": "Якщо вимкнути цю функцію, ви вийдете з облікового запису",
   "exchangeAccessSignIn": "Увійти або створити обліковий запис",
   "exchangeAccessDisableTitle": "Вимкнути біржу?",
-  "exchangeAccessDisableBody": "Ви вийдете з облікового запису.",
+  "exchangeAccessDisableBody": "Ви вийдете з облікового запису. Наявні замовлення, AutoBuy і регулярні покупки не скасовуються.",
   "exchangeAccessDisableConfirm": "Вимкнути",
   "exchangeTradingRetry": "Повторити",
   "exchangeAccessUnreadable": "Не вдалося прочитати доступ до біржі. Повторіть спробу або скиньте його.",

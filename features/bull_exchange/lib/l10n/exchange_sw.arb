@@ -792,7 +792,7 @@
   "exchangeAccessSettingsOnHint": "Ukizima kipengele hiki, utaondolewa kwenye akaunti yako",
   "exchangeAccessSignIn": "Ingia au unda akaunti",
   "exchangeAccessDisableTitle": "Ungependa kuzima soko?",
-  "exchangeAccessDisableBody": "Utaondolewa kwenye akaunti yako.",
+  "exchangeAccessDisableBody": "Utaondolewa kwenye akaunti yako. Maagizo yaliyopo, AutoBuy na ununuzi wa mara kwa mara havitaghairiwa.",
   "exchangeAccessDisableConfirm": "Zima",
   "exchangeTradingRetry": "Jaribu tena",
   "exchangeAccessUnreadable": "Ufikiaji wa exchange haukuweza kusomwa. Jaribu tena au uuweke upya.",

@@ -84,7 +84,7 @@ Future<bool?> _confirmTurnOff(BuildContext context) =>
     ExchangeDisableSheet.show(
       context,
       title: 'Turn off Exchange?',
-      message: 'You will be signed out.',
+      message: 'You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.',
       cancel: 'Cancel',
       turnOff: 'Turn off',
     );

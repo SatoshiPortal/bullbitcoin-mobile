@@ -1346,7 +1346,7 @@
   "exchangeAccessSettingsOnHint": "Ao desativar esta opção, você sairá da sua conta",
   "exchangeAccessSignIn": "Entrar ou criar uma conta",
   "exchangeAccessDisableTitle": "Desativar a Exchange?",
-  "exchangeAccessDisableBody": "Você sairá da sua conta.",
+  "exchangeAccessDisableBody": "Você sairá da sua conta. Ordens existentes, AutoBuy e compras recorrentes não são canceladas.",
   "exchangeAccessDisableConfirm": "Desativar",
   "exchangeTradingRetry": "Tentar novamente",
   "exchangeAccessUnreadable": "Não foi possível ler o acesso à exchange. Tente novamente ou redefina.",

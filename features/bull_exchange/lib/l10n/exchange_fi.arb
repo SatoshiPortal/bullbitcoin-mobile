@@ -844,7 +844,7 @@
   "exchangeAccessSettingsOnHint": "Kun poistat tämän käytöstä, sinut kirjataan ulos",
   "exchangeAccessSignIn": "Kirjaudu tai luo tili",
   "exchangeAccessDisableTitle": "Poistetaanko pörssi käytöstä?",
-  "exchangeAccessDisableBody": "Sinut kirjataan ulos.",
+  "exchangeAccessDisableBody": "Sinut kirjataan ulos. Olemassa olevia tilauksia, AutoBuyta ja toistuvia ostoja ei peruta.",
   "exchangeAccessDisableConfirm": "Poista käytöstä",
   "exchangeTradingRetry": "Yritä uudelleen",
   "exchangeAccessUnreadable": "Pörssin käyttöoikeutta ei voitu lukea. Yritä uudelleen tai nollaa se.",

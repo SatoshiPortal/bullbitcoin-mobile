@@ -844,7 +844,7 @@
   "exchangeAccessSettingsOnHint": "Se desativares esta opção, a tua sessão será terminada",
   "exchangeAccessSignIn": "Iniciar sessão ou criar conta",
   "exchangeAccessDisableTitle": "Desativar a Exchange?",
-  "exchangeAccessDisableBody": "A tua sessão será terminada.",
+  "exchangeAccessDisableBody": "A tua sessão será terminada. As ordens existentes, o AutoBuy e as compras recorrentes não são cancelados.",
   "exchangeAccessDisableConfirm": "Desativar",
   "exchangeTradingRetry": "Tentar novamente",
   "exchangeAccessUnreadable": "Não foi possível ler o acesso à exchange. Tente novamente ou reponha-o.",

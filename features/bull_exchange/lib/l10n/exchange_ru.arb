@@ -844,7 +844,7 @@
   "exchangeAccessSettingsOnHint": "При отключении вы выйдете из аккаунта",
   "exchangeAccessSignIn": "Войти или создать аккаунт",
   "exchangeAccessDisableTitle": "Отключить биржу?",
-  "exchangeAccessDisableBody": "Вы выйдете из аккаунта.",
+  "exchangeAccessDisableBody": "Вы выйдете из аккаунта. Существующие заказы, AutoBuy и регулярные покупки не отменяются.",
   "exchangeAccessDisableConfirm": "Отключить",
   "exchangeTradingRetry": "Повторить",
   "exchangeAccessUnreadable": "Не удалось прочитать доступ к бирже. Повторите попытку или сбросьте его.",

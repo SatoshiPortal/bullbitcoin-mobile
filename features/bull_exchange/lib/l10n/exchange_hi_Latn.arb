@@ -1349,7 +1349,7 @@
   "exchangeAccessSettingsOnHint": "Ise band karne par aap sign out ho jayenge",
   "exchangeAccessSignIn": "Sign in karein ya account banayein",
   "exchangeAccessDisableTitle": "Exchange band karein?",
-  "exchangeAccessDisableBody": "Aap sign out ho jayenge.",
+  "exchangeAccessDisableBody": "Aap sign out ho jayenge. Maujooda orders, AutoBuy aur recurring buys cancel nahi honge.",
   "exchangeAccessDisableConfirm": "Band karein",
   "exchangeTradingRetry": "Dobara try karein",
   "exchangeAccessUnreadable": "Exchange access padha nahi ja saka. Dobara try karein ya ise reset karein.",

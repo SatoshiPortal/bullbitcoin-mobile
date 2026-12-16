@@ -471,7 +471,7 @@
   "@exchangeAccessDisableTitle": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessDisableBody": "You will be signed out.",
+  "exchangeAccessDisableBody": "You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.",
   "@exchangeAccessDisableBody": {
     "description": "Optional exchange access or wallet quick action setting."
   },

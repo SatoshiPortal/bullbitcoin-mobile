@@ -866,7 +866,7 @@
   "exchangeAccessSettingsOnHint": "Wenn du das deaktivierst, wirst du abgemeldet",
   "exchangeAccessSignIn": "Anmelden oder Konto erstellen",
   "exchangeAccessDisableTitle": "Handel deaktivieren?",
-  "exchangeAccessDisableBody": "Du wirst abgemeldet.",
+  "exchangeAccessDisableBody": "Du wirst abgemeldet. Bestehende Aufträge, AutoBuy und wiederkehrende Käufe werden nicht storniert.",
   "exchangeAccessDisableConfirm": "Deaktivieren",
   "exchangeTradingRetry": "Erneut versuchen",
   "exchangeAccessUnreadable": "Der Börsenzugang konnte nicht gelesen werden. Versuche es erneut oder setze ihn zurück.",

@@ -1346,7 +1346,7 @@
   "exchangeAccessSettingsOnHint": "Αν το απενεργοποιήσεις, θα αποσυνδεθείς",
   "exchangeAccessSignIn": "Σύνδεση ή δημιουργία λογαριασμού",
   "exchangeAccessDisableTitle": "Απενεργοποίηση ανταλλακτηρίου;",
-  "exchangeAccessDisableBody": "Θα αποσυνδεθείς.",
+  "exchangeAccessDisableBody": "Θα αποσυνδεθείς. Οι υπάρχουσες εντολές, το AutoBuy και οι επαναλαμβανόμενες αγορές δεν ακυρώνονται.",
   "exchangeAccessDisableConfirm": "Απενεργοποίηση",
   "exchangeTradingRetry": "Επανάληψη",
   "exchangeAccessUnreadable": "Δεν ήταν δυνατή η ανάγνωση της πρόσβασης στο ανταλλακτήριο. Δοκιμάστε ξανά ή επαναφέρετέ την.",

@@ -1346,7 +1346,7 @@
   "exchangeAccessSettingsOnHint": "Bunu kapattığınızda oturumunuz kapatılır",
   "exchangeAccessSignIn": "Giriş yapın veya hesap oluşturun",
   "exchangeAccessDisableTitle": "Borsa kapatılsın mı?",
-  "exchangeAccessDisableBody": "Oturumunuz kapatılacak.",
+  "exchangeAccessDisableBody": "Oturumunuz kapatılacak. Mevcut emirler, AutoBuy ve yinelenen alımlar iptal edilmez.",
   "exchangeAccessDisableConfirm": "Kapat",
   "exchangeTradingRetry": "Tekrar dene",
   "exchangeAccessUnreadable": "Borsa erişimi okunamadı. Tekrar deneyin veya sıfırlayın.",

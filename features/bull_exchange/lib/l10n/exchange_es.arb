@@ -109,7 +109,7 @@
   "exchangeAccessSettingsOnHint": "Si lo desactivas, se cerrará tu sesión",
   "exchangeAccessSignIn": "Iniciar sesión o crear una cuenta",
   "exchangeAccessDisableTitle": "¿Desactivar el Exchange?",
-  "exchangeAccessDisableBody": "Se cerrará tu sesión.",
+  "exchangeAccessDisableBody": "Se cerrará tu sesión. Las órdenes existentes, la compra automática y las compras recurrentes no se cancelan.",
   "exchangeAccessDisableConfirm": "Desactivar",
   "exchangeTradingRetry": "Reintentar",
   "exchangeAccessUnreadable": "No se pudo leer el acceso al exchange. Reinténtalo o restablécelo.",

@@ -792,7 +792,7 @@
   "exchangeAccessSettingsOnHint": "გამორთვისას ანგარიშიდან გამოხვალთ",
   "exchangeAccessSignIn": "შესვლა ან ანგარიშის შექმნა",
   "exchangeAccessDisableTitle": "გამოირთოს ბირჟა?",
-  "exchangeAccessDisableBody": "ანგარიშიდან გამოხვალთ.",
+  "exchangeAccessDisableBody": "ანგარიშიდან გამოხვალთ. არსებული შეკვეთები, AutoBuy და განმეორებადი შესყიდვები არ გაუქმდება.",
   "exchangeAccessDisableConfirm": "გამორთვა",
   "exchangeTradingRetry": "ხელახლა ცდა",
   "exchangeAccessUnreadable": "ბირჟაზე წვდომის წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გადააყენეთ.",

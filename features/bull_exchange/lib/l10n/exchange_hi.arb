@@ -1349,7 +1349,7 @@
   "exchangeAccessSettingsOnHint": "इसे बंद करने पर आप साइन आउट हो जाएँगे",
   "exchangeAccessSignIn": "साइन इन करें या खाता बनाएँ",
   "exchangeAccessDisableTitle": "एक्सचेंज बंद करें?",
-  "exchangeAccessDisableBody": "आप साइन आउट हो जाएँगे।",
+  "exchangeAccessDisableBody": "आप साइन आउट हो जाएँगे। मौजूदा ऑर्डर, AutoBuy और आवर्ती खरीद रद्द नहीं होंगी।",
   "exchangeAccessDisableConfirm": "बंद करें",
   "exchangeTradingRetry": "फिर से प्रयास करें",
   "exchangeAccessUnreadable": "एक्सचेंज एक्सेस पढ़ा नहीं जा सका। फिर से प्रयास करें या इसे रीसेट करें।",
