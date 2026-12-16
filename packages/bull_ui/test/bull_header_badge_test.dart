@@ -53,7 +53,7 @@ void main() {
           t.widget<Container>(find.byType(Container).first).decoration
               as BoxDecoration;
       expect(d.color, testBullTheme.scrim.withValues(alpha: 0.28));
-      expect(d.borderRadius, BorderRadius.circular(2));
+      expect(d.borderRadius, BorderRadius.circular(BullShapes.standard.badge));
       expect(
         d.border,
         Border.all(color: testBullTheme.onPrimary.withValues(alpha: 0.5)),
