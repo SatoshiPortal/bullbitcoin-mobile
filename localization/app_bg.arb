@@ -3050,10 +3050,6 @@
       }
     }
   },
-  "notLoggedInMessage": "Моля, влезете в акаунта си в Bull Bitcoin, за да получите достъп до настройките за обмен.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
-  },
   "swapTotalFees": "Общо такси ",
   "@swapTotalFees": {
     "description": "Total fees label"
@@ -3660,8 +3656,6 @@
   "coreScreensConfirmButton": "Потвърди",
   "viewerAddressTab": "Адрес",
   "viewerPaymentUriTab": "URI за плащане",
-  "logoutConfirmationCancel": "Отказ",
-  "logoutConfirmationLogout": "Изход",
   "transactionSwapOpenWithin24h": "Отворете приложението в рамките на 24 часа, за да завършите обмена си.",
   "mempoolErrorUnexpected": "Възникна неочаквана грешка",
   "mempoolErrorUpdateSettingsFailed": "Неуспешно актуализиране на настройките: {error}",

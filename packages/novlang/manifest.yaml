@@ -214,7 +214,6 @@ entries:
   - {catalogue: app, key: autoswapLoadSettingsError, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: autoswapUpdateSettingsError, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: confirmLogoutMessage, store: apple, word: exchange, euphemism: account}
-  - {catalogue: app, key: notLoggedInMessage, store: apple, word: exchange, euphemism: account}
   - {catalogue: app, key: sendSubmarineSwap, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendInitiatingSwap, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendSwapDetails, store: apple, word: swap, euphemism: transfer}
@@ -296,7 +295,6 @@ entries:
   - {catalogue: app, key: allSeedViewSwapMnemonicTitle, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: allSeedViewDeleteSwapMnemonicTitle, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: allSeedViewDeleteSwapMnemonicMessage, store: apple, word: swap, euphemism: transfer}
-  - {catalogue: app, key: exchangeAccessSettingsDescription, store: apple, word: swap, euphemism: transfer}
   - {catalogue: quick_actions, key: transfer, store: apple, word: swap, euphemism: transfer}
   - {catalogue: settings, key: swapRestoreTitle, store: apple, word: swap, euphemism: transfer}
   - {catalogue: settings, key: settingsExchangeSettingsTitle, store: apple, word: exchange, euphemism: account}

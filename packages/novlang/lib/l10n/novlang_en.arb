@@ -539,10 +539,6 @@
   "@app__confirmLogoutMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key confirmLogoutMessage."
   },
-  "app__notLoggedInMessage_apple": "Please log in to your Bull Bitcoin account to access account settings.",
-  "@app__notLoggedInMessage_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key notLoggedInMessage."
-  },
   "app__sendSubmarineSwap_apple": "Submarine Transfer",
   "@app__sendSubmarineSwap_apple": {
     "description": "Apple (App Store) wording for the root catalogue key sendSubmarineSwap."
@@ -864,10 +860,6 @@
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "This removes the transfer master key from secure storage. It will be re-derived from your wallet seed the next time the app needs it, with the same fingerprint. Ongoing transfers are unaffected.",
   "@app__allSeedViewDeleteSwapMnemonicMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key allSeedViewDeleteSwapMnemonicMessage."
-  },
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
-  "@app__exchangeAccessSettingsDescription_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key exchangeAccessSettingsDescription."
   },
   "quick_actions__transfer_apple": "Transfer",
   "@quick_actions__transfer_apple": {

@@ -1218,7 +1218,6 @@
       }
     }
   },
-  "notLoggedInMessage": "Будь ласка, ввійдіть в обліковий запис Bull Bitcoin для налаштування обміну доступом.",
   "swapTotalFees": "Всього коштів ",
   "testBackupLastKnownVault": "Останній Знаний Зашифрований {timestamp}",
   "@testBackupLastKnownVault": {
@@ -1331,8 +1330,6 @@
   "autoswapSelectWallet": "Виберіть гаманець Bitcoin",
   "autoswapRecipientWalletRequired": "Ім'я *",
   "importWatchOnlyCancel": "Зареєструватися",
-  "logoutConfirmationCancel": "Скасувати",
-  "logoutConfirmationLogout": "Вийти",
   "autoswapInfoSettingsButton": "Налаштування параметрів",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"
