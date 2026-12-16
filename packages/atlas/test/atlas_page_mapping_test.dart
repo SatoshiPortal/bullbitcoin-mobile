@@ -212,7 +212,9 @@ void main() {
       if (build == null) return;
 
       await pumpFrame(tester, build(entryOf(id)));
-      if (id == 'tools-sp-receive') await tester.pumpAndSettle();
+      if (id == 'tools-sp-receive' || id == 'accounts-wallet') {
+        await tester.pumpAndSettle();
+      }
 
       expect(
         find.byType(expectedPage),

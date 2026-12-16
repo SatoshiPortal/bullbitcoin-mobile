@@ -440,7 +440,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AtlasPhoneFrame),
-        matching: find.text('Bitcoin wallet'),
+        matching: find.text('Secure Bitcoin'),
       ),
     );
     await tester.pumpAndSettle();

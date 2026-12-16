@@ -1081,6 +1081,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc');
     expect(find.byType(WalletDetailsPage), findsOneWidget);
+    expect(find.byTooltip('Delete Wallet'), findsNothing);
     await tester.tap(find.text('Addresses'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc/addresses');
@@ -1128,6 +1129,21 @@ void main() {
             .onSend,
         watchOnly ? isNull : isNotNull,
       );
+      if (!watchOnly) {
+        expect(find.byType(CoinsEntryCard), findsNothing);
+        final disclosure = find.byType(WalletLiquidDisclosure);
+        expect(disclosure, findsOneWidget);
+        await tester.tap(
+          find.text('These funds are Liquid L-BTC (not BTC). Learn more.'),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Instant Payments Wallet Liquid Bitcoin Risk Disclosure'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
     }
@@ -1452,6 +1468,8 @@ void main() {
   testWidgets(
     'coins filters and selects a row without inventing a detail route',
     (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
       final entry = entryOf('accounts-coins');
       expect(entry.status, 'covered');
       await pumpFrame(tester, frameOf(entry.id)(entry));
@@ -1498,7 +1516,7 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.byType(FreezeConfirmDialog), findsNothing);
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();

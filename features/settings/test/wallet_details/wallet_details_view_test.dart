@@ -224,6 +224,7 @@ void main() {
 
     await tester.tap(find.byTooltip(loc.walletDeletionConfirmationTitle));
     await tester.pumpAndSettle();
+    expect(find.byType(WalletDeletionSheet), findsOneWidget);
     expect(find.text(loc.walletDeletionConfirmationMessage), findsOneWidget);
 
     await tester.tap(find.text(loc.walletDeletionConfirmationDeleteButton));
