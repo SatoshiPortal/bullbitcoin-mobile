@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/widgets.dart' show AlignmentDirectional, Image;
+import 'package:flutter/widgets.dart' show Image;
 
 /// The create-or-recover screen (`o-start`) as a pure page: the brand launch
 /// layout with its two ways in, and the provisioning scene over the whole
@@ -65,26 +65,13 @@ class OnboardingSplashPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scene = setupScene;
     final busy = creating || loading;
-    const logo = SizedBox.square(
-      dimension: BullSpacing.xxl,
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: Image(image: BullBrandAssets.lightLogo, width: 48),
-      ),
-    );
-    final activation = logoActivation;
     return Stack(
       children: [
         ExcludeSemantics(
           excluding: provisioning,
           child: BullLaunchShell(
-            logo: activation == null
-                ? logo
-                : BullSevenTapAction(
-                    label: activation.label,
-                    onActivated: activation.onActivated,
-                    child: logo,
-                  ),
+            logo: const Image(image: BullBrandAssets.lightLogo, width: 48),
+            logoActivation: logoActivation,
             headline: headline,
             footer: busy
                 ? const _BusyLine()
