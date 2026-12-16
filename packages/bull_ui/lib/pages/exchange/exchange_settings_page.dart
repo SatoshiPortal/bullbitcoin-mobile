@@ -169,6 +169,7 @@ final class ExchangeAccountNotice extends StatelessWidget {
             const Gap(BullSpacing.md),
             Semantics(
               header: true,
+              namesRoute: true,
               child: BullText(
                 title,
                 role: BullTextRole.subtitle,
@@ -255,6 +256,7 @@ final class ExchangeSignInRequiredSheet extends StatelessWidget {
           const SizedBox(height: 16),
           Semantics(
             header: true,
+            namesRoute: true,
             child: BullText(
               title,
               role: BullTextRole.subtitle,
