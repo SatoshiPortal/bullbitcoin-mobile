@@ -52,7 +52,7 @@
   "@electrumServerOnline": {
     "description": "Status text for online servers"
   },
-  "torSettingsStatusConnected": "Έτοιμο",
+  "torSettingsStatusConnected": "Το Tor είναι έτοιμο",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -72,7 +72,7 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "torSettingsConnectionStatus": "Κατάσταση σύνδεσης",
+  "torSettingsConnectionStatus": "Σύνδεση",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -245,7 +245,7 @@
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
   },
-  "torSettingsSaveButton": "Εξοικονομήστε",
+  "torSettingsSaveButton": "Αποθήκευση",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
@@ -274,10 +274,6 @@
         "type": "int"
       }
     }
-  },
-  "torSettingsStatusDisconnected": "Αποσυνδεδεδεμένοι",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
   },
   "electrumSavePriorityFailedError": "Απέτυχε να σώσει την προτεραιότητα του διακομιστή ",
   "@electrumSavePriorityFailedError": {
@@ -311,7 +307,7 @@
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "Θύρα SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -323,7 +319,7 @@
   "@electrumStopGapEmptyError": {
     "description": "Validation error for empty Stop Gap field"
   },
-  "torSettingsStatusUnknown": "Άγνωστη κατάσταση",
+  "torSettingsStatusUnknown": "Το Tor δεν έχει συνδεθεί ακόμα",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "Το Tor δεν μπόρεσε να φτάσει στο δίκτυο. Αυτό συνήθως σημαίνει ότι η σύνδεση φιλτράρεται.",
   "torSettingsBootstrapProgress": "Σύνδεση… {percent}%",
   "torSettingsEmbeddedTitle": "Ενσωματωμένο Tor",
-  "torSettingsEmbeddedDescription": "Το ενσωματωμένο Tor χρησιμοποιείται από το RecoverBull και τους διακομιστές Bitcoin Electrum με διεύθυνση .onion. Η υπόλοιπη κίνηση της εφαρμογής παραμένει άμεση.",
+  "torSettingsEmbeddedDescription": "Το Tor χρησιμοποιείται για το RecoverBull και τους διακομιστές Bitcoin Electrum με διεύθυνση .onion. Η υπόλοιπη κίνηση του Bull γίνεται απευθείας.",
   "torSettingsTransportMode": "Μέθοδος σύνδεσης",
   "torSettingsModeAutomatic": "Αυτόματα",
   "torSettingsModeDirect": "Άμεση",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "Αυτό το δίκτυο δεν έχει πρόσβαση στο internet ή μπλοκάρει το Tor.",
   "torSettingsExternalProxyUnavailableDescription": "Το Bull δεν μπόρεσε να συνδεθεί στον ρυθμισμένο διακομιστή μεσολάβησης SOCKS5.",
   "serverEncrypted": "Κρυπτογραφημένο",
-  "serverUnencrypted": "Μη κρυπτογραφημένο"
+  "serverUnencrypted": "Μη κρυπτογραφημένο",
+  "torSettingsOptions": "Ρυθμίσεις",
+  "torSettingsAdvanced": "Για προχωρημένους",
+  "torSettingsExternalProxyTitle": "Εξωτερικός διακομιστής μεσολάβησης (Orbot)",
+  "torSettingsProxySelected": "Επιλεγμένο",
+  "torSettingsProxyNotSelected": "Μη επιλεγμένο",
+  "torSettingsModeRecommended": "Αυτόματα · συνιστάται",
+  "torSettingsConnect": "Σύνδεση",
+  "torSettingsVerify": "Έλεγχος",
+  "torSettingsRetryOrbot": "Δοκιμάστε ξανά με Orbot",
+  "torSettingsSnowflakeAdvice": "Δοκιμάστε το Snowflake στην ενότητα «Για προχωρημένους».",
+  "torSettingsOrbotVpnNote": "Η λειτουργία VPN του Orbot μπορεί να δρομολογήσει όλη την κίνηση της εφαρμογής μέσω Tor.",
+  "torSettingsProxyKeptPort": "Θύρα που διατηρήθηκε: {port}",
+  "torSettingsHelp": "Βοήθεια",
+  "onionConnecting": "Σύνδεση",
+  "onionVerifying": "Επαλήθευση",
+  "onionConnected": "Συνδέθηκε",
+  "onionProblem": "Πρόβλημα",
+  "onionConnectingTitle": "Σύνδεση στο Tor",
+  "onionVerifyingTitle": "Επαλήθευση των διακομιστών σου",
+  "onionVerified": "Οι διακομιστές επαληθεύτηκαν",
+  "onionVerifiedDescription": "Οι διακομιστές σου είναι προσβάσιμοι μέσω Tor.",
+  "onionNotChecked": "Οι διακομιστές σου δεν έχουν ελεγχθεί.",
+  "onionVerificationFailed": "Δεν ήταν δυνατή η επαλήθευση των διακομιστών σου",
+  "onionWrongNetwork": "Λάθος δίκτυο",
+  "onionUnreachable": "Μη προσβάσιμος",
+  "onionEditServer": "Επεξεργασία διακομιστή",
+  "onionUseDefault": "Χρήση του προεπιλεγμένου διακομιστή Bull Bitcoin",
+  "onionEditFailed": "Εισαγάγετε έγκυρη διεύθυνση .onion και δοκιμάστε ξανά."
 }

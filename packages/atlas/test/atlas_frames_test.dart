@@ -1082,7 +1082,7 @@ void main() {
   ) async {
     await pumpFrame(tester, frameOf('start-splash')(entryOf('start-splash')));
 
-    await tester.tap(find.text('Recover Wallet'));
+    await tester.tap(find.text('IMPORT WALLET'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/onboarding/recover-options');
 
@@ -1090,7 +1090,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/onboarding/splash');
 
-    await tester.tap(find.text('Create New Wallet'));
+    await tester.tap(find.text('CREATE WALLET'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
   });
@@ -1100,7 +1100,7 @@ void main() {
   ) async {
     final entry = entryOf('start-onboarding');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    await tester.tap(find.text('Recover Wallet'));
+    await tester.tap(find.text('IMPORT WALLET'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/onboarding/recover-options');
 
@@ -1108,7 +1108,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/onboarding/recover-options');
 
-    await tester.tap(find.text('Physical backup'));
+    await tester.tap(find.text('Recovery phrase'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/onboarding/recover-from-physical');
     expect(find.text('Words'), findsOneWidget);
@@ -1332,11 +1332,13 @@ void main() {
       'settings-tor',
       [
         'Tor Settings',
-        'Local SOCKS5 proxy (advanced)',
-        'Tor Proxy Port',
-        'Embedded Tor',
-        'Connection method',
-        'Connection Status',
+        'CONNECTION',
+        'Tor is ready',
+        'Active transport: Direct',
+        'SETTINGS',
+        'External proxy (Orbot)',
+        'Advanced',
+        'Connection method · Automatic',
       ],
     ),
     ('settings-logs', ['Logs', 'Showing 3 of 3 logs', 'Wrap all']),
@@ -1348,6 +1350,33 @@ void main() {
       }
     });
   }
+
+  testWidgets('Tor atlas opens the transport and external proxy sheets', (
+    tester,
+  ) async {
+    const id = 'settings-tor';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.tap(find.text('Advanced'));
+    await tester.pumpAndSettle();
+    expect(find.text('Automatic · recommended'), findsOneWidget);
+    expect(
+      find.text('Uses volunteer Snowflake proxies to reach Tor.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Snowflake'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connection method · Snowflake'), findsOneWidget);
+
+    await tester.tap(find.text('External proxy (Orbot)'));
+    await tester.pumpAndSettle();
+    expect(find.text('SOCKS5 port'), findsOneWidget);
+    await tester.tap(find.text('Orbot'));
+    await tester.tap(find.text('SAVE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Proxy not checked'), findsOneWidget);
+    expect(find.text('VERIFY'), findsOneWidget);
+    expect(find.text('Advanced'), findsNothing);
+  });
 
   testWidgets('wallet settings opens Ark and Back restores wallet settings', (
     tester,
@@ -1398,7 +1427,9 @@ void main() {
       await pumpFrame(tester, frameOf(id)(entry));
       await tester.pumpAndSettle();
       expect(_location(tester), entry.path);
-      expect(find.text('Receive'), findsOneWidget);
+      // The kit's top bar renders titles in caps and keeps the original
+      // casing in semantics.
+      expect(find.text('RECEIVE'), findsOneWidget);
 
       final control = findControl();
       await tester.tap(control);
@@ -1453,7 +1484,7 @@ void main() {
     await pumpFrame(tester, frameOf(entry.id)(entry));
     final page = find.byType(ReceiveQrPage);
     expect(page, findsOneWidget);
-    expect(find.text('Receive'), findsOneWidget);
+    expect(find.text('RECEIVE'), findsOneWidget);
     expect(find.text('Advanced settings'), findsOneWidget);
     final router = GoRouter.of(tester.element(page));
     expect(router.routerDelegate.currentConfiguration.uri.path, entry.path);

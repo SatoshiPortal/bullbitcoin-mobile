@@ -149,14 +149,6 @@
   "@app__walletDeletionErrorOngoingSwaps_apple": {
     "description": "Apple (App Store) wording for the root catalogue key walletDeletionErrorOngoingSwaps."
   },
-  "onboarding__onboardingSplashDescription_apple": "Sovereign self custody Bitcoin wallet and Bitcoin-only services.",
-  "wizard__onboardingSplashDescription_apple": "Sovereign self custody Bitcoin wallet and Bitcoin-only services.",
-  "@onboarding__onboardingSplashDescription_apple": {
-    "description": "Apple (App Store) wording for the onboarding catalogue key onboardingSplashDescription."
-  },
-  "@wizard__onboardingSplashDescription_apple": {
-    "description": "Apple (App Store) wording for the wizard catalogue key onboardingSplashDescription."
-  },
   "app__sendSlowPaymentWarningDescription_apple": "Bitcoin transfers will take time to confirm.",
   "@app__sendSlowPaymentWarningDescription_apple": {
     "description": "Apple (App Store) wording for the root catalogue key sendSlowPaymentWarningDescription."
@@ -813,14 +805,6 @@
   "label_editor__systemLabelAutoSwap_apple": "Auto Transfer",
   "@label_editor__systemLabelAutoSwap_apple": {
     "description": "Apple (App Store) wording for the label editor catalogue key systemLabelAutoSwap."
-  },
-  "wizard__wizardJourneyTip5_apple": "Transfer between Bitcoin and Liquid with no KYC",
-  "@wizard__wizardJourneyTip5_apple": {
-    "description": "Apple (App Store) wording for the wizard catalogue key wizardJourneyTip5."
-  },
-  "wizard__wizardJourneyTip6_apple": "Customize your auto transfer settings",
-  "@wizard__wizardJourneyTip6_apple": {
-    "description": "Apple (App Store) wording for the wizard catalogue key wizardJourneyTip6."
   },
   "app__transactionSwapOpenWithin24h_apple": "Open the app within 24 hours to complete your transfer.",
   "@app__transactionSwapOpenWithin24h_apple": {

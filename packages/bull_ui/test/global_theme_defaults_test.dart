@@ -9,6 +9,9 @@ void main() {
   final colors = testBullTheme.copyWith(
     border: const Color(0xFF123456),
     secondaryFixedDim: const Color(0xFFABCDEF),
+    sheetBackground: const Color(0xFF242526),
+    sheetEdge: const Color(0xFF363738),
+    sheetScrim: const Color(0xA0102030),
   );
   Widget app(Widget child, {Brightness brightness = Brightness.light}) =>
       MaterialApp(
@@ -123,7 +126,7 @@ void main() {
     );
     for (final width in [390.0, 900.0]) {
       testWidgets(
-        'global sheet is filled, borderless and edge-to-edge: $brightness/$width',
+        'Bull sheet uses its palette, radius and full width: $brightness/$width',
         (tester) async {
           tester.view.physicalSize = Size(width, 844);
           tester.view.devicePixelRatio = 1;
@@ -148,17 +151,16 @@ void main() {
           await tester.tap(find.text('Open'));
           await tester.pumpAndSettle();
           final sheet = tester.widget<BottomSheet>(find.byType(BottomSheet));
-          expect(
-            sheet.backgroundColor,
-            brightness == Brightness.light ? colors.background : colors.surface,
-          );
+          expect(sheet.backgroundColor, colors.sheetBackground);
           expect(
             (sheet.shape as RoundedRectangleBorder?)?.side,
-            BorderSide.none,
+            BorderSide(color: colors.sheetEdge),
           );
           expect(
             (sheet.shape as RoundedRectangleBorder?)?.borderRadius,
-            const BorderRadius.vertical(top: Radius.circular(8)),
+            BorderRadius.vertical(
+              top: Radius.circular(BullShapes.standard.sheet),
+            ),
           );
           final bounds = tester.getRect(find.byType(BottomSheet));
           expect(bounds.left, 0);
@@ -167,12 +169,7 @@ void main() {
               .widgetList<ModalBarrier>(find.byType(ModalBarrier))
               .where((widget) => widget.color != null)
               .last;
-          expect(
-            barrier.color,
-            colors.scrim.withValues(
-              alpha: brightness == Brightness.light ? 0.45 : 0.60,
-            ),
-          );
+          expect(barrier.color, colors.sheetScrim);
         },
       );
     }

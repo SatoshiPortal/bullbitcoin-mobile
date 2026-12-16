@@ -20,13 +20,8 @@ import 'dart:io';
 import 'package:spend/legacy_exceptions.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:send/src/payment/domain/usecases/watch_wallet_revisions_usecase.dart';
-import 'package:sync/sync.dart'
-    show
-        BitcoinSpendStatus,
-        WalletKey,
-        WalletLifecycle,
-        WalletRevision,
-        WalletRevisionState;
+import 'package:sync/sync.dart' show WalletKey, WalletRevision;
+import 'package:sync/testing.dart' show testRevision;
 import 'package:secrets/secrets.dart' show WalletSigner;
 
 import 'dart:async';
@@ -6729,9 +6724,7 @@ void main() {
           isPsbt: true,
           network: BitcoinNetwork.mainnet,
         ),
-      ).thenThrow(
-        const WalletSpendBlockedException(BitcoinSpendStatus.pending),
-      );
+      ).thenThrow(const WalletSpendBlockedException());
       cubit.setStateForTest(plainSignedState());
 
       await cubit.broadcastTransaction();
@@ -6759,7 +6752,7 @@ void main() {
           isPsbt: true,
           network: BitcoinNetwork.mainnet,
         ),
-      ).thenThrow(const WalletSpendBlockedException(BitcoinSpendStatus.busy));
+      ).thenThrow(const WalletSpendBlockedException(busy: true));
       cubit.setStateForTest(plainSignedState());
 
       await cubit.broadcastTransaction();
@@ -7674,7 +7667,7 @@ void main() {
 
   for (final vanished in [false, true]) {
     test('revision preserves Max coin control; vanished=$vanished', () async {
-      final revisions = StreamController<WalletRevisionState>();
+      final revisions = StreamController<WalletRevision>();
       final cubit = buildCubit(
         watchWalletRevisionsUsecase: WatchWalletRevisionsUsecase(
           revisions.stream,
@@ -7701,13 +7694,10 @@ void main() {
       );
       final refreshed = cubit.stream.firstWhere((s) => s.utxos.contains(other));
       revisions.add(
-        WalletRevisionState(
-          stamp: WalletRevision(
-            key: WalletKey(id: wallet.id, network: BitcoinNetwork.mainnet),
-            generation: 1,
-            revision: 2,
-          ),
-          lifecycle: WalletLifecycle.active,
+        testRevision(
+          key: WalletKey(id: wallet.id, network: BitcoinNetwork.mainnet),
+          generation: 1,
+          revision: 2,
         ),
       );
       await refreshed;

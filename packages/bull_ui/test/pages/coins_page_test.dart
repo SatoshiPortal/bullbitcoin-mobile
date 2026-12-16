@@ -76,7 +76,7 @@ void main() {
     await mount(selecting: false);
     await tester.pumpAndSettle();
     expect(
-      tester.getSemantics(find.text('Coins')),
+      tester.getSemantics(find.bySemanticsLabel('Coins')),
       matchesSemantics(label: 'Coins', isHeader: true),
     );
     expect(find.byTooltip('Back'), findsOneWidget);

@@ -5,7 +5,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
-import 'package:sync/sync.dart';
 import 'package:transactions/testing.dart';
 
 class _Inventory extends Mock implements WalletInventory {}
@@ -49,10 +48,16 @@ void main() {
         opened++;
         throw StateError('unused');
       },
-      (_) async => BitcoinSpendStatus.ready,
       inventory,
       const ArkFundingSigningGuard(authority: null),
       policy,
+      captureOwnership: (_) async => throw StateError('unused'),
+      annotatePayjoin: (
+        _,
+        _, {
+        required expectedLifecycle,
+        catalogueIsCurrent,
+      }) async => throw StateError('unused'),
     );
 
     await expectLater(

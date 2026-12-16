@@ -4,12 +4,13 @@ import 'dart:typed_data';
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:sync/src/data/datasources/spend_gate_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
-import 'package:sync/src/data/write/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/writer/writer_stores.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/writer/datasources/bdk_wallet_store_datasource.dart';
+import 'package:sync/src/writer/spend/native_spend.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:sync/write.dart';
+import 'package:sync/testing.dart'
+    show MemoryFreezeStore, openForegroundSyncForTesting;
 
 import '../support/connections.dart';
 import '../support/funding_reservations.dart';
@@ -96,7 +97,7 @@ void main() {
         };
       },
     );
-    ok(await stores.writer.create(descriptor.key, expectedGeneration: 0));
+    ok(await stores.writer.create(descriptor.key));
     onStore((wallet) {
       final scripts = [
         for (var index = 0; index < 2; index++)
@@ -123,15 +124,15 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  Future<int> generation() async =>
-      ok(await stores.revisions.read(descriptor.key)).stamp.generation;
+  Future<WalletRevision> revision() async =>
+      ok(await stores.revisions.read(descriptor.key)).stamp;
 
   test(
     'real BDK funding stays unfinalised and reserved through owner broadcast',
     () async {
       final key = descriptor.key;
       final owner = SpendOwner(protocol: 'ark', session: 'native-board');
-      final sync = Sync.foreground(
+      final sync = openForegroundSyncForTesting(
         documentsDirectory: dir.path,
         catalog: SingleWalletCatalog(descriptor),
         reservedAddresses: NoReservedAddresses(),
@@ -176,7 +177,7 @@ void main() {
       );
       final attempted = await stores.spend.build(
         key,
-        await generation(),
+        await revision(),
         BitcoinSpendRequest(
           recipients: [SpendRecipient(_recipient, amountSat: 10000)],
           fee: SpendFeeRate(500),
@@ -205,7 +206,7 @@ void main() {
     );
     final previews = [
       for (var i = 0; i < 100; i++)
-        ok(await stores.spend.build(key, await generation(), request)),
+        ok(await stores.spend.build(key, await revision(), request)),
     ];
     final first = changeScript(previews.first);
     for (final preview in previews) {
@@ -213,10 +214,8 @@ void main() {
     }
     expect(changeIndex(), 0);
 
-    // The 101st is signed and broadcast; a sync then sees it.
-    final spend = ok(
-      await stores.spend.build(key, await generation(), request),
-    );
+    // The 101st is signed and broadcast; broadcast persists it to BDK directly.
+    final spend = ok(await stores.spend.build(key, await revision(), request));
     expect(changeScript(spend), first);
     final signed = signWithVector(spend.encoded);
     final receipt = ok(
@@ -224,24 +223,6 @@ void main() {
     );
     expect(receipt.durable, isTrue);
     final transaction = decodeBitcoinPsbt(signed);
-    onStore(
-      (wallet) => wallet.applyUnconfirmedTxs(
-        unconfirmedTxs: [
-          bdk.UnconfirmedTx(
-            tx: bdk.Transaction(transactionBytes: transaction.bytes),
-            lastSeen: 2,
-          ),
-        ],
-      ),
-    );
-    final gate = SpendGateStoreDatasource.openExisting(
-      spendGateStorePath(dir.path),
-    );
-    try {
-      gate.observed(descriptor, spend.revision.generation, {receipt.txid});
-    } finally {
-      gate.close();
-    }
 
     // Thirty abandoned replacements, then their check.
     final bumps = [
@@ -249,7 +230,7 @@ void main() {
         ok(
           await stores.spend.bump(
             key,
-            await generation(),
+            await revision(),
             BumpFeeRequest(txid: receipt.txid, fee: SpendFeeRate(2000 + i)),
           ),
         ),
@@ -263,4 +244,100 @@ void main() {
     expect(changeIndex(), 1);
     expect(sent, hasLength(1));
   });
+
+  test(
+    'paysAsRequested requires excess on the drain recipient script itself',
+    () async {
+      final key = descriptor.key;
+      final otherRecipient = ok(
+        bitcoinScriptAddress(
+          Uint8List.fromList([0x00, 0x14, ...List.filled(20, 0x11)]),
+          BitcoinNetwork.regtest,
+        ),
+      );
+      final fixedExcessPsbt = ok(
+        await stores.spend.build(
+          key,
+          await revision(),
+          BitcoinSpendRequest(
+            recipients: [SpendRecipient(_recipient, amountSat: 15000)],
+            fee: SpendFeeRate(500),
+          ),
+        ),
+      ).encoded;
+      final paidBothPsbt = ok(
+        await stores.spend.build(
+          key,
+          await revision(),
+          BitcoinSpendRequest(
+            recipients: [
+              SpendRecipient(_recipient, amountSat: 10000),
+              SpendRecipient(otherRecipient, amountSat: 5000),
+            ],
+            fee: SpendFeeRate(500),
+          ),
+        ),
+      ).encoded;
+
+      final native = await SdkSpendSessions(dir.path).bitcoin(descriptor);
+      try {
+        // Excess on a fixed payee must not satisfy an unpaid drain recipient.
+        expect(
+          native.paysAsRequested(
+            fixedExcessPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 10000),
+                SpendRecipient(otherRecipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          native.paysAsRequested(
+            paidBothPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 10000),
+                SpendRecipient(otherRecipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isTrue,
+        );
+        // Same script as both fixed and drain requires strictly above fixed.
+        expect(
+          native.paysAsRequested(
+            fixedExcessPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 15000),
+                SpendRecipient(_recipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          native.paysAsRequested(
+            fixedExcessPsbt,
+            BitcoinSpendRequest(
+              recipients: [
+                SpendRecipient(_recipient, amountSat: 10000),
+                SpendRecipient(_recipient),
+              ],
+              fee: SpendFeeRate(500),
+            ),
+          ),
+          isTrue,
+        );
+      } finally {
+        native.close();
+      }
+    },
+  );
 }

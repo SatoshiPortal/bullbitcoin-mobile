@@ -22,6 +22,10 @@ void main() {
   }
 
   final variants = <String, Widget Function({String? message})>{
+    'primary': ({message}) =>
+        BullSupportButton.primary(label: 'Contact support', message: message),
+    'secondary': ({message}) =>
+        BullSupportButton.secondary(label: 'Contact support', message: message),
     'big': ({message}) =>
         BullSupportButton.big(label: 'Contact support', message: message),
     'icon': ({message}) =>
@@ -81,6 +85,17 @@ void main() {
         await tester.tap(find.byType(BullSupportButton), warnIfMissed: false);
 
         expect(tester.takeException(), isNull);
+        if (const {'primary', 'secondary'}.contains(name)) {
+          // Role buttons own their disabled look; they must be inert.
+          final button = tester.widget<BullButton>(
+            find.descendant(
+              of: find.byType(BullSupportButton),
+              matching: find.byType(BullButton),
+            ),
+          );
+          expect(button.disabled, isTrue);
+          return;
+        }
         expect(
           find.descendant(
             of: find.byType(BullSupportButton),
@@ -166,6 +181,44 @@ void main() {
       await tester.tap(find.text('Contact support'));
       expect(calls, hasLength(1));
     });
+
+    BoxDecoration fillOf(WidgetTester tester) =>
+        tester
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: find.byType(BullButton),
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+
+    for (final (name, button, reference) in [
+      (
+        'primary',
+        const BullSupportButton.primary(label: 'Contact support'),
+        BullButton.primary(label: 'Contact support', onPressed: () {}),
+      ),
+      (
+        'secondary',
+        const BullSupportButton.secondary(label: 'Contact support'),
+        BullButton.secondary(label: 'Contact support', onPressed: () {}),
+      ),
+    ]) {
+      testWidgets('.$name renders the kit role in uppercase', (tester) async {
+        await tester.pumpWidget(scoped(reference));
+        final expected = fillOf(tester);
+
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(scoped(button));
+        expect(fillOf(tester), expected);
+        expect(find.text('CONTACT SUPPORT'), findsOneWidget);
+        expect(find.bySemanticsLabel('Contact support'), findsOneWidget);
+        handle.dispose();
+      });
+    }
 
     testWidgets('.big defaults to the secondary colours', (tester) async {
       await tester.pumpWidget(

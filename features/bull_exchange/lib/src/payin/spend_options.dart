@@ -180,6 +180,7 @@ final class SpendOptionsReady extends SpendOptionsState {
   final bool payjoin;
   final SpendCoins coins;
   final List<Coin> selected;
+  final bool needsCoinReselection;
   final SpendPreviewTarget? target;
   final BitcoinFeePreviewCache previews;
 
@@ -197,10 +198,17 @@ final class SpendOptionsReady extends SpendOptionsState {
     this.payjoin = true,
     this.coins = const SpendCoinsNotLoaded(),
     this.selected = const [],
+    this.needsCoinReselection = false,
     this.target,
     this.previews = BitcoinFeePreviewCache.empty,
     this.epoch = 0,
   });
+
+  // Automatic selection is allowed before the picker has been opened, but
+  // losing manual inputs must not turn that selection into automatic funding.
+  bool get _canUseCoins =>
+      !needsCoinReselection &&
+      (coins is SpendCoinsNotLoaded || coins is SpendCoinsLoaded);
 
   /// The fee the payin is built at, or null while custom has no value.
   NetworkFee? get selectedFee => switch (selection) {
@@ -222,6 +230,7 @@ final class SpendOptionsReady extends SpendOptionsState {
     bool? payjoin,
     SpendCoins? coins,
     List<Coin>? selected,
+    bool? needsCoinReselection,
     SpendPreviewTarget? target,
     BitcoinFeePreviewCache? previews,
     int? epoch,
@@ -235,6 +244,7 @@ final class SpendOptionsReady extends SpendOptionsState {
     payjoin: payjoin ?? this.payjoin,
     coins: coins ?? this.coins,
     selected: selected ?? this.selected,
+    needsCoinReselection: needsCoinReselection ?? this.needsCoinReselection,
     target: target ?? this.target,
     previews: previews ?? this.previews,
     epoch: epoch ?? this.epoch,
@@ -251,6 +261,7 @@ final class SpendOptionsReady extends SpendOptionsState {
     payjoin,
     coins,
     _outpoints(selected),
+    needsCoinReselection,
     target,
     previews,
     epoch,
@@ -521,6 +532,8 @@ SpendChoice spendOptionsChosen(SpendOptionsState state) => switch (state) {
   SpendOptionsNone() => const SpendChosen(null),
   SpendOptionsFixed(:final options) => SpendChosen(options),
   SpendFeesLoading() || SpendFeesUnavailable() => const SpendNotChosen(),
+  final SpendOptionsReady ready when !ready._canUseCoins =>
+    const SpendNotChosen(),
   final SpendOptionsReady ready => switch (ready.selectedFee) {
     final fee? => SpendChosen(
       PayinSpendOptions(
@@ -607,13 +620,13 @@ SpendOptionsNext _unavailable(
 }
 
 SpendPreviewShape? _shape(SpendOptionsReady state) => switch (state.target) {
-  final target? => SpendPreviewShape(
+  final target? when state._canUseCoins => SpendPreviewShape(
     state.walletId,
     target,
     state.replaceByFee,
     {for (final coin in state.selected) coin.outpoint},
   ),
-  null => null,
+  _ => null,
 };
 
 /// The previews of [state]'s shape: the presets, and the custom fee when
@@ -640,11 +653,12 @@ SpendOptionsNext _repriced(SpendOptionsReady state) {
 
 /// [state] with a new payin shape: every preview is dropped and priced
 /// again under a new epoch.
-SpendOptionsNext _reshaped(SpendOptionsReady state) => _repriced(
-  state.copyWith(
-    previews: BitcoinFeePreviewCache.empty,
-    epoch: state.epoch + 1,
-  ),
+SpendOptionsNext _reshaped(SpendOptionsReady state) =>
+    _repriced(_withoutPreviews(state));
+
+SpendOptionsReady _withoutPreviews(SpendOptionsReady state) => state.copyWith(
+  previews: BitcoinFeePreviewCache.empty,
+  epoch: state.epoch + 1,
 );
 
 SpendOptionsNext _ready(SpendOptionsReady state, SpendOptionsEvent event) {
@@ -669,7 +683,7 @@ SpendOptionsNext _ready(SpendOptionsReady state, SpendOptionsEvent event) {
         [SpendPreviewCustom(state.epoch, fee, shape)],
       );
     case SpendPresetsPreviewed(:final epoch, :final slots)
-        when epoch == state.epoch:
+        when epoch == state.epoch && state._canUseCoins:
       return SpendOptionsNext(
         state.copyWith(
           previews: state.previews.copyWith(
@@ -683,7 +697,9 @@ SpendOptionsNext _ready(SpendOptionsReady state, SpendOptionsEvent event) {
         ),
       );
     case SpendCustomPreviewed(:final epoch, :final fee, :final slot)
-        when epoch == state.epoch && fee == state.customFee:
+        when epoch == state.epoch &&
+            fee == state.customFee &&
+            state._canUseCoins:
       return SpendOptionsNext(
         state.copyWith(
           previews: state.previews
@@ -738,32 +754,61 @@ SpendOptionsNext _ready(SpendOptionsReady state, SpendOptionsEvent event) {
       return SpendOptionsNext(state.copyWith(payjoin: enabled));
     case SpendCoinsRequested():
       return switch (state.coins) {
-        SpendCoinsNotLoaded() || SpendCoinsUnavailable() => SpendOptionsNext(
-          state.copyWith(coins: const SpendCoinsLoading()),
+        SpendCoinsNotLoaded() ||
+        SpendCoinsUnavailable() ||
+        SpendCoinsLoaded() => SpendOptionsNext(
+          _withoutPreviews(state.copyWith(coins: const SpendCoinsLoading())),
           [SpendLoadCoins(state.walletId)],
         ),
-        SpendCoinsLoading() ||
-        SpendCoinsLoaded() => SpendOptionsNext.stay(state),
+        SpendCoinsLoading() => SpendOptionsNext.stay(state),
       };
     case SpendCoinsRead(:final coins):
       if (state.coins is! SpendCoinsLoading) {
         return SpendOptionsNext.stay(state);
       }
-      return SpendOptionsNext(
-        state.copyWith(
-          coins: coins == null
-              ? const SpendCoinsUnavailable()
-              : SpendCoinsLoaded([
-                  for (final coin in coins)
-                    if (!coin.frozen) coin,
-                ]),
-        ),
+      if (coins == null) {
+        return SpendOptionsNext(
+          state.copyWith(
+            coins: const SpendCoinsUnavailable(),
+            selected: const [],
+            needsCoinReselection:
+                state.needsCoinReselection || state.selected.isNotEmpty,
+          ),
+        );
+      }
+      final candidates = {
+        for (final coin in coins)
+          if (!coin.frozen) coin.outpoint: coin,
+      };
+      final selected = [
+        for (final coin in state.selected) ?candidates[coin.outpoint],
+      ];
+      final next = state.copyWith(
+        coins: SpendCoinsLoaded(candidates.values.toList()),
+        selected: selected,
+        needsCoinReselection:
+            state.needsCoinReselection ||
+            selected.length != state.selected.length,
       );
+      // Restore the preview after refresh, including automatic selection.
+      // _repriced still refuses a manual selection that needs confirmation.
+      return _repriced(next);
     case SpendCoinsPicked(:final coins):
-      if (_outpoints(coins) == _outpoints(state.selected)) {
+      final loaded = state.coins;
+      if (loaded is! SpendCoinsLoaded ||
+          (state.needsCoinReselection && coins.isEmpty)) {
         return SpendOptionsNext.stay(state);
       }
-      return _reshaped(state.copyWith(selected: [...coins]));
+      final candidates = {for (final coin in loaded.coins) coin.outpoint: coin};
+      final picked = [for (final coin in coins) ?candidates[coin.outpoint]];
+      if (picked.length != coins.length ||
+          (!state.needsCoinReselection &&
+              _outpoints(picked) == _outpoints(state.selected))) {
+        return SpendOptionsNext.stay(state);
+      }
+      return _reshaped(
+        state.copyWith(selected: picked, needsCoinReselection: false),
+      );
     case SpendPresetsPreviewed() ||
         SpendCustomPreviewed() ||
         SpendFeesLoaded() ||

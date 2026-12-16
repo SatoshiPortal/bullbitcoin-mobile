@@ -7,14 +7,9 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart'
     show WalletInventory, WalletRegistration, WalletRegistrationNotFoundFailure;
 import 'package:spend/spend.dart' show Spend;
-import 'package:sync/sync.dart'
-    show
-        SyncReason,
-        SyncStorageFailure,
-        WalletCatalogPort,
-        WalletKey,
-        WalletSnapshotException;
-import 'package:sync/write.dart' show ForegroundWalletSynchronization;
+import 'package:sync/setup.dart'
+    show ForegroundWalletSynchronization, WalletCatalogPort;
+import 'package:sync/sync.dart' show SyncReason, WalletKey;
 
 import 'ark_app_services.dart';
 import 'data/ark_reserve_top_up.dart';
@@ -61,7 +56,7 @@ ArkAppServices arkWalletAppServices(
           ArkNamedSourceWallet(label),
         Ok(:final value) => ArkNamedSourceWallet(_sourceOrigin(value.id)),
         Err(failure: WalletRegistrationNotFoundFailure()) => null,
-        Err() => throw const WalletSnapshotException(SyncStorageFailure()),
+        Err() => throw const _ArkWalletNameException(),
       },
   walletBackground: walletBackground,
   confirmIcon: confirmIcon,
@@ -72,4 +67,8 @@ ArkAppServices arkWalletAppServices(
 String _sourceOrigin(String id) {
   const suffix = ':regtest';
   return id.endsWith(suffix) ? id.substring(0, id.length - suffix.length) : id;
+}
+
+final class _ArkWalletNameException implements Exception {
+  const _ArkWalletNameException();
 }

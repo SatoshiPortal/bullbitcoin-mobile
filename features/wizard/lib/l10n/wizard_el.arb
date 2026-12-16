@@ -1,15 +1,7 @@
 {
-  "onboardingSplashDescription": "Κυρίαρχο πορτοφόλι Bitcoin και υπηρεσία ανταλλαγής Bitcoin μόνο.",
-  "@onboardingSplashDescription": {
-    "description": "Description of the app displayed in onboarding splash screen"
-  },
   "settingsLanguageTitle": "Γλώσσα",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
   },
   "onboardingOwnYourMoney": "Το δικό σας χρήμα",
   "@onboardingOwnYourMoney": {
@@ -20,39 +12,39 @@
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
   },
   "wizardSkipButton": "Παράλειψη",
-  "wizardPageIndicator": "ΣΕΛΙΔΑ {current} / {total}",
-  "wizardNextButton": "Επόμενο",
-  "wizardCustomizeTitle": "Προσαρμόστε την εμπειρία σας",
-  "wizardCustomizeBody": "Χρησιμοποιήστε το BULL με τους δικούς σας όρους με αυτές τις ρυθμίσεις.",
   "wizardCustomizeDefaultCurrency": "Προεπιλεγμένο νόμισμα",
   "wizardMissionTitle": "Στηρίξτε την αποστολή του Bull",
   "wizardMissionBody1": "Για να μας βοηθήσετε να βελτιώσουμε το λογισμικό μας και να διασφαλίσουμε το υψηλότερο επίπεδο ασφάλειας, ιδιωτικότητας και χρηστικότητας, η εφαρμογή σας μπορεί να μας στέλνει αναφορές σφαλμάτων που μας επιτρέπουν να εντοπίζουμε και να διορθώνουμε γρήγορα προβλήματα στις επόμενες ενημερώσεις. Ενδέχεται επίσης να αποστέλλονται αρχεία καταγραφής διαγνωστικών.",
   "wizardMissionBody2": "Αυτά τα αρχεία καταγραφής είναι ανώνυμα, δεν συνδέονται με τη διεύθυνση IP σας και ποτέ δεν μοιράζονται πληροφορίες σχετικά με τις συναλλαγές ή την ταυτότητά σας. Είναι αμιγώς τεχνικά και δεν σας εκθέτουν σε κανέναν κίνδυνο. Μας βοηθά πολύ και δεν σας κοστίζει τίποτα.",
-  "wizardJourneyTitle": "Προχωρήστε στο ταξίδι σας",
-  "wizardJourneyBody": "Αν είστε νέος στο πορτοφόλι BULL, εδώ είναι μερικές λειτουργίες που μπορείτε να αξιοποιήσετε για να βελτιώσετε την ιδιωτικότητα, την ασφάλεια και την εμπειρία χρήσης σας.",
-  "wizardJourneyTip1": "Προσθέστε PIN ασφαλείας για ξεκλείδωμα του πορτοφολιού",
-  "wizardJourneyTip2": "Δοκιμάστε το κρυπτογραφημένο αντίγραφο ασφαλείας θησαυροφυλακίου",
-  "wizardJourneyTip3": "Συνδεθείτε στον δικό σας κόμβο Bitcoin",
-  "wizardJourneyTip4": "Συνδεθείτε στον δικό σας εξερευνητή Mempool",
-  "wizardJourneyTip5": "Ανταλλάξτε μεταξύ Bitcoin και Liquid χωρίς KYC",
-  "wizardJourneyTip6": "Προσαρμόστε τις ρυθμίσεις autoswap",
-  "wizardJourneyTip7": "Εναλλάξτε μεταξύ Bitcoin (BTC) και Satoshis (sats)",
-  "wizardJourneyTip8": "Δημιουργήστε air-gap συναλλαγές για το hardware wallet σας",
-  "@wizardPageIndicator": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "settingsDarkModeTitle": "Σκούρα λειτουργία",
-  "backgroundTasksTitle": "Εργασίες στο παρασκήνιο",
-  "blockedInSystemSettings": "Αποκλείστηκε στις ρυθμίσεις συστήματος",
-  "notificationsTitle": "Ειδοποιήσεις",
-  "wizardBackgroundTasksDescription": "Ελέγχει πληρωμές με κλειστή την εφαρμογή.",
-  "wizardNotificationsDescription": "Μάθετε πότε φτάνει μια πληρωμή.",
-  "wizardSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των προτιμήσεών σας."
+  "wizardSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των προτιμήσεών σας.",
+  "wizardSetupTitle": "Πριν ξεκινήσετε",
+  "wizardSetupBody": "Η εφαρμογή λειτουργεί καλύτερα με αυτές τις ρυθμίσεις. Μπορείτε να τις αλλάξετε ανά πάσα στιγμή στις «Ρυθμίσεις».",
+  "wizardHelpImproveSection": "Βοηθήστε μας να βελτιώσουμε το Bull",
+  "wizardWhyWeAsk": "Γιατί ρωτάμε",
+  "wizardGotIt": "Κατάλαβα",
+  "wizardContinueButton": "Συνέχεια",
+  "wizardSuperuserSection": "Υπερχρήστης",
+  "wizardPrivacySection": "Απόρρητο",
+  "wizardNetworkPrivacyTitle": "Απόρρητο δικτύου",
+  "wizardNetworkPrivacySubtitle": "Οι δικοί σας διακομιστές",
+  "wizardElectrumTitle": "Προσαρμοσμένος διακομιστής Electrum",
+  "wizardMempoolTitle": "Προσαρμοσμένος διακομιστής Mempool",
+  "wizardDefaultServerValue": "Bull Bitcoin (προεπιλογή)",
+  "wizardUsageStatisticsTitle": "Στατιστικά χρήσης",
+  "wizardUsageStatisticsSubtitle": "Ένα ημερήσιο σήμα για την καταμέτρηση των ενεργών χρηστών",
+  "wizardCrashReportsTitle": "Αναφορές απρόσμενου τερματισμού",
+  "wizardCrashReportsSubtitle": "Ανώνυμες, χωρίς στοιχεία για τις πληρωμές σας",
+  "wizardServerSheetHint": "Διεύθυνση",
+  "wizardServerUrlEmpty": "Εισαγάγετε τη διεύθυνση του διακομιστή.",
+  "wizardServerUrlInvalid": "Αυτή η διεύθυνση δεν φαίνεται σωστή.",
+  "wizardSaveButton": "Αποθήκευση",
+  "wizardElectrumHint": "server.example.com:50002",
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Έλεγχος σύνδεσης…",
+  "wizardServerUnreachable": "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή. Ελέγξτε τη διεύθυνση και δοκιμάστε ξανά.",
+  "wizardServerTlsFailed": "Δεν ήταν δυνατή η δημιουργία ασφαλούς σύνδεσης με αυτόν τον διακομιστή.",
+  "wizardServerWrongNetwork": "Αυτός ο διακομιστής βρίσκεται σε διαφορετικό δίκτυο Bitcoin.",
+  "wizardServerNotElectrum": "Αυτός δεν φαίνεται να είναι διακομιστής Electrum.",
+  "wizardServerNotMempool": "Αυτός δεν φαίνεται να είναι διακομιστής Mempool.",
+  "wizardServerTimedOut": "Ο διακομιστής δεν απάντησε εγκαίρως. Δοκιμάστε ξανά."
 }

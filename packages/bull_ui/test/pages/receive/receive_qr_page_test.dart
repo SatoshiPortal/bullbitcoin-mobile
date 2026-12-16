@@ -117,7 +117,7 @@ void main() {
     );
     expect(tester.widget<BullQrCode>(find.byType(BullQrCode)).data, _uri);
     expect(
-      tester.getSemantics(find.text('Receive')),
+      tester.getSemantics(find.bySemanticsLabel('Receive')),
       isSemantics(label: 'Receive', isHeader: true),
     );
     final bitcoin = tester.getSemantics(find.bySemanticsLabel('Bitcoin'));
@@ -242,7 +242,7 @@ void main() {
       ),
       showAmounts: true,
     );
-    expect(find.text('Receive'), findsOneWidget);
+    expect(find.text('RECEIVE'), findsOneWidget);
     expect(find.bySemanticsLabel('Invoice'), findsOneWidget);
     expect(find.text('You receive'), findsOneWidget);
     expect(find.text('~24.78 USD'), findsOneWidget);
@@ -298,7 +298,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Receive'), findsOneWidget);
+    expect(find.text('RECEIVE'), findsOneWidget);
     expect(
       tester
           .getSemantics(find.bySemanticsLabel('Liquid'))

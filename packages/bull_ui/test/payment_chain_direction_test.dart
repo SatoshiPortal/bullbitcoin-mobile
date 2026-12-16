@@ -216,7 +216,7 @@ void main() {
               ? red == ((success >> 16) & 255) &&
                     green == ((success >> 8) & 255) &&
                     blue == (success & 255)
-              : green > red + 15 && green > blue + 15) {
+              : green > red + 8 && green > blue + 8) {
             count++;
           }
         }

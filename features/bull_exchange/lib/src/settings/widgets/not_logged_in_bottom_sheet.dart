@@ -2,13 +2,7 @@ import '../../exchange_l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullBottomSheet,
-        BullButton,
-        BullShapesX,
-        BullText,
-        BullTextRole,
-        BullTypographyX;
+    show BullBottomSheet, BullButton, BullText, BullTextRole, BullTypographyX;
 
 class NotLoggedInBottomSheet extends StatelessWidget {
   final String message;
@@ -39,14 +33,6 @@ class NotLoggedInBottomSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.appColors.outline.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(context.bullShapes.dot),
-              ),
-            ),
             const SizedBox(height: 24),
             Icon(
               Icons.account_circle_outlined,

@@ -3,8 +3,8 @@ import 'package:primitives/primitives.dart';
 import 'dart:async';
 
 import 'package:transactions/testing.dart';
-import 'package:sync/sync.dart'
-    show WalletKey, WalletLifecycle, WalletRevision, WalletRevisionState;
+import 'package:sync/sync.dart' show WalletKey, WalletRevision;
+import 'package:sync/testing.dart';
 import 'package:primitives/primitives.dart' as primitives;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -15,7 +15,7 @@ void main() {
   test(
     'receive and transaction detail watchers re-read a committed revision',
     () async {
-      final revisions = StreamController<WalletRevisionState>.broadcast();
+      final revisions = StreamController<WalletRevision>.broadcast();
       final facade = walletHistoryEvents(revisions.stream);
       final repository = _Transactions();
       const tx = WalletTransaction(
@@ -53,14 +53,10 @@ void main() {
         walletTransactionRepository: repository,
         walletFacade: facade,
       ).execute(walletId: 'fixture', txId: 'fixture-tx').first;
-      WalletRevisionState revision(String id) => WalletRevisionState(
-        stamp: WalletRevision(
-          key: WalletKey(id: id, network: primitives.BitcoinNetwork.testnet),
-          generation: 1,
-          revision: 1,
-        ),
-        lifecycle: WalletLifecycle.active,
-        initializedSchema: 1,
+      WalletRevision revision(String id) => testRevision(
+        key: WalletKey(id: id, network: primitives.BitcoinNetwork.testnet),
+        generation: 1,
+        revision: 1,
       );
       await pumpEventQueue();
       expect(addressUpdates, [tx]);

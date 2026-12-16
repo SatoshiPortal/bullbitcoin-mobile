@@ -52,7 +52,7 @@
   "@electrumServerOnline": {
     "description": "Status text for online servers"
   },
-  "torSettingsStatusConnected": "준비됨",
+  "torSettingsStatusConnected": "Tor가 준비되었습니다",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -72,7 +72,7 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "torSettingsConnectionStatus": "연결 상태",
+  "torSettingsConnectionStatus": "연결",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -245,7 +245,7 @@
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
   },
-  "torSettingsSaveButton": "제품 정보",
+  "torSettingsSaveButton": "저장",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
@@ -274,10 +274,6 @@
         "type": "int"
       }
     }
-  },
-  "torSettingsStatusDisconnected": "연결하기",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
   },
   "electrumSavePriorityFailedError": "서버 우선순위 저장 실패",
   "@electrumSavePriorityFailedError": {
@@ -311,7 +307,7 @@
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
   },
-  "torSettingsProxyPort": "Tor 프록시 포트",
+  "torSettingsProxyPort": "SOCKS5 포트",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -323,7 +319,7 @@
   "@electrumStopGapEmptyError": {
     "description": "Validation error for empty Stop Gap field"
   },
-  "torSettingsStatusUnknown": "상태 Unknown",
+  "torSettingsStatusUnknown": "Tor가 아직 연결되지 않았습니다",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "Tor가 네트워크에 연결하지 못했습니다. 보통 연결이 차단되고 있다는 뜻입니다.",
   "torSettingsBootstrapProgress": "연결 중… {percent}%",
   "torSettingsEmbeddedTitle": "내장 Tor",
-  "torSettingsEmbeddedDescription": "내장 Tor는 RecoverBull과 Bitcoin Electrum .onion 서버에서 사용됩니다. 앱의 다른 트래픽은 그대로 직접 연결됩니다.",
+  "torSettingsEmbeddedDescription": "Tor는 RecoverBull과 .onion 주소를 사용하는 Bitcoin Electrum 서버에 적용됩니다. Bull의 나머지 트래픽은 Tor를 거치지 않습니다.",
   "torSettingsTransportMode": "연결 방식",
   "torSettingsModeAutomatic": "자동",
   "torSettingsModeDirect": "직접",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "이 네트워크는 인터넷에 연결되어 있지 않거나 Tor를 차단합니다.",
   "torSettingsExternalProxyUnavailableDescription": "Bull이 설정된 SOCKS5 프록시에 연결하지 못했습니다.",
   "serverEncrypted": "암호화됨",
-  "serverUnencrypted": "암호화되지 않음"
+  "serverUnencrypted": "암호화되지 않음",
+  "torSettingsOptions": "설정",
+  "torSettingsAdvanced": "고급",
+  "torSettingsExternalProxyTitle": "외부 프록시 (Orbot)",
+  "torSettingsProxySelected": "선택됨",
+  "torSettingsProxyNotSelected": "선택되지 않음",
+  "torSettingsModeRecommended": "자동 · 권장",
+  "torSettingsConnect": "연결",
+  "torSettingsVerify": "확인",
+  "torSettingsRetryOrbot": "Orbot 다시 시도",
+  "torSettingsSnowflakeAdvice": "고급에서 Snowflake를 사용해 보세요.",
+  "torSettingsOrbotVpnNote": "Orbot의 VPN 모드는 모든 앱 트래픽을 Tor로 보낼 수 있습니다.",
+  "torSettingsProxyKeptPort": "유지된 포트: {port}",
+  "torSettingsHelp": "도움말",
+  "onionConnecting": "연결 중",
+  "onionVerifying": "확인 중",
+  "onionConnected": "연결됨",
+  "onionProblem": "문제 발생",
+  "onionConnectingTitle": "Tor에 연결 중",
+  "onionVerifyingTitle": "서버 확인 중",
+  "onionVerified": "서버 확인 완료",
+  "onionVerifiedDescription": "Tor를 통해 서버에 접속할 수 있습니다.",
+  "onionNotChecked": "아직 서버를 확인하지 않았습니다.",
+  "onionVerificationFailed": "서버를 확인하지 못했습니다",
+  "onionWrongNetwork": "잘못된 네트워크",
+  "onionUnreachable": "접속할 수 없음",
+  "onionEditServer": "서버 수정",
+  "onionUseDefault": "Bull Bitcoin 기본 서버 사용",
+  "onionEditFailed": "올바른 .onion 서버 주소를 입력하고 다시 시도하세요."
 }

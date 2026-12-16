@@ -2,13 +2,9 @@ import 'package:flutter/widgets.dart';
 
 /// Brand images shared with the host's other flows.
 final class WizardBranding {
-  final ImageProvider headerLogo;
-  final ImageProvider welcomeLogo;
-  final ImageProvider welcomePattern;
+  /// Transparent brand glyph shown on the welcome page, where its seven taps
+  /// toggle the superuser mode.
+  final ImageProvider logo;
 
-  const WizardBranding({
-    required this.headerLogo,
-    required this.welcomeLogo,
-    required this.welcomePattern,
-  });
+  const WizardBranding({required this.logo});
 }

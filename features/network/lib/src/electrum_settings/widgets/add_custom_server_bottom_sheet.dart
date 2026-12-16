@@ -111,6 +111,15 @@ class _AddCustomServerBottomSheetState
     }
   }
 
+  Future<void> _openTorSettings() {
+    // Android Back may hide the keyboard while leaving the field focused.
+    // Don't let the Navigator restore that stale focus when Tor closes.
+    if (MediaQuery.viewInsetsOf(context).bottom == 0) {
+      _focusNode.unfocus();
+    }
+    return TorSettingsBottomSheet.show(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     // Ensures the sheet lifts above the keyboard.
@@ -287,7 +296,7 @@ class _AddCustomServerBottomSheetState
                     BullSettingsEntryItem(
                       icon: Icons.vpn_lock,
                       title: context.loc.torTitle,
-                      onTap: () => TorSettingsBottomSheet.show(context),
+                      onTap: _openTorSettings,
                     ),
                     const Gap(8),
                     BullInfoCard(

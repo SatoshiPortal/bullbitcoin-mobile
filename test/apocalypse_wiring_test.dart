@@ -47,8 +47,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:swap_feature/swap_feature.dart';
+import 'package:sync/setup.dart' show ElectrumSync;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show ElectrumSync;
 
 import '../packages/electrum/test/electrum_test_database.dart';
 import 'support/inventory_fixture.dart';

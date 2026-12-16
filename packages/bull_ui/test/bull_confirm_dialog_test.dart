@@ -152,7 +152,11 @@ void main() {
                     )
                     .decoration
                 as BoxDecoration;
-        expect(cancelFill.color, testBullTheme.secondary);
+        expect(cancelFill.color, testBullTheme.transparent);
+        expect(
+          cancelFill.border,
+          Border.all(color: testBullTheme.text, width: 1.5),
+        );
       },
     );
 

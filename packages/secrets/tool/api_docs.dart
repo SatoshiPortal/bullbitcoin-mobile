@@ -83,6 +83,7 @@ Future<String> generateApiTrees({
   String failure = 'SecretFailure',
   String target = 'secrets-api-docs',
   Set<String> statics = const {},
+  bool includeLegend = true,
 }) async {
   final path = File(libraryPath).resolveSymbolicLinksSync();
   final collection = AnalysisContextCollection(
@@ -130,8 +131,10 @@ Future<String> generateApiTrees({
     final library = 'lib/${File(path).uri.pathSegments.last}';
     return [
       'Generated from `$library`; update with `make $target`.',
-      '',
-      'Each asynchronous `Future<Result<T, $failure>>` is shown as `T`. Other returns are unchanged. `name:` denotes a required named argument; brackets denote optional arguments and show explicit defaults. Constructors, ${statics.isEmpty ? 'static members, ' : 'static members other than the entry points marked `static`, '}Object methods and internal members are omitted. Synchronous capability groups are expanded; data and widget values remain leaves.',
+      if (includeLegend) ...[
+        '',
+        'Each asynchronous `Future<Result<T, $failure>>` is shown as `T`. Other returns are unchanged. `name:` denotes a required named argument; brackets denote optional arguments and show explicit defaults. Constructors, ${statics.isEmpty ? 'static members, ' : 'static members other than the entry points marked `static`, '}Object methods and internal members are omitted. Synchronous capability groups are expanded; data and widget values remain leaves.',
+      ],
       for (final root in roots) ...[
         '',
         '```text',
@@ -154,12 +157,25 @@ class _ApiRenderer {
 
   String render(String name) {
     final root = exported[name];
-    if (root is! InterfaceElement || !_visible(root)) {
+    if (root == null || !_visible(root)) {
       throw StateError('Public root $name is missing.');
     }
-    final output = StringBuffer(name);
-    _append(output, root.thisType, '', {root});
-    return output.toString();
+    if (root is InterfaceElement) {
+      final output = StringBuffer(name);
+      _append(output, root.thisType, '', {root});
+      return output.toString();
+    }
+    if (root is ExtensionElement) {
+      final output = StringBuffer(name);
+      _appendMembers(output, _extensionMembers(root), '', const {});
+      return output.toString();
+    }
+    if (root is TopLevelFunctionElement) {
+      final parameters = root.formalParameters.map(_parameter).join(', ');
+      final returnType = _returnType(root.returnType, exported, failure);
+      return '$name($parameters) -> $returnType';
+    }
+    throw StateError('Public root $name is missing.');
   }
 
   void _append(
@@ -167,8 +183,14 @@ class _ApiRenderer {
     InterfaceType type,
     String prefix,
     Set<InterfaceElement> ancestors,
+  ) => _appendMembers(output, _members(type), prefix, ancestors);
+
+  void _appendMembers(
+    StringBuffer output,
+    List<ExecutableElement> members,
+    String prefix,
+    Set<InterfaceElement> ancestors,
   ) {
-    final members = _members(type);
     for (var i = 0; i < members.length; i++) {
       final member = members[i];
       final last = i == members.length - 1;
@@ -193,6 +215,26 @@ class _ApiRenderer {
         output.write(' -> ${_returnType(returnType, exported, failure)}');
       }
     }
+  }
+
+  List<ExecutableElement> _extensionMembers(ExtensionElement extension) {
+    final candidates =
+        <ExecutableElement>[
+          ...extension.getters,
+          ...extension.methods,
+          ...extension.setters,
+        ]..sort(
+          (a, b) => (a.firstFragment.nameOffset ?? -1).compareTo(
+            b.firstFragment.nameOffset ?? -1,
+          ),
+        );
+    return [
+      for (final member in candidates)
+        if (!member.isStatic &&
+            _visible(member) &&
+            !_objectMembers.contains(member.displayName))
+          member,
+    ];
   }
 
   bool _isCapability(

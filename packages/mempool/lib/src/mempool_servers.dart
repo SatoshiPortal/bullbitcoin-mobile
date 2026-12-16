@@ -43,6 +43,20 @@ class MempoolServerSettings {
     return _repository.deleteCustomServer(network);
   }
 
+  /// Installs an explicitly selected onion without waiting for the probe.
+  /// Active selection is custom-only as soon as this write succeeds.
+  @useResult
+  Future<Result<void, MempoolFailure>> stageOnion(MempoolServer server) async {
+    if (!_supportsExplorer(server.network)) {
+      return Err(MempoolUnsupportedNetworkFailure(server.network));
+    }
+    if (!server.isCustom ||
+        !Uri.parse(server.fullUrl).host.endsWith('.onion')) {
+      return const Err(MempoolInvalidUrlFailure());
+    }
+    return _repository.save(server);
+  }
+
   @useResult
   Future<Result<void, MempoolFailure>> validate(MempoolServer server) async {
     if (!_supportsExplorer(server.network)) {

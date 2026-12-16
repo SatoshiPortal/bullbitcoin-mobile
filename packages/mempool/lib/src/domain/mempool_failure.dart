@@ -66,7 +66,12 @@ final class MempoolValidationTorNotRunningFailure extends MempoolFailure {
 }
 
 final class MempoolValidationConnectionErrorFailure extends MempoolFailure {
-  const MempoolValidationConnectionErrorFailure([super.logMessage]);
+  final bool tls;
+
+  const MempoolValidationConnectionErrorFailure([super.logMessage])
+    : tls = false;
+
+  const MempoolValidationConnectionErrorFailure.tls() : tls = true;
 }
 
 final class MempoolValidationNotMempoolServerFailure extends MempoolFailure {

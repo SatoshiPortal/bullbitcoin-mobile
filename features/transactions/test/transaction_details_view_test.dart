@@ -33,6 +33,9 @@ import 'package:transactions/testing.dart';
 
 import 'presentation/animation_fixtures.dart';
 
+// BullTopBar renders its title in uppercase.
+Finder _barTitle(String text) => find.text(text.toUpperCase());
+
 class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
     implements TransactionDetailsCubit {
   _FakeDetailsCubit(super.initialState);
@@ -1263,7 +1266,7 @@ void main() {
       await pump(tester);
       expect(button('Status'), findsOneWidget);
       expect(button('Details'), findsOneWidget);
-      expect(find.text('Transaction details'), findsNothing);
+      expect(_barTitle('Transaction details'), findsNothing);
 
       await tester.tap(button('Details'));
       await tester.pump();
@@ -1426,7 +1429,12 @@ void main() {
       tester,
     ) async {
       await pump(tester, query: '?view=details&returnHome=true');
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullGlyph && widget.shape == BullGlyphShape.close,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);
     });
@@ -1463,7 +1471,7 @@ void main() {
             expect(find.byType(BackButton), findsNothing);
             final statusTitle = find.descendant(
               of: bar,
-              matching: find.text(incoming ? 'Receive' : 'Send'),
+              matching: _barTitle(incoming ? 'Receive' : 'Send'),
             );
             expect(statusTitle, findsOneWidget);
             final darkForeground = AppTheme.themeData(AppThemeType.dark)
@@ -1504,7 +1512,7 @@ void main() {
             await tester.pump();
             final detailsTitle = find.descendant(
               of: bar,
-              matching: find.byType(Text),
+              matching: _barTitle('Transaction details'),
             );
             expect(tester.getRect(close), statusClose);
             expect(

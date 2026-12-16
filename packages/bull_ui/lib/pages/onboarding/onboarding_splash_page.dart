@@ -1,11 +1,8 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 
-/// The first-run screen as a pure page: the brand, the two ways in, the
-/// advanced-options link, and the provisioning scene over the whole screen
-/// while a wallet is being set up.
+/// The create-or-recover screen (`o-start`) as a pure page: the brand launch
+/// layout with its two ways in, and the provisioning scene over the whole
+/// screen while a wallet is being set up.
 ///
 /// The owning feature resolves the bloc state (`loading`, `creating`,
 /// `provisioning`), the copy and the callbacks, and passes its own setup scene
@@ -15,20 +12,17 @@ class OnboardingSplashPage extends StatelessWidget {
   const OnboardingSplashPage({
     super.key,
     required this.loading,
-    required this.brandName,
-    required this.tagline,
-    required this.description,
+    required this.headline,
     required this.logo,
-    required this.background,
     required this.createLabel,
     required this.recoverLabel,
-    required this.advancedOptionsLabel,
     required this.onCreate,
     required this.onRecover,
-    required this.onAdvancedOptions,
     this.creating = false,
     this.provisioning = false,
     this.setupScene,
+    this.actionsEnabled = true,
+    this.connectivityFooter,
   }) : assert(
          !provisioning || setupScene != null,
          'A provisioning screen has the scene that reports its progress',
@@ -49,20 +43,11 @@ class OnboardingSplashPage extends StatelessWidget {
   /// The setup scene shown while [provisioning].
   final Widget? setupScene;
 
-  /// Wordmark.
-  final String brandName;
+  /// Brand wordmark above the actions.
+  final String headline;
 
-  /// Second wordmark line.
-  final String tagline;
-
-  /// Sentence under the wordmark.
-  final String description;
-
-  /// Brand glyph.
+  /// Brand glyph, at the top start corner.
   final Widget logo;
-
-  /// Background image behind the brand.
-  final ImageProvider background;
 
   /// Label of the create-wallet action.
   final String createLabel;
@@ -70,190 +55,69 @@ class OnboardingSplashPage extends StatelessWidget {
   /// Label of the recover-wallet action.
   final String recoverLabel;
 
-  /// Label of the advanced-options link.
-  final String advancedOptionsLabel;
-
   final VoidCallback onCreate;
   final VoidCallback onRecover;
-  final VoidCallback onAdvancedOptions;
+  final bool actionsEnabled;
+  final Widget? connectivityFooter;
 
   @override
   Widget build(BuildContext context) {
     final scene = setupScene;
     final busy = creating || loading;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        body: Stack(
-          children: [
-            ExcludeSemantics(
-              excluding: provisioning,
-              child: Stack(
-                children: [
-                  _Background(background),
-                  Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        const Spacer(flex: 2),
-                        logo,
-                        const Gap(36),
-                        BullText(
-                          brandName,
-                          style: TextStyle(
-                            fontFamily: BullTypography.brandFamily,
-                            fontSize: 54, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
-                            fontWeight: FontWeight.w500,
-                            color: context.appColors.onPrimaryFixed,
-                            height: 1,
-                          ),
-                        ),
-                        BullText(
-                          tagline,
-                          style: TextStyle(
-                            fontFamily: BullTypography.brandFamily,
-                            fontSize: 40, // Brand wordmark: a layout size, not a role (bull-ui-check allowlist).
-                            fontWeight: FontWeight.w500,
-                            color: context.appColors.secondaryFixed,
-                            height: 1,
-                          ),
-                        ),
-                        const Gap(10),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 48),
-                          child: BullText(
-                            description,
-                            style: context.bullType.caption,
-                            color: context.appColors.onPrimaryFixed,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                          ),
-                        ),
-                        const Spacer(flex: 2),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 16,
-                            right: 16,
-                            bottom: 40,
-                          ),
-                          child: Theme(
-                            data: AppTheme.themeData(AppThemeType.light),
-                            child: _Actions(
-                              busy: busy,
-                              createLabel: createLabel,
-                              recoverLabel: recoverLabel,
-                              advancedOptionsLabel: advancedOptionsLabel,
-                              onCreate: onCreate,
-                              onRecover: onRecover,
-                              onAdvancedOptions: onAdvancedOptions,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (provisioning && scene != null) Positioned.fill(child: scene),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Two ways in, or one progress line while either is starting.
-class _Actions extends StatelessWidget {
-  const _Actions({
-    required this.busy,
-    required this.createLabel,
-    required this.recoverLabel,
-    required this.advancedOptionsLabel,
-    required this.onCreate,
-    required this.onRecover,
-    required this.onAdvancedOptions,
-  });
-
-  final bool busy;
-  final String createLabel;
-  final String recoverLabel;
-  final String advancedOptionsLabel;
-  final VoidCallback onCreate;
-  final VoidCallback onRecover;
-  final VoidCallback onAdvancedOptions;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (busy) ...[
-            BullFadingLinearProgress(
-              trigger: true,
-              height: 3,
-              backgroundColor: context.appColors.primaryFixed,
-              foregroundColor: context.appColors.onPrimaryFixed,
-            ),
-          ] else ...[
-            BullButton.big(
-              label: createLabel,
-              bgColor: context.appColors.onPrimaryFixed,
-              textColor: context.appColors.primaryFixed,
-              iconData: Icons.account_balance_wallet_outlined,
-              onPressed: onCreate,
-            ),
-            const Gap(10),
-            BullButton.secondary(
-              label: recoverLabel,
-              iconData: Icons.history_edu,
-              onPressed: onRecover,
-            ),
-            const Gap(8),
-            Center(
-              child: BullAdvancedOptionsLink(
-                label: advancedOptionsLabel,
-                color: context.appColors.onPrimaryFixed,
-                bold: true,
-                onPressed: onAdvancedOptions,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Background extends StatelessWidget {
-  const _Background(this.background);
-
-  final ImageProvider background;
-
-  @override
-  Widget build(BuildContext context) {
     return Stack(
       children: [
-        Container(
-          color: context.appColors.primaryFixed,
-          height: double.infinity,
-          width: double.infinity,
-        ),
-        Opacity(
-          opacity: 0.2,
-          child: Transform.rotate(
-            angle: 3.141,
-            child: Image(
-              image: background,
-              fit: BoxFit.cover,
-              height: double.infinity,
-              width: double.infinity,
-            ),
+        ExcludeSemantics(
+          excluding: provisioning,
+          child: BullLaunchShell(
+            logo: logo,
+            headline: headline,
+            footer: busy
+                ? const _BusyLine()
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BullButton.primary(
+                        label: createLabel,
+                        uppercase: true,
+                        onPressed: actionsEnabled ? onCreate : null,
+                      ),
+                      const Gap(BullSpacing.sm),
+                      BullButton.onDark(
+                        label: recoverLabel,
+                        uppercase: true,
+                        onPressed: actionsEnabled ? onRecover : null,
+                      ),
+                      ?connectivityFooter,
+                    ],
+                  ),
           ),
         ),
+        if (provisioning && scene != null) Positioned.fill(child: scene),
       ],
+    );
+  }
+}
+
+/// One progress line while either way in is starting, in the place of the
+/// buttons so a second attempt cannot start.
+class _BusyLine extends StatelessWidget {
+  const _BusyLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return SizedBox(
+      // Keeps the wordmark where the two buttons left it.
+      height: BullSizes.button * 2 + BullSpacing.sm,
+      child: Center(
+        child: BullFadingLinearProgress(
+          trigger: true,
+          height: 3,
+          backgroundColor: colors.onPrimaryFixed.withValues(alpha: 0.2),
+          foregroundColor: colors.onPrimaryFixed,
+        ),
+      ),
     );
   }
 }

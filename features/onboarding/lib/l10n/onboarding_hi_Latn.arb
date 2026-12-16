@@ -1,60 +1,24 @@
 {
   "@@locale": "hi_Latn",
-  "settingsLanguageTitle": "Bhaasha",
-  "@settingsLanguageTitle": {
-    "description": "Title for the language selection in app settings"
-  },
   "retry": "Dobara Try Karo",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "onboardingRecoverYourWallet": "Apna wallet recover karo",
-  "@onboardingRecoverYourWallet": {
-    "description": "Title for the recover wallet section in onboarding"
   },
   "onboardingEncryptedVault": "Encrypted vault",
   "@onboardingEncryptedVault": {
     "description": "Title for the encrypted vault recovery option in onboarding"
   },
-  "onboardingEncryptedVaultDescription": "Apna backup cloud se PIN use karke recover karo.",
-  "@onboardingEncryptedVaultDescription": {
-    "description": "Description for the encrypted vault recovery option in onboarding"
-  },
-  "onboardingPhysicalBackup": "Physical backup",
-  "@onboardingPhysicalBackup": {
-    "description": "Title for the physical backup recovery option in onboarding"
-  },
-  "onboardingPhysicalBackupDescription": "Apna wallet 12 words se recover karo.",
-  "@onboardingPhysicalBackupDescription": {
-    "description": "Description for the physical backup recovery option in onboarding"
-  },
   "onboardingRecover": "Recover Karo",
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
-  },
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
   },
   "onboardingOwnYourMoney": "Apna Paisa Apna",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
   },
-  "onboardingSplashDescription": "Sovereign self-custody Bitcoin wallet aur Bitcoin-only exchange service.",
-  "@onboardingSplashDescription": {
-    "description": "Description of the app displayed in onboarding splash screen"
-  },
   "onboardingRecoverWallet": "Wallet Recover Karo",
   "@onboardingRecoverWallet": {
     "description": "Title for the recover wallet screen in onboarding"
-  },
-  "onboardingRecoverWalletButton": "Wallet Recover Karo",
-  "@onboardingRecoverWalletButton": {
-    "description": "Button label for recovering a wallet in onboarding"
-  },
-  "onboardingCreateNewWallet": "Naya Wallet Banao",
-  "@onboardingCreateNewWallet": {
-    "description": "Button label for creating a new wallet in onboarding"
   },
   "continueButton": "Aage Badho",
   "@continueButton": {
@@ -64,28 +28,23 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "torSettingsTitle": "Tor Settings",
-  "@torSettingsTitle": {
-    "description": "AppBar title for the Tor settings screen"
-  },
   "walletSetupErrorTryAgain": "Aapka wallet setup karte samay kuch galat ho gaya. Kripya phir se try karein.",
   "@walletSetupErrorTryAgain": {
     "description": "Generic error shown when default-wallet creation or recovery fails."
   },
-  "onboardingAdvancedOptionsTitle": "Advanced Options",
-  "onboardingAdvancedOptionsDescription": "Apna wallet banane ya recover karne se pehle advanced settings configure karo",
-  "onboardingAdvancedOptionsCustomElectrum": "Custom Electrum Server",
-  "onboardingAdvancedOptionsCustomMempool": "Custom Mempool Server",
-  "onboardingAdvancedOptionsCustomRecoverbull": "Custom Recoverbull Server",
-  "onboardingAdvancedOptionsFooter": "Aap in settings ko baad mein App Settings mein badal sakte hain",
   "onboardingBackupVerificationError": "Aapka wallet recover ho gaya, lekin backup verification poora nahi ho saka. Kripya phir se try karein.",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "SHRINCSnet",
-  "importWalletImportMnemonic": "Mnemonic Import Karo",
   "networkFeatureUnavailable": "Yeh feature chune gaye network par available nahi hai.",
-  "onboardingCreateWalletButtonLabel": "Naya wallet banao",
   "receiveLiquid": "Liquid",
   "walletDeletionErrorWalletNotFound": "Jis wallet ko delete karna hai woh exist nahi karta.",
   "walletDetailsWalletFingerprintLabel": "Wallet fingerprint",
-  "walletLoadFailed": "Aapke wallet load nahi ho sake. Apna connection check karein aur dobara koshish karein."
+  "walletLoadFailed": "Aapke wallet load nahi ho sake. Apna connection check karein aur dobara koshish karein.",
+  "networkWalletCreateAction": "Ek wallet banaayein",
+  "networkWalletImportAction": "Ek wallet import karein",
+  "networkWalletSetupDescription": "Yeh vikalp developers ke liye hain. Jaanch ke liye naya wallet banaayein, koi wallet import karein, ya apne maujooda wallet ki gupt jaankaari dobara istemaal karein.",
+  "onboardingRecoveryPhrase": "Wallet wapas paane ke shabd",
+  "onboardingRestoreYourWallet": "Apna wallet wapas paayein",
+  "onboardingStartCreateWallet": "Wallet banaayein",
+  "onboardingStartImportWallet": "Wallet import karein"
 }

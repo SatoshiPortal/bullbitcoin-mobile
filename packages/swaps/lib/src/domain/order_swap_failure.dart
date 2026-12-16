@@ -1,6 +1,5 @@
 import 'package:primitives/primitives.dart' show Failure;
 import 'package:primitives/primitives.dart' show PaymentNetwork;
-import 'package:sync/sync.dart' show BitcoinSpendStatus;
 
 sealed class SwapFailure extends Failure {
   const SwapFailure([super.logMessage]);
@@ -106,9 +105,9 @@ final class SwapLockupPendingFailure extends SwapInvalidStateFailure {
 
 /// Spending is invalid in the source wallet's current admission state.
 final class SwapSpendBlockedFailure extends SwapInvalidStateFailure {
-  final BitcoinSpendStatus status;
+  final bool busy;
 
-  const SwapSpendBlockedFailure(this.status);
+  const SwapSpendBlockedFailure({this.busy = false});
 }
 
 /// An external address was entered before a source wallet was picked.

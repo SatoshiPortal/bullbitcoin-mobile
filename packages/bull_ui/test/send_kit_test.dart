@@ -279,7 +279,7 @@ void main() {
     );
   });
 
-  testWidgets('picker selection has a neutral fill and muted subtitle', (
+  testWidgets('picker selection uses a red check, not a selected fill', (
     tester,
   ) async {
     var picked = false;
@@ -296,16 +296,46 @@ void main() {
     );
     final context = tester.element(find.byType(BullPickerRow));
     final title = tester.widget<Text>(find.text('Savings'));
-    expect(title.style?.color, context.bull.primary);
-    expect(title.style?.fontWeight, FontWeight.w500);
     expect(
-      tester.widget<Text>(find.text('New address')).style?.color,
-      context.bull.textMuted,
+      title.style,
+      context.bullType.body.copyWith(
+        color: context.bull.text,
+        fontWeight: FontWeight.w600,
+      ),
     );
-    expect(find.byIcon(Icons.check), findsNothing);
+    expect(
+      tester.widget<Text>(find.text('New address')).style,
+      context.bullType.caption.copyWith(color: context.bull.textMuted),
+    );
+    final row = find.byType(BullPickerRow);
+    final box = tester.widget<Container>(
+      find.descendant(of: row, matching: find.byType(Container)),
+    );
+    expect(
+      box.decoration,
+      BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: context.bull.outlineVariant,
+            width: BullSizes.borderHairline,
+          ),
+        ),
+      ),
+    );
+    final material = tester.widget<Material>(
+      find.descendant(of: row, matching: find.byType(Material)),
+    );
+    expect(material.type, MaterialType.transparency);
+    final check = tester.widget<BullGlyph>(find.byType(BullGlyph));
+    expect(check.shape, BullGlyphShape.check);
+    expect(check.color, context.bull.primaryText);
+    expect(check.size, 20);
+    final node = tester.getSemantics(row);
+    expect(node.flagsCollection.isSelected.toBoolOrNull(), isTrue);
     await tester.tap(find.text('Savings'));
     expect(picked, isTrue);
-    expect(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     semantics.dispose();
   });
 }

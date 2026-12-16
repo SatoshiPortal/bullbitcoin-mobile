@@ -169,7 +169,7 @@ void main() {
 
     // The screen title is a header, so a reader can jump straight to it.
     expect(
-      tester.getSemantics(find.text('Send')),
+      tester.getSemantics(find.bySemanticsLabel('Send')),
       isSemantics(label: 'Send', isHeader: true),
     );
 

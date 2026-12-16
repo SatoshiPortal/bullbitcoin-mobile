@@ -6,9 +6,8 @@ import 'package:preferences/preferences.dart';
 import 'package:preferences/testing.dart';
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:startup/startup.dart';
-import 'package:sync/inventory.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../../../packages/secrets/test/support/open_inventory.dart';
 import '../../../../packages/sync/test/support/connections.dart';
@@ -55,12 +54,12 @@ void main() {
         ),
       );
       final connections = FixtureConnections([]);
-      final native = WalletNativeRuntime.open(
+      final native = openSync(
         catalog: SecretsWalletCatalog.foreground(inventory),
         reserved: const NoReservedAddresses(),
         inputReservations: NoInputReservations(),
         deleteCatalogEntry: SecretsWalletCatalog.removal(inventory),
-        sync: ElectrumSync(
+        electrum: ElectrumSync(
           connections: connections,
           documentsDirectory: () => throw StateError('Unexpected sync'),
           readRevision: (_) => throw StateError('Unexpected sync'),

@@ -1,26 +1,32 @@
-import 'package:preferences/preferences.dart' show Language;
-
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_logger/bull_logger.dart';
-import 'package:startup/generated/l10n/startup_localizations.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullBottomSheet,
         BullButton,
-        BullLanguagePicker,
+        BullGlyph,
+        BullGlyphShape,
+        BullGuidanceBlock,
+        BullListGroup,
+        BullListRow,
+        BullListRowDensity,
+        BullPageShell,
         BullPickerItem,
-        BullScaffold,
+        BullPickerMenu,
+        BullSheetContent,
         BullShapesX,
+        BullSizes,
         BullSnackBar,
+        BullSpacing,
         BullSupportButton,
-        BullText,
-        BullTextRole,
         BullThemeX,
         BullTypographyX,
         Gap;
+import 'package:material_ui/material_ui.dart';
+import 'package:preferences/preferences.dart' show Language;
+import 'package:startup/generated/l10n/startup_localizations.dart';
 
 class AppInitErrorView extends StatefulWidget {
   const AppInitErrorView({
@@ -140,197 +146,301 @@ class _AppInitErrorViewState extends State<AppInitErrorView> {
           // Seed Device.screen so TranslationWarningBottomSheet
           // (which read it synchronously) work on this pre-init screen.
           Device.init(context);
-          return BullScaffold(
-            backgroundColor: context.bull.background,
-            body: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          final retry = widget.onRetry;
+          return BullPageShell(
+            scrollable: false,
+            bodyPadding: const EdgeInsetsDirectional.fromSTEB(
+              BullSpacing.page,
+              BullSpacing.xxs,
+              BullSpacing.page,
+              BullSpacing.xs,
+            ),
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: BullText(
-                              loc.appInitErrorTitle,
-                              role: BullTextRole.subtitle,
-                              fontWeight: FontWeight.bold,
-                            ),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        label: loc.appInitErrorTitle,
+                        excludeSemantics: true,
+                        child: Padding(
+                          // Match the prototype's optical baseline without
+                          // moving the language control or the row.
+                          padding: const EdgeInsets.only(top: BullSpacing.xxs),
+                          child: Text(
+                            loc.appInitErrorTitle.toUpperCase(),
+                            style: context.bullType.compactHeading,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        BullLanguagePicker<Language>(
-                          value: _language,
-                          languages: [
-                            for (final language in Language.values)
-                              BullPickerItem(
-                                value: language,
-                                label: language.label,
-                              ),
-                          ],
-                          onChanged: (lang) {
-                            setState(() => _language = lang);
-                            if (lang.isMachineTranslated) {
-                              widget.onMachineTranslationSelected?.call(
-                                context,
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                    if (widget.onRetry case final retry?) ...[
-                      const Gap(16),
-                      BullButton.primary(
-                        label: loc.retry,
-                        onPressed: _retrying ? null : () => _retry(retry),
                       ),
-                    ],
-                    const Gap(24),
-                    _BackupSection(
-                      asset: 'assets/misc/undraw_secure-usb-drive.svg',
-                      title: loc.appInitErrorHasBackupTitle,
-                      message: loc.appInitErrorHasBackupMessage,
                     ),
-                    const Gap(32),
-                    Divider(color: context.appColors.border),
-                    const Gap(32),
-                    _BackupSection(
-                      asset: 'assets/misc/undraw_forgot-password.svg',
-                      title: loc.appInitErrorNoBackupTitle,
-                      message: loc.appInitErrorNoBackupMessage,
-                    ),
-                    const Gap(32),
-                    BullSupportButton.big(
-                      label: loc.appInitErrorContactSupportButton,
-                      icon: Icons.open_in_new,
-                      bgColor: context.appColors.primary,
-                      textColor: context.appColors.onPrimary,
-                    ),
-                    const Gap(12),
-                    BullButton.secondary(
-                      label: loc.appInitErrorShareLogsButton,
-                      iconData: Icons.share,
-                      iconFirst: true,
-                      onPressed: () => _shareLogs(context, loc),
-                    ),
-                    const Gap(12),
-                    BullButton.secondary(
-                      label: loc.logsShareOptionExport,
-                      iconData: Icons.file_download_outlined,
-                      iconFirst: true,
-                      onPressed: () => _exportLogs(context, loc),
-                    ),
-                    const Gap(12),
-                    BullButton.secondary(
-                      label: loc.deleteLogsTitle,
-                      iconData: Icons.delete_outline,
-                      iconFirst: true,
-                      onPressed: () => _deleteLogs(context, loc),
-                    ),
-                    const Gap(16),
-                    _ErrorDetails(
-                      error: widget.error,
-                      label: loc.appInitErrorDetailsToggle,
+                    const Gap(BullSpacing.sm),
+                    _ErrorLanguageChip(
+                      value: _language,
+                      onChanged: (lang) {
+                        setState(() => _language = lang);
+                        if (lang.isMachineTranslated) {
+                          widget.onMachineTranslationSelected?.call(context);
+                        }
+                      },
                     ),
                   ],
                 ),
-              ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Gap(BullSpacing.md + BullSpacing.xxs),
+                            BullGuidanceBlock(
+                              icon: Icons.shield_outlined,
+                              title: loc.appInitErrorHasBackupTitle,
+                              message: loc.appInitErrorHasBackupMessage,
+                            ),
+                            const Gap(BullSpacing.lg),
+                            Divider(
+                              height: BullSizes.borderHairline,
+                              thickness: BullSizes.borderHairline,
+                              color: context.bull.outlineVariant,
+                            ),
+                            const Gap(BullSpacing.lg + BullSpacing.xxs),
+                            BullGuidanceBlock(
+                              icon: Icons.help_outline,
+                              title: loc.appInitErrorNoBackupTitle,
+                              message: loc.appInitErrorNoBackupMessage,
+                            ),
+                            const Gap(BullSpacing.md),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
+            footerActions: [
+              if (retry != null) ...[
+                BullButton.primary(
+                  label: loc.retry,
+                  uppercase: true,
+                  onPressed: _retrying ? null : () => _retry(retry),
+                ),
+                BullSupportButton.secondary(
+                  label: loc.appInitErrorContactSupportButton,
+                ),
+              ] else
+                BullSupportButton.primary(
+                  label: loc.appInitErrorContactSupportButton,
+                ),
+              BullButton.secondary(
+                label: loc.appInitErrorShareLogsButton,
+                uppercase: true,
+                onPressed: () => _shareLogs(context, loc),
+              ),
+              BullButton.ghost(
+                label: loc.appInitErrorMoreOptionsButton,
+                height: BullSizes.touchTarget,
+                uppercase: true,
+                onPressed: () => _showMoreOptions(context, loc),
+              ),
+            ],
           );
         },
       ),
     );
   }
-}
 
-class _BackupSection extends StatelessWidget {
-  const _BackupSection({
-    required this.asset,
-    required this.title,
-    required this.message,
-  });
+  Future<void> _showMoreOptions(
+    BuildContext context,
+    StartupLocalizations loc,
+  ) {
+    // Log actions run on the page context, which outlives the sheet, so their
+    // snackbars still show once the sheet has closed.
+    void runAfterClose(
+      BuildContext sheetContext,
+      Future<void> Function(BuildContext, StartupLocalizations) action,
+    ) {
+      Navigator.of(sheetContext).pop();
+      action(context, loc);
+    }
 
-  final String asset;
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: SvgPicture.asset(
-            asset,
-            height: 120,
-            fit: BoxFit.contain,
-            placeholderBuilder: (_) => const SizedBox(height: 120),
-          ),
+    return BullBottomSheet.show<void>(
+      context: context,
+      child: Builder(
+        builder: (sheetContext) => _LogsSheet(
+          title: loc.appInitErrorLogsSheetTitle,
+          error: widget.error,
+          exportLabel: loc.appInitErrorExportLogsButton,
+          exportCaption: loc.appInitErrorExportLogsSubtitle,
+          deleteLabel: loc.deleteLogsTitle,
+          detailsLabel: loc.appInitErrorDetailsToggle,
+          onExport: () => runAfterClose(sheetContext, _exportLogs),
+          onDelete: () => runAfterClose(sheetContext, _deleteLogs),
         ),
-        const Gap(16),
-        Semantics(
-          header: true,
-          child: BullText(
-            title,
-            role: BullTextRole.title,
-            fontWeight: FontWeight.bold,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const Gap(8),
-        BullText(message, role: BullTextRole.body, textAlign: TextAlign.center),
-      ],
+      ),
     );
   }
 }
 
-class _ErrorDetails extends StatefulWidget {
-  const _ErrorDetails({required this.error, required this.label});
+/// The pre-init picker uses bar typography without restyling Settings.
+class _ErrorLanguageChip extends StatelessWidget {
+  const _ErrorLanguageChip({required this.value, required this.onChanged});
 
-  final Object error;
-  final String label;
-
-  @override
-  State<_ErrorDetails> createState() => _ErrorDetailsState();
-}
-
-class _ErrorDetailsState extends State<_ErrorDetails> {
-  bool _expanded = false;
+  final Language value;
+  final ValueChanged<Language> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Semantics(
-          expanded: _expanded,
-          child: BullButton.secondary(
-            label: widget.label,
-            iconData: _expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-            iconFirst: true,
-            onPressed: () => setState(() => _expanded = !_expanded),
+    final colors = context.bull;
+    return Semantics(
+      label: value.label,
+      button: true,
+      child: BullPickerMenu<Language>(
+        items: [
+          for (final language in Language.values)
+            BullPickerItem(value: language, label: language.label),
+        ],
+        value: value,
+        onChanged: onChanged,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: BullSizes.touchTarget,
+            minHeight: BullSizes.touchTarget,
+          ),
+          child: Padding(
+            // Align the ink with the prototype without shifting the hit area.
+            padding: const EdgeInsets.only(top: BullSpacing.xxs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+                  ),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      value.label.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.bullType.eyebrow.copyWith(
+                        color: colors.primaryText,
+                      ),
+                    ),
+                  ),
+                ),
+                const Gap(6),
+                BullGlyph(
+                  BullGlyphShape.chevronDown,
+                  size: 14,
+                  color: colors.primaryText,
+                ),
+              ],
+            ),
           ),
         ),
-        if (_expanded) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.appColors.surfaceContainer,
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
-              border: Border.all(color: context.appColors.border),
-            ),
-            child: SelectableText(
-              widget.error.toString(),
-              style: context.bullType.caption.copyWith(fontFamily: 'monospace'),
-            ),
+      ),
+    );
+  }
+}
+
+class _LogsSheet extends StatefulWidget {
+  const _LogsSheet({
+    required this.title,
+    required this.error,
+    required this.exportLabel,
+    required this.exportCaption,
+    required this.deleteLabel,
+    required this.detailsLabel,
+    required this.onExport,
+    required this.onDelete,
+  });
+
+  final String title;
+  final Object error;
+  final String exportLabel;
+  final String exportCaption;
+  final String deleteLabel;
+  final String detailsLabel;
+  final VoidCallback onExport;
+  final VoidCallback onDelete;
+
+  @override
+  State<_LogsSheet> createState() => _LogsSheetState();
+}
+
+class _LogsSheetState extends State<_LogsSheet> {
+  bool _showDetails = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullSheetContent(
+      title: widget.title,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullListGroup(
+            children: [
+              BullListRow(
+                icon: Icons.file_download_outlined,
+                title: widget.exportLabel,
+                subtitle: widget.exportCaption,
+                density: BullListRowDensity.compact,
+                showChevron: false,
+                onTap: widget.onExport,
+              ),
+              BullListRow(
+                icon: Icons.delete_outline,
+                title: widget.deleteLabel,
+                density: BullListRowDensity.compact,
+                showChevron: false,
+                onTap: widget.onDelete,
+              ),
+              Semantics(
+                expanded: _showDetails,
+                child: BullListRow(
+                  icon: Icons.info_outline,
+                  title: widget.detailsLabel,
+                  density: BullListRowDensity.compact,
+                  showChevron: false,
+                  onTap: () => setState(() => _showDetails = !_showDetails),
+                ),
+              ),
+            ],
           ),
+          if (_showDetails) ...[
+            const Gap(BullSpacing.xs),
+            Container(
+              padding: const EdgeInsets.all(BullSpacing.sm),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainer,
+                borderRadius: BorderRadius.circular(context.bullShapes.card),
+                border: Border.all(
+                  color: colors.outlineVariant,
+                  width: BullSizes.borderHairline,
+                ),
+              ),
+              child: SelectableText(
+                widget.error.toString(),
+                style: context.bullType.caption.copyWith(
+                  fontFamily: 'monospace',
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

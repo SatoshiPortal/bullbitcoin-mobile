@@ -11,7 +11,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "თქვენი სარეზერვო ასლის წყალობით თქვენი სახსრები დაცულია.\nჯერ სცადეთ აპლიკაციის გადატვირთვა; თუ ის კვლავ არ მუშაობს, ხელახლა დააინსტალირეთ და აღადგინეთ თქვენი სარეზერვო ასლით.",
+  "appInitErrorHasBackupMessage": "თქვენი სარეზერვო ასლის წყალობით თქვენი სახსრები დაცულია. ჯერ სცადეთ აპლიკაციის გადატვირთვა; თუ ის კვლავ არ მუშაობს, ხელახლა დააინსტალირეთ და აღადგინეთ თქვენი სარეზერვო ასლით.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -19,7 +19,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "არ წაშალოთ აპი.\nდაუკავშირდით ჩვენს მხარდაჭერის გუნდს გადარჩენის მცდელობისთვის.",
+  "appInitErrorNoBackupMessage": "არ წაშალოთ აპი. დაუკავშირდით ჩვენს მხარდაჭერის გუნდს გადარჩენის მცდელობისთვის.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -33,7 +33,6 @@
   },
   "appStartupErrorMessage": "აპის გაშვება ვერ მოხერხდა. სცადეთ მისი სრულად დახურვა და თავიდან გაშვება. თუ შეცდომა გაგრძელდა, დაუკავშირდით მხარდაჭერას და გააზიარეთ ლოგები.",
   "appStartupContactSupportMessage": "დაუკავშირდით მხარდაჭერას მისამართზე app.bullbitcoin.com/support",
-  "logsShareOptionExport": "ექსპორტი",
   "logsExportedMessage": "ჟურნალები წარმატებით ექსპორტირებულია",
   "logsExportFailedMessage": "ჟურნალების ექსპორტი ვერ მოხერხდა",
   "retry": "ხელახლა ცდა",
@@ -43,5 +42,11 @@
   "errorSharingLogsMessage": "ჟურნალების გაზიარების შეცდომა: {error}",
   "appStartupErrorTitle": "გაშვების შეცდომა",
   "appStartupContactSupportButton": "მხარდაჭერასთან დაკავშირება",
-  "coreScreensPageNotFound": "გვერდი ვერ მოიძებნა"
+  "coreScreensPageNotFound": "გვერდი ვერ მოიძებნა",
+  "appInitErrorMoreOptionsButton": "სხვა ვარიანტები",
+  "appInitErrorExportLogsSubtitle": "ფაილად შენახვა",
+  "appInitErrorLogsSheetTitle": "ჩანაწერები",
+  "appInitErrorExportLogsButton": "ჩანაწერების ექსპორტი",
+  "inventoryUnreadableExplanation": "საცავი, რომელშიც თქვენი საფულეებია, ამ მოწყობილობაზე ვერ იკითხება. არაფერი წაშლილა ან ჩანაცვლებულა.",
+  "inventoryUnreadableNextSteps": "სცადეთ ხელახლა ან დაუკავშირდით მხარდაჭერის გუნდს, სანამ აპს წაშლით ან ამ ტელეფონზე რაიმეს შეცვლით."
 }

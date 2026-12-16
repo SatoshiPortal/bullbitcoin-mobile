@@ -52,7 +52,7 @@
   "@electrumServerOnline": {
     "description": "Status text for online servers"
   },
-  "torSettingsStatusConnected": "جاهز",
+  "torSettingsStatusConnected": "Tor جاهز",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -72,7 +72,7 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "torSettingsConnectionStatus": "الحالة",
+  "torSettingsConnectionStatus": "الاتصال",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -245,7 +245,7 @@
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
   },
-  "torSettingsSaveButton": "أنقذ",
+  "torSettingsSaveButton": "حفظ",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
@@ -274,10 +274,6 @@
         "type": "int"
       }
     }
-  },
-  "torSettingsStatusDisconnected": "منفصلة",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
   },
   "electrumSavePriorityFailedError": "Failed to save server priority",
   "@electrumSavePriorityFailedError": {
@@ -311,7 +307,7 @@
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "منفذ SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -323,7 +319,7 @@
   "@electrumStopGapEmptyError": {
     "description": "Validation error for empty Stop Gap field"
   },
-  "torSettingsStatusUnknown": "الوضع غير معروف",
+  "torSettingsStatusUnknown": "لم يتصل Tor بعد",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "تعذّر على Tor الوصول إلى الشبكة. غالبًا ما يعني هذا أن الاتصال يخضع للترشيح.",
   "torSettingsBootstrapProgress": "جارٍ الاتصال… {percent}%",
   "torSettingsEmbeddedTitle": "Tor المدمج",
-  "torSettingsEmbeddedDescription": "يُستخدم Tor المدمج من قِبل RecoverBull وخوادم Bitcoin Electrum التي تنتهي بـ .onion. تبقى بقية حركة التطبيق مباشرة.",
+  "torSettingsEmbeddedDescription": "يُستخدم Tor مع RecoverBull وخوادم Electrum الخاصة ببيتكوين ذات عناوين .onion. أما بقية حركة بيانات Bull فتنتقل مباشرةً دون المرور عبر Tor.",
   "torSettingsTransportMode": "طريقة الاتصال",
   "torSettingsModeAutomatic": "تلقائي",
   "torSettingsModeDirect": "مباشر",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "هذه الشبكة لا تملك اتصالًا بالإنترنت، أو أنها تحظر Tor.",
   "torSettingsExternalProxyUnavailableDescription": "تعذّر على Bull الاتصال بوكيل SOCKS5 المُعدّ.",
   "serverEncrypted": "مشفّر",
-  "serverUnencrypted": "غير مشفّر"
+  "serverUnencrypted": "غير مشفّر",
+  "torSettingsOptions": "الإعدادات",
+  "torSettingsAdvanced": "متقدم",
+  "torSettingsExternalProxyTitle": "وكيل خارجي (Orbot)",
+  "torSettingsProxySelected": "محدد",
+  "torSettingsProxyNotSelected": "غير محدد",
+  "torSettingsModeRecommended": "تلقائي · موصى به",
+  "torSettingsConnect": "اتصل",
+  "torSettingsVerify": "تحقّق",
+  "torSettingsRetryOrbot": "أعد المحاولة مع Orbot",
+  "torSettingsSnowflakeAdvice": "جرّب Snowflake في قسم «متقدم».",
+  "torSettingsOrbotVpnNote": "يمكن لوضع VPN في Orbot توجيه كل حركة مرور التطبيق عبر Tor.",
+  "torSettingsProxyKeptPort": "المنفذ السابق: {port}",
+  "torSettingsHelp": "مساعدة",
+  "onionConnecting": "جارٍ الاتصال",
+  "onionVerifying": "جارٍ التحقق",
+  "onionConnected": "متصل",
+  "onionProblem": "مشكلة",
+  "onionConnectingTitle": "جارٍ الاتصال بـ Tor",
+  "onionVerifyingTitle": "جارٍ التحقق من خوادمك",
+  "onionVerified": "تم التحقق من الخوادم",
+  "onionVerifiedDescription": "يمكن الوصول إلى خوادمك عبر Tor.",
+  "onionNotChecked": "لم يتم فحص خوادمك.",
+  "onionVerificationFailed": "تعذّر التحقق من خوادمك",
+  "onionWrongNetwork": "شبكة غير صحيحة",
+  "onionUnreachable": "يتعذر الوصول",
+  "onionEditServer": "تعديل الخادم",
+  "onionUseDefault": "استخدام خادم Bull Bitcoin الافتراضي",
+  "onionEditFailed": "أدخل عنوان خادم ‎.onion صالحًا وحاول مجددًا."
 }

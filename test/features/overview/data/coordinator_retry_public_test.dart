@@ -40,7 +40,7 @@ void main() {
             }) async {
               calls++;
               if (busy) {
-                throw const WalletSnapshotException(SyncBusyFailure());
+                throw const SyncBusyFailure();
               }
             },
       );

@@ -128,19 +128,6 @@ class _AnnouncementBottomSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: context.appColors.outline.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(context.bullShapes.dot),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
               padding: const EdgeInsets.only(
                 left: BullSpacing.lg,
                 top: BullSpacing.lg,

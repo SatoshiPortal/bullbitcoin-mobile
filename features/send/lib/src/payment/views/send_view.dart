@@ -838,7 +838,6 @@ Future<void> _showWalletSheet(BuildContext context, SendCubit cubit) async {
       .toList();
   final selected = await showModalBottomSheet<SendSource>(
     context: context,
-    backgroundColor: context.appColors.onSecondary,
     isScrollControlled: true,
     builder: (sheetContext) => SafeArea(
       child: Padding(

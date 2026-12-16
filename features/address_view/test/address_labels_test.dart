@@ -4,14 +4,13 @@ import 'package:labels/labels.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show WalletInventory;
-import 'package:sync/sync.dart' show Keychain;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
+import 'package:sync/sync.dart' show Keychain, WalletLifecycleCapability;
 
 class _Labels extends Mock implements Labels {}
 
 class _Inventory extends Mock implements WalletInventory {}
 
-class _Native extends Mock implements WalletNativeLifecycle {}
+class _Native extends Mock implements WalletLifecycleCapability {}
 
 AddressView _addressView(Labels labels) => AddressView.open(
   labels: labels,

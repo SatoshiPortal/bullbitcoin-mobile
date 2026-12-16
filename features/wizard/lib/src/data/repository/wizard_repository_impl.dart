@@ -1,6 +1,7 @@
 import 'package:preferences/preferences.dart';
 import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/repository/wizard_repository.dart';
 
 /// Bump this integer whenever the wizard gains new mandatory questions.
@@ -11,16 +12,15 @@ import 'package:wizard/src/domain/repository/wizard_repository.dart';
 /// WARNING: bumping this re-shows the wizard. The bloc stages choices
 /// in prefs on completion; `ApplyPendingWizardChoicesUsecase` flushes
 /// them to SQLite via `setLanguage` / `setThemeMode` / `setCurrency` /
-/// `setErrorReportingEnabled` — but only for fields the user explicitly
-/// touched (see [WizardChoices.touched]). A user who taps Skip without
-/// changing anything therefore preserves their existing settings
-/// unchanged.
+/// `setErrorReportingEnabled` — but only for fields marked as touched
+/// (see [WizardChoices.touched]). Skip on an existing install does not
+/// rewrite stored consents; fresh-install defaults count as choices.
 const int kCurrentWizardVersion = 1;
 
 class WizardRepositoryImpl implements WizardRepository {
   WizardRepositoryImpl(this._datasource);
 
-  final WizardLocalDatasource _datasource;
+  final WizardLocalDatasourceImpl _datasource;
 
   @override
   Future<bool> isComplete() async {
@@ -34,37 +34,36 @@ class WizardRepositoryImpl implements WizardRepository {
 
   @override
   Future<void> savePending(WizardChoices choices) async {
-    await clearPending();
-    if (choices.touched.isEmpty) return;
-    await _datasource.writePendingVersion(kCurrentWizardVersion);
-    if (choices.touched.contains(WizardField.screenPrivacy)) {
-      await _datasource.writePendingScreenPrivacy(choices.screenPrivacy);
-    }
-    if (choices.touched.contains(WizardField.network)) {
-      if (choices.network case final network?) {
-        await _datasource.writePendingNetwork(network.name);
-      }
-    }
-    if (choices.touched.contains(WizardField.language)) {
-      await _datasource.writePendingLanguage(choices.language.name);
-    }
-    if (choices.touched.contains(WizardField.themeMode)) {
-      await _datasource.writePendingThemeMode(choices.themeMode.name);
-    }
-    if (choices.touched.contains(WizardField.defaultCurrency)) {
-      await _datasource.writePendingCurrency(choices.defaultCurrency);
-    }
-    if (choices.touched.contains(WizardField.exchangeAccess)) {
-      await _datasource.writePendingExchangeAccess(choices.exchangeAccess);
-    }
-    if (choices.touched.contains(WizardField.backgroundTasks)) {
-      await _datasource.writePendingBackgroundTasks(choices.backgroundTasks);
-    }
-    final consent = choices.reportingConsent;
-    if (choices.touched.contains(WizardField.reportingConsent) &&
-        consent != null) {
-      await _datasource.writePendingErrorReporting(consent);
-    }
+    final touched = choices.touched;
+    final record = <String, Object?>{
+      if (touched.contains(WizardField.screenPrivacy))
+        'screenPrivacy': choices.screenPrivacy,
+      if (touched.contains(WizardField.network))
+        'network': choices.network?.name,
+      if (touched.contains(WizardField.language))
+        'language': choices.language.name,
+      if (touched.contains(WizardField.themeMode))
+        'themeMode': choices.themeMode.name,
+      if (touched.contains(WizardField.defaultCurrency))
+        'currency': choices.defaultCurrency,
+      if (touched.contains(WizardField.exchangeAccess))
+        'exchange': choices.exchangeAccess,
+      if (touched.contains(WizardField.backgroundTasks))
+        'background': choices.backgroundTasks,
+      if (touched.contains(WizardField.electrumServer)) ...{
+        'electrumUrl': choices.electrumServer?.url,
+        'electrumSsl': choices.electrumServer?.enableSsl,
+      },
+      if (touched.contains(WizardField.mempoolServer)) ...{
+        'mempoolUrl': choices.mempoolServer?.url,
+        'mempoolSsl': choices.mempoolServer?.enableSsl,
+      },
+      if (touched.contains(WizardField.reportingConsent))
+        'reporting': choices.reportingConsent,
+    }..removeWhere((_, value) => value == null);
+    if (record.isNotEmpty) record['version'] = kCurrentWizardVersion;
+    // Statistics is committed directly to its owning marker on completion.
+    await _datasource.writePendingRecord(record);
   }
 
   /// Returns `null` when nothing is staged OR when the staged blob was
@@ -73,14 +72,26 @@ class WizardRepositoryImpl implements WizardRepository {
   /// must not leak into the new one).
   @override
   Future<WizardChoices?> readPending() async {
-    final languageName = await _datasource.readPendingLanguage();
-    final themeName = await _datasource.readPendingThemeMode();
-    final currency = await _datasource.readPendingCurrency();
-    final errorReporting = await _datasource.readPendingErrorReporting();
-    final exchangeAccess = await _datasource.readPendingExchangeAccess();
-    final backgroundTasks = await _datasource.readPendingBackgroundTasks();
-    final network = await _datasource.readPendingNetwork();
-    final screenPrivacy = await _datasource.readPendingScreenPrivacy();
+    final record = await _datasource.readPendingRecord();
+    T? field<T extends Object>(String key) {
+      final value = record[key];
+      if (value == null) return null;
+      if (value case final T typed) return typed;
+      throw const FormatException('Invalid pending wizard choice');
+    }
+
+    final languageName = field<String>('language');
+    final themeName = field<String>('themeMode');
+    final currency = field<String>('currency');
+    final errorReporting = field<bool>('reporting');
+    final exchangeAccess = field<bool>('exchange');
+    final backgroundTasks = field<bool>('background');
+    final network = field<String>('network');
+    final screenPrivacy = field<bool>('screenPrivacy');
+    final electrumUrl = field<String>('electrumUrl');
+    final electrumSsl = field<bool>('electrumSsl');
+    final mempoolUrl = field<String>('mempoolUrl');
+    final mempoolSsl = field<bool>('mempoolSsl');
     if (languageName == null &&
         themeName == null &&
         currency == null &&
@@ -88,10 +99,12 @@ class WizardRepositoryImpl implements WizardRepository {
         exchangeAccess == null &&
         backgroundTasks == null &&
         network == null &&
-        screenPrivacy == null) {
+        screenPrivacy == null &&
+        electrumUrl == null &&
+        mempoolUrl == null) {
       return null;
     }
-    final pendingVersion = await _datasource.readPendingVersion() ?? 0;
+    final pendingVersion = field<int>('version') ?? 0;
     if (pendingVersion != kCurrentWizardVersion) {
       if (network != null || screenPrivacy != null) {
         throw const FormatException(
@@ -110,11 +123,25 @@ class WizardRepositoryImpl implements WizardRepository {
     if (backgroundTasks != null) touched.add(WizardField.backgroundTasks);
     if (network != null) touched.add(WizardField.network);
     if (screenPrivacy != null) touched.add(WizardField.screenPrivacy);
+    if (electrumUrl != null) touched.add(WizardField.electrumServer);
+    if (mempoolUrl != null) touched.add(WizardField.mempoolServer);
     return WizardChoices(
       exchangeAccess: exchangeAccess ?? true,
       backgroundTasks: backgroundTasks ?? true,
       network: network == null ? null : Environment.fromName(network),
       screenPrivacy: screenPrivacy ?? true,
+      electrumServer: electrumUrl == null
+          ? null
+          : WizardServerChoice.tryCreate(
+              electrumUrl,
+              enableSsl: electrumSsl ?? true,
+            ),
+      mempoolServer: mempoolUrl == null
+          ? null
+          : WizardServerChoice.tryCreate(
+              mempoolUrl,
+              enableSsl: mempoolSsl ?? true,
+            ),
       language: languageName == null
           ? Language.unitedStatesEnglish
           : Language.fromName(languageName),
@@ -128,8 +155,12 @@ class WizardRepositoryImpl implements WizardRepository {
   }
 
   @override
-  Future<void> clearPending() => _datasource.clearAllPending();
+  Future<void> clearPending() => _datasource.writePendingRecord(const {});
 
   @override
-  Future<void> clearPendingNetwork() => _datasource.clearPendingNetwork();
+  Future<void> clearPendingNetwork() async {
+    if (await readPending() case final choices?) {
+      await savePending(choices.copyWith(clearNetwork: true));
+    }
+  }
 }

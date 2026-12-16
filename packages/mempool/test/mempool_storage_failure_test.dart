@@ -94,6 +94,26 @@ void main() {
         );
   }
 
+  test('staging an onion prevents default lookup before probing it', () async {
+    const network = BitcoinNetwork.mainnet;
+    await insertServer(network, 'public.example.com');
+    final selected = MempoolServer.tryCreateCustom(
+      url: 'private.onion:8080',
+      network: network,
+      enableSsl: false,
+    ).fold((server) => server, (_) => fail('Invalid test server'));
+    expect(await mempool.servers.stageOnion(selected), isA<Ok>());
+    final active = await mempool.servers.activeBase(network: network);
+    expect(active.fold((value) => value.host, (_) => null), 'private.onion');
+    expect(reads.defaultReads, 0);
+    expect(await mempool.servers.trash(network: network), isA<Ok>());
+    final defaultBase = await mempool.servers.activeBase(network: network);
+    expect(
+      defaultBase.fold((value) => value.host, (_) => null),
+      'public.example.com',
+    );
+  });
+
   for (final network in MempoolSeeds.supportedNetworks) {
     group('$network storage resolution', () {
       setUp(() => insertServer(network, 'public.example.com/base'));
@@ -242,7 +262,7 @@ void main() {
       isA<Ok<Uri, MempoolFailure>>().having(
         (result) => result.value.toString(),
         'URL',
-        'https://public.example.com/testnet/tx/txid?showDetails=true#pj=1:rss:rs',
+        'https://public.example.com/testnet/tx/txid#pj=1:rss:rs',
       ),
     );
   });

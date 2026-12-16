@@ -7,6 +7,7 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
 import 'package:signers/testing.dart';
 import 'package:sync/sync.dart' as native;
+import 'package:sync/testing.dart' show testWallet;
 import 'package:receive/receive.dart';
 import 'package:receive/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,46 @@ void main() {
           requested.single,
           native.WalletKey(id: 'w1', network: BitcoinNetwork.testnet),
         );
+      },
+    );
+
+    test(
+      'keeps unpublished and wrong-network balances distinct from zero',
+      () async {
+        when(() => inventory.walletsForNetwork(BitcoinNetwork.testnet))
+            .thenAnswer(
+              (_) async => Ok(walletSelectionForTesting([registration])),
+            );
+        final key = native.WalletKey(
+          id: registration.id,
+          network: registration.network,
+        );
+        final cold = await testWallet(key: key, load: false);
+        final empty = await testWallet(key: key);
+        final foreign = await testWallet(
+          key: native.WalletKey(id: key.id, network: BitcoinNetwork.mainnet),
+        );
+        for (final (handle, balance) in [
+          (cold, null),
+          (empty, BigInt.zero),
+          (foreign, null),
+        ]) {
+          final reader = GetReceiveWalletsUsecase(
+            preferences,
+            inventory,
+            (_) async => Ok(handle),
+            (_) async => const Ok(null),
+          );
+          final result = await reader.execute(onlyBitcoin: true);
+          expect(
+            (result as Ok<List<ReceiveWallet>, ReceiveFailure>)
+                .value
+                .single
+                .balanceSat,
+            balance,
+          );
+        }
+        expect(cold.snapshot, isNull);
       },
     );
 

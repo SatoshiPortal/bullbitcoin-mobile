@@ -52,7 +52,7 @@
   "@electrumServerOnline": {
     "description": "Status text for online servers"
   },
-  "torSettingsStatusConnected": "พร้อม",
+  "torSettingsStatusConnected": "Tor พร้อมใช้งาน",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -72,7 +72,7 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "torSettingsConnectionStatus": "สถานะ",
+  "torSettingsConnectionStatus": "การเชื่อมต่อ",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -275,10 +275,6 @@
       }
     }
   },
-  "torSettingsStatusDisconnected": "เชื่อมต่อ",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
   "electrumSavePriorityFailedError": "บันทึกลำดับความสำคัญของเซิร์ฟเวอร์ไม่สำเร็จ",
   "@electrumSavePriorityFailedError": {
     "description": "Error message when saving server priority fails"
@@ -311,7 +307,7 @@
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
   },
-  "torSettingsProxyPort": "พอร์ต",
+  "torSettingsProxyPort": "พอร์ต SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -323,7 +319,7 @@
   "@electrumStopGapEmptyError": {
     "description": "Validation error for empty Stop Gap field"
   },
-  "torSettingsStatusUnknown": "สถานะที่รู้จักกันดี",
+  "torSettingsStatusUnknown": "Tor ยังไม่ได้เชื่อมต่อ",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -458,7 +454,7 @@
   "torSettingsDescCensored": "Tor ไม่สามารถเข้าถึงเครือข่ายได้ ซึ่งมักหมายความว่าการเชื่อมต่อกำลังถูกกรอง",
   "torSettingsBootstrapProgress": "กำลังเชื่อมต่อ… {percent}%",
   "torSettingsEmbeddedTitle": "Tor ในตัว",
-  "torSettingsEmbeddedDescription": "Tor ในตัวใช้โดย RecoverBull และเซิร์ฟเวอร์ Bitcoin Electrum ที่เป็น .onion ส่วนการรับส่งข้อมูลอื่นของแอปยังคงเชื่อมต่อโดยตรง",
+  "torSettingsEmbeddedDescription": "Tor ใช้กับ RecoverBull และเซิร์ฟเวอร์ Bitcoin Electrum ที่มีที่อยู่ .onion การรับส่งข้อมูลอื่นของ Bull จะเชื่อมต่อโดยตรง",
   "torSettingsTransportMode": "วิธีการเชื่อมต่อ",
   "torSettingsModeAutomatic": "อัตโนมัติ",
   "torSettingsModeDirect": "โดยตรง",
@@ -473,5 +469,33 @@
   "torSettingsDescNoInternetOrBlocked": "เครือข่ายนี้ไม่มีการเข้าถึงอินเทอร์เน็ต หรือบล็อก Tor",
   "torSettingsExternalProxyUnavailableDescription": "Bull ไม่สามารถเชื่อมต่อกับพร็อกซี SOCKS5 ที่ตั้งค่าไว้ได้",
   "serverEncrypted": "เข้ารหัสแล้ว",
-  "serverUnencrypted": "ไม่ได้เข้ารหัส"
+  "serverUnencrypted": "ไม่ได้เข้ารหัส",
+  "torSettingsOptions": "การตั้งค่า",
+  "torSettingsAdvanced": "ขั้นสูง",
+  "torSettingsExternalProxyTitle": "พร็อกซีภายนอก (Orbot)",
+  "torSettingsProxySelected": "เลือกแล้ว",
+  "torSettingsProxyNotSelected": "ยังไม่ได้เลือก",
+  "torSettingsModeRecommended": "อัตโนมัติ · แนะนำ",
+  "torSettingsConnect": "เชื่อมต่อ",
+  "torSettingsVerify": "ตรวจสอบ",
+  "torSettingsRetryOrbot": "ลอง Orbot อีกครั้ง",
+  "torSettingsSnowflakeAdvice": "ลองใช้ Snowflake ในเมนู «ขั้นสูง»",
+  "torSettingsOrbotVpnNote": "โหมด VPN ของ Orbot สามารถส่งการรับส่งข้อมูลทั้งหมดของแอปผ่าน Tor ได้",
+  "torSettingsProxyKeptPort": "พอร์ตที่เก็บไว้: {port}",
+  "torSettingsHelp": "ความช่วยเหลือ",
+  "onionConnecting": "กำลังเชื่อมต่อ",
+  "onionVerifying": "กำลังตรวจสอบ",
+  "onionConnected": "เชื่อมต่อแล้ว",
+  "onionProblem": "มีปัญหา",
+  "onionConnectingTitle": "กำลังเชื่อมต่อกับ Tor",
+  "onionVerifyingTitle": "กำลังตรวจสอบเซิร์ฟเวอร์ของคุณ",
+  "onionVerified": "ตรวจสอบเซิร์ฟเวอร์แล้ว",
+  "onionVerifiedDescription": "เข้าถึงเซิร์ฟเวอร์ของคุณผ่าน Tor ได้",
+  "onionNotChecked": "ยังไม่ได้ตรวจสอบเซิร์ฟเวอร์ของคุณ",
+  "onionVerificationFailed": "ตรวจสอบเซิร์ฟเวอร์ของคุณไม่ได้",
+  "onionWrongNetwork": "เครือข่ายไม่ถูกต้อง",
+  "onionUnreachable": "เข้าถึงไม่ได้",
+  "onionEditServer": "แก้ไขเซิร์ฟเวอร์",
+  "onionUseDefault": "ใช้เซิร์ฟเวอร์เริ่มต้นของ Bull Bitcoin",
+  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง"
 }

@@ -7,5 +7,5 @@ final class WatchWalletRevisionsUsecase {
 
   Stream<String> execute({String? walletId}) => _wallet
       .watchRevisions(walletId: walletId)
-      .map((revision) => revision.stamp.key.id);
+      .map((revision) => revision.key.id);
 }

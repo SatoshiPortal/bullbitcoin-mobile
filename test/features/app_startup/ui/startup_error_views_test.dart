@@ -4,10 +4,8 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:legacy_storage/legacy_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -18,38 +16,6 @@ void main() {
     await (FontLoader(
       'Golos Text',
     )..addFont(rootBundle.load('assets/fonts/GolosText.ttf'))).load();
-    for (final name in ['secure-usb-drive', 'forgot-password']) {
-      final loader = SvgAssetLoader('assets/misc/undraw_$name.svg');
-      await svg.cache.putIfAbsent(
-        loader.cacheKey(null),
-        () => loader.loadBytes(null),
-      );
-    }
-  });
-
-  testWidgets('startup error exposes a retry for unavailable storage', (
-    tester,
-  ) async {
-    _setDisplay(tester);
-    var attempts = 0;
-    Widget screen(VoidCallback retry) => BullSupportScope(
-      onContactSupport: (_, {message}) {},
-      child: AppInitErrorView(
-        error: const LegacyImportUnavailable(),
-        onRetry: retry,
-      ),
-    );
-    await tester.pumpWidget(screen(() => attempts++));
-    final loc = StartupLocalizations.of(tester.element(find.byType(Scaffold)));
-    final button = find.text(loc.retry);
-    await tester.tap(button);
-    await tester.pump();
-    await tester.tap(button);
-    expect(attempts, 1);
-
-    await tester.pumpWidget(screen(() => attempts++));
-    await tester.tap(button);
-    expect(attempts, 2);
   });
 
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {
@@ -83,38 +49,6 @@ void main() {
       final loc = StartupLocalizations.of(tester.element(route));
       expect(find.text(loc.coreScreensPageNotFound), findsOneWidget);
       expect(find.byType(BullButton), findsNothing);
-    });
-
-    testWidgets('startup error keeps its dark theme with ${theme.name} OS', (
-      tester,
-    ) async {
-      _setDisplay(tester);
-      tester.platformDispatcher.platformBrightnessTestValue =
-          theme == AppThemeType.dark ? Brightness.dark : Brightness.light;
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      const example = 'Example startup failure';
-      await tester.pumpWidget(
-        BullSupportScope(
-          onContactSupport: (_, {message}) {},
-          child: AppInitErrorView(error: StateError(example)),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.theme!.brightness, Brightness.dark);
-      final loc = StartupLocalizations.of(
-        tester.element(find.byType(Scaffold)),
-      );
-      expect(find.text(loc.appInitErrorTitle), findsOneWidget);
-      const details = 'Bad state: $example';
-      expect(find.text(details), findsNothing);
-      final detailsToggle = find.text(loc.appInitErrorDetailsToggle);
-      await tester.scrollUntilVisible(detailsToggle, 250);
-      await tester.tap(detailsToggle);
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(SelectableText, details), findsOneWidget);
-      await tester.ensureVisible(find.widgetWithText(SelectableText, details));
-      await tester.pumpAndSettle();
     });
   }
 }

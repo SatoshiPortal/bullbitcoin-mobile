@@ -463,7 +463,7 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsProxyPort": "Tor Proxy Port",
+  "torSettingsProxyPort": "SOCKS5 port",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -500,11 +500,11 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "torSettingsConnectionStatus": "Connection Status",
+  "torSettingsConnectionStatus": "Connection",
   "@torSettingsConnectionStatus": {
-    "description": "Title for connection status card"
+    "description": "Heading for the selected source’s connection status."
   },
-  "torSettingsStatusConnected": "Ready",
+  "torSettingsStatusConnected": "Tor is ready",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -512,13 +512,9 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "torSettingsStatusDisconnected": "Disconnected",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
-  "torSettingsStatusUnknown": "Status Unknown",
+  "torSettingsStatusUnknown": "Tor not connected yet",
   "@torSettingsStatusUnknown": {
-    "description": "Status title when Tor status is unknown"
+    "description": "Heading before embedded Tor has started."
   },
   "torSettingsDescConnected": "Tor proxy is running and ready",
   "@torSettingsDescConnected": {
@@ -601,9 +597,9 @@
   "@torSettingsEmbeddedTitle": {
     "description": "Heading for embedded Tor settings"
   },
-  "torSettingsEmbeddedDescription": "Bull’s built-in Tor routing protects RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.",
+  "torSettingsEmbeddedDescription": "Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other Bull traffic stays direct.",
   "@torSettingsEmbeddedDescription": {
-    "description": "Explains which traffic uses embedded Tor"
+    "description": "Scope of in-app Tor routing, regardless of selected source."
   },
   "torSettingsTransportMode": "Connection method",
   "@torSettingsTransportMode": {
@@ -646,17 +642,9 @@
   "@torSettingsExternalProxyReachable": {
     "description": "Status shown after the configured external SOCKS5 proxy accepts a connection."
   },
-  "torSettingsExternalProxyReachableDescription": "The configured SOCKS5 proxy accepted a connection.",
-  "@torSettingsExternalProxyReachableDescription": {
-    "description": "Clarifies what Bull verified for an external proxy without claiming that Tor is fully bootstrapped."
-  },
   "torSettingsExternalProxyChecking": "Checking proxy",
   "@torSettingsExternalProxyChecking": {
     "description": "Status title while checking the external SOCKS5 proxy"
-  },
-  "torSettingsExternalProxyCheckingDescription": "Bull is checking the configured SOCKS5 proxy.",
-  "@torSettingsExternalProxyCheckingDescription": {
-    "description": "Status description while checking the external SOCKS5 proxy"
   },
   "torSettingsExternalProxyUnavailable": "SOCKS5 proxy unavailable",
   "@torSettingsExternalProxyUnavailable": {
@@ -670,10 +658,6 @@
   "@torSettingsExternalProxyNotChecked": {
     "description": "Status title before the external SOCKS5 proxy is checked"
   },
-  "torSettingsExternalProxyNotCheckedDescription": "Bull has not checked the configured SOCKS5 proxy yet.",
-  "@torSettingsExternalProxyNotCheckedDescription": {
-    "description": "Status description before the external SOCKS5 proxy is checked"
-  },
   "torSettingsRetry": "Retry",
   "@torSettingsRetry": {
     "description": "Action to retry an external SOCKS5 proxy check"
@@ -686,25 +670,9 @@
   "@torSettingsOrbotLinkFailed": {
     "description": "Snackbar shown when the Orbot website cannot be opened"
   },
-  "torSettingsLocalProxyTitle": "Local SOCKS5 proxy (advanced)",
-  "@torSettingsLocalProxyTitle": {
-    "description": "Heading for the optional user-managed local SOCKS5 proxy."
-  },
-  "torSettingsLocalProxyDescription": "You can use Orbot in VPN mode to route Bull’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.",
-  "@torSettingsLocalProxyDescription": {
-    "description": "Explains how Orbot VPN mode and the configured SOCKS port route traffic through Tor."
-  },
   "torSettingsLocalProxyPortHelper": "Common local SOCKS5 port: 9050",
   "@torSettingsLocalProxyPortHelper": {
     "description": "Helper text showing a common local SOCKS5 port."
-  },
-  "torSettingsEmbeddedStatusUnknownDescription": "Embedded Tor has not reported a connection status yet.",
-  "@torSettingsEmbeddedStatusUnknownDescription": {
-    "description": "Description shown before embedded Tor reports a connection status."
-  },
-  "torSettingsLocalProxyStatus": "Local SOCKS5 proxy status",
-  "@torSettingsLocalProxyStatus": {
-    "description": "Heading for the local SOCKS5 proxy status card."
   },
   "mempoolErrorOnionRouteUnavailable": "The onion server is unreachable. Check that your Tor route is available and try again.",
   "@mempoolErrorOnionRouteUnavailable": {
@@ -787,6 +755,122 @@
   "statusCheckMempool": "Mempool",
   "statusCheckTor": "Tor",
   "statusCheckRecoverBull": "RecoverBull",
-  "torCloseTooltip": "Close",
-  "networkRefreshServers": "Refresh servers"
+  "networkRefreshServers": "Refresh servers",
+  "torSettingsOptions": "Settings",
+  "@torSettingsOptions": {
+    "description": "Section heading for the Tor configuration rows"
+  },
+  "torSettingsAdvanced": "Advanced",
+  "@torSettingsAdvanced": {
+    "description": "Row opening embedded Tor transport options"
+  },
+  "torSettingsExternalProxyTitle": "External proxy (Orbot)",
+  "@torSettingsExternalProxyTitle": {
+    "description": "Row and sheet for configuring the external Orbot proxy"
+  },
+  "torSettingsProxySelected": "Selected",
+  "@torSettingsProxySelected": {
+    "description": "Status of Orbot when selected as the proxy"
+  },
+  "torSettingsProxyNotSelected": "Not selected",
+  "@torSettingsProxyNotSelected": {
+    "description": "Status of Orbot when it is not the selected proxy"
+  },
+  "torSettingsModeRecommended": "Automatic · recommended",
+  "@torSettingsModeRecommended": {
+    "description": "Recommended option in the transport picker"
+  },
+  "torSettingsConnect": "Connect",
+  "@torSettingsConnect": {
+    "description": "Action to start embedded Tor"
+  },
+  "torSettingsVerify": "Verify",
+  "@torSettingsVerify": {
+    "description": "Action to check the selected external proxy for the first time"
+  },
+  "torSettingsRetryOrbot": "Retry Orbot",
+  "@torSettingsRetryOrbot": {
+    "description": "Action to retry a failed external proxy setup"
+  },
+  "torSettingsSnowflakeAdvice": "Try Snowflake in Advanced.",
+  "@torSettingsSnowflakeAdvice": {
+    "description": "Advice when direct Tor appears blocked; Advanced is the name of the settings row"
+  },
+  "torSettingsOrbotVpnNote": "Orbot’s VPN mode can route all app traffic through Tor.",
+  "@torSettingsOrbotVpnNote": {
+    "description": "Explanation of Orbot VPN mode, which is separate from selecting its local proxy"
+  },
+  "torSettingsProxyKeptPort": "Kept port: {port}",
+  "@torSettingsProxyKeptPort": {
+    "description": "Previously configured SOCKS5 port, not necessarily reachable; {port} is its number",
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "torSettingsHelp": "Help",
+  "@torSettingsHelp": {
+    "description": "Help section heading in the external proxy sheet"
+  },
+  "onionConnecting": "Connecting",
+  "@onionConnecting": {
+    "description": "Onboarding Tor status or action: Connecting"
+  },
+  "onionVerifying": "Verifying",
+  "@onionVerifying": {
+    "description": "Onboarding Tor status or action: Verifying"
+  },
+  "onionConnected": "Connected",
+  "@onionConnected": {
+    "description": "Onboarding Tor status or action: Connected"
+  },
+  "onionProblem": "Problem",
+  "@onionProblem": {
+    "description": "Onboarding Tor status or action: Problem"
+  },
+  "onionConnectingTitle": "Connecting to Tor",
+  "@onionConnectingTitle": {
+    "description": "Onboarding Tor status or action: ConnectingTitle"
+  },
+  "onionVerifyingTitle": "Verifying your servers",
+  "@onionVerifyingTitle": {
+    "description": "Onboarding Tor status or action: VerifyingTitle"
+  },
+  "onionVerified": "Servers verified",
+  "@onionVerified": {
+    "description": "Onboarding Tor status or action: Verified"
+  },
+  "onionVerifiedDescription": "Your servers are reachable through Tor.",
+  "@onionVerifiedDescription": {
+    "description": "Onboarding Tor status or action: VerifiedDescription"
+  },
+  "onionNotChecked": "Your servers have not been checked.",
+  "@onionNotChecked": {
+    "description": "Onboarding Tor status or action: NotChecked"
+  },
+  "onionVerificationFailed": "Could not verify your servers",
+  "@onionVerificationFailed": {
+    "description": "Onboarding Tor status or action: VerificationFailed"
+  },
+  "onionWrongNetwork": "Wrong network",
+  "@onionWrongNetwork": {
+    "description": "Onboarding Tor status or action: WrongNetwork"
+  },
+  "onionUnreachable": "Unreachable",
+  "@onionUnreachable": {
+    "description": "Onboarding Tor status or action: Unreachable"
+  },
+  "onionEditServer": "Edit server",
+  "@onionEditServer": {
+    "description": "Onboarding Tor status or action: EditServer"
+  },
+  "onionUseDefault": "Use Bull Bitcoin default",
+  "@onionUseDefault": {
+    "description": "Onboarding Tor status or action: UseDefault"
+  },
+  "onionEditFailed": "Enter a valid .onion server address and try again.",
+  "@onionEditFailed": {
+    "description": "Onboarding Tor status or action: EditFailed"
+  }
 }

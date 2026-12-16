@@ -3,7 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, MaterialApp, MaterialLocalizations, Size, Switch, ThemeData;
+    show Icons, MaterialApp, MaterialLocalizations, Size, ThemeData;
 
 void _settingsTest(String description, WidgetTesterCallback body) {
   testWidgets(description, (tester) async {
@@ -229,38 +229,30 @@ void main() {
     expect(refreshed, isTrue);
   });
 
-  _settingsTest('Tor shows a named switch and the selected connection branch', (
+  _settingsTest('Tor opens proxy configuration from a named row', (
     tester,
   ) async {
-    bool? next;
+    var opened = false;
     await _pump(
       tester,
       TorSettingsPage(
         title: 'Tor Settings',
-        panel: TorProxySection(
-          proxyTitle: 'Local SOCKS5 proxy (advanced)',
-          proxyDescription: 'Use a local proxy',
-          learnLabel: 'Learn about Orbot',
-          portTitle: 'Tor Proxy Port',
-          port: 'Port: 9050',
-          useProxy: false,
-          onProxyChanged: (value) => next = value,
-          onLearn: () {},
-          onPort: () {},
-          embeddedTitle: 'Embedded Tor',
-          embeddedDescription: 'Built-in routing',
-          embeddedTransport: const Text('Connection method'),
-          embeddedStatus: const Text('Ready'),
+        panel: TorSettingsContent(
+          connectionTitle: 'Connection',
+          status: const Text('Ready'),
+          settingsTitle: 'Settings',
+          proxy: BullListRow(
+            title: 'External proxy (Orbot)',
+            onTap: () => opened = true,
+          ),
+          routingNote: 'Built-in routing',
         ),
       ),
     );
     expect(find.bySemanticsLabel('Ready'), findsOneWidget);
-    expect(
-      find.bySemanticsLabel('Local SOCKS5 proxy (advanced)'),
-      findsWidgets,
-    );
-    await tester.tap(find.byType(Switch));
-    expect(next, isTrue);
+    expect(find.bySemanticsLabel('External proxy (Orbot)'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('External proxy (Orbot)'));
+    expect(opened, isTrue);
   });
 
   _settingsTest('logs exposes the toolbar and delegates wrapping', (

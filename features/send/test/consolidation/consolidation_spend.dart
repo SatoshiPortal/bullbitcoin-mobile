@@ -10,6 +10,7 @@ class ConsolidationSpend extends FakeSpend {
   final List<PreparedLiquidConsolidation> prepared = [];
   final List<PreparedLiquidConsolidation> submitted = [];
   Result<int, SpendFailure> count = const Ok(1);
+  Result<bool, SpendFailure> candidates = const Ok(true);
   SpendFailure? preparationFailure;
   SpendFailure? submissionFailure;
 
@@ -19,6 +20,16 @@ class ConsolidationSpend extends FakeSpend {
   Future<Result<int, SpendFailure>> countLiquidCoins(String walletId) async {
     expect(walletId, this.walletId);
     return count;
+  }
+
+  @override
+  Future<Result<bool, SpendFailure>> needsLiquidConsolidation(
+    String walletId, {
+    required int highUtxoThreshold,
+  }) async {
+    expect(walletId, this.walletId);
+    expect(highUtxoThreshold, ConsolidationConfig.highUtxoThreshold);
+    return candidates;
   }
 
   @override

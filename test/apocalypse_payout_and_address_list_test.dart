@@ -34,7 +34,6 @@ import 'package:settings/settings.dart';
 import 'package:swaps/order_swaps.dart' show OrderSwaps;
 import 'package:swaps/swaps.dart' show SwapStore;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 import 'package:transactions/transactions.dart';
 
 import 'support/inventory_fixture.dart';
@@ -43,7 +42,7 @@ class _MockApocalypse extends Mock implements Apocalypse {}
 
 class _MockWalletInventory extends Mock implements WalletInventory {}
 
-class _MockNativeLifecycle extends Mock implements WalletNativeLifecycle {}
+class _MockNativeLifecycle extends Mock implements WalletLifecycleCapability {}
 
 class _MockSdkApi extends Mock implements BullSdkApi {}
 

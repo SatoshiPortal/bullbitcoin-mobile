@@ -1272,8 +1272,7 @@ void main() {
           Ok(SpendFixtures.signedBitcoin('signed-migrate-psbt', txSize: 100)),
     );
     when(() => spend.broadcastBitcoin(any())).thenAnswer(
-      (_) async =>
-          const Ok((txid: 'btc-migrate-txid', guarded: true, durable: true)),
+      (_) async => const Ok((txid: 'btc-migrate-txid', durable: true)),
     );
 
     final bloc = createBloc(includeDestination: true);

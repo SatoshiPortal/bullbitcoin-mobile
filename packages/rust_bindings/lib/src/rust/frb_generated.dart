@@ -102,7 +102,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -64968949;
+  int get rustContentHash => -1741221327;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -123,6 +123,13 @@ abstract class BullSdkApi extends BaseApi {
   });
 
   Future<ContinuousJoiner> bbqrContinuousJoinContinuousJoinerNew();
+
+  Future<Uint8List?> lwkApiWalletLiquidScanStateFetchUpdate({
+    required LiquidScanState that,
+    required String electrumUrl,
+    int? stopAtIndex,
+    int? timeout,
+  });
 
   BigInt lwkApiTransactionLiquidTransactionFee({
     required LiquidTransaction that,
@@ -460,6 +467,12 @@ abstract class BullSdkApi extends BaseApi {
 
   Future<Address> lwkApiWalletWalletAddressLastUnused({required Wallet that});
 
+  Future<LiquidScanApply> lwkApiWalletWalletApplyScan({
+    required Wallet that,
+    required LiquidScanState state,
+    Uint8List? encryptedUpdate,
+  });
+
   Future<List<WalletBalance>> lwkApiWalletWalletBalances({
     required Wallet that,
   });
@@ -511,7 +524,16 @@ abstract class BullSdkApi extends BaseApi {
     String? policyAsset,
   });
 
+  Future<Wallet?> lwkApiWalletWalletOpenExisting({
+    required LiquidNetwork network,
+    required String dbpath,
+    required Descriptor descriptor,
+    String? policyAsset,
+  });
+
   Future<String> lwkApiWalletWalletPolicyAsset({required Wallet that});
+
+  Future<LiquidScanState> lwkApiWalletWalletPrepareScan({required Wallet that});
 
   Future<String> lwkApiWalletWalletSignTx({
     required Wallet that,
@@ -1224,6 +1246,15 @@ abstract class BullSdkApi extends BaseApi {
   get rust_arc_decrement_strong_count_ContinuousJoinerPtr;
 
   RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_LiquidScanState;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_LiquidScanState;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_LiquidScanStatePtr;
+
+  RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_LiquidTransaction;
 
   RustArcDecrementStrongCountFnType
@@ -1351,6 +1382,48 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
 
   TaskConstMeta get kBbqrContinuousJoinContinuousJoinerNewConstMeta =>
       const TaskConstMeta(debugName: "ContinuousJoiner_new", argNames: []);
+
+  @override
+  Future<Uint8List?> lwkApiWalletLiquidScanStateFetchUpdate({
+    required LiquidScanState that,
+    required String electrumUrl,
+    int? stopAtIndex,
+    int? timeout,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+                that,
+              );
+          var arg1 = cst_encode_String(electrumUrl);
+          var arg2 = cst_encode_opt_box_autoadd_u_32(stopAtIndex);
+          var arg3 = cst_encode_opt_box_autoadd_u_8(timeout);
+          return wire.wire__lwk__api__wallet__LiquidScanState_fetch_update(
+            port_,
+            arg0,
+            arg1,
+            arg2,
+            arg3,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_opt_list_prim_u_8_strict,
+          decodeErrorData: dco_decode_lwk_error,
+        ),
+        constMeta: kLwkApiWalletLiquidScanStateFetchUpdateConstMeta,
+        argValues: [that, electrumUrl, stopAtIndex, timeout],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kLwkApiWalletLiquidScanStateFetchUpdateConstMeta =>
+      const TaskConstMeta(
+        debugName: "LiquidScanState_fetch_update",
+        argNames: ["that", "electrumUrl", "stopAtIndex", "timeout"],
+      );
 
   @override
   BigInt lwkApiTransactionLiquidTransactionFee({
@@ -4015,6 +4088,48 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       );
 
   @override
+  Future<LiquidScanApply> lwkApiWalletWalletApplyScan({
+    required Wallet that,
+    required LiquidScanState state,
+    Uint8List? encryptedUpdate,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+                that,
+              );
+          var arg1 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+                state,
+              );
+          var arg2 = cst_encode_opt_list_prim_u_8_strict(encryptedUpdate);
+          return wire.wire__lwk__api__wallet__Wallet_apply_scan(
+            port_,
+            arg0,
+            arg1,
+            arg2,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_liquid_scan_apply,
+          decodeErrorData: dco_decode_lwk_error,
+        ),
+        constMeta: kLwkApiWalletWalletApplyScanConstMeta,
+        argValues: [that, state, encryptedUpdate],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kLwkApiWalletWalletApplyScanConstMeta =>
+      const TaskConstMeta(
+        debugName: "Wallet_apply_scan",
+        argNames: ["that", "state", "encryptedUpdate"],
+      );
+
+  @override
   Future<List<WalletBalance>> lwkApiWalletWalletBalances({
     required Wallet that,
   }) {
@@ -4343,6 +4458,46 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   );
 
   @override
+  Future<Wallet?> lwkApiWalletWalletOpenExisting({
+    required LiquidNetwork network,
+    required String dbpath,
+    required Descriptor descriptor,
+    String? policyAsset,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_liquid_network(network);
+          var arg1 = cst_encode_String(dbpath);
+          var arg2 = cst_encode_box_autoadd_descriptor(descriptor);
+          var arg3 = cst_encode_opt_String(policyAsset);
+          return wire.wire__lwk__api__wallet__Wallet_open_existing(
+            port_,
+            arg0,
+            arg1,
+            arg2,
+            arg3,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData:
+              dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet,
+          decodeErrorData: dco_decode_lwk_error,
+        ),
+        constMeta: kLwkApiWalletWalletOpenExistingConstMeta,
+        argValues: [network, dbpath, descriptor, policyAsset],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kLwkApiWalletWalletOpenExistingConstMeta =>
+      const TaskConstMeta(
+        debugName: "Wallet_open_existing",
+        argNames: ["network", "dbpath", "descriptor", "policyAsset"],
+      );
+
+  @override
   Future<String> lwkApiWalletWalletPolicyAsset({required Wallet that}) {
     return handler.executeNormal(
       NormalTask(
@@ -4366,6 +4521,34 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
 
   TaskConstMeta get kLwkApiWalletWalletPolicyAssetConstMeta =>
       const TaskConstMeta(debugName: "Wallet_policy_asset", argNames: ["that"]);
+
+  @override
+  Future<LiquidScanState> lwkApiWalletWalletPrepareScan({
+    required Wallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+                that,
+              );
+          return wire.wire__lwk__api__wallet__Wallet_prepare_scan(port_, arg0);
+        },
+        codec: DcoCodec(
+          decodeSuccessData:
+              dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState,
+          decodeErrorData: dco_decode_lwk_error,
+        ),
+        constMeta: kLwkApiWalletWalletPrepareScanConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kLwkApiWalletWalletPrepareScanConstMeta =>
+      const TaskConstMeta(debugName: "Wallet_prepare_scan", argNames: ["that"]);
 
   @override
   Future<String> lwkApiWalletWalletSignTx({
@@ -9374,6 +9557,14 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerContinuousJoiner;
 
   RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_LiquidScanState => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_LiquidScanState => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState;
+
+  RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_LiquidTransaction => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction;
 
@@ -9430,6 +9621,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  LiquidScanState
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LiquidScanStateImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
   LiquidTransaction
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     dynamic raw,
@@ -9474,6 +9674,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ContinuousJoinerImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  LiquidScanState
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LiquidScanStateImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -9530,6 +9739,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ContinuousJoinerImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  LiquidScanState
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LiquidScanStateImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -9659,6 +9877,17 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  Wallet
+  dco_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+      raw,
+    );
   }
 
   @protected
@@ -10150,6 +10379,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  LiquidScanApply dco_decode_liquid_scan_apply(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LiquidScanApply.values[raw as int];
+  }
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
@@ -10354,6 +10589,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  Wallet?
+  dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            raw,
+          );
   }
 
   @protected
@@ -11271,6 +11519,18 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  LiquidScanState
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LiquidScanStateImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   LiquidTransaction
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     SseDeserializer deserializer,
@@ -11325,6 +11585,18 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return ContinuousJoinerImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  LiquidScanState
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LiquidScanStateImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -11397,6 +11669,18 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return ContinuousJoinerImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  LiquidScanState
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LiquidScanStateImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -11513,6 +11797,17 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  Wallet
+  sse_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+      deserializer,
+    ));
   }
 
   @protected
@@ -12096,6 +12391,13 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  LiquidScanApply sse_decode_liquid_scan_apply(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return LiquidScanApply.values[inner];
+  }
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -12446,6 +12748,22 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  Wallet?
+  sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+        deserializer,
+      ));
     } else {
       return null;
     }
@@ -13507,6 +13825,16 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
 
   @protected
   int
+  cst_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    // ignore: invalid_use_of_internal_member
+    return (raw as LiquidScanStateImpl).frbInternalCstEncode(move: true);
+  }
+
+  @protected
+  int
   cst_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     LiquidTransaction raw,
   ) {
@@ -13555,6 +13883,16 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Cst (C-struct based), see doc to use other codecs
     // ignore: invalid_use_of_internal_member
     return (raw as ContinuousJoinerImpl).frbInternalCstEncode(move: false);
+  }
+
+  @protected
+  int
+  cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    // ignore: invalid_use_of_internal_member
+    return (raw as LiquidScanStateImpl).frbInternalCstEncode(move: false);
   }
 
   @protected
@@ -13617,6 +13955,16 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Cst (C-struct based), see doc to use other codecs
     // ignore: invalid_use_of_internal_member
     return (raw as ContinuousJoinerImpl).frbInternalCstEncode();
+  }
+
+  @protected
+  int
+  cst_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    // ignore: invalid_use_of_internal_member
+    return (raw as LiquidScanStateImpl).frbInternalCstEncode();
   }
 
   @protected
@@ -13728,6 +14076,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
 
   @protected
   int cst_encode_liquid_network(LiquidNetwork raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return cst_encode_i_32(raw.index);
+  }
+
+  @protected
+  int cst_encode_liquid_scan_apply(LiquidScanApply raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return cst_encode_i_32(raw.index);
   }
@@ -13853,6 +14207,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LiquidScanStateImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidTransaction(
     LiquidTransaction self,
     SseSerializer serializer,
@@ -13914,6 +14281,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as ContinuousJoinerImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LiquidScanStateImpl).frbInternalSseEncode(move: false),
       serializer,
     );
   }
@@ -13994,6 +14374,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as ContinuousJoinerImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLiquidScanState(
+    LiquidScanState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LiquidScanStateImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -14116,6 +14509,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+      self,
+      serializer,
+    );
   }
 
   @protected
@@ -14634,6 +15040,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  void sse_encode_liquid_scan_apply(
+    LiquidScanApply self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -14957,6 +15372,23 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+        self,
+        serializer,
+      );
     }
   }
 
@@ -15881,6 +16313,39 @@ class ContinuousJoinerImpl extends RustOpaque implements ContinuousJoiner {
 }
 
 @sealed
+class LiquidScanStateImpl extends RustOpaque implements LiquidScanState {
+  // Not to be used by end users
+  LiquidScanStateImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  LiquidScanStateImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        BullSdk.instance.api.rust_arc_increment_strong_count_LiquidScanState,
+    rustArcDecrementStrongCount:
+        BullSdk.instance.api.rust_arc_decrement_strong_count_LiquidScanState,
+    rustArcDecrementStrongCountPtr:
+        BullSdk.instance.api.rust_arc_decrement_strong_count_LiquidScanStatePtr,
+  );
+
+  /// Fetch through the issued index on both chains, without opening a wallet.
+  /// The update crosses the bridge encrypted with the wallet descriptor.
+  Future<Uint8List?> fetchUpdate({
+    required String electrumUrl,
+    int? stopAtIndex,
+    int? timeout,
+  }) => BullSdk.instance.api.lwkApiWalletLiquidScanStateFetchUpdate(
+    that: this,
+    electrumUrl: electrumUrl,
+    stopAtIndex: stopAtIndex,
+    timeout: timeout,
+  );
+}
+
+@sealed
 class LiquidTransactionImpl extends RustOpaque implements LiquidTransaction {
   // Not to be used by end users
   LiquidTransactionImpl.frbInternalDcoDecode(List<dynamic> wire)
@@ -16375,6 +16840,17 @@ class WalletImpl extends RustOpaque implements Wallet {
   Future<Address> addressLastUnused() =>
       BullSdk.instance.api.lwkApiWalletWalletAddressLastUnused(that: this);
 
+  /// Validate the original base even for a scan without an update. Only a
+  /// live status mismatch is stale; open/replay and other failures are errors.
+  Future<LiquidScanApply> applyScan({
+    required LiquidScanState state,
+    Uint8List? encryptedUpdate,
+  }) => BullSdk.instance.api.lwkApiWalletWalletApplyScan(
+    that: this,
+    state: state,
+    encryptedUpdate: encryptedUpdate,
+  );
+
   /// Get balances for a wallet.
   Future<List<WalletBalance>> balances() =>
       BullSdk.instance.api.lwkApiWalletWalletBalances(that: this);
@@ -16458,6 +16934,10 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// Get the policy asset (L-BTC) id of the wallet's network
   Future<String> policyAsset() =>
       BullSdk.instance.api.lwkApiWalletWalletPolicyAsset(that: this);
+
+  /// Capture the SDK's concise state; the caller can close this wallet before fetch.
+  Future<LiquidScanState> prepareScan() =>
+      BullSdk.instance.api.lwkApiWalletWalletPrepareScan(that: this);
 
   /// Sign a wallet transaction, returns (pset, signed_bytes)
   Future<String> signTx({

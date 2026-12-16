@@ -71,8 +71,9 @@ import 'package:signers/storage.dart';
 import 'package:startup/startup.dart' show ForegroundWalletStartup;
 import 'package:swap_feature/generated/l10n/swap_localizations.dart';
 import 'package:swap_feature/src/views/swap_confirm_view.dart';
+import 'package:sync/protocol.dart' show InputReservationPort;
+import 'package:sync/setup.dart' show ElectrumSync;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show ElectrumSync;
 
 import '../packages/electrum/test/electrum_test_database.dart';
 import 'support/owner_databases.dart';

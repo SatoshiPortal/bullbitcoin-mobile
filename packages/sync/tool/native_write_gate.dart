@@ -132,8 +132,8 @@ List<String> checkUnit(CompilationUnit unit, String relativePath) {
   // store datasource may call it, the writer's own modules included.
   final locks = _FreezeLockVisitor(relativePath);
   if (relativePath != freezeLockDatasource) unit.accept(locks);
-  // Native store mutations are confined to the writer, sync passes included.
-  if (relativePath.startsWith(writerModules)) {
+  // Native store mutations are confined to mutating writer modules, sync passes included.
+  if (isWriterModule(relativePath)) {
     return {...backup.violations, ...locks.violations}.toList()..sort();
   }
   final visitor = _NativeWriteVisitor(relativePath, unit);
@@ -148,7 +148,7 @@ List<String> checkUnit(CompilationUnit unit, String relativePath) {
 /// The one file that may call BDK's `lockOutpoint` and `unlockOutpoint`.
 /// Invariant: a native lock is a user freeze, never a transient reservation.
 const freezeLockDatasource =
-    'packages/sync/lib/src/data/write/datasources/bdk_wallet_store_datasource.dart';
+    'packages/sync/lib/src/writer/datasources/bdk_wallet_store_datasource.dart';
 
 class _FreezeLockVisitor extends RecursiveAstVisitor<void> {
   static const _names = {'lockOutpoint', 'unlockOutpoint'};
@@ -317,7 +317,22 @@ class _BackupBoundaryVisitor extends RecursiveAstVisitor<void> {
   }
 }
 
-const writerModules = 'packages/sync/lib/src/data/write/';
+const writerModules = 'packages/sync/lib/src/writer/';
+
+/// Non-mutating support and coordinator modules housed under [writerModules]
+/// that must still pass [_NativeWriteVisitor].
+const _nonMutatingWriterModules = {
+  'packages/sync/lib/src/writer/freeze_authority.dart',
+  'packages/sync/lib/src/writer/lease_diagnostics.dart',
+  'packages/sync/lib/src/writer/native_store_paths.dart',
+  'packages/sync/lib/src/writer/store_identity.dart',
+  'packages/sync/lib/src/writer/writer_diagnostics.dart',
+  'packages/sync/lib/src/writer/spend/input_reservations.dart',
+  'packages/sync/lib/src/writer/sync/foreground_wallet_synchronization.dart',
+};
+
+bool isWriterModule(String path) =>
+    path.startsWith(writerModules) && !_nonMutatingWriterModules.contains(path);
 
 /// The package that owns native wallet state may use BDK and LWK anywhere.
 const nativeOwner = 'packages/sync/';
@@ -387,10 +402,17 @@ class _NativeSymbolVisitor extends RecursiveAstVisitor<void> {
   }
 }
 
-/// Reader modules may hydrate existing stores, never mutate them.
-const readerModules = 'packages/sync/lib/src/data/read/';
+/// Reader hydration modules may hydrate existing stores, never mutate them.
+const readerModules = 'packages/sync/lib/src/snapshot/';
 const snapshotModule = '${readerModules}wallet_snapshot_reader.dart';
-const _dryScanFile = 'packages/sync/lib/src/data/chain/bitcoin_prescan.dart';
+const _hydrationModules = {
+  '${readerModules}wallet_snapshot_reader.dart',
+  '${readerModules}native_snapshot_source.dart',
+  '${readerModules}wallet_snapshot_mapper.dart',
+};
+
+bool isReaderHydrationModule(String path) => _hydrationModules.contains(path);
+const _dryScanFile = 'packages/sync/lib/src/chain/bitcoin_prescan.dart';
 
 class _NativeWriteVisitor extends RecursiveAstVisitor<void> {
   final String path;
@@ -404,8 +426,11 @@ class _NativeWriteVisitor extends RecursiveAstVisitor<void> {
       if (node is SimpleIdentifier &&
           {
             'persist',
+            'applyScan',
             'applyUpdate',
             'applyUpdateEvents',
+            'applyEvictedTxs',
+            'applyEvictedTxsEvents',
             'revealNextAddress',
             'revealAddressesTo',
             'sync_',
@@ -424,13 +449,14 @@ class _NativeWriteVisitor extends RecursiveAstVisitor<void> {
     }
     final symbol = nativeWriteSymbol(element);
     if (symbol == null) return;
-    if (path.startsWith(readerModules)) {
+    if (isReaderHydrationModule(path)) {
       final owner = element.enclosingElement?.name;
       if (element.name == 'Persister' ||
           element.name == 'PersisterInterface' ||
           ({'Persister', 'PersisterInterface'}.contains(owner) &&
               {'newSqlite', 'dispose'}.contains(element.name)) ||
-          (owner == 'Wallet' && {'load', 'init'}.contains(element.name))) {
+          (owner == 'Wallet' &&
+              {'load', 'init', 'openExisting'}.contains(element.name))) {
         return;
       }
     }
@@ -682,8 +708,11 @@ class _MemoryOnlyProof extends RecursiveAstVisitor<void> {
       if ({'Wallet', 'WalletInterface'}.contains(owner) &&
           {
             'persist',
+            'applyScan',
             'applyUpdate',
             'applyUpdateEvents',
+            'applyEvictedTxs',
+            'applyEvictedTxsEvents',
             'revealNextAddress',
             'revealAddressesTo',
           }.contains(element?.name) &&
@@ -870,13 +899,17 @@ String? nativeWriteSymbol(Element element) {
                   'persist',
                   'applyUpdate',
                   'applyUpdateEvents',
+                  'applyEvictedTxs',
+                  'applyEvictedTxsEvents',
                   'revealNextAddress',
                   'revealAddressesTo',
                 }.contains(name) ||
                 element is ConstructorElement));
   }
   if (uri.startsWith('package:rust_bindings/src/rust/third_party/lwk/')) {
-    forbidden = owner == 'Wallet' && {'init', 'sync_'}.contains(name);
+    forbidden =
+        owner == 'Wallet' &&
+        {'init', 'openExisting', 'sync_', 'applyScan'}.contains(name);
   }
   // Calls to legacy deletion wrappers are forbidden as well as direct IO.
   if ({

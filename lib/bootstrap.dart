@@ -161,9 +161,9 @@ Future<Widget?> _admitLegacyRescue() => LegacyRescueFeature.admit(
 /// Returns `false` when startup must stop on the init error screen.
 Future<bool> _prepareStartup() async {
   final wizard = WizardFeature.mount();
-  var allowDeveloperNetwork = false;
+  var firstInstallCandidate = false;
   try {
-    allowDeveloperNetwork = await WizardFeature.mayOfferInitialNetwork(
+    firstInstallCandidate = await WizardFeature.mayOfferInitialNetwork(
       documents: await getApplicationDocumentsDirectory(),
       support: await getApplicationSupportDirectory(),
     );
@@ -171,13 +171,10 @@ Future<bool> _prepareStartup() async {
     // Unavailable evidence must not unlock first-install controls.
   }
   final startup = await wizard.runIfNeeded(
-    allowDeveloperNetwork: allowDeveloperNetwork,
+    allowDeveloperNetwork: firstInstallCandidate,
+    mayDefaultConsent: firstInstallCandidate,
     notificationChannelId: PaymentNotifications.channelId,
-    branding: WizardBranding(
-      headerLogo: AssetImage(Assets.logos.bbLogoSmall.path),
-      welcomeLogo: AssetImage(Assets.logos.bbLogoWhite.path),
-      welcomePattern: AssetImage(Assets.backgrounds.bgLong.path),
-    ),
+    branding: WizardBranding(logo: AssetImage(Assets.logos.bbLogoWhite.path)),
     exchangeAllowed: ExchangeAvailability.platformAllowed(
       defaultTargetPlatform == TargetPlatform.iOS
           ? ExchangePlatform.ios

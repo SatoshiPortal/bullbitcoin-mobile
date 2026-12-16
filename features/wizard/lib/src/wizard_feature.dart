@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:background_tasks/background_tasks.dart';
 import 'package:bull_reporting/bull_reporting.dart' show Report;
+import 'package:bull_reporting/statistics.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter/widgets.dart';
@@ -10,7 +11,10 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
 import 'package:wizard/src/data/repository/wizard_repository_impl.dart';
+import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/domain/entity/wizard_server_choice.dart';
 import 'package:wizard/src/domain/repository/wizard_repository.dart';
+import 'package:wizard/src/domain/usecase/apply_pending_network_privacy_usecase.dart';
 import 'package:wizard/src/domain/usecase/apply_pending_wizard_choices_usecase.dart';
 import 'package:wizard/src/domain/usecase/is_wizard_complete_usecase.dart';
 import 'package:wizard/src/domain/usecase/read_pending_wizard_choices_usecase.dart';
@@ -77,17 +81,24 @@ final class WizardFeature {
     required bool exchangeAllowed,
     required WizardBranding branding,
     bool allowDeveloperNetwork = false,
+    bool mayDefaultConsent = false,
   }) async {
     final bool initialReportingConsent;
+    final bool defaultConsentToOn;
+    final WizardChoices? pending;
     try {
       if (await IsWizardCompleteUsecase(repository: _repository).execute()) {
         return const Ok(WizardRun.skipped);
       }
+      pending = await _repository.readPending();
       initialReportingConsent = await Report.readStartupConsent();
+      defaultConsentToOn =
+          pending == null && await _shouldDefaultConsent(mayDefaultConsent);
     } on Exception {
       log.warning('Wizard could not read its startup preferences');
       return const Err(WizardStorageFailure());
     }
+    final initialStatisticsConsent = await Statistics.instance.initialize();
     final completer = Completer<void>();
     runApp(
       WizardApp(
@@ -96,11 +107,25 @@ final class WizardFeature {
         branding: branding,
         allowDeveloperNetwork: allowDeveloperNetwork,
         initialReportingConsent: initialReportingConsent,
+        initialStatisticsConsent: initialStatisticsConsent,
+        pendingChoices: pending,
+        defaultConsentToOn: defaultConsentToOn && !initialStatisticsConsent,
         onDone: (_) => completer.complete(),
       ),
     );
     await completer.future;
     return const Ok(WizardRun.completed);
+  }
+
+  Future<bool> _shouldDefaultConsent(bool mayDefaultConsent) async {
+    if (!mayDefaultConsent) return false;
+    try {
+      return !await WizardLocalDatasourceImpl().hasStoredPreferences() &&
+          !await Statistics.instance.hasStoredConsentMarker();
+    } on Exception {
+      // Unknown or unreadable installation evidence must not opt anyone in.
+      return false;
+    }
   }
 
   /// Returns null when the user has not staged a choice, and false when
@@ -157,6 +182,83 @@ final class WizardFeature {
     } on Exception {
       log.warning('Wizard could not apply its pending choices');
       return const Err(WizardStorageFailure());
+    }
+  }
+
+  /// Applies the custom servers staged in the wizard.
+  ///
+  /// Probes run off the startup critical path. A field that fails stays pending and is retried on the next launch.
+  Future<Result<void, WizardFailure>> applyPendingNetworkPrivacy({
+    required WizardServerApplier applyElectrumServer,
+    required WizardServerApplier applyMempoolServer,
+    bool skipOnion = false,
+  }) async {
+    try {
+      final failed = await ApplyPendingNetworkPrivacyUsecase(
+        wizardRepository: _repository,
+        applyElectrumServer: applyElectrumServer,
+        applyMempoolServer: applyMempoolServer,
+      ).execute(skipOnion: skipOnion);
+      if (failed.isNotEmpty) {
+        // Kept for the next launch; nothing to show yet, the app is starting.
+        log.warning(
+          'Wizard network privacy choices left pending: '
+          '${failed.map((field) => field.name).join(', ')}',
+        );
+      }
+      return const Ok(null);
+    } on Exception {
+      log.warning('Wizard could not apply its pending network privacy');
+      return const Err(WizardStorageFailure());
+    }
+  }
+
+  Future<
+    Result<
+      ({WizardServerChoice? electrum, WizardServerChoice? mempool}),
+      WizardFailure
+    >
+  >
+  readPendingOnions() async {
+    try {
+      final choices = await _repository.readPending();
+      WizardServerChoice? onion(
+        WizardField field,
+        WizardServerChoice? server,
+      ) => choices?.touched.contains(field) == true && server?.isOnion == true
+          ? server
+          : null;
+      return Ok((
+        electrum: onion(WizardField.electrumServer, choices?.electrumServer),
+        mempool: onion(WizardField.mempoolServer, choices?.mempoolServer),
+      ));
+    } on Exception {
+      return const Err(WizardStorageFailure());
+    }
+  }
+
+  /// Updates just one staged server, or removes its receipt after verification
+  /// or explicit abandonment. Other failed wizard writes remain pending.
+  Future<bool> updatePendingServer({
+    required bool electrum,
+    required WizardServerChoice? choice,
+  }) async {
+    try {
+      final choices = await _repository.readPending() ?? const WizardChoices();
+      final updated = choices.copyWith(
+        electrumServer: electrum ? choice : null,
+        mempoolServer: electrum ? null : choice,
+        clearElectrumServer: electrum && choice == null,
+        clearMempoolServer: !electrum && choice == null,
+      );
+      if (updated.touched.isEmpty) {
+        await _repository.clearPending();
+      } else {
+        await _repository.savePending(updated);
+      }
+      return true;
+    } on Exception {
+      return false;
     }
   }
 }

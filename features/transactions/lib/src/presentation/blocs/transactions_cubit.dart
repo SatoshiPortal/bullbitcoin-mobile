@@ -130,6 +130,30 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     // Load local txs from db to get latest state from tx details page updates
     emit(state.copyWith(isSyncing: true));
 
+    if (state.transactions == null && !state.exchangeOnly) {
+      final local = await _getTransactionsUsecase.execute(
+        walletId: state.walletId,
+        includeExchangeOrders: false,
+      );
+      if (_closing) return;
+      if (local case Ok(:final value)) {
+        final isFinal = value.exchangeOrders is ExchangeOrdersNotOffered;
+        final preview = state.copyWith(
+          transactions: value.transactions,
+          exchangeOrders: value.exchangeOrders,
+          isSyncing: !isFinal,
+          failure: null,
+        );
+        if (isFinal ||
+            preview.filteredTransactionsByDay?.isNotEmpty == true ||
+            preview.ongoingSwaps?.isNotEmpty == true) {
+          _loadGeneration++;
+          emit(preview);
+        }
+        if (isFinal) return;
+      }
+    }
+    if (_closing) return;
     final result = await _getTransactionsUsecase.execute(
       walletId: state.walletId,
     );

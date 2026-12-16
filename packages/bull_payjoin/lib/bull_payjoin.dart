@@ -27,6 +27,7 @@ export 'src/domain/payjoin_ports.dart'
         PayjoinWalletPort,
         PayjoinInputAdmission,
         PayjoinWalletOwnership,
+        PayjoinWalletCandidates,
         PayjoinCodecPort,
         PayjoinTransaction,
         PayjoinTransactionOutput,

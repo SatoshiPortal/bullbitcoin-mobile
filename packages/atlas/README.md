@@ -155,8 +155,25 @@ What it shows: the fifteen flows with their entry counts on the left, a search
 field filtering the entries by id, title or path, the entries of the selected
 flow in the middle, and the selected entry in a 390x844 phone frame on the
 right. The frame scales down with the window. A status dot colours each entry
-by its manifest `status`. The three panes assume a desktop-width window; the
-phone body keeps its 390x844 proportions whatever the window height.
+by its manifest `status`. At or above 900 px the three panes stay side by side;
+below 900 px the viewer switches to a single-pane drill-down (`flows` →
+`entries` → `detail`) with a back bar, opening directly on `detail` when
+launched with `?entry=<id>`. The phone body keeps its 390x844 proportions
+whatever the window height.
+
+### Deep-linking to an entry
+
+The web build accepts `?entry=<id>` (for example
+`atlas/?entry=receive-bitcoin`), where `<id>` is the stable manifest `id` of
+the entry — not its wallet `path`. On startup the viewer selects the matching
+flow and entry. An unknown id falls back non-blockingly to the default entry
+with a dismissible notice; a blank or malformed query parameter falls back to
+the default entry silently.
+
+The parameter is read once at startup from the URL query string (read-only):
+the phone frame mounts a nested `GoRouter` that owns the URL fragment (`#/...`),
+so fragment parameters are not used and keeping `?entry=` read-only avoids
+fighting that router or adding web-only history dependencies.
 
 ### Semantics in the web build
 

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:bull_ui/bull_ui.dart' show BullPickerChip, BullSwitch;
@@ -6,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings/settings.dart'
+    show SettingsLocalizations, SevenTapUnlocker;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/wizard_view.dart';
 import 'package:wizard/src/widgets/wizard_network_control.dart';
@@ -46,8 +48,9 @@ Future<FakeWizardRepository> _pump(
   return repository;
 }
 
-Future<void> _goToCustomize(WidgetTester tester) async {
-  await tester.tap(find.text('Next'));
+Future<void> _revealSuperuserRows(WidgetTester tester) async {
+  final network = find.byType(BullPickerChip<Environment>);
+  await tester.ensureVisible(network);
   await tester.pumpAndSettle();
 }
 
@@ -56,31 +59,63 @@ Future<WizardChoices?> _finish(
   WidgetTester tester,
   FakeWizardRepository repository,
 ) async {
-  await tester.tap(find.text('Skip'));
+  await tester.tap(find.text('SKIP'));
   await tester.pump();
   await tester.pump(const Duration(seconds: 4));
   return repository.pending;
 }
 
 void main() {
+  testWidgets('the logo keeps its aspect ratio inside a 48 dp tap target', (
+    tester,
+  ) async {
+    final logo = MemoryImage(
+      File('../../assets/logos/bb-logo-white.png').readAsBytesSync(),
+    );
+    await pumpWizard(
+      tester,
+      Scaffold(
+        body: WizardNetworkControl(
+          logo: logo,
+          unlocked: false,
+          onToggled: () {},
+        ),
+      ),
+    );
+    final image = find.byType(Image);
+    await tester.runAsync(() => precacheImage(logo, tester.element(image)));
+    await tester.pump();
+
+    final target = find.descendant(
+      of: find.byType(SevenTapUnlocker),
+      matching: find.byType(GestureDetector),
+    );
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pump();
+      expect(_semanticsId('wizard.superuser.unlock'), findsOne);
+    } finally {
+      semantics.dispose();
+    }
+    final targetRect = tester.getRect(target);
+    expect(targetRect.width, greaterThanOrEqualTo(48));
+    expect(targetRect.height, greaterThanOrEqualTo(48));
+    final imageRect = tester.getRect(image);
+    expect(imageRect.size, const Size(48, 27));
+    expect(imageRect.topLeft, targetRect.topLeft);
+  });
+
   testWidgets('seven logo taps confirm unlock and reveal the settings', (
     tester,
   ) async {
     await _pump(tester, backgroundTasksAvailable: true);
-    final logo = find.byWidgetPredicate(
-      (widget) =>
-          widget is Semantics &&
-          widget.properties.identifier == 'wizard.superuser.unlock',
-    );
-    for (var i = 0; i < 7; i++) {
-      await tester.tap(logo);
-      await tester.pump(const Duration(milliseconds: 200));
-    }
+    await unlockSuperuser(tester, dismissNotice: false);
     final context = tester.element(find.byType(WizardView));
     final message = SettingsLocalizations.of(context)
         .settingsSuperuserModeUnlockedMessage;
     expect(find.text(message), findsOneWidget);
-    await _goToCustomize(tester);
+    await openSetup(tester);
+    expect(find.text('SUPERUSER'), findsOneWidget);
     expect(find.text('Screen Privacy'), findsOneWidget);
     expect(find.text('Network'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
@@ -92,8 +127,9 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
-    expect(find.text('Advanced Options'), findsNothing);
-    await _goToCustomize(tester);
+    expect(find.text('SUPERUSER'), findsNothing);
+    await openSetup(tester);
+    expect(find.text('SUPERUSER'), findsNothing);
     expect(find.text('Screen Privacy'), findsNothing);
     expect(find.text('Network'), findsNothing);
     expect(_semanticsId('wizard.screen_privacy'), findsNothing);
@@ -103,8 +139,10 @@ void main() {
 
     await unlockSuperuser(tester);
     // No separate page or link: the rows are on the settings step.
-    expect(find.text('Advanced Options'), findsNothing);
-    await _goToCustomize(tester);
+    expect(find.text('SUPERUSER'), findsNothing);
+    await openSetup(tester);
+    await _revealSuperuserRows(tester);
+    expect(find.bySemanticsLabel('Superuser'), findsOneWidget);
     expect(find.text('Screen Privacy'), findsOneWidget);
     expect(find.text('Network'), findsOneWidget);
     expect(_semanticsId('wizard.screen_privacy'), findsOne);
@@ -118,7 +156,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     final repository = await _pump(tester);
     await unlockSuperuser(tester);
-    await _goToCustomize(tester);
+    await openSetup(tester);
+    await _revealSuperuserRows(tester);
     final privacy = _semanticsId('wizard.screen_privacy');
     expect(privacy, findsOne);
     // The row is one merged node: the title and the switch state together.
@@ -151,7 +190,8 @@ void main() {
   ) async {
     final repository = await _pump(tester);
     await unlockSuperuser(tester);
-    await _goToCustomize(tester);
+    await openSetup(tester);
+    await _revealSuperuserRows(tester);
     final chip = find.byType(BullPickerChip<Environment>);
     expect(chip, findsOneWidget);
 
@@ -208,6 +248,7 @@ void main() {
         tester,
         Scaffold(
           body: WizardSuperuserOptions(
+            title: 'Superuser',
             screenPrivacy: true,
             network: Environment.mainnet,
             onScreenPrivacyPicked: (_) {},
@@ -231,7 +272,7 @@ void main() {
   ) async {
     await _pump(tester, allowDeveloperNetwork: false);
     await unlockSuperuser(tester);
-    await _goToCustomize(tester);
+    await openSetup(tester);
     expect(find.text('Screen Privacy'), findsOneWidget);
     expect(find.text('Network'), findsNothing);
     expect(find.byType(BullPickerChip<Environment>), findsNothing);
@@ -242,16 +283,9 @@ void main() {
   ) async {
     final repository = await _pump(tester);
     await unlockSuperuser(tester);
-    await _goToCustomize(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Screen Privacy'),
-          matching: find.byType(ListTile),
-        ),
-        matching: find.byType(BullSwitch),
-      ),
-    );
+    await openSetup(tester);
+    await _revealSuperuserRows(tester);
+    await tester.tap(_privacySwitch);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mainnet'));
     await tester.pumpAndSettle();
@@ -268,7 +302,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await unlockSuperuser(tester);
-    await _goToCustomize(tester);
+    await openSetup(tester);
     expect(find.text('Screen Privacy'), findsNothing);
     expect(find.text('Network'), findsNothing);
 

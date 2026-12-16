@@ -1,47 +1,45 @@
 {
   "@@locale": "fr",
   "settingsLanguageTitle": "Langue",
-  "onboardingBullBitcoin": "Bull Bitcoin",
   "onboardingOwnYourMoney": "Possédez votre argent",
-  "onboardingSplashDescription": "Portefeuille Bitcoin à auto-garde souveraine et service d'échange exclusivement Bitcoin.",
   "getStartedButton": "Commencer",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
   },
   "wizardSkipButton": "Passer",
-  "wizardPageIndicator": "PAGE {current} / {total}",
-  "wizardNextButton": "Suivant",
-  "wizardCustomizeTitle": "Personnalisez votre expérience",
-  "wizardCustomizeBody": "Utilisez BULL selon vos préférences avec ces paramètres.",
   "wizardCustomizeDefaultCurrency": "Devise par défaut",
   "wizardMissionTitle": "Aidez la mission Bull",
   "wizardMissionBody1": "Pour nous aider à améliorer notre logiciel et garantir le meilleur niveau de sécurité, de confidentialité et d'utilisabilité, votre application peut nous envoyer des rapports d'erreur qui nous permettent de détecter et corriger les problèmes rapidement dans nos prochaines mises à jour. L’application peut aussi envoyer des journaux de diagnostic.",
   "wizardMissionBody2": "Ces journaux sont anonymisés, ne sont pas liés à votre adresse IP, et ne partagent jamais d'informations sur vos transactions ou votre identité. Ils sont purement techniques et ne vous exposent à aucun risque. Cela nous aide énormément, et ne vous coûte rien.",
-  "wizardJourneyTitle": "Progressez dans votre parcours",
-  "wizardJourneyBody": "Si vous découvrez le portefeuille BULL, voici quelques fonctionnalités dont vous pouvez profiter pour améliorer votre confidentialité, votre sécurité et votre expérience utilisateur.",
-  "wizardJourneyTip1": "Ajoutez un PIN de sécurité pour déverrouiller votre portefeuille",
-  "wizardJourneyTip2": "Essayez la sauvegarde chiffrée du coffre",
-  "wizardJourneyTip3": "Connectez-vous à votre propre nœud Bitcoin",
-  "wizardJourneyTip4": "Connectez-vous à votre propre explorateur Mempool",
-  "wizardJourneyTip5": "Échangez entre Bitcoin et Liquid sans KYC",
-  "wizardJourneyTip6": "Personnalisez vos paramètres d'autoswap",
-  "wizardJourneyTip7": "Basculez entre Bitcoin (BTC) et Satoshis (sats)",
-  "wizardJourneyTip8": "Créez des transactions air-gap pour votre portefeuille matériel",
-  "@wizardPageIndicator": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "settingsDarkModeTitle": "Mode sombre",
-  "backgroundTasksTitle": "Tâches en arrière-plan",
-  "blockedInSystemSettings": "Bloqué dans les réglages du système",
-  "notificationsTitle": "Notifications",
-  "wizardBackgroundTasksDescription": "Vérifie les paiements app fermée.",
-  "wizardNotificationsDescription": "Sachez quand un paiement arrive.",
-  "wizardSaveFailed": "Impossible d’enregistrer vos préférences."
+  "wizardSaveFailed": "Impossible d’enregistrer vos préférences.",
+  "wizardSetupTitle": "Avant de commencer",
+  "wizardSetupBody": "L’application fonctionne mieux avec ces réglages. Vous pouvez les modifier à tout moment dans les Réglages.",
+  "wizardHelpImproveSection": "Aidez à améliorer Bull",
+  "wizardWhyWeAsk": "Pourquoi cette demande ?",
+  "wizardGotIt": "Compris",
+  "wizardContinueButton": "Continuer",
+  "wizardSuperuserSection": "Superutilisateur",
+  "wizardPrivacySection": "Confidentialité",
+  "wizardNetworkPrivacyTitle": "Confidentialité du réseau",
+  "wizardNetworkPrivacySubtitle": "Vos propres serveurs",
+  "wizardElectrumTitle": "Serveur Electrum personnalisé",
+  "wizardMempoolTitle": "Serveur Mempool personnalisé",
+  "wizardDefaultServerValue": "Bull Bitcoin (par défaut)",
+  "wizardUsageStatisticsTitle": "Statistiques d’utilisation",
+  "wizardUsageStatisticsSubtitle": "Un signal quotidien pour compter les utilisateurs actifs",
+  "wizardCrashReportsTitle": "Rapports de plantage",
+  "wizardCrashReportsSubtitle": "Anonymes, sans aucune donnée sur vos paiements",
+  "wizardServerSheetHint": "Adresse",
+  "wizardServerUrlEmpty": "Saisissez l’adresse du serveur.",
+  "wizardServerUrlInvalid": "Cette adresse ne semble pas valide.",
+  "wizardSaveButton": "Enregistrer",
+  "wizardElectrumHint": "server.example.com:50002",
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Vérification de la connexion…",
+  "wizardServerUnreachable": "Impossible de joindre le serveur. Vérifiez l’adresse et réessayez.",
+  "wizardServerTlsFailed": "Impossible d’établir une connexion sécurisée avec ce serveur.",
+  "wizardServerWrongNetwork": "Ce serveur est sur un autre réseau Bitcoin.",
+  "wizardServerNotElectrum": "Ce serveur ne semble pas être un serveur Electrum.",
+  "wizardServerNotMempool": "Ce serveur ne semble pas être un serveur Mempool.",
+  "wizardServerTimedOut": "Le serveur n’a pas répondu à temps. Réessayez."
 }

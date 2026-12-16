@@ -25,6 +25,16 @@ class ElectrumServerStorageDatasource {
     log.fine('Electrum server stored network=${server.network}');
   }
 
+  Future<bool> replaceCustom(
+    ElectrumServerModel server, {
+    required String previousUrl,
+    required ElectrumServerNetwork network,
+  }) => _sqlite.transaction(() async {
+    if (!await deleteServer(previousUrl, network: network)) return false;
+    await store(server);
+    return true;
+  });
+
   Future<void> _storeBatch(List<ElectrumServerModel> servers) async {
     await _sqlite.batch((batch) {
       for (final server in servers) {

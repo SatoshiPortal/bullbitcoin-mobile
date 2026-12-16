@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:ark/ark.dart';
 import 'package:fees/fees.dart';
@@ -12,8 +13,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
+import 'package:sync/testing.dart';
 
 import 'ark_funding_test_fixture.dart';
 
@@ -58,9 +61,10 @@ void main() {
   late _Client client;
   late _Metadata metadata;
   late FakeSecureStoragePlatform keystore;
-  late WalletNativeRuntime runtime;
+  late Sync runtime;
   late _Catalog catalog;
   late _Freezes freezes;
+  late _Connections connections;
   Future<Result<void, SyncFailure>> Function(WalletKey) syncSource = (
     _,
   ) async => const Ok(null);
@@ -111,7 +115,7 @@ void main() {
       authority: unlockedSessionAuthority(),
       scratchDirectory: () async => fixture.directory.path,
     );
-    final connections = _Connections();
+    connections = _Connections();
     final engine = ElectrumSync(
       connections: connections,
       documentsDirectory: () async => fixture.directory.path,
@@ -120,7 +124,7 @@ void main() {
     catalog = _Catalog();
     freezes = _Freezes();
     when(freezes.readAll).thenAnswer((_) async => const Ok([]));
-    runtime = WalletNativeRuntime.open(
+    runtime = openSync(
       catalog: catalog,
       reserved: _Reserved(),
       inputReservations: fixture.store,
@@ -128,7 +132,7 @@ void main() {
       deleteCatalogEntry: (key) async {
         return const Ok(null);
       },
-      sync: engine,
+      electrum: engine,
       documentsDirectory: () async => fixture.directory.path,
       freezes: freezes,
       connections: connections,
@@ -221,7 +225,7 @@ void main() {
           accountIdentity: account.canonical,
           sourceParent: account.parent,
           key: fundingKey,
-          generation: stamp.generation,
+          lifecycle: stamp.lifecycle,
           context: 'public-context',
         ),
       );
@@ -281,7 +285,7 @@ void main() {
         accountIdentity: account.canonical,
         sourceParent: account.parent,
         key: fundingKey,
-        generation: stamp.generation,
+        lifecycle: stamp.lifecycle,
         context: context,
       ),
     );
@@ -303,14 +307,12 @@ void main() {
       // Reacquire the actual spend gate at the first read of the signer key.
       // The previous gate must already be released, and the CAS already durable.
       sourceOk(
-        await runtime.withBitcoinRevisionAdmission(fundingKey, (
-          admitted,
-        ) async {
-          expect(admitted, stamp);
+        await runtime.withRevisionAdmission(fundingKey, (admitted) async {
+          expect(admitted.revision, stamp);
           expect(
             await fixture.store.admitExitReserveSigning(
               expected: binding,
-              admittedRevision: admitted,
+              admittedRevision: admitted.revision,
             ),
             isA<Err>().having(
               (err) => err.failure,
@@ -808,14 +810,14 @@ void main() {
         documentsDirectory: () async => fixture.directory.path,
         readRevision: (_) async => const Err(SyncNotFoundFailure()),
       );
-      final unconfigured = WalletNativeRuntime.open(
+      final unconfigured = openSync(
         catalog: _Catalog(),
         reserved: _Reserved(),
         inputReservations: fixture.store,
         deleteCatalogEntry: (key) async {
           return const Ok(null);
         },
-        sync: engine,
+        electrum: engine,
         documentsDirectory: () async => fixture.directory.path,
         freezes: _Freezes(),
         connections: connections,
@@ -865,5 +867,109 @@ void main() {
       throwsStateError,
     );
     expect(keystore.reads, 0);
+  });
+
+  test('exit reserve broadcast refuses a non-durable receipt and leaves wallet needing sync', () async {
+    await openNativeSource();
+    final output = sourceOk(inspectBitcoinPsbt(publicFundingPsbt))
+        .outputs
+        .single;
+    final address = sourceOk(
+      bitcoinScriptAddress(output.scriptPubkey, account.network),
+    );
+    final chain = Uri.parse('http://chain.invalid');
+    final id = 'exit-reserve-${sha256.convert(utf8.encode(account.canonical))}';
+    final context = jsonEncode({
+      'version': 1,
+      'type': 'exitReserve',
+      'account': account.canonical,
+      'ids': ['fixture'],
+      'destination': address,
+      'reserveAddress': address,
+      'chainSource': chain.toString(),
+      'sats': output.valueSat.toString(),
+    });
+    sourceOk(
+      await fixture.store.beginExitReserveRequest(
+        operationId: id,
+        accountIdentity: account.canonical,
+        sourceParent: account.parent,
+        key: fundingKey,
+        lifecycle: testLifecycle(key: fundingKey, generation: 1),
+        context: context,
+      ),
+    );
+    sourceOk(
+      await fixture.store.reserve(
+        key: fundingKey,
+        spend: UnsignedSpend(
+          revision: fundingStamp,
+          encoded: publicFundingPsbt,
+          inputs: decodeBitcoinPsbt(publicFundingPsbt).inputs,
+          owner: SpendOwner(protocol: 'ark', session: id),
+        ),
+        context: context,
+      ),
+    );
+    final binding = sourceOk(await fixture.store.readBinding(id));
+    sourceOk(
+      await fixture.store.admitExitReserveSigning(
+        expected: binding,
+        admittedRevision: fundingStamp,
+      ),
+    );
+    sourceOk(await fixture.store.recordSigned(id, structuralFinalWitness()));
+    when(
+      () => connections.run<String>(
+        network: BitcoinNetwork.regtest,
+        operation: any(named: 'operation'),
+        mayRetry: any(named: 'mayRetry'),
+      ),
+    ).thenAnswer((_) async {
+      // Delete the native BDK store after relay so persistence fails and
+      // SpendWriter returns Ok(SpendReceipt(txid, durable: false)).
+      File(nativeWalletStoragePath(fixture.directory.path, fundingKey))
+          .deleteSync();
+      return Ok(binding.unsignedTxid);
+    });
+    final result = await actor.fundInitialExit(
+      ArkQuote(
+        id: 'fixture',
+        account: account,
+        generation: 1,
+        chainSource: chain,
+        configGeneration: 1,
+        kind: ArkOperationKind.emergencyExit,
+        amount: Sats.fromInt(output.valueSat),
+        fee: Sats.fromInt(output.valueSat - 1000),
+        net: Sats.fromInt(1000),
+        selectedIds: ['fixture'],
+        destination: address,
+        observedTip: 1,
+        validUntil: DateTime.utc(2100),
+      ),
+      address,
+      isCurrent: () => true,
+    );
+    expect(
+      result,
+      isA<Err<ArkExitReserveFunding, ArkFailure>>().having(
+        (err) => err.failure,
+        'refuses non-durable receipt',
+        isA<ArkInvalidRequestFailure>(),
+      ),
+    );
+    expect(
+      await runtime.checkSpendAdmission(fundingKey),
+      isA<Err<void, SyncFailure>>().having(
+        (err) => err.failure,
+        'needsSync',
+        isA<SyncSpendBlockedFailure>().having(
+          (f) => f.needsSync,
+          'needsSync',
+          isTrue,
+        ),
+      ),
+    );
   });
 }

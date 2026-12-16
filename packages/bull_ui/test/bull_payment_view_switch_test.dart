@@ -40,7 +40,7 @@ void main() {
         .extension<BullTheme>()
         ?.text;
     final bar = find.byType(BullTopBar);
-    final title = find.descendant(of: bar, matching: find.text('Send'));
+    final title = find.descendant(of: bar, matching: find.text('SEND'));
     final close = find.descendant(of: bar, matching: find.byType(IconButton));
     expect(darkText, isNotNull);
     expect(tester.widget<Text>(title).style?.color, darkText);

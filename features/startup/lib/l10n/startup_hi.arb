@@ -45,7 +45,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "आपके बैकअप की वजह से आपके फंड सुरक्षित हैं।\nपहले ऐप को पुनः आरंभ करने का प्रयास करें; यदि फिर भी विफल हो, तो पुनः इंस्टॉल करें और अपने बैकअप से पुनर्प्राप्त करें।",
+  "appInitErrorHasBackupMessage": "आपके बैकअप की वजह से आपके फंड सुरक्षित हैं। पहले ऐप को पुनः आरंभ करने का प्रयास करें; यदि फिर भी विफल हो, तो पुनः इंस्टॉल करें और अपने बैकअप से पुनर्प्राप्त करें।",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -53,7 +53,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "ऐप को न हटाएं।\nबचाव के प्रयास के लिए हमारी सहायता टीम से संपर्क करें।",
+  "appInitErrorNoBackupMessage": "ऐप को न हटाएँ। वॉलेट को वापस पाने की कोशिश के लिए हमारी सहायता टीम से संपर्क करें।",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -74,7 +74,12 @@
     "description": "Confirmation message when logs are deleted"
   },
   "appStartupContactSupportMessage": "app.bullbitcoin.com/support पर सपोर्ट से संपर्क करें",
-  "logsShareOptionExport": "निर्यात करें",
   "logsExportedMessage": "लॉग सफलतापूर्वक निर्यात किए गए",
-  "logsExportFailedMessage": "लॉग निर्यात करने में विफल"
+  "logsExportFailedMessage": "लॉग निर्यात करने में विफल",
+  "appInitErrorMoreOptionsButton": "और विकल्प",
+  "appInitErrorExportLogsSubtitle": "फ़ाइल के रूप में सहेजें",
+  "appInitErrorLogsSheetTitle": "लॉग",
+  "appInitErrorExportLogsButton": "लॉग निर्यात करें",
+  "inventoryUnreadableExplanation": "इस डिवाइस पर आपके वॉलेट वाला स्टोरेज पढ़ा नहीं जा सकता। कुछ भी हटाया या बदला नहीं गया है।",
+  "inventoryUnreadableNextSteps": "ऐप अनइंस्टॉल करने या इस फ़ोन में कुछ भी बदलने से पहले फिर से कोशिश करें या सहायता टीम से संपर्क करें।"
 }

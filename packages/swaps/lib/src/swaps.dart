@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart' show Preferences;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
-import 'package:sync/sync.dart' show WalletConnectionPort;
+import 'package:sync/setup.dart' show WalletConnectionPort;
 
 import 'data/auto_swap_settings_repository_impl.dart';
 import 'data/boltz_swap_repository.dart';

@@ -1,15 +1,7 @@
 {
-  "onboardingSplashDescription": "محفظة (بيتكوين) الذاتية الملكية وخدمة التبادل فقط.",
-  "@onboardingSplashDescription": {
-    "description": "Description of the app displayed in onboarding splash screen"
-  },
   "settingsLanguageTitle": "اللغة",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "onboardingBullBitcoin": "Bull Bitcoin",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
   },
   "onboardingOwnYourMoney": "مالك",
   "@onboardingOwnYourMoney": {
@@ -20,39 +12,39 @@
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
   },
   "wizardSkipButton": "تخطي",
-  "wizardPageIndicator": "صفحة {current} / {total}",
-  "wizardNextButton": "التالي",
-  "wizardCustomizeTitle": "خصص تجربتك",
-  "wizardCustomizeBody": "استخدم BULL بطريقتك مع هذه الإعدادات.",
   "wizardCustomizeDefaultCurrency": "العملة الافتراضية",
   "wizardMissionTitle": "ادعم مهمة Bull",
   "wizardMissionBody1": "لمساعدتنا في تحسين برامجنا وضمان أعلى مستوى من الأمان والخصوصية وسهولة الاستخدام، يمكن لتطبيقك أن يرسل إلينا تقارير الأخطاء التي تتيح لنا اكتشاف المشكلات وإصلاحها بسرعة في التحديثات القادمة. قد تُرسَل أيضًا سجلات تشخيصية.",
   "wizardMissionBody2": "هذه السجلات مجهولة الهوية، وغير مرتبطة بعنوان IP الخاص بك، ولا تشارك أبدًا أي معلومات عن معاملاتك أو هويتك. إنها تقنية بحتة ولا تعرضك لأي مخاطر. هذا مفيد جدًا لنا ولا يكلفك شيئًا.",
-  "wizardJourneyTitle": "تقدم في رحلتك",
-  "wizardJourneyBody": "إذا كنت جديدًا على محفظة BULL، فإليك بعض الميزات التي يمكنك الاستفادة منها لتحسين خصوصيتك وأمانك وتجربة الاستخدام.",
-  "wizardJourneyTip1": "أضف رمز PIN للأمان لفتح محفظتك",
-  "wizardJourneyTip2": "جرب النسخة الاحتياطية المشفرة للخزنة",
-  "wizardJourneyTip3": "اتصل بعقدة Bitcoin الخاصة بك",
-  "wizardJourneyTip4": "اتصل بمستكشف Mempool الخاص بك",
-  "wizardJourneyTip5": "بادل بين Bitcoin وLiquid بدون KYC",
-  "wizardJourneyTip6": "خصص إعدادات autoswap",
-  "wizardJourneyTip7": "بدّل بين Bitcoin (BTC) و Satoshis (sats)",
-  "wizardJourneyTip8": "أنشئ معاملات air-gap لمحفظتك المادية",
-  "@wizardPageIndicator": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "settingsDarkModeTitle": "الوضع الداكن",
-  "backgroundTasksTitle": "المهام في الخلفية",
-  "blockedInSystemSettings": "محظور في إعدادات النظام",
-  "notificationsTitle": "الإشعارات",
-  "wizardBackgroundTasksDescription": "يتحقق من المدفوعات والتطبيق مغلق.",
-  "wizardNotificationsDescription": "اعرف عند وصول دفعة.",
-  "wizardSaveFailed": "تعذر حفظ تفضيلاتك."
+  "wizardSaveFailed": "تعذر حفظ تفضيلاتك.",
+  "wizardSetupTitle": "قبل أن تبدأ",
+  "wizardSetupBody": "يعمل التطبيق بأفضل صورة مع هذه الإعدادات. يمكنك تغييرها في أي وقت من الإعدادات.",
+  "wizardHelpImproveSection": "ساعد في تحسين Bull",
+  "wizardWhyWeAsk": "لماذا نسأل",
+  "wizardGotIt": "فهمت",
+  "wizardContinueButton": "متابعة",
+  "wizardSuperuserSection": "المستخدم الفائق",
+  "wizardPrivacySection": "الخصوصية",
+  "wizardNetworkPrivacyTitle": "خصوصية الشبكة",
+  "wizardNetworkPrivacySubtitle": "خوادمك الخاصة",
+  "wizardElectrumTitle": "خادم Electrum مخصص",
+  "wizardMempoolTitle": "خادم Mempool مخصص",
+  "wizardDefaultServerValue": "Bull Bitcoin (الافتراضي)",
+  "wizardUsageStatisticsTitle": "إحصاءات الاستخدام",
+  "wizardUsageStatisticsSubtitle": "إشارة يومية لحساب المستخدمين النشطين",
+  "wizardCrashReportsTitle": "تقارير الأعطال",
+  "wizardCrashReportsSubtitle": "مجهولة الهوية ولا تتضمن مدفوعاتك أبداً",
+  "wizardServerSheetHint": "العنوان",
+  "wizardServerUrlEmpty": "أدخل عنوان الخادم.",
+  "wizardServerUrlInvalid": "يبدو أن هذا العنوان غير صحيح.",
+  "wizardSaveButton": "حفظ",
+  "wizardElectrumHint": "server.example.com:50002",
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "جارٍ التحقق من الاتصال…",
+  "wizardServerUnreachable": "تعذّر الوصول إلى الخادم. تحقّق من العنوان وحاول مجددًا.",
+  "wizardServerTlsFailed": "تعذّر إنشاء اتصال آمن بهذا الخادم.",
+  "wizardServerWrongNetwork": "هذا الخادم على شبكة بيتكوين مختلفة.",
+  "wizardServerNotElectrum": "لا يبدو أن هذا خادم Electrum.",
+  "wizardServerNotMempool": "لا يبدو أن هذا خادم Mempool.",
+  "wizardServerTimedOut": "لم يرد الخادم في الوقت المحدد. حاول مجددًا."
 }

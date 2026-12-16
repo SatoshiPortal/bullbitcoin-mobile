@@ -1,5 +1,6 @@
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:primitives/primitives.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 
 // Published BIP39 vector; no application custody material.

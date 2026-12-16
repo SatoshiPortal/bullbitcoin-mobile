@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/write/sync/payment_observation.dart';
+import 'package:sync/src/writer/sync/payment_observation.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevision;
 
 void main() {
   setUp(() async {
@@ -43,7 +45,7 @@ void main() {
   test(
     'observation failure preserves committed completion and stamp',
     () async {
-      final stamp = WalletRevision(
+      final stamp = internalWalletRevision(
         key: WalletKey(id: 'test', network: BitcoinNetwork.testnet),
         generation: 1,
         revision: 3,

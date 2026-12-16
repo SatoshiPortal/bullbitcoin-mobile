@@ -48,7 +48,15 @@ final class _ScopedRepository {
     SecretInfo info,
     FutureOr<T> Function(Mnemonic material) body, {
     FutureOr<void> Function(T value)? discard,
-  }) => _inner.useMnemonic(info, body, scope: _scope, discard: discard);
+    bool Function()? remainsAuthorized,
+  }) => _inner.useMnemonic(
+    info,
+    body,
+    scope: remainsAuthorized == null
+        ? _scope
+        : _scope.restrict(remainsAuthorized),
+    discard: discard,
+  );
 }
 
 @internal
@@ -195,6 +203,7 @@ final class Secret extends SecretEntry {
     required BitcoinNetwork network,
     required ScriptType scriptType,
     int accountIndex = 0,
+    bool Function()? remainsAuthorized,
   }) {
     _requireIndex(accountIndex, 'accountIndex');
     return _repository.useMnemonic(
@@ -206,6 +215,7 @@ final class Secret extends SecretEntry {
         network: network,
         accountIndex: accountIndex,
       ),
+      remainsAuthorized: remainsAuthorized,
     );
   }
 

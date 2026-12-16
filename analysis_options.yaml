@@ -24,8 +24,9 @@ analyzer:
     # must fail a build, not merely warn.
     invalid_use_of_internal_member: error
   exclude:
-    # Isolated tool: checked separately by make app-icons-check.
+    # Isolated tools: checked separately by their own Make targets.
     - tools/app_icons/**
+    - tools/docs_site/**
     - features/**/lib/generated/**
     # Flutter-generated delegates still reference deprecated SDK design exports.
     - lib/generated/**

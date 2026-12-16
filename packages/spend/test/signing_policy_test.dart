@@ -8,9 +8,9 @@ import 'package:secrets/testing.dart';
 import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 const _twoOutPsbt =
     'cHNidP8BAHECAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAD/////'
@@ -61,12 +61,12 @@ void main() {
       ),
       secret.info.id,
     );
-    final runtime = WalletNativeRuntime.open(
+    final runtime = openSync(
       catalog: catalog,
       reserved: const NoReservedAddresses(),
       inputReservations: NoInputReservations(),
       deleteCatalogEntry: (_) async => throw StateError('unused'),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: const NoConnections(),
         documentsDirectory: () async => throw StateError('unused'),
         readRevision: (_) async => throw StateError('unused'),
@@ -77,7 +77,7 @@ void main() {
     );
     addTearDown(() async => _ok(await runtime.close()));
     _ok(await runtime.initialize());
-    final stamp = _ok(await runtime.readRevision(key)).stamp;
+    final stamp = _ok(await runtime.wallet(key)).revision;
     final spend = Spend.open(
       sync: runtime,
       secrets: secrets,

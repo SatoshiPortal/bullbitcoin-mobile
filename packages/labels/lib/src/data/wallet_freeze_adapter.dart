@@ -8,14 +8,25 @@ typedef ReadOwnedOutpointsInSession =
       Future<List<Outpoint>> Function() read,
     );
 
+/// Thrown when sync cannot answer a freeze or ownership request.
+final class WalletFreezeSyncException implements Exception {
+  final String code;
+
+  const WalletFreezeSyncException(this.code);
+
+  @override
+  String toString() => 'WalletFreezeSyncException($code)';
+}
+
 /// Implements [WalletFreezePort] over the freezes sync owns. Every call
-/// throws [WalletSnapshotException] when sync cannot answer.
+/// throws [WalletFreezeSyncException] when sync cannot answer.
 class WalletFreezeAdapter implements WalletFreezePort {
   final Future<Result<List<FrozenOutpoint>, SyncFailure>> Function()
   _listAttributedFreezes;
   final Future<Result<void, SyncFailure>> Function(List<FrozenOutpoint>)
   _freezeAttributedOutpoints;
-  final Future<Wallet> Function(String walletId) _openWallet;
+  final Future<Result<Wallet, SyncFailure>> Function(String walletId)
+  _openWallet;
   final ReadOwnedOutpointsInSession _readInSession;
 
   WalletFreezeAdapter({
@@ -36,7 +47,7 @@ class WalletFreezeAdapter implements WalletFreezePort {
           vout: row.outpoint.vout,
         ),
     ],
-    Err(:final failure) => throw WalletSnapshotException(failure),
+    Err(:final failure) => throw WalletFreezeSyncException(failure.logCode),
   };
 
   @override
@@ -51,7 +62,7 @@ class WalletFreezeAdapter implements WalletFreezePort {
         FrozenOutpoint((txId: o.txId, vout: o.vout), origin: o.walletId ?? ''),
     ]);
     if (result case Err(:final failure)) {
-      throw WalletSnapshotException(failure);
+      throw WalletFreezeSyncException(failure.logCode);
     }
   }
 
@@ -59,22 +70,26 @@ class WalletFreezeAdapter implements WalletFreezePort {
   Future<List<Outpoint>> getOwnedOutpoints({required String walletId}) async =>
       switch (await _readInSession(() => _readOwnedOutpoints(walletId))) {
         Ok(:final value) => value,
-        Err() => throw const WalletSnapshotException(SyncStorageFailure()),
+        Err() => throw WalletFreezeSyncException(
+          const SyncStorageFailure().logCode,
+        ),
       };
 
   // This guards publication of the read, not the caller's later freeze write.
   Future<List<Outpoint>> _readOwnedOutpoints(String walletId) async {
-    final wallet = await _openWallet(walletId);
-    if (await wallet.load() case Err(:final failure)) {
-      throw WalletSnapshotException(failure);
-    }
-    final snapshot = wallet.coins.now;
-    final coins = snapshot.data;
-    if (coins == null) {
-      throw WalletSnapshotException(
-        snapshot.failure ?? const SyncBusyFailure(),
+    final wallet = switch (await _openWallet(walletId)) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw WalletFreezeSyncException(failure.logCode),
+    };
+    if (wallet.key.id != walletId) {
+      throw WalletFreezeSyncException(
+        const SyncInvalidCatalogFailure().logCode,
       );
     }
-    return [for (final coin in coins) coin.outpoint];
+    final snapshot = wallet.snapshot;
+    if (snapshot == null) {
+      throw WalletFreezeSyncException(const SyncBusyFailure().logCode);
+    }
+    return snapshot.outpoints;
   }
 }

@@ -9,6 +9,15 @@ import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('the standard action uses the Field Manual height', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithTheme(BullButton.primary(label: 'Continue', onPressed: () {})),
+    );
+    expect(tester.getSize(find.byType(InkWell)).height, 54);
+  });
+
   testWidgets('compact action works in AlertDialog intrinsic layout', (
     tester,
   ) async {
@@ -171,24 +180,34 @@ void main() {
           ),
         ),
       );
-      Color? fill(String label) =>
-          (tester
-                      .widget<Container>(
-                        find
-                            .descendant(
-                              of: find.widgetWithText(BullButton, label),
-                              matching: find.byType(Container),
-                            )
-                            .first,
-                      )
-                      .decoration
-                  as BoxDecoration)
-              .color;
-      expect(fill('Confirm'), colors.primary);
-      expect(fill('Cancel'), colors.secondary);
+      BoxDecoration decoration(String label) =>
+          tester
+                  .widget<Container>(
+                    find
+                        .descendant(
+                          of: find.widgetWithText(BullButton, label),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(decoration('Confirm').color, colors.primary);
+      expect(decoration('Confirm').border, isNull);
+      expect(decoration('Cancel').color, colors.transparent);
+      expect(
+        decoration('Cancel').border,
+        Border.all(color: colors.text, width: 1.5),
+      );
+      for (final label in ['Confirm', 'Cancel']) {
+        expect(
+          decoration(label).borderRadius,
+          BorderRadius.circular(BullShapes.standard.button),
+        );
+      }
       for (final (label, foreground) in [
         ('Confirm', colors.onPrimary),
-        ('Cancel', colors.onSecondary),
+        ('Cancel', colors.text),
       ]) {
         final scope = find.widgetWithText(BullButton, label);
         expect(
@@ -224,6 +243,19 @@ void main() {
       final node = nodes.evaluate().single;
       expect(node.flagsCollection.isEnabled, Tristate.isFalse);
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      final scope = find.byType(BullButton);
+      final container = tester.widget<Container>(
+        find.descendant(of: scope, matching: find.byType(Container)).first,
+      );
+      expect((container.decoration as BoxDecoration).color, colors.surface);
+      expect(
+        tester.widget<BullText>(find.byType(BullText)).color,
+        colors.textMuted,
+      );
+      expect(
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+        1,
+      );
       expect(tester.widget<InkWell>(find.byType(InkWell)).onTap, isNull);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -307,7 +339,7 @@ void main() {
           ),
         );
         final button = tester.widget<TextButton>(find.byType(TextButton));
-        expect(button.style?.foregroundColor?.resolve({}), colors.primary);
+        expect(button.style?.foregroundColor?.resolve({}), colors.primaryText);
         expect(
           button.style?.textStyle?.resolve({})?.decoration,
           TextDecoration.underline,
@@ -321,7 +353,7 @@ void main() {
           greaterThanOrEqualTo(48),
         );
         final text = tester.element(find.text('Advanced options'));
-        expect(DefaultTextStyle.of(text).style.color, colors.primary);
+        expect(DefaultTextStyle.of(text).style.color, colors.primaryText);
         expect(
           DefaultTextStyle.of(text).style.decoration,
           TextDecoration.underline,
@@ -331,4 +363,37 @@ void main() {
       },
     );
   }
+
+  testWidgets('ghost, onDark and uppercase buttons preserve semantics', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    await tester.pumpWidget(
+      wrapWithTheme(
+        Column(
+          children: [
+            BullButton.ghost(
+              label: 'Skip',
+              uppercase: true,
+              onPressed: () => taps++,
+            ),
+            BullButton.onDark(
+              label: 'Import wallet',
+              uppercase: true,
+              onPressed: () => taps++,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('SKIP'), findsOneWidget);
+    expect(find.text('IMPORT WALLET'), findsOneWidget);
+    expect(find.bySemanticsLabel('Skip'), findsOneWidget);
+    expect(find.bySemanticsLabel('Import wallet'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Skip'));
+    await tester.tap(find.bySemanticsLabel('Import wallet'));
+    expect(taps, 2);
+    handle.dispose();
+  });
 }

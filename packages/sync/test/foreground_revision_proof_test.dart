@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_storage/coordination.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/storage.dart';
-import 'package:sync/inventory.dart';
-import 'package:sync/src/data/datasources/revision_store_datasource.dart';
-import 'package:sync/src/data/native_store_paths.dart';
+import 'package:sync/protocol.dart';
+import 'package:sync/setup.dart';
+import 'package:sync/src/revision/revision_store_datasource.dart';
+import 'package:sync/src/writer/native_store_paths.dart';
+import 'package:sync/src/domain/wallet_revision.dart'
+    show internalWalletRevisionNumbers;
 import 'package:sync/sync.dart';
 import 'package:sync/testing.dart';
-import 'package:sync/write.dart';
 
 import '../../secrets/test/support/view_fixture.dart';
 import 'support/connections.dart';
@@ -73,7 +75,7 @@ void main() {
     }
   }
 
-  ({WalletNativeRuntime runtime, LifecycleHandle owner}) mount({
+  ({Sync sync, LifecycleHandle owner}) mount({
     Future<String> Function()? documentsDirectory,
     FreezeStorePort? freezes,
     void Function(ForegroundStores)? onStoresOpened,
@@ -82,12 +84,12 @@ void main() {
   }) {
     final connections = FixtureConnections([]);
     addTearDown(() => expect(connections.attempts, 0));
-    return WalletNativeRuntime.foregroundRevisionProof(
+    return foregroundRevisionProof(
       admission: fixture.admission,
       catalog: SecretsWalletCatalog.foreground(inventory),
       reserved: const NoReservedAddresses(),
       inputReservations: NoInputReservations(),
-      sync: ElectrumSync(
+      electrum: ElectrumSync(
         connections: connections,
         documentsDirectory: () async => throw StateError('Unexpected sync'),
         readRevision: (_) async => throw StateError('Unexpected sync'),
@@ -116,7 +118,7 @@ void main() {
       );
       final file = File(revisionStorePath(directory));
       expect(file.existsSync(), isFalse);
-      final reading = proof.runtime.readRevision(visible);
+      final reading = proof.sync.readRevision(visible);
       await entered.future;
 
       expect(await inventory.lock(), isTrue);
@@ -171,59 +173,57 @@ void main() {
       expect(opened, 0);
       const point = (txId: 'fixture', vout: 0);
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.listAttributedFreezes(),
+        await proof.sync.listAttributedFreezes(),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.freezeAttributedOutpoints([
+        await proof.sync.freezeAttributedOutpoints([
           const FrozenOutpoint(point, origin: ''),
         ]),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.freezeWalletOutpoints(visible, [point]),
+        await proof.sync.freezeWalletOutpoints(visible, [point]),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.unfreezeOutpoints([point]),
+        await proof.sync.unfreezeOutpoints([point]),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.withBitcoinRevisionAdmission(
+        await proof.sync.withRevisionAdmission(
           visible,
           (_) async => fail('A raw spend admission escaped the proof'),
         ),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.readReservedOutpointsForDisplay(),
+        await proof.sync.readReservedOutpointsForDisplay(),
       );
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.readFrozenOutpoints(),
+        await proof.sync.labelFrozenOutpoints(),
       );
       expect(freezes.reads, 0);
       expect(opened, 0);
       _expectFailure<SyncNotFoundFailure>(
-        await proof.runtime.readRevision(hidden),
+        await proof.sync.readRevision(hidden),
       );
       expect(nativeReads, 0);
       final raw = present(reader);
       expect(ok(await raw.read(hidden)).stamp.key, hidden);
-      expect(ok(await proof.runtime.readRevision(visible)).stamp.key, visible);
+      expect(ok(await proof.sync.readRevision(visible)).stamp.key, visible);
       expect(nativeReads, 1);
       final warmReads = freezes.reads;
       _expectFailure<SyncClosedFailure>(
-        await proof.runtime.readFrozenOutpoints(),
+        await proof.sync.labelFrozenOutpoints(),
       );
       expect(freezes.reads, warmReads);
 
       holdRead = true;
-      final reading = proof.runtime.readRevision(visible);
+      final reading = proof.sync.readRevision(visible);
       await entered.future;
       expect(ok(await raw.read(visible)).stamp.key, visible);
       final closing = fixture.admission.close();
       final disposer = proof.owner.close();
       expect(proof.owner.close(), same(disposer));
-      final stopping = proof.runtime.close();
-      expect(proof.runtime.close(), same(stopping));
-      _expectFailure<SyncClosedFailure>(
-        await proof.runtime.readRevision(visible),
-      );
+      final stopping = proof.sync.close();
+      expect(proof.sync.close(), same(stopping));
+      _expectFailure<SyncClosedFailure>(await proof.sync.readRevision(visible));
       expect(await _probeExclusive(gate), 'busy');
       expect(remainingOwner.isCompleted, isFalse);
       expect(physicalClose, 0);
@@ -258,12 +258,12 @@ void main() {
           return const Err(SyncStorageFailure());
         },
       );
-      final state = ok(await proof.runtime.readRevision(visible));
+      final state = ok(await proof.sync.readRevision(visible));
       expect(state.stamp.key, visible);
-      expect(state.stamp.generation, 1);
-      final stopping = proof.runtime.close();
+      expect(internalWalletRevisionNumbers(state.stamp).generation, 1);
+      final stopping = proof.sync.close();
       _expectFailure<SyncStorageFailure>(await stopping);
-      expect(proof.runtime.close(), same(stopping));
+      expect(proof.sync.close(), same(stopping));
       await expectLater(
         present(reader).read(visible),
         throwsA(_closedDatabase),

@@ -3,14 +3,6 @@
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
   },
-  "onboardingSplashDescription": "Sovereign vlastní úschovu Bitcoin peněženku a Bitcoin-only směnárna služby.",
-  "@onboardingSplashDescription": {
-    "description": "Description of the app displayed in onboarding splash screen"
-  },
-  "onboardingBullBitcoin": "Čeština",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
-  },
   "onboardingOwnYourMoney": "Vlastní peníze",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"
@@ -20,39 +12,39 @@
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
   },
   "wizardSkipButton": "Přeskočit",
-  "wizardPageIndicator": "STRÁNKA {current} / {total}",
-  "wizardNextButton": "Další",
-  "wizardCustomizeTitle": "Přizpůsobte si zážitek",
-  "wizardCustomizeBody": "Používejte BULL podle svých představ s těmito nastaveními.",
   "wizardCustomizeDefaultCurrency": "Výchozí měna",
   "wizardMissionTitle": "Podpořte misi Bull",
   "wizardMissionBody1": "Abyste nám pomohli vylepšit náš software a zajistit nejvyšší úroveň zabezpečení, soukromí a použitelnosti, vaše aplikace nám může odesílat hlášení o chybách, které nám umožní rychle zjišťovat a opravovat problémy v dalších aktualizacích. Mohou se také odesílat diagnostické protokoly.",
   "wizardMissionBody2": "Tyto protokoly jsou anonymizovány, nejsou spojeny s vaší IP adresou a nikdy nesdílejí informace o vašich transakcích ani identitě. Jsou čistě technické a nevystavují vás žádnému riziku. Pro nás je to velmi užitečné a vás to nic nestojí.",
-  "wizardJourneyTitle": "Pokračujte ve své cestě",
-  "wizardJourneyBody": "Pokud jste novým uživatelem peněženky BULL, zde je několik funkcí, které můžete využít ke zlepšení svého soukromí, zabezpečení a uživatelského zážitku.",
-  "wizardJourneyTip1": "Přidejte bezpečnostní PIN pro odemčení peněženky",
-  "wizardJourneyTip2": "Vyzkoušejte šifrované zálohování trezoru",
-  "wizardJourneyTip3": "Připojte se k vlastnímu Bitcoin uzlu",
-  "wizardJourneyTip4": "Připojte se k vlastnímu Mempool průzkumníku",
-  "wizardJourneyTip5": "Swapujte mezi Bitcoinem a Liquid bez KYC",
-  "wizardJourneyTip6": "Přizpůsobte si nastavení autoswapu",
-  "wizardJourneyTip7": "Přepínejte mezi Bitcoinem (BTC) a Satoshis (sats)",
-  "wizardJourneyTip8": "Vytvářejte air-gap transakce pro hardwarovou peněženku",
-  "@wizardPageIndicator": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "settingsDarkModeTitle": "Tmavý režim",
-  "backgroundTasksTitle": "Úlohy na pozadí",
-  "blockedInSystemSettings": "Zablokováno v nastavení systému",
-  "notificationsTitle": "Oznámení",
-  "wizardBackgroundTasksDescription": "Kontroluje platby při zavřené aplikaci.",
-  "wizardNotificationsDescription": "Dozvíte se, když dorazí platba.",
-  "wizardSaveFailed": "Nastavení se nepodařilo uložit."
+  "wizardSaveFailed": "Nastavení se nepodařilo uložit.",
+  "wizardSetupTitle": "Než začnete",
+  "wizardSetupBody": "S těmito nastaveními aplikace funguje nejlépe. Kdykoli je můžete změnit v Nastavení.",
+  "wizardHelpImproveSection": "Pomozte vylepšit Bull",
+  "wizardWhyWeAsk": "Proč se ptáme",
+  "wizardGotIt": "Rozumím",
+  "wizardContinueButton": "Pokračovat",
+  "wizardSuperuserSection": "Superuživatel",
+  "wizardPrivacySection": "Soukromí",
+  "wizardNetworkPrivacyTitle": "Soukromí v síti",
+  "wizardNetworkPrivacySubtitle": "Vaše vlastní servery",
+  "wizardElectrumTitle": "Vlastní server Electrum",
+  "wizardMempoolTitle": "Vlastní server Mempool",
+  "wizardDefaultServerValue": "Bull Bitcoin (výchozí)",
+  "wizardUsageStatisticsTitle": "Statistiky používání",
+  "wizardUsageStatisticsSubtitle": "Denní signál pro zjištění počtu aktivních uživatelů",
+  "wizardCrashReportsTitle": "Hlášení o pádech",
+  "wizardCrashReportsSubtitle": "Anonymní, bez údajů o vašich platbách",
+  "wizardServerSheetHint": "Adresa",
+  "wizardServerUrlEmpty": "Zadejte adresu serveru.",
+  "wizardServerUrlInvalid": "Tato adresa nevypadá správně.",
+  "wizardSaveButton": "Uložit",
+  "wizardElectrumHint": "server.example.com:50002",
+  "wizardMempoolHint": "mempool.example.com",
+  "wizardServerChecking": "Kontrola připojení…",
+  "wizardServerUnreachable": "K serveru se nepodařilo připojit. Zkontrolujte adresu a zkuste to znovu.",
+  "wizardServerTlsFailed": "S tímto serverem se nepodařilo navázat zabezpečené spojení.",
+  "wizardServerWrongNetwork": "Tento server je v jiné bitcoinové síti.",
+  "wizardServerNotElectrum": "Toto zřejmě není server Electrum.",
+  "wizardServerNotMempool": "Toto zřejmě není server Mempool.",
+  "wizardServerTimedOut": "Server neodpověděl včas. Zkuste to znovu."
 }

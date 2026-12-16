@@ -23,6 +23,44 @@ void main() {
     ).servers;
   });
 
+  test(
+    'staging an onion excludes the default before Tor or a probe runs',
+    () async {
+      final defaultRow = ElectrumServerRow(
+        url: ElectrumDefaultEndpoints.fulcrumElectrumUrl,
+        network: network.storageName,
+        priority: 0,
+        isCustom: false,
+      );
+      await database.into(database.electrumServers).insert(defaultRow);
+      final repository = DriftElectrumServerRepository(
+        electrumServerStorageDatasource: ElectrumServerStorageDatasource(
+          sqlite: database,
+        ),
+      );
+      Future<List<String>> active() async =>
+          (await repository.fetchActiveServers(network: network)).fold(
+            (value) => value.map((endpoint) => endpoint.url).toList(),
+            (_) => fail('Could not read active Electrum servers'),
+          );
+      expect(await active(), [defaultRow.url]);
+      expect(
+        await servers.stageOnion(
+          'private.onion:50001',
+          network: network,
+          enableSsl: false,
+        ),
+        isA<Ok>(),
+      );
+      expect(await active(), ['tcp://private.onion:50001']);
+      expect(
+        await servers.trash('tcp://private.onion:50001', network: network),
+        isA<Ok>(),
+      );
+      expect(await active(), [defaultRow.url]);
+    },
+  );
+
   for (final (address, priority) in [
     ('bad', 0),
     ('host:0', 0),

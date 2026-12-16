@@ -3,7 +3,7 @@ description: Pure Dart Ark wallet boundary, native lifecycle and recovery journa
 publish_to: none
 version: 0.1.0
 environment:
-  sdk: '3.14.2'
+  sdk: '3.14.3'
 resolution: workspace
 dependencies:
   primitives:

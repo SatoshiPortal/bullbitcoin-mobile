@@ -60,10 +60,10 @@ void main() {
             }) async {
               calls.add((discover, allowInitialScan, reason));
               if (failure == 1) {
-                throw const WalletSnapshotException(SyncBusyFailure());
+                throw const SyncBusyFailure();
               }
               if (failure == 2) {
-                throw const WalletSnapshotException(SyncConnectionFailure());
+                throw const SyncConnectionFailure();
               }
             },
       );

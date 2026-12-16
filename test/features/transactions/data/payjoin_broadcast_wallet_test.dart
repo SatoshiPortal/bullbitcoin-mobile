@@ -1,5 +1,3 @@
-import '../../../scripted_wallet_connections.dart';
-
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -53,7 +51,6 @@ void main() {
       // The fallback reports it as never attempted, not as an unknown outcome.
       await expectLater(
         AppPayjoinBlockchainAdapter(
-          ScriptedWalletConnections(),
           (
             walletId,
             transaction, {
@@ -65,6 +62,8 @@ void main() {
             Ok() => fail('nothing may be broadcast'),
             Err(:final failure) => Err(failure),
           },
+          broadcastImportedBitcoin: (_, {required network}) =>
+              fail('Unexpected raw relay'),
         ).broadcastPsbt(
           walletId: 'wallet-1',
           sessionId: 'session-1',

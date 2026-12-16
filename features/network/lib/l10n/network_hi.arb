@@ -53,7 +53,7 @@
   "@electrumServerOnline": {
     "description": "Status text for online servers"
   },
-  "torSettingsStatusConnected": "तैयार",
+  "torSettingsStatusConnected": "Tor तैयार है",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
   },
@@ -73,7 +73,7 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "torSettingsConnectionStatus": "सम्पर्क करने का विवरण",
+  "torSettingsConnectionStatus": "कनेक्शन",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
   },
@@ -276,10 +276,6 @@
       }
     }
   },
-  "torSettingsStatusDisconnected": "डिस्कनेक्ट",
-  "@torSettingsStatusDisconnected": {
-    "description": "Status title when Tor is disconnected"
-  },
   "electrumSavePriorityFailedError": "सर्वर प्राथमिकता को बचाने में विफल ",
   "@electrumSavePriorityFailedError": {
     "description": "Error message when saving server priority fails"
@@ -312,7 +308,7 @@
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
   },
-  "torSettingsProxyPort": "Tor Proxy पोर्ट",
+  "torSettingsProxyPort": "SOCKS5 पोर्ट",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
@@ -324,7 +320,7 @@
   "@electrumStopGapEmptyError": {
     "description": "Validation error for empty Stop Gap field"
   },
-  "torSettingsStatusUnknown": "Unknown",
+  "torSettingsStatusUnknown": "Tor अभी कनेक्ट नहीं है",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
@@ -468,7 +464,7 @@
   "torSettingsDescCensored": "Tor नेटवर्क तक नहीं पहुँच सका। आमतौर पर इसका मतलब है कि कनेक्शन फ़िल्टर किया जा रहा है।",
   "torSettingsBootstrapProgress": "कनेक्ट हो रहा है… {percent}%",
   "torSettingsEmbeddedTitle": "अंतर्निहित Tor",
-  "torSettingsEmbeddedDescription": "अंतर्निहित Tor का उपयोग RecoverBull और Bitcoin Electrum के .onion सर्वर करते हैं। ऐप का बाकी ट्रैफ़िक सीधा रहता है।",
+  "torSettingsEmbeddedDescription": "Tor का उपयोग RecoverBull और Bitcoin Electrum के .onion सर्वरों के लिए होता है। Bull का बाकी ट्रैफ़िक सीधे जाता है।",
   "torSettingsTransportMode": "कनेक्शन विधि",
   "torSettingsModeAutomatic": "स्वचालित",
   "torSettingsModeDirect": "सीधा",
@@ -483,5 +479,33 @@
   "torSettingsDescNoInternetOrBlocked": "इस नेटवर्क में इंटरनेट नहीं है, या यह Tor को ब्लॉक करता है।",
   "torSettingsExternalProxyUnavailableDescription": "Bull कॉन्फ़िगर किए गए SOCKS5 प्रॉक्सी से कनेक्ट नहीं कर सका।",
   "serverEncrypted": "एन्क्रिप्टेड",
-  "serverUnencrypted": "एन्क्रिप्टेड नहीं"
+  "serverUnencrypted": "एन्क्रिप्टेड नहीं",
+  "torSettingsOptions": "सेटिंग्स",
+  "torSettingsAdvanced": "उन्नत",
+  "torSettingsExternalProxyTitle": "बाहरी प्रॉक्सी (Orbot)",
+  "torSettingsProxySelected": "चुना गया",
+  "torSettingsProxyNotSelected": "नहीं चुना गया",
+  "torSettingsModeRecommended": "स्वचालित · अनुशंसित",
+  "torSettingsConnect": "कनेक्ट करें",
+  "torSettingsVerify": "जाँचें",
+  "torSettingsRetryOrbot": "Orbot फिर से आज़माएँ",
+  "torSettingsSnowflakeAdvice": "“उन्नत” में Snowflake आज़माएँ।",
+  "torSettingsOrbotVpnNote": "Orbot का VPN मोड ऐप का सारा ट्रैफ़िक Tor से भेज सकता है।",
+  "torSettingsProxyKeptPort": "पिछला पोर्ट: {port}",
+  "torSettingsHelp": "मदद",
+  "onionConnecting": "कनेक्ट हो रहा है",
+  "onionVerifying": "सत्यापन हो रहा है",
+  "onionConnected": "कनेक्ट है",
+  "onionProblem": "समस्या",
+  "onionConnectingTitle": "Tor से कनेक्ट हो रहा है",
+  "onionVerifyingTitle": "आपके सर्वर सत्यापित हो रहे हैं",
+  "onionVerified": "सर्वर सत्यापित हैं",
+  "onionVerifiedDescription": "Tor के ज़रिए आपके सर्वर तक पहुँचा जा सकता है।",
+  "onionNotChecked": "आपके सर्वर की जाँच नहीं हुई है।",
+  "onionVerificationFailed": "आपके सर्वर सत्यापित नहीं हो सके",
+  "onionWrongNetwork": "गलत नेटवर्क",
+  "onionUnreachable": "पहुँच संभव नहीं",
+  "onionEditServer": "सर्वर बदलें",
+  "onionUseDefault": "Bull Bitcoin का डिफ़ॉल्ट सर्वर इस्तेमाल करें",
+  "onionEditFailed": "मान्य .onion सर्वर पता डालें और फिर कोशिश करें।"
 }

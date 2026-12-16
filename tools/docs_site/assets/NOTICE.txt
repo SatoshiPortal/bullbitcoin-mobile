@@ -1,0 +1,16 @@
+Third-Party Notices for BULL Developer Documentation Site
+
+1. Mermaid (v11.17.2)
+   License: MIT License
+   Copyright (c) 2014 - 2022 Knut Sveidqvist
+   https://github.com/mermaid-js/mermaid/blob/develop/LICENSE
+
+2. Golos Text
+   License: SIL Open Font License, Version 1.1 (OFL-1.1)
+   Copyright 2022 The Golos Text Project Authors (https://github.com/ParaType/GolosText)
+   https://scripts.sil.org/OFL
+
+3. Bebas Neue
+   License: SIL Open Font License, Version 1.1 (OFL-1.1)
+   Copyright 2010-2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
+   https://scripts.sil.org/OFL

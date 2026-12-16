@@ -1,12 +1,11 @@
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show WalletInventory;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart';
 
 /// Reads the value paid to an address from the selected account's transaction.
 class ReadSendRecipientAmountUsecase {
   final WalletInventory _inventory;
-  final WalletNativeRuntime _runtime;
+  final Sync _runtime;
 
   const ReadSendRecipientAmountUsecase(this._inventory, this._runtime);
 

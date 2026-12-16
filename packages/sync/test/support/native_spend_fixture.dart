@@ -2,8 +2,9 @@ import 'dart:typed_data';
 
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
-import 'package:sync/src/data/write/spend/native_spend.dart';
+import 'package:sync/src/writer/spend/native_spend.dart';
 
 /// The SDK sessions, with the signature check of the original answered
 /// valid: its verifier lives in the Rust library unit tests do not build.
@@ -58,6 +59,18 @@ final class _Verified implements NativeBitcoinSpend {
   @override
   String annotate(String psbt) => _native.annotate(psbt);
   @override
+  void applyUnconfirmedTx(
+    Uint8List transactionBytes, {
+    required int lastSeenEpochSeconds,
+  }) => _native.applyUnconfirmedTx(
+    transactionBytes,
+    lastSeenEpochSeconds: lastSeenEpochSeconds,
+  );
+  @override
+  int? unconfirmedLastSeen(String txid) => _native.unconfirmedLastSeen(txid);
+  @override
+  bool hasTx(String txid) => _native.hasTx(txid);
+  @override
   Set<Outpoint> lockedOutpoints() => _native.lockedOutpoints();
   @override
   Set<Outpoint> ownedOutputs() => _native.ownedOutputs();
@@ -69,6 +82,16 @@ final class _Verified implements NativeBitcoinSpend {
   bool persist() => _native.persist();
   @override
   void close() => _native.close();
+  @override
+  bool hasUnconfirmedTx(String txid) => _native.hasUnconfirmedTx(txid);
+  @override
+  bool ownsScripts(List<Uint8List> scripts) => _native.ownsScripts(scripts);
+  @override
+  List<BitcoinTransaction> confirmedTransactions() =>
+      _native.confirmedTransactions();
+  @override
+  OwnershipIndex ownershipIndex(WalletRevision revision) =>
+      _native.ownershipIndex(revision);
 }
 
 final class NoInputReservations implements InputReservationPort {

@@ -22,14 +22,13 @@ import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart'
     show walletRegistrationForTesting, walletSelectionForTesting;
 import 'package:sync/sync.dart';
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 
 import 'buy/buy_fixtures.dart';
 import 'limit_orders/limit_order_fixtures.dart';
 
 class _WalletInventory extends Mock implements WalletInventory {}
 
-class _NativeLifecycle extends Mock implements WalletNativeLifecycle {}
+class _NativeLifecycle extends Mock implements WalletLifecycleCapability {}
 
 class _Orders extends Mock implements ExchangeOrders {}
 

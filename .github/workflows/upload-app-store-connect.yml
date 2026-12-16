@@ -12,10 +12,11 @@ concurrency:
 
 jobs:
   release:
-    # macos-15 is the stable arm64 image. Apple requires Xcode 26 / iOS 26 SDK
-    # for uploads since 2026-04-28; the image's default Xcode is still 16.4.
-    runs-on: macos-15
-    timeout-minutes: 120
+    # Apple requires Xcode 26 / iOS 26 SDK for uploads since 2026-04-28.
+    # IPtProxy's package manifest needs Swift tools 6.3, which ships from
+    # Xcode 26.4; the macos-15 image stops at Xcode 26.3.
+    runs-on: macos-26
+    timeout-minutes: 240
     environment: app-store-connect-upload
     permissions:
       contents: read
@@ -75,11 +76,11 @@ jobs:
           echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
 
-      - name: Select Xcode 26.3
+      - name: Select Xcode 26.6
         run: |
-          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+          sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
-          test "$(xcodebuild -version | awk 'NR == 1 { print $2 }')" = "26.3"
+          test "$(xcodebuild -version | awk 'NR == 1 { print $2 }')" = "26.6"
           test "$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)" = "26"
 
       - name: Cache Flutter SDK
@@ -148,11 +149,15 @@ jobs:
           echo "PROTOC=$protoc_dir/bin/protoc" >> "$GITHUB_ENV"
 
       - name: Install pinned Rust toolchains
+        timeout-minutes: 10
         run: |
+          set -x
           # The makefile is the single source of the pinned compilers.
           make -s rust-versions >> "$GITHUB_ENV"
           eval "$(make -s rust-versions)"
           echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
+          type -a rustup
+          rustup --version
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup component add --toolchain "$RUST_VERSION" clippy rustfmt
           rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios

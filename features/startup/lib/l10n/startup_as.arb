@@ -11,7 +11,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "আপোনাৰ বেকআপৰ বাবে আপোনাৰ ধন সুৰক্ষিত।\nপ্ৰথমে এপটো পুনৰ আৰম্ভ কৰাৰ চেষ্টা কৰক, যদি এতিয়াও ব্যৰ্থ হয়, পুনৰ ইনষ্টল কৰক আৰু আপোনাৰ বেকআপৰ সৈতে উদ্ধাৰ কৰক।",
+  "appInitErrorHasBackupMessage": "আপোনাৰ বেকআপ থকাৰ বাবে আপোনাৰ ধন সুৰক্ষিত। প্ৰথমে এপটো পুনৰ আৰম্ভ কৰি চাওক। তথাপি কাম নকৰিলে এপটো পুনৰ ইনষ্টল কৰক আৰু বেকআপৰ পৰা ৱালেটটো পুনৰুদ্ধাৰ কৰক।",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -19,7 +19,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "এপটো মচি নেপেলাব।\nৰেস্কিউৰ চেষ্টা কৰিবলৈ আমাৰ সহায় দলৰ সৈতে যোগাযোগ কৰক।",
+  "appInitErrorNoBackupMessage": "এপটো মচি নেপেলাব। ৱালেটটো পুনৰুদ্ধাৰৰ চেষ্টা কৰিবলৈ আমাৰ সহায় দলৰ সৈতে যোগাযোগ কৰক।",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -67,7 +67,12 @@
     "description": "Error message shown when a page/route is not found"
   },
   "appStartupContactSupportMessage": "app.bullbitcoin.com/support ত সহায়ৰ সৈতে যোগাযোগ কৰক",
-  "logsShareOptionExport": "ৰপ্তানি কৰক",
   "logsExportedMessage": "লগসমূহ সফলভাৱে ৰপ্তানি কৰা হৈছে",
-  "logsExportFailedMessage": "লগ ৰপ্তানি কৰিবলৈ বিফল হৈছে"
+  "logsExportFailedMessage": "লগ ৰপ্তানি কৰিবলৈ বিফল হৈছে",
+  "appInitErrorMoreOptionsButton": "অধিক বিকল্প",
+  "appInitErrorExportLogsSubtitle": "ফাইল হিচাপে সংৰক্ষণ কৰক",
+  "appInitErrorLogsSheetTitle": "লগ",
+  "appInitErrorExportLogsButton": "লগ এক্সপ'ৰ্ট কৰক",
+  "inventoryUnreadableExplanation": "আপোনাৰ ৱালেটসমূহ থকা ষ্ট'ৰেজ এই ডিভাইছত পঢ়িব পৰা নাই। একোৱেই মচা বা সলনি কৰা হোৱা নাই।",
+  "inventoryUnreadableNextSteps": "এপটো আনইনষ্টল কৰাৰ বা এই ফোনত কিবা সলনি কৰাৰ আগতে পুনৰ চেষ্টা কৰক অথবা সহায়তা বিভাগৰ সৈতে যোগাযোগ কৰক।"
 }

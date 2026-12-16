@@ -14,7 +14,6 @@ import 'package:access/testing.dart';
 import 'package:onboarding/onboarding.dart';
 import 'package:onboarding/setup.dart';
 import 'package:provisioning/provisioning.dart';
-import 'package:preferences/preferences.dart' as preferences;
 import 'package:wallet_import/wallet_import.dart';
 import 'package:overview/routes.dart';
 import 'package:bb_mobile/locator.dart';
@@ -479,12 +478,7 @@ void registerPhysicalRecoveryTests() {
       ),
       walletImport: locator<ImportFeature>(),
       onWalletReady: (context) => context.goNamed(WalletRoute.walletHome.name),
-      languageOf: (_) => preferences.Language.unitedStatesEnglish,
-      changeLanguage: (_, _) {},
       logo: const SizedBox.shrink(),
-      background: AssetImage(Assets.backgrounds.bgLong.path),
-      encryptedBackupIcon: AssetImage(Assets.misc.encryptedVault.path),
-      physicalBackupIcon: AssetImage(Assets.misc.physicalBackup.path),
     );
     final router = GoRouter(
       initialLocation: OnboardingNavigation.physicalRecoveryPath,

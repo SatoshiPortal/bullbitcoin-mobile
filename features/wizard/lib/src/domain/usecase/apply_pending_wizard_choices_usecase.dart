@@ -26,6 +26,14 @@ class ApplyPendingWizardChoicesUsecase {
   final Future<Result<void, ExchangeFailure>> Function(bool enabled)
   _applyExchangeAccess;
 
+  /// The network privacy options staged by the setup page are applied after
+  /// startup by [ApplyPendingNetworkPrivacyUsecase]: probing a server or
+  /// bootstrapping Tor here would hold the app on its loading screen.
+  static const _deferredFields = <WizardField>{
+    WizardField.electrumServer,
+    WizardField.mempoolServer,
+  };
+
   Future<Result<void, PreferencesFailure>> execute() async {
     final choices = await _wizardRepository.readPending();
     if (choices == null) return const Ok(null);
@@ -114,7 +122,11 @@ class ApplyPendingWizardChoicesUsecase {
     // The wizard is still marked complete: making someone redo onboarding is
     // worse than retrying the writes quietly, and this runs before there is
     // any UI to report to.
-    if (failed.isEmpty) {
+    // The network privacy options stay staged for the post-startup pass.
+    final remaining = failed.union(
+      choices.touched.intersection(_deferredFields),
+    );
+    if (remaining.isEmpty) {
       await _wizardRepository.clearPending();
     } else {
       await _wizardRepository.savePending(
@@ -126,7 +138,9 @@ class ApplyPendingWizardChoicesUsecase {
           themeMode: choices.themeMode,
           defaultCurrency: choices.defaultCurrency,
           reportingConsent: choices.reportingConsent,
-          touched: failed,
+          electrumServer: choices.electrumServer,
+          mempoolServer: choices.mempoolServer,
+          touched: remaining,
         ),
       );
     }

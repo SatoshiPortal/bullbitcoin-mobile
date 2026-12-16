@@ -1,10 +1,14 @@
-import 'dart:convert';
 import 'dart:async';
 
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullPaymentPhase, BullPaymentTransition, bullUiLocalizationsDelegates;
+    show
+        BullButton,
+        BullFadingLinearProgress,
+        BullPaymentPhase,
+        BullPaymentTransition,
+        bullUiLocalizationsDelegates;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,15 +17,90 @@ import 'package:mnemonic_entry/mnemonic_entry.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:novlang/novlang.dart';
 import 'package:onboarding/onboarding.dart';
+import 'package:onboarding/setup.dart'
+    show OnboardingConnectivity, OnboardingNetworkState;
 import 'package:onboarding/src/domain/onboarding_operations.dart';
 import 'package:onboarding/src/onboarding_feature.dart';
-import 'package:preferences/preferences.dart' show Language;
+import 'package:onboarding/src/onboarding_navigation.dart' show OnboardingRoute;
 import 'package:primitives/primitives.dart';
 import 'package:wallet_import/wallet_import.dart';
 
 class _Import extends Mock implements ImportFeature {}
 
 void main() {
+  testWidgets(
+    'onion admission blocks both buttons without reserving a slot when absent',
+    (tester) async {
+      const blocked = (allowsWalletActions: false, hasOnion: true);
+      const admitted = (allowsWalletActions: true, hasOnion: true);
+      const absent = (allowsWalletActions: true, hasOnion: false);
+      final states = StreamController<OnboardingNetworkState>(sync: true);
+      addTearDown(states.close);
+      final feature = _mount(
+        create: ({observer}) async => fail('Blocked create must not run'),
+        recover: ({
+          required mnemonicWords,
+          required language,
+          required passphrase,
+          observer,
+          onBackup,
+        }) async => fail('Blocked recovery must not run'),
+        ready: (_) => fail('No wallet should be opened'),
+        connectivity: (
+          current: () => absent,
+          changes: states.stream,
+          statusLink: const Text('Tor link'),
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: OnboardingRoute.onboarding.path,
+        routes: [feature.route],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: const [
+            OnboardingLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final create = find.widgetWithText(BullButton, 'CREATE WALLET');
+      final imported = find.widgetWithText(BullButton, 'IMPORT WALLET');
+      final recover = find.widgetWithText(BullButton, 'RECOVER WALLET');
+      final status = find.text('Tor link');
+      final original = tester.getRect(imported);
+      expect(status, findsNothing);
+      expect(tester.widget<BullButton>(create).disabled, isFalse);
+      for (final state in [blocked, admitted, blocked, absent]) {
+        states.add(state);
+        await tester.pump();
+        expect(
+          tester.widget<BullButton>(create).disabled,
+          !state.allowsWalletActions,
+        );
+        expect(
+          tester
+              .widget<BullButton>(state.hasOnion ? recover : imported)
+              .disabled,
+          !state.allowsWalletActions,
+        );
+        expect(status, state.hasOnion ? findsOneWidget : findsNothing);
+        if (!state.allowsWalletActions) {
+          await tester.tap(create);
+          await tester.tap(recover);
+          await tester.pump();
+          expect(recover, findsOneWidget);
+        }
+      }
+      expect(tester.getRect(imported), original);
+    },
+  );
+
   testWidgets('recovery stays covered until the wallet route is visible', (
     tester,
   ) async {
@@ -92,9 +171,8 @@ void main() {
     expect(find.text('Wallet ready'), findsOneWidget);
   });
 
-  testWidgets('loading splash keeps Apple wording without starting a wallet', (
-    tester,
-  ) async {
+  testWidgets('loading splash renders through the store delegate without '
+      'starting a wallet', (tester) async {
     var commands = 0;
     final feature = _mount(
       create: ({observer}) async {
@@ -130,8 +208,10 @@ void main() {
     // The store delegate loads asynchronously, and the loading line never
     // settles. Pump a second frame instead of waiting for all animations.
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.textContaining('Bitcoin-only services'), findsOneWidget);
-    expect(find.text('Create New Wallet'), findsNothing);
+    expect(find.text('OWN\nYOUR\nMONEY'), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsOneWidget);
+    expect(find.byType(BullButton), findsNothing);
+    expect(find.text('CREATE WALLET'), findsNothing);
     expect(commands, 0);
   });
 
@@ -217,22 +297,14 @@ OnboardingFeature _mount({
   required CreateOnboardingWallet create,
   required RecoverOnboardingWallet recover,
   required void Function(BuildContext) ready,
+  OnboardingConnectivity? connectivity,
 }) {
-  final image = MemoryImage(
-    base64Decode(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=',
-    ),
-  );
   return mountOnboardingRoutes(
     createWallet: create,
     recoverWallet: recover,
     walletImport: _Import(),
     onWalletReady: ready,
-    languageOf: (_) => Language.unitedStatesEnglish,
-    changeLanguage: (_, _) {},
     logo: const SizedBox.shrink(),
-    background: image,
-    encryptedBackupIcon: image,
-    physicalBackupIcon: image,
+    connectivity: connectivity,
   );
 }

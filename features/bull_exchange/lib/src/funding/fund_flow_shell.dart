@@ -11,7 +11,7 @@ import 'package:bull_exchange/src/funding/views/fund_instructions_view.dart';
 import 'package:bull_exchange/src/funding/views/fund_methods_view.dart';
 import 'package:bull_exchange/src/funding/widgets/fund_consent_sheet.dart';
 import 'package:bull_exchange/src/recipients/views/virtual_iban_funding_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullInfoCard;
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullInfoCard, BullThemeX;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/funding.dart';
 import 'package:exchange/steps.dart';
@@ -298,6 +298,7 @@ class _SheetPage extends Page<void> {
     isScrollControlled: true,
     useSafeArea: true,
     enableDrag: false,
+    modalBarrierColor: context.bull.sheetScrim,
     builder: (_) => child,
   );
 }

@@ -11,7 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
-import 'package:sync/sync.dart';
+import 'package:sync/setup.dart' show WalletConnectionPort;
 
 class _MockDio extends Mock implements Dio {}
 

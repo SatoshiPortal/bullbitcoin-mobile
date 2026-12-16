@@ -139,7 +139,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       if (height == 844) {
-        expect(tester.getTopLeft(find.byType(FeeOptionsModal)).dy, 0);
+        // The brand rule and grab handle sit above the fee content.
+        expect(tester.getTopLeft(find.byType(BullBottomSheet)).dy, 0);
       }
       verify(() => actions.requestPresetPreviews()).called(1);
       final list = find.byType(BullSelectableList);

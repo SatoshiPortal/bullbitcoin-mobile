@@ -10,20 +10,23 @@ import 'package:rust_bindings/testing.dart' show BullSdk, BullSdkApi;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:labels/labels.dart';
 import 'package:secrets/testing.dart' show FakeSecureStoragePlatform;
-import 'package:sync/write.dart' show WalletNativeLifecycle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sync/sync.dart';
 
 import '../../../support/inventory_fixture.dart';
 
-class _Native extends Mock implements WalletNativeLifecycle {}
+class _Native extends Mock implements WalletLifecycleCapability {}
 
 class _Labels extends Mock implements Labels {}
 
 class _Reporter extends Mock implements LoggerReporter {}
 
 class _SdkApi extends Mock implements BullSdkApi {}
+
+final class _TestException implements Exception {
+  const _TestException();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -143,15 +146,15 @@ void main() {
       });
 
       test('other failures are not retried', () async {
-        const error = WalletSnapshotException(SyncNeedsRepairFailure());
+        const failure = SyncNeedsRepairFailure();
         when(() => native.receive(key, advance: false))
-            .thenAnswer((_) async => Err(error.failure));
+            .thenAnswer((_) async => const Err(failure));
         expect(
           await repository.receiveAddress(walletId: origin),
           isA<Err<WalletAddress, AddressViewFailure>>().having(
             (result) => result.failure.logMessage,
             'failure',
-            error.failure.logCode,
+            failure.logCode,
           ),
         );
         verify(() => native.receive(key, advance: false)).called(1);
@@ -161,9 +164,8 @@ void main() {
       test('label failure after issuance never replays an advance', () async {
         when(() => native.receive(key, advance: true))
             .thenAnswer((_) async => Ok((address: issuedAddress, index: 8)));
-        const error = WalletSnapshotException(SyncBusyFailure());
         when(() => labels.fetch(reference: any(named: 'reference')))
-            .thenThrow(error);
+            .thenThrow(const _TestException());
         expect(
           await repository.receiveAddress(walletId: origin, advance: true),
           isA<Err<WalletAddress, AddressViewFailure>>(),

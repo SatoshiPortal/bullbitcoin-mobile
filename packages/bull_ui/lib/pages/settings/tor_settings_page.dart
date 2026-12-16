@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
-class TorSettingsPage extends StatelessWidget {
+final class TorSettingsPage extends StatelessWidget {
   final String title;
   final Widget panel;
   final VoidCallback? onBack;
@@ -14,112 +13,52 @@ class TorSettingsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: Text(title),
-    ),
-    body: SafeArea(child: panel),
+  Widget build(BuildContext context) => BullPageShell(
+    collapsingTitle: title,
+    onBack: onBack ?? () => Navigator.maybePop(context),
+    resizeToAvoidBottomInset: false,
+    body: panel,
   );
 }
 
-class TorProxySection extends StatelessWidget {
-  final String proxyTitle;
-  final String proxyDescription;
-  final String learnLabel;
-  final String portTitle;
-  final String port;
-  final bool useProxy;
-  final ValueChanged<bool> onProxyChanged;
-  final VoidCallback onLearn;
-  final VoidCallback onPort;
-  final Widget? externalStatus;
-  final String embeddedTitle;
-  final String embeddedDescription;
-  final Widget embeddedTransport;
-  final Widget embeddedStatus;
+/// Tor settings content shared by the full page, modal, and web atlas.
+final class TorSettingsContent extends StatelessWidget {
+  final String connectionTitle;
+  final Widget status;
+  final String settingsTitle;
+  final BullListRow proxy;
+  final BullListRow? advanced;
+  final String routingNote;
 
-  const TorProxySection({
+  const TorSettingsContent({
     super.key,
-    required this.proxyTitle,
-    required this.proxyDescription,
-    required this.learnLabel,
-    required this.portTitle,
-    required this.port,
-    required this.useProxy,
-    required this.onProxyChanged,
-    required this.onLearn,
-    required this.onPort,
-    this.externalStatus,
-    required this.embeddedTitle,
-    required this.embeddedDescription,
-    required this.embeddedTransport,
-    required this.embeddedStatus,
+    required this.connectionTitle,
+    required this.status,
+    required this.settingsTitle,
+    required this.proxy,
+    this.advanced,
+    required this.routingNote,
   });
 
   @override
   Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      BullSettingsEntryItem(
-        icon: Icons.security,
-        title: proxyTitle,
-        trailing: Semantics(
-          label: proxyTitle,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            child: Switch(value: useProxy, onChanged: onProxyChanged),
-          ),
-        ),
+      BullSectionHeader(
+        title: connectionTitle,
+        padding: const EdgeInsets.only(bottom: BullSpacing.xs),
+        showDivider: true,
       ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          proxyDescription,
-          style: context.bullType.label
-              .copyWith(fontWeight: FontWeight.w400)
-              .copyWith(color: context.bull.onSurface.withValues(alpha: 0.7)),
-        ),
+      const Gap(BullSpacing.md),
+      status,
+      const Gap(BullSpacing.sm),
+      BullSectionHeader(title: settingsTitle, showDivider: true),
+      BullListGroup(children: [proxy, ?advanced]),
+      const Gap(BullSpacing.md),
+      Text(
+        routingNote,
+        style: context.bullType.caption.copyWith(color: context.bull.textMuted),
       ),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: BullInlineTextButton(
-            onPressed: onLearn,
-            child: BullText(
-              learnLabel,
-              style: context.bullType.label,
-              color: context.bull.primary,
-            ),
-          ),
-        ),
-      ),
-      const Gap(8),
-      Card(
-        child: BullSettingsEntryItem(
-          icon: Icons.settings_ethernet,
-          title: portTitle,
-          trailing: Text(
-            port,
-            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          ),
-          onTap: onPort,
-        ),
-      ),
-      if (externalStatus case final status?) ...[const Gap(16), status],
-      if (!useProxy) ...[
-        const Gap(24),
-        BullInfoCard(
-          title: embeddedTitle,
-          description: embeddedDescription,
-          bgColor: context.bull.tertiaryContainer,
-          tagColor: context.bull.tertiary,
-        ),
-        const Gap(16),
-        embeddedTransport,
-        const Gap(16),
-        embeddedStatus,
-      ],
     ],
   );
 }

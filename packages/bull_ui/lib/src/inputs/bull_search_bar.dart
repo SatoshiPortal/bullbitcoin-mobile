@@ -190,7 +190,7 @@ class _Frame extends StatelessWidget {
       ),
     );
     return Material(
-      color: colors.surface,
+      color: colors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(context.bullShapes.input),
         side: BorderSide(color: colors.border),

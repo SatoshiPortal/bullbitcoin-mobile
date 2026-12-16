@@ -84,6 +84,7 @@ void main() {
     when(() => electrumBloc.stream)
         .thenAnswer((_) => const Stream<ElectrumSettingsState>.empty());
     final torCubit = _MockTorSettingsCubit();
+    when(torCubit.refreshSettings).thenAnswer((_) async {});
     when(() => torCubit.state).thenReturn(const TorSettingsState());
     when(() => torCubit.stream)
         .thenAnswer((_) => const Stream<TorSettingsState>.empty());
@@ -120,9 +121,30 @@ void main() {
     expect(sslSwitch.onChanged, isNull);
     expect(find.text('Configure Tor'), findsNothing);
 
+    // Android Back can hide the IME without clearing the Dart focus node.
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasPrimaryFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+    tester.testTextInput.hide();
+    expect(field.focusNode.hasPrimaryFocus, isTrue);
+    tester.testTextInput.log.clear();
+
     await tester.tap(find.text('Tor'));
     await tester.pumpAndSettle();
 
     expect(find.text('Tor Settings'), findsOneWidget);
+    expect(find.text('External proxy (Orbot)'), findsOneWidget);
+    expect(find.text('Advanced'), findsOneWidget);
+    expect(find.text('CONNECT'), findsOneWidget);
+    verify(torCubit.refreshSettings).called(1);
+    await tester.tap(find.byTooltip('Close').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Tor Settings'), findsNothing);
+    expect(find.text('hidden.onion:50002'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(
+      tester.testTextInput.log.map((entry) => entry.method),
+      isNot(contains('TextInput.show')),
+    );
   });
 }

@@ -31,7 +31,7 @@
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
   },
-  "appInitErrorHasBackupMessage": "Varmuuskopiosi ansiosta varasi ovat turvassa.\nYritä ensin käynnistää sovellus uudelleen; jos se ei vieläkään toimi, asenna se uudelleen ja palauta varmuuskopion avulla.",
+  "appInitErrorHasBackupMessage": "Varmuuskopiosi ansiosta varasi ovat turvassa. Yritä ensin käynnistää sovellus uudelleen. Jos se ei vieläkään toimi, asenna sovellus uudelleen ja palauta lompakkosi varmuuskopiosta.",
   "@appInitErrorHasBackupMessage": {
     "description": "Reassurance body explaining the user's funds can be recovered via backup"
   },
@@ -39,7 +39,7 @@
   "@appInitErrorNoBackupTitle": {
     "description": "Headline for the no-backup section of the init-error screen"
   },
-  "appInitErrorNoBackupMessage": "Älä poista sovellusta.\nOta yhteyttä tukitiimiimme pelastusyritystä varten.",
+  "appInitErrorNoBackupMessage": "Älä poista sovellusta. Ota yhteyttä tukitiimiimme, jotta voimme yrittää palauttaa lompakkosi.",
   "@appInitErrorNoBackupMessage": {
     "description": "Body asking users without a backup to reach out to support before touching the app"
   },
@@ -52,7 +52,12 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupContactSupportMessage": "Ota yhteyttä tukeen osoitteessa app.bullbitcoin.com/support",
-  "logsShareOptionExport": "Vie",
   "logsExportedMessage": "Lokit viety onnistuneesti",
-  "logsExportFailedMessage": "Lokien vienti epäonnistui"
+  "logsExportFailedMessage": "Lokien vienti epäonnistui",
+  "appInitErrorMoreOptionsButton": "Lisää vaihtoehtoja",
+  "appInitErrorExportLogsSubtitle": "Tallenna tiedostoksi",
+  "appInitErrorLogsSheetTitle": "Lokit",
+  "appInitErrorExportLogsButton": "Vie lokit",
+  "inventoryUnreadableExplanation": "Lompakkosi sisältävää tallennustilaa ei voi lukea tällä laitteella. Mitään ei ole poistettu tai korvattu.",
+  "inventoryUnreadableNextSteps": "Yritä uudelleen tai ota yhteyttä tukeen ennen kuin poistat sovelluksen tai muutat mitään tässä puhelimessa."
 }

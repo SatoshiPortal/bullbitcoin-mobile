@@ -1,9 +1,9 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show Card, Icon, Icons;
+import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
 
 class SettingsTorFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -17,170 +17,108 @@ class SettingsTorFrame extends StatelessWidget {
   );
 }
 
-class _TorFixture extends StatefulWidget {
+final class _TorFixture extends StatefulWidget {
   const _TorFixture();
 
   @override
   State<_TorFixture> createState() => _TorFixtureState();
 }
 
-class _TorFixtureState extends State<_TorFixture> {
-  bool useProxy = false;
-  String mode = 'Automatic';
+final class _TorFixtureState extends State<_TorFixture> {
+  bool _external = false;
+  String _mode = 'Automatic';
 
-  void _previewOnly() => BullSnackBar.show(
-    context,
-    message: 'Tor connections are not opened in the atlas.',
-  );
+  Future<void> _chooseProxy() async {
+    var draft = _external;
+    final selection = await BullBottomSheet.show<bool>(
+      context: context,
+      child: StatefulBuilder(
+        builder: (context, setDraft) => BullSheetContent(
+          title: 'External proxy (Orbot)',
+          body: Column(
+            children: [
+              for (final source in [false, true])
+                BullPickerRow(
+                  label: source ? 'Orbot' : 'Embedded Tor',
+                  selected: source == draft,
+                  onPressed: () => setDraft(() => draft = source),
+                ),
+              const BullListRow(title: 'SOCKS5 port', subtitle: '9050'),
+            ],
+          ),
+          footer: BullButton.primary(
+            label: 'Save',
+            uppercase: true,
+            onPressed: () => Navigator.pop(context, draft),
+          ),
+        ),
+      ),
+    );
+    if (mounted && selection != null) setState(() => _external = selection);
+  }
+
+  Future<void> _chooseMode() async {
+    final selection = await BullBottomSheet.show<String>(
+      context: context,
+      child: BullPickerSheet(
+        title: 'Connection method',
+        options: const ['Automatic', 'Direct', 'Snowflake'],
+        isSelected: (value) => value == _mode,
+        label: (value) =>
+            value == 'Automatic' ? 'Automatic · recommended' : value,
+        subtitle: (value) => switch (value) {
+          'Direct' => 'Connects directly to Tor.',
+          'Snowflake' => 'Uses volunteer Snowflake proxies to reach Tor.',
+          _ => 'Tries Direct first and falls back to Snowflake if necessary.',
+        },
+      ),
+    );
+    if (mounted && selection != null) setState(() => _mode = selection);
+  }
 
   @override
   Widget build(BuildContext context) => TorSettingsPage(
     title: 'Tor Settings',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-    panel: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: TorProxySection(
-        proxyTitle: 'Local SOCKS5 proxy (advanced)',
-        proxyDescription: 'You can use Orbot in VPN mode to route Bull’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.',
-        learnLabel: 'Learn about Orbot',
-        portTitle: 'Tor Proxy Port',
-        port: 'Port: 9050',
-        useProxy: useProxy,
-        onProxyChanged: (value) => setState(() => useProxy = value),
-        onLearn: _previewOnly,
-        onPort: _previewOnly,
-        externalStatus: useProxy
-            ? const _StatusFixture(
-                label: 'Local SOCKS5 proxy status',
-                status: 'Proxy not checked',
-                description:
-                    'Bull has not checked the configured SOCKS5 proxy yet.',
-              )
-            : null,
-        embeddedTitle: 'Embedded Tor',
-        embeddedDescription: 'Bull’s built-in Tor routing protects RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.',
-        embeddedTransport: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Connection method',
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
+    panel: TorSettingsContent(
+      connectionTitle: 'Connection',
+      status: _external
+          ? BullStatusBlock(
+              icon: Icons.info_outline,
+              tone: BullStatusTone.neutral,
+              title: 'Proxy not checked',
+              description: 'Orbot · Port: 9050',
+              action: BullButton.secondary(
+                label: 'Verify',
+                uppercase: true,
+                onPressed: () => BullSnackBar.show(
+                  context,
+                  message: 'Tor connections are not opened in the atlas.',
                 ),
-                const Gap(12),
-                Semantics(
-                  label: 'Connection method',
-                  child: BullDropdown(
-                    value: mode,
-                    items: [
-                      for (final name in ['Automatic', 'Direct', 'Snowflake'])
-                        BullPickerItem(value: name, label: name),
-                    ],
-                    onChanged: (value) => setState(() => mode = value),
-                  ),
-                ),
-                const Gap(8),
-                Text(
-                  switch (mode) {
-                    'Direct' => 'Connects directly to the Tor network without a pluggable transport.',
-                    'Snowflake' => 'Uses volunteer Snowflake proxies to reach Tor from a filtered network.',
-                    _ => 'Tries a direct Tor connection first and uses Snowflake if the network appears to block Tor.',
-                  },
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
+              ),
+            )
+          : const BullStatusBlock(
+              icon: Icons.check_circle_outline,
+              tone: BullStatusTone.success,
+              title: 'Tor is ready',
+              description: 'Active transport: Direct',
             ),
-          ),
-        ),
-        embeddedStatus: const _StatusFixture(
-          label: 'Connection Status',
-          status: 'Ready',
-          description: 'Tor proxy is running and ready',
-          routeLabel: 'Active transport: Direct',
-          online: true,
-        ),
+      settingsTitle: 'Settings',
+      proxy: BullListRow(
+        title: 'External proxy (Orbot)',
+        subtitle: _external
+            ? 'Selected · Port: 9050'
+            : 'Not selected · Port: 9050',
+        onTap: _chooseProxy,
       ),
-    ),
-  );
-}
-
-class _StatusFixture extends StatelessWidget {
-  final String label;
-  final String status;
-  final String description;
-  final String? routeLabel;
-  final bool online;
-
-  const _StatusFixture({
-    required this.label,
-    required this.status,
-    required this.description,
-    this.routeLabel,
-    this.online = false,
-  });
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          ),
-          const Gap(16),
-          Row(
-            children: [
-              SizedBox.square(
-                dimension: 48,
-                child: Icon(
-                  online ? Icons.check_circle : Icons.help_outline,
-                  color: online ? context.bull.success : context.bull.textMuted,
-                ),
-              ),
-              const Gap(12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      status,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Gap(4),
-                    Text(
-                      description,
-                      style: context.bullType.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    if (routeLabel case final route?) ...[
-                      const Gap(4),
-                      Text(
-                        route,
-                        style: context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const Gap(12),
-        ],
-      ),
+      advanced: _external
+          ? null
+          : BullListRow(
+              title: 'Advanced',
+              subtitle: 'Connection method · $_mode',
+              onTap: _chooseMode,
+            ),
+      routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other app traffic is not routed through Tor.',
     ),
   );
 }

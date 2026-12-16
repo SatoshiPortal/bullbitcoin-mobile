@@ -62,6 +62,44 @@ final class ElectrumFixture {
     );
   }
 
+  /// Pauses the first history response of the [scan]th next tip subscription.
+  /// With [afterAnswer], freezes the computed response before waiting.
+  /// [resumePrevious] arms this pause and releases an already reached pause
+  /// in the same fixture turn, so a refetch cannot run between them.
+  Future<({Future<void> reached, Future<void> Function() resume})>
+  pauseNextHistory({
+    int scan = 1,
+    bool afterAnswer = false,
+    String? scriptHash,
+    bool resumePrevious = false,
+  }) async {
+    final reached = ReceivePort();
+    final waiting = reached.isEmpty.then<void>((_) {});
+    try {
+      await _call([
+        'pauseNextHistory',
+        reached.sendPort,
+        scan,
+        afterAnswer,
+        scriptHash,
+        resumePrevious,
+      ]);
+    } on Object {
+      reached.close();
+      rethrow;
+    }
+    return (
+      reached: waiting,
+      resume: () async {
+        try {
+          await _call(['resumeHistory']);
+        } finally {
+          reached.close();
+        }
+      },
+    );
+  }
+
   Future<FixtureRequests> requests() async {
     final reply = await _call(['requests']) as List;
     return (
@@ -78,6 +116,16 @@ final class ElectrumFixture {
 
   Future<void> advanceTip() async {
     await _call(['advanceTip']);
+  }
+
+  /// Omits one transaction from histories without changing its anchor.
+  Future<void> hideFromHistory(String txid) async {
+    await _call(['hideFromHistory', txid]);
+  }
+
+  /// Installs [txids] at the next scan boundary, after [scans] more tip reads.
+  Future<void> replaceMempoolAfterScans(int scans, List<String> txids) async {
+    await _call(['replaceMempoolAfterScans', scans, txids]);
   }
 
   /// Sets broadcast visibility to [visible] once [histories] further
@@ -101,9 +149,32 @@ final class ElectrumFixture {
     await _call(['reorgTip']);
   }
 
+  Future<void> reorgTipAfterScans(int scans) async {
+    await _call(['reorgTipAfterScans', scans]);
+  }
+
   /// Mines one broadcast; the others leave the mempool as its conflicts would.
   Future<void> confirmBroadcast(String txid, {bool validAnchor = true}) async {
     await _call(['confirmBroadcast', txid, validAnchor]);
+  }
+
+  /// Replaces the tip block with an empty one on a new header while still
+  /// answering that height's block header and merkle proof with the replaced
+  /// block, as a server that did not follow the reorg would.
+  Future<void> staleTipConfirmation() async {
+    await _call(['staleTipConfirmation']);
+  }
+
+  /// Serves [raw] for every request of [txid], for a server whose body does
+  /// not match the transaction the wallet already holds under that id.
+  Future<void> replaceTxBody(String txid, String raw) async {
+    await _call(['replaceTxBody', txid, raw]);
+  }
+
+  /// Forgets [txids] once [tips] further tip reads were answered, so a pass
+  /// that reads the tip once per request sees them in its first response only.
+  Future<void> forgetAfterTips(int tips, List<String> txids) async {
+    await _call(['forgetAfterTips', tips, txids]);
   }
 
   void close() => _isolate.kill(priority: Isolate.immediate);
@@ -119,29 +190,93 @@ final class ElectrumFixture {
   static Future<void> _serve(List<Object?> args) async {
     final ready = args[0] as SendPort;
     final chain = _Chain((args[1] as Map).cast<String, String>());
+    SendPort? historyReached;
+    Completer<void>? historyRelease;
+    var scan = 0;
+    var pauseAtScan = 0;
+    var pauseAfterAnswer = false;
+    String? pausedScript;
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((socket) {
       // A client may drop the connection after an error reply; that must not
       // kill the fixture isolate.
       socket.done.catchError((_) {});
-      utf8.decoder.bind(socket).transform(const LineSplitter()).listen((line) {
-        final request = jsonDecode(line);
-        final response = request is List
-            ? request.map((r) => chain.answer(r as Map)).toList()
-            : chain.answer(request as Map);
-        socket.write('${jsonEncode(response)}\n');
-      }, onError: (_) => socket.destroy());
+      utf8.decoder
+          .bind(socket)
+          .transform(const LineSplitter())
+          .asyncMap((line) async {
+            final request = jsonDecode(line);
+            final requests = request is List ? request : [request];
+            scan += requests
+                .where(
+                  (request) =>
+                      (request as Map)['method'] ==
+                      'blockchain.headers.subscribe',
+                )
+                .length;
+            Object answer() => request is List
+                ? request.map((r) => chain.answer(r as Map)).toList()
+                : chain.answer(request as Map);
+            Object? captured;
+            if (historyReached case final reached?
+                when scan >= pauseAtScan &&
+                    requests.any(
+                      (request) =>
+                          (request as Map)['method'] ==
+                              'blockchain.scripthash.get_history' &&
+                          (pausedScript == null ||
+                              (request['params'] as List).first ==
+                                  pausedScript),
+                    )) {
+              historyReached = null;
+              final release = historyRelease;
+              if (pauseAfterAnswer) captured = answer();
+              reached.send(null);
+              await release?.future;
+            }
+            socket.write('${jsonEncode(captured ?? answer())}\n');
+          })
+          .listen((_) {}, onError: (_) => socket.destroy());
     });
     final commands = ReceivePort();
     commands.listen((message) {
       final command = message as List;
       final reply = command.last as SendPort;
       try {
+        if (command[0] == 'pauseNextHistory') {
+          if (historyRelease case final previous?) {
+            if (command[5] != true || historyReached != null) {
+              throw StateError('already paused');
+            }
+            previous.complete();
+          } else if (command[5] == true) {
+            throw StateError('no pause to release');
+          }
+          historyReached = command[1] as SendPort;
+          historyRelease = Completer<void>();
+          pauseAtScan = scan + (command[2] as int);
+          pauseAfterAnswer = command[3] as bool;
+          pausedScript = command[4] as String?;
+          reply.send(null);
+          return;
+        }
+        if (command[0] == 'resumeHistory') {
+          historyReached = null;
+          historyRelease?.complete();
+          historyRelease = null;
+          reply.send(null);
+          return;
+        }
         reply.send(switch (command[0]) {
           'load' => chain.load(command[1] as String, command[2] as int),
           'requests' => chain.takeRequests(),
           'broadcastVisibility' => chain.exposeBroadcasts(command[1] as bool),
           'advanceTip' => chain.advanceTip(),
+          'hideFromHistory' => chain.hiddenHistories.add(command[1] as String),
+          'replaceMempoolAfterScans' => chain.replaceMempoolAfterScans(
+            command[1] as int,
+            (command[2] as List).cast<String>(),
+          ),
           'exposeAfterHistories' => chain.exposeAfterHistories(
             command[1] as int,
             command[2] as bool,
@@ -149,9 +284,19 @@ final class ElectrumFixture {
           'failHistoriesAfter' => chain.failHistoriesAfter(command[1] as int?),
           'dropBroadcasts' => chain.dropBroadcasts(),
           'reorgTip' => chain.reorgTip(),
+          'reorgTipAfterScans' => chain.reorgAfterScans = command[1] as int,
           'confirmBroadcast' => chain.confirmBroadcast(
             command[1] as String,
             validAnchor: command[2] as bool,
+          ),
+          'staleTipConfirmation' => chain.staleTipConfirmation(),
+          'replaceTxBody' => chain.replaceTxBody(
+            command[1] as String,
+            command[2] as String,
+          ),
+          'forgetAfterTips' => chain.forgetAfterTips(
+            command[1] as int,
+            (command[2] as List).cast<String>(),
           ),
           _ => StateError('unknown command ${command[0]}'),
         });
@@ -188,9 +333,24 @@ final class _Chain {
   }
 
   int _histories = 0;
+  final hiddenHistories = <String>{};
+  int? reorgAfterScans;
+
+  /// Blocks replaced by [staleTipConfirmation], still served for their height's
+  /// header and merkle proof while [headers] carries the new chain.
+  final Map<int, ({List<String> txids, Uint8List header})> staleBlocks = {};
+
+  /// Transactions that disappear once [remaining] more tip reads were answered.
+  ({int remaining, List<String> txids})? _forgetAfterTips;
   int? _exposeAfter;
   bool _exposeTo = false;
   int? _failAfter;
+  ({int remaining, List<String> txids})? _mempoolChange;
+
+  bool replaceMempoolAfterScans(int scans, List<String> txids) {
+    _mempoolChange = (remaining: scans, txids: txids);
+    return true;
+  }
 
   bool exposeAfterHistories(int histories, bool visible) {
     _histories = 0;
@@ -239,6 +399,50 @@ final class _Chain {
     return advanceTip();
   }
 
+  /// Empties the tip block and rebuilds its header, so the wallet's chain no
+  /// longer carries what that block confirmed, while the replaced block's
+  /// header and transaction list stay answerable for the height a lagging
+  /// server still claims. The tip height is unchanged.
+  bool staleTipConfirmation() {
+    final height = headers.length - 1;
+    if (height <= 0 || blocks[height].isEmpty) {
+      throw StateError('no confirmation at the tip');
+    }
+    staleBlocks[height] = (txids: [...blocks[height]], header: headers[height]);
+    blocks[height] = [];
+    headers[height] = _header(
+      _sha256d(headers[height - 1]),
+      _sha256(utf8.encode('stale-tip-$height')),
+      1296688602 + height * 600,
+      height * 100 + 7,
+    );
+    return true;
+  }
+
+  /// Drops [txids] from the server entirely once [tips] more tip reads were
+  /// answered: no body, no history entry and no mempool presence.
+  bool forgetAfterTips(int tips, List<String> txids) {
+    if (tips < 1) throw StateError('forget after at least one tip read');
+    _forgetAfterTips = (remaining: tips, txids: txids);
+    return true;
+  }
+
+  /// A vanished transaction stays unknown through both requests of a pass.
+  void _forget(List<String> txids) {
+    for (final txid in txids) {
+      txs.remove(txid);
+      mempool.remove(txid);
+      broadcasts.remove(txid);
+      hiddenHistories.add(txid);
+    }
+  }
+
+  bool replaceTxBody(String txid, String raw) {
+    if (!txs.containsKey(txid)) throw StateError('unknown transaction $txid');
+    txs[txid] = _bytes(raw);
+    return true;
+  }
+
   bool confirmBroadcast(String txid, {required bool validAnchor}) {
     broadcastsVisible = false;
     mempool.removeWhere(broadcasts.contains);
@@ -265,7 +469,6 @@ final class _Chain {
       'id': id,
       'error': {'code': code, 'message': message},
     };
-    final tip = headers.length - 1;
     final Object? result;
     switch (method) {
       case 'server.version':
@@ -273,11 +476,32 @@ final class _Chain {
       case 'server.ping':
         result = null;
       case 'blockchain.headers.subscribe':
-        final height = snapshot ?? tip;
+        if (reorgAfterScans case final remaining?) {
+          reorgAfterScans = remaining == 0 ? null : remaining - 1;
+          if (remaining == 0) reorgTip();
+        }
+        if (_mempoolChange case (:final remaining, :final txids)) {
+          if (remaining == 0) {
+            mempool = [...txids];
+            _mempoolChange = null;
+          } else {
+            _mempoolChange = (remaining: remaining - 1, txids: txids);
+          }
+        }
+        if (_forgetAfterTips case (:final remaining, :final txids)) {
+          if (remaining <= 1) {
+            _forgetAfterTips = null;
+            _forget(txids);
+          } else {
+            _forgetAfterTips = (remaining: remaining - 1, txids: txids);
+          }
+        }
+        final height = snapshot ?? (headers.length - 1);
         snapshot = null;
         result = {'height': height, 'hex': _hex(headers[height])};
       case 'blockchain.block.header':
-        result = _hex(headers[params[0] as int]);
+        final height = params[0] as int;
+        result = _hex(staleBlocks[height]?.header ?? headers[height]);
       case 'blockchain.block.headers':
         final start = params[0] as int;
         final selected = headers.skip(start).take(params[1] as int).toList();
@@ -324,8 +548,15 @@ final class _Chain {
       case 'blockchain.transaction.get_merkle':
         final txid = params[0] as String;
         final height = params[1] as int;
-        final ids = height < blocks.length ? blocks[height] : const <String>[];
-        final index = ids.indexOf(txid);
+        final current = height < blocks.length
+            ? blocks[height]
+            : const <String>[];
+        final stale = staleBlocks[height]?.txids ?? const <String>[];
+        // A lagging server proves a replaced block's transaction against the
+        // block it still claims to have at that height.
+        final (ids, index) = current.contains(txid)
+            ? (current, current.indexOf(txid))
+            : (stale, stale.indexOf(txid));
         if (index < 0) return error(1, 'tx not in block');
         result = {
           'block_height': height,
@@ -339,6 +570,11 @@ final class _Chain {
   }
 
   List<Object> load(String scenario, int phase) {
+    reorgAfterScans = null;
+    hiddenHistories.clear();
+    staleBlocks.clear();
+    _forgetAfterTips = null;
+    _mempoolChange = null;
     broadcasts.clear();
     broadcastsVisible = false;
     final s = scripts;
@@ -396,6 +632,7 @@ final class _Chain {
         ];
       }
       if (scenario == 'S9-mempool-then-confirmed') mempool = [id('T2')];
+      if (scenario == 'unrevealed-mempool-payment') mempool = [id('T4')];
       _build(base, '0${'A' * 10}');
     } else {
       switch (scenario) {
@@ -427,10 +664,10 @@ final class _Chain {
             ...base,
             [id('T3')],
           ], '0${'A' * 10}');
-        case 'S7-incoming-unrevealed-in-gap':
+        case 'S7-incoming-unrevealed-in-gap' || 'revealed-and-unrevealed':
           _build([
             ...base,
-            [id('T4')],
+            [if (scenario == 'revealed-and-unrevealed') id('T2'), id('T4')],
           ], '0${'A' * 10}');
         case 'S8-outgoing-spend':
           _build([
@@ -491,12 +728,18 @@ final class _Chain {
     for (var h = 0; h < blocks.length; h++) {
       if (blocks[h].contains(txid)) return h;
     }
+    // A replaced block keeps confirming its transactions to a server that did
+    // not follow the reorg.
+    for (final MapEntry(key: height, value: stale) in staleBlocks.entries) {
+      if (stale.txids.contains(txid)) return height;
+    }
     return null;
   }
 
   List<Map<String, Object>> _history(String script) {
     final entries = <({String txid, int height})>[];
     for (final MapEntry(key: txid, value: raw) in txs.entries) {
+      if (hiddenHistories.contains(txid)) continue;
       final height = _heightOf(txid);
       if (height == null && !mempool.contains(txid)) continue;
       if (_touches(raw, script)) entries.add((txid: txid, height: height ?? 0));

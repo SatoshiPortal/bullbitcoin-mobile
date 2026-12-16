@@ -40,6 +40,21 @@ final class ElectrumServerUnreachableFailure extends ElectrumFailure {
   const ElectrumServerUnreachableFailure([super.logMessage]);
 }
 
+enum ElectrumProbeFailureKind {
+  onionRequiresTor,
+  timeout,
+  tls,
+  notElectrum,
+  wrongNetwork,
+}
+
+/// A connection failed the read-only, direct Electrum protocol check.
+final class ElectrumProbeFailure extends ElectrumFailure {
+  final ElectrumProbeFailureKind kind;
+
+  const ElectrumProbeFailure(this.kind);
+}
+
 /// The configured external Tor proxy is unavailable, so a clearnet server
 /// cannot be probed without violating the fail-closed routing policy.
 final class ElectrumExternalTorProxyUnavailableFailure extends ElectrumFailure {

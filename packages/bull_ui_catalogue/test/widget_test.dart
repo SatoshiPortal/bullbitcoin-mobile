@@ -1,9 +1,120 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui_catalogue/main.dart';
+// Inspect the effective theme of Widgetbook's legacy Material shell.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as flutter
+    show Brightness, DefaultTextStyle, Theme;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' as kit;
+import 'package:url_launcher/link.dart';
 
 void main() {
-  testWidgets('Catalogue builds', (tester) async {
+  testWidgets('published welcome links to Atlas under the same site prefix', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BullUiCatalogue(
+        pageUri: Uri.parse('https://example.com/project/docs/catalogue/?q=1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore full pages in the Atlas'), findsOneWidget);
+    expect(
+      tester.widget<Link>(find.byType(Link)).uri,
+      Uri.parse('https://example.com/project/docs/atlas/'),
+    );
+  });
+
+  testWidgets('standalone welcome does not advertise an Atlas link', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BullUiCatalogue(pageUri: Uri.parse('http://localhost:51234/')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('UI component catalogue'), findsOneWidget);
+    expect(find.text('Explore full pages in the Atlas'), findsNothing);
+    expect(find.byType(Link), findsNothing);
+  });
+
+  testWidgets('the welcome inherits Material styles inside the dark shell', (
+    tester,
+  ) async {
     await tester.pumpWidget(const BullUiCatalogue());
-    expect(find.byType(BullUiCatalogue), findsOneWidget);
+    await tester.pump();
+
+    final heading = find.text('UI component catalogue');
+    expect(heading, findsOneWidget);
+    final context = tester.element(heading);
+    expect(context.findAncestorWidgetOfExactType<kit.Material>(), isNotNull);
+    expect(
+      flutter.DefaultTextStyle.of(context).style,
+      isNot(flutter.DefaultTextStyle.fallback().style),
+    );
+    final shell = flutter.Theme.of(context);
+    expect(shell.brightness, flutter.Brightness.dark);
+    expect(shell.colorScheme.primary, AppColors.dark.primaryText);
+    expect(shell.tabBarTheme.indicatorColor, AppColors.dark.primaryText);
+    expect(
+      shell.colorScheme.secondaryContainer,
+      AppColors.dark.surfaceContainerHighest,
+    );
+    expect(
+      shell.colorScheme.primaryContainer,
+      AppColors.dark.primary.withValues(alpha: 0.12),
+    );
+    expect(shell.colorScheme.errorContainer, AppColors.dark.errorContainer);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the first use-case preview defaults to Dark', (tester) async {
+    await tester.pumpWidget(
+      const BullUiCatalogue(
+        initialRoute: '/?path=pages%2Freceive%2Fbitcoin-receive',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final preview = find.byType(ReceiveScaffoldPage);
+    expect(preview, findsOneWidget);
+    expect(
+      kit.Theme.of(tester.element(preview)).brightness,
+      kit.Brightness.dark,
+    );
+    expect(
+      kit.Theme.of(tester.element(preview)).colorScheme.primary,
+      AppColors.dark.primary,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark shell Addons heading resolves primaryText', (tester) async {
+    tester.view.physicalSize = const kit.Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const BullUiCatalogue(
+        initialRoute: '/?path=pages%2Freceive%2Fbitcoin-receive',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final addonsTab = find.text('Addons');
+    expect(addonsTab, findsOneWidget);
+    await tester.tap(addonsTab);
+    await tester.pumpAndSettle();
+
+    final localeHeading = find.text('Locale');
+    expect(localeHeading, findsOneWidget);
+    expect(
+      tester.widget<kit.Text>(localeHeading).style?.color,
+      AppColors.dark.primaryText,
+    );
+    expect(tester.takeException(), isNull);
   });
 }
