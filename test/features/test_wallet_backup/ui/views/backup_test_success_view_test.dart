@@ -10,6 +10,7 @@ import '../../../overview/support/overview_home_harness.dart';
 
 import 'package:bb_mobile/localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gif/gif.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,6 +63,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       final success = find.byType(BackupTestSuccessView);
+      final gif = tester.widget<Gif>(
+        find.descendant(of: success, matching: find.byType(Gif)),
+      );
+      expect(gif.image, BullBrandAssets.success);
       final loc = AppLocalizations.of(tester.element(success));
       expect(find.text(loc.testBackupSuccessTitle), findsOneWidget);
       expect(home.backupReadsStarted, readsBefore);
