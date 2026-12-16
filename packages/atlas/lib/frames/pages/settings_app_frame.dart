@@ -1,9 +1,11 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_theme_control.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
+import 'package:material_ui/material_ui.dart'
+    show Brightness, Icons, StatefulBuilder, Theme;
 
 class SettingsAppFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -15,10 +17,8 @@ class SettingsAppFrame extends StatefulWidget {
 }
 
 class _SettingsAppFrameState extends State<SettingsAppFrame> {
-  String language = 'English';
   String currency = 'CAD';
   bool fiat = false;
-  bool darkMode = false;
   bool screenPrivacy = true;
   bool paymentAnimations = true;
 
@@ -34,7 +34,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             icon: Icons.language,
             title: 'Language',
             trailing: SettingsLanguageControl<String>(
-              value: language,
+              value: 'English',
               languages: [
                 for (final label in const [
                   'English',
@@ -63,7 +63,9 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
                 ])
                   (value: label, label: label),
               ],
-              onChanged: (value) => setPageState(() => language = value),
+              // Atlas fixtures supply their own English copy independently of
+              // MaterialApp's locale. Picking a language must not imply otherwise.
+              onChanged: (_) {},
             ),
           ),
           SettingsListRow(
@@ -109,8 +111,8 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             trailing: SettingsNamedControl(
               label: 'Dark Mode',
               child: SettingsSwitchControl(
-                value: darkMode,
-                onChanged: (value) => setPageState(() => darkMode = value),
+                value: Theme.of(context).brightness == Brightness.dark,
+                onChanged: AtlasThemeControl.maybeOf(context),
               ),
             ),
           ),
