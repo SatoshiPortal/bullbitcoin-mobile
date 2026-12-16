@@ -273,13 +273,21 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                 try coordinate(target, writing: .forDeleting, deadline: deadline) { url in
                     try self.verifyDirectChild(url, root: root, name: child.name)
                     try self.withDirectory(root) { directory in
-                        var metadata = stat()
-                        guard fstatat(directory, child.name, &metadata, AT_SYMLINK_NOFOLLOW) == 0 else {
+                        let descriptor = openat(
+                            directory, child.name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0
+                        )
+                        guard descriptor >= 0 else {
                             throw self.posixError()
                         }
+                        defer { _ = Darwin.close(descriptor) }
+                        let metadata = try self.descriptorMetadata(descriptor)
                         guard self.matches(child, metadata) else { throw FolderError.notFound }
-                        try deadline.check()
-                        guard unlinkat(directory, child.name, 0) == 0 else { throw self.posixError() }
+                        try self.withStagingDirectory(directory, deadline: deadline) { staging in
+                            try self.quarantineAndRemove(
+                                child.name, from: directory, in: staging,
+                                expected: metadata, entry: child, deadline: deadline
+                            )
+                        }
                     }
                 }
                 return nil
@@ -523,32 +531,118 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     }
 
     private func publish(_ bytes: Data, name: String, in directory: Int32, deadline: Deadline) throws -> [String: Any] {
-        let temporary = ".bull-backup-\(UUID().uuidString).tmp"
+        try withStagingDirectory(directory, deadline: deadline) { staging in
+            try publish(bytes, name: name, from: staging, to: directory, deadline: deadline)
+        }
+    }
+
+    private func publish(
+        _ bytes: Data, name: String, from staging: Int32, to directory: Int32, deadline: Deadline
+    ) throws -> [String: Any] {
+        let temporary = "write.tmp"
         try deadline.check()
         let descriptor = openat(
-            directory, temporary, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode_t(0o600)
+            staging, temporary, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode_t(0o600)
         )
         guard descriptor >= 0 else { throw posixError() }
-        var published = false
-        defer {
-            if !published, (try? deadline.check()) != nil { _ = unlinkat(directory, temporary, 0) }
-        }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        defer { try? handle.close() }
+        let original = try descriptorMetadata(descriptor)
+        var moved = false
+        do {
+            try deadline.check()
+            try handle.write(contentsOf: bytes)
+            try deadline.check()
+            try handle.synchronize()
+            let written = try descriptorMetadata(descriptor)
+            let expected = entry(name, written)
+            let source = try namedMetadata(temporary, in: staging)
+            guard sameFile(original, source), matches(expected, source) else { throw FolderError.unavailable }
+            // Keep the descriptor open across publication so its inode cannot
+            // be reused. Check the source and the result, not just the name.
+            try moveExclusively(temporary, from: staging, to: name, in: directory, deadline: deadline)
+            moved = true
+            let destination = try namedMetadata(name, in: directory)
+            guard sameFile(original, destination), matches(expected, destination) else {
+                throw FolderError.unavailable
+            }
+            return expected.wire
+        } catch {
+            if !moved {
+                // A replacement is preserved (possibly in quarantine). Never
+                // unlink the staged name on the strength of having created it.
+                try? quarantineAndRemove(
+                    temporary, from: staging, in: staging, expected: original, deadline: deadline
+                )
+            }
+            throw error
+        }
+    }
+
+    private func quarantineAndRemove(
+        _ name: String, from directory: Int32, in staging: Int32, expected: stat,
+        entry: Entry? = nil, deadline: Deadline
+    ) throws {
+        let quarantined = "quarantine-\(UUID().uuidString)"
+        try moveExclusively(name, from: directory, to: quarantined, in: staging, deadline: deadline)
+        let captured = try namedMetadata(quarantined, in: staging)
+        guard sameFile(expected, captured), entry.map({ matches($0, captured) }) != false else {
+            // Put a replacement back only if its old name is still free.
+            // Otherwise leave it in quarantine for recovery.
+            try? moveExclusively(quarantined, from: staging, to: name, in: directory, deadline: deadline)
+            throw FolderError.unavailable
+        }
         try deadline.check()
-        try handle.write(contentsOf: bytes)
+        guard unlinkat(staging, quarantined, 0) == 0 else { throw posixError() }
+    }
+
+    private func moveExclusively(
+        _ source: String, from directory: Int32, to target: String, in destination: Int32,
+        deadline: Deadline
+    ) throws {
         try deadline.check()
-        try handle.synchronize()
-        var metadata = stat()
-        guard fstat(descriptor, &metadata) == 0 else { throw posixError() }
-        try handle.close()
-        // Same-directory exclusive rename publishes the complete file in one
-        // operation, even if another writer created the destination meanwhile.
-        try deadline.check()
-        guard renameatx_np(directory, temporary, directory, name, UInt32(RENAME_EXCL)) == 0 else {
+        guard renameatx_np(directory, source, destination, target, UInt32(RENAME_EXCL)) == 0 else {
             throw posixError()
         }
-        published = true
-        return entry(name, metadata).wire
+    }
+
+    private func withStagingDirectory<T>(
+        _ directory: Int32, deadline: Deadline, operation: (Int32) throws -> T
+    ) throws -> T {
+        let name = ".bull-backup-\(UUID().uuidString).tmp"
+        try deadline.check()
+        guard mkdirat(directory, name, mode_t(0o700)) == 0 else { throw posixError() }
+        let staging = openat(directory, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0)
+        guard staging >= 0 else { throw posixError() }
+        defer { _ = Darwin.close(staging) }
+        let pinned = try descriptorMetadata(staging)
+        guard pinned.st_uid == geteuid(), (pinned.st_mode & mode_t(0o077)) == 0 else {
+            throw FolderError.unavailable
+        }
+        defer {
+            if let named = try? namedMetadata(name, in: directory), sameFile(pinned, named),
+               (try? deadline.check()) != nil {
+                // Only removes an empty directory; never recurse into quarantine.
+                _ = unlinkat(directory, name, AT_REMOVEDIR)
+            }
+        }
+        return try operation(staging)
+    }
+
+    private func descriptorMetadata(_ descriptor: Int32) throws -> stat {
+        var metadata = stat()
+        guard fstat(descriptor, &metadata) == 0 else { throw posixError() }
+        return metadata
+    }
+
+    private func namedMetadata(_ name: String, in directory: Int32) throws -> stat {
+        var metadata = stat()
+        guard fstatat(directory, name, &metadata, AT_SYMLINK_NOFOLLOW) == 0 else { throw posixError() }
+        return metadata
+    }
+
+    private func sameFile(_ left: stat, _ right: stat) -> Bool {
+        left.st_dev == right.st_dev && left.st_ino == right.st_ino
     }
 
     private func posixError() -> NSError {
