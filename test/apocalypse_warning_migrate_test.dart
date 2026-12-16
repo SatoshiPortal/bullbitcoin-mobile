@@ -69,8 +69,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:signers/storage.dart';
 import 'package:startup/startup.dart' show ForegroundWalletStartup;
-import 'package:swap_feature/generated/l10n/swap_localizations.dart';
-import 'package:swap_feature/src/views/swap_confirm_view.dart';
+import 'package:swap_feature/testing.dart';
 import 'package:sync/protocol.dart' show InputReservationPort;
 import 'package:sync/setup.dart' show ElectrumSync;
 import 'package:sync/sync.dart';

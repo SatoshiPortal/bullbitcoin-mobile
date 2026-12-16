@@ -136,7 +136,10 @@ void main() {
       expect(registrant, greaterThan(launch));
       expect(delegate, contains('.applicationSupportDirectory'));
       expect(delegate, contains('excludeOwnerStorageFromBackup(in: support'));
-      expect(delegate, contains('["databases", "storage-coordination"]'));
+      expect(
+        delegate,
+        contains('["databases", "storage-coordination", "post_apocalypse"]'),
+      );
       expect(delegate, contains('support.appendingPathComponent(name'));
       expect(delegate, contains('try excludeFromBackup(directory)'));
       expect(delegate, contains('values.isExcludedFromBackup = true'));

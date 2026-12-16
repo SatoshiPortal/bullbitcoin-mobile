@@ -1,6 +1,7 @@
 /// Test entry points for application-level swap scenarios.
 library;
 
+export 'generated/l10n/swap_localizations.dart' show SwapLocalizations;
 export 'src/autoswap/autoswap_watcher.dart';
 export 'src/autoswap/data/boltz_autoswap_provider.dart';
 export 'src/autoswap/data/exchange_autoswap_provider.dart';
@@ -35,6 +36,7 @@ export 'src/presentation/internal_ark_transfer_cubit.dart';
 export 'src/presentation/swap_failure_l10n.dart';
 export 'src/presentation/transfer_bloc.dart';
 export 'src/presentation/transfer_confirm_error.dart';
+export 'src/views/swap_confirm_view.dart' show SwapConfirmView;
 export 'src/views/swap_view.dart';
 export 'src/swap_router.dart';
 export 'src/widgets/internal_transfer_form.dart';

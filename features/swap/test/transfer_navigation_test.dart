@@ -11,7 +11,6 @@ import 'package:receive/receive.dart';
 import 'package:secrets/testing.dart';
 import 'package:spend/legacy_exceptions.dart';
 import 'package:swap_feature/src/swap_feature.dart';
-import 'package:swap_feature/src/views/swap_confirm_view.dart';
 import 'package:swap_feature/testing.dart';
 import 'package:swaps/order_swaps.dart';
 

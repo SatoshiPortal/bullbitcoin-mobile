@@ -21,7 +21,6 @@ import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
 import 'package:swap_feature/src/swap_feature.dart';
-import 'package:swap_feature/src/views/swap_confirm_view.dart';
 import 'package:swap_feature/src/widgets/swap_from_wallet_dropdown.dart';
 import 'package:swap_feature/src/widgets/swap_to_wallet_dropdown.dart';
 import 'package:swap_feature/testing.dart';
