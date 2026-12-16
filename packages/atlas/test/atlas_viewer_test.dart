@@ -23,6 +23,16 @@ void main() {
     await tester.pump();
   }
 
+  /// The focus node the filter field actually uses, whichever way it was built.
+  FocusNode filterFocus(WidgetTester tester) => tester
+      .widget<EditableText>(
+        find.descendant(
+          of: find.byType(TextField),
+          matching: find.byType(EditableText),
+        ),
+      )
+      .focusNode;
+
   testWidgets('wide layout leaves room for the phone and selects flows', (
     tester,
   ) async {
@@ -578,8 +588,16 @@ void main() {
       expect(find.byType(AtlasFramePane), findsNothing);
       expect(find.byTooltip('Select flow'), findsOneWidget);
       expect(find.byTooltip('Back to flows'), findsNothing);
-      final filter = tester.widget<TextField>(find.byType(TextField));
-      expect(filter.focusNode?.hasFocus, isTrue);
+      // Focus must not land in the filter field: on a phone that opens the
+      // software keyboard on every return from a detail. The selector holds it.
+      expect(filterFocus(tester).hasFocus, isFalse);
+      expect(
+        tester
+            .widget<AtlasFlowRail>(find.byType(AtlasFlowRail))
+            .focusNode
+            ?.hasFocus,
+        isTrue,
+      );
 
       // Picking another entry opens its detail.
       await tester.tap(find.text('Receive liquid'));
@@ -740,8 +758,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Receive · 5 entries'), findsOneWidget);
-      final filter = tester.widget<TextField>(find.byType(TextField));
-      expect(filter.focusNode?.hasFocus, isFalse);
+      expect(filterFocus(tester).hasFocus, isFalse);
       expect(tester.takeException(), isNull);
     },
   );

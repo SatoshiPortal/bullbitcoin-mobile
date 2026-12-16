@@ -49,7 +49,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
   }();
 
   final _search = TextEditingController();
-  final _searchFocusNode = FocusNode();
+  final _flowSelectorFocusNode = FocusNode();
   final _narrowBackFocusNode = FocusNode();
   final _detailPaneKey = GlobalKey();
   late String _flow;
@@ -87,7 +87,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
   @override
   void dispose() {
     _search.dispose();
-    _searchFocusNode.dispose();
+    _flowSelectorFocusNode.dispose();
     _narrowBackFocusNode.dispose();
     super.dispose();
   }
@@ -122,6 +122,20 @@ class _AtlasViewerState extends State<AtlasViewer> {
           _narrowBackFocusNode.context != null &&
           _narrowBackFocusNode.canRequestFocus) {
         _narrowBackFocusNode.requestFocus();
+      }
+    });
+  }
+
+  /// Returns focus to the flow selector after leaving a detail.
+  ///
+  /// The filter field must not take it: on a phone, focusing a text field opens
+  /// the software keyboard on every return from a detail.
+  void _focusFlowSelector() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          _flowSelectorFocusNode.context != null &&
+          _flowSelectorFocusNode.canRequestFocus) {
+        _flowSelectorFocusNode.requestFocus();
       }
     });
   }
@@ -162,11 +176,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
       }
       _narrowPane = _NarrowPane.entries;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _searchFocusNode.context != null) {
-        _searchFocusNode.requestFocus();
-      }
-    });
+    _focusFlowSelector();
   }
 
   /// Follows a navigation made inside the phone.
@@ -211,6 +221,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
             },
             selected: _flow,
             onSelect: _selectFlow,
+            focusNode: _flowSelectorFocusNode,
           );
           final entryColumn = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,7 +234,6 @@ class _AtlasViewerState extends State<AtlasViewer> {
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                 child: TextField(
                   controller: _search,
-                  focusNode: _searchFocusNode,
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
                     isDense: true,
