@@ -57,6 +57,14 @@ const Set<String> _forbiddenDirectWidgets = {
 /// `Scaffold.maybeOf`) that are lookups rather than widget instantiations.
 const Set<String> _ignoredStaticLookups = {'maybeOf', 'of'};
 
+/// Named arguments that carry no presentation, so the app need not pass them.
+///
+/// `key` names a widget for the fixture's own test and for element identity; it
+/// says nothing about what the screen shows. Requiring the app to pass it would
+/// make every fixture key an atlas-only usage, so it is excluded from the
+/// `atlas-only-usage` argument check.
+const Set<String> _ignoredUsageArguments = {'key'};
+
 /// The syntactic rules a page frame must satisfy.
 ///
 /// - `private-visual-class`: no private widget or painter defined in Atlas.
@@ -65,9 +73,10 @@ const Set<String> _ignoredStaticLookups = {'maybeOf', 'of'};
 ///   mounts its `bull_ui` page and that page composes the kit; a component the
 ///   frame wires itself is presentation the app does not share.
 /// - `atlas-only-usage`: every bull_ui class, constructor and named argument a
-///   frame uses must already be used by the app. This is the rule that catches
-///   fake parity: a widget or a parameter whose only caller is Atlas exists so
-///   the catalog can show a screen the app never ships.
+///   frame uses must already be used by the app ([_ignoredUsageArguments] such
+///   as `key` excepted). This is the rule that catches fake parity: a widget or
+///   a parameter whose only caller is Atlas exists so the catalog can show a
+///   screen the app never ships.
 typedef _Violation = (String file, String symbol, String rule);
 
 /// Existing frame debt in `packages/atlas/lib/frames/pages/`.
@@ -274,7 +283,6 @@ const Set<_Violation> _allowedViolations = {
     '_RecoveryFormFixture',
     'private-visual-class',
   ),
-  ('pin_settings_frame.dart', 'PinEntryPage.key', 'atlas-only-usage'),
   ('pin_settings_frame.dart', 'BullPinDots', 'bull-composition'),
   ('pin_settings_frame.dart', '_PinSettingsFixture', 'private-visual-class'),
   ('pin_unlock_frame.dart', 'BullPinDots', 'bull-composition'),
@@ -284,7 +292,6 @@ const Set<_Violation> _allowedViolations = {
   ('receive_bitcoin_frame.dart', 'BullInvoiceViewer', 'bull-composition'),
   ('receive_bitcoin_frame.dart', 'BullSettingsEntryTile', 'bull-composition'),
   ('receive_bitcoin_frame.dart', 'BullSnackBar', 'bull-composition'),
-  ('receive_fixture.dart', 'ReceiveNetworkPage.key', 'atlas-only-usage'),
   ('receive_fixture.dart', 'BullAmountInput', 'bull-composition'),
   ('receive_fixture.dart', 'BullDialog', 'bull-composition'),
   ('receive_fixture.dart', 'BullInvoiceViewer', 'bull-composition'),
@@ -349,7 +356,6 @@ const Set<_Violation> _allowedViolations = {
   ('settings_app_frame.dart', '_AppSettingsFixture', 'private-visual-class'),
   ('settings_app_frame.dart', '_ExampleSwitch', 'private-visual-class'),
   ('settings_hub_frame.dart', 'SettingsHubEntry.health', 'atlas-only-usage'),
-  ('settings_logs_frame.dart', 'LogLine.key', 'atlas-only-usage'),
   ('settings_logs_frame.dart', 'LogSettingsPage.onBack', 'atlas-only-usage'),
   ('settings_logs_frame.dart', 'BullSnackBar', 'bull-composition'),
   ('settings_logs_frame.dart', 'ListView', 'direct-layout-widget'),
@@ -595,7 +601,8 @@ Widget named() => const BullBadge.compact(text: 'Atlas');
   test('the guard flags bull_ui usage the app never mounts', () {
     final found = _violationsIn(
       '''
-Widget mounted() => const SharedCard(title: 'Atlas');
+Widget mounted() =>
+    const SharedCard(key: ValueKey('atlas'), title: 'Atlas');
 Widget argument() => const SharedCard(title: 'Atlas', subtitle: 'Atlas');
 Widget constructor() => const SharedCard.compact(title: 'Atlas');
 Widget unused() => const AtlasOnlyCard(title: 'Atlas');
@@ -786,6 +793,7 @@ class _PrivateVisualVisitor extends RecursiveAstVisitor<void> {
         continue;
       }
       for (final argument in _namedArguments(arguments)) {
+        if (_ignoredUsageArguments.contains(argument)) continue;
         if (!_usage.passes(reading, argument)) {
           _violations.add((
             _file,
