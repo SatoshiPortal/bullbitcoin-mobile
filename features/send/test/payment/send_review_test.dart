@@ -11,6 +11,7 @@ import 'package:send/src/payment/domain/send_review_amounts.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_review.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
+import 'package:spend/testing.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/transactions.dart';
@@ -65,6 +66,35 @@ void main() {
         ),
       ),
     ),
+  );
+
+  testWidgets(
+    'Payjoin facts disclose the prepared outputs and hide estimate markers in privacy mode',
+    (tester) async {
+      final state = _payment().copyWith(
+        payjoinGloballyEnabled: true,
+        bitcoinPreparation: SpendFixtures.preparedBitcoin(
+          unsignedPsbt: 'fixture',
+          fee: Sats.fromInt(1240),
+          totalOutputsSat: 130000,
+        ),
+        paymentRequest: const PaymentRequest.bip21(
+          network: BitcoinNetwork.mainnet,
+          uri: 'bitcoin:fixture?pj=https://example.invalid',
+          address: 'fixture',
+          pj: 'https://example.invalid',
+        ),
+      );
+      await pumpFacts(tester, state);
+      expect(find.text('Total outputs'), findsOneWidget);
+      expect(find.text('130,000 sats'), findsOneWidget);
+      expect(find.text('≈ −101,240 sats'), findsOneWidget);
+      await pumpFacts(tester, state, hidden: true);
+      expect(find.textContaining(RegExp('≈|−')), findsNothing);
+      await pumpFacts(tester, state.copyWith(payjoinOptedOut: true));
+      expect(find.text('Total outputs'), findsNothing);
+      expect(find.text('−101,240 sats'), findsOneWidget);
+    },
   );
 
   final now = DateTime.utc(2026);
@@ -168,6 +198,27 @@ void main() {
       expect(amounts.recipient, 800);
       expect(amounts.debit, fee == null ? null : 817);
     });
+  }
+
+  for (final enabled in [false, true]) {
+    test(
+      'Payjoin $enabled distinguishes outputs with change from sender debit',
+      () {
+        final amounts = SendReviewAmounts.payment(
+          reviewedAmount: 500,
+          recipientCount: 1,
+          preparedRecipientAmounts: [500],
+          amountUnavailable: false,
+          networkFee: 17,
+          preparedOutputTotal: 800,
+          willAttemptPayjoin: enabled,
+        );
+        expect(amounts.recipient, 500);
+        expect(amounts.debit, 517);
+        expect(amounts.estimated, enabled);
+        expect(amounts.preparedOutputTotal, enabled ? 800 : null);
+      },
+    );
   }
 
   test(

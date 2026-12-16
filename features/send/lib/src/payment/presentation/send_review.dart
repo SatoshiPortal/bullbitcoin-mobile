@@ -48,6 +48,7 @@ extension SendReviewState on SendState {
       amountUnavailable:
           state.hasBuildFailure && state.confirmedAmountSat == null,
       networkFee: networkFee,
+      preparedOutputTotal: state.bitcoinPreparation?.totalOutputsSat,
       session: state.payjoinSender,
       observed: state.walletTransaction,
       willAttemptPayjoin: state.willAttemptPayjoin,
@@ -279,11 +280,19 @@ final class SendReview {
         detail: feeDetail,
         unavailable: unavailable,
       ),
+      if (amounts.estimated)
+        reviewText(
+          loc.sendReviewTotalOutputs,
+          switch (amounts.preparedOutputTotal) {
+            final total? => money.sats(total),
+            null => unavailable,
+          },
+        ),
       reviewText(
         amounts.estimated ? loc.sendReviewEstimatedDebit : loc.sendTotalDebited,
         debit == null
             ? unavailable
-            : money.sats(debit, sign: BullAmountSign.debit),
+            : '${amounts.estimated && !money.hidden ? '≈ ' : ''}${money.sats(debit, sign: BullAmountSign.debit)}',
         detail: debit == null ? null : _fiat(debit),
       ),
     ];

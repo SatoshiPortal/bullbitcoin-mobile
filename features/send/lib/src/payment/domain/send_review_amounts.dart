@@ -9,6 +9,7 @@ final class SendReviewAmounts {
   final int? recipient;
   final int? debit;
   final int? fee;
+  final int? preparedOutputTotal;
   final bool estimated;
   final List<({ReviewFeeKind kind, int sats})> components;
 
@@ -16,6 +17,7 @@ final class SendReviewAmounts {
     this.recipient,
     this.debit,
     this.fee,
+    this.preparedOutputTotal,
     this.estimated = false,
     this.components = const [],
   });
@@ -59,6 +61,7 @@ final class SendReviewAmounts {
     required List<int> preparedRecipientAmounts,
     required bool amountUnavailable,
     required int? networkFee,
+    int? preparedOutputTotal,
     bool willAttemptPayjoin = false,
     PayjoinSenderSession? session,
     WalletTransaction? observed,
@@ -104,6 +107,7 @@ final class SendReviewAmounts {
           ? null
           : recipient + networkFee,
       fee: networkFee,
+      preparedOutputTotal: estimated ? preparedOutputTotal : null,
       estimated: estimated,
       components: [
         if (networkFee != null)
