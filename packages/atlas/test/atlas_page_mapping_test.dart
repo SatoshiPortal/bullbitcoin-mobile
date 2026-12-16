@@ -76,12 +76,12 @@ const Map<String, Type> _expectedPages = {
   'activity-list': TransactionHistoryPage,
   'activity-exchange': TransactionHistoryPage,
   'activity-export': ExportTransactionsPage,
-  'activity-pending': PendingTransactionPage,
-  'activity-transaction': TransactionDetailsContent,
-  'activity-order': TransactionDetailsContent,
-  'activity-order-swap': TransactionDetailsContent,
-  'activity-payjoin': TransactionDetailsContent,
-  'activity-payjoin-tx': TransactionDetailsContent,
+  'activity-pending': TransactionDetailsViewPage,
+  'activity-transaction': TransactionDetailsViewPage,
+  'activity-order': TransactionDetailsViewPage,
+  'activity-order-swap': TransactionDetailsViewPage,
+  'activity-payjoin': TransactionDetailsViewPage,
+  'activity-payjoin-tx': TransactionDetailsViewPage,
 
   // Import (shared ImportHardwareFrame for hardware devices)
   'import-home': ImportHomePage,

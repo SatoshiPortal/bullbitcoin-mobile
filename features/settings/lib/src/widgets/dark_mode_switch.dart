@@ -1,6 +1,6 @@
 import 'package:preferences/preferences.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +11,7 @@ class DarkModeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BullSwitch(
+    return SettingsSwitchControl(
       value: Theme.of(context).brightness == Brightness.dark,
       onChanged: (dark) => context.read<SettingsCubit>().changeThemeMode(
         dark ? AppThemeMode.dark : AppThemeMode.light,

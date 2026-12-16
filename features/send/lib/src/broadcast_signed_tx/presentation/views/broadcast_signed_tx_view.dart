@@ -1,4 +1,3 @@
-import 'package:bull_ui/bull_ui.dart' show BullSuccessAnimation;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -65,9 +64,7 @@ class BroadcastSignedTxView extends StatelessWidget {
                   child: _TransactionReviewSection(bitcoinTx: transaction.tx),
                 )
               : null,
-          success: state.isBroadcasted
-              ? BullSuccessAnimation(image: successImage)
-              : null,
+          successImage: state.isBroadcasted ? successImage : null,
           showPushTx: state.pushTxUri != null && !forSend,
           broadcastingLabel: state.isBroadcasting ? loc.sendSending : null,
           onSharePushTx: state.isBroadcasting ? null : cubit.pushTxUri,

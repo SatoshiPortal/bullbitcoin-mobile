@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullInfoCard, BullPullableBody, BullSegmented, Gap;
+    show BullThemeX, BullInfoCard, BullRefreshIndicatorState, Gap;
 
 class MempoolSettingsView extends StatefulWidget {
   const MempoolSettingsView({super.key});
@@ -19,6 +19,8 @@ class MempoolSettingsView extends StatefulWidget {
 }
 
 class _MempoolSettingsViewState extends State<MempoolSettingsView> {
+  final _indicator = GlobalKey<BullRefreshIndicatorState>();
+
   @override
   void initState() {
     super.initState();
@@ -37,70 +39,55 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
 
     return NetworkSettingsPage(
       title: context.loc.mempoolSettingsTitle,
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isBusy ? null : cubit.refresh,
+      onRefresh: isBusy
+          ? null
+          : () => _indicator.currentState?.requestRefresh(),
       busy: isBusy,
       bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
         selector: (state) => !state.hasCustomServer,
         builder: (context, canAdd) => canAdd
-            ? const SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: AddCustomServerButton(),
-                ),
-              )
+            ? const NetworkServerBottomBar(button: AddCustomServerButton())
             : const SizedBox.shrink(),
       ),
-      body: SafeArea(
-        child: BullPullableBody(
+      body: BlocBuilder<MempoolSettingsCubit, MempoolSettingsState>(
+        builder: (context, state) => NetworkServerBody(
+          indicatorKey: _indicator,
           onRefresh: cubit.refresh,
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: BlocBuilder<MempoolSettingsCubit, MempoolSettingsState>(
-                builder: (context, state) {
-                  return SliverList(
-                    delegate: SliverChildListDelegate([
-                      BullSegmented(
-                        height: 48,
-                        fitLabels: true,
-                        items: {
-                          context.loc.electrumNetworkBitcoin,
-                          context.loc.electrumNetworkLiquid,
-                        },
-                        initialValue: state.network is LiquidNetwork
-                            ? context.loc.electrumNetworkLiquid
-                            : context.loc.electrumNetworkBitcoin,
-                        onSelected: (value) {
-                          context.read<MempoolSettingsCubit>().loadData(
-                            chain: value == context.loc.electrumNetworkLiquid
-                                ? MempoolSettingsChain.liquid
-                                : MempoolSettingsChain.bitcoin,
-                          );
-                        },
-                      ),
-                      if (state.failure case final failure?) ...[
-                        const Gap(16),
-                        Semantics(
-                          label: context.loc.networkDismissError,
-                          button: true,
-                          child: BullInfoCard(
-                            description: failure.toTranslated(context),
-                            tagColor: context.bull.error,
-                            bgColor: context.bull.errorContainer,
-                            onTap: () {
-                              context.read<MempoolSettingsCubit>().clearError();
-                            },
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      const MempoolServerList(),
-                    ]),
-                  );
-                },
+          chains: {
+            context.loc.electrumNetworkBitcoin,
+            context.loc.electrumNetworkLiquid,
+          },
+          selectedChain: state.network is LiquidNetwork
+              ? context.loc.electrumNetworkLiquid
+              : context.loc.electrumNetworkBitcoin,
+          onChainSelected: (value) {
+            context.read<MempoolSettingsCubit>().loadData(
+              chain: value == context.loc.electrumNetworkLiquid
+                  ? MempoolSettingsChain.liquid
+                  : MempoolSettingsChain.bitcoin,
+            );
+          },
+          children: [
+            if (state.failure case final failure?) ...[
+              const Gap(16),
+              Semantics(
+                label: context.loc.networkDismissError,
+                button: true,
+                child: BullInfoCard(
+                  description: failure.toTranslated(context),
+                  tagColor: context.bull.error,
+                  bgColor: context.bull.errorContainer,
+                  onTap: () {
+                    context.read<MempoolSettingsCubit>().clearError();
+                  },
+                ),
               ),
-            ),
+            ],
+            const NetworkServerListInset(child: MempoolServerList()),
           ],
         ),
       ),

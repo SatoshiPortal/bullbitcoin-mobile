@@ -1,5 +1,6 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +25,7 @@ import 'broadcast_payjoin_original_tx_button.dart';
 import 'transaction_details_rows.dart';
 
 /// One scroll surface for the transaction facts and one pinned action stack.
-class TransactionDetailsBody extends StatelessWidget {
+class TransactionDetailsBody extends StatefulWidget {
   final TransactionDetailsModel model;
   final PendingBroadcast? pending;
   final TransactionUiActions actions;
@@ -45,6 +46,22 @@ class TransactionDetailsBody extends StatelessWidget {
     this.waitingMessage,
     this.retryWaiting,
   });
+
+  @override
+  State<TransactionDetailsBody> createState() => _TransactionDetailsBodyState();
+}
+
+class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
+  ({int generation, BitcoinUnit unit})? _unitOverride;
+
+  TransactionDetailsModel get model => widget.model;
+  PendingBroadcast? get pending => widget.pending;
+  TransactionUiActions get actions => widget.actions;
+  VoidCallback? get onClose => widget.onClose;
+  bool get fromHistory => widget.fromHistory;
+  VoidCallback? get onStatus => widget.onStatus;
+  String? get waitingMessage => widget.waitingMessage;
+  VoidCallback? get retryWaiting => widget.retryWaiting;
 
   @override
   Widget build(BuildContext context) {
@@ -80,9 +97,9 @@ class TransactionDetailsBody extends StatelessWidget {
                 qualifier: null,
               ));
     final askAboutOrder = actions.askAboutOrder;
-    final actionList = [
+    final actionList = <TransactionDetailsAction>[
       if (swap != null && swap.requiresAction)
-        BullStackAction(
+        (
           label: swap.nextAction == SwapAction.refund
               ? loc.txDetailsRetryRefund
               : loc.txDetailsRetryClaim,
@@ -98,39 +115,35 @@ class TransactionDetailsBody extends StatelessWidget {
                 },
         ),
       if (model.canAddNote)
-        BullStackAction(
+        (
           label: loc.transactionDetailAddNote,
           onPressed: () => _addNote(context),
         ),
-      if (retryWaiting case final retry?)
-        BullStackAction(label: loc.retry, onPressed: retry),
+      if (retryWaiting case final retry?) (label: loc.retry, onPressed: retry),
       if (payjoin is PayjoinSenderSession && payjoin.canRetryProposal)
-        BullStackAction(
+        (
           label: loc.retry,
           onPressed: state.isRetryingPayjoinProposal
               ? null
               : cubit.retryPayjoinProposal,
         ),
       if (model.canSpeedUp && walletTx != null)
-        BullStackAction(
+        (
           label: loc.transactionDetailAccelerate,
           onPressed: () =>
               actions.accelerateWalletTransaction(context, walletTx),
         ),
       if (onStatus case final showStatus?)
-        BullStackAction(
-          label: loc.paymentStatusViewStatus,
-          onPressed: showStatus,
-        ),
+        (label: loc.paymentStatusViewStatus, onPressed: showStatus),
       if (order is FiatPaymentOrder &&
           order.payoutMethod == OrderPaymentMethod.sinpe &&
           order.payoutCurrency == 'CRC')
-        BullStackAction(
+        (
           label: loc.payViewReceipt,
           onPressed: () => actions.showReceipt(context, order),
         ),
       if (order != null && askAboutOrder != null)
-        BullStackAction(
+        (
           label: loc.txDetailsAskAboutOrder,
           onPressed: () => askAboutOrder(
             context,
@@ -139,108 +152,55 @@ class TransactionDetailsBody extends StatelessWidget {
         ),
     ];
     final notices = _notice(context);
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        forceMaterialTransparency: true,
-        flexibleSpace: TransactionDetailsTopBar(
-          title: title,
-          onClose: onClose,
-          fromHistory: fromHistory,
-        ),
-        bottom: state.retryingSwap || state.isBroadcastingPayjoinOriginalTx
-            ? const PreferredSize(
-                preferredSize: Size.fromHeight(4),
-                child: LinearProgressIndicator(),
-              )
-            : null,
-      ),
-      body: SafeArea(
-        bottom: actionList.isEmpty,
-        child: switch ((loading, failure)) {
-          (true, _) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
-            child: BullDetailsSkeleton(
-              loadingLabel: waitingMessage ?? loc.txDetailsLoading,
-            ),
-          ),
-          (_, final error?) when pending == null => Padding(
-            padding: const EdgeInsets.all(BullSpacing.lg),
-            child: Center(
-              child: BullErrorState(
-                message: error.toTranslated(context),
-                retryLabel: loc.retry,
-                onRetry: cubit.refresh,
-              ),
-            ),
-          ),
-          _ => BullRefreshIndicator(
-            onRefresh: cubit.refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                BullSpacing.page,
-                BullSpacing.md,
-                BullSpacing.page,
-                BullSpacing.lg,
-              ),
-              children: [
-                if (amount != null) ...[
-                  _DetailsHero(
-                    amount: amount,
-                    order: order,
-                    watchFiat: actions.watchFiatAmount,
+    return TransactionDetailsViewPage(
+      title: title,
+      onClose: onClose,
+      fromHistory: fromHistory,
+      busy: state.retryingSwap || state.isBroadcastingPayjoinOriginalTx,
+      loading: loading,
+      loadingLabel: waitingMessage ?? loc.txDetailsLoading,
+      errorMessage: pending == null ? failure?.toTranslated(context) : null,
+      retryLabel: loc.retry,
+      onRetry: cubit.refresh,
+      onRefresh: cubit.refresh,
+      hero: amount == null ? null : _heroData(context, amount, order),
+      rows: TransactionDetailsRowsBuilder(
+        model: model,
+        pending: pending,
+        actions: actions,
+      ).build(context),
+      extras: [
+        ?notices,
+        if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
+        if (order is BuyOrder && model.payment.canAccelerateBuy)
+          actions.accelerateOrder(context, order.orderId),
+        if (tx?.orderSwap case final orderSwap? when tx?.isOngoingSwap == true)
+          actions.orderSwapUnderReview(orderSwap),
+        if (walletTx != null && walletTx.labels.isNotEmpty)
+          TransactionDetailsNotes(
+            children: [
+              for (final label in walletTx.labels)
+                if (LabelSystem.isSystemLabel(label.label))
+                  BullCopyValue(
+                    key: ValueKey(label.id),
+                    value: label.label,
+                    copiedMessage: loc.copiedToClipboard,
+                  )
+                else
+                  TransactionDetailsNote(
+                    key: ValueKey(label.id),
+                    note: label.label,
+                    label: loc.transactionNoteHint,
+                    deleteLabel: MaterialLocalizations.of(context)
+                        .deleteButtonTooltip,
+                    onDelete: () => _deleteNote(context, label),
+                    copiedMessage: loc.copiedToClipboard,
+                    copyLabel: loc.txDetailsCopy,
                   ),
-                  const Gap(BullSpacing.lg),
-                ],
-                TransactionDetailsRowsView(
-                  model: model,
-                  pending: pending,
-                  actions: actions,
-                ),
-                if (notices != null) ...[const Gap(BullSpacing.md), notices],
-                if (payjoin != null)
-                  BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
-                if (order is BuyOrder && model.payment.canAccelerateBuy)
-                  actions.accelerateOrder(context, order.orderId),
-                if (tx?.orderSwap case final orderSwap?
-                    when tx?.isOngoingSwap == true)
-                  actions.orderSwapUnderReview(orderSwap),
-                if (walletTx != null && walletTx.labels.isNotEmpty) ...[
-                  const Gap(BullSpacing.md),
-                  for (final label in walletTx.labels)
-                    if (LabelSystem.isSystemLabel(label.label))
-                      BullCopyValue(
-                        key: ValueKey(label.id),
-                        value: label.label,
-                        copiedMessage: loc.copiedToClipboard,
-                      )
-                    else
-                      BullNoteRow(
-                        key: ValueKey(label.id),
-                        note: label.label,
-                        label: loc.transactionNoteHint,
-                        deleteLabel: MaterialLocalizations.of(context)
-                            .deleteButtonTooltip,
-                        onDelete: () => _deleteNote(context, label),
-                        copiedMessage: loc.copiedToClipboard,
-                        copyLabel: loc.txDetailsCopy,
-                      ),
-                ],
-              ],
-            ),
+            ],
           ),
-        },
-      ),
-      bottomNavigationBar: actionList.isEmpty
-          ? null
-          : BullActionBarSurface(
-              onScene: false,
-              child: BullActionStack(
-                primary: actionList.first,
-                secondary: actionList.skip(1).toList(),
-              ),
-            ),
+      ],
+      actions: actionList,
     );
   }
 
@@ -299,9 +259,8 @@ class TransactionDetailsBody extends StatelessWidget {
       _ => false,
     };
     if (messages.isEmpty && !countdownVisible) return null;
-    return BullNotice(
-      body: messages.join('\n\n'),
-      tinted: true,
+    return TransactionDetailsNotice(
+      message: messages.join('\n\n'),
       tone: isFailedSwap || swapFailure != null || payjoinFailure != null
           ? BullNoticeTone.error
           : BullNoticeTone.warning,
@@ -320,17 +279,11 @@ class TransactionDetailsBody extends StatelessWidget {
   Future<void> _addNote(BuildContext context) async {
     final cubit = context.read<TransactionDetailsCubit>();
     final loc = context.loc;
-    final note = await BullBottomSheet.show<String>(
-      context: context,
-      avoidKeyboard: true,
-      child: Builder(
-        builder: (sheetContext) => BullNoteSheet(
-          title: loc.transactionNoteAddTitle,
-          inputLabel: loc.transactionNoteHint,
-          saveLabel: loc.txDetailsSave,
-          onSave: (note) => Navigator.of(sheetContext).pop(note),
-        ),
-      ),
+    final note = await TransactionDetailsViewPage.editNote(
+      context,
+      title: loc.transactionNoteAddTitle,
+      inputLabel: loc.transactionNoteHint,
+      saveLabel: loc.txDetailsSave,
     );
     if (note == null || !context.mounted) return;
     final result = await cubit.saveTransactionLabel(note);
@@ -347,81 +300,18 @@ class TransactionDetailsBody extends StatelessWidget {
       BullSnackBar.show(context, message: failure.toTranslated(context));
     }
   }
-}
 
-class TransactionDetailsTopBar extends StatelessWidget {
-  final String title;
-  final bool fromHistory;
-  final VoidCallback? onClose;
-
-  const TransactionDetailsTopBar({
-    super.key,
-    required this.title,
-    required this.fromHistory,
-    this.onClose,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final close = onClose;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        BullTopBar(
-          title: title,
-          onBack: fromHistory ? null : close,
-          trailing: fromHistory && close != null
-              ? const SizedBox.square(dimension: BullSizes.touchTarget)
-              : null,
-        ),
-        if (fromHistory && close != null)
-          PositionedDirectional(
-            start: 8,
-            bottom: 8,
-            child: SizedBox.square(
-              dimension: BullSizes.touchTarget,
-              child: IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: close,
-                color: context.bull.text,
-                icon: const BullGlyph(BullGlyphShape.close),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _DetailsHero extends StatefulWidget {
-  final DetailsAmount amount;
-  final Order? order;
-  final String? Function(BuildContext, int)? watchFiat;
-
-  const _DetailsHero({required this.amount, this.order, this.watchFiat});
-
-  @override
-  State<_DetailsHero> createState() => _DetailsHeroState();
-}
-
-class _DetailsHeroState extends State<_DetailsHero> {
-  ({int generation, BitcoinUnit unit})? _override;
-
-  @override
-  Widget build(BuildContext context) {
-    final amount = widget.amount;
-    final order = widget.order;
+  TransactionDetailsHeroData _heroData(
+    BuildContext context,
+    DetailsAmount amount,
+    Order? order,
+  ) {
     final scope = BullAmountScope.maybeOf(context);
     final hidden = detailsAmountsHidden(context);
     final sats = amount.currency == 'sats' ? amount.magnitude.toInt() : null;
-    final unit = _override?.generation == scope?.generation
-        ? _override?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
+    final unit = _unitOverride?.generation == scope?.generation
+        ? _unitOverride?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
         : scope?.snapshot.unit ?? BitcoinUnit.sats;
-    final magnitude = hidden
-        ? BullUiLocalizations.of(context).amountHidden
-        : sats == null
-        ? detailsFiatAmount(context, amount.magnitude, amount.currency)
-        : detailsSatsMagnitude(context, sats, unit: unit);
     final status = [
       if (amount.qualifier case final qualifier?)
         qualifier.displayName(context),
@@ -431,41 +321,51 @@ class _DetailsHeroState extends State<_DetailsHero> {
         order.orderStatus.toTranslated(context),
     ].join(' · ');
     final generation = scope?.generation;
-    return BullAmountHero(
-      amount: magnitude,
-      unit: sats == null
-          ? (hidden ? amount.currency : null)
-          : unit.code.toUpperCase(),
+    final tone = switch (order?.orderStatus) {
+      OrderStatus.completed => BullStatusTone.success,
+      OrderStatus.failed || OrderStatus.rejected => BullStatusTone.error,
+      OrderStatus.inProgress ||
+      OrderStatus.awaitingConfirmation ||
+      OrderStatus.expired ||
+      OrderStatus.orderExpired => BullStatusTone.warning,
+      _ => BullStatusTone.neutral,
+    };
+    final muted = amount.qualifier == DetailsQualifier.notFundedExpired;
+    final qualifier = status.isEmpty ? null : status;
+    if (sats != null) {
+      return transactionDetailsBitcoinHero(
+        context,
+        sats: sats,
+        unit: unit,
+        sign: detailsAmountSign(amount.sign),
+        muted: muted,
+        fiat: hidden ? null : actions.watchFiatAmount?.call(context, sats),
+        status: qualifier,
+        statusTone: tone,
+        onToggleUnit: generation == null
+            ? null
+            : () => setState(() {
+                _unitOverride = (
+                  generation: generation,
+                  unit: unit == BitcoinUnit.btc
+                      ? BitcoinUnit.sats
+                      : BitcoinUnit.btc,
+                );
+              }),
+      );
+    }
+    return (
+      magnitude: hidden
+          ? BullUiLocalizations.of(context).amountHidden
+          : detailsFiatAmount(context, amount.magnitude, amount.currency),
+      unit: hidden ? amount.currency : null,
       sign: hidden ? BullAmountSign.none : detailsAmountSign(amount.sign),
-      muted: amount.qualifier == DetailsQualifier.notFundedExpired,
-      fiat: hidden || sats == null
-          ? null
-          : widget.watchFiat?.call(context, sats),
-      status: status.isEmpty ? null : status,
-      statusTone: switch (order?.orderStatus) {
-        OrderStatus.completed => BullStatusTone.success,
-        OrderStatus.failed || OrderStatus.rejected => BullStatusTone.error,
-        OrderStatus.inProgress ||
-        OrderStatus.awaitingConfirmation ||
-        OrderStatus.expired ||
-        OrderStatus.orderExpired => BullStatusTone.warning,
-        _ => BullStatusTone.neutral,
-      },
-      unitTooltip: sats == null
-          ? null
-          : (unit == BitcoinUnit.btc
-                ? BitcoinUnit.sats.code
-                : BitcoinUnit.btc.code),
-      onUnitTap: sats == null || generation == null
-          ? null
-          : () => setState(() {
-              _override = (
-                generation: generation,
-                unit: unit == BitcoinUnit.btc
-                    ? BitcoinUnit.sats
-                    : BitcoinUnit.btc,
-              );
-            }),
+      muted: muted,
+      fiat: null,
+      status: qualifier,
+      statusTone: tone,
+      unitTooltip: null,
+      onToggleUnit: null,
     );
   }
 }

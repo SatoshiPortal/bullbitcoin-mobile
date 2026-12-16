@@ -19,8 +19,7 @@ abstract final class SettingsHubBindings {
     );
     return (
       entries: [
-        for (final item in items)
-          item.hubEntry(homeIcon: item.assetIcon(context)),
+        for (final item in items) item.hubEntry(homeIcon: item.assetIcon()),
       ],
       appVersion: context.select(
         (SettingsCubit cubit) => cubit.state.appVersion,

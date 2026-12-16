@@ -87,7 +87,10 @@ void main() {
             const SettingsHubEntry(
               title: 'Services',
               icon: Icons.monitor_heart,
-              health: SettingsEntryHealth.unhealthy,
+              leading: SettingsHealthIcon(
+                icon: Icons.monitor_heart,
+                health: SettingsEntryHealth.unhealthy,
+              ),
               onTap: _noop,
             ),
           ],

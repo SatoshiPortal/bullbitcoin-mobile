@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
-import 'package:gif/gif.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/pages.dart' show NfcSessionPolling;
 
 import '../generated/l10n/scanning_localizations.dart';
 
@@ -62,21 +62,7 @@ class _NfcPageState extends State<NfcScannerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final loadingWidget =
-        widget.loadingWidget ??
-        Center(
-          child: SizedBox(
-            width: 250,
-            height: 250,
-            child: Gif(
-              image: const AssetImage(
-                'assets/nfc_poll.gif',
-                package: 'scanning',
-              ),
-              autostart: Autostart.loop,
-            ),
-          ),
-        );
+    final loadingWidget = widget.loadingWidget ?? const NfcSessionPolling();
 
     return Column(
       mainAxisAlignment: .center,

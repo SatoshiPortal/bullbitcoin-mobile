@@ -1,9 +1,20 @@
+import 'dart:io';
+
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, MaterialApp, MaterialLocalizations, Size, ThemeData;
+    show
+        Builder,
+        Icons,
+        MaterialApp,
+        MaterialLocalizations,
+        Size,
+        TextScaler,
+        ThemeData;
 
 void _settingsTest(String description, WidgetTesterCallback body) {
   testWidgets(description, (tester) async {
@@ -38,6 +49,16 @@ Future<void> _checkTargets(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(() async {
+    final font = [
+      File('assets/fonts/GolosText.ttf'),
+      File('../../assets/fonts/GolosText.ttf'),
+    ].firstWhere((file) => file.existsSync());
+    await (FontLoader(
+      'Golos Text',
+    )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+  });
+
   _settingsTest('settings lists retain row semantics and delegate Back', (
     tester,
   ) async {
@@ -177,8 +198,10 @@ void main() {
     PayjoinThreshold threshold(String name, String? error) => (
       title: name,
       description: '$name description',
+      value: '10',
+      suffix: 'sats',
       error: error,
-      field: BullInputText(value: '10', semanticLabel: name, onChanged: (_) {}),
+      onChanged: (_) {},
     );
     await _pump(
       tester,
@@ -237,12 +260,14 @@ void main() {
       tester,
       TorSettingsPage(
         title: 'Tor Settings',
+        onBack: () {},
         panel: TorSettingsContent(
           connectionTitle: 'Connection',
           status: const Text('Ready'),
           settingsTitle: 'Settings',
-          proxy: BullListRow(
+          proxy: (
             title: 'External proxy (Orbot)',
+            subtitle: null,
             onTap: () => opened = true,
           ),
           routingNote: 'Built-in routing',
@@ -277,7 +302,10 @@ void main() {
           wrapLabel: 'Wrap all',
           collapseLabel: 'Collapse all',
           onToggleWrap: () => wraps++,
-          list: const Text('FINE · logs/demo.tsv'),
+          lineCount: 0,
+          lineAt: (_) => throw StateError('No log lines'),
+          emptyMessage: 'No logs',
+          onRefresh: () async {},
         ),
         onDelete: () {},
         onShare: () {},
@@ -325,5 +353,268 @@ void main() {
     await _checkTargets(tester);
     await tester.tap(button);
     expect(reset, isTrue);
+  });
+
+  for (final themeType in AppThemeType.values) {
+    _settingsTest(
+      'service status, server body, tor proxy sheet and logs lines render in $themeType',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        Future<void> pumpThemed(Widget view) => tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            theme: AppTheme.themeData(themeType),
+            home: view,
+          ),
+        );
+
+        await pumpThemed(
+          NetworkSettingsPage(
+            title: 'Service Status',
+            refreshLabel: 'Refresh',
+            onRefresh: () {},
+            body: ServiceStatusBody(
+              onRefresh: () async {},
+              items: const [
+                (
+                  label: 'Bitcoin Electrum',
+                  status: 'Online',
+                  indicator: ServiceIndicator.online,
+                ),
+                (
+                  label: 'Tor',
+                  status: 'Offline',
+                  indicator: ServiceIndicator.offline,
+                ),
+              ],
+              lastChecked: 'Last checked: 09:43',
+              outdatedMessage: 'Results may be outdated',
+            ),
+          ),
+        );
+        expect(find.text('Bitcoin Electrum'), findsOneWidget);
+        expect(find.text('Last checked: 09:43'), findsOneWidget);
+        expect(find.text('Results may be outdated'), findsOneWidget);
+
+        var added = false;
+        var advanced = false;
+        await pumpThemed(
+          NetworkSettingsPage(
+            title: 'Electrum Server',
+            refreshLabel: 'Refresh',
+            onRefresh: () {},
+            busy: false,
+            bottom: NetworkServerBottomBar(
+              button: NetworkAddServerButton(
+                label: 'Custom Server',
+                semanticLabel: 'Add Custom Server',
+                onPressed: () => added = true,
+              ),
+            ),
+            body: NetworkServerBody(
+              onRefresh: () async {},
+              chains: const {'Bitcoin', 'Liquid'},
+              selectedChain: 'Bitcoin',
+              onChainSelected: (_) {},
+              advancedLabel: 'Advanced Options',
+              onAdvanced: () => advanced = true,
+              children: [
+                ElectrumServerListContent(
+                  defaultsTitle: 'Default Servers',
+                  customTitle: 'Custom Servers',
+                  defaultsNotice: 'Custom servers override defaults',
+                  reorderLabel: 'Drag to reorder',
+                  onReorder: (_, _) {},
+                  custom: const [],
+                  defaults: const [
+                    NetworkServerTile(
+                      server: (
+                        title: 'ssl://electrum.example:50002',
+                        status: NetworkServerStatus.online,
+                        statusLabel: 'Online',
+                        encrypted: true,
+                        badgeLabel: 'Encrypted',
+                        showDragHandle: true,
+                        disabled: false,
+                        disabledLabel: 'Not used',
+                        onDelete: null,
+                        deleteTooltip: null,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+        expect(find.text('Default Servers'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+        await tester.tap(find.text('Advanced Options'));
+        expect((added, advanced), (true, true));
+
+        await pumpThemed(
+          BullScaffold(
+            body: TorProxySheet(
+              title: 'External proxy (Orbot)',
+              embeddedLabel: 'Embedded Tor',
+              externalLabel: 'Orbot',
+              portTitle: 'SOCKS5 port',
+              portSubtitle: '9050',
+              onEditPort: () {},
+              helpTitle: 'Help',
+              learnAboutOrbotLabel: 'Learn about Orbot',
+              onLearnAboutOrbot: () {},
+              orbotVpnNote: 'Orbot VPN mode is not required.',
+              saveLabel: 'Save',
+              initialExternal: false,
+              onSave: (_) {},
+            ),
+          ),
+        );
+        expect(find.text('Embedded Tor'), findsOneWidget);
+        expect(find.text('Orbot'), findsOneWidget);
+        expect(find.text('Learn about Orbot'), findsOneWidget);
+        expect(find.text('Orbot VPN mode is not required.'), findsOneWidget);
+
+        await pumpThemed(
+          LogSettingsPage(
+            title: 'Logs',
+            progress: const LogsLoadProgress(loading: false),
+            deleteLabel: 'Delete',
+            shareLabel: 'Share',
+            filter: LogsFilterButton(
+              label: 'Filter logs',
+              active: false,
+              onPressed: () {},
+            ),
+            viewer: LogsList(
+              count: 'Showing 1 of 1 logs',
+              expandAll: false,
+              wrapLabel: 'Wrap all',
+              collapseLabel: 'Collapse all',
+              onToggleWrap: () {},
+              onRefresh: () async {},
+              emptyMessage: 'No logs',
+              lineCount: 1,
+              lineAt: (_) => (
+                key: const ValueKey('09:42:14'),
+                text: '09:42:14 [FINE] Sync completed',
+                query: '',
+                severityColor: const Color(0xFF00AA00),
+                expandHint: 'Expand',
+                collapseHint: 'Collapse',
+                onCopy: () {},
+              ),
+            ),
+            onDelete: () {},
+            onShare: () {},
+          ),
+        );
+        expect(find.text('Showing 1 of 1 logs'), findsOneWidget);
+        expect(find.byType(LogLine), findsOneWidget);
+        expect(find.byType(BullRefreshIndicator), findsOneWidget);
+      },
+    );
+  }
+
+  _settingsTest(
+    'service status rows retain their order and fit at 2× text scale',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          theme: AppTheme.themeData(AppThemeType.light),
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2.0)),
+              child: NetworkSettingsPage(
+                title: 'Service Status',
+                refreshLabel: 'Refresh',
+                onRefresh: () {},
+                body: ServiceStatusBody(
+                  onRefresh: () async {},
+                  items: const [
+                    (
+                      label: 'Bitcoin Electrum',
+                      status: 'Online',
+                      indicator: ServiceIndicator.online,
+                    ),
+                    (
+                      label: 'Tor',
+                      status: 'Offline',
+                      indicator: ServiceIndicator.offline,
+                    ),
+                  ],
+                  lastChecked: 'Last checked: 09:43',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final rows = find.byType(ServiceStatusRow);
+      expect(
+        tester.widgetList<ServiceStatusRow>(rows).map((row) => row.label),
+        ['Bitcoin Electrum', 'Tor'],
+      );
+      expect(
+        tester.getTopLeft(rows.first).dy,
+        lessThan(tester.getTopLeft(rows.last).dy),
+      );
+      expect(find.text('Last checked: 09:43'), findsOneWidget);
+    },
+  );
+
+  test('chart price uses the active currency number format', () {
+    expect(formatChartPrice(126510.0), '126,510.00');
+  });
+
+  _settingsTest('server headings and unavailable add action are announced', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const NetworkSettingsPage(
+        title: 'Mempool Server',
+        refreshLabel: 'Refresh servers',
+        onRefresh: null,
+        body: MempoolServerListContent(
+          defaultTitle: 'Default Server',
+          defaultServer: null,
+          customTitle: 'Custom Server',
+          customServer: null,
+        ),
+        bottom: NetworkServerBottomBar(
+          button: NetworkAddServerButton(
+            label: 'Custom Server',
+            semanticLabel: 'Add Custom Server',
+            enabled: false,
+            onPressed: null,
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Default Server')),
+      matchesSemantics(label: 'Default Server', isHeader: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Add Custom Server')),
+      matchesSemantics(
+        label: 'Add Custom Server',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+      ),
+    );
   });
 }

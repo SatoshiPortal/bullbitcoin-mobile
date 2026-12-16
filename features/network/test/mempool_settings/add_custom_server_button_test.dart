@@ -3,6 +3,7 @@ import '../fixtures.dart';
 import 'package:network/src/mempool_settings/presentation/mempool_settings_cubit.dart';
 import 'package:network/src/mempool_settings/widgets/add_custom_server_button.dart';
 import 'package:network/setup.dart' show NetworkLocalizations;
+import 'package:bull_ui/pages.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,19 @@ Future<void> _pump(WidgetTester tester, MempoolSettingsState state) async {
 }
 
 void main() {
+  testWidgets('the native server sheet preserves the two field gaps', (
+    tester,
+  ) async {
+    await _pump(tester, const MempoolSettingsState());
+    await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+    await tester.pumpAndSettle();
+    final url = find.byType(NetworkServerUrlField);
+    final ssl = find.byType(NetworkServerEncryptionOption);
+    final help = find.byType(NetworkServerHelp);
+    expect(tester.getTopLeft(ssl).dy - tester.getBottomLeft(url).dy, 8);
+    expect(tester.getTopLeft(help).dy - tester.getBottomLeft(ssl).dy, 8);
+  });
+
   testWidgets('the add button keeps its name and its tap action', (
     tester,
   ) async {

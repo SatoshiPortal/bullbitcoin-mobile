@@ -1,6 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show WidgetBuilder;
 
 class ReceiveAdvancedSettingsTile extends StatelessWidget {
   final String label;
@@ -250,68 +249,4 @@ class ReceivePayjoinTile extends StatelessWidget {
       ),
     ),
   );
-}
-
-class ReceivePayjoinDisclaimer extends StatelessWidget {
-  static Future<bool> show(
-    BuildContext context, {
-    required WidgetBuilder builder,
-  }) async {
-    final accepted = await BullDialog.show<bool>(
-      context: context,
-      isDismissible: false,
-      builder: (dialogContext) =>
-          PopScope(canPop: false, child: builder(dialogContext)),
-    );
-    return accepted ?? false;
-  }
-
-  final String title;
-  final String privacyExplanation;
-  final String directoryExplanation;
-  final String acceptLabel;
-  final VoidCallback onAccept;
-
-  const ReceivePayjoinDisclaimer({
-    super.key,
-    required this.title,
-    required this.privacyExplanation,
-    required this.directoryExplanation,
-    required this.acceptLabel,
-    required this.onAccept,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    final textTheme = context.bullType;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: textTheme.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: colors.text),
-        ),
-        const Gap(8),
-        Text(
-          privacyExplanation,
-          style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const Gap(12),
-        Text(
-          directoryExplanation,
-          style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const Gap(20),
-        BullButton.primary(
-          size: BullButtonSize.small,
-          label: acceptLabel,
-          onPressed: onAccept,
-        ),
-      ],
-    );
-  }
 }

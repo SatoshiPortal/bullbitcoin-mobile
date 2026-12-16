@@ -3,6 +3,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullDetailsSkeleton,
+        BullBrandAssets,
         BullDetailsTableItem,
         BullFeeLine,
         BullFeeSheet,
@@ -381,28 +382,104 @@ void main() {
     tester,
   ) async {
     bool? changed;
+    var unitChanges = 0;
+    String? walletChanged;
 
     Widget page(bool enabled) => AutoSwapSettingsPage(
       title: 'Auto Swap Settings',
       doneLabel: 'Done',
-      onBack: () {},
       loading: false,
       enabled: enabled,
       enabledLabel: 'Enable Auto Swap',
       onEnabledChanged: (value) => changed = value,
-      targetBalance: const Text('50,000 sats'),
-      triggerBalance: const Text('150,000 sats'),
-      maximumFee: const Text('1.5%'),
-      wallet: const Text('Bitcoin wallet'),
+      targetBalance: (
+        label: 'Target Balance',
+        value: '50000',
+        unit: 'sats',
+        onToggleUnit: () => unitChanges++,
+        error: null,
+        description: 'Target description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      triggerBalance: (
+        label: 'Maximum Balance',
+        value: '150000',
+        unit: 'sats',
+        onToggleUnit: () {},
+        error: null,
+        description: 'Maximum description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      maximumFee: (
+        label: 'Max Swap Fee',
+        value: '1.5',
+        unit: '%',
+        onToggleUnit: null,
+        error: null,
+        description: 'Fee description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      wallet: (
+        label: 'Recipient Bitcoin Wallet',
+        requiredLabel: '*',
+        value: 'savings',
+        items: const [
+          (
+            value: 'savings',
+            label: 'Bitcoin savings',
+            logo: BullBrandAssets.mark,
+          ),
+          (
+            value: 'reserve',
+            label: 'Bitcoin reserve',
+            logo: BullBrandAssets.mark,
+          ),
+        ],
+        hint: 'Select wallet',
+        validator: null,
+        description: 'Wallet description',
+        descriptionIsError: false,
+        onChanged: (value) => walletChanged = value,
+      ),
     );
 
     await tester.pumpWidget(_app(page(false)));
-    expect(find.text('50,000 sats'), findsNothing);
+    expect(find.text('Target Balance'), findsNothing);
     final toggle = find.bySemanticsLabel('Enable Auto Swap');
     await tester.tap(toggle);
     expect(changed, isTrue);
     await tester.pumpWidget(_app(page(true)));
-    expect(find.text('50,000 sats'), findsOneWidget);
+    expect(find.text('Target Balance'), findsOneWidget);
+    expect(find.text('Bitcoin savings'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bitcoin savings'));
+    await tester.tap(find.text('Bitcoin savings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bitcoin reserve'));
+    await tester.pumpAndSettle();
+    expect(walletChanged, 'reserve');
+    await tester.ensureVisible(find.text('Target Balance'));
+    final unitSwitch = find.bySemanticsLabel('Show this amount in BTC').first;
+    expect(
+      tester.getSemantics(unitSwitch),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    final bounds = tester.getRect(unitSwitch);
+    expect(bounds.size.shortestSide, greaterThanOrEqualTo(48));
+    final badge = find.descendant(
+      of: unitSwitch,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.padding ==
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+    );
+    expect(badge, findsOneWidget);
+    await tester.tapAt(bounds.topLeft + const Offset(2, 2));
+    expect(unitChanges, 1);
     expect(
       tester.getSemantics(toggle),
       isSemantics(hasToggledState: true, isToggled: true),

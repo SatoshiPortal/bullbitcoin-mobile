@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 
@@ -113,7 +114,6 @@ class _ArkFixtureState extends State<_ArkFixture> {
       send: 'Send',
       title: 'Ark',
       walletArkSettings: 'Ark settings',
-      refresh: 'Refresh',
       unavailable: 'Ark is unavailable. Try again.',
       tryAgain: 'Try again',
     ),
@@ -176,7 +176,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onReceive: () => _open('ark-receive'),
     onVtxos: () => _open('ark-vtxos'),
     onSettings: () => _open('ark-root'),
-    onRefresh: () async => _demo(),
+    onRefresh: simulateAtlasRefresh,
     onRetry: _demo,
   );
 
@@ -344,7 +344,6 @@ class _ArkFixtureState extends State<_ArkFixture> {
       exitServerOnline: 'Ark server is online',
       exitServerOffline: 'Ark server is offline',
       exitSendOnChain: 'Send on-chain',
-      refresh: 'Refresh',
       exitDone: 'Done',
       claimTxid: 'Claim transaction ID',
       copied: 'Copied',
@@ -390,7 +389,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     onBack: _exitDetails ? () => setState(() => _exitDetails = false) : _back,
     onNewExit: () => _open('ark-exit-request'),
     onSendOnChain: () => _open('ark-pay'),
-    onRefresh: () async => _demo(),
+    onRefresh: simulateAtlasRefresh,
     onDetails: (_) => setState(() => _exitDetails = true),
   );
 

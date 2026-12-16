@@ -3,6 +3,7 @@ import 'package:preferences/preferences.dart';
 import 'package:bull_ui/bull_ui.dart' show BullPickerChip;
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:settings/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -151,6 +152,24 @@ void main() {
     await tester.pump();
 
     expect(find.text('Permissions'), findsOneWidget);
+    final rows = tester
+        .widgetList<SettingsListRow>(find.byType(SettingsListRow))
+        .map((row) => row.title);
+    expect(
+      rows,
+      containsAllInOrder([
+        'Language',
+        'Currency',
+        'Enter amounts in',
+        'Quick Actions',
+        'Security PIN',
+        'Tor Settings',
+        'Dark Mode',
+        'Screen Privacy',
+        'Payment animations',
+        'Permissions',
+      ]),
+    );
     expect(find.text('Share usage statistics'), findsNothing);
     expect(find.text('Send error reports'), findsNothing);
     expect(find.text('Error Reporting'), findsNothing);

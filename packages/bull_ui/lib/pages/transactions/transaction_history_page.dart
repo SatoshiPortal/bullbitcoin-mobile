@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +17,9 @@ class TransactionHistoryRowData {
   final bool isOngoing;
   final Color networkColor;
   final String networkLabel;
-  final Widget amount;
+  final Widget? amount;
+  final int? signedSats;
+  final String? amountLabel;
   final List<Widget> labels;
   final TransactionHistoryStatusData status;
   final VoidCallback onTap;
@@ -29,12 +29,14 @@ class TransactionHistoryRowData {
     required this.direction,
     required this.networkColor,
     required this.networkLabel,
-    required this.amount,
+    this.amount,
+    this.signedSats,
+    this.amountLabel,
     required this.status,
     required this.onTap,
     this.labels = const [],
     this.isOngoing = false,
-  });
+  }) : assert(amount != null || signedSats != null || amountLabel != null);
 }
 
 class TransactionHistoryStatusData {
@@ -70,6 +72,12 @@ class TransactionHistoryRow extends StatelessWidget {
 
   const TransactionHistoryRow(this.data, {super.key});
 
+  static String _maskFiatLabel(String label, String hidden) {
+    final space = label.lastIndexOf(' ');
+    if (space <= 0 || space >= label.length - 1) return hidden;
+    return '$hidden ${label.substring(space + 1)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final status = BullTransactionStatusRow(
@@ -92,7 +100,23 @@ class TransactionHistoryRow extends StatelessWidget {
         iconBorderColor: data.isOngoing
             ? context.bull.border.withValues(alpha: 0.5)
             : context.bull.border,
-        amount: data.amount,
+        amount: switch ((data.amount, data.signedSats, data.amountLabel)) {
+          (final widget?, _, _) => widget,
+          (_, final sats?, _) => BullAmount.signedSats(
+            sats,
+            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          ),
+          (_, _, final label?) => BullText(
+            BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true
+                ? _maskFiatLabel(
+                    label,
+                    BullUiLocalizations.of(context).amountHidden,
+                  )
+                : label,
+            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          ),
+          _ => const SizedBox.shrink(),
+        },
         labels: data.labels,
         networkLabel: data.networkLabel,
         networkColor: data.networkColor,
@@ -155,30 +179,25 @@ class TransactionHistoryPage extends StatelessWidget {
     final notice = this.notice;
     final body = BullPullableBody(
       onRefresh: onRefresh,
-      slivers: [
-        SliverToBoxAdapter(
-          child: SingleChildScrollView(
-            scrollDirection: .horizontal,
-            // 3 + the 48 dp chip targets keep the 8 dp around each 38 dp chip.
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 3.0,
-            ),
-            child: Row(
-              children: [
-                for (final filter in filters)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: TransactionFilterChip(
-                      title: filter.title,
-                      isSelected: filter.isSelected,
-                      onTap: filter.onTap,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+      slowPlane: SingleChildScrollView(
+        scrollDirection: .horizontal,
+        // 3 + the 48 dp chip targets keep the 8 dp around each 38 dp chip.
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 3.0),
+        child: Row(
+          children: [
+            for (final filter in filters)
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: TransactionFilterChip(
+                  title: filter.title,
+                  isSelected: filter.isSelected,
+                  onTap: filter.onTap,
+                ),
+              ),
+          ],
         ),
+      ),
+      slivers: [
         SliverToBoxAdapter(
           child: BullFadingLinearProgress(
             trigger: isSyncing,
@@ -234,16 +253,7 @@ class TransactionHistoryPage extends StatelessWidget {
         backgroundColor: context.bull.onPrimary,
         elevation: 0,
       ),
-      body: Semantics(
-        customSemanticsActions: {
-          CustomSemanticsAction(
-            label: MaterialLocalizations.of(context)
-                .refreshIndicatorSemanticLabel,
-          ): () =>
-              unawaited(onRefresh()),
-        },
-        child: body,
-      ),
+      body: body,
     );
   }
 }
