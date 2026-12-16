@@ -1045,19 +1045,42 @@ final class BackupMetadataRepositoryImpl
 
   @override
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
-    String account,
-  ) => _serializeInspection(
-    () => _locked((state, live) async {
-      final inventory = _value(await _inventory.read(), 'inventory.read');
-      _admit(live);
-      return (
-        session: live,
-        account: account,
-        eligible: Set.unmodifiable(_eligible(inventory)),
-        revision: _revision(state.selection),
-      );
-    }),
-  );
+    String account, {
+    BackupSession? provisioningSession,
+  }) async {
+    BackupSessionRef? opened;
+    if (provisioningSession != null) {
+      final session = await _secrets.session(expected: provisioningSession);
+      if (session case Err(:final failure)) return Err(failure);
+      opened = (session as Ok<BackupSessionRef, BackupMetadataFailure>).value;
+    }
+    return _serializeInspection(
+      () => _locked((state, live) async {
+        final inventory = _value(await _inventory.read(), 'inventory.read');
+        _admit(live);
+        final available = Set<String>.unmodifiable(_eligible(inventory));
+        final revision = _revision(state.selection);
+        // A restore never widens a selection the user already made for this
+        // account; only the creation flow expands it, with consent.
+        final keeps =
+            provisioningSession != null &&
+            revision.destination == BackupDestination.googleDrive &&
+            revision.account == account &&
+            revision.groups.isNotEmpty;
+        return (
+          session: live,
+          account: account,
+          eligible: keeps
+              ? Set<String>.unmodifiable(
+                  revision.groups.intersection(available),
+                )
+              : available,
+          available: available,
+          revision: revision,
+        );
+      }, opened: opened),
+    );
+  }
 
   @override
   Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
@@ -1170,6 +1193,7 @@ final class BackupMetadataRepositoryImpl
           session: live,
           account: plan.account,
           eligible: plan.eligible,
+          available: plan.available,
           revision: expected,
         ),
         cause: cause,
@@ -1275,7 +1299,7 @@ final class BackupMetadataRepositoryImpl
     final result = await _inventory.read();
     if (!plan.session.isCurrent) throw _staleDrivePlan;
     final inventory = _value(result, 'inventory.read');
-    if (!_sameGroups(_eligible(inventory), plan.eligible)) {
+    if (!_sameGroups(_eligible(inventory), plan.available)) {
       throw _staleDrivePlan;
     }
     return inventory;

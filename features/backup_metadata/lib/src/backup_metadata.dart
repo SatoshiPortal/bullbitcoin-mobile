@@ -31,11 +31,15 @@ final class BackupMetadata {
   Future<Result<BackupSummary, BackupMetadataFailure>> localSummary() =>
       _summary.execute();
 
+  /// With [provisioningSession], the plan belongs to that restore: it keeps a
+  /// narrower selection of the same account and fails once the session ends.
   Future<Result<DriveBackupOffer, BackupMetadataFailure>> inspectDriveBackup(
-    StorageAccount account,
-  ) async =>
-      (await _drive.inspect(account.id))
-          .map((plan) => DriveBackupOffer._(plan.state, plan, this));
+    StorageAccount account, {
+    BackupSession? provisioningSession,
+  }) async => (await _drive.inspect(
+    account.id,
+    provisioningSession: provisioningSession,
+  )).map((plan) => DriveBackupOffer._(plan.state, plan, this));
 
   Future<Result<DriveBackupCreation, BackupMetadataFailure>> backUpToDrive(
     DriveBackupOffer offer, {

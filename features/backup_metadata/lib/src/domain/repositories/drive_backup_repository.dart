@@ -20,6 +20,10 @@ typedef DriveBackupPlan = ({
   BackupSessionRef session,
   String account,
   Set<String> eligible,
+
+  /// Every group the inventory offered when the plan was made: the plan is
+  /// stale when this changes, even if [eligible] is a narrower selection.
+  Set<String> available,
   DriveBackupRevision revision,
 });
 
@@ -42,8 +46,9 @@ typedef DriveBackupConfiguration = ({
 abstract interface class DriveBackupRepository {
   @useResult
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
-    String account,
-  );
+    String account, {
+    BackupSession? provisioningSession,
+  });
 
   @useResult
   Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>

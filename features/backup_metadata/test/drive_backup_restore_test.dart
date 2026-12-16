@@ -6,7 +6,9 @@ import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/domain/entities/drive_restore_scope.dart';
 import 'package:backup_metadata/src/domain/repositories/drive_backup_repository.dart';
+import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_storage/backup_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labels/backup.dart';
@@ -288,6 +290,85 @@ void main() {
       isA<DriveBackupNotFound>(),
     );
     expect(storage.interactiveAuthorizations, 0);
+  });
+
+  group('reactivating the data backup after a restore', () {
+    Future<({Engine engine, Fingerprint parent, List<String> groups})>
+    twoGroups() async {
+      final target = await phone();
+      final first = await seed(target);
+      await wallet(target, first, 'first');
+      final second = await seed(target, passphrase: 'second');
+      await wallet(target, second, 'second', passphrase: 'second');
+      final engine = Engine(target, storage);
+      final groups = [for (final group in await engine.groups()) group.id];
+      expect(groups, hasLength(2));
+      return (engine: engine, parent: first, groups: groups);
+    }
+
+    Future<void> configureSameAccount(Engine engine, Set<String> groups) async {
+      final view = valueOf(await engine.secretsPort.session()).view;
+      await engine.store.locked((state) async {
+        state.configure(
+          destination: BackupDestination.googleDrive,
+          account: account.id,
+          groups: groups,
+        );
+      }, view: view);
+    }
+
+    BackUpToDriveUsecase reactivation(Engine engine) => BackUpToDriveUsecase(
+      engine.repository,
+      RunBackupUsecase(engine.repository, engine.secretsPort),
+    );
+
+    test('a session that ended before the commit configures nothing', () async {
+      final target = await twoGroups();
+      final session = valueOf(
+        await target.engine.phone.inventory.backupSession(),
+      );
+      final plan = valueOf(
+        await target.engine.repository.inspectDriveBackup(
+          account.id,
+          provisioningSession: session,
+        ),
+      );
+      await target.engine.phone.inventory.lock();
+
+      final result = await reactivation(
+        target.engine,
+      ).execute(plan, writtenVaultAccount: account.id, afterRun: () async {});
+      expect(
+        result.fold((value) => value, (failure) => failure),
+        isNot(isA<DriveBackupCopiesVerified>()),
+      );
+      expect(storage.accounts[account.id] ?? const {}, isEmpty);
+    });
+
+    test('a narrower selection of the same account is kept', () async {
+      final target = await twoGroups();
+      await configureSameAccount(target.engine, {target.groups.first});
+      final session = valueOf(
+        await target.engine.phone.inventory.backupSession(),
+      );
+      final plan = valueOf(
+        await target.engine.repository.inspectDriveBackup(
+          account.id,
+          provisioningSession: session,
+        ),
+      );
+      expect(plan.eligible, {target.groups.first});
+
+      final result = await reactivation(
+        target.engine,
+      ).execute(plan, writtenVaultAccount: account.id, afterRun: () async {});
+      expect(valueOf(result), isA<DriveBackupCopiesVerified>());
+      final status = valueOf(await target.engine.repository.status());
+      expect(
+        status.groups.where((group) => group.included).map((g) => g.group.id),
+        [target.groups.first],
+      );
+    });
   });
 
   for (final belongsToRecoveredParent in [true, false]) {
@@ -834,8 +915,12 @@ final class _FilteredFieldRepository implements DriveBackupRepository {
 
   @override
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
-    String account,
-  ) => _inner.inspectDriveBackup(account);
+    String account, {
+    BackupSession? provisioningSession,
+  }) => _inner.inspectDriveBackup(
+    account,
+    provisioningSession: provisioningSession,
+  );
 
   @override
   Future<Result<DriveBackupConfiguration, BackupMetadataFailure>>
