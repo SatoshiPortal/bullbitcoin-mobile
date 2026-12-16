@@ -48,7 +48,6 @@ class _SpWalletFixtureState extends State<_SpWalletFixture> {
         today: 'Today',
         yesterday: 'Yesterday',
       ),
-      settingsIcon: const Icon(Icons.settings_outlined),
       balance: WalletDetailBalanceCard.localBitcoin(
         background: const AssetImage('assets/backgrounds/bg_secure_wallet.png'),
         balanceText: BullAmount.signedSats(

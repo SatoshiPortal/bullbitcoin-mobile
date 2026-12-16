@@ -746,10 +746,15 @@ void main() {
 
     await tester.tap(find.byTooltip('Wallet settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Wallet addresses'));
+    expect(_location(tester), '/settings/wallet-details/atlas-btc');
+    expect(find.byType(WalletDetailsPage), findsOneWidget);
+    await tester.tap(find.text('Addresses'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc/addresses');
     expect(find.byType(AddressesPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/settings/wallet-details/atlas-btc');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet/atlas-btc');

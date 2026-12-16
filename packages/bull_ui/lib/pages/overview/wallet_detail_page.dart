@@ -18,7 +18,8 @@ class WalletDetailPage extends StatelessWidget {
   const WalletDetailPage({
     super.key,
     required this.wallet,
-    required this.settings,
+    required this.settingsTooltip,
+    required this.onSettings,
     required this.unavailableMessage,
     this.scopeHistory = _unscoped,
     required this.onRefresh,
@@ -35,7 +36,8 @@ class WalletDetailPage extends StatelessWidget {
   });
 
   final WalletDetailData wallet;
-  final Widget settings;
+  final String settingsTooltip;
+  final VoidCallback? onSettings;
   final String unavailableMessage;
   final Widget Function(Widget child) scopeHistory;
   final Future<void> Function(BuildContext context) onRefresh;
@@ -55,7 +57,8 @@ class WalletDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WalletDetailScaffold(
     walletName: wallet.name,
-    settings: settings,
+    settingsTooltip: settingsTooltip,
+    onSettings: onSettings,
     isLoading: wallet.isLoading,
     unavailableMessage: unavailableMessage,
     body: wallet.balanceSat == null

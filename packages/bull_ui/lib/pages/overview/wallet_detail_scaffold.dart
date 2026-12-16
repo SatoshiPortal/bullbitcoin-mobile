@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 class WalletDetailScaffold extends StatelessWidget {
   final String walletName;
-  final Widget settings;
+  final String settingsTooltip;
+  final VoidCallback? onSettings;
   final bool isLoading;
   final String unavailableMessage;
   final Widget? body;
@@ -15,7 +16,8 @@ class WalletDetailScaffold extends StatelessWidget {
   const WalletDetailScaffold({
     super.key,
     required this.walletName,
-    required this.settings,
+    required this.settingsTooltip,
+    required this.onSettings,
     required this.isLoading,
     required this.unavailableMessage,
     required this.body,
@@ -35,7 +37,18 @@ class WalletDetailScaffold extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-      actions: [settings],
+      actions: [
+        IconButton(
+          tooltip: settingsTooltip,
+          onPressed: onSettings,
+          icon: Image(
+            image: BullBrandAssets.settings,
+            width: 24,
+            height: 24,
+            color: context.bull.onSurface,
+          ),
+        ),
+      ],
     ),
     body: isLoading
         ? Semantics(

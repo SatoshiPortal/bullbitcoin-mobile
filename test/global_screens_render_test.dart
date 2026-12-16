@@ -86,7 +86,8 @@ void main() {
                       isLiquid: false,
                       watchOnly: false,
                     ),
-                    settings: const SizedBox.shrink(),
+                    settingsTooltip: 'Wallet settings',
+                    onSettings: null,
                     unavailableMessage: context.loc.walletLoadFailed,
                     scopeHistory: (child) =>
                         BlocProvider<TransactionsCubit>.value(

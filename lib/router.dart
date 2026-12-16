@@ -35,7 +35,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         SellRoute;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullBrandAssets, BullShareIdentifier, BullSnackBar, BullThemeX;
+    show BullBrandAssets, BullShareIdentifier, BullSnackBar;
 import 'package:settings/settings.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_quick_actions/setup.dart';
@@ -193,12 +193,6 @@ class AppRouter {
         balanceSat: balanceSat,
         onCurrencyChanged: Settings.changeDisplayCurrency,
       ),
-    ),
-    settingsIconBuilder: (context) => Image(
-      image: BullBrandAssets.settings,
-      width: 24,
-      height: 24,
-      color: context.bull.onSurface,
     ),
   );
   static final GlobalKey<NavigatorState> rootNavigatorKey =

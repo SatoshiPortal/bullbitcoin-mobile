@@ -358,7 +358,6 @@ void main() {
           walletHomePath: '/wallet-home',
           openSend: (_) {},
           balanceBuilder: (_, _) => const SizedBox(),
-          settingsIconBuilder: (_) => const SizedBox(),
         ),
       );
       final preferences = PricePreferences();
