@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
@@ -17,7 +18,7 @@ class SettingsServiceStatusFrame extends StatefulWidget {
 
 class _SettingsServiceStatusFrameState
     extends State<SettingsServiceStatusFrame> {
-  final indicator = GlobalKey<RefreshIndicatorState>();
+  final indicator = GlobalKey<BullRefreshIndicatorState>();
   String checked = '09:43';
 
   @override
@@ -27,11 +28,14 @@ class _SettingsServiceStatusFrameState
       builder: (context, setPageState) => NetworkSettingsPage(
         title: 'Service Status',
         refreshLabel: 'Refresh service status',
-        onRefresh: () => indicator.currentState?.show(),
+        onRefresh: () => indicator.currentState?.requestRefresh(),
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         body: ServiceStatusBody(
           indicatorKey: indicator,
-          onRefresh: () async => setPageState(() => checked = '09:44'),
+          onRefresh: () async {
+            await simulateAtlasRefresh();
+            if (context.mounted) setPageState(() => checked = '09:44');
+          },
           items: [
             for (final label in const [
               'Internet connection',

@@ -2,13 +2,25 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+typedef ReplaceByFeeCustomFeeData = ({
+  String title,
+  String hint,
+  String suffix,
+  String initialValue,
+  bool selected,
+  FocusNode? focusNode,
+  String? Function(String) previewRateFor,
+  ({String message, bool belowFloor})? Function(String) warningFor,
+  ValueChanged<String> onChanged,
+});
+
 typedef ReplaceByFeeOptionsData = ({
   String fastestTitle,
   String fastestDescription,
   String fastestRate,
   bool fastestSelected,
   VoidCallback onSelectFastest,
-  Widget customFee,
+  ReplaceByFeeCustomFeeData customFee,
 });
 
 /// Review the original fee and choose a replacement. The custom editor is
@@ -101,7 +113,7 @@ class ReplaceByFeePage extends StatelessWidget {
                       const Gap(16),
                       _FastestTile(data: data),
                       const Gap(16),
-                      data.customFee,
+                      _CustomFeeTile(data: data.customFee),
                     ],
                   ),
                 ),
@@ -159,7 +171,10 @@ class _FastestTile extends StatelessWidget {
     selected: data.fastestSelected,
     child: InkWell(
       radius: 2,
-      onTap: data.onSelectFastest,
+      onTap: () {
+        FocusScope.of(context).unfocus();
+        data.onSelectFastest();
+      },
       child: Material(
         elevation: data.fastestSelected ? 4 : 1,
         borderRadius: BorderRadius.circular(context.bullShapes.card),
@@ -204,4 +219,148 @@ class _FastestTile extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _CustomFeeTile extends StatefulWidget {
+  const _CustomFeeTile({required this.data});
+
+  final ReplaceByFeeCustomFeeData data;
+
+  @override
+  State<_CustomFeeTile> createState() => _CustomFeeTileState();
+}
+
+class _CustomFeeTileState extends State<_CustomFeeTile> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.data.initialValue,
+  );
+  final FocusNode _localFocus = FocusNode();
+
+  FocusNode get _focusNode => widget.data.focusNode ?? _localFocus;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _localFocus.dispose();
+    super.dispose();
+  }
+
+  void _selectAndValidate() {
+    _focusNode.requestFocus();
+    widget.data.onChanged(_controller.text);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_focusNode, _controller]),
+    builder: (context, _) => _buildTile(context),
+  );
+
+  Widget _buildTile(BuildContext context) {
+    final data = widget.data;
+    final selected = data.selected || _focusNode.hasFocus;
+    final warning = data.warningFor(_controller.text);
+    final preview = data.previewRateFor(_controller.text);
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(context.bullShapes.input),
+      borderSide: BorderSide(color: context.bull.border),
+    );
+    return InkWell(
+      radius: 2,
+      onTap: _selectAndValidate,
+      child: Material(
+        elevation: selected ? 4 : 1,
+        borderRadius: BorderRadius.circular(context.bullShapes.card),
+        color: context.bull.onSecondary,
+        shadowColor: context.bull.secondary,
+        clipBehavior: Clip.hardEdge,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          selected: selected,
+                          child: BullText(
+                            data.title,
+                            style: context.bullType.subtitle.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (preview != null) ...[
+                          const Gap(2),
+                          BullText(preview, style: context.bullType.caption),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const Gap(8),
+                  Icon(
+                    Icons.radio_button_checked_outlined,
+                    color: selected
+                        ? context.bull.primary
+                        : context.bull.surface,
+                  ),
+                ],
+              ),
+              const Gap(8),
+              TextFormField(
+                controller: _controller,
+                focusNode: _focusNode,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  BullAmountInputFormatter('sat/vByte', maxDecimals: 2),
+                ],
+                style: TextStyle(color: context.bull.onSurface),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: context.bull.surfaceContainer,
+                  border: border,
+                  enabledBorder: border,
+                  disabledBorder: border.copyWith(
+                    borderSide: BorderSide(
+                      color: context.bull.border.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  hintText: data.hint,
+                  hintStyle: context.bullType.body.copyWith(
+                    color: context.bull.onSurface,
+                  ),
+                  suffixText: data.suffix,
+                  suffixStyle: context.bullType.body.copyWith(
+                    color: context.bull.onSurface,
+                  ),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onTap: _selectAndValidate,
+                onChanged: data.onChanged,
+              ),
+              if (warning case (:final message, :final belowFloor)) ...[
+                const Gap(8),
+                BullText(
+                  message,
+                  style: context.bullType.caption.copyWith(
+                    color: belowFloor
+                        ? context.bull.error
+                        : context.bull.warning,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -6,11 +6,19 @@ import 'widgets/tor_proxy_error_banner.dart';
 import 'presentation/electrum_settings_bloc.dart';
 
 import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ElectrumSettingsView extends StatelessWidget {
+class ElectrumSettingsView extends StatefulWidget {
   const ElectrumSettingsView({super.key});
+
+  @override
+  State<ElectrumSettingsView> createState() => _ElectrumSettingsViewState();
+}
+
+class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
+  final _indicator = GlobalKey<BullRefreshIndicatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +37,13 @@ class ElectrumSettingsView extends StatelessWidget {
           ? () => Navigator.maybePop(context)
           : null,
       refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isLoading ? null : reload,
+      onRefresh: isLoading
+          ? null
+          : () => _indicator.currentState?.requestRefresh(),
       busy: isLoading,
       bottom: const NetworkServerBottomBar(button: AddCustomServerButton()),
       body: NetworkServerBody(
+        indicatorKey: _indicator,
         onRefresh: () async {
           reload();
           await bloc.stream.firstWhere((state) => !state.isLoadingData);

@@ -19,31 +19,38 @@ class SettingsHubFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SettingsHubPage(
-      title: 'Settings',
-      searchHint: 'Search settings',
-      onSearch: () => AtlasLink.open(context, 'settings-search'),
-      entries: [
-        for (final item in settingsCatalogue)
-          if (item.home)
-            SettingsHubEntry(
-              title: item.title,
-              icon: item.icon,
-              leading: switch (item.id) {
-                'settings-service-status' => SettingsHealthIcon(
-                  icon: item.icon,
-                  health: SettingsEntryHealth.unhealthy,
-                ),
-                'source-code' => const SettingsSourceCodeIcon(),
-                _ => null,
-              },
-              onTap: () => item.open(context),
-            ),
-      ],
-      appVersion: _appVersion,
-      appVersionLabel: 'App version: ',
-      onCopyVersion: () =>
-          Clipboard.setData(const ClipboardData(text: _appVersion)),
-    ),
+    builder: (context) {
+      final accountReady = settingsAccountReady(context);
+      return SettingsHubPage(
+        title: 'Settings',
+        searchHint: 'Search settings',
+        onSearch: () => AtlasLink.open(
+          context,
+          'settings-search',
+          queryParameters: {if (accountReady) 'accountReady': 'true'},
+        ),
+        entries: [
+          for (final item in settingsCatalogueFor(accountReady: accountReady))
+            if (item.home)
+              SettingsHubEntry(
+                title: item.title,
+                icon: item.icon,
+                leading: switch (item.id) {
+                  'settings-service-status' => SettingsHealthIcon(
+                    icon: item.icon,
+                    health: SettingsEntryHealth.unhealthy,
+                  ),
+                  'source-code' => const SettingsSourceCodeIcon(),
+                  _ => null,
+                },
+                onTap: () => item.open(context),
+              ),
+        ],
+        appVersion: _appVersion,
+        appVersionLabel: 'App version: ',
+        onCopyVersion: () =>
+            Clipboard.setData(const ClipboardData(text: _appVersion)),
+      );
+    },
   );
 }

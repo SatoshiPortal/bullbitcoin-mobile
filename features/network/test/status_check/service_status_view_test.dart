@@ -1,7 +1,12 @@
+import 'dart:async';
+
+import 'package:bull_ui/bull_ui.dart'
+    show BullRefreshIndicator, BullRefreshIndicatorState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:network/src/status_check/domain/network_failure.dart';
 import 'package:network/src/status_check/domain/check_service_status_usecase.dart';
 import 'package:network/src/status_check/domain/service_status.dart';
 import 'package:network/src/status_check/service_status_view.dart';
@@ -13,6 +18,47 @@ import '../fixtures.dart';
 class _StatusCheck extends Mock implements CheckServiceStatusUsecase {}
 
 void main() {
+  testWidgets('the app bar joins the first service check on open', (
+    tester,
+  ) async {
+    registerFallbackValue(const AllServicesStatus());
+    registerFallbackValue((AllServicesStatus _) {});
+    final check = _StatusCheck();
+    final pending = Completer<Result<AllServicesStatus, NetworkFailure>>();
+    when(
+      () => check.execute(
+        initialStatus: any(named: 'initialStatus'),
+        onUpdate: any(named: 'onUpdate'),
+      ),
+    ).thenAnswer((_) => pending.future);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: networkTestLocalizationsDelegates,
+        theme: networkTestTheme(),
+        home: ServiceStatusView(status: buildNetworkStatus(() => check)),
+      ),
+    );
+
+    final indicator = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    final initial = indicator.show();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.tap(find.byTooltip('Refresh service status'));
+    expect(indicator.show(), same(initial));
+    verify(
+      () => check.execute(
+        initialStatus: any(named: 'initialStatus'),
+        onUpdate: any(named: 'onUpdate'),
+      ),
+    ).called(1);
+    pending.complete(const Ok(AllServicesStatus()));
+    await initial;
+    await tester.pumpAndSettle();
+    verifyNoMoreInteractions(check);
+  });
+
   testWidgets('shows the Silent row only after confirmed admission', (
     tester,
   ) async {

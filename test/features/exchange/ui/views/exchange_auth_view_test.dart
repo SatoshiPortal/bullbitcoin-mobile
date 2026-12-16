@@ -6,7 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, BullInfoCard, BullThemeX, BullTypographyX;
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_exchange/testing.dart';
@@ -81,6 +82,55 @@ class _Delegate extends FakePlatformNavigationDelegate {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('auth configuration failure keeps the atlas layout contract', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const copy = 'Could not load sign-in. Tap to retry.';
+    final url = Uri.https('example.invalid');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        home: ExchangeAuthView(
+          onExit: () {},
+          onDone: () {},
+          host: (
+            loadConfiguration: () async =>
+                const Err(ExchangeUnexpectedFailure()),
+            authenticate:
+                (_, _, {required isTestnet, required isCurrent}) async => fail(
+                  'the WebView should not authenticate after a configuration failure',
+                ),
+            failureMessage: (_, _) => copy,
+            mainnetSignInUrl: url,
+            testnetSignInUrl: url,
+            returnUrl: url,
+            testnetKycUrl: url,
+            currentAccess: () => const ExchangeAccessDisabled(),
+            watchAccess: () => const Stream.empty(),
+            retryAccess: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final close = tester.getRect(find.byTooltip('Close'));
+    final card = find.byType(BullInfoCard);
+    final bounds = tester.getRect(card);
+    expect(close.size, const Size.square(40));
+    expect(bounds.top - close.bottom, 4);
+    expect(bounds.width, 390);
+    expect(bounds.height, greaterThanOrEqualTo(48));
+    final context = tester.element(card);
+    final style = tester.widget<Text>(find.text(copy)).style;
+    expect(style?.fontSize, context.bullType.body.fontSize);
+    expect(style?.fontFamily, context.bullType.body.fontFamily);
+    expect(style?.color, context.bull.onSurfaceVariant);
+    expect(style?.fontWeight, FontWeight.normal);
+  });
+
   for (final scenario in [
     'deferred',
     'acknowledge',

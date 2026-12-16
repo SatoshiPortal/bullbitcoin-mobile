@@ -1,6 +1,8 @@
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/settings_tor_frame.dart';
+import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -17,6 +19,7 @@ class SettingsServerFixture extends StatefulWidget {
 }
 
 class _SettingsServerFixtureState extends State<SettingsServerFixture> {
+  final _indicator = GlobalKey<BullRefreshIndicatorState>();
   String chain = 'Bitcoin';
   bool busy = false;
   final _inputController = TextEditingController();
@@ -33,7 +36,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   Future<void> _refresh() async {
     if (busy) return;
     setState(() => busy = true);
-    await Future<void>.delayed(const Duration(milliseconds: 250));
+    await simulateAtlasRefresh();
     if (mounted) setState(() => busy = false);
   }
 
@@ -320,7 +323,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     return NetworkSettingsPage(
       title: electrum ? 'Electrum Server' : 'Mempool Server',
       refreshLabel: 'Refresh servers',
-      onRefresh: busy ? null : _refresh,
+      onRefresh: busy ? null : () => _indicator.currentState?.requestRefresh(),
       busy: busy,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       bottom: !electrum && custom.isNotEmpty
@@ -334,6 +337,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
               ),
             ),
       body: NetworkServerBody(
+        indicatorKey: _indicator,
         onRefresh: _refresh,
         chains: const {'Bitcoin', 'Liquid'},
         selectedChain: chain,

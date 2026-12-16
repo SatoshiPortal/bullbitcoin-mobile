@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../fixtures.dart';
 
 import 'package:bull_ui/app_theme.dart';
@@ -6,6 +8,7 @@ import 'package:electrum/electrum.dart';
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
+import 'package:network/src/electrum_settings/widgets/server_list_item.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/generated/l10n/network_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,11 +24,13 @@ Future<ElectrumSettingsBloc> _pumpScreen(
   WidgetTester tester, {
   ElectrumSettingsState state = const ElectrumSettingsState(),
   ThemeData? theme,
+  Stream<ElectrumSettingsState>? updates,
 }) async {
   final electrumBloc = _MockElectrumSettingsBloc();
   when(() => electrumBloc.state).thenReturn(state);
-  when(() => electrumBloc.stream)
-      .thenAnswer((_) => const Stream<ElectrumSettingsState>.empty());
+  when(
+    () => electrumBloc.stream,
+  ).thenAnswer((_) => updates ?? const Stream<ElectrumSettingsState>.empty());
   final torCubit = _MockTorSettingsCubit();
   when(() => torCubit.state).thenReturn(const TorSettingsState());
   when(() => torCubit.stream)
@@ -112,11 +117,15 @@ void main() {
   testWidgets('reloads the selected chain from a named action', (tester) async {
     final semantics = tester.ensureSemantics();
     try {
-      final bloc = await _pumpScreen(tester);
+      final updates = StreamController<ElectrumSettingsState>.broadcast();
+      addTearDown(updates.close);
+      final bloc = await _pumpScreen(tester, updates: updates.stream);
       final action = find.byTooltip('Refresh servers');
       expect(tester.getSize(action).shortestSide, greaterThanOrEqualTo(48));
 
       await tester.tap(action);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
       final event = verify(() => bloc.add(captureAny())).captured.single;
       expect(
@@ -127,8 +136,60 @@ void main() {
           false,
         ),
       );
+      updates.add(const ElectrumSettingsState());
+      await tester.pumpAndSettle();
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('dragging a custom server reorders without refreshing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bloc = await _pumpScreen(
+      tester,
+      state: const ElectrumSettingsState(
+        customServers: [
+          ElectrumServerViewModel(
+            url: 'ssl://one.example.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 0,
+          ),
+          ElectrumServerViewModel(
+            url: 'ssl://two.example.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 1,
+          ),
+        ],
+      ),
+    );
+    Finder server(String url) => find.byWidgetPredicate(
+      (widget) => widget is ServerListItem && widget.key == ValueKey(url),
+    );
+    final first = server('ssl://one.example.com:50002');
+    final last = server('ssl://two.example.com:50002');
+    final start = tester.getCenter(first);
+    final travel = tester.getBottomLeft(last).dy - start.dy + 10;
+    final touch = await tester.startGesture(start);
+    await tester.pump(const Duration(milliseconds: 650));
+    for (var i = 0; i < 8; i++) {
+      await touch.moveBy(Offset(0, travel / 8));
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await tester.pump(const Duration(milliseconds: 350));
+    await touch.up();
+    await tester.pumpAndSettle();
+    expect(
+      verify(() => bloc.add(captureAny())).captured.single,
+      isA<ElectrumCustomServersPrioritized>()
+          .having((event) => event.movedFromListIndex, 'old index', 0)
+          .having((event) => event.movedToListIndex, 'new index', 2),
+    );
+    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsNothing);
   });
 }

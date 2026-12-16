@@ -61,17 +61,7 @@ Widget reviewIdentifier(
           text: shortened,
           textAlign: .end,
           semanticsLabel: name,
-          onTap: () => AddressIdentifierSheet.show(
-            context,
-            title: label,
-            address: value,
-            network: network,
-            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-            copiedMessage: loc.copiedToClipboard,
-            shareLabel: loc.txDetailsShare,
-            explorerLabel: loc.viewerViewInExplorer,
-            failureMessage: loc.oopsSomethingWentWrong,
-          ),
+          onTap: () => openReviewAddress(context, label, value, network),
         )
       : kind == ReviewIdentifierKind.transactionId
       ? BullTextLink(
@@ -122,6 +112,26 @@ Widget reviewIdentifier(
 }
 
 enum ReviewIdentifierKind { address, transactionId, copyOnly }
+
+void openReviewAddress(
+  BuildContext context,
+  String label,
+  String address,
+  Network? network,
+) {
+  final loc = context.loc;
+  AddressIdentifierSheet.show(
+    context,
+    title: label,
+    address: address,
+    network: network,
+    copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+    copiedMessage: loc.copiedToClipboard,
+    shareLabel: loc.txDetailsShare,
+    explorerLabel: loc.viewerViewInExplorer,
+    failureMessage: loc.oopsSomethingWentWrong,
+  );
+}
 
 Widget reviewFees(
   BuildContext context,

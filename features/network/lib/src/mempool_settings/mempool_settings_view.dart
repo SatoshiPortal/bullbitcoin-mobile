@@ -8,7 +8,8 @@ import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullInfoCard, Gap;
+import 'package:bull_ui/bull_ui.dart'
+    show BullThemeX, BullInfoCard, BullRefreshIndicatorState, Gap;
 
 class MempoolSettingsView extends StatefulWidget {
   const MempoolSettingsView({super.key});
@@ -18,6 +19,8 @@ class MempoolSettingsView extends StatefulWidget {
 }
 
 class _MempoolSettingsViewState extends State<MempoolSettingsView> {
+  final _indicator = GlobalKey<BullRefreshIndicatorState>();
+
   @override
   void initState() {
     super.initState();
@@ -40,7 +43,9 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
           ? () => Navigator.maybePop(context)
           : null,
       refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isBusy ? null : cubit.refresh,
+      onRefresh: isBusy
+          ? null
+          : () => _indicator.currentState?.requestRefresh(),
       busy: isBusy,
       bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
         selector: (state) => !state.hasCustomServer,
@@ -50,6 +55,7 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
       ),
       body: BlocBuilder<MempoolSettingsCubit, MempoolSettingsState>(
         builder: (context, state) => NetworkServerBody(
+          indicatorKey: _indicator,
           onRefresh: cubit.refresh,
           chains: {
             context.loc.electrumNetworkBitcoin,

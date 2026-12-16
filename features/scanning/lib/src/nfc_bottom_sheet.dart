@@ -2,17 +2,11 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:bull_logger/bull_logger.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:bull_ui/pages.dart' show NfcSessionSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:ndef/ndef.dart' as ndef;
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullBottomSheet,
-        BullShapesX,
-        BullSnackBar,
-        BullText,
-        BullThemeX,
-        BullTypographyX;
 
 import '../generated/l10n/scanning_localizations.dart';
 import 'nfc_payload_parser.dart';
@@ -120,59 +114,24 @@ class NfcBottomSheet {
     }
 
     T? result;
-    await BullBottomSheet.show<void>(
-      context: context,
-      isDismissible: true,
-      child: Builder(
-        builder: (sheetContext) => SafeArea(
-          child: Container(
-            height: 450,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: sheetContext.bull.surface,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(sheetContext.bullShapes.sheet),
-              ),
-            ),
-            child: Column(
-              children: [
-                Semantics(
-                  header: true,
-                  child: BullText(
-                    title,
-                    style: sheetContext.bullType.subtitle.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: sheetContext.bull.text,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Expanded(
-                  child: NfcScannerWidget(
-                    onError: (error) =>
-                        _handleNfcError(sheetContext, error, labels),
-                    onScanned: (tag) async {
-                      var didCompleteAction = false;
-                      try {
-                        result = await action(tag);
-                        didCompleteAction = true;
-                      } catch (e) {
-                        _handleNfcError(
-                          sheetContext,
-                          e,
-                          labels,
-                          operation: operation,
-                        );
-                      }
-                      if (didCompleteAction && sheetContext.mounted) {
-                        Navigator.of(sheetContext).pop();
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
+    await NfcSessionSheet.show(
+      context,
+      title: title,
+      scanner: Builder(
+        builder: (sheetContext) => NfcScannerWidget(
+          onError: (error) => _handleNfcError(sheetContext, error, labels),
+          onScanned: (tag) async {
+            var didCompleteAction = false;
+            try {
+              result = await action(tag);
+              didCompleteAction = true;
+            } catch (e) {
+              _handleNfcError(sheetContext, e, labels, operation: operation);
+            }
+            if (didCompleteAction && sheetContext.mounted) {
+              Navigator.of(sheetContext).pop();
+            }
+          },
         ),
       ),
     );

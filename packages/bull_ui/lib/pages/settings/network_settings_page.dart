@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared chrome for the Electrum and Mempool server lists and service status.
@@ -23,37 +24,39 @@ class NetworkSettingsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: Text(title),
-      actions: [
-        IconButton(
-          tooltip: refreshLabel,
-          icon: const Icon(Icons.refresh),
-          style: IconButton.styleFrom(
-            fixedSize: const Size.square(48),
-            visualDensity: VisualDensity.standard,
-          ),
-          onPressed: onRefresh,
-        ),
-      ],
-      bottom: busy == null
-          ? null
-          : PreferredSize(
-              preferredSize: const Size.fromHeight(3),
-              child: busy == true
-                  ? BullFadingLinearProgress(
-                      height: 3,
-                      trigger: true,
-                      backgroundColor: context.bull.surface,
-                      foregroundColor: context.bull.primary,
-                    )
-                  : const SizedBox(height: 3),
+  Widget build(BuildContext context) => BullRefreshScope.share(
+    child: Scaffold(
+      appBar: AppBar(
+        leading: onBack == null ? null : BackButton(onPressed: onBack),
+        title: Text(title),
+        actions: [
+          IconButton(
+            tooltip: refreshLabel,
+            icon: const Icon(Icons.refresh),
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(48),
+              visualDensity: VisualDensity.standard,
             ),
+            onPressed: onRefresh,
+          ),
+        ],
+        bottom: busy == null
+            ? null
+            : PreferredSize(
+                preferredSize: const Size.fromHeight(3),
+                child: busy == true
+                    ? BullFadingLinearProgress(
+                        height: 3,
+                        trigger: true,
+                        backgroundColor: context.bull.surface,
+                        foregroundColor: context.bull.primary,
+                      )
+                    : const SizedBox(height: 3),
+              ),
+      ),
+      body: body,
+      bottomNavigationBar: bottom,
     ),
-    body: body,
-    bottomNavigationBar: bottom,
   );
 }
 
@@ -67,7 +70,7 @@ typedef ServiceStatusItemData = ({
 
 /// Pull-to-refresh body shared by the service status screen and web atlas.
 class ServiceStatusBody extends StatelessWidget {
-  final GlobalKey<RefreshIndicatorState>? indicatorKey;
+  final GlobalKey<BullRefreshIndicatorState>? indicatorKey;
   final Future<void> Function() onRefresh;
   final List<ServiceStatusItemData> items;
   final String? error;
@@ -193,6 +196,7 @@ class ServiceStatusRow extends StatelessWidget {
 /// Pull-to-refresh server settings body with chain switcher, content children,
 /// and optional advanced-options link.
 class NetworkServerBody extends StatelessWidget {
+  final GlobalKey<BullRefreshIndicatorState>? indicatorKey;
   final Future<void> Function() onRefresh;
   final Set<String> chains;
   final String selectedChain;
@@ -203,6 +207,7 @@ class NetworkServerBody extends StatelessWidget {
 
   const NetworkServerBody({
     super.key,
+    this.indicatorKey,
     required this.onRefresh,
     required this.chains,
     required this.selectedChain,
@@ -215,6 +220,7 @@ class NetworkServerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: BullPullableBody(
+      indicatorKey: indicatorKey,
       onRefresh: onRefresh,
       slivers: [
         SliverPadding(

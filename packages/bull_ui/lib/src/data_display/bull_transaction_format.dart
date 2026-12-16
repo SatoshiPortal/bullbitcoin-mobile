@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart' show StringCharacters;
+import 'package:intl/intl.dart';
+import 'package:primitives/primitives.dart';
 
 /// The display direction of an amount, independent of its formatted unit.
 enum BullAmountSign { credit, debit, none }
@@ -10,6 +12,13 @@ String bullSignedAmount(String magnitude, BullAmountSign sign) =>
       BullAmountSign.debit => '−$magnitude',
       BullAmountSign.none => magnitude,
     };
+
+String bullSatsMagnitude(int sats, BitcoinUnit unit, String locale) {
+  final format = NumberFormat.decimalPattern(locale);
+  if (unit == BitcoinUnit.sats) return format.format(sats);
+  format.maximumFractionDigits = BitcoinUnit.btc.decimals;
+  return format.format(ConvertAmount.satsToBtc(sats));
+}
 
 /// Shortens a reference longer than 15 graphemes without splitting a character.
 String bullShortIdentifier(String value) {

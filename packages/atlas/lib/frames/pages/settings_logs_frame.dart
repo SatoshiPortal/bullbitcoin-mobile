@@ -4,6 +4,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
@@ -198,7 +199,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
               emptyMessage: rows.isEmpty
                   ? 'No logs yet'
                   : 'No logs match the active filters',
-              onRefresh: () async {},
+              onRefresh: simulateAtlasRefresh,
               lineCount: visible.length,
               lineAt: (index) {
                 final (time, level, message) = visible[index];

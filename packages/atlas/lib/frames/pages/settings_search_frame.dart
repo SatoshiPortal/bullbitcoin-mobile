@@ -14,28 +14,33 @@ class SettingsSearchFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SettingsSearchPage(
-      hint: 'Search settings',
-      startTyping: 'Start typing to see results.',
-      noResults: 'No settings found.',
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      search: (query) => [
-        for (final item in rankTextSearch(
-          settingsCatalogue,
-          query,
-          title: (item) => item.title,
-          terms: (item) => item.terms,
-          normalize: normalizeSearchText,
-        ))
-          (
-            id: item.id,
-            title: item.title,
-            breadcrumbs: item.path,
-            icon: item.icon,
-            isSuperuser: false,
-            onOpen: () => item.open(context),
-          ),
-      ],
-    ),
+    builder: (context) {
+      final catalogue = settingsCatalogueFor(
+        accountReady: settingsAccountReady(context),
+      );
+      return SettingsSearchPage(
+        hint: 'Search settings',
+        startTyping: 'Start typing to see results.',
+        noResults: 'No settings found.',
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+        search: (query) => [
+          for (final item in rankTextSearch(
+            catalogue,
+            query,
+            title: (item) => item.title,
+            terms: (item) => item.terms,
+            normalize: normalizeSearchText,
+          ))
+            (
+              id: item.id,
+              title: item.title,
+              breadcrumbs: item.path,
+              icon: item.icon,
+              isSuperuser: false,
+              onOpen: () => item.open(context),
+            ),
+        ],
+      );
+    },
   );
 }

@@ -20,16 +20,7 @@ import 'package:transactions/src/widgets/payjoin_sender_recovery.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullActionBarSurface,
-        BullActionStack,
-        BullPaymentDirection,
-        BullPaymentNetwork,
-        BullPaymentPhase,
-        BullStackAction,
-        BullSpacing,
-        BullTopBar,
-        BullStatusSkeleton;
+    show BullPaymentDirection, BullPaymentNetwork, BullPaymentPhase;
 import 'package:go_router/go_router.dart';
 
 /// The transaction facts and (when available) its animated status scene.
@@ -393,7 +384,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
             showRetry: false,
           )
         : null;
-    final detailsAction = BullStackAction(
+    final TransactionDetailsAction detailsAction = (
       label: context.loc.paymentStatusViewDetails,
       onPressed: () => _showStatus(false),
     );
@@ -420,107 +411,48 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) closeScreen();
           },
-          child: IndexedStack(
-            sizing: StackFit.expand,
-            index: showingStatus || awaitingInitialStatus ? 0 : 1,
-            children: [
-              TickerMode(
-                enabled: showingStatus || awaitingInitialStatus,
-                child: awaitingInitialStatus
-                    ? Scaffold(
-                        body: SafeArea(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              SizedBox(
-                                height:
-                                    (AppBarTheme.of(context).toolbarHeight ??
-                                        kToolbarHeight) +
-                                    3,
-                                child: BullTopBar(
-                                  title: context.loc.txDetailsStatusTitle,
-                                  onAction: onClose,
-                                ),
-                              ),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: BullSpacing.page,
-                                  ),
-                                  child: BullStatusSkeleton(
-                                    loadingLabel: context.loc.txDetailsLoading,
-                                    stepCount: 3,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : animation != null && _statusHasOpened
-                    ? Column(
-                        children: [
-                          Expanded(
-                            child: MediaQuery.removePadding(
-                              context: context,
-                              removeBottom: true,
-                              child: TransactionPaymentStatus(
-                                data:
-                                    widget.projectStatus?.call(
-                                      context,
-                                      animation,
-                                    ) ??
-                                    TransactionPaymentStatusData(
-                                      network: animation.network,
-                                      direction: animation.direction,
-                                      title: animation.title,
-                                      phase: animation.phase,
-                                      progress: animation.progress,
-                                      status: animation.status,
-                                      fallbackChipLabel:
-                                          animation.fallbackChipLabel,
-                                      explanation: animation.explanation,
-                                      amountSat: animation.amountSat,
-                                    ),
-                                onClose: onClose,
-                                bottom: payjoinRecoveryBottom,
-                              ),
-                            ),
-                          ),
-                          BullActionBarSurface(
-                            onScene: true,
-                            child: BullActionStack(primary: detailsAction),
-                          ),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
+          child: TransactionDetailsStatusSwitcher(
+            showingStatus: showingStatus,
+            awaitingInitialStatus: awaitingInitialStatus,
+            statusTitle: context.loc.txDetailsStatusTitle,
+            loadingLabel: context.loc.txDetailsLoading,
+            onClose: onClose,
+            statusData: animation != null && _statusHasOpened
+                ? (widget.projectStatus?.call(context, animation) ??
+                      TransactionPaymentStatusData(
+                        network: animation.network,
+                        direction: animation.direction,
+                        title: animation.title,
+                        phase: animation.phase,
+                        progress: animation.progress,
+                        status: animation.status,
+                        fallbackChipLabel: animation.fallbackChipLabel,
+                        explanation: animation.explanation,
+                        amountSat: animation.amountSat,
+                      ))
+                : null,
+            statusBottom: payjoinRecoveryBottom,
+            detailsAction: detailsAction,
+            details: TransactionDetailsBody(
+              model: TransactionDetailsModel(
+                waiting ? detailsState.copyWith(failure: null) : detailsState,
+                settlement: statusState.settlement,
+                reviewedRecipient: pending == null
+                    ? null
+                    : (
+                        address: pending.recipient,
+                        walletId: pending.walletId,
+                        txId: pending.txId.value,
+                      ),
               ),
-              TickerMode(
-                enabled: !showingStatus && !awaitingInitialStatus,
-                child: TransactionDetailsBody(
-                  model: TransactionDetailsModel(
-                    waiting
-                        ? detailsState.copyWith(failure: null)
-                        : detailsState,
-                    settlement: statusState.settlement,
-                    reviewedRecipient: pending == null
-                        ? null
-                        : (
-                            address: pending.recipient,
-                            walletId: pending.walletId,
-                            txId: pending.txId.value,
-                          ),
-                  ),
-                  pending: waiting ? pending : null,
-                  actions: actions,
-                  fromHistory: fromHistory,
-                  onClose: onClose,
-                  onStatus: switchable ? () => _showStatus(true) : null,
-                  waitingMessage: waiting ? waitingMessage : null,
-                  retryWaiting: waiting && expired ? retryBroadcastSync : null,
-                ),
-              ),
-            ],
+              pending: waiting ? pending : null,
+              actions: actions,
+              fromHistory: fromHistory,
+              onClose: onClose,
+              onStatus: switchable ? () => _showStatus(true) : null,
+              waitingMessage: waiting ? waitingMessage : null,
+              retryWaiting: waiting && expired ? retryBroadcastSync : null,
+            ),
           ),
         ),
       ),

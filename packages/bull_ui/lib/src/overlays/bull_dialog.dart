@@ -41,12 +41,14 @@ class BullDialog extends StatelessWidget {
     required WidgetBuilder builder,
     bool isDismissible = true,
     bool fullscreen = false,
+    bool useRootNavigator = true,
     Color? barrierColor,
     EdgeInsetsGeometry padding = const EdgeInsets.all(BullSpacing.lg),
   }) {
     final colors = context.bull;
     return showDialog<T>(
       context: context,
+      useRootNavigator: useRootNavigator,
       barrierDismissible: isDismissible,
       useSafeArea: !fullscreen,
       barrierColor:

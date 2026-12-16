@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -151,7 +152,7 @@ class _WalletDetailFixtureState extends State<_WalletDetailFixture> {
 
   Future<void> _refresh() async {
     setState(() => _isRefreshing = true);
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await simulateAtlasRefresh();
     if (mounted) setState(() => _isRefreshing = false);
   }
 }

@@ -1,6 +1,5 @@
 import 'package:bull_ui/pages.dart';
 import 'package:swaps/swaps.dart';
-import 'package:transactions/src/widgets/exchange_order_fiat_amount.dart';
 import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:label_editor/label_editor.dart';
@@ -11,8 +10,7 @@ import 'package:transactions/src/presentation/order_l10n.dart';
 import '../transactions_navigation.dart';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmount, bullTimeAgo, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
 
 /// Feature-side entry point of the shared row.
 class TransactionHistoryEntry extends StatelessWidget {
@@ -81,26 +79,18 @@ class TransactionHistoryEntry extends StatelessWidget {
           ? TransactionHistoryDirection.outgoing
           : TransactionHistoryDirection.incoming,
       isOngoing: transaction.isOngoingSwap,
-      amount:
+      amountLabel:
           order?.displaysFiatAmount == true && orderAmountAndCurrency != null
-          ? ExchangeOrderFiatAmount(
-              amount: orderAmountAndCurrency.$1.toDouble(),
-              currency: orderAmountAndCurrency.$2,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            )
-          : BullAmount.signedSats(
-              orderAmountAndCurrency != null
-                  ? orderAmountAndCurrency.$1.toInt()
-                  : walletLeg
-                  ? transaction.walletListAmountSat
-                  : transaction.swapListAmountSat,
-              interactive: true,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+          ? '${orderAmountAndCurrency.$1.toDouble().toStringAsFixed(2)} ${orderAmountAndCurrency.$2}'
+          : null,
+      signedSats:
+          order?.displaysFiatAmount == true && orderAmountAndCurrency != null
+          ? null
+          : orderAmountAndCurrency != null
+          ? orderAmountAndCurrency.$1.toInt()
+          : walletLeg
+          ? transaction.walletListAmountSat
+          : transaction.swapListAmountSat,
       labels: labels.isEmpty
           ? const []
           : [LabelsWidget(labels: labels, maxCharacters: 12)],

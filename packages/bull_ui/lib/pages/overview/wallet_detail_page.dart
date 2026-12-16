@@ -67,8 +67,8 @@ class WalletDetailPage extends StatelessWidget {
             Builder(
               builder: (context) => WalletRefreshBody.pullOnly(
                 onRefresh: () => onRefresh(context),
+                slowPlane: balanceCard(context),
                 slivers: [
-                  SliverToBoxAdapter(child: balanceCard(context)),
                   if (wallet.isLiquid)
                     SliverToBoxAdapter(child: consolidation(context)),
                   const SliverToBoxAdapter(child: Gap(8)),

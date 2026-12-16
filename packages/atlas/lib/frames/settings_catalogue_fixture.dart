@@ -1,5 +1,7 @@
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// English mainnet settings on a non-iOS device, before Exchange sign-in and
@@ -38,7 +40,35 @@ const _wallet = ['Wallet'];
 const _backup = ['Backup'];
 const _permissions = ['App', 'Permissions'];
 
-const settingsCatalogue = [
+bool settingsAccountReady(BuildContext context) {
+  final pathReady =
+      GoRouterState.of(context).uri.queryParameters['accountReady'] == 'true';
+  return AtlasFixtureVariants.of(
+        context,
+        'settings-hub',
+        fallback: pathReady ? 'signed-in' : 'signed-out',
+      ) ==
+      'signed-in';
+}
+
+Iterable<SettingsCatalogueEntry> settingsCatalogueFor({
+  required bool accountReady,
+}) sync* {
+  for (final item in _settingsCatalogue) {
+    yield item;
+    if (accountReady && item.id == 'exchange-access') {
+      yield const SettingsCatalogueEntry(
+        'exchange-settings',
+        'Account Settings',
+        Icons.account_circle_outlined,
+        'Account Settings',
+        home: true,
+      );
+    }
+  }
+}
+
+const _settingsCatalogue = [
   SettingsCatalogueEntry(
     'settings-app',
     'App',

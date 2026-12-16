@@ -1,4 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
+    show BullRefreshLineAnchor;
+import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LogSettingsPage extends StatelessWidget {
@@ -26,7 +29,13 @@ class LogSettingsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
+  Widget build(BuildContext context) => BullRefreshScope.share(
+    child: BullRefreshLineAnchor(
+      builder: (line) => _buildScaffold(context, line),
+    ),
+  );
+
+  Widget _buildScaffold(BuildContext context, Widget line) => BullScaffold(
     appBar: AppBar(
       leading: onBack == null ? null : BackButton(onPressed: onBack),
       backgroundColor: context.bull.background,
@@ -54,7 +63,13 @@ class LogSettingsPage extends StatelessWidget {
         ),
       ],
     ),
-    body: SafeArea(child: viewer),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        SafeArea(child: viewer),
+        Positioned(top: 0, left: 0, right: 0, child: line),
+      ],
+    ),
   );
 }
 
