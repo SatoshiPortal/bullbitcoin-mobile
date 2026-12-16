@@ -1,4 +1,5 @@
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import '../backup_metadata_failure.dart';
 import '../entities/drive_backup_creation.dart';
@@ -12,8 +13,12 @@ final class BackUpToDriveUsecase {
   const BackUpToDriveUsecase(this._repository, this._run);
 
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspect(
-    String account,
-  ) => _repository.inspectDriveBackup(account);
+    String account, {
+    BackupSession? provisioningSession,
+  }) => _repository.inspectDriveBackup(
+    account,
+    provisioningSession: provisioningSession,
+  );
 
   Future<Result<DriveBackupCreation, BackupMetadataFailure>> execute(
     DriveBackupPlan plan, {
