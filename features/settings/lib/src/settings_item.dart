@@ -521,7 +521,10 @@ List<SettingsItem> buildSettingsItems({
       id: SettingsItemId.swaps,
       section: SettingsItemSection.wallet,
       title: SwapNavigation.settingsTitle(localization.localeName),
-      subtitle: SwapNavigation.settingsSubtitle(localization.localeName),
+      subtitle: SwapNavigation.settingsSubtitle(
+        localization.localeName,
+        includeAutoSwap: includeAutoSwap,
+      ),
       path: path(
         SettingsItemSection.wallet,
         SwapNavigation.settingsTitle(localization.localeName),

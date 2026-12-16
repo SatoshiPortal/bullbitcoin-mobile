@@ -387,8 +387,15 @@ abstract final class SwapNavigation {
   static String settingsTitle(String localeName) =>
       swapCopy(localeName).swapSettingsTitle;
 
-  static String settingsSubtitle(String localeName) =>
-      swapCopy(localeName).swapSettingsSubtitle;
+  static String settingsSubtitle(
+    String localeName, {
+    required bool includeAutoSwap,
+  }) {
+    final copy = swapCopy(localeName);
+    return includeAutoSwap
+        ? copy.swapSettingsSubtitle
+        : copy.swapSettingsRoutingRecoverySubtitle;
+  }
 
   static Iterable<String> settingsSearchTerms(
     String localeName, {
