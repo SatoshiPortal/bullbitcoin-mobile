@@ -39,6 +39,8 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      await tap('App');
+      expect(location(), AtlasLink.locationOf('settings-app'));
       await tap('Security PIN');
       expect(find.byType(PinSettingsPage), findsOneWidget);
       expect(location(), '/settings/pin-code');
@@ -94,6 +96,10 @@ void main() {
         await tester.pumpAndSettle();
       }
       await tap('Confirm');
+      expect(location(), AtlasLink.locationOf('settings-app'));
+      expect(find.byType(SettingsListPage), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
       expect(location(), '/settings');
       expect(hub, findsOneWidget);
       expect(tester.takeException(), isNull);

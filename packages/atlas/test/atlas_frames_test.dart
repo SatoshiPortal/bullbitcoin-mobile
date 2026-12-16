@@ -1516,6 +1516,11 @@ void main() {
     expect(find.text('Filter by Date'), findsOneWidget);
     await tester.tap(find.text('WARNING'));
     await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('logs-search')),
+      '| warning |',
+    );
+    await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Showing 1 of 3 logs'), findsOneWidget);

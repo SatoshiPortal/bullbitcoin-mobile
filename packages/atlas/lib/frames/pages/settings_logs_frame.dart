@@ -50,6 +50,9 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
 
   String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
 
+  String _display(String time, String level, String message) =>
+      '$time | $level | $message';
+
   Future<void> _filter(
     BuildContext context,
     StateSetter updatePage,
@@ -152,7 +155,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
             for (final (time, level, message) in rows)
               if ((severities.isEmpty || severities.contains(level)) &&
                   _inDates(time) &&
-                  '$time $level $message'.toLowerCase().contains(needle))
+                  _display(time, level, message).toLowerCase().contains(needle))
                 (time, level, message),
           ];
           return LogSettingsPage(
@@ -185,7 +188,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
                 final (time, level, message) = visible[index];
                 return (
                   key: ValueKey(time),
-                  text: '$time | $level | $message',
+                  text: _display(time, level, message),
                   query: query.text,
                   severityColor: _color(context, level),
                   expandHint: 'Tap a log to expand it. Long press to copy.',
