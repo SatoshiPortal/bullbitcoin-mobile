@@ -81,12 +81,6 @@ const Set<_Violation> _allowedViolations = {
     'private-visual-class',
   ),
   ('ark_frame.dart', '_ArkFixture', 'private-visual-class'),
-  ('autoswap_settings_frame.dart', 'Column', 'direct-layout-widget'),
-  (
-    'autoswap_settings_frame.dart',
-    '_AutoSwapSettingsFixture',
-    'private-visual-class',
-  ),
   ('backup_physical_test_frame.dart', 'Text', 'direct-layout-widget'),
   ('backup_recoverbull_frame.dart', '_SettingsFixture', 'private-visual-class'),
   ('coins_frame.dart', '_CoinsFixture', 'private-visual-class'),

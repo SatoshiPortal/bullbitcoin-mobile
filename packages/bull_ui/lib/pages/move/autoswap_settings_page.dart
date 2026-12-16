@@ -9,6 +9,22 @@ import 'package:material_ui/material_ui.dart'
         ScrollViewKeyboardDismissBehavior,
         Size;
 
+typedef AutoSwapFieldData = ({
+  String label,
+  String value,
+  String unit,
+  String description,
+  ValueChanged<String> onChanged,
+});
+
+typedef AutoSwapWalletFieldData = ({
+  String label,
+  String value,
+  List<BullPickerItem<String>> items,
+  String description,
+  ValueChanged<String> onChanged,
+});
+
 class AutoSwapSettingsPage extends StatelessWidget {
   final String title;
   final String doneLabel;
@@ -18,10 +34,14 @@ class AutoSwapSettingsPage extends StatelessWidget {
   final String enabledLabel;
   final ValueChanged<bool> onEnabledChanged;
   final String? error;
-  final Widget targetBalance;
-  final Widget triggerBalance;
-  final Widget maximumFee;
-  final Widget wallet;
+  final Widget? targetBalance;
+  final Widget? triggerBalance;
+  final Widget? maximumFee;
+  final Widget? wallet;
+  final AutoSwapFieldData? targetBalanceData;
+  final AutoSwapFieldData? triggerBalanceData;
+  final AutoSwapFieldData? maximumFeeData;
+  final AutoSwapWalletFieldData? walletData;
 
   const AutoSwapSettingsPage({
     super.key,
@@ -33,11 +53,47 @@ class AutoSwapSettingsPage extends StatelessWidget {
     required this.enabledLabel,
     required this.onEnabledChanged,
     this.error,
-    required this.targetBalance,
-    required this.triggerBalance,
-    required this.maximumFee,
-    required this.wallet,
+    this.targetBalance,
+    this.triggerBalance,
+    this.maximumFee,
+    this.wallet,
+    this.targetBalanceData,
+    this.triggerBalanceData,
+    this.maximumFeeData,
+    this.walletData,
   });
+
+  Widget _buildField(AutoSwapFieldData data) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      BullText(data.label, role: .body),
+      const Gap(8),
+      BullInputText(
+        value: data.value,
+        semanticLabel: data.label,
+        suffixText: data.unit,
+        onlyNumbers: true,
+        onChanged: data.onChanged,
+      ),
+      const Gap(8),
+      BullText(data.description, role: .label),
+    ],
+  );
+
+  Widget _buildWallet(AutoSwapWalletFieldData data) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      BullText(data.label, role: .body),
+      const Gap(8),
+      BullDropdown<String>(
+        value: data.value,
+        items: data.items,
+        onChanged: data.onChanged,
+      ),
+      const Gap(8),
+      BullText(data.description, role: .label),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -101,14 +157,42 @@ class AutoSwapSettingsPage extends StatelessWidget {
                         ),
                       ],
                       if (enabled) ...[
-                        const Gap(16),
-                        targetBalance,
-                        const Gap(16),
-                        triggerBalance,
-                        const Gap(16),
-                        maximumFee,
-                        const Gap(16),
-                        wallet,
+                        if (targetBalance ??
+                                switch (targetBalanceData) {
+                                  final data? => _buildField(data),
+                                  null => null,
+                                }
+                            case final target?) ...[
+                          const Gap(16),
+                          target,
+                        ],
+                        if (triggerBalance ??
+                                switch (triggerBalanceData) {
+                                  final data? => _buildField(data),
+                                  null => null,
+                                }
+                            case final trigger?) ...[
+                          const Gap(16),
+                          trigger,
+                        ],
+                        if (maximumFee ??
+                                switch (maximumFeeData) {
+                                  final data? => _buildField(data),
+                                  null => null,
+                                }
+                            case final fee?) ...[
+                          const Gap(16),
+                          fee,
+                        ],
+                        if (wallet ??
+                                switch (walletData) {
+                                  final data? => _buildWallet(data),
+                                  null => null,
+                                }
+                            case final walletWidget?) ...[
+                          const Gap(16),
+                          walletWidget,
+                        ],
                       ],
                     ],
                   ),
