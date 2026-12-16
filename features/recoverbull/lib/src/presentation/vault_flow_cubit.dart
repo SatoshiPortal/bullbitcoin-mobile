@@ -592,6 +592,21 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     final result = await restore.execute(account, verified);
     if (_closing || isClosed || !identical(state.vault, vault)) return;
     emit(_copy(driveRestore: () => result));
+    // The user asked for both: an absent copy still leaves the backup on.
+    final data = _driveDataBackup;
+    final restored = switch (result.status) {
+      DriveVaultDataRestoreStatus.restored ||
+      DriveVaultDataRestoreStatus.partial ||
+      DriveVaultDataRestoreStatus.notFound => true,
+      DriveVaultDataRestoreStatus.pending ||
+      DriveVaultDataRestoreStatus.failed ||
+      DriveVaultDataRestoreStatus.skipped => false,
+    };
+    if (data == null || !restored) return;
+    emit(_copy(driveBackup: DriveVaultDataBackup.pending));
+    final outcome = await data.reactivate(account);
+    if (_closing || isClosed || !identical(state.vault, vault)) return;
+    emit(_copy(driveBackup: outcome));
   }
 
   Future<void> dismissDriveRestoreAfter(Future<bool?> Function() open) async {

@@ -12,6 +12,7 @@ enum DriveVaultDataBackup {
   notConfigured,
   changeNotApplied,
   unknown,
+  elsewhere,
 }
 
 typedef DriveVaultDataChoice = ({
@@ -71,6 +72,17 @@ final class BackUpDriveVaultDataUsecase {
     if (connected case Err(:final failure)) return Err(failure);
     final account = (connected as Ok<StorageAccount, RecoverBullFailure>).value;
     return Ok((account: account, choice: await _inspect(account)));
+  }
+
+  /// Turns the data backup on for the account that just read the vault. It
+  /// never moves an active backup: another destination is only reported.
+  Future<DriveVaultDataBackup> reactivate(StorageAccount account) async {
+    final choice = await _inspect(account);
+    if (choice == null) return DriveVaultDataBackup.unknown;
+    if (choice.state == DriveBackupState.elsewhere) {
+      return DriveVaultDataBackup.elsewhere;
+    }
+    return choice.save(account);
   }
 
   Future<DriveVaultDataBackup> execute(

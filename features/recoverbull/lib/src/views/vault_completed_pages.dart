@@ -8,6 +8,7 @@ import '../presentation/recoverbull_failure_l10n.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
+import 'vault_data_backup_notice.dart';
 import 'vault_data_restore_notice.dart';
 
 /// Warnings a finished vault operation leaves for the user.
@@ -94,6 +95,7 @@ class VaultVerifiedView extends StatelessWidget {
       extras: [
         ...vaultCompletionNotices(context, completion),
         if (withData) const VaultDataRestoreNotice(),
+        if (withData) const VaultDataBackupNotice(),
       ],
     );
   }
