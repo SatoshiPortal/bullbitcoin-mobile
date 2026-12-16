@@ -68,6 +68,39 @@ class _SettingsQuickActionsFixtureState
   late List<String> more = _moreOrder
       .where((item) => !home.contains(item))
       .toList();
+  var _revision = 0;
+
+  Future<void> _restore(BuildContext context) async {
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final confirmed = await confirmSettingsChange(
+      context,
+      title: 'Restore defaults?',
+      message: 'Replace your current quick actions with the default actions.',
+      confirmLabel: 'Restore defaults',
+      cancelLabel: 'Cancel',
+    );
+    if (!confirmed || !mounted) return;
+    final previousHome = home;
+    final previousMore = more;
+    final revision = ++_revision;
+    setState(() {
+      home = _defaults;
+      more = _moreOrder.where((item) => !home.contains(item)).toList();
+    });
+    showQuickActionsRestored(
+      overlay,
+      message: 'Default actions restored.',
+      undoLabel: 'Undo',
+      onUndo: () {
+        if (!mounted || _revision != revision) return;
+        setState(() {
+          home = previousHome;
+          more = previousMore;
+          _revision++;
+        });
+      },
+    );
+  }
 
   List<String?> get _ordered => [...home, null, ...more];
 
@@ -87,6 +120,7 @@ class _SettingsQuickActionsFixtureState
     setState(() {
       home = nextHome;
       more = nextMore;
+      _revision++;
     });
   }
 
@@ -144,10 +178,7 @@ class _SettingsQuickActionsFixtureState
       resetLabel: 'Restore defaults',
       saving: false,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      onReset: () => setState(() {
-        home = _defaults;
-        more = _moreOrder.where((item) => !home.contains(item)).toList();
-      }),
+      onReset: () => _restore(context),
       editor: QuickActionsEditor(
         hint:
             'Touch and hold an action to move it. $surface holds up to 3 actions.',

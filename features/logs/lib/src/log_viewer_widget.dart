@@ -115,8 +115,6 @@ final class _LogsFilterSheet extends StatefulWidget {
 }
 
 final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
-  static const _searchDebounceDuration = Duration(milliseconds: 120);
-
   late final LogsCubit _cubit;
   late final TextEditingController _searchController;
   Timer? _searchDebounce;
@@ -185,7 +183,7 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
   void _onQueryChanged(String query) {
     _pendingQuery = query;
     _searchDebounce?.cancel();
-    _searchDebounce = Timer(_searchDebounceDuration, () {
+    _searchDebounce = Timer(logsSearchDebounceDuration, () {
       if (mounted) _cubit.setQuery(_pendingQuery);
     });
   }
@@ -249,7 +247,7 @@ Future<void> showConfirmDeleteLogsBottomSheet(BuildContext context) async {
         context.pop();
         switch (result) {
           case Ok():
-            BullSnackBar.show(context, message: loc.logsDeletedMessage);
+            showSettingsFeedback(context, message: loc.logsDeletedMessage);
           case Err(:final failure):
             BullSnackBar.show(context, message: failure.toTranslated(context));
         }

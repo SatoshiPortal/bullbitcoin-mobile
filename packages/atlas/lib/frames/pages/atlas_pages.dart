@@ -170,7 +170,10 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'settings-service-status': (entry) =>
       SettingsServiceStatusFrame(entry: entry),
   'settings-tor': (entry) => SettingsTorFrame(entry: entry),
-  'settings-wallet': (entry) => SettingsWalletFrame(entry: entry),
+  'settings-wallet': (entry) => SettingsWalletFrame(
+    entry: entry,
+    network: SettingsWalletFrame.networkFromUri(Uri.base),
+  ),
   'tools-sp-coins': (entry) => SpCoinsFrame(entry: entry),
   'tools-sp-header-validation': (entry) =>
       SpHeaderValidationFrame(entry: entry),

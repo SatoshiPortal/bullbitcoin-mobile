@@ -1,3 +1,5 @@
+import 'package:unorm_dart/unorm_dart.dart' as unorm;
+
 /// Ranks titles ahead of secondary terms and breaks ties by visible title.
 ///
 /// Callers supply normalization appropriate to the languages in their catalogue.
@@ -42,3 +44,21 @@ int? _termScore(
   final searchable = '$title ${terms.join(' ')}';
   return tokens.every(searchable.contains) ? 60 : null;
 }
+
+final _combiningMarks = RegExp(r'[\u0300-\u036f]');
+final _apostrophes = RegExp('[\u2018\u2019\u02bc\u00b4`]');
+final _separators = RegExp(r'[_\-–—]+');
+final _whitespace = RegExp(r'\s+');
+
+/// Folds accents, keyboard punctuation and German sharp S for text searches.
+///
+/// Uses canonical decomposition across scripts. Umlauts fold to their base
+/// letter (`ä` to `a`), not to a transliteration (`ae`).
+String normalizeSearchText(String value) => unorm
+    .nfd(value.toLowerCase())
+    .replaceAll(_combiningMarks, '')
+    .replaceAll('ß', 'ss')
+    .replaceAll(_apostrophes, "'")
+    .replaceAll(_separators, ' ')
+    .replaceAll(_whitespace, ' ')
+    .trim();

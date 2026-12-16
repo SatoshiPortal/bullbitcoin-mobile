@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
@@ -20,6 +22,8 @@ class SettingsLogsFrame extends StatefulWidget {
 class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
   bool wrap = false;
   final query = TextEditingController();
+  var _appliedQuery = '';
+  Timer? _queryTimer;
   final severities = <String>{};
   DateTimeRange? dates;
   var rows = <(String, String, String)>[
@@ -30,6 +34,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
 
   @override
   void dispose() {
+    _queryTimer?.cancel();
     query.dispose();
     super.dispose();
   }
@@ -53,55 +58,66 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
   String _display(String time, String level, String message) =>
       '$time | $level | $message';
 
-  Future<void> _filter(
-    BuildContext context,
-    StateSetter updatePage,
-  ) => showLogsSettingsSheet(
-    context,
-    StatefulBuilder(
-      builder: (context, updateFilter) {
-        final range = dates;
-        void update(VoidCallback change) {
-          updatePage(change);
-          updateFilter(() {});
-        }
+  Future<void> _filter(BuildContext context, StateSetter updatePage) async {
+    await showLogsSettingsSheet(
+      context,
+      StatefulBuilder(
+        builder: (context, updateFilter) {
+          final range = dates;
+          void update(VoidCallback change) {
+            updatePage(change);
+            updateFilter(() {});
+          }
 
-        return LogsFilterContent(
-          severities: [
-            for (final level in const ['FINE', 'CONFIG', 'WARNING'])
-              if (rows.any((row) => row.$2 == level))
-                (
-                  id: level.toLowerCase(),
-                  label: level,
-                  selected: severities.contains(level),
-                  color: _color(context, level),
-                  onToggle: () => update(() {
-                    if (!severities.remove(level)) severities.add(level);
-                  }),
-                ),
-          ],
-          dateLabel: range == null
-              ? 'Filter by Date'
-              : '${_formatDate(range.start)} - ${_formatDate(range.end)}',
-          onDate: () async {
-            final result = await showDateRangePicker(
-              context: context,
-              firstDate: DateTime(2020),
-              lastDate: DateTime.now(),
-              initialDateRange: range,
-            );
-            if (context.mounted && result != null) update(() => dates = result);
-          },
-          clearDateLabel: 'Clear filter',
-          onClearDate: range == null ? null : () => update(() => dates = null),
-          controller: query,
-          query: query.text,
-          onQuery: (_) => update(() {}),
-          searchHint: 'Search logs',
-        );
-      },
-    ),
-  );
+          return LogsFilterContent(
+            severities: [
+              for (final level in const ['FINE', 'CONFIG', 'WARNING'])
+                if (rows.any((row) => row.$2 == level))
+                  (
+                    id: level.toLowerCase(),
+                    label: level,
+                    selected: severities.contains(level),
+                    color: _color(context, level),
+                    onToggle: () => update(() {
+                      if (!severities.remove(level)) severities.add(level);
+                    }),
+                  ),
+            ],
+            dateLabel: range == null
+                ? 'Filter by Date'
+                : '${_formatDate(range.start)} - ${_formatDate(range.end)}',
+            onDate: () async {
+              final result = await showDateRangePicker(
+                context: context,
+                firstDate: DateTime(2020),
+                lastDate: DateTime.now(),
+                initialDateRange: range,
+              );
+              if (context.mounted && result != null) {
+                update(() => dates = result);
+              }
+            },
+            clearDateLabel: 'Clear filter',
+            onClearDate: range == null
+                ? null
+                : () => update(() => dates = null),
+            controller: query,
+            query: query.text,
+            onQuery: (value) {
+              _queryTimer?.cancel();
+              _queryTimer = Timer(logsSearchDebounceDuration, () {
+                if (context.mounted) updatePage(() => _appliedQuery = value);
+              });
+              updateFilter(() {});
+            },
+            searchHint: 'Search logs',
+          );
+        },
+      ),
+    );
+    _queryTimer?.cancel();
+    if (context.mounted) updatePage(() => _appliedQuery = query.text);
+  }
 
   Future<void> _delete(BuildContext context, StateSetter updatePage) =>
       showLogsSettingsSheet(
@@ -114,7 +130,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
           onDelete: () {
             Navigator.pop(context);
             updatePage(rows.clear);
-            showAtlasNotice(context, 'Logs deleted');
+            showSettingsFeedback(context, message: 'Logs deleted');
           },
           onCancel: () => Navigator.pop(context),
         ),
@@ -150,7 +166,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
       entry: widget.entry,
       builder: (context) => StatefulBuilder(
         builder: (context, setPageState) {
-          final needle = query.text.trim().toLowerCase();
+          final needle = _appliedQuery.trim().toLowerCase();
           final visible = [
             for (final (time, level, message) in rows)
               if ((severities.isEmpty || severities.contains(level)) &&
@@ -189,7 +205,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
                 return (
                   key: ValueKey(time),
                   text: _display(time, level, message),
-                  query: query.text,
+                  query: _appliedQuery,
                   severityColor: _color(context, level),
                   expandHint: 'Tap a log to expand it. Long press to copy.',
                   collapseHint: 'Tap to collapse. Long press to copy.',

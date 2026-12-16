@@ -29,12 +29,14 @@ class SettingsHubFrame extends StatelessWidget {
             SettingsHubEntry(
               title: item.title,
               icon: item.icon,
-              leading: item.id == 'settings-service-status'
-                  ? SettingsHealthIcon(
-                      icon: item.icon,
-                      health: SettingsEntryHealth.unhealthy,
-                    )
-                  : null,
+              leading: switch (item.id) {
+                'settings-service-status' => SettingsHealthIcon(
+                  icon: item.icon,
+                  health: SettingsEntryHealth.unhealthy,
+                ),
+                'source-code' => const SettingsSourceCodeIcon(),
+                _ => null,
+              },
               onTap: () => item.open(context),
             ),
       ],

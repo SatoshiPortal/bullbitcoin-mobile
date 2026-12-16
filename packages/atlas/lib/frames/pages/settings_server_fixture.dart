@@ -1,9 +1,9 @@
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BuildContext, State, StatefulWidget, Widget;
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show ValueKey;
+import 'package:material_ui/material_ui.dart';
+
+typedef _CustomServer = ({String host, bool encrypted});
 
 class SettingsServerFixture extends StatefulWidget {
   final bool electrum;
@@ -17,8 +17,15 @@ class SettingsServerFixture extends StatefulWidget {
 class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   String chain = 'Bitcoin';
   bool busy = false;
-  final _custom = <String, List<String>>{};
-  List<String> get _customForChain => _custom[chain] ?? const [];
+  final _inputController = TextEditingController();
+  final _custom = <String, List<_CustomServer>>{};
+  List<_CustomServer> get _customForChain => _custom[chain] ?? const [];
+
+  @override
+  void dispose() {
+    _inputController.dispose();
+    super.dispose();
+  }
 
   Future<void> _refresh() async {
     if (busy) return;
@@ -30,13 +37,107 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   void _previewOnly() =>
       showAtlasNotice(context, 'Server changes are not applied in the atlas.');
 
-  void _addDemoServers() {
+  Future<void> _addServer() async {
+    final selected = chain;
+    final electrum = widget.electrum;
+    final form = GlobalKey<FormState>();
+    _inputController.clear();
+    var encrypted = true;
+    final added = await showNetworkServerSheet<_CustomServer>(
+      context,
+      StatefulBuilder(
+        builder: (context, update) {
+          void submit() {
+            if (form.currentState?.validate() != true) return;
+            final input = _inputController.text.trim();
+            final host = electrum ? input : _mempoolUri(input)?.authority;
+            if (host == null) return;
+            Navigator.of(context).pop((host: host, encrypted: encrypted));
+          }
+
+          return NetworkServerForm(
+            formKey: form,
+            header: NetworkServerSheetHeader(
+              title: 'Add Custom Server',
+              closeLabel: electrum ? 'Close' : 'Cancel',
+              onClose: () => Navigator.of(context).pop(),
+            ),
+            submit: NetworkServerSubmitButton(
+              label: electrum ? 'Add Server' : 'Save',
+              onSubmit: submit,
+            ),
+            children: [
+              if (!electrum)
+                const NetworkServerIntroduction(
+                  description: 'Enter the URL of your custom mempool server. The server will be validated before saving.',
+                  info: 'Mempool servers are used for fee estimation and opening the block explorer when viewing transaction details.',
+                ),
+              NetworkServerUrlField(
+                controller: _inputController,
+                label: 'Server URL',
+                hint: electrum
+                    ? '$selected Mainnet Server URL'
+                    : 'https://mempool.space',
+                validate: (value) => _validate(value, electrum: electrum),
+                onSubmit: submit,
+              ),
+              if (!electrum || selected == 'Bitcoin')
+                NetworkServerEncryptionOption(
+                  label: electrum ? 'Enable SSL' : 'Use SSL',
+                  value: encrypted,
+                  onChanged: (value) => update(() => encrypted = value),
+                ),
+              NetworkServerHelp(
+                message: switch ((electrum, selected)) {
+                  (true, 'Liquid') => 'No protocol should be specified, SSL will be used automatically.',
+                  (true, _) => 'Enter server address in format: host:port (e.g., example.com:50001)',
+                  (false, _) => 'For local (.local, private IPs) and Tor (.onion) servers, SSL is typically disabled. Public IPs and domains should use SSL.',
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (!mounted || added == null) return;
     setState(() {
-      _custom[chain] = widget.electrum
-          ? ['electrum-one.example:50002', 'electrum-two.example:50002']
-          : ['mempool.example'];
+      _custom[selected] = [
+        if (widget.electrum)
+          for (final server in _custom[selected] ?? <_CustomServer>[])
+            if (server.host != added.host) server,
+        added,
+      ];
     });
     _previewOnly();
+  }
+
+  Future<void> _deleteServer(String host) async {
+    final selected = chain;
+    final electrum = widget.electrum;
+    final scheme =
+        _customForChain.firstWhere((server) => server.host == host).encrypted
+        ? 'ssl'
+        : 'tcp';
+    final confirmed = await confirmSettingsChange(
+      context,
+      title: electrum ? 'Delete Custom Server' : 'Delete Custom Server?',
+      message: electrum
+          ? [
+              if (_customForChain.length == 1) 'Privacy Notice:\n\nUsing your own node ensures that no third party can link your IP address with your transactions. By deleting your last custom server, you will be connecting to a BullBitcoin server.\n',
+              'Are you sure you want to delete this server?\n\n$scheme://$host',
+            ].join('\n\n')
+          : 'Are you sure you want to delete this custom mempool server? The default server will be used instead.',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Cancel',
+      destructive: true,
+    );
+    if (!mounted || !confirmed) return;
+    setState(() {
+      _custom[selected] = [
+        for (final server in _custom[selected] ?? <_CustomServer>[])
+          if (server.host != host) server,
+      ];
+    });
   }
 
   void _reorder(int from, int to) {
@@ -48,29 +149,26 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     });
   }
 
-  Widget _server(String host, {required bool custom, required bool disabled}) =>
-      NetworkServerTile(
-        key: ValueKey(host),
-        server: (
-          title: host,
-          status: NetworkServerStatus.online,
-          statusLabel: 'Online',
-          encrypted: true,
-          badgeLabel: 'Encrypted',
-          showDragHandle: widget.electrum && custom,
-          disabled: disabled,
-          disabledLabel: 'Not used',
-          onDelete: custom
-              ? () => setState(
-                  () => _custom[chain] = [
-                    for (final candidate in _customForChain)
-                      if (candidate != host) candidate,
-                  ],
-                )
-              : null,
-          deleteTooltip: custom ? 'Delete' : null,
-        ),
-      );
+  Widget _server(
+    String host, {
+    required bool custom,
+    required bool disabled,
+    bool encrypted = true,
+  }) => NetworkServerTile(
+    key: ValueKey(host),
+    server: (
+      title: host,
+      status: NetworkServerStatus.online,
+      statusLabel: 'Online',
+      encrypted: encrypted,
+      badgeLabel: encrypted ? 'Encrypted' : 'Unencrypted',
+      showDragHandle: widget.electrum && custom,
+      disabled: disabled,
+      disabledLabel: 'Not Used',
+      onDelete: custom ? () => _deleteServer(host) : null,
+      deleteTooltip: custom ? 'Delete' : null,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +195,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
               button: NetworkAddServerButton(
                 label: 'Custom Server',
                 semanticLabel: 'Add Custom Server',
-                onPressed: !electrum && busy ? null : _addDemoServers,
+                onPressed: !electrum && busy ? null : _addServer,
                 enabled: electrum ? null : !busy,
               ),
             ),
@@ -125,8 +223,13 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                     defaultsNotice: 'To protect your privacy, default servers are not used when custom servers are configured.',
                     reorderLabel: '(Long press to drag and change priority)',
                     custom: [
-                      for (final host in custom)
-                        _server(host, custom: true, disabled: false),
+                      for (final server in custom)
+                        _server(
+                          server.host,
+                          custom: true,
+                          disabled: false,
+                          encrypted: server.encrypted,
+                        ),
                     ],
                     onReorder: _reorder,
                   )
@@ -140,11 +243,36 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                     customTitle: 'Custom Server',
                     customServer: custom.isEmpty
                         ? null
-                        : _server(custom.single, custom: true, disabled: false),
+                        : _server(
+                            custom.single.host,
+                            custom: true,
+                            disabled: false,
+                            encrypted: custom.single.encrypted,
+                          ),
                   ),
           ),
         ],
       ),
     );
+  }
+
+  Uri? _mempoolUri(String input) =>
+      Uri.tryParse(input.contains('://') ? input : 'https://$input');
+
+  String? _validate(String? value, {required bool electrum}) {
+    final input = value?.trim() ?? '';
+    if (electrum) {
+      final uri = Uri.tryParse('ssl://$input');
+      if (uri == null ||
+          uri.host.isEmpty ||
+          !uri.hasPort ||
+          input.contains('://')) {
+        return 'Use host:port format (e.g., example.com:50001)';
+      }
+    } else {
+      final uri = _mempoolUri(input);
+      if (uri == null || uri.host.isEmpty) return 'Enter a server URL';
+    }
+    return null;
   }
 }

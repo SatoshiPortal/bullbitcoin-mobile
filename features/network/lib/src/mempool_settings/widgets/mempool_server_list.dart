@@ -4,7 +4,6 @@ import 'mempool_server_item.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show BullConfirmDialog;
 import 'package:bull_ui/pages.dart';
 
 class MempoolServerList extends StatelessWidget {
@@ -39,7 +38,7 @@ class MempoolServerList extends StatelessWidget {
   }
 
   Future<void> _showDeleteConfirmation(BuildContext context) async {
-    final confirmed = await BullConfirmDialog.show(
+    final confirmed = await confirmSettingsChange(
       context,
       title: context.loc.mempoolCustomServerDeleteTitle,
       message: context.loc.mempoolCustomServerDeleteMessage,

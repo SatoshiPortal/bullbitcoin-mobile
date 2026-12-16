@@ -204,3 +204,5 @@ class LogsDeleteContent extends StatelessWidget {
     ),
   );
 }
+
+const logsSearchDebounceDuration = Duration(milliseconds: 120);

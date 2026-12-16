@@ -4,7 +4,8 @@ import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
+import 'package:material_ui/material_ui.dart'
+    show Icons, StateSetter, StatefulBuilder;
 
 class SettingsPermissionsFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -17,10 +18,44 @@ class SettingsPermissionsFrame extends StatefulWidget {
 }
 
 class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
+  static const _restart = 'Close and reopen the app to apply this change.';
   bool statistics = false;
   bool reports = false;
   bool background = true;
   bool notifications = false;
+
+  Future<void> _setReports(
+    BuildContext context,
+    StateSetter updatePage,
+    bool value,
+  ) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (value) {
+      final accepted = await showErrorReportingConsent(
+        context,
+        title: 'Error Reporting Program',
+        paragraphs: const [
+          'Help us improve Bull by contributing to our error reporting program.',
+          'Bull Bitcoin sends minimized error reports containing app version, device and operating-system metadata, and a random installation identifier when something breaks. Wallet and transaction payloads are removed. The app may also send diagnostic logs.',
+          'This lets us see how many users each bug affects and prioritize fixes accordingly, without it, we have no way to measure impact.',
+          "Reports go only to Bull's server, never to third parties.",
+          'Bull Bitcoin is open source, so you can verify what is sent.',
+        ],
+        cancelLabel: 'Cancel',
+        acceptLabel: 'Accept',
+      );
+      if (accepted != true || !mounted || !navigator.mounted) return;
+    }
+    if (!context.mounted) return;
+    updatePage(() => reports = value);
+    await showRestartRequiredDialog(
+      navigator.context,
+      title: 'Restart required',
+      message: _restart,
+      closeLabel: 'Close the app',
+      onClose: navigator.pop,
+    );
+  }
 
   void _openSystemSettings(BuildContext context) => showAtlasNotice(
     context,
@@ -42,10 +77,7 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
             value: statistics,
             onChanged: (value) {
               setPageState(() => statistics = value);
-              showAtlasNotice(
-                context,
-                'Close and reopen the app to apply this change.',
-              );
+              showSettingsFeedback(context, message: _restart);
             },
           ),
           PermissionConsentRow(
@@ -53,7 +85,7 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
             title: 'Send error reports',
             subtitle: 'Send anonymized error reports and diagnostic logs to help fix issues.',
             value: reports,
-            onChanged: (value) => setPageState(() => reports = value),
+            onChanged: (value) => _setReports(context, setPageState, value),
           ),
         ],
         backgroundTasks: BackgroundPermissionsSection(

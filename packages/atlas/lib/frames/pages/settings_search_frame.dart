@@ -25,7 +25,7 @@ class SettingsSearchFrame extends StatelessWidget {
           query,
           title: (item) => item.title,
           terms: (item) => item.terms,
-          normalize: _normalizeEnglish,
+          normalize: normalizeSearchText,
         ))
           (
             id: item.id,
@@ -39,10 +39,3 @@ class SettingsSearchFrame extends StatelessWidget {
     ),
   );
 }
-
-String _normalizeEnglish(String value) => value
-    .toLowerCase()
-    .replaceAll(RegExp('[\u2018\u2019\u02bc\u00b4`]'), "'")
-    .replaceAll(RegExp(r'[_\-–—]+'), ' ')
-    .replaceAll(RegExp(r'\s+'), ' ')
-    .trim();

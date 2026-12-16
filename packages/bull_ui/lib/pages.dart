@@ -256,7 +256,18 @@ export 'pages/settings/log_settings_sheets.dart'
         LogsDeleteContent,
         LogsFilterContent,
         LogsShareContent,
+        logsSearchDebounceDuration,
         showLogsSettingsSheet;
+export 'pages/settings/network_server_sheet.dart'
+    show
+        NetworkServerEncryptionOption,
+        NetworkServerForm,
+        NetworkServerHelp,
+        NetworkServerIntroduction,
+        NetworkServerSheetHeader,
+        NetworkServerSubmitButton,
+        NetworkServerUrlField,
+        showNetworkServerSheet;
 export 'pages/settings/network_settings_page.dart'
     show
         ElectrumServerListContent,
@@ -295,6 +306,14 @@ export 'pages/settings/settings_hub_page.dart'
         SettingsHealthIcon,
         SettingsHubEntry,
         SettingsHubPage;
+export 'src/theme/settings_source_code_icon.dart' show SettingsSourceCodeIcon;
+export 'pages/settings/settings_feedback.dart'
+    show
+        confirmSettingsChange,
+        showErrorReportingConsent,
+        showQuickActionsRestored,
+        showRestartRequiredDialog,
+        showSettingsFeedback;
 export 'pages/settings/settings_list_page.dart'
     show
         SettingsLanguageControl,

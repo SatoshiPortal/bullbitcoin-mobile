@@ -85,11 +85,11 @@ class _QuickActionsCustomizationViewState
     if (restored == false || feedback.mounted == false) return;
     final version = undoVersion;
     final revision = cubit.state.revision;
-    BullSnackBar.showOnOverlay(
+    showQuickActionsRestored(
       feedback,
       message: l10n.defaultsRestored,
-      actionLabel: l10n.undo,
-      onAction: () async {
+      undoLabel: l10n.undo,
+      onUndo: () async {
         if (version != undoVersion ||
             saving ||
             revision != cubit.state.revision) {

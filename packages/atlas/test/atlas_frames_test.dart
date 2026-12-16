@@ -8,6 +8,7 @@ import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
+import 'package:atlas/frames/pages/settings_wallet_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -1248,6 +1249,7 @@ void main() {
     ]);
     expect(hub.entries[1].icon, Icons.backup_outlined);
     expect(hub.entries[5].icon, Icons.monitor_heart);
+    expect(hub.entries.last.leading, isA<SettingsSourceCodeIcon>());
     expect(hub.onCopyVersion, isNotNull);
     final clipboard = <MethodCall>[];
     final messenger =
@@ -1518,9 +1520,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('logs-search')),
+      'nonexistent',
+    );
+    int lineCount() => tester
+        .widget<LogsList>(find.byType(LogsList, skipOffstage: false))
+        .lineCount;
+    await tester.pump(const Duration(milliseconds: 119));
+    expect(lineCount(), 1);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(lineCount(), 0);
+    await tester.enterText(
+      find.byKey(const ValueKey('logs-search')),
       '| warning |',
     );
-    await tester.pumpAndSettle();
+    // Closing the sheet flushes the pending query, like the app.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Showing 1 of 3 logs'), findsOneWidget);
@@ -1541,6 +1554,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('No logs yet'), findsOneWidget);
+    expect(find.text('Logs deleted'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('fee source atlas shows Mempool first and selected by default', (
@@ -1578,8 +1593,17 @@ void main() {
     (tester) async {
       const id = 'settings-electrum';
       await pumpFrame(tester, frameOf(id)(entryOf(id)));
-      await tester.tap(find.bySemanticsLabel('Add Custom Server'));
-      await tester.pumpAndSettle();
+      for (final host in [
+        'electrum-one.example:50002',
+        'electrum-two.example:50002',
+      ]) {
+        await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+        await tester.pumpAndSettle();
+        expect(find.byType(NetworkServerSheetHeader), findsOneWidget);
+        await tester.enterText(find.byType(TextFormField), host);
+        await tester.tap(find.text('Add Server'));
+        await tester.pumpAndSettle();
+      }
       final notice = find.text('Server changes are not applied in the atlas.');
       expect(
         find.descendant(of: find.byType(SnackBar), matching: notice),
@@ -1596,6 +1620,7 @@ void main() {
         false,
         false,
       ]);
+      expect(find.text('Not Used'), findsNWidgets(2));
       final list = tester.widget<ElectrumServerListContent>(
         find.byType(ElectrumServerListContent),
       );
@@ -1608,6 +1633,17 @@ void main() {
             .skip(2),
         ['electrum-two.example:50002', 'electrum-one.example:50002'],
       );
+      await tester.tap(find.byTooltip('Delete').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Custom Server'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(tiles, findsNWidgets(4));
+      await tester.tap(find.byTooltip('Delete').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(tiles, findsNWidgets(3));
     },
   );
 
@@ -1653,9 +1689,45 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
+      await tester.tap(find.text('Restore defaults'));
+      await tester.pumpAndSettle();
+      expect(find.text('Restore defaults?'), findsOneWidget);
+      await tester.tap(find.text('Restore defaults').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickActionsEditorEmptySlot), findsNothing);
+      expect(find.text('Default actions restored.'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('Mempool uses the shared custom server sheet and confirmation', (
+    tester,
+  ) async {
+    const id = 'settings-mempool';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NetworkServerIntroduction), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextFormField),
+      'https://mempool.example',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not Used'), findsOneWidget);
+    expect(find.bySemanticsLabel('mempool.example'), findsOneWidget);
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Custom Server?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('mempool.example'), findsNothing);
+    expect(find.text('Not Used'), findsNothing);
+    expect(find.bySemanticsLabel('Add Custom Server'), findsOneWidget);
   });
 
   for (final (id, labels) in [
@@ -1678,7 +1750,6 @@ void main() {
       'settings-wallet',
       [
         'Payjoin',
-        'Ark',
         'Auto Swap',
         'Swaps',
         'Swap Restore',
@@ -1723,6 +1794,36 @@ void main() {
           tester.getTopLeft(find.byType(BackgroundPermissionsSection)).dy,
         ),
       );
+      final toggle = find.descendant(of: row, matching: find.byType(Switch));
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.text('Error Reporting Program'), findsOneWidget);
+      await tester.tap(find.text('Accept'));
+      await tester.pumpAndSettle();
+      expect(find.text('Restart required'), findsOneWidget);
+      await tester.tap(find.text('Close the app'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<PermissionConsentRow>(row).value, isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.text('Restart required'), findsOneWidget);
+      await tester.tap(find.text('Close the app'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<PermissionConsentRow>(row).value, isFalse);
+      final statistics = find.widgetWithText(
+        PermissionConsentRow,
+        'Share usage statistics',
+      );
+      await tester.tap(
+        find.descendant(of: statistics, matching: find.byType(Switch)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Close and reopen the app to apply this change.'),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
     },
   );
 
@@ -1744,6 +1845,29 @@ void main() {
     expect(_location(tester), entryOf('settings-search').path);
     expect(tester.widget<TextField>(input).controller?.text, 'logs');
     expect(find.text('Logs'), findsOneWidget);
+  });
+
+  testWidgets('Settings search folds accents and ranks titles above keywords', (
+    tester,
+  ) async {
+    const id = 'settings-search';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    final page = tester.widget<SettingsSearchPage>(
+      find.byType(SettingsSearchPage),
+    );
+    expect(page.search('sécurity').map((result) => result.title), [
+      'Security PIN',
+    ]);
+    expect(page.search('mempool').map((result) => result.title), [
+      'Mempool Server',
+      'Bitcoin fee source',
+    ]);
+    final input = find.byKey(const Key('settings-search-field'));
+    await tester.enterText(input, 'sécurity');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Security PIN'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('start-pin-settings').path);
   });
 
   testWidgets('a directly opened Settings page falls back to the hub on Back', (
@@ -1844,7 +1968,18 @@ void main() {
     tester,
   ) async {
     const source = 'settings-wallet';
-    await pumpFrame(tester, frameOf(source)(entryOf(source)));
+    await pumpFrame(
+      tester,
+      SettingsWalletFrame(
+        entry: entryOf(source),
+        network: SettingsWalletFrame.networkFromUri(
+          Uri.parse('?entry=settings-wallet&walletNetwork=regtest'),
+        ),
+      ),
+    );
+    for (final label in ['Auto Swap', 'Mempool Server', 'Bitcoin fee source']) {
+      expect(find.text(label), findsNothing);
+    }
     final link = find.text('Ark');
     await tester.ensureVisible(link);
     await tester.tap(link);
@@ -2132,6 +2267,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), createOrder.path);
     expect(find.text('Not framed by the atlas'), findsOneWidget);
+  });
+
+  testWidgets('signed-in Exchange settings offers to finish signing out', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-settings');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final logout = find.text('Log Out');
+    await tester.ensureVisible(logout);
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm Logout'), findsOneWidget);
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    expect(find.text("Sign out didn't finish on this device."), findsOneWidget);
+    await tester.tap(find.text('Finish signing out'));
+    await tester.pumpAndSettle();
+    // The Exchange fixture owns the access variant; its PR covers the
+    // incomplete state separately. This is the shared navigation contract.
+    expect(_location(tester), entryOf('exchange-access').path);
+    expect(find.byType(ExchangeAccessPage), findsOneWidget);
   });
 
   testWidgets('exchange accelerate wait and Back return to the dashboard', (
