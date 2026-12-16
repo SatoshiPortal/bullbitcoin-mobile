@@ -60,10 +60,22 @@ void main() {
     when(() => mempool.servers).thenReturn(servers);
   });
 
-  test('defaults to Electrum without a recognized saved value', () async {
+  test('defaults to Mempool without a saved value', () async {
+    expect(
+      await open().readSource(),
+      isA<Ok<FeeSource, FeesFailure>>().having(
+        (result) => result.value,
+        'source',
+        FeeSource.mempool,
+      ),
+    );
+    expect(stored, isEmpty);
+  });
+
+  test('keeps Electrum for an explicit choice or unknown value', () async {
     final fees = open();
-    for (final value in [null, 'future-source', FeeSource.electrum.name]) {
-      if (value != null) stored[key] = value;
+    for (final value in ['future-source', FeeSource.electrum.name]) {
+      stored[key] = value;
       expect(
         await fees.readSource(),
         isA<Ok<FeeSource, FeesFailure>>().having(

@@ -49,7 +49,7 @@ class Fees {
     try {
       final saved = await _readPreference(_sourceKey);
       return Ok(
-        saved == FeeSource.mempool.name
+        saved == null || saved == FeeSource.mempool.name
             ? FeeSource.mempool
             : FeeSource.electrum,
       );

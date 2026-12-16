@@ -70,7 +70,8 @@ void main() {
     );
   });
 
-  test('Electrum is the default and its failures never reach HTTP', () async {
+  test('a saved Electrum choice and its failures never reach HTTP', () async {
+    preferredSource = FeeSource.electrum;
     expect(
       await fees.estimate(BitcoinNetwork.testnet),
       isA<Err<FeeOptions, FeesFailure>>(),
@@ -96,6 +97,7 @@ void main() {
 
   test('Payjoin receives an exception when estimation fails', () async {
     const network = BitcoinNetwork.testnet;
+    preferredSource = FeeSource.electrum;
 
     await expectLater(
       fees.payjoin.fastestFeeRate(network: network),
@@ -137,12 +139,12 @@ void main() {
     (BitcoinNetwork.mainnet, 'http://custom.example:8080'),
     (BitcoinNetwork.testnet, 'https://default.example/testnet'),
   ]) {
-    test('Mempool uses the active base for ${network.name}', () async {
+    test('defaults to the active Mempool base for ${network.name}', () async {
       when(() => servers.activeBase(network: network))
           .thenAnswer((_) async => Ok(Uri.parse(base)));
 
       expect(
-        await fees.estimate(network, source: FeeSource.mempool),
+        await fees.estimate(network),
         isA<Ok<FeeOptions, FeesFailure>>().having(
           (result) => result.value.fastest.value,
           'fastest',

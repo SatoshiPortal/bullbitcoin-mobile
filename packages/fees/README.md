@@ -4,7 +4,7 @@
 
 ## Source routing
 
-Electrum is the default Bitcoin fee source. `readSource` resolves anything other than a stored `mempool` preference to `FeeSource.electrum`; Settings → Wallet → Bitcoin fee source lets the user choose Mempool explicitly. `estimate(network, {source})` uses an explicit source override or the saved preference.
+Mempool is the default Bitcoin fee source on mainnet and testnet when no preference is saved. Settings → Wallet → Bitcoin fee source lets the user choose Electrum instead. An unrecognized saved value still resolves to Electrum. `estimate(network, {source})` uses an explicit source override, the saved preference, or the default, subject to the network routing below.
 
 Only the selected Bitcoin source is queried. An unavailable Electrum estimate is not retried against Mempool, and an unavailable Mempool estimate is not retried against Electrum. The connection port may retry another Electrum server within the Electrum source; the Mempool datasource requests `/api/v1/fees/precise` and falls back to `/api/v1/fees/recommended` on the same server.
 
