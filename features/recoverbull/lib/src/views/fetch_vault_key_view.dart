@@ -23,6 +23,7 @@ import '../widgets/recoverbull_widgets.dart';
 import '../widgets/vault_animation.dart';
 import 'password_input_view.dart';
 import 'vault_completed_pages.dart';
+import 'vault_data_backup_notice.dart';
 import 'vault_data_restore_notice.dart';
 
 /// Recovery network, or null when the flow does not restore wallets.
@@ -330,6 +331,7 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
       _actions = [
         ...vaultCompletionNotices(context, completion),
         if (withData) const VaultDataRestoreNotice(),
+        if (withData) const VaultDataBackupNotice(),
         const Gap(16),
         BullButton.secondary(
           label: loc.recoverbullGotIt,
