@@ -341,6 +341,10 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   List<EncryptedVault> get folderVaults => _folderVaults;
   FolderRestoreSource? get folderRestoreSource => _folderRestoreSource;
 
+  /// Choosing another copy is a data operation, so it follows the flag.
+  bool get canChooseFolderCopy =>
+      _dataAvailable() && (_folderRestoreSource?.hasCopies ?? false);
+
   Future<Result<List<EncryptedVault>, RecoverBullFailure>> readFolderVaults(
     FolderSelection folder,
   ) => const ReadFolderVaultsUsecase().execute(folder);
@@ -432,7 +436,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
 
   bool get offersDriveData => _driveDataBackup != null && _dataAvailable();
 
-  bool get offersFolderData => _folderDataBackup != null;
+  bool get offersFolderData => _folderDataBackup != null && _dataAvailable();
 
   /// Whether a folder read for a recovery asks for write access, so that the
   /// data backup can follow it there. A folder read only for its vault keeps
@@ -449,7 +453,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     required bool writable,
   }) async {
     final data = _folderDataBackup;
-    if (data == null || _closing || isClosed) return Err(unavailable);
+    if (data == null || !_dataAvailable() || _closing || isClosed) {
+      return Err(unavailable);
+    }
     final result = await data.select(writable: writable);
     if (result case Ok(:final value) when _closing || isClosed) {
       await value.close();
@@ -460,7 +466,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
 
   Future<FolderVaultDataOffer?> inspectFolderBackup(
     FolderSelection folder,
-  ) async => _folderDataBackup?.inspect(folder);
+  ) async => _dataAvailable() ? _folderDataBackup?.inspect(folder) : null;
 
   Future<void> saveToFolder(
     FolderSelection folder, {
@@ -498,6 +504,8 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     _savedToFolder = true;
     _publish(vault: completion.vault, completion: completion);
     final data = _folderDataBackup;
+    // The data backup went off since the choice: the vault stands alone.
+    if (!_dataAvailable()) return;
     if (!backUpData) {
       if (offer?.state != FolderBackupState.sameFolder && offer != null) {
         emit(_copy(driveBackup: DriveVaultDataBackup.notConfigured));
@@ -702,6 +710,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
 
   bool get offersFolderRestore =>
       _folderDataRestore != null &&
+      _dataAvailable() &&
       _allowFolderRestore &&
       (_readFolder?.isCurrent ?? false);
 
