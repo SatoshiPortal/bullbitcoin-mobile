@@ -9,6 +9,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     private static let maxEntries = 128
     private static let maxVaultBytes = 2 * 1024 * 1024
     private static let maxEnvelopeBytes = 4 * 1024 * 1024
+    private static let maxTimeoutMs = 29_500
 
     private let io = DispatchQueue(label: "com.bullbitcoin.backup_storage.folder")
     private weak var registrar: FlutterPluginRegistrar?
@@ -26,6 +27,14 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     private struct Selection {
         let url: URL
         let writable: Bool
+    }
+
+    private struct Deadline {
+        let end: DispatchTime
+
+        func check() throws {
+            guard DispatchTime.now() < end else { throw FolderError.unavailable }
+        }
     }
 
     private init(registrar: FlutterPluginRegistrar) {
@@ -54,11 +63,40 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
             pick(result, writable: writable)
         case "inspect", "list", "listBounded", "create", "read", "delete",
              "closeSelection", "persistSelection", "release":
-            io.async {
-                self.respond(result) { try self.operate(call) }
-            }
+            schedule(call, result: result)
         default:
             result(FlutterMethodNotImplemented)
+        }
+    }
+
+    private func schedule(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        let args = call.arguments as? [String: Any]
+        let milliseconds = args?["timeoutMs"] as? Int ?? Self.maxTimeoutMs
+        guard (1...Self.maxTimeoutMs).contains(milliseconds) else {
+            result(FlutterError(code: "unexpected", message: nil, details: nil))
+            return
+        }
+        let deadline = Deadline(end: .now() + .milliseconds(milliseconds))
+        // The handler, watchdog, and result delivery all run on the main queue.
+        var finished = false
+        let finish: FlutterResult = { value in
+            guard !finished else { return }
+            finished = true
+            result(value)
+        }
+        let watchdog = DispatchWorkItem {
+            finish(FlutterError(code: "unavailable", message: nil, details: nil))
+        }
+        DispatchQueue.main.asyncAfter(deadline: deadline.end, execute: watchdog)
+        io.async {
+            self.respond({ value in
+                watchdog.cancel()
+                if DispatchTime.now() >= deadline.end {
+                    finish(FlutterError(code: "unavailable", message: nil, details: nil))
+                } else {
+                    finish(value)
+                }
+            }) { try self.operate(call, deadline: deadline) }
         }
     }
 
@@ -132,7 +170,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         }
     }
 
-    private func operate(_ call: FlutterMethodCall) throws -> Any? {
+    private func operate(_ call: FlutterMethodCall, deadline: Deadline) throws -> Any? {
         guard let args = call.arguments as? [String: Any],
               let token = args["token"] as? String else { throw FolderError.revoked }
         let lease = args["lease"] as? String
@@ -145,6 +183,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
             // Forgetting the bookmark in the Dart store releases this grant.
             return nil
         }
+        try deadline.check()
 
         let selection: Selection?
         let root: URL
@@ -170,16 +209,17 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                 try checkWritable(root)
                 // The caller has verified the vault and rechecked consent. Until
                 // now no bookmark exists for this picker lease.
+                try deadline.check()
                 return try bookmark(root)
             case "list":
-                let page = try list(root, limit: Self.maxEntries)
+                let page = try list(root, limit: Self.maxEntries, deadline: deadline)
                 guard !page.truncated else { throw FolderError.unavailable }
                 return page.objects.map(\.wire)
             case "listBounded":
                 guard let limit = args["maxObjects"] as? Int, limit > 0 else {
                     throw FolderError.unexpected
                 }
-                let page = try list(root, limit: min(limit, Self.maxEntries))
+                let page = try list(root, limit: min(limit, Self.maxEntries), deadline: deadline)
                 return ["objects": page.objects.map(\.wire), "truncated": page.truncated]
             case "create":
                 guard selection?.writable != false else { throw FolderError.revoked }
@@ -190,17 +230,17 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                 }
                 try validateName(name)
                 guard bytes.data.count <= byteLimit(name) else { throw FolderError.tooLarge }
-                return try coordinate(root, writing: []) { folder in
+                return try coordinate(root, writing: [], deadline: deadline) { folder in
                     guard folder.standardizedFileURL.path == root.standardizedFileURL.path else {
                         throw FolderError.unavailable
                     }
-                    let page = try self.children(folder, limit: Self.maxEntries - 1)
+                    let page = try self.children(folder, limit: Self.maxEntries - 1, deadline: deadline)
                     guard !page.truncated,
                           !page.objects.contains(where: { $0.name == name }) else {
                         throw FolderError.unavailable
                     }
                     return try self.withDirectory(folder) { directory in
-                        try self.publish(bytes.data, name: name, in: directory)
+                        try self.publish(bytes.data, name: name, in: directory, deadline: deadline)
                     }
                 }
             case "read":
@@ -209,26 +249,28 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                     throw FolderError.unexpected
                 }
                 let maxObjects = min(max(args["maxObjects"] as? Int ?? Self.maxEntries, 1), Self.maxEntries)
-                let child = try self.child(root, id: id, limit: maxObjects)
+                let child = try self.child(root, id: id, limit: maxObjects, deadline: deadline)
                 let limit = min(maxBytes, byteLimit(child.name))
                 guard limit >= 0 else { throw FolderError.tooLarge }
                 if child.size > limit { throw FolderError.tooLarge }
                 let target = root.appendingPathComponent(child.name, isDirectory: false)
-                return try coordinate(target, writing: nil) { url in
+                return try coordinate(target, writing: nil, deadline: deadline) { url in
                     try self.verifyDirectChild(url, root: root, name: child.name)
                     return try self.withDirectory(root) { directory in
-                        FlutterStandardTypedData(bytes: try self.read(child, in: directory, maxBytes: limit))
+                        FlutterStandardTypedData(bytes: try self.read(
+                            child, in: directory, maxBytes: limit, deadline: deadline
+                        ))
                     }
                 }
             case "delete":
                 guard selection == nil else { throw FolderError.revoked }
                 guard let id = args["id"] as? String else { throw FolderError.unexpected }
-                let child = try self.child(root, id: id, limit: Self.maxEntries)
+                let child = try self.child(root, id: id, limit: Self.maxEntries, deadline: deadline)
                 guard child.name.hasSuffix(".bullmeta") else {
                     throw FolderError.notFound
                 }
                 let target = root.appendingPathComponent(child.name, isDirectory: false)
-                try coordinate(target, writing: .forDeleting) { url in
+                try coordinate(target, writing: .forDeleting, deadline: deadline) { url in
                     try self.verifyDirectChild(url, root: root, name: child.name)
                     try self.withDirectory(root) { directory in
                         var metadata = stat()
@@ -236,6 +278,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                             throw self.posixError()
                         }
                         guard self.matches(child, metadata) else { throw FolderError.notFound }
+                        try deadline.check()
                         guard unlinkat(directory, child.name, 0) == 0 else { throw self.posixError() }
                     }
                 }
@@ -333,15 +376,16 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
 
     private typealias Page = (objects: [Entry], truncated: Bool)
 
-    private func list(_ root: URL, limit: Int) throws -> Page {
+    private func list(_ root: URL, limit: Int, deadline: Deadline) throws -> Page {
         do {
-            return try coordinate(root, writing: nil) { folder in
+            return try coordinate(root, writing: nil, deadline: deadline) { folder in
                 guard folder.standardizedFileURL.path == root.standardizedFileURL.path else {
                     throw FolderError.unavailable
                 }
-                return try self.children(folder, limit: limit)
+                return try self.children(folder, limit: limit, deadline: deadline)
             }
         } catch {
+            try deadline.check()
             // A coordinator or provider that cannot list this folder has not
             // established absence. Keep permission errors distinct.
             if failureCode(error) == "permissionRevoked" { throw error }
@@ -349,7 +393,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         }
     }
 
-    private func children(_ folder: URL, limit: Int) throws -> Page {
+    private func children(_ folder: URL, limit: Int, deadline: Deadline) throws -> Page {
         try verifyDirectory(folder)
         if try isCloudPlaceholder(folder) { return ([], true) }
         var objects: [Entry] = []
@@ -362,6 +406,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
             errorHandler: { _, _ in incomplete = true; return false }
         ) else { return ([], true) }
         while let next = files.nextObject() {
+            try deadline.check()
             guard examined < limit, let url = next as? URL else { return (objects, true) }
             examined += 1
             do {
@@ -385,8 +430,8 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         return (objects, incomplete)
     }
 
-    private func child(_ root: URL, id: String, limit: Int) throws -> Entry {
-        let page = try list(root, limit: limit)
+    private func child(_ root: URL, id: String, limit: Int, deadline: Deadline) throws -> Entry {
+        let page = try list(root, limit: limit, deadline: deadline)
         guard let entry = page.objects.first(where: { $0.id == id }) else {
             throw page.truncated ? FolderError.unavailable : FolderError.notFound
         }
@@ -457,7 +502,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         return try operation(descriptor)
     }
 
-    private func read(_ child: Entry, in directory: Int32, maxBytes: Int) throws -> Data {
+    private func read(_ child: Entry, in directory: Int32, maxBytes: Int, deadline: Deadline) throws -> Data {
         let descriptor = openat(directory, child.name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0)
         guard descriptor >= 0 else { throw posixError() }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
@@ -467,32 +512,38 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         guard matches(child, metadata) else { throw FolderError.notFound }
         guard metadata.st_size <= Int64(maxBytes) else { throw FolderError.tooLarge }
         var bytes = Data()
-        while let chunk = try handle.read(upToCount: min(8191, maxBytes - bytes.count) + 1),
-              !chunk.isEmpty {
+        while true {
+            try deadline.check()
+            guard let chunk = try handle.read(upToCount: min(8191, maxBytes - bytes.count) + 1),
+                  !chunk.isEmpty else { break }
             guard chunk.count <= maxBytes - bytes.count else { throw FolderError.tooLarge }
             bytes.append(chunk)
         }
         return bytes
     }
 
-    private func publish(_ bytes: Data, name: String, in directory: Int32) throws -> [String: Any] {
+    private func publish(_ bytes: Data, name: String, in directory: Int32, deadline: Deadline) throws -> [String: Any] {
         let temporary = ".bull-backup-\(UUID().uuidString).tmp"
+        try deadline.check()
         let descriptor = openat(
             directory, temporary, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode_t(0o600)
         )
         guard descriptor >= 0 else { throw posixError() }
         var published = false
         defer {
-            if !published { _ = unlinkat(directory, temporary, 0) }
+            if !published, (try? deadline.check()) != nil { _ = unlinkat(directory, temporary, 0) }
         }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        try deadline.check()
         try handle.write(contentsOf: bytes)
+        try deadline.check()
         try handle.synchronize()
         var metadata = stat()
         guard fstat(descriptor, &metadata) == 0 else { throw posixError() }
         try handle.close()
         // Same-directory exclusive rename publishes the complete file in one
         // operation, even if another writer created the destination meanwhile.
+        try deadline.check()
         guard renameatx_np(directory, temporary, directory, name, UInt32(RENAME_EXCL)) == 0 else {
             throw posixError()
         }
@@ -507,19 +558,28 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     private func coordinate<T>(
         _ url: URL,
         writing: NSFileCoordinator.WritingOptions?,
+        deadline: Deadline,
         operation: @escaping (URL) throws -> T
     ) throws -> T {
+        try deadline.check()
         let coordinator = NSFileCoordinator(filePresenter: nil)
+        let cancellation = DispatchWorkItem { coordinator.cancel() }
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: deadline.end, execute: cancellation)
+        defer { cancellation.cancel() }
         var failure: NSError?
         var outcome: Result<T, Error>?
         let accessor: (URL) -> Void = { coordinated in
-            outcome = Result { try operation(coordinated) }
+            outcome = Result {
+                try deadline.check()
+                return try operation(coordinated)
+            }
         }
         if let writing {
             coordinator.coordinate(writingItemAt: url, options: writing, error: &failure, byAccessor: accessor)
         } else {
             coordinator.coordinate(readingItemAt: url, options: [], error: &failure, byAccessor: accessor)
         }
+        try deadline.check()
         if let failure { throw failure }
         guard let outcome else { throw FolderError.unavailable }
         return try outcome.get()
