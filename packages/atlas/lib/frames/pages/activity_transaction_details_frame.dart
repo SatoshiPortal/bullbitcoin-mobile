@@ -69,7 +69,7 @@ class _ActivityTransactionDetailsFrameState
           )) {
             (true, _, _, _, _) => 'Funding',
             (_, true, _, _, _) => 'Completed',
-            (_, _, _, true, _) => 'Payjoin aborted',
+            (_, _, _, true, _) => null,
             (_, _, true, _, _) => 'Payjoin completed',
             (_, _, _, _, true) => 'Receive',
             _ => 'Send',
@@ -206,12 +206,21 @@ class _ActivityTransactionDetailsFrameState
                       if (incoming)
                         TransactionDetailsTextRow(
                           label: 'Amount received',
-                          value: '$sats sats',
+                          value: '${_formatSats(sats)} sats',
                         ),
-                      TransactionDetailsTextRow(
-                        label: 'Status',
-                        value: pending ? 'Pending' : statusLabel,
-                      ),
+                      if (fallback)
+                        const TransactionDetailsTextRow(
+                          label: 'Payjoin status',
+                          value: 'Aborted',
+                          tone: BullStatusTone.error,
+                        )
+                      else
+                        TransactionDetailsTextRow(
+                          label: 'Status',
+                          value: pending
+                              ? 'Pending in the mempool'
+                              : (statusLabel ?? 'Confirmed'),
+                        ),
                     ],
               actions: [
                 if (canSwitch)
@@ -225,5 +234,15 @@ class _ActivityTransactionDetailsFrameState
         },
       ),
     );
+  }
+
+  static String _formatSats(int sats) {
+    final s = sats.toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
+      buf.write(s[i]);
+    }
+    return buf.toString();
   }
 }

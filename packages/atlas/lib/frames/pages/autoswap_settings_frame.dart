@@ -22,12 +22,25 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
   String _fee = '1.5';
   String _wallet = 'savings';
 
+  static String _convert(String raw, {required bool toBtc}) {
+    final parsed = double.tryParse(raw.trim());
+    if (parsed == null) return raw;
+    return toBtc
+        ? (parsed / 100000000).toStringAsFixed(8)
+        : (parsed * 100000000).round().toString();
+  }
+
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) {
         final unit = _btc ? 'BTC' : 'sats';
+        void toggleUnit() => setPageState(() {
+          _btc = !_btc;
+          _target = _convert(_target, toBtc: _btc);
+          _maximum = _convert(_maximum, toBtc: _btc);
+        });
         return AutoSwapSettingsPage(
           title: 'Auto Swap Settings',
           doneLabel: 'Done',
@@ -40,7 +53,7 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
             label: 'Target Instant Wallet Balance',
             value: _target,
             unit: unit,
-            onToggleUnit: () => setPageState(() => _btc = !_btc),
+            onToggleUnit: toggleUnit,
             error: null,
             description: 'Your instant payment wallet balance will return to this target balance after an autoswap.',
             focusNode: null,
@@ -50,7 +63,7 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
             label: 'Maximum Instant Wallet Balance',
             value: _maximum,
             unit: unit,
-            onToggleUnit: () => setPageState(() => _btc = !_btc),
+            onToggleUnit: toggleUnit,
             error: null,
             description: 'Autoswap will trigger when your balance goes above this maximum balance.',
             focusNode: null,

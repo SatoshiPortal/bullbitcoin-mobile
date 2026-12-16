@@ -49,7 +49,9 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
     return AutoSwapSettingsPage(
       title: copy.autoswapSettingsTitle,
       doneLabel: copy.doneButton,
-      onBack: () => Navigator.of(context).maybePop(),
+      onBack: Navigator.of(context).canPop()
+          ? () => Navigator.of(context).pop()
+          : null,
       loading: state.loading,
       enabled: state.enabledToggle,
       enabledLabel: copy.autoswapEnableToggleLabel,

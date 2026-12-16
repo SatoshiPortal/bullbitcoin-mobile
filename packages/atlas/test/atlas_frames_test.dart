@@ -939,7 +939,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await pumpFrame(tester, frameOf(entry.id)(entry));
-      expect(find.text('Payjoin aborted'), findsWidgets);
+      expect(find.text('Aborted'), findsOneWidget);
 
       await tester.tap(find.text('VIEW STATUS'));
       await tester.pump();
@@ -953,7 +953,7 @@ void main() {
 
       await tester.tap(find.text('VIEW DETAILS'));
       await tester.pump();
-      expect(find.text('Payjoin aborted'), findsWidgets);
+      expect(find.text('Aborted'), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {
       semantics.dispose();
@@ -986,7 +986,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-pending');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
-    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Pending in the mempool'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
@@ -1007,7 +1007,7 @@ void main() {
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
     expect(find.text('Receive'), findsWidgets);
     expect(find.text('Amount received'), findsOneWidget);
-    expect(find.text('125000 sats'), findsOneWidget);
+    expect(find.text('125,000 sats'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();

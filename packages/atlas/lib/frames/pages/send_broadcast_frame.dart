@@ -16,6 +16,7 @@ class SendBroadcastFrame extends StatefulWidget {
 
 class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
   bool _reviewing = false;
+  bool _showBtc = false;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -33,22 +34,21 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
         onPaste: (value) =>
             setPageState(() => _reviewing = value.trim().isNotEmpty),
         onCamera: () => AtlasLink.open(context, 'send-broadcast-scan-qr'),
-        // Matches a device without NFC; PushTx scan remains reachable.
-        onNfc: null,
+        onNfc: () => AtlasLink.open(context, 'send-broadcast-scan-nfc'),
         onScanPushTx: () => AtlasLink.open(context, 'send-broadcast-scan-nfc'),
         onDone: () => AtlasLink.back(context),
         review: _reviewing
-            ? const BroadcastTransactionReview(
+            ? BroadcastTransactionReview(
                 hero: (
-                  amount: '125,000',
-                  unit: 'SATS',
-                  unitTooltip: null,
-                  onUnitTap: null,
+                  amount: _showBtc ? '0.00125' : '125,000',
+                  unit: _showBtc ? 'BTC' : 'SATS',
+                  unitTooltip: _showBtc ? 'Switch to sats' : 'Switch to BTC',
+                  onUnitTap: () => setPageState(() => _showBtc = !_showBtc),
                   sign: BullAmountSign.debit,
                   fiat: null,
                   status: null,
                 ),
-                rows: [
+                rows: const [
                   BroadcastReviewTextRow(
                     label: 'Network',
                     displayValue: 'Bitcoin',
