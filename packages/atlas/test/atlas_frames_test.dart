@@ -121,7 +121,7 @@ void main() {
     'ark-root': ArkSettingsPage,
     'ark-account': ArkAccountPage,
     'ark-board': ArkBoardAmountPage,
-    'ark-claim-recovery': ArkClaimRecoveryPage,
+    'ark-claim-recovery': ArkUnavailablePage,
     'ark-exit-request': ArkExitRequestPage,
     'ark-exits': ArkExitsPage,
     'ark-info': ArkInformationPage,
@@ -341,13 +341,16 @@ void main() {
     expect(_location(tester), '/ark/account');
   });
 
-  testWidgets('claim recovery shows the mounted claim recovery screen', (
+  testWidgets('claim recovery shows the mounted unavailable screen', (
     tester,
   ) async {
     final entry = entryOf('ark-claim-recovery');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    expect(find.byType(ArkClaimRecoveryPage), findsOneWidget);
-    expect(find.byType(ArkUnavailablePage), findsNothing);
+    expect(
+      find.text('This Ark action is unavailable in this build.'),
+      findsOne,
+    );
+    expect(find.byType(ArkClaimRecoveryPage), findsNothing);
     expect(_location(tester), entry.path);
   });
 

@@ -66,8 +66,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
     'ark-receive' => _receive(),
     'ark-review' => _review(),
     'ark-vtxos' => _vtxos(),
-    'ark-claim-recovery' => _claimRecovery(),
-    'ark-unavailable' => ArkUnavailablePage(
+    'ark-claim-recovery' || 'ark-unavailable' => ArkUnavailablePage(
       data: const ArkUnavailableData(
         title: 'Ark',
         message: 'This Ark action is unavailable in this build.',
@@ -76,60 +75,6 @@ class _ArkFixtureState extends State<_ArkFixture> {
     ),
     _ => throw StateError('No Ark fixture for ${widget.id}'),
   };
-
-  Widget _claimRecovery() => ArkClaimRecoveryPage(
-    data: ArkClaimRecoveryData(
-      rows: [
-        const BullDetailsTableItem(
-          label: 'Claim transaction ID',
-          mutedLabel: true,
-          displayWidget: BullCopyValue(
-            value: 'atlas-claim-txid-01',
-            copiedMessage: 'Copied',
-            textAlign: TextAlign.end,
-          ),
-        ),
-        const BullDetailsTableItem(
-          label: 'On-chain return address',
-          mutedLabel: true,
-          displayWidget: BullCopyValue(
-            value: 'atlas-onchain-return-address',
-            copiedMessage: 'Copied',
-            textAlign: TextAlign.end,
-          ),
-        ),
-        _reviewFees('−400 sats'),
-        const BullDetailsTableItem(
-          label: 'Actual VTXOs',
-          displayValue: '1',
-          mutedLabel: true,
-        ),
-        const BullDetailsTableItem(
-          label: 'Skipped VTXOs',
-          displayValue: '0',
-          mutedLabel: true,
-        ),
-      ],
-      loading: false,
-      failure: null,
-      outcome: null,
-    ),
-    copy: const ArkClaimRecoveryCopy(
-      signedClaimRecovery: 'Signed claim recovery',
-      reannounceSignedClaim: 'Reannounce signed claim',
-      refresh: 'Refresh',
-      loadingLabel: 'Loading Ark…',
-    ),
-    hero: const BullAmountHero(
-      amount: '148,800',
-      unit: 'sats',
-      sign: BullAmountSign.credit,
-      status: 'Net in sats',
-    ),
-    onBack: _back,
-    onRefresh: _demo,
-    onConfirm: _demo,
-  );
 
   Widget _settings() => ArkSettingsPage(
     data: ArkSettingsData(enabled: _enabled, busy: false, failure: null),

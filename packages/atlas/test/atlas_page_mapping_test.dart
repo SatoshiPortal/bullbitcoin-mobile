@@ -24,7 +24,7 @@ const Map<String, Type> _expectedPages = {
   'ark-root': ArkSettingsPage,
   'ark-account': ArkAccountPage,
   'ark-board': ArkBoardAmountPage,
-  'ark-claim-recovery': ArkClaimRecoveryPage,
+  'ark-claim-recovery': ArkUnavailablePage,
   'ark-exit-request': ArkExitRequestPage,
   'ark-exits': ArkExitsPage,
   'ark-info': ArkInformationPage,
