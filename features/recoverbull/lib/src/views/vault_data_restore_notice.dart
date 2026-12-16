@@ -36,9 +36,10 @@ class VaultDataRestoreNotice extends StatelessWidget {
               : null,
           hasAlternatives: source?.hasAlternatives ?? false,
           copyStoredAt: source?.latestCopyStoredAt,
-          onChooseCopy: source == null || !source.hasCopies
+          onChooseCopy: source == null || !cubit.canChooseFolderCopy
               ? null
               : () async {
+                  if (!cubit.canChooseFolderCopy) return;
                   final outcome = await chooseAnotherFolderCopy(
                     context,
                     source,
