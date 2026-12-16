@@ -20,7 +20,7 @@ class WalletHomeTopSection extends StatelessWidget {
     required this.hideAmounts,
     this.fiat,
     required this.showChart,
-    required this.chart,
+    this.chart,
     required this.onCloseChart,
     required this.closeChartLabel,
   });
@@ -36,7 +36,7 @@ class WalletHomeTopSection extends StatelessWidget {
   final bool? hideAmounts;
   final Widget? fiat;
   final bool showChart;
-  final Widget chart;
+  final Widget? chart;
   final VoidCallback onCloseChart;
   final String closeChartLabel;
 
@@ -114,7 +114,7 @@ class WalletHomeTopSection extends StatelessWidget {
               height: _chartHeight,
               child: Stack(
                 children: [
-                  Positioned.fill(child: chart),
+                  if (chart case final view?) Positioned.fill(child: view),
                   Positioned(
                     top: MediaQuery.paddingOf(context).top + kToolbarHeight,
                     left: 8,

@@ -1,13 +1,4 @@
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullBottomSheet,
-        BullButton,
-        BullText,
-        BullTextRole,
-        BullThemeX,
-        BullTypographyX,
-        Gap;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -85,11 +76,13 @@ class _AddressesViewState extends State<AddressesView> {
             onTabSelected: (value) {
               final change = value == context.loc.addressViewChangeType;
               if (change && context.read<AddressViewBloc>().state.isLiquid) {
-                BullBottomSheet.show<void>(
-                  context: context,
-                  child: _ChangeAddressesNotice(
+                AddressChangeNotice.show(
+                  context,
+                  child: AddressChangeNotice(
+                    title: context.loc.comingSoonTitle,
                     description:
                         context.loc.addressViewChangeAddressesDescription,
+                    okLabel: context.loc.okButton,
                   ),
                 );
               }
@@ -120,49 +113,4 @@ class _AddressesViewState extends State<AddressesView> {
           );
         },
       );
-}
-
-class _ChangeAddressesNotice extends StatelessWidget {
-  const _ChangeAddressesNotice({required this.description});
-
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Gap(24),
-            Semantics(
-              header: true,
-              child: BullText(
-                context.loc.comingSoonTitle,
-                role: BullTextRole.subtitle,
-                fontWeight: FontWeight.bold,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const Gap(8),
-            Text(
-              description,
-              style: context.bullType.body.copyWith(
-                color: context.bull.onSurface.withValues(alpha: 0.7),
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const Gap(24),
-            BullButton.secondary(
-              label: context.loc.okButton,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

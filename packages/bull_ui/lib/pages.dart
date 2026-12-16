@@ -12,10 +12,15 @@ export 'pages/access/pin_setting_progress_page.dart'
     show PinSettingProgressPage;
 export 'pages/access/pin_settings_page.dart' show PinSettingsPage;
 export 'pages/access/pin_unlock_page.dart' show PinUnlockPage;
-export 'pages/accounts/address_detail_card.dart' show AddressDetailCard;
+export 'pages/accounts/address_change_notice.dart' show AddressChangeNotice;
+export 'pages/accounts/address_detail_card.dart'
+    show AddressDetailBalance, AddressDetailCard;
 export 'pages/accounts/addresses_page.dart' show AddressesPage;
+export 'pages/accounts/wallet_deletion_sheet.dart' show WalletDeletionSheet;
 export 'pages/accounts/wallet_details_page.dart'
     show WalletDetailsFieldData, WalletDetailsPage;
+export 'pages/accounts/wallet_discovery_control.dart'
+    show WalletDiscoveryControl;
 export 'pages/activity/export_transactions_page.dart'
     show ExportDateFieldData, ExportTransactionsPage;
 export 'pages/activity/pending_transaction_page.dart'
@@ -130,10 +135,13 @@ export 'pages/coins/coin_selection_content.dart'
     show CoinSelectionCopy, CoinSelectionRowData, CoinSelectionContent;
 export 'pages/coins/coins_entry_subtitle_text.dart' show CoinsEntrySubtitleText;
 export 'pages/coins/coins_entry_card.dart' show CoinsEntryCard;
+export 'pages/coins/coins_fiat_line.dart' show CoinsFiatLine;
 export 'pages/coins/coins_selection_bar.dart' show CoinsSelectionActionsData;
 export 'pages/coins/coins_summary_bar.dart' show CoinsSummaryData;
 export 'pages/coins/coins_page.dart'
     show CoinFilterChipData, CoinsPage, CoinsPageCopy, CoinsPageStatus;
+export 'pages/coins/coins_sort_filter_panel.dart'
+    show CoinsSortFilterChoice, CoinsSortFilterCopy, CoinsSortFilterPanel;
 export 'pages/coins/freeze_confirm_dialog.dart' show FreezeConfirmDialog;
 export 'pages/coins/utxo_tile.dart' show CoinRowData;
 export 'pages/exchange/exchange_accelerate_page.dart'
@@ -213,11 +221,22 @@ export 'pages/overview/wallet_detail_balance_amount.dart'
     show WalletDetailBalanceAmount;
 export 'pages/overview/wallet_detail_balance_card.dart'
     show WalletDetailBalanceCard;
+export 'pages/overview/wallet_detail_history.dart'
+    show WalletDetailHistory, WalletHistorySyncIndicator;
 export 'pages/overview/wallet_detail_page.dart'
-    show WalletDetailData, WalletDetailPage;
+    show
+        WalletDetailData,
+        WalletDetailPage,
+        WalletLiquidDisclosure,
+        WalletPaymentActions;
+export 'pages/overview/wallet_fiat_balance.dart'
+    show WalletFiatAmount, WalletFiatBalance, WalletFiatCurrency;
 export 'pages/overview/wallet_home_app_bar.dart' show WalletHomeAppBar;
+export 'pages/overview/wallet_home_scaffold.dart' show WalletHomeScaffold;
 export 'pages/overview/wallet_home_top_section.dart' show WalletHomeTopSection;
 export 'pages/overview/wallet_home_page.dart' show WalletHomePage;
+export 'pages/overview/wallet_quick_actions.dart'
+    show WalletQuickAction, WalletQuickActionsCard, WalletQuickActionsMoreSheet;
 export 'pages/overview/wallet_refresh_body.dart' show WalletRefreshBody;
 export 'pages/receive/receive_address_view.dart'
     show

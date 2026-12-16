@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 
 import '../public/quick_actions.dart';
 import 'quick_action_presentation.dart';
@@ -73,39 +74,36 @@ class _QuickActionsRowState extends State<QuickActionsRow> {
       defaults: widget.cubit.state.defaults,
       moreOrder: widget.cubit.state.surface.moreOrder,
     );
-    final controls = <Widget>[
-      for (final action in layout.primary)
-        BullQuickAction(
-          label: action.label(l10n, amountsHidden: amountsHidden),
-          semanticLabel: action.fullLabel(l10n, amountsHidden: amountsHidden),
-          icon: action.icon,
-          disabled:
-              loading ||
-              (action == QuickAction.toggleAmounts && amounts?.isReady != true),
-          badgeCount: action == QuickAction.support
-              ? widget.unreadSupportMessages
-              : 0,
-          onPressed: () => widget.onAction(action),
-          onLongPress: widget.onCustomize,
-        ),
-      if (layout.more.isNotEmpty)
-        BullQuickAction(
-          label: l10n.more,
-          icon: BullIcons.moreHoriz,
-          outlined: true,
-          disabled: loading,
-          badgeCount: layout.more.contains(QuickAction.support)
-              ? widget.unreadSupportMessages
-              : 0,
-          onPressed: _showMore,
-          onLongPress: widget.onCustomize,
-        ),
-    ];
-    return BullQuickActionBar(children: controls);
+    return WalletQuickActionsCard(
+      actions: [
+        for (final action in layout.primary)
+          (
+            label: action.label(l10n, amountsHidden: amountsHidden),
+            semanticLabel: action.fullLabel(l10n, amountsHidden: amountsHidden),
+            icon: action.icon,
+            disabled:
+                loading ||
+                (action == QuickAction.toggleAmounts &&
+                    amounts?.isReady != true),
+            badgeCount: action == QuickAction.support
+                ? widget.unreadSupportMessages
+                : 0,
+            onPressed: () => widget.onAction(action),
+          ),
+      ],
+      moreLabel: l10n.more,
+      showMore: layout.more.isNotEmpty,
+      loading: loading,
+      moreBadgeCount: layout.more.contains(QuickAction.support)
+          ? widget.unreadSupportMessages
+          : 0,
+      onMore: _showMore,
+      onCustomize: widget.onCustomize,
+    );
   }
 
   Future<void> _showMore() async {
-    final result = await BullBottomSheet.show<_MoreChoice>(
+    final result = await WalletQuickActionsMoreSheet.show<_MoreChoice>(
       context: context,
       child: _MoreSheet(
         cubit: widget.cubit,
@@ -156,85 +154,50 @@ class _MoreSheet extends StatelessWidget {
   final int unreadSupportMessages;
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BullStreamValueBuilder<QuickActionsState>(
-    stream: cubit.stream,
-    initialValue: cubit.state,
-    builder: (context, value) {
-      final l10n = QuickActionsLocalizations.of(context);
-      final amounts = BullAmountScope.maybeOf(context)?.snapshot;
-      final amountsHidden = amounts?.hideAmounts ?? true;
-      final actions = QuickActionsLayout.resolve(
-        available: value.available,
-        selection: value.selection,
-        defaults: value.defaults,
-        moreOrder: value.surface.moreOrder,
-      ).more;
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: context.bull.border,
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.badge,
-                      ),
-                    ),
+  Widget build(BuildContext context) =>
+      BullStreamValueBuilder<QuickActionsState>(
+        stream: cubit.stream,
+        initialValue: cubit.state,
+        builder: (context, value) {
+          final l10n = QuickActionsLocalizations.of(context);
+          final amounts = BullAmountScope.maybeOf(context)?.snapshot;
+          final amountsHidden = amounts?.hideAmounts ?? true;
+          final actions = QuickActionsLayout.resolve(
+            available: value.available,
+            selection: value.selection,
+            defaults: value.defaults,
+            moreOrder: value.surface.moreOrder,
+          ).more;
+          void edit() => Navigator.pop(context, const _MoreChoice.edit());
+          final prompt = exchangePrompt;
+          return WalletQuickActionsMoreSheet(
+            title: l10n.more,
+            editLabel: l10n.edit,
+            closeLabel: l10n.close,
+            onEdit: edit,
+            onClose: () => Navigator.pop(context),
+            actions: [
+              for (final action in actions)
+                (
+                  label: action.label(l10n, amountsHidden: amountsHidden),
+                  semanticLabel: action.fullLabel(
+                    l10n,
+                    amountsHidden: amountsHidden,
                   ),
+                  icon: action.icon,
+                  disabled:
+                      action == QuickAction.toggleAmounts &&
+                      amounts?.isReady != true,
+                  badgeCount: action == QuickAction.support
+                      ? unreadSupportMessages
+                      : 0,
+                  onPressed: () =>
+                      Navigator.pop(context, _MoreChoice.action(action)),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BullText(l10n.more, style: context.bullType.title),
-                    ),
-                    BullInlineTextButton(
-                      onPressed: () =>
-                          Navigator.pop(context, const _MoreChoice.edit()),
-                      child: BullText(l10n.edit, style: context.bullType.label),
-                    ),
-                    BullInlineIconButton(
-                      tooltip: l10n.close,
-                      onPressed: () => Navigator.pop(context),
-                      icon: const BullIcon(BullIcons.close),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                BullQuickActionGrid(
-                  children: [
-                    for (final action in actions)
-                      BullQuickAction(
-                        label: action.label(l10n, amountsHidden: amountsHidden),
-                        semanticLabel: action.fullLabel(
-                          l10n,
-                          amountsHidden: amountsHidden,
-                        ),
-                        icon: action.icon,
-                        disabled:
-                            action == QuickAction.toggleAmounts &&
-                            amounts?.isReady != true,
-                        badgeCount: action == QuickAction.support
-                            ? unreadSupportMessages
-                            : 0,
-                        onPressed: () =>
-                            Navigator.pop(context, _MoreChoice.action(action)),
-                        onLongPress: () =>
-                            Navigator.pop(context, const _MoreChoice.edit()),
-                      ),
-                  ],
-                ),
-                if (exchangePrompt case final prompt?)
-                  BullStreamValueBuilder<bool>(
+            ],
+            footer: prompt == null
+                ? null
+                : BullStreamValueBuilder<bool>(
                     stream: prompt.stream,
                     initialValue: prompt.state,
                     builder: (context, visible) => visible
@@ -247,13 +210,9 @@ class _MoreSheet extends StatelessWidget {
                           )
                         : const SizedBox.shrink(),
                   ),
-              ],
-            ),
-          ),
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 class _ExchangePrompt extends StatelessWidget {

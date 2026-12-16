@@ -23,6 +23,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullIdentifierSheet,
         BullInfoCard,
+        BullQuickAction,
         BullQuickActionBar,
         BullReceiveSendButtons,
         BullRefreshIndicator,
@@ -236,6 +237,7 @@ void main() {
     ) async {
       tester.view.padding = const FakeViewPadding(top: 24);
       await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      if (id == 'accounts-wallet') await tester.pumpAndSettle();
       final indicator = tester.state<BullRefreshIndicatorState>(
         find.byType(BullRefreshIndicator),
       );
@@ -510,7 +512,9 @@ void main() {
       tester,
     ) async {
       await pumpFrame(tester, build(entryOf(id)));
-      if (id == 'tools-sp-receive') await tester.pumpAndSettle();
+      if (id == 'tools-sp-receive' || id == 'accounts-wallet') {
+        await tester.pumpAndSettle();
+      }
 
       final page = framedPage[id];
       expect(page, isNotNull, reason: '$id has no page to assert');
@@ -959,7 +963,7 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Bitcoin wallet'));
+    await tester.tap(find.text('Secure Bitcoin'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet/atlas-btc');
     expect(find.byType(WalletDetailPage), findsOneWidget);
@@ -973,6 +977,68 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('wallet home uses the app action order, balances and geometry', (
+    tester,
+  ) async {
+    final entry = entryOf('home-wallet');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.pumpAndSettle();
+    expect(find.byType(WalletHomeScaffold), findsOneWidget);
+    expect(find.byType(WalletQuickActionsCard), findsOneWidget);
+    expect(
+      tester
+          .widgetList<BullQuickAction>(find.byType(BullQuickAction))
+          .map((action) => action.label),
+      ['History', 'Swap', 'Support', 'More'],
+    );
+    final bar = find.byType(BullQuickActionBar);
+    final rect = tester.getRect(bar);
+    expect(rect.left, 13);
+    expect(rect.right, 377);
+    final widths = tester
+        .widgetList<BullQuickAction>(find.byType(BullQuickAction))
+        .map((action) => tester.getSize(find.byWidget(action)).width);
+    expect(widths.toSet(), hasLength(1));
+
+    expect(find.text('1,665,000 sats'), findsOneWidget);
+    expect(find.text('1,531.80 USD'), findsOneWidget);
+    final rows = find.byType(WalletCard);
+    expect(
+      tester
+          .widgetList<WalletCard>(rows)
+          .map((card) => (card.title, card.description, card.balanceSat)),
+      [
+        ('Secure Bitcoin', 'Bitcoin network', 1248000),
+        ('Instant payments', 'Liquid and Lightning', 375000),
+        ('Cold storage', 'Watch-Only', 42000),
+      ],
+    );
+    expect(tester.getTopLeft(rows.first).dy, greaterThan(rect.bottom));
+    expect(
+      tester.getBottomLeft(find.byType(WalletPaymentActions)).dy,
+      844 - 16,
+    );
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    final more = find.byType(WalletQuickActionsMoreSheet);
+    expect(more, findsOneWidget);
+    final choices = find.descendant(
+      of: more,
+      matching: find.byType(BullQuickAction),
+    );
+    expect(
+      tester.widgetList<BullQuickAction>(choices).map((action) => action.label),
+      ['Pay', 'Exchange', 'Hide', 'Price', 'Map'],
+    );
+    await tester.tap(find.text('Hide'));
+    await tester.pumpAndSettle();
+    expect(more, findsNothing);
+    expect(find.text('1,665,000 sats'), findsNothing);
+    expect(find.text('** USD'), findsNWidgets(4));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('selected wallet links to payments, addresses and home', (
     tester,
   ) async {
@@ -981,7 +1047,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(entry.path, '/wallet/:walletId');
     expect(_location(tester), '/wallet/atlas-btc');
-    expect(find.text('Bitcoin wallet'), findsOneWidget);
+    expect(find.text('Secure Bitcoin'), findsOneWidget);
+    final balanceCard = find.byType(WalletDetailBalanceCard);
+    final coinsCard = find.byType(CoinsEntryCard);
+    final historyRow = find.byType(TransactionHistoryRow);
+    expect(tester.getSize(balanceCard).height, 185);
+    expect(find.text('1,148.16 USD'), findsOneWidget);
+    expect(tester.getTopLeft(coinsCard).dx, 0);
+    expect(
+      tester.getTopLeft(coinsCard).dy,
+      tester.getBottomLeft(balanceCard).dy + 8,
+    );
+    expect(
+      tester.getTopLeft(historyRow).dy,
+      greaterThan(tester.getBottomLeft(coinsCard).dy),
+    );
+    await tester.tap(find.byTooltip('Hide amounts'));
+    await tester.pumpAndSettle();
+    expect(find.text('1,148.16 USD'), findsNothing);
+    expect(find.text('** USD'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show amounts'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
@@ -991,7 +1077,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet/atlas-btc');
 
-    await tester.tap(find.byTooltip('Wallet settings'));
+    await tester.tap(find.byTooltip('Wallet Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc');
     expect(find.byType(WalletDetailsPage), findsOneWidget);
@@ -1026,7 +1112,7 @@ void main() {
     final entry = entryOf('home-wallet');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     for (final (title, id, watchOnly) in [
-      ('Liquid wallet', 'atlas-lbtc', false),
+      ('Instant payments', 'atlas-lbtc', false),
       ('Cold storage', 'atlas-cold', true),
     ]) {
       await tester.tap(find.text(title));
@@ -1363,32 +1449,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('coins opens the funding transaction and returns to wallet', (
-    tester,
-  ) async {
-    final entry = entryOf('accounts-coins');
-    expect(entry.status, 'covered');
-    await pumpFrame(tester, frameOf(entry.id)(entry));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/coins');
-    expect(find.text('Pending'), findsOneWidget);
-    expect(find.text('12 confs'), findsOneWidget);
+  testWidgets(
+    'coins filters and selects a row without inventing a detail route',
+    (tester) async {
+      final entry = entryOf('accounts-coins');
+      expect(entry.status, 'covered');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/coins');
+      expect(find.text('Pending'), findsOneWidget);
+      expect(find.text('12 confs'), findsOneWidget);
 
-    await tester.tap(find.text('Savings'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/transaction/sample-savings');
-    expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
-    expect(find.text('Savings'), findsOneWidget);
+      // App Coin rows have no tap destination outside selection mode.
+      await tester.tap(find.text('Savings'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/coins');
+      expect(find.byType(TransactionDetailsViewPage), findsNothing);
+      expect(find.text('Savings'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/coins');
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/wallet');
-    expect(find.byType(WalletHomePage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      await tester.tap(find.text('Sort & Filter'));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(CoinsSortFilterPanel);
+      expect(sheet, findsOneWidget);
+      expect(find.text('Amount: High to Low'), findsOneWidget);
+      expect(find.text('FROZEN STATUS'), findsOneWidget);
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.text('Frozen')),
+      );
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/coins');
+      expect(find.text('1 of 3 shown'), findsOneWidget);
+      expect(find.text('Reserve'), findsOneWidget);
+      expect(find.text('Savings'), findsNothing);
+      await tester.tap(find.text('Clear all'));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('1,178,000 sats'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<CoinsPage>(find.byType(CoinsPage)).selection?.summary,
+        '1 selected · 1,178,000 sats',
+      );
+      expect(find.text('1 selected · 1,178,000 sats'), findsOneWidget);
+      await tester.tap(find.text('Freeze'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FreezeConfirmDialog), findsOneWidget);
+      expect(find.text('Freeze 1 coin?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FreezeConfirmDialog), findsNothing);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/wallet');
+      expect(find.byType(WalletHomePage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Security PIN opens from App and Back returns to App', (
     tester,
@@ -1467,10 +1585,25 @@ void main() {
       '/settings/wallet-details/atlas-savings/addresses',
     );
 
-    expect(find.text('bc1q-demo-receive-0'), findsOneWidget);
+    Finder address(String value) => find.byWidgetPredicate(
+      (widget) => widget is ReceiveAddressText && widget.data == value,
+    );
+    final receiveAddress = address(
+      'bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4f3',
+    );
+    expect(receiveAddress, findsOneWidget);
+    await tester.tap(receiveAddress);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReceiveAddressDetailDialog), findsOneWidget);
+    await tester.tap(find.text('Tap to copy'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReceiveAddressDetailDialog), findsNothing);
     await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
-    expect(find.text('bc1q-demo-change-0'), findsOneWidget);
+    expect(
+      address('bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswd'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();

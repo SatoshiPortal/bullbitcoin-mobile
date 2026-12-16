@@ -367,8 +367,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('1,665,000 sats'), findsOneWidget);
-    expect(find.text('Bitcoin wallet'), findsOneWidget);
-    expect(find.text('Liquid wallet'), findsOneWidget);
+    expect(find.text('Secure Bitcoin'), findsOneWidget);
+    expect(find.text('Instant payments'), findsOneWidget);
     expect(
       find.text('Preview pending — this entry has no frame yet.'),
       findsNothing,

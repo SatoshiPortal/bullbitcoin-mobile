@@ -11,7 +11,6 @@ void main() {
     WidgetTester tester, {
     bool watchOnly = false,
     bool loading = false,
-    VoidCallback? onBack,
     VoidCallback? onSettings,
     VoidCallback? onReceive,
     VoidCallback? onSend,
@@ -20,12 +19,19 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       MaterialApp(
+        navigatorKey: navigator,
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: bullUiLocalizationsDelegates,
         supportedLocales: BullUiLocalizations.supportedLocales,
-        home: BullAmountScope(
+        home: const Scaffold(body: Text('Wallet home')),
+      ),
+    );
+    navigator.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => BullAmountScope(
           snapshot: const BullAmountSnapshot(
             unit: .sats,
             hideAmounts: false,
@@ -65,11 +71,11 @@ void main() {
             sendLabel: 'Send',
             onReceive: onReceive ?? () {},
             onSend: onSend ?? () {},
-            onBack: onBack ?? () {},
           ),
         ),
       ),
     );
+    await tester.pump();
     if (!loading) await tester.pumpAndSettle();
   }
 
@@ -82,7 +88,6 @@ void main() {
         await mount(
           tester,
           watchOnly: watchOnly,
-          onBack: () => calls.add('back'),
           onSettings: () => calls.add('settings'),
           onReceive: () => calls.add('receive'),
           onSend: () => calls.add('send'),
@@ -137,11 +142,14 @@ void main() {
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
-        await tester.tap(back);
         await tester.tap(settings);
         await tester.tap(receive);
         await tester.tap(send, warnIfMissed: !watchOnly);
-        expect(calls, ['back', 'settings', 'receive', if (!watchOnly) 'send']);
+        expect(calls, ['settings', 'receive', if (!watchOnly) 'send']);
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(find.text('Wallet home'), findsOneWidget);
+        expect(find.byType(WalletDetailPage), findsNothing);
       } finally {
         semantics.dispose();
       }

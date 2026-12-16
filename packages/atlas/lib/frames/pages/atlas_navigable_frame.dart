@@ -12,21 +12,31 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// Provides the amount preferences that the real app installs above routes.
 /// Overlay content is mounted on a sibling route and needs its own scope.
 class AtlasAmountPreferences extends StatelessWidget {
-  const AtlasAmountPreferences({required this.child, super.key});
+  const AtlasAmountPreferences({
+    required this.child,
+    this.unit = .sats,
+    this.hideAmounts = false,
+    this.currency = 'USD',
+    super.key,
+  });
 
   final Widget child;
+  final BitcoinUnit unit;
+  final bool hideAmounts;
+  final String currency;
 
   @override
   Widget build(BuildContext context) => BullAmountScope(
-    snapshot: const BullAmountSnapshot(
-      unit: .sats,
-      hideAmounts: false,
+    snapshot: BullAmountSnapshot(
+      unit: unit,
+      hideAmounts: hideAmounts,
       isReady: true,
-      defaultCurrencyCode: 'USD',
+      defaultCurrencyCode: currency,
     ),
     writeUnit: (_) async => true,
     child: child,

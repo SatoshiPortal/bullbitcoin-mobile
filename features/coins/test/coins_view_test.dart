@@ -4,6 +4,7 @@ import 'dart:ui' show ImageByteFormat;
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show BullTopBar;
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
@@ -63,6 +64,7 @@ void main() {
       ),
     );
     await tester.pump();
+    expect(find.byType(CoinsPage), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, 360));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));

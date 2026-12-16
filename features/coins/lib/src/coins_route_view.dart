@@ -196,10 +196,9 @@ class CoinsView extends StatelessWidget {
             visible.firstWhere((coin) => utxoOutpointKey(coin) == id).isFrozen,
             id,
           ),
-          onAddressCopied: (context) => BullSnackBar.show(
+          onAddressCopied: (context) => CoinsPage.showAddressCopied(
             context,
             message: loc.addressCardCopiedMessage,
-            leadingIcon: BullIcons.contentCopy,
           ),
           onRefresh: cubit.refresh,
         );
@@ -231,8 +230,8 @@ class CoinsView extends StatelessWidget {
     final makesSpendableZero =
         state.spendableSat - selectedFrozenSum <= BigInt.zero;
 
-    await BullDialog.show<void>(
-      context: context,
+    await FreezeConfirmDialog.show(
+      context,
       builder: (dialogContext) {
         final loc = dialogContext.loc;
         return FreezeConfirmDialog(
@@ -255,10 +254,10 @@ class CoinsView extends StatelessWidget {
     final cubit = context.read<CoinsCubit>();
     final ok = await cubit.freeze(outpoints);
     if (!context.mounted || !ok) return;
-    BullSnackBar.show(
+    CoinsPage.showFreezeResult(
       context,
       message: context.loc.coinsFrozenToast(outpoints.length),
-      leadingIcon: BullIcons.acUnit,
+      frozen: true,
     );
   }
 
@@ -267,10 +266,10 @@ class CoinsView extends StatelessWidget {
     if (outpoints.isEmpty) return;
     final ok = await cubit.unfreeze(outpoints);
     if (!context.mounted || !ok) return;
-    BullSnackBar.show(
+    CoinsPage.showFreezeResult(
       context,
       message: context.loc.coinsUnfrozenToast(outpoints.length),
-      leadingIcon: BullIcons.lockOpen,
+      frozen: false,
       actionLabel: context.loc.coinsUndo,
       onAction: () => cubit.freeze(outpoints),
     );
@@ -282,12 +281,12 @@ class CoinsView extends StatelessWidget {
         ? await cubit.unfreeze([key])
         : await cubit.freeze([key]);
     if (!context.mounted || !ok) return;
-    BullSnackBar.show(
+    CoinsPage.showFreezeResult(
       context,
       message: isFrozen
           ? context.loc.coinsUnfrozenToast(1)
           : context.loc.coinsFrozenToast(1),
-      leadingIcon: isFrozen ? BullIcons.lockOpen : BullIcons.acUnit,
+      frozen: !isFrozen,
       actionLabel: context.loc.coinsUndo,
       onAction: () => isFrozen ? cubit.freeze([key]) : cubit.unfreeze([key]),
     );
@@ -295,8 +294,8 @@ class CoinsView extends StatelessWidget {
 
   void _openSortFilterSheet(BuildContext context, CoinsState state) {
     final cubit = context.read<CoinsCubit>();
-    BullBottomSheet.show<void>(
-      context: context,
+    CoinsSortFilterPanel.show(
+      context,
       child: CoinsSortFilterSheet(
         showKeychain: !state.utxos.any((utxo) => utxo is LiquidWalletUtxo),
         filter: state.filter,
@@ -326,23 +325,9 @@ class _FiatLine extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final fiat = BitcoinPriceFeature.watchFiatAmount(context, sats.toInt());
-    if (fiat == null) return const SizedBox.shrink();
-    final style = context.bullType.caption.copyWith(
-      color: context.bull.textMuted,
-    );
-    return Padding(
-      padding: const EdgeInsets.only(top: 2),
-      child: Text(
-        hidden ? '••••' : fiat,
-        style: summary
-            ? style
-            : style.copyWith(
-                fontWeight: FontWeight.w500,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CoinsFiatLine(
+    fiat: BitcoinPriceFeature.watchFiatAmount(context, sats.toInt()),
+    summary: summary,
+    hidden: hidden,
+  );
 }

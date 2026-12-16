@@ -8,6 +8,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullIcon,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +61,7 @@ void main() {
   ) async {
     await _pump(tester);
 
+    expect(find.byType(WalletDetailsPage), findsOneWidget);
     expect(find.text('Savings'), findsOneWidget);
     expect(find.text('0a1b2c3d'), findsOneWidget);
     expect(find.text('xpub-marker'), findsOneWidget);
@@ -68,6 +70,7 @@ void main() {
       100,
     );
     expect(find.text(loc.walletDiscoveryButton), findsOneWidget);
+    expect(find.byType(WalletDiscoveryControl), findsOneWidget);
     expect(find.text(loc.addressViewAddressesTitle), findsOneWidget);
   });
 

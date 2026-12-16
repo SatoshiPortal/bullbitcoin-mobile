@@ -140,7 +140,7 @@ class ReceiveLightningQrFrame extends StatelessWidget {
           label: 'Payments will be converted to Liquid L-BTC (not BTC). Learn more.',
           semanticLabel: 'Open Liquid Bitcoin risk disclosure',
           title: 'Instant Payments Wallet Liquid Bitcoin Risk Disclosure',
-          body: _disclosureBody,
+          body: atlasLiquidRiskDisclosureBody,
           closeLabel: 'Close',
         ),
       ),
@@ -148,7 +148,7 @@ class ReceiveLightningQrFrame extends StatelessWidget {
   }
 }
 
-const _disclosureBody = '''
+const atlasLiquidRiskDisclosureBody = '''
 The funds in the Instant Payment Wallet are not "real" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a "sidechain".
 
 Each Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.
