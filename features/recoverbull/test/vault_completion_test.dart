@@ -108,33 +108,37 @@ void main() {
   });
   tearDown(() => database.close());
 
-  VaultFlowCubit setupDrive(_Drive drive, BackUpDriveVaultDataUsecase data) =>
-      VaultFlowCubit(
-        ManageBackupSettingsUsecase(metadata, const VaultStorageFailure()),
-        (
-          pick: PickVaultUsecase(files),
-          list: ListDriveVaultsUsecase(drive),
-          select: ReadDriveVaultUsecase(drive),
-          delete: DeleteDriveVaultUsecase(drive),
-          export: ExportDriveVaultUsecase(files, drive),
-        ),
-        ManageVaultSessionUsecase(
-          metadata,
-          OpenKeyServerUsecase(metadata, _Sessions(server)),
-          FetchVaultKeyUsecase(monitoring),
-          CreateAndStoreVaultUsecase(
-            CreateVaultUsecase(vaults, wallets),
-            SaveVaultUsecase(files, drive),
-            metadata,
-            monitoring,
-            FetchVaultKeyUsecase(monitoring),
-          ),
-          complete,
-        ),
-        complete,
-        unavailable: const VaultStorageFailure(),
-        driveDataBackup: data,
-      );
+  VaultFlowCubit setupDrive(
+    _Drive drive,
+    BackUpDriveVaultDataUsecase data, {
+    bool Function()? dataAvailable,
+  }) => VaultFlowCubit(
+    ManageBackupSettingsUsecase(metadata, const VaultStorageFailure()),
+    (
+      pick: PickVaultUsecase(files),
+      list: ListDriveVaultsUsecase(drive),
+      select: ReadDriveVaultUsecase(drive),
+      delete: DeleteDriveVaultUsecase(drive),
+      export: ExportDriveVaultUsecase(files, drive),
+    ),
+    ManageVaultSessionUsecase(
+      metadata,
+      OpenKeyServerUsecase(metadata, _Sessions(server)),
+      FetchVaultKeyUsecase(monitoring),
+      CreateAndStoreVaultUsecase(
+        CreateVaultUsecase(vaults, wallets),
+        SaveVaultUsecase(files, drive),
+        metadata,
+        monitoring,
+        FetchVaultKeyUsecase(monitoring),
+      ),
+      complete,
+    ),
+    complete,
+    unavailable: const VaultStorageFailure(),
+    driveDataBackup: data,
+    dataAvailable: dataAvailable,
+  );
 
   Future<void> pumpProviderRoutes(
     WidgetTester tester,
@@ -305,6 +309,62 @@ void main() {
       expect(find.text('Data backup already saves elsewhere'), findsOneWidget);
     },
   );
+
+  test(
+    'no data operation starts once the flag goes off during the flow',
+    () async {
+      final drive = _Drive();
+      var available = true;
+      var saves = 0;
+      final cubit = setupDrive(
+        drive,
+        BackUpDriveVaultDataUsecase(
+          drive.connect,
+          (_) async => (
+            state: DriveBackupState.off,
+            differentDriveAccount: false,
+            save: (account) async {
+              saves++;
+              return DriveVaultDataBackup.verified;
+            },
+          ),
+          readLocalDefault: () async => DriveBackupState.off,
+        ),
+        dataAvailable: () => available,
+      );
+      addTearDown(cubit.close);
+      expect(cubit.offersDriveData, isTrue);
+      final attempt = Object();
+      await cubit.readDriveDataDefault(attempt);
+      expect(await cubit.prepareDriveSave(attempt), isTrue);
+      expect(cubit.state.driveOffer, isNotNull);
+
+      available = false;
+      expect(cubit.offersDriveData, isFalse);
+      await cubit.create(VaultProvider.googleDrive, 'example');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(saves, 0);
+      expect(cubit.state.driveBackup, isNull);
+    },
+  );
+
+  test('a flow that opens with the flag off never reaches the drive', () async {
+    final drive = _Drive();
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(drive.connect, (_) async {
+        fail('no inspection while the data backup is off');
+      }, readLocalDefault: () async => DriveBackupState.off),
+      dataAvailable: () => false,
+    );
+    addTearDown(cubit.close);
+    expect(cubit.offersDriveData, isFalse);
+    final attempt = Object();
+    await cubit.readDriveDataDefault(attempt);
+    expect(await cubit.prepareDriveSave(attempt), isTrue);
+    expect(drive.connections, 0);
+    expect(cubit.state.driveOffer, isNull);
+  });
 
   testWidgets('a declined Drive connection is not cached and can be retried', (
     tester,
