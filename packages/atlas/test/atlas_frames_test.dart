@@ -1968,12 +1968,13 @@ class _AtlasFrameAssets extends CachingAssetBundle {
 /// `Scaffold` has no router above it: the last mounted one is the page the
 /// nested router is showing. `RouteMatchList.uri` only covers declarative
 /// navigation, so a pushed page is read from its own match.
-String _location(WidgetTester tester) =>
-    GoRouter.of(tester.element(find.byType(Scaffold).last))
-        .routerDelegate
-        .currentConfiguration
-        .last
-        .matchedLocation;
+String _location(WidgetTester tester) {
+  final scaffoldContext = tester.element(find.byType(Scaffold).last);
+  final router =
+      GoRouter.maybeOf(scaffoldContext) ??
+      GoRouter.of(tester.element(find.byType(ExchangeKycPage)));
+  return router.routerDelegate.currentConfiguration.last.matchedLocation;
+}
 
 /// Sends the nested router to a location the atlas has no frame for.
 class _NavigatesAway extends StatefulWidget {
