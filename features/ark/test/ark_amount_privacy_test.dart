@@ -1,10 +1,12 @@
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
+import 'package:bull_ark/src/ark_review.dart';
 import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ark/src/views/ark_exit_request_view.dart';
 import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_ark/src/views/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Builder;
 import 'package:primitives/primitives.dart';
 
 import 'ark_account_view_test.dart' as wallet;
@@ -103,7 +105,7 @@ void main() {
   }
 
   testWidgets(
-    'explicit quote facts remain readable for the confirmation decision',
+    'payment review hides amounts and direction while keeping confirmation',
     (tester) async {
       final rig = payment.PaymentRig();
       await rig.ready();
@@ -118,10 +120,40 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('900 sats'), findsWidgets);
-      expect(find.text('100 sats'), findsOneWidget);
-      expect(find.widgetWithText(BullButton, 'Confirm'), findsOneWidget);
+      final debit = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(
+        (debit.amount, debit.unit, debit.sign),
+        ('••••', 'sats', BullAmountSign.none),
+      );
+      expect(find.text('+900 sats'), findsNothing);
+      expect(find.text('−1,000 sats'), findsNothing);
+      expect(find.bySemanticsLabel('Fees: ••••'), findsOneWidget);
+      expect(find.bySemanticsLabel('Confirm'), findsOneWidget);
       expect(rig.client.calls, ['quote']);
     },
   );
+
+  testWidgets('hidden estimated Ark fee omits the approximation marker', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (context) => arkReviewFees(
+            context,
+            total: Sats.fromInt(27),
+            lines: [],
+            estimated: true,
+          ),
+        ),
+        amountPreferences: const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: true,
+          isReady: true,
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Fees: ••••'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('≈|−27')), findsNothing);
+  });
 }

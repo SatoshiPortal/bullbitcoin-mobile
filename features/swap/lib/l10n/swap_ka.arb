@@ -152,5 +152,20 @@
   "swapRestoreTitle": "სვაპის აღდგენა",
   "networkFeatureUnavailable": "ეს ფუნქცია მიუწვდომელია არჩეულ ქსელზე.",
   "walletSpendAwaitingObservation": "ხარჯვა მიუწვდომელია, სანამ ეს საფულე არ სინქრონიზდება და ქსელში არ დაინახავს წინა გადახდებს. განაახლეთ საფულე ან გამოიყენეთ „გამოტოვებული ტრანზაქციების სკანირება“, შემდეგ სცადეთ ხელახლა.",
-  "walletSpendBusy": "საფულე დაკავებულია. სცადეთ ცოტა ხანში."
+  "walletSpendBusy": "საფულე დაკავებულია. სცადეთ ცოტა ხანში.",
+  "swapRescueTransferId": "გადარიცხვის ID",
+  "swapRescueTransferStatus": "გადარიცხვის სტატუსი",
+  "txDetailsFromWallet": "საფულიდან {wallet}",
+  "txDetailsFeeDetails": "საკომისიოს დეტალები",
+  "txDetailsTotalFees": "ჯამური საკომისიო",
+  "txDetailsLockupNetworkFee": "დაბლოკვის ქსელის საკომისიო",
+  "txDetailsRefundNetworkFee": "დაბრუნების ქსელის საკომისიო",
+  "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის.",
+  "txDetailsExpectedCredit": "მოსალოდნელი ჩარიცხვა",
+  "txDetailsOriginalFunding": "თავდაპირველი დაფინანსება",
+  "txDetailsLoading": "იტვირთება",
+  "transactionLabelReceiveNetworkFee": "მიღების ქსელის საკომისიო",
+  "transactionLabelServerNetworkFees": "სერვერის ქსელის საკომისიო",
+  "transactionDetailLabelTransferFee": "სვაპის საკომისიო",
+  "swapConfirmFees": "საკომისიოები"
 }

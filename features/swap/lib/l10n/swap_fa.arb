@@ -459,5 +459,20 @@
   "swapRestoreTitle": "بازیابی مبادله",
   "networkFeatureUnavailable": "این قابلیت در شبکه انتخاب‌شده در دسترس نیست.",
   "walletSpendAwaitingObservation": "تا زمانی که این کیف پول همگام‌سازی نشود و پرداخت‌های قبلی خود را در شبکه نبیند، خرج کردن در دسترس نیست. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس دوباره تلاش کنید.",
-  "walletSpendBusy": "کیف پول مشغول است. چند لحظه دیگر دوباره تلاش کنید."
+  "walletSpendBusy": "کیف پول مشغول است. چند لحظه دیگر دوباره تلاش کنید.",
+  "swapRescueTransferId": "شناسهٔ انتقال",
+  "swapRescueTransferStatus": "وضعیت انتقال",
+  "txDetailsFromWallet": "از {wallet}",
+  "txDetailsFeeDetails": "جزئیات کارمزد",
+  "txDetailsTotalFees": "مجموع هزینه ها",
+  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
+  "txDetailsRefundNetworkFee": "کارمزد شبکهٔ بازپرداخت",
+  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
+  "txDetailsExpectedCredit": "واریز مورد انتظار",
+  "txDetailsOriginalFunding": "وجه اولیه",
+  "txDetailsLoading": "در حال بارگیری",
+  "transactionLabelReceiveNetworkFee": "دریافت هزینه شبکه",
+  "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
+  "transactionDetailLabelTransferFee": "هزینه مبادله",
+  "swapConfirmFees": "کارمزدها"
 }

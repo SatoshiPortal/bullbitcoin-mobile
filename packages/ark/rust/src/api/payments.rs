@@ -125,6 +125,7 @@ pub struct ScuttleMovement {
     pub updated_at: i64,
     pub completed_at: Option<i64>,
     pub offboard_txid: Option<String>,
+    pub offboard_address: Option<String>,
 }
 
 impl ScuttleWallet {
@@ -577,6 +578,17 @@ fn project_movement(movement: &Movement) -> ScuttleMovement {
             .and_then(|value| value.as_str())
             .and_then(|txid| bitcoin::Txid::from_str(txid).ok())
             .map(|txid| txid.to_string()),
+        offboard_address: match movement.sent_to.as_slice() {
+            [recipient] if movement.subsystem.name == "bark.offboard" => {
+                match &recipient.destination {
+                    PaymentMethod::Bitcoin(address) => {
+                        Some(address.assume_checked_ref().to_string())
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        },
     }
 }
 
@@ -589,6 +601,32 @@ mod tests {
     use super::*;
 
     const ADDRESS: &str = "bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080";
+
+    #[test]
+    fn offboard_recipient_is_public_in_pending_and_settled_history() {
+        use bark::movement::{MovementDestination, MovementId, MovementSubsystem};
+
+        let destination = bitcoin::Address::from_str(ADDRESS)
+            .unwrap()
+            .require_network(bitcoin::Network::Regtest)
+            .unwrap();
+        let subsystem = MovementSubsystem {
+            name: "bark.offboard".into(),
+            kind: "send_onchain".into(),
+        };
+        for status in [MovementStatus::Pending, MovementStatus::Successful] {
+            let mut movement =
+                Movement::new(MovementId(1), status, &subsystem, UNIX_EPOCH.into());
+            movement.sent_to = vec![MovementDestination::bitcoin(
+                destination.clone(),
+                Amount::from_sat(7000),
+            )];
+            assert_eq!(
+                project_movement(&movement).offboard_address.as_deref(),
+                Some(ADDRESS)
+            );
+        }
+    }
 
     #[test]
     fn zero_amounts_are_rejected_without_contacting_the_server() {

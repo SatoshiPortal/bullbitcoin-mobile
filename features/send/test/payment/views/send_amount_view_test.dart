@@ -928,7 +928,7 @@ void main() {
       expect(find.text('bc1qsecond'), findsOneWidget);
       expect(find.text(FormatAmount.sats(97000)), findsOneWidget);
       expect(find.text(FormatAmount.sats(2000)), findsOneWidget);
-      expect(find.text(FormatAmount.sats(1000)), findsOneWidget);
+      expect(find.text('−1,000 sats'), findsOneWidget);
 
       state = state.copyWith(
         failure: const SendInsufficientFundsForFeesFailure(),

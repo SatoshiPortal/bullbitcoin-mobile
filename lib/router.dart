@@ -36,7 +36,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         SellRoute;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullSnackBar, BullSpacing, BullThemeX;
+    show BullShareIdentifier, BullSnackBar, BullSpacing, BullThemeX;
 import 'package:settings/settings.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_quick_actions/setup.dart';
@@ -172,6 +172,7 @@ class AppRouter {
   static SilentFeature mountSilent({
     required GetIt locator,
     required ReadSilentFingerprint readDefaultFingerprint,
+    BullShareIdentifier? shareIdentifier,
   }) => SilentFeature.mount(
     preferences: locator(),
     secrets: locator(),
@@ -186,6 +187,8 @@ class AppRouter {
     },
     walletHomePath: WalletRoute.walletHome.path,
     openSend: SendNavigation.openSilent,
+    shareIdentifier: shareIdentifier,
+    watchFiat: BitcoinPriceFeature.watchFiatAmount,
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
       background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
       balanceSat: balanceSat,

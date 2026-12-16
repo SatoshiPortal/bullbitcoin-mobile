@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 class SpTransactionPage extends StatelessWidget {
   final String title;
@@ -7,11 +6,19 @@ class SpTransactionPage extends StatelessWidget {
   final String status;
   final bool isVerificationFailed;
   final String amount;
-  final List<BullDetailsTableItem> rows;
+  final String? unit;
+  final String? fiat;
+  final List<Widget> topRows;
+  final List<Widget> rows;
+  final String? statusLabel;
   final String transactionIdLabel;
   final Widget transactionId;
   final VoidCallback onClose;
   final VoidCallback? onOpenValidation;
+
+  /// Uses a back chevron instead of a close icon for the same exit action.
+  final bool showBackButton;
+  final bool hideSign;
 
   const SpTransactionPage({
     super.key,
@@ -25,51 +32,75 @@ class SpTransactionPage extends StatelessWidget {
     required this.transactionId,
     required this.onClose,
     this.onOpenValidation,
+    this.topRows = const [],
+    this.statusLabel,
+    this.unit,
+    this.fiat,
+    this.showBackButton = false,
+    this.hideSign = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final label = Text(
-      status,
-      style: context.bullType.body
-          .copyWith(fontWeight: FontWeight.w500)
-          .copyWith(
-            color: isVerificationFailed ? context.bull.error : null,
-            decoration: onOpenValidation == null
-                ? null
-                : TextDecoration.underline,
-          ),
-    );
-    return BullTransactionDetailsPage(
-      title: title,
-      isLoading: false,
-      isIncoming: isIncoming,
-      onClose: onClose,
-      status: onOpenValidation == null
-          ? label
-          : InkWell(onTap: onOpenValidation, child: label),
-      amount: Text(
-        amount,
-        style: context.bullType.headline.copyWith(
-          color: context.bull.secondary,
-          fontWeight: .w500,
-        ),
-      ),
-      details: Column(
-        children: [
-          BullDetailsTable(items: rows),
-          const Gap(16),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              transactionIdLabel,
-              style: context.bullType.body.copyWith(
-                color: context.bull.textMuted,
-              ),
+    final tone = isVerificationFailed
+        ? BullStatusTone.error
+        : onOpenValidation != null
+        ? BullStatusTone.warning
+        : BullStatusTone.neutral;
+    final validation = onOpenValidation;
+    final statusValue = validation == null
+        ? Text(
+            status,
+            style: context.bullType.body.copyWith(
+              color: tone.textColor(context),
             ),
+          )
+        : BullTextLink(
+            text: status,
+            onTap: validation,
+            tone: tone,
+            textAlign: TextAlign.end,
+          );
+    return BullPageShell(
+      title: title,
+      onBack: showBackButton ? onClose : null,
+      onAction: showBackButton ? null : onClose,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullAmountHero(
+            amount: amount,
+            unit: unit,
+            fiat: fiat,
+            sign: hideSign
+                ? BullAmountSign.none
+                : isIncoming
+                ? BullAmountSign.credit
+                : BullAmountSign.debit,
           ),
-          const Gap(4),
-          Align(alignment: Alignment.centerLeft, child: transactionId),
+          const Gap(BullSpacing.lg),
+          BullDetailsTable(
+            framed: false,
+            items: [
+              ...topRows,
+              BullDetailsTableItem(
+                label: transactionIdLabel,
+                displayWidget: transactionId,
+                mutedLabel: true,
+                singleLineLabel: true,
+              ),
+              if (statusLabel case final label?)
+                BullDetailsTableItem(
+                  label: label,
+                  displayWidget: statusValue,
+                  mutedLabel: true,
+                  singleLineLabel: true,
+                )
+              else
+                statusValue,
+              ...rows,
+            ],
+          ),
         ],
       ),
     );

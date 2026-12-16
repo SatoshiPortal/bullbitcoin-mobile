@@ -949,5 +949,21 @@
   "recipientsErrorFieldsRefused": "Некоторые данные не были приняты: {fields}",
   "exchangeAmountSwitchUnit": "Ввести сумму в {unit}",
   "sellFromExternalWallet": "{network} (другой кошелёк)",
-  "sellMaxUnavailable": "Не удалось рассчитать максимум для этого кошелька. Введите сумму вручную."
+  "sellMaxUnavailable": "Не удалось рассчитать максимум для этого кошелька. Введите сумму вручную.",
+  "detailsDate": "Дата",
+  "detailsOrderId": "Идентификатор ордера",
+  "detailsBoughtBitcoin": "Биткоин куплен",
+  "detailsBitcoinPurchase": "Покупка биткоина",
+  "detailsSoldBitcoin": "Биткоин продан",
+  "detailsBitcoinSale": "Продажа биткоина",
+  "detailsBillPayment": "Оплата счёта",
+  "detailsWithdrawal": "Вывод средств",
+  "detailsLimitOrder": "Лимитный ордер",
+  "detailsRequestedAmount": "Запрошенная сумма",
+  "detailsAskAboutOrder": "Спросить об этом ордере",
+  "detailsLoading": "Загрузка",
+  "detailsPayBill": "Оплатить счёт",
+  "detailsShare": "Поделиться",
+  "detailsViewInExplorer": "Посмотреть в обозревателе",
+  "sendReviewFees": "Комиссии"
 }

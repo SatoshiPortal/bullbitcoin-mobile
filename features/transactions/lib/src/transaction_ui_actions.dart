@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:swaps/order_swaps.dart';
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,9 @@ final class TransactionUiActions {
   final Future<void> Function(BuildContext) refreshWallets;
   final Widget Function(BuildContext, String orderId) accelerateOrder;
   final void Function(BuildContext, FiatPaymentOrder) showReceipt;
+  final void Function(BuildContext, String draft)? askAboutOrder;
+  final BullShareIdentifier? shareIdentifier;
+  final String? Function(BuildContext, int)? watchFiatAmount;
   final void Function(BuildContext, WalletTransaction)
   accelerateWalletTransaction;
 
@@ -29,6 +33,9 @@ final class TransactionUiActions {
     required this.refreshWallets,
     required this.accelerateOrder,
     required this.showReceipt,
+    this.askAboutOrder,
+    this.shareIdentifier,
+    this.watchFiatAmount,
     required this.accelerateWalletTransaction,
     required this.addressViewer,
     required this.orderSwapUnderReview,

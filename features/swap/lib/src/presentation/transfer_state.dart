@@ -43,6 +43,7 @@ sealed class TransferState with _$TransferState {
     WalletTransaction? receiveTransaction,
     @Default('') String signedPsbt,
     int? bitcoinAbsoluteFeesSat,
+    int? preparedBitcoinRecipientSat,
     int? liquidAbsoluteFeesSat,
     @Default(false) bool isConfirming,
     ConfirmTransactionException? confirmTransactionException,
@@ -146,6 +147,9 @@ sealed class TransferState with _$TransferState {
 
   int get inputAmountSat =>
       Sats.tryParseBitcoin(amount, bitcoinUnit)?.value.toInt() ?? 0;
+
+  int? get reviewedBitcoinAmountSat =>
+      signedPsbt.isEmpty ? null : preparedBitcoinRecipientSat;
 
   String get formattedInputAmount {
     if (amount.isEmpty) return '0';

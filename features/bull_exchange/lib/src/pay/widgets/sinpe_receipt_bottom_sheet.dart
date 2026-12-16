@@ -1,10 +1,8 @@
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/pay/widgets/sinpe_receipt_card.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullBottomSheet, Gap, BullTypographyX;
-import 'package:go_router/go_router.dart';
+    show BuildContext, BullBottomSheet, BullSheetContent;
 
 Future<void> showSinpeReceiptBottomSheet(
   BuildContext context,
@@ -12,39 +10,11 @@ Future<void> showSinpeReceiptBottomSheet(
 ) async {
   await BullBottomSheet.show(
     context: context,
-    child: SafeArea(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Gap(12),
-
-              const Gap(16),
-              Row(
-                children: [
-                  const Spacer(),
-                  Text(
-                    context.loc.paySinpeReceipt,
-                    style: context.bullType.subtitle.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: context.loc.closeDialogButton,
-                    onPressed: () => context.pop(),
-                    color: context.appColors.onSurface,
-                    icon: const Icon(Icons.close_sharp),
-                  ),
-                ],
-              ),
-              SinpeReceiptCard(order: order, showSuccessAnimation: false),
-              const Gap(16),
-            ],
-          ),
-        ),
+    child: BullSheetContent(
+      title: context.loc.paySinpeReceipt,
+      body: SinpeReceiptCard(
+        order: order,
+        sent: order.payoutStatus == OrderPayoutStatus.completed,
       ),
     ),
   );

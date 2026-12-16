@@ -14,22 +14,25 @@ import 'package:flutter/services.dart';
 /// [BullTheme.cardBackground] and the border and dividers use
 /// [BullTheme.outlineVariant].
 class BullDetailsTable extends StatelessWidget {
-  const BullDetailsTable({super.key, required this.items});
+  const BullDetailsTable({super.key, required this.items, this.framed = true});
 
   /// The rows to render (typically [BullDetailsTableItem]s), separated by
   /// dividers.
   final List<Widget> items;
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.cardBackground,
-        border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
+      padding: framed ? const EdgeInsets.all(16) : null,
+      decoration: framed
+          ? BoxDecoration(
+              color: colors.cardBackground,
+              border: Border.all(color: colors.outlineVariant),
+              borderRadius: BorderRadius.circular(context.bullShapes.card),
+            )
+          : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -66,6 +69,10 @@ class BullDetailsTableItem extends StatefulWidget {
     this.copiedMessage = 'Copied to clipboard',
     this.onCopied,
     this.onValueTap,
+    this.emphasized = false,
+    this.mutedLabel = false,
+    this.singleLineLabel = false,
+    this.wideLabel = false,
   }) : assert(
          onValueTap == null || (displayValue != null && displayWidget == null),
          'onValueTap requires a text value. Custom widgets own their actions.',
@@ -103,6 +110,16 @@ class BullDetailsTableItem extends StatefulWidget {
   /// Opens an action from [displayValue] and adds a trailing chevron.
   /// A custom [displayWidget] owns its own interactions.
   final VoidCallback? onValueTap;
+
+  /// Uses bold label and plain value text, for example on a total row.
+  final bool emphasized;
+
+  /// Renders the label in the muted foreground.
+  final bool mutedLabel;
+  final bool singleLineLabel;
+
+  /// Give the label the wider column when the value is a short amount.
+  final bool wideLabel;
 
   @override
   State<BullDetailsTableItem> createState() => _BullDetailsTableItemState();
@@ -151,7 +168,7 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
             textAlign: TextAlign.end,
             overflow: TextOverflow.clip,
             style: context.bullType.body.copyWith(
-              fontWeight: FontWeight.w500,
+              fontWeight: widget.emphasized ? FontWeight.w700 : FontWeight.w500,
               color: colors.onSurface,
               decoration: widget.isUnderline
                   ? TextDecoration.underline
@@ -205,18 +222,25 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
             children: [
               // Label
               Expanded(
-                flex: 2,
+                flex: widget.wideLabel ? 3 : 2,
                 child: Text(
                   widget.label,
+                  maxLines: widget.singleLineLabel ? 1 : null,
+                  overflow: widget.singleLineLabel
+                      ? TextOverflow.ellipsis
+                      : null,
                   style: context.bullType.body.copyWith(
-                    color: colors.onSurface,
+                    color: widget.mutedLabel
+                        ? colors.textMuted
+                        : colors.onSurface,
+                    fontWeight: widget.emphasized ? FontWeight.w700 : null,
                   ),
                 ),
               ),
 
               // Value + copy action + expand action
               Expanded(
-                flex: 3,
+                flex: widget.wideLabel ? 2 : 3,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [

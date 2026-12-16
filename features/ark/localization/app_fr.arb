@@ -390,5 +390,18 @@
   "exitViewsLabel": "Vues de la sortie",
   "paymentViewStatus": "Statut",
   "paymentViewDetails": "Détails",
-  "paymentViewsLabel": "Vues du paiement"
+  "paymentViewsLabel": "Vues du paiement",
+  "detailsDate": "Date",
+  "detailsPayment": "Paiement Ark",
+  "detailsPaymentSent": "Paiement Ark envoyé",
+  "detailsExpectedCredit": "Crédit attendu",
+  "detailsShare": "Partager",
+  "detailsViewInExplorer": "Voir dans l'explorateur",
+  "sendReviewFees": "Frais",
+  "sendTotalDebited": "Débit total",
+  "txDetailsFeeDetails": "Détail des frais",
+  "txDetailsTotalFees": "Total des frais",
+  "txDetailsFeeExplanation": "Les frais affichés sont ceux de ce paiement.",
+  "txDetailsNetworkFee": "Frais de réseau",
+  "txDetailsFees": "Frais"
 }

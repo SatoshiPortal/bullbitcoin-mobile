@@ -190,5 +190,20 @@
   "swapsFailureUnexpected": "Swap 出现问题，请重试。",
   "networkFeatureUnavailable": "所选网络不支持此功能。",
   "walletSpendAwaitingObservation": "在此钱包完成同步并在网络上看到之前的付款之前，无法进行支出。请刷新钱包或使用“扫描缺失的交易”，然后重试。",
-  "walletSpendBusy": "钱包正忙。请稍后重试。"
+  "walletSpendBusy": "钱包正忙。请稍后重试。",
+  "swapRescueTransferId": "转账编号",
+  "swapRescueTransferStatus": "转账状态",
+  "txDetailsFromWallet": "来自 {wallet}",
+  "txDetailsFeeDetails": "费用详情",
+  "txDetailsTotalFees": "总费用",
+  "txDetailsLockupNetworkFee": "锁定网络费",
+  "txDetailsRefundNetworkFee": "退款网络费",
+  "txDetailsFeeExplanation": "所示费用属于这笔付款。",
+  "txDetailsExpectedCredit": "预计到账",
+  "txDetailsOriginalFunding": "初始资金",
+  "txDetailsLoading": "正在加载",
+  "transactionLabelReceiveNetworkFee": "接待网",
+  "transactionLabelServerNetworkFees": "服务器网",
+  "transactionDetailLabelTransferFee": "Swap 费用",
+  "swapConfirmFees": "手续费"
 }

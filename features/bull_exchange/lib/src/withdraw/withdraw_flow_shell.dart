@@ -13,7 +13,9 @@ import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow_bloc.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_amount_view.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_review_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
+import 'package:bull_ui/bull_ui.dart'
+    show BullActionStack, BullAmountSign, BullStackAction;
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -314,16 +316,23 @@ List<Page<void>> withdrawPagesFor(
       page(
         _endKey,
         Builder(
-          builder: (context) => BullSuccessScreen(
-            title: context.loc.withdrawAmountTitle,
-            headline: context.loc.withdrawSuccessTitle,
+          builder: (context) => ExchangeOrderResult(
+            order: order,
+            title: context.loc.detailsWithdrawal,
+            status: context.loc.withdrawSuccessTitle,
+            amount: exchangeDetailsFiat(
+              context,
+              order.payinAmount,
+              order.payinCurrency,
+            ),
+            sign: BullAmountSign.debit,
             onClose: () => onEvent(const WithdrawDonePressed()),
-            actions: [
-              BullButton.secondary(
+            footer: BullActionStack(
+              primary: BullStackAction(
                 label: context.loc.withdrawSuccessOrderDetails,
                 onPressed: () => openOrder(order),
               ),
-            ],
+            ),
           ),
         ),
       ),

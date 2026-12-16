@@ -56,5 +56,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "Copiado para a área de transferência"
+  "copiedToClipboard": "Copiado para a área de transferência",
+  "silentIncomingPayment": "Pagamento de entrada",
+  "silentShare": "Compartilhar",
+  "silentTransactionStatus": "Estado",
+  "silentNetworkName": "Silent Payments"
 }

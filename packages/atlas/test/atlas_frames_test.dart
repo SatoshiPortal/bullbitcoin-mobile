@@ -924,8 +924,8 @@ void main() {
     final entry = entryOf('send-payment');
     await pumpFrame(tester, frameOf(entry.id)(entry));
 
-    expect(find.text('Confirm payment'), findsOneWidget);
-    expect(find.text('251 240 sats'), findsOneWidget);
+    expect(find.text('CONFIRM PAYMENT'), findsOneWidget);
+    expect(find.text('−251,240 sats'), findsOneWidget);
     final router = GoRouter.of(tester.element(find.byType(PaymentReviewPage)));
     expect(router.routerDelegate.currentConfiguration.uri.path, entry.path);
     expect(tester.takeException(), isNull);
@@ -1501,7 +1501,8 @@ void main() {
     await tester.tap(find.widgetWithText(BullButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap/confirm');
-    expect(find.text('124,081 sats'), findsOneWidget);
+    expect(find.text('+124,481'), findsOneWidget);
+    expect(find.text('−125,400 sats'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap');
@@ -1518,7 +1519,7 @@ void main() {
       tester,
       frameOf('move-swap-confirm')(entryOf('move-swap-confirm')),
     );
-    await tester.tap(find.widgetWithText(BullButton, 'Confirm'));
+    await tester.tap(find.widgetWithText(BullButton, 'CONFIRM'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/swap/demo-btc-liquid');
     await tester.tap(find.text('Back'));
@@ -1555,8 +1556,8 @@ void main() {
     await tester.tap(find.text('Cross Chain'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-rescue');
-    final retry = find.widgetWithText(BullButton, 'Check the amount again');
-    await tester.ensureVisible(retry);
+    final retry = find.widgetWithText(BullButton, 'CHECK THE AMOUNT AGAIN');
+    expect(retry.hitTestable(), findsOneWidget);
     await tester.tap(retry);
     await tester.pumpAndSettle();
     expect(find.text('Amount is lower than expected'), findsOneWidget);

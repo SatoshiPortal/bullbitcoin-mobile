@@ -76,8 +76,19 @@ final class BitcoinPriceFeature {
   static Future<void> openHistory(BuildContext context) =>
       context.pushNamed<void>(_historyRouteName);
 
-  static String? watchFiatAmount(BuildContext context, int sats) => context
-      .select((BitcoinPriceBloc bloc) => bloc.state.calculateFiatPrice(sats));
+  static String? watchFiatAmount(
+    BuildContext context,
+    int sats, {
+    bool localizedSymbol = false,
+  }) {
+    final locale = localizedSymbol
+        ? Localizations.localeOf(context).toString()
+        : null;
+    return context.select(
+      (BitcoinPriceBloc? bloc) =>
+          bloc?.state.calculateFiatPrice(sats, currencySymbolLocale: locale),
+    );
+  }
 
   static List<String>? watchCurrencies(BuildContext context) =>
       context.select((BitcoinPriceBloc bloc) => bloc.state.availableCurrencies);

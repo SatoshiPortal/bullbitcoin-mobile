@@ -142,5 +142,20 @@
   "swapRestoreTitle": "Kurejesha swap",
   "networkFeatureUnavailable": "Kipengele hiki hakipatikani kwenye mtandao uliochaguliwa.",
   "walletSpendAwaitingObservation": "Matumizi hayapatikani hadi pochi hii isawazishwe na ione malipo yake ya awali kwenye mtandao. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu tena.",
-  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi."
+  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi.",
+  "swapRescueTransferId": "Kitambulisho cha uhamisho",
+  "swapRescueTransferStatus": "Hali ya uhamisho",
+  "txDetailsFromWallet": "Kutoka {wallet}",
+  "txDetailsFeeDetails": "Maelezo ya ada",
+  "txDetailsTotalFees": "Jumla ya ada",
+  "txDetailsLockupNetworkFee": "Ada ya mtandao ya kufunga fedha",
+  "txDetailsRefundNetworkFee": "Ada ya mtandao ya kurejesha fedha",
+  "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
+  "txDetailsExpectedCredit": "Kiasi kinachotarajiwa kuingia",
+  "txDetailsOriginalFunding": "Fedha za awali",
+  "txDetailsLoading": "Inapakia",
+  "transactionLabelReceiveNetworkFee": "Ada ya Mtandao ya Kupokea",
+  "transactionLabelServerNetworkFees": "Ada za Mtandao za Seva",
+  "transactionDetailLabelTransferFee": "Ada ya Swap",
+  "swapConfirmFees": "Ada"
 }

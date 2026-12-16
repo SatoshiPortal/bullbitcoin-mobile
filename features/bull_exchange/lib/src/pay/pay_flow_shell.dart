@@ -18,20 +18,29 @@ import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
-import 'package:bull_exchange/src/sell/sell_flow_shell.dart'
-    show sellReviewRows;
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullScrollableColumn, BullSuccessScreen, Gap;
+    show
+        BullActionStack,
+        BullAmountHero,
+        BullAmountScope,
+        BullAmountSign,
+        BullNotice,
+        BullNoticeTone,
+        BullPageShell,
+        BullStackAction,
+        bullSignedAmount;
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The pay flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
@@ -319,14 +328,31 @@ List<Page<void>> payPagesFor(
           _orderKey,
           Builder(
             builder: (context) => QuoteReviewView(
-              title: context.loc.payTitle,
+              title: context.loc.detailsPayBill,
               rows: [
                 (
-                  context.loc.payRecipientName,
-                  request.recipient.chosen.recipient.onRail.displayName ?? '-',
+                  context.loc.sellPayoutAmount,
+                  bullSignedAmount(
+                    exchangeDetailsFiat(
+                      context,
+                      quoted.order.payoutAmount,
+                      quoted.order.payoutCurrency,
+                    ),
+                    BullAmountSign.credit,
+                  ),
                 ),
-                ...sellReviewRows(context, quoted.order),
               ],
+              orderReference: quoted.order.orderNumber.toString(),
+              hero: BullAmountHero(
+                amount: exchangeDetailsBitcoin(
+                  context,
+                  quoted.order.payinAmount,
+                  unit: _reviewUnit(context),
+                ),
+                unit: _reviewUnit(context).code.toUpperCase(),
+                status: context.loc.detailsRequestedAmount,
+                sign: BullAmountSign.debit,
+              ),
               deadline: quoted.order.confirmationDeadline,
               refreshLabel: context.loc.payPriceRefreshIn,
               details: [
@@ -342,7 +368,7 @@ List<Page<void>> payPagesFor(
                   methodLabel: context.loc.payRecipientType,
                   nameLabel: context.loc.payRecipientName,
                 ),
-                ?payinWalletRow(
+                payinWalletRow(
                   context,
                   label: context.loc.payPayFromWallet,
                   source: request.source,
@@ -350,6 +376,7 @@ List<Page<void>> payPagesFor(
                   instantPayments: context.loc.payInstantPayments,
                 ),
                 SpendOptionsSection(
+                  reviewRate: payinReviewRate(context, quoted.order),
                   spend: spend,
                   changes: states.map(spendOf),
                   current: () => spendOf(current?.call() ?? state),
@@ -485,21 +512,30 @@ List<Page<void>> payPagesFor(
           builder: (context) => ExchangeDoneHandoff(
             order: order,
             openOrder: openOrder,
-            child: BullSuccessScreen(
-              title: context.loc.payTitle,
-              headline: context.loc.exchangePayinReceived,
+            child: ExchangeOrderResult(
+              order: order,
+              title: context.loc.detailsBillPayment,
+              status: context.loc.exchangePayinReceived,
+              amount: exchangeDetailsFiat(
+                context,
+                order.payoutAmount,
+                order.payoutCurrency,
+              ),
+              sign: BullAmountSign.debit,
               onClose: () => onEvent(const PayDonePressed()),
               message: payinDoneMessage(
                 context,
                 order,
-                balanceNote: order is FiatPaymentOrder
+                balanceNote:
+                    order is FiatPaymentOrder &&
+                        order.recipientToDisplay != null
                     ? (order.isPayinCompleted
                           ? context
                                 .loc
                                 .payPaymentPayinConfirmedDescriptionDetails
                           : context.loc.payPaymentInProgressDescriptionDetails)(
                         order.payoutAmountToDisplay,
-                        order.recipientToDisplay ?? context.loc.payNotAvailable,
+                        order.recipientToDisplay ?? '',
                       )
                     : null,
               ),
@@ -536,6 +572,9 @@ List<Page<void>> payPagesFor(
   };
 }
 
+BitcoinUnit _reviewUnit(BuildContext context) =>
+    BullAmountScope.maybeOf(context)?.snapshot.unit ?? BitcoinUnit.sats;
+
 /// A SINPE payment's receipt, updated by the bounded receipt watch; a watch
 /// that timed out or could not read offers Check again.
 class _ReceiptView extends StatelessWidget {
@@ -558,44 +597,38 @@ class _ReceiptView extends StatelessWidget {
       WatchSessionEnded() ||
       WatchLeft() => false,
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.payOrderDetails),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            tooltip: context.loc.closeDialogButton,
-            icon: const Icon(Icons.close),
-            onPressed: () => onEvent(const PayDonePressed()),
-          ),
+    final loc = context.loc;
+    final doneAction = BullStackAction(
+      label: loc.payDone,
+      onPressed: () => onEvent(const PayDonePressed()),
+    );
+    return BullPageShell(
+      title: loc.paySinpeReceipt,
+      onAction: doneAction.onPressed,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (latest is FiatPaymentOrder)
+            SinpeReceiptCard(
+              order: latest,
+              sent: latest.payoutStatus == OrderPayoutStatus.completed,
+            ),
+          if (stalled)
+            BullNotice(
+              body: loc.exchangeStepUnverified,
+              tone: BullNoticeTone.warning,
+              tinted: true,
+            ),
         ],
       ),
-      body: SafeArea(
-        child: BullScrollableColumn(
-          children: [
-            if (latest is FiatPaymentOrder)
-              SinpeReceiptCard(
-                order: latest,
-                // "Sent" only once the payout completed, as before C5a.
-                showSuccessAnimation:
-                    latest.payoutStatus == OrderPayoutStatus.completed,
-              ),
-            const Gap(24),
-            const Spacer(),
-            if (stalled) ...[
-              BullButton.secondary(
-                label: context.loc.exchangeStepCheckAgain,
+      footer: BullActionStack(
+        primary: stalled
+            ? BullStackAction(
+                label: loc.exchangeStepCheckAgain,
                 onPressed: () => onEvent(const PayRetryPressed()),
-              ),
-              const Gap(8),
-            ],
-            BullButton.primary(
-              label: context.loc.payDone,
-              onPressed: () => onEvent(const PayDonePressed()),
-            ),
-            const Gap(24),
-          ],
-        ),
+              )
+            : doneAction,
+        secondary: [if (stalled) doneAction],
       ),
     );
   }

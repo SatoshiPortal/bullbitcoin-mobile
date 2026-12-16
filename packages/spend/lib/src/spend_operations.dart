@@ -187,14 +187,19 @@ final class _Spend extends _SpendPreviews {
               return const Err(SpendInvalidTransactionFailure());
             }
             try {
+              final transaction = decodeBitcoinPsbt(built.encoded);
               return Ok(
                 PreparedBitcoinSpend._(
                   built,
                   unsignedPsbt: built.encoded,
                   fee: Sats.fromInt(feeSat),
-                  txSize: decodeBitcoinPsbt(built.encoded).vsize,
+                  txSize: transaction.vsize,
                   isToSelf: built.isToSelf,
                   recipientAmountsSat: values.map(Sats.fromInt).toList(),
+                  totalOutputsSat: transaction.outputs.fold<int>(
+                    0,
+                    (sum, output) => sum + output.valueSat,
+                  ),
                 ),
               );
             } on FormatException {

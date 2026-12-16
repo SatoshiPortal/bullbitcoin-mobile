@@ -74,6 +74,7 @@ class BroadcastSignedTxView extends StatelessWidget {
                 )
               : null,
           showPushTx: state.pushTxUri != null && !forSend,
+          broadcastingLabel: state.isBroadcasting ? loc.sendSending : null,
           onSharePushTx: state.isBroadcasting ? null : cubit.pushTxUri,
           onBroadcast: state.isBroadcasting
               ? null

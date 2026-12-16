@@ -192,5 +192,20 @@
   "swapRestoreTitle": "Ripristino swap",
   "networkFeatureUnavailable": "Questa funzione non è disponibile sulla rete selezionata.",
   "walletSpendAwaitingObservation": "Non puoi spendere finché questo portafoglio non è sincronizzato e non ha rilevato i suoi pagamenti precedenti sulla rete. Aggiorna il portafoglio o usa \"Cerca transazioni mancanti\", poi riprova.",
-  "walletSpendBusy": "Il portafoglio è occupato. Riprova tra un momento."
+  "walletSpendBusy": "Il portafoglio è occupato. Riprova tra un momento.",
+  "swapRescueTransferId": "ID del trasferimento",
+  "swapRescueTransferStatus": "Stato del trasferimento",
+  "txDetailsFromWallet": "Da {wallet}",
+  "txDetailsFeeDetails": "Dettaglio delle commissioni",
+  "txDetailsTotalFees": "Commissioni totali",
+  "txDetailsLockupNetworkFee": "Commissione di rete del blocco",
+  "txDetailsRefundNetworkFee": "Commissione di rete del rimborso",
+  "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento.",
+  "txDetailsExpectedCredit": "Accredito previsto",
+  "txDetailsOriginalFunding": "Fondi originali",
+  "txDetailsLoading": "Caricamento",
+  "transactionLabelReceiveNetworkFee": "Commissione di rete per la ricezione",
+  "transactionLabelServerNetworkFees": "Commissioni di rete del server",
+  "transactionDetailLabelTransferFee": "Commissione di swap",
+  "swapConfirmFees": "Commissioni"
 }

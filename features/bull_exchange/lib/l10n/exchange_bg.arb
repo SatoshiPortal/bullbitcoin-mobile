@@ -1275,5 +1275,21 @@
   "recipientsErrorFieldsRefused": "Някои данни не бяха приети: {fields}",
   "exchangeAmountSwitchUnit": "Въведи сумата в {unit}",
   "sellFromExternalWallet": "{network} (друг портфейл)",
-  "sellMaxUnavailable": "Не успяхме да изчислим максимума на този портфейл. Въведи сума."
+  "sellMaxUnavailable": "Не успяхме да изчислим максимума на този портфейл. Въведи сума.",
+  "detailsDate": "Дата",
+  "detailsOrderId": "Идентификатор на поръчка",
+  "detailsBoughtBitcoin": "Купен биткойн",
+  "detailsBitcoinPurchase": "Покупка на биткойн",
+  "detailsSoldBitcoin": "Продаден биткойн",
+  "detailsBitcoinSale": "Продажба на биткойн",
+  "detailsBillPayment": "Плащане на сметка",
+  "detailsWithdrawal": "Теглене",
+  "detailsLimitOrder": "Лимитирана поръчка",
+  "detailsRequestedAmount": "Заявена сума",
+  "detailsAskAboutOrder": "Попитайте за тази поръчка",
+  "detailsLoading": "Зарежда се",
+  "detailsPayBill": "Платете сметката",
+  "detailsShare": "Споделяне",
+  "detailsViewInExplorer": "Виж в експлорър",
+  "sendReviewFees": "Такси"
 }

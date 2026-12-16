@@ -1,9 +1,11 @@
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountScope, BullAmountSnapshot, BullButton, BullNotice;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:swap_feature/src/presentation/swap_rescue_cubit.dart';
 import 'package:swap_feature/src/views/swap_rescue_details_view.dart';
 import 'package:swaps/swaps.dart';
@@ -48,6 +50,15 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
+        builder: (_, child) => BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => false,
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: BlocProvider<SwapRescueCubit>.value(
           value: cubit,
           child: SwapRescueDetailsView(restorable: restorable),
@@ -69,6 +80,15 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
+        builder: (_, child) => BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => false,
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: BlocProvider<SwapRescueCubit>.value(
           value: cubit,
           child: SwapRescueDetailsView(
@@ -80,8 +100,8 @@ void main() {
     await tester.pump();
   }
 
-  BullButton button(WidgetTester tester, String label) =>
-      tester.widget<BullButton>(find.widgetWithText(BullButton, label));
+  BullButton button(WidgetTester tester, String label) => tester
+      .widget<BullButton>(find.widgetWithText(BullButton, label.toUpperCase()));
 
   testWidgets('the amounts locked on chain are shown before the rescue', (
     tester,
@@ -124,7 +144,7 @@ void main() {
     );
 
     expect(find.text('Amount is lower than expected'), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Restore'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'RESTORE'), findsNothing);
     expect(button(tester, 'Restore anyway').disabled, isFalse);
   });
 
@@ -142,7 +162,7 @@ void main() {
     );
 
     expect(find.text('Amount could not be checked'), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Restore'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'RESTORE'), findsNothing);
     expect(button(tester, 'Restore anyway').disabled, isFalse);
   });
 
@@ -155,11 +175,14 @@ void main() {
         status: SwapRescueStatus.ready,
         selectedWalletId: 'wallet',
         lockupStatus: SwapRescueLockupStatus.unavailable,
+        lockupCheck: RescueAmountCheck.unverified,
       ),
     );
 
-    expect(find.text('Could not be read'), findsWidgets);
-    expect(button(tester, 'Restore').disabled, isFalse);
+    expect(find.text('Locked for you'), findsNothing);
+    expect(find.text('You locked'), findsNothing);
+    expect(find.byType(BullNotice), findsOneWidget);
+    expect(button(tester, 'Restore anyway').disabled, isFalse);
     expect(button(tester, 'Check the amount again').disabled, isFalse);
   });
 

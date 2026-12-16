@@ -418,5 +418,20 @@
   "swapRestoreTitle": "Swap পুনৰুদ্ধাৰ",
   "networkFeatureUnavailable": "বাছনি কৰা নেটৱৰ্কত এই সুবিধাটো উপলব্ধ নহয়।",
   "walletSpendAwaitingObservation": "এই ৱালেটটো ছিংক হৈ নেটৱৰ্কত ইয়াৰ আগৰ পৰিশোধসমূহ নেদেখালৈকে খৰচ কৰিব নোৱাৰি। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত পুনৰ চেষ্টা কৰক।",
-  "walletSpendBusy": "ৱালেটটো ব্যস্ত হৈ আছে। অলপ পিছত পুনৰ চেষ্টা কৰক।"
+  "walletSpendBusy": "ৱালেটটো ব্যস্ত হৈ আছে। অলপ পিছত পুনৰ চেষ্টা কৰক।",
+  "swapRescueTransferId": "স্থানান্তৰৰ আইডি",
+  "swapRescueTransferStatus": "স্থানান্তৰৰ স্থিতি",
+  "txDetailsFromWallet": "{wallet}ৰ পৰা",
+  "txDetailsFeeDetails": "মাচুলৰ বিৱৰণ",
+  "txDetailsTotalFees": "মুঠ ফি",
+  "txDetailsLockupNetworkFee": "ধন লক কৰাৰ নেটৱৰ্ক মাচুল",
+  "txDetailsRefundNetworkFee": "ধন ঘূৰোৱাৰ নেটৱৰ্ক মাচুল",
+  "txDetailsFeeExplanation": "দেখুওৱা মাচুল এই পৰিশোধৰ।",
+  "txDetailsExpectedCredit": "আশা কৰা জমা",
+  "txDetailsOriginalFunding": "মূল পুঁজি",
+  "txDetailsLoading": "লোড হৈ আছে",
+  "transactionLabelReceiveNetworkFee": "গ্ৰহণ নেটৱৰ্ক মাচুল",
+  "transactionLabelServerNetworkFees": "চাৰ্ভাৰ নেটৱৰ্ক মাচুল",
+  "transactionDetailLabelTransferFee": "Swap ফী",
+  "swapConfirmFees": "মাচুল"
 }
