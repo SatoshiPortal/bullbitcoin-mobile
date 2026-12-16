@@ -37,6 +37,7 @@ void main() {
               external: 'wpkh(public)',
               internal: 'wpkh(change)',
               label: label,
+              signer: 'none',
             ),
           ),
         );
