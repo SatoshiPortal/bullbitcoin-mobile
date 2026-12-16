@@ -130,71 +130,88 @@ void main() {
     expect(picked.recipientWalletId, 'test-alternate');
   });
 
-  testWidgets('leaving the editor revokes and drains an active save', (
-    tester,
-  ) async {
-    when(() => load.execute())
-        .thenAnswer((_) async => Ok(form(LiquidNetwork.mainnet)));
-    final started = Completer<bool Function()>();
-    final settle = Completer<Result<void, AutoswapFailure>>();
-    when(
-      () => save.execute(
-        any(),
-        network: LiquidNetwork.mainnet,
-        canCommit: any(named: 'canCommit'),
-      ),
-    ).thenAnswer((invocation) {
-      started.complete(
-        invocation.namedArguments[#canCommit] as bool Function(),
-      );
-      return settle.future;
-    });
-    final cubit = buildCubit();
-    final router = GoRouter(
-      initialLocation: '/editor',
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => const Scaffold(body: Text('Settings home')),
+  for (final pendingDebounce in [false, true]) {
+    testWidgets(
+      'system Back flushes ${pendingDebounce ? 'a debounced edit' : 'an active save'}',
+      (tester) async {
+        when(() => load.execute())
+            .thenAnswer((_) async => Ok(form(LiquidNetwork.mainnet)));
+        final started = Completer<bool Function()>();
+        final settle = Completer<Result<void, AutoswapFailure>>();
+        when(
+          () => save.execute(
+            any(),
+            network: LiquidNetwork.mainnet,
+            canCommit: any(named: 'canCommit'),
+          ),
+        ).thenAnswer((invocation) {
+          started.complete(
+            invocation.namedArguments[#canCommit] as bool Function(),
+          );
+          return settle.future;
+        });
+        final cubit = buildCubit();
+        final router = GoRouter(
+          initialLocation: '/editor',
           routes: [
             GoRoute(
-              path: 'editor',
-              builder: (_, _) => BlocProvider.value(
-                value: cubit..loadSettings(),
-                child: const AutoSwapSettingsView(),
-              ),
+              path: '/',
+              builder: (_, _) => const Scaffold(body: Text('Settings home')),
+              routes: [
+                GoRoute(
+                  path: 'editor',
+                  builder: (_, _) => BlocProvider.value(
+                    value: cubit..loadSettings(),
+                    child: const AutoSwapSettingsView(),
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
+        );
+        addTearDown(router.dispose);
+        addTearDown(cubit.close);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            theme: AppTheme.themeData(AppThemeType.light),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        );
+        await tester.pumpAndSettle();
+        try {
+          if (pendingDebounce) {
+            await tester.enterText(find.byType(TextField).last, '4');
+            await tester.pump();
+            expect(started.isCompleted, isFalse);
+          } else {
+            await tester.tap(find.text('Main default'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Main alternate'));
+            await tester.pumpAndSettle();
+            expect(started.isCompleted, isTrue);
+          }
+          await tester.binding.handlePopRoute();
+          await tester.pump();
+          expect(started.isCompleted, isTrue);
+          final canCommit = await started.future;
+          expect(canCommit(), isTrue);
+          expect(find.byType(AutoSwapSettingsView), findsOneWidget);
+        } finally {
+          settle.complete(const Ok(null));
+          await tester.pumpAndSettle();
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('Settings home'), findsOneWidget);
+        expect(cubit.state.successfullySaved, isTrue);
+        expect(
+          cubit.state.settings?.feeThresholdPercent,
+          pendingDebounce ? 4 : 3,
+        );
+      },
     );
-    addTearDown(router.dispose);
-    addTearDown(cubit.close);
-    await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Main default'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Main alternate'));
-    await tester.pumpAndSettle();
-    expect(started.isCompleted, isTrue);
-    final canCommit = await started.future;
-    expect(canCommit(), isTrue);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(canCommit(), isFalse);
-    expect(find.byType(AutoSwapSettingsView), findsOneWidget);
-    settle.complete(const Ok(null));
-    await tester.pumpAndSettle();
-    expect(find.text('Settings home'), findsOneWidget);
-    expect(cubit.state.successfullySaved, isFalse);
-  });
+  }
 
   testWidgets('renders a shared failure on the settings screen', (
     tester,
