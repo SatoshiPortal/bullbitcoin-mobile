@@ -368,7 +368,7 @@ void main() {
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.text('VIEW DETAILS'));
       await tester.pump();
       expect(find.text('Secure Bitcoin'), findsOneWidget);
       expect(_location(tester), entry.path);
@@ -883,7 +883,7 @@ void main() {
     await tester.tap(find.text('Fastest'));
     await tester.pumpAndSettle();
     final broadcast = find.widgetWithText(BullButton, 'Broadcast');
-    expect(tester.widget<BullButton>(broadcast).disabled, isTrue);
+    expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
     await tester.tapAt(tester.getCenter(broadcast));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
@@ -948,7 +948,7 @@ void main() {
         greaterThanOrEqualTo(48),
       );
 
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.text('VIEW DETAILS'));
       await tester.pump();
       expect(find.text('Payjoin aborted'), findsWidgets);
       expect(tester.takeException(), isNull);

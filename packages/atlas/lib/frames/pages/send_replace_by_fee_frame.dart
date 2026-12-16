@@ -34,12 +34,7 @@ class _SendReplaceByFeeFrameState extends State<SendReplaceByFeeFrame> {
           broadcastLabel: 'Broadcast',
           onBack: () => AtlasLink.back(context),
           loading: false,
-          onBroadcast: canBroadcast
-              ? () => BullSnackBar.show(
-                  context,
-                  message: 'Transactions are not broadcast from the atlas.',
-                )
-              : null,
+          onBroadcast: canBroadcast ? () {} : null,
           // The app submits here and goes home on success, without another review.
           options: (
             fastestTitle: 'Fastest',

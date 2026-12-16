@@ -90,13 +90,22 @@ class AutoSwapSettingsPage extends StatelessWidget {
                 focusNode: data.focusNode,
                 semanticLabel: data.label,
                 onlyNumbers: true,
-                rightIcon: switch (data.onToggleUnit) {
-                  final toggle? => GestureDetector(
-                    onTap: toggle,
-                    child: unitBadge,
+                rightIcon: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: BullSizes.touchTarget,
+                    minHeight: BullSizes.touchTarget,
                   ),
-                  null => unitBadge,
-                },
+                  child: Center(
+                    widthFactor: 1,
+                    child: switch (data.onToggleUnit) {
+                      final toggle? => GestureDetector(
+                        onTap: toggle,
+                        child: unitBadge,
+                      ),
+                      null => unitBadge,
+                    },
+                  ),
+                ),
                 onChanged: enabled ? data.onChanged : (_) {},
               ),
             ),
