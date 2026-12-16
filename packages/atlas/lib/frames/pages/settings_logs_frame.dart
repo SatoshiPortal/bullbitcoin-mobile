@@ -73,29 +73,26 @@ class _LogsFixtureState extends State<_LogsFixture> {
         wrapLabel: 'Wrap all',
         collapseLabel: 'Collapse all',
         onToggleWrap: () => setState(() => wrap = !wrap),
-        list: BullRefreshIndicator(
-          onRefresh: simulateAtlasRefresh,
-          child: ListView(
-            children: [
-              for (final (index, (time, level, message, path))
-                  in visible.indexed)
-                LogLine(
-                  key: ValueKey(time),
-                  text: '$time [$level] $message · $path',
-                  index: index,
-                  query: '',
-                  expandAll: wrap,
-                  severityColor: switch (level) {
-                    'WARNING' => context.bull.warning,
-                    'FINE' => context.bull.success,
-                    _ => context.bull.textMuted,
-                  },
-                  expandHint: 'Tap a log to expand it. Long press to copy.',
-                  collapseHint: 'Tap to collapse. Long press to copy.',
-                  onCopy: () => _copy('$time [$level] $message · $path'),
-                ),
-            ],
-          ),
+        onRefresh: simulateAtlasRefresh,
+        list: ListView(
+          children: [
+            for (final (index, (time, level, message, path)) in visible.indexed)
+              LogLine(
+                key: ValueKey(time),
+                text: '$time [$level] $message · $path',
+                index: index,
+                query: '',
+                expandAll: wrap,
+                severityColor: switch (level) {
+                  'WARNING' => context.bull.warning,
+                  'FINE' => context.bull.success,
+                  _ => context.bull.textMuted,
+                },
+                expandHint: 'Tap a log to expand it. Long press to copy.',
+                collapseHint: 'Tap to collapse. Long press to copy.',
+                onCopy: () => _copy('$time [$level] $message · $path'),
+              ),
+          ],
         ),
       ),
     );

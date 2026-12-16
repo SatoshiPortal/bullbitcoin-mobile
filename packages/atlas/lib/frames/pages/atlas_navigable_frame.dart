@@ -60,13 +60,50 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
             widget.entry.id,
             pathParameters: widget.initialPathParameters,
           ),
-    routes: [
-      GoRoute(path: _path, builder: (context, _) => widget.builder(context)),
-      ..._linkedRoutes(_path),
-    ],
+    routes: _routes(),
     errorBuilder: (context, state) =>
         _UnframedLocation(location: state.uri.path),
   );
+
+  List<RouteBase> _routes() {
+    final parent = atlasEntryById('settings-hub');
+    final settings = atlasEntryById('exchange-settings');
+    final buildParent = atlasPageFrames['settings-hub'];
+    final buildSettings = atlasPageFrames['exchange-settings'];
+    if (parent == null ||
+        settings == null ||
+        buildParent == null ||
+        buildSettings == null) {
+      throw StateError('The exchange settings route is not framed.');
+    }
+    return [
+      GoRoute(
+        path: _pathOf(parent),
+        builder: (context, _) => widget.entry.id == parent.id
+            ? widget.builder(context)
+            : _LinkedPage(child: buildParent(parent)),
+        routes: [
+          GoRoute(
+            path: 'exchange-settings',
+            builder: (context, _) => widget.entry.id == settings.id
+                ? widget.builder(context)
+                : _LinkedPage(child: buildSettings(settings)),
+          ),
+        ],
+      ),
+      if (widget.entry.id != parent.id && widget.entry.id != settings.id)
+        GoRoute(
+          path: _path,
+          builder: (context, _) =>
+              _exchangeShell(widget.entry.id, widget.builder(context)),
+        ),
+      ..._linkedRoutes(_path, excluded: {_pathOf(parent), _pathOf(settings)}),
+    ];
+  }
+
+  static Widget _exchangeShell(String id, Widget child) => id == 'exchange-kyc'
+      ? Scaffold(extendBodyBehindAppBar: true, body: child)
+      : child;
 
   /// The other framed pages, so a link inside the phone can reach them.
   ///
@@ -74,16 +111,25 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   /// entry's path. Mounting every page frame here keeps the phone on one
   /// router while the reviewer walks the flow, and a target that has no frame
   /// still lands on [_UnframedLocation] with its path.
-  static List<RouteBase> _linkedRoutes(String current) {
+  static List<RouteBase> _linkedRoutes(
+    String current, {
+    Set<String> excluded = const {},
+  }) {
     final routes = <RouteBase>[];
     for (final MapEntry(key: id, value: build) in atlasPageFrames.entries) {
       final entry = atlasEntryById(id);
       final path = entry?.path;
-      if (entry == null || path == null || path == current) continue;
+      if (entry == null ||
+          path == null ||
+          path == current ||
+          excluded.contains(path)) {
+        continue;
+      }
       routes.add(
         GoRoute(
           path: path,
-          builder: (context, _) => _LinkedPage(child: build(entry)),
+          builder: (context, _) =>
+              _exchangeShell(id, _LinkedPage(child: build(entry))),
         ),
       );
     }

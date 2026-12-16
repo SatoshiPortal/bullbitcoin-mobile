@@ -80,6 +80,7 @@ class LogsList extends StatelessWidget {
   final String collapseLabel;
   final VoidCallback onToggleWrap;
   final Widget list;
+  final Future<void> Function()? onRefresh;
 
   const LogsList({
     super.key,
@@ -89,6 +90,7 @@ class LogsList extends StatelessWidget {
     required this.collapseLabel,
     required this.onToggleWrap,
     required this.list,
+    this.onRefresh,
   });
 
   @override
@@ -116,7 +118,15 @@ class LogsList extends StatelessWidget {
               ),
             ],
           ),
-          Expanded(child: list),
+          Expanded(
+            child: switch (onRefresh) {
+              final refresh? => BullRefreshIndicator(
+                onRefresh: refresh,
+                child: list,
+              ),
+              null => list,
+            },
+          ),
         ],
       ),
     ),

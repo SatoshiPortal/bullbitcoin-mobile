@@ -211,8 +211,8 @@ void main() {
         onCurrency: (_) {},
         onEmail: (value) => email = value,
         onSave: () => fail('The incomplete form must not save'),
-        languages: const [BullPickerItem(value: 'en', label: 'English')],
-        currencies: const [BullPickerItem(value: 'CAD', label: 'CAD')],
+        languages: const [(value: 'en', label: 'English')],
+        currencies: const [(value: 'CAD', label: 'CAD')],
       ),
     );
     expect(
@@ -386,14 +386,20 @@ void main() {
         entries: [
           (
             label: 'Account information',
-            icon: Icons.person,
+            action: ExchangeSettingsAction.accountInformation,
             onTap: () => opens++,
           ),
         ],
-        accountActions: const Text('Account actions slot'),
+        accountActions: const [
+          (
+            label: 'Log out',
+            action: ExchangeSettingsAction.signOut,
+            onTap: _noop,
+          ),
+        ],
       ),
     );
-    expect(find.text('Account actions slot'), findsOneWidget);
+    expect(find.text('Log out'), findsOneWidget);
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Account information'));
     expect(opens, 1);
