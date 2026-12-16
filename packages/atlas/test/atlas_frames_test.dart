@@ -983,6 +983,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-pending');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
@@ -1002,6 +1003,8 @@ void main() {
     );
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
     expect(find.text('Receive'), findsWidgets);
+    expect(find.text('Amount received'), findsOneWidget);
+    expect(find.text('125000 sats'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -1042,6 +1045,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-savings');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
+    expect(find.text('Savings'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
