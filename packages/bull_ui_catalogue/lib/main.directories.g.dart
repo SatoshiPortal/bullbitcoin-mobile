@@ -17,6 +17,8 @@ import 'package:bull_ui_catalogue/use_cases/animations.dart'
     as _bull_ui_catalogue_use_cases_animations;
 import 'package:bull_ui_catalogue/use_cases/foundation.dart'
     as _bull_ui_catalogue_use_cases_foundation;
+import 'package:bull_ui_catalogue/use_cases/transactions.dart'
+    as _bull_ui_catalogue_use_cases_transactions;
 import 'package:bull_ui_catalogue/use_cases/use_cases.dart'
     as _bull_ui_catalogue_use_cases_use_cases;
 import 'package:bull_ui_catalogue/use_cases/wallet_home_use_case.dart'
@@ -64,6 +66,118 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'TextStyles',
             builder: _bull_ui_catalogue_use_cases_foundation
                 .foundationTextStylesUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookFolder(
+    name: 'Transactions',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'BullActionStack',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Primary and alternatives',
+            builder: _bull_ui_catalogue_use_cases_transactions
+                .transactionActionStack,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullAmountHero',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Signed with status',
+            builder:
+                _bull_ui_catalogue_use_cases_transactions.transactionAmount,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullCopyValue',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Copy on tap',
+            builder:
+                _bull_ui_catalogue_use_cases_transactions.transactionCopyValue,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullDetailsSkeleton',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Waiting for details',
+            builder: _bull_ui_catalogue_use_cases_transactions
+                .transactionDetailsSkeleton,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullFeeSheet',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Invoice fees',
+            builder: _bull_ui_catalogue_use_cases_transactions.transactionFees,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullIdentifierSheet',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Full transaction identifier',
+            builder:
+                _bull_ui_catalogue_use_cases_transactions.transactionIdentifier,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullNoteRow',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Copy or delete a note',
+            builder: _bull_ui_catalogue_use_cases_transactions.transactionNote,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullNoteSheet',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'New empty note',
+            builder:
+                _bull_ui_catalogue_use_cases_transactions.transactionAddNote,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullNotice',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Tinted warning and error',
+            builder:
+                _bull_ui_catalogue_use_cases_transactions.transactionNotices,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullStatusSkeleton',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Waiting for status',
+            builder: _bull_ui_catalogue_use_cases_transactions
+                .transactionStatusSkeleton,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'BullTextLink',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Themed status tones',
+            builder: _bull_ui_catalogue_use_cases_transactions.transactionLinks,
           ),
         ],
       ),

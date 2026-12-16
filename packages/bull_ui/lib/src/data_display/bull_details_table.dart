@@ -66,6 +66,8 @@ class BullDetailsTableItem extends StatefulWidget {
     this.copiedMessage = 'Copied to clipboard',
     this.onCopied,
     this.onValueTap,
+    this.emphasized = false,
+    this.mutedLabel = false,
   }) : assert(
          onValueTap == null || (displayValue != null && displayWidget == null),
          'onValueTap requires a text value. Custom widgets own their actions.',
@@ -103,6 +105,12 @@ class BullDetailsTableItem extends StatefulWidget {
   /// Opens an action from [displayValue] and adds a trailing chevron.
   /// A custom [displayWidget] owns its own interactions.
   final VoidCallback? onValueTap;
+
+  /// Uses bold label and plain value text, for example on a total row.
+  final bool emphasized;
+
+  /// Renders the label in the muted foreground.
+  final bool mutedLabel;
 
   @override
   State<BullDetailsTableItem> createState() => _BullDetailsTableItemState();
@@ -151,7 +159,7 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
             textAlign: TextAlign.end,
             overflow: TextOverflow.clip,
             style: context.bullType.body.copyWith(
-              fontWeight: FontWeight.w500,
+              fontWeight: widget.emphasized ? FontWeight.w700 : FontWeight.w500,
               color: colors.onSurface,
               decoration: widget.isUnderline
                   ? TextDecoration.underline
@@ -209,7 +217,10 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
                 child: Text(
                   widget.label,
                   style: context.bullType.body.copyWith(
-                    color: colors.onSurface,
+                    color: widget.mutedLabel
+                        ? colors.textMuted
+                        : colors.onSurface,
+                    fontWeight: widget.emphasized ? FontWeight.w700 : null,
                   ),
                 ),
               ),
