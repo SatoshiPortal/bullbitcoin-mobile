@@ -450,6 +450,12 @@ final class TransactionPaymentProjection {
             OrderSwapLocalStatus.refunded) {
       return null;
     }
+    if (orderSwapLightningRecipientSat case final recipient?
+        when record.localStatus == OrderSwapLocalStatus.completed) {
+      if (_observedSourceDebit case final funded?) {
+        return _positive(funded - recipient);
+      }
+    }
     final order = record.order;
     if (order == null) return null;
     return _positive((order.payinAmountSat - order.payoutAmountSat).toInt());
@@ -486,6 +492,21 @@ final class TransactionPaymentProjection {
     final LnSendSwap swap => _positive(swap.amountSat),
     _ => null,
   };
+
+  int? get orderSwapLightningRecipientSat => switch (transaction?.orderSwap) {
+    final record?
+        when record.sourceWalletId != null &&
+            record.outNetwork == OrderSwapNetwork.lightning =>
+      _orderSwapPayoutSat(record),
+    _ => null,
+  };
+
+  int? _orderSwapPayoutSat(OrderSwapRecord record) =>
+      (record.order?.payoutAmountSat ??
+              (record.isInAmountFixed
+                  ? record.quotedCounterpartAmountSat
+                  : record.requestedAmountSat))
+          ?.toInt();
 
   int? get _observedLightningSwapFee {
     if (transaction?.swap?.swapCompleted != true) return null;
@@ -558,6 +579,15 @@ final class TransactionPaymentProjection {
     if (tx.orderSwap case final record?) {
       if (record.localStatus == OrderSwapLocalStatus.refunded) return null;
       if (selectedLeg == TransactionPaymentLeg.source) {
+        if (record.outNetwork == OrderSwapNetwork.lightning) {
+          return _sats(
+            orderSwapLightningRecipientSat,
+            DetailsSign.debit,
+            record.localStatus == OrderSwapLocalStatus.completed
+                ? null
+                : DetailsQualifier.requested,
+          );
+        }
         return _sats(
           sourceDebitSat,
           DetailsSign.debit,
@@ -566,12 +596,7 @@ final class TransactionPaymentProjection {
       }
       final credit = _settlementCredit?.amountSat ?? _linkedDestinationCredit;
       return _sats(
-        credit ??
-            record.order?.payoutAmountSat.toInt() ??
-            (record.isInAmountFixed
-                    ? record.quotedCounterpartAmountSat
-                    : record.requestedAmountSat)
-                ?.toInt(),
+        credit ?? _orderSwapPayoutSat(record),
         DetailsSign.credit,
         credit != null
             ? DetailsQualifier.destinationCredit
