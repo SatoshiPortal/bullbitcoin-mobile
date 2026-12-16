@@ -3,7 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show
         AppBar,
-        BackButton,
+        Image,
         PreferredSize,
         Scaffold,
         ScrollViewKeyboardDismissBehavior,
@@ -20,7 +20,7 @@ typedef AutoSwapFieldData = ({
   ValueChanged<String> onChanged,
 });
 
-typedef AutoSwapWalletOption = ({String value, String label, Widget? leading});
+typedef AutoSwapWalletOption = ({String value, String label, bool isLiquid});
 
 typedef AutoSwapWalletFieldData = ({
   String label,
@@ -37,7 +37,6 @@ typedef AutoSwapWalletFieldData = ({
 class AutoSwapSettingsPage extends StatelessWidget {
   final String title;
   final String doneLabel;
-  final VoidCallback? onBack;
   final bool loading;
   final bool enabled;
   final String enabledLabel;
@@ -52,7 +51,6 @@ class AutoSwapSettingsPage extends StatelessWidget {
     super.key,
     required this.title,
     required this.doneLabel,
-    this.onBack,
     required this.loading,
     required this.enabled,
     required this.enabledLabel,
@@ -65,8 +63,12 @@ class AutoSwapSettingsPage extends StatelessWidget {
   });
 
   Widget _buildField(BuildContext context, AutoSwapFieldData data) {
+    final toggleUnit = data.onToggleUnit;
     final unitBadge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: toggleUnit == null ? 12 : 6,
+        vertical: 8,
+      ),
       decoration: BoxDecoration(
         color: context.appColors.surface,
         borderRadius: BorderRadius.circular(context.bullShapes.badge),
@@ -92,22 +94,22 @@ class AutoSwapSettingsPage extends StatelessWidget {
                 focusNode: data.focusNode,
                 semanticLabel: data.label,
                 onlyNumbers: true,
-                rightIcon: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: BullSizes.touchTarget,
-                    minHeight: BullSizes.touchTarget,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: switch (data.onToggleUnit) {
-                      final toggle? => GestureDetector(
-                        onTap: toggle,
-                        child: unitBadge,
-                      ),
-                      null => unitBadge,
-                    },
-                  ),
-                ),
+                rightIcon: toggleUnit == null ? null : unitBadge,
+                rightDecoration: toggleUnit == null
+                    ? ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: BullSizes.touchTarget,
+                          minHeight: BullSizes.touchTarget,
+                        ),
+                        child: Center(widthFactor: 1, child: unitBadge),
+                      )
+                    : null,
+                onRightTap: toggleUnit,
+                rightActionLabel: toggleUnit == null
+                    ? null
+                    : data.unit == 'BTC'
+                    ? BullUiLocalizations.of(context).amountSwitchToSats
+                    : BullUiLocalizations.of(context).amountSwitchToBtc,
                 onChanged: enabled ? data.onChanged : (_) {},
               ),
             ),
@@ -163,7 +165,13 @@ class AutoSwapSettingsPage extends StatelessWidget {
                 BullPickerItem(
                   value: item.value,
                   label: item.label,
-                  leading: item.leading,
+                  leading: Image.asset(
+                    item.isLiquid
+                        ? 'assets/logos/liquid.png'
+                        : 'assets/logos/bitcoin.png',
+                    width: 20,
+                    height: 20,
+                  ),
                 ),
             ],
             value: data.value,
@@ -187,7 +195,6 @@ class AutoSwapSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(title),
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
         child: BullFadingLinearProgress(

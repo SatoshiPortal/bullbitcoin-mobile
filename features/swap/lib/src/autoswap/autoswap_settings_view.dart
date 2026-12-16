@@ -49,9 +49,6 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
     return AutoSwapSettingsPage(
       title: copy.autoswapSettingsTitle,
       doneLabel: copy.doneButton,
-      onBack: Navigator.of(context).canPop()
-          ? () => Navigator.of(context).pop()
-          : null,
       loading: state.loading,
       enabled: state.enabledToggle,
       enabledLabel: copy.autoswapEnableToggleLabel,
@@ -124,13 +121,7 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
             (
               value: wallet.id,
               label: wallet.swapWalletLabel(context),
-              leading: Image.asset(
-                wallet.isLiquid
-                    ? 'assets/logos/liquid.png'
-                    : 'assets/logos/bitcoin.png',
-                width: 20,
-                height: 20,
-              ),
+              isLiquid: wallet.isLiquid,
             ),
         ],
         validator: state.enabledToggle

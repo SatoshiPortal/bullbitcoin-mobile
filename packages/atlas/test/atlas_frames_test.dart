@@ -1598,6 +1598,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/autoswap-settings');
     expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show this amount in BTC').first);
+    await tester.pumpAndSettle();
+    final autoswap = tester.widget<AutoSwapSettingsPage>(
+      find.byType(AutoSwapSettingsPage),
+    );
+    expect(autoswap.targetBalance.value, '0.0005');
+    expect(autoswap.triggerBalance.value, '0.0015');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap-settings');

@@ -1,9 +1,9 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:primitives/primitives.dart';
 
 class AutoSwapSettingsFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -23,11 +23,10 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
   String _wallet = 'savings';
 
   static String _convert(String raw, {required bool toBtc}) {
-    final parsed = double.tryParse(raw.trim());
-    if (parsed == null) return raw;
+    if (raw.isEmpty) return raw;
     return toBtc
-        ? (parsed / 100000000).toStringAsFixed(8)
-        : (parsed * 100000000).round().toString();
+        ? ConvertAmount.satsToBtc(int.tryParse(raw) ?? 0).toString()
+        : ConvertAmount.btcToSats(double.tryParse(raw) ?? 0).toString();
   }
 
   @override
@@ -44,7 +43,6 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
         return AutoSwapSettingsPage(
           title: 'Auto Swap Settings',
           doneLabel: 'Done',
-          onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
           loading: false,
           enabled: _enabled,
           enabledLabel: 'Enable Auto Swap',
@@ -84,8 +82,8 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
             requiredLabel: _enabled ? '*' : null,
             value: _wallet,
             items: const [
-              (value: 'savings', label: 'Bitcoin Wallet', leading: null),
-              (value: 'reserve', label: 'Bitcoin Reserve', leading: null),
+              (value: 'savings', label: 'Bitcoin Wallet', isLiquid: false),
+              (value: 'reserve', label: 'Bitcoin Reserve', isLiquid: false),
             ],
             hint: 'Select a Bitcoin wallet',
             validator: null,

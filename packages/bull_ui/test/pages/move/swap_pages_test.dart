@@ -381,11 +381,11 @@ void main() {
     tester,
   ) async {
     bool? changed;
+    var unitChanges = 0;
 
     Widget page(bool enabled) => AutoSwapSettingsPage(
       title: 'Auto Swap Settings',
       doneLabel: 'Done',
-      onBack: () {},
       loading: false,
       enabled: enabled,
       enabledLabel: 'Enable Auto Swap',
@@ -394,7 +394,7 @@ void main() {
         label: 'Target Balance',
         value: '50000',
         unit: 'sats',
-        onToggleUnit: () {},
+        onToggleUnit: () => unitChanges++,
         error: null,
         description: 'Target description',
         focusNode: null,
@@ -423,10 +423,8 @@ void main() {
       wallet: (
         label: 'Recipient Bitcoin Wallet',
         requiredLabel: '*',
-        value: 'savings',
-        items: const [
-          (value: 'savings', label: 'Bitcoin wallet', leading: null),
-        ],
+        value: null,
+        items: const [],
         hint: 'Select wallet',
         validator: null,
         description: 'Wallet description',
@@ -442,6 +440,15 @@ void main() {
     expect(changed, isTrue);
     await tester.pumpWidget(_app(page(true)));
     expect(find.text('Target Balance'), findsOneWidget);
+    final unitSwitch = find.bySemanticsLabel('Show this amount in BTC').first;
+    expect(
+      tester.getSemantics(unitSwitch),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    final bounds = tester.getRect(unitSwitch);
+    expect(bounds.size.shortestSide, greaterThanOrEqualTo(48));
+    await tester.tapAt(bounds.topLeft + const Offset(2, 2));
+    expect(unitChanges, 1);
     expect(
       tester.getSemantics(toggle),
       isSemantics(hasToggledState: true, isToggled: true),

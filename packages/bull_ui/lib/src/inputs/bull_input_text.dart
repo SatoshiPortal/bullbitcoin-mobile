@@ -22,6 +22,7 @@ class BullInputText extends StatefulWidget {
     this.hint,
     this.hintStyle,
     this.rightIcon,
+    this.rightDecoration,
     this.onRightTap,
     this.rightActionLabel,
     this.disabled = false,
@@ -45,7 +46,8 @@ class BullInputText extends StatefulWidget {
     this.maxLines,
     this.minLines,
     this.fixedPrefix,
-  }) : assert(onRightTap == null || rightActionLabel != null);
+  }) : assert(onRightTap == null || rightActionLabel != null),
+       assert(rightDecoration == null || rightIcon == null);
 
   /// Key applied to the inner [TextField] (for widget tests).
   final Key? uiKey;
@@ -70,6 +72,9 @@ class BullInputText extends StatefulWidget {
 
   /// Trailing icon widget.
   final Widget? rightIcon;
+
+  /// Non-interactive suffix content, such as a fixed unit badge.
+  final Widget? rightDecoration;
 
   /// Tap callback for [rightIcon].
   final Function? onRightTap;
@@ -285,7 +290,13 @@ class _BullInputTextState extends State<BullInputText> {
             padding: const EdgeInsets.all(4),
             child: GestureDetector(onLongPress: () {}, child: content),
           ),
-          _ => null,
+          _ =>
+            widget.rightDecoration == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: widget.rightDecoration,
+                  ),
         },
         border: _getBorder(context),
         enabledBorder: _getBorder(context),
