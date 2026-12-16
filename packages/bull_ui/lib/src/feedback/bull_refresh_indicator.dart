@@ -141,6 +141,10 @@ class BullRefreshIndicator extends StatefulWidget {
        fadeInProgress = true,
        onStatusChange = null;
 
+  /// Lets the pull line take precedence over sibling fading progress bars.
+  static Widget shareProgress({required Widget child}) =>
+      BullRefreshScope.share(child: child);
+
   @override
   BullRefreshIndicatorState createState() => BullRefreshIndicatorState();
 }

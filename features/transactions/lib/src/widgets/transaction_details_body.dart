@@ -139,7 +139,7 @@ class TransactionDetailsBody extends StatelessWidget {
         ),
     ];
     final notices = _notice(context);
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         forceMaterialTransparency: true,
@@ -151,7 +151,11 @@ class TransactionDetailsBody extends StatelessWidget {
         bottom: state.retryingSwap || state.isBroadcastingPayjoinOriginalTx
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(4),
-                child: LinearProgressIndicator(),
+                child: BullFadingLinearProgress(
+                  trigger: true,
+                  height: 4,
+                  fadeIn: false,
+                ),
               )
             : null,
       ),
@@ -174,9 +178,10 @@ class TransactionDetailsBody extends StatelessWidget {
               ),
             ),
           ),
-          _ => BullRefreshIndicator(
-            onRefresh: cubit.refresh,
-            child: ListView(
+          _ => _refreshable(
+            context,
+            cubit.refresh,
+            ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
                 BullSpacing.page,
@@ -242,7 +247,22 @@ class TransactionDetailsBody extends StatelessWidget {
               ),
             ),
     );
+    return BullRefreshIndicator.shareProgress(child: scaffold);
   }
+
+  Widget _refreshable(
+    BuildContext context,
+    Future<void> Function() refresh,
+    Widget child,
+  ) => ProgressIndicatorTheme(
+    data: ProgressIndicatorTheme.of(context)
+        .copyWith(color: context.bull.primaryText),
+    child: BullRefreshIndicator(
+      onRefresh: refresh,
+      fadeInProgress: false,
+      child: child,
+    ),
+  );
 
   Widget? _notice(BuildContext context) {
     final state = model.state;
