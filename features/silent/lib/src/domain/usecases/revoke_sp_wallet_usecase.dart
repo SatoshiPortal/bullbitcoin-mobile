@@ -48,7 +48,7 @@ class RevokeSpWalletUsecase {
   /// Returns `Err` when the on-disk delete failed; the `.revoked` sentinel is
   /// already written and observers already dropped the SP card, so the caller
   /// only needs to surface a retry prompt.
-  Future<Result<void, SilentFailure>> execute() => _guard.exclusive(() async {
+  Future<Result<void, SilentFailure>> execute() => _guard.revoke(() async {
     _repository.beginTeardown();
     try {
       final revoked = await _revokeOnDisk();
@@ -90,6 +90,17 @@ class RevokeSpWalletUsecase {
           trace: StackTrace.current,
         );
         return Err(failure);
+      }
+    } else {
+      // A stored account can outlive its directory. Preserve its revocation
+      // before deleting config; a genuinely fresh install needs no receipt.
+      final hadWallet = await _configRepository.fetch();
+      if (hadWallet case Err(:final failure)) return Err(failure);
+      if (_repository.hasSession ||
+          hadWallet.fold((v) => v != null, (_) => false)) {
+        if (await _files.preserveRevocation() case Err(:final failure)) {
+          return Err(failure);
+        }
       }
     }
 

@@ -63,6 +63,7 @@ class CreateSpWalletUsecase {
     required bool scanFromNow,
     required ({Fingerprint parent, bool Function() current})? recovery,
   }) async {
+    var replacingOnDisk = false;
     // Outer boundary: any Exception from the settings/secret/sentinel/save reads
     // becomes an Err so execute() is total.
     try {
@@ -91,19 +92,21 @@ class CreateSpWalletUsecase {
         return const Err(SilentUnsupportedNetwork());
       }
 
-      final bool hasSentinel;
-      switch (await _files.hasRevokedSentinel()) {
+      final bool replacingRevoked;
+      switch (await _files.hasRevocation()) {
         case Err(:final failure):
           return Err(failure);
         case Ok(:final value):
-          hasSentinel = value;
+          replacingRevoked = value;
       }
 
-      // A stored config with no revoke sentinel means the wallet is already set
+      // A stored config with no revocation means the wallet is already set
       // up; refuse a second setup. A failed read is Err, like the sentinel read
       // above: reading it as "no wallet" would run this create over a live one.
       final SpBackendConfig? storedConfig;
-      switch (await _configRepository.fetchOrNull()) {
+      switch (await (recovery == null
+          ? _configRepository.fetchOrNull()
+          : _configRepository.fetch())) {
         case Err(:final failure):
           return Err(failure);
         case Ok(:final value):
@@ -113,7 +116,9 @@ class CreateSpWalletUsecase {
         return const Err(SilentUnsupportedNetwork());
       }
       if (recovery != null) {
-        if (!recovery.current() || hasSentinel || _repository.hasSession) {
+        if (!recovery.current() ||
+            storedConfig != null ||
+            _repository.hasSession) {
           return const Err(
             SilentUnexpected('Silent recovery scope unavailable'),
           );
@@ -129,14 +134,10 @@ class CreateSpWalletUsecase {
             break;
         }
       }
-      if (!hasSentinel && storedConfig != null) {
+      if (!replacingRevoked && storedConfig != null) {
         return const Err(SilentAlreadySetUp('SP wallet already set up'));
       }
 
-      // Clear stale revoked state left by a failed revoke delete: the dir may
-      // still hold an account.sqlite + sentinel. Leaving it would make setup
-      // "succeed" yet be unreachable, since loads are blocked while the
-      // sentinel exists.
       final Secret secret;
       switch (await _getSpSecretUsecase.execute(network)) {
         case Ok(:final value):
@@ -155,7 +156,22 @@ class CreateSpWalletUsecase {
       if (await _checkActive(network) case final Err<void, SilentFailure> err) {
         return err;
       }
-      if (hasSentinel) {
+      if (replacingRevoked) {
+        _repository.beginTeardown();
+        replacingOnDisk = true;
+        // Promote a legacy sentinel before deleting its directory. Keep the
+        // receipt through retries, including a crash after the config save.
+        if (await _files.preserveRevocation() case Err(:final failure)) {
+          return Err(failure);
+        }
+        if (_repository.hasSession) {
+          if (await _repository.dispose() case Err(:final failure)) {
+            return Err(failure);
+          }
+        }
+        if (await _files.deleteOrphanBackups() case Err(:final failure)) {
+          return Err(failure);
+        }
         if (await _files.deleteAccountDir() case Err(:final failure)) {
           return Err(
             SilentSetupCleanupFailed(
@@ -207,13 +223,14 @@ class CreateSpWalletUsecase {
         fetchConcurrencyFactor: config.fetchConcurrencyFactor,
         matchConcurrencyFactor: config.matchConcurrencyFactor,
         minScanAmountSat: config.minScanAmountSat,
+        notifySetup: !replacingRevoked,
       );
       if (created case Err(:final failure)) {
-        // Roll the config back so a failed first-time setup leaves no persisted
-        // config. Create is always a fresh setup with no prior config, so
-        // delete reverts to not-set-up. Without it, the guard (no sentinel +
-        // stored config) would wedge the next attempt behind SilentAlreadySetUp.
-        // Best effort: the create failure is what the caller reports.
+        if (replacingRevoked) {
+          // Native open can create the directory before reporting failure.
+          return await _abortReplacement(failure);
+        }
+        // Fresh setup must not leave a config that blocks its next attempt.
         if (await _configRepository.delete() case Err(
           failure: final deleteFailure,
         )) {
@@ -225,8 +242,34 @@ class CreateSpWalletUsecase {
         // Forwarded as-is: no SP failure text is derived from the secret.
         return Err(failure);
       }
-      // Set before returning so a redirect in the same turn as the navigation
-      // that follows already sees the wallet as set up.
+      // The receipt is the commit boundary for a replacement. Before it is
+      // removed, ordinary open refuses even a valid config and a retry may
+      // discard the unfinished account; afterwards no optional work matters.
+      if (replacingRevoked) {
+        if (await _checkActive(network) case Err(:final failure)) {
+          return await _abortReplacement(failure);
+        }
+        // The active-network read can suspend. Check the recovery scope after
+        // it and start the commit without any further await.
+        if (recovery != null && !recovery.current()) {
+          return await _abortReplacement(
+            const SilentUnexpected('Silent recovery scope unavailable'),
+          );
+        }
+        if (await _files.clearRevocationReceipt() case Err(:final failure)) {
+          return await _abortReplacement(failure);
+        }
+        _configRepository.setIsSetUpNow(isSetUp: true);
+        _repository.endTeardown();
+        replacingOnDisk = false;
+        _repository.notifySetupChanged();
+        if (scanFromNow) {
+          if (await _checkActive(network) case Ok()) {
+            await _seedScanCursor();
+          }
+        }
+        return const Ok(null);
+      }
       if (await _checkActive(network) case final Err<void, SilentFailure> err) {
         return err;
       }
@@ -240,7 +283,26 @@ class CreateSpWalletUsecase {
       // Fixed text: this block opens the account from the secret, so the
       // caught exception never reaches a log.
       return const Err(SilentUnexpected('SP wallet create failed'));
+    } finally {
+      if (replacingOnDisk) _repository.endTeardown();
     }
+  }
+
+  Future<Err<void, SilentFailure>> _abortReplacement(
+    SilentFailure cause,
+  ) async {
+    // The receipt stays in place. Only discard the attempt's config and
+    // directory once the unpublished native session is confirmed closed.
+    if (await _repository.dispose() case Err(:final failure)) {
+      return Err(failure);
+    }
+    if (await _configRepository.delete() case Err(:final failure)) {
+      return Err(failure);
+    }
+    if (await _files.deleteAccountDir() case Err(:final failure)) {
+      return Err(failure);
+    }
+    return Err(cause);
   }
 
   Future<bool> _hasConfig(SpBackendConfig? captured) async =>
@@ -252,7 +314,12 @@ class CreateSpWalletUsecase {
   Future<Result<void, SilentFailure>> _checkActive(
     BitcoinNetwork network,
   ) async {
-    final read = await _settingsRepository.fetch();
+    final Result<SettingsEntity, PreferencesFailure> read;
+    try {
+      read = await _settingsRepository.fetch();
+    } on Exception {
+      return _preferencesReadFailure();
+    }
     final settings = read.fold((value) => value, (_) => null);
     if (settings == null) return _preferencesReadFailure();
     final active =

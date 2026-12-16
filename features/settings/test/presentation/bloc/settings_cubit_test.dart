@@ -116,6 +116,7 @@ void main() {
   late _MockSetScreenCaptureProtectionUsecase setScreenCapture;
   late _MockSetExchangeTestnetBasicAuthUsecase setBasicAuth;
   late _MockSetShowPaymentAnimationsUsecase setShowPaymentAnimations;
+  late _MockSetIsSuperuserUsecase setSuperuser;
   late _TestSettingsCubit cubit;
 
   setUp(() {
@@ -125,6 +126,7 @@ void main() {
     setScreenCapture = _MockSetScreenCaptureProtectionUsecase();
     setBasicAuth = _MockSetExchangeTestnetBasicAuthUsecase();
     setShowPaymentAnimations = _MockSetShowPaymentAnimationsUsecase();
+    setSuperuser = _MockSetIsSuperuserUsecase();
     final watchChanges = _MockWatchPayjoinPolicyUsecase();
     when(() => watchChanges.execute()).thenAnswer((_) => changes.stream);
     cubit = _TestSettingsCubit(
@@ -136,7 +138,7 @@ void main() {
       setCurrencyUsecase: _MockSetCurrencyUsecase(),
       syncExchangeCurrencyUsecase: _MockSyncExchangeCurrencyUsecase(),
       setHideAmountsUsecase: _MockSetHideAmountsUsecase(),
-      setIsSuperuserUsecase: _MockSetIsSuperuserUsecase(),
+      setIsSuperuserUsecase: setSuperuser,
       setIsDevModeUsecase: _MockSetIsDevModeUsecase(),
       setThemeModeUsecase: _MockSetThemeModeUsecase(),
       revokeSpWalletUsecase: _MockRevokeSpWalletForSettingsUsecase(),
@@ -207,6 +209,73 @@ void main() {
       expect(cubit.state.failure, isA<SettingsStorageFailure>());
     });
   });
+
+  test(
+    'withdrawing superuser disables developer mode and keeps later settings',
+    () async {
+      final completion = Completer<Result<void, SettingsFailure>>();
+      when(() => setSuperuser.execute(false))
+          .thenAnswer((_) => completion.future);
+      cubit.seed(
+        const SettingsEntity(
+          environment: Environment.testnet,
+          bitcoinUnit: BitcoinUnit.sats,
+          currencyCode: 'USD',
+          isSuperuser: true,
+          isDevModeEnabled: true,
+        ),
+        PayjoinPolicy.defaults(),
+      );
+      final withdrawing = cubit.toggleSuperuserMode(false);
+      cubit.seed(
+        const SettingsEntity(
+          environment: Environment.testnet,
+          bitcoinUnit: BitcoinUnit.btc,
+          currencyCode: 'CAD',
+          isSuperuser: true,
+          isDevModeEnabled: true,
+        ),
+        PayjoinPolicy.defaults(),
+      );
+      completion.complete(const Ok(null));
+      await withdrawing;
+      expect(cubit.state.storedSettings?.environment, Environment.mainnet);
+      expect(cubit.state.storedSettings?.isSuperuser, isFalse);
+      expect(cubit.state.storedSettings?.isDevModeEnabled, isFalse);
+      expect(cubit.state.storedSettings?.currencyCode, 'CAD');
+      expect(cubit.state.storedSettings?.bitcoinUnit, BitcoinUnit.btc);
+    },
+  );
+
+  test(
+    'failed withdrawal and successful enable preserve the displayed network',
+    () async {
+      const settings = SettingsEntity(
+        environment: Environment.testnet,
+        bitcoinUnit: BitcoinUnit.sats,
+        currencyCode: 'USD',
+        isSuperuser: true,
+        isDevModeEnabled: true,
+      );
+      cubit.seed(settings, PayjoinPolicy.defaults());
+      when(() => setSuperuser.execute(false)).thenAnswer(
+        (_) async => const Err(SettingsStorageFailure('write refused')),
+      );
+      await cubit.toggleSuperuserMode(false);
+      expect(cubit.state.storedSettings, settings);
+      expect(cubit.state.failure, isA<SettingsStorageFailure>());
+      cubit.seed(
+        settings.copyWith(isSuperuser: false),
+        PayjoinPolicy.defaults(),
+      );
+      when(() => setSuperuser.execute(true))
+          .thenAnswer((_) async => const Ok(null));
+      await cubit.toggleSuperuserMode(true);
+      expect(cubit.state.storedSettings?.isSuperuser, isTrue);
+      expect(cubit.state.storedSettings?.environment, Environment.testnet);
+      expect(cubit.state.storedSettings?.isDevModeEnabled, isTrue);
+    },
+  );
 
   test('a successful disable updates the cubit state to false', () async {
     when(

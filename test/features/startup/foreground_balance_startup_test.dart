@@ -1203,9 +1203,25 @@ void main() {
         localizationsDelegates: localizations,
       ),
     );
-    returnAfterWalletUnlock(router, uri, startup).go(router);
+    var restored = 0;
+    final routeRequests = <Uri>[];
+    router.routeInformationProvider.addListener(
+      () => routeRequests.add(router.routeInformationProvider.value.uri),
+    );
+    returnAfterWalletUnlock(
+      router,
+      uri,
+      startup,
+      onRestored: () {
+        restored++;
+        expect(inventory.isLocked, isFalse);
+        expect(routeRequests.last, uri);
+      },
+    ).go(router);
     await tester.pumpAndSettle();
+    expect(restored, 0);
     await pin('4315');
+    expect(restored, 1);
     expect(find.text('Settings detail'), findsOneWidget);
     expect(router.routerDelegate.currentConfiguration.uri, uri);
     expect(initializations, 1);

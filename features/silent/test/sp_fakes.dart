@@ -40,7 +40,12 @@ class MockSpAccountRepository extends Mock
         SpAccountFilesPort,
         SpScanPort,
         SpScanControlPort,
-        SpPaymentsPort {}
+        SpPaymentsPort {
+  MockSpAccountRepository() {
+    when(preserveRevocation).thenAnswer((_) async => const Ok(null));
+    when(clearRevocationReceipt).thenAnswer((_) async => const Ok(null));
+  }
+}
 
 class MockGetSpSecretUsecase extends Mock implements GetSpSecretUsecase {}
 
@@ -186,6 +191,7 @@ class FakeSpAccountRepository
     int fetchConcurrencyFactor = SpConfig.defaultFetchConcurrencyFactor,
     int matchConcurrencyFactor = SpConfig.defaultMatchConcurrencyFactor,
     int minScanAmountSat = SpConfig.defaultMinScanAmountSat,
+    bool notifySetup = true,
   }) async {
     if (createShouldFail) {
       return const Err(SilentUnexpected('SP account create failed'));
@@ -245,8 +251,22 @@ class FakeSpAccountRepository
       const Ok(null);
 
   @override
-  Future<Result<bool, SilentFailure>> hasRevokedSentinel() async =>
-      Ok(sentinel);
+  Future<Result<bool, SilentFailure>> hasRevocation() async =>
+      Ok(sentinel || _revocationReceipt);
+
+  bool _revocationReceipt = false;
+
+  @override
+  Future<Result<void, SilentFailure>> preserveRevocation() async {
+    _revocationReceipt = true;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, SilentFailure>> clearRevocationReceipt() async {
+    _revocationReceipt = false;
+    return const Ok(null);
+  }
 
   @override
   Future<Result<void, SilentFailure>> deleteAccountDir() async {
@@ -436,6 +456,12 @@ class FakeSpBackendConfigRepository implements SpBackendConfigRepository {
   bool _isSetUp = false;
 
   @override
+  Result<BitcoinNetwork?, SilentFailure>? get observedNetwork => null;
+
+  @override
+  Stream<void> get networkObservations => const Stream.empty();
+
+  @override
   bool get isSetUpNow => _isSetUp;
 
   @override
@@ -558,4 +584,9 @@ class FakeSpFeatureGateUsecase implements GetSpFeatureGateUsecase {
     SpBackendConfig? config,
     bool allowUnconfigured = false,
   }) async => Ok(allowed);
+
+  @override
+  Future<Result<bool, SilentFailure>> checkLinkGate(
+    BitcoinNetwork network,
+  ) async => Ok(allowed);
 }

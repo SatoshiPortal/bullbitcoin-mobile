@@ -267,32 +267,45 @@ class Preferences implements domain.SettingsRepository {
 
   @override
   @useResult
-  Future<Result<void, PreferencesFailure>> setEnvironment(
-    Environment env,
-  ) async {
-    _environmentWrites++;
-    if (!_environmentTransitions.isClosed) _environmentTransitions.add(true);
+  Future<Result<void, PreferencesFailure>> setEnvironment(Environment env) =>
+      _writeOwnerSettings(
+        () => _settingsDatasource.setEnvironment(env),
+        operation: 'setEnvironment',
+        writtenEnvironment: env,
+      );
+
+  Future<Result<void, PreferencesFailure>> _writeOwnerSettings(
+    Future<void> Function() write, {
+    required String operation,
+    Environment? writtenEnvironment,
+  }) async {
+    if (writtenEnvironment != null) {
+      _environmentWrites++;
+      if (!_environmentTransitions.isClosed) _environmentTransitions.add(true);
+    }
     try {
-      await _settingsDatasource.setEnvironment(env);
+      await write();
     } on PreferencesMissingRowException {
       return const Err(PreferencesMissingFailure());
     } on Exception catch (e, st) {
       log.severe(
-        message: 'Failed to persist settings: setEnvironment',
+        message: 'Failed to persist settings: $operation',
         error: e.runtimeType,
         trace: st,
       );
       return Err(
-        PreferencesWriteFailure('setEnvironment failed: ${e.runtimeType}'),
+        PreferencesWriteFailure('$operation failed: ${e.runtimeType}'),
       );
     } finally {
-      _environmentWrites--;
-      if (!_environmentTransitions.isClosed) {
-        _environmentTransitions.add(_environmentWrites != 0);
+      if (writtenEnvironment != null) {
+        _environmentWrites--;
+        if (!_environmentTransitions.isClosed) {
+          _environmentTransitions.add(_environmentWrites != 0);
+        }
       }
     }
-    if (!_environmentChangeController.isClosed) {
-      _environmentChangeController.add(Ok(env));
+    if (writtenEnvironment != null && !_environmentChangeController.isClosed) {
+      _environmentChangeController.add(Ok(writtenEnvironment));
     }
     return const Ok(null);
   }
@@ -393,45 +406,21 @@ class Preferences implements domain.SettingsRepository {
 
   @override
   @useResult
-  Future<Result<void, PreferencesFailure>> setIsSuperuser(
-    bool superuser,
-  ) async {
-    try {
-      await _settingsDatasource.setIsSuperuser(superuser);
-      return const Ok(null);
-    } on PreferencesMissingRowException {
-      return const Err(PreferencesMissingFailure());
-    } on Exception catch (e, st) {
-      log.severe(
-        message: 'Failed to persist settings: setIsSuperuser',
-        error: e.runtimeType,
-        trace: st,
+  Future<Result<void, PreferencesFailure>> setIsSuperuser(bool superuser) =>
+      _writeOwnerSettings(
+        () => _settingsDatasource.setIsSuperuser(superuser),
+        operation: 'setIsSuperuser',
+        writtenEnvironment: superuser ? null : Environment.mainnet,
       );
-      return Err(
-        PreferencesWriteFailure('setIsSuperuser failed: ${e.runtimeType}'),
-      );
-    }
-  }
 
   @override
   @useResult
-  Future<Result<void, PreferencesFailure>> setIsDevMode(bool isEnabled) async {
-    try {
-      await _settingsDatasource.setIsDevMode(isEnabled);
-      return const Ok(null);
-    } on PreferencesMissingRowException {
-      return const Err(PreferencesMissingFailure());
-    } on Exception catch (e, st) {
-      log.severe(
-        message: 'Failed to persist settings: setIsDevMode',
-        error: e.runtimeType,
-        trace: st,
+  Future<Result<void, PreferencesFailure>> setIsDevMode(bool isEnabled) =>
+      _writeOwnerSettings(
+        () => _settingsDatasource.setIsDevMode(isEnabled),
+        operation: 'setIsDevMode',
+        writtenEnvironment: isEnabled ? null : Environment.mainnet,
       );
-      return Err(
-        PreferencesWriteFailure('setIsDevMode failed: ${e.runtimeType}'),
-      );
-    }
-  }
 
   @override
   @useResult

@@ -4,6 +4,9 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 root=$(pwd -P)
 project=${COMPOSE_PROJECT_NAME:-bull-mobile-regtest}
+blindbit=${REGTEST_BLINDBIT-0}
+compose_files=(-f compose.yaml)
+probe_options=()
 services=(bitcoin elements electrs-btc electrs-liquid automine-btc automine-liquid
           faucet boltz-postgres boltz-lnd boltz-lnd-peer boltz boltz-ws)
 
@@ -17,6 +20,7 @@ Usage: stack.sh init | up | down [-v] | ps | logs [compose options/services]
 
 Set CONTAINER_ENGINE=docker or podman-compose to override auto-detection.
 Set COMPOSE_PROJECT_NAME to isolate the resources of another checkout.
+Set REGTEST_BLINDBIT=1 on every command for a project with BlindBit (default: 0).
 EOF
 }
 
@@ -86,7 +90,21 @@ select_engine() {
     export CONTAINER_ENGINE=${compose_command[0]}
 }
 
-compose() { "${compose_command[@]}" -p "$project" -f compose.yaml "$@"; }
+compose() { "${compose_command[@]}" -p "$project" "${compose_files[@]}" "$@"; }
+
+podman_service() {
+    local service=$1
+    shift
+    local container
+    container=$(podman ps "$@" --filter "label=com.docker.compose.project=$project" \
+        --filter "label=com.docker.compose.project.working_dir=$root" \
+        --filter "label=com.docker.compose.service=$service" --format '{{.ID}}') || return
+    if [[ ! "$container" =~ ^[0-9a-f]+$ ]]; then
+        printf 'Could not resolve one container in %s for service %s\n' "$project" "$service" >&2
+        return 1
+    fi
+    printf '%s\n' "$container"
+}
 
 service_exec() {
     local tty=-T
@@ -103,46 +121,111 @@ service_exec() {
 
     # podman-compose 1.0.3 discards the exit status of exec. Resolve the
     # Compose service by label, then use the engine's native exec status.
-    local engine=(podman) container
-    container=$("${engine[@]}" ps --filter "label=com.docker.compose.project=$project" \
-        --filter "label=com.docker.compose.project.working_dir=$root" \
-        --filter "label=com.docker.compose.service=$1" --format '{{.ID}}') || return
-    if [[ ! "$container" =~ ^[0-9a-f]+$ ]]; then
-        printf 'Expected one running service in %s: %s\n' "$project" "$1" >&2
-        return 1
-    fi
+    local container
+    container=$(podman_service "$1") || return
     shift
     local flags=(-i)
     [[ -n "$tty" ]] || flags+=(-t)
-    "${engine[@]}" exec "${flags[@]}" "$container" "$@"
+    podman exec "${flags[@]}" "$container" "$@"
+}
+
+check_services() {
+    local service failed=0
+    for service in "${services[@]}"; do
+        if ! service_exec -T "$service" sh -c 'kill -0 1' >/dev/null; then
+            printf 'health: service not running: %s\n' "$service" >&2
+            failed=1
+        fi
+    done
+    service_exec -T boltz-postgres pg_isready -q -U boltz -d boltz || failed=1
+    return "$failed"
 }
 
 health() {
-    local service failed=0
-    for service in "${services[@]}"; do
-        service_exec -T "$service" sh -c 'kill -0 1' >/dev/null || failed=1
-    done
-    service_exec -T boltz-postgres pg_isready -q -U boltz -d boltz || failed=1
-    service_exec -T faucet python3 /app/probe.py health || failed=1
+    local failed=0
+    check_services || failed=1
+    service_exec -T faucet python3 /app/probe.py health "${probe_options[@]}" || failed=1
     if (( failed )); then
         echo 'health: failed; inspect stack.sh ps and logs.' >&2
         return 1
     fi
-    printf 'health: %s core services ready\n' "${#services[@]}"
+    if [[ "$blindbit" == 1 ]]; then
+        printf 'health: %s services ready (including BlindBit)\n' "${#services[@]}"
+    else
+        printf 'health: %s core services ready\n' "${#services[@]}"
+    fi
 }
 
 smoke() {
-    service_exec -T faucet python3 /app/probe.py smoke || return
-    echo 'smoke: all core protocol checks passed'
+    service_exec -T faucet python3 /app/probe.py smoke "${probe_options[@]}" || return
+    if [[ "$blindbit" == 1 ]]; then
+        echo 'smoke: all core and BlindBit protocol checks passed'
+    else
+        echo 'smoke: all core protocol checks passed'
+    fi
+}
+
+up_with_blindbit() {
+    # Keep in sync with compose.extras.yaml.
+    local blindbit_image=localhost/bull-regtest-blindbit:e9d1f4c0-r1
+    local engine=$CONTAINER_ENGINE expected actual container
+    [[ "$engine" != podman-compose ]] || engine=podman
+    if ! expected=$("$engine" image inspect --format '{{.Id}}' "$blindbit_image" 2>/dev/null); then
+        compose build blindbit
+        # podman-compose can discard a failed build's exit status.
+        expected=$("$engine" image inspect --format '{{.Id}}' "$blindbit_image") ||
+            die 'BlindBit build did not produce the selected image.'
+    fi
+    compose up -d --no-build
+    if [[ "$engine" == podman ]]; then
+        container=$(podman_service blindbit -a) || die 'BlindBit was not created; inspect stack.sh logs blindbit.'
+    else
+        container=$(compose ps -a -q blindbit)
+    fi
+    # Podman Compose 1.0.3 can start an existing container without recreating it.
+    [[ "$container" =~ ^[0-9a-f]+$ ]] &&
+        actual=$("$engine" inspect --format '{{.Image}}' "$container") &&
+        [[ -n "$expected" && "${actual#sha256:}" == "${expected#sha256:}" ]] ||
+        die 'BlindBit is not using the selected image; run down (without -v), then up with the same selector.'
+}
+
+wait_for_blindbit() {
+    local deadline=$((SECONDS + 120)) streak=0 result
+    while true; do
+        # Smoke includes the whole BlindBit sample; do not also run a health probe.
+        if result=$(check_services 2>&1 && smoke 2>&1); then
+            streak=$((streak + 1))
+            if (( streak == 2 )); then
+                service_exec -T faucet python3 /app/probe.py blindbit-route --blindbit || return
+                return 0
+            fi
+        else
+            streak=0
+        fi
+        if (( SECONDS >= deadline )); then
+            printf '%s\n' "$result" >&2
+            die 'Readiness did not stabilize; inspect stack.sh ps and logs with REGTEST_BLINDBIT=1.'
+        fi
+        sleep 2
+    done
 }
 
 up() {
-    compose up -d
+    if [[ "$blindbit" == 1 ]]; then
+        up_with_blindbit
+    else
+        compose up -d
+    fi
     local chain
     for chain in btc liquid; do
         service_exec -T "automine-$chain" python3 /app/faucet.py init "$chain"
     done
     bash "$root/scripts/boltz-init.sh" "$root/stack.sh"
+    if [[ "$blindbit" == 1 ]]; then
+        wait_for_blindbit || return
+        echo 'Core regtest stack and BlindBit are ready.'
+        return
+    fi
     local deadline=$((SECONDS + 120))
     until health >/dev/null 2>&1 && smoke >/dev/null 2>&1; do
         if (( SECONDS >= deadline )); then
@@ -156,6 +239,17 @@ up() {
 
 command=${1:-help}
 if (( $# )); then shift; fi
+case "$blindbit" in
+    0) ;;
+    1)
+        compose_files+=(-f compose.extras.yaml)
+        probe_options+=(--blindbit)
+        services+=(blindbit)
+        ;;
+    *) die 'REGTEST_BLINDBIT must be 0 or 1.' ;;
+esac
+export REGTEST_BLINDBIT=$blindbit
+
 case "$command" in
     help|-h|--help) usage; exit 0 ;;
     init) init; exit 0 ;;

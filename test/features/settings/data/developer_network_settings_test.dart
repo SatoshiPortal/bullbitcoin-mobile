@@ -55,16 +55,22 @@ void main() {
         'UPDATE settings SET environment = ? WHERE id = 1',
         [environment],
       );
+      await database.customStatement('DELETE FROM setting_writes');
       await datasource.setIsSuperuser(false);
+
+      final row = await database.managers.ownerSettings.getSingle();
+      expect(row.environment, 'mainnet');
+      expect(row.isSuperuser, isFalse);
+      expect(row.isDevModeEnabled, isFalse);
+      final writes = await database
+          .customSelect('SELECT COUNT(*) AS count FROM setting_writes')
+          .getSingle();
+      expect(writes.read<int>('count'), 1);
 
       final settings = await datasource.fetch();
       expect(settings.environment.name, 'mainnet');
       expect(settings.isSuperuser, isFalse);
       expect(settings.isDevModeEnabled, isFalse);
-
-      final row = await database.managers.ownerSettings.getSingle();
-      expect(row.environment, 'mainnet');
-      expect(row.isDevModeEnabled, isFalse);
     });
   }
 

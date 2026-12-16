@@ -30,8 +30,7 @@ class GetSpSecretUsecase {
     )) {
       return const Err(SilentUnsupportedNetwork());
     }
-    // Mainnet and testnet defaults need not share a seed: the account must be
-    // the one of the network it scans.
+    // Defaults need not share a seed: use the one for the network SP scans.
     final id = (await _readDefaultFingerprint(network))
         .fold((value) => value, (_) => null);
     if (id == null) {
@@ -51,10 +50,16 @@ class GetSpSecretUsecase {
 ReadSilentFingerprint readSilentDefaultFromInventory(
   WalletInventory inventory,
 ) => (network) async {
-  if (network != BitcoinNetwork.mainnet && network != BitcoinNetwork.testnet) {
+  if (!NetworkCapabilities.supports(
+    network,
+    NetworkCapability.silentPayments,
+  )) {
     return const Ok(null);
   }
   return switch (await inventory.walletsForNetwork(network)) {
+    Ok(value: final selection)
+        when network == BitcoinNetwork.regtest && selection.isComplete =>
+      _readRegtestDefault(selection),
     Ok(value: final selection) when selection.isComplete =>
       switch (selection.defaults.firstOrNull) {
         null => const Ok(null),
@@ -66,3 +71,25 @@ ReadSilentFingerprint readSilentDefaultFromInventory(
     Err(:final failure) => Err(failure),
   };
 };
+
+Result<Fingerprint?, Failure> _readRegtestDefault(WalletSelection selection) {
+  if (selection.defaults.length > 1) {
+    return const Err(UnreadableWalletFailure());
+  }
+  // A watch-only origin is public metadata, not a reference to a local seed.
+  return switch (selection.defaultWallet) {
+    null => const Ok(null),
+    WalletRegistration(
+      network: BitcoinNetwork.regtest,
+      signer: WalletSigner.local,
+      secretFingerprint: final Fingerprint fingerprint,
+    ) =>
+      Ok(fingerprint),
+    WalletRegistration(
+      network: BitcoinNetwork.regtest,
+      signer: WalletSigner.none || WalletSigner.remote,
+    ) =>
+      const Ok(null),
+    _ => const Err(UnreadableWalletFailure()),
+  };
+}

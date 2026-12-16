@@ -70,6 +70,40 @@ void main() {
   // Each wrapper picks its own generic for a failure the mapping leaves
   // unmapped, so the send flow never shows a raw SP message.
   group('wrapper fallbacks', () {
+    test('the network read accepts a live Regtest session', () async {
+      when(facade.network).thenAnswer(
+        (_) async =>
+            const Ok<BitcoinNetwork?, SilentFailure>(BitcoinNetwork.regtest),
+      );
+
+      final result = await GetSpNetworkForSendUsecase(facade).execute();
+
+      expect(
+        result,
+        isA<Ok<BitcoinNetwork, SendFailure>>().having(
+          (result) => result.value,
+          'network',
+          BitcoinNetwork.regtest,
+        ),
+      );
+    });
+
+    for (final (network, message) in [
+      (BitcoinNetwork.signet, 'unsupported network'),
+      (null, 'no live SP session to read the network from'),
+    ]) {
+      test('the network read refuses a $network session', () async {
+        when(
+          facade.network,
+        ).thenAnswer((_) async => Ok<BitcoinNetwork?, SilentFailure>(network));
+
+        final result = await GetSpNetworkForSendUsecase(facade).execute();
+
+        expect(failureOf(result), isA<SendUnexpectedFailure>());
+        expect(failureOf(result).logMessage, message);
+      });
+    }
+
     test('the network read reports an unexpected failure', () async {
       when(facade.network).thenAnswer(
         (_) async =>

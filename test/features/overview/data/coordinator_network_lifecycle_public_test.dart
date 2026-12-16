@@ -8,7 +8,7 @@ import 'package:sync/sync.dart';
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('regtest admits liquid and swaps but not silent payments', () async {
+  test('regtest admits liquid, swaps and silent payments', () async {
     binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     var environment = NetworkEnv.regtest;
     var liquidReads = 0;
@@ -39,13 +39,13 @@ void main() {
     );
     expect(liquidReads, 1);
     expect(swaps, 1);
-    expect(silent, 0);
+    expect(silent, 1);
     environment = NetworkEnv.testnet;
     await coordinator.sync(only: {SyncKind.sp}, trigger: SyncTrigger.user);
-    expect(silent, 1);
+    expect(silent, 2);
     environment = NetworkEnv.mainnet;
     await coordinator.sync(only: {SyncKind.sp}, trigger: SyncTrigger.user);
-    expect(silent, 2);
+    expect(silent, 3);
   });
 
   test('paused app gates swap work but still refreshes revisions', () async {

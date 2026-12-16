@@ -55,8 +55,15 @@ abstract interface class SpAccountFilesPort {
   @useResult
   Future<Result<void, SilentFailure>> deleteOrphanBackups();
 
-  /// True when a `.revoked` sentinel sits in the account dir (a prior revoke
-  /// deleted or tried to delete the wallet). Callers treat this as not set up.
+  /// A durable receipt or legacy sentinel vetoes both wallet open and links.
   @useResult
-  Future<Result<bool, SilentFailure>> hasRevokedSentinel();
+  Future<Result<bool, SilentFailure>> hasRevocation();
+
+  /// Persist the receipt before destroying any earlier proof of revocation.
+  @useResult
+  Future<Result<void, SilentFailure>> preserveRevocation();
+
+  /// Commit a replacement wallet; does not remove a legacy sentinel.
+  @useResult
+  Future<Result<void, SilentFailure>> clearRevocationReceipt();
 }

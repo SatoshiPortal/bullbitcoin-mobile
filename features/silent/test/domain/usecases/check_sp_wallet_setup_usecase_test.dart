@@ -42,7 +42,7 @@ void main() {
         spBackendConfig(network: BitcoinNetwork.mainnet),
       ),
     );
-    when(() => accountRepo.hasRevokedSentinel())
+    when(() => accountRepo.hasRevocation())
         .thenAnswer((_) async => const Ok(false));
     when(() => configRepo.setIsSetUpNow(isSetUp: any(named: 'isSetUp')))
         .thenReturn(null);
@@ -63,8 +63,7 @@ void main() {
     });
 
     test('refreshes the synchronous mirror to false', () async {
-      when(() => accountRepo.hasRevokedSentinel())
-          .thenAnswer((_) async => Ok(true));
+      when(() => accountRepo.hasRevocation()).thenAnswer((_) async => Ok(true));
 
       expect(
         (await usecase.execute() as Ok<bool, SilentFailure>).value,
@@ -76,7 +75,7 @@ void main() {
 
     test('a failed read leaves the mirror alone', () async {
       when(
-        () => accountRepo.hasRevokedSentinel(),
+        () => accountRepo.hasRevocation(),
       ).thenAnswer((_) async => const Err(SilentUnexpected('sentinel read')));
 
       expect(await usecase.execute(), isA<Err<bool, SilentFailure>>());
@@ -105,8 +104,7 @@ void main() {
     });
 
     test('returns false when the .revoked sentinel is present', () async {
-      when(() => accountRepo.hasRevokedSentinel())
-          .thenAnswer((_) async => Ok(true));
+      when(() => accountRepo.hasRevocation()).thenAnswer((_) async => Ok(true));
 
       final result = await usecase.execute();
 
@@ -156,8 +154,7 @@ void main() {
     test('with .revoked sentinel present, BOTH usecases treat the wallet as '
         'not-set-up', () async {
       // Partially-revoked state: config still stored + sentinel present.
-      when(() => accountRepo.hasRevokedSentinel())
-          .thenAnswer((_) async => Ok(true));
+      when(() => accountRepo.hasRevocation()).thenAnswer((_) async => Ok(true));
 
       final checkUsecase = CheckSpWalletSetupUsecase(
         configRepository: configRepo,

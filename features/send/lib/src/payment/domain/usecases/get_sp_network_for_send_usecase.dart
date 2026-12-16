@@ -16,7 +16,8 @@ class GetSpNetworkForSendUsecase {
         (network) => switch (network) {
           BitcoinNetwork.mainnet => const Ok(BitcoinNetwork.mainnet),
           BitcoinNetwork.testnet => const Ok(BitcoinNetwork.testnet),
-          BitcoinNetwork.signet || BitcoinNetwork.regtest => const Err(
+          BitcoinNetwork.regtest => const Ok(BitcoinNetwork.regtest),
+          BitcoinNetwork.signet => const Err(
             SendUnexpectedFailure('unsupported network'),
           ),
           null => const Err(

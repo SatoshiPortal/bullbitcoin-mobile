@@ -28,6 +28,8 @@ abstract interface class SpAccountRepository {
   ///
   /// The account is opened inside `package:secrets` from [secret], so no
   /// mnemonic crosses this boundary; its failures still carry fixed text.
+  /// A caller with a later on-disk commit owns notification when
+  /// [notifySetup] is false.
   @useResult
   Future<Result<void, SilentFailure>> createFromSecret({
     required BitcoinNetwork network,
@@ -37,6 +39,7 @@ abstract interface class SpAccountRepository {
     int fetchConcurrencyFactor = SpConfig.defaultFetchConcurrencyFactor,
     int matchConcurrencyFactor = SpConfig.defaultMatchConcurrencyFactor,
     int minScanAmountSat = SpConfig.defaultMinScanAmountSat,
+    bool notifySetup = true,
   });
 
   /// Tear down the live session: cancel the notification stream, join the Rust

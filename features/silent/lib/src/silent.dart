@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:silent/src/domain/silent_send_link_availability.dart';
+
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_recipient.dart';
 import 'package:silent/src/domain/entities/sp_tx_draft.dart';
@@ -24,6 +26,8 @@ import 'package:silent/src/domain/usecases/check_sp_server_status_usecase.dart';
 
 export 'package:silent/src/domain/silent_server_status.dart'
     show SilentServerStatus;
+export 'package:silent/src/domain/silent_send_link_availability.dart'
+    show SilentSendLinkAvailability, SilentSendLinkChange;
 
 // Part of the SP public surface: cross-feature consumers get these pure value
 // objects (and the feature's failure family) via the facade, so they never
@@ -77,6 +81,16 @@ abstract interface class Silent {
   );
   Future<Result<bool, SilentFailure>> isFeatureEnabled();
   Future<Result<bool, SilentFailure>> isSetUp();
+
+  /// Local admission only: no Secrets, network I/O or wallet session.
+  Future<Result<SilentSendLinkAvailability, SilentFailure>> canReceiveSendLink(
+    BitcoinNetwork network,
+  );
+  Stream<SilentSendLinkChange> get sendLinkConfigurationChanges;
+  Future<Result<void, SilentFailure>> validateSendLink(
+    String address,
+    BitcoinNetwork network,
+  );
   bool get isScanning;
   Future<Result<SilentWallet?, SilentFailure>> refresh();
   Future<Result<void, SilentFailure>> revoke();
@@ -148,6 +162,30 @@ final class SilentCapability implements Silent {
   @override
   Future<Result<bool, SilentFailure>> isSetUp() =>
       _checkSpWalletSetupUsecase.execute();
+
+  @override
+  Future<Result<SilentSendLinkAvailability, SilentFailure>> canReceiveSendLink(
+    BitcoinNetwork network,
+  ) async {
+    final gate = await _getSpFeatureGateUsecase.checkLinkGate(network);
+    return switch (gate) {
+      Ok(:final value) => _checkSpWalletSetupUsecase.checkLink(
+        network,
+        enabled: value,
+      ),
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  @override
+  Stream<SilentSendLinkChange> get sendLinkConfigurationChanges =>
+      _checkSpWalletSetupUsecase.linkConfigurationChanges;
+
+  @override
+  Future<Result<void, SilentFailure>> validateSendLink(
+    String address,
+    BitcoinNetwork network,
+  ) => _validateSpRecipientUsecase.validateLink(address, network);
 
   /// Synchronous view of [isSetUp], for the route gate, which cannot await.
   /// Refreshed by [isSetUp] and set directly by create and revoke.

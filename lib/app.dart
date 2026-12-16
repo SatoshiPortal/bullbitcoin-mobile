@@ -1,6 +1,10 @@
 import 'package:access/access.dart'
     show Access, AccessPrivacyVeil, AppUnlockRouteData;
-import 'package:send/setup.dart' show SendLocalizations;
+import 'package:send/setup.dart'
+    show PaymentLinkHostState, SendLocalizations, SendPaymentLinks;
+import 'package:overview/routes.dart' show WalletRoute;
+import 'package:overview/overview.dart' show OverviewHomeController;
+import 'package:secrets/storage.dart' show SecretsInventory;
 import 'package:coins/setup.dart' show CoinsLocalizations;
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart' show Spend;
@@ -57,6 +61,7 @@ import 'package:novlang/novlang.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:onboarding/onboarding.dart';
 import 'package:onboarding/setup.dart';
+import 'package:silent/setup.dart' show SilentFeature;
 
 @visibleForTesting
 void resumePayjoinsOnAppResume(
@@ -69,14 +74,44 @@ void resumePayjoinsOnAppResume(
 }
 
 @visibleForTesting
+void updatePaymentLinksOnAppLifecycle(
+  AppLifecycleState state,
+  SendPaymentLinks? links, {
+  required AppLifecycleState? previousState,
+  required bool startupPinVisible,
+  required bool awaitingPin,
+  required String? visiblePath,
+}) {
+  final pinVisible =
+      startupPinVisible ||
+      (awaitingPin && visiblePath == AppUnlockRouteData.path);
+  // Android can leave the PIN at onPause without reaching onStop. Flutter
+  // reports hidden in both directions, so it cannot mark PIN abandonment.
+  final leftPin =
+      pinVisible &&
+      previousState == AppLifecycleState.resumed &&
+      state == AppLifecycleState.inactive;
+  if (leftPin || state == AppLifecycleState.detached) {
+    links?.discard();
+  } else if (previousState == AppLifecycleState.resumed &&
+      state != AppLifecycleState.resumed &&
+      !pinVisible) {
+    links?.leftForeground();
+  }
+  links?.admissionChanged();
+}
+
+@visibleForTesting
 AppUnlockRouteData returnAfterWalletUnlock(
   GoRouter router,
   Uri destination,
-  ForegroundWalletStartup startup,
-) => AppUnlockRouteData(
+  ForegroundWalletStartup startup, {
+  VoidCallback? onRestored,
+}) => AppUnlockRouteData(
   onSuccess: () {
     startup.confirmUnlock();
     router.go(destination.toString());
+    onRestored?.call();
   },
 );
 
@@ -91,7 +126,61 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
   late final AppLifecycleListener _listener;
   late final tor.TorLifecycleController _torLifecycleController;
   StreamSubscription<bool>? _lockSubscription;
+  SendPaymentLinks? _links;
+  late final _routerConfig =
+      _links?.navigationConfig(AppRouter.router) ?? AppRouter.router;
+  OverviewHomeController? _paymentLinkHome;
+  bool? _linkBackupWarning;
+  AppLifecycleState? _previousLifecycleState;
+  bool _startupPinVisible = false;
   var _locked = false;
+  var _awaitingPin = false;
+  var _unlockFromHome = false;
+
+  bool _atWalletHome(GoRouter router) =>
+      router.routerDelegate.navigatorKey.currentState != null &&
+      router.routerDelegate.currentConfiguration.lastOrNull?.route.name ==
+          WalletRoute.walletHome.name &&
+      !router.canPop() &&
+      locator.maybeGet<OverviewHomeController>()?.value.backupWarning == false;
+
+  PaymentLinkHostState _paymentLinkHostState() {
+    final router = AppRouter.router;
+    final inventory = locator.maybeGet<SecretsInventory>();
+    final visiblePath =
+        router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
+    final goingToUnlock =
+        _awaitingPin &&
+        visiblePath == WalletRoute.walletHome.path &&
+        router.routeInformationProvider.value.uri.path ==
+            AppUnlockRouteData.path;
+    return (
+      network: _links?.appliedNetwork,
+      foreground:
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+      unlocked: !_locked && !_awaitingPin && inventory?.isLocked == false,
+      navigationReady:
+          AppRouter.rootNavigatorKey.currentState != null &&
+          visiblePath != null &&
+          (visiblePath != WalletRoute.walletHome.path ||
+              _paymentLinkHome?.value.backupWarning != null),
+      homeVisible: !_awaitingPin && _atWalletHome(router),
+      waitingForUnlock:
+          _unlockFromHome &&
+          (visiblePath == AppUnlockRouteData.path || goingToUnlock),
+    );
+  }
+
+  void _onPaymentLinkHomeChanged() {
+    final warning = _paymentLinkHome?.value.backupWarning;
+    if (warning == _linkBackupWarning) return;
+    _linkBackupWarning = warning;
+    if (warning == true) {
+      _links?.discard();
+    } else {
+      _links?.admissionChanged();
+    }
+  }
 
   @override
   void initState() {
@@ -104,15 +193,32 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
     // Initialize the AppLifecycleListener class and pass callbacks
     _listener = AppLifecycleListener(onStateChange: _onStateChanged);
     final state = WidgetsBinding.instance.lifecycleState;
+    _previousLifecycleState = state;
     Statistics.instance.setForeground(
       state == null || state == AppLifecycleState.resumed,
     );
+    _links = locator.maybeGet<SendPaymentLinks>();
+    if (_links != null) {
+      _paymentLinkHome = locator.maybeGet<OverviewHomeController>()
+        ?..addListener(_onPaymentLinkHomeChanged);
+    }
+    _links?.attach(
+      router: AppRouter.router,
+      readHostState: _paymentLinkHostState,
+      silent: locator.maybeGet<SilentFeature>()?.silent,
+      preferences: locator.maybeGet<Preferences>(),
+      refreshPersistedNetwork: refreshPersistedWalletNetwork,
+    );
+    _onPaymentLinkHomeChanged();
   }
 
   @override
   void dispose() {
     // Do not forget to dispose the listener
     _listener.dispose();
+    _paymentLinkHome?.removeListener(_onPaymentLinkHomeChanged);
+    _links?.detach();
+    _links?.discard();
     Statistics.instance.setForeground(false);
     unawaited(_lockSubscription?.cancel());
     if (locator.isRegistered<PayjoinLifecycle>()) {
@@ -131,27 +237,62 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
     if (locator.isRegistered<ForegroundWalletStartup>()) {
       locator<ForegroundWalletStartup>().onLockChanged(locked);
     }
-    if (!locked) return;
+    if (!locked) {
+      _links?.admissionChanged();
+      return;
+    }
+    _links?.revokeDelivery();
     final router = AppRouter.router;
     final here = router.routerDelegate.currentConfiguration.uri;
     if (here.path == AppUnlockRouteData.path) return;
+    _unlockFromHome = _atWalletHome(router);
+    _awaitingPin = true;
+    if (!_unlockFromHome) _links?.discard();
+    void restored() {
+      _awaitingPin = false;
+      _links?.admissionChanged();
+    }
+
     final unlock = locator.isRegistered<ForegroundWalletStartup>()
         ? returnAfterWalletUnlock(
             router,
             here,
             locator<ForegroundWalletStartup>(),
+            onRestored: restored,
           )
-        : AppUnlockRouteData(onSuccess: () => router.go(here.toString()));
+        : AppUnlockRouteData(
+            onSuccess: () {
+              router.go(here.toString());
+              restored();
+            },
+          );
     unlock.go(router);
   }
 
   // Overview schedules its own resume sync through its lifecycle listener.
   void _onStateChanged(AppLifecycleState state) {
+    final previousState = _previousLifecycleState;
+    _previousLifecycleState = state;
     Statistics.instance.setForeground(state == AppLifecycleState.resumed);
     log.info(state.name);
     if (locator.isRegistered<Access>()) {
       locator<Access>().onLifecycle(state);
     }
+    updatePaymentLinksOnAppLifecycle(
+      state,
+      _links,
+      previousState: previousState,
+      startupPinVisible: _startupPinVisible,
+      awaitingPin: _awaitingPin,
+      visiblePath: _awaitingPin
+          ? AppRouter
+                .router
+                .routerDelegate
+                .currentConfiguration
+                .lastOrNull
+                ?.matchedLocation
+          : null,
+    );
     // A locked app resumes no engine: they would only be refused by Secrets.
     if (!_locked && locator.isRegistered<ForegroundWalletStartup>()) {
       resumePayjoinsOnAppResume(state, locator<ForegroundWalletStartup>());
@@ -182,8 +323,8 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
 
     final app = locator<Settings>().provide(
       child: locator<StartupFeature>().scope(
-        onWalletsReady: (context) async {
-          await refreshMountedWallets();
+        onWalletsReady: (_) async {
+          await applyMountedWalletNetwork();
           final _ = await locator<Exchange>().resolveAccess();
         },
         child: ExchangeSessionScope(
@@ -196,12 +337,13 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                     AppRouter.rootNavigatorKey.currentState?.overlay,
               ),
               Settings.onEnvironmentChanged(
-                onChanged: (context) async {
+                onChanged: (_) async {
                   // Ark pages must not act for the previous network's wallet.
                   if (locator.isRegistered<ArkForegroundHost>()) {
                     locator<ArkForegroundHost>().invalidate();
                   }
-                  await refreshMountedWallets();
+                  await (_links?.latestWalletApplication ??
+                      refreshMountedWallets());
                   final _ = await locator<Exchange>().resolveAccess();
                 },
               ),
@@ -230,8 +372,9 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         : AppThemeType.light;
                 }
 
+                final selectedNetwork = Settings.networkOf(context);
                 return AppliedNetworkBuilder(
-                  selected: Settings.networkOf(context),
+                  selected: selectedNetwork,
                   builder: (context, appliedNetwork) => MultiRepositoryProvider(
                     providers: [
                       RepositoryProvider<MempoolLinks>.value(
@@ -247,7 +390,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                           kDebugMode &&
                           appliedNetwork != NetworkEnv.testnet &&
                           appliedNetwork != NetworkEnv.regtest,
-                      routerConfig: AppRouter.router,
+                      routerConfig: _routerConfig,
                       theme: AppTheme.themeData(appThemeType),
                       locale: language?.locale,
                       localizationsDelegates: [
@@ -282,6 +425,9 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                       ],
                       supportedLocales: AppLocalizations.supportedLocales,
                       builder: (context, child) {
+                        _startupPinVisible = StartupFeature.pinGateVisibleOf(
+                          context,
+                        );
                         if (child == null) return const SizedBox.shrink();
                         // keyboard_actions still uses SDK Material widgets;
                         // the official bridge supports this transition.
@@ -296,8 +442,10 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                                   logs: () => locator<LogsFacade>(),
                                   splash: locator<OnboardingFeature>()
                                       .buildLoadingSplash(context),
-                                  openOnboarding: () =>
-                                      OnboardingNavigation.go(AppRouter.router),
+                                  openOnboarding: () {
+                                    _links?.onboardingStarted();
+                                    OnboardingNavigation.go(AppRouter.router);
+                                  },
                                   onUnlocked: () =>
                                       AppLocator.startWalletsAfterUnlock(
                                         locator,

@@ -15,6 +15,19 @@ class ValidateSpRecipientUsecase {
     required this.validator,
   });
 
+  /// Unlike the wallet send validator, this never consults a live session
+  /// and does not accept the native validator's standard Bitcoin result.
+  Future<Result<void, SilentFailure>> validateLink(
+    String address,
+    BitcoinNetwork network,
+  ) async =>
+      switch (await validator.validateRecipientAddress(address, network)) {
+        Ok(value: SpRecipientAddressType.silentPayment) => const Ok(null),
+        _ => const Err(
+          SilentInvalidAddress('Invalid Silent Payments link address'),
+        ),
+      };
+
   Future<Result<SilentRecipient, SilentFailure>> execute({
     required String input,
     required Sats amountSat,

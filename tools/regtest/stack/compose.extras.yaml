@@ -1,0 +1,20 @@
+services:
+  blindbit:
+    # Keep in sync with blindbit_image in stack.sh; bump the recipe suffix on build changes.
+    image: localhost/bull-regtest-blindbit:e9d1f4c0-r1
+    build: ./config/blindbit
+    pull_policy: never
+    depends_on: [bitcoin]
+    restart: unless-stopped
+    stop_signal: SIGINT
+    user: "0:0" # Read Core's mode-0600 credential in the shared namespace.
+    command: ["-datadir", "/data"]
+    volumes:
+      - blindbit-data:/data
+      - ./config/blindbit/blindbit.toml:/data/blindbit.toml:ro
+      - bitcoin-cookie:/rpc:ro
+    ports:
+      - "${REGTEST_BIND_IP:-127.0.0.1}:${BLINDBIT_PORT:-8000}:8000"
+
+volumes:
+  blindbit-data:

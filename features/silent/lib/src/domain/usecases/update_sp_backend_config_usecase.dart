@@ -83,14 +83,26 @@ class UpdateSpBackendConfigUsecase {
         }
         if (config == previous) return const Ok(false);
         if (_isScanning.execute()) return const Err(SilentScanBusy());
-        if (await _files.adoptNewestBackup() case Err(:final failure)) {
-          return Err(failure);
-        }
-        switch (await _files.hasRevokedSentinel()) {
+        switch (await _files.hasRevocation()) {
           case Err(:final failure):
             return Err(failure);
           case Ok(value: true):
             return const Err(SilentNotSetUp());
+          case Ok():
+            break;
+        }
+        switch (await _files.adoptNewestBackup()) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(value: true):
+            switch (await _files.hasRevocation()) {
+              case Err(:final failure):
+                return Err(failure);
+              case Ok(value: true):
+                return const Err(SilentNotSetUp());
+              case Ok():
+                break;
+            }
           case Ok():
             break;
         }

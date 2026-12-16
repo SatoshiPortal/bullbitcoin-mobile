@@ -14,7 +14,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silent/src/domain/sp_config.dart';
 import 'package:primitives/primitives.dart';
-import 'package:secrets/secrets.dart' show Secret, SecretFailure;
+import 'package:secrets/secrets.dart'
+    show FetchSecretFailure, Secret, SecretFailure;
+import 'package:preferences/preferences.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:silent/src/data/sp_account_files_repository.dart';
+import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/check_sp_wallet_setup_usecase.dart';
+import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 
 import '../sp_fakes.dart';
 
@@ -136,6 +143,8 @@ class _OpeningDatasource extends _FakeFfiDatasource {
 
   final entered = Completer<void>();
   final releaseOpen = Completer<void>();
+  bool failOnceAfterCreatingDirectory = false;
+  int openAttempts = 0;
 
   @override
   Future<Result<void, SecretFailure>> createFromSecret({
@@ -149,8 +158,14 @@ class _OpeningDatasource extends _FakeFfiDatasource {
     int minScanAmountSat = SpConfig.defaultMinScanAmountSat,
     required SpHeaderCheckpoint? headerCheckpoint,
   }) async {
-    entered.complete();
+    openAttempts++;
+    if (!entered.isCompleted) entered.complete();
     await releaseOpen.future;
+    if (failOnceAfterCreatingDirectory) {
+      failOnceAfterCreatingDirectory = false;
+      await Directory('$dataDir/${SpStorageNames.accountName}').create();
+      return const Err(FetchSecretFailure());
+    }
     session = true;
     return const Ok(null);
   }
@@ -161,6 +176,62 @@ class _OpeningDatasource extends _FakeFfiDatasource {
   @override
   Future<void> startElectrum() async {}
 }
+
+class _CursorDatasource extends _OpeningDatasource {
+  final cursorStarted = Completer<void>();
+  final cursor = Completer<int>();
+  final disposeStarted = Completer<void>();
+  Completer<void>? releaseDispose;
+  int disposals = 0;
+
+  @override
+  Future<int> blockHeight() {
+    cursorStarted.complete();
+    return cursor.future;
+  }
+
+  @override
+  Future<void> dispose() async {
+    disposals++;
+    if (!disposeStarted.isCompleted) disposeStarted.complete();
+    await releaseDispose?.future;
+    await super.dispose();
+  }
+}
+
+class _CommitFiles extends SpAccountFilesDatasource {
+  final clearing = Completer<void>();
+  final release = Completer<void>();
+  bool committed = false;
+
+  @override
+  Future<void> clearRevocationReceipt() async {
+    clearing.complete();
+    await release.future;
+    await super.clearRevocationReceipt();
+    committed = true;
+  }
+}
+
+class _FailingLockLookupFiles extends SpAccountFilesDatasource {
+  final Object failure;
+  final Directory? partialDirectory;
+  bool failed = false;
+
+  _FailingLockLookupFiles(this.failure, {this.partialDirectory});
+
+  @override
+  Future<void> clearStaleLocks() async {
+    if (!failed) {
+      failed = true;
+      await partialDirectory?.create();
+      throw failure;
+    }
+    await super.clearStaleLocks();
+  }
+}
+
+class _Settings extends Mock implements Preferences {}
 
 /// Lets a test hold or fail a marker write, to prove the launch/stop ordering.
 class _PendingScanFiles extends SpAccountFilesDatasource {
@@ -220,6 +291,376 @@ void main() {
   Directory accountDirOf() =>
       Directory('${tempDir.path}/${SpStorageNames.accountName}');
 
+  for (final (description, inaccessible, failPostCommitRead) in [
+    (
+      'publishes setup only after receipt commit and before cursor',
+      false,
+      false,
+    ),
+    ('refuses a receipt commit denied by the filesystem', true, false),
+    ('succeeds when its first post-commit settings read fails', false, true),
+  ]) {
+    test('replacement $description', () async {
+      final ffi = _CursorDatasource();
+      final datasource = _CommitFiles();
+      final repository = makeRepo(ffi: ffi, files: datasource);
+      addTearDown(repository.close);
+      final files = SpAccountFilesRepository(files: datasource);
+      expect(await files.preserveRevocation(), isA<Ok>());
+      final config = FakeSpBackendConfigRepository();
+      final probe = CheckSpWalletSetupUsecase(
+        configRepository: config,
+        files: files,
+      );
+      final settings = _Settings();
+      var postCommitFailures = 0;
+      when(settings.fetch).thenAnswer((_) async {
+        if (failPostCommitRead &&
+            datasource.committed &&
+            postCommitFailures == 0) {
+          postCommitFailures++;
+          return const Err(PreferencesReadFailure());
+        }
+        return const Ok(
+          SettingsEntity(
+            environment: Environment.testnet,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'USD',
+            isSuperuser: true,
+            isDevModeEnabled: true,
+          ),
+        );
+      });
+      final secret = await spSecret();
+      final getSecret = MockGetSpSecretUsecase();
+      when(() => getSecret.execute(BitcoinNetwork.testnet))
+          .thenAnswer((_) async => Ok(secret));
+      final observed = <({bool? setup, bool tearingDown, bool cache})>[];
+      final notified = Completer<void>();
+      var announcements = 0;
+      final subscription = repository.updates
+          .where((event) => event is SilentSetupChanged)
+          .listen((_) async {
+            announcements++;
+            final tearingDown = repository.teardownInProgress;
+            final cache = config.isSetUpNow;
+            final result = await probe.execute();
+            observed.add((
+              setup: result.fold((v) => v, (_) => null),
+              tearingDown: tearingDown,
+              cache: cache,
+            ));
+            if (!notified.isCompleted) notified.complete();
+          });
+      addTearDown(subscription.cancel);
+      final create = CreateSpWalletUsecase(
+        getSpSecretUsecase: getSecret,
+        settingsRepository: settings,
+        repository: repository,
+        files: files,
+        configRepository: config,
+        scanSpWalletUsecase: ScanSpWalletUsecase(
+          getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
+          repository: repository,
+        ),
+      );
+      final outcome = create.execute(
+        network: BitcoinNetwork.testnet,
+        blindbitUrl: 'http://blindbit.example',
+        electrumUrl: 'tcp://electrum.example:50001',
+        scanFromNow: true,
+      );
+      await ffi.entered.future.timeout(const Duration(seconds: 5));
+      ffi.releaseOpen.complete();
+      await datasource.clearing.future.timeout(const Duration(seconds: 5));
+      await Future<void>.delayed(Duration.zero);
+      final announcedTooSoon = announcements != 0;
+      final beforeCommit = await probe.execute();
+      if (inaccessible) {
+        expect((await Process.run('chmod', ['000', tempDir.path])).exitCode, 0);
+        try {
+          datasource.release.complete();
+          expect(await outcome.timeout(const Duration(seconds: 5)), isA<Err>());
+        } finally {
+          expect(
+            (await Process.run('chmod', ['700', tempDir.path])).exitCode,
+            0,
+          );
+        }
+        expect(repository.hasSession, isFalse);
+        expect(config.isSetUpNow, isFalse);
+        expect(
+          (await files.hasRevocation()).fold((v) => v, (_) => null),
+          isTrue,
+        );
+        expect(announcements, 0);
+        expect(ffi.cursorStarted.isCompleted, isFalse);
+        return;
+      }
+      datasource.release.complete();
+      if (failPostCommitRead) {
+        unawaited(
+          ffi.cursorStarted.future.then((_) {
+            ffi.cursor.completeError(Exception('unexpected cursor start'));
+          }),
+        );
+        final result = await outcome.timeout(const Duration(seconds: 5));
+        await notified.future.timeout(const Duration(seconds: 5));
+        expect(postCommitFailures, 1);
+        expect(result, isA<Ok>());
+        expect(announcements, 1);
+        expect(observed, [(setup: true, tearingDown: false, cache: true)]);
+        expect(ffi.cursorStarted.isCompleted, isFalse);
+        expect(
+          (await files.hasRevocation()).fold((v) => v, (_) => null),
+          isFalse,
+        );
+        return;
+      }
+      await ffi.cursorStarted.future.timeout(const Duration(seconds: 5));
+      await notified.future.timeout(const Duration(seconds: 5));
+      final whileCursor = List.of(observed);
+      ffi.cursor.completeError(Exception('optional tip unavailable'));
+      expect(await outcome, isA<Ok>());
+      expect(announcedTooSoon, isFalse);
+      expect(beforeCommit.fold((v) => v, (_) => null), isFalse);
+      expect(whileCursor, [(setup: true, tearingDown: false, cache: true)]);
+      expect(observed, hasLength(1));
+    });
+  }
+
+  Future<void> expectReplacementRetry({required bool lockLookupFails}) async {
+    final ffi = _OpeningDatasource()
+      ..failOnceAfterCreatingDirectory = !lockLookupFails
+      ..releaseOpen.complete();
+    final datasource = lockLookupFails
+        ? _FailingLockLookupFiles(
+            const FileSystemException('private path lookup detail'),
+            partialDirectory: accountDirOf(),
+          )
+        : SpAccountFilesDatasource();
+    final repository = makeRepo(ffi: ffi, files: datasource);
+    addTearDown(repository.close);
+    final files = SpAccountFilesRepository(files: datasource);
+    expect(await files.preserveRevocation(), isA<Ok>());
+    final config = FakeSpBackendConfigRepository();
+    final settings = _Settings();
+    when(settings.fetch).thenAnswer(
+      (_) async => const Ok(
+        SettingsEntity(
+          environment: Environment.testnet,
+          bitcoinUnit: BitcoinUnit.sats,
+          currencyCode: 'USD',
+          isSuperuser: true,
+          isDevModeEnabled: true,
+        ),
+      ),
+    );
+    final secret = await spSecret();
+    final getSecret = MockGetSpSecretUsecase();
+    when(() => getSecret.execute(BitcoinNetwork.testnet))
+        .thenAnswer((_) async => Ok(secret));
+    final create = CreateSpWalletUsecase(
+      getSpSecretUsecase: getSecret,
+      settingsRepository: settings,
+      repository: repository,
+      files: files,
+      configRepository: config,
+      scanSpWalletUsecase: ScanSpWalletUsecase(
+        getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
+        repository: repository,
+      ),
+    );
+    Future<Result<void, SilentFailure>> restore() => create.execute(
+      network: BitcoinNetwork.testnet,
+      blindbitUrl: 'http://blindbit.example',
+      electrumUrl: 'tcp://electrum.example:50001',
+      scanFromNow: false,
+      recovery: (parent: secret.id, current: () => true),
+    );
+    var announcements = 0;
+    final subscription = repository.updates
+        .where((event) => event is SilentSetupChanged)
+        .listen((_) => announcements++);
+    addTearDown(subscription.cancel);
+
+    final firstAttempt = await restore();
+    expect(firstAttempt, isA<Err<void, SilentFailure>>());
+    await Future<void>.delayed(Duration.zero);
+    final firstOpenAttempts = lockLookupFails ? 0 : 1;
+    expect(ffi.openAttempts, firstOpenAttempts);
+    expect(repository.hasSession, isFalse);
+    expect(announcements, 0);
+    expect((await files.hasRevocation()).fold((v) => v, (_) => null), isTrue);
+    final configAfterFailure = (await config.fetch()).fold<Object?>(
+      (value) => value,
+      (failure) => failure,
+    );
+    final partialDirectoryRemains = await accountDirOf().exists();
+
+    expect(
+      [configAfterFailure, await restore()],
+      [isNull, isA<Ok>()],
+      reason: 'the failing attempt must clear its config so recovery can retry',
+    );
+    expect(
+      firstAttempt,
+      isA<Err<void, SilentFailure>>().having(
+        (result) => result.failure.logMessage,
+        'failure message',
+        'SP account create failed',
+      ),
+    );
+    expect(partialDirectoryRemains, isFalse);
+    expect(ffi.openAttempts, firstOpenAttempts + 1);
+    expect((await files.hasRevocation()).fold((v) => v, (_) => null), isFalse);
+    await Future<void>.delayed(Duration.zero);
+    expect(announcements, 1);
+  }
+
+  test(
+    'authenticated replacement retries after native partial open',
+    () => expectReplacementRetry(lockLookupFails: false),
+  );
+
+  test(
+    'authenticated replacement retries after lock lookup throws',
+    () => expectReplacementRetry(lockLookupFails: true),
+  );
+
+  for (final (description, recovery, loseGate, pauseActiveRead) in [
+    ('recovery scope expires during native open', true, false, false),
+    (
+      'recovery loses developer authorization during native open',
+      true,
+      true,
+      false,
+    ),
+    (
+      'ordinary replacement loses developer authorization during native open',
+      false,
+      true,
+      false,
+    ),
+    (
+      'recovery scope expires during the final settings read',
+      true,
+      false,
+      true,
+    ),
+  ]) {
+    test('replacement preserves revocation when $description', () async {
+      final disposeGate = Completer<void>();
+      final ffi = _CursorDatasource()..releaseDispose = disposeGate;
+      final datasource = _CommitFiles()..release.complete();
+      final repository = makeRepo(ffi: ffi, files: datasource);
+      addTearDown(() async {
+        if (!disposeGate.isCompleted) disposeGate.complete();
+        await repository.close();
+      });
+      final files = SpAccountFilesRepository(files: datasource);
+      expect(await files.preserveRevocation(), isA<Ok>());
+      final config = FakeSpBackendConfigRepository();
+      var announcements = 0;
+      final subscription = repository.updates
+          .where((event) => event is SilentSetupChanged)
+          .listen((_) => announcements++);
+      addTearDown(subscription.cancel);
+      var authorized = true;
+      var current = true;
+      var resolvingNative = false;
+      final activeReadStarted = Completer<void>();
+      final finishActiveRead = Completer<void>();
+      final settings = _Settings();
+      when(settings.fetch).thenAnswer((_) async {
+        if (pauseActiveRead &&
+            resolvingNative &&
+            !activeReadStarted.isCompleted) {
+          activeReadStarted.complete();
+          await finishActiveRead.future;
+        }
+        return Ok(
+          SettingsEntity(
+            environment: Environment.testnet,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'USD',
+            isSuperuser: authorized,
+            isDevModeEnabled: true,
+          ),
+        );
+      });
+      final secret = await spSecret();
+      final getSecret = MockGetSpSecretUsecase();
+      when(() => getSecret.execute(BitcoinNetwork.testnet))
+          .thenAnswer((_) async => Ok(secret));
+      final create = CreateSpWalletUsecase(
+        getSpSecretUsecase: getSecret,
+        settingsRepository: settings,
+        repository: repository,
+        files: files,
+        configRepository: config,
+        scanSpWalletUsecase: ScanSpWalletUsecase(
+          getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
+          repository: repository,
+        ),
+      );
+      unawaited(
+        ffi.cursorStarted.future.then((_) {
+          ffi.cursor.completeError(Exception('unexpected cursor start'));
+        }),
+      );
+      final outcome = create.execute(
+        network: BitcoinNetwork.testnet,
+        blindbitUrl: 'http://blindbit.example',
+        electrumUrl: 'tcp://electrum.example:50001',
+        scanFromNow: true,
+        recovery: recovery ? (parent: secret.id, current: () => current) : null,
+      );
+      await ffi.entered.future.timeout(const Duration(seconds: 5));
+      if (loseGate) {
+        authorized = false;
+      } else if (!pauseActiveRead) {
+        current = false;
+      }
+      resolvingNative = true;
+      ffi.releaseOpen.complete();
+      if (pauseActiveRead) {
+        await activeReadStarted.future.timeout(const Duration(seconds: 5));
+        current = false;
+        finishActiveRead.complete();
+      }
+      final waitedForDispose = await Future.any([
+        ffi.disposeStarted.future.then((_) => true),
+        outcome.then((_) => false),
+      ]).timeout(const Duration(seconds: 5));
+      final teardownHeldDuringDispose = repository.teardownInProgress;
+      disposeGate.complete();
+      final result = await outcome.timeout(const Duration(seconds: 5));
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        (await files.hasRevocation()).fold((value) => value, (_) => null),
+        isTrue,
+      );
+      expect(
+        result,
+        isA<Err<void, SilentFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          loseGate ? isA<SilentUnsupportedNetwork>() : isA<SilentUnexpected>(),
+        ),
+      );
+      expect(datasource.clearing.isCompleted, isFalse);
+      expect(waitedForDispose, isTrue);
+      expect(teardownHeldDuringDispose, isTrue);
+      expect(ffi.disposals, 1);
+      expect(repository.hasSession, isFalse);
+      expect(repository.teardownInProgress, isFalse);
+      expect(config.isSetUpNow, isFalse);
+      expect(announcements, 0);
+      expect(ffi.cursorStarted.isCompleted, isFalse);
+    });
+  }
+
   Future<Result<void, SilentFailure>> createOn(
     BwkSpAccountRepository repo,
   ) async => repo.createFromSecret(
@@ -250,6 +691,18 @@ void main() {
 
     test('the header store lock is one of the cleared locks', () {
       expect(SpStorageNames.lockFiles, contains(SpStorageNames.headerLockFile));
+    });
+
+    test('does not translate a programmer error in lock clearing', () async {
+      final ffi = _OpeningDatasource()..releaseOpen.complete();
+      final repository = makeRepo(
+        ffi: ffi,
+        files: _FailingLockLookupFiles(StateError('broken lock lookup')),
+      );
+      addTearDown(repository.close);
+
+      await expectLater(createOn(repository), throwsStateError);
+      expect(ffi.openAttempts, 0);
     });
   });
 

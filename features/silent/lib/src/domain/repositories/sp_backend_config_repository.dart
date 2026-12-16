@@ -7,6 +7,11 @@ import 'package:meta/meta.dart';
 /// `createFromSecret` on every load, instead of relying on `SpAccount.load`
 /// reading a config file the FFI create path never writes.
 abstract interface class SpBackendConfigRepository {
+  /// Published by ordinary storage access, not by a link. Null is unread
+  /// or being changed; Ok(null) alone means no stored configuration.
+  Result<BitcoinNetwork?, SilentFailure>? get observedNetwork;
+  Stream<void> get networkObservations;
+
   /// Synchronous view of "the SP wallet is set up", for the GoRouter redirect
   /// that gates SP routes and cannot await.
   ///

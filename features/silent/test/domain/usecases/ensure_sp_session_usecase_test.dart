@@ -42,7 +42,7 @@ void main() {
     when(() => repository.teardownInProgress).thenReturn(false);
     when(() => repository.adoptNewestBackup())
         .thenAnswer((_) async => const Ok(false));
-    when(() => repository.hasRevokedSentinel())
+    when(() => repository.hasRevocation())
         .thenAnswer((_) async => const Ok(false));
     when(() => repository.dispose()).thenAnswer((_) async => const Ok(null));
     when(() => repository.network())
@@ -84,7 +84,7 @@ void main() {
     });
 
     test('returns null when a .revoked sentinel is present', () async {
-      when(() => repository.hasRevokedSentinel())
+      when(() => repository.hasRevocation())
           .thenAnswer((_) async => const Ok(true));
 
       final result = await usecase.execute();
@@ -218,7 +218,7 @@ void main() {
       // A revoke wrote the sentinel while a session was still live; ensure must
       // not keep serving it.
       when(() => repository.hasSession).thenReturn(true);
-      when(() => repository.hasRevokedSentinel())
+      when(() => repository.hasRevocation())
           .thenAnswer((_) async => const Ok(true));
 
       final result = await usecase.execute();

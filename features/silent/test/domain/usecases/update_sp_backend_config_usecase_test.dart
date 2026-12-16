@@ -40,7 +40,7 @@ void main() {
       guard: SpSessionGuard(),
     );
     when(account.adoptNewestBackup).thenAnswer((_) async => const Ok(false));
-    when(account.hasRevokedSentinel).thenAnswer((_) async => const Ok(false));
+    when(account.hasRevocation).thenAnswer((_) async => const Ok(false));
     when(account.accountDirExists).thenAnswer((_) async => const Ok(true));
     when(() => account.isScanningCached).thenReturn(false);
     when(account.dispose).thenAnswer((_) async => const Ok(null));

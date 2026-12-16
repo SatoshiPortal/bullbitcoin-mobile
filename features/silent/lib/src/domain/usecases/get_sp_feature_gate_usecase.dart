@@ -15,6 +15,26 @@ class GetSpFeatureGateUsecase {
     required this._configRepository,
   });
 
+  Future<Result<bool, SilentFailure>> checkLinkGate(
+    BitcoinNetwork network,
+  ) async {
+    final settings = (await _settingsRepository.fetch()).fold(
+      (value) => value,
+      (_) => null,
+    );
+    if (settings == null || settings.environment.networkEnv != network.env) {
+      return const Err(SilentUnexpected('SP link environment unavailable'));
+    }
+    return Ok(
+      settings.isSuperuser == true &&
+          settings.isDevModeEnabled == true &&
+          NetworkCapabilities.supports(
+            network,
+            NetworkCapability.silentPayments,
+          ),
+    );
+  }
+
   Future<bool> execute({
     BitcoinNetwork? network,
     SpBackendConfig? config,

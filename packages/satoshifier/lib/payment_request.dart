@@ -143,8 +143,8 @@ sealed class PaymentRequest with _$PaymentRequest {
       if (psbt != null) return psbt;
 
       throw 'Invalid payment request';
-    } catch (e) {
-      log.warning('Invalid payment request', error: e);
+    } catch (_) {
+      log.warning('Invalid payment request');
       rethrow;
     }
   }
@@ -291,8 +291,8 @@ sealed class PaymentRequest with _$PaymentRequest {
         expiresAt: invoice.expiresAt.toInt(),
         isTestnet: invoice.network != 'bitcoin',
       );
-    } catch (e) {
-      log.warning(e.toString());
+    } catch (_) {
+      log.warning('Invalid Lightning invoice');
     }
 
     return null;
@@ -324,8 +324,8 @@ sealed class PaymentRequest with _$PaymentRequest {
       }
 
       return PaymentRequest.lnAddress(address: data);
-    } catch (e) {
-      log.warning(e.toString());
+    } catch (_) {
+      log.warning('Invalid LNURL or Lightning address');
     }
 
     return null;

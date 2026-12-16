@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart' show ImageProvider, Widget, BuildContext;
+import 'package:flutter/widgets.dart'
+    show ImageProvider, Widget, BuildContext, SizedBox;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:send/src/send_localizations.dart';
@@ -29,14 +30,22 @@ GoRoute paymentRoute({
       final SendRouteArgs args => args,
       _ => null,
     };
+    // A retired match may still be in the frame that scheduled its removal.
+    if (args?.admitView?.call() == false) return const SizedBox.shrink();
     return MultiBlocProvider(
       providers: [
         BlocProvider<SendArkCubit>(create: (_) => createArkCubit()),
         BlocProvider<SendCubit>(
-          create: (_) => createCubit(
-            args,
-            args?.isSpMode == true ? context.loc.walletSpTitle : null,
-          )..loadWalletWithRatesAndFees(),
+          create: (_) =>
+              createCubit(
+                args,
+                args?.isSpMode == true ? context.loc.walletSpTitle : null,
+              )..loadWalletWithRatesAndFees(
+                claimInitialRecipient: args?.claimRecipient,
+                abandonInitialRecipient: args?.abandonRecipient,
+                watchInitialDraft: args?.isSilentPaymentLink == true,
+                admitInitialEntry: args?.admitMount,
+              ),
         ),
       ],
       child: SendPaymentUi(

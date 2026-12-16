@@ -5,7 +5,7 @@ Each script is documented in its own section below.
 
 ## Local regtest
 
-Run `make regtest-up` for the image-only Bitcoin, Liquid and Boltz stack. See the [local regtest guide](regtest/README.md) for ports, engine selection, funding and Android build settings.
+Run `make regtest-up` for the prebuilt-only Bitcoin, Liquid and Boltz core stack. See the [local regtest guide](regtest/README.md) for the optional BlindBit index, ports, engine selection, funding and Android build settings.
 
 ## Workspace dependency docs
 

@@ -161,7 +161,16 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
       managers.ownerSettings
           .filter((row) => row.id(1))
           .update(
-            (f) => f(id: const Value(1), isSuperuser: Value(isSuperuser)),
+            (f) => f(
+              id: const Value(1),
+              isSuperuser: Value(isSuperuser),
+              isDevModeEnabled: isSuperuser
+                  ? const Value.absent()
+                  : const Value(false),
+              environment: isSuperuser
+                  ? const Value.absent()
+                  : Value(Environment.mainnet.name),
+            ),
           ),
     );
   }
