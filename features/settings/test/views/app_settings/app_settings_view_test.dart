@@ -12,18 +12,25 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockSettingsCubit extends Mock implements SettingsCubit {}
 
-SettingsState _settingsState({bool revokeSpFailed = false}) => SettingsState(
-  storedSettings: const SettingsEntity(
+SettingsState _settingsState({
+  bool revokeSpFailed = false,
+  bool superuser = true,
+  bool devMode = true,
+}) => SettingsState(
+  storedSettings: SettingsEntity(
     environment: Environment.mainnet,
     bitcoinUnit: BitcoinUnit.sats,
     currencyCode: 'USD',
-    isSuperuser: true,
-    isDevModeEnabled: true,
+    isSuperuser: superuser,
+    isDevModeEnabled: devMode,
   ),
   revokeSpFailed: revokeSpFailed,
 );
 
-Widget _buildPage({required SettingsCubit settingsCubit}) => MaterialApp(
+Widget _buildPage({
+  required SettingsCubit settingsCubit,
+  List<WidgetBuilder> switches = const [],
+}) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
   localizationsDelegates: settingsTestLocalizationsDelegates,
   supportedLocales: SettingsLocalizations.supportedLocales,
@@ -38,7 +45,10 @@ Widget _buildPage({required SettingsCubit settingsCubit}) => MaterialApp(
           BlocProvider<SettingsCubit>.value(value: settingsCubit),
           BitcoinPriceFixture.prices(availableCurrencies: const ['USD', 'CAD']),
         ],
-        child: const AppSettingsView(),
+        child: DeveloperSwitchesScope(
+          switches: switches,
+          child: const AppSettingsView(),
+        ),
       );
     },
   ),
@@ -84,6 +94,34 @@ void main() {
     // Drain the snackbar's own display timer so it does not outlive the test.
     await tester.pump(const Duration(seconds: 4));
   });
+
+  for (final (superuser, devMode, shown) in [
+    (true, true, true),
+    (true, false, false),
+    (false, true, false),
+    (false, false, false),
+  ]) {
+    testWidgets('developer switches of other features are '
+        '${shown ? 'offered' : 'hidden'} with superuser=$superuser '
+        'and dev mode=$devMode', (tester) async {
+      when(() => settingsCubit.state)
+          .thenReturn(_settingsState(superuser: superuser, devMode: devMode));
+      when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        _buildPage(
+          settingsCubit: settingsCubit,
+          switches: [(_) => const Text('Owned switch')],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Owned switch'), shown ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets('the dark mode switch stores an explicit theme', (tester) async {
     when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
