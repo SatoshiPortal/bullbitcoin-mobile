@@ -1,4 +1,4 @@
-import 'package:primitives/primitives.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 /// The display direction of an amount, independent of its formatted unit.
 enum BullAmountSign { credit, debit, none }
@@ -11,8 +11,9 @@ String bullSignedAmount(String magnitude, BullAmountSign sign) =>
       BullAmountSign.none => magnitude,
     };
 
-/// Shortens an ASCII identifier longer than 15 characters to its first and last seven characters.
-///
-/// Do not use for arbitrary Unicode text: the cut points are UTF-16 code units, not grapheme clusters.
-String bullShortIdentifier(String value) =>
-    StringFormatting.truncateMiddle(value, head: 7, tail: 7, placeholder: '…');
+/// Shortens a reference longer than 15 graphemes without splitting a character.
+String bullShortIdentifier(String value) {
+  final graphemes = value.characters;
+  if (graphemes.length <= 15) return value;
+  return '${graphemes.take(7)}…${graphemes.takeLast(7)}';
+}
