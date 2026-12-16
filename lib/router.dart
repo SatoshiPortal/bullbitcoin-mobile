@@ -547,6 +547,9 @@ class AppRouter {
               dataBackupChanges: locator.isRegistered<BackupMetadataFeature>()
                   ? locator<BackupMetadataFeature>().summary
                   : null,
+              dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
+                  ? locator<BackupMetadataFeature>().availability
+                  : null,
             ).route,
           ],
           priceRoutes: locator<BitcoinPriceFeature>().routes,
