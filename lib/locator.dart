@@ -228,10 +228,16 @@ class AppLocator {
       dataBackup: locator.isRegistered<BackupMetadataFeature>()
           ? locator<BackupMetadataFeature>().capability
           : null,
-      // Read when each flow opens: the switch is live, never cached.
+      // Checked before every data operation: the switch is live, never cached.
       dataBackupAvailable: () =>
           locator.isRegistered<BackupMetadataFeature>() &&
           locator<BackupMetadataFeature>().availability.value,
+      // A flow opens on a loaded value; a slow read falls back to off.
+      dataBackupReady: () async {
+        if (locator.isRegistered<BackupMetadataFeature>()) {
+          await locator<BackupMetadataFeature>().resolveAvailability();
+        }
+      },
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,
