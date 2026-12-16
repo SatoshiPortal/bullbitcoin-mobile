@@ -40,5 +40,7 @@
   "wizardServerWrongNetwork": "Этот сервер находится в другой сети Биткоина.",
   "wizardServerNotElectrum": "Похоже, это не сервер Electrum.",
   "wizardServerNotMempool": "Похоже, это не сервер Mempool.",
-  "wizardServerTimedOut": "Сервер не ответил вовремя. Повторите попытку."
+  "wizardServerTimedOut": "Сервер не ответил вовремя. Повторите попытку.",
+  "wizardDataBackupTitle": "Резервное копирование данных",
+  "wizardDataBackupDetail": "Предлагает резервное копирование данных и сохранение ваших данных в зашифрованном хранилище. Экспериментально."
 }

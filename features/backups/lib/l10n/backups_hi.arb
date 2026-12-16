@@ -244,5 +244,15 @@
   "backupWarningLoseReasonLostPhone": "आप अपना फ़ोन खो देते हैं",
   "backupWarningNoRecovery": "बैकअप के बिना आपके वॉलेट को पुनर्प्राप्त करने का कोई तरीका नहीं है।",
   "backupWarningTitle": "अभी अपना वॉलेट बैकअप करें",
-  "backupSettingsAutomaticBackup": "डेटा बैकअप"
+  "backupSettingsAutomaticBackup": "डेटा बैकअप",
+  "backupSettingsMoneySection": "धन बैकअप",
+  "backupSettingsDataSection": "डेटा बैकअप",
+  "settingsBackupTitle": "बैकअप",
+  "screenPrivacyUnavailable": "स्क्रीन सुरक्षा चालू नहीं हो सकी, इसलिए यह रहस्य छिपा रहता है।",
+  "passphraseShow": "पैसफल दिखाएँ",
+  "passphraseHide": "पैसफल छिपाएँ",
+  "passphraseWhitespaceWarning": "शुरुआत या अंत की जगहें आपके पैसफल का हिस्सा हैं।",
+  "passphraseBackupPrompt": "अपना बैकअप सत्यापित करने के लिए अपना पैसफल दर्ज करें।",
+  "passphraseIncorrect": "गलत पैसफल।",
+  "passphraseWordsIncompleteWarning": "ये शब्द अकेले इस वॉलेट को पुनर्स्थापित नहीं कर सकते। अपना पैसफल अलग रखें।"
 }

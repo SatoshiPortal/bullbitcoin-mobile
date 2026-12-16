@@ -72,5 +72,15 @@
   "backupWarningLoseReasonLostPhone": "Bạn làm mất điện thoại",
   "backupWarningNoRecovery": "Không có cách nào khôi phục ví của bạn nếu không có bản sao lưu.",
   "backupWarningTitle": "SAO LƯU VÍ CỦA BẠN NGAY",
-  "backupSettingsAutomaticBackup": "Sao lưu dữ liệu"
+  "backupSettingsAutomaticBackup": "Sao lưu dữ liệu",
+  "backupSettingsMoneySection": "Sao lưu tiền",
+  "backupSettingsDataSection": "Sao lưu dữ liệu",
+  "settingsBackupTitle": "Sao lưu",
+  "screenPrivacyUnavailable": "Không thể bật bảo vệ màn hình, nên bí mật này vẫn bị ẩn.",
+  "passphraseShow": "Hiện cụm mật khẩu",
+  "passphraseHide": "Ẩn cụm mật khẩu",
+  "passphraseWhitespaceWarning": "Khoảng trắng ở đầu hoặc cuối là một phần của cụm mật khẩu.",
+  "passphraseBackupPrompt": "Nhập cụm mật khẩu để xác minh bản sao lưu của bạn.",
+  "passphraseIncorrect": "Cụm mật khẩu không đúng.",
+  "passphraseWordsIncompleteWarning": "Chỉ những từ này không thể khôi phục ví. Hãy giữ cụm mật khẩu riêng."
 }

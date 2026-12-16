@@ -62,5 +62,7 @@
   "wizardServerWrongNetwork": "Yeh server kisi doosre Bitcoin network par hai.",
   "wizardServerNotElectrum": "Yeh Electrum server nahi lagta.",
   "wizardServerNotMempool": "Yeh Mempool server nahi lagta.",
-  "wizardServerTimedOut": "Server ne samay par jawab nahi diya. Phir koshish karein."
+  "wizardServerTimedOut": "Server ne samay par jawab nahi diya. Phir koshish karein.",
+  "wizardDataBackupTitle": "Data backup",
+  "wizardDataBackupDetail": "Data backup aur aapka data encrypted Vault mein save karne ki suvidha deta hai. Experimental."
 }

@@ -96,5 +96,15 @@
   "backupWarningLoseReasonLostPhone": "Потеряете телефон",
   "backupWarningNoRecovery": "Без резервной копии восстановить кошелёк невозможно.",
   "backupWarningTitle": "СДЕЛАЙТЕ РЕЗЕРВНУЮ КОПИЮ КОШЕЛЬКА СЕЙЧАС",
-  "backupSettingsAutomaticBackup": "Резервное копирование данных"
+  "backupSettingsAutomaticBackup": "Резервное копирование данных",
+  "backupSettingsMoneySection": "Резервная копия средств",
+  "backupSettingsDataSection": "Резервное копирование данных",
+  "settingsBackupTitle": "Резервная копия",
+  "screenPrivacyUnavailable": "Защиту экрана не удалось включить, поэтому этот секрет остаётся скрытым.",
+  "passphraseShow": "Показать парольную фразу",
+  "passphraseHide": "Скрыть парольную фразу",
+  "passphraseWhitespaceWarning": "Пробелы в начале или в конце входят в вашу парольную фразу.",
+  "passphraseBackupPrompt": "Введите парольную фразу, чтобы проверить резервную копию.",
+  "passphraseIncorrect": "Неверная парольная фраза.",
+  "passphraseWordsIncompleteWarning": "Одни эти слова не восстановят этот кошелёк. Храните парольную фразу отдельно."
 }

@@ -72,5 +72,15 @@
   "backupWarningLoseReasonLostPhone": "დაკარგავთ თქვენს ტელეფონს",
   "backupWarningNoRecovery": "სარეზერვო ასლის გარეშე საფულის აღდგენა შეუძლებელია.",
   "backupWarningTitle": "დაცავით თქვენი საფულე ახლავე",
-  "backupSettingsAutomaticBackup": "მონაცემთა სარეზერვო ასლი"
+  "backupSettingsAutomaticBackup": "მონაცემთა სარეზერვო ასლი",
+  "backupSettingsMoneySection": "თანხების სარეზერვო ასლი",
+  "backupSettingsDataSection": "მონაცემთა სარეზერვო ასლი",
+  "settingsBackupTitle": "სარეზერვო ასლი",
+  "screenPrivacyUnavailable": "ეკრანის დაცვის ჩართვა ვერ მოხერხდა, ამიტომ ეს საიდუმლო დამალული რჩება.",
+  "passphraseShow": "საიდუმლო ფრაზის ჩვენება",
+  "passphraseHide": "საიდუმლო ფრაზის დამალვა",
+  "passphraseWhitespaceWarning": "დასაწყისში ან ბოლოში არსებული ჰარები თქვენი საიდუმლო ფრაზის ნაწილია.",
+  "passphraseBackupPrompt": "შეიყვანეთ თქვენი საიდუმლო ფრაზა სარეზერვო ასლის შესამოწმებლად.",
+  "passphraseIncorrect": "არასწორი საიდუმლო ფრაზა.",
+  "passphraseWordsIncompleteWarning": "მხოლოდ ეს სიტყვები ვერ აღადგენს ამ საფულეს. შეინახეთ საიდუმლო ფრაზა ცალკე."
 }
