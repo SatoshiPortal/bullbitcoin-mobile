@@ -142,7 +142,10 @@ class _WalletDetailFixtureState extends State<_WalletDetailFixture> {
         sendLabel: 'Send',
         onReceive: sats == null
             ? null
-            : () => AtlasLink.open(context, 'receive-bitcoin'),
+            : () => AtlasLink.open(
+                context,
+                liquid ? 'receive-liquid' : 'receive-bitcoin',
+              ),
         onSend: sats == null
             ? null
             : () => AtlasLink.open(context, 'send-payment'),

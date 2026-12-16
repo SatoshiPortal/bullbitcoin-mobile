@@ -3,7 +3,7 @@ import '../presentation/mempool_server_row.dart';
 import '../../network_l10n.dart';
 import '../presentation/mempool_server_encryption.dart';
 
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullServerTile;
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MempoolServerItem extends StatelessWidget {
@@ -20,37 +20,40 @@ class MempoolServerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, label) = switch (row.status) {
+    final (status, label) = switch (row.status) {
       MempoolServerStatus.online => (
-        context.bull.success,
+        NetworkServerStatus.online,
         context.loc.mempoolServerStatusOnline,
       ),
       MempoolServerStatus.offline => (
-        context.bull.warning,
+        NetworkServerStatus.offline,
         context.loc.mempoolServerStatusOffline,
       ),
       MempoolServerStatus.checking => (
-        context.bull.textMuted,
+        NetworkServerStatus.checking,
         context.loc.mempoolServerStatusChecking,
       ),
       MempoolServerStatus.unknown => (
-        context.bull.textMuted,
+        NetworkServerStatus.unknown,
         context.loc.mempoolServerStatusUnknown,
       ),
     };
 
-    return BullServerTile(
-      title: row.server.url,
-      statusColor: color,
-      statusLabel: label,
-      badgeLabel: row.server.isEncrypted
-          ? context.loc.serverEncrypted
-          : context.loc.serverUnencrypted,
-      badgeIsWarning: !row.server.isEncrypted,
-      disabled: disabled,
-      disabledLabel: context.loc.electrumServerNotUsed,
-      onDelete: onDelete,
-      deleteTooltip: context.loc.delete,
+    return NetworkServerTile(
+      server: (
+        title: row.server.url,
+        status: status,
+        statusLabel: label,
+        badgeLabel: row.server.isEncrypted
+            ? context.loc.serverEncrypted
+            : context.loc.serverUnencrypted,
+        encrypted: row.server.isEncrypted,
+        showDragHandle: false,
+        disabled: disabled,
+        disabledLabel: context.loc.electrumServerNotUsed,
+        onDelete: onDelete,
+        deleteTooltip: context.loc.delete,
+      ),
     );
   }
 }

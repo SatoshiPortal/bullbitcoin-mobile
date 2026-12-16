@@ -36,7 +36,6 @@ import 'domain/electrum_failure.dart';
 import 'domain/electrum_preferences.dart';
 import 'domain/electrum_server.dart';
 import 'domain/electrum_server_network.dart';
-import 'domain/electrum_url_parser.dart';
 import 'domain/entities/electrum_settings.dart' show toElectrumOptions;
 import 'domain/errors/electrum_fallback_exception.dart';
 import 'domain/ports/electrum_servers_port.dart';

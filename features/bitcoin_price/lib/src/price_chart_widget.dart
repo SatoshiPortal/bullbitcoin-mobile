@@ -93,10 +93,6 @@ class PriceChartWidget extends StatelessWidget {
               ? blocCurrencies
               : SupportedCurrency.codes;
           final dateFormat = DateFormat.yMMMd(bullDateLocale(context)).add_jm();
-          final priceFormat = NumberFormat.currency(
-            symbol: '',
-            decimalDigits: 2,
-          );
           final displayIndex =
               (state.selectedDataPointIndex ?? rates.length - 1).clamp(
                 0,
@@ -109,7 +105,7 @@ class PriceChartWidget extends StatelessWidget {
                 (
                   price: rates[i].fiatAmount,
                   label: i == displayIndex
-                      ? priceFormat.format(rates[i].fiatAmount)
+                      ? formatChartPrice(rates[i].fiatAmount)
                       : '',
                   date: (i - displayIndex).abs() <= 1
                       ? dateFormat.format(rates[i].time.toLocal())
@@ -123,7 +119,7 @@ class PriceChartWidget extends StatelessWidget {
             currencyLabel: copy.fiatCurrencySettingsLabel,
             currencies: [
               for (final code in currencies)
-                BullPickerItem(
+                (
                   value: code,
                   label:
                       '${SupportedCurrency.tryFromCode(code)?.flag ?? ''} $code',

@@ -112,12 +112,15 @@ class ExchangeSettingsRouter {
         websiteOnly: config._websiteOnly(context),
         title: config.title,
         signedOutMessage: config.signedOutMessage,
-        buildAccountActions: (showDeleteAccount) => ExchangeAccountActions(
-          showDeleteAccount: showDeleteAccount,
-          exchange: exchange,
-          failureMessage: (context, failure) => failure.toTranslated(context),
-          hasAccount: ExchangeSessionScope.watchHasAccount,
-        ),
+        buildAccountActions: (showDeleteAccount, builder) =>
+            ExchangeAccountActions(
+              showDeleteAccount: showDeleteAccount,
+              exchange: exchange,
+              failureMessage: (context, failure) =>
+                  failure.toTranslated(context),
+              hasAccount: ExchangeSessionScope.watchHasAccount,
+              builder: builder,
+            ),
         onOpenRecipients: () => config.onOpenRecipients(context),
         onOpenTransactions: () => config.onOpenTransactions(context),
         onOpenDefaultWallets: () => DefaultWalletsNavigation.open(context),

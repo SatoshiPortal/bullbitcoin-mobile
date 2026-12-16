@@ -116,6 +116,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Account Settings'), findsNothing);
     expect(find.text('account settings'), findsOneWidget);
+    final back = find.byTooltip('Back');
+    expect(back, findsOneWidget);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/settings');
+    expect(find.byKey(const Key('settings-search-bar')), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

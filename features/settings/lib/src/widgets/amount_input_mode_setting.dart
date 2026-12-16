@@ -2,6 +2,7 @@ import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/presentation/settings_failure_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
 
@@ -32,17 +33,17 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsCubit>().state.storedSettings;
     if (settings == null) return const SizedBox.shrink();
-    return BullSettingsEntryItem(
+    return SettingsListRow(
       icon: BullIcons.payments,
       title: context.loc.amountInputTitle,
       trailing: IgnorePointer(
         ignoring: _writing,
-        child: BullPickerChip<bool>(
+        child: SettingsPickerControl<bool>(
           tooltip: context.loc.amountInputTitle,
           value: settings.startAmountsInFiat,
           items: [
-            BullPickerItem(value: false, label: context.loc.amountInputBitcoin),
-            BullPickerItem(value: true, label: settings.currencyCode),
+            (value: false, label: context.loc.amountInputBitcoin),
+            (value: true, label: settings.currencyCode),
           ],
           onChanged: (fiat) {
             if (fiat == settings.startAmountsInFiat) return;

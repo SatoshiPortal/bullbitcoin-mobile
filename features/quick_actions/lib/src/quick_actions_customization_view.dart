@@ -85,11 +85,11 @@ class _QuickActionsCustomizationViewState
     if (restored == false || feedback.mounted == false) return;
     final version = undoVersion;
     final revision = cubit.state.revision;
-    BullSnackBar.showOnOverlay(
+    showQuickActionsRestored(
       feedback,
       message: l10n.defaultsRestored,
-      actionLabel: l10n.undo,
-      onAction: () async {
+      undoLabel: l10n.undo,
+      onUndo: () async {
         if (version != undoVersion ||
             saving ||
             revision != cubit.state.revision) {
@@ -143,7 +143,7 @@ class _QuickActionsCustomizationViewState
         for (var slot = 0; slot < QuickActionsLayout.maximumHomeActions; slot++)
           slot < editor.home.length
               ? _tile(context, editor, editor.home[slot], cell)
-              : _emptySlot(context),
+              : const QuickActionsEditorEmptySlot(),
         _moreTile(context, editor),
       ],
       more: (context, cell) => [
@@ -172,11 +172,10 @@ class _QuickActionsCustomizationViewState
     QuickActionsEditorLayout editor, {
     required bool onHome,
     required Widget child,
-  }) => DragTarget<QuickAction>(
-    onWillAcceptWithDetails: (_) => !saving,
-    onAcceptWithDetails: (details) =>
-        _apply(editor.dropAtEnd(details.data, onHome: onHome)),
-    builder: (context, _, _) => child,
+  }) => QuickActionsDropZone<QuickAction>(
+    enabled: !saving,
+    onDrop: (action) => _apply(editor.dropAtEnd(action, onHome: onHome)),
+    child: child,
   );
 
   Widget _tile(
@@ -189,93 +188,33 @@ class _QuickActionsCustomizationViewState
     final items = editor.items;
     final index = items.indexOf(action);
     final onHome = editor.home.contains(action);
-    final face = _face(action.label(l10n), action.icon);
-    return Semantics(
-      key: ValueKey(action.id),
-      container: true,
-      label: action.fullLabel(l10n),
-      customSemanticsActions: {
-        if (!saving && index > 0)
-          CustomSemanticsAction(label: l10n.moveUp): () =>
-              _apply(editor.move(index, index - 1)),
-        if (!saving && index < items.length - 1)
-          CustomSemanticsAction(label: l10n.moveDown): () =>
-              _apply(editor.move(index, index + 1)),
-        if (!saving && !onHome)
-          CustomSemanticsAction(label: _moveToScreen(l10n)): () =>
-              _apply(editor.moveToHome(action)),
-        if (!saving && onHome)
-          CustomSemanticsAction(label: l10n.moveToMore): () =>
-              _apply(editor.moveToMore(action)),
+    return QuickActionsEditorTile<QuickAction>(
+      action: action,
+      id: action.id,
+      label: action.label(l10n),
+      fullLabel: action.fullLabel(l10n),
+      icon: action.icon,
+      enabled: !saving,
+      width: width,
+      onDrop: (source) => _apply(editor.dropOn(source, action)),
+      actions: {
+        if (index > 0) l10n.moveUp: () => _apply(editor.move(index, index - 1)),
+        if (index < items.length - 1)
+          l10n.moveDown: () => _apply(editor.move(index, index + 1)),
+        if (!onHome)
+          _moveToScreen(l10n): () => _apply(editor.moveToHome(action)),
+        if (onHome) l10n.moveToMore: () => _apply(editor.moveToMore(action)),
       },
-      child: ExcludeSemantics(
-        child: DragTarget<QuickAction>(
-          onWillAcceptWithDetails: (_) => !saving,
-          onAcceptWithDetails: (details) =>
-              _apply(editor.dropOn(details.data, action)),
-          builder: (context, candidates, _) => LongPressDraggable<QuickAction>(
-            key: ValueKey('quick-action-tile-${action.id}'),
-            data: action,
-            maxSimultaneousDrags: saving ? 0 : 1,
-            feedback: SizedBox(
-              key: const ValueKey('quick-action-drag-feedback'),
-              width: width,
-              child: _highlighted(context, face),
-            ),
-            childWhenDragging: Opacity(opacity: 0.3, child: face),
-            child: candidates.any((candidate) => candidate != action)
-                ? _highlighted(context, face)
-                : face,
-          ),
-        ),
-      ),
     );
   }
 
   /// Home's fixed More cell: never draggable; a drop on it moves to More.
   Widget _moreTile(BuildContext context, QuickActionsEditorLayout editor) {
     final l10n = QuickActionsLocalizations.of(context);
-    final face = _face(l10n.more, BullIcons.moreHoriz, outlined: true);
-    return Semantics(
-      key: const ValueKey('quick-actions-more-tile'),
-      container: true,
+    return QuickActionsEditorMoreTile<QuickAction>(
       label: l10n.more,
-      child: ExcludeSemantics(
-        child: DragTarget<QuickAction>(
-          onWillAcceptWithDetails: (_) => !saving,
-          onAcceptWithDetails: (details) =>
-              _apply(editor.moveToMore(details.data)),
-          builder: (context, candidates, _) =>
-              candidates.isEmpty ? face : _highlighted(context, face),
-        ),
-      ),
+      enabled: !saving,
+      onDrop: (action) => _apply(editor.moveToMore(action)),
     );
   }
-
-  /// Taps are inert in the editor; only the long-press drag is live.
-  Widget _face(String label, IconData icon, {bool outlined = false}) =>
-      AbsorbPointer(
-        child: BullQuickAction(
-          label: label,
-          icon: icon,
-          outlined: outlined,
-          onPressed: () {},
-        ),
-      );
-
-  Widget _highlighted(BuildContext context, Widget child) => Container(
-    foregroundDecoration: BoxDecoration(
-      border: Border.all(color: context.bull.primary, width: 2),
-      borderRadius: BorderRadius.circular(context.bullShapes.button),
-    ),
-    child: child,
-  );
-
-  Widget _emptySlot(BuildContext context) => Container(
-    height: BullQuickAction.height,
-    decoration: BoxDecoration(
-      border: Border.all(color: context.bull.border),
-      borderRadius: BorderRadius.circular(context.bullShapes.button),
-    ),
-  );
 }

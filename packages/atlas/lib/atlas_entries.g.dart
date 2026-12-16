@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '98aa7559284e457ea697c6ec0840e053ba00542824f42ff0c3cfb01e9eeb4360';
+    'bc9e75664abac16b7e2937f7054150deff0f65735dd1ce5e8cca9cd4a4e1927c';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -103,16 +103,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'receive-lightning-amount',
-    flow: 'receive',
-    title: 'Lightning amount',
-    kind: 'route',
-    name: 'lightningAmount',
-    path: '/receive/lightning/amount',
-    source: 'features/receive/lib/src/receive_router.dart:248',
-    status: 'covered',
-  ),
-  AtlasEntry(
     id: 'receive-lightning-qr',
     flow: 'receive',
     title: 'Lightning invoice QR',
@@ -121,6 +111,17 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/receive/lightning/qr',
     source: 'features/receive/lib/src/receive_router.dart:238',
     status: 'covered',
+  ),
+  AtlasEntry(
+    id: 'receive-lightning-amount',
+    flow: 'receive',
+    title: 'Lightning amount',
+    kind: 'route',
+    name: 'lightningAmount',
+    path: '/receive/lightning/qr/amount',
+    source: 'features/receive/lib/src/receive_router.dart:248',
+    status: 'placeholder',
+    note: 'Declared but not opened by Receive. Edit amount pops the invoice to the original amount entry.',
   ),
   AtlasEntry(
     id: 'receive-liquid',
@@ -1068,7 +1069,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/exchange/kyc',
     source: 'features/bull_exchange/lib/src/bull_exchange_feature.dart:272',
     status: 'covered',
-    note: 'Shows the native loading and failure states and labels the host webview slot. The external page itself is not rendered: it requires a platform webview.',
+    note: 'Shows the native loading and failure states. The external page is not rendered: it requires a platform webview.',
   ),
   AtlasEntry(
     id: 'exchange-landing',

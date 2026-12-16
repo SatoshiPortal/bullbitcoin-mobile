@@ -1,4 +1,5 @@
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,7 +13,8 @@ class PaymentAnimationsSwitch extends StatelessWidget {
         .state
         .showPaymentAnimations;
 
-    return Switch(
+    return SettingsSwitchControl(
+      useMaterialSwitch: true,
       value: isEnabled,
       onChanged: (value) =>
           context.read<SettingsCubit>().toggleShowPaymentAnimations(value),

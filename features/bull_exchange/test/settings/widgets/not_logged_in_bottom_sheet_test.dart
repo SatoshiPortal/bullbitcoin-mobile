@@ -18,14 +18,20 @@ void main() {
             supportedLocales: ExchangeLocalizations.supportedLocales,
             home: Scaffold(
               body: Builder(
-                builder: (context) => NotLoggedInBottomSheet(
-                  message: 'Sign in to continue',
-                  onSignIn: () {},
+                builder: (context) => TextButton(
+                  onPressed: () => NotLoggedInBottomSheet.show(
+                    context,
+                    message: 'Sign in to continue',
+                    onSignIn: () {},
+                  ),
+                  child: const Text('Open'),
                 ),
               ),
             ),
           ),
         );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
 
         final scope = find.byType(BullButton);
         final fill =

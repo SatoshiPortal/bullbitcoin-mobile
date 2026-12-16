@@ -175,6 +175,8 @@ the phone frame mounts a nested `GoRouter` that owns the URL fragment (`#/...`),
 so fragment parameters are not used and keeping `?entry=` read-only avoids
 fighting that router or adding web-only history dependencies.
 
+Wallet Settings defaults to the mainnet fixture. Open `atlas/?entry=settings-wallet&walletNetwork=regtest` to review the regtest wallet list and follow its Ark link. This changes only the Wallet Settings fixture, not the environment of other Atlas pages.
+
 ### Semantics in the web build
 
 Flutter's web build keeps its semantics tree off until a reader asks for it,

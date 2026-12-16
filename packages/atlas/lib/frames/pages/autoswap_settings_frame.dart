@@ -1,71 +1,106 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show AssetImage, StatefulBuilder;
+import 'package:primitives/primitives.dart';
 
-class AutoSwapSettingsFrame extends StatelessWidget {
+class AutoSwapSettingsFrame extends StatefulWidget {
   final AtlasEntry entry;
 
   const AutoSwapSettingsFrame({required this.entry, super.key});
 
   @override
+  State<AutoSwapSettingsFrame> createState() => _AutoSwapSettingsFrameState();
+}
+
+class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
+  bool _btc = false;
+  String _target = '50000';
+  String _maximum = '150000';
+  String _fee = '1.5';
+  String _wallet = 'savings';
+
+  static String _convert(String raw, {required bool toBtc}) {
+    if (raw.isEmpty) return raw;
+    return toBtc
+        ? ConvertAmount.satsToBtc(int.tryParse(raw) ?? 0).toString()
+        : ConvertAmount.btcToSats(double.tryParse(raw) ?? 0).toString();
+  }
+
+  @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: entry,
-    builder: (_) {
-      var target = '50000';
-      var maximum = '150000';
-      var fee = '1.5';
-      var wallet = 'savings';
-      return StatefulBuilder(
-        builder: (context, update) => AutoSwapSettingsPage(
-          title: 'Auto swap',
+    entry: widget.entry,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setPageState) {
+        final unit = _btc ? 'BTC' : 'sats';
+        void toggleUnit() => setPageState(() {
+          _btc = !_btc;
+          _target = _convert(_target, toBtc: _btc);
+          _maximum = _convert(_maximum, toBtc: _btc);
+        });
+        return AutoSwapSettingsPage(
+          title: 'Auto Swap Settings',
           doneLabel: 'Done',
-          onBack: () =>
-              AtlasLink.back(context, fallbackEntryId: 'move-swap-settings'),
           loading: false,
           ready: true,
+          onBack: () =>
+              AtlasLink.back(context, fallbackEntryId: 'move-swap-settings'),
           targetBalance: (
             label: 'Target Instant Wallet Balance',
-            value: target,
-            unit: 'sats',
-            description: 'Your instant payment wallet balance will return to this target balance after an autoswap.',
+            value: _target,
+            unit: unit,
+            onToggleUnit: toggleUnit,
             error: null,
-            onToggleUnit: null,
-            onChanged: (value) => update(() => target = value),
+            description: 'Your instant payment wallet balance will return to this target balance after an autoswap.',
+            focusNode: null,
+            onChanged: (value) => setPageState(() => _target = value),
           ),
           triggerBalance: (
             label: 'Maximum Instant Wallet Balance',
-            value: maximum,
-            unit: 'sats',
-            description: 'Autoswap will trigger when your balance goes above this maximum balance.',
+            value: _maximum,
+            unit: unit,
+            onToggleUnit: toggleUnit,
             error: null,
-            onToggleUnit: null,
-            onChanged: (value) => update(() => maximum = value),
+            description: 'Autoswap will trigger when your balance goes above this maximum balance.',
+            focusNode: null,
+            onChanged: (value) => setPageState(() => _maximum = value),
           ),
           maximumFee: (
             label: 'Max Swap Fee',
-            value: fee,
+            value: _fee,
             unit: '%',
-            description: 'If total swap fee is above the set percentage, the auto-swap will be blocked',
-            error: null,
             onToggleUnit: null,
-            onChanged: (value) => update(() => fee = value),
+            error: null,
+            description: 'If total swap fee is above the set percentage, the auto-swap will be blocked',
+            focusNode: null,
+            onChanged: (value) => setPageState(() => _fee = value),
           ),
           wallet: (
             label: 'Recipient Bitcoin Wallet',
-            hint: 'Select a wallet',
-            description: 'Choose which Bitcoin wallet will receive the transferred funds (required)',
-            selectedId: wallet,
-            icon: null,
-            wallets: const [
-              (id: 'savings', label: 'Bitcoin Wallet'),
-              (id: 'reserve', label: 'Bitcoin Reserve'),
+            requiredLabel: null,
+            value: _wallet,
+            items: const [
+              (
+                value: 'savings',
+                label: 'Bitcoin Wallet',
+                logo: AssetImage('assets/logos/bitcoin.png'),
+              ),
+              (
+                value: 'reserve',
+                label: 'Bitcoin Reserve',
+                logo: AssetImage('assets/logos/bitcoin.png'),
+              ),
             ],
-            onChanged: (value) => update(() => wallet = value),
+            hint: 'Select a Bitcoin wallet',
+            validator: null,
+            description: 'Choose which Bitcoin wallet will receive the transferred funds (required)',
+            descriptionIsError: false,
+            onChanged: (value) => setPageState(() => _wallet = value),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }

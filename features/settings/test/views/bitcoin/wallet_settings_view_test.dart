@@ -61,6 +61,32 @@ void main() {
     await tester.pumpWidget(_buildPage(settingsCubit: settingsCubit));
   }
 
+  testWidgets('matches the core wallet row order in the atlas', (tester) async {
+    await pumpScreen(
+      tester,
+      isSuperuser: false,
+      isDevModeEnabled: false,
+      isSpWalletSetup: false,
+    );
+    final labels = [
+      'Payjoin',
+      'Auto Swap',
+      'Swaps',
+      'Swap Restore',
+      'Import Wallet',
+      'Electrum Server',
+      'Mempool Server',
+      'Bitcoin fee source',
+      'Broadcast Transaction',
+    ];
+    // The atlas also links to Ark; the live mainnet menu hides that route.
+    expect(find.text('Ark'), findsNothing);
+    final positions = [
+      for (final label in labels) tester.getTopLeft(find.text(label)).dy,
+    ];
+    expect(positions, orderedEquals([...positions]..sort()));
+  });
+
   group('superuser + dev mode both on', () {
     testWidgets('not setup shows Create SP Wallet only', (tester) async {
       await pumpScreen(

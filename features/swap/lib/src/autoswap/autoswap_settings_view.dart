@@ -57,7 +57,8 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
           targetBalance: (
             label: copy.autoswapTargetBalanceLabel,
             description: copy.autoswapBaseBalanceInfoText,
-            value: state.amountThresholdInput,
+            value: state.amountThresholdInput ?? '',
+            focusNode: null,
             unit: unit,
             onToggleUnit: toggleUnit,
             error: state.amountThresholdFailure?.toTranslated(
@@ -72,7 +73,8 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
           triggerBalance: (
             label: copy.autoswapMaximumBalanceLabel,
             description: copy.autoswapTriggerAtBalanceInfoText,
-            value: state.triggerBalanceSatsInput,
+            value: state.triggerBalanceSatsInput ?? '',
+            focusNode: null,
             unit: unit,
             onToggleUnit: toggleUnit,
             error: state.triggerBalanceFailure?.toTranslated(
@@ -87,7 +89,8 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
           maximumFee: (
             label: copy.autoswapMaxFeeLabel,
             description: copy.autoswapMaxFeeInfoText,
-            value: state.feeThresholdInput,
+            value: state.feeThresholdInput ?? '',
+            focusNode: null,
             unit: '%',
             onToggleUnit: null,
             error: state.feeThresholdFailure?.toTranslated(context),
@@ -100,12 +103,18 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
             label: copy.autoswapRecipientWalletLabel,
             hint: copy.autoswapRecipientWalletPlaceholderRequired,
             description: copy.autoswapRecipientWalletInfoText,
-            wallets: [
+            items: [
               for (final wallet in state.availableBitcoinWallets)
-                (id: wallet.id, label: wallet.swapWalletLabel(context)),
+                (
+                  value: wallet.id,
+                  label: wallet.swapWalletLabel(context),
+                  logo: const AssetImage('assets/logos/bitcoin.png'),
+                ),
             ],
-            selectedId: state.selectedBitcoinWalletId,
-            icon: const AssetImage('assets/logos/bitcoin.png'),
+            value: state.selectedBitcoinWalletId,
+            requiredLabel: null,
+            validator: null,
+            descriptionIsError: false,
             onChanged: cubit.walletPickerCallback(),
           ),
         ),

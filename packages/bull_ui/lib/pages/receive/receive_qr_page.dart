@@ -298,6 +298,9 @@ typedef ReceiveFeeData = ({String label, ReceiveAmountData amount});
 
 /// The fee breakdown sheet. It can be rebuilt with new amounts while open.
 class ReceiveFeesSection extends StatelessWidget {
+  static Future<void> show(BuildContext context, {required Widget child}) =>
+      BullBottomSheet.show<void>(context: context, child: child);
+
   const ReceiveFeesSection({
     super.key,
     required this.title,

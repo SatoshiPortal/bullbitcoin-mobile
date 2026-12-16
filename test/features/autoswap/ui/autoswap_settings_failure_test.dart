@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 import 'package:swap_feature/testing.dart';
@@ -58,7 +59,10 @@ void main() {
 
   Widget app(Widget child) => MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
-    localizationsDelegates: appLocalizationsDelegates,
+    localizationsDelegates: [
+      bullUiLocalizationsDelegate,
+      ...appLocalizationsDelegates,
+    ],
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
   );
@@ -174,7 +178,10 @@ void main() {
         await tester.pumpWidget(
           MaterialApp.router(
             theme: AppTheme.themeData(AppThemeType.light),
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: [
+              bullUiLocalizationsDelegate,
+              ...appLocalizationsDelegates,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
           ),

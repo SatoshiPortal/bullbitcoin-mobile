@@ -1,4 +1,4 @@
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/receive.dart';
 import 'package:label_editor/label_editor.dart';
@@ -28,7 +28,7 @@ class ReceiveAdvancedSettingsLink extends StatelessWidget {
         )
         .where((item) => item.isNotEmpty)
         .join(' · ');
-    return BullSettingsEntryTile(
+    return ReceiveAdvancedSettingsTile(
       label: context.loc.receiveAdvancedSettings,
       summary: summary,
       onPressed: () => ReceiveAdvancedSettings.show(
@@ -49,9 +49,8 @@ class ReceiveAdvancedSettings extends StatefulWidget {
     void Function(BuildContext)? openPayjoinSettings,
   }) async {
     final bloc = context.read<ReceiveBloc>();
-    await BullBottomSheet.show<void>(
-      context: context,
-      avoidKeyboard: true,
+    await ReceiveAdvancedSettingsSheet.show(
+      context,
       child: BlocProvider.value(
         value: bloc,
         child: ReceiveAdvancedSettings(
@@ -105,20 +104,6 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
     }
   }
 
-  Widget _section(IconData icon, String title) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      children: [
-        BullIcon(icon),
-        const Gap(16),
-        Text(
-          title,
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-        ),
-      ],
-    ),
-  );
-
   Future<void> _pickWallet(ReceiveState state) async {
     final bloc = context.read<ReceiveBloc>();
     await BullBottomSheet.show<void>(
@@ -150,101 +135,38 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
           _message.text = next.note;
         }
       },
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullTopBar(
-              title: context.loc.receiveAdvancedSettings,
-              onAction: () => Navigator.of(context).pop(),
-            ),
-            if (state.advancedOptions.showWalletPicker) ...[
-              _section(BullIcons.accountBalanceWallet, context.loc.receiveInto),
-              if (wallet != null)
-                BullBorderedTile(
-                  padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                  backgroundColor: context.appColors.surface,
-                  onTap: () => _pickWallet(state),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 4,
-                        height: 48,
-                        color: wallet.signsLocally
-                            ? context.appColors.onTertiary
-                            : context.appColors.secondary,
-                      ),
-                      const Gap(12),
-                      Expanded(
-                        child: Text(
-                          wallet.displayLabel(context),
-                          style: context.bullType.body,
-                        ),
-                      ),
-                      const Gap(8),
-                      BullFieldAction(
-                        label: context.loc.receiveInto,
-                        icon: BullIcons.expandMore,
-                        onPressed: () => _pickWallet(state),
-                      ),
-                    ],
-                  ),
-                ),
-              const Gap(16),
-            ],
-            _section(
-              BullIcons.chatBubbleOutline,
-              context.loc.receiveRecipientMessage,
-            ),
-            BullInputText(
-              controller: _message,
-              focusNode: _messageFocus,
-              value: _message.text,
-              onChanged: _changeMessage,
-              // Notes reject line breaks, so the keyboard must not offer one.
-              maxLines: 1,
-              disabled: messageReadOnly,
-              hint: context.loc.receiveRecipientMessageHint,
-            ),
-            if (_messageError case final error?)
-              Text(
-                error,
-                style: context.bullType.label.copyWith(
-                  color: context.appColors.error,
-                ),
-              ),
-            if (!messageReadOnly)
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final suggestion in _suggestions)
-                    BullInlineTextButton(
-                      child: Text(suggestion),
-                      onPressed: () {
-                        _message.text = suggestion;
-                        _changeMessage(suggestion);
-                      },
-                    ),
-                ],
-              ),
-            const Gap(12),
-            if (state.advancedOptions.showPayjoin)
-              ReceivePayjoinToggleTile(
+      child: ReceiveAdvancedSettingsSheet(
+        title: context.loc.receiveAdvancedSettings,
+        onClose: () => Navigator.of(context).pop(),
+        wallet: state.advancedOptions.showWalletPicker
+            ? ReceiveWalletChoice(
+                title: context.loc.receiveInto,
+                label: wallet?.displayLabel(context),
+                signsLocally: wallet?.signsLocally == true,
+                onPick: () => _pickWallet(state),
+              )
+            : null,
+        messageLabel: context.loc.receiveRecipientMessage,
+        messageHint: context.loc.receiveRecipientMessageHint,
+        message: _message,
+        messageFocus: _messageFocus,
+        messageReadOnly: messageReadOnly,
+        messageError: _messageError,
+        onMessageChanged: _changeMessage,
+        suggestions: _suggestions,
+        payjoin: state.advancedOptions.showPayjoin
+            ? ReceivePayjoinToggleTile(
                 topGap: 0,
                 onLongPress: switch (widget.openPayjoinSettings) {
                   final open? => () => open(context),
                   null => null,
                 },
-              ),
-            if (state.advancedOptions.showNewAddress) ...[
-              BullSettingsEntryItem(
-                icon: BullIcons.sync,
-                contentPadding: EdgeInsets.zero,
+              )
+            : null,
+        newAddress: state.advancedOptions.showNewAddress
+            ? ReceiveNewAddressTile(
                 title: context.loc.receiveNewAddress,
-                trailing: const SizedBox.shrink(),
-                subtitle: StringFormatting.truncateMiddle(
+                address: StringFormatting.truncateMiddle(
                   state.addressOrInvoiceOnly,
                 ),
                 onTap: () {
@@ -256,16 +178,19 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
                     message: context.loc.receiveNewAddress,
                   );
                 },
-              ),
-              if (state.advancedOptions.showHardwareVerification &&
-                  wallet?.signerDevice?.isLedger == true)
-                const VerifyAddressOnLedgerButton(),
-              if (state.advancedOptions.showHardwareVerification &&
-                  wallet?.signerDevice?.isBitBox == true)
-                const VerifyAddressOnBitBoxButton(),
-            ],
-          ],
-        ),
+              )
+            : null,
+        verification:
+            state.advancedOptions.showNewAddress &&
+                state.advancedOptions.showHardwareVerification
+            ? switch (wallet?.signerDevice) {
+                final device? when device.isLedger =>
+                  const VerifyAddressOnLedgerButton(),
+                final device? when device.isBitBox =>
+                  const VerifyAddressOnBitBoxButton(),
+                _ => null,
+              }
+            : null,
       ),
     );
   }

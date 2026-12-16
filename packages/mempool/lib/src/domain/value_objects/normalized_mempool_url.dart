@@ -1,4 +1,4 @@
-import 'package:mempool/src/domain/services/mempool_url_parser.dart';
+import 'package:primitives/primitives.dart' show MempoolUrlParser;
 
 /// Value object for normalized Mempool URL
 ///

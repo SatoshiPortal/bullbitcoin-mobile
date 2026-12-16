@@ -4,24 +4,19 @@ import 'package:material_ui/material_ui.dart';
 /// The status a settings row can show for a service it talks to.
 ///
 /// The page owns this vocabulary so a caller passes a resolved status instead
-/// of a feature enum. A caller that watches a live stream passes
-/// [SettingsHubEntry.leading] instead; see there.
+/// of a feature enum.
 enum SettingsEntryHealth { checking, healthy, unhealthy }
 
 /// One row of [SettingsHubPage].
 ///
-/// [leading] is the caller's own glyph and wins over [health]. The app uses it
-/// with a widget subscribed to the service-health stream, so an update repaints
-/// that one icon instead of the whole menu; [health] is the resolved status for
-/// a caller with no stream, such as the dev atlas. [icon] is the row's glyph
-/// in every case and colours the status variant.
+/// The optional [leading] overrides [icon]. The app's service-health stream
+/// updates a [SettingsHealthIcon] there without rebuilding the menu.
 final class SettingsHubEntry {
   const SettingsHubEntry({
     required this.title,
     required this.icon,
     required this.onTap,
     this.leading,
-    this.health,
     this.isSuperuser = false,
   });
 
@@ -29,7 +24,6 @@ final class SettingsHubEntry {
   final IconData icon;
   final VoidCallback onTap;
   final Widget? leading;
-  final SettingsEntryHealth? health;
   final bool isSuperuser;
 }
 
@@ -100,7 +94,7 @@ class SettingsHubPage extends StatelessWidget {
                 for (final entry in entries)
                   BullSettingsEntryItem(
                     icon: entry.icon,
-                    leading: entry.leading ?? _healthGlyph(context, entry),
+                    leading: entry.leading,
                     title: entry.title,
                     isSuperUser: entry.isSuperuser,
                     onTap: entry.onTap,
@@ -136,16 +130,6 @@ class SettingsHubPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  /// The status colour of a row that carries a resolved [SettingsEntryHealth].
-  ///
-  /// A row with neither a resolved status nor its own leading glyph gets no
-  /// leading widget, so it renders exactly like any other list row.
-  Widget? _healthGlyph(BuildContext context, SettingsHubEntry entry) {
-    final health = entry.health;
-    if (health == null) return null;
-    return SettingsHealthIcon(icon: entry.icon, health: health);
   }
 }
 

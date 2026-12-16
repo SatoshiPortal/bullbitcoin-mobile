@@ -49,8 +49,8 @@ void main() {
                 ? [
                     PricePoint(
                       currency: SupportedCurrency.cad,
-                      fiatAmount: 100,
-                      time: DateTime.utc(2026),
+                      fiatAmount: 130500,
+                      time: DateTime(2026, 12, 5, 12),
                     ),
                   ]
                 : [],
@@ -97,7 +97,7 @@ void main() {
           );
         } else {
           expect(
-            tester.widget<Text>(find.text('100.00')).style?.color,
+            tester.widget<Text>(find.text('130,500.00')).style?.color,
             colors.text,
           );
           final painter = tester

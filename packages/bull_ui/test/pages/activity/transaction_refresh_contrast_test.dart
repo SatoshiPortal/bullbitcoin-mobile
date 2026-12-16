@@ -23,34 +23,26 @@ void main() {
                   .copyWith(platform: TargetPlatform.android),
               localizationsDelegates: bullUiLocalizationsDelegates,
               supportedLocales: BullUiLocalizations.supportedLocales,
-              home: pending
-                  ? PendingTransactionPage(
-                      data: const PendingTransactionData(
-                        title: 'Bitcoin transaction',
-                      ),
-                      onClose: () {},
-                      onRefresh: refresh,
-                      status: const Text('Pending in the mempool'),
-                      amount: const Text('10,000 sats'),
-                      details: const Text('Incoming test payment'),
-                    )
-                  : TransactionDetailsContent(
-                      title: 'Liquid transaction',
-                      onClose: () {},
-                      onRefresh: refresh,
-                      isIncoming: true,
-                      status: const Text('Confirmed'),
-                      amount: const Text('10,000 sats'),
-                      details: const Text('Incoming test payment'),
-                      addNoteLabel: 'Add note',
-                    ),
+              home: TransactionDetailsViewPage(
+                title: pending ? 'Bitcoin transaction' : 'Liquid transaction',
+                fromHistory: !pending,
+                onClose: () {},
+                onRefresh: refresh,
+                rows: [
+                  TransactionDetailsTextRow(
+                    label: 'Status',
+                    value: pending ? 'Pending in the mempool' : 'Confirmed',
+                  ),
+                  const TransactionDetailsTextRow(
+                    label: 'Amount',
+                    value: '10,000 sats',
+                  ),
+                ],
+              ),
             ),
           );
           await tester.pump();
-          await tester.drag(
-            find.byType(CustomScrollView),
-            const Offset(0, 360),
-          );
+          await tester.drag(find.byType(ListView), const Offset(0, 360));
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 120));
           await tester.pump(const Duration(milliseconds: 120));

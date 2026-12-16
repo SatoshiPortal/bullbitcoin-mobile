@@ -22,8 +22,10 @@ class BullInputText extends StatefulWidget {
     this.hint,
     this.hintStyle,
     this.rightIcon,
+    this.rightDecoration,
     this.onRightTap,
     this.rightActionLabel,
+    this.decorateRightAction = true,
     this.disabled = false,
     this.focusNode,
     this.onEnter,
@@ -45,7 +47,8 @@ class BullInputText extends StatefulWidget {
     this.maxLines,
     this.minLines,
     this.fixedPrefix,
-  }) : assert(onRightTap == null || rightActionLabel != null);
+  }) : assert(onRightTap == null || rightActionLabel != null),
+       assert(rightDecoration == null || rightIcon == null);
 
   /// Key applied to the inner [TextField] (for widget tests).
   final Key? uiKey;
@@ -71,11 +74,17 @@ class BullInputText extends StatefulWidget {
   /// Trailing icon widget.
   final Widget? rightIcon;
 
+  /// Non-interactive suffix content, such as a fixed unit badge.
+  final Widget? rightDecoration;
+
   /// Tap callback for [rightIcon].
   final Function? onRightTap;
 
   /// Required accessible name when [onRightTap] owns the trailing action.
   final String? rightActionLabel;
+
+  /// False when the trailing action paints its own badge.
+  final bool decorateRightAction;
 
   /// Disables input when true.
   final bool disabled;
@@ -274,10 +283,13 @@ class _BullInputTextState extends State<BullInputText> {
           widget.rightActionLabel,
         )) {
           (final content?, final callback?, final label?) => Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: widget.decorateRightAction
+                ? const EdgeInsets.only(right: 8)
+                : const EdgeInsets.all(4),
             child: BullFieldAction(
               label: label,
               onPressed: () => callback(),
+              decorateChild: widget.decorateRightAction,
               child: content,
             ),
           ),
@@ -285,7 +297,13 @@ class _BullInputTextState extends State<BullInputText> {
             padding: const EdgeInsets.all(4),
             child: GestureDetector(onLongPress: () {}, child: content),
           ),
-          _ => null,
+          _ =>
+            widget.rightDecoration == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: widget.rightDecoration,
+                  ),
         },
         border: _getBorder(context),
         enabledBorder: _getBorder(context),
