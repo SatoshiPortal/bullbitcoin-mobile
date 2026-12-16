@@ -2,7 +2,7 @@ import '../../exchange_l10n.dart';
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show Builder, Icons;
+import 'package:material_ui/material_ui.dart' show Builder;
 
 abstract final class ExchangeAccountSheets {
   static Future<void> confirmDeletion(
@@ -34,19 +34,11 @@ abstract final class ExchangeAccountSheets {
       child: Builder(
         builder: (context) {
           final loc = context.loc;
-          return ExchangeAccountNotice(
-            icon: Icons.check_circle_outline,
+          return ExchangeDeletionRequestedSheet(
             title: loc.deleteAccountSuccessTitle,
             description: loc.deleteAccountSuccessDescription,
-            descriptionMaxLines: 5,
-            actions: SizedBox(
-              width: double.infinity,
-              child: BullButton.secondary(
-                size: BullButtonSize.small,
-                label: loc.deleteAccountSuccessClose,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
+            closeLabel: loc.deleteAccountSuccessClose,
+            onClose: () => Navigator.of(context).pop(),
           );
         },
       ),

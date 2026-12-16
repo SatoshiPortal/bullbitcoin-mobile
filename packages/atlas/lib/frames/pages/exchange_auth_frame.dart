@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_exchange_account_overlays.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -17,6 +18,9 @@ class ExchangeAuthFrame extends StatelessWidget {
       void exit() =>
           AtlasLink.back(context, fallbackEntryId: 'exchange-access');
       final variant = AtlasFixtureVariants.of(context, entry.id);
+      const browsing = ExchangeAuthPage.browsing(
+        hostContentLabel: 'External sign-in page is not rendered in the atlas.',
+      );
       return switch (variant) {
         'loading' => const ExchangeAuthPage.loading(),
         'failure' => ExchangeAuthPage.failure(
@@ -25,9 +29,14 @@ class ExchangeAuthFrame extends StatelessWidget {
           onRetry: () =>
               AtlasFixtureVariants.select(context, entry.id, 'loading'),
         ),
-        'browsing' => const ExchangeAuthPage.browsing(
-          hostContentLabel:
-              'External sign-in page is not rendered in the atlas.',
+        'browsing' => browsing,
+        'login-failure' => AtlasExchangeLoginFailure(
+          onDismissed: (retry) => AtlasFixtureVariants.select(
+            context,
+            entry.id,
+            retry ? 'loading' : 'browsing',
+          ),
+          child: browsing,
         ),
         _ => ExchangeAuthPage.unavailable(
           title: 'BULL Exchange',

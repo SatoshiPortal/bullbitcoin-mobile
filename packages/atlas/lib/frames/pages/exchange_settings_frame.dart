@@ -112,13 +112,16 @@ class ExchangeSettingsFrame extends StatelessWidget {
 }
 
 Future<void> _confirmDeletion(BuildContext context) async {
-  await AtlasExchangeAccountOverlays.confirm(context, (
+  final confirmed = await AtlasExchangeAccountOverlays.confirm(context, (
     kind: ExchangeAccountConfirmation.deletion,
     title: 'Delete Account',
     description: 'This will send an account deletion request to our support team. Your account will be deleted within 5 working days.',
     cancelLabel: 'Cancel',
     confirmLabel: 'Delete Account',
   ));
+  if (confirmed && context.mounted) {
+    await AtlasExchangeAccountOverlays.showDeletionRequested(context);
+  }
 }
 
 // The real account screen offers Exchange Access through its failed logout

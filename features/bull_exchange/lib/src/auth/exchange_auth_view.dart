@@ -3,8 +3,6 @@ import 'package:bull_ui/pages.dart';
 import '../exchange_l10n.dart';
 import 'exchange_auth_machine.dart';
 
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullButtonSize;
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -17,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDialog, BullShapesX;
+import 'package:bull_ui/bull_ui.dart' show BullDialog;
 
 typedef ExchangeAuthHost = ({
   Future<Result<ExchangeWebPreferences, ExchangeFailure>> Function()
@@ -303,32 +301,16 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
     if (!mounted) return false;
     return await BullDialog.show<bool>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                dialogContext.bullShapes.sheet,
-              ),
-            ),
-            title: Text(context.loc.exchangeAuthLoginFailedTitle),
-            content: Text(
-              failure is ExchangeUnexpectedFailure
-                  ? context.loc.exchangeAuthLoginFailedMessage
-                  : widget.host.failureMessage(context, failure),
-            ),
-            actions: [
-              BullButton.secondary(
-                label: context.loc.exchangeAuthLoginFailedOkButton,
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                size: BullButtonSize.small,
-                compact: true,
-              ),
-              BullButton.secondary(
-                label: context.loc.retry,
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                size: BullButtonSize.small,
-                compact: true,
-              ),
-            ],
+          builder: (dialogContext) => ExchangeAuthLoginFailureDialog.build(
+            dialogContext,
+            title: context.loc.exchangeAuthLoginFailedTitle,
+            message: failure is ExchangeUnexpectedFailure
+                ? context.loc.exchangeAuthLoginFailedMessage
+                : widget.host.failureMessage(context, failure),
+            acknowledgeLabel: context.loc.exchangeAuthLoginFailedOkButton,
+            retryLabel: context.loc.retry,
+            onAcknowledge: () => Navigator.of(dialogContext).pop(false),
+            onRetry: () => Navigator.of(dialogContext).pop(true),
           ),
         ) ??
         false;

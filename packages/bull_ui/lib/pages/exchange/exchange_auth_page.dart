@@ -108,3 +108,37 @@ class ExchangeAuthPage extends StatelessWidget {
     );
   }
 }
+
+/// Presents the login failure; the caller owns dismissal and retry.
+abstract final class ExchangeAuthLoginFailureDialog {
+  // BullDialog must receive the AlertDialog directly to preserve its chrome.
+  static AlertDialog build(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String acknowledgeLabel,
+    required String retryLabel,
+    required VoidCallback onAcknowledge,
+    required VoidCallback onRetry,
+  }) => AlertDialog(
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(context.bullShapes.sheet),
+    ),
+    title: Text(title),
+    content: Text(message),
+    actions: [
+      BullButton.secondary(
+        label: acknowledgeLabel,
+        onPressed: onAcknowledge,
+        size: BullButtonSize.small,
+        compact: true,
+      ),
+      BullButton.secondary(
+        label: retryLabel,
+        onPressed: onRetry,
+        size: BullButtonSize.small,
+        compact: true,
+      ),
+    ],
+  );
+}

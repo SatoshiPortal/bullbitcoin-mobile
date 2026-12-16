@@ -194,6 +194,37 @@ final class ExchangeAccountNotice extends StatelessWidget {
   }
 }
 
+final class ExchangeDeletionRequestedSheet extends StatelessWidget {
+  final String title;
+  final String description;
+  final String closeLabel;
+  final VoidCallback onClose;
+
+  const ExchangeDeletionRequestedSheet({
+    required this.title,
+    required this.description,
+    required this.closeLabel,
+    required this.onClose,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) => ExchangeAccountNotice(
+    icon: Icons.check_circle_outline,
+    title: title,
+    description: description,
+    descriptionMaxLines: 5,
+    actions: SizedBox(
+      width: double.infinity,
+      child: BullButton.secondary(
+        size: BullButtonSize.small,
+        label: closeLabel,
+        onPressed: onClose,
+      ),
+    ),
+  );
+}
+
 final class ExchangeSignInRequiredSheet extends StatelessWidget {
   final String title;
   final String message;

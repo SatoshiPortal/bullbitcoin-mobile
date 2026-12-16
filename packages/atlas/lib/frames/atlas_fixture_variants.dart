@@ -8,6 +8,7 @@ abstract final class AtlasFixtureVariants {
       'loading': 'Loading',
       'failure': 'Failure',
       'browsing': 'Sign-in WebView',
+      'login-failure': 'Login failure dialog',
     },
     'exchange-kyc': {
       'failure': 'Failure',

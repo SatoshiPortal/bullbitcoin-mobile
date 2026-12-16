@@ -1714,6 +1714,48 @@ void main() {
     expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
   });
 
+  testWidgets('auth previews the login failure dialog inside the phone', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-auth');
+    await pumpFrame(tester, AtlasFramePane(entry: entry));
+    await tester.tap(find.text('Unavailable'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Login failure dialog').last);
+    await tester.pumpAndSettle();
+    final dialog = find.descendant(
+      of: find.byType(AtlasPhoneFrame),
+      matching: find.byType(AlertDialog),
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.text('Login Failed')),
+      findsOneWidget,
+    );
+    await tester.tap(find.descendant(of: dialog, matching: find.text('OK')));
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(find.byType(ExternalWebContentPreview), findsOneWidget);
+  });
+
+  testWidgets('website-only settings previews the deletion request notice', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-settings');
+    await pumpFrame(tester, AtlasFramePane(entry: entry));
+    await tester.tap(find.text('Signed in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Website-only account').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(BullButton, 'Delete Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account Deletion Requested'), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullButton, 'Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account Deletion Requested'), findsNothing);
+  });
+
   testWidgets('exchange dashboard reaches auth through settings and access', (
     tester,
   ) async {
