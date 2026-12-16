@@ -851,13 +851,8 @@ void main() {
       expect(titleFinder, findsOneWidget);
 
       final titleWidget = tester.widget<Text>(titleFinder);
-      final titleBox = tester.renderObject<RenderBox>(titleFinder);
-      final painter = TextPainter(
-        text: TextSpan(text: longTitle, style: titleWidget.style),
-        textDirection: TextDirection.ltr,
-        maxLines: titleWidget.maxLines,
-      )..layout(maxWidth: titleBox.size.width);
-      expect(painter.didExceedMaxLines, isFalse);
+      expect(titleWidget.maxLines, isNull);
+      expect(titleWidget.overflow, isNot(TextOverflow.ellipsis));
 
       // Badges wrap below the title/path instead of squeezing the title.
       final titleRect = tester.getRect(titleFinder);
