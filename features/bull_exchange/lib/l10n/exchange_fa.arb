@@ -1451,5 +1451,20 @@
   "recipientsErrorFieldsRefused": "برخی اطلاعات پذیرفته نشد: {fields}",
   "exchangeAmountSwitchUnit": "مبلغ را به {unit} وارد کنید",
   "sellFromExternalWallet": "{network} (کیف پول دیگر)",
-  "sellMaxUnavailable": "محاسبه حداکثر این کیف پول ممکن نشد. به‌جای آن مبلغی وارد کنید."
+  "sellMaxUnavailable": "محاسبه حداکثر این کیف پول ممکن نشد. به‌جای آن مبلغی وارد کنید.",
+  "detailsDate": "تاریخ",
+  "detailsOrderId": "شناسهٔ سفارش",
+  "detailsBoughtBitcoin": "بیت‌کوین خریداری شد",
+  "detailsBitcoinPurchase": "خرید بیت‌کوین",
+  "detailsSoldBitcoin": "بیت‌کوین فروخته شد",
+  "detailsBitcoinSale": "فروش بیت‌کوین",
+  "detailsBillPayment": "پرداخت قبض",
+  "detailsWithdrawal": "برداشت",
+  "detailsLimitOrder": "سفارش محدود",
+  "detailsRequestedAmount": "مبلغ درخواستی",
+  "detailsAskAboutOrder": "دربارهٔ این سفارش بپرسید",
+  "detailsLoading": "در حال بارگیری",
+  "detailsPayBill": "قبض را بپردازید",
+  "detailsShare": "اشتراک‌گذاری",
+  "detailsViewInExplorer": "مشاهده در اکسپلورر"
 }

@@ -1,0 +1,14 @@
+{
+  "@@locale": "ko",
+  "detailsDate": "날짜",
+  "detailsPayment": "Ark 결제",
+  "detailsPaymentSent": "Ark 결제 전송 완료",
+  "detailsExpectedCredit": "예상 입금액",
+  "detailsShare": "공유",
+  "detailsViewInExplorer": "탐색기에서 보기",
+  "txDetailsFeeDetails": "수수료 내역",
+  "txDetailsTotalFees": "총 수수료",
+  "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",
+  "txDetailsNetworkFee": "네트워크 수수료",
+  "txDetailsFees": "수수료"
+}

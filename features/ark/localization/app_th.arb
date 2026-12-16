@@ -1,0 +1,14 @@
+{
+  "@@locale": "th",
+  "detailsDate": "วันที่",
+  "detailsPayment": "การชำระผ่าน Ark",
+  "detailsPaymentSent": "ส่งการชำระผ่าน Ark แล้ว",
+  "detailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ",
+  "detailsShare": "แชร์",
+  "detailsViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
+  "txDetailsFeeDetails": "รายละเอียดค่าธรรมเนียม",
+  "txDetailsTotalFees": "ค่าธรรมเนียม",
+  "txDetailsFeeExplanation": "ค่าธรรมเนียมที่แสดงเป็นของการชำระเงินรายการนี้",
+  "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
+  "txDetailsFees": "ค่าธรรมเนียม"
+}

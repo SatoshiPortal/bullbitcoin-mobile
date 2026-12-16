@@ -1,5 +1,6 @@
 import 'public/silent_metadata.dart';
 
+import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -54,6 +55,8 @@ final class SilentFeature {
     required void Function(BuildContext) openSend,
     required Widget Function(BuildContext, int) balanceBuilder,
     required Widget Function(BuildContext) settingsIconBuilder,
+    BullShareIdentifier? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiat,
     bool startForegroundWatchers = false,
   }) {
     final services = GetIt.asNewInstance();
@@ -76,6 +79,8 @@ final class SilentFeature {
           exitRedirectPath: walletHomePath,
           balanceBuilder: balanceBuilder,
           settingsIconBuilder: settingsIconBuilder,
+          shareIdentifier: shareIdentifier,
+          watchFiat: watchFiat,
         ),
       ]),
     );

@@ -11,13 +11,22 @@ import 'package:bull_exchange/src/sell/views/sell_payout_view.dart';
 import 'package:bull_exchange/src/sell/sell_flow_shell.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullQrCode;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullAmountHero,
+        BullAmountScope,
+        BullAmountSign,
+        BullAmountSnapshot,
+        BullIdentifierSheet,
+        BullQrCode,
+        BullTextLink,
+        bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount, LiquidNetwork;
+import 'package:primitives/primitives.dart' show BitcoinUnit, LiquidNetwork;
 import 'package:sync/sync.dart' show WalletKey;
 
 import 'sell_fixtures.dart';
@@ -41,16 +50,31 @@ Future<ExchangeLocalizations> _pump(
   SellFlowState state, {
   List<SellFlowEvent>? events,
   List<String>? opened,
+  bool showAmounts = false,
 }) async {
+  final unit = showAmounts ? BitcoinUnit.sats : BitcoinUnit.btc;
   await tester.pumpWidget(
     MaterialApp(
       theme: ThemeData(extensions: testBullExtensions),
-      localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        ...ExchangeLocalizations.localizationsDelegates,
+        bullUiLocalizationsDelegate,
+      ],
       supportedLocales: ExchangeLocalizations.supportedLocales,
+      builder: (_, child) => BullAmountScope(
+        snapshot: BullAmountSnapshot(
+          unit: unit,
+          hideAmounts: !showAmounts,
+          isReady: true,
+        ),
+        writeUnit: (_) async => false,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: Navigator(
         pages: sellPagesFor(
           state,
           ui: _ui,
+          unit: unit,
           openOrder: (_, order) => opened?.add(order.orderId),
           onEvent: (event) => events?.add(event),
           now: () => sellNow,
@@ -177,20 +201,17 @@ void main() {
       _reviewWith(const QuoteLive()),
       events: events,
     );
-    await tester.ensureVisible(find.text(labels.sellConfirmPayment));
-    await tester.tap(find.text(labels.sellConfirmPayment));
+    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
     expect(
       events.single,
       isA<SellConfirmPressed>().having((e) => e.at, 'at', sellNow),
     );
     events.clear();
     await _pump(tester, _reviewWith(const QuoteRefreshing(0)), events: events);
-    await tester.ensureVisible(find.text(labels.sellConfirmPayment));
-    await tester.tap(find.text(labels.sellConfirmPayment));
+    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
     expect(events, isEmpty);
     await _pump(tester, _reviewWith(const QuoteUnavailable()), events: events);
-    await tester.ensureVisible(find.text(labels.retry));
-    await tester.tap(find.text(labels.retry));
+    await tester.tap(find.text(labels.retry.toUpperCase()));
     expect(events.single, isA<SellRetryPressed>());
   });
 
@@ -200,15 +221,26 @@ void main() {
     final labels = await _pump(tester, sellReviewState);
     expect(find.text(labels.sellPriceWillRefreshIn), findsOneWidget);
     expect(find.text(labels.sellDepositAddress), findsOneWidget);
-    final viewer = tester.widget<AddressViewer>(find.byType(AddressViewer));
-    expect(viewer.data, 'bc1qdeposit');
-    expect(viewer.textAlign, TextAlign.end);
+    final deposit = find.ancestor(
+      of: find.text('bc1qdeposit'),
+      matching: find.byType(BullTextLink),
+    );
+    expect(tester.widget<BullTextLink>(deposit).textAlign, TextAlign.end);
     expect(find.text(labels.sellPayoutRecipient), findsOneWidget);
     expect(find.text(labels.sellCadBalance), findsOneWidget);
     expect(find.text(labels.sellFeePriority), findsOneWidget);
     expect(find.text(labels.sellFastest), findsOneWidget);
-    expect(find.text(labels.sellSendPaymentNetworkFees), findsOneWidget);
+    expect(find.text(labels.sellSendPaymentNetworkFees), findsNothing);
     expect(find.text(labels.sellAdvancedSettings), findsOneWidget);
+    await tester.ensureVisible(deposit);
+    await tester.tap(deposit);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+          .value,
+      'bc1qdeposit',
+    );
   });
 
   testWidgets('the review names the wallet the payin comes from', (
@@ -248,8 +280,7 @@ void main() {
       events: events,
     );
     expect(find.text(labels.sellErrorFeesUnavailable), findsOneWidget);
-    await tester.ensureVisible(find.text(labels.sellConfirmPayment));
-    await tester.tap(find.text(labels.sellConfirmPayment));
+    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
     expect(events, isEmpty);
     await tester.ensureVisible(find.text(labels.retry));
     await tester.tap(find.text(labels.retry));
@@ -324,20 +355,15 @@ void main() {
   });
 
   testWidgets('done says the payment was received', (tester) async {
-    final labels = await _pump(tester, sellDoneState);
-    expect(find.text(labels.exchangePayinReceived), findsOneWidget);
+    final labels = await _pump(tester, sellDoneState, showAmounts: true);
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect(hero.status, labels.exchangePayinReceived);
     // The received page is terminal: no status or details detour.
     expect(find.text('View details'), findsNothing);
     expect(find.text('View status'), findsNothing);
-    expect(
-      find.text(
-        labels.sellYouSold(
-          FormatAmount.btc(0.0002),
-          FormatAmount.fiat(10, 'CAD'),
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(hero.sign, BullAmountSign.debit);
+    expect(hero.amount, '20,000');
+    expect(hero.fiat, r'C$10.00');
     expect(find.text(labels.sellBalanceWillBeCredited), findsOneWidget);
   });
 

@@ -1,0 +1,14 @@
+{
+  "@@locale": "pt",
+  "detailsDate": "Data",
+  "detailsPayment": "Pagamento Ark",
+  "detailsPaymentSent": "Pagamento Ark enviado",
+  "detailsExpectedCredit": "Crédito esperado",
+  "detailsShare": "Partilhar",
+  "detailsViewInExplorer": "Ver no explorador",
+  "txDetailsFeeDetails": "Detalhes das taxas",
+  "txDetailsTotalFees": "Taxas totais",
+  "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento.",
+  "txDetailsNetworkFee": "Taxas de rede",
+  "txDetailsFees": "Taxas"
+}

@@ -54,7 +54,7 @@ void main() {
       find.bySemanticsLabel(RegExp('actionable-1')),
     );
     expect(actionable, isSemantics(isButton: true, hasTapAction: true));
-    expect(actionable.label, contains('Cross Chain'));
+    expect(actionable.label, contains('Cross-chain'));
 
     final resolved = tester.getSemantics(
       find.bySemanticsLabel(RegExp('resolved-2')),

@@ -44,5 +44,9 @@
   "cancel": "Отказ",
   "delete": "Изтрий",
   "save": "Запази",
-  "copiedToClipboard": "Копирано в клипборда"
+  "copiedToClipboard": "Копирано в клипборда",
+  "silentIncomingPayment": "Входящо плащане",
+  "silentShare": "Споделяне",
+  "silentTransactionStatus": "Статус",
+  "silentNetworkName": "Silent Payments"
 }

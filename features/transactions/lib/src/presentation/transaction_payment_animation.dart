@@ -2,11 +2,13 @@ import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
-import 'package:exchange/exchange.dart' show BuyOrder, Order;
+import 'package:exchange/exchange.dart' show BuyOrder, Order, OrderType;
+import 'package:swaps/order_swaps.dart' show OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
+import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 
@@ -86,9 +88,15 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   final swap = transaction.swap;
   if (swap != null) {
-    final amount = swap.recovered
-        ? state.swapClaimedAmountSat
-        : transaction.swapDisplayAmountSat;
+    final amount = switch (swap) {
+      LnSendSwap() => TransactionPaymentProjection(
+        transaction,
+      ).lightningSendRecipientSat,
+      _ =>
+        swap.recovered
+            ? state.swapClaimedAmountSat
+            : transaction.swapDisplayAmountSat,
+    };
     return _boltzSwap(
       swap,
       labels,
@@ -235,7 +243,10 @@ TransactionPaymentAnimation? _orderSwap(
     phase: phase,
     progress: progress,
     status: _status(progress, phase, labels),
-    amountSat: record.order?.payoutAmountSat.toInt(),
+    amountSat: record.outNetwork == OrderSwapNetwork.lightning
+        ? TransactionPaymentProjection(transaction)
+              .orderSwapLightningRecipientSat
+        : record.order?.payoutAmountSat.toInt(),
   );
 }
 
@@ -532,6 +543,11 @@ TransactionPaymentAnimation? _payinOrder(
 }
 
 int? _orderDisplaySats(Order order) {
-  final (value, unit) = order.amountAndCurrencyToDisplay();
+  final (value, unit) = orderAmountInDisplayUnit(
+    order,
+    order.orderType == OrderType.sell
+        ? DetailsOrderLeg.payin
+        : DetailsOrderLeg.payout,
+  );
   return unit == 'sats' && value.isFinite && value > 0 ? value.toInt() : null;
 }

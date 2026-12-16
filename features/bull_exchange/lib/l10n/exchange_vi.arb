@@ -897,5 +897,20 @@
   "recipientsErrorFieldsRefused": "Một số thông tin không được chấp nhận: {fields}",
   "exchangeAmountSwitchUnit": "Nhập số tiền bằng {unit}",
   "sellFromExternalWallet": "{network} (ví khác)",
-  "sellMaxUnavailable": "Không tính được số tối đa của ví này. Hãy nhập số tiền."
+  "sellMaxUnavailable": "Không tính được số tối đa của ví này. Hãy nhập số tiền.",
+  "detailsDate": "Ngày",
+  "detailsOrderId": "Mã lệnh",
+  "detailsBoughtBitcoin": "Đã mua bitcoin",
+  "detailsBitcoinPurchase": "Mua bitcoin",
+  "detailsSoldBitcoin": "Đã bán bitcoin",
+  "detailsBitcoinSale": "Bán bitcoin",
+  "detailsBillPayment": "Thanh toán hóa đơn",
+  "detailsWithdrawal": "Rút tiền",
+  "detailsLimitOrder": "Lệnh giới hạn",
+  "detailsRequestedAmount": "Số tiền yêu cầu",
+  "detailsAskAboutOrder": "Hỏi về lệnh này",
+  "detailsLoading": "Đang tải",
+  "detailsPayBill": "Thanh toán hóa đơn",
+  "detailsShare": "Chia sẻ",
+  "detailsViewInExplorer": "Xem trong trình duyệt"
 }

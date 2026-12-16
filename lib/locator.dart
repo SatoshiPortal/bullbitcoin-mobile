@@ -3,6 +3,7 @@ import 'dart:io' show File;
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
+import 'package:bull_ui/bull_ui.dart' show BullIdentifierShare;
 import 'package:sync/setup.dart'
     show
         ElectrumSync,
@@ -19,6 +20,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         AccelerateTransactionListTile,
         BullExchangeNavigation,
         BuyRoute,
+        ExchangeSupportChatNavigation,
         showSinpeReceiptBottomSheet;
 
 import 'package:backups/backups.dart';
@@ -503,6 +505,7 @@ class AppLocator {
     final silent = AppRouter.mountSilent(
       locator: locator,
       readDefaultFingerprint: readSilentDefaultFromInventory(inventory),
+      shareIdentifier: BullIdentifierShare.share,
     );
     locator.registerSingleton<SilentFeature>(
       silent,
@@ -596,6 +599,12 @@ class AppLocator {
             ),
           ),
           showReceipt: showSinpeReceiptBottomSheet,
+          askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
+            context,
+            initialMessage: draft,
+          ),
+          shareIdentifier: BullIdentifierShare.share,
+          watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(
                 context,

@@ -979,5 +979,20 @@
   "limitOrdersViewOrder": "Voir les détails de l’ordre",
   "exchangeAmountSwitchUnit": "Saisir le montant en {unit}",
   "sellFromExternalWallet": "{network} (autre portefeuille)",
-  "sellMaxUnavailable": "Impossible de calculer le maximum de ce portefeuille. Saisissez plutôt un montant."
+  "sellMaxUnavailable": "Impossible de calculer le maximum de ce portefeuille. Saisissez plutôt un montant.",
+  "detailsDate": "Date",
+  "detailsOrderId": "Identifiant de l’ordre",
+  "detailsBoughtBitcoin": "Bitcoin acheté",
+  "detailsBitcoinPurchase": "Achat Bitcoin",
+  "detailsSoldBitcoin": "Bitcoin vendu",
+  "detailsBitcoinSale": "Vente Bitcoin",
+  "detailsBillPayment": "Paiement de facture",
+  "detailsWithdrawal": "Retrait",
+  "detailsLimitOrder": "Ordre à cours limité",
+  "detailsRequestedAmount": "Montant demandé",
+  "detailsAskAboutOrder": "Poser une question sur cet ordre",
+  "detailsLoading": "Chargement",
+  "detailsPayBill": "Payer une facture",
+  "detailsShare": "Partager",
+  "detailsViewInExplorer": "Voir dans l'explorateur"
 }

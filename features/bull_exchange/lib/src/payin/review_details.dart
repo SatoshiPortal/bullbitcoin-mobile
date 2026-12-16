@@ -1,15 +1,19 @@
-import 'package:address_view/address_view.dart' show AddressViewer;
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAsyncStatus,
         BullAsyncStatusState,
+        BullCopyValue,
         BullDetailsTableItem,
-        BullTypographyX;
+        BullTextLink,
+        BullTypographyX,
+        bullShortIdentifier;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart';
 
 /// The deposit a payin from [source] goes to: showing it is the user's way
 /// to notice if it ever changed under them.
@@ -19,16 +23,72 @@ Widget? payinDepositRow(
   required Order order,
   required PayinSource source,
 }) => switch (source.rail.rail.depositOf(order)) {
-  DepositGiven(:final target) => BullDetailsTableItem(
-    label: label,
-    displayWidget: AddressViewer(switch (target) {
-      OnchainDeposit(:final address) ||
-      LiquidDeposit(:final address) => address,
-      LightningInvoiceDeposit(:final invoice) => invoice,
-    }, textAlign: TextAlign.end),
+  DepositGiven(target: OnchainDeposit(:final address)) => _address(
+    context,
+    label,
+    address,
+    order.isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet,
+  ),
+  DepositGiven(target: LiquidDeposit(:final address)) => _address(
+    context,
+    label,
+    address,
+    order.isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet,
+  ),
+  DepositGiven(target: LightningInvoiceDeposit(:final invoice)) => _copyable(
+    context,
+    label,
+    invoice,
   ),
   DepositNotGiven() || DepositOnOtherRail() => null,
 };
+
+BullDetailsTableItem _address(
+  BuildContext context,
+  String label,
+  String address,
+  Network network,
+) {
+  final loc = context.loc;
+  final shortened = bullShortIdentifier(address);
+  return BullDetailsTableItem(
+    label: label,
+    mutedLabel: true,
+    singleLineLabel: true,
+    displayWidget: BullTextLink(
+      text: shortened,
+      semanticsLabel: '$label: $shortened',
+      textAlign: TextAlign.end,
+      onTap: () => AddressIdentifierSheet.show(
+        context,
+        title: label,
+        address: address,
+        network: network,
+        copyLabel: loc.copyDialogButton,
+        copiedMessage: loc.copiedToClipboard,
+        shareLabel: loc.detailsShare,
+        explorerLabel: loc.detailsViewInExplorer,
+        failureMessage: loc.oopsSomethingWentWrong,
+      ),
+    ),
+  );
+}
+
+BullDetailsTableItem _copyable(
+  BuildContext context,
+  String label,
+  String value,
+) => BullDetailsTableItem(
+  label: label,
+  mutedLabel: true,
+  singleLineLabel: true,
+  displayWidget: BullCopyValue(
+    value: value,
+    text: bullShortIdentifier(value),
+    textAlign: TextAlign.end,
+    copiedMessage: context.loc.copiedToClipboard,
+  ),
+);
 
 /// The payout rows of a recipient: its payout method, name and first
 /// account detail (copyable).
@@ -44,15 +104,16 @@ List<Widget> recipientReviewRows(
     BullDetailsTableItem(
       label: methodLabel,
       displayValue: recipient.rail.label(context),
+      mutedLabel: true,
     ),
-    BullDetailsTableItem(label: nameLabel, displayValue: details.displayName),
-    if (account != null)
+    if (details.displayName case final name? when name.trim().isNotEmpty)
       BullDetailsTableItem(
-        label: account.field.label(context),
-        displayValue: account.value,
-        copyValue: account.value,
-        copiedMessage: context.loc.copiedToClipboard,
+        label: nameLabel,
+        displayValue: name,
+        mutedLabel: true,
       ),
+    if (account != null)
+      _copyable(context, account.field.label(context), account.value),
   ];
 }
 

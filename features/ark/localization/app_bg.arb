@@ -1,0 +1,14 @@
+{
+  "@@locale": "bg",
+  "detailsDate": "Дата",
+  "detailsPayment": "Плащане през Ark",
+  "detailsPaymentSent": "Изпратено плащане през Ark",
+  "detailsExpectedCredit": "Очаквано постъпление",
+  "detailsShare": "Споделяне",
+  "detailsViewInExplorer": "Виж в експлорър",
+  "txDetailsFeeDetails": "Подробности за таксите",
+  "txDetailsTotalFees": "Общи такси",
+  "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
+  "txDetailsNetworkFee": "Такси за мрежата",
+  "txDetailsFees": "Такси"
+}

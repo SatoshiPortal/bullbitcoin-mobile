@@ -1,8 +1,10 @@
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinStatus;
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 
 import 'entities/transaction.dart';
+import 'entities/wallet_transaction.dart';
 
 /// The wallet transaction whose confirmation settles a payment: where to look
 /// for it, never the transaction the screen displays.
@@ -18,6 +20,16 @@ final class TransactionSettlementTarget {
     required this.txId,
     this.isLiquid = false,
   });
+
+  WalletTransaction? matchingTransaction(WalletTransaction? transaction) =>
+      transaction != null &&
+          transaction.walletId == walletId &&
+          transaction.txId == txId
+      ? transaction
+      : null;
+
+  WalletTransaction? matchingCredit(WalletTransaction? transaction) =>
+      transaction?.isIncoming == true ? matchingTransaction(transaction) : null;
 
   @override
   bool operator ==(Object other) =>
@@ -64,6 +76,15 @@ TransactionSettlementTarget? settlementTargetOf(Transaction? transaction) {
   }
   final swap = transaction.swap;
   if (swap != null) {
+    final refundTxId = swap.refundTxId;
+    if (swap.swapRefunded || refundTxId != null) {
+      if (refundTxId == null || refundTxId.isEmpty) return null;
+      return TransactionSettlementTarget(
+        walletId: swap.walletId,
+        txId: refundTxId,
+        isLiquid: transaction.swapRefundNetwork is LiquidNetwork,
+      );
+    }
     final (walletId, txId) = switch (swap) {
       LnReceiveSwap(:final receiveWalletId, :final receiveTxid) => (
         receiveWalletId,

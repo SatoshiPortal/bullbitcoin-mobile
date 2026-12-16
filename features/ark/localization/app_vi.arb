@@ -1,0 +1,14 @@
+{
+  "@@locale": "vi",
+  "detailsDate": "Ngày",
+  "detailsPayment": "Thanh toán Ark",
+  "detailsPaymentSent": "Đã gửi thanh toán Ark",
+  "detailsExpectedCredit": "Khoản dự kiến nhận",
+  "detailsShare": "Chia sẻ",
+  "detailsViewInExplorer": "Xem trong trình duyệt",
+  "txDetailsFeeDetails": "Chi tiết phí",
+  "txDetailsTotalFees": "Tổng phí",
+  "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này.",
+  "txDetailsNetworkFee": "Phí mạng",
+  "txDetailsFees": "Phí"
+}

@@ -949,5 +949,20 @@
   "recipientsErrorFieldsRefused": "部分信息未被接受：{fields}",
   "exchangeAmountSwitchUnit": "以 {unit} 输入金额",
   "sellFromExternalWallet": "{network}（其他钱包）",
-  "sellMaxUnavailable": "无法计算此钱包的最大金额，请手动输入金额。"
+  "sellMaxUnavailable": "无法计算此钱包的最大金额，请手动输入金额。",
+  "detailsDate": "日期",
+  "detailsOrderId": "订单编号",
+  "detailsBoughtBitcoin": "已购买比特币",
+  "detailsBitcoinPurchase": "购买比特币",
+  "detailsSoldBitcoin": "已出售比特币",
+  "detailsBitcoinSale": "出售比特币",
+  "detailsBillPayment": "账单付款",
+  "detailsWithdrawal": "提现",
+  "detailsLimitOrder": "限价单",
+  "detailsRequestedAmount": "请求金额",
+  "detailsAskAboutOrder": "咨询此订单",
+  "detailsLoading": "正在加载",
+  "detailsPayBill": "支付账单",
+  "detailsShare": "分享",
+  "detailsViewInExplorer": "在浏览器中查看"
 }

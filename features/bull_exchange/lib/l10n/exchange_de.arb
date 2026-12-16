@@ -971,5 +971,20 @@
   "recipientsErrorFieldsRefused": "Einige Angaben wurden nicht akzeptiert: {fields}",
   "exchangeAmountSwitchUnit": "Gib den Betrag in {unit} ein",
   "sellFromExternalWallet": "{network} (andere Wallet)",
-  "sellMaxUnavailable": "Das Maximum dieser Wallet konnte nicht ermittelt werden. Gib stattdessen einen Betrag ein."
+  "sellMaxUnavailable": "Das Maximum dieser Wallet konnte nicht ermittelt werden. Gib stattdessen einen Betrag ein.",
+  "detailsDate": "Datum",
+  "detailsOrderId": "Auftrags-ID",
+  "detailsBoughtBitcoin": "Bitcoin gekauft",
+  "detailsBitcoinPurchase": "Bitcoin-Kauf",
+  "detailsSoldBitcoin": "Bitcoin verkauft",
+  "detailsBitcoinSale": "Bitcoin-Verkauf",
+  "detailsBillPayment": "Rechnungszahlung",
+  "detailsWithdrawal": "Auszahlung",
+  "detailsLimitOrder": "Limitorder",
+  "detailsRequestedAmount": "Angeforderter Betrag",
+  "detailsAskAboutOrder": "Zu diesem Auftrag nachfragen",
+  "detailsLoading": "Lädt",
+  "detailsPayBill": "Rechnung bezahlen",
+  "detailsShare": "Teilen",
+  "detailsViewInExplorer": "Im Explorer anzeigen"
 }

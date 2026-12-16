@@ -1,0 +1,14 @@
+{
+  "@@locale": "ka",
+  "detailsDate": "თარიღი",
+  "detailsPayment": "გადახდა Ark-ით",
+  "detailsPaymentSent": "გადახდა Ark-ით გაიგზავნა",
+  "detailsExpectedCredit": "მოსალოდნელი ჩარიცხვა",
+  "detailsShare": "გაზიარება",
+  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში",
+  "txDetailsFeeDetails": "საკომისიოს დეტალები",
+  "txDetailsTotalFees": "ჯამური საკომისიო",
+  "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის.",
+  "txDetailsNetworkFee": "ქსელის საკომისიო",
+  "txDetailsFees": "საკომისიოები"
+}

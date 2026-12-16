@@ -897,5 +897,20 @@
   "recipientsErrorFieldsRefused": "Baadhi ya maelezo hayakukubaliwa: {fields}",
   "exchangeAmountSwitchUnit": "Weka kiasi kwa {unit}",
   "sellFromExternalWallet": "{network} (pochi nyingine)",
-  "sellMaxUnavailable": "Imeshindwa kukokotoa kiwango cha juu cha pochi hii. Weka kiasi badala yake."
+  "sellMaxUnavailable": "Imeshindwa kukokotoa kiwango cha juu cha pochi hii. Weka kiasi badala yake.",
+  "detailsDate": "Tarehe",
+  "detailsOrderId": "Kitambulisho cha agizo",
+  "detailsBoughtBitcoin": "Bitcoin imenunuliwa",
+  "detailsBitcoinPurchase": "Ununuzi wa Bitcoin",
+  "detailsSoldBitcoin": "Bitcoin imeuzwa",
+  "detailsBitcoinSale": "Uuzaji wa Bitcoin",
+  "detailsBillPayment": "Malipo ya bili",
+  "detailsWithdrawal": "Utoaji wa fedha",
+  "detailsLimitOrder": "Agizo la bei maalumu",
+  "detailsRequestedAmount": "Kiasi kilichoombwa",
+  "detailsAskAboutOrder": "Uliza kuhusu agizo hili",
+  "detailsLoading": "Inapakia",
+  "detailsPayBill": "Lipa bili",
+  "detailsShare": "Shiriki",
+  "detailsViewInExplorer": "Tazama kwenye kivinjari"
 }

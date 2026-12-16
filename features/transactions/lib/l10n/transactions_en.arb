@@ -520,15 +520,15 @@
   "@transactionLabelReceiveAmount": {
     "description": "Label for receive amount in swap details"
   },
-  "transactionLabelSendNetworkFees": "Send Network fees",
+  "transactionLabelSendNetworkFees": "Send network fees",
   "@transactionLabelSendNetworkFees": {
     "description": "Label for send network fees in swap details"
   },
-  "transactionLabelReceiveNetworkFee": "Receive Network Fee",
+  "transactionLabelReceiveNetworkFee": "Receive network fee",
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
   },
-  "transactionLabelServerNetworkFees": "Server Network Fees",
+  "transactionLabelServerNetworkFees": "Server network fees",
   "@transactionLabelServerNetworkFees": {
     "description": "Label for server network fees in swap details"
   },
@@ -552,7 +552,7 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionDetailAccelerate": "Accelerate",
+  "transactionDetailAccelerate": "Speed up",
   "@transactionDetailAccelerate": {
     "description": "Button label for accelerating (RBF) an unconfirmed transaction"
   },
@@ -588,7 +588,7 @@
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"
   },
-  "transactionDetailLabelRecipientAddress": "Recipient Address",
+  "transactionDetailLabelRecipientAddress": "Recipient address",
   "@transactionDetailLabelRecipientAddress": {
     "description": "Label for recipient address"
   },
@@ -608,7 +608,7 @@
   "@transactionDetailLabelAmountSent": {
     "description": "Label for amount sent"
   },
-  "transactionDetailLabelTransactionFee": "Transaction Fee",
+  "transactionDetailLabelTransactionFee": "Transaction fee",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
   },
@@ -620,11 +620,11 @@
   "@transactionDetailLabelConfirmationTime": {
     "description": "Label for confirmation time"
   },
-  "transactionDetailLabelOrderType": "Order Type",
+  "transactionDetailLabelOrderType": "Order type",
   "@transactionDetailLabelOrderType": {
     "description": "Label for order type"
   },
-  "transactionDetailLabelOrderNumber": "Order Number",
+  "transactionDetailLabelOrderNumber": "Order number",
   "@transactionDetailLabelOrderNumber": {
     "description": "Label for order number"
   },
@@ -632,7 +632,7 @@
   "@transactionDetailLabelPaymentDescription": {
     "description": "Label for the payment description on the order details screen"
   },
-  "transactionDetailLabelPayinAmount": "Payin amount",
+  "transactionDetailLabelPayinAmount": "Pay-in amount",
   "@transactionDetailLabelPayinAmount": {
     "description": "Label for payin amount"
   },
@@ -644,7 +644,7 @@
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
   },
-  "transactionDetailLabelPayinMethod": "Payin method",
+  "transactionDetailLabelPayinMethod": "Pay-in method",
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
   },
@@ -652,15 +652,15 @@
   "@transactionDetailLabelPayoutMethod": {
     "description": "Label for payout method"
   },
-  "transactionDetailLabelPayinStatus": "Payin Status",
+  "transactionDetailLabelPayinStatus": "Pay-in status",
   "@transactionDetailLabelPayinStatus": {
     "description": "Label for payin status"
   },
-  "transactionDetailLabelOrderStatus": "Order Status",
+  "transactionDetailLabelOrderStatus": "Order status",
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
   },
-  "transactionDetailLabelPayoutStatus": "Payout Status",
+  "transactionDetailLabelPayoutStatus": "Payout status",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
   },
@@ -672,7 +672,7 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionDetailLabelTransferId": "Swap ID",
+  "transactionDetailLabelTransferId": "Transfer ID",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },
@@ -680,7 +680,7 @@
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
   },
-  "transactionDetailLabelTransferStatus": "Swap status",
+  "transactionDetailLabelTransferStatus": "Transfer status",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -708,11 +708,11 @@
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
   },
-  "transactionDetailLabelSendNetworkFee": "Send Network Fee",
+  "transactionDetailLabelSendNetworkFee": "Send network fee",
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
   },
-  "transactionDetailLabelTransferFee": "Swap Fee",
+  "transactionDetailLabelTransferFee": "Swap fee",
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
   },
@@ -1131,5 +1131,254 @@
   "transactionPayjoinReceiveFallbackStandard": "The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.",
   "@transactionPayjoinReceiveFallbackStandard": {
     "description": "Status explanation for an incoming aborted Payjoin, whichever side broadcast the original Bitcoin transaction."
+  },
+  "txDetailsDate": "Date",
+  "@txDetailsDate": {
+    "description": "Transaction details: Date"
+  },
+  "txDetailsBitcoinPayment": "Bitcoin payment",
+  "@txDetailsBitcoinPayment": {
+    "description": "Transaction details: Bitcoin payment"
+  },
+  "txDetailsLiquidPayment": "Liquid payment",
+  "@txDetailsLiquidPayment": {
+    "description": "Transaction details: Liquid payment"
+  },
+  "txDetailsIncomingPayment": "Incoming payment",
+  "@txDetailsIncomingPayment": {
+    "description": "Transaction details: Incoming payment"
+  },
+  "txDetailsSent": "Sent",
+  "@txDetailsSent": {
+    "description": "Transaction details: Sent"
+  },
+  "txDetailsReceived": "Received",
+  "@txDetailsReceived": {
+    "description": "Transaction details: Received"
+  },
+  "txDetailsTransfer": "Transfer details",
+  "@txDetailsTransfer": {
+    "description": "Transaction details: Transfer details"
+  },
+  "txDetailsTransferRefunded": "Transfer refunded",
+  "@txDetailsTransferRefunded": {
+    "description": "Transaction details: Transfer refunded"
+  },
+  "txDetailsRefund": "Refund",
+  "@txDetailsRefund": {
+    "description": "Transaction details: Refund"
+  },
+  "txDetailsLightningPayment": "Lightning payment",
+  "@txDetailsLightningPayment": {
+    "description": "Transaction details: Lightning payment"
+  },
+  "txDetailsLightningReceive": "Lightning receive",
+  "@txDetailsLightningReceive": {
+    "description": "Transaction details: Lightning receive"
+  },
+  "txDetailsSentViaLightning": "Sent via Lightning",
+  "@txDetailsSentViaLightning": {
+    "description": "Transaction details: Sent via Lightning"
+  },
+  "txDetailsPayjoinRequest": "Payjoin request",
+  "@txDetailsPayjoinRequest": {
+    "description": "Transaction details: Payjoin request"
+  },
+  "txDetailsPayjoinPaused": "Payjoin paused",
+  "@txDetailsPayjoinPaused": {
+    "description": "Transaction details: Payjoin paused"
+  },
+  "txDetailsPayjoinExpired": "Payjoin request expired",
+  "@txDetailsPayjoinExpired": {
+    "description": "Transaction details: Payjoin request expired"
+  },
+  "txDetailsPayjoinSent": "Payjoin sent",
+  "@txDetailsPayjoinSent": {
+    "description": "Transaction details: Payjoin sent"
+  },
+  "txDetailsPayjoinReceived": "Payjoin received",
+  "@txDetailsPayjoinReceived": {
+    "description": "Transaction details: Payjoin received"
+  },
+  "txDetailsBitcoinPurchase": "Bitcoin purchase",
+  "@txDetailsBitcoinPurchase": {
+    "description": "Transaction details: Bitcoin purchase"
+  },
+  "txDetailsBitcoinBuyExpired": "Bitcoin buy expired",
+  "@txDetailsBitcoinBuyExpired": {
+    "description": "Transaction details: Bitcoin buy expired"
+  },
+  "txDetailsBoughtBitcoin": "Bought bitcoin",
+  "@txDetailsBoughtBitcoin": {
+    "description": "Transaction details: Bought bitcoin"
+  },
+  "txDetailsBitcoinSale": "Bitcoin sale",
+  "@txDetailsBitcoinSale": {
+    "description": "Transaction details: Bitcoin sale"
+  },
+  "txDetailsSoldBitcoin": "Sold bitcoin",
+  "@txDetailsSoldBitcoin": {
+    "description": "Transaction details: Sold bitcoin"
+  },
+  "txDetailsExchangeOrder": "Exchange order",
+  "@txDetailsExchangeOrder": {
+    "description": "Transaction details: Exchange order"
+  },
+  "txDetailsExpectedCredit": "Expected credit",
+  "@txDetailsExpectedCredit": {
+    "description": "Transaction details: Expected credit"
+  },
+  "txDetailsDestinationCredit": "Credited to destination",
+  "@txDetailsDestinationCredit": {
+    "description": "Transaction details: Credited to destination"
+  },
+  "txDetailsDestinationQuoteRefundPending": "Original destination quote · Refund pending",
+  "@txDetailsDestinationQuoteRefundPending": {
+    "description": "Transaction details: Original destination quote · Refund pending"
+  },
+  "txDetailsRefundCredit": "Refund credit",
+  "@txDetailsRefundCredit": {
+    "description": "Transaction details: Refund credit"
+  },
+  "txDetailsFundingSent": "Funding sent",
+  "@txDetailsFundingSent": {
+    "description": "Transaction details: Funding sent"
+  },
+  "txDetailsFundingRefundPending": "Original funding · Refund pending",
+  "@txDetailsFundingRefundPending": {
+    "description": "Transaction details: Original funding · Refund pending"
+  },
+  "txDetailsRequested": "Requested amount",
+  "@txDetailsRequested": {
+    "description": "Transaction details: Requested amount"
+  },
+  "txDetailsRequestExpired": "Requested amount · Expired, not received",
+  "@txDetailsRequestExpired": {
+    "description": "Transaction details: Requested amount · Expired, not received"
+  },
+  "txDetailsNotFundedExpired": "Not funded · Expired",
+  "@txDetailsNotFundedExpired": {
+    "description": "Transaction details: Not funded · Expired"
+  },
+  "txDetailsPayWith": "Pay with",
+  "@txDetailsPayWith": {
+    "description": "Transaction details: Pay with"
+  },
+  "txDetailsShare": "Share",
+  "@txDetailsShare": {
+    "description": "Transaction details: Share"
+  },
+  "txDetailsCopy": "Copy",
+  "@txDetailsCopy": {
+    "description": "Transaction details: Copy"
+  },
+  "txDetailsSave": "Save",
+  "@txDetailsSave": {
+    "description": "Transaction details: Save"
+  },
+  "txDetailsLoading": "Loading",
+  "@txDetailsLoading": {
+    "description": "Transaction details: Loading"
+  },
+  "txDetailsRetryClaim": "Retry claim",
+  "@txDetailsRetryClaim": {
+    "description": "Transaction details: Retry claim"
+  },
+  "txDetailsRetryRefund": "Retry refund",
+  "@txDetailsRetryRefund": {
+    "description": "Transaction details: Retry refund"
+  },
+  "txDetailsAskAboutOrder": "Ask about this order",
+  "@txDetailsAskAboutOrder": {
+    "description": "Transaction details: Ask about this order"
+  },
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "@txDetailsPayjoinUri": {
+    "description": "Transaction details: Payjoin URI"
+  },
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "@txDetailsLightningInvoice": {
+    "description": "Transaction details: Lightning invoice"
+  },
+  "txDetailsOrderId": "Order ID",
+  "@txDetailsOrderId": {
+    "description": "Transaction details: Order ID"
+  },
+  "txDetailsFeeDetails": "Fee details",
+  "@txDetailsFeeDetails": {
+    "description": "Transaction details: Fee details"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "@txDetailsTotalFees": {
+    "description": "Transaction details: Total fees"
+  },
+  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "@txDetailsLockupNetworkFee": {
+    "description": "Transaction details: Lockup network fee"
+  },
+  "txDetailsRefundNetworkFee": "Refund network fee",
+  "@txDetailsRefundNetworkFee": {
+    "description": "Transaction details: Refund network fee"
+  },
+  "txDetailsRefundFeeExplanation": "The refund only incurred lockup and refund network fees.",
+  "@txDetailsRefundFeeExplanation": {
+    "description": "Transaction details: The refund only incurred lockup and refund network fees."
+  },
+  "txDetailsDestinationQuote": "Original destination quote",
+  "@txDetailsDestinationQuote": {
+    "description": "Transaction details: Original destination quote"
+  },
+  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
+  "@txDetailsFeeExplanation": {
+    "description": "Transaction details: Fee amounts shown are for this payment."
+  },
+  "txDetailsFromWallet": "From {wallet}",
+  "@txDetailsFromWallet": {
+    "description": "Transaction details: From {wallet}",
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "txDetailsOriginalFunding": "Original funding",
+  "@txDetailsOriginalFunding": {
+    "description": "Transaction details: Original funding"
+  },
+  "txDetailsRecipientAmount": "Recipient amount",
+  "@txDetailsRecipientAmount": {
+    "description": "Transaction details: Recipient amount"
+  },
+  "txDetailsStatusTitle": "Transaction status",
+  "@txDetailsStatusTitle": {
+    "description": "Transaction details: Transaction status"
+  },
+  "txDetailsFees": "Fees",
+  "@txDetailsFees": {
+    "description": "Single row for the known fees of a transaction"
+  },
+  "txDetailsEstimatedTotalFees": "Estimated total fees",
+  "@txDetailsEstimatedTotalFees": {
+    "description": "Total of known fees when at least one component is estimated"
+  },
+  "txDetailsTotalDebit": "Total debit",
+  "@txDetailsTotalDebit": {
+    "description": "Total wallet debit including source network fees"
+  },
+  "txDetailsNetworkFee": "Network fee",
+  "@txDetailsNetworkFee": {
+    "description": "Mining fee for the network transaction"
+  },
+  "txDetailsLockupAmount": "Lockup amount",
+  "@txDetailsLockupAmount": {
+    "description": "Amount locked in the swap, excluding the wallet mining fee"
+  },
+  "txDetailsUnconfidentialAddress": "Unconfidential address",
+  "@txDetailsUnconfidentialAddress": {
+    "description": "Standard Liquid address recovered from the transaction when the confidential address is not known"
+  },
+  "txDetailsFeeAdjustment": "Fee adjustment",
+  "@txDetailsFeeAdjustment": {
+    "description": "Transaction fee breakdown: signed difference between itemized fees and the cost observed from the wallet debit and credit"
   }
 }

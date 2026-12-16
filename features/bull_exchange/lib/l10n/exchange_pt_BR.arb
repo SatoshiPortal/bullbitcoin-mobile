@@ -1451,5 +1451,20 @@
   "recipientsErrorFieldsRefused": "Alguns dados não foram aceitos: {fields}",
   "exchangeAmountSwitchUnit": "Insira o valor em {unit}",
   "sellFromExternalWallet": "{network} (outra carteira)",
-  "sellMaxUnavailable": "Não foi possível calcular o máximo desta carteira. Insira um valor."
+  "sellMaxUnavailable": "Não foi possível calcular o máximo desta carteira. Insira um valor.",
+  "detailsDate": "Data",
+  "detailsOrderId": "ID da ordem",
+  "detailsBoughtBitcoin": "Bitcoin comprado",
+  "detailsBitcoinPurchase": "Compra de bitcoin",
+  "detailsSoldBitcoin": "Bitcoin vendido",
+  "detailsBitcoinSale": "Venda de bitcoin",
+  "detailsBillPayment": "Pagamento de conta",
+  "detailsWithdrawal": "Saque",
+  "detailsLimitOrder": "Ordem limitada",
+  "detailsRequestedAmount": "Valor solicitado",
+  "detailsAskAboutOrder": "Perguntar sobre esta ordem",
+  "detailsLoading": "Carregando",
+  "detailsPayBill": "Pagar conta",
+  "detailsShare": "Compartilhar",
+  "detailsViewInExplorer": "Ver no explorador"
 }

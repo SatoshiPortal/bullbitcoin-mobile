@@ -897,5 +897,20 @@
   "recipientsErrorFieldsRefused": "ზოგიერთი მონაცემი არ იქნა მიღებული: {fields}",
   "exchangeAmountSwitchUnit": "შეიყვანეთ თანხა {unit}-ში",
   "sellFromExternalWallet": "{network} (სხვა საფულე)",
-  "sellMaxUnavailable": "ამ საფულის მაქსიმუმის გამოთვლა ვერ მოხერხდა. შეიყვანეთ თანხა."
+  "sellMaxUnavailable": "ამ საფულის მაქსიმუმის გამოთვლა ვერ მოხერხდა. შეიყვანეთ თანხა.",
+  "detailsDate": "თარიღი",
+  "detailsOrderId": "შეკვეთის ID",
+  "detailsBoughtBitcoin": "ბიტკოინი შეძენილია",
+  "detailsBitcoinPurchase": "ბიტკოინის ყიდვა",
+  "detailsSoldBitcoin": "ბიტკოინი გაყიდულია",
+  "detailsBitcoinSale": "ბიტკოინის გაყიდვა",
+  "detailsBillPayment": "ანგარიშის გადახდა",
+  "detailsWithdrawal": "გატანა",
+  "detailsLimitOrder": "ლიმიტირებული შეკვეთა",
+  "detailsRequestedAmount": "მოთხოვნილი თანხა",
+  "detailsAskAboutOrder": "იკითხეთ ამ შეკვეთის შესახებ",
+  "detailsLoading": "იტვირთება",
+  "detailsPayBill": "გადაიხადეთ ანგარიში",
+  "detailsShare": "გაზიარება",
+  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში"
 }

@@ -1451,5 +1451,20 @@
   "recipientsErrorFieldsRefused": "لم تُقبل بعض البيانات: {fields}",
   "exchangeAmountSwitchUnit": "أدخل المبلغ بـ {unit}",
   "sellFromExternalWallet": "{network} (محفظة أخرى)",
-  "sellMaxUnavailable": "تعذّر حساب الحد الأقصى لهذه المحفظة. أدخل مبلغًا بدلاً من ذلك."
+  "sellMaxUnavailable": "تعذّر حساب الحد الأقصى لهذه المحفظة. أدخل مبلغًا بدلاً من ذلك.",
+  "detailsDate": "التاريخ",
+  "detailsOrderId": "معرّف الطلب",
+  "detailsBoughtBitcoin": "تم شراء بيتكوين",
+  "detailsBitcoinPurchase": "شراء بيتكوين",
+  "detailsSoldBitcoin": "تم بيع بيتكوين",
+  "detailsBitcoinSale": "بيع بيتكوين",
+  "detailsBillPayment": "دفع فاتورة",
+  "detailsWithdrawal": "سحب",
+  "detailsLimitOrder": "طلب محدد السعر",
+  "detailsRequestedAmount": "المبلغ المطلوب",
+  "detailsAskAboutOrder": "اسأل عن هذا الطلب",
+  "detailsLoading": "جارٍ التحميل",
+  "detailsPayBill": "ادفع الفاتورة",
+  "detailsShare": "مشاركة",
+  "detailsViewInExplorer": "عرض في المستكشف"
 }

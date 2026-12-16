@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show Sats;
 
 import '../domain/ark_display_data_port.dart';
+import '../domain/ark_fee_breakdown.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_payment_cubit.dart';
 import '../presentation/ark_failure_l10n.dart';
@@ -426,8 +427,12 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
   /// showed as the details. Its status view is given by the caller.
   Widget _views(Widget status, ArkOperation? operation) {
     if (_animations != true) return status;
+    final l10n = context.loc;
+    final amount = _confirmed?.net;
     return ArkPaymentViews(
-      title: context.loc.send,
+      title: operation?.status == ArkOperationStatus.succeeded
+          ? l10n.detailsPaymentSent
+          : l10n.detailsPayment,
       showingStatus: !_showDetails,
       onShowingStatus: (status) {
         if (mounted) setState(() => _showDetails = !status);
@@ -436,6 +441,13 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
         if (mounted) setState(() => _showDetails = false);
       },
       details: _details(operation),
+      hero: amount == null
+          ? null
+          : ArkDetailsAmount(
+              amount: amount,
+              sign: BullAmountSign.debit,
+              price: widget.displayData?.price,
+            ),
       status: status,
     );
   }
@@ -443,35 +455,29 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
   List<Widget> _details(ArkOperation? operation) {
     final l10n = context.loc;
     final quote = _confirmed;
-    final amount = quote?.net;
-    final fiat = amount == null
-        ? null
-        : arkFiatText(context, amount, widget.displayData?.price);
     return [
-      ArkReviewFact(label: l10n.fromLabel, value: l10n.title),
-      switch (quote?.destination) {
-        final address? => ArkReviewAddress(
+      if (quote?.destination case final value?)
+        BullDetailsTableItem(
           label: l10n.toLabel,
-          address: address,
-          copiedMessage: l10n.copied,
+          mutedLabel: true,
+          displayWidget: BullCopyValue(
+            value: value,
+            text: bullShortIdentifier(value),
+            textAlign: TextAlign.end,
+            copiedMessage: l10n.copied,
+          ),
         ),
-        null => ArkReviewFact(label: l10n.toLabel, value: l10n.unknown),
-      },
-      if (amount != null)
-        ArkReviewFact(
-          label: l10n.amountLabel,
-          value: formatArkSats(context, amount),
-          detail: fiat == null ? null : '~$fiat',
-        ),
-      if (quote != null)
-        ArkReviewFact(
-          label: l10n.networkFees,
-          value: formatArkSats(context, quote.fee),
-        ),
+      ArkReviewFact(label: l10n.movementFromWallet, value: l10n.title),
       ArkReviewFact(
         label: l10n.movementStatus,
         value: operation?.status.toTranslated(context) ?? l10n.loading,
       ),
+      if (quote != null && quote.fee != Sats.zero)
+        ArkDetailsFee(
+          breakdown: ArkFeeBreakdown([
+            (kind: ArkFeeKind.network, amount: quote.fee),
+          ]),
+        ),
     ];
   }
 

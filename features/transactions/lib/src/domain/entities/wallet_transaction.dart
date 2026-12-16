@@ -51,13 +51,13 @@ sealed class WalletTransaction with _$WalletTransaction {
       final paidOut = outputs.where((output) => !output.isChange);
       return paidOut.firstOrNull ?? outputs.first;
     }
-    // The ownership flags can disagree with the direction heuristic (missed
-    // self-transfers, unrecognized Liquid outputs, swap legs) — return null
-    // instead of throwing so callers degrade to "no address".
-    final matches = direction == WalletTransactionDirection.incoming
-        ? outputs.where((output) => output.isOwn)
-        : outputs.where((output) => !output.isOwn);
-    return matches.firstOrNull;
+    return outputs.where((output) {
+      final address = output.address;
+      return address != null &&
+          address.isNotEmpty &&
+          output.isOwn == isIncoming &&
+          (isIncoming || !output.isChange);
+    }).firstOrNull;
   }
 
   String? get toAddress => destinationOutput?.address;
