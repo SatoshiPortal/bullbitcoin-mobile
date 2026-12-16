@@ -425,7 +425,7 @@ void main() {
         requiredLabel: '*',
         value: 'savings',
         items: const [
-          BullPickerItem(value: 'savings', label: 'Bitcoin wallet'),
+          (value: 'savings', label: 'Bitcoin wallet', leading: null),
         ],
         hint: 'Select wallet',
         validator: null,

@@ -20,11 +20,7 @@ import 'package:transactions/src/widgets/payjoin_sender_recovery.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullPaymentDirection,
-        BullPaymentNetwork,
-        BullPaymentPhase,
-        BullStackAction;
+    show BullPaymentDirection, BullPaymentNetwork, BullPaymentPhase;
 import 'package:go_router/go_router.dart';
 
 /// The transaction facts and (when available) its animated status scene.
@@ -388,7 +384,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
             showRetry: false,
           )
         : null;
-    final detailsAction = BullStackAction(
+    final TransactionDetailsAction detailsAction = (
       label: context.loc.paymentStatusViewDetails,
       onPressed: () => _showStatus(false),
     );

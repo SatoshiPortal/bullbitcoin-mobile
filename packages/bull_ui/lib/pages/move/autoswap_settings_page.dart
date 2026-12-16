@@ -20,11 +20,13 @@ typedef AutoSwapFieldData = ({
   ValueChanged<String> onChanged,
 });
 
+typedef AutoSwapWalletOption = ({String value, String label, Widget? leading});
+
 typedef AutoSwapWalletFieldData = ({
   String label,
   String? requiredLabel,
   String? value,
-  List<BullPickerItem<String>> items,
+  List<AutoSwapWalletOption> items,
   String? hint,
   String? Function(String?)? validator,
   String description,
@@ -156,7 +158,14 @@ class AutoSwapSettingsPage extends StatelessWidget {
           ),
           const Gap(8),
           BullDropdown<String>(
-            items: data.items,
+            items: [
+              for (final item in data.items)
+                BullPickerItem(
+                  value: item.value,
+                  label: item.label,
+                  leading: item.leading,
+                ),
+            ],
             value: data.value,
             validator: data.validator,
             hint: data.hint,

@@ -48,7 +48,7 @@ class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
                   status: _status,
                 )
               : null,
-          detailsAction: BullStackAction(
+          detailsAction: (
             label: 'View details',
             onPressed: () => setPageState(() => _showingStatus = false),
           ),
@@ -85,7 +85,7 @@ class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
             ],
             actions: [
               if (motion)
-                BullStackAction(
+                (
                   label: 'View status',
                   onPressed: () => setPageState(() => _showingStatus = true),
                 ),

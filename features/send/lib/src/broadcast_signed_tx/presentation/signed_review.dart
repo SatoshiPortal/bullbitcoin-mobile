@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
 
 import '../../review_presentation.dart';
@@ -12,12 +13,12 @@ final class SignedReview {
 
   SignedReview(this.context, this.transaction) : money = ReviewMoney(context);
 
-  BullAmountHero hero({String? fiat}) {
+  BroadcastReviewHeroData hero({String? fiat}) {
     final paid = transaction.sendAmountSat;
     final scope = BullAmountScope.maybeOf(context);
     final unit = scope?.snapshot.unit ?? BitcoinUnit.sats;
     final l10n = BullUiLocalizations.of(context);
-    return BullAmountHero(
+    return (
       amount: money.magnitude(paid ?? transaction.totalOutputsSat, unit),
       unit: unit.code.toUpperCase(),
       unitTooltip: unit == BitcoinUnit.btc

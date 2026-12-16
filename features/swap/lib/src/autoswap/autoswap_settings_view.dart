@@ -1,4 +1,3 @@
-import 'package:bull_ui/bull_ui.dart' show BullPickerItem;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +49,7 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
     return AutoSwapSettingsPage(
       title: copy.autoswapSettingsTitle,
       doneLabel: copy.doneButton,
+      onBack: () => Navigator.of(context).maybePop(),
       loading: state.loading,
       enabled: state.enabledToggle,
       enabledLabel: copy.autoswapEnableToggleLabel,
@@ -119,7 +119,7 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
         value: selectedWalletId,
         items: [
           for (final wallet in state.availableBitcoinWallets)
-            BullPickerItem(
+            (
               value: wallet.id,
               label: wallet.swapWalletLabel(context),
               leading: Image.asset(

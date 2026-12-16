@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../activity/pending_transaction_page.dart';
 
+typedef TransactionDetailsAction = ({String label, VoidCallback? onPressed});
+
 typedef TransactionDetailsHeroData = ({
   String magnitude,
   String? unit,
@@ -158,7 +160,7 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
   final VoidCallback? onClose;
   final TransactionPaymentStatusData? statusData;
   final Widget? statusBottom;
-  final BullStackAction? detailsAction;
+  final TransactionDetailsAction? detailsAction;
   final Widget details;
 
   const TransactionDetailsStatusSwitcher({
@@ -231,7 +233,12 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
                       if (detailsAction case final action?)
                         BullActionBarSurface(
                           onScene: true,
-                          child: BullActionStack(primary: action),
+                          child: BullActionStack(
+                            primary: BullStackAction(
+                              label: action.label,
+                              onPressed: action.onPressed,
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -260,7 +267,7 @@ class TransactionDetailsViewPage extends StatelessWidget {
   final TransactionDetailsHeroData? hero;
   final List<TransactionDetailsRowItem> rows;
   final List<Widget> extras;
-  final List<BullStackAction> actions;
+  final List<TransactionDetailsAction> actions;
 
   const TransactionDetailsViewPage({
     super.key,
@@ -356,8 +363,17 @@ class TransactionDetailsViewPage extends StatelessWidget {
           : BullActionBarSurface(
               onScene: false,
               child: BullActionStack(
-                primary: actions.first,
-                secondary: actions.skip(1).toList(),
+                primary: BullStackAction(
+                  label: actions.first.label,
+                  onPressed: actions.first.onPressed,
+                ),
+                secondary: [
+                  for (final action in actions.skip(1))
+                    BullStackAction(
+                      label: action.label,
+                      onPressed: action.onPressed,
+                    ),
+                ],
               ),
             ),
     );

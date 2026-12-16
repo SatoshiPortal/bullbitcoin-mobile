@@ -39,33 +39,32 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
         onDone: () => AtlasLink.back(context),
         review: _reviewing
             ? const BroadcastTransactionReview(
-                hero: BullAmountHero(
+                hero: (
                   amount: '125,000',
                   unit: 'SATS',
+                  unitTooltip: null,
+                  onUnitTap: null,
                   sign: BullAmountSign.debit,
+                  fiat: null,
+                  status: null,
                 ),
                 rows: [
-                  BullDetailsTableItem(
+                  BroadcastReviewTextRow(
                     label: 'Network',
                     displayValue: 'Bitcoin',
                   ),
-                  BullDetailsTableItem(
+                  BroadcastReviewTextRow(
                     label: 'Network fee',
                     displayValue: '482 sats (2.1 sat/vB)',
                   ),
-                  BullDetailsTableItem(
+                  BroadcastReviewTextRow(
                     label: 'Recipient',
                     displayValue: 'bc1qexample...9x0a',
                   ),
                 ],
               )
             : null,
-        onBroadcast: _reviewing
-            ? () => BullSnackBar.show(
-                context,
-                message: 'Transactions are not broadcast from the atlas.',
-              )
-            : null,
+        onBroadcast: _reviewing ? () {} : null,
       ),
     ),
   );

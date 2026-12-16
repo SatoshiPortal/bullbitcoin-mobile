@@ -97,9 +97,9 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 qualifier: null,
               ));
     final askAboutOrder = actions.askAboutOrder;
-    final actionList = [
+    final actionList = <TransactionDetailsAction>[
       if (swap != null && swap.requiresAction)
-        BullStackAction(
+        (
           label: swap.nextAction == SwapAction.refund
               ? loc.txDetailsRetryRefund
               : loc.txDetailsRetryClaim,
@@ -115,39 +115,35 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 },
         ),
       if (model.canAddNote)
-        BullStackAction(
+        (
           label: loc.transactionDetailAddNote,
           onPressed: () => _addNote(context),
         ),
-      if (retryWaiting case final retry?)
-        BullStackAction(label: loc.retry, onPressed: retry),
+      if (retryWaiting case final retry?) (label: loc.retry, onPressed: retry),
       if (payjoin is PayjoinSenderSession && payjoin.canRetryProposal)
-        BullStackAction(
+        (
           label: loc.retry,
           onPressed: state.isRetryingPayjoinProposal
               ? null
               : cubit.retryPayjoinProposal,
         ),
       if (model.canSpeedUp && walletTx != null)
-        BullStackAction(
+        (
           label: loc.transactionDetailAccelerate,
           onPressed: () =>
               actions.accelerateWalletTransaction(context, walletTx),
         ),
       if (onStatus case final showStatus?)
-        BullStackAction(
-          label: loc.paymentStatusViewStatus,
-          onPressed: showStatus,
-        ),
+        (label: loc.paymentStatusViewStatus, onPressed: showStatus),
       if (order is FiatPaymentOrder &&
           order.payoutMethod == OrderPaymentMethod.sinpe &&
           order.payoutCurrency == 'CRC')
-        BullStackAction(
+        (
           label: loc.payViewReceipt,
           onPressed: () => actions.showReceipt(context, order),
         ),
       if (order != null && askAboutOrder != null)
-        BullStackAction(
+        (
           label: loc.txDetailsAskAboutOrder,
           onPressed: () => askAboutOrder(
             context,

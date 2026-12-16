@@ -168,6 +168,36 @@ class BroadcastSignedTxPage extends StatelessWidget {
   );
 }
 
+typedef BroadcastReviewHeroData = ({
+  String amount,
+  String? unit,
+  String? unitTooltip,
+  VoidCallback? onUnitTap,
+  BullAmountSign sign,
+  String? fiat,
+  String? status,
+});
+
+sealed class BroadcastReviewRowItem {
+  const BroadcastReviewRowItem();
+}
+
+final class BroadcastReviewTextRow extends BroadcastReviewRowItem {
+  final String label;
+  final String displayValue;
+
+  const BroadcastReviewTextRow({
+    required this.label,
+    required this.displayValue,
+  });
+}
+
+final class BroadcastReviewWidgetRow extends BroadcastReviewRowItem {
+  final Widget widget;
+
+  const BroadcastReviewWidgetRow(this.widget);
+}
+
 /// Shared presentation for the signed-transaction review section.
 class BroadcastTransactionReview extends StatelessWidget {
   final bool initial;
@@ -175,8 +205,8 @@ class BroadcastTransactionReview extends StatelessWidget {
   final String loadingLabel;
   final String? errorMessage;
   final Widget? topWidget;
-  final Widget? hero;
-  final List<Widget> rows;
+  final BroadcastReviewHeroData? hero;
+  final List<BroadcastReviewRowItem> rows;
   final Widget? feePriorityWidget;
   final String? outputsExceedInputsWarning;
   final String? changeOutputUnknownWarning;
@@ -228,11 +258,35 @@ class BroadcastTransactionReview extends StatelessWidget {
                 widget,
                 const Gap(BullSpacing.md),
               ],
-              if (hero case final heroWidget?) ...[
-                heroWidget,
+              if (hero case final data?) ...[
+                BullAmountHero(
+                  amount: data.amount,
+                  unit: data.unit,
+                  unitTooltip: data.unitTooltip,
+                  onUnitTap: data.onUnitTap,
+                  sign: data.sign,
+                  fiat: data.fiat,
+                  status: data.status,
+                ),
                 const Gap(BullSpacing.lg),
               ],
-              BullDetailsTable(framed: false, items: rows),
+              BullDetailsTable(
+                framed: false,
+                items: [
+                  for (final row in rows)
+                    switch (row) {
+                      BroadcastReviewTextRow(
+                        :final label,
+                        :final displayValue,
+                      ) =>
+                        BullDetailsTableItem(
+                          label: label,
+                          displayValue: displayValue,
+                        ),
+                      BroadcastReviewWidgetRow(:final widget) => widget,
+                    },
+                ],
+              ),
               ?feePriorityWidget,
               if (outputsExceedInputsWarning case final warning?) ...[
                 const Gap(BullSpacing.md),

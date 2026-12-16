@@ -71,8 +71,8 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
             requiredLabel: _enabled ? '*' : null,
             value: _wallet,
             items: const [
-              BullPickerItem(value: 'savings', label: 'Bitcoin Wallet'),
-              BullPickerItem(value: 'reserve', label: 'Bitcoin Reserve'),
+              (value: 'savings', label: 'Bitcoin Wallet', leading: null),
+              (value: 'reserve', label: 'Bitcoin Reserve', leading: null),
             ],
             hint: 'Select a Bitcoin wallet',
             validator: null,

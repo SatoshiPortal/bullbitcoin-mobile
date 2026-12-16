@@ -120,7 +120,7 @@ class _ActivityTransactionDetailsFrameState
                     amountSat: sats,
                   )
                 : null,
-            detailsAction: BullStackAction(
+            detailsAction: (
               label: 'View details',
               onPressed: () => setPageState(() => _showingStatus = false),
             ),
@@ -215,7 +215,7 @@ class _ActivityTransactionDetailsFrameState
                     ],
               actions: [
                 if (canSwitch)
-                  BullStackAction(
+                  (
                     label: 'View status',
                     onPressed: () => setPageState(() => _showingStatus = true),
                   ),

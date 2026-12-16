@@ -103,7 +103,9 @@ class TransactionHistoryRow extends StatelessWidget {
             style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           ),
           (_, _, final label?) => BullText(
-            label,
+            BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? false
+                ? BullUiLocalizations.of(context).amountHidden
+                : label,
             style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           ),
           _ => const SizedBox.shrink(),
