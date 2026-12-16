@@ -157,8 +157,7 @@ export 'pages/exchange/exchange_dashboard_page.dart'
     show ExchangeDashboardTop, ExchangeDashboardPage;
 export 'pages/exchange/exchange_default_wallets_page.dart'
     show ExchangeDefaultWalletsEditor, ExchangeDefaultWalletsPage;
-export 'pages/exchange/exchange_kyc_page.dart'
-    show ExchangeKycPage, ExchangeKycPhase;
+export 'pages/exchange/exchange_kyc_page.dart' show ExchangeKycPage;
 export 'pages/exchange/exchange_landing_page.dart'
     show ExchangeLandingData, ExchangeLandingPage;
 export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;

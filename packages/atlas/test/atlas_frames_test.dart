@@ -1638,10 +1638,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isFalse);
     expect(
-      find.text('External verification page is not rendered in the atlas.'),
+      find.descendant(
+        of: find.byType(ExchangeKycPage),
+        matching: find.byType(Offstage, skipOffstage: false),
+        skipOffstage: false,
+      ),
       findsOneWidget,
     );
-    expect(_location(tester), entry.path);
+    expect(
+      GoRouter.of(tester.element(find.byType(ExchangeKycPage)))
+          .routerDelegate
+          .currentConfiguration
+          .last
+          .matchedLocation,
+      entry.path,
+    );
   });
 
   testWidgets('signed-in settings opens Recipients at Pay', (tester) async {

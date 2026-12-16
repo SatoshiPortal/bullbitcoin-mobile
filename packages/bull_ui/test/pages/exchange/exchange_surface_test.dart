@@ -112,17 +112,18 @@ void main() {
       try {
         await pump(
           tester,
-          ExchangeKycPage.preview(
-            phase: ExchangeKycPhase.failure,
-            message: 'Verification failed',
-            onClose: () => exits++,
-            onRetry: () => retries++,
+          Scaffold(
+            extendBodyBehindAppBar: true,
+            body: ExchangeKycPage.failure(
+              message: 'Verification failed',
+              onClose: () => exits++,
+              onRetry: () => retries++,
+            ),
           ),
         );
         final close = find.byTooltip('Close');
         final retry = find.bySemanticsLabel('Verification failed');
         _expectFailureChrome(tester, 'Verification failed', closeExtent: 48);
-        final previewChrome = _failureChrome(tester, 'Verification failed');
         expect(
           tester.getBottomLeft(close).dy,
           lessThanOrEqualTo(tester.getTopLeft(find.byType(BullInfoCard)).dy),
@@ -137,23 +138,6 @@ void main() {
         await tester.tap(close);
         await tester.tap(retry);
         expect((exits, retries), (1, 1));
-        expect(tester.takeException(), isNull);
-        await pump(
-          tester,
-          Scaffold(
-            extendBodyBehindAppBar: true,
-            body: ExchangeKycPage.failure(
-              message: 'Verification failed',
-              onClose: () {},
-              onRetry: () {},
-            ),
-          ),
-        );
-        final nativeChrome = _failureChrome(tester, 'Verification failed');
-        expect(nativeChrome.types, previewChrome.types);
-        expect(nativeChrome.close, previewChrome.close);
-        expect(nativeChrome.retry, previewChrome.retry);
-        expect(nativeChrome.style, previewChrome.style);
         expect(tester.takeException(), isNull);
       } finally {
         semantics.dispose();
