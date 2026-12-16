@@ -6,7 +6,6 @@ final class BackupOptionData {
   const BackupOptionData({
     required this.title,
     required this.description,
-    required this.icon,
     required this.onTap,
     this.tag,
   });
@@ -17,9 +16,6 @@ final class BackupOptionData {
   /// The supporting line under the title.
   final String description;
 
-  /// The glyph drawn in the card's leading box.
-  final Widget icon;
-
   /// What choosing this option does.
   final VoidCallback onTap;
 
@@ -29,7 +25,7 @@ final class BackupOptionData {
 
 /// The backup options screen as a pure page.
 ///
-/// The owning feature resolves the copy, the icons and the destinations: the
+/// The owning feature resolves the copy and the destinations: the
 /// encrypted vault and the physical backup each arrive as a
 /// [BackupOptionData], and [help] is the sheet opened by [helpLabel]. Nothing
 /// here reads a recovery flow or a bloc, so the same widget renders in the app
@@ -90,9 +86,15 @@ class BackupOptionsPage extends StatelessWidget {
               maxLines: 5,
             ),
             const Gap(16),
-            _OptionCard(option: encrypted),
+            _OptionCard(
+              option: encrypted,
+              illustration: BullBrandAssets.encryptedVault,
+            ),
             const Gap(16),
-            _OptionCard(option: physical),
+            _OptionCard(
+              option: physical,
+              illustration: BullBrandAssets.physicalBackup,
+            ),
             const Gap(16),
             if (help != null)
               Align(
@@ -119,9 +121,10 @@ class BackupOptionsPage extends StatelessWidget {
 /// title, description and tag, so the wrapper only adds the button role the
 /// surrounding list needs.
 class _OptionCard extends StatelessWidget {
-  const _OptionCard({required this.option});
-
   final BackupOptionData option;
+  final AssetImage illustration;
+
+  const _OptionCard({required this.option, required this.illustration});
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +132,7 @@ class _OptionCard extends StatelessWidget {
       child: Semantics(
         button: true,
         child: BullBackupOptionCard(
-          icon: option.icon,
+          icon: Image(image: illustration, fit: BoxFit.contain),
           title: option.title,
           description: option.description,
           tag: option.tag,

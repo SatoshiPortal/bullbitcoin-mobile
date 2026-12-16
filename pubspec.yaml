@@ -299,7 +299,6 @@ flutter:
     - assets/icons/
     - assets/logos/
     - assets/backgrounds/
-    - assets/animations/
     - assets/misc/
 
   fonts:

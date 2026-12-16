@@ -63,8 +63,6 @@ void main() {
           onExit: AppRouter.exitExchange,
           onOpenSettings: (_) {},
           quickActions: (_) => const SizedBox.shrink(),
-          brandAssetPath: 'unused',
-          settingsAssetPath: 'unused',
           settings: optional
               ? AppRouter.exchangeSettingsHost
               : ExchangeSettingsHost(

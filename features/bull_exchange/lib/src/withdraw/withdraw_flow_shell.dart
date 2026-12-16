@@ -27,13 +27,8 @@ import 'package:material_ui/material_ui.dart';
 /// answers (WD-2, WD-4: no page holds a bloc of its own or reads
 /// `state.extra`).
 class WithdrawFlowShell extends StatefulWidget {
-  const WithdrawFlowShell({
-    super.key,
-    required this.brandAsset,
-    required this.openOrder,
-  });
+  const WithdrawFlowShell({super.key, required this.openOrder});
 
-  final String brandAsset;
   final void Function(BuildContext, Order) openOrder;
 
   @override
@@ -95,7 +90,6 @@ class _WithdrawFlowShellState extends State<WithdrawFlowShell> {
         final bloc = context.read<WithdrawFlowBloc>();
         final pages = withdrawPagesFor(
           state,
-          brandAsset: widget.brandAsset,
           onEvent: bloc.add,
           openOrder: (order) => widget.openOrder(context, order),
         );
@@ -130,7 +124,6 @@ const _endKey = ValueKey('withdraw-end');
 /// The page stack of [state].
 List<Page<void>> withdrawPagesFor(
   WithdrawFlowState state, {
-  required String brandAsset,
   required void Function(WithdrawFlowEvent event) onEvent,
   required void Function(Order order) openOrder,
 }) {
@@ -292,7 +285,6 @@ List<Page<void>> withdrawPagesFor(
       page(
         _reviewKey,
         WithdrawReviewView(
-          brandAsset: brandAsset,
           recipient: recipient,
           order: order,
           confirm: null,
@@ -304,7 +296,6 @@ List<Page<void>> withdrawPagesFor(
       page(
         _reviewKey,
         WithdrawReviewView(
-          brandAsset: brandAsset,
           recipient: recipient,
           order: order,
           confirm: confirm,

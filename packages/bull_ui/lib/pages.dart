@@ -148,6 +148,8 @@ export 'pages/exchange/exchange_account_info_page.dart'
 export 'pages/exchange/exchange_app_settings_page.dart'
     show ExchangeAppSettingsPage;
 export 'pages/exchange/exchange_auth_page.dart' show ExchangeAuthPage;
+export 'pages/exchange/exchange_dashboard_cards.dart'
+    show ExchangeDashboardToggleTile, ExchangeLimitOrdersCard;
 export 'pages/exchange/exchange_dashboard_page.dart'
     show ExchangeDashboardTop, ExchangeDashboardPage;
 export 'pages/exchange/exchange_default_wallets_page.dart'

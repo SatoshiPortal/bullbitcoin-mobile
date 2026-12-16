@@ -9,6 +9,4 @@ typedef ExchangePayinUi = ({
   )
   walletCards,
   void Function(BuildContext) openWalletHome,
-  String brandAsset,
-  String successAsset,
 });

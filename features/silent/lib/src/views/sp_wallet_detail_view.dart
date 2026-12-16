@@ -27,7 +27,6 @@ class SpWalletDetailView extends StatelessWidget {
     super.key,
     required this.exitRedirectPath,
     required this.balanceBuilder,
-    required this.settingsIconBuilder,
     this.onSend,
   });
 
@@ -36,7 +35,6 @@ class SpWalletDetailView extends StatelessWidget {
   final String exitRedirectPath;
 
   final Widget Function(BuildContext, int) balanceBuilder;
-  final Widget Function(BuildContext) settingsIconBuilder;
 
   final VoidCallback? onSend;
 
@@ -61,7 +59,6 @@ class SpWalletDetailView extends StatelessWidget {
         today: loc.transactionListToday,
         yesterday: loc.transactionListYesterday,
       ),
-      settingsIcon: settingsIconBuilder(context),
       balance: balanceBuilder(context, state.totalBalance.value.toInt()),
       isLoading: state.isLoading,
       onRefresh: cubit.pullToRefresh,

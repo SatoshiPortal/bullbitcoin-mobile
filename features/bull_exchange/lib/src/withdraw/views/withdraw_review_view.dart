@@ -4,6 +4,7 @@ import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullBrandAssets,
         BullButton,
         BullFadingLinearProgress,
         BullScrollableColumn,
@@ -21,14 +22,12 @@ import 'package:primitives/primitives.dart' show FormatAmount;
 class WithdrawReviewView extends StatelessWidget {
   const WithdrawReviewView({
     super.key,
-    required this.brandAsset,
     required this.recipient,
     required this.order,
     required this.confirm,
     required this.onEvent,
   });
 
-  final String brandAsset;
   final ReadyRecipient recipient;
   final WithdrawOrder order;
   final WithdrawConfirmState? confirm;
@@ -83,7 +82,7 @@ class WithdrawReviewView extends StatelessWidget {
         leading: BackButton(
           onPressed: () => onEvent(const WithdrawBackPressed()),
         ),
-        title: Image.asset(brandAsset, height: 32, width: 32),
+        title: const Image(image: BullBrandAssets.mark, height: 32, width: 32),
       ),
       body: SafeArea(
         child: Column(
