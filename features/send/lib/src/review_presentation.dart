@@ -46,7 +46,7 @@ Widget reviewIdentifier(
   BuildContext context, {
   required String label,
   required String value,
-  required bool address,
+  required ReviewIdentifierKind kind,
   Network? network,
   String? detail,
   Widget? amount,
@@ -56,7 +56,7 @@ Widget reviewIdentifier(
   final name = '$label: $shortened';
   final link = value.isEmpty
       ? Text(loc.coreScreensUnknown, textAlign: .end)
-      : address
+      : kind == ReviewIdentifierKind.address
       ? BullTextLink(
           text: shortened,
           textAlign: .end,
@@ -71,6 +71,32 @@ Widget reviewIdentifier(
             shareLabel: loc.txDetailsShare,
             explorerLabel: loc.viewerViewInExplorer,
             failureMessage: loc.oopsSomethingWentWrong,
+          ),
+        )
+      : kind == ReviewIdentifierKind.transactionId
+      ? BullTextLink(
+          text: shortened,
+          textAlign: .end,
+          semanticsLabel: name,
+          onTap: () => BullBottomSheet.show<void>(
+            context: context,
+            child: BullIdentifierSheet(
+              title: label,
+              value: value,
+              copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+              copiedMessage: loc.copiedToClipboard,
+              splitTransactionId: true,
+              shareLabel: loc.txDetailsShare,
+              onShare: () async {
+                if (await BullIdentifierShare.share(context, value) case Err()
+                    when context.mounted) {
+                  BullSnackBar.show(
+                    context,
+                    message: loc.oopsSomethingWentWrong,
+                  );
+                }
+              },
+            ),
           ),
         )
       : BullCopyValue(
@@ -94,6 +120,8 @@ Widget reviewIdentifier(
     ),
   );
 }
+
+enum ReviewIdentifierKind { address, transactionId, copyOnly }
 
 Widget reviewFees(
   BuildContext context,

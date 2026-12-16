@@ -263,7 +263,7 @@ final class SendReview {
             context,
             label: loc.sendToRecipientNumber(i + 1),
             value: recipient.address,
-            address: true,
+            kind: ReviewIdentifierKind.address,
             network: _recipientNetwork,
             amount: i >= state.recipientAmountsSat.length
                 ? null
@@ -282,7 +282,9 @@ final class SendReview {
                     state.lightningSwap?.invoice ??
                     state.paymentRequestAddress
               : state.reviewedRecipient ?? state.paymentRequestAddress,
-          address: !lightning,
+          kind: lightning
+              ? ReviewIdentifierKind.copyOnly
+              : ReviewIdentifierKind.address,
           network: wallet is SendWalletSp ? null : _recipientNetwork,
         ),
       if (reference != null)
@@ -290,7 +292,7 @@ final class SendReview {
           context,
           label: loc.sendSwapId,
           value: reference,
-          address: false,
+          kind: ReviewIdentifierKind.copyOnly,
         ),
       if (state.isToSelf == true)
         BullDetailsTableItem(

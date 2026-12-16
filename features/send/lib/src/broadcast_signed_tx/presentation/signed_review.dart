@@ -14,12 +14,18 @@ final class SignedReview {
 
   BullAmountHero hero({String? fiat}) {
     final paid = transaction.sendAmountSat;
+    final scope = BullAmountScope.maybeOf(context);
+    final unit = scope?.snapshot.unit ?? BitcoinUnit.sats;
+    final l10n = BullUiLocalizations.of(context);
     return BullAmountHero(
-      amount: money.magnitude(
-        paid ?? transaction.totalOutputsSat,
-        BitcoinUnit.sats,
-      ),
-      unit: BitcoinUnit.sats.code.toUpperCase(),
+      amount: money.magnitude(paid ?? transaction.totalOutputsSat, unit),
+      unit: unit.code.toUpperCase(),
+      unitTooltip: unit == BitcoinUnit.btc
+          ? l10n.amountSwitchToSats
+          : l10n.amountSwitchToBtc,
+      onUnitTap: scope == null || !scope.snapshot.isReady
+          ? null
+          : () => scope.changeDefaultUnit(unit),
       sign: money.hidden || paid == null
           ? BullAmountSign.none
           : BullAmountSign.debit,
@@ -39,7 +45,7 @@ final class SignedReview {
         context,
         label: loc.transactionDetailLabelTransactionId,
         value: tx.txid,
-        address: false,
+        kind: ReviewIdentifierKind.transactionId,
       ),
       if (fromLabel != null)
         reviewText(loc.coreScreensFromLabel, fromLabel)
@@ -51,7 +57,9 @@ final class SignedReview {
             context,
             label: loc.sendReviewInput(i + 1),
             value: input.address ?? input.previousTxId,
-            address: input.address != null,
+            kind: input.address == null
+                ? ReviewIdentifierKind.transactionId
+                : ReviewIdentifierKind.address,
             network: tx.network,
             detail: money.sats(input.valueSat),
           ),
@@ -60,7 +68,7 @@ final class SignedReview {
           context,
           label: loc.coreScreensToLabel,
           value: toLabel,
-          address: true,
+          kind: ReviewIdentifierKind.address,
           network: tx.network,
         )
       else
@@ -71,7 +79,9 @@ final class SignedReview {
                 ? loc.sendReviewOutput(output.index + 1)
                 : loc.sendToRecipientNumber(output.index + 1),
             value: output.address ?? output.scriptPubKeyHex,
-            address: output.address != null,
+            kind: output.address == null
+                ? ReviewIdentifierKind.copyOnly
+                : ReviewIdentifierKind.address,
             network: tx.network,
             detail: money.sats(output.valueSat),
           ),
@@ -80,7 +90,9 @@ final class SignedReview {
           context,
           label: loc.sendReviewChange,
           value: change.address ?? change.scriptPubKeyHex,
-          address: change.address != null,
+          kind: change.address == null
+              ? ReviewIdentifierKind.copyOnly
+              : ReviewIdentifierKind.address,
           network: tx.network,
           detail: money.sats(change.valueSat),
         ),
