@@ -10,6 +10,7 @@ import 'presentation/vault_flow_presentation.dart';
 import 'views/connecting_view.dart';
 import 'views/server_confirmation_view.dart';
 import 'views/settings_view.dart';
+import 'views/vault_setup_intro_view.dart';
 
 /// What every page of one flow shares: the presentation and the shell callbacks.
 class RecoverBullFlowScope extends InheritedWidget {
@@ -148,6 +149,8 @@ class _RecoverBullFlowNavigatorState extends State<RecoverBullFlowNavigator> {
       routeIsCurrent: ModalRoute.isCurrentOf(context) ?? true,
       page: switch (widget.flow) {
         RecoverBullFlow.settings => const SettingsView(),
+        RecoverBullFlow.secureVault when !granted =>
+          const VaultSetupIntroView(),
         _ when !granted => const ServerConfirmationView(),
         _ => const ConnectingView(),
       },
