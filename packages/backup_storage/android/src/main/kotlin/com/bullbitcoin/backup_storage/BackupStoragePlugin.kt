@@ -22,10 +22,13 @@ import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 class BackupStoragePlugin : FlutterPlugin, ActivityAware,
@@ -33,15 +36,20 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
 
     private lateinit var channel: MethodChannel
     private lateinit var resolver: ContentResolver
+    // Provider work (listing, reading, creating, deleting): one thread, so writes stay ordered.
+    // A slow provider holds this thread, so nothing that must stay prompt runs on it.
     private lateinit var io: ExecutorService
+    // Closing and releasing touch no provider: they never wait behind a long operation.
+    private lateinit var control: ExecutorService
     private val main = Handler(Looper.getMainLooper())
     private var binding: ActivityPluginBinding? = null
     private var picker: Picker? = null
-    // Only accessed on io. Closing a selection never releases a persisted URI.
-    private val selections = mutableMapOf<String, Selection>()
+    // Read on io, closed on control. Closing a selection never releases a persisted URI.
+    private val selections = ConcurrentHashMap<String, Selection>()
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         io = Executors.newSingleThreadExecutor()
+        control = Executors.newSingleThreadExecutor()
         resolver = binding.applicationContext.contentResolver
         channel = MethodChannel(binding.binaryMessenger, "com.bullbitcoin.backup_storage/folder")
         channel.setMethodCallHandler(this)
@@ -51,6 +59,7 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         channel.setMethodCallHandler(null)
         finishPicker()?.result?.error("unavailable", null, null)
         io.shutdown()
+        control.shutdown()
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
@@ -69,7 +78,8 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
     override fun onDetachedFromActivity() {
         onDetachedFromActivityForConfigChanges()
         finishPicker()?.result?.error("unavailable", null, null)
-        io.execute { selections.clear() }
+        // A map operation, no provider call: it must not wait behind a stuck operation.
+        selections.clear()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -78,9 +88,11 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
             "pickVaultFolder" -> respond(result) {
                 pick(result, call.required<Boolean>("writable"))
             }
-            "inspect", "list", "listBounded", "create", "read", "delete", "release",
-            "closeSelection", "persistSelection" ->
-                io.execute { respond(result) { result.success(operate(call)) } }
+            "closeSelection", "release" -> submit(control, result, bounded = false) {
+                it.success(operate(call))
+            }
+            "inspect", "list", "listBounded", "create", "read", "delete", "persistSelection" ->
+                submit(io, result) { it.success(operate(call)) }
             else -> result.notImplemented()
         }
     }
@@ -127,8 +139,8 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
             return true
         }
 
-        io.execute {
-            respond(current.result) {
+        submit(io, current.result) { result ->
+            run {
                 val selection = data ?: throw FolderError("permissionRevoked")
                 val tree = selection.data ?: throw FolderError("permissionRevoked")
                 val required = if (current.writable == false) Intent.FLAG_GRANT_READ_URI_PERMISSION else accessFlags
@@ -139,13 +151,13 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
                     val info = inspect(tree)
                     val id = UUID.randomUUID().toString()
                     selections[id] = Selection(tree, current.writable)
-                    current.result.success(info + mapOf("token" to tree.toString(), "lease" to id))
-                    return@respond
+                    result.success(info + mapOf("token" to tree.toString(), "lease" to id))
+                    return@run
                 }
                 val existed = hasGrant(tree)
                 resolver.takePersistableUriPermission(tree, accessFlags)
                 try {
-                    current.result.success(inspect(tree) + ("token" to tree.toString()))
+                    result.success(inspect(tree) + ("token" to tree.toString()))
                 } catch (error: Exception) {
                     if (!existed) release(tree)
                     throw error
@@ -364,6 +376,30 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         }
     }
 
+    /**
+     * Runs [work] on [executor] and answers [result] once: with the work's outcome, or with
+     * "unavailable" when it has not finished in [operationTimeoutMs], whether it is stuck in the
+     * provider or still queued behind an operation that is. A late outcome is dropped.
+     */
+    private fun submit(
+        executor: ExecutorService,
+        result: MethodChannel.Result,
+        bounded: Boolean = true,
+        work: (MethodChannel.Result) -> Unit,
+    ) {
+        val once = OnceResult(result)
+        val expire = Runnable { once.error("unavailable", null, null) }
+        if (bounded) {
+            once.onAnswered = { main.removeCallbacks(expire) }
+            main.postDelayed(expire, operationTimeoutMs)
+        }
+        try {
+            executor.execute { respond(once) { work(once) } }
+        } catch (_: RejectedExecutionException) {
+            once.error("unavailable", null, null)
+        }
+    }
+
     private fun respond(result: MethodChannel.Result, operation: () -> Unit) {
         try {
             operation()
@@ -387,6 +423,32 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         argument<T>(key) ?: throw FolderError("unexpected")
 
     private class FolderError(val code: String) : Exception()
+
+    private class OnceResult(private val delegate: MethodChannel.Result) : MethodChannel.Result {
+        private val answered = AtomicBoolean(false)
+        var onAnswered: (() -> Unit)? = null
+
+        override fun success(result: Any?) {
+            if (answered.compareAndSet(false, true)) {
+                onAnswered?.invoke()
+                delegate.success(result)
+            }
+        }
+
+        override fun error(code: String, message: String?, details: Any?) {
+            if (answered.compareAndSet(false, true)) {
+                onAnswered?.invoke()
+                delegate.error(code, message, details)
+            }
+        }
+
+        override fun notImplemented() {
+            if (answered.compareAndSet(false, true)) {
+                onAnswered?.invoke()
+                delegate.notImplemented()
+            }
+        }
+    }
     private data class Picker(
         val request: Int, val result: MethodChannel.Result, val timeout: Runnable, val writable: Boolean?,
     )
@@ -396,6 +458,8 @@ class BackupStoragePlugin : FlutterPlugin, ActivityAware,
         private val nextRequest = AtomicInteger(42000)
         private const val maxEntries = 128
         private const val loadingWaitMs = 5000L
+        // What a caller waits for any provider operation, queued time included.
+        private const val operationTimeoutMs = 60_000L
         private const val accessFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         private val columns = arrayOf(
             Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE,
