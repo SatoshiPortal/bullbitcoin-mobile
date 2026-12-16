@@ -165,7 +165,8 @@ abstract final class ElectrumServerProbe {
   static String? _genesisHeader(BitcoinNetwork network) {
     final tail = switch (network) {
       BitcoinNetwork.mainnet => '29ab5f49ffff001d1dac2b7c',
-      BitcoinNetwork.testnet => 'dae5494dffff001d1aa4ae18',
+      // SHRINCSnet prototype runs on the signet genesis.
+      BitcoinNetwork.testnet => '008f4d5fae77031e8ad22203',
       BitcoinNetwork.regtest => 'dae5494dffff7f2002000000',
       BitcoinNetwork.signet => null,
     };
