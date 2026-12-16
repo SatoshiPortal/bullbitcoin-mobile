@@ -1,6 +1,10 @@
 import '../fixtures.dart';
 
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:electrum/electrum.dart';
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
+import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/generated/l10n/network_localizations.dart';
@@ -13,9 +17,13 @@ class _MockElectrumSettingsBloc extends Mock implements ElectrumSettingsBloc {}
 
 class _MockTorSettingsCubit extends Mock implements TorSettingsCubit {}
 
-Future<ElectrumSettingsBloc> _pumpScreen(WidgetTester tester) async {
+Future<ElectrumSettingsBloc> _pumpScreen(
+  WidgetTester tester, {
+  ElectrumSettingsState state = const ElectrumSettingsState(),
+  ThemeData? theme,
+}) async {
   final electrumBloc = _MockElectrumSettingsBloc();
-  when(() => electrumBloc.state).thenReturn(const ElectrumSettingsState());
+  when(() => electrumBloc.state).thenReturn(state);
   when(() => electrumBloc.stream)
       .thenAnswer((_) => const Stream<ElectrumSettingsState>.empty());
   final torCubit = _MockTorSettingsCubit();
@@ -30,7 +38,7 @@ Future<ElectrumSettingsBloc> _pumpScreen(WidgetTester tester) async {
         BlocProvider<TorSettingsCubit>.value(value: torCubit),
       ],
       child: MaterialApp(
-        theme: networkTestTheme(),
+        theme: theme ?? networkTestTheme(),
         localizationsDelegates: networkTestLocalizationsDelegates,
         supportedLocales: NetworkLocalizations.supportedLocales,
         home: const ElectrumSettingsView(),
@@ -53,6 +61,41 @@ void main() {
     expect(find.text('Bitcoin'), findsOneWidget);
     expect(find.text('Liquid'), findsOneWidget);
     expect(find.text('Tor'), findsNothing);
+  });
+
+  testWidgets('Electrum has the atlas default server layout', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpScreen(
+      tester,
+      theme: AppTheme.themeData(AppThemeType.light),
+      state: const ElectrumSettingsState(
+        defaultServers: [
+          ElectrumServerViewModel(
+            url: 'ssl://electrum.bullbitcoin.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 0,
+          ),
+        ],
+      ),
+    );
+    final tile = find.byType(NetworkServerTile);
+    final button = find.byType(NetworkAddServerButton);
+    final data = tester.widget<NetworkServerTile>(tile).server;
+    expect(
+      (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
+      ('electrum.bullbitcoin.com:50002', 'Online', 'Encrypted', false),
+    );
+    expect(tester.getRect(tile).left, 16);
+    expect(tester.getSize(tile).width, 358);
+    expect(
+      tester.getBottomLeft(find.text('Default Servers')).dy + 8,
+      tester.getTopLeft(tile).dy,
+    );
+    expect(tester.getRect(button).left, 16);
+    expect(tester.getSize(button).width, 358);
   });
 
   testWidgets('reloads the selected chain from a named action', (tester) async {

@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/domain/log_entry.dart';
 import 'package:bull_logs/src/domain/repositories/logs_repository.dart';
@@ -67,6 +68,60 @@ final class _FlakyRepository implements LogsRepository {
 }
 
 void main() {
+  testWidgets('log settings renders the same rows as the atlas fixture', (
+    tester,
+  ) async {
+    final entries = [
+      for (final (level, severity, message) in const [
+        ('FINE', LogSeverity.fine, '09:42:14 [FINE] Wallet sync completed'),
+        (
+          'WARNING',
+          LogSeverity.warning,
+          '09:43:02 [WARNING] Tor connection unavailable',
+        ),
+        ('CONFIG', LogSeverity.config, '09:44:18 [CONFIG] Preferences loaded'),
+      ])
+        LogEntry(
+          rawLine: message,
+          timestamp: null,
+          rawLevel: level,
+          severity: severity,
+          displayText: '$message · logs/bull-2026-12-09.tsv',
+        ),
+    ];
+    final repository = _Repository(entries);
+    final cubit = LogsCubit(
+      LoadLogsUsecase(repository),
+      DeleteLogsUsecase(repository),
+      ShareLogsUsecase(repository),
+      ExportLogsUsecase(repository),
+      const FilterLogsUsecase(),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: [LogsLocalizations.delegate],
+        home: BlocProvider.value(value: cubit, child: const LogSettingsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 3 of 3 logs'), findsOneWidget);
+    final rows = tester.widgetList<LogLine>(find.byType(LogLine));
+    expect(rows.map((row) => row.text), [
+      '09:42:14 [FINE] Wallet sync completed · logs/bull-2026-12-09.tsv',
+      '09:43:02 [WARNING] Tor connection unavailable · logs/bull-2026-12-09.tsv',
+      '09:44:18 [CONFIG] Preferences loaded · logs/bull-2026-12-09.tsv',
+    ]);
+    final context = tester.element(find.byType(LogsList));
+    expect(rows.map((row) => row.severityColor), [
+      context.bull.success,
+      context.bull.warning,
+      context.bull.textMuted,
+    ]);
+  });
+
   testWidgets('retries an initial read failure through an accessible action', (
     tester,
   ) async {

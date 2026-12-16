@@ -33,6 +33,11 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Payjoin disclaimer'), findsOneWidget);
+    expect(find.textContaining('reveals one of your UTXOs'), findsOneWidget);
+    expect(
+      find.textContaining('revealed to the payjoin directory'),
+      findsOneWidget,
+    );
 
     await tester.tapAt(const Offset(1, 1));
     await tester.pumpAndSettle();

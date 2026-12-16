@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/src/status_check/domain/check_service_status_usecase.dart';
@@ -18,7 +19,18 @@ void main() {
     registerFallbackValue(const AllServicesStatus());
     registerFallbackValue((AllServicesStatus _) {});
     final check = _StatusCheck();
-    var result = const AllServicesStatus();
+    const online = ServiceStatusInfo(status: ServiceStatus.online);
+    var result = AllServicesStatus(
+      internetConnection: online,
+      bitcoinElectrum: online,
+      liquidElectrum: online,
+      payjoin: online,
+      pricer: online,
+      mempool: online,
+      tor: const ServiceStatusInfo(status: ServiceStatus.offline),
+      recoverbull: online,
+      lastChecked: DateTime(2026, 12, 9, 9, 43),
+    );
     when(
       () => check.execute(
         initialStatus: any(named: 'initialStatus'),
@@ -35,6 +47,30 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Silent Payments'), findsNothing);
+    final rows = tester.widgetList<ServiceStatusRow>(
+      find.byType(ServiceStatusRow),
+    );
+    expect(rows.map((row) => row.label), [
+      'Internet connection',
+      'Bitcoin Electrum',
+      'Liquid Electrum',
+      'Payjoin',
+      'Exchange rates',
+      'Mempool',
+      'Tor',
+      'RecoverBull',
+    ]);
+    expect(rows.map((row) => row.status), [
+      'Online',
+      'Online',
+      'Online',
+      'Online',
+      'Online',
+      'Online',
+      'Offline',
+      'Online',
+    ]);
+    expect(find.text('Last checked: 09:43'), findsOneWidget);
     result = const AllServicesStatus(
       silent: ServiceStatusInfo(status: ServiceStatus.online),
     );

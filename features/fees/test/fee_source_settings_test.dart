@@ -26,6 +26,16 @@ void main() {
 
       expect(_barTitle('Bitcoin fee source'), findsOneWidget);
       expect(_selected(tester, 'Electrum'), Tristate.isTrue);
+      final electrum = find.text(
+        'Estimates from your configured Electrum server.',
+      );
+      final mempool = find.text(
+        'Estimates from your configured Mempool server.',
+      );
+      expect(
+        tester.getTopLeft(electrum).dy,
+        lessThan(tester.getTopLeft(mempool).dy),
+      );
 
       await tester.tap(find.text('Mempool'));
       await tester.pumpAndSettle();
