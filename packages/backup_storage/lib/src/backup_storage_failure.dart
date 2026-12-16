@@ -38,3 +38,12 @@ final class BackupStorageUnavailableFailure extends BackupStorageFailure {
 final class BackupStorageUnexpectedFailure extends BackupStorageFailure {
   const BackupStorageUnexpectedFailure();
 }
+
+enum FolderPromotionRefusal { notWritable, differentSelection, readNotVerified }
+
+/// A folder selection was refused as the place of a Data backup.
+final class BackupStoragePromotionRefusedFailure extends BackupStorageFailure {
+  final FolderPromotionRefusal reason;
+
+  const BackupStoragePromotionRefusedFailure(this.reason);
+}
