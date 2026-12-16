@@ -57,10 +57,6 @@ import '../presentation/backup_monitoring_cubit.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../presentation/vault_flow_presentation.dart';
 
-/// What a flow may offer of the data backup, read when the flow opens.
-T? whenDataBackupAvailable<T>(bool Function() available, T? offer) =>
-    available() ? offer : null;
-
 /// Private package composition, never exported to consumers or the shell.
 final class RecoverBullRuntime {
   final RecoverBullStorage _storage;
@@ -78,6 +74,7 @@ final class RecoverBullRuntime {
   final BackUpDriveVaultDataUsecase? _dataBackup;
   final RestoreDriveVaultDataUsecase? _dataRestore;
   final bool Function() _dataBackupAvailable;
+  final Future<void> Function() _dataBackupReady;
 
   RecoverBullRuntime._(
     this._storage,
@@ -95,6 +92,7 @@ final class RecoverBullRuntime {
     this._dataBackup,
     this._dataRestore,
     this._dataBackupAvailable,
+    this._dataBackupReady,
   );
 
   Future<Result<SecretBackupProjection, RecoverBullFailure>> backupProjection(
@@ -119,6 +117,7 @@ final class RecoverBullRuntime {
     required RecoverBullWalletBackups backups,
     BackupMetadata? dataBackup,
     bool Function() dataBackupAvailable = _always,
+    Future<void> Function() dataBackupReady = _ready,
   }) => openWithStorage(
     storage: RecoverBullStorage.borrowing(backups),
     secrets: secrets,
@@ -130,6 +129,7 @@ final class RecoverBullRuntime {
     permission: permission,
     dataBackup: dataBackup,
     dataBackupAvailable: dataBackupAvailable,
+    dataBackupReady: dataBackupReady,
   );
 
   static Future<RecoverBullRuntime> openWithStorage({
@@ -143,6 +143,7 @@ final class RecoverBullRuntime {
     required RecoverBullPermissionPort permission,
     BackupMetadata? dataBackup,
     bool Function() dataBackupAvailable = _always,
+    Future<void> Function() dataBackupReady = _ready,
   }) async {
     final vaults = SecretsVaultRepository(secrets, inventory);
     final drive = GoogleDriveRepositoryImpl(
@@ -220,6 +221,7 @@ final class RecoverBullRuntime {
               );
             }),
       dataBackupAvailable,
+      dataBackupReady,
     );
   }
 
@@ -290,6 +292,8 @@ final class RecoverBullRuntime {
     RecoverBullFlow kind, {
     EncryptedVault? vault,
   }) async {
+    // Wait for the first loaded value so a flow never opens on an unread flag.
+    await _dataBackupReady();
     final captured = await _startFlow.execute(kind);
     final operations = _operations(captured);
     final metadata = _metadata;
@@ -308,14 +312,9 @@ final class RecoverBullRuntime {
         operations.complete,
         unavailable: unavailable,
         vault: vault,
-        driveDataBackup: whenDataBackupAvailable(
-          _dataBackupAvailable,
-          _dataBackup,
-        ),
-        driveDataRestore: whenDataBackupAvailable(
-          _dataBackupAvailable,
-          _dataRestore,
-        ),
+        driveDataBackup: _dataBackup,
+        driveDataRestore: _dataRestore,
+        dataAvailable: _dataBackupAvailable,
         tor: _routes.watch(),
         snowflakeAvailable: () => _routes.snowflakeAvailable,
       ),
@@ -340,3 +339,5 @@ final class RecoverBullRuntime {
 }
 
 bool _always() => true;
+
+Future<void> _ready() async {}
