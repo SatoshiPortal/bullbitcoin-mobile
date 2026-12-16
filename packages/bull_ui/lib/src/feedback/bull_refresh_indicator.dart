@@ -266,9 +266,18 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     _terminalInk = _ink;
     _setStatus(RefreshIndicatorStatus.done);
     if (_reducedMotion && _status == RefreshIndicatorStatus.done) {
-      _springTo(0, 0);
-      _setStatus(null);
+      _closeGap(0);
+      if (!widget.showProgress) _setStatus(null);
     }
+  }
+
+  void _closeGap(double velocity) {
+    _closing = true;
+    // Trim the mark and spacing while the line finishes its own fade.
+    final lineFootprint = _showGap && widget.showProgress
+        ? _lineHeight / (widget._slowPlane == null ? 1 : .75)
+        : 0.0;
+    _springTo(lineFootprint, velocity);
   }
 
   void _reportRefreshErrors(Future<void> work) {
@@ -355,22 +364,14 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     } else if (_status == RefreshIndicatorStatus.done &&
         !_closing &&
         (_reducedMotion || _phaseAge >= _recomposeTime)) {
-      _closing = true;
       final velocity = _spring?.dx(_springAge.inMicroseconds / 1e6) ?? 0;
-      // Close around the fading line, then remove its last sliver of space.
-      // Trim the mark and its spacing with the gap, not the line's thickness.
-      final lineFootprint = _showGap && widget.showProgress && !_reducedMotion
-          ? _lineHeight / (widget._slowPlane == null ? 1 : .75)
-          : 0.0;
-      _springTo(lineFootprint, velocity);
+      _closeGap(velocity);
     }
     if (_spring == null &&
         (_status == RefreshIndicatorStatus.canceled ||
             (_status == RefreshIndicatorStatus.done &&
                 _closing &&
-                (!widget.showProgress ||
-                    _reducedMotion ||
-                    _phaseAge >= _lineFadeTime)))) {
+                (!widget.showProgress || _phaseAge >= _lineFadeTime)))) {
       _offset = 0;
       _setStatus(null);
     } else if (_offset != previousOffset) {
@@ -615,12 +616,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     };
   }
 
-  Widget _feedback(
-    ColorScheme colors,
-    Color markColor,
-    double gap,
-    String label,
-  ) {
+  Widget _feedback(Color markColor, double gap, String label) {
     final reveal =
         !_reducedMotion &&
         (_pulling || _status == RefreshIndicatorStatus.canceled);
@@ -695,7 +691,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                 top: top + paintHeight + lineSpacing,
                 left: 0,
                 right: 0,
-                child: _progressLine(colors),
+                child: _progressLine(),
               ),
           ],
         ),
@@ -717,20 +713,13 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     );
   }
 
-  Widget _progressLine(ColorScheme colors) => BullRefreshScope(
+  Widget _progressLine() => BullRefreshScope(
     suppressProgress: false,
-    child: _reducedMotion
-        ? SizedBox(
-            height: _lineHeight,
-            child: _lineTriggered ? ColoredBox(color: colors.primary) : null,
-          )
-        : BullFadingLinearProgress(
-            trigger: _lineTriggered,
-            height: _lineHeight,
-            foregroundColor: colors.primary,
-            value: 1,
-            duration: _lineFadeTime,
-          ),
+    child: BullFadingLinearProgress(
+      trigger: _lineTriggered,
+      height: _lineHeight,
+      duration: _lineFadeTime,
+    ),
   );
 
   @override
@@ -754,7 +743,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
         : 0.0;
     final slowOffset = slowPlane == null ? 0.0 : _offset * .25;
     final gap = _offset - slowOffset - inset;
-    final feedback = _feedback(colors, markColor, gap, label);
+    final feedback = _feedback(markColor, gap, label);
     final scrollable = BullRefreshScope(
       suppressProgress:
           _ownsProgress ||
@@ -814,7 +803,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                         right: 0,
                         child: _feedbackSemantics(
                           label,
-                          child: _progressLine(colors),
+                          child: _progressLine(),
                         ),
                       ),
                   ],
