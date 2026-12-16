@@ -147,8 +147,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         final canChange =
             !busy &&
             switch (access) {
-              ExchangeAccessSignedIn() => true,
-              ExchangeAccessSignedOut() ||
+              ExchangeAccessSignedIn() || ExchangeAccessSignedOut() => true,
               ExchangeAccessDisabled() => !widget.websiteOnly,
               ExchangeAccessResolving() ||
               ExchangeAccessSignOutIncomplete() ||

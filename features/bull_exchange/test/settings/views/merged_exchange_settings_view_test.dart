@@ -299,7 +299,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delete account'), findsNothing);
     expect(signIn, findsNothing);
+    expect(tester.widget<Switch>(toggle).onChanged, isNotNull);
+  });
+
+  testWidgets('website-only access can turn off but not back on', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedOut(_environment));
+    await fixture.mount(tester, websiteOnly: true);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(signIn, findsNothing);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off Exchange?'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+
+    expect(fixture.disables, 1);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
     expect(tester.widget<Switch>(toggle).onChanged, isNull);
+    expect(fixture.enables, 0);
+    expect(signIn, findsNothing);
   });
 
   for (final fromDeletion in [true, false]) {
