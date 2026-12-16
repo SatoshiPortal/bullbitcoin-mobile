@@ -1884,7 +1884,44 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Finish signing out'), findsOneWidget);
+    final access = tester.widget<ExchangeAccessPage>(
+      find.byType(ExchangeAccessPage),
+    );
+    expect(access.enabled, isFalse);
     await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('explicit access fixture overrides incomplete route state', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-settings');
+    await pumpFrame(
+      tester,
+      AtlasFramePane(
+        entry: entry,
+        shown: entryOf('exchange-access'),
+        fitWidth: true,
+      ),
+    );
+    await tester.ensureVisible(find.text('Log Out'));
+    await tester.tap(find.text('Log Out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish signing out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Finish signing out'), findsOneWidget);
+    await tester.tap(find.text('Enabled'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enabled').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Finish signing out'), findsNothing);
+    expect(
+      tester
+          .widget<ExchangeAccessPage>(find.byType(ExchangeAccessPage))
+          .enabled,
+      isTrue,
+    );
   });
 
   testWidgets('signed-out settings keeps sign-in behind account entries', (
@@ -2069,7 +2106,7 @@ void main() {
     expect(find.text('Account Deletion Requested'), findsNothing);
   });
 
-  testWidgets('exchange dashboard reaches auth through settings and access', (
+  testWidgets('exchange dashboard opens incomplete access and returns', (
     tester,
   ) async {
     final dashboard = entryOf('exchange-dashboard');
@@ -2092,6 +2129,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/exchange-access');
     expect(find.text('Finish signing out'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
   });
 
   testWidgets('exchange dashboard links to limit order creation', (
@@ -2141,7 +2181,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('settings auth exits back to exchange access', (tester) async {
+  testWidgets('unavailable settings auth exits to wallet', (tester) async {
     final entry = entryOf('exchange-access');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     await tester.tap(find.text('Sign in or create an account'));
@@ -2149,7 +2189,41 @@ void main() {
     expect(_location(tester), entryOf('exchange-auth').path);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('home-wallet').path);
+  });
+
+  testWidgets('configuration failure in settings auth returns to access', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-access');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {'exchange-auth': 'failure'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    await tester.tap(find.text('Sign in or create an account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Oops! Something went wrong'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
+  });
+
+  testWidgets('direct security returns through both settings pages', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-security');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('exchange-settings').path);
+    expect(find.byTooltip('Back'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('settings-hub').path);
   });
 
   testWidgets('exchange statistics shows the demo amounts and section names', (
