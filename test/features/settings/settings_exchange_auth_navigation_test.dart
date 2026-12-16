@@ -71,7 +71,7 @@ void main() {
     when(() => exchange.current)
         .thenReturn(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
     when(exchange.watch).thenAnswer((_) => const Stream.empty());
-    when(() => settings.state).thenReturn(const SettingsState());
+    when(() => settings.state).thenReturn(_settingsState(Environment.mainnet));
     locator.registerSingleton<Exchange>(exchangeForTesting(access: exchange));
     addTearDown(() => locator.unregister<Exchange>());
     final manage =
@@ -247,7 +247,7 @@ void main() {
   ) async {
     final exchange = _Exchange();
     final settings = _Settings();
-    when(() => settings.state).thenReturn(const SettingsState());
+    when(() => settings.state).thenReturn(_settingsState(Environment.mainnet));
     when(() => exchange.current).thenReturn(const ExchangeAccessDisabled());
     var listens = 0;
     var cancels = 0;

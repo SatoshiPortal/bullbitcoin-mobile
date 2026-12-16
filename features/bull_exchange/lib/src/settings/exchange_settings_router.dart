@@ -1,3 +1,5 @@
+import 'package:bull_ui/bull_ui.dart' show BullInfoTone;
+import 'package:bull_ui/pages.dart' show ExchangeSettingsPage;
 import 'package:exchange/exchange.dart';
 import 'package:file_system/file_system.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +12,7 @@ import '../default_wallets/default_wallets_payout_fields.dart';
 import '../default_wallets/default_wallets_router.dart';
 import '../exchange_failure_l10n.dart';
 import '../exchange_landing_navigation.dart';
+import '../exchange_l10n.dart';
 import '../session/exchange_session_scope.dart';
 import 'domain/manage_exchange_access_usecase.dart';
 import 'exchange_settings_route.dart';
@@ -67,10 +70,7 @@ class ExchangeSettingsRouter {
     if (config.includeDefaultWallets)
       defaultWalletsRoute(exchange, (
         isAvailable: () async => switch (await preferences().fetch()) {
-          Ok(:final value) => NetworkCapabilities.supports(
-            BitcoinNetwork.fromName(value.environment.name),
-            NetworkCapability.exchange,
-          ),
+          Ok(:final value) => _supportsExchange(value.environment.networkEnv),
           Err() => false,
         },
         unavailableRedirectPath: homePath,
@@ -173,12 +173,41 @@ class ExchangeSettingsRouter {
     ),
   ];
 
+  static bool _supportsExchange(NetworkEnv? network) =>
+      network != null &&
+      NetworkCapabilities.supports(
+        BitcoinNetwork.fromName(network.name),
+        NetworkCapability.exchange,
+      );
+
   static Widget _buildSettings(
     BuildContext context,
     GoRouterState state,
     ExchangeSettingsHost config,
     Exchange Function() exchange,
   ) {
+    // Deep links bypass the hub's capability gate. Do not observe access or
+    // offer global sign-out when this network cannot use Exchange.
+    if (!_supportsExchange(config.networkOf(context))) {
+      final loc = context.loc;
+      return ExchangeSettingsPage(
+        title: loc.exchangeSettingsTitle,
+        switchTitle: loc.exchangeAccessSettingsLabel,
+        switchSubtitle: loc.exchangeAccessSettingsOnHint,
+        enabled: false,
+        onChanged: null,
+        onBack: () => context.pop(),
+        notices: [
+          (
+            message: loc.exchangeTradingUnavailable,
+            tone: BullInfoTone.info,
+            primary: null,
+            secondary: null,
+          ),
+        ],
+      );
+    }
+
     final actions = (
       current: () => exchange().currentAccess,
       watch: () => exchange().watchAccess(),
