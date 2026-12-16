@@ -358,7 +358,7 @@ void main() {
     'tools-fee-source': 'Mempool',
     'tools-labels': 'Import Labels',
     'tools-map': 'Search places',
-    'tools-price-history': '130500.00',
+    'tools-price-history': '130,500.00',
   };
 
   testWidgets(
