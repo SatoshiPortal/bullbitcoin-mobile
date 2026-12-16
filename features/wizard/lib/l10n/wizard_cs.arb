@@ -46,5 +46,7 @@
   "wizardServerWrongNetwork": "Tento server je v jiné bitcoinové síti.",
   "wizardServerNotElectrum": "Toto zřejmě není server Electrum.",
   "wizardServerNotMempool": "Toto zřejmě není server Mempool.",
-  "wizardServerTimedOut": "Server neodpověděl včas. Zkuste to znovu."
+  "wizardServerTimedOut": "Server neodpověděl včas. Zkuste to znovu.",
+  "wizardDataBackupTitle": "Zálohování dat",
+  "wizardDataBackupDetail": "Nabízí Zálohování dat a ukládání vašich dat do šifrovaného trezoru. Experimentální."
 }

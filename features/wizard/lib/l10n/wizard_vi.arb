@@ -40,5 +40,7 @@
   "wizardServerWrongNetwork": "Máy chủ này nằm trên một mạng Bitcoin khác.",
   "wizardServerNotElectrum": "Đây có vẻ không phải là máy chủ Electrum.",
   "wizardServerNotMempool": "Đây có vẻ không phải là máy chủ Mempool.",
-  "wizardServerTimedOut": "Máy chủ không phản hồi kịp thời. Hãy thử lại."
+  "wizardServerTimedOut": "Máy chủ không phản hồi kịp thời. Hãy thử lại.",
+  "wizardDataBackupTitle": "Sao lưu dữ liệu",
+  "wizardDataBackupDetail": "Cung cấp tính năng Sao lưu dữ liệu và lưu dữ liệu của bạn trong một kho lưu trữ mã hóa. Thử nghiệm."
 }

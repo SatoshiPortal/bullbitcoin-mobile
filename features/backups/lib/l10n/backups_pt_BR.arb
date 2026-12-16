@@ -243,5 +243,15 @@
   "backupWarningLoseReasonLostPhone": "Perder o celular",
   "backupWarningNoRecovery": "Não há como recuperar sua carteira sem um backup.",
   "backupWarningTitle": "FAÇA BACKUP DA SUA CARTEIRA AGORA",
-  "backupSettingsAutomaticBackup": "Backup de dados"
+  "backupSettingsAutomaticBackup": "Backup de dados",
+  "backupSettingsMoneySection": "Backup do dinheiro",
+  "backupSettingsDataSection": "Backup de dados",
+  "settingsBackupTitle": "Backup",
+  "screenPrivacyUnavailable": "A proteção de tela não pôde ser ativada, por isso este segredo fica oculto.",
+  "passphraseShow": "Mostrar passphrase",
+  "passphraseHide": "Ocultar passphrase",
+  "passphraseWhitespaceWarning": "Espaços no início ou no fim fazem parte da sua passphrase.",
+  "passphraseBackupPrompt": "Digite sua passphrase para verificar seu backup.",
+  "passphraseIncorrect": "Passphrase incorreta.",
+  "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente."
 }

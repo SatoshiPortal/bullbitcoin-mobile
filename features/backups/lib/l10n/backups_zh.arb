@@ -96,5 +96,15 @@
   "backupWarningLoseReasonLostPhone": "您丢失手机",
   "backupWarningNoRecovery": "没有备份，就无法恢复您的钱包。",
   "backupWarningTitle": "立即备份您的钱包",
-  "backupSettingsAutomaticBackup": "数据备份"
+  "backupSettingsAutomaticBackup": "数据备份",
+  "backupSettingsMoneySection": "资金备份",
+  "backupSettingsDataSection": "数据备份",
+  "settingsBackupTitle": "备份",
+  "screenPrivacyUnavailable": "无法开启屏幕保护，因此此密钥保持隐藏。",
+  "passphraseShow": "显示密码短语",
+  "passphraseHide": "隐藏密码短语",
+  "passphraseWhitespaceWarning": "开头或结尾的空格也属于你的密码短语。",
+  "passphraseBackupPrompt": "请输入密码短语以验证你的备份。",
+  "passphraseIncorrect": "密码短语不正确。",
+  "passphraseWordsIncompleteWarning": "仅凭这些词无法恢复此钱包。请单独保管密码短语。"
 }

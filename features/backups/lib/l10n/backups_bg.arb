@@ -240,5 +240,15 @@
   "backupWarningLoseReasonLostPhone": "Загубите телефона си",
   "backupWarningNoRecovery": "Без резервно копие няма начин да възстановите портфейла си.",
   "backupWarningTitle": "АРХИВИРАЙТЕ ПОРТФЕЙЛА СИ СЕГА",
-  "backupSettingsAutomaticBackup": "Архивиране на данни"
+  "backupSettingsAutomaticBackup": "Архивиране на данни",
+  "backupSettingsMoneySection": "Резервно копие на средствата",
+  "backupSettingsDataSection": "Архивиране на данни",
+  "settingsBackupTitle": "Резервно копие",
+  "screenPrivacyUnavailable": "Защитата на екрана не можа да бъде включена, затова тази тайна остава скрита.",
+  "passphraseShow": "Покажи паролната фраза",
+  "passphraseHide": "Скрий паролната фраза",
+  "passphraseWhitespaceWarning": "Интервалите в началото или в края са част от паролната ви фраза.",
+  "passphraseBackupPrompt": "Въведете паролната си фраза, за да проверите резервното копие.",
+  "passphraseIncorrect": "Грешна паролна фраза.",
+  "passphraseWordsIncompleteWarning": "Само тези думи не могат да възстановят този портфейл. Пазете паролната фраза отделно."
 }

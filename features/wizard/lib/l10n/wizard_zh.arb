@@ -40,5 +40,7 @@
   "wizardServerWrongNetwork": "此服务器位于另一个比特币网络。",
   "wizardServerNotElectrum": "这看起来不是 Electrum 服务器。",
   "wizardServerNotMempool": "这看起来不是 Mempool 服务器。",
-  "wizardServerTimedOut": "服务器未及时响应。请重试。"
+  "wizardServerTimedOut": "服务器未及时响应。请重试。",
+  "wizardDataBackupTitle": "数据备份",
+  "wizardDataBackupDetail": "提供数据备份，并将你的数据保存到加密 Vault 中。实验性功能。"
 }
